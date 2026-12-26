@@ -93,11 +93,15 @@ name: New activity, cancel and restore
     timeout: 20000
 - tapOn:
     id: "activity-cancel"
+# How many are told, before it is done (P3.34); the keyboard may cover it.
+- scrollUntilVisible:
+    element:
+      id: "activity-cancel-told"
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "activity-cancel-reason"
-# How many are told, before it is done (P3.34).
-- assertVisible:
-    id: "activity-cancel-told"
 - inputText: "Planen är avstängd"
 - hideKeyboard
 - scrollUntilVisible:
