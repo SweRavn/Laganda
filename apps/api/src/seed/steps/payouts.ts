@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { sql, type TenantContext } from "@laganda/db";
+import { localDate } from "@laganda/shared";
 
 import { CashDesksService } from "../../modules/cash-desks/index.ts";
 import { DutyBuyoutsService } from "../../modules/duty-buyouts/index.ts";
@@ -258,7 +259,10 @@ export const payoutsDemoStep: DemoStep = {
       confirm: true,
     });
     if (!filBatch.batch) throw new Error("payouts seed: FIL's batch was not made");
-    await payouts.markPaid(kari, filBatch.batch.id, { paidOn: env.clock.day("now") });
+    await payouts.markPaid(kari, filBatch.batch.id, {
+      // The club's own date: after midnight there it is still yesterday in UTC.
+      paidOn: localDate(env.clock.now, "Europe/Oslo"),
+    });
 
     // The events are history, not news (as the other steps').
     await env.db.withSystem("seed:payouts", {}, (tx) =>
