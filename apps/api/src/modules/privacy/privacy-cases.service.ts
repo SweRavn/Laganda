@@ -31,6 +31,8 @@ import {
   type AskPrivacyQuestionPubliclyInput,
   AskPrivacyQuestionPubliclySchema,
   AskPrivacyQuestionSchema,
+  type ExtendPrivacyCaseInput,
+  ExtendPrivacyCaseSchema,
   OFFICER_CONFLICTS,
   type OfficerConflict,
   PRIVACY_CASE_MESSAGES_MAX,
@@ -72,7 +74,13 @@ export interface HandledCase extends repo.HandledCaseRow {
   canSendToManagers: boolean;
   askedByChild: boolean;
   guardianMayAct: boolean | null;
+  /** Months the last day can still be moved by; 0: not, or not any more. */
+  canExtendMonths: number;
 }
+
+/** Once, while it waits and before the last day (GDPR art. 12.3). */
+const mayExtend = (row: repo.CaseRow) =>
+  row.state === "waiting" && !row.extended && row.dueAt.getTime() > Date.now();
 
 /** The seals name their row, so that one is not read as another's. */
 const addressAad = (caseId: string) => `privacy_cases.address:${caseId}`;
@@ -350,6 +358,7 @@ export class PrivacyCasesService {
     clubLate: number;
     viewerIsContact: boolean;
     authority: PrivacyAuthority;
+    breachHours: number;
     /** The club's address while its public page is open; null otherwise. */
     publicSlug: string | null;
   }> {
@@ -367,6 +376,8 @@ export class PrivacyCasesService {
         })),
         ...(await repo.waitingCounts(tx, context.clubId, viewer)),
         authority: authorityOf(club),
+        breachHours: getCountryPack(isSupportedCountry(club.country) ? club.country : "SE")
+          .dataProtection.breach.hours,
         publicSlug: (await repo.isPublic(tx, club.slug)) ? club.slug : null,
       };
     });
@@ -394,8 +405,8 @@ export class PrivacyCasesService {
       if (!row) throw new DomainError("not_found");
       const club = await this.deps.clubs.getClubInTx(tx, context.clubId);
       const { askerBirthDate, ...rest } = row;
-      const adult = getCountryPack(isSupportedCountry(club.country) ? club.country : "SE").ageRules
-        .adultAge;
+      const pack = getCountryPack(isSupportedCountry(club.country) ? club.country : "SE");
+      const adult = pack.ageRules.adultAge;
       return {
         ...rest,
         email:
@@ -403,6 +414,7 @@ export class PrivacyCasesService {
             ? await this.deps.encryption.decrypt(tx, row.addressSealed, addressAad(row.id))
             : null,
         askedByChild: askerBirthDate !== null && ageOn(askerBirthDate) < adult,
+        canExtendMonths: mayExtend(row) ? pack.dataProtection.extensionMonths : 0,
       };
     });
   }
@@ -480,6 +492,58 @@ export class PrivacyCasesService {
         { clubId, caseId, messageId },
       );
       if (data.outcome) await this.closeInTx(tx, row, data.outcome);
+    });
+  }
+
+  /**
+   * More time for a difficult question: once, by at most what the law allows,
+   * and only before the last day. The reason is what whoever asked reads, in
+   * the conversation or by email, with the new last day.
+   */
+  async extend(
+    context: TenantContext,
+    caseId: string,
+    input: ExtendPrivacyCaseInput,
+  ): Promise<void> {
+    const data = parseInput(ExtendPrivacyCaseSchema, input);
+    const text = this.textOf(data.reason);
+    await this.db.withTenant(context, async (tx) => {
+      const { clubId } = context;
+      const row = await repo.findCase(tx, clubId, caseId, { lock: true });
+      if (!row) throw new DomainError("not_found");
+      await this.openedInTx(tx, context, caseId);
+      if (!mayExtend(row)) throw new DomainError("privacy_case_not_extendable");
+      const club = await this.deps.clubs.getClubInTx(tx, clubId);
+      const { extensionMonths } = getCountryPack(
+        isSupportedCountry(club.country) ? club.country : "SE",
+      ).dataProtection;
+      if (data.months > extensionMonths) throw new DomainError("invalid_input");
+      await this.roomInTx(tx, row);
+      const email = row.addressSealed
+        ? await this.deps.encryption.decrypt(tx, row.addressSealed, addressAad(row.id))
+        : null;
+      await repo.extend(tx, caseId, { months: data.months, timeZone: club.timeZone });
+      const messageId = await this.writeInTx(tx, row, {
+        author: actorPersonId(context),
+        fromClub: true,
+        showsName: false,
+        text,
+        email,
+      });
+      await audit.record(tx, {
+        action: "privacy_case.extended",
+        resourceType: auditResource(row.handledBy),
+        resourceId: caseId,
+        changedFields: ["due_at"],
+      });
+      if (email === null) {
+        await outbox.publish(tx, "privacy_case.extended", { clubId, caseId });
+      } else {
+        await outbox.publish(tx, "privacy_case.answer_emailed", {
+          ...{ clubId, caseId, messageId },
+          extension: true,
+        });
+      }
     });
   }
 
@@ -563,6 +627,7 @@ export class PrivacyCasesService {
         subjectPersonId: row.subjectPersonId,
         askedAt: row.askedAt.toISOString(),
         dueAt: row.dueAt.toISOString(),
+        extended: row.extended,
         closedAt: row.closedAt?.toISOString() ?? null,
         messages: page.items.toReversed().map((m) => ({
           from: m.fromClub ? "club" : "you",

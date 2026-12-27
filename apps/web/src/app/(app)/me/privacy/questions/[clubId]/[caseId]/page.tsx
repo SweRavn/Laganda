@@ -62,6 +62,7 @@ export default async function MyPrivacyCasePage({ params, searchParams }: Props)
             : c.outcome
               ? t(enumKey("dataProtection.outcomes", c.outcome))
               : null}
+          {c.state === "waiting" && c.extended ? ` ${t("dataProtection.extended")}` : ""}
           {c.openedAt ? ` ${t("dataProtection.ask.opened", { date: day(c.openedAt) })}` : ""}
         </p>
       </div>

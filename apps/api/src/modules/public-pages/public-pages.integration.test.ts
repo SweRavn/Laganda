@@ -169,6 +169,7 @@ async function setting(overrides: { on?: boolean } = {}) {
   const coach = await join("1980-01-01", "head_coach");
   await ok(club.manager, "PATCH", `/clubs/${club.id}/public-site`, {
     squads: "all",
+    withoutAssessment: { reason: "Test" },
     groupItems: ["leaders", "squad", "results", "upcoming", "training_times"],
     blocks: ["about", "groups", "open_places", "events", "documents", "contacts"].map((key) => ({
       key,
@@ -176,7 +177,11 @@ async function setting(overrides: { on?: boolean } = {}) {
     })),
     about: "Vi spelar boll.",
   });
-  if (overrides.on !== false) await ok(club.manager, "POST", `/clubs/${club.id}/public-site/on`);
+  if (overrides.on !== false) {
+    await ok(club.manager, "POST", `/clubs/${club.id}/public-site/on`, {
+      withoutAssessment: { reason: "Test" },
+    });
+  }
   await ok(coach, "PATCH", `/groups/${team.id}/public-page`, {
     items: ["leaders", "squad", "results", "upcoming"],
   });
@@ -489,7 +494,9 @@ describe("the page", () => {
       "GET",
       `/clubs/${club.id}/public-site/preview`,
     );
-    await ok(club.manager, "POST", `/clubs/${club.id}/public-site/on`);
+    await ok(club.manager, "POST", `/clubs/${club.id}/public-site/on`, {
+      withoutAssessment: { reason: "Test" },
+    });
     expect(await read<PublicSite>(club.slug, "site")).toEqual(preview);
     expect(preview.blocks.map((b) => b.key)).toEqual(["about", "groups"]);
     await refused(
@@ -1032,7 +1039,7 @@ describe("settings", () => {
       club.manager,
       "PATCH",
       `/clubs/${club.id}/public-site`,
-      { primaryColour: "#FFDD00", squads: "all" },
+      { primaryColour: "#FFDD00", squads: "all", withoutAssessment: { reason: "Test" } },
     );
     expect(after).toMatchObject({
       primaryColour: "#ffdd00",

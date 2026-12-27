@@ -55,7 +55,11 @@ the first club joins.
 **The service works and you trust it:** `/ops/messages`, "Start from the
 template for a security incident" ("Börja från mallen för en
 säkerhetsincident"). Fill in the brackets in each language, read the preview
-and send it as *Security*. It reaches everyone who administers a club by
+and send it as *Security*. When members' data may have been seen, lost or
+changed, also tick that something has gone wrong with clubs' personal data and
+choose only the clubs concerned: each gets an incident to assess, with its own
+72 hours from your message, and its data protection contact gets the message
+too (ADR 0091). Set `OPERATOR_PRIVACY_EMAIL` so that they see whom to ask. It reaches everyone who administers a club by
 email, notice and push, whatever they have turned off. The page shows which
 clubs have not confirmed; they are reminded after 24 hours. Call those that
 matter most without waiting for that.

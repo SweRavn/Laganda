@@ -631,6 +631,55 @@ describe("the public form", () => {
   });
 });
 
+describe("more time (GDPR article 12.3)", () => {
+  const extend = (club: BuiltClub, person: { id: string }, id: string, months = 2) =>
+    api(person, "POST", `${caseUrl(club, id)}/extend`, {
+      months,
+      reason: "Many registers to read",
+    });
+
+  it("once, before the last day, with the reason to whoever asked", async () => {
+    const { club, contact, member } = await setup();
+    const asked = await ask(club, member);
+    expect(detail(await extend(club, contact, asked.id))).toBe("privacy_case_not_opened");
+    await api(contact, "POST", `${caseUrl(club, asked.id)}/open`, {});
+    const before = await api(contact, "GET", caseUrl(club, asked.id));
+    expect(before.json<PrivacyCaseDetail>()).toMatchObject({ extended: false, canExtendMonths: 2 });
+    expect((await extend(club, contact, asked.id, 3)).statusCode).toBe(400);
+    expect((await extend(club, contact, asked.id)).statusCode).toBe(200);
+    expect(detail(await extend(club, contact, asked.id))).toBe("privacy_case_not_extendable");
+    const mine = (await api(member, "GET", mineUrl(club, asked.id))).json<MyPrivacyCase>();
+    expect(mine).toMatchObject({ state: "waiting", extended: true });
+    // Three calendar months from the question in all.
+    const days = (Date.parse(mine.dueAt) - Date.parse(mine.askedAt)) / 86_400_000;
+    expect(days).toBeGreaterThan(88);
+    expect(days).toBeLessThan(93);
+    const read = await api(member, "GET", `${mineUrl(club, asked.id)}/messages`);
+    expect(read.json<PrivacyMessagePage>().items[0]).toMatchObject({
+      from: "club",
+      text: "Many registers to read",
+    });
+    expect((await events(asked.id)).at(-1)?.type).toBe("privacy_case.extended");
+    // Answered and asked again is a new question, with a new month.
+    await api(contact, "POST", `${caseUrl(club, asked.id)}/messages`, { text: "Here it is" });
+    await api(member, "POST", `${mineUrl(club, asked.id)}/messages`, { text: "And this?" });
+    const again = (await api(member, "GET", mineUrl(club, asked.id))).json<MyPrivacyCase>();
+    expect(again.extended).toBe(false);
+  });
+
+  it("not after the last day", async () => {
+    const { club, contact, member } = await setup();
+    const asked = await ask(club, member);
+    await api(contact, "POST", `${caseUrl(club, asked.id)}/open`, {});
+    await t.query(
+      "admin",
+      "UPDATE privacy_cases SET due_at = now() - interval '1 minute' WHERE id = $1",
+      [asked.id],
+    );
+    expect(detail(await extend(club, contact, asked.id))).toBe("privacy_case_not_extendable");
+  });
+});
+
 describe("the appointed officer", () => {
   it("is chosen by the managers, with a warning about other tasks, and ends with the role", async () => {
     const { club, contact } = await setup();

@@ -12,6 +12,7 @@ import {
   type OpsMessageClubList,
   PLATFORM_MESSAGE_LOCALES,
   type PlatformMessage,
+  type PlatformMessageBreach,
   type PlatformMessageInput,
   type PlatformMessagePage,
   platformMessageText,
@@ -85,6 +86,7 @@ export class PlatformMessagesService {
         ...summary(m),
         version: m.version,
         texts: m.texts,
+        breach: m.breach,
         counted: m.counted,
         missingLocales: missingLocales(m),
         chosenClubs,
@@ -118,7 +120,8 @@ export class PlatformMessagesService {
         before.kind === input.kind &&
         before.audience === input.audience &&
         before.allClubs === input.allClubs &&
-        sameTexts(before.texts, input.texts)
+        sameTexts(before.texts, input.texts) &&
+        sameBreach(before.breach, input.breach ?? null)
       ) {
         return;
       }
@@ -286,6 +289,7 @@ export class PlatformMessagesService {
         sentAt: iso(m.sentAt),
         needsConfirmation: m.needsConfirmation,
         confirmedAt: m.confirmedAt ? iso(m.confirmedAt) : null,
+        breachClubs: m.breachClubs,
       };
     });
   }
@@ -316,6 +320,12 @@ export class PlatformMessagesService {
 
 const sameTexts = (a: PlatformMessageTexts, b: PlatformMessageTexts) =>
   PLATFORM_MESSAGE_LOCALES.every((l) => a[l]?.title === b[l]?.title && a[l]?.body === b[l]?.body);
+
+const sameBreach = (a: PlatformMessageBreach | null, b: PlatformMessageBreach | null) =>
+  a === null || b === null
+    ? a === b
+    : a.dataKinds.join() === b.dataKinds.join() &&
+      (a.happenedAt && Date.parse(a.happenedAt)) === (b.happenedAt && Date.parse(b.happenedAt));
 
 const titlesOf = (texts: PlatformMessageTexts) =>
   Object.fromEntries(

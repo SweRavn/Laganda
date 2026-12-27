@@ -3,8 +3,14 @@
 // one thing and sends the reason the operator typed; the API checks the
 // capability, the second factor and, for the serious ones, a recent login.
 
-import { isUuid, OPERATOR_CAPABILITIES, PLATFORM_MESSAGE_LOCALES } from "@laganda/shared";
+import {
+  BREACH_DATA_KINDS,
+  isUuid,
+  OPERATOR_CAPABILITIES,
+  PLATFORM_MESSAGE_LOCALES,
+} from "@laganda/shared";
 
+import { localInstant } from "./data-protection-actions.ts";
 import type { ApiCall, FormAction } from "./form-action.ts";
 
 const text = (form: FormData, name: string): string => {
@@ -56,7 +62,15 @@ const failedJobs = (form: FormData) => ({
 
 /** A draft: a language with neither title nor text is left out. */
 const message = (form: FormData) => ({
-  kind: text(form, "kind"),
+  // A personal data breach is always a matter of security.
+  kind: text(form, "isBreach") === "on" ? "security" : text(form, "kind"),
+  breach:
+    text(form, "isBreach") === "on"
+      ? {
+          dataKinds: BREACH_DATA_KINDS.filter((k) => form.getAll("breachKind").includes(k)),
+          happenedAt: localInstant(form, "breachHappenedAt") ?? null,
+        }
+      : null,
   audience: text(form, "audience"),
   allClubs: text(form, "clubs") !== "chosen",
   texts: Object.fromEntries(

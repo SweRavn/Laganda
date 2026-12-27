@@ -24,6 +24,7 @@ import {
   SetClubPhoneNumbersSchema,
   type UpdateClubSettingsInput,
   UpdateClubSettingsSchema,
+  widensSquads,
   type z,
 } from "@laganda/shared";
 
@@ -148,6 +149,14 @@ export class ClubsService {
       const data = definedOnly(parseInput(UpdateClubSettingsSchema, patch));
       if (Object.keys(data).some((key) => BOARD_SETTING_FIELDS.includes(key))) {
         throw new DomainError("decision_required");
+      }
+      // More names on the public page than now goes through that page's
+      // settings, which ask for an assessment first (P3.31, ADR 0091).
+      if (data.publicSquads) {
+        const { publicSquads } = await this.lockClubInTx(tx, context.clubId);
+        if (widensSquads(publicSquads, data.publicSquads)) {
+          throw new DomainError("privacy_assessment_needed");
+        }
       }
       return this.writeSettingsInTx(tx, context, data, null);
     });

@@ -386,6 +386,16 @@ export const NOTIFICATION_TYPES = {
   "privacy_case.overdue": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "privacy_case.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "privacy_case.opened": { category: "account", mandatoryEmail: true, immediate: true },
+  "privacy_case.extended": { category: "account", mandatoryEmail: true, immediate: true },
+  // Assessments (part B) wait for people, not for a day the law sets.
+  "privacy_assessment.asked": { category: "club_admin" },
+  "privacy_assessment.written": { category: "club_admin" },
+  "privacy_assessment.advised": { category: "club_admin" },
+  "privacy_assessment.decided": { category: "club_admin" },
+  // Personal data breaches (part C): 72 hours, and never what happened.
+  "privacy_breach.recorded": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "privacy_breach.due_soon": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "privacy_breach.overdue": { category: "club_admin", mandatoryEmail: true, immediate: true },
   // Announcements (P2.3, ADR 0053): emailed at once; important ones to
   // everyone whatever their settings (never to an address that bounced).
   "announcement.sent": { category: "announcements", immediate: true },

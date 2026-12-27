@@ -26,6 +26,18 @@ name: A match report written without coverage, through a restart
     timeout: 30000
 - waitForAnimationToEnd
 - setAirplaneMode: enabled
+# What says that there is no coverage comes above the button and moves it down.
+- extendedWaitUntil:
+    visible:
+      id: "offline-banner"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "match-report"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
 - tapOn:
     id: "match-report"
 - extendedWaitUntil:

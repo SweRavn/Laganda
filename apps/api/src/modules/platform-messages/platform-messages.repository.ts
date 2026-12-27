@@ -6,6 +6,7 @@
 
 import { sql, type Tx } from "@laganda/db";
 import {
+  type BreachDataKind,
   PLATFORM_MESSAGE_FOLLOW_UP_DAYS,
   PLATFORM_MESSAGE_REMIND_HOURS,
   type PlatformMessageAudience,
@@ -37,11 +38,14 @@ type MessageDb = {
   sent_people: number;
   read_people: number;
   confirmed_clubs: number;
+  breach_data_kinds: BreachDataKind[] | null;
+  breach_happened_at: string | null;
 };
 
 const COLUMNS = sql`m.id, m.kind, m.audience, m.all_clubs, m.texts, m.status, m.version,
   m.audience_clubs, m.audience_people, m.audience_locales, m.counted_at::text, m.sent_by_person_id,
-  m.created_at::text, m.sent_at::text, m.sent_clubs, m.sent_people, m.read_people, m.confirmed_clubs`;
+  m.created_at::text, m.sent_at::text, m.sent_clubs, m.sent_people, m.read_people, m.confirmed_clubs,
+  m.breach_data_kinds, m.breach_happened_at::text`;
 
 const toMessage = (r: MessageDb) => ({
   id: r.id,
@@ -59,6 +63,12 @@ const toMessage = (r: MessageDb) => ({
           people: r.audience_people ?? 0,
           locales: r.audience_locales ?? [],
         },
+  breach: r.breach_data_kinds
+    ? {
+        dataKinds: r.breach_data_kinds,
+        happenedAt: date(r.breach_happened_at)?.toISOString() ?? null,
+      }
+    : null,
   sentByPersonId: r.sent_by_person_id,
   createdAt: new Date(r.created_at),
   sentAt: date(r.sent_at),
@@ -121,11 +131,19 @@ export async function findPage(tx: Tx, id: string) {
     : null;
 }
 
+/** The parts of a breach, as columns: null when the message is about none. */
+const breachOf = ({ breach }: PlatformMessageInput) => ({
+  kinds: sql`${breach ? `{${breach.dataKinds.join(",")}}` : null}::text[]`,
+  happenedAt: sql`${breach?.happenedAt ?? null}::timestamptz`,
+});
+
 export async function insert(tx: Tx, input: PlatformMessageInput): Promise<string> {
+  const breach = breachOf(input);
   const { rows } = await tx.execute<{ id: string }>(sql`
-    INSERT INTO public.platform_messages (kind, audience, all_clubs, texts, created_by_person_id)
+    INSERT INTO public.platform_messages (kind, audience, all_clubs, texts, breach_data_kinds,
+      breach_happened_at, created_by_person_id)
     VALUES (${input.kind}, ${input.audience}, ${input.allClubs}, ${JSON.stringify(input.texts)}::jsonb,
-      app.current_person_id()) RETURNING id`);
+      ${breach.kinds}, ${breach.happenedAt}, app.current_person_id()) RETURNING id`);
   return rows[0]!.id;
 }
 
@@ -135,9 +153,11 @@ const CHANGED = sql`version = version + 1, status = 'draft', counted_at = NULL,
 const NOT_SENT = sql`status IN ('draft', 'awaiting_approval')`;
 
 export async function update(tx: Tx, id: string, input: PlatformMessageInput): Promise<boolean> {
+  const breach = breachOf(input);
   const { rowCount } = await tx.execute(sql`
     UPDATE public.platform_messages SET kind = ${input.kind}, audience = ${input.audience},
-      all_clubs = ${input.allClubs}, texts = ${JSON.stringify(input.texts)}::jsonb, ${CHANGED}
+      all_clubs = ${input.allClubs}, texts = ${JSON.stringify(input.texts)}::jsonb,
+      breach_data_kinds = ${breach.kinds}, breach_happened_at = ${breach.happenedAt}, ${CHANGED}
     WHERE id = ${id}::uuid AND ${NOT_SENT}`);
   return rowCount === 1;
 }
@@ -256,8 +276,11 @@ export async function findMine(tx: Tx, id: string) {
     receipts: number;
     waiting: number;
     confirmed_at: string | null;
+    breach_clubs: string[];
   }>(sql`
     SELECT m.kind, m.texts, m.sent_at::text, count(r.id)::int AS receipts,
+      CASE WHEN m.breach_data_kinds IS NULL THEN '{}'::uuid[]
+        ELSE array_remove(array_agg(DISTINCT r.club_id), NULL) END AS breach_clubs,
       (count(r.id) FILTER (WHERE r.confirmed_at IS NULL))::int AS waiting,
       max(r.confirmed_at)::text AS confirmed_at
     FROM public.platform_messages m
@@ -273,6 +296,7 @@ export async function findMine(tx: Tx, id: string) {
     sentAt: new Date(row.sent_at),
     needsConfirmation: asked,
     confirmedAt: asked && row.waiting === 0 ? date(row.confirmed_at) : null,
+    breachClubs: row.breach_clubs,
   };
 }
 

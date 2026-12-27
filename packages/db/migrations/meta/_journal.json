@@ -939,6 +939,20 @@
       "when": 1802667600000,
       "tag": "0161_payout_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 162,
+      "version": "7",
+      "when": 1802671200000,
+      "tag": "0162_privacy_assessments",
+      "breakpoints": true
+    },
+    {
+      "idx": 163,
+      "version": "7",
+      "when": 1802674800000,
+      "tag": "0163_privacy_breaches",
+      "breakpoints": true
     }
   ]
 }

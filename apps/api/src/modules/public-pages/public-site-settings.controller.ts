@@ -28,6 +28,8 @@ import {
   PutPublicMarkSchema,
   type StartPublicLogoUploadInput,
   StartPublicLogoUploadSchema,
+  type TurnOnPublicSiteInput,
+  TurnOnPublicSiteSchema,
   type UpdateGroupPublicPageInput,
   UpdateGroupPublicPageSchema,
   type UpdatePublicContactInput,
@@ -128,12 +130,15 @@ export class PublicSiteSettingsController {
     summary: "Turn on the club's public page: everyone on the internet can read it",
     tags: TAGS,
     access: MANAGE,
-    request: { params: ClubParamsSchema },
+    request: { params: ClubParamsSchema, body: TurnOnPublicSiteSchema.default({}) },
     response: PublicSiteSettingsSchema,
     status: 200,
   })
-  turnOn(@CurrentAuthorization() authz: RequestAuthorization): Promise<PublicSiteSettings> {
-    return this.settings.turn(tenantContext(authz, resourceOf(authz, "club").clubId), true);
+  turnOn(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: TurnOnPublicSiteInput,
+  ): Promise<PublicSiteSettings> {
+    return this.settings.turn(tenantContext(authz, resourceOf(authz, "club").clubId), true, body);
   }
 
   @Endpoint({

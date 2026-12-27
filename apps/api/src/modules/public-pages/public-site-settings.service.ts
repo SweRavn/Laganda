@@ -19,13 +19,17 @@ import {
   type PublicSiteSettings,
   type PutPublicMarkInput,
   RESULTS_HINT_BELOW_AGE,
+  squadsFunction,
   themeColours,
+  type TurnOnPublicSiteInput,
+  TurnOnPublicSiteSchema,
   type UpdateGroupPublicPageInput,
   UpdateGroupPublicPageSchema,
   type UpdatePublicContactInput,
   UpdatePublicContactSchema,
   type UpdatePublicSiteInput,
   UpdatePublicSiteSchema,
+  widensSquads,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -33,6 +37,7 @@ import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/ru
 import type { ClubLooksService } from "../club-looks/index.ts";
 import type { Club, ClubsService } from "../clubs/index.ts";
 import { publicPageGroups, publicSquadCounts } from "../groups/index.ts";
+import type { PrivacyAssessmentsService } from "../privacy/index.ts";
 import type { ClubRoleRow, ClubRolesService } from "../roles/index.ts";
 import { PUBLIC_MARK_SOURCES, publicColours } from "./public-content.ts";
 import * as repo from "./public-pages.repository.ts";
@@ -45,6 +50,7 @@ export class PublicSiteSettingsService {
     clubs: ClubsService;
     roles: ClubRolesService;
     looks: ClubLooksService;
+    assessments: PrivacyAssessmentsService;
   };
 
   constructor(db: Database, deps: PublicSiteSettingsService["deps"]) {
@@ -118,8 +124,15 @@ export class PublicSiteSettingsService {
   }
 
   update(context: TenantContext, input: UpdatePublicSiteInput): Promise<PublicSiteSettings> {
-    const { squads, postApproval, childrenMonths, primaryColour, accentColour, ...data } =
-      definedOnly(parseInput(UpdatePublicSiteSchema, input));
+    const {
+      squads,
+      postApproval,
+      childrenMonths,
+      primaryColour,
+      accentColour,
+      withoutAssessment,
+      ...data
+    } = definedOnly(parseInput(UpdatePublicSiteSchema, input));
     return this.db.withTenant(context, async (tx) => {
       const site = await repo.lockSite(tx, context.clubId);
       const next = { ...site, ...data };
@@ -141,6 +154,14 @@ export class PublicSiteSettingsService {
       if (Object.keys(colours).length > 0) {
         await this.deps.looks.updateInTx(tx, context.clubId, colours);
       }
+      // More names than before: assessed first, or with a reason (P3.31).
+      const shows = squads && squadsFunction(squads);
+      if (shows) {
+        const { publicSquads } = await this.deps.clubs.lockClubInTx(tx, context.clubId);
+        if (widensSquads(publicSquads, squads)) {
+          await this.deps.assessments.turnOnInTx(tx, context, shows, withoutAssessment);
+        }
+      }
       // What the club decides for all its teams is a setting of the club.
       const rules = definedOnly({
         publicSquads: squads,
@@ -156,13 +177,21 @@ export class PublicSiteSettingsService {
   }
 
   /** The switch: the page exists for everyone from now on, or for nobody. */
-  turn(context: TenantContext, on: boolean): Promise<PublicSiteSettings> {
+  turn(
+    context: TenantContext,
+    on: boolean,
+    input: TurnOnPublicSiteInput = {},
+  ): Promise<PublicSiteSettings> {
+    const { withoutAssessment } = parseInput(TurnOnPublicSiteSchema, input);
     const by = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
       const site = on
         ? await repo.lockSite(tx, context.clubId)
         : await repo.findSite(tx, context.clubId);
       if (site && (site.turnedOnAt !== null) !== on) {
+        if (on) {
+          await this.deps.assessments.turnOnInTx(tx, context, "public_page", withoutAssessment);
+        }
         await repo.setOn(tx, site.id, on ? by : null);
         await this.recordInTx(
           tx,

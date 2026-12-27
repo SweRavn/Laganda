@@ -792,6 +792,10 @@
     "privacyAnswer": {
       "subject": "Svar på din fråga om personuppgifter",
       "body": "Du har frågat {club} om personuppgifter. Här är svaret:\n\n{text}\n\nDin fråga har referensen {reference}.{hasForm, select, yes { Vill du skriva mer, använd formuläret och ange referensen: {url}} other {}}\n\nDet går inte att svara på det här mejlet."
+    },
+    "privacyExtended": {
+      "subject": "Föreningen behöver mer tid för din fråga om personuppgifter",
+      "body": "Du har frågat {club} om personuppgifter. Föreningen behöver mer tid. Du får svar senast {dueAt}.\n\nDärför tar det längre tid:\n\n{text}\n\nDin fråga har referensen {reference}.{hasForm, select, yes { Vill du skriva mer, använd formuläret och ange referensen: {url}} other {}}\n\nDet går inte att svara på det här mejlet."
     }
   },
   "profileForm": {
@@ -1545,7 +1549,16 @@
     "privacy_case_closed": "Ärendet är redan avslutat. Ladda om sidan.",
     "privacy_case_not_answered": "Svara på frågan innan du avslutar ärendet.",
     "privacy_case_full": "Samtalet är för långt för fler meddelanden. Börja en ny fråga.",
-    "privacy_case_no_email": "Servern kan inte skicka mejl just nu, så svaret skulle inte komma fram. Inget är sparat."
+    "privacy_case_no_email": "Servern kan inte skicka mejl just nu, så svaret skulle inte komma fram. Inget är sparat.",
+    "privacy_case_not_extendable": "Sista dagen kan bara flyttas en gång, och bara innan den har passerat.",
+    "privacy_assessment_needed": "Skriv en bedömning först, eller fortsätt utan och ange varför.",
+    "privacy_assessment_not_waiting": "Ingen bedömning väntar på beslut. Ladda om sidan.",
+    "privacy_assessment_changed": "Bedömningen har ändrats sedan du öppnade sidan. Läs den igen först.",
+    "privacy_assessment_reason_needed": "Skriv varför ni gör tvärt emot rådet.",
+    "privacy_breach_closed": "Incidenten är avslutad. Öppna den igen för att ändra något.",
+    "privacy_breach_not_finished": "Bestäm först hur stor risken är och vilka som ska få veta.",
+    "privacy_breach_reason_needed": "Skriv varför. Det behövs när ni inte berättar, eller berättar för sent.",
+    "privacy_breaches_full": "Det finns för många öppna incidenter. Avsluta någon först."
   },
   "memberExport": {
     "columns": {
@@ -3200,6 +3213,42 @@
       "opened": {
         "title": "Din fråga om personuppgifter har öppnats",
         "body": "Den som svarar på frågorna ser nu vem du är. {club}"
+      },
+      "extended": {
+        "title": "Föreningen behöver mer tid för din fråga",
+        "body": "Läs varför och när du får svar. {club}"
+      }
+    },
+    "privacy_assessment": {
+      "asked": {
+        "title": "Skriv en bedömning av det som redan är påslaget",
+        "body": "Det gäller uppgifter som alla kan se. Det tar några minuter. {club}"
+      },
+      "written": {
+        "title": "En bedömning väntar på ditt råd",
+        "body": "Läs den och skriv vad du tycker. {club}"
+      },
+      "advised": {
+        "title": "En bedömning väntar på beslut",
+        "body": "Rådet är skrivet. Nu bestämmer ni. {club}"
+      },
+      "decided": {
+        "title": "Föreningen har fattat ett beslut om dataskydd",
+        "body": "Läs vad som bestämdes och varför. {club}"
+      }
+    },
+    "privacy_breach": {
+      "recorded": {
+        "title": "Något har gått fel med personuppgifter",
+        "body": "Läs och bestäm vad som behöver göras. {club}"
+      },
+      "due_soon": {
+        "title": "Mindre än ett dygn kvar att anmäla en incident",
+        "body": "Bestäm om myndigheten ska få veta. {club}"
+      },
+      "overdue": {
+        "title": "En incident är inte anmäld i tid",
+        "body": "Bestäm så snart som möjligt om myndigheten ska få veta. {club}"
       }
     }
   },
@@ -4010,7 +4059,9 @@
       "person_dietary_needs": "Kostuppgifter",
       "support_case": "Supportärende",
       "privacy_case": "en fråga om personuppgifter",
-      "privacy_case_managers": "en fråga om personuppgifter"
+      "privacy_case_managers": "en fråga om personuppgifter",
+      "privacy_assessment": "en bedömning av dataskydd",
+      "privacy_breach": "en incident med personuppgifter"
     },
     "statuses": {
       "scheduled": "Planerad",
@@ -4401,7 +4452,18 @@
       "privacy_case_closed": "En fråga om personuppgifter avslutades",
       "privacy_case_sent_to_managers": "{actor} lämnade över en fråga om personuppgifter till föreningsadministratörerna",
       "privacy_case_officer_chosen": "{actor} utsåg ett dataskyddsombud",
-      "privacy_case_officer_ended": "{actor} avslutade ett uppdrag som dataskyddsombud"
+      "privacy_case_officer_ended": "{actor} avslutade ett uppdrag som dataskyddsombud",
+      "privacy_case_extended": "{actor} förlängde tiden för en fråga om personuppgifter",
+      "privacy_assessment_written": "{actor} skrev en bedömning av dataskydd",
+      "privacy_assessment_advised": "{actor} gav råd om en bedömning av dataskydd",
+      "privacy_assessment_decided": "{actor} beslutade om en bedömning av dataskydd",
+      "privacy_assessment_skipped": "{actor} slog på en funktion utan färdig bedömning av dataskydd",
+      "privacy_breach_recorded": "En incident med personuppgifter skrevs in",
+      "privacy_breach_changed": "{actor} ändrade en incident med personuppgifter",
+      "privacy_breach_told": "{actor} skrev in vilka som har fått veta om en incident",
+      "privacy_breach_letter_made": "{actor} hämtade en text om en incident",
+      "privacy_breach_closed": "{actor} avslutade en incident med personuppgifter",
+      "privacy_breach_reopened": "{actor} öppnade en incident med personuppgifter igen"
     },
     "explanation": "Driftens förklaring: {text}"
   },
@@ -5587,9 +5649,19 @@
         "example": "Kan till exempel fråga varför en ledare inte ser sin grupp."
       },
       "club_privacy_cases_manage": {
-        "name": "Svara på frågor om personuppgifter",
-        "description": "Tar emot frågor om personuppgifter från medlemmar och andra, ser vem som frågar när ärendet öppnas och svarar i tid. Ger inte tillgång till medlemsregistret, hälsouppgifter eller chattar.",
+        "name": "Svara på frågor om personuppgifter och hantera incidenter",
+        "description": "Tar emot frågor om personuppgifter från medlemmar och andra, ser vem som frågar när ärendet öppnas och svarar i tid. Skriver in och följer upp när något har gått fel med personuppgifter. Ger inte tillgång till medlemsregistret, hälsouppgifter eller chattar.",
         "example": "Till exempel föreningens dataskyddskontakt eller dataskyddsombud."
+      },
+      "club_privacy_assessments_advise": {
+        "name": "Ge råd om bedömningar av dataskydd",
+        "description": "Skriver ett råd innan föreningen bestämmer. Det är bara ett råd: det stoppar inget.",
+        "example": "Till exempel föreningens dataskyddskontakt."
+      },
+      "club_privacy_assessments_decide": {
+        "name": "Besluta om bedömningar av dataskydd",
+        "description": "Bestämmer om en funktion som visar personuppgifter för många ska användas, efter att ha läst bedömningen och rådet.",
+        "example": "Till exempel styrelsen eller en föreningsadministratör."
       }
     }
   },
@@ -10997,7 +11069,9 @@
       "cases": "Frågor om personuppgifter från medlemmar och andra. Svara senast den dag som står vid frågan.",
       "case": "Öppna ärendet för att se vem som frågar och vad. Att du öppnade det skrivs i loggen.",
       "officer": "De flesta föreningar klarar sig med en dataskyddskontakt. Ett dataskyddsombud är ett eget uppdrag med regler i lagen.",
-      "ask": "Du kan fråga vilka uppgifter som finns, be om rättning eller be att något tas bort. Föreningen svarar inom en månad."
+      "ask": "Du kan fråga vilka uppgifter som finns, be om rättning eller be att något tas bort. Föreningen svarar inom en månad.",
+      "assessments": "En kort bedömning innan ni visar personuppgifter för många. Den stoppar inget: ni bestämmer själva.",
+      "incident": "Skriv in vad som har hänt så fort ni vet. Är det en risk för någon ska myndigheten få veta inom 72 timmar."
     }
   },
   "budgets": {
@@ -12221,6 +12295,14 @@
       "clubDataProtection": {
         "title": "Dataskydd: frågor om personuppgifter",
         "words": "gdpr dataskyddskontakt dataskyddsombud ärende registerutdrag"
+      },
+      "clubDataProtectionAssessments": {
+        "title": "Bedömningar av dataskydd",
+        "words": "gdpr konsekvensbedömning risk råd beslut"
+      },
+      "clubDataProtectionBreaches": {
+        "title": "När något har gått fel: incidenter med personuppgifter",
+        "words": "gdpr läcka intrång dataintrång anmäla 72 timmar imy"
       }
     }
   },
@@ -12719,6 +12801,10 @@
         "clubs": "Föreningar",
         "all": "Alla föreningar",
         "chosen": "Bara några, som du väljer i nästa steg",
+        "isBreach": "Det har gått fel med föreningars personuppgifter",
+        "isBreachHelp": "Bara för säkerhet. Varje förening får en incident att bedöma, och dataskyddskontakten får också meddelandet.",
+        "breachKinds": "Vilka uppgifter det kan gälla",
+        "breachHappenedAt": "När det hände, om ni vet",
         "text": "Text på {language}",
         "subject": "Rubrik",
         "body": "Meddelande",
@@ -12728,6 +12814,7 @@
         "save": "Spara",
         "remove": "Ta bort utkastet"
       },
+      "breach": "En incident att bedöma i varje förening",
       "chosen": {
         "title": "Föreningar som får det",
         "none": "Ingen förening är vald än.",
@@ -12883,7 +12970,10 @@
     "confirmTitle": "Bekräfta att du har läst",
     "confirmHelp": "Driften ser att föreningen har läst, inte vem i den. I föreningens egen logg står det vem som bekräftade.",
     "confirm": "Jag har läst",
-    "confirmed": "Du bekräftade {when}."
+    "confirmed": "Du bekräftade {when}.",
+    "breachTitle": "Er förening behöver bedöma det här",
+    "breachText": "Vi har skrivit in det som en incident hos er. Bestäm vad ni behöver göra.",
+    "breachOpen": "Öppna incidenten"
   },
   "support": {
     "title": "Supporten",
@@ -13018,6 +13108,8 @@
     },
     "links": {
       "title": "Mer om föreningens uppgifter",
+      "assessments": "Bedömningar innan något slås på",
+      "breaches": "När något har gått fel",
       "consents": "Samtycken och information till medlemmar",
       "retention": "Hur länge uppgifter sparas",
       "audit": "Granskningsloggen",
@@ -13058,6 +13150,171 @@
     "toManagersWhat": "Gäller frågan dataskyddskontakten? Då ska föreningsadministratörerna svara. Du ser den inte längre efteråt.",
     "toManagers": "Lämna över till föreningsadministratörerna",
     "closedNote": "Ärendet är avslutat. Det tas bort 24 månader efter att det avslutades.",
+    "extended": "Tiden är förlängd en gång.",
+    "extend": {
+      "title": "Behöver ni mer tid?",
+      "text": "Är frågan svår kan ni förlänga tiden en gång. Skriv varför: den som frågade får läsa det direkt.",
+      "months": "Hur mycket längre?",
+      "option": "{months, plural, one {En månad} other {# månader}}",
+      "reason": "Varför tar det längre tid?",
+      "send": "Förläng och berätta"
+    },
+    "assessments": {
+      "title": "Bedömningar",
+      "one": "Bedömning",
+      "intro": "Innan ni visar personuppgifter för många skriver ni kort varför, vem som ser dem och vad som kan gå fel. Dataskyddskontakten ger råd och styrelsen eller en föreningsadministratör bestämmer.",
+      "functions": {
+        "public_page": "Föreningens sida för alla på internet",
+        "public_squads": "Namn på vuxna spelare på internet",
+        "public_squads_children": "Namn på barn på internet"
+      },
+      "about": {
+        "public_page": "Sidan visar lag, tider och de kontakter som har sagt ja. Alla kan läsa den, även sökmotorer.",
+        "public_squads": "Vuxna som har sagt ja syns med namn i sitt lag. Uppgifterna kan kopieras och ligga kvar.",
+        "public_squads_children": "Barn syns med förnamn i sitt lag när vårdnadshavaren har sagt ja. Ett förnamn, ett lag och en ort kan räcka för att hitta ett barn."
+      },
+      "status": {
+        "asked": "Påslagen utan bedömning",
+        "waiting": "Väntar på beslut",
+        "cleared": "Bedömd",
+        "off": "Inte påslagen",
+        "skipped": "Ingen gällande bedömning"
+      },
+      "onNow": "Påslagen",
+      "askedWhat": "Det här är redan påslaget och får vara det. Skriv en bedömning när ni kan.",
+      "noAdviser": "Ingen är dataskyddskontakt. Ni kan bestämma utan råd.",
+      "write": "Skriv en bedömning",
+      "writeNew": "Skriv en ny bedömning",
+      "change": "Ändra bedömningen",
+      "purpose": "Varför vill ni använda det?",
+      "audience": "Vem ser uppgifterna?",
+      "risks": "Vad kan gå fel för dem det gäller?",
+      "measures": "Vad gör ni åt det?",
+      "measuresOptional": "Behövs inte",
+      "textHint": "Några meningar räcker. Skriv inga namn på medlemmar.",
+      "save": "Spara",
+      "changedAdvice": "Ändrar ni texten behöver rådet ges på nytt.",
+      "advice": "Rådet",
+      "giveAdvice": "Ditt råd",
+      "noAdvice": "Inget råd än. Ni kan vänta på det, eller bestämma ändå.",
+      "adviceKinds": {
+        "go_ahead": "Gör det",
+        "with_changes": "Gör det, men ändra något",
+        "advise_against": "Gör det inte"
+      },
+      "adviceText": "Berätta varför",
+      "adviceTextHint": "Behövs om du inte råder dem att göra det som det är.",
+      "sendAdvice": "Spara rådet",
+      "decide": "Bestäm",
+      "decision": "Beslutet",
+      "decisions": {
+        "on": "Ja, vi använder det",
+        "off": "Nej, vi använder det inte"
+      },
+      "decisionReason": "Varför?",
+      "decisionReasonHint": "Behövs om ni gör tvärt emot rådet.",
+      "decideOffHint": "Ett nej stänger inte av något av sig själv. Gör det där ni slog på det.",
+      "without": "Påslagen utan bedömning.",
+      "by": "{name}, {when}",
+      "unknown": "Någon som inte finns kvar",
+      "earlier": "Tidigare",
+      "none": "Ingen har skrivit något än.",
+      "toSettings": "Öppna inställningen",
+      "gate": {
+        "title": "Skriv en bedömning först",
+        "text": "Vi rekommenderar en kort bedömning innan ni gör det här. Ni kan också göra det nu och ange varför. Det sparas, och dataskyddskontakten får veta.",
+        "anyway": "Gör det ändå",
+        "reason": "Varför kan det inte vänta?",
+        "turnOn": "Visa sidan ändå",
+        "squads": {
+          "adults": "Visa vuxnas namn ändå",
+          "all": "Visa barns namn ändå"
+        }
+      }
+    },
+    "breaches": {
+      "title": "När något har gått fel",
+      "one": "En incident med personuppgifter",
+      "intro": "Har en lista hamnat fel, en telefon försvunnit eller någon sett något de inte skulle se? Skriv in det här. Är det en risk för någon ska {authority} få veta inom {hours} timmar.",
+      "record": "Skriv in vad som har hänt",
+      "recordButton": "Spara och börja",
+      "what": "Vad har hänt?",
+      "whatHint": "Skriv kort. Du kan fylla på senare. Skriv inga namn på dem det gäller.",
+      "knownAt": "När fick någon i föreningen veta det?",
+      "knownAtHint": "Tiden räknas härifrån.",
+      "open": "Pågår",
+      "closed": "Avslutade",
+      "emptyOpen": "Inget pågår",
+      "emptyClosed": "Inget är avslutat",
+      "due": "Anmäl senast {when}",
+      "late": "För sent",
+      "known": "Upptäckt {when}",
+      "fromOperatorBadge": "Från den som driver {product}",
+      "clock": "Anmäl till {authority} senast {when}, om det är en risk för någon.",
+      "clockLate": "Tiden att anmäla till {authority} gick ut {when}. Anmäl ändå, och skriv varför det blev sent.",
+      "operator": "Det här skrev den som driver {product}",
+      "operatorWhat": "Föreningen har ansvar för sina medlemmars uppgifter och bestämmer själv vad som behöver göras.",
+      "operatorAsk": "Har ni frågor, skriv till {email}.",
+      "facts": "1. Vad vet ni?",
+      "happenedAt": "När hände det?",
+      "dataKinds": "Vilka uppgifter gäller det?",
+      "peopleCount": "Ungefär hur många personer?",
+      "consequences": "Vad kan det leda till för dem?",
+      "measures": "Vad har ni gjort åt det?",
+      "save": "Spara",
+      "kinds": {
+        "names_contact": "Namn och kontaktuppgifter",
+        "identity_numbers": "Personnummer",
+        "health": "Hälsa eller allergier",
+        "children": "Uppgifter om barn",
+        "protected_identity": "Någon med skyddade uppgifter",
+        "finance": "Betalningar eller bankuppgifter",
+        "login": "Lösenord eller inloggning",
+        "pictures": "Bilder eller film",
+        "messages": "Meddelanden eller chattar",
+        "other": "Något annat"
+      },
+      "risk": "2. Hur stor är risken?",
+      "riskHelp": "Tänk på vem som har fått se uppgifterna och vad de kan göra med dem.",
+      "risks": {
+        "unknown": "Vet inte än",
+        "none": "Knappast någon risk",
+        "risk": "En risk",
+        "high": "En stor risk"
+      },
+      "riskHints": {
+        "unknown": "Ta reda på mer. Tiden går ändå.",
+        "none": "Myndigheten behöver inte få veta. Skriv varför.",
+        "risk": "Myndigheten ska få veta.",
+        "high": "Myndigheten ska få veta, och de som är drabbade."
+      },
+      "authority": "3. Berätta för {authority}",
+      "authorityWhat": "Ni skickar själva. {product} skickar inget. Hämta texten, kontrollera den och använd myndighetens formulär för anmälan på {site}.",
+      "authorityLetter": "Hämta text till myndigheten",
+      "people": "4. Berätta för dem det gäller",
+      "peopleWhat": "Är risken stor ska de drabbade få veta så snart som möjligt. Skriv enkelt vad som har hänt och vad de själva kan göra.",
+      "peopleLetter": "Hämta text till de drabbade",
+      "tellings": {
+        "undecided": "Inte bestämt",
+        "told": "Vi har berättat",
+        "not_needed": "Behövs inte"
+      },
+      "toldAt": "När?",
+      "tellReason": "Varför?",
+      "tellReasonHint": "Behövs om ni inte berättar, eller om det blev för sent.",
+      "tellSave": "Spara",
+      "told": "Berättat {when}",
+      "close": "Avsluta",
+      "closeWhat": "Uppgifterna sparas i {years} år efter att ni avslutat, så att ni kan visa vad ni gjorde.",
+      "missing": {
+        "risk": "Bestäm hur stor risken är.",
+        "authority": "Bestäm om myndigheten ska få veta.",
+        "people": "Bestäm om de drabbade ska få veta."
+      },
+      "missingTitle": "Det här återstår:",
+      "reopen": "Öppna igen",
+      "closedNote": "Avslutad {when}. Den tas bort efter {years} år."
+    },
     "ask": {
       "title": "Fråga om dina uppgifter",
       "one": "Din fråga om personuppgifter",

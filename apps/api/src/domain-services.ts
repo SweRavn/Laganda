@@ -59,6 +59,8 @@ import {
   ErasureService,
   LeavingService,
   type OutstandingObligationsProvider,
+  PrivacyAssessmentsService,
+  PrivacyBreachesService,
   PrivacyCasesService,
 } from "./modules/privacy/index.ts";
 import { ProgrammesService } from "./modules/programmes/index.ts";
@@ -153,6 +155,8 @@ export interface CoreServices {
   clubPrivacy: ClubPrivacyService;
   /** Questions about personal data (P3.31). */
   privacyCases: PrivacyCasesService;
+  privacyAssessments: PrivacyAssessmentsService;
+  privacyBreaches: PrivacyBreachesService;
   publicPages: PublicPagesService;
   publicSite: PublicSiteSettingsService;
   clubLooks: ClubLooksService;
@@ -299,6 +303,7 @@ export function createCoreServices(
     payments,
   });
   dutyBuyouts.registerWithPayments();
+  const privacyAssessments = new PrivacyAssessmentsService(db, { clubs });
   return {
     checks,
     encryption,
@@ -325,6 +330,7 @@ export function createCoreServices(
       clubs,
       roles: clubRoles,
       looks: clubLooks,
+      assessments: privacyAssessments,
     }),
     clubLooks,
     payouts: new PayoutsService(db, {
@@ -384,6 +390,8 @@ export function createCoreServices(
       encryption,
       tokenKey: options.tokenKey,
     }),
+    privacyAssessments,
+    privacyBreaches: new PrivacyBreachesService(db, { clubs, encryption }),
     governing,
     meetings,
     accounting,

@@ -12,6 +12,8 @@ import {
   type ClosePrivacyCaseInput,
   ClosePrivacyCaseSchema,
   ClubParamsSchema,
+  type ExtendPrivacyCaseInput,
+  ExtendPrivacyCaseSchema,
   type MyPrivacyCase,
   type MyPrivacyCasePage,
   MyPrivacyCasePageSchema,
@@ -191,6 +193,7 @@ export class PrivacyCasesController {
       subject: people.get(children[i] ?? "") ?? null,
       askedAt: r.askedAt.toISOString(),
       dueAt: r.dueAt.toISOString(),
+      extended: r.extended,
       openedAt: r.openedAt?.toISOString() ?? null,
       closedAt: r.closedAt?.toISOString() ?? null,
     }));
@@ -321,6 +324,7 @@ export class PrivacyCasesController {
       // Not for a contact: the number would tell of a case about themselves.
       clubLate: manages && !o.viewerIsContact ? o.clubLate : null,
       authority: o.authority,
+      breachHours: o.breachHours,
       publicForm: o.publicSlug ? `/c/${o.publicSlug}/privacy/ask` : null,
     };
   }
@@ -412,6 +416,9 @@ export class PrivacyCasesController {
       askedByChild: row.opened && row.askedByChild,
       guardianMayAct: row.opened ? row.guardianMayAct : null,
       canSendToManagers: row.canSendToManagers,
+      extended: row.extended,
+      // Offered to whoever has read it.
+      canExtendMonths: row.opened ? row.canExtendMonths : 0,
     };
   }
 
@@ -473,6 +480,26 @@ export class PrivacyCasesController {
     @Body() body: AnswerPrivacyCaseInput,
   ) {
     await this.cases.answer(tenantContext(authz, params.clubId), params.caseId, body);
+    return {};
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/privacy/cases/:caseId/extend",
+    summary: "Move the last day of a difficult question, once, with a reason the asker gets",
+    tags: TAGS,
+    access: HANDLE,
+    request: { params: PrivacyCaseParamsSchema, body: ExtendPrivacyCaseSchema },
+    response: EmptySchema,
+    status: 200,
+    clubAccess,
+  })
+  async extend(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: PrivacyCaseParams,
+    @Body() body: ExtendPrivacyCaseInput,
+  ) {
+    await this.cases.extend(tenantContext(authz, params.clubId), params.caseId, body);
     return {};
   }
 

@@ -121,6 +121,8 @@ export const MyPrivacyCaseSchema = z
     subject: PersonSummarySchema.nullable(),
     askedAt: time,
     dueAt: time,
+    /** The club moved the last day, once; the reason is in the conversation. */
+    extended: z.boolean(),
     /** When somebody at the club first opened it. */
     openedAt: time.nullable(),
     closedAt: time.nullable(),
@@ -207,6 +209,10 @@ export const PrivacyCaseDetailSchema = PrivacyCaseSchema.extend({
   guardianMayAct: z.boolean().nullable(),
   /** It can be passed to the club managers (it turned out to be about the contact). */
   canSendToManagers: z.boolean(),
+  /** The last day has been moved. */
+  extended: z.boolean(),
+  /** Months it can still be moved by (GDPR art. 12.3); 0: not, or not any more. */
+  canExtendMonths: z.number().int(),
 }).openapi("PrivacyCaseDetail");
 export type PrivacyCaseDetail = z.infer<typeof PrivacyCaseDetailSchema>;
 
@@ -221,6 +227,13 @@ export const AnswerPrivacyCaseSchema = z
   .strict()
   .openapi("AnswerPrivacyCase");
 export type AnswerPrivacyCaseInput = z.input<typeof AnswerPrivacyCaseSchema>;
+
+/** More time for a difficult question, once; the reason goes to whoever asked. */
+export const ExtendPrivacyCaseSchema = z
+  .object({ months: z.number().int().min(1).max(2), reason: text })
+  .strict()
+  .openapi("ExtendPrivacyCase");
+export type ExtendPrivacyCaseInput = z.input<typeof ExtendPrivacyCaseSchema>;
 
 export const ClosePrivacyCaseSchema = z
   .object({ outcome: z.enum(PRIVACY_CASE_OUTCOMES) })
@@ -261,6 +274,8 @@ export const PrivacyOverviewSchema = z
     /** For the club managers: how many in the whole club are late; null for others. */
     clubLate: z.number().int().nullable(),
     authority: PrivacyAuthoritySchema,
+    /** Hours the club has to tell the authority about a personal data breach. */
+    breachHours: z.number().int(),
     /** The public form's path while the club's page is open to everyone; null otherwise. */
     publicForm: z.string().nullable(),
   })

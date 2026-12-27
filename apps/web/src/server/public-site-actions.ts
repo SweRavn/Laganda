@@ -5,6 +5,7 @@
 // are saved with one tap (ADR 0055); the API checks the values.
 
 import {
+  ASSESSMENT_REASON_MAX,
   isUuid,
   PUBLIC_CLUB_ITEMS,
   PUBLIC_GROUP_ITEMS,
@@ -29,6 +30,12 @@ const clubPage = (form: FormData) =>
   safeReturnTo(text(form, "back"), `/clubs/${text(form, "clubId")}/public-site`);
 const groupPage = (form: FormData) =>
   safeReturnTo(text(form, "back"), `/groups/${text(form, "groupId")}/public-page`);
+
+/** On without a decided assessment (P3.31): the reason, when one was written. */
+const withoutAssessment = (form: FormData) => {
+  const reason = text(form, "withoutAssessment").slice(0, ASSESSMENT_REASON_MAX);
+  return reason ? { withoutAssessment: { reason } } : {};
+};
 
 const patchSite = (form: FormData, body: Record<string, unknown> | null): ApiCall | null => {
   const clubId = id(form, "clubId");
@@ -87,12 +94,13 @@ export const PUBLIC_SITE_ACTIONS: Record<string, FormAction> = {
   "public-site-turn": {
     call: (form) => {
       const clubId = id(form, "clubId");
-      return clubId
-        ? {
-            path: `/api/v1/clubs/${clubId}/public-site/${text(form, "on") === "true" ? "on" : "off"}`,
-            method: "POST",
-          }
-        : null;
+      if (!clubId) return null;
+      const on = text(form, "on") === "true";
+      return {
+        path: `/api/v1/clubs/${clubId}/public-site/${on ? "on" : "off"}`,
+        method: "POST",
+        ...(on ? { body: withoutAssessment(form) } : {}),
+      };
     },
     done: clubPage,
   },
@@ -119,7 +127,7 @@ export const PUBLIC_SITE_ACTIONS: Record<string, FormAction> = {
     done: clubPage,
   },
   "public-site-squads": {
-    call: (form) => patchSite(form, { squads: text(form, "squads") }),
+    call: (form) => patchSite(form, { squads: text(form, "squads"), ...withoutAssessment(form) }),
     done: clubPage,
   },
   "public-site-indexed": {

@@ -1172,6 +1172,29 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("privacy_case.follow", "privacy_case", ({ actor, resource }) =>
     canFollowPrivacyCase(actor, resource),
   ),
+  // Assessments (part B) are about functions, not about people: no second
+  // factor. Whoever turns such a function on writes; each at the club itself.
+  definePolicy(
+    "club.privacy.assessments.write",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.public_pages.manage", resource.clubId) ||
+        actor.holds("club.privacy.assessments.advise", resource.clubId) ||
+        actor.holds("club.privacy.assessments.decide", resource.clubId)),
+  ),
+  definePolicy(
+    "club.privacy.assessments.advise",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.privacy.assessments.advise", resource.clubId),
+  ),
+  definePolicy(
+    "club.privacy.assessments.decide",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.privacy.assessments.decide", resource.clubId),
+  ),
   // The file archive (P2.2): the lists show what the audiences let the
   // caller read; managing as canManageDocuments.
   definePolicy("club.documents.read", "club", ({ actor, resource }) =>

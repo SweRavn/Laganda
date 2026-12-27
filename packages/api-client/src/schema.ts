@@ -7557,6 +7557,218 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/privacy/assessments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The functions that ask for an assessment: what is on, assessed or asked for
+     * @description Requires permission `club.privacy.assessments.write` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PrivacyAssessments_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/assessments/{function}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A function's assessments with advice and decisions, the latest first
+     * @description Requires permission `club.privacy.assessments.write` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PrivacyAssessments_page"];
+    /**
+     * Write an assessment, or change the one that waits for a decision
+     * @description Requires permission `club.privacy.assessments.write` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["PrivacyAssessments_write"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/assessments/{function}/advice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The data protection contact's advice on the assessment that waits
+     * @description Requires permission `club.privacy.assessments.advise` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyAssessments_advise"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/assessments/{function}/decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Decide on the assessment that waits; against the advice with a reason
+     * @description Requires permission `club.privacy.assessments.decide` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyAssessments_decide"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/breaches": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's personal data breaches, open or closed, the latest first
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PrivacyBreaches_list"];
+    put?: never;
+    /**
+     * Record a personal data breach; the 72 hours run from when the club got to know
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyBreaches_record"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/breaches/{breachId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A personal data breach: what happened, whom to tell and what is left to decide
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PrivacyBreaches_detail"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Fill in the facts of a breach and assess its risk
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["PrivacyBreaches_update"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/breaches/{breachId}/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Close a breach when the risk and whom to tell are decided
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyBreaches_close"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/breaches/{breachId}/letters/{letter}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The text for the authority, or for the people affected, to send oneself
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PrivacyBreaches_letter"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/breaches/{breachId}/reopen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Open a closed breach again
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyBreaches_reopen"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/breaches/{breachId}/tell": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Note that the authority or the people were told, or why they need not be
+     * @description Requires permission `club.privacy.cases.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyBreaches_tell"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/privacy/cases": {
     parameters: {
       query?: never;
@@ -7611,6 +7823,26 @@ export interface paths {
      * @description Requires permission `privacy_case.handle` on the privacy_case. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["PrivacyCases_close"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/privacy/cases/{caseId}/extend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move the last day of a difficult question, once, with a reason the asker gets
+     * @description Requires permission `privacy_case.handle` on the privacy_case. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PrivacyCases_extend"];
     delete?: never;
     options?: never;
     head?: never;
@@ -23326,6 +23558,216 @@ export interface components {
         decision: components["schemas"]["SettingDecisionRef"];
       }[];
     };
+    PrivacyAssessmentList: {
+      items: components["schemas"]["PrivacyAssessmentStatus"][];
+    };
+    PrivacyAssessmentStatus: {
+      /** @enum {string} */
+      function: "public_page" | "public_squads" | "public_squads_children";
+      on: boolean;
+      cleared: boolean;
+      asked: boolean;
+      waiting: boolean;
+    };
+    PrivacyAssessmentPage: {
+      /** @enum {string} */
+      function: "public_page" | "public_squads" | "public_squads_children";
+      on: boolean;
+      cleared: boolean;
+      asked: boolean;
+      waiting: boolean;
+      items: components["schemas"]["PrivacyAssessment"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+      hasAdviser: boolean;
+      mayAdvise: boolean;
+      mayDecide: boolean;
+    };
+    PrivacyAssessment: {
+      /** Format: uuid */
+      id: string;
+      version: number;
+      /** @enum {string} */
+      state: "asked" | "waiting" | "decided";
+      written: {
+        purpose: string;
+        audience: string;
+        risks: string;
+        measures: string | null;
+        by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        /** Format: date-time */
+        at: string;
+      } | null;
+      advice: {
+        /** @enum {string} */
+        advice: "go_ahead" | "with_changes" | "advise_against";
+        text: string | null;
+        by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        /** Format: date-time */
+        at: string;
+      } | null;
+      decision: {
+        /** @enum {string} */
+        decision: "on" | "off";
+        reason: string | null;
+        by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        /** Format: date-time */
+        at: string;
+      } | null;
+    };
+    WriteAssessment: {
+      purpose: string;
+      audience: string;
+      risks: string;
+      /** @default null */
+      measures: string | null;
+    };
+    AdviseAssessment: {
+      /** @enum {string} */
+      advice: "go_ahead" | "with_changes" | "advise_against";
+      /** @default null */
+      text: string | null;
+      /** Format: date-time */
+      writtenAt: string;
+    };
+    DecideAssessment: {
+      /** @enum {string} */
+      decision: "on" | "off";
+      /** @default null */
+      reason: string | null;
+      /** Format: date-time */
+      writtenAt: string;
+    };
+    PrivacyBreachPage: {
+      items: components["schemas"]["PrivacyBreachSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    PrivacyBreachSummary: {
+      /** Format: uuid */
+      id: string;
+      reference: string;
+      /** @enum {string} */
+      source: "club" | "operator";
+      /** @enum {string} */
+      state: "open" | "closed";
+      /** @enum {string} */
+      risk: "unknown" | "none" | "risk" | "high";
+      /** @enum {string} */
+      authority: "undecided" | "told" | "not_needed";
+      /** @enum {string} */
+      people: "undecided" | "told" | "not_needed";
+      /** Format: date-time */
+      knownAt: string;
+      /** Format: date-time */
+      dueAt: string;
+      late: boolean;
+      /** Format: date-time */
+      closedAt: string | null;
+    };
+    PrivacyBreachCreated: {
+      /** Format: uuid */
+      id: string;
+    };
+    RecordPrivacyBreach: {
+      what: string;
+      /** Format: date-time */
+      knownAt: string;
+    };
+    PrivacyBreach: {
+      /** Format: uuid */
+      id: string;
+      reference: string;
+      /** @enum {string} */
+      source: "club" | "operator";
+      /** @enum {string} */
+      state: "open" | "closed";
+      /** @enum {string} */
+      risk: "unknown" | "none" | "risk" | "high";
+      /** @enum {string} */
+      authority: "undecided" | "told" | "not_needed";
+      /** @enum {string} */
+      people: "undecided" | "told" | "not_needed";
+      /** Format: date-time */
+      knownAt: string;
+      /** Format: date-time */
+      dueAt: string;
+      late: boolean;
+      /** Format: date-time */
+      closedAt: string | null;
+      what: string | null;
+      /** Format: date-time */
+      happenedAt: string | null;
+      dataKinds: (
+        | "names_contact"
+        | "identity_numbers"
+        | "health"
+        | "children"
+        | "protected_identity"
+        | "finance"
+        | "login"
+        | "pictures"
+        | "messages"
+        | "other"
+      )[];
+      peopleCount: number | null;
+      consequences: string | null;
+      measures: string | null;
+      /** Format: date-time */
+      authorityAt: string | null;
+      authorityReason: string | null;
+      /** Format: date-time */
+      peopleAt: string | null;
+      peopleReason: string | null;
+      fromOperator: {
+        title: string;
+        body: string;
+      } | null;
+      authorityContact: components["schemas"]["PrivacyAuthority"] & {
+        hours: number;
+      };
+      missing: ("risk" | "authority" | "people")[];
+    };
+    PrivacyAuthority: {
+      name: string;
+      url: string;
+      address: string;
+      answerMonths: number;
+    };
+    UpdatePrivacyBreach: {
+      what?: string;
+      /** Format: date-time */
+      happenedAt?: string | null;
+      /** Format: date-time */
+      knownAt?: string;
+      dataKinds?: (
+        | "names_contact"
+        | "identity_numbers"
+        | "health"
+        | "children"
+        | "protected_identity"
+        | "finance"
+        | "login"
+        | "pictures"
+        | "messages"
+        | "other"
+      )[];
+      peopleCount?: number | null;
+      consequences?: string | null;
+      measures?: string | null;
+      /** @enum {string} */
+      risk?: "unknown" | "none" | "risk" | "high";
+    };
+    TellPrivacyBreach: {
+      /** @enum {string} */
+      who: "authority" | "people";
+      /** @enum {string} */
+      status: "undecided" | "told" | "not_needed";
+      /** Format: date-time */
+      at?: string;
+      /** @default null */
+      reason: string | null;
+    };
     PrivacyCasePage: {
       items: components["schemas"]["PrivacyCase"][];
       /** Format: uuid */
@@ -23364,10 +23806,16 @@ export interface components {
       askedByChild: boolean;
       guardianMayAct: boolean | null;
       canSendToManagers: boolean;
+      extended: boolean;
+      canExtendMonths: number;
     };
     ClosePrivacyCase: {
       /** @enum {string} */
       outcome: "done" | "partly" | "refused" | "withdrawn";
+    };
+    ExtendPrivacyCase: {
+      months: number;
+      reason: string;
     };
     PrivacyMessagePage: {
       items: components["schemas"]["PrivacyMessage"][];
@@ -23417,6 +23865,7 @@ export interface components {
       askedAt: string;
       /** Format: date-time */
       dueAt: string;
+      extended: boolean;
       /** Format: date-time */
       openedAt: string | null;
       /** Format: date-time */
@@ -23441,18 +23890,13 @@ export interface components {
       late: number;
       clubLate: number | null;
       authority: components["schemas"]["PrivacyAuthority"];
+      breachHours: number;
       publicForm: string | null;
     };
     PrivacyContact: {
       person: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       officer: boolean;
       conflicts: ("manager" | "chair" | "treasurer")[];
-    };
-    PrivacyAuthority: {
-      name: string;
-      url: string;
-      address: string;
-      answerMonths: number;
     };
     ProfileViewLogging: {
       /** @enum {string} */
@@ -24182,6 +24626,10 @@ export interface components {
       /** @enum {string} */
       postApproval?: "team" | "club";
       childrenMonths?: number;
+      withoutAssessment?: components["schemas"]["WithoutAssessment"];
+    };
+    WithoutAssessment: {
+      reason: string;
     };
     PublicLogoUpload: {
       /** Format: uuid */
@@ -24197,6 +24645,10 @@ export interface components {
       /** @enum {string} */
       contentType: "image/jpeg" | "image/png" | "image/webp";
       size: number;
+    };
+    /** @default {} */
+    TurnOnPublicSite: {
+      withoutAssessment?: components["schemas"]["WithoutAssessment"];
     };
     PublicSite: {
       name: string;
@@ -26725,6 +27177,9 @@ export interface components {
           | "club.privacy.cases.ask"
           | "privacy_case.handle"
           | "privacy_case.follow"
+          | "club.privacy.assessments.write"
+          | "club.privacy.assessments.advise"
+          | "club.privacy.assessments.decide"
           | "ops.overview.read"
           | "ops.clubs.read"
           | "ops.clubs.manage"
@@ -27419,6 +27874,7 @@ export interface components {
       needsConfirmation: boolean;
       /** Format: date-time */
       confirmedAt: string | null;
+      breachClubs: string[];
     };
     UpdatePreferences: {
       /** @enum {string|null} */
@@ -28528,7 +28984,24 @@ export interface components {
           body: string;
         };
       };
+      breach?: components["schemas"]["PlatformMessageBreach"];
     };
+    PlatformMessageBreach: {
+      dataKinds: (
+        | "names_contact"
+        | "identity_numbers"
+        | "health"
+        | "children"
+        | "protected_identity"
+        | "finance"
+        | "login"
+        | "pictures"
+        | "messages"
+        | "other"
+      )[];
+      /** Format: date-time */
+      happenedAt: string | null;
+    } | null;
     PlatformMessage: {
       /** Format: uuid */
       id: string;
@@ -28564,6 +29037,7 @@ export interface components {
           body: string;
         };
       };
+      breach: components["schemas"]["PlatformMessageBreach"];
       counted: {
         clubs: number;
         people: number;
@@ -65986,6 +66460,1038 @@ export interface operations {
       };
     };
   };
+  PrivacyAssessments_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyAssessmentList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyAssessments_page: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        function: "public_page" | "public_squads" | "public_squads_children";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyAssessmentPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyAssessments_write: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        function: "public_page" | "public_squads" | "public_squads_children";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WriteAssessment"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyAssessments_advise: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        function: "public_page" | "public_squads" | "public_squads_children";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdviseAssessment"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyAssessments_decide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        function: "public_page" | "public_squads" | "public_squads_children";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DecideAssessment"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_list: {
+    parameters: {
+      query?: {
+        state?: "open" | "closed";
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyBreachPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_record: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordPrivacyBreach"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyBreachCreated"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_detail: {
+    parameters: {
+      query?: {
+        locale?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        breachId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrivacyBreach"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        breachId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePrivacyBreach"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_close: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        breachId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_letter: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        breachId: string;
+        letter: "authority" | "people";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/plain": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_reopen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        breachId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyBreaches_tell: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        breachId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TellPrivacyBreach"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   PrivacyCases_list: {
     parameters: {
       query?: {
@@ -66161,6 +67667,87 @@ export interface operations {
     responses: {
       /** @description Success */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PrivacyCases_extend: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        caseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExtendPrivacyCase"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
         headers: {
           [name: string]: unknown;
         };
@@ -69314,7 +70901,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["TurnOnPublicSite"];
+      };
+    };
     responses: {
       /** @description Success */
       200: {
@@ -99028,7 +100619,7 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody: {
+    requestBody?: {
       content: {
         "application/json": components["schemas"]["SubmitPost"];
       };

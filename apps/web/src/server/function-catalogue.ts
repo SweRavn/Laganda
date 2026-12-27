@@ -313,6 +313,18 @@ export const FUNCTIONS = {
     href: "/clubs/[clubId]/data-protection",
     any: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
   },
+  clubDataProtectionAssessments: {
+    href: "/clubs/[clubId]/data-protection/assessments",
+    any: [
+      "club.public_pages.manage",
+      "club.privacy.assessments.advise",
+      "club.privacy.assessments.decide",
+    ],
+  },
+  clubDataProtectionBreaches: {
+    href: "/clubs/[clubId]/data-protection/breaches",
+    any: ["club.privacy.cases.manage"],
+  },
   clubAudit: { href: "/clubs/[clubId]/audit", any: ["club.audit.read"] },
   clubHistory: { href: "/clubs/[clubId]/history", any: ["club.history.read"] },
   clubProtected: { href: "/clubs/[clubId]/protected", any: ["club.profile_views.read"] },
@@ -540,6 +552,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/roles/[roleId]": "one role",
   "/clubs/[clubId]/safeguarding/[reportId]": "one case",
   "/clubs/[clubId]/data-protection/[caseId]": "one question",
+  "/clubs/[clubId]/data-protection/assessments/[function]": "the assessments of one function",
+  "/clubs/[clubId]/data-protection/breaches/[breachId]": "one incident",
   "/me/privacy/questions/[clubId]/[caseId]": "one question of one's own",
   "/clubs/[clubId]/training/[itemId]": "one exercise",
   "/clubs/[clubId]/training/[itemId]/edit": "one exercise",

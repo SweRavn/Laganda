@@ -16,6 +16,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { ASSESSMENT_PERMISSIONS } from "../../../../../components/administration.ts";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { HelpButton } from "../../../../../components/help-button.tsx";
 import { HistoryError } from "../../../../../components/history-list.tsx";
@@ -69,6 +70,16 @@ export default async function DataProtectionPage({ params, searchParams }: Props
       t(p.kind === "outsider" ? "dataProtection.outsider" : "dataProtection.aMember")
     );
   const links = [
+    {
+      href: `${base}/breaches`,
+      label: t("dataProtection.links.breaches"),
+      show: permissions.includes("club.privacy.cases.manage"),
+    },
+    {
+      href: `${base}/assessments`,
+      label: t("dataProtection.links.assessments"),
+      show: ASSESSMENT_PERMISSIONS.some((p) => permissions.includes(p)),
+    },
     { href: `/clubs/${club.id}/privacy`, label: t("dataProtection.links.consents"), show: true },
     {
       href: `/clubs/${club.id}/privacy#rules`,

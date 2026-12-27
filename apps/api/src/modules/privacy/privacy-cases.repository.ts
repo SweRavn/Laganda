@@ -24,6 +24,8 @@ export interface CaseRow {
   askedAt: Date;
   dueAt: Date;
   closedAt: Date | null;
+  /** The last day was moved, once. */
+  extended: boolean;
 }
 
 /** A case as somebody at the club lists it. */
@@ -63,6 +65,7 @@ interface RawCase extends Record<string, unknown> {
   asked_at: string | Date;
   due_at: string | Date;
   closed_at: string | Date | null;
+  extended: boolean;
 }
 
 const caseOf = (r: RawCase): CaseRow => ({
@@ -80,11 +83,12 @@ const caseOf = (r: RawCase): CaseRow => ({
   askedAt: new Date(r.asked_at),
   dueAt: new Date(r.due_at),
   closedAt: r.closed_at ? new Date(r.closed_at) : null,
+  extended: r.extended,
 });
 
 const COLUMNS = sql`c.id, c.club_id, c.kind, c.asker_kind, c.asked_by_person_id,
   c.subject_person_id, c.address_sealed, c.locale, c.handled_by, c.state, c.outcome,
-  c.asked_at, c.due_at, c.closed_at`;
+  c.asked_at, c.due_at, c.closed_at, c.extended_at IS NOT NULL AS extended`;
 
 const handlers = (handledBy: SQL) => sql`app.privacy_case_handlers(${handledBy},
   c.asked_by_person_id, c.subject_person_id, d.contacts, d.managers, d.chairs)`;
@@ -428,7 +432,16 @@ export async function askAgain(tx: Tx, caseId: string, due: Due): Promise<void> 
   await tx.execute(sql`
     UPDATE public.privacy_cases SET state = 'waiting', outcome = NULL, closed_at = NULL,
       answered_at = NULL, asked_at = now(), due_at = ${dueAt(due)}, reminded_at = NULL,
-      late_told_at = NULL
+      late_told_at = NULL, extended_at = NULL
+    WHERE id = ${caseId}::uuid`);
+}
+
+/** The last day moves by calendar months in the club's time zone; the reminder comes again. */
+export async function extend(tx: Tx, caseId: string, by: Due): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.privacy_cases SET extended_at = now(), reminded_at = NULL,
+      due_at = (due_at AT TIME ZONE ${by.timeZone}::text + make_interval(months => ${by.months}::int))
+        AT TIME ZONE ${by.timeZone}::text
     WHERE id = ${caseId}::uuid`);
 }
 

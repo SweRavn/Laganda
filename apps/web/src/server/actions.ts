@@ -91,6 +91,7 @@ import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
+import { DATA_PROTECTION_ACTIONS } from "./data-protection-actions.ts";
 import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 
 const text = (form: FormData, name: string): string => {
@@ -4562,6 +4563,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...CALENDAR_ACTIONS,
   ...PROTECTION_ACTIONS,
   ...PRIVACY_ACTIONS,
+  ...DATA_PROTECTION_ACTIONS,
   ...NOTIFICATION_ACTIONS,
   ...CLUB_ACTIONS,
   ...GROUP_ACTIONS,

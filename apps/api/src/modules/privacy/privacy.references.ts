@@ -15,4 +15,8 @@ export const PRIVACY_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.privacy_cases", column: "asked_by_person_id", clubScoped: true },
   { table: "public.privacy_cases", column: "subject_person_id", clubScoped: true },
   { table: "public.privacy_case_messages", column: "author_person_id", clubScoped: true },
+  { table: "public.privacy_assessments", column: "written_by_person_id", clubScoped: true },
+  { table: "public.privacy_assessments", column: "advised_by_person_id", clubScoped: true },
+  { table: "public.privacy_assessments", column: "decided_by_person_id", clubScoped: true },
+  { table: "public.privacy_breaches", column: "recorded_by_person_id", clubScoped: true },
 ];

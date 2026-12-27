@@ -555,6 +555,11 @@ describe("tenant isolation of club-owned tables", () => {
                    RETURNING id)
         INSERT INTO privacy_case_messages (club_id, case_id, from_club, author_person_id, body_sealed)
         SELECT ${a.id}, id, false, ${member.id}, 'x' FROM c`);
+      await tx.execute(sql`
+        WITH pa AS (INSERT INTO privacy_assessments (club_id, function_key, version, state)
+                    VALUES (${a.id}, 'public_page', 1, 'asked'))
+        INSERT INTO privacy_breaches (club_id, source, known_at, due_at, recorded_by_person_id)
+        VALUES (${a.id}, 'club', now(), now() + interval '72 hours', ${member.id})`);
       // The training library (P3.13): an exercise with a drawing, in a session.
       await tx.execute(sql`
         WITH ids AS (SELECT uuidv7() AS e, uuidv7() AS ev, uuidv7() AS s, uuidv7() AS sv),

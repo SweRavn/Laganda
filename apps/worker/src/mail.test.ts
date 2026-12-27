@@ -19,6 +19,7 @@ const VALUES = {
   text: "We have corrected it.",
   reference: "A815B320",
   hasForm: "yes",
+  dueAt: "5 April 2027",
 };
 
 const KEYS = [
@@ -37,6 +38,8 @@ const KEYS = [
   "clubCreation.rejectedBody",
   "privacyAnswer.subject",
   "privacyAnswer.body",
+  "privacyExtended.subject",
+  "privacyExtended.body",
 ];
 
 describe("email templates", () => {

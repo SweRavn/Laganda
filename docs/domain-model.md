@@ -986,6 +986,30 @@ person at the club who has opened the case.
 - **The daily job** `privacy:cases` reminds a week before the last day, tells
   the managers too when it has passed (and weekly after), closes answered
   cases after 90 quiet days and deletes closed ones after 24 months.
+- **More time** (GDPR article 12.3): `extended_at` says that the last day has
+  been moved, once, by at most two months. The reason is a message in the
+  conversation. A new question in the same case starts a new month.
+
+### Assessments (P3.31 part B, ADR 0091)
+`privacy_assessments`: one row per version of a function's assessment
+(`function_key`, from the registry `ASSESSED_FUNCTIONS`): the text (purpose,
+audience, risks, measures), the advice and the decision with its reason, each
+with who and when. `state`: `asked` (the club had it on already), `waiting`,
+`decided`; at most one per function is not decided. A decided row without a
+text is a function that was turned on without an assessment. A function is
+*cleared* when the latest decision is yes to a written assessment. Whether it
+is on is read from the club, never kept here. A module with such a function
+calls `privacyAssessments.turnOnInTx` in the transaction that turns it on.
+
+### Personal data breaches (P3.31 parts C and D, ADR 0091)
+`privacy_breaches`: `source` (`club`, or `operator` for one the operators told
+about, with their texts), `known_at` and `due_at` (the country pack's
+`dataProtection.breach.hours` later), kinds of data, how many people, `risk`,
+and what was decided about the authority and the people. What people write is
+sealed with the club's key (`details_sealed`). The hourly job
+`privacy:follow_up` reminds, asks clubs to write their assessments, and
+deletes breaches five years after they are closed and assessments five years
+after a newer decision.
 
 ### Leaving a club (P1.8a)
 A member leaves themselves (`POST /me/clubs/:clubId/leave`); a minor's full

@@ -39,6 +39,8 @@ export const SERVER_FEATURES = [
   "people.name",
   /** P3.11: posts on the clubs' public pages, and "Här syns du" (`/me/public-appearances`). */
   "public.posts",
+  /** P3.31: questions to the club about one's personal data, and their answers. */
+  "privacy.questions",
 ] as const;
 
 /** Dotted numeric version, e.g. "1.4.0". */
