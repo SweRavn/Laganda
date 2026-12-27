@@ -4898,8 +4898,10 @@ async function addCollection(): Promise<void> {
 }
 
 /** A date `offset` days from today (UTC, as the cases' dates). */
+/** One "today" for the whole run: it takes many minutes and may pass midnight. */
+const RUN_STARTED = Date.now();
 const budgetDay = (offset: number) =>
-  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  new Date(RUN_STARTED + offset * 86_400_000).toISOString().slice(0, 10);
 
 /** A request as a persona, not measured. */
 async function asPersona<T>(
@@ -5050,10 +5052,10 @@ async function addCashDesk(): Promise<void> {
                 WHERE id = $1 RETURNING id, club_id, next_entry_number - 20 AS first)
      INSERT INTO cash_desk_entries (club_id, desk_id, number, entry_date, kind, amount_minor,
        currency, text, receipt_status)
-     SELECT d.club_id, d.id, d.first + n - 1, current_date - n, 'deposit', 100, 'SEK', 'Kiosk',
+     SELECT d.club_id, d.id, d.first + n - 1, $2::date - n, 'deposit', 100, 'SEK', 'Kiosk',
        'not_needed'
      FROM d CROSS JOIN generate_series(1, 20) n`,
-    [cashDesk.id],
+    [cashDesk.id, budgetDay(0)],
   );
   const { rows } = await t.query<{ id: string }>(
     "admin",
@@ -5444,7 +5446,7 @@ async function addBookings(from: number, to: number): Promise<void> {
     `BEGIN; SET LOCAL session_replication_role = replica;
      WITH times AS (
        SELECT uuidv7() AS request, uuidv7() AS booking,
-         date_trunc('day', now()) - d * interval '1 day' + h * interval '1 hour' AS at
+         timestamptz '${budgetDay(0)}T00:00:00Z' - d * interval '1 day' + h * interval '1 hour' AS at
        FROM generate_series(${from}, ${to}) d, generate_series(8, 13) h),
      r AS (
        INSERT INTO booking_requests (id, club_id, place_id, space_id, renter_kind, group_id,
