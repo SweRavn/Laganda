@@ -286,7 +286,64 @@ li:has(.rowlink)
 /* Shown on hover and focus, until Escape is pressed (dismiss-tooltips.tsx). */
 .tooltip-text {
   display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 50;
+  width: max-content;
+  max-width: 16rem;
+  margin-bottom: 0.25rem;
+  translate: -50% 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--ca-fg);
+  color: var(--ca-bg);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  pointer-events: none;
 }
 .tooltip:not([data-dismissed]):is(:hover, :focus-within) > .tooltip-text {
   display: block;
+}
+
+/* A person's initials (person-avatar.tsx); size and colour are the person's and the place's. */
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Protected identity (protected-badge.tsx): seen on paper and in colours of the reader's own too. */
+.crossed-camera {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--ca-protected-soft);
+  color: var(--ca-protected);
+  vertical-align: middle;
+}
+.crossed-camera::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8M9.5 10.5a3.5 3.5 0 0 0 4.9 4.9M3 3l18 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  print-color-adjust: exact;
+}
+@media (forced-colors: active) {
+  .crossed-camera::before {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
 }
