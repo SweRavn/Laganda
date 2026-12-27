@@ -12,7 +12,7 @@ import { RowLink } from "@laganda/ui/links";
 import { type RefObject, useEffect, useImperativeHandle, useMemo, useState } from "react";
 
 import { findFunctions, type FunctionIndex, respelled } from "./match.ts";
-import { LIST_ID, type SearchTexts } from "./texts.ts";
+import { LIST_ID, type ListTexts, type SearchTexts } from "./texts.ts";
 
 export interface PanelHandle {
   move: (by: 1 | -1) => void;
@@ -46,12 +46,14 @@ function list<T>(url: string): Promise<T> {
 }
 
 export function SearchPanel({ query, clubId, locale, texts, handle, onActive }: PanelProps) {
-  const [index, setIndex] = useState<FunctionIndex | null>(null);
+  const [index, setIndex] = useState<(FunctionIndex & { texts: ListTexts }) | null>(null);
   const [help, setHelp] = useState<HelpIndex | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let here = true;
-    list<FunctionIndex>(`/search/functions${clubId ? `?club=${clubId}` : ""}`).then(
+    list<FunctionIndex & { texts: ListTexts }>(
+      `/search/functions${clubId ? `?club=${clubId}` : ""}`,
+    ).then(
       (got) => here && setIndex(got),
       () => here && setFailed(true),
     );
@@ -114,7 +116,7 @@ export function SearchPanel({ query, clubId, locale, texts, handle, onActive }: 
         ? texts.count[count === 1 ? 1 : 2].replace("#", String(count))
         : failed
           ? texts.failed
-          : texts.none;
+          : index?.texts.none;
   const group = (title: string, id: string, found: typeof options.all) =>
     found.length === 0 ? null : (
       <div role="group" aria-labelledby={id}>
@@ -144,19 +146,19 @@ export function SearchPanel({ query, clubId, locale, texts, handle, onActive }: 
       data-testid="function-search-panel"
     >
       <div id={LIST_ID} role="listbox" aria-label={texts.label}>
-        {group(texts.functions, "fs-functions", options.functions)}
+        {group(index?.texts.functions ?? "", "fs-functions", options.functions)}
         {group(texts.help, "fs-help", options.pages)}
       </div>
       <p role="status" className={count > 0 ? "sr-only" : "px-3 py-2 text-sm text-muted"}>
         {status}
       </p>
-      {status === texts.none ? (
+      {index && count === 0 ? (
         <ul className="px-3" data-testid="function-search-ways-on">
           <li>
-            <RowLink href={`/search${clubId ? `?club=${clubId}` : ""}`}>{texts.all}</RowLink>
+            <RowLink href={`/search${clubId ? `?club=${clubId}` : ""}`}>{index.texts.all}</RowLink>
           </li>
           <li>
-            <RowLink href={helpHome(locale as Locale)}>{texts.openHelp}</RowLink>
+            <RowLink href={helpHome(locale as Locale)}>{index.texts.openHelp}</RowLink>
           </li>
         </ul>
       ) : null}

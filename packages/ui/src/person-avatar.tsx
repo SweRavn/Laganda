@@ -76,7 +76,7 @@ export function PersonAvatar<P extends PersonSummary>({
   return (
     <span
       aria-hidden="true"
-      className={`${className} ${AVATAR_BACKGROUND_CLASSES[avatar.background]} inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none text-white`}
+      className={`${className} ${AVATAR_BACKGROUND_CLASSES[avatar.background]} avatar`}
       data-avatar="generated"
     >
       {avatar.initials}

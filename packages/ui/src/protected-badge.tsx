@@ -4,7 +4,8 @@
 // The tooltip shows on hover and keyboard focus and closes with Escape
 // (WCAG 1.4.13; DismissTooltips, once per page); screen readers get the same
 // text as the button's name. Deliberately without a positioning library or
-// code of its own in the browser: it is on every roster.
+// code of its own in the browser: it is on every roster. What it looks like is
+// in links.css, so that no row carries the drawing (docs/performance.md).
 
 import { useId } from "react";
 
@@ -22,32 +23,11 @@ export function ProtectedBadge({ label }: ProtectedBadgeProps) {
         aria-label={label}
         aria-describedby={id}
         data-testid="protected-badge"
-        className="inline-flex size-6 items-center justify-center rounded-sm bg-protected-soft align-middle text-protected"
-      >
-        <CrossedCamera />
-      </button>
-      <span
-        id={id}
-        role="tooltip"
-        className="tooltip-text pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 w-max max-w-64 -translate-x-1/2 rounded-md bg-fg px-2 py-1 text-sm text-bg shadow"
-      >
+        className="crossed-camera"
+      />
+      <span id={id} role="tooltip" className="tooltip-text">
         {label}
       </span>
     </span>
-  );
-}
-
-function CrossedCamera() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8M9.5 10.5a3.5 3.5 0 0 0 4.9 4.9M3 3l18 18"
-      />
-    </svg>
   );
 }

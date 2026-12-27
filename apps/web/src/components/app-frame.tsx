@@ -242,13 +242,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
             texts={{
               label: t("functionSearch.label"),
               placeholder: t("functionSearch.placeholder"),
-              functions: t("functionSearch.functions"),
               help: t("functionSearch.help"),
               loading: t("functionSearch.loading"),
               failed: t("functionSearch.failed"),
-              none: t("functionSearch.none"),
-              all: t("functionSearch.all"),
-              openHelp: t("functionSearch.openHelp"),
               count: [0, 1, 2].map((count) =>
                 t("functionSearch.count", { count }).replace("2", "#"),
               ) as [string, string, string],
