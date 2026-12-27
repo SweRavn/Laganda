@@ -139,6 +139,7 @@ built since is under "Status"):
 | P3.33 | Easier to use: the web | Designed from [the usability study](usability-study.md) | Part A built (faults, writing to the leaders, one word for chat and club), the header and menu of part B (one row and a bar with four places on a phone) part D (short forms, "Done" in attendance, also in the app), E (one word per thing, the club's own role names) and F (the treasurer's sums, administration, three levels of notifications, a card per child, error pages) | "Waiting for you" and the chat's child-safety line of part B, and part C: after the test with five people |
 | P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) and its two limits (half-marked activities stay in the list, attendance opens by the phone's clock) are built, and so are the top of the schedule (part B), C (activity and group) and D (More and settings); to be tried on a phone. Unpaid fees at the top of the app and E (joining for a child) remain, after the test with five people |
 | P3.35 | Association work | Built (ADR 0093, "As built") | To be tried on a phone. Later: board members from club roles, voting in meetings, minutes in the app's group page |
+| P3.36 | Invoicing in practice | Planned | All of it: payments from the bank's file (A), a single invoice (B) |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -202,6 +203,7 @@ have settled.
 | [P3.33](prompts/P3.33-easier-web.md) (parts A, D, E and F built, B begun) | **Easier to use: the web** (decided 2026-12-26). What waits for a person comes first, a parent joins for the child, short forms, one word per thing, and a header that leaves room for the page. | – | [study](usability-study.md) |
 | [P3.34](prompts/P3.34-easier-app.md) (parts A, C and D built, B begun) | **Easier to use: the app** (decided 2026-12-26). Attendance is never lost, the schedule shows what waits for an answer, and fees and notifications are one or two taps away. | P3.33 for "waiting for me" and joining for a child | [study](usability-study.md) |
 | [P3.35](prompts/P3.35-association-work.md) (built) | **Association work, and what a group shows** (ADR 0093, decided 2026-12-26). A board, a committee and a working group get words, meetings and menus of their own; every group shows only what suits what it does. | P3.23 | [0093](adr/0093-association-work-and-what-a-group-shows.md) |
+| [P3.36](prompts/P3.36-invoicing-in-practice.md) (planned) | **Invoicing in practice.** The treasurer uploads the bank's file and the payments find their invoices by reference, looked through before anything is registered; and one member is invoiced for one thing without making up a fee. A treasurer sees the current flow first. | P3.7, P3.9 | ADR 0065 amended |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
