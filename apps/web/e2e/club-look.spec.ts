@@ -98,12 +98,12 @@ test("no accessibility violations with a dark, a light and a red colour, in both
 
 test("the same colours in all clubs is the person's own choice", async ({ page }) => {
   await lars(page, "/me/preferences");
-  await page.getByTestId("same-colours").click();
+  await tap(page, "same-colours");
   await expect(page.getByTestId("same-colours")).toHaveAttribute("aria-pressed", "true");
   await page.goto(`/clubs/${CLUBS.fil}`);
   expect(await accent(page)).toBe(PRODUCT_LIGHT);
   await page.goto("/me/preferences");
-  await page.getByTestId("same-colours").click();
+  await tap(page, "same-colours");
   await expect(page.getByTestId("same-colours")).toHaveAttribute("aria-pressed", "false");
 });
 
