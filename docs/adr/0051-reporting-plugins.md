@@ -403,3 +403,12 @@ when a club with a payout agreement can test it.
 - The host tells a request that never left (refused address, connection or
   TLS handshake) from one that did, and stops every request of a call when
   the call ends or its time is up.
+
+## Amendment (2026-12-27, plugin API 1.5.0): answers about payouts
+
+The same two additions for payouts: `PayoutState` has the status `unknown`,
+and `Payouts.reference(hostId)` is new and required. `failed` is only for what
+the provider has refused for good; a wrong one pays a person twice. The host
+starts a payout once and then only asks about it (ADR 0048 as amended). The
+conformance suite checks both. Only the fake provider has the capability, so
+no plugin outside this repository is affected.

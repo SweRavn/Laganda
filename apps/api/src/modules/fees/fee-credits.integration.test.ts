@@ -98,6 +98,7 @@ describe("a payer's credit", () => {
       invoiceId: first.id,
       payer: { id: x.parent.id },
     });
+    expect(await clubAuditOf(c.t, x.club.id)).toContain("fee.credit.kept");
     const mine = async (id: string) =>
       (await c.api(id, "GET", "/me/fees")).json<MyFees>().credits.map((m) => m.amountMinor);
     expect(await mine(x.parent.id)).toEqual([20_000]);

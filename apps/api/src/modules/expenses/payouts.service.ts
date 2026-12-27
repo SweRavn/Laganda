@@ -13,9 +13,13 @@
 //   stored (its SHA-256 is); `manual`: the payment list. Either is marked
 //   paid with the bank's date. An account changed since the batch was made
 //   stops both: the batch is cancelled and made again.
-// - `swish`: a payment plugin's payouts, idempotent by the payout's ID; the
-//   provider's answers settle each payment. The payee's phone and personal
-//   identity number are read for the call and nowhere else.
+// - `swish`: a payment plugin's payouts; the provider's answers settle each
+//   payment. Each is sent to the provider once, under its own ID. Without a
+//   certain answer (ADR 0064, "only a certain answer ends a payment") it
+//   stays pending, so its claims cannot be paid again: it is asked about for
+//   as long as it takes, and after half an hour the payers are told and may
+//   say how it ended. The payee's phone and personal identity number are read
+//   for the call and nowhere else.
 // - Paying posts one voucher (series D) and charges the desks chosen at the
 //   approval.
 // Accounts, holders and identity numbers never reach a log, an audit event,
@@ -41,6 +45,7 @@ import {
   localDate,
   type PayExpenseClaimInput,
   PayExpenseClaimSchema,
+  PAYMENT_ATTENTION_MINUTES,
   PAYOUT_BATCH_MAX_CLAIMS,
   type PayoutAccountKind,
   type PayoutBatchInput,
@@ -52,6 +57,8 @@ import {
   PayPayoutBatchSchema,
   type PutPayoutAccountInput,
   PutPayoutAccountSchema,
+  type SettlePayoutInput,
+  SettlePayoutSchema,
   swishPhone,
   uuidv7,
 } from "@laganda/shared";
@@ -59,10 +66,12 @@ import {
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import { errorCode } from "../../platform/logging/app-logger.ts";
 import type { AccountingService } from "../accounting/index.ts";
 import type { CashDesksService } from "../cash-desks/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { FeesService } from "../fees/index.ts";
+import { nextCheckAt } from "../payments/index.ts";
 import type { PeopleService } from "../people/index.ts";
 import type { PluginCaller, PluginRegistry, PluginsService } from "../plugins/index.ts";
 import { CLAIM_SERIES, costLines, mergeLines, type PostingLine } from "./expense-posting.ts";
@@ -75,6 +84,27 @@ export type { BatchRow, ItemRow } from "./payouts.repository.ts";
 /** Payouts started or asked about at once, per batch; batches per run of the job. */
 const PARALLEL = 5;
 const BATCHES_PER_RUN = 100;
+
+/** Why a payout still waits: no certain answer, or another amount than asked for was paid. */
+const NO_ANSWER = "payout.no_answer";
+const AMOUNT_MISMATCH = "payout.amount_mismatch";
+/** Why one ended without the provider: it was certainly never sent, or a payer said so. */
+const PAYEE_MISSING = "payout.payee_missing";
+const PROVIDER_UNAVAILABLE = "payout.provider_unavailable";
+const SETTLED_UNPAID = "payout.settled_unpaid";
+
+/** One payment to one person: the batch's items that share a payout ID. */
+interface Payout {
+  payoutId: string;
+  personId: string;
+  amountMinor: number;
+  reference: string | null;
+  started: boolean;
+}
+
+/** Whether a payer should look at a payout. */
+export const payoutNeedsAttention = (i: { status: string; attentionAt: Date | null }): boolean =>
+  i.status === "pending" && i.attentionAt !== null;
 
 const accountAad = (id: string, field: "number" | "holder") =>
   `expense_payout_accounts:${id}:${field}`;
@@ -886,7 +916,7 @@ export class PayoutsService {
     return id;
   }
 
-  /** Starts a batch's payouts (or those that could not be started before). */
+  /** Starts a batch's payouts; one already started asks about those under way. */
   async startPayouts(context: TenantContext, batchId: string): Promise<BatchView> {
     await this.db.withTenant(context, async (tx) => {
       const { batch, items } = await this.openBatch(tx, context, batchId, ["swish"]);
@@ -911,18 +941,14 @@ export class PayoutsService {
   /** The job (every minute): payouts under way, across clubs. */
   async refreshDue(): Promise<number> {
     const due = await this.db.withSystem("expenses:payouts", {}, (tx) =>
-      repo.dueBatches(tx, BATCHES_PER_RUN),
+      repo.dueBatches(tx, this.now(), BATCHES_PER_RUN),
     );
     for (const b of due) {
       try {
         await this.advance({ system: "expenses:payouts", clubId: b.clubId }, b.id);
       } catch (error) {
         this.deps.logger?.warn(
-          {
-            batchId: b.id,
-            clubId: b.clubId,
-            code: isDomainError(error) ? error.code : "unexpected",
-          },
+          { batchId: b.id, clubId: b.clubId, code: errorCode(error) },
           "payouts not refreshed",
         );
       }
@@ -931,21 +957,16 @@ export class PayoutsService {
   }
 
   /**
-   * Starts each payout without an answer yet and asks about the rest, the
-   * provider's calls outside any transaction. A payout is started with its
-   * own ID, so starting it again never pays twice; one whose start got no
-   * answer stays pending and is started again.
+   * Starts each payout that was never started and asks about the rest (or
+   * only one), the provider's calls outside any transaction.
    */
-  private async advance(caller: PluginCaller, batchId: string): Promise<void> {
+  private async advance(caller: PluginCaller, batchId: string, only?: string): Promise<void> {
     const loaded = await this.inClub(caller, async (tx) => {
       const batch = await repo.batch(tx, batchId);
       if (batch?.status !== "sent" || !batch.provider) return null;
-      const payouts = new Map<
-        string,
-        { payoutId: string; personId: string; amountMinor: number; reference: string | null }
-      >();
+      const payouts = new Map<string, Payout>();
       for (const i of await repo.items(tx, batchId)) {
-        if (i.status !== "pending") continue;
+        if (i.status !== "pending" || (only && i.payoutId !== only)) continue;
         const before = payouts.get(i.payoutId);
         if (before) before.amountMinor += i.amountMinor;
         else {
@@ -954,6 +975,7 @@ export class PayoutsService {
             personId: i.personId,
             amountMinor: i.amountMinor,
             reference: i.providerReference,
+            started: i.startedAt !== null || i.providerReference !== null,
           });
         }
       }
@@ -964,95 +986,259 @@ export class PayoutsService {
     const queue = [...payouts];
     const worker = async () => {
       for (let p = queue.shift(); p; p = queue.shift()) {
-        const state = await this.ask(caller, provider, batch, p);
-        if (state) await this.inClub(caller, (tx) => this.applyPayout(tx, batchId, p, state));
+        if (p.started) {
+          const state = await this.ask(caller, provider, p);
+          await this.inClub(caller, (tx) => this.applyPayout(tx, batchId, p, state));
+        } else await this.start(caller, provider, batch, p);
       }
     };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     await this.inClub(caller, (tx) => this.finish(tx, batchId));
   }
 
-  /** The provider's answer now, or null: not reached, or the payee's details are gone. */
-  private async ask(
+  /**
+   * Sends one payout to the provider, once ever: it is marked as started, and
+   * that is committed, before the call. Whoever comes after (another worker,
+   * the job after a crash) asks about it instead. It ends here only when the
+   * provider refused it or when it certainly never left this server.
+   */
+  private async start(
     caller: PluginCaller,
     provider: string,
     batch: repo.BatchRow,
-    payout: { payoutId: string; personId: string; amountMinor: number; reference: string | null },
-  ): Promise<PayoutState | null> {
-    const { plugins } = this.deps;
-    if (payout.reference) {
-      const reference = payout.reference;
-      const result = await plugins.run(
+    payout: Payout,
+  ): Promise<void> {
+    // The payee is read for this call only: never stored, never logged.
+    const payee = await this.inClub(caller, async (tx) => {
+      const current = await repo.batch(tx, batch.id, true);
+      if (current?.status !== "sent") return null;
+      if (!(await repo.markStarted(tx, batch.id, payout.payoutId, this.now()))) return null;
+      const found = (
+        await this.deps.people.payeesInTx(tx, [payout.personId], { identityNumbers: true })
+      ).get(payout.personId);
+      const phone = found?.phone ? swishPhone(found.phone) : null;
+      const personalIdentityNumber = found?.personalIdentityNumber ?? null;
+      if (phone && personalIdentityNumber) return { phone, personalIdentityNumber };
+      this.deps.logger?.warn({ payoutId: payout.payoutId }, "payout without the payee's details");
+      await this.failPayout(tx, batch.id, payout.payoutId, PAYEE_MISSING);
+      return null;
+    });
+    if (!payee) return;
+    let state: PayoutState | null = null;
+    let sent = false;
+    try {
+      const result = await this.deps.plugins.run(
         caller,
         provider,
-        (p, ctx) => p.payouts!.status(ctx, reference),
+        (p, ctx) =>
+          p.payouts!.start(ctx, {
+            payoutId: payout.payoutId,
+            amountMinor: payout.amountMinor,
+            currency: batch.currency,
+            message: payoutBatchLabel(batch.number),
+            payee,
+          }),
         PayoutStateSchema,
       );
-      return result.ok ? result.value : null;
+      state = result.ok ? result.value : null;
+      sent = result.sent;
+    } catch (error) {
+      // A DomainError comes before the plugin is called (turned off meanwhile).
+      if (!isDomainError(error)) throw error;
     }
-    // Read for this call only: never stored, never logged.
-    const payee = await this.inClub(caller, async (tx) =>
-      (await this.deps.people.payeesInTx(tx, [payout.personId], { identityNumbers: true })).get(
-        payout.personId,
-      ),
-    );
-    const phone = payee?.phone ? swishPhone(payee.phone) : null;
-    const personalIdentityNumber = payee?.personalIdentityNumber ?? null;
-    if (!phone || !personalIdentityNumber) {
-      this.deps.logger?.warn({ payoutId: payout.payoutId }, "payout without the payee's details");
-      return null;
-    }
-    const result = await plugins.run(
-      caller,
-      provider,
-      (p, ctx) =>
-        p.payouts!.start(ctx, {
-          payoutId: payout.payoutId,
-          amountMinor: payout.amountMinor,
-          currency: batch.currency,
-          message: payoutBatchLabel(batch.number),
-          payee: { phone, personalIdentityNumber },
-        }),
-      PayoutStateSchema,
-    );
-    return result.ok ? result.value : null;
+    await this.inClub(caller, async (tx) => {
+      if (state || sent) return this.applyPayout(tx, batch.id, payout, state);
+      await repo.batch(tx, batch.id, true);
+      return this.failPayout(tx, batch.id, payout.payoutId, PROVIDER_UNAVAILABLE);
+    });
   }
 
-  /** One payout's answer, once: paid claims are paid, failed ones free to pay again. */
+  /**
+   * What the provider says about a started payout, by the reference it was
+   * sent with; null when it could not be asked. Also when the club has turned
+   * the plugin off meanwhile.
+   */
+  private async ask(
+    caller: PluginCaller,
+    provider: string,
+    payout: Payout,
+  ): Promise<PayoutState | null> {
+    try {
+      const result = await this.deps.plugins.run(
+        caller,
+        provider,
+        (p, ctx) => {
+          const payouts = p.payouts!;
+          return payouts.status(ctx, payout.reference ?? payouts.reference(payout.payoutId));
+        },
+        PayoutStateSchema,
+        { evenIfDisabled: true },
+      );
+      return result.ok ? result.value : null;
+    } catch (error) {
+      if (!isDomainError(error)) throw error;
+      return null;
+    }
+  }
+
+  /**
+   * One payout's answer, or that there was none (null). Paid and refused end
+   * it, once. Anything else leaves it pending, and after a while the payers
+   * are told; at once when another amount was paid than asked for.
+   */
   private async applyPayout(
     tx: Tx,
     batchId: string,
-    payout: { payoutId: string; amountMinor: number },
-    state: PayoutState,
+    payout: Payout,
+    state: PayoutState | null,
   ): Promise<void> {
     const batch = await repo.batch(tx, batchId, true);
-    const own = (await repo.items(tx, batchId)).filter(
-      (i) => i.payoutId === payout.payoutId && i.status === "pending",
-    );
-    if (batch?.status !== "sent" || own.length === 0) return;
-    const values = { reference: state.reference, errorCode: state.errorCode };
-    if (state.status === "paid" && state.paidAmountMinor !== payout.amountMinor) {
-      // Money left the club, but not this amount: for a person to look at, never paid again.
+    if (batch?.status !== "sent") return;
+    const own = await this.pendingOf(tx, batchId, payout.payoutId);
+    if (own.length === 0) return;
+    if (state?.status === "failed") {
+      await this.failPayout(
+        tx,
+        batchId,
+        payout.payoutId,
+        state.errorCode ?? "payout.refused",
+        state.reference,
+      );
+      return;
+    }
+    if (state?.status === "paid" && state.paidAmountMinor === payout.amountMinor) {
+      await this.payoutPaid(tx, batch, payout.payoutId, own, batch.createdByPersonId, state);
+      return;
+    }
+    // "unknown" does not end it: it may be on its way, or belong to other settings.
+    const known = state !== null && state.status !== "unknown";
+    const mismatch = state?.status === "paid";
+    if (mismatch) {
       this.deps.logger?.warn({ payoutId: payout.payoutId }, "payout of another amount");
-      await repo.updatePayout(tx, batchId, payout.payoutId, {
-        ...values,
-        status: "pending",
-        errorCode: "payout.amount_mismatch",
-      });
-      return;
     }
-    await repo.updatePayout(tx, batchId, payout.payoutId, { ...values, status: state.status });
-    if (state.status === "pending") return;
-    const claimIds = own.map((i) => i.claimId);
-    if (state.status === "failed") {
-      await claims.setBatch(tx, claimIds, null);
-      return;
-    }
+    await repo.updatePayout(tx, batchId, payout.payoutId, {
+      status: "pending",
+      reference: known ? state.reference : null,
+      errorCode: mismatch ? AMOUNT_MISMATCH : known ? state.errorCode : NO_ANSWER,
+      attentionAt: await this.attention(tx, batch, own[0]!, mismatch),
+    });
+  }
+
+  private async pendingOf(tx: Tx, batchId: string, payoutId: string): Promise<repo.ItemRow[]> {
+    return (await repo.items(tx, batchId)).filter(
+      (i) => i.payoutId === payoutId && i.status === "pending",
+    );
+  }
+
+  /** Tells the payers, once per payout, when it is time (or `now`): the column to set, if any. */
+  private async attention(
+    tx: Tx,
+    batch: repo.BatchRow,
+    item: repo.ItemRow,
+    now: boolean,
+  ): Promise<Date | null> {
+    if (item.attentionAt) return null;
+    const since = item.startedAt ?? batch.sentAt;
+    const waited = since ? this.now().getTime() - since.getTime() : 0;
+    if (!now && waited <= PAYMENT_ATTENTION_MINUTES * 60_000) return null;
+    await audit.record(tx, {
+      action: "expense.payout.needs_attention",
+      resourceType: "expense_payout_batch",
+      resourceId: batch.id,
+      changedFields: ["payout"],
+    });
+    await outbox.publish(tx, "expense_payout.needs_attention", {
+      clubId: batch.clubId,
+      batchId: batch.id,
+      payoutId: item.payoutId,
+    });
+    return this.now();
+  }
+
+  /** The payout's claims are paid (the batch is locked). */
+  private async payoutPaid(
+    tx: Tx,
+    batch: repo.BatchRow,
+    payoutId: string,
+    own: readonly repo.ItemRow[],
+    by: string | null,
+    state: PayoutState | null,
+  ): Promise<void> {
+    await repo.updatePayout(tx, batch.id, payoutId, {
+      status: "paid",
+      reference: state?.reference ?? null,
+      errorCode: null,
+    });
     const club = await this.deps.clubs.getClubInTx(tx, batch.clubId);
-    await this.settle(tx, await claims.claims(tx, claimIds, true), {
+    const rows = await claims.claims(
+      tx,
+      own.map((i) => i.claimId),
+      true,
+    );
+    await this.settle(tx, rows, {
       paidOn: localDate(this.now(), club.timeZone),
-      by: batch.createdByPersonId,
+      by,
       note: null,
+    });
+  }
+
+  /** The payout will not be paid: its claims can be put in another batch (the batch is locked). */
+  private async failPayout(
+    tx: Tx,
+    batchId: string,
+    payoutId: string,
+    errorCode: string,
+    reference: string | null = null,
+  ): Promise<void> {
+    const own = await this.pendingOf(tx, batchId, payoutId);
+    if (own.length === 0) return;
+    await repo.updatePayout(tx, batchId, payoutId, { status: "failed", reference, errorCode });
+    await claims.setBatch(
+      tx,
+      own.map((i) => i.claimId),
+      null,
+    );
+  }
+
+  /**
+   * A payer says how a payout without an answer ended, after looking in the
+   * club's Swish or bank account. The provider is asked once more first, and
+   * its answer goes before theirs: one it says is under way cannot be called
+   * unpaid, since the person could then be paid twice.
+   */
+  async settlePayout(
+    context: TenantContext,
+    batchId: string,
+    payoutId: string,
+    input: SettlePayoutInput,
+  ): Promise<BatchView> {
+    const data = parseInput(SettlePayoutSchema, input);
+    const me = actorPersonId(context);
+    await this.db.withTenant(context, async (tx) => {
+      const items = await repo.items(tx, batchId);
+      if (!items.some((i) => i.payoutId === payoutId)) throw new DomainError("not_found");
+      if (items.some((i) => i.personId === me)) throw new DomainError("claim_own");
+    });
+    await this.advance(context, batchId, payoutId);
+    return this.db.withTenant(context, async (tx) => {
+      const batch = (await repo.batch(tx, batchId, true))!;
+      const own = await this.pendingOf(tx, batchId, payoutId);
+      const first = own[0];
+      if (first) {
+        if (!payoutNeedsAttention(first)) throw new DomainError("payment_answer_expected");
+        const uncertain = first.errorCode === NO_ANSWER || first.errorCode === AMOUNT_MISMATCH;
+        if (data.outcome === "not_paid" && !uncertain) throw new DomainError("payout_under_way");
+        await audit.record(tx, {
+          action: "expense.payout.settled",
+          resourceType: "expense_payout_batch",
+          resourceId: batchId,
+          changedFields: ["payout"],
+        });
+        if (data.outcome === "paid") await this.payoutPaid(tx, batch, payoutId, own, me, null);
+        else await this.failPayout(tx, batchId, payoutId, SETTLED_UNPAID);
+        await this.finish(tx, batchId);
+      }
+      return this.batchView(tx, (await repo.batch(tx, batchId))!);
     });
   }
 
@@ -1061,7 +1247,11 @@ export class PayoutsService {
     const batch = await repo.batch(tx, batchId, true);
     if (batch?.status !== "sent") return;
     const items = await repo.items(tx, batchId);
-    if (items.some((i) => i.status === "pending")) return;
+    if (items.some((i) => i.status === "pending")) {
+      const now = this.now();
+      await repo.setNextCheck(tx, batchId, nextCheckAt(batch.sentAt ?? now, now));
+      return;
+    }
     const paid = items.filter((i) => i.status === "paid").map((i) => i.claimId);
     if (paid.length === 0) {
       await repo.markBatchCancelled(tx, batchId, null);

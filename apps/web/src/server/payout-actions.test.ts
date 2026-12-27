@@ -46,6 +46,17 @@ describe("payout forms", () => {
     expect(call("payout-create", values)).toEqual({ invalid: "payout_nothing_chosen" });
   });
 
+  it("says how a payout without an answer ended, and nothing else", () => {
+    const values = { clubId: CLUB, batchId: ID, payoutId: OTHER, outcome: "not_paid" };
+    expect(call("payout-settle", values)).toEqual({
+      path: `/api/v1/clubs/${CLUB}/payout-batches/${ID}/payouts/${OTHER}/settle`,
+      method: "POST",
+      body: { outcome: "not_paid" },
+    });
+    expect(call("payout-settle", { ...values, outcome: "maybe" })).toBeNull();
+    expect(call("payout-settle", { ...values, payoutId: "x" })).toBeNull();
+  });
+
   it("needs a day and a note to mark a claim paid by hand", () => {
     const values = { clubId: CLUB, claimId: ID, paidOn: "2026-12-20", note: "Kontant" };
     expect(call("expense-paid", { ...values, from: "cash" })).toMatchObject({

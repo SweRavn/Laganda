@@ -307,7 +307,14 @@ families' summary is on the web only so far.
   the desk suggests only in the apps; a client that does not send it charges
   nothing.
 - **Duties bought out** go to the desk when the quota says so: category
-  `income.duty_buyouts`, one deposit per buy-out, reversed by a refund.
+  `income.duty_buyouts`, one deposit per buy-out, reversed by a refund. A
+  club whose categories are older gets that one at its first buy-out to a
+  desk. It is booked on the posting role `duty_buyouts` (3060, in Norway
+  3170), which migration 0111 gave to clubs on a pack's chart. A club with
+  its own chart, or where the number was taken by another kind of account,
+  has no account for the role: the payment goes through, the books get
+  nothing, a warning is logged by ID, and the treasurer writes the voucher by
+  hand. That is on purpose: we do not guess an account in somebody's chart.
 - The gaps of [#38](https://github.com/SweRavn/ClubAdmin/issues/38): a desk
   can be read by its ID, a retried receipt upload continues with the same
   document (an upload key), and receipts nobody attached are deleted after

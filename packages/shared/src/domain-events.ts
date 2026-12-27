@@ -238,6 +238,11 @@ export const DOMAIN_EVENTS = {
   }),
   /** Claims were paid (P3.9), by hand or in a batch: their claimants are told. */
   "expense_claim.paid": z.object({ clubId: id, claimIds: z.array(id).min(1).max(1000) }),
+  /**
+   * The provider has not said how a payout ended, or paid another amount: to
+   * those who pay the club's claims, once per payout.
+   */
+  "expense_payout.needs_attention": z.object({ clubId: id, batchId: id, payoutId: id }),
   /** A person's payout account was added or changed (P3.9): they are told by e-mail. */
   "expense_payout_account.changed": z.object({ clubId: id, personId: id }),
   /**

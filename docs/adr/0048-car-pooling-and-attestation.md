@@ -272,8 +272,43 @@ Migration 0111. The maintainer accepted every recommended answer of
   from it; the cash method when paid. What cannot be posted is logged by ID
   and never stops the payment.
 - **Swish** batches go through the plugin's `payouts` capability (ADR 0051).
-  Each payout has its own ID, so starting it again never pays twice. A
-  payout of another amount than asked stays open for a person to look at.
+  Each payout has its own ID and is sent once (amended below). A payout of
+  another amount than asked stays open for a person to look at.
+
+## Amendment (2026-12-27): a payout without an answer
+
+A payout whose call got no answer ended as failed and freed its claims, so
+the same person could be paid twice (issue 60). Payouts now follow the
+payments' rule that only a certain answer ends one (ADR 0064). Migration 0161.
+
+1. **Sent once.** A payout is marked as started, and that is committed, before
+   the provider is called (`expense_payout_items.started_at`). Whoever comes
+   after, also after a crash, asks about it by the reference known before the
+   call (`Payouts.reference`, plugin API 1.5.0). It is never sent again.
+2. **What ends it**: the provider's paid or refused; the certainty that the
+   request never left this server (`payout.provider_unavailable`), or that it
+   was not made because the payee's phone or personal identity number is
+   missing (`payout.payee_missing`). The claims of one that failed are free
+   for another batch. Everything else leaves it `pending`
+   (`payout.no_answer`), and its claims can be paid in no other way.
+3. **"Unknown" does not end it.** A payment the provider says it never got is
+   ended after a while (ADR 0064). A payout is not: the money is the club's
+   and a mistake pays somebody twice, so a person decides.
+4. **It is asked about for as long as it is pending**, by whoever opens
+   "Fråga betaltjänsten igen" and by `expenses:payouts`, often at first and
+   then ever more seldom (the payments' schedule, `next_check_at` per batch).
+   Old batches no longer hold up new ones.
+5. **A payer settles it.** After 30 minutes, or at once when another amount
+   was paid, those who hold `club.expenses.pay` get a notice
+   (`expense.payout_needs_attention`), once per payout. With a second factor,
+   and never in a batch with a claim of their own, they say after looking in
+   the club's Swish or bank account that it was paid (booked with the batch)
+   or not made (`POST …/payout-batches/{batchId}/payouts/{payoutId}/settle`).
+   The provider is asked once more first and its answer goes before theirs;
+   while it says that the payout is under way, "not made" is refused
+   (`payout_under_way`). Audited (`expense.payout.needs_attention`,
+   `expense.payout.settled`).
+6. After "not made" the provider is not asked about that payout any more.
 
 ## Amendment (2026-12-26): a claim's project and cost centre
 

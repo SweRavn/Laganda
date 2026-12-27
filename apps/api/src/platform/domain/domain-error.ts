@@ -532,6 +532,8 @@ export const DOMAIN_ERRORS = {
   payout_batch_closed: "conflict",
   /** The provider pays it out: it can no longer be cancelled. */
   payout_batch_started: "conflict",
+  /** The provider says that it has the payout: it cannot be called unpaid. */
+  payout_under_way: "conflict",
   // Buying out duties (P3.9, ADR 0050 as amended).
   /** The group offers no buying out this season. */
   duty_buyout_unavailable: "conflict",

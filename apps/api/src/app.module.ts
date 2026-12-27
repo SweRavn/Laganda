@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { type DynamicModule, Module, type Type } from "@nestjs/common";
 import { APP_FILTER, APP_INTERCEPTOR, DiscoveryModule } from "@nestjs/core";
 
@@ -12,13 +13,18 @@ import { EndpointRegistry } from "./platform/http/endpoint-registry.ts";
 import { ProblemDetailsFilter } from "./platform/http/problem.filter.ts";
 import { ValidationInterceptor } from "./platform/http/validation.interceptor.ts";
 import { InfraModule } from "./platform/infra/infra.module.ts";
+import { APP_LOGGER } from "./platform/logging/app-logger.ts";
 import { MetaController } from "./platform/meta/meta.controller.ts";
 import { OpenApiController } from "./platform/openapi/openapi.controller.ts";
 
 @Module({})
 export class AppModule {
   /** Feature modules (apps/api/src/modules/*) are added to `modules` as they are built. */
-  static register(config: ApiConfig, extraModules: (Type | DynamicModule)[] = []): DynamicModule {
+  static register(
+    config: ApiConfig,
+    logger: Logger,
+    extraModules: (Type | DynamicModule)[] = [],
+  ): DynamicModule {
     return {
       module: AppModule,
       imports: [
@@ -26,8 +32,11 @@ export class AppModule {
         {
           module: ConfigModule,
           global: true,
-          providers: [{ provide: API_CONFIG, useValue: config }],
-          exports: [API_CONFIG],
+          providers: [
+            { provide: API_CONFIG, useValue: config },
+            { provide: APP_LOGGER, useValue: logger },
+          ],
+          exports: [API_CONFIG, APP_LOGGER],
         },
         InfraModule,
         DomainModule,

@@ -7,7 +7,6 @@
 // cancelled ones free their claims; payouts through the fake provider;
 // another club's treasurer gets 404.
 
-import { mod10CheckDigit } from "@laganda/country-packs";
 import type {
   CashDesk,
   ExpenseClaimPage,
@@ -20,13 +19,14 @@ import type {
 import { localDate, uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
-import { actor, buildClub } from "../../testing/builders.ts";
+import { buildClub } from "../../testing/builders.ts";
 import { type ApiResponse, detailOf, useConcurrencyTest } from "../../testing/concurrency.ts";
 import {
   accountsOf,
   approve,
   claimPurchase,
   clubAuditOf,
+  identify,
   type MoneyClub,
   moneyClub,
   putAccount,
@@ -332,6 +332,7 @@ describe("payout batches", () => {
       { body: {}, mfa: true },
     );
     expect(cancelled.json<PayoutBatch>().status).toBe("cancelled");
+    expect(await clubAuditOf(c.t, x.club.id)).toContain("expense.payout_batch.cancelled");
     expect((await batchOf(x, [id], "manual")).label).toBe("UB-2");
     expect(failed(await preview(x, { method: "manual", claimIds: [id] }))).toEqual([
       409,
@@ -362,22 +363,9 @@ describe("payout batches", () => {
     for (const id of [good, bad]) await approve(c, x, id, x.treasurer.id);
     const body = { method: "swish", claimIds: [good, bad], confirm: true };
     expect(failed(await preview(x, body))).toEqual([409, "payout_identity_missing"]);
-    const identify = async (personId: string, phone: string, serial: string) => {
-      const { rows } = await c.t.query<{ birth: string }>(
-        "admin",
-        "UPDATE people SET phone = $2 WHERE id = $1 RETURNING birth_date::text AS birth",
-        [personId, phone],
-      );
-      const day = rows[0]!.birth.replaceAll("-", "");
-      const number = `${day}${serial}${mod10CheckDigit(day.slice(2) + serial)}`;
-      await c.s.people.updateProfile(actor(personId), personId, {
-        personalIdentityNumber: { country: "SE", value: number },
-      });
-      return number;
-    };
     const numbers = [
-      await identify(x.keeper.id, "+46701234567", "980"),
-      await identify(x.coach.id, "+46701234513", "981"),
+      await identify(c, x.keeper.id, "+46701234567", "980"),
+      await identify(c, x.coach.id, "+46701234513", "981"),
     ];
     const made = await preview(x, body);
     expect(made.statusCode, made.body).toBeLessThan(300);
@@ -389,7 +377,8 @@ describe("payout batches", () => {
       { body: {}, mfa: true },
     );
     expect(started.statusCode, started.body).toBeLessThan(300);
-    await c.s.payouts.refreshDue();
+    // Asked about again at once; the job does it when it is time.
+    await c.s.payouts.startPayouts({ ...x.club.ctx, personId: x.treasurer.id }, batchId);
     const batch = (
       await c.api(x.treasurer.id, "GET", `${x.url}/payout-batches/${batchId}`)
     ).json<PayoutBatch>();

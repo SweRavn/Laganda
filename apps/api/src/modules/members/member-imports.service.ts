@@ -43,6 +43,7 @@ import {
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import { errorCode } from "../../platform/logging/app-logger.ts";
 import type { ClubProfilesService } from "../club-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { GroupsService } from "../groups/index.ts";
@@ -571,7 +572,10 @@ export class MemberImportsService {
         }
       } catch (error) {
         if (isDomainError(error, "not_allowed")) throw error;
-        this.logger?.warn({ importId, clubId, err: error }, "member import batch failed");
+        this.logger?.warn(
+          { importId, clubId, code: errorCode(error) },
+          "member import batch failed",
+        );
         await this.db.withTenant(context, async (tx) => {
           for (const row of batch) {
             await repo.updateRow(tx, row.id, {
@@ -608,7 +612,7 @@ export class MemberImportsService {
       await this.storage?.deleteObject(key);
     } catch (error) {
       // The bucket's lifecycle rule deletes it after two days.
-      this.logger?.warn({ err: error }, "could not delete an import file");
+      this.logger?.warn({ code: errorCode(error) }, "could not delete an import file");
     }
   }
 

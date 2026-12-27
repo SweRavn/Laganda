@@ -74,6 +74,7 @@ import {
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import { errorCode } from "../../platform/logging/app-logger.ts";
 import type { AccountingService, PostingInput } from "../accounting/index.ts";
 import type {
   EventFeeHandler,
@@ -600,7 +601,7 @@ export class PaymentsService {
         await this.refresh({ system: "payments:refresh", clubId: p.clubId }, p.id);
       } catch (error) {
         this.deps.logger?.warn(
-          { paymentId: p.id, clubId: p.clubId, error },
+          { paymentId: p.id, clubId: p.clubId, code: errorCode(error) },
           "payment refresh failed",
         );
       }
@@ -610,7 +611,7 @@ export class PaymentsService {
         await this.refreshRefund({ system: "payments:refresh", clubId: f.clubId }, f.id);
       } catch (error) {
         this.deps.logger?.warn(
-          { refundId: f.id, clubId: f.clubId, error },
+          { refundId: f.id, clubId: f.clubId, code: errorCode(error) },
           "refund refresh failed",
         );
       }

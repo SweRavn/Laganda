@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { bundledPlugins } from "../../plugins.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
@@ -23,13 +25,14 @@ import { PluginsService } from "./plugins.service.ts";
     },
     {
       provide: PluginsService,
-      inject: [DATABASE, PLUGIN_REGISTRY, ClubsService, FIELD_ENCRYPTION],
+      inject: [DATABASE, PLUGIN_REGISTRY, ClubsService, FIELD_ENCRYPTION, APP_LOGGER],
       useFactory: (
         db: OptionalDatabase,
         registry: PluginRegistry,
         clubs: ClubsService,
         encryption: FieldEncryption,
-      ) => new PluginsService(requireDatabase(db), { registry, clubs, encryption }),
+        logger: Logger,
+      ) => new PluginsService(requireDatabase(db), { registry, clubs, encryption, logger }),
     },
   ],
   exports: [PluginsService, PLUGIN_REGISTRY],

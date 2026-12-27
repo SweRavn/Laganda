@@ -25,6 +25,7 @@ import {
   PayoutBatchPreviewSchema,
   PayoutBatchSchema,
   type PayoutBatchSummary,
+  PayoutParamsSchema,
   type PayoutPaymentList,
   PayoutPaymentListSchema,
   type PayPayoutBatchInput,
@@ -32,6 +33,8 @@ import {
   type PersonSummary,
   type PutPayoutAccountInput,
   PutPayoutAccountSchema,
+  type SettlePayoutInput,
+  SettlePayoutSchema,
   z,
 } from "@laganda/shared";
 import { Body, Controller, Param, Query, Res } from "@nestjs/common";
@@ -53,6 +56,7 @@ import {
   type BatchRow,
   type BatchView,
   type MyAccountView,
+  payoutNeedsAttention,
   PayoutsService,
 } from "./payouts.service.ts";
 
@@ -151,6 +155,7 @@ export class PayoutsController {
         lastDigits: i.lastDigits,
         status: i.status,
         errorCode: i.errorCode,
+        needsAttention: payoutNeedsAttention(i),
         notes: i.notes,
       })),
       canPay:
@@ -380,7 +385,7 @@ export class PayoutsController {
   @Endpoint({
     method: "POST",
     path: "clubs/:clubId/payout-batches/:batchId/payouts",
-    summary: "Starts a batch's payouts through the club's payment plugin (Swish)",
+    summary: "Starts a batch's payouts through the club's payment plugin, or asks about them again",
     tags: TAGS,
     access: { permission: "club.expenses.pay", resource: "club" },
     request: { params: PayoutBatchParamsSchema },
@@ -397,6 +402,32 @@ export class PayoutsController {
     const view = await this.payouts.startPayouts(
       tenantContext(authz, params.clubId),
       params.batchId,
+    );
+    return this.toBatch(authz, params.clubId, view);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/payout-batches/:batchId/payouts/:payoutId/settle",
+    summary: "Ends a payout the provider has not answered about, by a payer who has looked",
+    tags: TAGS,
+    access: { permission: "club.expenses.pay", resource: "club" },
+    request: { params: PayoutParamsSchema, body: SettlePayoutSchema },
+    response: PayoutBatchSchema,
+    status: 200,
+  })
+  @RequireMfa()
+  @RequiresEntitlement("finance")
+  async settlePayout(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof PayoutParamsSchema>,
+    @Body() body: SettlePayoutInput,
+  ): Promise<PayoutBatch> {
+    const view = await this.payouts.settlePayout(
+      tenantContext(authz, params.clubId),
+      params.batchId,
+      params.payoutId,
+      body,
     );
     return this.toBatch(authz, params.clubId, view);
   }

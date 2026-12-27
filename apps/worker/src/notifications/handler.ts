@@ -257,6 +257,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "shared_content.restored",
       // Paying claims and buying out duties (P3.9).
       "expense_claim.paid",
+      "expense_payout.needs_attention",
       "expense_payout_account.changed",
       "duty.buyout",
       // The public page (P3.11 part B): to look at, published, sent back, a
@@ -1661,6 +1662,30 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: {},
               dedupeKey: `expense.paid:${r.id}`,
+            })),
+          );
+          return;
+        }
+        // No certain answer about a payout: those who pay the club's claims.
+        case "expense_payout.needs_attention": {
+          const { clubId, batchId, payoutId } = DOMAIN_EVENTS[
+            "expense_payout.needs_attention"
+          ].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.expenses.pay"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "expense.payout_needs_attention" as const,
+              subjectType: "expense_payout_batch",
+              subjectId: batchId,
+              about: [],
+              params: {},
+              dedupeKey: `expense.payout_needs_attention:${payoutId}`,
             })),
           );
           return;

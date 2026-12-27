@@ -1826,6 +1826,9 @@ Club-owned tables (tenant RLS, record history; migration 0111), module
   `swish`, `draft` | `sent` | `paid` | `cancelled`, the pay date, total and
   voucher) and `expense_payout_items` (one row per claim, one `payout_id`
   per claimant; a partial unique index keeps a claim in one live batch).
+  A Swish payout has `started_at` (set before the provider is called, which
+  is done once) and `attention_at` (the payers were told that nobody knows
+  how it ended); the batch has `next_check_at` (migration 0161).
 - `cash_desks.owed_minor`: what a desk owes the club for claims charged to
   it; `cash_desk_entries.claim_id` is the claim's cost entry.
 
@@ -1837,7 +1840,8 @@ numbers; `club.payout_batches.read` is derived. Endpoints: `POST
 .../expense-claims/:claimId/receipts/:documentId/download`, `POST
 .../:claimId/paid`, `GET|PUT|DELETE /me/payout-accounts/:clubId`,
 `GET|POST /clubs/:clubId/payout-batches` (a preview until `confirm`), and
-on a batch `GET`, `.../file`, `.../payment-list`, `.../payouts`, `.../paid`
+on a batch `GET`, `.../file`, `.../payment-list`, `.../payouts`,
+`.../payouts/:payoutId/settle` (a payout without an answer), `.../paid`
 and `.../cancellation`. Person IDs are declared in `expenses.references.ts`.
 
 ### Buying out duties (P3.9, ADR 0050 decision 9)
