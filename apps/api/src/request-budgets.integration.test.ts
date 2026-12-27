@@ -2021,11 +2021,10 @@ const CASES: Case[] = [
     persona: "erik",
     method: "GET",
     url: () => "/api/v1/me/announcements",
-    statements: 3,
-    // P2.7b: more people in the demo (applicants, their parents). Measured
-    // 270 locally and 283 on a CI runner (2026-11-30): the pages read vary a
-    // little between machines, so the budget leaves room above both.
-    pages: 320,
+    // The pinned ones and the rest in one question (0156): 132 pages with the
+    // large data, down from 278; room for the difference between machines.
+    statements: 2,
+    pages: 170,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/announcements",

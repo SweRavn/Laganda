@@ -897,6 +897,13 @@
       "when": 1802563200000,
       "tag": "0155_board_reads_what_it_shows",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1802649600000,
+      "tag": "0156_board_in_one_question",
+      "breakpoints": true
     }
   ]
 }

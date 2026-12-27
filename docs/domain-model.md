@@ -1651,7 +1651,7 @@ Club-owned tables (tenant RLS; migration 0044):
 Status: a draft (nothing sent, no time), scheduled (`scheduled_at`), sent
 (`sent_at`), withdrawn. `app.announcement_readable(announcement, person)`
 (sent, not withdrawn, in its audience), `app.announcement_read` (a read
-mark or its read notice), `app.my_announcements` (the board across the
+mark or its read notice), `app.my_board` (the board across the
 person's clubs and groups), `app.entries_people`/`app.entries_reach` (an
 audience given as entries, before it is stored). Sending publishes
 `announcement.sent`; the worker turns it into notices of the category
