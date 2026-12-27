@@ -67,12 +67,14 @@ export function relationshipSetQuery(personId: string) {
       ), '[]'),
       'roles', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', r.club_id, 'roleId', r.role_id, 'role', r.role,
-          'permissions', ${rolePermissions("r")}))
+          'permissions', ${rolePermissions("r")})
+          ORDER BY r.role)
         FROM public.club_role_assignments r WHERE r.person_id = ${personId} AND r.valid_to IS NULL
       ), '[]'),
       'groups', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', gm.club_id, 'groupId', gm.group_id, 'roleId', gm.role_id,
-          'function', gm.function, 'permissions', ${rolePermissions("gm")}))
+          'function', gm.function, 'permissions', ${rolePermissions("gm")})
+          ORDER BY gm.function)
         FROM public.group_memberships gm WHERE gm.person_id = ${personId} AND gm.valid_to IS NULL
       ), '[]'),
       'ownedGroups', coalesce((
