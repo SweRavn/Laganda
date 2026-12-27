@@ -6,6 +6,7 @@
 
 import type { MatchFormatCopy } from "../matches/formats.ts";
 import type { ActivityProfileContent } from "./profile.ts";
+import { NEUTRAL_FAMILIES } from "./shown.ts";
 
 /** What the sports of the shipped profiles are called, in lower case. */
 const SPELLINGS: Readonly<Record<string, readonly string[]>> = {
@@ -38,23 +39,28 @@ export function sportKeyOf(name: string | null | undefined): string | null {
 export const isSport = (profile: Pick<ActivityProfileContent, "family"> | undefined): boolean =>
   profile?.family === "sport";
 
-/** Nothing chosen, or the profile for groups that are nothing in particular. */
+/** The profile for groups that are nothing in particular. */
 export const isGeneral = (profile: { key: string | null }): boolean => profile.key === "general";
 
 /** "Another sport": the shipped profile that names no sport, which own ones start from. */
 export const isAnotherSport = (profile: { key: string | null }): boolean => profile.key === "sport";
 
-type Profile = Pick<ActivityProfileContent, "family" | "sport">;
+type Profile = Pick<ActivityProfileContent, "family" | "sport"> & {
+  /** Where a group's profile comes from; `none`: nobody has said which sport it is. */
+  source?: string | undefined;
+};
 type Form = Pick<MatchFormatCopy, "sport">;
 
 /**
- * Whether a team with the profile can play the form. The general profile says
- * no sport, so all can be; a sport has its own forms and the club's of a
- * sport we do not know (futsal in a football team); music has none.
+ * Whether a team with the profile can play the form. Where nobody has said the
+ * sport (no profile chosen, or one that is about none) all can be; a sport has
+ * its own forms and the club's of a sport we do not know (futsal in a football
+ * team); music has none.
  */
 export function formSuits(profile: Profile, form: Form): boolean {
-  if (profile.family === "general") return true;
+  if (NEUTRAL_FAMILIES.includes(profile.family)) return true;
   if (profile.family !== "sport") return false;
+  if (profile.source === "none") return true;
   const sport = sportKeyOf(form.sport);
   return sport === null || sport === sportKeyOf(profile.sport);
 }

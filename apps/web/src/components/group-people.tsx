@@ -3,8 +3,15 @@
 // appear only as the API presents them (PersonSummary): hidden people are not
 // in the response, protected people the viewer may see carry the
 // crossed-camera icon.
-import { enumKey, profileFieldName, profileWord } from "@laganda/i18n";
-import { GROUP_FUNCTIONS, type GroupDetail, type GroupFunction } from "@laganda/shared";
+import { assignmentName, groupFunctionName, profileFieldName, profileWord } from "@laganda/i18n";
+import {
+  assignmentField,
+  byAssignment,
+  GROUP_FUNCTIONS,
+  type GroupDetail,
+  type GroupFunction,
+  shows,
+} from "@laganda/shared";
 import { EmptyState, PersonName, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -37,7 +44,12 @@ export async function GroupPeople({
   // What the group's activity profile (P3.23) says: its words, and the details about members.
   const memberWord = profileWord(t, group.profile?.words, "member");
   const leaderWord = profileWord(t, group.profile?.words, "leader");
-  const memberFields = (group.profile?.fields ?? []).filter((f) => f.on === "member");
+  // The assignment stands in the role's place, not among the details.
+  const assignment = assignmentField(group.profile);
+  const memberFields = (group.profile?.fields ?? []).filter(
+    (f) => f.on === "member" && f !== assignment,
+  );
+  const coached = shows(group.profile, "coaching");
   const details = Object.fromEntries(
     memberFields.length === 0
       ? []
@@ -53,7 +65,7 @@ export async function GroupPeople({
   const rosterTexts = {
     protectedTooltip: protectedLabel,
     functions: Object.fromEntries(
-      GROUP_FUNCTIONS.map((fn) => [fn, t(enumKey("functions", fn))]),
+      GROUP_FUNCTIONS.map((fn) => [fn, groupFunctionName(t, group.profile, fn)]),
     ) as Record<GroupFunction, string>,
     otherFunction: t("common.other"),
     guest: t("invitees.guest"),
@@ -90,32 +102,38 @@ export async function GroupPeople({
         </EmptyState>
       ) : (
         <>
-          <section aria-labelledby="group-leaders">
-            <h2 id="group-leaders" className="mb-2 text-lg font-semibold">
-              {leaderWord?.many ?? t("group.leaders")}
-            </h2>
-            {leaders.length === 0 ? (
-              <p className="text-muted">{t("group.noLeaders")}</p>
-            ) : (
-              <ul className="space-y-1" data-testid="group-leaders">
-                {leaders.map((entry) => (
-                  <li key={entry.person.id} className="flex flex-wrap items-center gap-2">
-                    <PersonName
-                      avatar="xs"
-                      person={entry.person}
-                      href={profile(entry.person.id)}
-                      protectedLabel={protectedLabel}
-                    />
-                    {entry.functions
-                      .filter((fn) => fn !== "member")
-                      .map((fn) => (
-                        <RoleBadge key={fn} tone="accent" label={t(enumKey("functions", fn))} />
-                      ))}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {coached || leaders.length > 0 ? (
+            <section aria-labelledby="group-leaders">
+              <h2 id="group-leaders" className="mb-2 text-lg font-semibold">
+                {leaderWord?.many ?? t("group.leaders")}
+              </h2>
+              {leaders.length === 0 ? (
+                <p className="text-muted">{t("group.noLeaders")}</p>
+              ) : (
+                <ul className="space-y-1" data-testid="group-leaders">
+                  {leaders.map((entry) => (
+                    <li key={entry.person.id} className="flex flex-wrap items-center gap-2">
+                      <PersonName
+                        avatar="xs"
+                        person={entry.person}
+                        href={profile(entry.person.id)}
+                        protectedLabel={protectedLabel}
+                      />
+                      {entry.functions
+                        .filter((fn) => fn !== "member")
+                        .map((fn) => (
+                          <RoleBadge
+                            key={fn}
+                            tone="accent"
+                            label={rosterTexts.functions[fn] ?? rosterTexts.otherFunction}
+                          />
+                        ))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
           <section aria-labelledby="group-members-heading">
             <h2
               id="group-members-heading"
@@ -143,13 +161,14 @@ export async function GroupPeople({
               />
             ) : (
               <ul className="divide-y divide-border" data-testid="group-members">
-                {roster.items.map((entry) => (
+                {byAssignment(group.profile, roster.items).map((entry) => (
                   <li key={entry.person.id} className="py-2">
                     <RosterEntry
                       entry={entry}
                       clubId={group.clubId}
                       texts={rosterTexts}
                       details={details[entry.person.id]}
+                      assignment={assignmentName(t, group.profile, entry.fieldValues)}
                     >
                       {manages
                         ? entry.memberships?.map((m, _, all) => (

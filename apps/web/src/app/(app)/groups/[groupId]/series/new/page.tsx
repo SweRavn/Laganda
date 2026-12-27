@@ -2,6 +2,8 @@
 // A new weekly series of trainings (P1.4). First a preview (a GET form: the
 // sessions it would have, with skipped dates and public holidays), then the
 // same fields, prefilled, create it. Works without client JavaScript.
+import { groupTexts } from "@laganda/i18n";
+import { firstKind } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -31,8 +33,12 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata() {
-  return { title: (await getTranslations())("series.newTitle") };
+export async function generateMetadata({ params }: Pick<Props, "params">) {
+  const [t, group] = await Promise.all([
+    getTranslations(),
+    params.then((p) => getGroup(p.groupId)),
+  ]);
+  return { title: t(groupTexts(group.profile).newSeries) };
 }
 
 export default async function NewSeriesPage({ params, searchParams }: Props) {
@@ -46,7 +52,12 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
   ]);
   if (!calendar.canManage) forbidden();
   const [club, locations] = await Promise.all([getClub(group.clubId), getLocations(group.clubId)]);
-  const values = seriesValuesFromQuery(query);
+  const texts = groupTexts(group.profile);
+  const first = firstKind(group.profile);
+  const values = {
+    kindChoice: first.profileKind ? `profile.${first.profileKind}` : first.kind,
+    ...seriesValuesFromQuery(query),
+  };
   const asked = query.preview !== undefined;
   const preview =
     asked && values.valid && values.startsOn && values.endsOn !== undefined
@@ -68,8 +79,8 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <PageHeading helpTopic="activities.series">{t("series.newTitle")}</PageHeading>
-      <p>{t("series.intro")}</p>
+      <PageHeading helpTopic="activities.series">{t(texts.newSeries)}</PageHeading>
+      <p>{t(texts.seriesIntro)}</p>
       <FormError code={preview && "error" in preview ? preview.error : query.error} />
 
       {preview && !("error" in preview) ? (
@@ -103,7 +114,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
               timeZone={club.timeZone}
               locations={locations}
               values={values}
-              kinds={group.profile?.kinds ?? []}
+              profile={group.profile}
             />
             <button type="submit" className={buttonClass} data-testid="series-create">
               {t("series.create", { count: preview.sessions.length })}
@@ -117,7 +128,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
             timeZone={club.timeZone}
             locations={locations}
             values={values}
-            kinds={group.profile?.kinds ?? []}
+            profile={group.profile}
           />
           <button
             type="submit"

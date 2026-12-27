@@ -16,7 +16,6 @@ import {
   formSuits,
   type GroupDetail,
   type GroupMatchFormats,
-  isGeneral,
   isSport,
   localDate,
   type MatchFormatCopy,
@@ -33,14 +32,14 @@ import { getMatchFormats, getTeamForms } from "../server/data.ts";
 import { ActionForm, inputClass } from "./action-form.tsx";
 import { clubProfile, profileReferenceOf } from "./activity-profiles.tsx";
 import { referenceOf } from "./matches.tsx";
+import type { NewGroupShows } from "./new-group-shows.ts";
 import { TapChoice } from "./tap-choice.tsx";
-
-/** Kinds that rarely do anything of their own: no line that offers the choice. */
-const ADMINISTRATIVE = new Set(["board", "committee", "collection"]);
 
 /** The forms of a group that does a sport; null for others, and for those who may not see them. */
 export const formsOfGroup = (group: GroupDetail): Promise<GroupMatchFormats | null> =>
-  isSport(group.profile) ? getTeamForms(group.id) : Promise.resolve(null);
+  isSport(group.profile) && group.profile?.source !== "none"
+    ? getTeamForms(group.id)
+    : Promise.resolve(null);
 
 export const choosesActivity = (group: GroupDetail, team: GroupMatchFormats | null) =>
   !group.archived &&
@@ -60,7 +59,7 @@ export async function GroupActivityText({
   if (!profile) return null;
   const href = `/groups/${group.id}/profile`;
   const chooses = choosesActivity(group, team);
-  if (isGeneral(profile) && chooses && !ADMINISTRATIVE.has(group.kind)) {
+  if (profile.source === "none" && chooses) {
     return (
       <span data-testid="group-activity-profile">
         <TextLink href={href} data-testid="group-profile-link">
@@ -75,6 +74,9 @@ export async function GroupActivityText({
       {activityName(t, profile, team?.items.map((i) => i.format) ?? [])}
       {profile.source === "above" && profile.from
         ? ` (${t("profiles.group.above", { group: profile.from.name })})`
+        : ""}
+      {profile.source === "kind"
+        ? ` (${t("profiles.group.kind", { kind: t(enumKey("kinds", group.kind)) })})`
         : ""}
       {chooses ? (
         <>
@@ -129,7 +131,7 @@ export async function FormChoice({ group, team }: { group: GroupDetail; team: Gr
   const [t, forms] = await Promise.all([getTranslations(), allForms(group.clubId)]);
   const { profile } = group;
   if (!profile) return null;
-  const sport = { family: profile.family, sport: group.sport };
+  const sport = { family: profile.family, sport: group.sport, source: profile.source };
   const own = team.source === "group" ? team.items.map((i) => i.format) : [];
   const chosen = own.map(referenceOf);
   const only = onlyFormOf(
@@ -313,12 +315,15 @@ export async function ActivitySelect({
   list,
   parent,
   value = "",
+  given,
 }: {
   clubId: string;
   list: ActivityProfileList;
   /** The group it is made under, when that is known. */
   parent?: GroupDetail | null | undefined;
   value?: string | undefined;
+  /** What each choice leaves out of the form, and which kinds have a profile of their own. */
+  given: NewGroupShows;
 }) {
   const [t, forms] = await Promise.all([getTranslations(), allForms(clubId)]);
   const nameOf = (p: { key: string | null; name: string }) => profileName(t, p);
@@ -326,7 +331,7 @@ export async function ActivitySelect({
   const inherited = parent?.profile
     ? t("profiles.group.inheritFrom", { group: parent.name, name: nameOf(parent.profile) })
     : t("profiles.group.inheritClub", {
-        name: club ? nameOf({ key: club.key, name: club.content.name }) : "",
+        name: club ? nameOf({ key: club.key, name: club.content.name }) : t("profiles.admin.none"),
       });
   const items = list.items
     .filter((p) => !p.archived)
@@ -334,6 +339,7 @@ export async function ActivitySelect({
       const profile = { key: p.key, name: p.content.name };
       return {
         value: profileReferenceOf(p),
+        hides: given.does[profileReferenceOf(p)],
         name: nameOf(profile),
         forms:
           isSport(p.content) && p.content.sport
@@ -354,14 +360,17 @@ export async function ActivitySelect({
         name="activity"
         className={inputClass}
         defaultValue={value}
+        data-does=""
         data-testid="group-activity"
       >
         <option value="">{inherited}</option>
         {several.map((i) => (
           <optgroup key={i.value} label={i.name}>
-            <option value={i.value}>{i.name}</option>
+            <option value={i.value} data-hides={i.hides}>
+              {i.name}
+            </option>
             {i.forms.map((f) => (
-              <option key={f.value} value={f.value}>
+              <option key={f.value} value={f.value} data-hides={i.hides}>
                 {f.name}
               </option>
             ))}
@@ -371,12 +380,18 @@ export async function ActivitySelect({
           {items
             .filter((i) => i.forms.length <= 1)
             .map((i) => (
-              <option key={i.value} value={i.value}>
+              <option key={i.value} value={i.value} data-hides={i.hides}>
                 {i.name}
               </option>
             ))}
         </optgroup>
       </select>
+      <span
+        className="hidden text-xs text-muted group-has-[[data-kinds]_option[data-gives]:checked]/new:block"
+        data-testid="group-kind-gives"
+      >
+        {t("profiles.group.kindGives")}
+      </span>
     </label>
   );
 }

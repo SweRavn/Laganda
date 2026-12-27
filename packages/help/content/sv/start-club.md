@@ -6,14 +6,14 @@ guides: start 10, administrator 10
 permissions: club.settings.update
 screens: /clubs/[clubId]/setup, /clubs/[clubId]/setup/[step]
 keywords: ny förening, skapa, guide, idrott, volleyboll, verksamhet, börja, stadgar, styrelse, språk, land
-related: roles, public-website
+related: board-group, roles, public-website
 updated: 2026-12-26
 ---
 
 När en förening är skapad går du igenom åtta korta steg. Allt sparas direkt, och alla steg går att hoppa över.
 
 1. Välj språk och verksamhet, till exempel en idrott.
-2. Lägg till de första grupperna. Ett par lag och styrelsen räcker.
+2. Lägg till de första grupperna. Ett par lag och styrelsen räcker. Styrelsen får möten och ledamöter av sig själv.
 3. Gör plats för stadgar och protokoll, och ge roller till dem som har uppdragen.
 4. Bjud in fler. Det behövs minst två administratörer innan föreningen kan ta emot medlemmar.
 

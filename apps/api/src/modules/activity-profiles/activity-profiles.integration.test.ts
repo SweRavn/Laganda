@@ -151,9 +151,10 @@ const BOULE: OwnProfileContent = {
 };
 
 describe("which profile applies", () => {
-  it("a group's own, else that of the nearest group above it, else the club's, else the general one", async () => {
+  it("a group's own, else that of the nearest group above it, else the club's, else a plain one", async () => {
     const x = await setting();
-    expect(await x.profile()).toMatchObject({ key: "general", source: "none", from: null });
+    // A team that has said nothing does some sport (ADR 0093).
+    expect(await x.profile()).toMatchObject({ key: "sport", source: "none", from: null });
 
     await ok(x.manager, "PUT", `/clubs/${x.club.id}/activity-profiles/default`, {
       profile: { key: "sport" },

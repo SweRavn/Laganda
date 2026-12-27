@@ -60,3 +60,35 @@ playing time and results, and proposed trainings.
   under *Verksamheter*, or already has something in it and still sees it.
 - ADR 0049 decision 3 stands: a board is an ordinary group, its members are
   added by hand and nothing follows from club roles.
+
+## As built (P3.35)
+
+- **One place for the order.** `app.applied_profiles` works out the profile of
+  any number of groups, and where it came from (`group`, `kind`, `above`,
+  `club`, `none`). The API, the calendar, matches, plans, grants and the export
+  read it. `inheritedProfile` in `packages/shared` is the same for a group that
+  is not made yet, and a test compares the two for every kind and profile.
+- **The functions** are `SHOWN_FUNCTIONS`: trainings, matches, coaching roles,
+  guests, places, waiting list, birth years and class, level, sizes, shirt
+  numbers, parts, programmes, car-pool statistics, duties and consents. A
+  switch is stored with the tools' (`club_tool_settings`). There is none
+  for adapted activities: they have no page of their own on the web.
+- **`general` keeps** parts, programmes, car pools, duties and consents, which
+  suit anybody. A working group keeps duties. Board and committee have none.
+- **A club's own `general` profile from before** has no list of functions and
+  shows all, as it did; so does a copy of it.
+- **What is in the group (decision 4)** is looked up only for the neutral
+  families, in the same statement as the profile (`app.group_contents`). For
+  car pools it looks at the 30 newest activities.
+- **Which kind a new activity gets:** what the group added last, except in
+  association work, where an earlier training was only a proposal that nobody
+  changed.
+- **The assignment** is saved with one tap and stands instead of "member" in
+  the list, which has the chair first. Those who see the member list see it.
+- **Nothing chosen is no longer shown as "Allmänt"** where the club chooses,
+  and association work is not offered as a whole club's activity.
+- **Older apps** take unknown profiles, families and functions: names come
+  with the answer, and a list that is missing means that everything is shown.
+  `shows` and `offersPlaces` are new fields (ADR 0029).
+- **The board's minutes** are listed under the group's documents, and "Mina
+  uppgifter" is linked from its meetings. On the web only, so far.

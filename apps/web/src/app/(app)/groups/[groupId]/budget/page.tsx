@@ -3,6 +3,7 @@
 // adopted budget, for the group and those below it, and for its cash
 // keepers the drafts where they fill in its lines (`?draft=`, `?unit=` for
 // a group below) until the treasurer has accepted them.
+import { groupTexts } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
 import { Choices, RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
@@ -71,9 +72,11 @@ export default async function GroupBudgetPage({ params, searchParams }: Props) {
       {view.drafts.length > 0 ? (
         <section className="space-y-2" aria-labelledby="group-drafts">
           <h2 id="group-drafts" className="text-lg font-semibold">
-            {t("budgets.drafts")}
+            {t(groupTexts(group.profile).budgetDrafts)}
           </h2>
-          <p className="max-w-prose text-sm text-muted">{t("budgets.draftsHelp")}</p>
+          <p className="max-w-prose text-sm text-muted">
+            {t(groupTexts(group.profile).budgetDraftsHelp)}
+          </p>
           <ul>
             {view.drafts.map((d) => (
               <li key={d.versionId}>

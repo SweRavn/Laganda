@@ -26,12 +26,13 @@ describe("shipped profiles", () => {
     );
   });
 
-  it("the general one adds nothing but today's tools", () => {
+  it("the general one is neutral: nothing of a sport", () => {
     expect(shippedProfile("general")!.content).toMatchObject({
-      words: { member: null, leader: null, part: null },
-      kinds: [],
+      sport: null,
+      words: { member: { key: "member" }, leader: { key: "in_charge" }, part: null },
+      kinds: [{ key: "get_together", base: "other" }],
       fields: [],
-      tools: ["playing_time", "score", "notes", "training_plans"],
+      tools: [],
     });
   });
 });

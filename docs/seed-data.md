@@ -143,7 +143,8 @@ synthetic organisation number 802000-0009 and two phone numbers ("Kansli",
 | IKN | P2012 (team, boys ~14 yrs) | Ahmed, **Peter** (co-owner appointed by Ahmed: IKN lets owners appoint co-owners, P1.10a) | `direct` | Oskar, Liam, + 6 generated |
 | IKN | Innebandy (section) | — | — | parent of F2015 |
 | IKN | F2015 (training group, girls ~11 yrs) | **none** (managers act) | `waitlist`, not full, **auto-offers on**, 1 waiting (the `waitlists:offers` job offers it a place within five minutes) | Maja, Nadia, + 5 generated |
-| IKN | Styrelsen (board) | Karin | `closed` | board members |
+| IKN | Styrelsen (board) | Karin | `closed` | Göran (chair), Karin (secretary), Peter (treasurer): their assignments in the group's profile (P3.35), beside their names. Its meeting last week has minutes, the next one is in three weeks |
+| IKN | Cupkommittén (committee, P3.35) | Karin | `closed` | Göran (chair), Karin (secretary), Tilde (ordinary member); a meeting ten days ago with an agenda, a decision and a task for Tilde, the next one in eleven days |
 | FIL | J2014 (team, girls ~12 yrs) | Lars | `direct` | Ingrid, + 5 generated (Sofie has applied); a veteran added by Lars as **team manager** (P1.10a) |
 | FIL | Veteran (team, adults) | Lars | `direct` | Lars, + 4 generated |
 | SVK | Damer B (team), **archived** | Sara | `direct` | none: archived with Johan (head coach) and Sara (player) in it, so their memberships ended (P1.10a) |

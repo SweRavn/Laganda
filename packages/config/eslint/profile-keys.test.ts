@@ -18,12 +18,15 @@ ruleTester.run("no-profile-keys", noProfileKeys, {
     'const goal = format.pitch === "football";',
     "if (profile.key === chosen.key) mark();",
     'if (profile.key === "own_boule") mark();',
+    // Who decides a setting, looked up by the setting's key.
+    'const board = SETTINGS[key].decidedBy === "board";',
   ],
   invalid: [
     {
       code: 'if (profile.key === "football") show();',
       errors: [{ messageId: "key", data: { name: "football" } }],
     },
+    { code: 'if (profiles[0].key === "board") show();', errors: [{ messageId: "key" }] },
     { code: 'if ("floorball" !== group.profileKey) show();', errors: [{ messageId: "key" }] },
     { code: 'switch (profile.key) { case "handball": show(); }', errors: [{ messageId: "key" }] },
     {

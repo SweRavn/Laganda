@@ -175,16 +175,35 @@ export async function lastKind(
   tx: Tx,
   clubId: string,
   groupId: string,
-): Promise<{ kind: ActivityKind; profileKind: string | null } | null> {
-  const { rows } = await tx.execute<{ kind: ActivityKind; profile_kind: string | null }>(sql`
+): Promise<{
+  last: { kind: ActivityKind; profileKind: string | null } | null;
+  /** The family of the group's profile; null: some other than association work. */
+  family: string | null;
+}> {
+  const { rows } = await tx.execute<{
+    kind: ActivityKind | null;
+    profile_kind: string | null;
+    family: string | null;
+  }>(sql`
+    SELECT l.kind, l.profile_kind,
+      -- Association work never reaches a team from above: no need to look there.
+      CASE WHEN g.profile_id IS NULL AND NOT app.profile_reaches(g.kind, 'association')
+        THEN app.shipped_profile_family(g.profile_key)
+        ELSE (SELECT p.family FROM app.applied_profiles(ARRAY[g.id]) p) END AS family
+    FROM public.groups g LEFT JOIN LATERAL (
     SELECT a.kind, a.profile_kind FROM (
       SELECT ag.activity_id FROM public.activity_groups ag
       WHERE ag.club_id = ${clubId} AND ag.group_id = ${groupId}
       ORDER BY ag.activity_id DESC LIMIT ${NEWEST_ACTIVITIES}
     ) n JOIN public.activities a ON a.id = n.activity_id
     WHERE a.series_id IS NULL AND a.programme_id IS NULL
-    ORDER BY a.id DESC LIMIT 1`);
-  return rows[0] ? { kind: rows[0].kind, profileKind: rows[0].profile_kind } : null;
+    ORDER BY a.id DESC LIMIT 1) l ON true
+    WHERE g.id = ${groupId}`);
+  const row = rows[0];
+  return {
+    last: row?.kind ? { kind: row.kind, profileKind: row.profile_kind } : null,
+    family: row?.family ?? null,
+  };
 }
 
 export async function updateActivity(

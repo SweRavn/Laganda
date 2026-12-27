@@ -9,6 +9,7 @@ import { ActionForm, buttonClass } from "../../../../../../components/action-for
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { ActivitySelect } from "../../../../../../components/group-activity.tsx";
 import { GroupFields } from "../../../../../../components/group-fields.tsx";
+import { newGroupShows } from "../../../../../../components/new-group-shows.ts";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   formDraft,
@@ -59,6 +60,8 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
       ? [null, null]
       : await Promise.all([getActivityProfiles(club.id, false), parent ? getGroup(parent) : null]);
 
+  const given = profiles ? newGroupShows(profiles, above) : undefined;
+
   return (
     <div className="space-y-6">
       <PageHeading helpTopic="groups.create">{t(titleKey(only))}</PageHeading>
@@ -80,13 +83,15 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
           }}
           draft={draft}
           only={only}
+          given={given}
           activity={
-            profiles ? (
+            profiles && given ? (
               <ActivitySelect
                 clubId={club.id}
                 list={profiles}
                 parent={above}
                 value={draft?.get("activity")?.[0]}
+                given={given}
               />
             ) : null
           }

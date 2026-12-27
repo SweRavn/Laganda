@@ -13,6 +13,7 @@ export function TapChoice({
   chosen,
   testId,
   disabled = false,
+  toggle,
   children,
 }: {
   name: string;
@@ -20,6 +21,8 @@ export function TapChoice({
   chosen: boolean;
   testId?: string;
   disabled?: boolean;
+  /** Tapped again it is taken away: the one of a few, or each for itself. */
+  toggle?: "one" | "each";
   children: ReactNode;
 }) {
   return (
@@ -29,6 +32,7 @@ export function TapChoice({
       value={value}
       aria-pressed={chosen}
       data-now=""
+      data-toggle={toggle}
       disabled={disabled}
       className={`${choiceClass} py-2`}
       data-testid={testId}

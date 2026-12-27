@@ -3,6 +3,7 @@
 // clothing sizes, when they were last confirmed and their jersey numbers,
 // for the team's leaders. A number is changed in place (taken numbers are
 // refused next to the field); the list is exported as CSV for kit orders.
+import { shows } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -35,6 +36,8 @@ export default async function GroupSizesPage({ params, searchParams }: Props) {
     getGroupSizes(groupId),
   ]);
   if (!list) notFound();
+  const numbers = shows(group.profile, "jersey_numbers");
+  const sizes = shows(group.profile, "sizes") || !numbers;
   const protectedLabel = t("protected.tooltip");
   const items = [...list.items].sort(
     (a, b) =>
@@ -54,59 +57,69 @@ export default async function GroupSizesPage({ params, searchParams }: Props) {
         <table className="w-full text-sm" data-testid="sizes-table">
           <thead>
             <tr className="text-left">
-              <th className="p-2">{t("sizes.number")}</th>
+              {numbers ? <th className="p-2">{t("sizes.number")}</th> : null}
               <th className="p-2">{t("sizes.person")}</th>
-              <th className="p-2">{t("sizes.garments.top")}</th>
-              <th className="p-2">{t("sizes.garments.bottom")}</th>
-              <th className="p-2">{t("sizes.garments.shoe")}</th>
-              <th className="p-2">{t("sizes.confirmedColumn")}</th>
+              {sizes ? (
+                <>
+                  <th className="p-2">{t("sizes.garments.top")}</th>
+                  <th className="p-2">{t("sizes.garments.bottom")}</th>
+                  <th className="p-2">{t("sizes.garments.shoe")}</th>
+                  <th className="p-2">{t("sizes.confirmedColumn")}</th>
+                </>
+              ) : null}
             </tr>
           </thead>
           <tbody>
             {items.map((i) => (
               <tr key={i.person.id} className="border-t border-border" data-testid="sizes-row">
-                <td className="p-2">
-                  {group.canSetJerseyNumbers && i.membershipId ? (
-                    <ActionForm action="set-jersey-number" className="flex gap-1">
-                      <input type="hidden" name="groupId" value={group.id} />
-                      <input type="hidden" name="membershipId" value={i.membershipId} />
-                      <input
-                        type="number"
-                        name="jerseyNumber"
-                        min={0}
-                        max={99}
-                        defaultValue={i.jerseyNumber ?? ""}
-                        aria-label={t("sizes.numberFor", { name: personLabel(i.person) })}
-                        className={`${inputClass} w-16`}
-                        data-testid="sizes-number"
-                      />
-                      <button
-                        type="submit"
-                        className={secondaryButtonClass}
-                        data-testid="sizes-number-save"
-                      >
-                        {t("sizes.saveNumber")}
-                      </button>
-                    </ActionForm>
-                  ) : (
-                    (i.jerseyNumber ?? "–")
-                  )}
-                </td>
+                {numbers ? (
+                  <td className="p-2">
+                    {group.canSetJerseyNumbers && i.membershipId ? (
+                      <ActionForm action="set-jersey-number" className="flex gap-1">
+                        <input type="hidden" name="groupId" value={group.id} />
+                        <input type="hidden" name="membershipId" value={i.membershipId} />
+                        <input
+                          type="number"
+                          name="jerseyNumber"
+                          min={0}
+                          max={99}
+                          defaultValue={i.jerseyNumber ?? ""}
+                          aria-label={t("sizes.numberFor", { name: personLabel(i.person) })}
+                          className={`${inputClass} w-16`}
+                          data-testid="sizes-number"
+                        />
+                        <button
+                          type="submit"
+                          className={secondaryButtonClass}
+                          data-testid="sizes-number-save"
+                        >
+                          {t("sizes.saveNumber")}
+                        </button>
+                      </ActionForm>
+                    ) : (
+                      (i.jerseyNumber ?? "–")
+                    )}
+                  </td>
+                ) : null}
                 <td className="p-2">
                   <PersonName person={i.person} protectedLabel={protectedLabel} />
                 </td>
-                <td className="p-2">{i.sizes.top ?? "–"}</td>
-                <td className="p-2">{i.sizes.bottom ?? "–"}</td>
-                <td className="p-2">{i.sizes.shoe ?? "–"}</td>
-                <td className="p-2 text-muted">
-                  {i.sizes.confirmedAt
-                    ? formatDateTime(i.sizes.confirmedAt, {
-                        locale,
-                        timeZone: "UTC",
-                        dateStyle: "medium",
-                      })
-                    : "–"}
-                </td>
+                {sizes ? (
+                  <>
+                    <td className="p-2">{i.sizes.top ?? "–"}</td>
+                    <td className="p-2">{i.sizes.bottom ?? "–"}</td>
+                    <td className="p-2">{i.sizes.shoe ?? "–"}</td>
+                    <td className="p-2 text-muted">
+                      {i.sizes.confirmedAt
+                        ? formatDateTime(i.sizes.confirmedAt, {
+                            locale,
+                            timeZone: "UTC",
+                            dateStyle: "medium",
+                          })
+                        : "–"}
+                    </td>
+                  </>
+                ) : null}
               </tr>
             ))}
           </tbody>

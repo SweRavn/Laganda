@@ -15,6 +15,7 @@ import {
   type CashDeskEntry,
   useCashDeskSummary,
 } from "../api/cash-desks.ts";
+import { useGroupTexts } from "./group-texts.ts";
 import { PersonName } from "./person-name.tsx";
 import { Body, Muted, Row, Section } from "./ui.tsx";
 
@@ -219,11 +220,12 @@ export function CashDeskSummarySection({ clubId, groupId }: { clubId: string; gr
   const locale = useLocale();
   const money = useCashMoney();
   const date = useCalendarDate();
+  const texts = useGroupTexts(groupId);
   const summary = useCashDeskSummary(clubId, groupId, true).data;
   if (!summary) return null;
   const { currency } = summary;
   return (
-    <Section title={t("cashDesks.groupTitle")} testID="cash-desk-summary">
+    <Section title={t(texts.cashDesk)} testID="cash-desk-summary">
       <Row last={summary.totals.length === 0}>
         <Body style={{ fontWeight: "600" }} testID="cash-desk-summary-balance">
           {`${t("cashDesks.balance")}: ${money(summary.balanceMinor, currency)}`}

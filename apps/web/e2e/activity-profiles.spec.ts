@@ -120,7 +120,9 @@ test("a club manager finds what the club does in Administration and chooses voll
   await page.getByTestId("administration-link-activity").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Idrott och verksamhet");
   const choice = page.getByTestId("club-activity");
-  const before = await choice.locator('button[aria-pressed="true"]').getAttribute("data-testid");
+  // Nothing is chosen in the demo; association work is no club's activity.
+  await expect(choice.locator('button[aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.getByTestId("club-profile-board")).toHaveCount(0);
   const volleyball = page.getByTestId("club-profile-volleyball");
   await volleyball.click();
   await expect(volleyball).toHaveAttribute("aria-pressed", "true");
@@ -129,9 +131,10 @@ test("a club manager finds what the club does in Administration and chooses voll
   await page.goto(`/clubs/${CLUBS.ikn}`);
   await expect(page.getByTestId("club-activity")).toContainText("Volleyboll");
   await page.getByTestId("club-activity-change").click();
-  // As it was.
-  await page.getByTestId(before!).click();
-  await expect(page.getByTestId(before!)).toHaveAttribute("aria-pressed", "true");
+  // Neutral again: the sections have their own.
+  const general = page.getByTestId("club-profile-general");
+  await general.click();
+  await expect(general).toHaveAttribute("aria-pressed", "true");
 });
 
 test("others read, but neither choose nor divide", async ({ page }) => {

@@ -8,7 +8,7 @@
 // A new page: add it here with its texts in sv, en and nb, or to
 // NOT_FUNCTIONS with the reason (function-catalogue.test.ts fails otherwise).
 
-import type { EntitlementFeature, Permission } from "@laganda/shared";
+import type { EntitlementFeature, Permission, ShownFunctionKey } from "@laganda/shared";
 
 import { ADMINISTRATION_PERMISSIONS } from "../components/administration.ts";
 
@@ -21,6 +21,8 @@ export interface FunctionEntry {
   feature?: EntitlementFeature | "billing";
   /** A tool of the group's activity profile. */
   tool?: string;
+  /** A function that the group shows, or any of several (ADR 0093). */
+  shows?: ShownFunctionKey | readonly ShownFunctionKey[];
   /** Only groups with activities, below others in the tree, that reach others, or collections. */
   kinds?: "teams" | "tree" | "reach" | "collection";
   operator?: true;
@@ -340,6 +342,7 @@ export const FUNCTIONS = {
     href: "/groups/[groupId]/manage?guest=1#add-member",
     any: ["group.members.manage"],
     kinds: "teams",
+    shows: "guests",
   },
   groupEdit: { href: "/groups/[groupId]/edit", any: ["group.update"] },
   groupAutomations: {
@@ -354,7 +357,12 @@ export const FUNCTIONS = {
     // The coaches choose the forms they play.
     any: ["group.update", "group.playing_time.manage"],
   },
-  groupParts: { href: "/groups/[groupId]/parts", any: ["group.members.manage"], kinds: "teams" },
+  groupParts: {
+    href: "/groups/[groupId]/parts",
+    any: ["group.members.manage"],
+    kinds: "teams",
+    shows: "parts",
+  },
   groupMemberDetails: {
     href: "/groups/[groupId]/member-details",
     any: ["group.members.manage"],
@@ -364,6 +372,7 @@ export const FUNCTIONS = {
     href: "/groups/[groupId]/waitlist",
     any: ["group.waitlist.manage"],
     kinds: "teams",
+    shows: "waitlist",
   },
   groupAnnouncements: {
     href: "/groups/[groupId]/announcements",
@@ -389,19 +398,32 @@ export const FUNCTIONS = {
     href: "/groups/[groupId]/carpools",
     any: ["group.activities.read"],
     kinds: "teams",
+    shows: "carpools",
   },
-  groupDuties: { href: "/groups/[groupId]/duties", any: ["group.duties.manage"], kinds: "teams" },
+  groupDuties: {
+    href: "/groups/[groupId]/duties",
+    any: ["group.duties.manage"],
+    kinds: "teams",
+    shows: "duties",
+  },
   groupProgrammes: {
     href: "/groups/[groupId]/programmes",
     any: ["group.activities.read"],
     kinds: "teams",
+    shows: "programmes",
   },
-  groupSizes: { href: "/groups/[groupId]/sizes", any: ["group.sizes.read"], kinds: "teams" },
+  groupSizes: {
+    href: "/groups/[groupId]/sizes",
+    any: ["group.sizes.read"],
+    kinds: "teams",
+    shows: ["sizes", "jersey_numbers"],
+  },
   groupDietary: { href: "/groups/[groupId]/dietary", any: ["group.dietary.read"], kinds: "teams" },
   groupConsents: {
     href: "/groups/[groupId]/consents",
     any: ["group.consents.read"],
     kinds: "teams",
+    shows: "consents",
   },
   groupFees: {
     href: "/groups/[groupId]/fees",

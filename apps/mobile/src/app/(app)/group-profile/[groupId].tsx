@@ -62,7 +62,11 @@ function GroupProfile({ groupId }: { groupId: string }) {
       ? t("profiles.group.above", { group: profile.from.name })
       : profile.source === "club"
         ? t("profiles.group.club")
-        : null;
+        : profile.source === "kind"
+          ? t("profiles.group.kind", { kind: t(enumKey("kinds", group.data.kind)) })
+          : null;
+  const now =
+    profile.source === "none" ? t("profiles.admin.none") : activityName(t, profile, forms);
   const choice = (
     key: string,
     label: string,
@@ -91,7 +95,7 @@ function GroupProfile({ groupId }: { groupId: string }) {
         {t("profiles.group.choose", { group: group.data.name })}
       </Body>
       <Body testID="group-profile-now">
-        {`${t("profiles.group.now", { name: activityName(t, profile, forms) })}${from ? ` (${from})` : ""}`}
+        {`${t("profiles.group.now", { name: now })}${from ? ` (${from})` : ""}`}
       </Body>
       {canManage ? <Muted>{t("profiles.group.chooseHint")}</Muted> : null}
       {online ? null : <Muted testID="needs-connection">{t("mobile.needsConnection")}</Muted>}

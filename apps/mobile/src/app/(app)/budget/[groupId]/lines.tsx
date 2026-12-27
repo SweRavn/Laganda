@@ -31,6 +31,7 @@ import {
   TextField,
   useOnline,
 } from "../../../../components/form.tsx";
+import { useGroupTexts } from "../../../../components/group-texts.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { ActionError } from "../../../../components/step-up.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
@@ -78,6 +79,7 @@ function Lines({
   updatedAt: number;
 }) {
   const t = useTranslations();
+  const texts = useGroupTexts(groupId);
   const locale = useLocale();
   const online = useOnline();
   const whole = useWholeAmount();
@@ -99,7 +101,7 @@ function Lines({
         <Stack.Screen options={{ title: view.budget.name }} />
         <DataAge updatedAt={updatedAt} />
         <Muted testID="budget-lines-locked">{t("budgets.lockedHelp")}</Muted>
-        <Section title={t("budgets.app.lines")}>
+        <Section title={t(texts.budgetLines)}>
           {known
             .filter((i) => own.has(itemKey(i)))
             .map((i, n, all) => (

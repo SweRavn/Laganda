@@ -6,6 +6,7 @@
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { withFallback } from "@laganda/i18n";
+import { shippedProfile } from "@laganda/shared";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
@@ -354,6 +355,61 @@ describe("a group", () => {
     await open("group");
     expect(screen.queryByTestId("group-manage")).toBeNull();
     inOrder(`write-to-leaders-${GROUP}`, `group-activity-${ACTIVITY}`);
+  });
+});
+
+describe("a board (P3.35)", () => {
+  const chair = "0199a000-0000-7000-8000-000000000037";
+  const treasurer = "0199a000-0000-7000-8000-000000000016";
+  const member = (id: string, givenName: string, assignment: string) => ({
+    person: { id, givenName, familyName: "Lund", protected: false },
+    functions: ["member"],
+    memberships: [{ id, function: "member" }],
+    fieldValues: { assignment },
+  });
+  beforeEach(() => {
+    answers["/api/v1/groups/{groupId}"] = {
+      ...(answers["/api/v1/groups/{groupId}"] as object),
+      kind: "board",
+      name: "Styrelsen",
+      canReadSizes: true,
+      canManageMembers: true,
+      canGiveBadges: false,
+      profile: {
+        ...shippedProfile("board")!.content,
+        key: "board",
+        id: null,
+        source: "kind",
+        shows: [],
+      },
+    };
+    answers["/api/v1/groups/{groupId}/members"] = {
+      items: [member(treasurer, "Peter", "treasurer"), member(chair, "Göran", "chair")],
+      nextCursor: null,
+      totalCount: 2,
+    };
+  });
+
+  it("has meetings and assignments, the chair first, and nothing for a team", async () => {
+    await open("group");
+    expect(screen.getByText("Nytt möte")).toBeTruthy();
+    expect(screen.getByText("Ledamöter")).toBeTruthy();
+    expect(
+      screen.getAllByText(/^(Ordförande|Kassör)$/).map((n) => n.props.children as string),
+    ).toEqual(["Ordförande", "Kassör"]);
+    expect(screen.queryByTestId("group-parts")).toBeNull();
+    expect(screen.queryByTestId("group-leaders")).toBeNull();
+    await press("group-manage-toggle");
+    expect(screen.getByTestId("group-member-details")).toBeTruthy();
+    for (const id of ["group-waitlist", "group-sizes", "group-duties", "group-playing-time"])
+      expect(screen.queryByTestId(id)).toBeNull();
+  });
+
+  it("proposes a meeting, also when the server has not said", async () => {
+    await open("newActivity");
+    expect(screen.getByTestId("field-title").props.value).toBe("Möte");
+    expect(screen.queryByTestId("activity-kind-match")).toBeNull();
+    expect(screen.queryByTestId("activity-kind-training")).toBeNull();
   });
 });
 
