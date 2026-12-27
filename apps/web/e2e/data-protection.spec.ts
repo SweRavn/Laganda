@@ -16,10 +16,17 @@ const ASK = "/c/strandvikens-vk/privacy/ask";
 async function looksRight(page: Page, name: string) {
   for (const width of [412, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow, `${name} at ${width}`).toBeLessThanOrEqual(0);
+    // Polled: right after a new page's text has come, its stylesheet may not be there yet
+    // (the receipt of the public form measured 108 px too wide without it).
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          ),
+        { message: `${name} at ${width}` },
+      )
+      .toBeLessThanOrEqual(0);
     if (process.env.SHOTS) {
       await page.screenshot({ path: `${process.env.SHOTS}/${name}-${width}.png`, fullPage: true });
     }
