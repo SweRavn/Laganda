@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: home page, web page, public, squad, logo, consent, remove a name
 related: club-look, write-for-website, protected-identity, roles
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 The website can be read by everyone on the internet, without logging in. It is off until someone in the club turns it on.
@@ -44,7 +44,7 @@ Only those who have said yes are shown by name, in a squad, as a leader or as a 
 3. Everyone answers under “Privacy and protection” in the account menu.
 
 - **Children under 13:** a guardian says yes.
-- **From 13:** both the young person and a guardian say yes. This applies until the young person turns 16 in Sweden and 18 in Norway. After that, the young person answers alone. Whoever answers last chooses “I say yes too” on the web.
+- **From 13:** both the young person and a guardian say yes. This applies until the young person turns 16 in Sweden and 18 in Norway. After that, the young person answers alone. Whoever answers last chooses “I say yes too” on the web or in the app.
 - **Contacts and leaders:** adults only, and they answer for themselves.
 
 Adults are shown by their full name, children by first name only. A squad also shows the jersey number.

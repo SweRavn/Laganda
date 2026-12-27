@@ -16,10 +16,11 @@ import { SwitchField } from "./form.tsx";
 import { clockText } from "./match-logic.ts";
 import { Sheet } from "./match-parts.tsx";
 import { playNote, type Recording, stopPlaying, useNoteRecorder } from "./match-recorder.ts";
+import { MatchReportButton } from "./match-report.tsx";
 import { Text, TextInput } from "./text.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
-/** Always in reach: speak, write, and the way to the timeline. */
+/** Always in reach: speak, write, the match report (P3.11), and the way to the timeline. */
 export function MatchBar({
   activityId,
   offset,
@@ -64,6 +65,7 @@ export function MatchBar({
             />
           </>
         ) : null}
+        <MatchReportButton activityId={activityId} />
         <Button
           kind="secondary"
           label={t("timeline.open")}

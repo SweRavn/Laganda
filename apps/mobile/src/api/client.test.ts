@@ -59,10 +59,17 @@ describe("authorizedFetch", () => {
     await fetchAs("https://api.example/api/v1/me/groups");
     await fetchAs("https://api.example/api/v1/me/wards");
     await fetchAs("https://api.example/api/v1/me");
+    // A post is its writer's own, also when it is sent while a ward is shown (P3.11).
+    await fetchAs("https://api.example/api/v1/public-posts/1/submit");
+    await fetchAs("https://api.example/api/v1/groups/1/public-posts/2");
+    await fetchAs("https://api.example/api/v1/groups/1/public-page");
     expect(base.mock.calls.map(([r]) => r.headers.get("x-on-behalf-of"))).toEqual([
       "ward-1",
       null,
       null,
+      null,
+      null,
+      "ward-1",
     ]);
   });
 

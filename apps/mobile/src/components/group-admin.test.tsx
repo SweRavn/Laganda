@@ -46,6 +46,7 @@ jest.mock("../api/queries.ts", () => ({
     data: { clubs: [{ club: { id: CLUB }, permissions: mockClubPermissions }] },
   }),
   useGroup: () => ({ data: { name: "P2012", clubId: CLUB } }),
+  useEntitlements: () => ({ data: undefined }),
 }));
 
 const mockMutate = jest.fn();

@@ -36,6 +36,7 @@ import { DutyShifts } from "../../../components/duties.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { HelpButton } from "../../../components/help.tsx";
+import { MatchReportButton } from "../../../components/match-report.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useDetailLines } from "../../../components/profile-details.tsx";
@@ -318,6 +319,7 @@ function Activity({ activityId }: { activityId: string }) {
       ) : (
         plan
       )}
+      <MatchReportButton activityId={activityId} />
       {rulesOf ? (
         <Button
           kind="secondary"

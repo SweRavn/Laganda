@@ -37,6 +37,7 @@ import { useFormatter, useLocale, useTranslations } from "use-intl";
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import { useTeamForms } from "../../../api/match-rules.ts";
+import { useGroupPosts, useLocalPosts, usePublicPages } from "../../../api/public-posts.ts";
 import {
   type RosterEntry,
   useActivityDefaults,
@@ -122,6 +123,10 @@ function Group({ groupId }: { groupId: string }) {
   usePrefetchCashDesk(group.data?.clubId, groupId, group.data?.canReadCashDesk === true);
   // P3.10: "Budget" too.
   usePrefetchBudget(groupId, group.data?.canReadBudget === true);
+  // P3.11: match reports and posts, where the club has public pages.
+  const publicPages = usePublicPages(group.data?.clubId) && !noActivities;
+  const posts = useGroupPosts(groupId, publicPages).data?.pages[0];
+  const localPosts = useLocalPosts(groupId).posts;
   // The kind "Ny aktivitet" begins with, so that the form opens at once.
   useActivityDefaults(groupId, calendar.data?.canManage === true);
   const entries: RosterEntry[] = roster.data?.pages.flatMap((page) => page.items) ?? [];
@@ -176,6 +181,12 @@ function Group({ groupId }: { groupId: string }) {
     withValues(profile?.fields ?? [], "group", group.data.fieldValues),
   );
   const canManage = calendar.data?.canManage === true;
+  const publishes =
+    publicPages &&
+    (holds(permissions.data, "group.public_posts.publish", groupId) ||
+      holds(permissions.data, "club.public_posts.publish"));
+  const writesPosts =
+    (posts?.kinds.length ?? 0) > 0 || (posts?.items.length ?? 0) > 0 || localPosts.length > 0;
   // In sight, before what comes next (P3.34 A6): at most three, with "Skriv till ledarna".
   const firstActions = [
     canManage
@@ -208,6 +219,21 @@ function Group({ groupId }: { groupId: string }) {
           label: t("mobile.admin.groupRoles"),
           href: `/group-roles/${groupId}`,
           testID: "group-roles",
+        }
+      : null,
+    // P3.11: match reports and posts with the queue, and what the team shows.
+    publishes
+      ? {
+          label: t("publicSiteAdmin.team.posts.title"),
+          href: `/group-posts/${groupId}`,
+          testID: "group-posts",
+        }
+      : null,
+    publicPages && group.data?.canManagePublicPage
+      ? {
+          label: t("publicSiteAdmin.team.title"),
+          href: `/group-public-page/${groupId}`,
+          testID: "group-public-page",
         }
       : null,
     // P3.2 part C: the waiting list and the duty shifts.
@@ -523,6 +549,14 @@ function Group({ groupId }: { groupId: string }) {
           label={t("profiles.toolNames.repertoire")}
           onPress={() => router.push(`/group-works/${groupId}`)}
           testID="group-works"
+        />
+      ) : null}
+      {writesPosts && !publishes ? (
+        <Button
+          kind="secondary"
+          label={t("publicSiteAdmin.team.posts.title")}
+          onPress={() => router.push(`/group-posts/${groupId}`)}
+          testID="group-posts"
         />
       ) : null}
       {group.data?.profile?.tools.includes("rules") ? (

@@ -40,6 +40,14 @@ export interface RequestContext {
 
 const CHALLENGE_REQUIRED = PROBLEM_TYPES["challenge-required"];
 
+/**
+ * Posts for the public pages (P3.11) and "Här syns du" are the logged-in
+ * person's own, as a chat is: what waits on the phone is sent as whoever
+ * wrote it, also when they are "viewing as" a ward at that moment.
+ */
+const OWN_POSTS =
+  /^\/api\/v1\/(public-posts|groups\/[^/]+\/public-posts|me\/public-appearances)(\/|$)/;
+
 const pathOf = (url: string) => {
   try {
     return new URL(url).pathname;
@@ -59,7 +67,10 @@ export function authorizedFetch(context: RequestContext, base: typeof fetch = fe
       headers.set("authorization", `Bearer ${tokens.accessToken}`);
       if (tokens.idToken) headers.set(ID_TOKEN_HEADER, tokens.idToken);
       const ward = context.onBehalfOf();
-      if (ward && onBehalfApplies(pathOf(request.url))) headers.set(ON_BEHALF_OF_HEADER, ward);
+      const path = pathOf(request.url);
+      if (ward && onBehalfApplies(path) && !OWN_POSTS.test(path)) {
+        headers.set(ON_BEHALF_OF_HEADER, ward);
+      }
     }
     const again = request.clone();
     const askedAt = Date.now();

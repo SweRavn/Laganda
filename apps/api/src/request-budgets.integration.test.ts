@@ -4529,6 +4529,17 @@ function dutyPeriod(): string {
 }
 
 const NOT_HERE: Record<string, string> = {
+  // Public pages in the app (P3.11 part C): decisions about one post or
+  // picture by its key, each with audit, history and outbox; what the app
+  // does often (writing, sending, publishing) is measured above.
+  "POST /api/v1/public-posts/{postId}/return": "the post by key, as an approval without publishing",
+  "POST /api/v1/public-posts/{postId}/withdraw":
+    "the post by key, its pictures and mentions by their index (public-pages tests)",
+  "DELETE /api/v1/public-posts/{postId}/pictures/{pictureId}": "the picture by key",
+  "DELETE /api/v1/me/public-appearances/{appearanceId}":
+    "the mention, picture or post by key (public-pages tests)",
+  "POST /api/v1/people/{personId}/consents/{purpose}/confirm":
+    "as giving a consent (measured above): the open consent by its index, one update",
   // Shared training content (P3.13 part D).
   "GET /api/v1/public/training-items/{slug}/pictures/{pictureId}/{size}":
     "one query by the slug's and the picture's keys, then the object storage (training-sharing tests)",

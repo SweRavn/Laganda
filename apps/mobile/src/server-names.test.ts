@@ -28,6 +28,8 @@ const ALLOWED: Record<string, RegExp[]> = {
     /new Directory\(Paths\.cache, filesName\)/,
     /new Directory\(Paths\.cache, name\)/,
   ],
+  // The picker's own copy, deleted by the address the picker gave.
+  "api/public-posts.ts": [/left\.uri\.startsWith\(Paths\.cache\.uri\)/],
   "cache/account-cache.ts": [
     /createMMKV\(\{\s*id: instanceId\(personId/,
     /deleteMMKV\(instanceId\(personId\)\)/,

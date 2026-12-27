@@ -26817,6 +26817,7 @@ export interface components {
       /** @enum {string|null} */
       waitingFor?: "person" | "guardian" | null;
       mayConfirm?: boolean;
+      guardianConfirmed?: boolean;
     };
     OpenConsent: {
       textVersion: string;

@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hjemmeside, nettsted, offentlig, tropp, logo, samtykke, fjerne navn
 related: club-look, write-for-website, protected-identity, roles
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Nettsiden kan leses av alle på internett, uten innlogging. Den er slått av til noen i klubben slår den på.
@@ -44,7 +44,7 @@ Bare den som har sagt ja, vises med navn, i en tropp, som leder eller som kontak
 3. Hver enkelt svarer under «Personvern og beskyttelse» i kontomenyen.
 
 - **Barn under 13 år:** en foresatt sier ja.
-- **Fra 13 år:** både den unge og en foresatt sier ja. Det gjelder til den unge fyller 16 i Sverige og 18 i Norge. Deretter svarer den unge selv. Den som svarer sist, velger «Jeg sier også ja» på nettet.
+- **Fra 13 år:** både den unge og en foresatt sier ja. Det gjelder til den unge fyller 16 i Sverige og 18 i Norge. Deretter svarer den unge selv. Den som svarer sist, velger «Jeg sier også ja» på nettet eller i appen.
 - **Kontakter og ledere:** bare voksne, og de svarer selv.
 
 Voksne vises med hele navnet, barn bare med fornavn. I en tropp vises også draktnummeret.

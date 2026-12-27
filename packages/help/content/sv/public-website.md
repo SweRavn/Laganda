@@ -7,7 +7,7 @@ permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hemsida, webbsida, publik, trupp, logotyp, samtycke, ta bort namn
 related: club-look, write-for-website, protected-identity, roles
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Webbplatsen kan läsas av alla på internet, utan inloggning. Den är avstängd tills någon i föreningen slår på den.
@@ -44,7 +44,7 @@ Bara den som har sagt ja visas med namn, i en trupp, som ledare eller som kontak
 3. Var och en svarar under ”Integritet och skydd” i kontomenyn.
 
 - **Barn under 13 år:** en vårdnadshavare säger ja.
-- **Från 13 år:** både den unga och en vårdnadshavare säger ja. Det gäller tills den unga fyller 16 i Sverige och 18 i Norge. Därefter svarar den unga själv. Den som svarar sist väljer ”Jag säger också ja” på webben.
+- **Från 13 år:** både den unga och en vårdnadshavare säger ja. Det gäller tills den unga fyller 16 i Sverige och 18 i Norge. Därefter svarar den unga själv. Den som svarar sist väljer ”Jag säger också ja” på webben eller i appen.
 - **Kontakter och ledare:** bara vuxna, och de svarar själva.
 
 Vuxna visas med hela namnet, barn bara med förnamn. I en trupp visas också tröjnumret.

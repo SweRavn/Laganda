@@ -34,6 +34,7 @@ jest.mock("../config.ts", () => ({ appConfig: { authClientId: "app" } }));
 jest.mock("../api/queries.ts", () => ({
   useMyPermissions: () => ({ data: mockPermissions, isError: false }),
   useMyClubs: () => ({ data: undefined }),
+  useEntitlements: () => ({ data: undefined }),
 }));
 jest.mock("../api/joining.ts", () => ({
   useInvitationLookup: () => ({

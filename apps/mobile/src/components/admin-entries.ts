@@ -5,6 +5,7 @@
 // decides in the end.
 import { useTranslations } from "use-intl";
 
+import { usePublicPages } from "../api/public-posts.ts";
 import { useMyClubs, useMyPermissions } from "../api/queries.ts";
 import { useWatchUnreadCount } from "../api/watches.ts";
 import { holds } from "./roles.ts";
@@ -18,6 +19,8 @@ export function useAdminEntries(clubId: string) {
   // Bevakningar (P3.19) says how many items are unread.
   const watches = holds(my.data, "club.watches.read");
   const unread = useWatchUnreadCount(clubId, watches).data?.count ?? 0;
+  const publishes = holds(my.data, "club.public_posts.publish");
+  const publicPages = usePublicPages(publishes ? clubId : undefined);
   const entries = [
     {
       key: "members",
@@ -73,6 +76,13 @@ export function useAdminEntries(clubId: string) {
       label: t("cashDesks.title"),
       href: `/clubs/${clubId}/cash-desks`,
       show: holds(my.data, "club.cash_desks.read") || holds(my.data, "club.cash_desks.manage"),
+    },
+    // Public pages (P3.11): what the teams have written that waits to be read.
+    {
+      key: "public-posts",
+      label: t("administration.publicPosts"),
+      href: `/clubs/${clubId}/public-posts`,
+      show: publishes && publicPages,
     },
     // Watches (P3.19): the federations' news.
     {
