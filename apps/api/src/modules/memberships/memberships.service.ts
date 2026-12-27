@@ -572,6 +572,7 @@ export class MembershipsService {
     query: {
       q: string;
       function?: GroupFunction | undefined;
+      roleId?: string | undefined;
       cursor?: string | undefined;
       limit: number;
     },
@@ -580,6 +581,7 @@ export class MembershipsService {
       const { rows, cursorFound } = await repo.groupCandidates(tx, context.clubId, groupId, {
         q: query.q,
         function: query.function ?? null,
+        roleId: query.roleId ?? null,
         cursor: query.cursor ?? null,
         limit: query.limit + 1,
       });

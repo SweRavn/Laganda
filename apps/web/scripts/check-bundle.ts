@@ -10,6 +10,8 @@
 //
 //   node apps/web/scripts/check-bundle.ts <baseUrl> "<cookie header>" <path>...
 
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 export const BUDGET_BYTES = 150 * 1024;
@@ -51,12 +53,31 @@ export async function initialJavaScript(
   return { files, inline: compressed(inline) };
 }
 
+/**
+ * Chunks of a build with Zod in them: a value imported from the root of
+ * @laganda/shared in code for the browser brings every schema, about 170 KB.
+ * All chunks, also those loaded later and by pages nobody measures.
+ */
+export function chunksWithSchemas(directory: string): string[] {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".js"))
+    .filter((f) => readFileSync(join(directory, f), "utf8").includes("ZodError"));
+}
+
 if (import.meta.main) {
   const [baseUrl, cookie, ...paths] = process.argv.slice(2);
   if (!baseUrl || cookie === undefined || paths.length === 0) {
     throw new Error('usage: check-bundle.ts <baseUrl> "<cookie>" <path>...');
   }
   let failed = false;
+  const schemas = chunksWithSchemas(join(import.meta.dirname, "../.next/static/chunks"));
+  if (schemas.length > 0) {
+    console.error(
+      `Zod is in the browser's code (${schemas.join(", ")}): import from an entry of its own, as @laganda/shared/person-display (docs/performance.md).`,
+    );
+    failed = true;
+  }
   for (const path of paths) {
     const { files, inline } = await initialJavaScript(baseUrl, cookie, path);
     const total = [...files.values()].reduce((a, b) => a + b, 0) + inline;

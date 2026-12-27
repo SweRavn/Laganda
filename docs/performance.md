@@ -601,6 +601,15 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     A list of hundreds of choices is not sent twice: the time zones are
     made in the browser too (`time-zone-options.tsx`), which took
     `/me/preferences` from 154 to 145 KB (P3.33).
+    Code for the browser never imports a value from the root of
+    `@laganda/shared`: that brings Zod and every schema, about 170 KB (types
+    are free). What the browser needs has an entry of its own
+    (`@laganda/shared/person-display`, `/challenge-solver`), or comes as a
+    prop. The check fails if Zod is in any chunk of the build, also of pages
+    it does not measure. A chat room went from 330 to 153 KB by this; the
+    last 3 KB are [#64](https://github.com/SweRavn/Laganda/issues/64).
+    The club's mark in the header is a picture with an address
+    (`/club-look/<variant>-<colour>.svg`), not a drawing in every page.
   - Lighthouse CI (`pnpm --filter @laganda/web lighthouse`,
     `apps/web/lighthouserc.json`): home and a group page, three runs each on
     the mobile profile (simulated 4G, 4× CPU slowdown); medians must meet

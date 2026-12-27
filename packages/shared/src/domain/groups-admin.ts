@@ -69,6 +69,11 @@ export const GroupCandidatesQuerySchema = z.object({
   q: z.string().trim().min(2).max(100),
   /** Leave out those who hold this function in the group; without it, nobody is left out (owners). */
   function: z.enum(GROUP_FUNCTIONS).optional(),
+  /**
+   * Leave out those who hold this role of the club's in the group; wins over
+   * `function`: several roles share a function, and one may hold more than one.
+   */
+  roleId: z.uuid().optional(),
   cursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(GROUP_CANDIDATES_MAX).default(GROUP_CANDIDATES_MAX),
 });

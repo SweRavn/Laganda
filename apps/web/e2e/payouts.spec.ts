@@ -35,7 +35,7 @@ test("a claimant files a purchase claim with a receipt", async ({ page }) => {
   await expect(page.getByRole("main")).not.toContainText(/kostnadsställe/i);
   await form.getByTestId("purchase-receipt").setInputFiles(RECEIPT);
   await form.getByTestId("purchase-submit").click();
-  await expect(page.getByTestId("notice")).toContainText("skickat för attest");
+  await expect(page.getByTestId("notice")).toContainText("skickat för godkännande");
   const claim = page.getByTestId("my-claim").filter({ hasText: WHAT });
   await expect(claim).toContainText("Inskickat");
   await expect(claim).toContainText("245,50");
@@ -82,7 +82,7 @@ test("nobody decides their own claim; the treasurer approves it on the cash desk
   await expect(page.getByTestId("notice")).toBeVisible();
   await page.goto(`/clubs/${CLUBS.svk}/expenses`);
   const own = page.getByTestId("queue-claim").filter({ hasText: "Frimärken" });
-  await expect(own.getByTestId("claim-own")).toContainText("Någon annan måste attestera");
+  await expect(own.getByTestId("claim-own")).toContainText("Någon annan måste godkänna");
   await expect(own.getByTestId("claim-approve")).toHaveCount(0);
 });
 

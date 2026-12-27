@@ -241,6 +241,11 @@ jobs:
             /me/preferences /me/notifications/settings /me/family \
             /me/privacy/questions /c/strandvikens-vk/privacy/ask \
             /c/strandvikens-vk /c/strandvikens-vk/news /c/strandvikens-vk/teams/herr-senior/squad
+          # The heaviest pages of a club's administration, as Anna with every role.
+          SVK=/clubs/0199a000-0000-7000-8001-000000000001
+          pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000001)" \
+            $SVK/members $SVK/roles $SVK/roles/holders $SVK/settings $SVK/fees/invoices $SVK/accounting/accounts \
+            /search
 
       - name: Lighthouse CI (LCP, TBT, CLS, script size, accessibility)
         working-directory: apps/web

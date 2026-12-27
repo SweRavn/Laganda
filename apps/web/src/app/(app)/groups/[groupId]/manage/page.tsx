@@ -81,7 +81,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
       ? getGroupCandidates(group.id, ownerQ, null)
       : null,
     group.canManageMembers && !group.archived && memberQ.length >= 2
-      ? getGroupCandidates(group.id, memberQ, fn)
+      ? getGroupCandidates(group.id, memberQ, fn, chosen?.id)
       : null,
   ]);
   const protectedLabel = t("protected.tooltip");

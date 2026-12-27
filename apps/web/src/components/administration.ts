@@ -134,7 +134,7 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
       {
         key: "who-can",
         under: "roles",
-        path: "/roles#who-can",
+        path: "/roles/holders",
         label: "administration.whoCan",
         show: ["club.roles.read"],
       },

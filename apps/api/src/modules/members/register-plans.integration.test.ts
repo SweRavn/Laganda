@@ -80,7 +80,8 @@ async function plan(tx: Tx, query: SQLWrapper): Promise<string[]> {
  * No sequential scan of the large tables. A page of the whole club reads every
  * member, here a tenth of all people: then scanning people is the cheaper plan
  * (with a million people, as in the load scenario, it is not), so those tests
- * allow it; searches and filters must use indexes for people as well.
+ * allow it; searches and filters must use indexes for people as well. "Some
+ * consent missing" is decided for every member, so it reads the club as a page does.
  */
 const CLUB_TABLES = ["club_memberships", "club_profiles", "group_memberships", "consents"];
 const noSeqScan = (nodes: string[], options: { people?: boolean } = {}) =>
@@ -172,7 +173,7 @@ describe("member register plans (10,000 members, 100,000 people)", () => {
     const nodes = await c.t.db.withTenant(registrar(), (tx) =>
       plan(tx, page({ missingConsent: "any" })),
     );
-    noSeqScan(nodes);
+    noSeqScan(nodes, { people: false });
   });
 
   it("facets", async () => {

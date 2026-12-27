@@ -204,7 +204,7 @@ export class GroupMembersController {
     method: "GET",
     path: ":groupId/candidates",
     summary:
-      "Club members to add: active or paused, by name or member number, not in the group with the function",
+      "Club members to add: active or paused, by name or member number, not in the group with the role or function",
     tags: ["groups"],
     access: { permission: "group.members.manage", resource: "group" },
     request: { params: GroupParamsSchema, query: GroupCandidatesQuerySchema },

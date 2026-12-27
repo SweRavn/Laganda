@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client";
-// Follows a pending payment (P3.6): asks the API every two seconds, for at
+// Follows a pending payment (P3.6): asks the API every few seconds, for at
 // most two minutes, and refreshes the server-rendered page in place once
 // the payment is no longer pending (paid, declined, ...). Without
 // JavaScript the page has a "Check status" button instead.
-import { PAYMENT_PENDING_POLL_SECONDS } from "@laganda/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -14,12 +13,15 @@ export function PaymentWaiter({
   clubId,
   paymentId,
   csrf,
+  everySeconds,
   waiting,
   stillWaiting,
 }: {
   clubId: string;
   paymentId: string;
   csrf: string;
+  /** From the page: importing it here would bring every schema to the browser. */
+  everySeconds: number;
   waiting: string;
   stillWaiting: string;
 }) {
@@ -51,14 +53,14 @@ export function PaymentWaiter({
         setGaveUp(true);
         return;
       }
-      timer = setTimeout(() => void ask(), PAYMENT_PENDING_POLL_SECONDS * 1000);
+      timer = setTimeout(() => void ask(), everySeconds * 1000);
     };
-    timer = setTimeout(() => void ask(), PAYMENT_PENDING_POLL_SECONDS * 1000);
+    timer = setTimeout(() => void ask(), everySeconds * 1000);
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-  }, [clubId, paymentId, csrf, router]);
+  }, [clubId, paymentId, csrf, everySeconds, router]);
   return (
     <p className="text-sm text-muted" role="status" data-testid="payment-waiting">
       {gaveUp ? stillWaiting : waiting}

@@ -5617,6 +5617,7 @@
     "selfAssignedEntry": "{role} siden {date}",
     "whoCan": "Hvem kan …?",
     "whoCanButton": "Vis hvem",
+    "whoCanHint": "Velg noe og se hvem som får gjøre det.",
     "managerSplit": "Klubbadministratorer styrer klubben og hvem som får gjøre hva. Registerets opplysninger, medlemskap, foresatte, samtykker og retting av oppmøte ligger hos rollen {role}.",
     "giveMe": "Gi meg rollen {role}",
     "deleted": "Rollen er slettet.",

@@ -1550,14 +1550,17 @@ export async function markAnnouncementRead(clubId: string, announcementId: strin
 
 // Group administration (P1.10a).
 /** Club members an owner or manager may add (or appoint as owner without `fn`). */
-export const getGroupCandidates = cache((groupId: string, q: string, fn: string | null) => {
-  const query = new URLSearchParams({ q });
-  if (fn) query.set("function", fn);
-  return required(
-    `/api/v1/groups/${requireId(groupId)}/candidates?${query}`,
-    GroupCandidateListSchema,
-  );
-});
+export const getGroupCandidates = cache(
+  (groupId: string, q: string, fn: string | null, roleId?: string) => {
+    const query = new URLSearchParams({ q });
+    if (roleId) query.set("roleId", roleId);
+    else if (fn) query.set("function", fn);
+    return required(
+      `/api/v1/groups/${requireId(groupId)}/candidates?${query}`,
+      GroupCandidateListSchema,
+    );
+  },
+);
 export const getGroupArchivePreview = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}/archive-preview`, GroupArchivePreviewSchema),
 );

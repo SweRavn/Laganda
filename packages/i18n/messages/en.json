@@ -5617,6 +5617,7 @@
     "selfAssignedEntry": "{role} since {date}",
     "whoCan": "Who can …?",
     "whoCanButton": "Show who",
+    "whoCanHint": "Choose something and see who may do it.",
     "managerSplit": "Club administrators run the club and who may do what. The register's details, memberships, guardians, consents and correcting attendance belong to the {role} role.",
     "giveMe": "Give me the {role} role",
     "deleted": "The role was deleted.",
