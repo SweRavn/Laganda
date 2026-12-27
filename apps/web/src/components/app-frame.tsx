@@ -220,7 +220,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       >
         <div className="topbar">
           <a href="/">
-            <img src={markHref(look)} alt="" width={28} height={28} />
+            {/* Low: a preloaded picture competes with the style sheet (docs/performance.md). */}
+            <img src={markHref(look)} alt="" width={28} height={28} fetchPriority="low" />
             <span>{t("common.appName")}</span>
           </a>
           {choices.length > 0 ? (

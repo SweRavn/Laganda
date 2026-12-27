@@ -60,6 +60,7 @@ export default async function ClubPage({ params, searchParams }: Params) {
             {club.logo ? (
               <img
                 src={club.logo}
+                fetchPriority="low"
                 alt={t("club.logo", { club: club.name })}
                 width={64}
                 height={64}

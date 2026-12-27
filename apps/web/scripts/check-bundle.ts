@@ -29,7 +29,7 @@ export async function initialJavaScript(
   baseUrl: string,
   cookie: string,
   path: string,
-): Promise<{ files: Map<string, number>; inline: number }> {
+): Promise<{ files: Map<string, number>; inline: number; pictures: string[] }> {
   const get = async (url: string) => {
     const res = await fetch(new URL(url, baseUrl), { headers: { cookie }, redirect: "manual" });
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -50,7 +50,10 @@ export async function initialJavaScript(
   const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => m[1]!)
     .join("\n");
-  return { files, inline: compressed(inline) };
+  // React preloads a picture without fetchPriority="low" or loading="lazy"; it then takes the
+  // phone's line from the style sheets that the first paint waits for.
+  const pictures = [...html.matchAll(/<link\b[^>]*\bas="image"[^>]*>/g)].map((m) => m[0]);
+  return { files, inline: compressed(inline), pictures };
 }
 
 /**
@@ -79,7 +82,7 @@ if (import.meta.main) {
     failed = true;
   }
   for (const path of paths) {
-    const { files, inline } = await initialJavaScript(baseUrl, cookie, path);
+    const { files, inline, pictures } = await initialJavaScript(baseUrl, cookie, path);
     const total = [...files.values()].reduce((a, b) => a + b, 0) + inline;
     const budget = budgetFor(path);
     const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
@@ -90,9 +93,13 @@ if (import.meta.main) {
       console.log(`  ${kb(size).padStart(9)}  ${file}`);
     }
     if (total > budget) failed = true;
+    for (const picture of pictures) {
+      console.error(`${path}: a picture is preloaded before the style sheet: ${picture}`);
+      failed = true;
+    }
   }
   if (failed) {
-    console.error("Initial JavaScript over budget (docs/performance.md).");
+    console.error("Initial JavaScript over budget, or a line above (docs/performance.md).");
     process.exit(1);
   }
 }
