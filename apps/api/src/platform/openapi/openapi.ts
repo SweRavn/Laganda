@@ -53,7 +53,8 @@ export function buildOpenApiDocument(
           ? {
               body: {
                 content: { "application/json": { schema: endpoint.request.body } },
-                required: true,
+                // As the validation has it: a schema with a default takes a request without one.
+                required: !endpoint.request.body.safeParse(undefined).success,
               },
             }
           : {}),

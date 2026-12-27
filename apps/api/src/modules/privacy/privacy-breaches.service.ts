@@ -28,7 +28,7 @@ import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts"
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
 import type { Club, ClubsService } from "../clubs/index.ts";
-import { authorityLetter, peopleLetter } from "./breach-letters.ts";
+import { authorityLetter, type BreachDetails, peopleLetter } from "./breach-letters.ts";
 import * as repo from "./privacy-breaches.repository.ts";
 import { plainText } from "./privacy-cases.service.ts";
 
@@ -39,14 +39,6 @@ const HOUR_MS = 3_600_000;
 /** The clocks of two devices differ a little: "now" from a phone is not the future. */
 const CLOCK_SKEW_MS = 5 * 60_000;
 
-/** What is sealed. */
-export interface BreachDetails {
-  what: string | null;
-  consequences: string | null;
-  measures: string | null;
-  authorityReason: string | null;
-  peopleReason: string | null;
-}
 const NOTHING: BreachDetails = {
   what: null,
   consequences: null,

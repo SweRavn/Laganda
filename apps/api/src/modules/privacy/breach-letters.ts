@@ -8,7 +8,15 @@ import type { BreachRules, DataProtectionRules } from "@laganda/country-packs";
 
 import type { Club } from "../clubs/index.ts";
 import type { BreachRow } from "./privacy-breaches.repository.ts";
-import type { BreachDetails } from "./privacy-breaches.service.ts";
+
+/** What people write about a breach: sealed in the database. */
+export interface BreachDetails {
+  what: string | null;
+  consequences: string | null;
+  measures: string | null;
+  authorityReason: string | null;
+  peopleReason: string | null;
+}
 
 export interface LetterFacts {
   row: BreachRow;
