@@ -1474,7 +1474,7 @@ const CASES: Case[] = [
     reset: resetPublicPage,
   },
   {
-    // Measured 146→249 pages.
+    // Measured 155→150 pages: the sports of all the club's groups are read at once (0159).
     route: "GET /api/v1/public/clubs/{slug}/groups",
     persona: null,
     method: "GET",
