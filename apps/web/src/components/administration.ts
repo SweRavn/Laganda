@@ -4,6 +4,13 @@
 import type { MessageKey } from "@laganda/i18n";
 import type { EntitlementFeature, Permission } from "@laganda/shared";
 
+/** Who sees assessments: "write" follows from these, so no role lists it (ADR 0091). */
+export const ASSESSMENT_PERMISSIONS = [
+  "club.public_pages.manage",
+  "club.privacy.assessments.advise",
+  "club.privacy.assessments.decide",
+] as const;
+
 /** They make the "Administration" tab show: any one of them gives at least one link on the page. */
 export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.members.read",
@@ -47,6 +54,8 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.profile_views.read",
   "club.safeguarding.handle",
   "club.privacy.cases.manage",
+  "club.privacy.assessments.advise",
+  "club.privacy.assessments.decide",
   "club.background_checks.manage",
   "club.background_checks.verify",
   "club.look.manage",
@@ -356,6 +365,19 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/data-protection",
         label: "dataProtection.title",
         show: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
+      },
+      {
+        key: "data-protection-assessments",
+        path: "/data-protection/assessments",
+        label: "dataProtection.links.assessments",
+        // Whoever runs the website comes from its page.
+        show: ["club.privacy.assessments.advise", "club.privacy.assessments.decide"],
+      },
+      {
+        key: "data-protection-breaches",
+        path: "/data-protection/breaches",
+        label: "dataProtection.links.breaches",
+        show: ["club.privacy.cases.manage"],
       },
       {
         key: "safeguarding",

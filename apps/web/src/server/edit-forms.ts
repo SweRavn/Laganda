@@ -81,6 +81,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "governing-save",
   "governing-signers",
   "agenda-save",
+  "privacy-breach-facts",
   "chat-settings",
   "update-chat",
   "watch-keywords",

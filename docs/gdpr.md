@@ -39,6 +39,19 @@
   address and never mails it by itself; the address and the texts are sealed
   with the club's key, and an answer goes by email to that address only. The
   contact must make sure who an outsider is before giving anything out.
+  The contact can take up to two more months for a difficult question, once
+  and before the last day; the reason is sent to the asker at once.
+- **Assessments** (P3.31 part B): before a club shows personal data to
+  everyone on the internet it is asked for a short assessment, which the
+  contact advises on and the board or a club manager decides. It can go on
+  without one, or against the advice, with a recorded reason. It is not a
+  full impact assessment (article 35); the help says when one may be needed.
+- **Personal data breaches** (P3.31 parts C and D, articles 33 and 34): the
+  club records what happened, and has 72 hours from when it got to know to
+  tell the authority. It gets reminders without content, and a text for the
+  authority and one for the people affected, which it sends itself. When the
+  breach is the hosted service's, the operator tells the clubs concerned (a
+  processor's duty, article 33.2) and each has a breach to assess.
 - The person's global account data (login, preferences) is controlled by the
   operator; this is described in the platform privacy notice.
 
@@ -234,6 +247,8 @@ what). The club's privacy notice says so.
 | Profile view log (P1.12: who opened whose profile, per club, viewer, viewed person and day, with a count; IDs, dates and counts only; retention: `profile_views`) | 24 months after the last view (worker `privacy:profile_views`, daily). Views of protected people are always logged, every view in a club that chose "log every profile view". Legal basis: the club's legitimate interest in securing its register (for protected people also the duty of care); members are told on the profile pages. When someone no longer has any relationship to a club (no membership, also of a ward, role, group function or employment), the club's rows stop naming them, as viewer or viewed (`privacy:anonymize_profile_views` and the daily catch-up); erasure does the same in every club |
 | Anonymisation ledger (P1.12: person and club IDs of anonymisations, applied again after a restore like the deletion ledger and exported next to the backups; retention: `anonymization_ledger`) | 13 months, longer than any backup (worker `privacy:profile_views`) |
 | Questions about personal data (P3.31, ADR 0091: `privacy_cases` and `privacy_case_messages`: kind, who asked or an outsider's sealed address, whom it is about, the last day, the sealed conversation and who at the club opened it; retention: `privacy_cases`) | 24 months after the case was closed (worker `privacy:cases`, daily); an answered case nobody writes in closes after 90 days. A copy of an answer waiting to be mailed goes when it is sent, at the latest after 14 days. Legal basis: the club's duty to answer (GDPR articles 12 to 21) |
+| Assessments of functions (P3.31, ADR 0091: `privacy_assessments`: the club's texts about a function, the advice, the decision and who wrote them; retention: `privacy_assessments`) | 5 years after a newer decision about the same function (worker `privacy:follow_up`, hourly); the latest stays with the club. They are the club's documents: left out of a person's download ([what is not in the file](api/data-export.md)), and after erasure they point at the erased person's empty record |
+| Personal data breaches (P3.31, ADR 0091: `privacy_breaches`: times, kinds of data, how many people, the risk, who was told, and sealed texts; no names of those affected; retention: `privacy_breaches`) | 5 years after the breach was closed (worker `privacy:follow_up`, hourly). Legal basis: the club's duty to document breaches (GDPR article 33.5). As assessments in a download and at erasure |
 | Payout accounts (P3.9: a member's own account for expense claims, per club, sealed with the club's key; retention: `payout_accounts`) | Until the person changes or deletes it, leaves the club with nothing left to be paid (worker `expenses:retention`, daily), is purged as a former member or erased. Payout batches keep the last digits and a keyed fingerprint |
 | Calendar subscriptions (P1.11: owner, scope, label, the hash of the secret, last fetch; retention: `calendar_feeds`) | Until the owner removes or replaces them; a feed no calendar app fetched for 12 months is revoked and the owner told; revoked feeds are deleted 30 days later (worker `calendar:retention`). Only the SHA-256 hash of the secret is stored (redacted in the history); feed and answer-link paths are redacted from logs and traces. Feeds carry no attendee names, only the owner's own family by name (protected wards as initials) |
 | Restorable club profiles (retention: `restorable_club_profiles`, planned) | Deferred from P1.8 |

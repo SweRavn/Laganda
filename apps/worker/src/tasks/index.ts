@@ -79,6 +79,7 @@ import {
   purgeMemberTask,
 } from "./privacy.ts";
 import { privacyCasesTask } from "./privacy-cases.ts";
+import { privacyFollowUpTask } from "./privacy-follow-up.ts";
 import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-views.ts";
 import {
   cleanupPublicPicturesTask,
@@ -231,6 +232,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "privacy:profile_views": profileViewsRetentionTask(deps.db),
     // Questions about personal data (P3.31): reminders, closing and retention.
     "privacy:cases": privacyCasesTask(deps.db),
+    // Breaches, 72 hours, and assessments (P3.31 parts B and C).
+    "privacy:follow_up": privacyFollowUpTask(deps.db),
     "attendance:retention": attendanceRetentionTask(deps.db),
     "grants:attendance_changed": attendanceChangedTask(deps.db),
     "members:export": memberExportTask(deps.db, deps.storage ?? null),
@@ -410,7 +413,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
  * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
- * console's numbers per club and applet at 00:37 UTC.
+ * console's numbers per club and applet at 00:37 UTC; the 72 hours of
+ * personal data breaches, and assessments (P3.31), hourly at :43.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -425,6 +429,7 @@ export const crontab = [
   "57 4 * * * bookings:retention ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
   "37 6 * * * privacy:cases ?fill=2d",
+  "43 * * * * privacy:follow_up ?max=1",
   "*/10 * * * * members:expire_exports ?max=1",
   "17 * * * * members:purge_imports ?max=1",
   "* * * * * notifications:deliver ?max=1&jobKey=notifications:deliver",

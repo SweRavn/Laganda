@@ -3140,6 +3140,7 @@ describe("permission matrix", () => {
     "POST /api/v1/clubs/:clubId/public-site/on": {
       url: () => `/api/v1/clubs/${m.clubA.id}/public-site/on`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { withoutAssessment: { reason: "Matrix" } },
     },
     "POST /api/v1/clubs/:clubId/public-site/off": {
       url: () => `/api/v1/clubs/${m.clubA.id}/public-site/off`,
@@ -4039,6 +4040,73 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/to-managers`,
       expected: { ...ALL_NOT_FOUND, manager: 403 },
       body: {},
+    },
+    "POST /api/v1/clubs/:clubId/privacy/cases/:caseId/extend": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/cases/${privacyCaseId}/extend`,
+      expected: { ...ALL_NOT_FOUND, manager: 403 },
+      body: { months: 1, reason: "Matrix" },
+    },
+    // Assessments (part B) without a second factor: the manager writes and
+    // decides; nobody here is the contact who advises.
+    "GET /api/v1/clubs/:clubId/privacy/assessments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/assessments`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/privacy/assessments/:function": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/assessments/public_page`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/privacy/assessments/:function": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/assessments/public_page`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { purpose: "Matrix", audience: "Matrix", risks: "Matrix" },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/assessments/:function/advice": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/assessments/public_page/advice`,
+      expected: CLUB_FORBIDDEN,
+      body: { advice: "go_ahead", writtenAt: "2026-01-01T00:00:00Z" },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/assessments/:function/decision": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/assessments/public_squads/decision`,
+      // Nothing is written about it.
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+      body: { decision: "off", writtenAt: "2026-01-01T00:00:00Z" },
+    },
+    // Personal data breaches (part C): as the questions, a second factor.
+    "GET /api/v1/clubs/:clubId/privacy/breaches": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/privacy/breaches": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches`,
+      expected: CLUB_FORBIDDEN,
+      body: { what: "Matrix", knownAt: "2026-01-01T00:00:00Z" },
+    },
+    "GET /api/v1/clubs/:clubId/privacy/breaches/:breachId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches/${uuidv7()}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PATCH /api/v1/clubs/:clubId/privacy/breaches/:breachId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches/${uuidv7()}`,
+      expected: CLUB_FORBIDDEN,
+      body: { risk: "none" },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/breaches/:breachId/tell": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches/${uuidv7()}/tell`,
+      expected: CLUB_FORBIDDEN,
+      body: { who: "authority", status: "told" },
+    },
+    "POST /api/v1/clubs/:clubId/privacy/breaches/:breachId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches/${uuidv7()}/close`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/privacy/breaches/:breachId/reopen": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches/${uuidv7()}/reopen`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/privacy/breaches/:breachId/letters/:letter": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/privacy/breaches/${uuidv7()}/letters/authority`,
+      expected: CLUB_FORBIDDEN,
     },
     "PUT /api/v1/clubs/:clubId/privacy/contacts/:personId": {
       url: () => `/api/v1/clubs/${m.clubA.id}/privacy/contacts/${m.coach.id}`,

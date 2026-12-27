@@ -10,6 +10,7 @@
 // - platform_messages:retention (nightly): 24 months after it was sent.
 // Payloads and logs hold the message's ID and numbers only.
 
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import { audit, type Database, type OutboxHandler, sql, type Tx } from "@laganda/db";
 import { type Locale, localeOf, SUPPORTED_LOCALES } from "@laganda/i18n";
 import {
@@ -25,7 +26,6 @@ import {
 } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
-import { clubHolders } from "../holders.ts";
 import { type Channels, createNotices, uuidArray } from "../notifications/fanout.ts";
 import { RIGHTS } from "../notifications/recipients.ts";
 
@@ -57,13 +57,23 @@ type Message = {
   audience: PlatformMessageAudience;
   all_clubs: boolean;
   texts: PlatformMessageTexts;
+  /** Set: it is about a personal data breach (P3.31 part D). */
+  breach_data_kinds: string[] | null;
+  breach_happened_at: string | null;
 };
 
-/** Everyone who administers a club: a security message leaves nobody out. */
-const MANAGERS = sql`
+/**
+ * Everyone who administers a club: a security message leaves nobody out. One
+ * about a personal data breach also goes to those who assess it (P3.31).
+ */
+const managers = (breach: boolean) => sql`
   SELECT DISTINCT r.club_id, r.person_id FROM public.club_role_assignments r
   JOIN public.role_permissions rp ON rp.club_id = r.club_id AND rp.role_id = r.role_id
-  WHERE r.valid_to IS NULL AND rp.permission = 'club.roles.manage'`;
+  WHERE r.valid_to IS NULL AND ${
+    breach
+      ? sql`rp.permission IN ('club.roles.manage', 'club.privacy.cases.manage')`
+      : sql`rp.permission = 'club.roles.manage'`
+  }`;
 
 /** The members, and the guardians who get a member's messages. */
 const memberPeople = (club = sql``) => sql`
@@ -79,7 +89,8 @@ const memberPeople = (club = sql``) => sql`
 export async function countPlatformMessage(db: Database, messageId: string): Promise<boolean> {
   return db.withSystem(COUNT, {}, async (tx) => {
     const { rows } = await tx.execute<Message & { version: number }>(sql`
-      SELECT kind, audience, all_clubs, texts, version FROM public.platform_messages
+      SELECT kind, audience, all_clubs, texts, version, breach_data_kinds
+      FROM public.platform_messages
       WHERE id = ${messageId}::uuid AND sent_at IS NULL`);
     const message = rows[0];
     if (!message) return false;
@@ -98,7 +109,7 @@ export async function countPlatformMessage(db: Database, messageId: string): Pro
         }
       ), readers AS MATERIALIZED (
         SELECT p.person_id, a.locale AS account, s.default_locale AS club
-        FROM (${message.audience === "managers" ? MANAGERS : memberPeople()}) p
+        FROM (${message.audience === "managers" ? managers(message.breach_data_kinds !== null) : memberPeople()}) p
         JOIN scope s ON s.id = p.club_id
         JOIN public.accounts a ON a.person_id = p.person_id
       )
@@ -130,12 +141,17 @@ const titlesOf = (texts: PlatformMessageTexts) =>
     Object.entries(texts).flatMap(([locale, text]) => (text ? [[locale, text.title]] : [])),
   );
 
-async function peopleOf(tx: Tx, clubId: string, audience: PlatformMessageAudience) {
+async function peopleOf(
+  tx: Tx,
+  clubId: string,
+  audience: PlatformMessageAudience,
+  breach: boolean,
+) {
   const { rows } = await tx.execute<{ person_id: string }>(sql`
     SELECT DISTINCT a.person_id FROM public.accounts a
     WHERE a.person_id IN (${
       audience === "managers"
-        ? clubHolders(clubId, "club.roles.manage")
+        ? sql`SELECT person_id FROM (${managers(breach)} AND r.club_id = ${clubId}::uuid) m`
         : sql`SELECT person_id FROM (${memberPeople(sql`AND m.club_id = ${clubId}::uuid`)}) p`
     })`);
   return rows.map((r) => r.person_id);
@@ -186,6 +202,36 @@ async function giveReceipts(
   return rowCount ?? 0;
 }
 
+/**
+ * The breach the club has to assess (P3.31 part D): a row of its own, with the
+ * operators' words as they were sent. The 72 hours start now: the club got to
+ * know when whoever runs the installation told it.
+ */
+async function recordBreach(
+  tx: Tx,
+  messageId: string,
+  clubId: string,
+  message: Message,
+  country: string,
+): Promise<void> {
+  const { hours } = getCountryPack(isSupportedCountry(country) ? country : "SE").dataProtection
+    .breach;
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    INSERT INTO public.privacy_breaches (club_id, source, platform_message_id, operator_texts,
+      happened_at, known_at, due_at, data_kinds)
+    VALUES (${clubId}::uuid, 'operator', ${messageId}::uuid, ${JSON.stringify(message.texts)}::jsonb,
+      ${message.breach_happened_at}::timestamptz, now(), now() + make_interval(hours => ${hours}),
+      ${`{${(message.breach_data_kinds ?? []).join(",")}}`}::text[])
+    ON CONFLICT (platform_message_id, club_id) WHERE platform_message_id IS NOT NULL DO NOTHING
+    RETURNING id`);
+  if (!rows[0]) return;
+  await audit.record(tx, {
+    action: "privacy_breach.recorded",
+    resourceType: "privacy_breach",
+    resourceId: rows[0].id,
+  });
+}
+
 /** One club, once: whoever takes its row first. */
 async function sendToClub(
   tx: Tx,
@@ -195,15 +241,17 @@ async function sendToClub(
   channels: Channels,
   now: Date,
 ): Promise<void> {
-  const { rows } = await tx.execute<{ locale: string }>(sql`
+  const { rows } = await tx.execute<{ locale: string; country: string }>(sql`
     UPDATE public.platform_message_clubs mc
     SET sent_at = now(), needs_confirmation = ${message.kind === "security"}
     FROM public.clubs c
     WHERE mc.message_id = ${messageId}::uuid AND mc.club_id = ${clubId}::uuid
       AND mc.sent_at IS NULL AND c.id = mc.club_id
-    RETURNING c.default_locale AS locale`);
+    RETURNING c.default_locale AS locale, c.country`);
   if (!rows[0]) return;
-  const people = await peopleOf(tx, clubId, message.audience);
+  const breach = message.breach_data_kinds !== null;
+  const people = await peopleOf(tx, clubId, message.audience, breach);
+  if (breach) await recordBreach(tx, messageId, clubId, message, rows[0].country);
   if (message.audience === "managers") await giveReceipts(tx, messageId, clubId, people);
   await notify(tx, {
     messageId,
@@ -242,7 +290,8 @@ export async function sendPlatformMessage(
 ): Promise<number> {
   const message = await db.withSystem(SEND, {}, async (tx) => {
     const { rows } = await tx.execute<Message>(sql`
-      SELECT kind, audience, all_clubs, texts FROM public.platform_messages
+      SELECT kind, audience, all_clubs, texts, breach_data_kinds, breach_happened_at::text
+      FROM public.platform_messages
       WHERE id = ${messageId}::uuid AND status = 'sending'`);
     if (rows[0]?.all_clubs) {
       await tx.execute(sql`
@@ -293,8 +342,14 @@ export async function remindPlatformMessages(
   now = new Date(),
 ): Promise<number> {
   const { rows } = await db.withSystem(REMIND, {}, (tx) =>
-    tx.execute<{ message_id: string; club_id: string; texts: PlatformMessageTexts }>(sql`
-      SELECT c.message_id, c.club_id, m.texts FROM public.platform_messages m
+    tx.execute<{
+      message_id: string;
+      club_id: string;
+      texts: PlatformMessageTexts;
+      breach: boolean;
+    }>(sql`
+      SELECT c.message_id, c.club_id, m.texts, m.breach_data_kinds IS NOT NULL AS breach
+      FROM public.platform_messages m
       JOIN public.platform_message_clubs c ON c.message_id = m.id
       WHERE m.kind = 'security'
         AND m.sent_at > ${now.toISOString()}::timestamptz - make_interval(days => ${PLATFORM_MESSAGE_FOLLOW_UP_DAYS})
@@ -303,14 +358,14 @@ export async function remindPlatformMessages(
       ORDER BY c.message_id, c.club_id LIMIT 1000`),
   );
   let reminded = 0;
-  for (const { message_id: messageId, club_id: clubId, texts } of rows) {
+  for (const { message_id: messageId, club_id: clubId, texts, breach } of rows) {
     await db.withSystem(REMIND, { clubId }, async (tx) => {
       const { rowCount } = await tx.execute(sql`
         UPDATE public.platform_message_clubs SET reminded_at = ${now.toISOString()}::timestamptz
         WHERE message_id = ${messageId}::uuid AND club_id = ${clubId}::uuid
           AND confirmed_at IS NULL AND reminded_at IS NULL`);
       if (rowCount !== 1) return;
-      const people = await peopleOf(tx, clubId, "managers");
+      const people = await peopleOf(tx, clubId, "managers", breach);
       const added = await giveReceipts(tx, messageId, clubId, people);
       if (added > 0) {
         await tx.execute(sql`

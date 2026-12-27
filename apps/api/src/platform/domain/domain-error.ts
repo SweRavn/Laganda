@@ -42,6 +42,22 @@ export const DOMAIN_ERRORS = {
   privacy_case_full: "conflict",
   /** The server cannot send email: an answer to an outsider would reach nobody. */
   privacy_case_no_email: "unavailable",
+  /** The last day is moved once, before it has passed, while the question waits. */
+  privacy_case_not_extendable: "conflict",
+  /** A sensitive function asks for a decided assessment, or the reason to go on without one. */
+  privacy_assessment_needed: "conflict",
+  /** Nothing to advise on or decide: nothing is written, or it is decided already. */
+  privacy_assessment_not_waiting: "conflict",
+  /** Somebody changed the assessment or the advice while the reader had it open. */
+  privacy_assessment_changed: "conflict",
+  /** Going against the contact's advice needs a reason. */
+  privacy_assessment_reason_needed: "validation",
+  privacy_breach_closed: "conflict",
+  /** The risk, or whom to tell, is not decided yet. */
+  privacy_breach_not_finished: "conflict",
+  /** Not telling the authority or the people, or telling the authority late, needs a reason. */
+  privacy_breach_reason_needed: "validation",
+  privacy_breaches_full: "conflict",
   // people
   protected_address: "validation",
   invalid_personal_identity_number: "validation",

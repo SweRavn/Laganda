@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Messages to the clubs (P3.26 part C): the fields of a draft, shared by the
 // new and the saved one, and the names of languages.
+import { enumKey } from "@laganda/i18n";
 import {
+  BREACH_DATA_KINDS,
   PLATFORM_MESSAGE_BODY_MAX,
   PLATFORM_MESSAGE_KINDS,
   PLATFORM_MESSAGE_LOCALES,
@@ -10,9 +12,10 @@ import {
   type PlatformMessageLocale,
   type PlatformMessageTexts,
 } from "@laganda/shared";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";
+import { minuteValue } from "./data-protection.tsx";
 
 export async function languageNames(): Promise<(locale: PlatformMessageLocale) => string> {
   const names = new Intl.DisplayNames([await getLocale()], { type: "language" });
@@ -23,10 +26,17 @@ export async function MessageFields({
   message,
   texts,
 }: {
-  message?: Pick<PlatformMessage, "kind" | "audience" | "allClubs"> | undefined;
+  message?:
+    | (Pick<PlatformMessage, "kind" | "audience" | "allClubs"> & Partial<PlatformMessage>)
+    | undefined;
   texts: PlatformMessageTexts;
 }) {
-  const [t, language] = await Promise.all([getTranslations("ops.messages"), languageNames()]);
+  const [t, tAll, language, timeZone] = await Promise.all([
+    getTranslations("ops.messages"),
+    getTranslations(),
+    languageNames(),
+    getTimeZone(),
+  ]);
   return (
     <>
       <fieldset className="space-y-2">
@@ -81,6 +91,49 @@ export async function MessageFields({
             {t(`form.${clubs}`)}
           </label>
         ))}
+      </fieldset>
+      {/* The clubs' own breach to assess (P3.31 part D, ADR 0091). */}
+      <fieldset className="space-y-2">
+        <legend className="sr-only">{t("form.isBreach")}</legend>
+        <input type="hidden" name="timeZone" value={timeZone} />
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="isBreach"
+            defaultChecked={Boolean(message?.breach)}
+            className="mt-1"
+            data-testid="ops-message-breach"
+          />
+          <span>
+            {t("form.isBreach")}
+            <span className="block text-xs text-muted">{t("form.isBreachHelp")}</span>
+          </span>
+        </label>
+        <div className="space-y-2 pl-6">
+          <p className="text-sm">{t("form.breachKinds")}</p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {BREACH_DATA_KINDS.map((kind) => (
+              <label key={kind} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="breachKind"
+                  value={kind}
+                  defaultChecked={message?.breach?.dataKinds.includes(kind) ?? false}
+                />
+                {tAll(enumKey("dataProtection.breaches.kinds", kind))}
+              </label>
+            ))}
+          </div>
+          <label className="block text-sm">
+            {t("form.breachHappenedAt")}
+            <input
+              type="datetime-local"
+              name="breachHappenedAt"
+              defaultValue={minuteValue(message?.breach?.happenedAt ?? null, timeZone)}
+              className={inputClass}
+            />
+          </label>
+        </div>
       </fieldset>
       <p className="text-sm text-muted">{t("form.languageHelp")}</p>
       {PLATFORM_MESSAGE_LOCALES.map((locale) => (

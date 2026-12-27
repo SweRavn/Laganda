@@ -90,6 +90,7 @@ interface Recipient {
 type ClubRow = {
   name: string;
   default_locale: string;
+  time_zone: string;
 };
 
 const inClub = (tx: Tx, clubId: string) =>
@@ -97,7 +98,7 @@ const inClub = (tx: Tx, clubId: string) =>
 
 async function club(tx: Tx, clubId: string): Promise<ClubRow | null> {
   const { rows } = await tx.execute<ClubRow>(
-    sql`SELECT name, default_locale FROM public.clubs WHERE id = ${clubId}`,
+    sql`SELECT name, default_locale, time_zone FROM public.clubs WHERE id = ${clubId}`,
   );
   return rows[0] ?? null;
 }
@@ -239,17 +240,18 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
         case "privacy_case.answer_emailed": {
           // P3.31: the club's answer to somebody without an account. The API
           // sealed the address and the text for this email; they go with it.
-          const { clubId, caseId, messageId } = DOMAIN_EVENTS["privacy_case.answer_emailed"].parse(
-            event.payload,
-          );
+          const { clubId, caseId, messageId, extension } = DOMAIN_EVENTS[
+            "privacy_case.answer_emailed"
+          ].parse(event.payload);
           await inClub(tx, clubId);
           const { rows } = await tx.execute<{
             email_sealed: string | null;
             locale: string;
             slug: string;
             open: boolean;
+            due_at: string;
           }>(sql`
-            SELECT m.email_sealed, p.locale, c.slug, app.public_club(c.slug) IS NOT NULL AS open
+            SELECT m.email_sealed, p.locale, p.due_at::text, c.slug, app.public_club(c.slug) IS NOT NULL AS open
             FROM public.privacy_case_messages m
             JOIN public.privacy_cases p ON p.club_id = m.club_id AND p.id = m.case_id
             JOIN public.clubs c ON c.id = m.club_id
@@ -267,13 +269,16 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             reference: privacyCaseReference(caseId),
             hasForm: answer.open ? "yes" : "no",
             url: link(`/c/${answer.slug}/privacy/ask`),
+            dueAt: formatDay(locale, new Date(answer.due_at), c.time_zone),
           };
+          // More time (GDPR art. 12.3): the reason and the new last day.
+          const template = extension ? "privacyExtended" : "privacyAnswer";
           await send(
             event,
             { personId: messageId, email: to, locale: null },
             locale,
-            render(locale, "privacyAnswer.subject", values),
-            render(locale, "privacyAnswer.body", values),
+            render(locale, `${template}.subject`, values),
+            render(locale, `${template}.body`, values),
             c.name,
           );
           await tx.execute(sql`

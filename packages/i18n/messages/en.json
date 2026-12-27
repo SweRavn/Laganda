@@ -792,6 +792,10 @@
     "privacyAnswer": {
       "subject": "An answer to your question about personal data",
       "body": "You asked {club} about personal data. Here is the answer:\n\n{text}\n\nYour question has the reference {reference}.{hasForm, select, yes { To write more, use the form and give the reference: {url}} other {}}\n\nThis email cannot be answered."
+    },
+    "privacyExtended": {
+      "subject": "The club needs more time for your question about personal data",
+      "body": "You asked {club} about personal data. The club needs more time. You get an answer by {dueAt}.\n\nThis is why it takes longer:\n\n{text}\n\nYour question has the reference {reference}.{hasForm, select, yes { To write more, use the form and give the reference: {url}} other {}}\n\nThis email cannot be answered."
     }
   },
   "profileForm": {
@@ -1545,7 +1549,16 @@
     "privacy_case_closed": "The case is already closed. Reload the page.",
     "privacy_case_not_answered": "Answer the question before you close the case.",
     "privacy_case_full": "The conversation is too long for more messages. Start a new question.",
-    "privacy_case_no_email": "The server cannot send email right now, so the answer would not arrive. Nothing is saved."
+    "privacy_case_no_email": "The server cannot send email right now, so the answer would not arrive. Nothing is saved.",
+    "privacy_case_not_extendable": "The last day can only be moved once, and only before it has passed.",
+    "privacy_assessment_needed": "Write an assessment first, or go on without one and say why.",
+    "privacy_assessment_not_waiting": "No assessment is waiting for a decision. Reload the page.",
+    "privacy_assessment_changed": "The assessment has changed since you opened the page. Read it again first.",
+    "privacy_assessment_reason_needed": "Write why you go against the advice.",
+    "privacy_breach_closed": "The incident is closed. Open it again to change anything.",
+    "privacy_breach_not_finished": "First decide how big the risk is and who should know.",
+    "privacy_breach_reason_needed": "Write why. It is needed when you do not tell, or tell too late.",
+    "privacy_breaches_full": "There are too many open incidents. Close one first."
   },
   "memberExport": {
     "columns": {
@@ -3200,6 +3213,42 @@
       "opened": {
         "title": "Your question about personal data has been opened",
         "body": "Whoever answers the questions now sees who you are. {club}"
+      },
+      "extended": {
+        "title": "The club needs more time for your question",
+        "body": "Read why, and when you get an answer. {club}"
+      }
+    },
+    "privacy_assessment": {
+      "asked": {
+        "title": "Write an assessment of what is already turned on",
+        "body": "It is about data everyone can see. It takes a few minutes. {club}"
+      },
+      "written": {
+        "title": "An assessment is waiting for your advice",
+        "body": "Read it and write what you think. {club}"
+      },
+      "advised": {
+        "title": "An assessment is waiting for a decision",
+        "body": "The advice is written. Now you decide. {club}"
+      },
+      "decided": {
+        "title": "The club has made a decision about data protection",
+        "body": "Read what was decided and why. {club}"
+      }
+    },
+    "privacy_breach": {
+      "recorded": {
+        "title": "Something has gone wrong with personal data",
+        "body": "Read it and decide what needs to be done. {club}"
+      },
+      "due_soon": {
+        "title": "Less than a day left to report an incident",
+        "body": "Decide whether the authority should know. {club}"
+      },
+      "overdue": {
+        "title": "An incident was not reported in time",
+        "body": "Decide as soon as possible whether the authority should know. {club}"
       }
     }
   },
@@ -4010,7 +4059,9 @@
       "person_dietary_needs": "Dietary needs",
       "support_case": "Support case",
       "privacy_case": "a question about personal data",
-      "privacy_case_managers": "a question about personal data"
+      "privacy_case_managers": "a question about personal data",
+      "privacy_assessment": "a data protection assessment",
+      "privacy_breach": "an incident with personal data"
     },
     "statuses": {
       "scheduled": "Scheduled",
@@ -4401,7 +4452,18 @@
       "privacy_case_closed": "A question about personal data was closed",
       "privacy_case_sent_to_managers": "{actor} passed a question about personal data to the club administrators",
       "privacy_case_officer_chosen": "{actor} appointed a data protection officer",
-      "privacy_case_officer_ended": "{actor} ended an appointment as data protection officer"
+      "privacy_case_officer_ended": "{actor} ended an appointment as data protection officer",
+      "privacy_case_extended": "{actor} gave a question about personal data more time",
+      "privacy_assessment_written": "{actor} wrote a data protection assessment",
+      "privacy_assessment_advised": "{actor} gave advice on a data protection assessment",
+      "privacy_assessment_decided": "{actor} decided on a data protection assessment",
+      "privacy_assessment_skipped": "{actor} turned on a function without a finished data protection assessment",
+      "privacy_breach_recorded": "An incident with personal data was recorded",
+      "privacy_breach_changed": "{actor} changed an incident with personal data",
+      "privacy_breach_told": "{actor} recorded who has been told about an incident",
+      "privacy_breach_letter_made": "{actor} downloaded a text about an incident",
+      "privacy_breach_closed": "{actor} closed an incident with personal data",
+      "privacy_breach_reopened": "{actor} opened an incident with personal data again"
     },
     "explanation": "The operators’ explanation: {text}"
   },
@@ -5587,9 +5649,19 @@
         "example": "Can for example ask why a leader does not see their group."
       },
       "club_privacy_cases_manage": {
-        "name": "Answer questions about personal data",
-        "description": "Receives questions about personal data from members and others, sees who asks when the case is opened and answers in time. Gives no access to the member register, health notes or chats.",
+        "name": "Answer questions about personal data and handle incidents",
+        "description": "Receives questions about personal data from members and others, sees who asks when the case is opened and answers in time. Records and follows up when something has gone wrong with personal data. Gives no access to the member register, health notes or chats.",
         "example": "For example the club’s data protection contact or officer."
+      },
+      "club_privacy_assessments_advise": {
+        "name": "Advise on data protection assessments",
+        "description": "Writes advice before the club decides. It is only advice: it stops nothing.",
+        "example": "For example the club’s data protection contact."
+      },
+      "club_privacy_assessments_decide": {
+        "name": "Decide on data protection assessments",
+        "description": "Decides whether a function that shows personal data to many is used, after reading the assessment and the advice.",
+        "example": "For example the board or a club administrator."
       }
     }
   },
@@ -10997,7 +11069,9 @@
       "cases": "Questions about personal data from members and others. Answer by the day shown with the question.",
       "case": "Open the case to see who asks and what. The log records that you opened it.",
       "officer": "Most clubs manage with a data protection contact. An officer is an appointment of its own with rules in the law.",
-      "ask": "You can ask what data there is, ask for a correction or for something to be deleted. The club answers within a month."
+      "ask": "You can ask what data there is, ask for a correction or for something to be deleted. The club answers within a month.",
+      "assessments": "A short assessment before you show personal data to many people. It stops nothing: you decide.",
+      "incident": "Record what has happened as soon as you know. If it is a risk to anybody, the authority must be told within 72 hours."
     }
   },
   "budgets": {
@@ -12221,6 +12295,14 @@
       "clubDataProtection": {
         "title": "Data protection: questions about personal data",
         "words": "gdpr contact officer case request"
+      },
+      "clubDataProtectionAssessments": {
+        "title": "Data protection assessments",
+        "words": "gdpr impact assessment dpia risk advice decision"
+      },
+      "clubDataProtectionBreaches": {
+        "title": "When something has gone wrong: incidents with personal data",
+        "words": "gdpr leak breach report 72 hours authority"
       }
     }
   },
@@ -12719,6 +12801,10 @@
         "clubs": "Clubs",
         "all": "All clubs",
         "chosen": "Only some, which you choose in the next step",
+        "isBreach": "Something has gone wrong with clubs’ personal data",
+        "isBreachHelp": "Only for security. Each club gets an incident to assess, and its data protection contact gets the message too.",
+        "breachKinds": "Which data it may be about",
+        "breachHappenedAt": "When it happened, if you know",
         "text": "Text in {language}",
         "subject": "Title",
         "body": "Message",
@@ -12728,6 +12814,7 @@
         "save": "Save",
         "remove": "Delete the draft"
       },
+      "breach": "An incident to assess in every club",
       "chosen": {
         "title": "Clubs that get it",
         "none": "No club is chosen yet.",
@@ -12883,7 +12970,10 @@
     "confirmTitle": "Confirm that you have read this",
     "confirmHelp": "The operators see that the club has read it, not who in it. The club’s own log says who confirmed.",
     "confirm": "I have read this",
-    "confirmed": "You confirmed on {when}."
+    "confirmed": "You confirmed on {when}.",
+    "breachTitle": "Your club needs to assess this",
+    "breachText": "We have recorded it as an incident in your club. Decide what you need to do.",
+    "breachOpen": "Open the incident"
   },
   "support": {
     "title": "Support",
@@ -13018,6 +13108,8 @@
     },
     "links": {
       "title": "More about the club’s data",
+      "assessments": "Assessments before something is turned on",
+      "breaches": "When something has gone wrong",
       "consents": "Consents and information to members",
       "retention": "How long data is kept",
       "audit": "The audit log",
@@ -13058,6 +13150,171 @@
     "toManagersWhat": "Is the question about the data protection contact? Then the club administrators should answer. You will not see it afterwards.",
     "toManagers": "Pass to the club administrators",
     "closedNote": "The case is closed. It is deleted 24 months after it was closed.",
+    "extended": "The time has been extended once.",
+    "extend": {
+      "title": "Do you need more time?",
+      "text": "If the question is difficult you can extend the time once. Write why: whoever asked reads it at once.",
+      "months": "How much longer?",
+      "option": "{months, plural, one {One month} other {# months}}",
+      "reason": "Why does it take longer?",
+      "send": "Extend and tell them"
+    },
+    "assessments": {
+      "title": "Assessments",
+      "one": "Assessment",
+      "intro": "Before you show personal data to many people, write briefly why, who sees it and what can go wrong. The data protection contact advises, and the board or a club administrator decides.",
+      "functions": {
+        "public_page": "The club’s page for everyone on the internet",
+        "public_squads": "Names of adult players on the internet",
+        "public_squads_children": "Names of children on the internet"
+      },
+      "about": {
+        "public_page": "The page shows teams, times and the contacts who said yes. Everyone can read it, search engines too.",
+        "public_squads": "Adults who said yes are named in their team. The data can be copied and stay online.",
+        "public_squads_children": "Children are shown by first name in their team when the guardian has said yes. A first name, a team and a town can be enough to find a child."
+      },
+      "status": {
+        "asked": "Turned on without an assessment",
+        "waiting": "Waiting for a decision",
+        "cleared": "Assessed",
+        "off": "Not turned on",
+        "skipped": "No valid assessment"
+      },
+      "onNow": "Turned on",
+      "askedWhat": "This is already turned on and may stay so. Write an assessment when you can.",
+      "noAdviser": "Nobody is the data protection contact. You can decide without advice.",
+      "write": "Write an assessment",
+      "writeNew": "Write a new assessment",
+      "change": "Change the assessment",
+      "purpose": "Why do you want to use it?",
+      "audience": "Who sees the data?",
+      "risks": "What can go wrong for those it is about?",
+      "measures": "What do you do about it?",
+      "measuresOptional": "Not needed",
+      "textHint": "A few sentences are enough. Write no names of members.",
+      "save": "Save",
+      "changedAdvice": "If you change the text, the advice has to be given again.",
+      "advice": "The advice",
+      "giveAdvice": "Your advice",
+      "noAdvice": "No advice yet. You can wait for it, or decide anyway.",
+      "adviceKinds": {
+        "go_ahead": "Do it",
+        "with_changes": "Do it, but change something",
+        "advise_against": "Do not do it"
+      },
+      "adviceText": "Say why",
+      "adviceTextHint": "Needed unless you advise them to do it as it is.",
+      "sendAdvice": "Save the advice",
+      "decide": "Decide",
+      "decision": "The decision",
+      "decisions": {
+        "on": "Yes, we use it",
+        "off": "No, we do not use it"
+      },
+      "decisionReason": "Why?",
+      "decisionReasonHint": "Needed if you go against the advice.",
+      "decideOffHint": "A no does not turn anything off by itself. Do that where you turned it on.",
+      "without": "Turned on without an assessment.",
+      "by": "{name}, {when}",
+      "unknown": "Somebody who is no longer here",
+      "earlier": "Earlier",
+      "none": "Nobody has written anything yet.",
+      "toSettings": "Open the setting",
+      "gate": {
+        "title": "Write an assessment first",
+        "text": "We recommend a short assessment before you do this. You can also do it now and say why. That is saved, and the data protection contact is told.",
+        "anyway": "Do it anyway",
+        "reason": "Why can it not wait?",
+        "turnOn": "Show the page anyway",
+        "squads": {
+          "adults": "Show adults’ names anyway",
+          "all": "Show children’s names anyway"
+        }
+      }
+    },
+    "breaches": {
+      "title": "When something has gone wrong",
+      "one": "An incident with personal data",
+      "intro": "Has a list ended up in the wrong place, a phone gone missing or somebody seen something they should not? Record it here. If it is a risk to anybody, {authority} must be told within {hours} hours.",
+      "record": "Record what has happened",
+      "recordButton": "Save and start",
+      "what": "What has happened?",
+      "whatHint": "Keep it short. You can add more later. Write no names of those it is about.",
+      "knownAt": "When did somebody in the club get to know?",
+      "knownAtHint": "The time counts from here.",
+      "open": "Ongoing",
+      "closed": "Closed",
+      "emptyOpen": "Nothing is ongoing",
+      "emptyClosed": "Nothing is closed",
+      "due": "Report by {when}",
+      "late": "Too late",
+      "known": "Discovered {when}",
+      "fromOperatorBadge": "From whoever runs {product}",
+      "clock": "Report to {authority} by {when}, if it is a risk to anybody.",
+      "clockLate": "The time to report to {authority} ran out {when}. Report anyway, and write why it was late.",
+      "operator": "This is what whoever runs {product} wrote",
+      "operatorWhat": "The club is responsible for its members’ data and decides for itself what needs to be done.",
+      "operatorAsk": "If you have questions, write to {email}.",
+      "facts": "1. What do you know?",
+      "happenedAt": "When did it happen?",
+      "dataKinds": "Which data is it about?",
+      "peopleCount": "About how many people?",
+      "consequences": "What can it lead to for them?",
+      "measures": "What have you done about it?",
+      "save": "Save",
+      "kinds": {
+        "names_contact": "Names and contact details",
+        "identity_numbers": "Personal identity numbers",
+        "health": "Health or allergies",
+        "children": "Data about children",
+        "protected_identity": "Somebody with a protected identity",
+        "finance": "Payments or bank details",
+        "login": "Passwords or login",
+        "pictures": "Pictures or video",
+        "messages": "Messages or chats",
+        "other": "Something else"
+      },
+      "risk": "2. How big is the risk?",
+      "riskHelp": "Think about who has seen the data and what they can do with it.",
+      "risks": {
+        "unknown": "Not known yet",
+        "none": "Hardly any risk",
+        "risk": "A risk",
+        "high": "A high risk"
+      },
+      "riskHints": {
+        "unknown": "Find out more. The time runs anyway.",
+        "none": "The authority does not need to know. Write why.",
+        "risk": "The authority must be told.",
+        "high": "The authority must be told, and those affected."
+      },
+      "authority": "3. Tell {authority}",
+      "authorityWhat": "You send it yourselves. {product} sends nothing. Download the text, check it and use the authority’s form for reports at {site}.",
+      "authorityLetter": "Download text for the authority",
+      "people": "4. Tell those it is about",
+      "peopleWhat": "If the risk is high, those affected must be told as soon as possible. Write simply what has happened and what they can do themselves.",
+      "peopleLetter": "Download text for those affected",
+      "tellings": {
+        "undecided": "Not decided",
+        "told": "We have told them",
+        "not_needed": "Not needed"
+      },
+      "toldAt": "When?",
+      "tellReason": "Why?",
+      "tellReasonHint": "Needed if you do not tell, or if it was too late.",
+      "tellSave": "Save",
+      "told": "Told {when}",
+      "close": "Close",
+      "closeWhat": "The record is kept for {years} years after you close it, so that you can show what you did.",
+      "missing": {
+        "risk": "Decide how big the risk is.",
+        "authority": "Decide whether the authority should know.",
+        "people": "Decide whether those affected should know."
+      },
+      "missingTitle": "This is left:",
+      "reopen": "Open again",
+      "closedNote": "Closed {when}. It is deleted after {years} years."
+    },
     "ask": {
       "title": "Ask about your data",
       "one": "Your question about personal data",

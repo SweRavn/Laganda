@@ -10,6 +10,7 @@ import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { DocumentsModule, DocumentsService } from "../documents/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
 import { PeopleModule } from "../people/index.ts";
+import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
 import { ClubRolesModule, ClubRolesService } from "../roles/index.ts";
 import { AppearancesService } from "./appearances.service.ts";
 import { PublicPostsController } from "./posts.controller.ts";
@@ -29,6 +30,7 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
     ClubsModule,
     ClubLooksModule,
     ClubRolesModule,
+    PrivacyModule,
   ],
   controllers: [PublicPagesController, PublicSiteSettingsController, PublicPostsController],
   providers: [
@@ -50,13 +52,20 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
     },
     {
       provide: PublicSiteSettingsService,
-      inject: [DATABASE, ClubsService, ClubRolesService, ClubLooksService],
+      inject: [
+        DATABASE,
+        ClubsService,
+        ClubRolesService,
+        ClubLooksService,
+        PrivacyAssessmentsService,
+      ],
       useFactory: (
         db: OptionalDatabase,
         clubs: ClubsService,
         roles: ClubRolesService,
         looks: ClubLooksService,
-      ) => new PublicSiteSettingsService(requireDatabase(db), { clubs, roles, looks }),
+        assessments: PrivacyAssessmentsService,
+      ) => new PublicSiteSettingsService(requireDatabase(db), { clubs, roles, looks, assessments }),
     },
     {
       provide: PublicPostsService,

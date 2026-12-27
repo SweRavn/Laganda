@@ -2,6 +2,7 @@
 // Messages from the operators to the clubs (P3.26 part C, ADR 0084 decision
 // 7). An operator sees how many people and clubs, and the clubs' names; never
 // a member's or a manager's name or address.
+import { BREACH_DATA_KINDS } from "../privacy/breaches.ts";
 import { z } from "../zod.ts";
 import { OperatorReasonSchema } from "./note.ts";
 
@@ -57,17 +58,36 @@ export function platformMessageText(
   throw new Error("a platform message has no text");
 }
 
+/**
+ * A security message about a personal data breach (P3.31 part D, ADR 0091):
+ * each club that gets it has a breach to assess, and its data protection
+ * contact gets the message too.
+ */
+export const PlatformMessageBreachSchema = z
+  .object({
+    dataKinds: z.array(z.enum(BREACH_DATA_KINDS)).max(BREACH_DATA_KINDS.length),
+    happenedAt: z.iso.datetime({ offset: true }).nullable(),
+  })
+  .strict()
+  .openapi("PlatformMessageBreach");
+export type PlatformMessageBreach = z.infer<typeof PlatformMessageBreachSchema>;
+
 export const PlatformMessageInputSchema = z
   .object({
     kind: z.enum(PLATFORM_MESSAGE_KINDS),
     audience: z.enum(PLATFORM_MESSAGE_AUDIENCES),
     allClubs: z.boolean(),
     texts: PlatformMessageTextsSchema,
+    breach: PlatformMessageBreachSchema.nullable().optional(),
   })
   .strict()
   .refine((m) => m.audience !== "members" || m.kind === "news", {
     path: ["audience"],
     message: "members_news_only",
+  })
+  .refine((m) => !m.breach || m.kind === "security", {
+    path: ["breach"],
+    message: "breach_security_only",
   })
   .openapi("PlatformMessageInput");
 export type PlatformMessageInput = z.infer<typeof PlatformMessageInputSchema>;
@@ -140,6 +160,7 @@ export const PlatformMessageSchema = z
     ...summary,
     version: z.number().int(),
     texts: PlatformMessageTextsSchema,
+    breach: PlatformMessageBreachSchema.nullable(),
     /** Who gets it, counted after the last change; null while it is being counted. */
     counted: z
       .object({
@@ -205,6 +226,8 @@ export const MyPlatformMessageSchema = z
     /** The reader is asked to confirm that they have read it. */
     needsConfirmation: z.boolean(),
     confirmedAt: z.iso.datetime().nullable(),
+    /** The reader's clubs that have a personal data breach to assess because of it. */
+    breachClubs: z.array(z.uuid()),
   })
   .openapi("MyPlatformMessage");
 export type MyPlatformMessage = z.infer<typeof MyPlatformMessageSchema>;

@@ -1229,6 +1229,37 @@ const CASES: Record<Permission, Case[]> = {
     },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  "club.privacy.assessments.write": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "data protection contact", actor: privacyContact, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.privacy.assessments.advise": [
+    { name: "data protection contact", actor: privacyContact, resource: clubR, allowed: true },
+    { name: "club manager (decides)", actor: manager, resource: clubR, allowed: false },
+    {
+      name: "contact of another club",
+      actor: otherPrivacyContact,
+      resource: clubR,
+      allowed: false,
+    },
+  ],
+  "club.privacy.assessments.decide": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "treasurer (the board)", actor: treasurer, resource: clubR, allowed: true },
+    {
+      name: "data protection contact (advises)",
+      actor: privacyContact,
+      resource: clubR,
+      allowed: false,
+    },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "club.privacy.cases.ask": [
     { name: "member", actor: plainMember, resource: clubR, allowed: true },
     { name: "guardian of a member", actor: parent, resource: clubR, allowed: true },

@@ -153,6 +153,14 @@ export default function SignedInLayout() {
         <Stack.Screen name="settings/privacy" options={{ title: t("privacy.title") }} />
         <Stack.Screen name="settings/privacy-policy" options={{ title: t("privacy.policyLink") }} />
         <Stack.Screen
+          name="privacy-questions/index"
+          options={{ title: t("dataProtection.ask.title") }}
+        />
+        <Stack.Screen
+          name="privacy-questions/[clubId]/[caseId]"
+          options={{ title: t("dataProtection.ask.one") }}
+        />
+        <Stack.Screen
           name="settings/delete-account"
           options={{ title: t("privacy.deletion.heading") }}
         />

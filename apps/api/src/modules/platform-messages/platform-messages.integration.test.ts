@@ -379,3 +379,26 @@ describe("reading and confirming", () => {
     });
   });
 });
+
+describe("about clubs' personal data (P3.31)", () => {
+  it("a message about a personal data breach leads to the reader's own incident", async () => {
+    const breach = { dataKinds: ["names_contact"], happenedAt: "2026-12-01T10:00:00.000Z" };
+    // Only security is about a breach, and an older app that leaves it out sends none.
+    const wrong = await api(operator.id, "POST", "/ops/platform-messages", draft({ breach }));
+    expect(wrong.statusCode).toBe(400);
+    expect((await get(await create({ kind: "security" }))).breach).toBeNull();
+    const id = await create({ kind: "security", breach });
+    expect((await get(id)).breach).toEqual(breach);
+    const changed = draft({ kind: "security", breach: { ...breach, dataKinds: ["login"] } });
+    await api(operator.id, "PUT", `/ops/platform-messages/${id}`, changed);
+    expect(await get(id)).toMatchObject({ version: 2, breach: { dataKinds: ["login"] } });
+    await counted(id);
+    await send(id, { version: 2 });
+    await delivered(id, [clubA, clubB]);
+    const mine = async (club: BuiltClub) =>
+      (await api(club.manager.id, "GET", `/me/platform-messages/${id}`)).json<MyPlatformMessage>()
+        .breachClubs;
+    expect(await mine(clubA)).toEqual([clubA.id]);
+    expect(await mine(clubB)).toEqual([clubB.id]);
+  });
+});

@@ -43,6 +43,8 @@ Guide: [production.md, "The test server"](production.md#4-the-test-server).
       ([production.md, "Securing the server"](production.md#securing-the-server),
       punkt 4) och kör `sudo scripts/auto-updates.sh on`. Testservern
       uppdateras på måndagar, den skarpa på onsdagar.
+- [ ] Sätt `OPERATOR_PRIVACY_EMAIL` till den som svarar om dataskydd hos er:
+      adressen visas för föreningar som ni berättar om en incident för.
 - [ ] Spara `.env` i lösenordshanteraren.
 
 ## 3. Tvåstegsverifiering med riktiga telefoner

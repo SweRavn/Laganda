@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Public club pages (P3.11, ADR 0077; docs/seed-data.md):
+// - Both clubs name players without a decided assessment (P3.31), with the
+//   reason; SVK's page itself is assessed (the privacy-cases step).
 // - SVK's page is on, in the bold theme and blue and yellow, and its teams may
 //   show their squads. F2017 shows its squad: Elsa and Maja have a guardian's
 //   yes, Alva has none and is not there. Herr senior shows leaders, squad and
@@ -160,6 +162,8 @@ export const publicPagesDemoStep: DemoStep = {
         "training_times",
       ],
       squads: "all",
+      // The assessment waits for the contact's advice (the privacy-cases step).
+      withoutAssessment: { reason: "Familjerna har frågat efter det sedan säsongen började." },
     });
     if (env.storage) await logo(env, anna, env.storage);
     await s.publicSite.createContact(anna, {
@@ -220,6 +224,7 @@ export const publicPagesDemoStep: DemoStep = {
         "training_times",
       ],
       squads: "adults",
+      withoutAssessment: { reason: "Styrelsen skriver bedömningen till nästa möte." },
     });
     await s.publicSite.createContact(karin, {
       roleId: await role(karin, "club_manager"),
@@ -235,7 +240,17 @@ export const publicPagesDemoStep: DemoStep = {
       },
       counts,
     );
-    await s.publicSite.turn(karin, true);
+    await s.publicSite.turn(karin, true, {
+      withoutAssessment: { reason: "Styrelsen skriver bedömningen till nästa möte." },
+    });
+    // That they went on without one is history, not news (P3.31).
+    await env.db.withSystem("seed:public-pages", {}, (tx) =>
+      tx.execute(sql`
+        INSERT INTO outbox.deliveries (event_id, handler)
+        SELECT e.id, 'notifications' FROM outbox.events e
+        WHERE e.status <> 'done' AND e.type = 'privacy_assessment.decided'
+        ON CONFLICT DO NOTHING`),
+    );
 
     await s.publicSite.update(as("lars", "fil"), {
       theme: "classic",

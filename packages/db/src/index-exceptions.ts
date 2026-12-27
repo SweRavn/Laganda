@@ -82,6 +82,11 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.platform_operators(person_id)": SMALL,
   "public.test_server_users(given_by_person_id)": SMALL,
   "public.test_server_users(person_id)": SMALL,
+  // Assessments and breaches (P3.31): a few rows per club.
+  "public.privacy_assessments(written_by_person_id)": SMALL,
+  "public.privacy_assessments(advised_by_person_id)": SMALL,
+  "public.privacy_assessments(decided_by_person_id)": SMALL,
+  "public.privacy_breaches(recorded_by_person_id)": SMALL,
   "public.support_access_grants(granted_by_person_id)": WHO_DID_IT,
   "public.support_access_grants(operator_person_id)": SMALL,
   "public.support_access_grants(revoked_by_person_id)": WHO_DID_IT,

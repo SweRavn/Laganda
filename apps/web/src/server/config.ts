@@ -35,6 +35,8 @@ const schema = z
     SOURCE_URL: z.url().default("https://github.com/SweRavn/Laganda"),
     /** Shown where only the operators can help (a refused club creation, S.1). */
     OPERATOR_CONTACT_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
+    /** The operator's data protection contact, for clubs told about a breach (P3.31 part D). */
+    OPERATOR_PRIVACY_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
     /** Login attempts (/auth/*) per client IP and minute. */
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
     /**

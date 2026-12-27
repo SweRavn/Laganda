@@ -33,6 +33,7 @@ describe("worker", () => {
       "bookings:retention",
       "attendance:retention",
       "privacy:cases",
+      "privacy:follow_up",
       "members:expire_exports",
       "members:purge_imports",
       "notifications:deliver",

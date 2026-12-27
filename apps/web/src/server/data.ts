@@ -29,6 +29,9 @@ import {
   AppletListSchema,
   AppletPageSchema,
   AppletSchema,
+  type AssessedFunction,
+  AssessmentListSchema,
+  AssessmentPageSchema,
   AssignableRolesSchema,
   AssignmentsSchema,
   AttendanceSchema,
@@ -53,6 +56,9 @@ import {
   BookingRequestPageSchema,
   BookingRequestSchema,
   BookingSetupSchema,
+  BreachPageSchema,
+  BreachSchema,
+  type BreachState,
   BudgetCategoryListSchema,
   BudgetFollowUpSchema,
   BudgetPageSchema,
@@ -1303,6 +1309,33 @@ export const getPrivacyCase = cache((clubId: string, caseId: string) =>
   historyGet(
     `/api/v1/clubs/${requireId(clubId)}/privacy/cases/${requireId(caseId)}`,
     PrivacyCaseDetailSchema,
+  ),
+);
+// Assessments of functions, and personal data breaches (parts B and C).
+export const getPrivacyAssessments = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/privacy/assessments`, AssessmentListSchema),
+);
+export const getPrivacyAssessment = cache(
+  (clubId: string, fn: AssessedFunction, cursor: string | null) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/privacy/assessments/${fn}${pageOf(cursor)}`,
+      AssessmentPageSchema,
+    ),
+);
+export const getPrivacyBreaches = cache(
+  (clubId: string, state: BreachState, cursor: string | null) => {
+    const query = new URLSearchParams({ state });
+    if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+    return historyGet(
+      `/api/v1/clubs/${requireId(clubId)}/privacy/breaches?${query}`,
+      BreachPageSchema,
+    );
+  },
+);
+export const getPrivacyBreach = cache((clubId: string, breachId: string, locale: string) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/breaches/${requireId(breachId)}?${new URLSearchParams({ locale })}`,
+    BreachSchema,
   ),
 );
 const pageOf = (cursor: string | null) =>

@@ -313,6 +313,11 @@ export const PERMISSIONS = [
   "club.privacy.cases.ask",
   "privacy_case.handle",
   "privacy_case.follow",
+  // Assessments before a sensitive function is turned on (P3.31 part B):
+  // reading and writing for whoever advises, decides or turns it on.
+  "club.privacy.assessments.write",
+  "club.privacy.assessments.advise",
+  "club.privacy.assessments.decide",
   // The operator console (P3.26, ADR 0084): each for operators with one
   // capability (ops/console.ts, OPERATOR_PERMISSIONS); the first page for all.
   "ops.overview.read",

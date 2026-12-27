@@ -183,7 +183,80 @@ export interface DataProtectionRules {
   authority: { name: string; url: string; address: string };
   /** Calendar months the club has to answer (GDPR art. 12(3)). */
   answerMonths: number;
+  /** Months a difficult question can be extended by, once (GDPR art. 12(3)). */
+  extensionMonths: number;
+  breach: BreachRules;
 }
+
+/**
+ * Personal data breaches (P3.31 part C): the hours to tell the authority (GDPR
+ * art. 33(1)), and the words of the two documents the club fills in and sends
+ * itself, in the language of the authority: whatever language the club uses
+ * the product in, the authority reads its own.
+ */
+export interface BreachRules {
+  hours: number;
+  documents: {
+    /** A date and time as the documents write it. */
+    locale: string;
+    /** To the authority. */
+    authority: {
+      title: string;
+      intro: string;
+      labels: Record<
+        | "club"
+        | "organizationNumber"
+        | "contact"
+        | "reference"
+        | "happenedAt"
+        | "knownAt"
+        | "what"
+        | "dataKinds"
+        | "peopleCount"
+        | "consequences"
+        | "measures"
+        | "risk"
+        | "people"
+        | "late",
+        string
+      >;
+      /** Told later than the hours allow: the reason must be there. */
+      peopleTold: string;
+      peopleNotTold: string;
+      peopleUndecided: string;
+      risks: Record<"unknown" | "none" | "risk" | "high", string>;
+    };
+    /** To those affected (art. 34): plain words. `{club}` is the club's name. */
+    people: Record<
+      | "title"
+      | "intro"
+      | "what"
+      | "consequences"
+      | "measures"
+      | "you"
+      | "youText"
+      | "contact"
+      | "contactText"
+      | "complain",
+      string
+    >;
+    /** Stands where the club has not written anything yet. */
+    missing: string;
+    dataKinds: Record<BreachDataKindKey, string>;
+  };
+}
+/** The keys of BREACH_DATA_KINDS (packages/shared); a test compares them. */
+export type BreachDataKindKey =
+  | "names_contact"
+  | "identity_numbers"
+  | "health"
+  | "children"
+  | "protected_identity"
+  | "finance"
+  | "login"
+  | "pictures"
+  | "messages"
+  | "other";
 
 export interface DutyRules {
   aloneWithChildren: "forbidden" | "allowed";

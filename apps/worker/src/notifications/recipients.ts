@@ -466,3 +466,65 @@ export async function privacyCaseAsker(
           AND g.kind IN ('parent', 'legal_guardian') AND g.status = 'active'))`);
   return rows[0]?.asker ?? null;
 }
+
+/**
+ * Assessments (P3.31 part B): whoever advises, or decides when nobody does;
+ * then those who decide; last whoever advises and wrote it. Never the one who
+ * did it. Asked for: those who decide and advise. In the club's scope.
+ */
+export async function assessmentPeople(
+  tx: Tx,
+  clubId: string,
+  assessmentId: string,
+  step: "asked" | "written" | "advised" | "decided",
+): Promise<string[]> {
+  const { rows } = await tx.execute<{
+    writer: string | null;
+    adviser: string | null;
+    decider: string | null;
+    advisers: string[];
+    deciders: string[];
+  }>(sql`
+    SELECT a.written_by_person_id AS writer, a.advised_by_person_id AS adviser,
+      a.decided_by_person_id AS decider,
+      ARRAY(${clubHolders(clubId, "club.privacy.assessments.advise")}) AS advisers,
+      ARRAY(${clubHolders(clubId, "club.privacy.assessments.decide")}) AS deciders
+    FROM public.privacy_assessments a
+    WHERE a.club_id = ${clubId}::uuid AND a.id = ${assessmentId}::uuid`);
+  const row = rows[0];
+  if (!row) return [];
+  const { advisers, deciders, writer } = row;
+  const [people, doer] = {
+    asked: [[...advisers, ...deciders], null] as const,
+    written: [advisers.length > 0 ? advisers : deciders, writer] as const,
+    advised: [deciders, row.adviser] as const,
+    decided: [[...advisers, ...(writer ? [writer] : [])], row.decider] as const,
+  }[step];
+  return [...new Set(people)].filter((id) => id !== doer);
+}
+
+/**
+ * A personal data breach (P3.31 part C): the contacts and the club managers,
+ * else the chair; never whoever recorded it. Reminders only while it is open
+ * and nothing is decided about the authority.
+ */
+export async function breachPeople(
+  tx: Tx,
+  clubId: string,
+  breachId: string,
+  reminder: boolean,
+): Promise<string[]> {
+  const { rows } = await tx.execute<{
+    recorder: string | null;
+    people: string[];
+    chairs: string[];
+  }>(sql`
+    SELECT b.recorded_by_person_id AS recorder, d.contacts || d.managers AS people, d.chairs
+    FROM public.privacy_breaches b, app.privacy_case_duty(${clubId}::uuid) d
+    WHERE b.club_id = ${clubId}::uuid AND b.id = ${breachId}::uuid AND b.state = 'open'
+      ${reminder ? sql`AND b.authority_status = 'undecided'` : sql``}`);
+  const row = rows[0];
+  if (!row) return [];
+  const people = [...new Set(row.people.length > 0 ? row.people : row.chairs)];
+  return reminder ? people : people.filter((id) => id !== row.recorder);
+}

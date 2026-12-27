@@ -27,6 +27,10 @@ import {
   OUTSTANDING_OBLIGATIONS,
   type OutstandingObligationsProvider,
 } from "./outstanding-obligations.ts";
+import { PrivacyAssessmentsController } from "./privacy-assessments.controller.ts";
+import { PrivacyAssessmentsService } from "./privacy-assessments.service.ts";
+import { PrivacyBreachesController } from "./privacy-breaches.controller.ts";
+import { PrivacyBreachesService } from "./privacy-breaches.service.ts";
 import { PrivacyCasesController } from "./privacy-cases.controller.ts";
 import { PrivacyCasesService } from "./privacy-cases.service.ts";
 
@@ -50,6 +54,8 @@ import { PrivacyCasesService } from "./privacy-cases.service.ts";
     LeavingController,
     DataRightsController,
     PrivacyCasesController,
+    PrivacyAssessmentsController,
+    PrivacyBreachesController,
   ],
   providers: [
     // Modules that issue invoices to members add their provider to this list
@@ -83,6 +89,18 @@ import { PrivacyCasesService } from "./privacy-cases.service.ts";
           encryption,
           tokenKey: config.NOTIFICATION_TOKEN_KEY,
         }),
+    },
+    {
+      provide: PrivacyAssessmentsService,
+      inject: [DATABASE, ClubsService],
+      useFactory: (db: OptionalDatabase, clubs: ClubsService) =>
+        new PrivacyAssessmentsService(requireDatabase(db), { clubs }),
+    },
+    {
+      provide: PrivacyBreachesService,
+      inject: [DATABASE, FIELD_ENCRYPTION, ClubsService],
+      useFactory: (db: OptionalDatabase, encryption: FieldEncryption, clubs: ClubsService) =>
+        new PrivacyBreachesService(requireDatabase(db), { clubs, encryption }),
     },
     {
       provide: DataExportsService,
@@ -145,6 +163,8 @@ import { PrivacyCasesService } from "./privacy-cases.service.ts";
     ClubPrivacyService,
     LeavingService,
     PrivacyCasesService,
+    PrivacyAssessmentsService,
+    PrivacyBreachesService,
     DataExportsService,
     ErasureService,
     OUTSTANDING_OBLIGATIONS,

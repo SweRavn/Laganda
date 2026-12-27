@@ -201,6 +201,10 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.privacy.cases.ask": builtIn,
   "privacy_case.handle": derived("club.privacy.cases.manage"),
   "privacy_case.follow": builtIn,
+  // P3.31 part B: about functions, not about people.
+  "club.privacy.assessments.write": derived("club.public_pages.manage"),
+  "club.privacy.assessments.advise": role("club", "privacy"),
+  "club.privacy.assessments.decide": role("club", "privacy"),
   // The file archive (P2.2, ADR 0049): who reads a folder or file is decided
   // by its audience; managing them by these two.
   "club.documents.read": builtIn,
@@ -472,6 +476,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   club_manager: {
     scope: "club",
     permissions: [
+      "club.privacy.assessments.decide",
       "club.public_pages.manage",
       "club.public_posts.publish",
       "club.settings.update",
@@ -559,6 +564,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       ...BOARD,
+      "club.privacy.assessments.decide",
       "club.managers.claim",
       "club.public_posts.publish",
       "club.roles.read",
@@ -578,6 +584,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       ...BOARD,
+      "club.privacy.assessments.decide",
       "club.accounting.read",
       "club.watches.read",
       "club.cash_desks.read",
@@ -588,6 +595,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       ...BOARD,
+      "club.privacy.assessments.decide",
       "billing.subscription.read",
       "billing.account.manage",
       "billing.invoices.read",
@@ -618,6 +626,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       ...BOARD,
+      "club.privacy.assessments.decide",
       "club.public_posts.publish",
       "club.documents.manage",
       "club.announcements.send",
@@ -629,7 +638,13 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   },
   board_member: {
     scope: "club",
-    permissions: [...BOARD, "club.accounting.read", "club.watches.read", "club.budget.read"],
+    permissions: [
+      ...BOARD,
+      "club.privacy.assessments.decide",
+      "club.accounting.read",
+      "club.watches.read",
+      "club.budget.read",
+    ],
   },
   deputy_board_member: { scope: "club", permissions: [...BOARD, "club.watches.read"] },
   // P3.5: the auditor reads the books and signs reopenings of adopted years
@@ -653,7 +668,12 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   // P3.31 (ADR 0091 decision 3): the cases and the logs, never the register.
   data_protection_contact: {
     scope: "club",
-    permissions: ["club.privacy.cases.manage", "club.audit.read", "club.profile_views.read"],
+    permissions: [
+      "club.privacy.cases.manage",
+      "club.privacy.assessments.advise",
+      "club.audit.read",
+      "club.profile_views.read",
+    ],
   },
   communications: {
     scope: "club",
