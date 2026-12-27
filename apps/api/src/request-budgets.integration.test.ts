@@ -124,6 +124,7 @@ let ids: {
 
 /** What Johan has asked about his data (P3.31), answered by Mikael. */
 let privacyCaseId = "";
+let privacyBreachId = "";
 
 interface Case {
   /** "GET /api/v1/me/schedule" as the app writes it (path parameters in braces). */
@@ -3026,6 +3027,41 @@ const CASES: Case[] = [
     statements: 2,
     pages: 30,
   },
+  // Assessments and breaches (P3.31 parts B and C): a few rows per club.
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/assessments",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/assessments`,
+    statements: 4,
+    pages: 60,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/assessments/{function}",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/assessments/public_page`,
+    statements: 8,
+    pages: 100,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/breaches",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/breaches?state=closed`,
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/privacy/breaches/{breachId}",
+    persona: "mikael",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/privacy/breaches/${privacyBreachId}`,
+    mfa: true,
+    statements: 5,
+    pages: 60,
+  },
   {
     route: "GET /api/v1/public/clubs/{slug}/privacy",
     persona: null,
@@ -4529,6 +4565,11 @@ function dutyPeriod(): string {
 }
 
 const NOT_HERE: Record<string, string> = {
+  // Questions about one's personal data (P3.31): rare writes.
+  "POST /api/v1/clubs/{clubId}/privacy/my-cases":
+    "the asker's few cases by their index, then a case and a message (privacy-cases tests)",
+  "POST /api/v1/clubs/{clubId}/privacy/my-cases/{caseId}/messages":
+    "the case by key, its messages counted (200 at most), one more written",
   // Shared training content (P3.13 part D).
   "GET /api/v1/public/training-items/{slug}/pictures/{pictureId}/{size}":
     "one query by the slug's and the picture's keys, then the object storage (training-sharing tests)",
@@ -5783,6 +5824,11 @@ beforeAll(async () => {
     "SELECT id FROM privacy_cases WHERE state = 'answered'",
   );
   privacyCaseId = asked[0]!.id;
+  const { rows: breaches } = await t.query<{ id: string }>(
+    "admin",
+    "SELECT id FROM privacy_breaches",
+  );
+  privacyBreachId = breaches[0]!.id;
   measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) before.set(c, await measure(c));
@@ -5832,6 +5878,21 @@ beforeAll(async () => {
        RETURNING id, club_id)
      INSERT INTO privacy_case_messages (club_id, case_id, from_club, body_sealed)
      SELECT club_id, id, n = 2, 'x' FROM c, generate_series(1, 2) n`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // Twenty breaches and thirty assessments in every load club (P3.31).
+  await t.query(
+    "admin",
+    `WITH b AS (
+       INSERT INTO privacy_breaches (club_id, source, known_at, due_at, details_sealed)
+       SELECT c.id, 'club', now(), now() + n * interval '3 hours', 'x'
+       FROM clubs c, generate_series(1, 20) n WHERE NOT c.id = ANY ($1::uuid[]))
+     INSERT INTO privacy_assessments (club_id, function_key, version, state, decision,
+       decision_reason, decided_at)
+     SELECT c.id, f, n, 'decided', 'on', 'x', now()
+     FROM clubs c, generate_series(1, 10) n,
+       unnest(ARRAY['public_page', 'public_squads', 'public_squads_children']) f
+     WHERE NOT c.id = ANY ($1::uuid[])`,
     [data.clubs.map((c) => c.id)],
   );
   // What the load clubs have shared (part C), older and newer than SVK's.

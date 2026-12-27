@@ -37,7 +37,10 @@ export { lastDigits, writePain001 } from "./payouts.ts";
 export type {
   AgendaTemplateDefault,
   AgeRules,
+  BreachDataKindKey,
+  BreachRules,
   CountryPack,
+  DataProtectionRules,
   DutyRules,
   LocaleDefaults,
   MeetingKind,

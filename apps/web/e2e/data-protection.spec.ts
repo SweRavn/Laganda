@@ -120,3 +120,85 @@ test("somebody without an account asks on the public page", async ({ page, conte
   await expect(page.getByTestId("privacy-email")).toContainText("utomstaende@example.test");
   await looksRight(page, "contact-outsider");
 });
+
+test("an assessment: the contact advises against, and the managers say why", async ({ page }) => {
+  const LIST = `${PAGE}/assessments`;
+  await loginAs(page, PERSONAS.mikael, { returnTo: LIST, mfa: true });
+  await expect(page.getByTestId("assessment-public_page")).toHaveAttribute("data-state", "cleared");
+  const children = page.getByTestId("assessment-public_squads_children");
+  await expect(children).toHaveAttribute("data-state", "waiting");
+  await looksRight(page, "assessments");
+  await page.goto(`${LIST}/public_squads_children`);
+  await expect(page.getByTestId("decide-on")).toHaveCount(0);
+  await page.getByTestId("advice-advise_against").check();
+  await page.getByTestId("advice-text").fill("Vänta tills alla vårdnadshavare har svarat.");
+  await looksRight(page, "assessment-advise");
+  await page.getByTestId("advice-save").click();
+  await expect(page.getByTestId("assessment-advice")).toContainText("Vänta tills alla");
+
+  await loginAs(page, PERSONAS.sara, { returnTo: `${LIST}/public_squads_children`, mfa: true });
+  await page.getByTestId("decide-on").click();
+  await expect(page.getByTestId("form-error")).toContainText("tvärt emot rådet");
+  await page.getByTestId("decision-reason").fill("Alla har svarat nu.");
+  await looksRight(page, "assessment-decide");
+  await page.getByTestId("decide-on").click();
+  await expect(page.getByTestId("assessment-decision").first()).toContainText("Alla har svarat nu");
+  await expect(page.getByTestId("assessment-waiting")).toHaveCount(0);
+});
+
+test("a club without an assessment goes on with a reason", async ({ page }) => {
+  await loginAs(page, PERSONAS.karin, { returnTo: `/clubs/${CLUBS.ikn}/public-site`, mfa: true });
+  await expect(page.getByTestId("asked-public_page")).toBeVisible();
+  await page.getByTestId("site-turn-off").click();
+  const gate = page.getByTestId("gate-public_page");
+  await expect(gate).toBeVisible();
+  await looksRight(page, "assessment-gate");
+  await gate.locator("summary").click();
+  await gate.getByTestId("gate-reason").fill("Cupen börjar i morgon.");
+  await gate.getByTestId("gate-anyway").click();
+  await expect(page.getByTestId("site-link")).toBeVisible();
+});
+
+test("a personal data breach from the first line to the end", async ({ page }) => {
+  await loginAs(page, PERSONAS.mikael, { returnTo: `${PAGE}/breaches`, mfa: true });
+  await expect(page.getByTestId("breach")).toHaveCount(0);
+  await page.getByTestId("breach-what").fill("En telefon med lagets lista är borta.");
+  await looksRight(page, "breaches");
+  await page.getByTestId("breach-record").click();
+  await expect(page.getByTestId("breach-clock")).toContainText("Integritetsskyddsmyndigheten");
+  await expect(page.getByTestId("breach-missing")).toBeVisible();
+  await page.getByTestId("kind-children").check();
+  await page.getByTestId("breach-measures").fill("Telefonen är spärrad.");
+  await page.getByTestId("breach-save").click();
+  await expect(page.getByTestId("breach-measures")).toHaveValue("Telefonen är spärrad.");
+  await page.getByTestId("risk-risk").click();
+  await expect(page.getByTestId("risk-hint")).toContainText("Myndigheten ska få veta");
+  await looksRight(page, "breach");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("letter-authority").click();
+  expect((await download).suggestedFilename()).toMatch(/^authority-.+\.txt$/);
+  await page.getByTestId("authority-told").click();
+  await expect(page.getByTestId("told-authority")).toContainText("Berättat");
+  await page.getByTestId("breach-close").click();
+  await expect(page.getByTestId("breach-reopen")).toBeVisible();
+  await page.goto(`${PAGE}/breaches?state=closed`);
+  await expect(page.getByTestId("breach")).toHaveCount(2);
+});
+
+test("a difficult question gets more time, once", async ({ page }) => {
+  await loginAs(page, PERSONAS.mikael, { returnTo: PAGE, mfa: true });
+  await page
+    .getByTestId("privacy-case")
+    .filter({ hasText: "Johan Nilsson" })
+    .first()
+    .getByRole("link")
+    .click();
+  await page.getByTestId("privacy-open").click();
+  await page.getByText("Behöver ni mer tid?").click();
+  await page.getByTestId("privacy-extend-reason").fill("Vi behöver fråga förbundet också.");
+  await looksRight(page, "case-extend");
+  await page.getByTestId("privacy-extend").click();
+  await expect(page.getByTestId("privacy-due")).toContainText("förlängd");
+  await expect(page.getByTestId("privacy-messages")).toContainText("fråga förbundet");
+  await expect(page.getByTestId("privacy-extend")).toHaveCount(0);
+});

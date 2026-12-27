@@ -706,6 +706,10 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   a day per club), answers the same for every address and sends no email by
   itself. What an outsider writes is shown as plain text without links, and
   an answer's subject and sender hold nothing they wrote.
+- **Personal data breaches (P3.31, ADR 0091).** What is written about one is
+  sealed in the same way; lists, notices, the audit log and events hold only
+  times and choices. A text for the authority is made when it is asked for,
+  sent with `no-store` and never kept; that it was downloaded is audited.
 - Request body limits and timeouts.
 - **Rate limits** (fixed one-minute windows in Valkey, shared by all API
   instances; in memory without Valkey; `429` problem details with

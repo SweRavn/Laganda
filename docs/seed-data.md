@@ -553,6 +553,12 @@ schedule (Ola left two years ago).
   asked three weeks ago what the club knows about him and has his answer;
   Erik asked four days ago for Maja's birth date to be corrected, which waits
   and is not opened. Log in as Mikael (with a second factor) to answer it.
+- **Assessments and a breach** (P3.31, the same step): SVK has assessed its
+  public page; Mikael advised it with changes and Anna decided for it. The
+  assessment of children's names waits for his advice, so the public-pages
+  step turned them on with a reason. IKN turned its page and adults' names on
+  without assessments and is asked to write. SVK has one closed breach from
+  last month, a list sent to the wrong address.
 - **Dietary needs** (P3.4, `apps/api/src/seed/steps/dietary.ts`, only
   with `ENCRYPTION_MASTER_KEYS`): Sara recorded that Alva is vegetarian,
   Erik that Maja is gluten-free with a severe milk allergy, and Oskar (14,

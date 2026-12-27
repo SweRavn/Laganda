@@ -5,7 +5,7 @@ summary: Vem som svarar när någon frågar om sina uppgifter, och hur det går 
 guides: member 80, administrator 82, board 82, start 82
 screens: /clubs/[clubId]/data-protection, /clubs/[clubId]/data-protection/[caseId], /me/privacy/questions, /me/privacy/questions/[clubId]/[caseId]
 keywords: dataskydd, gdpr, personuppgifter, fråga, ärende
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Dataskyddskontakten tar emot frågor om personuppgifter, svarar i tid och ger råd till styrelsen. Föreningen bestämmer och har ansvaret.
@@ -28,6 +28,8 @@ Gäller frågan dataskyddskontakten? Kryssa i det, så får föreningsadministra
 2. Välj ”Öppna ärendet”. Då ser du vem som frågar, och det skrivs i loggen.
 3. Kontrollera vad som stämmer med den som har uppgifterna, till exempel den medlemsansvariga.
 4. Svara. Ditt namn visas bara om du väljer det.
+
+Är frågan svår? Välj ”Behöver ni mer tid?” innan sista dagen har passerat. Ni kan förlänga en gång, högst två månader. Den som frågade får läsa varför direkt.
 
 En medlem med skyddad identitet står som ”En medlem” tills du öppnar ärendet, och får veta att du har gjort det.
 

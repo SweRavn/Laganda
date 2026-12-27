@@ -6,6 +6,7 @@
 import { HOME_AWAY } from "../domain/activities.ts";
 import { CONSENT_PURPOSES, GENDER_CATEGORIES, GROUP_KINDS } from "../domain/core.ts";
 import { PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "../domain/pictures.ts";
+import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
 import { z } from "../zod.ts";
 import { HEX_COLOUR } from "./colours.ts";
 import {
@@ -346,6 +347,8 @@ export const UpdatePublicSiteSchema = z
     squads: z.enum(PUBLIC_SQUADS),
     postApproval: z.enum(PUBLIC_POST_APPROVAL),
     childrenMonths: z.number().int().min(1).max(36),
+    /** Showing more names than before without a decided assessment (P3.31): why. */
+    withoutAssessment: WithoutAssessmentSchema,
   })
   .partial()
   .strict()

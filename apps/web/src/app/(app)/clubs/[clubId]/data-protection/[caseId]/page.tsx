@@ -105,7 +105,10 @@ export default async function PrivacyCasePage({ params, searchParams }: Props) {
         {c.state === "waiting" ? (
           <>
             <dt className="text-muted">{t("dataProtection.lastDay")}</dt>
-            <dd>{day(c.dueAt)}</dd>
+            <dd data-testid="privacy-due">
+              {day(c.dueAt)}
+              {c.extended ? ` · ${t("dataProtection.extended")}` : null}
+            </dd>
           </>
         ) : null}
         <dt className="text-muted">{t("dataProtection.reference")}</dt>
@@ -199,6 +202,39 @@ export default async function PrivacyCasePage({ params, searchParams }: Props) {
               {t("dataProtection.sendAnswer")}
             </button>
           </ActionForm>
+          {c.canExtendMonths > 0 ? (
+            <details>
+              <summary className={foldClass}>{t("dataProtection.extend.title")}</summary>
+              <ActionForm action="privacy-case-extend" back={back} className="mt-2 space-y-3" guard>
+                {ids}
+                <p className="text-sm">{t("dataProtection.extend.text")}</p>
+                <label className="block text-sm">
+                  <span className="block">{t("dataProtection.extend.months")}</span>
+                  <select name="months" className={`mt-1 ${inputClass}`}>
+                    {Array.from({ length: c.canExtendMonths }, (_, i) => i + 1).map((months) => (
+                      <option key={months} value={months}>
+                        {t("dataProtection.extend.option", { months })}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-sm">
+                  <span className="block">{t("dataProtection.extend.reason")}</span>
+                  <textarea
+                    name="reason"
+                    rows={3}
+                    required
+                    maxLength={PRIVACY_CASE_TEXT_MAX}
+                    className={`mt-1 ${inputClass}`}
+                    data-testid="privacy-extend-reason"
+                  />
+                </label>
+                <button type="submit" className={secondaryButtonClass} data-testid="privacy-extend">
+                  {t("dataProtection.extend.send")}
+                </button>
+              </ActionForm>
+            </details>
+          ) : null}
           <details>
             <summary className={foldClass}>{t("dataProtection.otherWays")}</summary>
             <div className="mt-2 space-y-3">

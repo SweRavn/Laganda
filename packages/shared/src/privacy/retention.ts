@@ -248,6 +248,20 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     task: "privacy:cases",
     status: "implemented",
   },
+  {
+    // Assessments (P3.31 part B), after a newer decision replaced them.
+    key: "privacy_assessments",
+    period: { value: 60, unit: "months" },
+    task: "privacy:follow_up",
+    status: "implemented",
+  },
+  {
+    // Personal data breaches (P3.31 part C), after they are closed.
+    key: "privacy_breaches",
+    period: { value: 60, unit: "months" },
+    task: "privacy:follow_up",
+    status: "implemented",
+  },
   { key: "restorable_club_profiles", period: { value: 60, unit: "months" }, status: "planned" },
 ];
 

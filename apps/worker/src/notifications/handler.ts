@@ -36,7 +36,9 @@ import {
   type ActivityFacts,
   activityFacts,
   activityParams,
+  assessmentPeople,
   bookingRequestFacts,
+  breachPeople,
   dutyShiftFacts,
   eventAudience,
   eventFacts,
@@ -273,6 +275,14 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "privacy_case.overdue",
       "privacy_case.answered",
       "privacy_case.opened",
+      "privacy_case.extended",
+      "privacy_assessment.asked",
+      "privacy_assessment.written",
+      "privacy_assessment.advised",
+      "privacy_assessment.decided",
+      "privacy_breach.recorded",
+      "privacy_breach.due_soon",
+      "privacy_breach.overdue",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -1455,6 +1465,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // The asker: an answer, and that a protected person's case was opened.
         case "privacy_case.answered":
+        case "privacy_case.extended":
         case "privacy_case.opened": {
           const { type } = event;
           const { clubId, caseId } = DOMAIN_EVENTS["privacy_case.opened"].parse(event.payload);
@@ -1473,6 +1484,59 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: `${type}:${event.idempotencyKey}:${asker}`,
             },
           ]);
+          return;
+        }
+        // Assessments and breaches: fixed texts, the page says the rest.
+        case "privacy_assessment.asked":
+        case "privacy_assessment.written":
+        case "privacy_assessment.advised":
+        case "privacy_assessment.decided": {
+          const { type } = event;
+          const { clubId, assessmentId } = DOMAIN_EVENTS[type].parse(event.payload);
+          await useClub(tx, clubId);
+          const step = type.slice("privacy_assessment.".length) as
+            "asked" | "written" | "advised" | "decided";
+          const people = await assessmentPeople(tx, clubId, assessmentId, step);
+          await notify(
+            tx,
+            people.map((recipientPersonId) => ({
+              recipientPersonId,
+              clubId,
+              type,
+              subjectType: "privacy_assessments",
+              subjectId: assessmentId,
+              about: [],
+              params: {},
+              dedupeKey: `${type}:${event.idempotencyKey}:${recipientPersonId}`,
+            })),
+          );
+          return;
+        }
+        case "privacy_breach.recorded":
+        case "privacy_breach.due_soon":
+        case "privacy_breach.overdue": {
+          const { type } = event;
+          const { clubId, breachId } = DOMAIN_EVENTS[type].parse(event.payload);
+          await useClub(tx, clubId);
+          const people = await breachPeople(
+            tx,
+            clubId,
+            breachId,
+            type !== "privacy_breach.recorded",
+          );
+          await notify(
+            tx,
+            people.map((recipientPersonId) => ({
+              recipientPersonId,
+              clubId,
+              type,
+              subjectType: "privacy_breach",
+              subjectId: breachId,
+              about: [],
+              params: {},
+              dedupeKey: `${type}:${event.idempotencyKey}:${recipientPersonId}`,
+            })),
+          );
           return;
         }
         case "public_post.waiting":

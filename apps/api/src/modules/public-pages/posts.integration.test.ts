@@ -178,7 +178,9 @@ async function setting({ memberPosts = false }: { memberPosts?: boolean } = {}) 
     groupItems: ["match_reports", "blog"],
     blocks: ["news", "groups"].map((key) => ({ key, shown: true })),
   });
-  await ok(club.manager, "POST", `/clubs/${club.id}/public-site/on`);
+  await ok(club.manager, "POST", `/clubs/${club.id}/public-site/on`, {
+    withoutAssessment: { reason: "Test" },
+  });
   await ok(coach, "PATCH", `/groups/${team.id}/public-page`, {
     items: ["match_reports", "blog"],
     memberPosts,

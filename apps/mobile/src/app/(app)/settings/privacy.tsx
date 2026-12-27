@@ -15,6 +15,7 @@ import { useTranslations } from "use-intl";
 
 import { useChangeConsent, useClientInfo, useMe, useMyConsents } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { AskAboutMyData } from "../../../components/privacy-questions.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { ProtectionToggle } from "../../../components/protection-toggle.tsx";
 import { Body, LinkButton, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
@@ -56,6 +57,7 @@ export default function PrivacyScreen() {
           testID="open-access-log"
         />
       </Section>
+      {hasFeature(info.data, "privacy.questions") ? <AskAboutMyData /> : null}
       <Section title={t("privacy.exports.title")}>
         <Row last>
           <LinkButton

@@ -343,6 +343,7 @@ export default async function OpsMessagePage({ params, searchParams }: Props) {
       </PageHeading>
       <FormError code={query.error} />
       {done ? <Notice>{t(`done.${done}`)}</Notice> : null}
+      {message.breach ? <p data-testid="ops-message-is-breach">{t("breach")}</p> : null}
       {unsent ? (
         <>
           <ActionForm action="ops-message-save" guard className="max-w-prose space-y-5">

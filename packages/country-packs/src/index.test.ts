@@ -146,6 +146,22 @@ describe("public holidays (P1.4)", () => {
   });
 });
 
+describe("questions about personal data and breaches (P3.31)", () => {
+  it.each([SE, NO])(
+    "$code: the times of the regulation, and every text of the documents",
+    (pack) => {
+      const { answerMonths, extensionMonths, breach } = pack.dataProtection;
+      expect([answerMonths, extensionMonths, breach.hours]).toEqual([1, 2, 72]);
+      const { authority, people } = breach.documents;
+      expect(authority.intro).toMatch(/\{authority\}.*\{address\}/);
+      expect(authority.peopleTold).toContain("{date}");
+      expect(people.intro).toContain("{club}");
+      expect(people.contactText).toContain("{contact}");
+      expect(people.complain).toMatch(/\{authority\}.*\{url\}/);
+    },
+  );
+});
+
 describe("organisation numbers (P1.6b)", () => {
   it("accepts and normalises a Swedish organisationsnummer", () => {
     // Synthetic numbers: Luhn-valid, an association (starts with 8).

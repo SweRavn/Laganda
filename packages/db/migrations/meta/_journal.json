@@ -932,6 +932,20 @@
       "when": 1802660400000,
       "tag": "0159_public_groups_sports",
       "breakpoints": true
+    },
+    {
+      "idx": 162,
+      "version": "7",
+      "when": 1802671200000,
+      "tag": "0162_privacy_assessments",
+      "breakpoints": true
+    },
+    {
+      "idx": 163,
+      "version": "7",
+      "when": 1802674800000,
+      "tag": "0163_privacy_breaches",
+      "breakpoints": true
     }
   ]
 }

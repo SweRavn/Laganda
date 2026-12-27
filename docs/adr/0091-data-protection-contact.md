@@ -1,7 +1,7 @@
 # 0091 — The club's data protection contact
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-26; P3.31, part A
-built). Builds on ADR 0022 (protected identity), 0046 (club-defined roles) and
+**Status:** Accepted (the maintainer's decisions of 2026-12-26; P3.31, parts A
+to D built). Builds on ADR 0022 (protected identity), 0046 (club-defined roles) and
 0084 (the operator console). ADR 0090 (live video) depends on it.
 
 **Context.** The club is the controller of its members' data. Laganda has the
@@ -48,8 +48,51 @@ rules for officers.
     the form, so only an answer from the club is sent. The API seals the
     address and the text for the worker, which does not have the field keys.
 11. **Answered cases close after 90 quiet days,** so that the 24 months begin.
-    Extending the time (article 12.3) is not built: the contact answers with
-    why it takes longer.
+    Extending the time (article 12.3) came with part B, see below.
+
+**Added when parts B to D were built.**
+
+12. **What asks for an assessment is a registry** (`ASSESSED_FUNCTIONS`): the
+    club's public page, adults' names on it, children's names on it. Video and
+    positions are a line each. Only showing *more* asks; turning off, showing
+    less or changing something else never does. Children's names cover
+    adults'. A club that had one on keeps it and is asked once to write.
+13. **The API refuses, with a way through.** Without a decision for a written
+    assessment, turning on is refused with `privacy_assessment_needed` unless
+    a reason is sent. The reason is recorded and told to the contact. It does
+    not decide an assessment that waits: that would let whoever runs the
+    website decide for the board. The same value cannot be changed around it
+    through the club's settings.
+14. **Three tasks, three permissions.** `.write` follows from the permission
+    to turn the function on, and from advising or deciding. `.advise` is the
+    contact's, `.decide` the managers' and the board's. A changed text loses
+    its advice, and advice or a decision is refused when the text has changed
+    since it was read. No second factor: the texts are about a function, not
+    people. A "no" turns nothing off by itself.
+15. **Breaches are handled by whoever answers the questions**
+    (`club.privacy.cases.manage`, second factor), with no permission of their
+    own. The club managers and the chair have it too, so the 72 hours do not
+    depend on one person's holiday, or on the club having a contact. It also
+    works while the club's access is limited.
+16. **The clock runs from when the club got to know,** which the club writes
+    itself. It reminds a day before and, when nothing is decided, every third
+    day after. Notices say that there is an incident, never what happened.
+    A breach closes when the risk is decided, and the authority, and at high
+    risk also the people. Not telling, or telling late, needs the reason.
+17. **Laganda sends nothing to the authority.** It writes the text, in the
+    language of the club's country, from what is recorded and the country
+    pack; the club checks and sends it. The packs link to the authority's
+    site, not to its form, whose address we could not check.
+18. **More time, once.** The contact may move the last day of an opened
+    question by one or two months before it has passed. The reason goes into
+    the conversation, and by email to somebody without an account, at once.
+19. **The hosted service tells through the operators' messages** (ADR 0084).
+    A security message may be about a breach: it then goes to the data
+    protection contacts too, and each club gets a breach to assess with the
+    operator's text. The operator sees which clubs have confirmed, as with
+    every security message, and nothing of what they decide. The club's 72
+    hours start when it is told: it is the controller, and that is when it
+    got to know. The operator's own contact is `OPERATOR_PRIVACY_EMAIL`.
 
 **Consequences.** A new kind of personal data, the cases, with a retention of
 its own. The operator of the hosted service needs the same for itself; whether

@@ -134,7 +134,8 @@ safeguarding record), who hid a message, the background-check service's
 reference, other passengers on the subject's car, document versions others
 uploaded, and records of the club's work that only name the subject as
 the one who did it: watched news read or handled (P3.19), folders,
-announcements, meetings and programmes created. Sections and collections
+announcements, meetings and programmes created, and assessments and personal
+data breaches written, advised on or decided for the club (P3.31). Sections and collections
 of groups (P3.20) hold no personal data beyond the group memberships
 above.
 

@@ -958,6 +958,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "questions about personal data: on the case page for whoever answers them and in the audit log (privacy_case.*)",
   "public.privacy_case_messages":
     "the conversation of a question about personal data (sealed), and who opened it: on the case page and in the audit log",
+  "public.privacy_assessments":
+    "assessments of the club's functions: every version with advice and decision is on their own page and in the audit log (privacy_assessment.*)",
+  "public.privacy_breaches":
+    "personal data breaches (what is written is sealed): on the breach's page for whoever handles it and in the audit log (privacy_breach.*)",
   // The file archive (P2.2, ADR 0049): a folder and a file show their own
   // record (versions with uploader and date, the audience); every change and
   // the downloads of narrower audiences are in the audit log (document.*).

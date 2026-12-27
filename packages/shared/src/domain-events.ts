@@ -518,10 +518,31 @@ export const DOMAIN_EVENTS = {
   "privacy_case.received": z.object({ clubId: id, caseId: id }),
   "privacy_case.answered": z.object({ clubId: id, caseId: id, messageId: id }),
   "privacy_case.opened": z.object({ clubId: id, caseId: id }),
-  "privacy_case.answer_emailed": z.object({ clubId: id, caseId: id, messageId: id }),
+  "privacy_case.answer_emailed": z.object({
+    clubId: id,
+    caseId: id,
+    messageId: id,
+    /** The message says why the answer takes longer. */
+    extension: z.boolean().optional(),
+  }),
   /** The daily job: the last day comes near, or has passed (the managers too). */
   "privacy_case.due_soon": z.object({ clubId: id, caseId: id }),
   "privacy_case.overdue": z.object({ clubId: id, caseId: id }),
+  /** The last day was moved, with a reason (GDPR art. 12.3): whoever asked is told. */
+  "privacy_case.extended": z.object({ clubId: id, caseId: id }),
+  /**
+   * Assessments before a sensitive function is turned on (P3.31 part B): the
+   * club is asked to write one, it is written (whoever advises), advised
+   * (whoever decides), decided (whoever advises and wrote it).
+   */
+  "privacy_assessment.asked": z.object({ clubId: id, assessmentId: id }),
+  "privacy_assessment.written": z.object({ clubId: id, assessmentId: id }),
+  "privacy_assessment.advised": z.object({ clubId: id, assessmentId: id }),
+  "privacy_assessment.decided": z.object({ clubId: id, assessmentId: id }),
+  /** Personal data breaches (P3.31 part C): recorded, a day left, past the 72 hours. */
+  "privacy_breach.recorded": z.object({ clubId: id, breachId: id }),
+  "privacy_breach.due_soon": z.object({ clubId: id, breachId: id }),
+  "privacy_breach.overdue": z.object({ clubId: id, breachId: id }),
   /** Pictures of the public page are gone: their files go too. */
   "public_pictures.deleted": z.object({
     clubId: id,

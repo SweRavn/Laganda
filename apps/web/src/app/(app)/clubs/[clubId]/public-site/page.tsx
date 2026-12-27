@@ -3,12 +3,15 @@
 // and content, what teams may show, contacts, and beside it the page as it
 // will be, from the same code as the page itself.
 import {
+  type AssessedFunction,
   PUBLIC_ABOUT_MAX,
   PUBLIC_POST_APPROVAL,
   PUBLIC_SQUADS,
   PUBLIC_THEMES,
+  squadsFunction,
+  widensSquads,
 } from "@laganda/shared";
-import { LinkButton, RowLink, TextLink } from "@laganda/ui/links";
+import { foldClass, LinkButton, RowLink, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -19,6 +22,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { Copy } from "../../../../../components/copy.tsx";
+import { AssessmentGate } from "../../../../../components/data-protection.tsx";
 import { DragRows } from "../../../../../components/drag-rows.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -29,6 +33,7 @@ import {
   getClubPrivacy,
   getClubRolesIfAllowed,
   getMyPermissions,
+  getPrivacyAssessments,
   getPublicContactSettings,
   getPublicSitePreview,
   getPublicSiteSettings,
@@ -58,11 +63,12 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
   ]);
   const has = (p: string) => (permissions.permissions as readonly string[]).includes(p);
   if (!has("club.public_pages.manage")) forbidden();
-  const [settings, preview, contacts, roles] = await Promise.all([
+  const [settings, preview, contacts, roles, assessments] = await Promise.all([
     getPublicSiteSettings(clubId),
     getPublicSitePreview(clubId),
     getPublicContactSettings(clubId),
     getClubRolesIfAllowed(clubId),
+    getPrivacyAssessments(clubId),
   ]);
   const mayDecide = has("club.settings.update");
   const asked =
@@ -76,6 +82,19 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
   const shownGroups = settings.groups.filter((g) => g.shown);
   const groupName = (id: string | null) => settings.groups.find((g) => g.id === id)?.name ?? null;
   const roleItems = roles?.items ?? [];
+  // Assessments (P3.31 part B): asked for before more is shown, never in the way.
+  const statusOf = (fn: AssessedFunction | null) =>
+    assessments.items.find((a) => a.function === fn);
+  const cleared = (fn: AssessedFunction) => statusOf(fn)?.cleared ?? false;
+  const askedToWrite = (fn: AssessedFunction | null) =>
+    fn && statusOf(fn)?.asked ? (
+      <p className="text-sm" data-testid={`asked-${fn}`}>
+        {tAll("dataProtection.assessments.askedWhat")}{" "}
+        <TextLink href={`/clubs/${clubId}/data-protection/assessments/${fn}`}>
+          {tAll("dataProtection.assessments.write")}
+        </TextLink>
+      </p>
+    ) : null;
 
   return (
     <div className="space-y-6">
@@ -114,18 +133,32 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                 </ul>
               </>
             )}
-            <ActionForm action="public-site-turn">
-              {club}
-              <button
-                type="submit"
+            {!settings.on && !cleared("public_page") ? (
+              <AssessmentGate
+                clubId={clubId}
+                fn="public_page"
+                action="public-site-turn"
                 name="on"
-                value={settings.on ? "false" : "true"}
-                className={settings.on ? secondaryButtonClass : buttonClass}
-                data-testid={settings.on ? "site-turn-off" : "site-turn-on"}
+                value="true"
+                label={tAll("dataProtection.assessments.gate.turnOn")}
               >
-                {settings.on ? t("on.button") : t("off.button")}
-              </button>
-            </ActionForm>
+                {club}
+              </AssessmentGate>
+            ) : (
+              <ActionForm action="public-site-turn">
+                {club}
+                <button
+                  type="submit"
+                  name="on"
+                  value={settings.on ? "false" : "true"}
+                  className={settings.on ? secondaryButtonClass : buttonClass}
+                  data-testid={settings.on ? "site-turn-off" : "site-turn-on"}
+                >
+                  {settings.on ? t("on.button") : t("off.button")}
+                </button>
+              </ActionForm>
+            )}
+            {askedToWrite("public_page")}
             {settings.on ? <p className="text-sm text-muted">{t("on.hint")}</p> : null}
           </section>
 
@@ -310,7 +343,10 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
             <p className="text-sm">{t("squads.text")}</p>
             <ActionForm action="public-site-squads" className="flex flex-wrap gap-2">
               {club}
-              {PUBLIC_SQUADS.map((value) => (
+              {PUBLIC_SQUADS.filter((value) => {
+                const fn = squadsFunction(value);
+                return !fn || !widensSquads(settings.squads, value) || cleared(fn);
+              }).map((value) => (
                 <TapChoice
                   key={value}
                   name="squads"
@@ -322,6 +358,28 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                 </TapChoice>
               ))}
             </ActionForm>
+            {PUBLIC_SQUADS.map((value) => {
+              // More people than now, and nobody has assessed it: the reason first.
+              const fn = squadsFunction(value);
+              return fn && widensSquads(settings.squads, value) && !cleared(fn) ? (
+                <details key={value} data-testid={`squads-gate-${value}`}>
+                  <summary className={foldClass}>{t(`squads.${value}`)}</summary>
+                  <AssessmentGate
+                    clubId={clubId}
+                    fn={fn}
+                    action="public-site-squads"
+                    name="squads"
+                    value={value}
+                    label={tAll(
+                      `dataProtection.assessments.gate.squads.${fn === "public_squads" ? "adults" : "all"}`,
+                    )}
+                  >
+                    {club}
+                  </AssessmentGate>
+                </details>
+              ) : null;
+            })}
+            {askedToWrite(squadsFunction(settings.squads))}
             {settings.squads === "all" ? (
               <p className="rounded-md bg-notice px-3 py-2 text-sm text-notice-fg">
                 {t("squads.allWarning")}
@@ -513,11 +571,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
           </section>
         </div>
 
-        <section
-          aria-labelledby="site-preview"
-          className="min-w-0 space-y-2 xl:sticky xl:top-4"
-          data-testid="site-preview"
-        >
+        <section className="min-w-0 space-y-2 xl:sticky xl:top-4" data-testid="site-preview">
           <h2 id="site-preview" className="text-lg font-semibold">
             {t("preview.title")}
           </h2>

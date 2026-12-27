@@ -5,7 +5,7 @@ summary: Who answers when somebody asks about their data, and how it works.
 guides: member 80, administrator 82, board 82, start 82
 screens: /clubs/[clubId]/data-protection, /clubs/[clubId]/data-protection/[caseId], /me/privacy/questions, /me/privacy/questions/[clubId]/[caseId]
 keywords: gdpr, privacy, personal data, question, case
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 The data protection contact receives questions about personal data, answers in time and advises the board. The club decides and is responsible.
@@ -28,6 +28,8 @@ Is the question about the data protection contact? Tick the box, and the club ad
 2. Choose “Open the case”. You then see who is asking, and it is recorded in the log.
 3. Check what is right with whoever has the data, for example the registrar.
 4. Answer. Your name shows only if you choose so.
+
+Is the question difficult? Choose “Do you need more time?” before the last day has passed. You can extend once, by two months at most. Whoever asked reads why at once.
 
 A member with a protected identity is shown as “A member” until you open the case, and is told that you did.
 

@@ -4,6 +4,7 @@
 // club manager to confirm.
 import { Stack } from "expo-router";
 import { useEffect } from "react";
+import { Linking } from "react-native";
 import { useFormatter, useLocale, useTranslations } from "use-intl";
 
 import { useAnswerPlatformMessage, usePlatformMessage } from "../../../api/platform-messages.ts";
@@ -11,8 +12,18 @@ import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { Markdown } from "../../../components/markdown.tsx";
+import { useFamilyClubs } from "../../../components/my-clubs.ts";
 import { useIdParam } from "../../../components/route-id.ts";
-import { Button, Heading, Loading, Muted, Screen, Section } from "../../../components/ui.tsx";
+import {
+  Button,
+  Heading,
+  LinkButton,
+  Loading,
+  Muted,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
+import { webUrl } from "../../../web-url.ts";
 import NotFound from "../../+not-found.tsx";
 
 export default function PlatformMessageScreen() {
@@ -29,6 +40,7 @@ function PlatformMessage({ messageId }: { messageId: string }) {
   const { mutate: markRead } = useAnswerPlatformMessage(messageId);
   const confirm = useAnswerPlatformMessage(messageId);
   const online = useOnline();
+  const clubs = useFamilyClubs();
   const m = message.data;
   const opened = m !== undefined;
   useEffect(() => {
@@ -56,6 +68,24 @@ function PlatformMessage({ messageId }: { messageId: string }) {
       <Heading>{m.title}</Heading>
       <Muted>{[t("from"), time(m.sentAt)].join(" · ")}</Muted>
       <Markdown source={m.body} testID="platform-message-body" />
+      {/* A personal data breach to assess (P3.31 part D): on the web, with a second factor. */}
+      {(m.breachClubs ?? []).length > 0 ? (
+        <Section title={t("breachTitle")}>
+          <Muted>{t("breachText")}</Muted>
+          {(m.breachClubs ?? []).map((clubId) => (
+            <LinkButton
+              key={clubId}
+              label={[t("breachOpen"), clubs.size > 1 ? clubs.get(clubId) : null]
+                .filter(Boolean)
+                .join(": ")}
+              onPress={() =>
+                void Linking.openURL(webUrl(`/clubs/${clubId}/data-protection/breaches`))
+              }
+              testID="platform-message-breach"
+            />
+          ))}
+        </Section>
+      ) : null}
       {m.needsConfirmation ? (
         <Section title={t("confirmTitle")}>
           {m.confirmedAt ? (

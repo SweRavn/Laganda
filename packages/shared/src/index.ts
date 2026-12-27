@@ -90,6 +90,8 @@ export * from "./ops/platform-messages.ts";
 export * from "./ops/support.ts";
 export * from "./ops/test-users.ts";
 export * from "./permissions.ts";
+export * from "./privacy/assessments.ts";
+export * from "./privacy/breaches.ts";
 export * from "./privacy/cases.ts";
 export * from "./privacy/club-settings.ts";
 export * from "./privacy/consent-texts.ts";

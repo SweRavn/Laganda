@@ -5,7 +5,7 @@ summary: Hvem som svarer når noen spør om opplysningene sine, og hvordan det f
 guides: member 80, administrator 82, board 82, start 82
 screens: /clubs/[clubId]/data-protection, /clubs/[clubId]/data-protection/[caseId], /me/privacy/questions, /me/privacy/questions/[clubId]/[caseId]
 keywords: personvern, gdpr, personopplysninger, spørsmål, sak
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Personvernkontakten tar imot spørsmål om personopplysninger, svarer i tide og gir styret råd. Klubben bestemmer og har ansvaret.
@@ -28,6 +28,8 @@ Gjelder spørsmålet personvernkontakten? Kryss av for det, så får klubbadmini
 2. Velg «Åpne saken». Da ser du hvem som spør, og det skrives i loggen.
 3. Sjekk hva som stemmer med den som har opplysningene, for eksempel den medlemsansvarlige.
 4. Svar. Navnet ditt vises bare hvis du velger det.
+
+Er spørsmålet vanskelig? Velg «Trenger dere mer tid?» før siste dag er passert. Dere kan forlenge én gang, høyst to måneder. Den som spurte, får lese hvorfor med en gang.
 
 Et medlem med beskyttet identitet står som «Et medlem» til du åpner saken, og får vite at du har gjort det.
 

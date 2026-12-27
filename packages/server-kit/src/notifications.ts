@@ -283,6 +283,10 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId && id ? `/clubs/${input.clubId}/data-protection/${id}` : "/";
     case "privacy_cases":
       return input.clubId ? `/clubs/${input.clubId}/data-protection` : "/";
+    case "privacy_assessments":
+      return input.clubId ? `/clubs/${input.clubId}/data-protection/assessments` : "/";
+    case "privacy_breach":
+      return input.clubId && id ? `/clubs/${input.clubId}/data-protection/breaches/${id}` : "/";
     case "my_privacy_case":
       return input.clubId && id ? `/me/privacy/questions/${input.clubId}/${id}` : "/me/privacy";
     // Clothing sizes (P2.11): mine and my wards' sizes.

@@ -792,6 +792,10 @@
     "privacyAnswer": {
       "subject": "Svar på spørsmålet ditt om personopplysninger",
       "body": "Du har spurt {club} om personopplysninger. Her er svaret:\n\n{text}\n\nSpørsmålet ditt har referansen {reference}.{hasForm, select, yes { Vil du skrive mer, bruk skjemaet og oppgi referansen: {url}} other {}}\n\nDet går ikke an å svare på denne e-posten."
+    },
+    "privacyExtended": {
+      "subject": "Klubben trenger mer tid til spørsmålet ditt om personopplysninger",
+      "body": "Du har spurt {club} om personopplysninger. Klubben trenger mer tid. Du får svar senest {dueAt}.\n\nDerfor tar det lengre tid:\n\n{text}\n\nSpørsmålet ditt har referansen {reference}.{hasForm, select, yes { Vil du skrive mer, bruk skjemaet og oppgi referansen: {url}} other {}}\n\nDet går ikke an å svare på denne e-posten."
     }
   },
   "profileForm": {
@@ -1544,7 +1548,16 @@
     "privacy_case_closed": "Saken er allerede avsluttet. Last inn siden på nytt.",
     "privacy_case_not_answered": "Svar på spørsmålet før du avslutter saken.",
     "privacy_case_full": "Samtalen er for lang for flere meldinger. Start et nytt spørsmål.",
-    "privacy_case_no_email": "Serveren kan ikke sende e-post akkurat nå, så svaret ville ikke kommet fram. Ingenting er lagret."
+    "privacy_case_no_email": "Serveren kan ikke sende e-post akkurat nå, så svaret ville ikke kommet fram. Ingenting er lagret.",
+    "privacy_case_not_extendable": "Siste dag kan bare flyttes én gang, og bare før den er passert.",
+    "privacy_assessment_needed": "Skriv en vurdering først, eller fortsett uten og oppgi hvorfor.",
+    "privacy_assessment_not_waiting": "Ingen vurdering venter på beslutning. Last inn siden på nytt.",
+    "privacy_assessment_changed": "Vurderingen er endret siden du åpnet siden. Les den igjen først.",
+    "privacy_assessment_reason_needed": "Skriv hvorfor dere går imot rådet.",
+    "privacy_breach_closed": "Avviket er avsluttet. Åpne det igjen for å endre noe.",
+    "privacy_breach_not_finished": "Bestem først hvor stor risikoen er og hvem som skal få vite det.",
+    "privacy_breach_reason_needed": "Skriv hvorfor. Det trengs når dere ikke forteller det, eller forteller det for sent.",
+    "privacy_breaches_full": "Det er for mange åpne avvik. Avslutt ett først."
   },
   "memberExport": {
     "columns": {
@@ -3195,6 +3208,42 @@
       "opened": {
         "title": "Spørsmålet ditt om personopplysninger er åpnet",
         "body": "Den som svarer på spørsmålene, ser nå hvem du er. {club}"
+      },
+      "extended": {
+        "title": "Klubben trenger mer tid til spørsmålet ditt",
+        "body": "Les hvorfor og når du får svar. {club}"
+      }
+    },
+    "privacy_assessment": {
+      "asked": {
+        "title": "Skriv en vurdering av det som allerede er slått på",
+        "body": "Det gjelder opplysninger som alle kan se. Det tar noen minutter. {club}"
+      },
+      "written": {
+        "title": "En vurdering venter på rådet ditt",
+        "body": "Les den og skriv hva du mener. {club}"
+      },
+      "advised": {
+        "title": "En vurdering venter på beslutning",
+        "body": "Rådet er skrevet. Nå bestemmer dere. {club}"
+      },
+      "decided": {
+        "title": "Klubben har tatt en beslutning om personvern",
+        "body": "Les hva som ble bestemt og hvorfor. {club}"
+      }
+    },
+    "privacy_breach": {
+      "recorded": {
+        "title": "Noe har gått galt med personopplysninger",
+        "body": "Les og bestem hva som må gjøres. {club}"
+      },
+      "due_soon": {
+        "title": "Mindre enn ett døgn igjen til å melde et avvik",
+        "body": "Bestem om myndigheten skal få vite det. {club}"
+      },
+      "overdue": {
+        "title": "Et avvik er ikke meldt i tide",
+        "body": "Bestem så snart som mulig om myndigheten skal få vite det. {club}"
       }
     }
   },
@@ -4005,7 +4054,9 @@
       "person_dietary_needs": "Kostopplysninger",
       "support_case": "Supportsak",
       "privacy_case": "et spørsmål om personopplysninger",
-      "privacy_case_managers": "et spørsmål om personopplysninger"
+      "privacy_case_managers": "et spørsmål om personopplysninger",
+      "privacy_assessment": "en vurdering av personvern",
+      "privacy_breach": "et avvik med personopplysninger"
     },
     "statuses": {
       "scheduled": "Planlagt",
@@ -4394,7 +4445,18 @@
       "privacy_case_closed": "Et spørsmål om personopplysninger ble avsluttet",
       "privacy_case_sent_to_managers": "{actor} overlot et spørsmål om personopplysninger til klubbadministratorene",
       "privacy_case_officer_chosen": "{actor} utnevnte et personvernombud",
-      "privacy_case_officer_ended": "{actor} avsluttet et oppdrag som personvernombud"
+      "privacy_case_officer_ended": "{actor} avsluttet et oppdrag som personvernombud",
+      "privacy_case_extended": "{actor} forlenget tiden for et spørsmål om personopplysninger",
+      "privacy_assessment_written": "{actor} skrev en vurdering av personvern",
+      "privacy_assessment_advised": "{actor} ga råd om en vurdering av personvern",
+      "privacy_assessment_decided": "{actor} tok en beslutning om en vurdering av personvern",
+      "privacy_assessment_skipped": "{actor} slo på en funksjon uten ferdig vurdering av personvern",
+      "privacy_breach_recorded": "Et avvik med personopplysninger ble registrert",
+      "privacy_breach_changed": "{actor} endret et avvik med personopplysninger",
+      "privacy_breach_told": "{actor} registrerte hvem som har fått vite om et avvik",
+      "privacy_breach_letter_made": "{actor} hentet en tekst om et avvik",
+      "privacy_breach_closed": "{actor} avsluttet et avvik med personopplysninger",
+      "privacy_breach_reopened": "{actor} åpnet et avvik med personopplysninger igjen"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -5580,9 +5642,19 @@
         "example": "Kan for eksempel spørre hvorfor en leder ikke ser gruppen sin."
       },
       "club_privacy_cases_manage": {
-        "name": "Svare på spørsmål om personopplysninger",
-        "description": "Tar imot spørsmål om personopplysninger fra medlemmer og andre, ser hvem som spør når saken åpnes og svarer i tide. Gir ikke tilgang til medlemsregisteret, helseopplysninger eller chatter.",
+        "name": "Svare på spørsmål om personopplysninger og håndtere avvik",
+        "description": "Tar imot spørsmål om personopplysninger fra medlemmer og andre, ser hvem som spør når saken åpnes og svarer i tide. Registrerer og følger opp når noe har gått galt med personopplysninger. Gir ikke tilgang til medlemsregisteret, helseopplysninger eller chatter.",
         "example": "For eksempel klubbens personvernkontakt eller personvernombud."
+      },
+      "club_privacy_assessments_advise": {
+        "name": "Gi råd om vurderinger av personvern",
+        "description": "Skriver et råd før klubben bestemmer. Det er bare et råd: det stopper ingenting.",
+        "example": "For eksempel klubbens personvernkontakt."
+      },
+      "club_privacy_assessments_decide": {
+        "name": "Beslutte om vurderinger av personvern",
+        "description": "Bestemmer om en funksjon som viser personopplysninger til mange, skal brukes, etter å ha lest vurderingen og rådet.",
+        "example": "For eksempel styret eller en klubbadministrator."
       }
     }
   },
@@ -10990,7 +11062,9 @@
       "cases": "Spørsmål om personopplysninger fra medlemmer og andre. Svar senest den dagen som står ved spørsmålet.",
       "case": "Åpne saken for å se hvem som spør og hva. Loggen viser at du åpnet den.",
       "officer": "De fleste klubber klarer seg med en personvernkontakt. Et personvernombud er et eget oppdrag med regler i loven.",
-      "ask": "Du kan spørre hvilke opplysninger som finnes, be om retting eller be om at noe slettes. Klubben svarer innen en måned."
+      "ask": "Du kan spørre hvilke opplysninger som finnes, be om retting eller be om at noe slettes. Klubben svarer innen en måned.",
+      "assessments": "En kort vurdering før dere viser personopplysninger til mange. Den stopper ingenting: dere bestemmer selv.",
+      "incident": "Registrer hva som har skjedd så snart dere vet det. Er det en risiko for noen, skal myndigheten få vite det innen 72 timer."
     }
   },
   "budgets": {
@@ -12167,6 +12241,14 @@
       "clubDataProtection": {
         "title": "Personvern: spørsmål om personopplysninger",
         "words": "gdpr personvernkontakt personvernombud sak innsyn"
+      },
+      "clubDataProtectionAssessments": {
+        "title": "Vurderinger av personvern",
+        "words": "gdpr konsekvensutredning risiko råd beslutning"
+      },
+      "clubDataProtectionBreaches": {
+        "title": "Når noe har gått galt: avvik med personopplysninger",
+        "words": "gdpr lekkasje brudd melde 72 timer datatilsynet"
       }
     }
   },
@@ -12665,6 +12747,10 @@
         "clubs": "Klubber",
         "all": "Alle klubber",
         "chosen": "Bare noen, som du velger i neste steg",
+        "isBreach": "Noe har gått galt med klubbers personopplysninger",
+        "isBreachHelp": "Bare for sikkerhet. Hver klubb får et avvik å vurdere, og personvernkontakten får også meldingen.",
+        "breachKinds": "Hvilke opplysninger det kan gjelde",
+        "breachHappenedAt": "Når det skjedde, hvis dere vet det",
         "text": "Tekst på {language}",
         "subject": "Tittel",
         "body": "Melding",
@@ -12674,6 +12760,7 @@
         "save": "Lagre",
         "remove": "Slett utkastet"
       },
+      "breach": "Et avvik å vurdere i hver klubb",
       "chosen": {
         "title": "Klubber som får den",
         "none": "Ingen klubb er valgt ennå.",
@@ -12829,7 +12916,10 @@
     "confirmTitle": "Bekreft at du har lest",
     "confirmHelp": "Driften ser at klubben har lest, ikke hvem i den. I klubbens egen logg står det hvem som bekreftet.",
     "confirm": "Jeg har lest",
-    "confirmed": "Du bekreftet {when}."
+    "confirmed": "Du bekreftet {when}.",
+    "breachTitle": "Klubben deres må vurdere dette",
+    "breachText": "Vi har registrert det som et avvik hos dere. Bestem hva dere må gjøre.",
+    "breachOpen": "Åpne avviket"
   },
   "support": {
     "title": "Support",
@@ -12964,6 +13054,8 @@
     },
     "links": {
       "title": "Mer om klubbens opplysninger",
+      "assessments": "Vurderinger før noe slås på",
+      "breaches": "Når noe har gått galt",
       "consents": "Samtykker og informasjon til medlemmer",
       "retention": "Hvor lenge opplysninger lagres",
       "audit": "Revisjonsloggen",
@@ -13004,6 +13096,171 @@
     "toManagersWhat": "Gjelder spørsmålet personvernkontakten? Da skal klubbadministratorene svare. Du ser det ikke lenger etterpå.",
     "toManagers": "Overlat til klubbadministratorene",
     "closedNote": "Saken er avsluttet. Den slettes 24 måneder etter at den ble avsluttet.",
+    "extended": "Tiden er forlenget én gang.",
+    "extend": {
+      "title": "Trenger dere mer tid?",
+      "text": "Er spørsmålet vanskelig, kan dere forlenge tiden én gang. Skriv hvorfor: den som spurte, får lese det med en gang.",
+      "months": "Hvor mye lenger?",
+      "option": "{months, plural, one {Én måned} other {# måneder}}",
+      "reason": "Hvorfor tar det lengre tid?",
+      "send": "Forleng og fortell"
+    },
+    "assessments": {
+      "title": "Vurderinger",
+      "one": "Vurdering",
+      "intro": "Før dere viser personopplysninger til mange, skriver dere kort hvorfor, hvem som ser dem og hva som kan gå galt. Personvernkontakten gir råd, og styret eller en klubbadministrator bestemmer.",
+      "functions": {
+        "public_page": "Klubbens side for alle på internett",
+        "public_squads": "Navn på voksne spillere på internett",
+        "public_squads_children": "Navn på barn på internett"
+      },
+      "about": {
+        "public_page": "Siden viser lag, tider og de kontaktene som har sagt ja. Alle kan lese den, også søkemotorer.",
+        "public_squads": "Voksne som har sagt ja, vises med navn i laget sitt. Opplysningene kan kopieres og bli liggende.",
+        "public_squads_children": "Barn vises med fornavn i laget sitt når den foresatte har sagt ja. Et fornavn, et lag og et sted kan være nok til å finne et barn."
+      },
+      "status": {
+        "asked": "Slått på uten vurdering",
+        "waiting": "Venter på beslutning",
+        "cleared": "Vurdert",
+        "off": "Ikke slått på",
+        "skipped": "Ingen gyldig vurdering"
+      },
+      "onNow": "Slått på",
+      "askedWhat": "Dette er allerede slått på og kan være det. Skriv en vurdering når dere kan.",
+      "noAdviser": "Ingen er personvernkontakt. Dere kan bestemme uten råd.",
+      "write": "Skriv en vurdering",
+      "writeNew": "Skriv en ny vurdering",
+      "change": "Endre vurderingen",
+      "purpose": "Hvorfor vil dere bruke det?",
+      "audience": "Hvem ser opplysningene?",
+      "risks": "Hva kan gå galt for dem det gjelder?",
+      "measures": "Hva gjør dere med det?",
+      "measuresOptional": "Trengs ikke",
+      "textHint": "Noen setninger er nok. Skriv ingen navn på medlemmer.",
+      "save": "Lagre",
+      "changedAdvice": "Endrer dere teksten, må rådet gis på nytt.",
+      "advice": "Rådet",
+      "giveAdvice": "Rådet ditt",
+      "noAdvice": "Ikke noe råd ennå. Dere kan vente på det, eller bestemme likevel.",
+      "adviceKinds": {
+        "go_ahead": "Gjør det",
+        "with_changes": "Gjør det, men endre noe",
+        "advise_against": "Ikke gjør det"
+      },
+      "adviceText": "Fortell hvorfor",
+      "adviceTextHint": "Trengs hvis du ikke råder dem til å gjøre det som det er.",
+      "sendAdvice": "Lagre rådet",
+      "decide": "Bestem",
+      "decision": "Beslutningen",
+      "decisions": {
+        "on": "Ja, vi bruker det",
+        "off": "Nei, vi bruker det ikke"
+      },
+      "decisionReason": "Hvorfor?",
+      "decisionReasonHint": "Trengs hvis dere går imot rådet.",
+      "decideOffHint": "Et nei slår ikke av noe av seg selv. Gjør det der dere slo det på.",
+      "without": "Slått på uten vurdering.",
+      "by": "{name}, {when}",
+      "unknown": "Noen som ikke er her lenger",
+      "earlier": "Tidligere",
+      "none": "Ingen har skrevet noe ennå.",
+      "toSettings": "Åpne innstillingen",
+      "gate": {
+        "title": "Skriv en vurdering først",
+        "text": "Vi anbefaler en kort vurdering før dere gjør dette. Dere kan også gjøre det nå og oppgi hvorfor. Det lagres, og personvernkontakten får vite det.",
+        "anyway": "Gjør det likevel",
+        "reason": "Hvorfor kan det ikke vente?",
+        "turnOn": "Vis siden likevel",
+        "squads": {
+          "adults": "Vis voksnes navn likevel",
+          "all": "Vis barns navn likevel"
+        }
+      }
+    },
+    "breaches": {
+      "title": "Når noe har gått galt",
+      "one": "Et avvik med personopplysninger",
+      "intro": "Har en liste havnet feil, en telefon blitt borte eller noen sett noe de ikke skulle se? Registrer det her. Er det en risiko for noen, skal {authority} få vite det innen {hours} timer.",
+      "record": "Registrer hva som har skjedd",
+      "recordButton": "Lagre og start",
+      "what": "Hva har skjedd?",
+      "whatHint": "Skriv kort. Du kan fylle på senere. Skriv ingen navn på dem det gjelder.",
+      "knownAt": "Når fikk noen i klubben vite det?",
+      "knownAtHint": "Tiden regnes herfra.",
+      "open": "Pågår",
+      "closed": "Avsluttet",
+      "emptyOpen": "Ingenting pågår",
+      "emptyClosed": "Ingenting er avsluttet",
+      "due": "Meld senest {when}",
+      "late": "For sent",
+      "known": "Oppdaget {when}",
+      "fromOperatorBadge": "Fra den som driver {product}",
+      "clock": "Meld til {authority} senest {when}, hvis det er en risiko for noen.",
+      "clockLate": "Tiden for å melde til {authority} gikk ut {when}. Meld likevel, og skriv hvorfor det ble sent.",
+      "operator": "Dette skrev den som driver {product}",
+      "operatorWhat": "Klubben har ansvaret for medlemmenes opplysninger og bestemmer selv hva som må gjøres.",
+      "operatorAsk": "Har dere spørsmål, skriv til {email}.",
+      "facts": "1. Hva vet dere?",
+      "happenedAt": "Når skjedde det?",
+      "dataKinds": "Hvilke opplysninger gjelder det?",
+      "peopleCount": "Omtrent hvor mange personer?",
+      "consequences": "Hva kan det føre til for dem?",
+      "measures": "Hva har dere gjort med det?",
+      "save": "Lagre",
+      "kinds": {
+        "names_contact": "Navn og kontaktopplysninger",
+        "identity_numbers": "Fødselsnummer",
+        "health": "Helse eller allergier",
+        "children": "Opplysninger om barn",
+        "protected_identity": "Noen med beskyttet identitet",
+        "finance": "Betalinger eller bankopplysninger",
+        "login": "Passord eller innlogging",
+        "pictures": "Bilder eller film",
+        "messages": "Meldinger eller chatter",
+        "other": "Noe annet"
+      },
+      "risk": "2. Hvor stor er risikoen?",
+      "riskHelp": "Tenk på hvem som har fått se opplysningene og hva de kan gjøre med dem.",
+      "risks": {
+        "unknown": "Vet ikke ennå",
+        "none": "Knapt noen risiko",
+        "risk": "En risiko",
+        "high": "En stor risiko"
+      },
+      "riskHints": {
+        "unknown": "Finn ut mer. Tiden går likevel.",
+        "none": "Myndigheten trenger ikke å få vite det. Skriv hvorfor.",
+        "risk": "Myndigheten skal få vite det.",
+        "high": "Myndigheten skal få vite det, og de som er rammet."
+      },
+      "authority": "3. Fortell det til {authority}",
+      "authorityWhat": "Dere sender selv. {product} sender ingenting. Hent teksten, kontroller den og bruk myndighetens skjema for avvik på {site}.",
+      "authorityLetter": "Hent tekst til myndigheten",
+      "people": "4. Fortell det til dem det gjelder",
+      "peopleWhat": "Er risikoen stor, skal de som er rammet få vite det så snart som mulig. Skriv enkelt hva som har skjedd og hva de selv kan gjøre.",
+      "peopleLetter": "Hent tekst til de rammede",
+      "tellings": {
+        "undecided": "Ikke bestemt",
+        "told": "Vi har fortalt det",
+        "not_needed": "Trengs ikke"
+      },
+      "toldAt": "Når?",
+      "tellReason": "Hvorfor?",
+      "tellReasonHint": "Trengs hvis dere ikke forteller det, eller hvis det ble for sent.",
+      "tellSave": "Lagre",
+      "told": "Fortalt {when}",
+      "close": "Avslutt",
+      "closeWhat": "Opplysningene lagres i {years} år etter at dere har avsluttet, slik at dere kan vise hva dere gjorde.",
+      "missing": {
+        "risk": "Bestem hvor stor risikoen er.",
+        "authority": "Bestem om myndigheten skal få vite det.",
+        "people": "Bestem om de rammede skal få vite det."
+      },
+      "missingTitle": "Dette gjenstår:",
+      "reopen": "Åpne igjen",
+      "closedNote": "Avsluttet {when}. Det slettes etter {years} år."
+    },
     "ask": {
       "title": "Spør om opplysningene dine",
       "one": "Spørsmålet ditt om personopplysninger",
