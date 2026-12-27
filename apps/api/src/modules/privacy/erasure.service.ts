@@ -218,7 +218,7 @@ export class ErasureService {
   }
 
   private async wardInTx(tx: Tx, guardianId: string, wardId: string) {
-    const ward = (await repo.wardLogins(tx, guardianId)).find((w) => w.wardPersonId === wardId);
+    const ward = await repo.wardLogin(tx, guardianId, wardId);
     if (!ward) throw new DomainError("not_found");
     return ward;
   }

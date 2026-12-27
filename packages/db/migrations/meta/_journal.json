@@ -911,6 +911,13 @@
       "when": 1802649600000,
       "tag": "0156_board_in_one_question",
       "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1802653200000,
+      "tag": "0157_board_by_person",
+      "breakpoints": true
     }
   ]
 }
