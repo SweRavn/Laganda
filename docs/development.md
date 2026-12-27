@@ -347,7 +347,8 @@ pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
   believes it is offline, but a persona login still reaches the API. For a
   real loss of the connection, also `adb reverse --remove-all`
   (`android-emulator.md`, "Test").
-- **Screens (P2.7g):** a tab bar with Hem (the schedule, "Skapa
+- **Screens (P2.7g):** a tab bar with Mitt schema (help and the bell in its
+  header, what waits for an answer at the top, P3.34; "Skapa
   samåkning" under activities when one has car-pool defaults), Chatt (the
   unread count; "Ny chatt" on a group's page), Anslagstavla ("Nytt anslag"
   for those who may send) and Mer (clubs, groups, "Närvaro" for leaders,

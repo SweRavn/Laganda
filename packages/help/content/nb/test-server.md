@@ -6,14 +6,14 @@ guides: operator 40
 screens: /ops/test-users
 keywords: testserver, tester, app, bytte, oransje linje
 related: operator-console, keep-it-running
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 På testserveren finnes bare oppdiktede klubber og personer. Der kan du prøve neste versjon uten at noe skjer på ordentlig. Bare den en operatør har valgt, ser byttet i appen.
 
 ## Bytt til testserveren og tilbake {#switch}
 
-1. Åpne «Innstillinger» i appen og velg «Testserveren».
+1. Trykk på «Mer» i appen, åpne «Innstillinger» og velg «Testserveren».
 2. Les spørsmålet og velg «Bytt til testserveren». Appen starter på nytt.
 3. Logg inn med testkontoen du har fått. Bruk et annet passord enn det vanlige.
 

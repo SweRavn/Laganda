@@ -6,14 +6,14 @@ guides: operator 40
 screens: /ops/test-users
 keywords: testserver, testare, app, byta, orange rad
 related: operator-console, keep-it-running
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 På testservern finns bara påhittade föreningar och personer. Där kan du prova nästa version utan att något händer på riktigt. Bara den som en operatör har valt ser bytet i appen.
 
 ## Byt till testservern och tillbaka {#switch}
 
-1. Öppna ”Inställningar” i appen och välj ”Testservern”.
+1. Tryck på ”Mer” i appen, öppna ”Inställningar” och välj ”Testservern”.
 2. Läs frågan och välj ”Byt till testservern”. Appen startar om.
 3. Logga in med det testkonto du har fått. Använd ett annat lösenord än ditt vanliga.
 

@@ -34,6 +34,37 @@ export function defaultResponseMode(kind: string): ResponseMode {
   return "none";
 }
 
+/**
+ * Whether an activity waits for the answer of somebody the viewer answers
+ * for: answers are asked for (not merely possible, as for most trainings), it
+ * is neither cancelled nor over, and it can still be answered in full: after
+ * the deadline only "not coming" is accepted. `canRespond` was true when the
+ * server answered; the times are compared with `now`, as an app shows a
+ * schedule it fetched earlier. `personId` narrows it to one person.
+ */
+export function awaitsAnswer(
+  activity: {
+    status: string;
+    responseMode?: string | undefined;
+    endsAt: string;
+    respondBy?: string | null | undefined;
+    responses?:
+      readonly { personId: string; status: string | null; canRespond: boolean }[] | undefined;
+  },
+  now: number,
+  personId: string | null = null,
+): boolean {
+  return (
+    activity.status === "scheduled" &&
+    activity.responseMode === "requested" &&
+    Date.parse(activity.endsAt) > now &&
+    !(activity.respondBy && Date.parse(activity.respondBy) < now) &&
+    (activity.responses ?? []).some(
+      (r) => r.canRespond && r.status === null && (personId === null || r.personId === personId),
+    )
+  );
+}
+
 /** Days after the start during which leaders record attendance (club setting). */
 export const DEFAULT_ATTENDANCE_LOCK_DAYS = 30;
 /** Leaders may start taking attendance this long before the start. */

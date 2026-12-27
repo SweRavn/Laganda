@@ -12,11 +12,6 @@ name: Set one's picture from the library and see it in the roster
     file: subflows/login-as.yaml
     env:
       PERSONA: 0199a000-0000-7000-8000-000000000005
-- back
-- extendedWaitUntil:
-    visible:
-      id: "schedule-screen"
-    timeout: 20000
 - tapOn:
     id: "open-settings"
 - extendedWaitUntil:

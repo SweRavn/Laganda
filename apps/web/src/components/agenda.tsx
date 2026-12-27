@@ -6,7 +6,7 @@
 // the answer buttons per person (P1.5); calendars of those who manage an
 // activity show how many have answered.
 import { activityKindName } from "@laganda/i18n";
-import { type CarpoolSummary, localDate, type PersonSummary } from "@laganda/shared";
+import { awaitsAnswer, type CarpoolSummary, localDate, type PersonSummary } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { GoLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -75,6 +75,7 @@ export async function Agenda({
       </p>
     );
   }
+  const now = Date.now();
   const days: { key: string; label: string; items: AgendaItem[] }[] = [];
   for (const item of items) {
     const key = localDate(new Date(item.startsAt), item.timeZone);
@@ -167,8 +168,7 @@ export async function Agenda({
                     ) : null}
                     {!cancelled && item.responses?.some((r) => r.canRespond) ? (
                       <span className="mt-2 block space-y-2" data-testid="agenda-responses">
-                        {item.responseMode === "requested" &&
-                        item.responses.some((r) => r.canRespond && r.status === null) ? (
+                        {awaitsAnswer(item, now) ? (
                           <RoleBadge tone="accent" label={t("responses.answerNeeded")} />
                         ) : null}
                         {item.respondBy ? (

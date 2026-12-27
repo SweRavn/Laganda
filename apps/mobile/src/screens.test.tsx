@@ -47,6 +47,7 @@ jest.mock("expo-router", () => {
     Link: ({ children }: { children: ReactNode }) => children,
     Redirect: () => null,
     Stack,
+    Tabs: Stack,
     router: { push: jest.fn(), replace: jest.fn() },
     useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
     useLocalSearchParams: () => mockParams,
