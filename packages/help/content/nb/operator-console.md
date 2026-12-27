@@ -21,7 +21,7 @@ Konsollen er for deg som står for driften av {product} for klubbene. Bare opera
 
 Skriv kort hvorfor du gjør noe, for eksempel hvordan klubben tok kontakt. Det leser bare operatørene.
 
-Gjelder det en klubb, skriver du også en forklaring til den. Den leser klubbens ansvarlige i sin egen logg, sammen med hva som ble gjort. De ser aldri den interne begrunnelsen og ikke hvem du er. Bare i en [supportsak](help:answer-support) ser de hva dere kaller deg.
+Gjelder det en klubb, skriver du også en forklaring til den. Den leser klubbens administratorer i sin egen logg, sammen med hva som ble gjort. De ser aldri den interne begrunnelsen og ikke hvem du er. Bare i en [supportsak](help:answer-support) ser de hva dere kaller deg.
 
 Ikke skriv navn i noen av feltene.
 

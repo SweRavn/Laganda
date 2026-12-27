@@ -26,4 +26,4 @@ Föreningen får utse ett ombud ändå. Då gäller lagens regler:
 
 ## Vem passar? {#who}
 
-Välj helst inte ordföranden, någon som sköter ekonomin eller en föreningsansvarig. De skulle granska sina egna beslut. Väljer ni någon av dem ändå visas en varning, men ni bestämmer.
+Välj helst inte ordföranden, någon som sköter ekonomin eller en föreningsadministratör. De skulle granska sina egna beslut. Väljer ni någon av dem ändå visas en varning, men ni bestämmer.

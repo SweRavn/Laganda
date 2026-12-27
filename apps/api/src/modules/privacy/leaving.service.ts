@@ -81,6 +81,7 @@ export class LeavingService {
         id: r.id,
         kind: "role",
         role: r.role,
+        ...(r.roleId ? { roleId: r.roleId } : {}),
         blockedBy: r.role === "club_manager" && managers.length <= 1 ? "last_club_manager" : null,
       })),
       ...functions.map((f): Assignment => ({
@@ -89,6 +90,7 @@ export class LeavingService {
         groupId: f.groupId,
         groupName: names.get(f.groupId) ?? "",
         function: f.function satisfies GroupFunction,
+        ...(f.roleId ? { roleId: f.roleId } : {}),
         blockedBy: null,
       })),
       ...owned.map((o): Assignment => ({

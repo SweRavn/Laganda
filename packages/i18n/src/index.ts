@@ -12,6 +12,7 @@ export {
   activityKindName,
   activityName,
   assignmentName,
+  clubRoleName,
   copiedProfile,
   fieldValueText,
   groupFunctionName,
@@ -19,6 +20,7 @@ export {
   groupTexts,
   matchFormChoiceName,
   matchFormName,
+  ownRoleName,
   profileChoiceName,
   profileFieldName,
   profileKindName,
@@ -26,3 +28,4 @@ export {
   profileWord,
 } from "./profiles.ts";
 export { describeRecurrence, type RecurrenceSummaryInput, weekdayName } from "./recurrence.ts";
+export { roleDisplayName } from "./role-names.ts";

@@ -21,7 +21,7 @@ När en förening är skapad går du igenom åtta korta steg. Allt sparas direkt
 
 Guiden kommer ihåg vad som är klart. Den är gemensam, så någon annan kan fortsätta där du slutade. På föreningens sida trycker du på ”Fortsätt”. När du har valt ”Visa inte guiden mer” finns den kvar under ”Administration”.
 
-> Att spara föreningens inställningar kräver att du loggar in med en andra faktor, till exempel en kod i mobilen.
+> Att spara föreningens inställningar kräver att du loggar in med tvåstegsverifiering, till exempel en kod i mobilen.
 
 ## Det som ligger fast {#fixed}
 

@@ -2,11 +2,11 @@
 // A person's profile with exactly the fields the API returns for this
 // viewer (ADR 0022): nothing is filtered or hidden in the app itself.
 
-import { enumKey } from "@laganda/i18n";
+import { enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
 import { Link, router, Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useFormatter, useLocale, useTranslations } from "use-intl";
 
 import { useClubGroups, useMyClubs, useOpenDirectChat, usePerson } from "../../../api/queries.ts";
 import { Copyable } from "../../../components/copy-button.tsx";
@@ -33,6 +33,7 @@ export default function PersonScreen() {
 
 function Person({ personId, clubId }: { personId: string; clubId: string | null }) {
   const t = useTranslations();
+  const locale = useLocale();
   const format = useFormatter();
   const theme = useTheme();
   const profile = usePerson(personId, clubId);
@@ -60,7 +61,7 @@ function Person({ personId, clubId }: { personId: string; clubId: string | null 
       label: t("person.birthDate"),
       // A calendar date: no time zone shift.
       value: format.dateTime(new Date(`${p.birthDate}T00:00:00Z`), {
-        dateStyle: "long",
+        dateStyle: "medium",
         timeZone: "UTC",
       }),
     });
@@ -158,8 +159,11 @@ function Person({ personId, clubId }: { personId: string; clubId: string | null 
                 </Body>
               </Link>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
-                {g.functions.map((fn) => (
-                  <RoleBadge key={fn} label={t(enumKey("functions", fn))} />
+                {g.functions.map((fn, i) => (
+                  <RoleBadge
+                    key={i}
+                    label={groupFunctionName(t, null, fn, ownRoleName(locale, g.roleNames?.[i]))}
+                  />
                 ))}
               </View>
             </Row>

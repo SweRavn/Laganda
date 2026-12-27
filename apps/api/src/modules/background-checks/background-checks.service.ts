@@ -14,6 +14,7 @@
 // inside their own transaction with one query (`personFacts`).
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
+import { type Locale, roleDisplayName } from "@laganda/i18n";
 import {
   CheckResultSchema,
   CheckTypeSchema,
@@ -694,7 +695,7 @@ export class BackgroundChecksService {
   }
 
   /** My status in a club: what my roles need, my records, how to get a check. */
-  async mine(context: TenantContext, locale: string) {
+  async mine(context: TenantContext, locale: Locale) {
     const personId = actorPersonId(context);
     const catalogue = await this.catalogue();
     return this.db.withTenant(context, async (tx) => {
@@ -716,7 +717,7 @@ export class BackgroundChecksService {
       );
       const roleName = (id: string) => {
         const r = roles.get(id);
-        return r ? (r.names?.[locale] ?? r.names?.sv ?? r.names?.en ?? r.templateKey ?? "") : "";
+        return r ? roleDisplayName(locale, r) : "";
       };
       const required = rules.rules
         .filter((r) => categories.includes(r.category))

@@ -3,12 +3,12 @@
 // (one membership per role); those who manage the group's members give a
 // role from the ones they may give (no escalation) or end one, and add a
 // club member to the group as a participant or a guest (part C, P2.10).
-import { groupFunctionName } from "@laganda/i18n";
+import { groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { type GroupProfile, personLabel, roleSuits, shows } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { useAssignableRoles, useGroupRoleChange } from "../../../api/admin.ts";
 import { useAddGroupMember, useGroupCandidates } from "../../../api/group-admin.ts";
@@ -41,6 +41,7 @@ type Change = Parameters<ReturnType<typeof useGroupRoleChange>["mutate"]>[0];
 
 function GroupRoles({ groupId }: { groupId: string }) {
   const t = useTranslations();
+  const locale = useLocale();
   const theme = useTheme();
   const online = useOnline();
   const group = useGroup(groupId);
@@ -75,9 +76,11 @@ function GroupRoles({ groupId }: { groupId: string }) {
   const roles = assignable.data?.items ?? [];
   const { profile } = group.data;
   const offered = roles.filter((r) => roleSuits(profile, r));
-  const roleLabel = (m: { roleId?: string; function: string }) => {
+  const roleLabel = (entry: RosterEntry, m: { roleId?: string; function: string }, i: number) => {
     const role = roles.find((r) => r.id === m.roleId);
-    return role ? nameOf(role) : groupFunctionName(t, profile, m.function);
+    return role
+      ? nameOf(role)
+      : groupFunctionName(t, profile, m.function, ownRoleName(locale, entry.roleNames?.[i]));
   };
   const entries: RosterEntry[] = roster.data.pages.flatMap((p) => p.items);
   const confirmEnd = (entry: RosterEntry, membershipId: string, label: string) =>
@@ -122,8 +125,8 @@ function GroupRoles({ groupId }: { groupId: string }) {
               testID={`group-role-person-${entry.person.id}`}
             >
               <PersonName person={entry.person} />
-              {memberships.map((m) => {
-                const label = roleLabel(m);
+              {memberships.map((m, i) => {
+                const label = roleLabel(entry, m, i);
                 return (
                   <View
                     key={m.id}

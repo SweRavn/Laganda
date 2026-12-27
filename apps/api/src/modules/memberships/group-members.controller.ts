@@ -48,6 +48,8 @@ import {
   PersonVisibility,
   type RequestAuthorization,
   resourceOf,
+  RoleNames,
+  roleNamesOf,
   tenantContext,
 } from "../authorization/index.ts";
 import { GroupsService, toGroupResponse } from "../groups/index.ts";
@@ -64,6 +66,7 @@ export class GroupMembersController {
   private readonly groups: GroupsService;
 
   private readonly roles: ClubRolesService;
+  private readonly roleNames: RoleNames;
 
   constructor(
     memberships: MembershipsService,
@@ -72,7 +75,9 @@ export class GroupMembersController {
     presenter: PersonPresenter,
     groups: GroupsService,
     roles: ClubRolesService,
+    roleNames: RoleNames,
   ) {
+    this.roleNames = roleNames;
     this.roles = roles;
     this.memberships = memberships;
     this.people = people;
@@ -112,6 +117,7 @@ export class GroupMembersController {
       (await this.presenter.present(authz, group.clubId, rows, { group })).map((p) => [p.id, p]),
     );
     const manages = permits(authz.actor, "group.members.manage", group);
+    const names = await this.roleNames.ofClub(group.clubId);
     const leads = manages || authz.actor.holds("group.lead", group);
     return {
       items: page.items.flatMap((m) => {
@@ -120,7 +126,11 @@ export class GroupMembersController {
         return [
           {
             person,
-            functions: m.functions,
+            functions: m.memberships.map((r) => r.function),
+            ...roleNamesOf(
+              names,
+              m.memberships.map((r) => r.roleId),
+            ),
             ...(m.guest ? { guest: true } : {}),
             ...(manages ? { memberships: m.memberships } : {}),
             ...(m.fields
@@ -167,6 +177,7 @@ export class GroupMembersController {
     const shown = new Map(
       (await this.presenter.present(authz, group.clubId, rows, { group })).map((p) => [p.id, p]),
     );
+    const names = await this.roleNames.ofClub(group.clubId);
     return {
       items: page.items.flatMap((m) => {
         const person = shown.get(m.personId);
@@ -175,7 +186,11 @@ export class GroupMembersController {
           {
             person,
             group: { id: m.groupId, name: m.groupName, kind: m.groupKind },
-            functions: m.functions,
+            functions: m.roles.map((r) => r.function),
+            ...roleNamesOf(
+              names,
+              m.roles.map((r) => r.roleId),
+            ),
           },
         ];
       }),

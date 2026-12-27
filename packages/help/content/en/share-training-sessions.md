@@ -23,7 +23,7 @@ If the other club changes its text, your plan is not affected. You are told that
 
 ## Share something {#share}
 
-Those with the permission “Share the training library with other clubs” can share. To begin with, head coaches and club managers have it.
+Those with the permission “Share the training library with other clubs” can share. To begin with, head coaches and club administrators have it.
 
 1. Open the exercise or the session and choose “Share with others”.
 2. Choose who sees it: clubs on {product} or everyone on the internet.

@@ -7,12 +7,12 @@
 // have no tab of their own. Since P3.34 under three headings: "Att göra",
 // "Min familj" (with fees) and "Föreningar"; help last.
 
-import { enumKey } from "@laganda/i18n";
+import { clubRoleName, enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import {
   useClientInfo,
@@ -75,6 +75,7 @@ function Links({
 
 export default function Home() {
   const t = useTranslations();
+  const locale = useLocale();
   const theme = useTheme();
   const { viewingAs, setViewingAs } = useSession();
   // All four in parallel (no waterfall).
@@ -237,8 +238,12 @@ export default function Home() {
                   {entry.membership ? (
                     <RoleBadge label={t(enumKey("membershipStatus", entry.membership.status))} />
                   ) : null}
-                  {entry.roles.map((role) => (
-                    <RoleBadge key={role} tone="accent" label={t(enumKey("roles", role))} />
+                  {entry.roles.map((role, i) => (
+                    <RoleBadge
+                      key={i}
+                      tone="accent"
+                      label={clubRoleName(t, locale, role, entry.roleNames?.[i])}
+                    />
                   ))}
                 </View>
               </Row>
@@ -263,11 +268,16 @@ export default function Home() {
               </Body>
               <Muted>{`${t(enumKey("kinds", entry.group.kind))} · ${entry.club.name}`}</Muted>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
-                {entry.functions.map((fn) => (
+                {entry.functions.map((fn, i) => (
                   <RoleBadge
-                    key={fn}
+                    key={i}
                     tone={fn === "member" ? "neutral" : "accent"}
-                    label={t(enumKey("functions", fn))}
+                    label={groupFunctionName(
+                      t,
+                      null,
+                      fn,
+                      ownRoleName(locale, entry.roleNames?.[i]),
+                    )}
                   />
                 ))}
               </View>

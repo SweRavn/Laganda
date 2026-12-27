@@ -23469,6 +23469,7 @@ export interface components {
         | "guardian"
         | "member"
         | null;
+      viewerRoleNames?: components["schemas"]["RoleTexts"];
       person?: components["schemas"]["ProfileViewer"];
     };
     ProfileViewer:
@@ -23489,6 +23490,11 @@ export interface components {
           /** @enum {string} */
           kind: "former_member";
         };
+    RoleTexts: {
+      sv?: string;
+      en?: string;
+      nb?: string;
+    } | null;
     ProfileViewPage: {
       items: components["schemas"]["ProfileViewEntry"][];
       /** Format: uuid */
@@ -24368,11 +24374,6 @@ export interface components {
         "regular_contact_with_children" | "alone_with_children" | "overnight" | "board" | null;
       guest?: boolean;
     };
-    RoleTexts: {
-      sv?: string;
-      en?: string;
-      nb?: string;
-    } | null;
     RoleDescriptions: {
       sv?: string;
       en?: string;
@@ -25688,6 +25689,7 @@ export interface components {
         functions: (
           "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
         )[];
+        roleNames?: components["schemas"]["RoleTexts"][];
         memberships?: {
           /** Format: uuid */
           id: string;
@@ -25959,6 +25961,7 @@ export interface components {
       functions: (
         "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
       )[];
+      roleNames?: components["schemas"]["RoleTexts"][];
     };
     GroupSeasonList: {
       items: components["schemas"]["GroupSeason"][];
@@ -26281,6 +26284,7 @@ export interface components {
         | "communications"
         | "data_protection_contact"
         | "staff";
+      contactRoleNames?: components["schemas"]["RoleTexts"];
     };
     Assignment: {
       /** Format: uuid */
@@ -26309,6 +26313,9 @@ export interface components {
       /** @enum {string} */
       function?:
         "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader";
+      /** Format: uuid */
+      roleId?: string;
+      roleNames?: components["schemas"]["RoleTexts"];
       /** @enum {string|null} */
       blockedBy: "last_club_manager" | null;
     };
@@ -26478,6 +26485,7 @@ export interface components {
           | "data_protection_contact"
           | "staff"
         )[];
+        roleNames?: components["schemas"]["RoleTexts"][];
         permissions: (
           | "club.read"
           | "club.settings.update"
@@ -26744,6 +26752,7 @@ export interface components {
           | "communications"
           | "data_protection_contact"
           | "staff";
+        contactRoleNames?: components["schemas"]["RoleTexts"];
       }[];
       ends: (
         | "membership"
@@ -27162,6 +27171,7 @@ export interface components {
         functions: (
           "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
         )[];
+        roleNames?: components["schemas"]["RoleTexts"][];
       }[];
       wards: {
         /** Format: uuid */
@@ -27176,6 +27186,7 @@ export interface components {
           functions: (
             "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
           )[];
+          roleNames?: components["schemas"]["RoleTexts"][];
         }[];
       }[];
     };
@@ -28869,6 +28880,7 @@ export interface components {
           functions: (
             "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
           )[];
+          roleNames?: components["schemas"]["RoleTexts"][];
         }[];
       };
       guardians?: {

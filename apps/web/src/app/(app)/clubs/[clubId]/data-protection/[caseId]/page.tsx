@@ -54,7 +54,7 @@ export default async function PrivacyCasePage({ params, searchParams }: Props) {
   const messages = c.opened ? await getPrivacyCaseMessages(clubId, caseId, cursor) : null;
   const list = `/clubs/${clubId}/data-protection`;
   const back = `${list}/${caseId}`;
-  const day = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "long" });
+  const day = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   const who = (p: PrivacyCasePerson) =>
     p.person ? (
       <PersonName person={p.person} protectedLabel={t("protected.tooltip")} />

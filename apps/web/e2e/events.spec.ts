@@ -30,7 +30,7 @@ test("a guardian sees the child's place and the sealed answer; the organiser the
     .click();
   const table = page.getByTestId("registrations-table");
   await expect(table).toContainText("Nötter");
-  await expect(table).toContainText("Nummer 1 på väntelistan");
+  await expect(table).toContainText("Nummer 1 i kön");
   await expect(table).toContainText("Erbjudandet gick ut");
   await expect(page.getByTestId("event-export")).toBeVisible();
 });

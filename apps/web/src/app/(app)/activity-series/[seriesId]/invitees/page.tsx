@@ -180,7 +180,7 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
                       <ClubTime
                         value={s.startsAt}
                         timeZone={series.timeZone}
-                        dateStyle="short"
+                        dateStyle="medium"
                         timeStyle="short"
                       />
                     </GoLink>

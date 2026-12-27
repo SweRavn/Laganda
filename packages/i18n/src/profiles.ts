@@ -186,12 +186,33 @@ export const groupTexts = (profile: Parameters<typeof isForMeetings>[0]): GroupT
 
 type GroupWords = { words?: ProfileWords | undefined; shows?: readonly string[] | undefined };
 
-/** A role in a group: where there are no coaches, by the profile's words ("Ledamot", "Ansvarig"). */
+/** What a club calls a role, per language (the API's `roleNames`); null: the built-in name. */
+type RoleTexts =
+  { sv?: string | undefined; en?: string | undefined; nb?: string | undefined } | null | undefined;
+
+/**
+ * The club's own name of a role in the reader's language, else in the club's
+ * (Swedish or Norwegian: an own role is always named in it), else in English.
+ */
+export const ownRoleName = (locale: string, names: RoleTexts): string | null =>
+  names?.[locale as "sv" | "en" | "nb"] ?? names?.sv ?? names?.nb ?? names?.en ?? null;
+
+/** A role in the club as it is shown: by the club's own name, else the built-in one. */
+export const clubRoleName = (
+  t: Translate,
+  locale: string,
+  role: string,
+  names: RoleTexts,
+): string => ownRoleName(locale, names) ?? t(enumKey("roles", role));
+
+/** A role in a group: the club's own name; else, where there are no coaches, by the profile's words ("Ledamot", "Ansvarig"). */
 export function groupFunctionName(
   t: Translate,
   profile: GroupWords | null | undefined,
   fn: string,
+  own?: string | null,
 ): string {
+  if (own) return own;
   const which = fn === "member" ? "member" : fn === "other_leader" ? "leader" : null;
   const word = which && !shows(profile, "coaching") ? profileWord(t, profile?.words, which) : null;
   return word?.one ?? t(enumKey("functions", fn));

@@ -426,7 +426,7 @@ export function ChatRoom(props: Props) {
   const time = (iso: string) =>
     new Intl.DateTimeFormat(props.locale, {
       timeZone: props.timeZone,
-      dateStyle: "short",
+      dateStyle: "medium",
       timeStyle: "short",
     }).format(new Date(iso));
 

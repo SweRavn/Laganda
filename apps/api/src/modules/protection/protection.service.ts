@@ -23,6 +23,7 @@ import {
   type PersonPresenter,
   type PersonResource,
   type RequestAuthorization,
+  type RoleNames,
   tenantContext,
 } from "../authorization/index.ts";
 import type { ClubProfilesService } from "../club-profiles/index.ts";
@@ -42,6 +43,7 @@ export class ProtectionService {
     profiles: ClubProfilesService;
     accounts: AccountsService;
     presenter: PersonPresenter;
+    roleNames: RoleNames;
   };
 
   constructor(
@@ -51,6 +53,7 @@ export class ProtectionService {
       profiles: ClubProfilesService;
       accounts: AccountsService;
       presenter: PersonPresenter;
+      roleNames: RoleNames;
     },
   ) {
     this.db = db;
@@ -242,6 +245,14 @@ export class ProtectionService {
       if (person) return { kind: "person", person };
       return byId.get(id)?.erased ? { kind: "former_member" } : { kind: "protected" };
     };
+    const names = await this.d.roleNames.ofClubs(rows.flatMap((r) => (r.clubId ? [r.clubId] : [])));
+    const roleOf = (r: (typeof rows)[number]) => {
+      if (!r.viewerPersonId || r.viewerKind === "operator") return { viewerRole: null };
+      const viewerRole =
+        context.roles.get(repo.roleKey(r.clubId, r.viewerPersonId, r.viewedPersonId)) ?? null;
+      const viewerRoleNames = names.get(r.clubId ?? "")?.byKey[`club:${viewerRole}`];
+      return { viewerRole, ...(viewerRoleNames ? { viewerRoleNames } : {}) };
+    };
     const items = rows.map((r): ProfileViewEntry => ({
       id: r.id,
       day: r.day,
@@ -255,10 +266,7 @@ export class ProtectionService {
       onBehalfOf: r.onBehalfOfPersonId
         ? (shownByClub.get(r.clubId)?.get(r.onBehalfOfPersonId) ?? null)
         : null,
-      viewerRole:
-        r.viewerPersonId && r.viewerKind !== "operator"
-          ? (context.roles.get(repo.roleKey(r.clubId, r.viewerPersonId, r.viewedPersonId)) ?? null)
-          : null,
+      ...roleOf(r),
       ...(withPerson ? { person: who(r, r.viewedPersonId, false) } : {}),
     }));
     return { items, nextCursor: all.length > PAGE_SIZE ? rows.at(-1)!.id : null };

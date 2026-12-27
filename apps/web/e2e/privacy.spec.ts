@@ -65,7 +65,7 @@ test("a parent sees her expired data requests; another requests his own data", a
   // Henrik (not used by the notification tests: the file's notice is his).
   await loginAs(page, PERSONAS.henrik, { returnTo: "/me/privacy" });
   await page.getByTestId("request-export-self").click();
-  await expect(page.getByText("Begärt. Du får en avisering när filen är klar.")).toBeVisible();
+  await expect(page.getByText("Begärt. Du får en notis när filen är klar.")).toBeVisible();
   await expect(page.getByTestId("exports").getByTestId("data-export")).toHaveCount(1);
 });
 

@@ -1,6 +1,6 @@
 ---
 id: pay-out-claims
-title: Så attesterar och betalar du ut utlägg
+title: Så godkänner och betalar du ut utlägg
 summary: Godkänn medlemmarnas utlägg, betala dem samlat genom banken och markera dem som betalda.
 guides: treasurer 40, leader 75
 permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
@@ -10,18 +10,18 @@ related: claim-expense
 updated: 2026-12-26
 ---
 
-Ett utlägg går genom två par händer: en attesterar det, och någon betalar ut det. Ingen kan göra något av det med sitt eget utlägg.
+Ett utlägg går genom två par händer: en godkänner det, och någon betalar ut det. Ingen kan göra något av det med sitt eget utlägg.
 
-## Attestera {#attest}
+## Godkänn {#attest}
 
-1. Öppna ”Utlägg”. Det som väntar står under ”Utlägg att attestera”.
+1. Öppna ”Utlägg”. Det som väntar står under ”Utlägg att godkänna”.
 2. Kontrollera raderna och öppna kvittot.
 3. Har laget en lagkassa kan du välja ”Belasta lagkassan”. Då bär laget kostnaden när utlägget betalas ut.
-4. Välj ”Attestera”, eller avslå med ett skäl som medlemmen får se.
+4. Välj ”Godkänn”, eller avslå med ett skäl som medlemmen får se.
 
 ### Kostnadsställe och projekt {#booking}
 
-Har föreningen sin bokföring i {product} bokförs utlägget på gruppens kostnadsställe, och på projektet om medlemmen valde ett. Stämmer det inte väljer du ”Ändra kostnadsställe och projekt” vid utlägget innan du attesterar. När utlägget är bokfört går det inte att ändra. Då flyttar du kostnaden med en verifikation.
+Har föreningen sin bokföring i {product} bokförs utlägget på gruppens kostnadsställe, och på projektet om medlemmen valde ett. Stämmer det inte väljer du ”Ändra kostnadsställe och projekt” vid utlägget innan du godkänner. När utlägget är bokfört går det inte att ändra. Då flyttar du kostnaden med en verifikation.
 
 ## Gör en utbetalning {#new}
 
@@ -30,7 +30,7 @@ Har föreningen sin bokföring i {product} bokförs utlägget på gruppens kostn
 3. Gå igenom listan. Alla utlägg för samma person blir en betalning. Bocka ur det som ska vänta.
 4. Välj ”Skapa utbetalningen”. Inga pengar har gått än.
 
-Läs det som står i gult. Har någon bytt konto efter attesten, fråga personen på ett annat sätt än via mejl att det stämmer.
+Läs det som står i gult. Har någon bytt konto efter godkännandet, fråga personen på ett annat sätt än via mejl att det stämmer.
 
 ## Betala med en betalfil {#file}
 

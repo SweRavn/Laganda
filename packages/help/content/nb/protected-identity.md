@@ -8,7 +8,7 @@ keywords: kamera, trussel, foto, adressesperre
 updated: 2026-12-24
 ---
 
-Et overstrøket kamera ved et navn betyr at personen har beskyttet identitet. Noen familier har beskyttede personopplysninger, for eksempel fordi noen er truet: da må det ikke spres hvor de er og hvem de er sammen med.
+Et overstrøket kamera ved et navn betyr at personen har beskyttet identitet. Noen familier har det, for eksempel fordi noen er truet: da må det ikke spres hvor de er og hvem de er sammen med.
 
 **Ikke fotografer eller film personen, ikke publiser eller del bilder, navn eller resultater, og ikke fortell andre hvor og når personen trener eller spiller.**
 

@@ -12,6 +12,7 @@ export {
   type DateTimeFormatOptions,
   type DateTimeProps,
   formatDateTime,
+  formatDay,
   sameOffset,
   zoneName,
 } from "./date-time.tsx";

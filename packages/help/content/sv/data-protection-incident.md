@@ -11,7 +11,7 @@ updated: 2026-12-26
 Har en lista skickats till fel person, en telefon kommit bort eller någon tagit sig in på ett konto? Gör det här genast. Vänta inte tills ni vet allt.
 
 1. **Stoppa det:** Be den som fick uppgifterna att ta bort dem. Byt lösenord och logga ut borttappade enheter.
-2. **Säg till:** Prata med dataskyddskontakten eller en föreningsansvarig samma dag.
+2. **Säg till:** Prata med dataskyddskontakten eller en föreningsadministratör samma dag.
 3. **Skriv ner:** Vad som hände, när, vilka uppgifter det gäller och ungefär hur många personer.
 4. **Bedöm risken:** Kan någon råka illa ut? Var extra försiktig med barn och skyddad identitet.
 5. **Anmäl:** Finns det en risk för någon ska föreningen anmäla det till tillsynsmyndigheten inom 72 timmar från att ni fick veta det.

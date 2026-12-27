@@ -4,7 +4,7 @@
 // club starts (Norway), and one's own status. People go through the
 // PersonPresenter (ADR 0022): hidden people are left out and counted.
 
-import { negotiateLocale } from "@laganda/i18n";
+import { negotiateLocale, roleDisplayName } from "@laganda/i18n";
 import {
   type BackgroundCheckOverview,
   type BackgroundCheckOverviewQuery,
@@ -163,7 +163,7 @@ export class BackgroundChecksController {
       roles: result.roles.map((r) => ({
         id: r.id,
         scope: r.scope,
-        name: r.names?.[locale] ?? r.names?.sv ?? r.names?.en ?? r.templateKey ?? "",
+        name: roleDisplayName(locale, r),
         templateKey: r.templateKey,
         category: r.category,
       })),

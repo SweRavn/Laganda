@@ -100,6 +100,8 @@ describe("DateTime", () => {
     expect(html).toContain('data-time-zone="Europe/Oslo"');
     expect(html).toContain("14:00");
     expect(html).toContain("08:00 for you");
+    // Both zones are named when they differ.
+    expect(html).toContain("14:00 CE");
   });
 
   it("leaves the viewer's time out when the wall clock is the same", () => {
@@ -114,6 +116,8 @@ describe("DateTime", () => {
       />,
     );
     expect(html).not.toContain("viewer");
+    // Nor is the zone named: it is the reader's own (P3.33).
+    expect(html).not.toMatch(/CES?T|GMT/);
   });
 });
 

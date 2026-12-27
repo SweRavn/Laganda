@@ -3,9 +3,9 @@
 // and what must be settled first. Assignments (club roles, leader
 // functions, group ownerships) are stepped down from here, one by one.
 
-import { enumKey } from "@laganda/i18n";
+import { clubRoleName, enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { secondaryButtonClass } from "@laganda/ui/links";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
@@ -33,7 +33,11 @@ export default async function LeavePage({ searchParams }: Props) {
   const query = await searchParams;
   const clubId = requireId(one(query.clubId));
   const personId = one(query.personId) || null;
-  const [t, preview] = await Promise.all([getTranslations(), getLeavePreview(clubId, personId)]);
+  const [t, locale, preview] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getLeavePreview(clubId, personId),
+  ]);
   const back = `/me/privacy/leave?clubId=${clubId}&personId=${preview.personId}`;
   const assignments = preview.blockers.find((b) => b.code === "roles_must_be_removed");
   const invoices = preview.blockers.find((b) => b.code === "outstanding_invoices");
@@ -67,10 +71,15 @@ export default async function LeavePage({ searchParams }: Props) {
               <li key={a.id} className="flex flex-wrap items-center gap-3 text-sm">
                 <span>
                   {a.kind === "role" && a.role
-                    ? t(enumKey("roles", a.role))
+                    ? clubRoleName(t, locale, a.role, a.roleNames)
                     : a.kind === "group_function" && a.function
                       ? t("privacy.functionIn", {
-                          function: t(enumKey("functions", a.function)),
+                          function: groupFunctionName(
+                            t,
+                            null,
+                            a.function,
+                            ownRoleName(locale, a.roleNames),
+                          ),
                           group: a.groupName ?? "",
                         })
                       : t("privacy.ownerOf", { group: a.groupName ?? "" })}
@@ -100,7 +109,9 @@ export default async function LeavePage({ searchParams }: Props) {
         <p className="rounded-md bg-protected-soft px-3 py-2" data-testid="leave-invoices">
           {t("privacy.invoicesFirst", {
             count: invoices.count ?? 1,
-            role: invoices.contactRole ? t(enumKey("roles", invoices.contactRole)) : "",
+            role: invoices.contactRole
+              ? clubRoleName(t, locale, invoices.contactRole, invoices.contactRoleNames)
+              : "",
           })}
         </p>
       ) : null}

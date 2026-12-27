@@ -5,6 +5,7 @@
 // out instead (a second factor), which is what is left to do for a payer
 // who has left. People only as the API presented them (ADR 0022).
 import { enumKey } from "@laganda/i18n";
+import { localDate } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -41,7 +42,7 @@ export default async function FeeCreditsPage({ params, searchParams }: Props) {
     getFeeCredits(club.id, typeof query.cursor === "string" ? query.cursor : null),
   ]);
   const { timeZone } = club;
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
+  const today = localDate(new Date(), timeZone);
   const base = `/clubs/${club.id}/fees`;
   return (
     <div className="space-y-6" data-testid="fee-credits">

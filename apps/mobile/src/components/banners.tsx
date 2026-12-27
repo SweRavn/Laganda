@@ -90,7 +90,7 @@ export function DeletionBanner() {
         />
       }
     >
-      {t("banner", { date: format.dateTime(new Date(scheduledFor), { dateStyle: "long" }) })}
+      {t("banner", { date: format.dateTime(new Date(scheduledFor), { dateStyle: "medium" }) })}
     </Banner>
   );
 }

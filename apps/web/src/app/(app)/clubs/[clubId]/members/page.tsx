@@ -18,13 +18,14 @@ import {
 import { EmptyState } from "@laganda/ui";
 import { LinkButton, openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { Notice } from "../../../../../components/form-error.tsx";
 import { LazyRegisterList } from "../../../../../components/lazy-register-list.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { RegisterSearch } from "../../../../../components/register-search.tsx";
+import { roleName } from "../../../../../components/roles.ts";
 import { UndeliveredEmails } from "../../../../../components/undelivered-emails.tsx";
 
 /** The register's sort options: given name first by default (P1.6b). */
@@ -35,7 +36,13 @@ const SORT_LABELS = {
   joined: "members.sortJoined",
 } as const satisfies Record<RegisterSort, string>;
 import { RegisterEntry, type RegisterTexts } from "../../../../../components/register-entry.tsx";
-import { getClub, getMyClubs, getRegister, getRegisterFacets } from "../../../../../server/data.ts";
+import {
+  getClub,
+  getClubRoles,
+  getMyClubs,
+  getRegister,
+  getRegisterFacets,
+} from "../../../../../server/data.ts";
 import { registerParams, toQueryString } from "../../../../../server/register-query.ts";
 
 type Props = {
@@ -55,7 +62,16 @@ export default async function MembersPage({ params, searchParams }: Props) {
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   if (!permissions.includes("club.members.read")) forbidden();
 
-  const facets = await getRegisterFacets(club.id);
+  const [facets, locale, roles] = await Promise.all([
+    getRegisterFacets(club.id),
+    getLocale(),
+    // The club's own names of its roles, in the filter.
+    permissions.includes("club.roles.read") ? getClubRoles(club.id) : null,
+  ]);
+  const roleLabel = (key: (typeof CLUB_ROLES)[number]) => {
+    const role = roles?.items.find((r) => r.scope === "club" && r.templateKey === key);
+    return role ? roleName(t, locale, role) : t(enumKey("roles", key));
+  };
   const full = facets.access === "full";
   const filter = registerParams(search, facets.access);
   const query = toQueryString(filter);
@@ -187,7 +203,7 @@ export default async function MembersPage({ params, searchParams }: Props) {
                 {select(
                   "role",
                   t("members.role"),
-                  CLUB_ROLES.map((r) => ({ value: r, label: t(enumKey("roles", r)) })),
+                  CLUB_ROLES.map((r) => ({ value: r, label: roleLabel(r) })),
                 )}
                 <label className="block space-y-1">
                   <span className="text-sm">{t("members.bornFrom")}</span>

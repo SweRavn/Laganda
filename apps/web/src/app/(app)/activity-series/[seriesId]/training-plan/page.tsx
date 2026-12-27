@@ -47,7 +47,7 @@ export default async function SeriesTrainingPlanPage({ params, searchParams }: P
   const today = localDate(new Date(), series.timeZone);
   const first = series.startsOn > today ? series.startsOn : today;
   const day = (date: string) =>
-    formatDateTime(`${date}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "long" });
+    formatDateTime(`${date}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "medium" });
   const asked = stringOf(query.from);
   const from = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : first;
   // What the day has now: the latest plan on or before it.

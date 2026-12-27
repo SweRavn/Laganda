@@ -4,17 +4,12 @@
 // (profileAccess). Shareable fields (phone, address, gender) reach a club only
 // if the person shared them with it (club_profiles.shared_fields).
 
-import {
-  type Gender,
-  GENDERS,
-  type GroupFunction,
-  type GuardianshipKind,
-  type PersonProfile,
-} from "@laganda/shared";
+import { type Gender, GENDERS, type GuardianshipKind, type PersonProfile } from "@laganda/shared";
 
 import { contactVisible, type ProfileAccess, seesClubContact } from "../authorization.policy.ts";
 import type { PersonResource } from "../policy.ts";
 import type { RequestAuthorization } from "../request-authorization.ts";
+import { type RoleNames, roleNamesOf } from "../role-names.service.ts";
 import type { PersonPresenter, PresentablePerson } from "./person.presenter.ts";
 
 export interface ProfilePerson extends PresentablePerson {
@@ -31,9 +26,11 @@ export interface ProfileGuardian {
 
 export class PersonProfilePresenter {
   private readonly people: PersonPresenter;
+  private readonly roleNames: RoleNames;
 
-  constructor(people: PersonPresenter) {
+  constructor(people: PersonPresenter, roleNames: RoleNames) {
     this.people = people;
+    this.roleNames = roleNames;
   }
 
   /** The profile as the viewer may see it, or null if they may not see the person. */
@@ -78,14 +75,22 @@ export class PersonProfilePresenter {
     if (sees("address")) profile.address = person.address;
 
     if (resource.clubId && resource.inClub) {
-      const functions = new Map<string, GroupFunction[]>();
-      for (const g of resource.groups) {
-        functions.set(g.groupId, [...(functions.get(g.groupId) ?? []), g.function]);
+      const held = new Map<string, PersonResource["groups"]>();
+      for (const g of [...resource.groups].sort((a, b) => a.function.localeCompare(b.function))) {
+        held.set(g.groupId, [...(held.get(g.groupId) ?? []), g]);
       }
+      const names = held.size > 0 ? await this.roleNames.ofClub(resource.clubId) : undefined;
       profile.club = {
         clubId: resource.clubId,
         memberNumber: resource.inClub.memberNumber,
-        groups: [...functions].map(([groupId, fns]) => ({ groupId, functions: fns.sort() })),
+        groups: [...held].map(([groupId, roles]) => ({
+          groupId,
+          functions: roles.map((r) => r.function),
+          ...roleNamesOf(
+            names,
+            roles.map((r) => r.roleId),
+          ),
+        })),
         ...(access === "leader" ? {} : { membership: resource.inClub.membership }),
       };
     }

@@ -52,7 +52,7 @@ export default async function WardChatsPage({ params }: Props) {
                     ? formatDateTime(chat.lastMessageAt, {
                         locale,
                         timeZone,
-                        dateStyle: "short",
+                        dateStyle: "medium",
                         timeStyle: "short",
                       })
                     : null

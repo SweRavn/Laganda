@@ -2,9 +2,9 @@
 // The search for functions as a page: its results without JavaScript, and
 // the choice of a group (or a club) for a function that can be done in
 // several (?function=). Without a question: everything the person may do.
-import { helpAddress, searchHelp } from "@laganda/help";
+import { helpAddress, helpHome, searchHelp } from "@laganda/help";
 import { EmptyState } from "@laganda/ui";
-import { RowLink } from "@laganda/ui/links";
+import { LinkButton, RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -71,9 +71,7 @@ export default async function SearchPage({ searchParams }: Props) {
           {t("functionSearch.count", { count: functions.length + help.length })}
         </p>
       ) : null}
-      {functions.length + help.length === 0 ? (
-        <EmptyState title={t("functionSearch.none")} />
-      ) : null}
+      {functions.length + help.length === 0 ? <NothingFound clubId={clubId} /> : null}
       {functions.length > 0 ? (
         <section aria-labelledby="found-functions" className="space-y-2">
           <h2 id="found-functions" className="text-lg font-semibold">
@@ -108,6 +106,26 @@ export default async function SearchPage({ searchParams }: Props) {
   );
 }
 
+/** Nothing matched: everything the person may do, the help, and who to ask. */
+async function NothingFound({ clubId }: { clubId: string | null }) {
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  return (
+    <EmptyState
+      title={t("functionSearch.none")}
+      actions={
+        <>
+          <LinkButton href={clubId ? `/search?club=${clubId}` : "/search"} data-testid="search-all">
+            {t("functionSearch.all")}
+          </LinkButton>
+          <LinkButton href={helpHome(locale)}>{t("functionSearch.openHelp")}</LinkButton>
+        </>
+      }
+    >
+      {t("functionSearch.noneAsk")}
+    </EmptyState>
+  );
+}
+
 /** Where the function can be done: the groups (or clubs) in which the person may. */
 async function ChoosePlace({ id, clubId }: { id: FunctionKey; clubId: string | null }) {
   const [t, clubs] = await Promise.all([getTranslations(), clubsToSearch(clubId)]);
@@ -121,7 +139,7 @@ async function ChoosePlace({ id, clubId }: { id: FunctionKey; clubId: string | n
       <PageHeading helpTopic="search.functions">
         {t("functionSearch.chooseTitle", { name: t(`functionSearch.items.${id}.title`) })}
       </PageHeading>
-      {places.length === 0 ? <EmptyState title={t("functionSearch.none")} /> : null}
+      {places.length === 0 ? <NothingFound clubId={clubId} /> : null}
       {byClub.map(({ club, places }) => (
         <section key={club.id} aria-label={club.name} className="space-y-2">
           {clubs.length > 1 && entry.href.includes("[groupId]") ? (

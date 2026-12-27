@@ -27,7 +27,7 @@ export default async function DeleteAccountPage({ searchParams }: Props) {
     searchParams,
     getDeletionPreview(),
   ]);
-  const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "long" });
+  const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   const when = date(new Date(Date.now() + preview.graceDays * 86_400_000).toISOString());
   const blockers = [...preview.blockers, ...preview.wards.flatMap((w) => w.blockers)];
   return (

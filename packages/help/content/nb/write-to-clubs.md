@@ -11,7 +11,7 @@ updated: 2026-12-26
 
 Du trenger «Utsendinger» for dette. Velg først hva det handler om:
 
-- **Sikkerhet** går til alle ansvarlige i klubbene, også den som har slått av varsler. De blir bedt om å bekrefte at de har lest.
+- **Sikkerhet** går til alle administratorer i klubbene, også den som har slått av varsler. De blir bedt om å bekrefte at de har lest.
 - **Drift** er til planlagte avbrudd og lignende.
 - **Nyheter** kan hver enkelt slå av. Bare nyheter kan gå til alle medlemmer.
 
@@ -29,13 +29,13 @@ En melding til alle medlemmer skal handle om noe som angår dem selv. Finnes det
 
 ## Hvem har bekreftet? {#confirmed}
 
-Åpne meldingen. Der ser du hvor mange som har lest den, og hvilke klubber som ikke har bekreftet. Du ser aldri navnene på de ansvarlige. Det holder at én ansvarlig i hver klubb bekrefter.
+Åpne meldingen. Der ser du hvor mange som har lest den, og hvilke klubber som ikke har bekreftet. Du ser aldri navnene på administratorene. Det holder at én administrator i hver klubb bekrefter.
 
-Etter 24 timer får de ansvarlige i klubber som ikke har bekreftet, en påminnelse. Klubber som fortsatt mangler, ringer du.
+Etter 24 timer får administratorene i klubber som ikke har bekreftet, en påminnelse. Klubber som fortsatt mangler, ringer du.
 
 ## Telefonnumrene {#contacts}
 
-Navn, e-post og telefon til de ansvarlige skrives hver natt til en kryptert liste utenfor serveren. Den kan bare åpnes med driftens egen nøkkel, på en datamaskin som har nøkkelen. Derfor finnes numrene også når alt ligger nede, men aldri i konsollen.
+Navn, e-post og telefon til administratorene skrives hver natt til en kryptert liste utenfor serveren. Den kan bare åpnes med driftens egen nøkkel, på en datamaskin som har nøkkelen. Derfor finnes numrene også når alt ligger nede, men aldri i konsollen.
 
 Den som har skjermet identitet, står der uten opplysninger. Nå personen gjennom noen andre i klubben.
 

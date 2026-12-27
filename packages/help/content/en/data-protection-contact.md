@@ -10,7 +10,7 @@ updated: 2026-12-26
 
 The data protection contact receives questions about personal data, answers in time and advises the board. The club decides and is responsible.
 
-If nobody is chosen, the club managers get the questions. The same person can have the role in several clubs.
+If nobody is chosen, the club administrators get the questions. The same person can have the role in several clubs.
 
 ## Ask about your data {#ask}
 
@@ -20,7 +20,7 @@ If nobody is chosen, the club managers get the questions. The same person can ha
 
 The club should answer within a month. You can ask for a child you are a guardian of. If you are young and have your own login, your guardians do not see your question.
 
-Is the question about the data protection contact? Tick the box, and the club managers get it instead.
+Is the question about the data protection contact? Tick the box, and the club administrators get it instead.
 
 ## Answer a question {#answer}
 

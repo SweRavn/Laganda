@@ -12,7 +12,7 @@ export async function recurrenceText(input: RecurrenceSummaryInput): Promise<str
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const translate: Translate = (key, values) => t(key as never, values as never);
   return describeRecurrence(translate, locale, input, (date) =>
-    formatDateTime(`${date}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "long" }),
+    formatDateTime(`${date}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "medium" }),
   );
 }
 

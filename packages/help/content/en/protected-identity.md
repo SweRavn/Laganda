@@ -12,6 +12,6 @@ A crossed-out camera next to a name means that the person has protected identity
 
 **Do not photograph or film the person, do not publish or share pictures, names or results, and do not tell others where and when they train or play.**
 
-As a leader you see the person so you can run your group. Others in the club do not see them. If you are unsure, ask the club's managers.
+As a leader you see the person so you can run your group. Others in the club do not see them. If you are unsure, ask the club's administrators.
 
 Opening the profile of a person with protected identity is logged: the person and their guardians can see who did.

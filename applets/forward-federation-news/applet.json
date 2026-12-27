@@ -10,7 +10,7 @@
   "description": {
     "sv": "När en källa föreningen bevakar har en ny nyhet blir den ett utkast till anslag med rubrik, sammanfattning och länk, för någon att se över och skicka.",
     "en": "When a source the club watches has a new item, it becomes a draft announcement with its title, summary and link, for someone to review and send.",
-    "nb": "Når en kilde klubben overvåker har en ny nyhet, blir den et utkast til oppslag med tittel, sammendrag og lenke, for noen å se over og sende."
+    "nb": "Når en kilde klubben overvåker har en ny nyhet, blir den et utkast til kunngjøring med tittel, sammendrag og lenke, for noen å se over og sende."
   },
   "trigger": {
     "key": "watch.item",
@@ -68,7 +68,7 @@
       "label": {
         "sv": "Anslagets text",
         "en": "The announcement's text",
-        "nb": "Oppslagets tekst"
+        "nb": "Kunngjøringens tekst"
       },
       "default": {
         "sv": "{item_summary}\n\nLäs mer hos {source_name}: {item_link}",

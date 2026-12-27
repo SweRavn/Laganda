@@ -24,6 +24,7 @@ import {
   MEMBERSHIP_TYPES,
 } from "./core.ts";
 import { ProtectionStateSchema } from "./protection.ts";
+import { OwnRoleNamesSchema } from "./role-texts.ts";
 import { PostalAddressSchema } from "./schemas.ts";
 
 export const ClubParamsSchema = z.object({ clubId: z.uuid() });
@@ -135,6 +136,8 @@ export const MyClubsSchema = z
           })
           .nullable(),
         roles: z.array(z.enum(CLUB_ROLES)),
+        /** The club's own names, in the order of `roles`. */
+        roleNames: OwnRoleNamesSchema,
         /**
          * Club-level permissions the caller holds in the club (for showing
          * navigation; the API still checks every request). Permissions that
@@ -266,6 +269,8 @@ const MyGroupSchema = z.object({
   group: GroupSchema,
   club: z.object({ id: z.uuid(), name: z.string() }),
   functions: z.array(z.enum(GROUP_FUNCTIONS)),
+  /** The club's own names, in the order of `functions`. */
+  roleNames: OwnRoleNamesSchema,
 });
 
 export const MyGroupsSchema = z
@@ -289,6 +294,8 @@ export const GroupMemberListSchema = z
       z.object({
         person: PersonSummarySchema,
         functions: z.array(z.enum(GROUP_FUNCTIONS)),
+        /** The club's own names, in the order of `functions`. */
+        roleNames: OwnRoleNamesSchema,
         /** Each open function with its ID, for those who end them (group.members.manage, P1.10a). */
         memberships: z
           .array(
@@ -336,7 +343,14 @@ export const PersonProfileSchema = z
           .nullable()
           .optional(),
         groups: z
-          .array(z.object({ groupId: z.uuid(), functions: z.array(z.enum(GROUP_FUNCTIONS)) }))
+          .array(
+            z.object({
+              groupId: z.uuid(),
+              functions: z.array(z.enum(GROUP_FUNCTIONS)),
+              /** The club's own names, in the order of `functions`. */
+              roleNames: OwnRoleNamesSchema,
+            }),
+          )
           .optional(),
       })
       .optional(),

@@ -10,6 +10,8 @@ import {
   ANNOUNCEMENT_TITLE_MAX,
   type AnnouncementBoard,
   type AudienceEntry,
+  localDate,
+  localTime,
   markdownToPlain,
   type Role,
   shorten,
@@ -125,22 +127,14 @@ export async function AnnouncementBoardView({
 /** A date input's value (YYYY-MM-DD) for an instant, in the club's time zone. */
 function dayValue(iso: string | null, timeZone: string): string {
   if (!iso) return "";
-  return new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date(iso));
+  return localDate(new Date(iso), timeZone);
 }
 
 /** A datetime-local input's value for an instant, in the club's time zone. */
 function minuteValue(iso: string | null, timeZone: string): string {
   if (!iso) return "";
-  const parts = new Intl.DateTimeFormat("sv-SE", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(iso));
-  return parts.replace(" ", "T");
+  const at = new Date(iso);
+  return `${localDate(at, timeZone)}T${localTime(at, timeZone)}`;
 }
 
 /**

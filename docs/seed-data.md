@@ -836,7 +836,7 @@ work themselves (Anna in SVK, Karin in IKN, Lars in FIL) also hold the registrar
 
 The built-in type **Idrottsförening** (`sports_club`) is today's template:
 SVK, IKN, FIL and Lövsta BTK have it. The operator adds the type
-**Schackklubb** (`chess_club`): Föreningsansvarig and Ordförande (the locked
+**Schackklubb** (`chess_club`): Föreningsadministratör and Ordförande (the locked
 roles), "Spelare" (the participant role `member`), "Tränare" (`head_coach`)
 and its own "Turneringsledare" (`tournament_director`, names in sv, en and
 nb). **Ekuddens Schackklubb** (Britt, Aron) has that type: its roles page

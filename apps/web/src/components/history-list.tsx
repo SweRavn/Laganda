@@ -14,7 +14,7 @@ import type {
   HistoryRef,
   HistoryValue,
 } from "@laganda/shared";
-import { EmptyState, PersonName } from "@laganda/ui";
+import { EmptyState, formatDateTime, PersonName } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -65,12 +65,13 @@ function label(t: T, key: string, fallback: string): string {
   return t.has(key) ? t(key) : fallback;
 }
 
-export function formatDateTime(f: HistoryFormat, value: string): string {
-  return new Intl.DateTimeFormat(f.locale, {
+export function whenIn(f: HistoryFormat, value: string): string {
+  return formatDateTime(value, {
+    locale: f.locale,
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: f.timeZone,
-  }).format(new Date(value));
+  });
 }
 
 export function RefText({ value, f }: { value: HistoryRef; f: HistoryFormat }) {
@@ -90,9 +91,7 @@ export function RefText({ value, f }: { value: HistoryRef; f: HistoryFormat }) {
       return <span className="text-muted">{f.t("history.actorErased")}</span>;
     case "record": {
       const name =
-        value.name ??
-        (value.startsAt ? formatDateTime(f, value.startsAt) : null) ??
-        f.t("history.none");
+        value.name ?? (value.startsAt ? whenIn(f, value.startsAt) : null) ?? f.t("history.none");
       const href = HREF[value.type]?.(value.id, f.clubId);
       return href ? <TextLink href={href}>{name}</TextLink> : <span>{name}</span>;
     }
@@ -111,13 +110,15 @@ function ValueText({ value, f }: { value: HistoryValue | null; f: HistoryFormat 
     case "date":
       return (
         <span>
-          {new Intl.DateTimeFormat(f.locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-            new Date(`${value.value}T00:00:00Z`),
-          )}
+          {formatDateTime(`${value.value}T00:00:00Z`, {
+            locale: f.locale,
+            dateStyle: "medium",
+            timeZone: "UTC",
+          })}
         </span>
       );
     case "datetime":
-      return <span>{formatDateTime(f, value.value)}</span>;
+      return <span>{whenIn(f, value.value)}</span>;
     case "enum":
       return <span>{label(f.t, `${value.enumKey}.${value.value}`, value.value)}</span>;
     case "ref":
@@ -278,7 +279,7 @@ export async function HistoryList({
               >
                 <div className="mb-2 text-sm">
                   <ActorText actor={first.actor} onBehalfOf={first.onBehalfOf} f={f} />
-                  <span className="text-muted"> · {formatDateTime(f, first.changedAt)}</span>
+                  <span className="text-muted"> · {whenIn(f, first.changedAt)}</span>
                 </div>
                 <ul className="space-y-2">
                   {group.map((item) => (

@@ -12,6 +12,7 @@
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
 import { GENDER_CATEGORIES, GROUP_FUNCTIONS, GROUP_KINDS, type GroupKind } from "./core.ts";
+import { OwnRoleNamesSchema } from "./role-texts.ts";
 
 /** Groups nest at most this many levels below the club (a top-level group is level 1). */
 export const GROUP_MAX_LEVELS = 5;
@@ -64,6 +65,8 @@ export const ReachedMemberSchema = z
     person: PersonSummarySchema,
     group: GroupLabelSchema,
     functions: z.array(z.enum(GROUP_FUNCTIONS)),
+    /** The club's own names, in the order of `functions`. */
+    roleNames: OwnRoleNamesSchema,
   })
   .openapi("ReachedMember");
 

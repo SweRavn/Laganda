@@ -10,17 +10,17 @@ updated: 2026-12-26
 
 Dataskyddskontakten tar emot frågor om personuppgifter, svarar i tid och ger råd till styrelsen. Föreningen bestämmer och har ansvaret.
 
-Är ingen vald får de föreningsansvariga frågorna. Samma person kan ha rollen i flera föreningar.
+Är ingen vald får föreningsadministratörerna frågorna. Samma person kan ha rollen i flera föreningar.
 
 ## Fråga om dina uppgifter {#ask}
 
 1. Öppna Integritet och skydd och välj ”Ställ en fråga”.
 2. Välj vad du vill: få veta vilka uppgifter som finns, rätta något eller få något borttaget.
-3. Skriv din fråga. Du får en avisering när svaret har kommit.
+3. Skriv din fråga. Du får en notis när svaret har kommit.
 
 Föreningen ska svara inom en månad. Du kan fråga för ett barn som du är vårdnadshavare för. Är du ung och har en egen inloggning ser dina vårdnadshavare inte din fråga.
 
-Gäller frågan dataskyddskontakten? Kryssa i det, så får de föreningsansvariga den i stället.
+Gäller frågan dataskyddskontakten? Kryssa i det, så får föreningsadministratörerna den i stället.
 
 ## Svara på en fråga {#answer}
 

@@ -122,6 +122,7 @@ export async function runMemberExport(
           exportLine(member, row.columns, {
             includeProtected: row.include_protected,
             consentPurposes: CONSENT_PURPOSES,
+            locale,
             t,
           }),
         );

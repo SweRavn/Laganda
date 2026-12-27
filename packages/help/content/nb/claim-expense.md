@@ -15,7 +15,7 @@ updated: 2026-12-25
 2. Skriv hva du kjøpte, hva det kostet og når. Flere kjøp på samme gang skriver du under «Flere linjer».
 3. Velg hvem kjøpet var for: gruppen eller klubben. Hører det til noe spesielt, som en cup, velger du også prosjektet. Valget vises bare hvis klubben har prosjekter i regnskapet.
 4. Legg ved kvitteringen, som bilde eller PDF. Mangler den, skriver du hvorfor.
-5. Velg «Send til attestering».
+5. Velg «Send til godkjenning».
 
 I appen kan du ta bilde av kvitteringen direkte. Har du ikke dekning, lagres utlegget og bildet på telefonen og sendes når du er på nett igjen.
 
@@ -33,6 +33,6 @@ Under «Konto for utbetalinger» oppgir du hvor klubben skal betale. Det finnes 
 
 ## Følg utlegget ditt {#follow}
 
-Utlegget er først «Innsendt». Så attesterer noen andre det, eller avslår det med en grunn. Når pengene er betalt, står dagen ved utlegget.
+Utlegget er først «Innsendt». Så godkjenner noen andre det, eller avslår det med en grunn. Når pengene er betalt, står dagen ved utlegget.
 
-> Ingen kan attestere eller betale ut sitt eget utlegg, heller ikke kassereren.
+> Ingen kan godkjenne eller betale ut sitt eget utlegg, heller ikke kassereren.

@@ -2,6 +2,7 @@
 // One word per thing (docs/word-list.md, P3.33): words that are not used in
 // what people read. A chat is "chatt" / "chat", never "kanal" or "channel";
 // a club is "förening" in Swedish, never "klubb" (Norwegian says "klubb").
+// Part E of P3.33 added the rest.
 
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -14,9 +15,39 @@ const NOT_USED = {
   sv: [
     [/kanal/i, "chatt"],
     [/klubb/i, "förening"],
+    [/tvåfaktor|andra faktor|tvåstegsinlogg|\bMFA\b/i, "tvåstegsverifiering"],
+    [/föreningsansvarig|föreningens ansvariga/i, "föreningsadministratör"],
+    [/avisering/i, "notis"],
+    [/väntelist/i, "kö"],
+    [/attest/i, "godkänna"],
+    [/skyddade personuppgifter/i, "skyddad identitet"],
+    [/registeransvarig/i, "medlemsansvarig"],
   ],
-  nb: [[/kanal/i, "chat"]],
-  en: [[/channel/i, "chat"]],
+  nb: [
+    [/kanal/i, "chat"],
+    [/\bforening/i, "klubb"],
+    [
+      /tofaktor|to faktorer|(andre|annen|ekstra) faktor|totrinnsinnlogg|\bMFA\b/i,
+      "totrinnsbekreftelse",
+    ],
+    [/klubbansvarlig|klubbens ansvarlige/i, "klubbadministrator"],
+    [/push-varsel/i, "pushvarsel"],
+    [/\bkø(en|er|ene)?\b/i, "venteliste"],
+    // "Attest" is a certificate (politiattest): only the verb is not used.
+    [/\battester(e|t|te|er|es|ing|ingen)\b/i, "godkjenne"],
+    [/\boppslag(?!stavle)/i, "kunngjøring"],
+    [/(beskyttede|skjermede) personopplysninger/i, "beskyttet identitet"],
+    [/registeransvarlig/i, "medlemsansvarlig"],
+  ],
+  en: [
+    [/channel/i, "chat"],
+    [/two-factor|second factor|two-step (login|sign)|\bMFA\b/i, "two-step verification"],
+    [/club managers?\b|club['’]s managers?\b/i, "club administrator"],
+    [/\bsign(s|ed|ing)? in\b|\bsign-in\b/i, "log in"],
+    [/\bqueues?\b/i, "waiting list"],
+    [/\battest/i, "approve"],
+    [/\bpractices?\b/i, "training"],
+  ],
 } as const;
 type Locale = keyof typeof NOT_USED;
 const LOCALES = Object.keys(NOT_USED) as Locale[];
@@ -30,6 +61,14 @@ const ALLOWED: readonly { keys: RegExp; why: string }[] = [
   {
     keys: /^consentTexts\.[^.]+\.v1$/,
     why: "what somebody agreed to is never edited (ADR 0041); a new version uses the word list",
+  },
+  {
+    keys: /^(protection\.explain|helpTopics\.protection\.mine)$/,
+    why: "explains protected identity with the authorities' own term, which people know it by",
+  },
+  {
+    keys: /^cashDesks\.record\.payeeHelp$/,
+    why: "any association one buys from, not a club here",
   },
 ];
 
@@ -66,8 +105,9 @@ describe.each(LOCALES)("words in %s", (locale) => {
     const lines = readdirSync(folder).flatMap((file) =>
       readFileSync(new URL(file, folder), "utf8")
         .split("\n")
-        .map((line, i) => [`${file}:${i + 1}`, line] as const)
-        .filter(([, line]) => !line.startsWith("keywords:")),
+        .map((line, i) => [`${file}:${i + 1}`, line.replace(/\{#[^}]*\}/g, "")] as const)
+        // Search words, and permissions by their names in the code.
+        .filter(([, line]) => !/^(keywords|permissions):/.test(line)),
     );
     expect(lines.length).toBeGreaterThan(100);
     expect(found(locale, lines)).toEqual([]);

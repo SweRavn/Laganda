@@ -4,6 +4,7 @@
 // payment overdue for managers and treasurers, read-only for everyone).
 import { enumKey } from "@laganda/i18n";
 import type { EntitlementsResponse, InvoiceSummary } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { GoLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -24,10 +25,7 @@ export function day(
   timeZone: string = DEFAULT_BILLING_TIME_ZONE,
 ): string {
   if (!iso) return "";
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeZone,
-  }).format(new Date(iso));
+  return formatDateTime(iso, { locale, dateStyle: "medium", timeZone });
 }
 
 /** A period as its first and last day (the end is exclusive). */

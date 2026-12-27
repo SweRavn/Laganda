@@ -107,6 +107,20 @@ test("on a phone the field and its answers fit the screen", async ({ page }) => 
     expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
+test("nothing found says two ways on", async ({ page }) => {
+  await loginAs(page, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}` });
+  await ask(page, "lämna klubben");
+  await expect(options(page).first()).toContainText("Lämna föreningen");
+  await field(page).fill("xyzzy");
+  const waysOn = page.getByTestId("function-search-ways-on").getByRole("link");
+  await expect(waysOn).toHaveCount(2);
+  await waysOn.first().click();
+  await expect(page).toHaveURL(new RegExp(`/search\\?club=${CLUBS.svk}$`));
+  await expect(page.getByTestId("search-page-functions")).toBeVisible();
+  await page.goto("/search?q=xyzzy");
+  await expect(page.getByTestId("search-all")).toBeVisible();
+});
+
 test("without JavaScript the search is a page", async ({ page, browser }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}` });
   const plain = await browser.newContext({

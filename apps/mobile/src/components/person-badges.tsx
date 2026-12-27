@@ -19,7 +19,7 @@ export function PersonBadges({ personId, clubId }: { personId: string; clubId: s
           {badge.description ? <Muted>{badge.description}</Muted> : null}
           <Muted>
             {format.dateTime(new Date(`${awardedOn}T00:00:00Z`), {
-              dateStyle: "long",
+              dateStyle: "medium",
               timeZone: "UTC",
             })}
           </Muted>

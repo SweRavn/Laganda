@@ -14,6 +14,7 @@ import { PersonPresenter } from "./presenters/person.presenter.ts";
 import { PersonProfilePresenter } from "./presenters/person-profile.presenter.ts";
 import { PictureLinks } from "./presenters/picture-links.ts";
 import { RegisterPresenter } from "./presenters/register.presenter.ts";
+import { RoleNames } from "./role-names.service.ts";
 
 @Module({
   providers: [
@@ -37,6 +38,12 @@ import { RegisterPresenter } from "./presenters/register.presenter.ts";
         new PersonVisibility(requireDatabase(db), cache),
     },
     {
+      provide: RoleNames,
+      inject: [DATABASE, AuthorizationCache],
+      useFactory: (db: OptionalDatabase, cache: AuthorizationCache) =>
+        new RoleNames(requireDatabase(db), cache),
+    },
+    {
       provide: PersonPresenter,
       inject: [PersonVisibility, OBJECT_STORAGE],
       useFactory: (visibility: PersonVisibility, storage: OptionalObjectStorage) =>
@@ -44,8 +51,9 @@ import { RegisterPresenter } from "./presenters/register.presenter.ts";
     },
     {
       provide: PersonProfilePresenter,
-      inject: [PersonPresenter],
-      useFactory: (people: PersonPresenter) => new PersonProfilePresenter(people),
+      inject: [PersonPresenter, RoleNames],
+      useFactory: (people: PersonPresenter, roleNames: RoleNames) =>
+        new PersonProfilePresenter(people, roleNames),
     },
     {
       provide: FamilyPresenter,
@@ -66,6 +74,7 @@ import { RegisterPresenter } from "./presenters/register.presenter.ts";
   exports: [
     AuthorizationService,
     PersonVisibility,
+    RoleNames,
     PersonPresenter,
     PersonProfilePresenter,
     RegisterPresenter,

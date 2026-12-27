@@ -4,7 +4,7 @@
     "validation": "Forespørselen inneholder ugyldige data",
     "unauthenticated": "Du må logge inn",
     "forbidden": "Du har ikke tilgang til å gjøre dette",
-    "mfa-required": "Dette krever tofaktorautentisering",
+    "mfa-required": "Dette krever totrinnsbekreftelse",
     "reauthentication-required": "Logg inn på nytt for å fortsette",
     "not-found": "Ikke funnet",
     "method-not-allowed": "Metoden er ikke tillatt",
@@ -97,7 +97,7 @@
     "licence": "Fri programvare under AGPL-3.0",
     "privacy": "Personvern",
     "help": "Hjelp",
-    "philosophy": "{product}: trygt, demokratisk og transparent foreningsliv for alle.",
+    "philosophy": "{product}: trygt, demokratisk og transparent klubbliv for alle.",
     "about": "Om {product}"
   },
   "aboutPage": {
@@ -129,7 +129,7 @@
     "dev": {
       "title": "Utviklingsinnlogging",
       "hint": "Logg inn som hvem som helst uten passord. Finnes bare i utviklingsmiljøet.",
-      "mfa": "Som om innlogget med tofaktorautentisering",
+      "mfa": "Som om innlogget med totrinnsbekreftelse",
       "loginAs": "Logg inn som {name}",
       "empty": "Ingen har en innlogging ennå. Opprett en konto med e-post først.",
       "noClub": "Uten klubb",
@@ -141,8 +141,8 @@
   "account": {
     "loggedInAs": "Logget inn som {name}",
     "mfa": {
-      "on": "Du logget inn med tofaktorautentisering.",
-      "off": "Du logget inn uten tofaktorautentisering."
+      "on": "Du logget inn med totrinnsbekreftelse.",
+      "off": "Du logget inn uten totrinnsbekreftelse."
     },
     "backgroundChecks": "Politiattester",
     "groups": {
@@ -198,7 +198,9 @@
     "current": "Denne nettleseren",
     "lastSeen": "Sist aktiv {time}",
     "revoke": "Logg ut der",
-    "empty": "Ingen økter."
+    "empty": "Ingen økter.",
+    "passwordTitle": "Bytte passord",
+    "password": "Logg ut og logg inn igjen. Skriv e-postadressen din og trykk på «Glemt passordet?». Da får du en kode på e-post og velger et nytt passord."
   },
   "home": {
     "title": "Hjem",
@@ -218,7 +220,7 @@
     "createClub": "Opprett en klubb",
     "comingSoon": "Bli med i eller opprett en klubb i nettappen.",
     "requestClub": "Søk om å opprette en klubb",
-    "creationNotAllowed": "På denne serveren er det bare administratorene som oppretter klubber.",
+    "creationNotAllowed": "På denne serveren er det bare den som drifter den, som oppretter klubber.",
     "completeProfile": "Fyll ut profilen din først",
     "completeProfileText": "Klubber trenger navnet og fødselsdatoen din før du kan bli med.",
     "haveCode": "Jeg har en invitasjonskode",
@@ -227,12 +229,12 @@
     "haveLink": "Har du fått en lenke? Bare åpne den.",
     "startTitle": "Velkommen! Hvordan vil du begynne?",
     "startText": "Bli med i en klubb du kjenner, be en klubb om å ta deg inn, eller start en ny klubb.",
-    "findClubText": "Søk etter klubben og søk om medlemskap. Klubbens ansvarlige får beskjed, og du får et varsel når de har bestemt seg. Noen klubber tar inn alle med en gang, andre bare via invitasjon."
+    "findClubText": "Søk etter klubben og søk om medlemskap. Klubbens administratorer får beskjed, og du får et varsel når de har bestemt seg. Noen klubber tar inn alle med en gang, andre bare via invitasjon."
   },
   "club": {
     "overview": "Oversikt",
     "managers": "Klubbadministratorer",
-    "noManagers": "Ingen klubbansvarlig.",
+    "noManagers": "Ingen klubbadministrator.",
     "groups": "Grupper",
     "allGroups": "Alle grupper",
     "details": "Om klubben",
@@ -242,7 +244,7 @@
     "localTime": "Tid hos klubben",
     "logo": "Logo for {club}",
     "welcome": "Velkommen til klubben!",
-    "created": "Klubben er opprettet. Du er den første klubbansvarlige."
+    "created": "Klubben er opprettet. Du er den første klubbadministratoren."
   },
   "groups": {
     "title": "Grupper i {club}",
@@ -423,7 +425,7 @@
     "claim_drive_invalid": "En av kjøreturene kan ikke tas med: den er ikke din, har ikke funnet sted eller hører ikke til gruppen.",
     "claim_distance_missing": "En kjøretur mangler avstand. Oppgi kjørelengden først.",
     "claim_drive_claimed": "En av kjøreturene er allerede i et utlegg.",
-    "claim_own": "Du kan ikke attestere ditt eget utlegg.",
+    "claim_own": "Du kan ikke godkjenne ditt eget utlegg.",
     "claim_decided": "Utlegget er allerede behandlet.",
     "export_too_large": "For mange utlegg for én fil. Velg en kortere periode.",
     "duty_alone_with_children_forbidden": "En dugnadsvakt der en voksen er alene med barn er ikke tillatt i klubben.",
@@ -445,7 +447,7 @@
     "duty_swap_open": "Vakten er allerede tilbudt.",
     "duty_swap_closed": "Byttet er allerede gjort, avslått eller trukket tilbake.",
     "duty_swap_own": "Du kan ikke bytte med deg selv.",
-    "background_check_required": "Vakten krever gyldig politiattest, og den mangler eller er utløpt. Vis en ny til klubbens ansvarlige.",
+    "background_check_required": "Vakten krever gyldig politiattest, og den mangler eller er utløpt. Vis en ny til klubbens administratorer.",
     "background_check_own": "Du kan ikke krysse av din egen attest.",
     "background_check_not_verified": "Attesten kunne ikke godtas. Se begrunnelsen ved datoen.",
     "background_check_off": "Tillegget for politiattest er slått av i klubben.",
@@ -474,7 +476,7 @@
     "deputy_board_member": "Varamedlem",
     "auditor": "Revisor",
     "nomination_committee": "Valgkomité",
-    "club_manager": "Klubbansvarlig",
+    "club_manager": "Klubbadministrator",
     "registrar": "Medlemsansvarlig",
     "safeguarding_officer": "Trygghetsansvarlig",
     "communications": "Kommunikasjon",
@@ -601,18 +603,18 @@
     "swipeHint": "Sveip til høyre for {right}, til venstre for {left}",
     "stepUp": {
       "title": "Bekreft at det er deg",
-      "mfa": "Dette krever at du logger inn igjen med din andre faktor (kode eller sikkerhetsnøkkel).",
+      "mfa": "Dette krever at du logger inn igjen med totrinnsbekreftelse (en kode eller en sikkerhetsnøkkel).",
       "recent": "Dette krever at du nettopp har logget inn. Logg inn igjen, så fortsetter vi.",
       "button": "Bekreft ved å logge inn",
-      "noSecondFactor": "Kontoen din har ingen andre faktor ennå. Legg til en (en app for engangskoder eller en sikkerhetsnøkkel) og prøv igjen.",
-      "addSecondFactor": "Legg til en andre faktor",
+      "noSecondFactor": "Kontoen din har ingen totrinnsbekreftelse ennå. Slå den på (med en app for engangskoder eller en sikkerhetsnøkkel) og prøv igjen.",
+      "addSecondFactor": "Slå på totrinnsbekreftelse",
       "otherAccount": "Du logget inn med en annen konto. Logg inn som deg selv for å fortsette.",
       "failed": "Innloggingen mislyktes. Prøv igjen."
     },
     "admin": {
       "title": "Administrasjon",
       "roles": "Roller og tillatelser",
-      "managers": "Klubbansvarlige",
+      "managers": "Klubbadministratorer",
       "groupRoles": "Roller i gruppen",
       "searchMember": "Søk medlem (navn eller medlemsnummer)",
       "noMatches": "Ingen medlem passer.",
@@ -632,12 +634,12 @@
     },
     "managers": {
       "since": "Siden {date}",
-      "appoint": "Utnevn en klubbansvarlig til",
+      "appoint": "Utnevn en klubbadministrator til",
       "handover": "Overlat til en etterfølger",
-      "handoverHint": "Etterfølgeren blir klubbansvarlig når vedkommende takker ja, og du trer da tilbake.",
+      "handoverHint": "Etterfølgeren blir klubbadministrator når vedkommende takker ja, og du trer da tilbake.",
       "remove": "Fjern",
       "stepDown": "Tre tilbake",
-      "removeConfirm": "Fjerne {name} som klubbansvarlig?",
+      "removeConfirm": "Fjerne {name} som klubbadministrator?",
       "handoverSent": "Forslaget er sendt. {name} svarer i appen eller på nettet."
     },
     "groupRoles": {
@@ -647,8 +649,8 @@
       "noAssignable": "Det finnes ingen roller du kan gi i gruppen."
     },
     "joining": {
-      "applications": "Søknader, køer og overleveringer",
-      "nothing": "Du har ingen ventende søknader, køplasser eller overleveringer.",
+      "applications": "Søknader, ventelister og overleveringer",
+      "nothing": "Du har ingen ventende søknader, plasser på venteliste eller overleveringer.",
       "preferred": "Grupper dere helst vil til (valgfritt, høyst fem)",
       "share": "Del"
     },
@@ -696,7 +698,7 @@
     "footer": "Denne e-posten ble sendt av {product} på vegne av {club}.",
     "invitation": {
       "subject": "Invitasjon til {club}",
-      "body": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til å bli med i {club} i {product}.\n\n{waits, select, yes {Du kan takke ja fra og med {opens}. Klubben har en ansvarlig, som får tid til å si nei først. Lenken er:} other {Godta invitasjonen:}}\n{url}\n\nInvitasjonen gjelder til {expires}. Hvis du ikke ventet den, kan du se bort fra denne e-posten."
+      "body": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til å bli med i {club} i {product}.\n\n{waits, select, yes {Du kan takke ja fra og med {opens}. Klubben har en administrator, som får tid til å si nei først. Lenken er:} other {Godta invitasjonen:}}\n{url}\n\nInvitasjonen gjelder til {expires}. Hvis du ikke ventet den, kan du se bort fra denne e-posten."
     },
     "joinRequest": {
       "approvedSubject": "{club}: velkommen!",
@@ -705,18 +707,18 @@
       "rejectedBody": "{club} har ikke godkjent søknaden om at {person} blir med i klubben.{hasMessage, select, yes {\n\nMelding fra klubben:\n{message}} other {}}"
     },
     "managers": {
-      "subject": "{club}: klubbansvarlige er endret",
-      "body": "{change, select, appointed {{person} er nå klubbansvarlig.} removed {{person} er ikke lenger klubbansvarlig.} handed_over {{person} har tatt over som klubbansvarlig.} claimed {{person}, styrelederen, har tatt over rollen som klubbansvarlig.} other {Support har utnevnt {person} til klubbansvarlig etter klubbens ønske.}}\n\nSe klubbens ansvarlige:\n{url}"
+      "subject": "{club}: klubbens administratorer er endret",
+      "body": "{change, select, appointed {{person} er nå klubbadministrator.} removed {{person} er ikke lenger klubbadministrator.} handed_over {{person} har tatt over som klubbadministrator.} claimed {{person}, styrelederen, har tatt over rollen som klubbadministrator.} other {Support har utnevnt {person} til klubbadministrator etter klubbens ønske.}}\n\nSe klubbens administratorer:\n{url}"
     },
     "clubCreation": {
       "approvedSubject": "Klubben din {club} er opprettet",
-      "approvedBody": "Søknaden din om å opprette {club} er godkjent. Du er den første klubbansvarlige.\n\nÅpne klubben:\n{url}",
+      "approvedBody": "Søknaden din om å opprette {club} er godkjent. Du er den første klubbadministratoren.\n\nÅpne klubben:\n{url}",
       "rejectedSubject": "Søknaden din om å opprette {club}",
       "rejectedBody": "Søknaden din om å opprette {club} ble ikke godkjent.{hasMessage, select, yes {\n\nMelding:\n{message}} other {}}"
     },
     "membersExported": {
       "subject": "{club}: medlemsregisteret er eksportert",
-      "body": "{requester} har eksportert medlemsregisteret i {club} ({columns}).{includeProtected, select, yes {\n\nEksporten inneholder medlemmer med skjermede personopplysninger.} other {}}\n\nAlle klubbansvarlige får denne e-posten ved hver eksport. Se eksportene:\n{url}"
+      "body": "{requester} har eksportert medlemsregisteret i {club} ({columns}).{includeProtected, select, yes {\n\nEksporten inneholder medlemmer med beskyttet identitet.} other {}}\n\nAlle klubbadministratorer får denne e-posten ved hver eksport. Se eksportene:\n{url}"
     },
     "footerPlain": "Denne e-posten ble sendt av {product}.",
     "family": {
@@ -786,8 +788,8 @@
     "birthDate": "Fødselsdato",
     "save": "Lagre",
     "nameTitle": "Navn",
-    "nameHelp": "Slik vises du i foreningene dine. Endringen vises i foreningenes historikk, men ikke hva du het før.",
-    "wardNameHelp": "Slik vises barnet i foreningene sine. Endringen vises i foreningenes historikk, men ikke hva barnet het før.",
+    "nameHelp": "Slik vises du i klubbene dine. Endringen vises i klubbenes historikk, men ikke hva du het før.",
+    "wardNameHelp": "Slik vises barnet i klubbene sine. Endringen vises i klubbenes historikk, men ikke hva barnet het før.",
     "saveName": "Lagre navnet",
     "nameSaved": "Navnet er endret.",
     "askTitle": "Hva heter du?",
@@ -800,8 +802,8 @@
     "withdraw": "Trekk tilbake",
     "joined": "Du er nå medlem.",
     "requested": "Søknaden din er sendt. Klubben avgjør.",
-    "creationRequested": "Søknaden din om å opprette en klubb er sendt til administratorene.",
-    "handover": "{from} vil overlate rollen som klubbansvarlig i {club} til deg.",
+    "creationRequested": "Søknaden din om å opprette en klubb er sendt til den som drifter serveren.",
+    "handover": "{from} vil overlate rollen som klubbadministrator i {club} til deg.",
     "accept": "Takk ja",
     "decline": "Takk nei",
     "preferredGroups": "Ønsker: {groups}",
@@ -824,7 +826,7 @@
   "createClubForm": {
     "title": "Opprett en klubb",
     "requestTitle": "Søk om å opprette en klubb",
-    "requestIntro": "En administrator for denne serveren går gjennom nye klubber før de opprettes.",
+    "requestIntro": "Den som drifter denne serveren går gjennom nye klubber før de opprettes.",
     "name": "Klubbens navn",
     "shortName": "Kortnavn (valgfritt)",
     "slug": "Nettadresse",
@@ -837,7 +839,7 @@
     "clubTypeHint": "Klubben får typens roller. Dere kan endre dem etterpå.",
     "clubTypeRoles": "Roller: {roles}",
     "administrators": "Flere administratorer (e-post)",
-    "administratorsHint": "Skriv én eller flere e-postadresser, høyst {max}, med komma eller linjeskift mellom. Hver av dem får en invitasjon når foreningen opprettes. En forening trenger minst to administratorer for å kunne ta imot medlemmer; dere kan også invitere senere.",
+    "administratorsHint": "Skriv én eller flere e-postadresser, høyst {max}, med komma eller linjeskift mellom. Hver av dem får en invitasjon når klubben opprettes. En klubb trenger minst to administratorer for å kunne ta imot medlemmer; dere kan også invitere senere.",
     "notAddresses": "{count, plural, one {Dette er ikke en e-postadresse: {addresses}} other {Disse er ikke e-postadresser: {addresses}}}"
   },
   "joinPolicies": {
@@ -873,7 +875,7 @@
     "create": "Ny invitasjon",
     "kind": "Type",
     "email": "E-postadresse",
-    "role": "Klubbrolle (klubbansvarlige, krever tofaktorinnlogging)",
+    "role": "Klubbrolle (klubbadministratorer, krever totrinnsbekreftelse)",
     "noRole": "Ingen rolle",
     "maxUses": "Hvor mange som kan bruke den (valgfritt)",
     "expiresInDays": "Gyldig i (dager)",
@@ -918,7 +920,7 @@
     "invalid": "Invitasjonen gjelder ikke lenger. Be klubben om en ny.",
     "login": "Logg inn eller opprett en konto for å takke ja",
     "accept": "Bli med i {club}",
-    "waits": "Du kan takke ja fra og med {date}. Klubben har en ansvarlig, som får tid til å si nei først.",
+    "waits": "Du kan takke ja fra og med {date}. Klubben har en administrator, som får tid til å si nei først.",
     "intro": "Du er invitert til å bli med i {club} i {product}.",
     "completeProfile": "Fyll ut profilen din først, så kommer du tilbake hit.",
     "gives": "Hvis du takker ja",
@@ -926,9 +928,9 @@
     "clubRole": "får du rollen {role} i klubben"
   },
   "managers": {
-    "title": "Klubbansvarlige",
+    "title": "Klubbadministratorer",
     "since": "siden {date}",
-    "appoint": "Gjør til klubbansvarlig",
+    "appoint": "Gjør til klubbadministrator",
     "appointHint": "Velg et aktivt medlem med personens ID (medlemslisten kommer med medlemsregisteret).",
     "personId": "Medlemmets person-ID",
     "remove": "Fjern",
@@ -937,9 +939,9 @@
     "handOverSubmit": "Foreslå",
     "pendingHandover": "Venter på at {name} takker ja (til {date}).",
     "cancel": "Trekk forslaget",
-    "lastManager": "En klubb trenger alltid minst én klubbansvarlig.",
-    "manage": "Administrer klubbansvarlige",
-    "handOverTo": "Overlat rollen min som klubbansvarlig til denne personen"
+    "lastManager": "En klubb trenger alltid minst én klubbadministrator.",
+    "manage": "Administrer klubbadministratorer",
+    "handOverTo": "Overlat rollen min som klubbadministrator til denne personen"
   },
   "joinErrors": {
     "profile_incomplete": "Fyll ut profilen din først.",
@@ -950,10 +952,10 @@
     "not_found": "Ikke funnet.",
     "invitation_invalid": "Invitasjonen gjelder ikke lenger.",
     "invitation_email_mismatch": "Invitasjonen ble sendt til en annen e-postadresse. Logg inn med den adressen.",
-    "invitation_not_yet": "Klubben har en ansvarlig, som får tid til å si nei først. Prøv igjen den dagen som står i e-posten.",
-    "role_preset_not_allowed": "Bare klubbansvarlige kan invitere med en rolle.",
-    "last_club_manager": "En klubb trenger alltid minst én klubbansvarlig.",
-    "not_a_member": "Bare aktive medlemmer kan bli klubbansvarlige.",
+    "invitation_not_yet": "Klubben har en administrator, som får tid til å si nei først. Prøv igjen den dagen som står i e-posten.",
+    "role_preset_not_allowed": "Bare klubbadministratorer kan invitere med en rolle.",
+    "last_club_manager": "En klubb trenger alltid minst én klubbadministrator.",
+    "not_a_member": "Bare aktive medlemmer kan bli klubbadministratorer.",
     "club_slug_taken": "Nettadressen er opptatt.",
     "creation_request_exists": "Du har allerede en ventende søknad.",
     "club_creation_not_allowed": "Du kan ikke opprette klubber her.",
@@ -964,7 +966,7 @@
     "email_code_expired": "Koden gjelder ikke lenger. Be om en ny.",
     "email_change_unavailable": "E-postadressen kan ikke byttes på denne serveren akkurat nå.",
     "handover_invalid": "Overleveringen er ikke lenger åpen.",
-    "club_has_manager": "Klubben har fortsatt en klubbansvarlig.",
+    "club_has_manager": "Klubben har fortsatt en klubbadministrator.",
     "mfa_required": "Dette krever at du har logget inn med totrinnsbekreftelse.",
     "rate_limited": "For mange forsøk. Prøv igjen senere.",
     "invalid_input": "Sjekk skjemaet.",
@@ -1057,7 +1059,7 @@
     "group_cycle": "En gruppe kan ikke ligge under seg selv eller sine undergrupper.",
     "group_parent_invalid": "Den valgte overordnede gruppen finnes ikke.",
     "group_archived": "Gruppen er arkivert.",
-    "devMfaHint": "Utvikling: logg inn igjen med boksen for annen faktor (MFA) krysset av.",
+    "devMfaHint": "Utvikling: logg inn igjen med boksen for totrinnsbekreftelse krysset av.",
     "devMfaLink": "Til innloggingen",
     "notification_mandatory": "Disse e-postene kan ikke slås av.",
     "push_not_available": "Pushvarsler er ikke tilgjengelig på denne serveren.",
@@ -1083,11 +1085,11 @@
     "owner_not_eligible": "En gruppeeier må være et myndig medlem av klubben med innlogging.",
     "group_full": "Gruppen er full. Kryss av for «Legg til selv om gruppen er full» for å legge til likevel.",
     "admission_closed": "Gruppen tar ikke imot søknader.",
-    "already_on_waitlist": "Står allerede i denne køen.",
-    "not_on_waitlist": "Står ikke i denne køen.",
-    "waitlist_entry_closed": "Køplassen er ikke lenger åpen.",
-    "out_of_order_reason_required": "Noen står foran i køen: oppgi en grunn.",
-    "queue_bypass_reason_required": "Det står personer i køen til gruppen: oppgi en grunn for å legge til et medlem direkte.",
+    "already_on_waitlist": "Står allerede på denne ventelisten.",
+    "not_on_waitlist": "Står ikke på denne ventelisten.",
+    "waitlist_entry_closed": "Plassen på ventelisten er ikke lenger åpen.",
+    "out_of_order_reason_required": "Noen står foran på ventelisten: oppgi en grunn.",
+    "queue_bypass_reason_required": "Det står personer på ventelisten til gruppen: oppgi en grunn for å legge til et medlem direkte.",
     "priority_reason_required": "Fortrinn krever en grunn.",
     "join_request_rejected": "Klubben godkjente ikke medlemskapet.",
     "already_in_group": "Er allerede i gruppen.",
@@ -1211,7 +1213,7 @@
     "respond_by_after_start": "Svarfristen kan ikke være etter at aktiviteten begynner.",
     "role_names_required": "Gi rollen et navn på klubbens språk og på engelsk.",
     "location_in_use": "Stedet er i bruk og kan ikke slettes – arkiver det i stedet.",
-    "background_check_required": "Vakten krever gyldig politiattest, og den mangler eller er utløpt. Vis en ny til klubbens ansvarlige.",
+    "background_check_required": "Vakten krever gyldig politiattest, og den mangler eller er utløpt. Vis en ny til klubbens administratorer.",
     "background_check_own": "Du kan ikke krysse av din egen attest.",
     "background_check_not_verified": "Attesten kunne ikke godtas. Se begrunnelsen ved datoen.",
     "background_check_off": "Tillegget for politiattest er slått av i klubben.",
@@ -1286,7 +1288,7 @@
     "vat_code_unknown": "Ukjent mva-kode.",
     "vat_settlement_empty": "Det er ingen mva å avregne.",
     "vat_settlement_exists": "Periodens mva er allerede avregnet.",
-    "voucher_needs_attestation": "Bilaget må attesteres før det bokføres.",
+    "voucher_needs_attestation": "Bilaget må godkjennes før det bokføres.",
     "voucher_not_posted": "Bilaget er ikke bokført.",
     "voucher_posted": "Bilaget er bokført og kan ikke endres.",
     "voucher_reversed_already": "Bilaget er allerede reversert.",
@@ -1388,7 +1390,7 @@
     "repertoire_work_unknown": "Et av verkene er ikke lenger i repertoaret. Last inn siden på nytt og prøv igjen.",
     "repertoire_documents_full": "Et verk kan ha høyst 20 dokumenter.",
     "badges_off": "Merker brukes ikke i denne gruppen.",
-    "badges_full": "Foreningen har allerede så mange merker som får plass i listen.",
+    "badges_full": "Klubben har allerede så mange merker som får plass i listen.",
     "badge_name_taken": "Det finnes allerede et merke med det navnet.",
     "badge_archived": "Det merket brukes ikke lenger. Last inn siden på nytt og prøv igjen.",
     "badge_date_future": "Datoen kan ikke være i fremtiden.",
@@ -1414,10 +1416,10 @@
     "operator_volunteer": "En frivillig operatør kan bare ha support.",
     "last_operator": "Noen må kunne utnevne operatører. Gi en annen operatør den oppgaven først.",
     "public_site_off": "Velg først hvordan siden skal se ut, så er det noe å vise.",
-    "public_item_not_allowed": "Foreningen tillater ikke at lagene viser det.",
-    "public_squads_not_allowed": "Foreningen har bestemt at dette lagets tropp ikke vises.",
+    "public_item_not_allowed": "Klubben tillater ikke at lagene viser det.",
+    "public_squads_not_allowed": "Klubben har bestemt at dette lagets tropp ikke vises.",
     "public_names_or_times": "Et barnelag viser enten hvem som er med eller når og hvor de trener, aldri begge deler.",
-    "public_contact_role_invalid": "Velg en av foreningens roller. For et lag: en av lagets roller.",
+    "public_contact_role_invalid": "Velg en av klubbens roller. For et lag: en av lagets roller.",
     "public_contacts_full": "Listen er full. Fjern en kontakt først.",
     "consent_confirmation_not_needed": "Det trengs ikke noe mer ja her.",
     "consent_withdrawn_by_guardian": "En annen foresatt har sagt nei. Bare den personen kan si ja igjen.",
@@ -1439,9 +1441,9 @@
     "claim_category_invalid": "Velg en av klubbens kategorier.",
     "claim_receipt_invalid": "Kvitteringen kan ikke brukes. Last den opp på nytt.",
     "claim_desk_unavailable": "Gruppen har ingen lagkasse å belaste.",
-    "claim_not_payable": "Utlegget kan ikke betales ut. Det er kanskje allerede betalt eller ikke attestert.",
+    "claim_not_payable": "Utlegget kan ikke betales ut. Det er kanskje allerede betalt eller ikke godkjent.",
     "claim_in_batch": "Utlegget er allerede i en utbetaling.",
-    "claim_own": "Du kan ikke betale ut eller attestere ditt eget utlegg.",
+    "claim_own": "Du kan ikke betale ut eller godkjenne ditt eget utlegg.",
     "payout_account_invalid": "Kontonummeret stemmer ikke. Kontroller sifrene.",
     "payout_account_kind_unavailable": "Denne typen konto kan ikke brukes i klubbens land.",
     "payout_account_missing": "Noen i utbetalingen har ikke oppgitt en konto. Ta bort utlegget eller be personen fylle inn kontoen sin.",
@@ -1508,9 +1510,9 @@
     "platform_message_sent": "Meldingen er allerede sendt og kan ikke endres.",
     "platform_message_changed": "Teksten eller mottakerne er endret. Les gjennom på nytt, og send så.",
     "platform_message_not_counted": "Mottakerne telles fortsatt. Vent litt.",
-    "platform_message_nobody": "Ingen får meldingen. Velg minst én klubb som har en ansvarlig.",
+    "platform_message_nobody": "Ingen får meldingen. Velg minst én klubb som har en administrator.",
     "platform_message_language_missing": "Det mangler tekst på et språk som en av mottakerne har.",
-    "platform_message_members_only_if_concerned": "Kryss av for at det handler om noe som angår medlemmene, eller send bare til de ansvarlige.",
+    "platform_message_members_only_if_concerned": "Kryss av for at det handler om noe som angår medlemmene, eller send bare til administratorene.",
     "platform_message_other_operator": "En annen operatør må godkjenne meldingen.",
     "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort.",
     "test_user_not_added": "Det gikk ikke å gi rettigheten. Enten logger ingen inn med adressen, eller så mangler personens fødselsdato eller viser at hen er under 18, eller så har personen rettigheten allerede. Av personvernhensyn får du ikke vite hvilket.",
@@ -1547,7 +1549,7 @@
       "guardians": "Foresatte",
       "missingConsents": "Manglende samtykker"
     },
-    "protectedColumn": "Skjermede personopplysninger: ikke del",
+    "protectedColumn": "Beskyttet identitet: ikke del",
     "protectedYes": "SKJERMET"
   },
   "membershipTypes": {
@@ -1573,15 +1575,15 @@
   },
   "memberExports": {
     "title": "Eksporter av medlemsregisteret",
-    "intro": "Eksporter klargjøres i bakgrunnen. Bare den som bestilte en eksport kan laste den ned, i 24 timer. Alle klubbansvarlige får beskjed om hver eksport.",
+    "intro": "Eksporter klargjøres i bakgrunnen. Bare den som bestilte en eksport kan laste den ned, i 24 timer. Alle klubbadministratorer får beskjed om hver eksport.",
     "filterNote": "Eksporten inneholder medlemmene i listen du kom fra (søket og filtrene).",
     "columns": "Kolonner",
-    "includeProtected": "Ta med medlemmer med skjermede personopplysninger (merket «ikke del»)",
+    "includeProtected": "Ta med medlemmer med beskyttet identitet (merket «ikke del»)",
     "create": "Eksporter",
     "requested": "Eksporten klargjøres. Last inn siden på nytt om litt.",
     "list": "Siste eksporter",
     "empty": "Ingen eksporter ennå.",
-    "byProtected": "Noen med skjermede personopplysninger",
+    "byProtected": "Noen med beskyttet identitet",
     "rows": "{count, plural, one {# medlem} other {# medlemmer}}",
     "download": "Last ned",
     "mfa": "Eksport krever at du har logget inn med totrinnsbekreftelse.",
@@ -1713,7 +1715,7 @@
     },
     "clubDuplicates": {
       "title": "Duplikater",
-      "intro": "Medlemmer med samme fødselsdato og etternavn, eller samme fødselsnummer. Klubbansvarlige slår dem sammen (med totrinnsbekreftelse).",
+      "intro": "Medlemmer med samme fødselsdato og etternavn, eller samme fødselsnummer. Klubbadministratorer slår dem sammen (med totrinnsbekreftelse).",
       "none": "Ingen duplikater funnet."
     }
   },
@@ -2346,7 +2348,7 @@
     "cancelEvent": "Avlys arrangementet",
     "registrations": "Påmeldinger",
     "export": "Eksporter CSV",
-    "sensitiveRetention": "Svar på sensitive spørsmål slettes 30 dager etter arrangementet og er bare med i eksporten med totrinnsinnlogging.",
+    "sensitiveRetention": "Svar på sensitive spørsmål slettes 30 dager etter arrangementet og er bare med i eksporten med totrinnsbekreftelse.",
     "person": "Person",
     "status": "Status",
     "decide": "Flytt opp / fjern",
@@ -2434,9 +2436,9 @@
     "deleteHint": "Gruppen har aldri vært brukt (ingen medlemmer, aktiviteter eller arrangementer) og kan slettes.",
     "deleteConfirm": "Ja, slett {group} for godt",
     "delete": "Slett gruppen",
-    "waitlistVisiblePublicly": "Vis køen i klubbsøket (personer utenfor klubben kan søke)",
-    "waitlistAutoOffer": "Tilbud går automatisk til neste i køen",
-    "admissionModesHint": "Direkte: medlemmer søker og en leder tar dem opp (eller legger dem til). Kø: medlemmer står i kø og tilbys plass etter tur. Stengt: ingen søknader; bare ledere legger til medlemmer."
+    "waitlistVisiblePublicly": "Vis ventelisten i klubbsøket (personer utenfor klubben kan søke)",
+    "waitlistAutoOffer": "Tilbud går automatisk til neste på ventelisten",
+    "admissionModesHint": "Direkte: medlemmer søker og en leder tar dem opp (eller legger dem til). Venteliste: medlemmer står på venteliste og tilbys plass etter tur. Stengt: ingen søknader; bare ledere legger til medlemmer."
   },
   "timeZones": {
     "other": "Andre"
@@ -2574,12 +2576,12 @@
       },
       "manager": {
         "invited": {
-          "title": "Driften har invitert en ny ansvarlig til {club}",
-          "body": "Driften av {product} sendte {when} en invitasjon til å bli klubbansvarlig. Den kan godtas fra og med {date}. Forklaringen står i klubbens logg. Stemmer det ikke? Trekk den tilbake under Invitasjoner, og skriv til driften. Adressen står på siden Personvern i {product}."
+          "title": "Driften har invitert en ny administrator til {club}",
+          "body": "Driften av {product} sendte {when} en invitasjon til å bli klubbadministrator. Den kan godtas fra og med {date}. Forklaringen står i klubbens logg. Stemmer det ikke? Trekk den tilbake under Invitasjoner, og skriv til driften. Adressen står på siden Personvern i {product}."
         },
         "invitation_accepted": {
           "title": "Driftens invitasjon til {club} er besvart",
-          "body": "Noen har takket ja til invitasjonen fra driften av {product} og er nå klubbansvarlig. Invitasjonen ble sendt {when}. Se hvem det er under Administratorer. Stemmer det ikke? Avslutt oppdraget og skriv til driften. Adressen står på siden Personvern i {product}."
+          "body": "Noen har takket ja til invitasjonen fra driften av {product} og er nå klubbadministrator. Invitasjonen ble sendt {when}. Se hvem det er under Administratorer. Stemmer det ikke? Avslutt oppdraget og skriv til driften. Adressen står på siden Personvern i {product}."
         }
       },
       "privacy_policy": {
@@ -2705,15 +2707,15 @@
       "entry": {
         "closed": {
           "title": "En venteplass i {club} er stengt",
-          "body": "{group}: {closedReason, select, group_archived {gruppen er lagt ned, så køen er stengt.} left_club {plassen ble stengt da medlemskapet tok slutt.} join_request_rejected {klubben godkjente ikke medlemskapet, så plassen er stengt.} no_longer_eligible {gruppens eiere fjernet plassen: oppfyller ikke lenger gruppens krav.} duplicate {gruppens eiere fjernet plassen: den var et duplikat.} no_reply {gruppens eiere fjernet plassen: intet svar.} other {gruppens eiere har fjernet plassen.}}"
+          "body": "{group}: {closedReason, select, group_archived {gruppen er lagt ned, så ventelisten er stengt.} left_club {plassen ble stengt da medlemskapet tok slutt.} join_request_rejected {klubben godkjente ikke medlemskapet, så plassen er stengt.} no_longer_eligible {gruppens eiere fjernet plassen: oppfyller ikke lenger gruppens krav.} duplicate {gruppens eiere fjernet plassen: den var et duplikat.} no_reply {gruppens eiere fjernet plassen: intet svar.} other {gruppens eiere har fjernet plassen.}}"
         },
         "created": {
-          "title": "I køen til {group}",
-          "body": "Plassen i køen til {group} ({club}) vises under Køer."
+          "title": "På ventelisten til {group}",
+          "body": "Plassen på ventelisten til {group} ({club}) vises under Ventelister."
         },
         "received": {
           "title": "Ny søknad til {group}",
-          "body": "Noen har søkt om plass i {group} ({club}). Ta opp eller svar under gruppens kø."
+          "body": "Noen har søkt om plass i {group} ({club}). Ta opp eller svar under gruppens venteliste."
         }
       },
       "offer": {
@@ -2785,8 +2787,8 @@
     },
     "roles": {
       "manager_split": {
-        "title": "Klubbansvarligs rolle er tydeligere i {club}",
-        "body": "Klubbansvarlige styrer klubben og hvem som får gjøre hva. Medlemsregisterets opplysninger, medlemskap, foresatte, samtykker og retting av oppmøte ligger nå hos rollen {role}. Gjør du det arbeidet? Gi deg selv rollen under Roller og tillatelser."
+        "title": "Rollen klubbadministrator er tydeligere i {club}",
+        "body": "Klubbadministratorer styrer klubben og hvem som får gjøre hva. Medlemsregisterets opplysninger, medlemskap, foresatte, samtykker og retting av oppmøte ligger nå hos rollen {role}. Gjør du det arbeidet? Gi deg selv rollen under Roller og tillatelser."
       }
     },
     "role": {
@@ -2935,7 +2937,7 @@
     "background_check": {
       "expiring": {
         "title": "Politiattesten din må fornyes",
-        "body": "Kontrollen i {club} gjelder til {date}. Bestill en ny og vis den til klubbens ansvarlige i god tid."
+        "body": "Kontrollen i {club} gjelder til {date}. Bestill en ny og vis den til klubbens administratorer i god tid."
       },
       "follow_up": {
         "title": "Politiattester å følge opp",
@@ -2965,7 +2967,7 @@
       },
       "fiscal_year_purge_soon": {
         "title": "Et regnskapsår slettes {date}",
-        "body": "Regnskapet for regnskapsåret {startsOn}–{endsOn} i {club} er oppbevart så lenge loven krever og slettes automatisk {date}, med bilag og kvitteringer. Eksporter det som SIE før den tid hvis foreningen vil beholde en kopi."
+        "body": "Regnskapet for regnskapsåret {startsOn}–{endsOn} i {club} er oppbevart så lenge loven krever og slettes automatisk {date}, med bilag og kvitteringer. Eksporter det som SIE før den tid hvis klubben vil beholde en kopi."
       }
     },
     "payment": {
@@ -3120,7 +3122,7 @@
         }
       }
     },
-    "platformMessageConfirm": "Åpne meldingen og bekreft at du har lest den. Det holder at én ansvarlig i klubben gjør det.",
+    "platformMessageConfirm": "Åpne meldingen og bekreft at du har lest den. Det holder at én administrator i klubben gjør det.",
     "attendance": {
       "absent": {
         "title": "Kom ikke: {title} {when}",
@@ -3392,15 +3394,15 @@
   },
   "publicPrivacy": {
     "title": "Personvern i {product}",
-    "intro": "Slik behandler {product} personopplysninger, i appen og på nettet. Hver forening har også sin egen personverntekst, som du ser når du er innlogget.",
+    "intro": "Slik behandler {product} personopplysninger, i appen og på nettet. Hver klubb har også sin egen personverntekst, som du ser når du er innlogget.",
     "sections": {
       "who": {
         "title": "Hvem som er ansvarlig",
-        "body": "Foreningen din er behandlingsansvarlig for opplysningene om medlemmer, foresatte og ledere. Den som drifter denne serveren, behandler dem på vegne av foreningen og er ansvarlig for kontoen din og innloggingen."
+        "body": "Klubben din er behandlingsansvarlig for opplysningene om medlemmer, foresatte og ledere. Den som drifter denne serveren, behandler dem på vegne av klubben og er ansvarlig for kontoen din og innloggingen."
       },
       "data": {
         "title": "Hva vi lagrer",
-        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, meldinger og det du selv legger inn. Opplysningene brukes til å drive foreningen. De selges aldri og brukes ikke til reklame eller sporing."
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, meldinger og det du selv legger inn. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
@@ -3408,11 +3410,11 @@
       },
       "recipients": {
         "title": "Hvem som får opplysninger",
-        "body": "De i foreningen som trenger dem i rollen sin, forbundene foreningen tilhører, og leverandørene serveren bruker til drift og e-post. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten."
+        "body": "De i klubben som trenger dem i rollen sin, forbundene klubben tilhører, og leverandørene serveren bruker til drift og e-post. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten."
       },
       "deletion": {
         "title": "Slett kontoen din",
-        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min profil, Personvern og beskyttelse og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
+        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min profil, Personvern og beskyttelse og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Klubben beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
       },
       "children": {
         "title": "Barn",
@@ -3420,7 +3422,7 @@
       },
       "contact": {
         "title": "Kontakt",
-        "body": "Du har rett til å se, rette, laste ned og slette opplysningene dine. Henvend deg først til foreningen din. Du kan også klage til Datatilsynet."
+        "body": "Du har rett til å se, rette, laste ned og slette opplysningene dine. Henvend deg først til klubben din. Du kan også klage til Datatilsynet."
       }
     },
     "write": "Skriv til den som drifter serveren:",
@@ -3549,7 +3551,7 @@
       "blockersTitle": "Før du kan slette kontoen din",
       "blocker": {
         "roles_must_be_removed": "{club}: gå av fra vervene dine først.",
-        "last_club_manager": "{club}: du er eneste klubbansvarlige; overlat til noen først.",
+        "last_club_manager": "{club}: du er eneste klubbadministrator; overlat til noen først.",
         "outstanding_invoices": "{club}: {count, plural, one {# faktura er} other {# fakturaer er}} ikke gjort opp; kontakt klubbens {role}."
       },
       "manageAssignments": "Gå av fra verv i {club}",
@@ -3751,7 +3753,7 @@
       "message": "Melding",
       "decisionMessage": "Klubbens svar",
       "decidedAt": "Besluttet",
-      "queuedAt": "I køen siden",
+      "queuedAt": "På ventelisten siden",
       "applicantNote": "Ditt notat",
       "activityTitle": "Aktivitet",
       "activityStartsAt": "Starter",
@@ -3838,7 +3840,7 @@
       "gender": "Kjønn",
       "group_id": "Gruppe",
       "home_away": "Hjemme eller borte",
-      "include_protected": "Med skjermede medlemmer",
+      "include_protected": "Med beskyttede medlemmer",
       "join_policy": "Hvordan bli medlem",
       "kind": "Type",
       "label": "Navn",
@@ -3884,7 +3886,7 @@
       "version": "Versjon",
       "offered_at": "Tilbudt",
       "priority_reason": "Grunn til fortrinn",
-      "queue_bypass_reason": "Grunn til å gå forbi køen",
+      "queue_bypass_reason": "Grunn til å gå forbi ventelisten",
       "waitlist_auto_offer": "Automatiske tilbud",
       "scope": "Type",
       "person_ids": "Personer",
@@ -3908,7 +3910,7 @@
       "employment": "Ansettelse",
       "consent": "Samtykke",
       "join_request": "Medlemssøknad",
-      "group_waitlist_entry": "Plass i kø",
+      "group_waitlist_entry": "Plass på venteliste",
       "guardianship": "Foreldreansvar",
       "group": "Gruppe",
       "group_owner": "Gruppeeier",
@@ -3940,7 +3942,7 @@
       "member_export": "Eksport av medlemsregisteret",
       "member_import": "Medlemsimport",
       "club_manager_handover": "Overlevering av klubbansvar",
-      "club_manager_reassignment": "Ny klubbansvarlig via operatøren",
+      "club_manager_reassignment": "Ny klubbadministrator via operatøren",
       "guardian_invitation": "Invitasjon av foresatt",
       "subscription": "Abonnement",
       "calendar_feed": "Kalenderabonnement",
@@ -4142,12 +4144,12 @@
       "activity_series_dates_skipped": "{actor} fjernet datoer fra en aktivitetsserie",
       "activity_series_date_restored": "{actor} tok tilbake en dato i en aktivitetsserie",
       "activity_invitees_changed": "{actor} endret hvem som er invitert",
-      "group_waitlist_withdrawn": "{actor} forlot en kø",
+      "group_waitlist_withdrawn": "{actor} forlot en venteliste",
       "person_club_data_purged": "{actor} fjernet opplysningene til et tidligere medlem",
       "club_settings_decided": "{actor} registrerte et styrevedtak",
-      "group_waitlist_priority_changed": "{actor} endret fortrinnet for en køplass",
+      "group_waitlist_priority_changed": "{actor} endret fortrinnet for en plass på ventelisten",
       "group_waitlist_offer_withdrawn": "{actor} trakk tilbake en tilbudt plass",
-      "group_waitlist_admitted": "{actor} tok opp noen fra en kø",
+      "group_waitlist_admitted": "{actor} tok opp noen fra en venteliste",
       "calendar_feed_regenerated": "{actor} lagde en ny lenke for et kalenderabonnement",
       "person_protection_removal_refused": "{actor} prøvde å slå av beskyttet identitet som noen andre satte (avvist)",
       "payment_paid": "En betaling ble gjennomført",
@@ -4179,7 +4181,7 @@
       "automation_run_confirmed": "{actor} bekreftet en utsendelse fra en automatisering",
       "automation_tested": "{actor} testet en automatisering",
       "chat_message_club_posted": "En automatisering på vegne av {actor} skrev i en chat for klubben",
-      "watch_item_forwarded": "{actor} videresendte en overvåket nyhet som utkast til oppslag",
+      "watch_item_forwarded": "{actor} videresendte en overvåket nyhet som utkast til kunngjøring",
       "cash_desk_created": "{actor} opprettet en lagkasse",
       "cash_desk_changed": "{actor} endret en lagkasse",
       "cash_desk_closed": "{actor} avsluttet en lagkasse",
@@ -4249,9 +4251,9 @@
       "club_look_changed": "{actor} endret klubbens utseende",
       "club_look_logo_added": "{actor} lastet opp en logo for klubben",
       "club_look_removed": "{actor} fjernet klubbens eget utseende",
-      "public_site_turned_on": "{actor} slo på foreningens åpne nettside",
-      "public_site_turned_off": "{actor} slo av foreningens åpne nettside",
-      "public_site_changed": "{actor} endret foreningens åpne nettside",
+      "public_site_turned_on": "{actor} slo på klubbens åpne nettside",
+      "public_site_turned_off": "{actor} slo av klubbens åpne nettside",
+      "public_site_changed": "{actor} endret klubbens åpne nettside",
       "public_site_group_changed": "{actor} endret hva en gruppe viser på nettsiden",
       "public_site_logo_added": "{actor} lastet opp en logo til nettsiden",
       "public_site_thing_shown": "{actor} valgte å vise noe på nettsiden",
@@ -4307,7 +4309,7 @@
       "shared_content_hidden": "{actor} skjulte noe som en klubb deler",
       "shared_content_kept": "{actor} lot noe som en klubb deler, være",
       "shared_content_restored": "{actor} viste noe som en klubb deler, igjen",
-      "club_manager_invited": "{actor} inviterte en klubbansvarlig på styrets anmodning",
+      "club_manager_invited": "{actor} inviterte en klubbadministrator på styrets anmodning",
       "invitation_resent": "{actor} sendte en invitasjon på nytt",
       "account_sessions_ended": "{actor} logget ut en person overalt",
       "job_retried": "{actor} kjørte mislykkede jobber på nytt",
@@ -4342,7 +4344,7 @@
       "privacy_case_opened": "{actor} åpnet et spørsmål om personopplysninger",
       "privacy_case_answered": "{actor} svarte på et spørsmål om personopplysninger",
       "privacy_case_closed": "Et spørsmål om personopplysninger ble avsluttet",
-      "privacy_case_sent_to_managers": "{actor} overlot et spørsmål om personopplysninger til de klubbansvarlige",
+      "privacy_case_sent_to_managers": "{actor} overlot et spørsmål om personopplysninger til klubbadministratorene",
       "privacy_case_officer_chosen": "{actor} utnevnte et personvernombud",
       "privacy_case_officer_ended": "{actor} avsluttet et oppdrag som personvernombud"
     },
@@ -4355,7 +4357,7 @@
     "placesUnlimited": "{occupied} spillere, ingen grense for antall plasser",
     "full": "Gruppen er full.",
     "ownersTitle": "Eiere",
-    "ownersEmpty": "Ingen eiere: klubbansvarlige styrer gruppen.",
+    "ownersEmpty": "Ingen eiere: klubbadministratorer styrer gruppen.",
     "removeOwner": "Fjern",
     "addOwnerTitle": "Legg til eier",
     "ownerHint": "En eier må være et myndig medlem av klubben med innlogging.",
@@ -4394,16 +4396,16 @@
     "archivePeople": "{count, plural, =0 {ingen forlater den} one {# person forlater den} other {# personer forlater den}}",
     "archiveLeaders": "{count, plural, =0 {ingen ledere forlater den} one {# leder forlater den} other {# ledere forlater den}}",
     "archiveInCharge": "{count, plural, =0 {ingen ansvarlige forlater den} one {# ansvarlig forlater den} other {# ansvarlige forlater den}}",
-    "archiveWaitlist": "{count, plural, =0 {ingen står i køen} one {# person i køen får vite at plassen er stengt} other {# personer i køen får vite at plassene er stengt}}",
+    "archiveWaitlist": "{count, plural, =0 {ingen står på ventelisten} one {# person på ventelisten får vite at plassen er stengt} other {# personer på ventelisten får vite at plassene er stengt}}",
     "archiveStay": "De forblir medlemmer av klubben. Eierne kan fortsatt lese gruppen; aktiviteter og historikk beholdes.",
-    "archiveRestoreNote": "Hvis gruppen gjenopprettes senere, kommer bare gruppen tilbake, ikke medlemmene eller køen.",
+    "archiveRestoreNote": "Hvis gruppen gjenopprettes senere, kommer bare gruppen tilbake, ikke medlemmene eller ventelisten.",
     "archiveChildren": "Arkiver {count, plural, one {undergruppen} other {de # undergruppene}} først.",
     "archiveConfirm": "Arkiver gruppen",
     "archiveLink": "Arkiver…",
     "archived": "Gruppen ble arkivert.",
     "settingsTitle": "Grupper",
     "coOwners": "Gruppeeiere kan utnevne medeiere",
-    "ownersAdmit": "Gruppeeiere tar opp nye klubbmedlemmer fra køene sine",
+    "ownersAdmit": "Gruppeeiere tar opp nye klubbmedlemmer fra ventelistene sine",
     "saveSettings": "Lagre",
     "settingsSaved": "Gruppeinnstillingene ble lagret.",
     "typeMore": "Flere enn ti treff: skriv flere bokstaver.",
@@ -4412,15 +4414,15 @@
     "roleChanged": "Rollen er endret."
   },
   "waitlist": {
-    "tab": "Kø",
-    "title": "Kø: {group}",
-    "summary": "{occupied} av {capacity} plasser tatt, {offers, plural, =0 {ingen tilbud ute} one {# tilbud ute} other {# tilbud ute}}, {waiting} i køen",
-    "summaryUnlimited": "{occupied} plasser tatt (ingen grense), {offers, plural, =0 {ingen tilbud ute} one {# tilbud ute} other {# tilbud ute}}, {waiting} i køen",
+    "tab": "Venteliste",
+    "title": "Venteliste: {group}",
+    "summary": "{occupied} av {capacity} plasser tatt, {offers, plural, =0 {ingen tilbud ute} one {# tilbud ute} other {# tilbud ute}}, {waiting} på ventelisten",
+    "summaryUnlimited": "{occupied} plasser tatt (ingen grense), {offers, plural, =0 {ingen tilbud ute} one {# tilbud ute} other {# tilbud ute}}, {waiting} på ventelisten",
     "awaitingClubCount": "{count, plural, one {# akseptert plass venter} other {# aksepterte plasser venter}} på at klubben godkjenner medlemskapet",
-    "autoOfferOn": "Tilbud går automatisk til neste i køen.",
-    "empty": "Ingen står i køen.",
+    "autoOfferOn": "Tilbud går automatisk til neste på ventelisten.",
+    "empty": "Ingen står på ventelisten.",
     "emptyClosed": "Ingen plasser er stengt de siste 12 månedene.",
-    "open": "I køen",
+    "open": "På ventelisten",
     "closed": "Stengt (12 måneder)",
     "filterBirthYear": "Født",
     "filterFitsGender": "Passer gruppens kategori",
@@ -4430,7 +4432,7 @@
     "born": "Født {year}",
     "outsideBirthYears": "Utenfor gruppens fødselsår",
     "outsideCategory": "Utenfor gruppens kategori",
-    "waitingSince": "I køen siden {date}",
+    "waitingSince": "På ventelisten siden {date}",
     "applicantNote": "Melding fra søkeren",
     "ownerNote": "Notat for eierne (vises aldri for søkeren)",
     "priority": "Fortrinn",
@@ -4448,8 +4450,8 @@
     "removeReason": "Hvorfor",
     "withdrawOffer": "Trekk tilbake tilbudet",
     "save": "Lagre",
-    "skipReason": "Grunn til å gå forbi dem som står foran i køen (klubbens administratorer ser den)",
-    "skipHint": "La stå tomt når dette er neste i køen.",
+    "skipReason": "Grunn til å gå forbi dem som står foran på ventelisten (klubbens administratorer ser den)",
+    "skipHint": "La stå tomt når dette er neste på ventelisten.",
     "overCapacity": "Gruppen er full: gjør det likevel",
     "statuses": {
       "waiting": "Venter",
@@ -4458,7 +4460,7 @@
       "declined": "Takket nei",
       "expired": "Gikk ut",
       "admitted": "Tatt opp",
-      "withdrawn": "Forlot køen",
+      "withdrawn": "Forlot ventelisten",
       "removed": "Fjernet"
     },
     "removalReasons": {
@@ -4470,31 +4472,31 @@
     "notices": {
       "offered": "Plassen ble tilbudt.",
       "admitted": "Plassen er klar.",
-      "removed": "Køplassen ble fjernet.",
+      "removed": "Plassen på ventelisten ble fjernet.",
       "offerWithdrawn": "Tilbudet ble trukket tilbake.",
       "updated": "Lagret.",
-      "applied": "Du står i køen.",
+      "applied": "Du står på ventelisten.",
       "accepted": "Plassen er akseptert.",
       "declined": "Du takket nei til tilbudet.",
-      "withdrawn": "Du har forlatt køen."
+      "withdrawn": "Du har forlatt ventelisten."
     },
-    "applyTitle": "Still deg i køen",
+    "applyTitle": "Sett deg på ventelisten",
     "applyFor": "For",
     "note": "Melding til gruppens eiere (ingen helseopplysninger)",
-    "apply": "Still i kø",
-    "join": "Still deg i køen",
+    "apply": "Sett på venteliste",
+    "join": "Sett deg på ventelisten",
     "openGroups": "Grupper som tar imot søknader",
     "noOpenGroups": "Ingen grupper tar imot søknader akkurat nå.",
-    "full": "full, {waiting} i køen",
-    "notFull": "{waiting} i køen",
+    "full": "full, {waiting} på ventelisten",
+    "notFull": "{waiting} på ventelisten",
     "replyBy": "Svar innen {deadline}",
     "accept": "Takk ja til plassen",
     "decline": "Takk nei",
-    "leave": "Forlat køen",
-    "myTitle": "Køer",
-    "myEmpty": "Du står ikke i noen kø.",
+    "leave": "Forlat ventelisten",
+    "myTitle": "Ventelister",
+    "myEmpty": "Du står ikke på noen venteliste.",
     "recentlyClosed": "Nylig stengt",
-    "clubTitle": "Køer",
+    "clubTitle": "Ventelister",
     "clubGroups": "Grupper",
     "free": "{free} ledige",
     "unlimited": "ingen grense",
@@ -4503,14 +4505,14 @@
     "decisionKinds": {
       "offer": "Tilbudt før sin tur",
       "admission": "Tatt opp før sin tur",
-      "queue_bypass": "Lagt til forbi køen"
+      "queue_bypass": "Lagt til forbi ventelisten"
     },
     "decidedBy": "av {name}",
     "more": "Flere",
-    "queueBypassReason": "Grunn til å legge til forbi køen ({count} i køen)",
-    "groupWaiting": "{count, plural, =0 {Ingen i køen} one {# person i køen} other {# personer i køen}}",
+    "queueBypassReason": "Grunn til å legge til forbi ventelisten ({count} på ventelisten)",
+    "groupWaiting": "{count, plural, =0 {Ingen på ventelisten} one {# person på ventelisten} other {# personer på ventelisten}}",
     "applyPlace": "Søk om plass",
-    "joinAnother": "Sett et barn til i køen",
+    "joinAnother": "Sett et barn til på ventelisten",
     "applyAnother": "Søk om plass til et barn til",
     "applyPlaceButton": "Send søknaden",
     "directOpen": "Ledige plasser: en leder tar opp søknaden",
@@ -4603,7 +4605,7 @@
     "setAt": "Slått på {date}",
     "explain": "Hvis du har beskyttede personopplysninger (strengt fortrolig eller fortrolig adresse), eller av en annen god grunn, slå på beskyttet identitet.",
     "othersDont": "Andre medlemmer ser deg ikke lenger noe sted: ikke i tropper, registeret, aktiviteter eller svar.",
-    "whoSees": "Familien din, klubbens administratorer og registeransvarlige og dine egne ledere ser deg fortsatt, med et overstrøket kamera: de må ikke fotografere, filme, publisere eller dele noe om deg.",
+    "whoSees": "Familien din, klubbens administratorer og medlemsansvarlige og dine egne ledere ser deg fortsatt, med et overstrøket kamera: de må ikke fotografere, filme, publisere eller dele noe om deg.",
     "addressDeleted": "En lagret adresse slettes, og ingen adresse kan lagres.",
     "turnOn": "Slå på beskyttet identitet",
     "turnOnConfirm": "Ja, slå på",
@@ -4658,7 +4660,7 @@
     "removeClubProtection": "Fjern klubbens beskyttelse",
     "clubTurnedOn": "Medlemmet er nå beskyttet i klubben.",
     "clubTurnedOff": "Klubbens beskyttelse er fjernet.",
-    "clubHint": "Bruk dette når familien har fortalt klubben det. Det krever en ekstra faktor; alle administratorer får beskjed (uten navnet).",
+    "clubHint": "Bruk dette når familien har fortalt klubben det. Det krever totrinnsbekreftelse; alle administratorer får beskjed (uten navnet).",
     "memberViews": "Hvem har åpnet profilen",
     "protectedMembers": "Beskyttede medlemmer",
     "protectedMembersIntro": "Medlemmer med beskyttet identitet, fra personen eller familien eller satt i klubben. Informer lederne: ingen bilder, filmer, publisering eller deling.",
@@ -4767,7 +4769,7 @@
     "acceptTerms": "Jeg godtar vilkårene for bruk og databehandleravtalen på vegne av klubben (versjon {version}).",
     "readTerms": "Les vilkårene",
     "startNow": "Start den betalte perioden nå i stedet for når prøveperioden slutter",
-    "chooseHint": "Oppgraderinger gjelder straks, og mellomlegget legges på neste faktura. Nedgraderinger, fjernede tillegg og bytte av faktureringsperiode gjelder fra periodens slutt. Valget krever tofaktorautentisering.",
+    "chooseHint": "Oppgraderinger gjelder straks, og mellomlegget legges på neste faktura. Nedgraderinger, fjernede tillegg og bytte av faktureringsperiode gjelder fra periodens slutt. Valget krever totrinnsbekreftelse.",
     "chooseSubmit": "Velg abonnement",
     "cancel": "Si opp abonnementet",
     "cancelHint": "Abonnementet slutter ved periodens slutt; ubrukt tid refunderes ikke.",
@@ -4945,9 +4947,9 @@
         "example": "Kan for eksempel se hvem som har rollen Kasserer."
       },
       "club_managers_claim": {
-        "name": "Overta som klubbansvarlig",
-        "description": "Kan bli klubbansvarlig når klubben ikke har noen igjen.",
-        "example": "Kan for eksempel overta når den eneste klubbansvarlige har sluttet."
+        "name": "Overta som klubbadministrator",
+        "description": "Kan bli klubbadministrator når klubben ikke har noen igjen.",
+        "example": "Kan for eksempel overta når den eneste klubbadministratoren har sluttet."
       },
       "club_history_read": {
         "name": "Se klubbens endringshistorikk",
@@ -4981,7 +4983,7 @@
       },
       "club_people_contact_edit": {
         "name": "Endre medlemmenes kontaktopplysninger",
-        "description": "Kan se og endre medlemmenes telefonnummer og adresse, og se e-postadressen deres. Krever tofaktorinnlogging.",
+        "description": "Kan se og endre medlemmenes telefonnummer og adresse, og se e-postadressen deres. Krever totrinnsbekreftelse.",
         "example": "Kan for eksempel rette adressen til et medlem som har flyttet."
       },
       "club_people_protected": {
@@ -5266,7 +5268,7 @@
       },
       "club_governing_documents_adopt": {
         "name": "Registrere vedtatte styringsdokumenter",
-        "description": "Kan registrere at et utkast er vedtatt (dato, møte og når det gjelder fra). Versjonen låses, og innstillingene teksten markerer blir klubbens vedtak. Krever innlogging med en andre faktor.",
+        "description": "Kan registrere at et utkast er vedtatt (dato, møte og når det gjelder fra). Versjonen låses, og innstillingene teksten markerer blir klubbens vedtak. Krever innlogging med totrinnsbekreftelse.",
         "example": "Kan for eksempel registrere at årsmøtet vedtok de nye vedtektene, slik at lagringstiden de angir gjelder."
       },
       "club_carpools_manage": {
@@ -5275,12 +5277,12 @@
         "example": "Kan for eksempel slette forrige sesongs samkjøringer."
       },
       "group_expenses_attest": {
-        "name": "Attestere gruppens utlegg",
+        "name": "Godkjenne gruppens utlegg",
         "description": "Kan godkjenne eller avslå utlegg som gjelder gruppen, for eksempel kjøregodtgjørelse for samkjøring. Aldri sine egne.",
-        "example": "Kan for eksempel attestere en forelders kjøregodtgjørelse for bortekampene i november."
+        "example": "Kan for eksempel godkjenne en forelders kjøregodtgjørelse for bortekampene i november."
       },
       "club_expenses_attest": {
-        "name": "Attestere klubbens utlegg",
+        "name": "Godkjenne klubbens utlegg",
         "description": "Kan godkjenne eller avslå alle utlegg i klubben og eksportere godkjente utlegg til en fil for utbetaling. Aldri sine egne.",
         "example": "Kan for eksempel eksportere månedens godkjente kjøregodtgjørelser til regnskapet."
       },
@@ -5336,7 +5338,7 @@
       },
       "group_dietary_read": {
         "name": "Se gruppens kosthold og allergier",
-        "description": "Kan se kostvalg og allergier for gruppens deltakere, med antall per valg, og eksportere listen (med tofaktorbekreftelse).",
+        "description": "Kan se kostvalg og allergier for gruppens deltakere, med antall per valg, og eksportere listen (med totrinnsbekreftelse).",
         "example": "For eksempel kan de fortelle vandrerhjemmet hvor mange vegetarianere som kommer og hvem som har alvorlig nøtteallergi."
       },
       "group_jersey_numbers_manage": {
@@ -5371,7 +5373,7 @@
       },
       "club_accounting_close": {
         "name": "Avslutte og godkjenne regnskapsår",
-        "description": "Kan låse perioder, avslutte året, registrere årsmøtets godkjenning, be om å åpne et godkjent år igjen og flytte regnskapet til og fra andre systemer med SIE (krever innlogging med to faktorer).",
+        "description": "Kan låse perioder, avslutte året, registrere årsmøtets godkjenning, be om å åpne et godkjent år igjen og flytte regnskapet til og fra andre systemer med SIE (krever totrinnsbekreftelse).",
         "example": "Kan for eksempel registrere at årsmøtet godkjente regnskapet."
       },
       "club_accounting_sign_reopening": {
@@ -5480,13 +5482,13 @@
         "example": "For eksempel kan kassereren lage neste års budsjett fra årets resultat."
       },
       "club_public_pages_manage": {
-        "name": "Administrere foreningens nettside",
-        "description": "Kan slå foreningens åpne nettside av og på, og bestemme hvordan den ser ut og hva lagene kan vise for alle.",
+        "name": "Administrere klubbens nettside",
+        "description": "Kan slå klubbens åpne nettside av og på, og bestemme hvordan den ser ut og hva lagene kan vise for alle.",
         "example": "For eksempel kan den som har ansvar for informasjon velge farger og skrive om klubben."
       },
       "group_public_page_manage": {
         "name": "Administrere lagets side",
-        "description": "Kan velge hva laget viser på foreningens åpne nettside, innenfor det foreningen tillater.",
+        "description": "Kan velge hva laget viser på klubbens åpne nettside, innenfor det klubben tillater.",
         "example": "For eksempel kan en hovedtrener vise lagets resultater og treningstider."
       },
       "club_facilities_manage": {
@@ -5501,7 +5503,7 @@
       },
       "club_expenses_pay": {
         "name": "Betale ut utlegg",
-        "description": "Kan betale ut attesterte utlegg, se kontonumrene i en utbetaling og markere den som betalt. Aldri sine egne. Krever totrinnsbekreftelse.",
+        "description": "Kan betale ut godkjente utlegg, se kontonumrene i en utbetaling og markere den som betalt. Aldri sine egne. Krever totrinnsbekreftelse.",
         "example": "Kan for eksempel laste ned en betalingsfil til banken med ukens utlegg."
       },
       "club_training_library_manage": {
@@ -5567,7 +5569,7 @@
     "selfAssignedEntry": "{role} siden {date}",
     "whoCan": "Hvem kan …?",
     "whoCanButton": "Vis hvem",
-    "managerSplit": "Klubbansvarlige styrer klubben og hvem som får gjøre hva. Registerets opplysninger, medlemskap, foresatte, samtykker og retting av oppmøte ligger hos rollen {role}.",
+    "managerSplit": "Klubbadministratorer styrer klubben og hvem som får gjøre hva. Registerets opplysninger, medlemskap, foresatte, samtykker og retting av oppmøte ligger hos rollen {role}.",
     "giveMe": "Gi meg rollen {role}",
     "deleted": "Rollen er slettet.",
     "saved": "Endringen er lagret. Den gjelder fra neste side de berørte åpner.",
@@ -5688,7 +5690,7 @@
     "builtIn": "Innebygd",
     "inactive": "Kan ikke velges",
     "newType": "Ny klubbtype",
-    "newTypeHint": "Typen starter med rollene alle typer må ha: klubbansvarlig, leder og deltakerrollen.",
+    "newTypeHint": "Typen starter med rollene alle typer må ha: klubbadministrator, leder og deltakerrollen.",
     "key": "Nøkkel",
     "keyHint": "Små bokstaver, sifre og understrek, f.eks. chess_club. Kan ikke endres.",
     "descriptionSv": "Én setning (svensk)",
@@ -6043,7 +6045,7 @@
     "delete": "Slett",
     "scheduledFor": "sendes {when}",
     "reach": "Når {recipients} personer: {email} har e-postadresse, {app} har appen.",
-    "pushPreview": "Push-varselet sier: «{text}» (aldri kunngjøringens tekst).",
+    "pushPreview": "Pushvarselet sier: «{text}» (aldri kunngjøringens tekst).",
     "statuses": {
       "draft": "Utkast",
       "scheduled": "Planlagt",
@@ -6067,7 +6069,7 @@
       "body": "Tekst",
       "bodyHelp": "Du kan bruke **fet**, *kursiv*, lister (- eller 1.) og lenker [tekst](https://…). Ikke skriv noe du ikke vil at alle mottakere skal lese.",
       "channels": "Hvordan kunngjøringen når frem",
-      "pushHelp": "Push-varselet viser bare hvem kunngjøringen er fra, aldri tittelen eller teksten.",
+      "pushHelp": "Pushvarselet viser bare hvem kunngjøringen er fra, aldri tittelen eller teksten.",
       "important": "Viktig (for eksempel innkalling til årsmøte)",
       "importantHelp": "Viktige kunngjøringer sendes på e-post til alle, også dem som har slått av kunngjøringer.",
       "pinnedUntil": "Festet øverst til og med",
@@ -6149,7 +6151,7 @@
     "reference": "Sak i protokollen (valgfritt)",
     "supersedes": "Erstatter",
     "adoptButton": "Registrer som vedtatt",
-    "adoptHelp": "Krever innlogging med en andre faktor. Versjonen låses, og markerte innstillinger blir klubbens vedtak.",
+    "adoptHelp": "Krever innlogging med totrinnsbekreftelse. Versjonen låses, og markerte innstillinger blir klubbens vedtak.",
     "adoptedNotice": "Dokumentet er registrert som vedtatt.",
     "archive": "Arkiver",
     "delete": "Slett utkastet",
@@ -6171,7 +6173,7 @@
     },
     "saveSigners": "Lagre signatarer",
     "sign": "Signer",
-    "signHelp": "Du signerer nøyaktig denne versjonen med din andre faktor. Signaturen lagres med kontrollsummen.",
+    "signHelp": "Du signerer nøyaktig denne versjonen med totrinnsbekreftelse. Signaturen lagres med kontrollsummen.",
     "signedAt": "Signerte {date}",
     "waiting": "Venter",
     "signedNotice": "Du har signert.",
@@ -6179,7 +6181,7 @@
     "waitingForMe": "Venter på min signatur",
     "noWaiting": "Ingenting venter på din signatur.",
     "hash": "Kontrollsum (SHA-256): {hash}",
-    "signOnWeb": "Signer på nettet: det krever innlogging med en andre faktor."
+    "signOnWeb": "Signer på nettet: det krever innlogging med totrinnsbekreftelse."
   },
   "meetings": {
     "agenda": "Saksliste",
@@ -6343,36 +6345,36 @@
   "expenses": {
     "mine": "Mine utlegg",
     "mineIntro": "Be om å få tilbake det du har kjøpt eller kjørt for klubben, og følg utleggene dine til pengene er utbetalt.",
-    "submitted": "Utlegget er sendt til attestering.",
+    "submitted": "Utlegget er sendt til godkjenning.",
     "new": "Ny kilometergodtgjørelse",
-    "notInPlan": "Klubbens plan omfatter ikke utlegg.",
+    "notInPlan": "Klubbens abonnement omfatter ikke utlegg.",
     "noRate": "Styret har ikke vedtatt noen kilometersats.",
     "noDrives": "Ingen kjøringer å kreve godtgjørelse for.",
     "rate": "Sats: {rate} per mil",
     "noDistance": "avstand mangler",
     "km": "{km} km",
-    "submit": "Send til attestering",
+    "submit": "Send til godkjenning",
     "claims": "Mine krav",
     "none": "Ingen utlegg ennå.",
     "statuses": {
       "submitted": "Innsendt",
-      "approved": "Attestert",
+      "approved": "Godkjent",
       "rejected": "Avslått",
       "exported": "Eksportert",
       "paid": "Utbetalt"
     },
     "decidedBy": "vedtatt av {name}",
-    "queue": "Utlegg til attestering",
-    "queueIntro": "Krav fra gruppene du attesterer for. Du kan ikke attestere dine egne.",
+    "queue": "Utlegg til godkjenning",
+    "queueIntro": "Krav fra gruppene du godkjenner for. Du kan ikke godkjenne dine egne.",
     "decided": "Vedtaket er lagret.",
     "queueEmpty": "Ingen krav her.",
     "hiddenClaimant": "Skjult person",
     "routedTo": "til {name}",
-    "approve": "Attester",
+    "approve": "Godkjenn",
     "reason": "Begrunnelse",
     "reject": "Avslå",
     "export": "Eksport til regnskapet",
-    "exportHint": "Attesterte krav i perioden som CSV; de merkes som eksportert.",
+    "exportHint": "Godkjente krav i perioden som CSV; de merkes som eksportert.",
     "from": "Fra",
     "to": "Til",
     "download": "Last ned CSV",
@@ -6428,7 +6430,7 @@
       "charge": "Belast lagkassen",
       "charged": "Lagkassen bærer kostnaden når utlegget betales ut."
     },
-    "ownAttest": "Dette er ditt eget utlegg. Noen andre må attestere det.",
+    "ownAttest": "Dette er ditt eget utlegg. Noen andre må godkjenne det.",
     "ownPay": "Dette er ditt eget utlegg. Noen andre må betale det ut.",
     "inBatch": "Inngår i en utbetaling",
     "markedPaid": "Utlegget er markert som utbetalt.",
@@ -6730,7 +6732,7 @@
     "register": "Medlemsregister",
     "joinRequests": "Søknader",
     "invitations": "Invitasjoner",
-    "waitlists": "Køer",
+    "waitlists": "Ventelister",
     "duplicates": "Duplikater",
     "import": "Importer medlemmer",
     "roles": "Roller og tilganger",
@@ -6768,7 +6770,7 @@
     "facilities": "Lokaler",
     "budget": "Budsjett",
     "publicPosts": "Nyheter og innlegg",
-    "setup": "Guide for nye foreninger",
+    "setup": "Guide for nye klubber",
     "activity": "Idrett og virksomhet",
     "activities": "Aktiviteter og steder",
     "money": "Økonomi",
@@ -6907,9 +6909,9 @@
     "mineValid": "Attesten din gjelder inntil videre.",
     "mineMissing": "Klubben må se en gyldig attest. Inntil da kan du ikke skrive til barn i chatten eller ta vakter med barn.",
     "mineNotRequired": "Ingen attest kreves akkurat nå.",
-    "mineExpiring": "Bestill en ny i god tid og vis den til klubbens ansvarlige.",
+    "mineExpiring": "Bestill en ny i god tid og vis den til klubbens administratorer.",
     "mineBecause": "{type} kreves for {category} ({roles}).",
-    "howPerson": "Slik gjør du: bestill {name} fra politiet og vis den til klubbens ansvarlige. Den kan være høyst {days} dager gammel.",
+    "howPerson": "Slik gjør du: bestill {name} fra politiet og vis den til klubbens administratorer. Den kan være høyst {days} dager gammel.",
     "howClub": "Slik gjør du: klubben bekrefter formålet, du søker om {name} hos politiet og viser den til klubbens politiattestansvarlige."
   },
   "programmes": {
@@ -7106,7 +7108,7 @@
     "people": "Per person",
     "hidden": "{count, plural, one {# person med skjermet identitet} other {# personer med skjermet identitet}} telles med, men vises ikke med navn.",
     "export": "Last ned som CSV",
-    "exportHint": "Krever tofaktorinnlogging. Nedlastingen logges.",
+    "exportHint": "Krever totrinnsbekreftelse. Nedlastingen logges.",
     "groupTitle": "Kosthold og allergier",
     "groupIntro": "Gruppens deltakere med kostvalg og allergier. Vises bare for lederne.",
     "eventTitle": "Kosthold og allergier",
@@ -7254,7 +7256,7 @@
     "signerRoles": {
       "treasurer": "kasserer",
       "chair": "leder",
-      "club_manager": "klubbansvarlig",
+      "club_manager": "klubbadministrator",
       "auditor": "revisor",
       "board_member": "styremedlem",
       "other": "signatar"
@@ -7451,7 +7453,7 @@
     "reopening": {
       "title": "Gjenåpning",
       "requestTitle": "Be om å åpne året igjen",
-      "requestIntro": "Bare etter en alvorlig feil. {required} personer må signere (du er den første); hver signerer med en nylig tofaktorinnlogging. Ett nei stopper forespørselen; den utløper etter 30 dager.",
+      "requestIntro": "Bare etter en alvorlig feil. {required} personer må signere (du er den første); hver signerer med en nylig totrinnsbekreftelse. Ett nei stopper forespørselen; den utløper etter 30 dager.",
       "needsAuditor": "En av dem må være revisor.",
       "reason": "Hvorfor (vises for signatarene)",
       "signers": "Signatarer",
@@ -7494,7 +7496,7 @@
       "checked": "Kontrollert: {vouchers} bilag, {accounts} nye kontoer, {errors} feil. Ingenting ble importert.",
       "applied": "Importert: {vouchers} bilag, {accounts} nye kontoer.",
       "exportTitle": "SIE-fil",
-      "exportIntro": "Året som SIE 4-fil til revisoren eller et annet program (krever tofaktorinnlogging).",
+      "exportIntro": "Året som SIE 4-fil til revisoren eller et annet program (krever totrinnsbekreftelse).",
       "export": "Last ned SIE-filen"
     },
     "accountKinds": {
@@ -8143,7 +8145,7 @@
       "permission_lapsed": "Den som installerte har ikke lenger tillatelsen",
       "failures": "Flere feil på rad",
       "blocked": "Appleten er sperret",
-      "not_entitled": "Inngår ikke i klubbens plan",
+      "not_entitled": "Inngår ikke i klubbens abonnement",
       "declined": "Avslått",
       "error": "Det oppstod en feil",
       "test": "Test til deg",
@@ -8165,7 +8167,7 @@
     },
     "categories": {
       "members": "Medlemmer",
-      "waitlists": "Køer",
+      "waitlists": "Ventelister",
       "money": "Penger",
       "activities": "Aktiviteter",
       "safety": "Trygghet",
@@ -8394,8 +8396,8 @@
       "role_assigned": "Noen får en rolle",
       "join_request_approved": "En søknad godkjennes",
       "person_turned_adult": "Noen fyller 18",
-      "waitlist_offer_sent": "En plass tilbys fra køen",
-      "waitlist_admitted": "Noen tas opp fra køen",
+      "waitlist_offer_sent": "En plass tilbys fra ventelisten",
+      "waitlist_admitted": "Noen tas opp fra ventelisten",
       "payment_received": "En betaling kommer inn",
       "invoice_overdue": "En faktura forfaller",
       "expense_claim_submitted": "Et utlegg sendes inn",
@@ -8420,8 +8422,8 @@
       "role_assigned": "noen får en rolle",
       "join_request_approved": "en søknad godkjennes",
       "person_turned_adult": "noen fyller 18",
-      "waitlist_offer_sent": "en plass tilbys fra køen",
-      "waitlist_admitted": "noen tas opp fra køen",
+      "waitlist_offer_sent": "en plass tilbys fra ventelisten",
+      "waitlist_admitted": "noen tas opp fra ventelisten",
       "payment_received": "en betaling kommer inn",
       "invoice_overdue": "en faktura forfaller",
       "expense_claim_submitted": "et utlegg sendes inn",
@@ -8472,14 +8474,14 @@
     "unread": "Ulest",
     "handled": "Behandlet",
     "forwarded": "Sendt videre",
-    "openDraft": "Åpne oppslaget",
+    "openDraft": "Åpne kunngjøringen",
     "newTab": "(åpnes i en ny fane)",
     "markRead": "Merk som lest",
     "markHandled": "Merk som behandlet",
     "forwardTo": "Til",
     "wholeClub": "Hele klubben",
-    "forwardHelp": "Blir et utkast til oppslag med tittel, sammendrag og lenke til kilden. Du ser over det før det sendes.",
-    "forwardedConfirm": "Utkastet til oppslag er laget. Se over det og send det på nettet.",
+    "forwardHelp": "Blir et utkast til kunngjøring med tittel, sammendrag og lenke til kilden. Du ser over det før det sendes.",
+    "forwardedConfirm": "Utkastet til kunngjøring er laget. Se over det og send det på nettet.",
     "openLink": "Åpne nyheten",
     "showMore": "Vis flere",
     "unreadCount": "{count, plural, one {# ulest} other {# uleste}}",
@@ -9303,7 +9305,7 @@
       "sport": "Idrett",
       "music": "Musikk",
       "scouting": "Speiding",
-      "association": "Foreningsarbeid"
+      "association": "Klubbarbeid"
     },
     "names": {
       "general": "Generell",
@@ -9399,7 +9401,7 @@
       "score": "Mål og poeng føres under kampen, og de som følger den, ser stillingen.",
       "notes": "Hver trener skriver eller leser inn egne notater under kampen.",
       "repertoire": "Verk med notene sine, og rekkefølgen på hver konsert.",
-      "badges": "Foreningens egne merker, og hvem som har hvilke.",
+      "badges": "Klubbens egne merker, og hvem som har hvilke.",
       "rules": "Korte regler for spilleformen, også uten nett.",
       "training_plans": "Lederne velger øvelser og økter fra treningsbanken til hver aktivitet."
     },
@@ -9540,7 +9542,7 @@
       "formsHint": "Trykk på det dere spiller. Velger dere flere, foreslås den første ved kamp.",
       "formsAbove": "Nå gjelder det {group} har valgt: {forms}. Velger dere noe her, gjelder det i stedet.",
       "formsOnly": "Det finnes én spilleform, {form}, så dere trenger ikke velge.",
-      "formsOwn": "Foreningens egne",
+      "formsOwn": "Klubbens egne",
       "formsReplaced": "Bytter dere idrett, forsvinner lagets spilleformer: {forms}. Kamper som allerede finnes, endres ikke.",
       "has": "Dette har gruppen nå",
       "hasKinds": "Typer aktiviteter",
@@ -9549,7 +9551,7 @@
       "offer": "Velg hva gruppen gjør",
       "offerHint": "så følger riktige ord, regler og øvelser med.",
       "inheritFrom": "Samme som {group}: {name}",
-      "inheritClub": "Samme som gruppen over, ellers foreningens: {name}",
+      "inheritClub": "Samme som gruppen over, ellers klubbens: {name}",
       "kindGives": "Typen gruppe gir riktige ord og menyer av seg selv. Velg bare noe her hvis den skal ha noe annet.",
       "selectOther": "Annet",
       "new": "Hva gjør gruppen?"
@@ -9597,7 +9599,7 @@
     "notReady": "kontrolleres",
     "upload": "Last opp noter",
     "uploaded": "Notene er lastet opp. De kan åpnes når de er viruskontrollert.",
-    "copyright": "Noter er vernet av opphavsretten. Last bare opp det foreningen har rett til å dele med gruppen.",
+    "copyright": "Noter er vernet av opphavsretten. Last bare opp det klubben har rett til å dele med gruppen.",
     "folder": "Mappe",
     "archive": "Ta ut av repertoaret",
     "archiveHint": "Konserter der det er framført, beholder det.",
@@ -9623,7 +9625,7 @@
     "title": "Merker",
     "clubIntro": "Merkene som lederne deler ut til medlemmene sine. Bare medlemmet, foresatte og gruppens ledere ser hvem som har hvilke.",
     "none": "Ingen merker ennå.",
-    "noneInClub": "Foreningen har ingen merker ennå. En foreningsadministrator legger dem til.",
+    "noneInClub": "Klubben har ingen merker ennå. En klubbadministrator legger dem til.",
     "new": "Nytt merke",
     "name": "Navn",
     "description": "Hva som kreves",
@@ -9650,8 +9652,8 @@
     "off": "Merker er slått av for denne gruppen. Det som er delt ut, blir værende.",
     "hidden": "{count, plural, one {# medlem vises ikke for deg} other {# medlemmer vises ikke for deg}}",
     "needsNetwork": "Du trenger nett for å dele ut merker.",
-    "all": "Alle foreningens merker",
-    "manageOnWeb": "Legg til og endre foreningens merker på nettet.",
+    "all": "Alle klubbens merker",
+    "manageOnWeb": "Legg til og endre klubbens merker på nettet.",
     "everyoneIn": "Alle i {name}"
   },
   "editor": {
@@ -10576,10 +10578,10 @@
   },
   "facilities": {
     "title": "Lokaler",
-    "intro": "Her ser du når foreningens lokaler er booket, og kan be om en tid.",
-    "none": "Foreningen har ingen lokaler å booke.",
+    "intro": "Her ser du når klubbens lokaler er booket, og kan be om en tid.",
+    "none": "Klubben har ingen lokaler å booke.",
     "noneManage": "Gjør et sted bookbart under Steder.",
-    "off": "Lokalbooking er ikke inkludert for foreningen.",
+    "off": "Lokalbooking er ikke inkludert for klubben.",
     "toLocations": "Til Steder",
     "place": "Sted",
     "places": "Steder",
@@ -10631,7 +10633,7 @@
     "suggestions": "Nærmeste ledige tider",
     "suggestion": "{space} {start}–{end}",
     "purpose": "Hva skal dere gjøre?",
-    "purposeHint": "Alle i foreningen ser hva tiden er til.",
+    "purposeHint": "Alle i klubben ser hva tiden er til.",
     "purposeHintOwn": "Bare de som styrer med bookinger eller kontingenter, ser hva tiden er til. Andre ser «Utleid».",
     "note": "Melding (valgfritt)",
     "noteHint": "Leses bare av deg, de som svarer og de som styrer gruppen.",
@@ -10725,7 +10727,7 @@
       "minHoursBefore": "Senest så mange timer før start",
       "bufferMinutes": "Minutter mellom en utleie og neste booking",
       "freeCancelDays": "Gratis avbestilling til så mange dager før",
-      "direct": "Foreningens grupper booker direkte når flaten er ledig",
+      "direct": "Klubbens grupper booker direkte når flaten er ledig",
       "directDays": "På disse dagene",
       "membersMayRent": "Voksne medlemmer kan be om å leie for egen del",
       "save": "Lagre",
@@ -10747,7 +10749,7 @@
       "count": "{count, plural, =0 {Fant ingen svar} one {# svar} other {# svar}}",
       "none": "Prøv et annet ord, eller les i en av guidene under.",
       "askClub": "Du kan også spørre klubben din. Kontaktene står på klubbens side:",
-      "askAnyone": "Du kan også spørre en som er ansvarlig i klubben din.",
+      "askAnyone": "Du kan også spørre en administrator i klubben din.",
       "failed": "Søket virker ikke akkurat nå. Alle svar finnes i guidene under."
     },
     "forYou": "For deg",
@@ -10796,7 +10798,7 @@
         "text": "Meldinger, politiattester og beskyttede personer."
       },
       "administrator": {
-        "title": "For deg som er klubbansvarlig",
+        "title": "For deg som er klubbadministrator",
         "text": "Roller, innstillinger og hvem som får gjøre hva."
       },
       "start": {
@@ -10883,14 +10885,14 @@
       "report": "Si hva som er feil. De som driver {product}, leser det og bestemmer. Klubben får ikke vite hvem du er."
     },
     "payouts": {
-      "club": "Her betaler klubben ut attesterte utlegg, flere om gangen.",
-      "new": "Velg hvilke attesterte utlegg som skal betales ut nå, og hvordan. Dine egne må noen andre betale.",
+      "club": "Her betaler klubben ut godkjente utlegg, flere om gangen.",
+      "new": "Velg hvilke godkjente utlegg som skal betales ut nå, og hvordan. Dine egne må noen andre betale.",
       "batch": "Betal i banken først, og marker deretter utbetalingen som betalt. Prøv en liten fil første gang."
     },
     "expenses": {
       "account": "Klubben betaler utleggene dine til kontoen. Bare de som betaler ut, ser hele nummeret, og hver gang logges.",
-      "claim": "Send inn det du har kjøpt eller kjørt for klubben. Noen andre attesterer det før pengene betales ut.",
-      "attest": "Kontroller utlegg og kvitteringer, og attester eller avslå. Dine egne må noen andre ta."
+      "claim": "Send inn det du har kjøpt eller kjørt for klubben. Noen andre godkjenner det før pengene betales ut.",
+      "attest": "Kontroller utlegg og kvitteringer, og godkjenn eller avslå. Dine egne må noen andre ta."
     },
     "fees": {
       "credits": "Når noen betaler for mye, spares pengene her og trekkes fra på neste faktura.",
@@ -10908,7 +10910,7 @@
     },
     "club": {
       "look": "Velg farger, symbol og logo. Alle medlemmer ser dem på klubbens sider og i appen.",
-      "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig.",
+      "setup": "Åtte korte steg for en ny klubb. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig.",
       "support": "Skriv når noe ikke fungerer eller er vanskelig å forstå. Support ser ikke klubben deres med mindre dere gir tilgang, og den kan dere ta tilbake når som helst."
     },
     "accounting": {
@@ -10929,7 +10931,7 @@
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
       "testUsers": "Bare voksne som tester for dere. Ikke gi rettigheten til andre enn dem dere har snakket med.",
       "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres.",
-      "messages": "Skriv til dem som er ansvarlige i klubbene. Du ser hvor mange som har lest, aldri hvem.",
+      "messages": "Skriv til klubbenes administratorer. Du ser hvor mange som har lest, aldri hvem.",
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender.",
       "support": "Klubbenes spørsmål. Du ser ingenting om en klubb før den har gitt deg tilgang, og alt du åpner, vises i loggen dens.",
       "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer."
@@ -10950,13 +10952,13 @@
       "months": "Fordelt på måneder. Endrer du beløpet, beholder månedene andelene sine."
     },
     "title": "Budsjett",
-    "intro": "Foreningens budsjett for året og hvordan det går. Lagene fyller ut linjene sine i et utkast, og når møtet har vedtatt budsjettet, følger dere resultatet her.",
-    "unavailable": "Budsjett er ikke med i foreningens abonnement.",
+    "intro": "Klubbens budsjett for året og hvordan det går. Lagene fyller ut linjene sine i et utkast, og når møtet har vedtatt budsjettet, følger dere resultatet her.",
+    "unavailable": "Budsjett er ikke med i klubbens abonnement.",
     "tabs": {
       "overview": "Budsjetter",
       "categories": "Kategorier"
     },
-    "empty": "Foreningen har ikke noe budsjett ennå.",
+    "empty": "Klubben har ikke noe budsjett ennå.",
     "more": "Vis eldre",
     "saved": "Lagret.",
     "deleted": "Utkastet er slettet.",
@@ -10990,10 +10992,10 @@
     "amount": "Beløp",
     "amountsIn": "Beløp i {currency}, uten øre.",
     "percent": "{percent} %",
-    "clubItself": "Foreningen selv",
-    "wholeClub": "Hele foreningen",
+    "clubItself": "Klubben selv",
+    "wholeClub": "Hele klubben",
     "wholeClubHelp": "Slik ser budsjettet ut når alle grupper er summert. Møtets underlag viser de samme tallene.",
-    "units": "Foreningen og gruppene",
+    "units": "Klubben og gruppene",
     "unitsHelp": "Åpne en gruppe for å fylle ut eller se over linjene. En seksjons sum har med gruppene under den.",
     "unitsRead": "Åpne en gruppe for å se linjene. En seksjons sum har med gruppene under den.",
     "noLines": "Ingen beløp ennå",
@@ -11041,7 +11043,7 @@
     },
     "groupTitle": "Budsjett for {group}",
     "drafts": "Fyll ut lagets linjer",
-    "draftsHelp": "Foreningens neste budsjett er et utkast. Skriv hva laget regner med å få inn og betale, så regnes det med i foreningens budsjett.",
+    "draftsHelp": "Klubbens neste budsjett er et utkast. Skriv hva laget regner med å få inn og betale, så regnes det med i klubbens budsjett.",
     "noneAdopted": "Det finnes ikke noe vedtatt budsjett å følge ennå.",
     "create": {
       "title": "Nytt budsjett",
@@ -11124,7 +11126,7 @@
     "categories": {
       "title": "Budsjettkategorier",
       "intro": "Kategoriene brukes når budsjettet ikke lages på regnskapets kontoer. Velg hva hver kategori summerer; den samme tingen kan bare være med i én kategori.",
-      "empty": "Kategoriene kommer med foreningens første budsjett.",
+      "empty": "Kategoriene kommer med klubbens første budsjett.",
       "sources": "Summerer",
       "noSource": "Summerer ikke noe selv",
       "accounts": "Kontoer i regnskapet (skill med komma)",
@@ -11142,15 +11144,15 @@
     },
     "anyGroup": {
       "drafts": "Fyll ut gruppens linjer",
-      "draftsHelp": "Foreningens neste budsjett er et utkast. Skriv hva gruppen regner med å få inn og betale, så regnes det med i foreningens budsjett.",
+      "draftsHelp": "Klubbens neste budsjett er et utkast. Skriv hva gruppen regner med å få inn og betale, så regnes det med i klubbens budsjett.",
       "lines": "Gruppens linjer"
     }
   },
   "payouts": {
     "title": "Utbetalinger",
-    "intro": "Attesterte utlegg betales ut samlet: en betalingsfil til banken, eller en liste å betale etter i nettbanken.",
+    "intro": "Godkjente utlegg betales ut samlet: en betalingsfil til banken, eller en liste å betale etter i nettbanken.",
     "new": "Ny utbetaling",
-    "approvedClaims": "Vis attesterte utlegg",
+    "approvedClaims": "Vis godkjente utlegg",
     "empty": "Ingen utbetalinger ennå.",
     "payments": "{count, plural, one {# betaling} other {# betalinger}}",
     "payOn": "betales {date}",
@@ -11175,22 +11177,22 @@
       "no_account": "Har ikke oppgitt noen konto. Be personen fylle den inn under Mine utlegg.",
       "no_phone": "Mangler mobilnummer for Swish.",
       "no_personal_id": "Mangler personnummer, som Swish krever.",
-      "account_changed": "Kontoen er endret etter at utlegget ble attestert. Spør personen, gjerne på telefon, om endringen stemmer.",
+      "account_changed": "Kontoen er endret etter at utlegget ble godkjent. Spør personen, gjerne på telefon, om endringen stemmer.",
       "taxable": "Kjøregodtgjørelsen er høyere enn den skattefrie. Forskjellen er skattepliktig og må innberettes av klubben."
     },
     "back": "Tilbake til Utbetalinger",
-    "newIntro": "Utlegg som er attestert og ikke utbetalt. Alle utlegg for samme person blir én betaling. Fjern haken for det som skal vente.",
+    "newIntro": "Utlegg som er godkjent og ikke utbetalt. Alle utlegg for samme person blir én betaling. Fjern haken for det som skal vente.",
     "method": "Slik betales det",
     "payOnLabel": "Dag banken skal betale",
     "group": "Gruppe",
     "kind": "Type",
     "all": "Alle",
-    "decidedBefore": "Attestert før",
+    "decidedBefore": "Godkjent før",
     "show": "Vis",
     "ownClaims": "{count, plural, one {Ett av utleggene er ditt eget} other {# av utleggene er dine egne}} og er ikke med her. Ingen betaler ut sine egne utlegg: noen andre må gjøre det.",
     "nothing": "Det finnes ingen utlegg å betale ut.",
     "previewTotal": "{count, plural, one {# betaling} other {# betalinger}}, totalt {total}",
-    "approvedOn": "attestert {date}",
+    "approvedOn": "godkjent {date}",
     "moreThanFits": "Det finnes flere utlegg enn én utbetaling rommer. Lag en til etter denne.",
     "tryFirst": "Prøv først med en liten fil, for eksempel ett enkelt lite utlegg, og se at banken din tar imot den. Filen følger bankenes format (pain.001), men vi har ikke kunnet prøve den mot hver bank.",
     "create": "Opprett utbetalingen",
@@ -11361,7 +11363,9 @@
     "help": "Hjelp",
     "loading": "Henter …",
     "failed": "Søket kunne ikke hentes. Trykk Enter for å søke på en egen side.",
-    "none": "Ingenting ble funnet. Prøv et annet ord.",
+    "none": "Ingenting ble funnet. Prøv et annet ord, eller gå videre her:",
+    "noneAsk": "Finner du det likevel ikke, kan den som styrer klubben din hjelpe deg. Du ser bare det du selv kan gjøre.",
+    "openHelp": "Les i hjelpen",
     "count": "{count, plural, =0 {Ingen treff} one {# treff} other {# treff}}",
     "mine": "For deg",
     "chooseGroup": "Velg gruppe",
@@ -11372,7 +11376,7 @@
     "items": {
       "home": {
         "title": "Min timeplan og startsiden",
-        "words": "hjem kalender uke treninger kamper kommer svare innkalling"
+        "words": "hjem kalender uke treninger kamper kommer svare innkalling når neste fravær syk forfall melde oppmøte"
       },
       "myAccount": {
         "title": "Min side: alt om meg",
@@ -11380,7 +11384,7 @@
       },
       "myProfile": {
         "title": "Endre opplysningene mine",
-        "words": "profil navn bytte telefon mobilnummer adresse kontaktopplysninger flytte"
+        "words": "profil navn bytte telefon mobilnummer adresse kontaktopplysninger flytte endre telefonnummer"
       },
       "myName": {
         "title": "Endre navn",
@@ -11396,7 +11400,7 @@
       },
       "myLanguage": {
         "title": "Bytte språk og tidssone",
-        "words": "svensk engelsk norsk innstillinger mørkt lyst tema"
+        "words": "svensk engelsk norsk innstillinger mørkt lyst tema mørk modus"
       },
       "myInbox": {
         "title": "Lese varslene mine",
@@ -11408,7 +11412,7 @@
       },
       "myCalendar": {
         "title": "Abonnere på kalenderen min",
-        "words": "ical ics google outlook apple telefon synke lenke"
+        "words": "ical ics google outlook apple telefon synke lenke dele"
       },
       "myPrivacy": {
         "title": "Personvern: opplysninger og samtykker",
@@ -11423,8 +11427,8 @@
         "words": "fjerne avslutte gdpr"
       },
       "myProtection": {
-        "title": "Skjermede opplysninger og hvem som har sett profilen min",
-        "words": "skjermet identitet hemmelig skjule"
+        "title": "Beskyttet identitet og hvem som har sett profilen min",
+        "words": "skjermet identitet hemmelig skjule beskyttede personopplysninger"
       },
       "mySessions": {
         "title": "Se hvor jeg er logget inn",
@@ -11432,7 +11436,11 @@
       },
       "mySecondFactor": {
         "title": "Tryggere innlogging i to trinn",
-        "words": "tofaktor mfa kode passord passkey authenticator"
+        "words": "tofaktor mfa kode passord passkey authenticator tofaktorautentisering totrinnsinnlogging totrinnsbekreftelse andre faktor engangskode mobilen"
+      },
+      "myPassword": {
+        "title": "Bytte passord",
+        "words": "glemt nytt velge endre tilbakestille innlogging"
       },
       "myRoles": {
         "title": "Rollene mine og hva jeg kan gjøre",
@@ -11451,8 +11459,8 @@
         "words": "kanalene mine melding skrive snakke chat kanal"
       },
       "myAnnouncements": {
-        "title": "Lese oppslagstavla",
-        "words": "oppslag nyheter informasjon"
+        "title": "Lese oppslagstavlen",
+        "words": "oppslag nyheter informasjon kunngjøring kunngjøringer"
       },
       "myTasks": {
         "title": "Oppgavene og vaktene mine",
@@ -11500,15 +11508,19 @@
       },
       "myLeave": {
         "title": "Melde meg ut av klubben",
-        "words": "slutte avslutte medlemskap si opp"
+        "words": "slutte avslutte medlemskap si opp forlate forlat klubb foreningen utmelding"
       },
       "about": {
         "title": "Om {product}",
         "words": "versjon lisens lisenser kildekode manifest hvem drifter"
       },
+      "help": {
+        "title": "Lese i hjelpen",
+        "words": "support spørsmål problem hvordan fungerer veiledning"
+      },
       "findClub": {
         "title": "Finne en klubb å bli med i",
-        "words": "søke bli medlem melde inn"
+        "words": "søke bli medlem melde inn forening"
       },
       "joinCode": {
         "title": "Bli med med en invitasjonskode",
@@ -11520,7 +11532,7 @@
       },
       "clubHome": {
         "title": "Klubbens startside og kontaktopplysninger",
-        "words": "om kontakt telefon adresse styre"
+        "words": "om kontakt telefon adresse styre forening ledelse ansvarlige hvem bestemmer administrator"
       },
       "clubGroups": {
         "title": "Se klubbens grupper og lag",
@@ -11571,11 +11583,11 @@
         "words": "cup leir konkurranse årsmøte fest nytt"
       },
       "clubAnnouncements": {
-        "title": "Klubbens oppslag og utkast",
+        "title": "Klubbens kunngjøringer og utkast",
         "words": "utsendelse nyhetsbrev sendt arkiv"
       },
       "clubAnnouncementNew": {
-        "title": "Skrive et oppslag til hele klubben",
+        "title": "Skrive en kunngjøring til hele klubben",
         "words": "sende informasjon e-post nyhet melding alle medlemmer"
       },
       "clubChannelNew": {
@@ -11628,7 +11640,7 @@
       },
       "clubRoleMatrix": {
         "title": "Gi noen en rolle i klubben",
-        "words": "tillatelse rollematrise styre kasserer sekretær leder tildele rettigheter"
+        "words": "tillatelse rollematrise styre kasserer sekretær leder tildele rettigheter trener"
       },
       "clubRoles": {
         "title": "Roller og hva de kan gjøre",
@@ -11640,11 +11652,11 @@
       },
       "administrators": {
         "title": "Klubbens administratorer",
-        "words": "admin ansvarlig minst to"
+        "words": "admin ansvarlig minst to klubbansvarlig klubbansvarlige"
       },
       "clubManagers": {
-        "title": "Legge til eller bytte klubbansvarlig",
-        "words": "overlate admin administrator"
+        "title": "Legge til eller bytte klubbadministrator",
+        "words": "overlate admin administrator klubbansvarlig"
       },
       "administration": {
         "title": "Administrasjon: alt på ett sted",
@@ -11791,8 +11803,8 @@
         "words": "betaling refundere vipps kort"
       },
       "clubExpenses": {
-        "title": "Attestere utlegg og reiseregninger",
-        "words": "godkjenne kvittering kjøregodtgjørelse"
+        "title": "Godkjenne utlegg og reiseregninger",
+        "words": "godkjenne kvittering kjøregodtgjørelse attestere attest"
       },
       "clubPayouts": {
         "title": "Utbetalinger",
@@ -11827,8 +11839,8 @@
         "words": "historikk endringslogg angre tidligere"
       },
       "clubProtected": {
-        "title": "Medlemmer med skjermede opplysninger",
-        "words": "skjermet identitet"
+        "title": "Medlemmer med beskyttet identitet",
+        "words": "skjermet identitet beskyttede personopplysninger"
       },
       "clubProfileViews": {
         "title": "Se hvem som har åpnet medlemmers profiler",
@@ -11844,7 +11856,7 @@
       },
       "groupHome": {
         "title": "Åpne en gruppe eller et lag",
-        "words": "gå til laget side"
+        "words": "gå til laget side trener treneren leder lederen kontakte skrive spørre"
       },
       "groupActivityNew": {
         "title": "Legge inn en ny trening eller kamp",
@@ -11896,10 +11908,10 @@
       },
       "groupWaitlist": {
         "title": "En gruppes venteliste",
-        "words": "kø tilby plass"
+        "words": "kø tilby plass ventelister"
       },
       "groupAnnouncements": {
-        "title": "Skrive et oppslag til en gruppe",
+        "title": "Skrive en kunngjøring til en gruppe",
         "words": "sende informasjon laget e-post foreldre melding"
       },
       "groupChannelNew": {
@@ -12120,9 +12132,9 @@
     "testServerImport": "Dette er en testserver: den sender e-post bare til noen få adresser. De andre invitasjonene lages, men kommer ikke frem."
   },
   "clubSetup": {
-    "title": "Kom i gang med foreningen",
-    "intro": "Åtte korte steg gjennom det en ny forening pleier å bestemme. Alle kan hoppes over, og det dere velger kan endres senere. Bare landet og nettadressen ligger fast.",
-    "shared": "Guiden er felles: alle som får endre foreningens innstillinger, ser hvor langt dere har kommet og kan fortsette.",
+    "title": "Kom i gang med klubben",
+    "intro": "Åtte korte steg gjennom det en ny klubb pleier å bestemme. Alle kan hoppes over, og det dere velger kan endres senere. Bare landet og nettadressen ligger fast.",
+    "shared": "Guiden er felles: alle som får endre klubbens innstillinger, ser hvor langt dere har kommet og kan fortsette.",
     "progress": "{done} av {total} steg ferdige",
     "step": "Steg {step} av {total}",
     "start": "Begynn",
@@ -12132,7 +12144,7 @@
     "skip": "Hopp over",
     "all": "Alle steg",
     "done": "Ferdig",
-    "banner": "Gå gjennom det viktigste for en ny forening, steg for steg.",
+    "banner": "Gå gjennom det viktigste for en ny klubb, steg for steg.",
     "dismiss": "Ikke vis guiden mer",
     "dismissHint": "Guiden finnes fortsatt under Administrasjon.",
     "closed": "Guiden er avsluttet. Dere kan åpne den igjen når dere vil, under Administrasjon.",
@@ -12143,14 +12155,14 @@
       "language": {
         "title": "Land og språk",
         "short": "Språket i invitasjoner og utsendelser",
-        "intro": "Foreningens språk brukes i invitasjoner, på den offentlige siden og for den som ikke har valgt noe selv. Alle kan likevel lese på sitt eget språk.",
-        "country": "Landet er {country}. Det styrer blant annet aldersgrenser, kontoplan og maler, og kan ikke endres etterpå. Ble det feil land, må foreningen opprettes på nytt.",
+        "intro": "Klubbens språk brukes i invitasjoner, på den offentlige siden og for den som ikke har valgt noe selv. Alle kan likevel lese på sitt eget språk.",
+        "country": "Landet er {country}. Det styrer blant annet aldersgrenser, kontoplan og maler, og kan ikke endres etterpå. Ble det feil land, må klubben opprettes på nytt.",
         "timeZone": "Tidssonen er {timeZone}. Den endrer dere sammen med adresse og telefon under Innstillinger."
       },
       "activity": {
         "title": "Virksomhet",
         "short": "Hvilken idrett, eller noe annet",
-        "intro": "Velg det de fleste i foreningen driver med. Det styrer ordene, slagene av aktiviteter og hvilke verktøy gruppene får. Er det en idrett, velger dere den her.",
+        "intro": "Velg det de fleste i klubben driver med. Det styrer ordene, slagene av aktiviteter og hvilke verktøy gruppene får. Er det en idrett, velger dere den her.",
         "several": "Har dere flere idretter eller noe annet ved siden av? Lag en seksjon for hver i et senere steg, og gi den en egen profil.",
         "more": "Se hva profilene inneholder, eller lag en egen"
       },
@@ -12169,28 +12181,28 @@
         "kind": "Hva det er",
         "add": "Legg til",
         "none": "Ingen grupper ennå.",
-        "existing": "Foreningens grupper"
+        "existing": "Klubbens grupper"
       },
       "organisation": {
         "title": "Styringsdokumenter og roller",
         "short": "Vedtekter, protokoller, styret og hvem som gjør hva",
         "documents": "Vedtekter, retningslinjer og protokoller",
-        "documentsIntro": "Her samler dere det som styrer foreningen. Når et dokument er vedtatt, ser alle medlemmer det, med dato og tidligere versjoner. Utkast ser bare de som tar seg av dokumentene.",
+        "documentsIntro": "Her samler dere det som styrer klubben. Når et dokument er vedtatt, ser alle medlemmer det, med dato og tidligere versjoner. Utkast ser bare de som tar seg av dokumentene.",
         "create": "Lag en plass for:",
         "boardMinutes": "Styrets protokoller havner hos gruppen {group}, så bare den leser dem.",
         "boardFirst": "Skal bare styret lese protokollene sine? Legg til styret som gruppe i steget før, så kan dere lage en plass til dem her.",
         "open": "Åpne styringsdokumentene",
         "upload": "Last opp filer, for eksempel en pdf",
         "roles": "Hvem som gjør hva",
-        "rolesIntro": "En rolle sier hva noen får gjøre, for eksempel kasserer eller sekretær. Gi rollene til dem som har oppgavene, når de er med i foreningen. Dere kan endre rollene og lage egne.",
+        "rolesIntro": "En rolle sier hva noen får gjøre, for eksempel kasserer eller sekretær. Gi rollene til dem som har oppgavene, når de er med i klubben. Dere kan endre rollene og lage egne.",
         "rolesLink": "Se rollene og hva de får gjøre",
         "giveRoles": "Gi noen en rolle",
         "contact": "Hvem som svarer om personopplysninger",
-        "contactIntro": "Velg gjerne en personvernkontakt: noen som svarer når et medlem spør om opplysningene sine. Inntil dere har valgt noen, får de klubbansvarlige spørsmålene."
+        "contactIntro": "Velg gjerne en personvernkontakt: noen som svarer når et medlem spør om opplysningene sine. Inntil dere har valgt noen, får klubbadministratorene spørsmålene."
       },
       "tools": {
         "title": "Verktøy",
-        "short": "Hva foreningen vil bruke",
+        "short": "Hva klubben vil bruke",
         "intro": "Slå på det dere trenger nå. Resten finnes fortsatt, og ingenting forsvinner når dere slår av noe.",
         "more": "Mer å bruke når dere vil",
         "publicSite": "En egen side for alle, med nyheter og lag",
@@ -12203,7 +12215,7 @@
       "invite": {
         "title": "Inviter flere",
         "short": "Administratorer, ledere og medlemmer",
-        "intro": "Begynn med dem som skal drive foreningen sammen med deg. Det trengs minst to administratorer før foreningen kan ta imot medlemmer.",
+        "intro": "Begynn med dem som skal drive klubben sammen med deg. Det trengs minst to administratorer før klubben kan ta imot medlemmer.",
         "byInvitation": "Inviter med e-post, lenke eller kode",
         "byInvitationHint": "Hver lager sin egen innlogging og får rollen og gruppene du velger.",
         "import": "Hent medlemmer fra en fil",
@@ -12217,7 +12229,7 @@
         "intro": "Dette er greit å vite når dere setter i gang.",
         "question": "Spørsmålstegnet ved siden av en overskrift forklarer akkurat den siden.",
         "help": "All hjelp, med søk og guider",
-        "settings": "Foreningens innstillinger: språk, adresse, telefon og hvordan gruppene drives",
+        "settings": "Klubbens innstillinger: språk, adresse, telefon og hvordan gruppene drives",
         "administration": "Administrasjon: medlemmer, roller, økonomi og alt annet på ett sted",
         "own": "Dine egne opplysninger, språket ditt og varslene dine ligger i menyen med navnet ditt."
       }
@@ -12278,7 +12290,7 @@
       "creation_requests": "{count, plural, one {# ny klubb} other {# nye klubber}} å godkjenne",
       "applet_reviews": "{count, plural, one {# automatisering} other {# automatiseringer}} å gå gjennom",
       "shared_content_reports": "{count, plural, one {# rapport} other {# rapporter}} om delt innhold",
-      "clubs_without_manager": "{count, plural, one {# klubb} other {# klubber}} uten klubbansvarlig",
+      "clubs_without_manager": "{count, plural, one {# klubb} other {# klubber}} uten klubbadministrator",
       "operator_invitations": "{count, plural, one {# klubb} other {# klubber}} med en ubesvart invitasjon fra driften",
       "jobs_failed": "{count, plural, one {# jobb} other {# jobber}} har mislyktes",
       "emails_failed": "{count, plural, one {# melding} other {# meldinger}} kom ikke fram den siste uken",
@@ -12299,7 +12311,7 @@
       "creation_requests": "nye klubber",
       "applet_reviews": "automatiseringer til gjennomgang",
       "shared_content_reports": "rapporter om delt innhold",
-      "clubs_without_manager": "klubbansvarlige",
+      "clubs_without_manager": "klubbadministratorer",
       "operator_invitations": "driftens invitasjoner",
       "jobs_failed": "jobber",
       "emails_failed": "meldinger",
@@ -12326,13 +12338,13 @@
       "search": "Søk på navn",
       "state": "Tilgang",
       "allStates": "Alle",
-      "noManager": "Uten klubbansvarlig",
+      "noManager": "Uten klubbadministrator",
       "invited": "Med en invitasjon fra driften",
       "show": "Vis",
       "empty": "Ingen klubb passer.",
       "club": "Klubb",
       "members": "Medlemmer",
-      "managers": "Klubbansvarlige",
+      "managers": "Klubbadministratorer",
       "storage": "Filer",
       "since": "Opprettet",
       "nightly": "Tallene telles én gang per natt."
@@ -12347,20 +12359,20 @@
         "grace": "Klubben har fått mer tid."
       },
       "manager": {
-        "title": "Inviter en klubbansvarlig",
-        "intro": "Når den siste klubbansvarlige er borte, kan styret be skriftlig om en ny. Kontroller at anmodningen virkelig kommer fra styret. Klubben ser i loggen sin at invitasjonen er sendt. Er det en ansvarlig igjen, får vedkommende vite det med en gang og har en uke på seg til å si nei.",
+        "title": "Inviter en klubbadministrator",
+        "intro": "Når den siste klubbadministratoren er borte, kan styret be skriftlig om en ny. Kontroller at anmodningen virkelig kommer fra styret. Klubben ser i loggen sin at invitasjonen er sendt. Er det en administrator igjen, får vedkommende vite det med en gang og har en uke på seg til å si nei.",
         "openOurs": "Invitert av en operatør {sent}. Gjelder til {until}.",
         "openClubs": "Invitert av klubben {sent}. Gjelder til {until}.",
         "opens": "Kan godtas fra og med {date}.",
-        "active": "Noen som er ansvarlig for klubben har vært aktiv siden invitasjonen ble sendt. Ta kontakt med styret igjen.",
-        "inactive": "Ingen som er ansvarlig for klubben har vært aktiv siden invitasjonen ble sendt.",
+        "active": "En administrator i klubben har vært aktiv siden invitasjonen ble sendt. Ta kontakt med styret igjen.",
+        "inactive": "Ingen administrator i klubben har vært aktiv siden invitasjonen ble sendt.",
         "resend": "Send på nytt",
         "email": "E-postadresse",
         "request": "Styrets anmodning: dato og hvordan den kom",
         "invite": "Inviter"
       },
       "grace": {
-        "title": "Tid til å få to klubbansvarlige",
+        "title": "Tid til å få to klubbadministratorer",
         "until": "Klubben har frist til {date}.",
         "extended": "Klubben har fått mer tid, til {date}. Det går bare én gang.",
         "extend": "Gi mer tid"
@@ -12554,7 +12566,7 @@
     },
     "capabilityHelp": {
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
-      "clubs": "Godkjenne nye klubber, stenge og åpne, invitere en klubbansvarlig, logge ut noen.",
+      "clubs": "Godkjenne nye klubber, stenge og åpne, invitere en klubbadministrator, logge ut noen.",
       "billing": "Abonnementer, fakturaer og betalinger.",
       "messages": "Skrive til klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",
@@ -12570,7 +12582,7 @@
     },
     "explanation": {
       "label": "Forklaring til klubben",
-      "help": "De som er ansvarlige i klubben, leser dette i klubbens logg. Ikke skriv navn."
+      "help": "Klubbens administratorer leser dette i klubbens logg. Ikke skriv navn."
     },
     "messages": {
       "title": "Meldinger til klubbene",
@@ -12584,7 +12596,7 @@
         "news": "Nyheter"
       },
       "kindHelp": {
-        "security": "Går til alle ansvarlige i klubbene, også den som har slått av varsler. De blir bedt om å bekrefte, og får en påminnelse etter 24 timer.",
+        "security": "Går til alle administratorer i klubbene, også den som har slått av varsler. De blir bedt om å bekrefte, og får en påminnelse etter 24 timer.",
         "operations": "Planlagte avbrudd og annet om driften. Følger innstillingene til hver enkelt.",
         "news": "Følger innstillingene til hver enkelt. Kan slås helt av."
       },
@@ -12597,7 +12609,7 @@
       "form": {
         "kind": "Hva det handler om",
         "audience": "Til",
-        "managers": "Klubbansvarlige",
+        "managers": "Klubbadministratorer",
         "members": "Alle medlemmer",
         "membersHelp": "Bare for nyheter, og bare om det angår medlemmene selv. Barnas foresatte får det også.",
         "clubs": "Klubber",
@@ -12651,18 +12663,18 @@
       },
       "unconfirmed": {
         "title": "Klubber å ringe",
-        "intro": "Ingen ansvarlig har bekreftet. Telefonnumrene står i den krypterte kontaktlisten, som bare åpnes med driftens egen nøkkel.",
+        "intro": "Ingen administrator har bekreftet. Telefonnumrene står i den krypterte kontaktlisten, som bare åpnes med driftens egen nøkkel.",
         "none": "Alle klubbene har bekreftet.",
         "club": "Klubb",
-        "managers": "Ansvarlige",
+        "managers": "Administratorer",
         "read": "Har lest",
         "reminded": "Påminnet",
         "notYet": "Ikke ennå"
       },
       "contacts": {
         "title": "Kontaktlisten når alt ligger nede",
-        "written": "Listen over klubbansvarlige ble sist skrevet {when}. Den er kryptert og kan bare åpnes med driftens egen nøkkel, aldri herfra.",
-        "never": "Listen over klubbansvarlige skrives ikke. Den krever at serveren har en kryptert reservekopi med driftens nøkkel. Uten den finnes ingen telefonnumre å ringe når alt ligger nede."
+        "written": "Listen over klubbadministratorer ble sist skrevet {when}. Den er kryptert og kan bare åpnes med driftens egen nøkkel, aldri herfra.",
+        "never": "Listen over klubbadministratorer skrives ikke. Den krever at serveren har en kryptert reservekopi med driftens nøkkel. Uten den finnes ingen telefonnumre å ringe når alt ligger nede."
       },
       "done": {
         "saved": "Utkastet er lagret.",
@@ -12886,7 +12898,7 @@
     "more": "Vis flere",
     "earlier": "Vis tidligere meldinger",
     "contacts": "Hvem som svarer",
-    "nobody": "Ingen er valgt. Inntil da får de klubbansvarlige spørsmålene.",
+    "nobody": "Ingen er valgt. Inntil da får klubbadministratorene spørsmålene.",
     "choose": "Gi noen rollen Personvernkontakt",
     "change": "Endre hvem som har rollen",
     "officer": "Personvernombud",
@@ -12896,7 +12908,7 @@
     "endOfficer": "Avslutt oppdraget som ombud",
     "conflict": "Er også {tasks}. Et personvernombud skal ikke vurdere sine egne beslutninger, så velg helst noen andre. Dere bestemmer selv.",
     "conflicts": {
-      "manager": "klubbansvarlig",
+      "manager": "klubbadministrator",
       "chair": "leder",
       "treasurer": "ansvarlig for økonomien"
     },
@@ -12939,8 +12951,8 @@
     "closeAnswered": "Spørsmålet er besvart. Skriver personen igjen, åpnes saken på nytt.",
     "closeWithdrawn": "Avslutt uten svar bare hvis spørsmålet ikke trengs lenger eller ikke er et ekte spørsmål.",
     "close": "Avslutt saken",
-    "toManagersWhat": "Gjelder spørsmålet personvernkontakten? Da skal de klubbansvarlige svare. Du ser det ikke lenger etterpå.",
-    "toManagers": "Overlat til de klubbansvarlige",
+    "toManagersWhat": "Gjelder spørsmålet personvernkontakten? Da skal klubbadministratorene svare. Du ser det ikke lenger etterpå.",
+    "toManagers": "Overlat til klubbadministratorene",
     "closedNote": "Saken er avsluttet. Den slettes 24 måneder etter at den ble avsluttet.",
     "ask": {
       "title": "Spør om opplysningene dine",
@@ -12958,10 +12970,10 @@
       "what": "Hva vil du?",
       "text": "Fortell mer",
       "textHint": "Skriv hva du lurer på eller hva som er feil. Ikke skriv fødselsnummer eller helseopplysninger.",
-      "aboutContact": "Spørsmålet gjelder den som er personvernkontakt i klubben. Da får de klubbansvarlige det i stedet.",
+      "aboutContact": "Spørsmålet gjelder den som er personvernkontakt i klubben. Da får klubbadministratorene det i stedet.",
       "send": "Send spørsmålet",
       "waits": "Personvernkontakten har spørsmålet. Du får svar senest {date}.",
-      "waitsManagers": "De klubbansvarlige har spørsmålet. Du får svar senest {date}.",
+      "waitsManagers": "Klubbadministratorene har spørsmålet. Du får svar senest {date}.",
       "opened": "Åpnet {date}.",
       "addMore": "Vil du legge til noe?",
       "reply": "Skriv igjen",

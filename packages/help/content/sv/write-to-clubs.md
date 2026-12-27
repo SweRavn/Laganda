@@ -11,7 +11,7 @@ updated: 2026-12-26
 
 Du behöver ”Utskick” för det här. Välj först vad det handlar om:
 
-- **Säkerhet** går till alla ansvariga i föreningarna, också den som har stängt av notiser. De ombeds bekräfta att de har läst.
+- **Säkerhet** går till alla administratörer i föreningarna, också den som har stängt av notiser. De ombeds bekräfta att de har läst.
 - **Drift** är till för planerade avbrott och liknande.
 - **Nyheter** kan var och en stänga av. Bara nyheter kan gå till alla medlemmar.
 
@@ -29,13 +29,13 @@ Ett meddelande till alla medlemmar ska handla om något som rör dem själva. Fi
 
 ## Vilka har bekräftat? {#confirmed}
 
-Öppna meddelandet. Där ser du hur många som har läst det och vilka föreningar som inte har bekräftat. Du ser aldrig namnen på de ansvariga. Det räcker att en ansvarig i varje förening bekräftar.
+Öppna meddelandet. Där ser du hur många som har läst det och vilka föreningar som inte har bekräftat. Du ser aldrig namnen på administratörerna. Det räcker att en administratör i varje förening bekräftar.
 
-Efter 24 timmar får de ansvariga i föreningar som inte har bekräftat en påminnelse. Föreningar som fortfarande saknas ringer du.
+Efter 24 timmar får administratörerna i föreningar som inte har bekräftat en påminnelse. Föreningar som fortfarande saknas ringer du.
 
 ## Telefonnumren {#contacts}
 
-Namn, e-post och telefon till de ansvariga skrivs varje natt till en krypterad lista utanför servern. Den går bara att öppna med driftens egen nyckel, på en dator med nyckeln. Därför finns numren också när allt ligger nere, men aldrig i konsolen.
+Namn, e-post och telefon till administratörerna skrivs varje natt till en krypterad lista utanför servern. Den går bara att öppna med driftens egen nyckel, på en dator med nyckeln. Därför finns numren också när allt ligger nere, men aldrig i konsolen.
 
 Den som har skyddad identitet står med utan uppgifter. Nå den personen genom någon annan i föreningen.
 

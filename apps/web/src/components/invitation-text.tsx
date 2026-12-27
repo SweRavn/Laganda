@@ -3,6 +3,7 @@
 // what accepting gives (P1.15 A4: the groups, each with its role, and the
 // club role), in the club's language with English below.
 import type { InvitationLookup } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 
 import { InClubLanguage } from "./in-club-language.tsx";
 import { roleName } from "./roles.ts";
@@ -25,10 +26,11 @@ export function InvitationText({ invitation }: { invitation: InvitationLookup })
             // An operator's invitation waits while the club has a manager (P3.26).
             <p data-testid={first ? "invitation-waits" : undefined}>
               {t("joinLanding.waits", {
-                date: new Intl.DateTimeFormat(locale, {
-                  dateStyle: "long",
+                date: formatDateTime(invitation.acceptableFrom, {
+                  locale,
+                  dateStyle: "medium",
                   timeZone: "UTC",
-                }).format(new Date(invitation.acceptableFrom)),
+                }),
               })}
             </p>
           ) : null}

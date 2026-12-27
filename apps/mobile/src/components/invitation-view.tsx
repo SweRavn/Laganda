@@ -89,7 +89,7 @@ export function InvitationView({ secret }: { secret: InvitationSecret }) {
         <Banner testID="invitation-waits">
           {t("joinLanding.waits", {
             date: format.dateTime(new Date(invitation.acceptableFrom), {
-              dateStyle: "long",
+              dateStyle: "medium",
               timeZone: "UTC",
             }),
           })}

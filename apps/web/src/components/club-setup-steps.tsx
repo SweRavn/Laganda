@@ -5,7 +5,7 @@
 // permission: whoever may not do something sees which permission it takes.
 import { enumKey } from "@laganda/i18n";
 import { type ClubDetail, type ClubSetupStep, type SeriesKind, UI_LOCALES } from "@laganda/shared";
-import { BrandMark } from "@laganda/ui";
+import { BrandMark, formatDateTime } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -153,7 +153,8 @@ async function YearStep({ club, permissions }: StepProps) {
     getClubSeasons(club.id),
     getEntitlements(club.id),
   ]);
-  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const day = (iso: string) =>
+    formatDateTime(iso, { locale, dateStyle: "medium", timeZone: "UTC" });
   // The year most clubs begin with: this one, from November the next.
   const now = new Date();
   const year = now.getUTCFullYear() + (now.getUTCMonth() >= 10 ? 1 : 0);
@@ -168,7 +169,7 @@ async function YearStep({ club, permissions }: StepProps) {
               <li key={s.id}>
                 {s.name}{" "}
                 <span className="text-sm text-muted">
-                  {day.format(new Date(s.startsOn))} – {day.format(new Date(s.endsOn))}
+                  {day(s.startsOn)} – {day(s.endsOn)}
                 </span>
               </li>
             ))}

@@ -211,6 +211,7 @@ export interface PersonGroupRow {
   personId: string;
   groupId: string;
   function: GroupFunction;
+  roleId?: string;
   ancestorIds: string[];
   /** The ancestors that are sections (P3.20). */
   leadingAncestorIds?: string[];
@@ -227,11 +228,12 @@ export async function loadGroupsOfPeople(
     person_id: string;
     group_id: string;
     function: GroupFunction;
+    role_id: string;
     ancestor_ids: string[];
     leading_ids: string[];
   }>(sql`
     WITH RECURSIVE m AS (
-      SELECT gm.person_id, gm.group_id, gm.function FROM public.group_memberships gm
+      SELECT gm.person_id, gm.group_id, gm.function, gm.role_id FROM public.group_memberships gm
       WHERE gm.club_id = ${clubId} AND gm.valid_to IS NULL AND gm.person_id = ANY (${uuidArray(personIds)})
     ), up AS (
       SELECT g.id AS start_id, g.parent_group_id AS next_id, NULL::uuid AS id, NULL::text AS kind
@@ -240,7 +242,7 @@ export async function loadGroupsOfPeople(
       UNION
       SELECT up.start_id, p.parent_group_id, p.id, p.kind FROM up JOIN public.groups p ON p.id = up.next_id
     )
-    SELECT m.person_id, m.group_id, m.function,
+    SELECT m.person_id, m.group_id, m.function, m.role_id,
       coalesce((SELECT array_agg(up.id) FROM up WHERE up.start_id = m.group_id AND up.id IS NOT NULL), '{}') AS ancestor_ids,
       coalesce((SELECT array_agg(up.id) FROM up
                 WHERE up.start_id = m.group_id AND up.kind = 'section'), '{}') AS leading_ids
@@ -249,6 +251,7 @@ export async function loadGroupsOfPeople(
     personId: r.person_id,
     groupId: r.group_id,
     function: r.function,
+    roleId: r.role_id,
     ancestorIds: r.ancestor_ids,
     leadingAncestorIds: r.leading_ids,
   }));

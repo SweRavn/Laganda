@@ -6,7 +6,7 @@
 // adopted, together. Whoever may not edit the agenda picks the decision
 // that is written there. Shown when the agenda has an item for the budget.
 import type { Agenda, Budget } from "@laganda/shared";
-import { formatDateTime } from "@laganda/ui";
+import { localDate } from "@laganda/shared";
 import { openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -59,15 +59,11 @@ export async function MeetingBudget({
   const { budget, version } = found;
   const settings = manage && version.status === "proposed" ? await getBudgetSettings(clubId) : null;
   const meeting = `${agenda.meeting.kind}:${agenda.meeting.id}`;
-  const held = formatDateTime(startsAt, {
-    locale: "sv-SE",
-    timeZone,
-    dateStyle: "short",
-  });
+  const held = localDate(new Date(startsAt), timeZone);
   // The decision already on the item, unless this meeting adopted another version with it.
   const taken = (page?.items ?? []).some((b) => b.versions.some((v) => v.adoptedOn === held));
   const written = taken ? undefined : item.decisions[0]?.text;
-  const today = formatDateTime(new Date(), { locale: "sv-SE", timeZone, dateStyle: "short" });
+  const today = localDate(new Date(), timeZone);
   const hidden = (
     <>
       <input type="hidden" name="clubId" value={clubId} />

@@ -21,7 +21,7 @@ En orange rad överst visar att du är på testservern. Tryck på ”Tillbaka”
 
 Det du inte har hunnit skicka ligger kvar i telefonen. Det skickas när du är tillbaka.
 
-Du får inga aviseringar från testservern i appen. Trycker du på en avisering från din riktiga förening går appen tillbaka och öppnar den där. Öppnar du en inbjudningslänk frågar appen först.
+Du får inga notiser från testservern i appen. Trycker du på en notis från din riktiga förening går appen tillbaka och öppnar den där. Öppnar du en inbjudningslänk frågar appen först.
 
 > Skriv inga riktiga uppgifter på testservern. Det gäller både dina egna och andras.
 

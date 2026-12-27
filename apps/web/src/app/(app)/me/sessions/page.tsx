@@ -55,6 +55,12 @@ export default async function SessionsPage() {
           </li>
         ))}
       </ul>
+      <section id="password" className="space-y-1" aria-labelledby="password-title">
+        <h2 id="password-title" className="text-lg font-semibold">
+          {t("sessions.passwordTitle")}
+        </h2>
+        <p>{t("sessions.password")}</p>
+      </section>
     </div>
   );
 }

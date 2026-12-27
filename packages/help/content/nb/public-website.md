@@ -14,7 +14,7 @@ Nettsiden kan leses av alle på internett, uten innlogging. Den er slått av til
 
 ## Slå på siden {#on}
 
-Du trenger tillatelsen «Administrere foreningens nettside».
+Du trenger tillatelsen «Administrere klubbens nettside».
 
 1. Åpne «Administrasjon» og deretter «Nettside».
 2. Velg utseende. Farger og logo er [klubbens egne](help:club-look). Skriv noen linjer under «Om klubben».

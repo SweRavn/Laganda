@@ -33,9 +33,9 @@ export interface FunctionHit {
 /** Said around what one wants to do; left out unless nothing else is written. */
 const FILLERS = new Set(
   (
-    "jag vill kan hur gör man en ett att och i på för till av om min mitt mina någon något " +
-    "how do can i want to a an the and of in on for my is someone something " +
-    "hvordan gjør jeg vil et å og er mi mitt mine noen noe"
+    "jag vill kan hur gör man en ett att och i på för till av om min mitt mina mig är någon något " +
+    "how do can i want to a an the and of in on for my is are someone something " +
+    "hvordan gjør jeg vil et å og er mi mitt mine meg seg noen noe"
   ).split(" "),
 );
 
@@ -82,7 +82,8 @@ export function wordScore(asked: string, word: string): number {
   if (word.startsWith(asked)) return 0.85;
   const [a, w] = [bare(asked), bare(word)];
   if (w === a) return 0.95;
-  if (w.startsWith(a)) return 0.8;
+  // Not "kø" for "konto": two letters say too little without their accents.
+  if (w.startsWith(a) && (a === asked || a.length > 2)) return 0.8;
   // Another ending: "träningen" for "träning", "medlemmar" for "medlem".
   if (w.length >= 4 && a.startsWith(w) && a.length - w.length <= 4) return 0.7;
   // One wrong letter in a long word, or another form of it: "bjuder" for "bjuda".

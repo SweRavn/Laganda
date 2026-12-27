@@ -192,7 +192,7 @@ export class MembershipsService {
     tx: Tx,
     clubId: string,
     personId: string,
-  ): Promise<{ id: string; groupId: string; function: GroupFunction }[]> {
+  ): Promise<{ id: string; groupId: string; function: GroupFunction; roleId: string | null }[]> {
     return repo.leaderFunctionsOfPerson(tx, clubId, personId);
   }
 
@@ -691,7 +691,7 @@ export class MembershipsService {
     items: {
       personId: string;
       functions: GroupFunction[];
-      memberships: { id: string; function: GroupFunction }[];
+      memberships: { id: string; function: GroupFunction; roleId: string }[];
       guest: boolean;
       fields: ProfileFieldValues | null;
     }[];

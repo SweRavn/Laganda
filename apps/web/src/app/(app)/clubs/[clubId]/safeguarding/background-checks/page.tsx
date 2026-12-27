@@ -6,7 +6,7 @@
 // confirmation of purpose); the requirements (the plugin's, the club's
 // stricter additions, duty types' categories). People through the presenter.
 import { enumKey } from "@laganda/i18n";
-import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { formatDateTime, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { Choices, LinkButton, quietButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -62,9 +62,7 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
     manages ? getBackgroundCheckRequirements(club.id) : null,
   ]);
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-      new Date(`${iso}T12:00:00Z`),
-    );
+    formatDateTime(`${iso}T12:00:00Z`, { locale, dateStyle: "medium", timeZone: "UTC" });
   const back = `/clubs/${club.id}/safeguarding/background-checks${status ? `?status=${status}` : ""}`;
   const types = requirements?.types ?? [];
   const byRecord = overview.items.flatMap((i) => i.records);

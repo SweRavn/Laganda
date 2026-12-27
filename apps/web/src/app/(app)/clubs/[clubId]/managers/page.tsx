@@ -2,7 +2,7 @@
 // The club's managers (P1.1, ADR 0018): remove or step down (never the last
 // one) and the open hand-over proposal. New managers and hand-overs start
 // from a member's profile.
-import { EmptyState, personLabel, PersonName } from "@laganda/ui";
+import { EmptyState, formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";
@@ -38,7 +38,8 @@ export default async function ManagersPage({ params, searchParams }: Props) {
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   const canManage = permissions.includes("club.roles.manage");
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = (iso: string) =>
+    formatDateTime(iso, { locale, timeZone: club.timeZone, dateStyle: "medium" });
   const outgoing = handovers.outgoing.filter((h) => h.club.id === club.id);
   const single = managers.items.length <= 1;
 
@@ -61,7 +62,7 @@ export default async function ManagersPage({ params, searchParams }: Props) {
                 protectedLabel={t("protected.tooltip")}
               />
               <span className="text-sm text-muted">
-                {t("managers.since", { date: date.format(new Date(m.since)) })}
+                {t("managers.since", { date: date(m.since) })}
               </span>
               {canManage && !single ? (
                 <ActionForm action="remove-manager" className="ml-auto">
@@ -88,7 +89,7 @@ export default async function ManagersPage({ params, searchParams }: Props) {
           <span>
             {t("managers.pendingHandover", {
               name: h.to ? personLabel(h.to) : t("protected.label"),
-              date: date.format(new Date(h.expiresAt)),
+              date: date(h.expiresAt),
             })}
           </span>
           <ActionForm action="respond-handover" className="ml-auto">
