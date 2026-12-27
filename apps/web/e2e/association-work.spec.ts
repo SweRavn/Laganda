@@ -4,6 +4,7 @@
 // the form for a new group asks, and a function turned on for boards.
 import { expect, test } from "@playwright/test";
 
+import { tap } from "./helpers.ts";
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 const BOARD = `/groups/${GROUPS.iknStyrelsen}`;
@@ -116,11 +117,11 @@ test("a club turns a function on for its committees, and off again", async ({ pa
     mfa: true,
   });
   const duties = page.getByTestId("shows-duties");
-  await duties.click();
+  await tap(page, "shows-duties");
   await expect(duties).toHaveAttribute("aria-pressed", "true");
   await page.goto(`/groups/${GROUPS.iknCupkommitten}/activities`);
   await expect(page.getByTestId("group-row-attendance")).toBeVisible();
   await page.goto(`/clubs/${CLUBS.ikn}/activity-profiles?shows=key%3Acommittee`);
-  await duties.click();
+  await tap(page, "shows-duties");
   await expect(duties).toHaveAttribute("aria-pressed", "false");
 });
