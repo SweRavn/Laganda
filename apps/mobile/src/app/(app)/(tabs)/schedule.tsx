@@ -6,11 +6,13 @@
 // marked, with the reason. Answers per person go through the offline outbox
 // (P1.5). Planning is on the web. Compact (P3.1): the kind goes on the
 // second line and the answer is a small control; a row with one person to
-// answer for answers with a swipe or a long-press.
+// answer for answers with a swipe or a long-press. At the top (P3.34): the
+// bell and help in the header, and how many activities wait for an answer.
 
 import { activityKindName } from "@laganda/i18n";
-import { personLabel } from "@laganda/shared";
-import { router, Stack } from "expo-router";
+import { awaitsAnswer, personLabel } from "@laganda/shared";
+import { useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
@@ -25,12 +27,12 @@ import {
 import { CarpoolQuickButton } from "../../../components/carpool.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { HelpLink } from "../../../components/help.tsx";
 import { OutboxBanner } from "../../../components/outbox-banner.tsx";
 import { ResponseButtons, useAnswer } from "../../../components/response-buttons.tsx";
 import { carsFor, RideChoices, useRideText } from "../../../components/ride-choices.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
-import { scheduleDays } from "../../../components/schedule-days.ts";
+import { scheduleDays, useWaitingForAnswer } from "../../../components/schedule-days.ts";
+import { ScheduleHeader, WaitingRow } from "../../../components/schedule-top.tsx";
 import { Text } from "../../../components/text.tsx";
 import {
   Banner,
@@ -45,6 +47,7 @@ import {
 } from "../../../components/ui.tsx";
 import { BUILD_VARIANT } from "../../../config.ts";
 import { usePrefetch } from "../../../state/prefetch.ts";
+import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
 
 /**
@@ -74,9 +77,23 @@ export default function ScheduleScreen() {
   const [person, setPerson] = useState<string | null>(null);
   useColdStartMarker(schedule.data === undefined ? undefined : schedule.dataUpdatedAt);
   const people = schedule.data?.people ?? [];
+  const { personId, viewingAs } = useSession();
+  const client = useQueryClient();
+  const waiting = useWaitingForAnswer(
+    schedule.data?.items ?? [],
+    `${personId} ${viewingAs ?? ""}`,
+    person,
+    Date.now(),
+  );
+  const { shown } = waiting;
   const days = useMemo(
-    () => scheduleDays(schedule.data?.items ?? [], person, Date.now()),
-    [schedule.data, person],
+    () =>
+      scheduleDays(
+        (schedule.data?.items ?? []).filter((e) => !shown || shown.has(e.activityId)),
+        person,
+        Date.now(),
+      ),
+    [schedule.data, person, shown],
   );
   const rideText = useRideText();
   const answer = useAnswer();
@@ -93,30 +110,20 @@ export default function ScheduleScreen() {
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f, P2.7g).
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
 
-  const header = (
-    <View style={{ flexDirection: "row", gap: theme.space(2) }}>
-      <LinkButton
-        label={t("events.title")}
-        onPress={() => router.push("/events")}
-        testID="open-events"
-      />
-      <LinkButton
-        label={t("mobile.settings")}
-        onPress={() => router.push("/settings")}
-        testID="open-settings"
-      />
-    </View>
-  );
-
   if (!schedule.data) {
     if (schedule.isError)
       return (
         <Screen testID="schedule-screen">
-          <Stack.Screen options={{ headerRight: () => header }} />
+          <ScheduleHeader />
           <ErrorView error={schedule.error} onRetry={() => void schedule.refetch()} />
         </Screen>
       );
-    return <Loading label={t("common.loading")} />;
+    return (
+      <>
+        <ScheduleHeader />
+        <Loading label={t("common.loading")} />
+      </>
+    );
   }
 
   const time = (entry: ScheduleEntry, value: string) =>
@@ -126,10 +133,14 @@ export default function ScheduleScreen() {
   return (
     <Screen
       refreshing={schedule.isRefetching}
-      onRefresh={() => void schedule.refetch()}
+      onRefresh={() => {
+        void schedule.refetch();
+        // The bell's number.
+        void client.invalidateQueries({ queryKey: ["me", personId, "notifications"] });
+      }}
       testID="schedule-screen"
     >
-      <Stack.Screen options={{ headerRight: () => header }} />
+      <ScheduleHeader />
       <DataAge updatedAt={schedule.dataUpdatedAt} />
       <OutboxBanner />
       {runningMatch ? (
@@ -163,7 +174,11 @@ export default function ScheduleScreen() {
                 testID={`schedule-person-${id ?? "everyone"}`}
                 style={{
                   minHeight: theme.touch,
+                  minWidth: theme.touch,
+                  // A long name in the largest text wraps in its chip.
+                  maxWidth: "100%",
                   justifyContent: "center",
+                  alignItems: "center",
                   borderWidth: 1,
                   borderColor: selected ? theme.colors.accent : theme.colors.border,
                   backgroundColor: selected ? theme.colors.accentSoft : "transparent",
@@ -180,8 +195,12 @@ export default function ScheduleScreen() {
         </View>
       ) : null}
 
+      <WaitingRow count={waiting.count} filtered={shown !== null} onPress={waiting.toggle} />
+
       {days.length === 0 ? (
-        <EmptyState title={t("schedule.empty")} />
+        shown ? null : (
+          <EmptyState title={t("schedule.empty")} />
+        )
       ) : (
         days.map((day) => (
           <Section
@@ -328,9 +347,7 @@ export default function ScheduleScreen() {
                       returnPlace={entry.place}
                     />
                   ) : null}
-                  {!cancelled &&
-                  entry.responseMode === "requested" &&
-                  (entry.responses ?? []).some((r) => r.canRespond && r.status === null) ? (
+                  {awaitsAnswer(entry, Date.now(), person) ? (
                     <RoleBadge tone="accent" label={t("responses.answerNeeded")} />
                   ) : null}
                 </Row>
@@ -339,8 +356,12 @@ export default function ScheduleScreen() {
           </Section>
         ))
       )}
-      {/* Not in the header, which is full. */}
-      <HelpLink page="answer-activity" />
+      {/* Also under "Mer"; the settings are there too (P3.34 part B). */}
+      <LinkButton
+        label={t("events.title")}
+        onPress={() => router.push("/events")}
+        testID="open-events"
+      />
     </Screen>
   );
 }

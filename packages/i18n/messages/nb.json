@@ -683,6 +683,11 @@
       "myFamily": "Min familie",
       "feesMoved": "Finnes nå under Mer.",
       "help": "Hjelp med denne siden",
+      "waiting": {
+        "count": "{count, plural, =0 {Ingenting i listen venter på svaret ditt} one {# aktivitet i listen venter på svaret ditt} other {# aktiviteter i listen venter på svaret ditt}}",
+        "showOnly": "Vis bare dem som venter",
+        "showAll": "Vis alle"
+      },
       "done": {
         "sendsFirst": "Når du trykker på Ferdig, sendes de siste markeringene dine først. Deretter får foreldrene vite om et barn ikke kom, eller kom likevel.",
         "sending": "Sender markeringene…",

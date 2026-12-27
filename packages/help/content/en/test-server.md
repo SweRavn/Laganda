@@ -6,14 +6,14 @@ guides: operator 40
 screens: /ops/test-users
 keywords: test server, tester, app, switch, orange line
 related: operator-console, keep-it-running
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 There are only made-up clubs and people on the test server. You can try the next version there without anything happening for real. Only somebody an operator has chosen sees the switch in the app.
 
 ## Switch to the test server and back {#switch}
 
-1. Open “Settings” in the app and choose “Test server”.
+1. Press “More” in the app, open “Settings” and choose “Test server”.
 2. Read the question and choose “Switch to the test server”. The app restarts.
 3. Log in with the test account you were given. Use another password than your usual one.
 

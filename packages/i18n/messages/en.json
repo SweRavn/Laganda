@@ -683,6 +683,11 @@
       "myFamily": "My family",
       "feesMoved": "Now under More.",
       "help": "Help with this page",
+      "waiting": {
+        "count": "{count, plural, =0 {Nothing in the list is waiting for your answer} one {# activity in the list is waiting for your answer} other {# activities in the list are waiting for your answer}}",
+        "showOnly": "Show only those waiting",
+        "showAll": "Show all"
+      },
       "done": {
         "sendsFirst": "When you press Done, your latest marks are sent first. Then the parents are told if a child did not come, or came after all.",
         "sending": "Sending the marks…",

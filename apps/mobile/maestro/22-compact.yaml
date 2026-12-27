@@ -69,10 +69,16 @@ name: Compact app
 - assertVisible:
     id: "activity-leaders-body"
 - back
-# "Luftigt" in Settings, the schedule again, then back to "Kompakt".
+# "Luftigt" in Settings (under "Mer", P3.34), the schedule again, then back to "Kompakt".
 - extendedWaitUntil:
     visible:
       id: "schedule-screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
     timeout: 20000
 - tapOn:
     id: "open-settings"
@@ -91,9 +97,21 @@ name: Compact app
 - back
 - extendedWaitUntil:
     visible:
+      id: "home-screen"
+    timeout: 20000
+- tapOn:
+    id: "tab-schedule"
+- extendedWaitUntil:
+    visible:
       id: "schedule-screen"
     timeout: 20000
 - takeScreenshot: schedule-comfortable
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 20000
 - tapOn:
     id: "open-settings"
 - scrollUntilVisible:
