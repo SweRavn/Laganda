@@ -110,8 +110,10 @@ export async function PublicFrame({
       <Header className={look.header}>
         <div className={`mx-auto flex w-full px-4 py-4 ${look.width} ${look.row}`}>
           {site.logo ? (
-            // The club's name stands beside it.
+            // The club's name stands beside it. Low: otherwise React preloads it, and it
+            // takes the phone's line from the style sheet that the first paint waits for.
             <img
+              fetchPriority="low"
               src={logoUrl ?? media(512)}
               {...(logoUrl ? {} : { srcSet: `${media(128)} 128w, ${media(512)} 512w` })}
               sizes="6rem"

@@ -42,6 +42,7 @@ export function ClubSwitcher({
           {logo ? (
             <img
               src={logo}
+              fetchPriority="low"
               alt=""
               className="size-6 shrink-0 object-contain"
               data-testid="club-logo"

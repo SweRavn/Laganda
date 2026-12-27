@@ -23,6 +23,7 @@ export function HostingLogo({
       alt={alt}
       width={logo.width}
       height={logo.height}
+      loading="lazy"
       className="h-auto max-h-10 w-auto max-w-40 shrink-0"
       data-testid="hosting-logo"
     />
