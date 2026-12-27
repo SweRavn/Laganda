@@ -14,7 +14,7 @@
 //   again in chats with children (a birthday can change who is a child).
 // Changes are published on the real-time bus (IDs only) so open apps refresh.
 
-import { type Database, type OutboxHandler, sql } from "@laganda/db";
+import { type Database, type OutboxHandler, sql, type Tx } from "@laganda/db";
 import {
   DOMAIN_EVENTS,
   realtimeChatChannel,
@@ -26,6 +26,25 @@ import type { Task } from "graphile-worker";
 import type { Redis } from "ioredis";
 
 const BATCH = 500;
+
+/**
+ * A transaction that follows who is in the club's chats, one at a time per
+ * club: each goes through several chats (a person's, their family's), in an
+ * order of its own, and two at once waited for each other until the database
+ * stopped one of them.
+ */
+const inTurn = <T>(
+  db: Database,
+  actor: string,
+  clubId: string,
+  work: (tx: Tx) => Promise<T>,
+): Promise<T> =>
+  db.withSystem(actor, { clubId }, async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${`chat_members:${clubId}`}, 0))`,
+    );
+    return work(tx);
+  });
 
 /** Publishes the changed chats to their members (and those who just left). */
 async function publishChanged(
@@ -57,7 +76,7 @@ export async function syncPerson(
   clubId: string,
   personId: string,
 ): Promise<string[]> {
-  const { rows } = await db.withSystem("chat:sync_person", { clubId }, (tx) =>
+  const { rows } = await inTurn(db, "chat:sync_person", clubId, (tx) =>
     tx.execute<{ chat_id: string }>(
       sql`SELECT DISTINCT chat_id FROM app.chat_sync_person(${personId}::uuid)`,
     ),
@@ -89,7 +108,7 @@ export async function syncGroups(
 ): Promise<string[]> {
   const changed: string[] = [];
   for (const groupId of groupIds) {
-    const { rows } = await db.withSystem("chat:sync_groups", { clubId }, (tx) =>
+    const { rows } = await inTurn(db, "chat:sync_groups", clubId, (tx) =>
       tx.execute<{ chat_id: string | null }>(sql`
         SELECT app.chat_sync_group(g.id) AS chat_id FROM public.groups g
         WHERE g.id = ${groupId}::uuid AND g.club_id = ${clubId}::uuid
@@ -182,7 +201,7 @@ export async function runChatMaintenance(
         ORDER BY g.id LIMIT ${BATCH}`),
     );
     for (const { id } of groups) {
-      await db.withSystem("chat:maintenance", { clubId }, (tx) =>
+      await inTurn(db, "chat:maintenance", clubId, (tx) =>
         tx.execute(sql`SELECT app.chat_sync_group(${id}::uuid)`),
       );
       result.defaultChannels++;
@@ -195,7 +214,7 @@ export async function runChatMaintenance(
     );
     const changed: string[] = [];
     for (const { id } of chats) {
-      const { rows } = await db.withSystem("chat:maintenance", { clubId }, (tx) =>
+      const { rows } = await inTurn(db, "chat:maintenance", clubId, (tx) =>
         tx.execute<{ person_id: string }>(
           sql`SELECT person_id FROM app.chat_enforce_guardians(${id}::uuid)`,
         ),

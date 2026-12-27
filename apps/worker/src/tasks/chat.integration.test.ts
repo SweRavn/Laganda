@@ -206,4 +206,53 @@ describe("a chat with a group's leaders (P3.33)", () => {
     expect(await leads(adultsChat)).toEqual([first]);
     await admin("DELETE FROM chats WHERE leaders_of_group_id = $1", [group]);
   });
+
+  it("many families are synced at once, as after an import", async () => {
+    // Parents who are in some groups themselves, with children in others: each
+    // sync goes through several chats, and no two in the same order.
+    const parents = Array.from({ length: 12 }, () => uuidv7());
+    const kids = parents.map(() => uuidv7());
+    const groups = Array.from({ length: 6 }, () => uuidv7());
+    const people = [...parents, ...kids];
+    await admin(
+      `INSERT INTO people (id, given_name, family_name, birth_date)
+       SELECT id, 'Many', 'Chat', CASE WHEN n <= $2 THEN '1985-01-01' ELSE '2014-01-01' END::date
+       FROM unnest($1::uuid[]) WITH ORDINALITY AS p(id, n)`,
+      [people, parents.length],
+    );
+    await admin(
+      `INSERT INTO club_memberships (club_id, person_id, status, membership_type)
+       SELECT $1, id, 'active', 'active' FROM unnest($2::uuid[]) id`,
+      [club, people],
+    );
+    await admin(
+      `INSERT INTO guardianships (guardian_person_id, ward_person_id, kind, rights, status)
+       SELECT parent, kid, 'parent', '{act_on_behalf}', 'active'
+       FROM unnest($1::uuid[], $2::uuid[]) AS f(parent, kid)`,
+      [parents, kids],
+    );
+    await admin(
+      `INSERT INTO groups (id, club_id, name, kind)
+       SELECT id, $1, 'Many ' || id, 'team' FROM unnest($2::uuid[]) id`,
+      [club, groups],
+    );
+    await runChatMaintenance(t.db);
+    await admin(
+      `INSERT INTO group_memberships (club_id, group_id, person_id, function)
+       SELECT $1, g.id, p.id, 'member'
+       FROM unnest($2::uuid[]) WITH ORDINALITY AS g(id, n)
+       JOIN unnest($3::uuid[]) WITH ORDINALITY AS p(id, n) ON (g.n + p.n * 5) % 7 < 3`,
+      [club, groups, people],
+    );
+    const done = await Promise.allSettled(people.map((id) => syncPerson(t.db, club, id)));
+    expect(done.filter((d) => d.status === "rejected")).toEqual([]);
+    const { rows } = await admin(
+      `SELECT gm.person_id FROM group_memberships gm
+       JOIN chats c ON c.default_for_group_id = gm.group_id
+       WHERE gm.group_id = ANY ($1) AND NOT EXISTS (SELECT 1 FROM chat_members m
+         WHERE m.chat_id = c.id AND m.person_id = gm.person_id AND m.status = 'active')`,
+      [groups],
+    );
+    expect(rows).toEqual([]);
+  });
 });
