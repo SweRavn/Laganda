@@ -5,7 +5,7 @@ summary: Answer “Coming” or “Not coming” for yourself or your child.
 guides: member 10, young 10
 screens: /, /activities/[activityId]
 keywords: sign up, sign off, call-up, sick, absence, RSVP
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 The leaders plan by your answers. So please answer as soon as you know.
@@ -16,6 +16,8 @@ The leaders plan by your answers. So please answer as soon as you know.
 2. Choose “Coming” or “Not coming” at the activity.
 
 The answer shows and is saved at once. If it cannot be saved, it goes back and you see it by the button. You can change it until the deadline.
+
+In the app, the top of “My schedule” says how many activities in the list are waiting for your answer. Press there to see only those. Press again to see all.
 
 ## Answer for your child {#child}
 

@@ -223,3 +223,27 @@ changed font file is native code: it gives a new runtime version.
   has no help texts of its own.
 - What an older server does not have is hidden: a 404 is an answer, not an
   error.
+
+**Amendment (2026-12-27): the schedule first** (P3.34 part B).
+- **The header has two symbols**, help and the bell with the number of unread
+  notices, each 44 pt. The words "Evenemang" and "Inställningar" did not fit
+  beside the title on a small phone with large text. Settings are under "Mer",
+  as before; events are a row there and a link last on the schedule. Help fits
+  now and is in the header, as on the other four screens. The title gets the
+  width the symbols leave and is cut there; the number on the bell grows at
+  most 1.2 times, and its label says it to screen readers. Notices are still in
+  the header of "Mer" too.
+- **"3 aktiviteter i listan väntar på ditt svar"** is the first row, when there
+  is something. A tap shows only those, the next all. It counts activities,
+  not people: one with two unanswered children is one, and counts until both
+  have an answer. A chosen person's chip narrows it too. It says "in the list"
+  because the phone holds four weeks from when it was last online, not
+  everything.
+- **What waits is one function**, `awaitsAnswer` in `packages/shared`: answers
+  are asked for (`requested`, not `optional`), not cancelled, not over, the
+  deadline not passed, and the viewer may answer. "Svar behövs" on a row uses
+  it too, in the app and on the web, so it goes away when the deadline has
+  passed. It needs only the
+  cached schedule: no new request, and any server.
+- An activity answered in the shortened list stays there until all are shown
+  again, so that nothing moves under the finger; the number goes down at once.

@@ -683,6 +683,11 @@
       "myFamily": "Min familj",
       "feesMoved": "Finns nu under Mer.",
       "help": "Hjälp med den här sidan",
+      "waiting": {
+        "count": "{count, plural, =0 {Inget i listan väntar på ditt svar} one {# aktivitet i listan väntar på ditt svar} other {# aktiviteter i listan väntar på ditt svar}}",
+        "showOnly": "Visa bara dem som väntar",
+        "showAll": "Visa alla"
+      },
       "done": {
         "sendsFirst": "När du trycker på Klar skickas dina senaste markeringar först. Sedan får föräldrarna veta om ett barn inte kom, eller kom ändå.",
         "sending": "Skickar markeringarna…",

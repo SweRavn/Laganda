@@ -154,6 +154,8 @@ export default function Home() {
           // Something bought or driven for a club (P3.9).
           { label: t("expenses.mine"), href: "/expenses", testID: "open-my-expenses" },
           { label: t("nav.documents"), href: "/documents", testID: "open-documents" },
+          // Was in the schedule's header, which has the bell instead (P3.34 part B).
+          { label: t("events.title"), href: "/events", testID: "open-events" },
         ]}
       />
       {/* Fees and family were in the settings, where few looked (P3.34 A4). */}

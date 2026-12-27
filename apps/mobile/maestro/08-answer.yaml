@@ -1,5 +1,7 @@
 # Answering (P1.5): Anna answers for her children from My schedule; the
-# answer goes through the outbox and shows at once.
+# answer goes through the outbox and shows at once. Then only what waits for
+# an answer (P3.34): the answered activity stays until all are shown again.
+# The bell in the header opens the inbox.
 appId: ${APP_ID}
 name: Answer coming / not coming
 ---
@@ -24,4 +26,38 @@ name: Answer coming / not coming
 - extendedWaitUntil:
     notVisible:
       id: "outbox-pending"
+    timeout: 20000
+# The matches in three weeks have no answers in the demo data.
+- scrollUntilVisible:
+    element:
+      id: "schedule-waiting"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "schedule-waiting"
+- extendedWaitUntil:
+    visible: ".*Visa alla.*"
+    timeout: 10000
+- tapOn:
+    id: "answer-not_attending-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "answer-not_attending-.*"
+      selected: true
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "outbox-pending"
+    timeout: 20000
+- tapOn:
+    id: "schedule-waiting"
+- extendedWaitUntil:
+    notVisible: ".*Visa alla.*"
+    timeout: 10000
+- tapOn:
+    id: "open-inbox"
+- extendedWaitUntil:
+    visible:
+      id: "notifications-screen"
     timeout: 20000
