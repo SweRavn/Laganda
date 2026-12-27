@@ -787,5 +787,6 @@ describe("tenant isolation of club-owned tables", () => {
     await expectTenantIsolation(c.t.db, b.id, (tx) =>
       tx.execute(sql`SELECT * FROM clubs WHERE id = ${a.id}`),
     );
-  });
+    // One long test that grows with every new table: 9 s, three times that on a slow machine.
+  }, 90_000);
 });
