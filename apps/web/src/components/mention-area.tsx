@@ -3,7 +3,7 @@
 // A text field that suggests the team's names after "@" (P3.11 part B). The
 // names are the form's own hidden fields; without JavaScript they are typed.
 import { secondaryButtonClass } from "@laganda/ui/look";
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 export function MentionArea({
   names,
@@ -36,6 +36,14 @@ export function MentionArea({
     );
     setFound(fits.length > 0 ? { from: to - match[1]!.length, to, names: fits.slice(0, 6) } : null);
   };
+  // What was written before the script ran is suggested for too (a slow phone).
+  const lookIfWriting = useEffectEvent(() => {
+    if (document.activeElement === area.current) look();
+  });
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => lookIfWriting());
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const choose = (name: string) => {
     const el = area.current;
     if (!el || !found) return;
