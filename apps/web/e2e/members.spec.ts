@@ -29,6 +29,32 @@ test("Johan finds Elsa as he types and lists F2017 without photo consent", async
   await expect(register).not.toContainText(PERSONAS.elsa.name);
 });
 
+test("the register says how many consents are missing, and lists only those who miss some (P3.33 F)", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.johan, { returnTo: `/clubs/${CLUBS.svk}/members` });
+  const register = page.getByTestId("register");
+  const missing = page.getByTestId("register-missing-consents");
+  await expect(missing.first()).toHaveText(/^Saknar (1 samtycke|\d+ samtycken)$/);
+  const some = await missing.count();
+  const panel = page.getByTestId("register-filters").locator("details");
+  if ((await panel.getAttribute("open")) === null) await panel.locator("summary").click();
+  await page.locator('select[name="missingConsent"]').selectOption("any");
+  await page.getByTestId("register-filters").locator('button[type="submit"]').click();
+  await page.waitForURL(/missingConsent=any/);
+  await expect(register.locator("[data-person]")).toHaveCount(some);
+  await expect(missing).toHaveCount(some);
+  // Which ones: on the person's page, as many.
+  const first = register.locator("[data-person]").first();
+  const count = Number(
+    /\d+/.exec(await first.getByTestId("register-missing-consents").innerText())![0],
+  );
+  await first.getByRole("link").first().click();
+  await expect(
+    page.getByTestId("person-consents").getByText("Saknas", { exact: true }),
+  ).toHaveCount(count);
+});
+
 test("Peter sees IKN's limited list: no birth dates, never Nadia", async ({ page }) => {
   await loginAs(page, PERSONAS.peter, { returnTo: `/clubs/${CLUBS.ikn}/members` });
   const register = page.getByTestId("register");

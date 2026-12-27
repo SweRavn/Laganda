@@ -4,11 +4,20 @@ title: Send invoices to many at once
 summary: Work out the invoices, go through them and send when everything is right.
 guides: treasurer 30
 permissions: club.fees.manage, club.fees.read
-screens: /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
-keywords: membership fee, training fee, invoicing, CSV, spreadsheet
+screens: /clubs/[clubId]/fees, /clubs/[clubId]/fees/plans, /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
+keywords: membership fee, training fee, invoicing, CSV, spreadsheet, reminder, overdue, unpaid
 related: member-credits
-updated: 2026-12-25
+updated: 2026-12-27
 ---
+
+## Add the fee {#fee}
+
+1. Open “Fees” and choose the tab “Fees”.
+2. Under “New fee”, write a name and an amount.
+3. Tick who it applies to: membership types, groups or both. If the club has many groups you can search the list.
+4. Choose “Create fee”.
+
+Instalments, days to pay, sibling discount and family cap are under “More choices”.
 
 ## Prepare a proposal {#proposal}
 
@@ -27,6 +36,13 @@ Choose “Send” when everything is right. If members or fees changed after the
 ## If it stops halfway {#resume}
 
 Choose “Go on where it stopped”. Those who already have an invoice do not get another.
+
+## See who has not paid {#unpaid}
+
+1. Open “Fees” and tap “Overdue” or “Unpaid”. You see who it is and what each has left to pay.
+2. Choose “Send reminders”. You see who gets a reminder before anything is sent.
+
+Not every overdue invoice gets a reminder at once. It depends on how many days the club waits.
 
 ## Fetch a file for your spreadsheet {#export}
 

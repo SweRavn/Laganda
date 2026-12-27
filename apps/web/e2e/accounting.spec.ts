@@ -294,9 +294,7 @@ test("Mikael, who only reads the books, sees the lists without forms", async ({ 
 
 test("a club manager reads what bookkeeping is and who turns it on", async ({ page }) => {
   await loginAs(page, PERSONAS.karin, { returnTo: `/clubs/${CLUBS.ikn}/administration` });
-  const entry = page.locator("li", { has: page.getByTestId("administration-link-accounting") });
   // She reads the books, and does not keep them.
-  await expect(entry).toHaveAttribute("data-kind", "view");
   await page.getByTestId("administration-link-accounting").click();
   const off = page.getByTestId("accounting-off");
   await expect(off).toContainText("Bokföringen är inte påslagen");

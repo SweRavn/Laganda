@@ -59,7 +59,12 @@ export { type OperatorActionRecord, operatorActions } from "./operator-actions.t
 export { type OperatorInvitationWait, operatorInvitationWait } from "./operator-invitations.ts";
 export { type DatabaseReport, storedDatabaseReport } from "./operator-report.ts";
 export { type DispatchResult, outbox, type OutboxEvent, type OutboxHandler } from "./outbox.ts";
-export { DEFAULT_REGISTER_STATUSES, registerConditions, registerSortKey } from "./register.ts";
+export {
+  DEFAULT_REGISTER_STATUSES,
+  missingConsentsOf,
+  registerConditions,
+  registerSortKey,
+} from "./register.ts";
 export * as schema from "./schema/index.ts";
 // Query operators for repositories (only packages/db depends on drizzle-orm).
 export {

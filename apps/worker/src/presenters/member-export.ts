@@ -8,7 +8,7 @@
 // own protection, global or in this club, never by the member's. Shareable
 // fields only if the person shared them with the club.
 
-import { registerConditions, sql, type Tx } from "@laganda/db";
+import { missingConsentsOf, registerConditions, sql, type Tx } from "@laganda/db";
 import type { MemberExportColumn, RegisterFilter } from "@laganda/shared";
 
 import { csvRow } from "../csv.ts";
@@ -29,7 +29,7 @@ export type ExportBatchRow = {
   address: { street: string; postalCode: string; city: string; country: string } | null;
   groups: string[];
   roles: string[];
-  consents: string[];
+  missing_consents: string[];
   guardians: { name: string; phone: string | null; protected: boolean }[];
 };
 
@@ -66,8 +66,7 @@ export async function exportBatch(
       ARRAY(SELECT r.role FROM public.club_role_assignments r
             WHERE r.club_id = e.club_id AND r.person_id = e.person_id AND r.valid_to IS NULL
             ORDER BY r.role) AS roles,
-      ARRAY(SELECT c.purpose FROM public.consents c
-            WHERE c.club_id = e.club_id AND c.person_id = e.person_id AND c.revoked_at IS NULL) AS consents,
+      ${missingConsentsOf(clubId, "e")} AS missing_consents,
       coalesce((SELECT jsonb_agg(jsonb_build_object(
           'name', g.given_name || ' ' || g.family_name,
           'phone', g.phone,
@@ -103,7 +102,7 @@ export function exportHeader(
 export function exportLine(
   row: ExportBatchRow,
   columns: readonly MemberExportColumn[],
-  options: { includeProtected: boolean; consentPurposes: readonly string[]; t: Translate },
+  options: { includeProtected: boolean; t: Translate },
 ): string {
   const { t } = options;
   const list = (values: readonly string[]) => values.join("; ");
@@ -145,11 +144,7 @@ export function exportLine(
             }),
         );
       case "missingConsents":
-        return list(
-          options.consentPurposes
-            .filter((p) => !row.consents.includes(p))
-            .map((p) => t(`consentPurposes.${p}`)),
-        );
+        return list(row.missing_consents.map((p) => t(`consentPurposes.${p}`)));
     }
   };
   const cells = columns.map(value);

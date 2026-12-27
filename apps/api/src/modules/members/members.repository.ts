@@ -7,6 +7,7 @@ import {
   and,
   desc,
   eq,
+  missingConsentsOf,
   registerConditions,
   registerSortKey,
   schema,
@@ -43,7 +44,7 @@ export interface RegisterRow {
   sharedFields: string[];
   groups: { groupId: string; name: string; functions: GroupFunction[] }[];
   roles: ClubRole[];
-  consents: ConsentPurpose[];
+  missingConsents: ConsentPurpose[];
   guardians: { personId: string; kind: GuardianshipKind }[];
   /** With `protected=only` (P1.12). */
   protection?: { global: boolean; club: boolean; clubSetAt: string | null };
@@ -91,7 +92,10 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
   // serves both; otherwise the count runs on its own, without people, and
   // the page can follow an index: member number, join date, or the name
   // orderings in register_sort_keys.
-  const sharedPass = !page.countHidden || PERSON_FILTERS.some((f) => page.filter[f] !== undefined);
+  const sharedPass =
+    !page.countHidden ||
+    page.filter.missingConsent === "any" ||
+    PERSON_FILTERS.some((f) => page.filter[f] !== undefined);
   // The keys hold the same values as e.sort_given_name and e.sort_name.
   const nameKey = nameSortKey(page.sort);
   const anchor = sql`anchor AS (
@@ -104,7 +108,7 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
   const ctes = sharedPass
     ? sql`${anchor}, matches AS MATERIALIZED (
       SELECT e.person_id, e.status, e.membership_type, e.valid_from, e.valid_to, e.member_number,
-        e.birth_date, e.gender, e.shared_fields, e.visible, ${key} AS k
+        e.birth_date, e.gender, e.shared_fields, e.is_protected, e.visible, ${key} AS k
       FROM app.register_entries e
       WHERE ${where}
     ), page AS (
@@ -119,7 +123,7 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
         // and look up each member, instead of sorting the whole club.
         sql`${anchor}, page AS (
       SELECT e.person_id, e.status, e.membership_type, e.valid_from, e.valid_to, e.member_number,
-        e.birth_date, e.gender, e.shared_fields,
+        e.birth_date, e.gender, e.shared_fields, e.is_protected,
         row_number() OVER (ORDER BY ${nameKey} ${direction}, k.person_id ${direction}) AS ord
       FROM public.register_sort_keys k
       JOIN app.register_entries e ON e.club_id = k.club_id AND e.person_id = k.person_id
@@ -130,7 +134,7 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
     )`
       : sql`${anchor}, page AS (
       SELECT e.person_id, e.status, e.membership_type, e.valid_from, e.valid_to, e.member_number,
-        e.birth_date, e.gender, e.shared_fields,
+        e.birth_date, e.gender, e.shared_fields, e.is_protected,
         row_number() OVER (ORDER BY ${key} ${direction}, e.person_id ${direction}) AS ord
       FROM app.register_entries e
       WHERE ${where} AND e.visible AND ${afterCursor(key, sql`e.person_id`)}
@@ -167,9 +171,7 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
         'roles', coalesce((
           SELECT jsonb_agg(r.role ORDER BY r.role) FROM public.club_role_assignments r
           WHERE r.club_id = ${clubId} AND r.person_id = p.person_id AND r.valid_to IS NULL), '[]'),
-        'consents', coalesce((
-          SELECT jsonb_agg(c.purpose ORDER BY c.purpose) FROM public.consents c
-          WHERE c.club_id = ${clubId} AND c.person_id = p.person_id AND c.revoked_at IS NULL), '[]'),
+        'missingConsents', to_jsonb(${missingConsentsOf(clubId, "p")}),
         'guardians', coalesce((
           SELECT jsonb_agg(jsonb_build_object('personId', gs.guardian_person_id, 'kind', gs.kind) ORDER BY gs.created_at)
           FROM public.guardianships gs

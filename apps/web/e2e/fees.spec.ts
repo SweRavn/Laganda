@@ -47,9 +47,90 @@ test("a parent pays a child's training fee", async ({ page }) => {
   await expect(page.getByTestId("fees-to-pay")).toHaveCount(0);
 });
 
+test("a tap on what is overdue shows who it is, with the reminders beside (P3.33 F)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/fees` });
+  for (const sum of ["paid", "open", "overdue"]) {
+    await page.goto(`/clubs/${CLUBS.svk}/fees`);
+    const row = page.getByRole("listitem").filter({ has: page.getByTestId(`fees-summary-${sum}`) });
+    const count = Number(/(\d+) faktur/.exec(await row.innerText())![1]);
+    const minor = (text: string) => Number(text.replace(/[^\d,]/g, "").replace(",", ""));
+    const amount = minor(await page.getByTestId(`fees-amount-${sum}`).innerText());
+    await page.getByTestId(`fees-summary-${sum}`).click();
+    await page.waitForURL(new RegExp(`sum=${sum}`));
+    await expect(page.getByTestId(`fee-sum-${sum}`)).toHaveAttribute("aria-current", "page");
+    // The number and the list say the same.
+    await expect(page.getByTestId("club-fee-invoice")).toHaveCount(count);
+    const listed = await page.getByTestId("club-fee-invoice-amount").allInnerTexts();
+    expect(listed.map(minor).reduce((a, b) => a + b, 0)).toBe(amount);
+  }
+  await expect(
+    page.getByTestId("club-fee-invoice").filter({ hasText: PERSONAS.erik.name }).first(),
+  ).toContainText("Förfallen");
+  // Nothing scrolls sideways on a phone.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.getByTestId("fee-to-reminders").click();
+  await expect(page.getByTestId("fee-reminders")).toBeVisible();
+});
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(javaScriptEnabled ? "a fee on a phone" : "a fee without JavaScript", () => {
+    test.use({ javaScriptEnabled, viewport: { width: 360, height: 740 } });
+
+    test("is made with check boxes; the uncommon waits under More choices (P3.33 F)", async ({
+      page,
+    }) => {
+      await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/fees/plans`, mfa: true });
+      const form = page.getByTestId("fee-plan-form");
+      await expect(form.locator("select[multiple]")).toHaveCount(0);
+      await expect(page.getByTestId("fee-plan-sibling")).toBeHidden();
+      await expect(page.getByTestId("fee-plan-dates")).toBeHidden();
+      await page.getByTestId("fee-plan-period").selectOption("dates");
+      await expect(page.getByTestId("fee-plan-dates")).toBeVisible();
+      await page.getByTestId("fee-plan-period").selectOption("calendar_year");
+      const name = `Tröjavgift ${javaScriptEnabled ? "A" : "B"}`;
+      await page.getByTestId("fee-plan-name").fill(name);
+      await page.getByTestId("fee-plan-amount").fill("150");
+      const groups = page.getByTestId("fee-plan-groups");
+      await groups.getByLabel("F2017", { exact: true }).check();
+      const search = page.getByTestId("check-list-search");
+      if (javaScriptEnabled) {
+        await search.fill("herr");
+        await expect(groups.getByLabel("Herr senior")).toBeVisible();
+        // What is ticked stays in view; the rest is out of the way.
+        await expect(groups.getByLabel("F2017", { exact: true })).toBeVisible();
+        expect(await groups.getByRole("checkbox").count()).toBeLessThan(
+          await groups.locator("input[type=checkbox]").count(),
+        );
+      } else {
+        await expect(search).toBeHidden();
+      }
+      await groups.getByLabel("Herr senior").check();
+      await page.getByTestId("fee-plan-more").locator("summary").click();
+      await page.getByTestId("fee-plan-sibling").fill("10");
+      await page.getByTestId("fee-plan-submit").click();
+      await expect(page.getByTestId("notice")).toBeVisible();
+      const plan = page
+        .getByTestId("fee-plan")
+        .filter({ has: page.locator(`input[name="name"][value="${name}"]`) });
+      await expect(plan).toContainText("Herr senior");
+      await expect(plan).toContainText("F2017");
+      await expect(plan).toContainText("10 % syskonrabatt");
+      // Not in use afterwards: the next test's run is of its own fee.
+      await plan.locator('input[name="active"]').uncheck();
+      await plan.getByRole("button").click();
+      await expect(plan.locator('input[name="active"]')).not.toBeChecked();
+    });
+  });
+}
+
 test("the treasurer adds a fee and sends its invoices", async ({ page }) => {
   await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/fees`, mfa: true });
-  await expect(page.getByTestId("fees-summary-paidTotal")).toBeVisible();
+  await expect(page.getByTestId("fees-summary-paid")).toBeVisible();
   await page.getByTestId("fees-tab-plans").click();
 
   await page.getByTestId("fee-plan-name").fill("Materialavgift");

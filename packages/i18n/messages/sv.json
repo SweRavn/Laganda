@@ -362,7 +362,7 @@
     "limited": "Du ser styrelsens lista: namn, medlemsnummer, medlemstyp och grupper.",
     "memberNumber": "Nr {number}",
     "born": "Född {date}",
-    "missingConsents": "Saknar samtycke för: {purposes}",
+    "missingConsents": "Saknar {count, plural, one {# samtycke} other {# samtycken}}",
     "exports": "Exporter",
     "export": "Exportera listan",
     "membershipTitle": "Medlemskap",
@@ -381,7 +381,8 @@
       "paid": "Betald",
       "open": "Ej betald",
       "overdue": "Ej betald, förfallen"
-    }
+    },
+    "missingAny": "Något samtycke"
   },
   "time": {
     "viewerZone": "{time} hos dig ({zone})"
@@ -6725,15 +6726,14 @@
   "administration": {
     "nav": "Administration",
     "title": "Administration",
-    "intro": "Föreningens administration samlad på ett ställe. Du ser det du har behörighet till.",
-    "members": "Medlemmar",
+    "intro": "Du ser det du har behörighet till.",
+    "members": "Medlemmar och roller",
     "register": "Medlemsregister",
     "joinRequests": "Ansökningar",
     "invitations": "Inbjudningar",
     "waitlists": "Köer",
     "duplicates": "Dubbletter",
     "import": "Importera medlemmar",
-    "roles": "Roller och behörigheter",
     "matrix": "Rollöversikt: personer och roller",
     "roleList": "Roller",
     "whoCan": "Vem kan …?",
@@ -6753,10 +6753,6 @@
     "protected": "Skyddade medlemmar",
     "profileViews": "Vem har tittat på profiler",
     "safeguarding": "Trygghet",
-    "kindManage": "Ändra",
-    "kindManageHint": "Sidor där du ändrar inställningar eller hanterar något.",
-    "kindView": "Översikt",
-    "kindViewHint": "Sidor som bara visar information.",
     "accounting": "Bokföring",
     "payments": "Betalningar",
     "fees": "Avgifter",
@@ -7818,7 +7814,7 @@
       "creditKept": "Sparat som tillgodo"
     },
     "clubTitle": "Avgifter",
-    "clubIntro": "Föreningens medlems- och träningsavgifter: vad som är fakturerat, betalt, obetalt och förfallet.",
+    "clubIntro": "Föreningens medlems- och träningsavgifter. Tryck på ett belopp för att se fakturorna.",
     "navLabel": "Avgifter",
     "tabs": {
       "overview": "Översikt",
@@ -7830,13 +7826,13 @@
       "credits": "Tillgodo"
     },
     "summary": {
-      "amount": "Belopp",
-      "count": "Antal",
       "invoiced": "Fakturerat",
       "credited": "Krediterat",
-      "paidTotal": "Betalt",
       "open": "Obetalt",
-      "overdueTotal": "Förfallet"
+      "all": "Alla",
+      "invoices": "{count, plural, one {# faktura} other {# fakturor}}",
+      "paid": "Betalt",
+      "overdue": "Förfallet"
     },
     "status": {
       "open": "Obetald",
@@ -7892,7 +7888,6 @@
     "creditNoteTitle": "Kreditfaktura {number}",
     "invoicesTitle": "Fakturor",
     "invoicesEmpty": "Det finns inga fakturor.",
-    "onlyOverdue": "Bara förfallna",
     "kindLabel": "Slag",
     "number": "Nummer",
     "payer": "Betalare",
@@ -7952,10 +7947,10 @@
     "newPlan": "Ny avgift",
     "createPlan": "Skapa avgift",
     "appliesTo": "Gäller",
-    "groups": "Grupper (håll ned Ctrl eller Cmd för flera)",
+    "groups": "Grupper",
     "periodLabel": "Period",
-    "startsOn": "Från (egna datum)",
-    "endsOn": "Till (egna datum)",
+    "startsOn": "Från",
+    "endsOn": "Till",
     "instalments": "Delbetalningar",
     "dueDays": "Dagar att betala",
     "siblingDiscountLabel": "Syskonrabatt (%)",
@@ -8065,7 +8060,12 @@
       "invoices": "Fakturor",
       "payments": "Betalningar"
     },
-    "exportSubmit": "Hämta filen"
+    "exportSubmit": "Hämta filen",
+    "moreChoices": "Fler val",
+    "ofTotal": "av {amount}",
+    "left": "kvar {amount}",
+    "wasDue": "förföll {date}",
+    "isDue": "betalas senast {date}"
   },
   "automations": {
     "title": "Automatiseringar",
@@ -10894,7 +10894,9 @@
     },
     "fees": {
       "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura.",
-      "runs": "Fakturorna räknas fram först. De skickas när du har gått igenom dem."
+      "runs": "Fakturorna räknas fram först. De skickas när du har gått igenom dem.",
+      "overview": "Vad som är förfallet, obetalt och betalt. Tryck på ett belopp för att se vilka fakturor det är.",
+      "plans": "Vad medlemmarna ska betala: hur mycket, vilka det gäller och för vilken tid."
     },
     "duties": {
       "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
@@ -12980,5 +12982,9 @@
       "failed": "Det gick inte att skicka frågan. Gå tillbaka och försök igen.",
       "invalid": "Kontrollera e-postadressen och att du har skrivit en fråga. Gå tillbaka för att ändra det du skrev."
     }
+  },
+  "checkList": {
+    "search": "Sök i listan",
+    "none": "Inget matchar."
   }
 }

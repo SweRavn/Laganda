@@ -4,11 +4,14 @@
 export interface RoleBadgeProps {
   label: string;
   tone?: "neutral" | "accent";
+  "data-testid"?: string;
+  "data-state"?: string;
 }
 
-export function RoleBadge({ label, tone = "neutral" }: RoleBadgeProps) {
+export function RoleBadge({ label, tone = "neutral", ...data }: RoleBadgeProps) {
   return (
     <span
+      {...data}
       className={`inline-block rounded-sm px-1.5 py-0.5 text-xs font-medium ${
         tone === "accent" ? "bg-accent-soft text-fg" : "border border-border text-muted"
       }`}

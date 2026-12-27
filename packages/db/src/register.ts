@@ -3,7 +3,11 @@
 // API (pages, counts) and the worker (exports) so both select the same
 // people. They apply to a row of app.register_entries aliased `e`; values are always parameters.
 
-import type { RegisterFilter, RegisterSort } from "@laganda/shared";
+import {
+  PROTECTED_INAPPLICABLE_PURPOSES,
+  type RegisterFilter,
+  type RegisterSort,
+} from "@laganda/shared";
 import { type SQL, sql } from "drizzle-orm";
 
 export const DEFAULT_REGISTER_STATUSES = ["active", "paused"] as const;
@@ -12,6 +16,26 @@ const textArray = (values: readonly string[]) => sql`${`{${values.join(",")}}`}:
 
 /** `%text%` for LIKE, with the pattern characters of the input escaped. */
 const contains = (text: string) => `%${text.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+/**
+ * The purposes the club asks a member for that have no active consent, in the
+ * club's order (as the person's page shows them: `isApplicable` and `isForAge`
+ * in the API's consent rules). `row` has person_id, is_protected and birth_date.
+ */
+export function missingConsentsOf(clubId: string, row: "e" | "p"): SQL {
+  const r = sql.raw(row);
+  return sql`ARRAY(
+    SELECT a.purpose
+    FROM unnest((SELECT c.consent_purposes FROM public.clubs c WHERE c.id = ${clubId}))
+      WITH ORDINALITY AS a(purpose, position)
+    WHERE a.purpose <> ALL (ARRAY(
+        SELECT c.purpose FROM public.consents c
+        WHERE c.club_id = ${clubId} AND c.person_id = ${r}.person_id AND c.revoked_at IS NULL))
+      AND NOT (${r}.is_protected AND a.purpose = ANY (${textArray(PROTECTED_INAPPLICABLE_PURPOSES)}))
+      AND (a.purpose <> 'contact_publication' OR ${r}.birth_date <= current_date - make_interval(
+        years => app.adult_age((SELECT c.country FROM public.clubs c WHERE c.id = ${clubId}))))
+    ORDER BY a.position)`;
+}
 
 /** The WHERE conditions of a register query for one club. */
 export function registerConditions(clubId: string, filter: RegisterFilter): SQL {
@@ -46,7 +70,9 @@ export function registerConditions(clubId: string, filter: RegisterFilter): SQL 
   if (filter.gender) {
     conditions.push(sql`(e.gender = ${filter.gender} AND 'gender' = ANY (e.shared_fields))`);
   }
-  if (filter.missingConsent) {
+  if (filter.missingConsent === "any") {
+    conditions.push(sql`${missingConsentsOf(clubId, "e")} <> '{}'`);
+  } else if (filter.missingConsent) {
     conditions.push(sql`NOT EXISTS (
       SELECT 1 FROM public.consents c
       WHERE c.club_id = e.club_id AND c.person_id = e.person_id

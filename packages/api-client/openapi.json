@@ -24943,6 +24943,33 @@
               "credited",
               "overdue"
             ]
+          },
+          "invoices": {
+            "type": "object",
+            "properties": {
+              "invoiced": {
+                "type": "integer"
+              },
+              "credited": {
+                "type": "integer"
+              },
+              "paid": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              },
+              "overdue": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "invoiced",
+              "credited",
+              "paid",
+              "open",
+              "overdue"
+            ]
           }
         },
         "required": [
@@ -24952,7 +24979,8 @@
           "paidMinor",
           "openMinor",
           "overdueMinor",
-          "counts"
+          "counts",
+          "invoices"
         ]
       },
       "FolderPage": {
@@ -29225,7 +29253,8 @@
                   "contacts_group",
                   "contacts_club",
                   "name_publication",
-                  "contact_publication"
+                  "contact_publication",
+                  "any"
                 ]
               },
               "protected": {
@@ -89777,6 +89806,21 @@
             "schema": {
               "type": "string",
               "enum": [
+                "invoiced",
+                "credited",
+                "paid",
+                "open",
+                "overdue"
+              ]
+            },
+            "required": false,
+            "name": "sum",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "open",
                 "partly_paid",
                 "paid",
@@ -104389,7 +104433,8 @@
                 "contacts_group",
                 "contacts_club",
                 "name_publication",
-                "contact_publication"
+                "contact_publication",
+                "any"
               ]
             },
             "required": false,

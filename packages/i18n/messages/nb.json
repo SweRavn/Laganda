@@ -362,7 +362,7 @@
     "limited": "Du ser styrets liste: navn, medlemsnummer, medlemstype og grupper.",
     "memberNumber": "Nr. {number}",
     "born": "Født {date}",
-    "missingConsents": "Mangler samtykke for: {purposes}",
+    "missingConsents": "Mangler {count, plural, one {# samtykke} other {# samtykker}}",
     "exports": "Eksporter",
     "export": "Eksporter listen",
     "membershipTitle": "Medlemskap",
@@ -381,7 +381,8 @@
       "paid": "Betalt",
       "open": "Ikke betalt",
       "overdue": "Ikke betalt, forfalt"
-    }
+    },
+    "missingAny": "Et samtykke"
   },
   "time": {
     "viewerZone": "{time} hos deg ({zone})"
@@ -6725,15 +6726,14 @@
   "administration": {
     "nav": "Administrasjon",
     "title": "Administrasjon",
-    "intro": "Klubbens administrasjon samlet på ett sted. Du ser det du har tilgang til.",
-    "members": "Medlemmer",
+    "intro": "Du ser det du har tilgang til.",
+    "members": "Medlemmer og roller",
     "register": "Medlemsregister",
     "joinRequests": "Søknader",
     "invitations": "Invitasjoner",
     "waitlists": "Køer",
     "duplicates": "Duplikater",
     "import": "Importer medlemmer",
-    "roles": "Roller og tilganger",
     "matrix": "Rolleoversikt: personer og roller",
     "roleList": "Roller",
     "whoCan": "Hvem kan …?",
@@ -6753,10 +6753,6 @@
     "protected": "Beskyttede medlemmer",
     "profileViews": "Hvem har sett på profiler",
     "safeguarding": "Trygghet",
-    "kindManage": "Endre",
-    "kindManageHint": "Sider der du endrer innstillinger eller håndterer noe.",
-    "kindView": "Oversikt",
-    "kindViewHint": "Sider som bare viser informasjon.",
     "accounting": "Regnskap",
     "payments": "Betalinger",
     "fees": "Kontingenter",
@@ -7818,7 +7814,7 @@
       "creditKept": "Spart som tilgode"
     },
     "clubTitle": "Kontingenter",
-    "clubIntro": "Klubbens medlems- og treningsavgifter: hva som er fakturert, betalt, ubetalt og forfalt.",
+    "clubIntro": "Klubbens medlems- og treningsavgifter. Trykk på et beløp for å se fakturaene.",
     "navLabel": "Kontingenter",
     "tabs": {
       "overview": "Oversikt",
@@ -7830,13 +7826,13 @@
       "credits": "Til gode"
     },
     "summary": {
-      "amount": "Beløp",
-      "count": "Antall",
       "invoiced": "Fakturert",
       "credited": "Kreditert",
-      "paidTotal": "Betalt",
       "open": "Ubetalt",
-      "overdueTotal": "Forfalt"
+      "all": "Alle",
+      "invoices": "{count, plural, one {# faktura} other {# fakturaer}}",
+      "paid": "Betalt",
+      "overdue": "Forfalt"
     },
     "status": {
       "open": "Ubetalt",
@@ -7892,7 +7888,6 @@
     "creditNoteTitle": "Kreditnota {number}",
     "invoicesTitle": "Fakturaer",
     "invoicesEmpty": "Det finnes ingen fakturaer.",
-    "onlyOverdue": "Bare forfalte",
     "kindLabel": "Type",
     "number": "Nummer",
     "payer": "Betaler",
@@ -7952,10 +7947,10 @@
     "newPlan": "Ny avgift",
     "createPlan": "Lag avgift",
     "appliesTo": "Gjelder",
-    "groups": "Grupper (hold Ctrl eller Cmd for flere)",
+    "groups": "Grupper",
     "periodLabel": "Periode",
-    "startsOn": "Fra (egne datoer)",
-    "endsOn": "Til (egne datoer)",
+    "startsOn": "Fra",
+    "endsOn": "Til",
     "instalments": "Avdrag",
     "dueDays": "Dager å betale",
     "siblingDiscountLabel": "Søskenmoderasjon (%)",
@@ -8065,7 +8060,12 @@
       "invoices": "Fakturaer",
       "payments": "Betalinger"
     },
-    "exportSubmit": "Hent filen"
+    "exportSubmit": "Hent filen",
+    "moreChoices": "Flere valg",
+    "ofTotal": "av {amount}",
+    "left": "{amount} igjen",
+    "wasDue": "forfalt {date}",
+    "isDue": "betales senest {date}"
   },
   "automations": {
     "title": "Automatiseringer",
@@ -10894,7 +10894,9 @@
     },
     "fees": {
       "credits": "Når noen betaler for mye, spares pengene her og trekkes fra på neste faktura.",
-      "runs": "Fakturaene beregnes først. De sendes når du har gått gjennom dem."
+      "runs": "Fakturaene beregnes først. De sendes når du har gått gjennom dem.",
+      "overview": "Hva som er forfalt, ubetalt og betalt. Trykk på et beløp for å se hvilke fakturaer det er.",
+      "plans": "Hva medlemmene skal betale: hvor mye, hvem det gjelder og for hvilken tid."
     },
     "duties": {
       "plan": "Her planlegger du gruppens vakter og hvor mange hver spiller skal ta. Du bestemmer også om de kan kjøpes fri, og til hvilken pris."
@@ -12980,5 +12982,9 @@
       "failed": "Det gikk ikke å sende spørsmålet. Gå tilbake og prøv igjen.",
       "invalid": "Sjekk e-postadressen og at du har skrevet et spørsmål. Gå tilbake for å endre det du skrev."
     }
+  },
+  "checkList": {
+    "search": "Søk i listen",
+    "none": "Ingenting passer."
   }
 }

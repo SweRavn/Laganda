@@ -2364,6 +2364,17 @@ const CASES: Case[] = [
     pages: 260,
   },
   {
+    // Everyone who misses some consent (P3.33 part F).
+    route: "GET /api/v1/clubs/{clubId}/members",
+    persona: "johan",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/members?missingConsent=any&limit=10`,
+    // Only the web asks. The count goes through the club's members and their
+    // consents by index: measured 3 statements, 198→400 pages.
+    statements: 3,
+    pages: 500,
+  },
+  {
     route: "GET /api/v1/clubs/{clubId}/managers",
     persona: "sara",
     method: "GET",
@@ -3277,6 +3288,15 @@ const CASES: Case[] = [
     statements: 5,
     pages: 100,
   },
+  // The treasurer's sums lead here (P3.33 part F), from partial indexes.
+  ...(["overdue", "credited"] as const).map((sum) => ({
+    route: "GET /api/v1/clubs/{clubId}/fee-invoices",
+    persona: "sara" as const,
+    method: "GET" as const,
+    url: () => `/api/v1/clubs/${key("svk")}/fee-invoices?sum=${sum}`,
+    statements: 5,
+    pages: 100,
+  })),
   {
     route: "GET /api/v1/clubs/{clubId}/fee-plans",
     persona: "sara",
@@ -5400,8 +5420,9 @@ async function addPayoutData(perClub: number): Promise<void> {
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 /** All of them; with BUDGET_ONLY only the routes that contain its text (while working on one). */
 const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
-const before = new Map<string, StatementCost>();
-const after = new Map<string, StatementCost>();
+// By case: a route may have several (a list with and without a filter).
+const before = new Map<(typeof CASES)[number], StatementCost>();
+const after = new Map<(typeof CASES)[number], StatementCost>();
 
 /**
  * The audit events of the training cases. SVK's audit log is measured too: it
@@ -5764,7 +5785,7 @@ beforeAll(async () => {
   privacyCaseId = asked[0]!.id;
   measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
-  for (const c of MEASURED) before.set(c.route, await measure(c));
+  for (const c of MEASURED) before.set(c, await measure(c));
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
@@ -5858,7 +5879,7 @@ beforeAll(async () => {
   // VACUUM as well: a measurement must not depend on whether autovacuum has
   // set the visibility map yet (index-only scans read the heap until then).
   await t.query("admin", "VACUUM (ANALYZE)");
-  for (const c of MEASURED) after.set(c.route, await measure(c));
+  for (const c of MEASURED) after.set(c, await measure(c));
   // Only against hanging, no budget: 6 to 14 minutes in CI, depending on the runner.
 }, 1_800_000);
 afterAll(async () => {
@@ -5875,8 +5896,8 @@ describe("request budgets", () => {
   it.each(MEASURED.map((c) => [c.route, c] as const))(
     "%s stays within its budget and does not grow with the data",
     (_route, c) => {
-      const small = before.get(c.route)!;
-      const large = after.get(c.route)!;
+      const small = before.get(c)!;
+      const large = after.get(c)!;
       const summary = `${c.route}: ${small.statements}→${large.statements} statements, ${small.pages}→${large.pages} pages`;
       expect(large.statements, summary).toBeLessThanOrEqual(c.statements);
       expect(large.statements, summary).toBe(small.statements);

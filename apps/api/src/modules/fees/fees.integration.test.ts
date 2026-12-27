@@ -13,18 +13,21 @@
 
 import { getCountryPack, isValidPaymentReference } from "@laganda/country-packs";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
-import type {
-  FeeInvoice,
-  FeeInvoicePage,
-  FeeInvoiceRunPreview,
-  FeePayer,
-  FeePlan,
-  FeeReminderRun,
-  FeeSettings,
-  FeeSummary,
-  GroupFees,
-  PaymentRequest,
-  RegisterPage,
+import {
+  FEE_SUMS,
+  type FeeInvoice,
+  type FeeInvoicePage,
+  type FeeInvoiceRunPreview,
+  type FeeInvoiceSummary,
+  type FeePayer,
+  type FeePlan,
+  type FeeReminderRun,
+  type FeeSettings,
+  type FeeSum,
+  type FeeSummary,
+  type GroupFees,
+  type PaymentRequest,
+  type RegisterPage,
 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -658,6 +661,123 @@ async function requestAmount(requestId: string): Promise<number> {
   );
   return Number(rows[0]!.amount_minor);
 }
+
+/** Each amount of the summary, worked out again from the whole filtered list, a page at a time. */
+async function sumsAgree(x: Club): Promise<FeeSummary> {
+  const res = await api(x.treasurer.id, "GET", `/clubs/${x.club.id}/fees/summary`);
+  const summary = res.json<FeeSummary>();
+  const amounts = {
+    invoiced: [summary.invoicedMinor, (i) => i.totalMinor],
+    credited: [summary.creditedMinor, (i) => i.creditedMinor],
+    paid: [summary.paidMinor, (i) => i.paidMinor],
+    open: [summary.openMinor, (i) => i.balanceMinor],
+    overdue: [summary.overdueMinor, (i) => i.balanceMinor],
+  } satisfies Record<FeeSum, [number, (i: FeeInvoiceSummary) => number]>;
+  for (const sum of FEE_SUMS) {
+    const listed: FeeInvoiceSummary[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: FeeInvoicePage = await invoices(
+        x,
+        `?sum=${sum}&limit=2${cursor ? `&cursor=${cursor}` : ""}`,
+      );
+      listed.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    const [amount, of] = amounts[sum];
+    expect(new Set(listed.map((i) => i.id)).size, sum).toBe(summary.invoices[sum]);
+    expect(listed, sum).toHaveLength(summary.invoices[sum]);
+    expect(
+      listed.reduce((total, i) => total + of(i), 0),
+      sum,
+    ).toBe(amount);
+  }
+  return summary;
+}
+
+describe("the treasurer's sums", () => {
+  it("are made up of exactly the invoices they lead to", async () => {
+    const x = await club();
+    expect((await sumsAgree(x)).invoices).toEqual({
+      invoiced: 0,
+      credited: 0,
+      paid: 0,
+      open: 0,
+      overdue: 0,
+    });
+    const settings = await api(x.treasurer.id, "PUT", `/clubs/${x.club.id}/fee-settings`, {
+      mfa: true,
+      body: {
+        bankAccount: { kind: "bankgiro", number: "5050-1055" },
+        reminderFeeMinor: 6_000,
+        terms: "Påminnelseavgift 60 kr tas ut vid försenad betalning.",
+        reminderDays: [10],
+      },
+    });
+    expect(settings.statusCode, settings.body).toBe(200);
+    const { membership } = await plans(x);
+    // One each: the member, the treasurer, the manager and the two children.
+    await run(x, [membership.id], { confirm: true, grouping: "per_person" });
+    const byPerson = new Map(
+      (await invoices(x)).items.map((i) => [i.people[0]!.id, i.id] as const),
+    );
+    expect(byPerson.size).toBe(5);
+    const of = (person: { id: string }) => byPerson.get(person.id)!;
+    // Two are overdue and reminded, with a fee; one of them is paid in part.
+    await t.query(
+      "admin",
+      `UPDATE fee_invoices SET issue_date = current_date - 45, due_date = current_date - 15
+       WHERE id = ANY ($1::uuid[])`,
+      [[of(x.member), of(x.child)]],
+    );
+    await register(x, of(x.member), 10_000);
+    const reminded = await api(x.treasurer.id, "POST", `/clubs/${x.club.id}/invoice-reminders`, {
+      body: { send: true },
+    });
+    expect(reminded.json<FeeReminderRun>().items).toHaveLength(2);
+    // One is paid, one credited in part.
+    await register(x, of(x.treasurer), 30_000);
+    const sibling = await invoice(x, x.treasurer.id, of(x.sibling));
+    const note = await api(
+      x.treasurer.id,
+      "POST",
+      `/clubs/${x.club.id}/fee-invoices/${sibling.id}/credit-notes`,
+      {
+        body: { reason: "Halva", lines: [{ lineId: sibling.lines[0]!.id, amountMinor: 15_000 }] },
+        mfa: true,
+      },
+    );
+    expect(note.statusCode, note.body).toBe(201);
+
+    const summary = await sumsAgree(x);
+    expect(summary).toMatchObject({
+      invoicedMinor: 150_000,
+      creditedMinor: 15_000,
+      paidMinor: 40_000,
+      // The reminder fees are left to pay too.
+      overdueMinor: 20_000 + 30_000 + 2 * 6_000,
+      openMinor: 62_000 + 30_000 + 15_000,
+      invoices: { invoiced: 5, credited: 1, paid: 2, open: 4, overdue: 2 },
+    });
+    expect(
+      (await invoices(x, "?sum=overdue")).items.flatMap((i) => i.people.map((p) => p.id)).sort(),
+    ).toEqual([x.member.id, x.child.id].sort());
+    // With the other filters too.
+    expect((await invoices(x, "?sum=paid&status=partly_paid")).items.map((i) => i.id)).toEqual([
+      of(x.member),
+    ]);
+    expect((await invoices(x, "?overdue=true")).items).toHaveLength(2);
+
+    // Another club's sums know nothing of it, and nobody else reads them.
+    const other = await club();
+    expect((await sumsAgree(other)).invoices.invoiced).toBe(0);
+    const url = `/clubs/${x.club.id}/fee-invoices?sum=overdue`;
+    expect((await api(other.treasurer.id, "GET", url)).statusCode).toBe(404);
+    expect((await api(x.member.id, "GET", url)).statusCode).toBe(403);
+    const unknown = await api(x.treasurer.id, "GET", `/clubs/${x.club.id}/fee-invoices?sum=mine`);
+    expect(unknown.statusCode).toBe(400);
+  });
+});
 
 describe("the leaders' view", () => {
   it("is off until the club turns it on; then the head coach sees paid or not, without amounts", async () => {

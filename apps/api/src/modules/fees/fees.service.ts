@@ -47,7 +47,6 @@ import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   addDays,
   type ClubFeeInvoicesQuery,
-  ClubFeeInvoicesQuerySchema,
   type CreateFeeCreditNoteInput,
   CreateFeeCreditNoteSchema,
   type CreateFeeExemptionInput,
@@ -1117,15 +1116,16 @@ export class FeesService {
 
   async clubInvoices(
     context: TenantContext,
-    query: ClubFeeInvoicesQuery,
+    q: ClubFeeInvoicesQuery,
   ): Promise<{ items: InvoiceListItem[]; nextCursor: string | null }> {
-    const q = parseInput(ClubFeeInvoicesQuerySchema, query);
     return this.db.withTenant(context, async (tx) => {
       const club = await repo.clubFacts(tx);
       const rows = await repo.clubInvoices(tx, {
         status: q.status ?? null,
         kind: q.kind ?? null,
-        overdueOn: q.overdue ? localDate(this.now(), club.timeZone) : null,
+        sum: q.sum ?? null,
+        overdue: q.overdue ?? false,
+        today: localDate(this.now(), club.timeZone),
         payerPersonId: q.payerPersonId ?? null,
         runId: q.runId ?? null,
         cursor: q.cursor ?? null,

@@ -4,7 +4,7 @@
 // payments and reminders. People only as the API presented them (ADR
 // 0022); amounts in the invoice's currency, formatted for the locale.
 import { enumKey } from "@laganda/i18n";
-import type { FeeInvoice, FeeInvoiceSummary } from "@laganda/shared";
+import type { FeeInvoice, FeeInvoiceSummary, FeeSum } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -13,6 +13,15 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getMyClubs } from "../server/data.ts";
 import { day, money } from "./billing.tsx";
 import { Copy } from "./copy.tsx";
+
+/** The treasurer's sums in the order they are shown: what needs doing first. */
+export const FEE_SUMS_SHOWN = [
+  "overdue",
+  "open",
+  "paid",
+  "credited",
+  "invoiced",
+] as const satisfies readonly FeeSum[];
 
 /** A calendar date (no time zone shift). */
 export const date = (locale: string, iso: string) => day(locale, iso, "UTC");

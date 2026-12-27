@@ -21302,6 +21302,13 @@ export interface components {
         credited: number;
         overdue: number;
       };
+      invoices: {
+        invoiced: number;
+        credited: number;
+        paid: number;
+        open: number;
+        overdue: number;
+      };
     };
     FolderPage: {
       items: components["schemas"]["FolderSummary"][];
@@ -22416,7 +22423,8 @@ export interface components {
           | "contacts_group"
           | "contacts_club"
           | "name_publication"
-          | "contact_publication";
+          | "contact_publication"
+          | "any";
         /** @enum {string} */
         protected?: "only";
       };
@@ -53517,6 +53525,7 @@ export interface operations {
   Fees_invoices: {
     parameters: {
       query?: {
+        sum?: "invoiced" | "credited" | "paid" | "open" | "overdue";
         status?: "open" | "partly_paid" | "paid" | "credited";
         kind?: "invoice" | "credit_note";
         overdue?: "true" | "false";
@@ -63314,7 +63323,8 @@ export interface operations {
           | "contacts_group"
           | "contacts_club"
           | "name_publication"
-          | "contact_publication";
+          | "contact_publication"
+          | "any";
         protected?: "only";
         sort?: "name" | "family_name" | "member_number" | "joined";
         order?: "asc" | "desc";

@@ -198,7 +198,10 @@ counts may include protected members without identity (not for a name
 search, which would reveal them). Search matches part of "given family" name
 (trigram index) or the member number. Filters: status (default active and
 paused), membership type, group, club role, birth year range, gender (only if
-shared with the club), missing consent. Access (`registerAccess`): **full**
+shared with the club), missing consent (one purpose, or any). What somebody
+misses is what the club asks that person for (`missingConsentsOf`), as on the
+person's page: the list says how many, the page which. Access
+(`registerAccess`): **full**
 for club managers and registrars (every field the profile shows them, plus
 roles and missing consents; protected members marked), **limited** for the
 board roles `chair`, `vice_chair`, `treasurer`, `secretary`, `board_member`,
@@ -1151,7 +1154,9 @@ managers and registrars get the notice `membership.left`.
   job with a status and progress, P3.10), `fee_run_drafts` (the invoices of a
   run not yet sent: IDs and amounts, deleted as they are written, on cancel
   or after seven days), `fee_invoices`
-  (gapless numbers per club from `fee_invoice_series`, `invoice` or
+  (each amount of the treasurer's summary is the sum of the invoices the list
+  shows with the same `sum`, P3.33;
+  gapless numbers per club from `fee_invoice_series`, `invoice` or
   `credit_note`, the OCR/KID reference, `open | partly_paid | paid |
   credited`, the bank account snapshotted, the P3.6 payment request with purpose `invoice`),
   `fee_invoice_lines` (person, plan and period; a partial unique index

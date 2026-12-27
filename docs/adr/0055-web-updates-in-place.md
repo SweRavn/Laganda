@@ -237,4 +237,17 @@ everyone fills in, and only what the choices made need:
 - An action that tells others says so before it is done: cancelling says how
   many people are told (`GET /activities/{id}/cancellation`), a count and
   never who, by the rule the notice itself follows.
+- To choose several there are check boxes (`CheckList`), never a multi-select:
+  it needs Ctrl, which a phone does not have. With more than six a field
+  above them searches the list; what is ticked stays in view.
 - "Change role" stands by the member's name and opens where it is pressed.
+
+**Sums, lists and marks (P3.33 part F, 2026-12-27).**
+- A sum leads to what it is made up of. The API works the sum out and filters
+  the list with the same condition (`inSum` in the fees), so that they agree;
+  the list shows the part of each amount that is in the sum. What one does
+  about it (the reminders) is a button by the list.
+- A list says how many of something are missing, not which: that is on the
+  page of the person. There is a filter for those who miss some.
+- A row has a mark only when something there waits for the reader. That a page
+  is only read, or can be changed, is seen on the page itself.
