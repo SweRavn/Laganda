@@ -48,7 +48,8 @@ test("a guardian confirms that the child rides home alone with the driver", asyn
 
   // From which age the children book seats themselves (empty: the country's 13).
   await page.goto("/me/family");
-  await expect(page.getByTestId("carpool-age").first()).toHaveAttribute("placeholder", "13");
+  await page.getByTestId("ward-manage").first().click();
+  await expect(page.getByTestId("carpool-age")).toHaveAttribute("placeholder", "13");
 });
 
 test("claims: approved, rejected and submitted for Anna, in the queue for Ahmed", async ({

@@ -556,6 +556,7 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/groups/[groupId]/cash-desk/contributions/[contributionId]": "one contribution",
   "/groups/[groupId]/cash-desk/contributions/new": "from the cash desk, which must exist",
   "/groups/[groupId]/works/[workId]": "one work",
+  "/me/family/[personId]": "one child, from the family",
   "/me/family/[personId]/chats": "one child, from the family",
   "/me/family/[personId]/erase": "one child, from the family",
   "/me/fees": "only leads on to /me/payments",

@@ -128,3 +128,26 @@ must hold at the moment something is shown, not at the moment it was sent.
   a group (`automation.notice`) and the notice to a club's managers that
   an installation was paused (`automation.paused`, immediate) are in
   `club_admin`.
+
+## Amendment (P3.33 part F, 2026-12-27): three levels
+
+- The settings had 34 choices (B9 in the usability study). Now one tap
+  chooses *everything*, *the important* or *only what I must know*, on the
+  web and in the app; the table by category is under "Choose myself".
+- **A level is not stored.** It is a set of choices per category
+  (`levelChoice`), written as if one had made them by hand, and read back
+  from them (`noticeLevelOf`). Choices that are no level show as "Choose
+  myself". The defaults are *everything*, so nobody's choices changed. The
+  clients work the level out themselves: any server and any version of the
+  app will do.
+- **The rule** (`CATEGORY_LEVELS`): *necessary* is what one misses or turns
+  up in vain without, and one's family and account; *important* is what
+  waits for an answer or was decided about one; *everything* is the rest
+  (chat messages, automations' messages, news). A category belongs to one
+  of them, or the code does not compile; a new type in a category that "the
+  important" leaves out fails a test until somebody has thought about it.
+- **A category added later** goes in `CATEGORIES_SINCE_LEVELS`: whoever's
+  other choices are a level gets it by the level, until they choose
+  themselves; everybody else gets its default.
+- Mandatory emails and pushes are as before, at every level, and the page
+  says so. Quiet hours and the lock screen's text are apart from the level.

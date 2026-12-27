@@ -45,10 +45,46 @@ test("settings per category are saved; mandatory emails say so", async ({ page }
   await expect(form.locator('tr[data-category="club_admin"]')).toContainText(
     "En del av dessa e-postmeddelanden skickas alltid.",
   );
+  // The table by category is under "Välj själv" (P3.33).
+  await page.getByTestId("choose-myself").locator("summary").click();
   await page.getByTestId("email-events").selectOption("never");
   await page.getByTestId("save-notification-settings").click();
   await expect(page.getByTestId("notice")).toBeVisible();
   await expect(page.getByTestId("email-events")).toHaveValue("never");
+  // Her own choice is no level, and says so.
+  await expect(page.getByTestId("chosen-myself")).toBeVisible();
+  await expect(page.locator('[data-testid^="level-"][aria-pressed="true"]')).toHaveCount(0);
+});
+
+test("one tap chooses a level: it writes the choices per category (B9)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await loginAs(page, PERSONAS.erik, { returnTo: "/me/notifications/settings" });
+  const level = (key: string) => page.getByTestId(`level-${key}`);
+  // Nothing chosen: everything, as it was. The table is folded.
+  await expect(level("everything")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("email-chat")).toBeHidden();
+  const quiet = page.getByTestId("quiet-hours").locator('input[name="quiet"]');
+  await expect(quiet).toBeChecked();
+
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  await level("necessary").click();
+  await expect(level("necessary")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("notice")).toBeVisible();
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+
+  // The table shows what the level chose; what is not about it stays.
+  await page.reload();
+  await expect(level("necessary")).toHaveAttribute("aria-pressed", "true");
+  await expect(quiet).toBeChecked();
+  await page.getByTestId("choose-myself").locator("summary").click();
+  await expect(page.getByTestId("email-announcements")).toHaveValue("never");
+  await expect(page.getByTestId("email-schedule")).toHaveValue("no_app");
+
+  // With the table open it follows the next tap.
+  await level("everything").click();
+  await expect(level("everything")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("email-announcements")).toHaveValue("no_app");
+  await expect(page.getByTestId("chosen-myself")).toHaveCount(0);
 });
 
 test("a reader in English, and a broken unsubscribe link", async ({ page }) => {

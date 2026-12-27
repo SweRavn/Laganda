@@ -391,6 +391,14 @@
       "title": "Ikke funnet",
       "text": "Siden finnes ikke, eller du har ikke tilgang til den."
     },
+    "noPage": {
+      "title": "Du kan ikke se denne siden",
+      "text": "Enten finnes den ikke, eller så har du ikke tilgang til den.",
+      "club": "Hører den til {club}? Da kan administratorene der hjelpe deg. Ellers kan du spørre den som ga deg adressen.",
+      "managers": "Vis administratorene",
+      "general": "Har du fått adressen av noen? Be dem kontrollere den. Gjelder det en klubb, kan administratorene der hjelpe deg.",
+      "help": "Hjelp"
+    },
     "forbidden": {
       "title": "Ingen tilgang",
       "text": "Du har ikke tilgang til å se dette."
@@ -1594,6 +1602,22 @@
   },
   "family": {
     "title": "Familie",
+    "card": {
+      "next": "Neste aktivitet",
+      "noNext": "Ingen aktivitet de neste fire ukene.",
+      "schedule": "Hele timeplanen",
+      "manage": "Mer om {name}",
+      "manageHint": "Foresatte, bilde, beskyttet identitet, innlogging, samtykker, forlate klubben og slette",
+      "manageShared": "Hva du kan se og gjøre",
+      "privacy": "Samtykker",
+      "privacyHint": "Og en kopi av opplysningene",
+      "picture": "Profilbilde",
+      "protection": "Beskyttet identitet",
+      "carpool": "Samkjøring",
+      "moreTitle": "Mer",
+      "leave": "Forlat {club}",
+      "rightsTitle": "Rettighetene dine"
+    },
     "children": "Mine barn",
     "noChildren": "Du har ikke lagt til noen barn.",
     "age": "{age} år",
@@ -3206,6 +3230,24 @@
       "ios": "iPhone",
       "android": "Android-telefon"
     },
+    "levels": {
+      "title": "Hva vil du få vite?",
+      "everything": {
+        "title": "Alt",
+        "text": "Også nye chatmeldinger, klubbens automatiske meldinger og nyheter om {product}."
+      },
+      "important": {
+        "title": "Det viktige",
+        "text": "Det som venter på svar fra deg eller som gjelder deg, for eksempel påminnelser, kunngjøringer og ventelister. Ingen chatmeldinger."
+      },
+      "necessary": {
+        "title": "Bare det jeg må vite",
+        "text": "Det du eller barna dine skal være med på: innkallinger, endringer og avlysninger, samkjøring og dugnad. Og det som gjelder familien og kontoen din."
+      },
+      "custom": "Velg selv",
+      "chosen": "Du har valgt selv hva du får vite. Trykker du på et av de tre valgene ovenfor, erstatter det dine egne valg.",
+      "always": "Noe sendes alltid som e-post, uansett hva du velger: avgifter og kvitteringer, sikkerheten for kontoen din, viktige kunngjøringer og tilbud om plass fra en venteliste. Alt finnes også blant varslene dine."
+    },
     "settings": {
       "title": "Innstillinger for varsler",
       "intro": "Velg hvordan du får vite om det som gjelder deg og familien din. Alt finnes alltid blant varslene dine her og i appen.",
@@ -3231,7 +3273,7 @@
       "pushPermission": "Tillat varsler for å få vite om avlyste treninger og endringer med en gang.",
       "pushDenied": "Varsler er slått av for appen i telefonens innstillinger.",
       "fromClubs": "Meldinger fra klubben",
-      "fromClubsHint": "Dette sender klubben automatisk til deg eller barna dine. Kategorien Fra klubben ovenfor bestemmer hvordan du får dem.",
+      "fromClubsHint": "Dette sender klubben automatisk til deg eller barna dine. Du får det med Alt, eller hvis du velger Fra klubben under Velg selv.",
       "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {

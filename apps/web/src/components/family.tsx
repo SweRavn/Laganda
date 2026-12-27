@@ -135,7 +135,12 @@ export async function GuardianRow({
             </button>
           </ActionForm>
         ) : (
-          <ActionForm action="end-guardianship" className="flex flex-wrap items-center gap-2">
+          <ActionForm
+            action="end-guardianship"
+            // Without the link to them, the child's page is not mine to open.
+            {...(entry.isYou ? { back: "/me/family" } : {})}
+            className="flex flex-wrap items-center gap-2"
+          >
             <input type="hidden" name="guardianshipId" value={entry.guardianshipId} />
             <label className="flex items-center gap-1 text-sm">
               <input type="checkbox" name="confirm" required />
@@ -302,7 +307,7 @@ export async function LinkForms({
           allowActOnBehalf={allowActOnBehalf}
           idPrefix={`link-${wardId}`}
         />
-        <button type="submit" className={buttonClass} data-testid="link-submit">
+        <button type="submit" className={secondaryButtonClass} data-testid="link-submit">
           {t("family.add")}
         </button>
       </ActionForm>

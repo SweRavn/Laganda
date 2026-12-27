@@ -6,34 +6,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";
-
-/** The zones by region ("Europe" → ["Europe/Oslo", ...]); UTC under "Etc". */
-function zonesByRegion(): Map<string, string[]> {
-  const zones = Intl.supportedValuesOf("timeZone");
-  const regions = new Map<string, string[]>();
-  for (const zone of zones.includes("UTC") ? zones : [...zones, "UTC"]) {
-    const region = zone.includes("/") ? zone.slice(0, zone.indexOf("/")) : "Etc";
-    regions.set(region, [...(regions.get(region) ?? []), zone]);
-  }
-  return regions;
-}
-
-/** "Stockholm (CET)": the city and the zone's short name in the viewer's language. */
-function zoneLabel(zone: string, locale: string): string {
-  const city = (zone.split("/").pop() ?? zone).replaceAll("_", " ");
-  const name = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: "shortGeneric" })
-    .formatToParts(new Date())
-    .find((p) => p.type === "timeZoneName")?.value;
-  return name && name !== city ? `${city} (${name})` : city;
-}
+import { TimeZoneOptions } from "./time-zone-options.tsx";
 
 export async function TimeZoneSelect({
-  id,
-  name,
   value,
-  clubOption,
-  required,
-  testId,
+  ...props
 }: {
   id: string;
   name: string;
@@ -44,26 +21,13 @@ export async function TimeZoneSelect({
   testId?: string;
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
-  const regions = zonesByRegion();
   return (
-    <select
-      id={id}
-      name={name}
-      defaultValue={value ?? ""}
-      required={required}
+    <TimeZoneOptions
+      {...props}
+      value={value ?? ""}
+      locale={locale}
+      other={t("timeZones.other")}
       className={inputClass}
-      data-testid={testId}
-    >
-      {clubOption ? <option value="">{clubOption}</option> : null}
-      {[...regions].map(([region, zones]) => (
-        <optgroup key={region} label={region === "Etc" ? t("timeZones.other") : region}>
-          {zones.map((zone) => (
-            <option key={zone} value={zone}>
-              {zoneLabel(zone, locale)}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    />
   );
 }

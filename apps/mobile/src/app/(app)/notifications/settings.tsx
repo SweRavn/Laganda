@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Notification settings in the app (P1.7): per category, email (always,
-// only without the app, never) and push; quiet hours; whether push shows
-// its text on the lock screen. The same settings as on the web.
+// Notification settings in the app (P1.7): one of three levels (P3.33, B9),
+// or "Choose myself": per category, email (always, only without the app,
+// never) and push; quiet hours; whether push shows its text on the lock
+// screen. The same settings as on the web. The app itself reads the level
+// from the choices per category, so any server will do.
 
-import { EMAIL_MODES } from "@laganda/shared";
+import { enumKey } from "@laganda/i18n";
+import { EMAIL_MODES, NOTICE_LEVELS, noticeLevelOf, withNoticeLevel } from "@laganda/shared";
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
-import { Linking, Switch, View } from "react-native";
+import { Linking, Pressable, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
@@ -16,7 +19,17 @@ import {
   useUpdateNotificationSettings,
 } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { Body, LinkButton, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { Text } from "../../../components/text.tsx";
+import {
+  Body,
+  Heading,
+  LinkButton,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 
 /** The settings as the update sends them. */
@@ -51,6 +64,7 @@ export default function NotificationSettingsScreen() {
   const s = settings.data;
   const save = (next: ReturnType<typeof toUpdate>) => update.mutate(next);
   const push = s.channels.includes("push");
+  const level = noticeLevelOf(s.categories);
   const switchRow = (
     label: string,
     value: boolean,
@@ -73,12 +87,61 @@ export default function NotificationSettingsScreen() {
       {update.isError ? (
         <Body style={{ color: theme.colors.danger }}>{t("preferences.errors.failed")}</Body>
       ) : null}
-      {s.categories.map((c) => {
-        const name = t(`notifyCategories.${c.category}`);
-        return (
-          <Section key={c.category} title={name}>
-            {c.emailMandatory ? <Muted>{t("notifications.settings.mandatory")}</Muted> : null}
-            <Row>
+      <Heading level={2}>{t("notifications.levels.title")}</Heading>
+      <View accessibilityRole="radiogroup" style={{ gap: theme.space(2) }}>
+        {NOTICE_LEVELS.map((key) => {
+          const selected = level === key;
+          const color = selected ? theme.colors.accentFg : theme.colors.fg;
+          return (
+            <Pressable
+              key={key}
+              onPress={() => {
+                const next = toUpdate(s);
+                save({ ...next, categories: withNoticeLevel(next.categories, key) });
+              }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected, selected }}
+              testID={`level-${key}`}
+              style={{
+                minHeight: theme.touch,
+                padding: theme.space(3),
+                gap: theme.space(1),
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: selected ? theme.colors.accent : theme.colors.border,
+                backgroundColor: selected ? theme.colors.accent : "transparent",
+              }}
+            >
+              <Text style={{ color, fontSize: theme.type.body, fontWeight: "700" }}>
+                {t(`notifications.levels.${key}.title`)}
+              </Text>
+              <Text style={{ color, fontSize: theme.type.small }}>
+                {t(`notifications.levels.${key}.text`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Muted>{t("notifications.levels.always")}</Muted>
+      {/* Open for whoever has chosen one by one; a level tapped closes it. */}
+      <Section
+        key={String(level === null)}
+        title={t("notifications.levels.custom")}
+        collapsible
+        initiallyCollapsed={level !== null}
+        testID="choose-myself"
+      >
+        {level === null ? (
+          <Row>
+            <Body>{t("notifications.levels.chosen")}</Body>
+          </Row>
+        ) : null}
+        {s.categories.map((c, i) => {
+          const name = t(enumKey("notifyCategories", c.category));
+          return (
+            <Row key={c.category} last={i === s.categories.length - 1}>
+              <Body style={{ fontWeight: "600" }}>{name}</Body>
+              {c.emailMandatory ? <Muted>{t("notifications.settings.mandatory")}</Muted> : null}
               <Muted>{t("notifications.settings.email")}</Muted>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
                 {EMAIL_MODES.map((mode) => (
@@ -96,26 +159,24 @@ export default function NotificationSettingsScreen() {
                   />
                 ))}
               </View>
+              {push
+                ? switchRow(
+                    t("notifications.settings.pushFor", { category: name }),
+                    c.push,
+                    (on) => {
+                      const next = toUpdate(s);
+                      next.categories = next.categories.map((x) =>
+                        x.category === c.category ? { ...x, push: on } : x,
+                      );
+                      save(next);
+                    },
+                    `push-${c.category}`,
+                  )
+                : null}
             </Row>
-            {push ? (
-              <Row last>
-                {switchRow(
-                  t("notifications.settings.pushFor", { category: name }),
-                  c.push,
-                  (on) => {
-                    const next = toUpdate(s);
-                    next.categories = next.categories.map((x) =>
-                      x.category === c.category ? { ...x, push: on } : x,
-                    );
-                    save(next);
-                  },
-                  `push-${c.category}`,
-                )}
-              </Row>
-            ) : null}
-          </Section>
-        );
-      })}
+          );
+        })}
+      </Section>
       {push ? (
         <Section title={t("notifications.settings.quietHours")}>
           <Row>

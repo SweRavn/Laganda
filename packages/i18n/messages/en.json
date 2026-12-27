@@ -391,6 +391,14 @@
       "title": "Not found",
       "text": "The page does not exist, or you do not have access to it."
     },
+    "noPage": {
+      "title": "You cannot see this page",
+      "text": "Either it does not exist, or you do not have permission to see it.",
+      "club": "Does it belong to {club}? Then its administrators can help you. Otherwise, ask whoever gave you the address.",
+      "managers": "Show the administrators",
+      "general": "Did somebody give you the address? Ask them to check it. If it is about a club, its administrators can help you.",
+      "help": "Help"
+    },
     "forbidden": {
       "title": "No access",
       "text": "You do not have permission to see this."
@@ -1594,6 +1602,22 @@
   },
   "family": {
     "title": "Family",
+    "card": {
+      "next": "Next activity",
+      "noNext": "No activity in the next four weeks.",
+      "schedule": "The whole schedule",
+      "manage": "More about {name}",
+      "manageHint": "Guardians, picture, protected identity, login, consents, leaving the club and erasing",
+      "manageShared": "What you may see and do",
+      "privacy": "Consents",
+      "privacyHint": "And a copy of the data",
+      "picture": "Profile picture",
+      "protection": "Protected identity",
+      "carpool": "Car pools",
+      "moreTitle": "More",
+      "leave": "Leave {club}",
+      "rightsTitle": "Your rights"
+    },
     "children": "My children",
     "noChildren": "You have not added any children.",
     "age": "{age} years",
@@ -3206,6 +3230,24 @@
       "ios": "iPhone",
       "android": "Android phone"
     },
+    "levels": {
+      "title": "What do you want to be told?",
+      "everything": {
+        "title": "Everything",
+        "text": "Also new chat messages, the club's automatic messages and news about {product}."
+      },
+      "important": {
+        "title": "What is important",
+        "text": "What waits for an answer from you or concerns you, such as reminders, announcements and waiting lists. No chat messages."
+      },
+      "necessary": {
+        "title": "Only what I must know",
+        "text": "What you or your children are to take part in: call-ups, changes and cancellations, car pools and duties. And what concerns your family and your account."
+      },
+      "custom": "Choose myself",
+      "chosen": "You have chosen for yourself what you are told. If you tap one of the three choices above, it replaces your own choices.",
+      "always": "Some things are always sent by email, whatever you choose: fees and receipts, your account's security, important announcements and offers of a place from a waiting list. Everything is also in your notifications."
+    },
     "settings": {
       "title": "Notification settings",
       "intro": "Choose how you hear about what concerns you and your family. Everything is always in your notifications here and in the app.",
@@ -3231,7 +3273,7 @@
       "pushPermission": "Allow notifications to hear about cancelled trainings and changes at once.",
       "pushDenied": "Notifications are turned off for this app in the phone's settings.",
       "fromClubs": "Messages from the club",
-      "fromClubsHint": "The club sends you or your children these automatically. The category From the club above decides how you get them.",
+      "fromClubsHint": "The club sends you or your children these automatically. You get them with Everything, or if you choose From the club under Choose myself.",
       "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {

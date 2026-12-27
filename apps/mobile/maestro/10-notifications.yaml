@@ -1,7 +1,7 @@
 # Notifications (P1.7): Anna opens her inbox from the start screen (the
 # demo's cancelled F2017 training and Oskar's call-up), opens the
-# cancellation (it goes to the activity), and turns push off for events in
-# the notification settings. On the emulator no push token is registered
+# cancellation (it goes to the activity), and in the notification settings
+# turns push off for events under "Choose myself" (P3.33). On the emulator no push token is registered
 # (not a physical device); the server has the fake push provider.
 appId: ${APP_ID}
 name: Notifications inbox and settings
@@ -38,6 +38,16 @@ name: Notifications inbox and settings
     visible:
       id: "notification-settings-screen"
     timeout: 20000
+# One of three levels; the table by category is folded until it is opened.
+- assertVisible:
+    id: "level-everything"
+- scrollUntilVisible:
+    element:
+      id: "choose-myself-toggle"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "choose-myself-toggle"
 - scrollUntilVisible:
     element:
       id: "push-events"
