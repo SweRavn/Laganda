@@ -4,11 +4,20 @@ title: Skicka fakturor till många på en gång
 summary: Räkna fram fakturorna, gå igenom dem och skicka när allt stämmer.
 guides: treasurer 30
 permissions: club.fees.manage, club.fees.read
-screens: /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
-keywords: medlemsavgift, träningsavgift, fakturering, CSV, kalkylprogram
+screens: /clubs/[clubId]/fees, /clubs/[clubId]/fees/plans, /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
+keywords: medlemsavgift, träningsavgift, fakturering, CSV, kalkylprogram, påminnelse, förfallet, obetalt
 related: member-credits
-updated: 2026-12-25
+updated: 2026-12-27
 ---
+
+## Lägg till avgiften {#fee}
+
+1. Öppna ”Avgifter” och välj fliken ”Avgifter”.
+2. Under ”Ny avgift” skriver du namn och belopp.
+3. Kryssa för vilka den gäller: medlemstyper, grupper eller båda. Har föreningen många grupper kan du söka i listan.
+4. Välj ”Skapa avgift”.
+
+Delbetalningar, antal dagar att betala, syskonrabatt och familjetak finns under ”Fler val”.
 
 ## Räkna fram ett förslag {#proposal}
 
@@ -27,6 +36,13 @@ Välj ”Skicka” när allt stämmer. Har medlemmar eller avgifter ändrats sed
 ## Om det stannar halvvägs {#resume}
 
 Välj ”Fortsätt där det stannade”. Den som redan har fått en faktura får ingen till.
+
+## Se vem som inte har betalat {#unpaid}
+
+1. Öppna ”Avgifter” och tryck på ”Förfallet” eller ”Obetalt”. Du ser vilka det är och vad var och en har kvar att betala.
+2. Välj ”Skicka påminnelser”. Du ser vilka som får en påminnelse innan något skickas.
+
+Alla förfallna fakturor får inte en påminnelse direkt. Det beror på hur många dagar föreningen väntar.
 
 ## Hämta en fil till kalkylprogrammet {#export}
 

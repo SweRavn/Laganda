@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The club's administration page (P2.7c): which links it has, for whom, and
-// whether the viewer changes something there or only reads.
+// The club's administration page (P2.7c, P3.33 part F): which links it has, and
+// for whom. What is a tab of another link's page is named below that link.
 import type { MessageKey } from "@laganda/i18n";
 import type { EntitlementFeature, Permission } from "@laganda/shared";
 
@@ -61,8 +61,8 @@ export interface AdministrationLink {
   label: MessageKey;
   /** Any one of them shows the link. */
   show: readonly Permission[];
-  /** Any one of them may change something there; without, the page is only read. */
-  manage: readonly Permission[];
+  /** A tab of that link's page: named below it, and a row only for who may not open that page. */
+  under?: string;
   /** What the installation or the club's plan must have; "billing": BILLING_ENABLED. */
   feature?: EntitlementFeature | "billing";
 }
@@ -82,82 +82,68 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/members",
         label: "administration.register",
         show: ["club.members.read"],
-        manage: [
-          "club.members.add",
-          "club.members.import",
-          "club.members.manage",
-          "club.guardians.manage",
-        ],
       },
       {
         key: "join-requests",
+        under: "register",
         path: "/join-requests",
         label: "administration.joinRequests",
         show: ["club.join_requests.manage"],
-        manage: ["club.join_requests.manage"],
       },
       {
         key: "invitations",
+        under: "register",
         path: "/invitations",
         label: "administration.invitations",
         show: ["club.invitations.manage"],
-        manage: ["club.invitations.manage"],
       },
       // Lists the queues; each is handled on its group's page.
       {
         key: "waitlists",
+        under: "register",
         path: "/waitlists",
         label: "administration.waitlists",
         show: ["club.waitlists.read"],
-        manage: [],
       },
       {
         key: "duplicates",
+        under: "register",
         path: "/duplicates",
         label: "administration.duplicates",
         show: ["club.guardians.manage"],
-        manage: ["club.guardians.manage"],
       },
       {
         key: "import",
         path: "/members/import",
         label: "administration.import",
         show: ["club.members.import"],
-        manage: ["club.members.import"],
       },
-    ],
-  },
-  {
-    key: "roles",
-    title: "administration.roles",
-    links: [
       {
         key: "matrix",
+        under: "roles",
         path: "/roles/matrix",
         label: "administration.matrix",
         show: ["club.roles.read"],
-        manage: ["club.roles.manage"],
       },
       {
         key: "roles",
         path: "/roles",
         label: "administration.roleList",
         show: ["club.roles.read"],
-        manage: ["club.roles.manage"],
       },
       {
         key: "who-can",
+        under: "roles",
         path: "/roles#who-can",
         label: "administration.whoCan",
         show: ["club.roles.read"],
-        manage: [],
       },
       {
         key: "administrators",
+        under: "roles",
         path: "/administrators",
         label: "administration.administrators",
         show: ["club.roles.read"],
-        manage: [],
       },
     ],
   },
@@ -170,50 +156,44 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/activity-profiles",
         label: "administration.activity",
         show: ["club.activity_profiles.manage"],
-        manage: ["club.activity_profiles.manage"],
       },
       {
         key: "settings",
         path: "/settings",
         label: "administration.settings",
         show: ["club.settings.update"],
-        manage: ["club.settings.update"],
       },
       {
         key: "look",
         path: "/look",
         label: "clubLook.title",
         show: ["club.look.manage"],
-        manage: ["club.look.manage"],
       },
       {
         key: "setup",
         path: "/setup",
         label: "administration.setup",
         show: ["club.setup.manage"],
-        manage: ["club.setup.manage"],
       },
       {
         key: "support",
         path: "/support",
         label: "administration.support",
         show: ["club.support.manage"],
-        manage: ["club.support.manage"],
       },
       {
         key: "public-site",
         path: "/public-site",
         label: "administration.publicSite",
         show: ["club.public_pages.manage"],
-        manage: ["club.public_pages.manage"],
         feature: "public_pages",
       },
       {
         key: "public-posts",
+        under: "public-site",
         path: "/public-posts",
         label: "administration.publicPosts",
         show: ["club.public_posts.publish"],
-        manage: ["club.public_posts.publish"],
         feature: "public_pages",
       },
     ],
@@ -227,14 +207,12 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/locations",
         label: "administration.locations",
         show: ["club.locations.manage", "club.locations.create"],
-        manage: ["club.locations.manage", "club.locations.create"],
       },
       {
         key: "facilities",
         path: "/facilities",
         label: "administration.facilities",
         show: ["club.facilities.manage", "club.bookings.decide"],
-        manage: ["club.facilities.manage", "club.bookings.decide"],
         feature: "facility_booking",
       },
       {
@@ -242,14 +220,12 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/duties",
         label: "administration.duties",
         show: ["club.duties.read", "club.duty_types.manage"],
-        manage: ["club.duty_types.manage"],
       },
       {
         key: "match-formats",
         path: "/match-formats",
         label: "administration.matchFormats",
         show: ["club.match_formats.manage"],
-        manage: ["club.match_formats.manage"],
       },
     ],
   },
@@ -262,14 +238,12 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/accounting",
         label: "administration.accounting",
         show: ["club.accounting.read", "club.accounting.sign_reopening"],
-        manage: ["club.accounting.manage", "club.accounting.close"],
       },
       {
         key: "budget",
         path: "/budget",
         label: "administration.budget",
         show: ["club.budget.read", "club.budget.manage"],
-        manage: ["club.budget.manage"],
         feature: "finance",
       },
       {
@@ -277,42 +251,36 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/fees",
         label: "administration.fees",
         show: ["club.fees.read", "club.fees.manage"],
-        manage: ["club.fees.manage"],
       },
       {
         key: "payments",
         path: "/payments",
         label: "administration.payments",
         show: ["club.payments.read"],
-        manage: ["club.payments.manage"],
       },
       {
         key: "payouts",
         path: "/payouts",
         label: "payouts.title",
         show: ["club.payout_batches.read"],
-        manage: ["club.expenses.pay"],
       },
       {
         key: "cash-desks",
         path: "/cash-desks",
         label: "administration.cashDesks",
         show: ["club.cash_desks.read", "club.cash_desks.manage"],
-        manage: ["club.cash_desks.manage"],
       },
       {
         key: "grants",
         path: "/grants",
         label: "administration.grants",
         show: ["club.grants.read"],
-        manage: ["club.grants.report"],
       },
       {
         key: "billing",
         path: "/billing",
         label: "administration.billing",
         show: ["billing.subscription.read"],
-        manage: ["billing.subscription.change", "billing.account.manage"],
         feature: "billing",
       },
     ],
@@ -326,28 +294,24 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/plugins",
         label: "administration.plugins",
         show: ["club.plugins.manage"],
-        manage: ["club.plugins.manage"],
       },
       {
         key: "automations",
         path: "/automations",
         label: "administration.automations",
         show: ["club.automations.manage"],
-        manage: ["club.automations.manage"],
       },
       {
         key: "watches",
         path: "/watches",
         label: "administration.watches",
         show: ["club.watches.read"],
-        manage: ["club.watches.manage"],
       },
       {
         key: "storage",
         path: "/storage",
         label: "administration.storage",
         show: ["club.documents.manage"],
-        manage: ["club.documents.manage"],
       },
     ],
   },
@@ -360,35 +324,30 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/privacy",
         label: "administration.privacyPage",
         show: ["club.read"],
-        manage: [],
       },
       {
         key: "audit",
         path: "/audit",
         label: "administration.audit",
         show: ["club.audit.read"],
-        manage: [],
       },
       {
         key: "history",
         path: "/history?scope=club",
         label: "administration.history",
         show: ["club.history.read"],
-        manage: [],
       },
       {
         key: "protected",
         path: "/protected",
         label: "administration.protected",
         show: ["club.profile_views.read"],
-        manage: [],
       },
       {
         key: "profile-views",
         path: "/profile-views",
         label: "administration.profileViews",
         show: ["club.profile_views.read"],
-        manage: [],
       },
       // Questions about personal data (P3.31): the managers choose who
       // answers them, and answer them when nobody is chosen.
@@ -397,36 +356,39 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/data-protection",
         label: "dataProtection.title",
         show: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
-        manage: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
       },
       {
         key: "safeguarding",
         path: "/safeguarding",
         label: "administration.safeguarding",
         show: ["club.safeguarding.handle"],
-        manage: ["club.safeguarding.handle"],
       },
       {
         key: "background-checks",
+        under: "safeguarding",
         path: "/safeguarding/background-checks",
         label: "backgroundChecks.title",
         show: ["club.background_checks.manage", "club.background_checks.verify"],
-        manage: ["club.background_checks.manage", "club.background_checks.verify"],
       },
     ],
   },
 ];
 
-/** What the viewer sees there: "manage" where they may change something, "view" where they only read. */
+/** The rows the viewer sees, each with its tabs' names; a section without rows is left out. */
 export function administrationFor(
   permissions: readonly string[],
   has: (feature: NonNullable<AdministrationLink["feature"]>) => boolean,
 ) {
-  const may = (any: readonly string[]) => any.some((p) => permissions.includes(p));
-  return ADMINISTRATION.map((section) => ({
-    ...section,
-    links: section.links
-      .filter((l) => may(l.show) && (!l.feature || has(l.feature)))
-      .map((l) => ({ ...l, kind: may(l.manage) ? ("manage" as const) : ("view" as const) })),
-  })).filter((section) => section.links.length > 0);
+  return ADMINISTRATION.map((section) => {
+    const open = section.links.filter(
+      (l) => l.show.some((p) => permissions.includes(p)) && (!l.feature || has(l.feature)),
+    );
+    const isRow = (l: AdministrationLink) => !open.some((o) => o.key === l.under);
+    return {
+      ...section,
+      links: open
+        .filter(isRow)
+        .map((l) => ({ ...l, tabs: open.filter((o) => o.under === l.key).map((o) => o.label) })),
+    };
+  }).filter((section) => section.links.length > 0);
 }

@@ -210,6 +210,32 @@ describe("searching", () => {
     ["koppla lag till idrott", "groupProfile"],
     ["spelform", "groupProfile"],
     ["nivå", "groupProfile"],
+    // Everyday words, and the words we used before (docs/word-list.md).
+    ["lämna föreningen", "myLeave"],
+    ["lämna klubben", "myLeave"],
+    ["gå ur klubben", "myLeave"],
+    ["säga upp medlemskap", "myLeave"],
+    ["tränare", "clubRoleMatrix"],
+    ["kontakta tränaren", "groupHome"],
+    ["byta lösenord", "myPassword"],
+    ["glömt lösenordet", "myPassword"],
+    ["lösenord", "myPassword"],
+    ["ändra telefonnummer", "myProfile"],
+    ["anmäla frånvaro", "home"],
+    ["sjuk", "home"],
+    ["när är nästa träning", "home"],
+    ["mörkt läge", "myLanguage"],
+    ["hjälp", "help"],
+    ["klubben", "clubHome"],
+    ["tvåfaktor", "mySecondFactor"],
+    ["tvåstegsinloggning", "mySecondFactor"],
+    ["andra faktor", "mySecondFactor"],
+    ["föreningsansvarig", "administrators"],
+    ["aviseringar", "myInbox"],
+    ["väntelista", "myWaitlists"],
+    ["attestera", "clubExpenses"],
+    ["kanal", "myChats"],
+    ["skyddade personuppgifter", "clubProtected"],
   ])("sv: %s → %s", (query, key) => {
     expect(first("sv", query)).toBe(key);
   });
@@ -230,6 +256,35 @@ describe("searching", () => {
     ["nb", "inviter", "clubInvitations"],
     ["nb", "sprak", "myLanguage"],
     ["nb", "oppmote", "groupAttendance"],
+    ["en", "leave the club", "myLeave"],
+    ["en", "cancel membership", "myLeave"],
+    ["en", "coach", "clubRoleMatrix"],
+    ["en", "contact the coach", "groupHome"],
+    ["en", "change password", "myPassword"],
+    ["en", "forgot password", "myPassword"],
+    ["en", "report absence", "home"],
+    ["en", "sign out", "mySessions"],
+    ["en", "dark mode", "myLanguage"],
+    ["en", "help", "help"],
+    ["en", "two-factor", "mySecondFactor"],
+    ["en", "second factor", "mySecondFactor"],
+    ["en", "club manager", "administrators"],
+    ["en", "queue", "myWaitlists"],
+    ["en", "attest", "clubExpenses"],
+    ["en", "new practice", "groupActivityNew"],
+    ["nb", "forlate klubben", "myLeave"],
+    ["nb", "melde seg ut", "myLeave"],
+    ["nb", "trener", "clubRoleMatrix"],
+    ["nb", "kontakte treneren", "groupHome"],
+    ["nb", "bytte passord", "myPassword"],
+    ["nb", "glemt passordet", "myPassword"],
+    ["nb", "melde fravær", "home"],
+    ["nb", "hjelp", "help"],
+    ["nb", "tofaktor", "mySecondFactor"],
+    ["nb", "klubbansvarlig", "administrators"],
+    ["nb", "kø", "myWaitlists"],
+    ["nb", "attestere", "clubExpenses"],
+    ["nb", "oppslag", "myAnnouncements"],
   ] as const)("%s: %s → %s", (locale, query, key) => {
     expect(first(locale, query)).toBe(key);
   });
@@ -261,6 +316,12 @@ describe("searching", () => {
     expect(respelled(everything("sv"), "hur tar jag narvaro")).toMatch(/ närvaro$/);
     expect(respelled(everything("sv"), "bokförng")).toBe("bokföring");
     expect(respelled(everything("sv"), "xyzzy")).toBe("xyzzy");
+  });
+
+  it("finds the trainer for a member, who may not change the group", () => {
+    const all = everything("sv");
+    const own = all.items.filter((i) => !i.href.includes("[") || i.id === "groupHome");
+    expect(findFunctions({ ...all, items: own }, "tränare")[0]?.key).toBe("groupHome");
   });
 
   it("finds nothing for what is nowhere", () => {

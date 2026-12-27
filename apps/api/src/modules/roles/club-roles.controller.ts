@@ -60,6 +60,7 @@ import {
   PersonPresenter,
   type RequestAuthorization,
   resourceOf,
+  RoleNames,
   tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
@@ -120,11 +121,18 @@ export class ClubRolesController {
   private readonly roles: ClubRolesService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly roleNames: RoleNames;
 
-  constructor(roles: ClubRolesService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    roles: ClubRolesService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+    roleNames: RoleNames,
+  ) {
     this.roles = roles;
     this.people = people;
     this.presenter = presenter;
+    this.roleNames = roleNames;
   }
 
   @Endpoint({
@@ -280,7 +288,9 @@ export class ClubRolesController {
     @Body() body: CopyTemplateRoleInput,
   ): Promise<Role> {
     const { clubId } = resourceOf(authz, "club");
-    return toRoleResponse(await this.roles.copyFromTemplate(tenantContext(authz, clubId), body));
+    const role = await this.roles.copyFromTemplate(tenantContext(authz, clubId), body);
+    await this.roleNames.changed(clubId);
+    return toRoleResponse(role);
   }
 
   @Endpoint({
@@ -298,7 +308,9 @@ export class ClubRolesController {
     @Body() body: CreateRoleInput,
   ): Promise<Role> {
     const { clubId } = resourceOf(authz, "club");
-    return toRoleResponse(await this.roles.createRole(tenantContext(authz, clubId), body));
+    const role = await this.roles.createRole(tenantContext(authz, clubId), body);
+    await this.roleNames.changed(clubId);
+    return toRoleResponse(role);
   }
 
   @Endpoint({
@@ -316,7 +328,9 @@ export class ClubRolesController {
     @Body() body: UpdateRoleInput,
   ): Promise<Role> {
     const { clubId } = resourceOf(authz, "club");
-    return toRoleResponse(await this.roles.updateRole(tenantContext(authz, clubId), roleId, body));
+    const role = await this.roles.updateRole(tenantContext(authz, clubId), roleId, body);
+    await this.roleNames.changed(clubId);
+    return toRoleResponse(role);
   }
 
   @Endpoint({

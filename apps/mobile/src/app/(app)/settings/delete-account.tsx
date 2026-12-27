@@ -7,11 +7,11 @@
 // confirmation can be pressed.
 
 import { ApiError } from "@laganda/api-client";
-import { enumKey } from "@laganda/i18n";
+import { clubRoleName, enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { Linking, Switch, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useFormatter, useLocale, useTranslations } from "use-intl";
 
 import { useAccountDeletion, useDeletionPreview } from "../../../api/queries.ts";
 import { useOnline } from "../../../components/banners.tsx";
@@ -31,6 +31,7 @@ import { webUrl } from "../../../web-url.ts";
 
 export default function DeleteAccountScreen() {
   const t = useTranslations();
+  const locale = useLocale();
   const format = useFormatter();
   const theme = useTheme();
   const online = useOnline();
@@ -48,7 +49,7 @@ export default function DeleteAccountScreen() {
     return <Loading label={t("common.loading")} />;
   }
   const p = preview.data;
-  const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
+  const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
   const when = date(new Date(Date.now() + p.graceDays * 86_400_000).toISOString());
   const blockers = [...p.blockers, ...p.wards.flatMap((w) => w.blockers)];
   const failure = schedule.error ?? cancel.error;
@@ -91,7 +92,12 @@ export default function DeleteAccountScreen() {
                       ? t("privacy.deletion.blocker.outstanding_invoices", {
                           club: b.clubName,
                           count: b.count ?? 1,
-                          role: t(enumKey("roles", b.contactRole ?? "treasurer")),
+                          role: clubRoleName(
+                            t,
+                            locale,
+                            b.contactRole ?? "treasurer",
+                            b.contactRoleNames,
+                          ),
                         })
                       : b.code === "last_club_manager"
                         ? t("privacy.deletion.blocker.last_club_manager", { club: b.clubName })

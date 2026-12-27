@@ -21,8 +21,10 @@ import { Body, Controller, Param, Query } from "@nestjs/common";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
+  type ClubRoleNames,
   CurrentAuthorization,
   type RequestAuthorization,
+  RoleNames,
   tenantContext,
 } from "../authorization/index.ts";
 import { RecentAuth } from "../identity/index.ts";
@@ -38,12 +40,21 @@ function subjectOf(authz: RequestAuthorization, personId: string | undefined): s
   throw new ProblemError("not-found");
 }
 
+/** Each role with the club's own name for it (P3.33), where it has one. */
+const named = (names: ClubRoleNames, items: readonly Assignment[]): Assignment[] =>
+  items.map((a) => {
+    const roleNames = a.roleId ? names.byId[a.roleId] : undefined;
+    return roleNames ? { ...a, roleNames } : a;
+  });
+
 @Controller("me/clubs")
 export class LeavingController {
   private readonly leaving: LeavingService;
+  private readonly roleNames: RoleNames;
 
-  constructor(leaving: LeavingService) {
+  constructor(leaving: LeavingService, roleNames: RoleNames) {
     this.leaving = leaving;
+    this.roleNames = roleNames;
   }
 
   @Endpoint({
@@ -62,7 +73,11 @@ export class LeavingController {
   ): Promise<{ personId: string; clubId: string; items: Assignment[] }> {
     const personId = subjectOf(authz, query.personId);
     const items = await this.leaving.assignments(tenantContext(authz, params.clubId), personId);
-    return { personId, clubId: params.clubId, items };
+    return {
+      personId,
+      clubId: params.clubId,
+      items: named(await this.roleNames.ofClub(params.clubId), items),
+    };
   }
 
   @Endpoint({
@@ -102,11 +117,19 @@ export class LeavingController {
     const personId = subjectOf(authz, query.personId);
     const preview = await this.leaving.preview(tenantContext(authz, params.clubId), personId);
     if (!preview.member) throw new ProblemError("not-found");
+    const names = await this.roleNames.ofClub(params.clubId);
     return {
       personId,
       clubId: params.clubId,
       clubName: preview.clubName,
-      blockers: preview.blockers,
+      blockers: preview.blockers.map((b) => {
+        const contactRoleNames = names.byKey[`club:${b.contactRole}`];
+        return {
+          ...b,
+          ...(b.assignments ? { assignments: named(names, b.assignments) } : {}),
+          ...(contactRoleNames ? { contactRoleNames } : {}),
+        };
+      }),
       ends: [
         "membership",
         "groups",

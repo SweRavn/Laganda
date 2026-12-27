@@ -5,7 +5,7 @@ summary: What applies in chat for children, parents and leaders, how you report,
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: channel, message, report, safety
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 In chat you can talk with your team and your leaders. Here is what applies, so that everyone feels safe.
@@ -19,7 +19,7 @@ If something feels wrong, scary or mean: tap “Report”. The person you report
 
 ## For parents {#parents}
 
-On the family page you see which chats your child is in and who is in them. You read the messages only if you join the chat – everyone there then sees that you joined. When a leader or another adult is in a chat with children, the children's parents are added automatically, with the whole history.
+Under “Chats” on the child's card on the family page you see which chats your child is in and who is in them. You read the messages only if you join the chat – everyone there then sees that you joined. When a leader or another adult is in a chat with children, the children's parents are added automatically, with the whole history.
 
 ## Write to the leaders {#write-to-leaders}
 
@@ -39,4 +39,4 @@ You see who reported, why and which message – not the chat. To read the chat y
 
 ## What is kept {#kept}
 
-Messages are kept as long as the chat exists. A message you delete is hidden but kept, and earlier versions of edited messages are kept – the club's record if something happens. Notifications of new messages never show the text or who wrote it. Messages older than three years are shown only to those in the chat.
+Messages are kept as long as the chat exists. A message you delete is hidden but kept, and earlier versions of edited messages are kept – the club's record if something happens. Notifications of new messages never show the text or who wrote it. If you do not want them, tap “What is important” in your notification settings. Messages older than three years are shown only to those in the chat.

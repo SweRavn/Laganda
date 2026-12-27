@@ -8,7 +8,7 @@
 import { type Database, sql, type Tx } from "@laganda/db";
 import { type Catalogue, catalogues, DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
-import { CONSENT_PURPOSES, type MemberExportColumn, type RegisterFilter, z } from "@laganda/shared";
+import { type MemberExportColumn, type RegisterFilter, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { UTF8_BOM } from "../csv.ts";
@@ -121,7 +121,7 @@ export async function runMemberExport(
         const line = Buffer.from(
           exportLine(member, row.columns, {
             includeProtected: row.include_protected,
-            consentPurposes: CONSENT_PURPOSES,
+            locale,
             t,
           }),
         );

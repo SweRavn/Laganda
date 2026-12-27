@@ -3,7 +3,7 @@
 // and off (with the explanation and a confirmation that works without
 // JavaScript: a <details> with the consequences and the button), the club
 // managers' panel, and the list of profile views.
-import { enumKey } from "@laganda/i18n";
+import { clubRoleName, enumKey } from "@laganda/i18n";
 import type { ProfileViewEntry, ProtectionState } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { LinkButton, openerClass } from "@laganda/ui/links";
@@ -200,7 +200,7 @@ export async function ProfileViewList({
                 v.viewerRole === "guardian" ||
                 v.viewerRole === "member"
                   ? t(enumKey("protection.viewerRoles", v.viewerRole))
-                  : t(enumKey("roles", v.viewerRole))}
+                  : clubRoleName(t, locale, v.viewerRole, v.viewerRoleNames)}
                 )
               </span>
             ) : null}

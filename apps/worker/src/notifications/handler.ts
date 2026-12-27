@@ -19,7 +19,7 @@ import {
   sql,
   type Tx,
 } from "@laganda/db";
-import { catalogues, localeOf } from "@laganda/i18n";
+import { localeOf, roleDisplayName } from "@laganda/i18n";
 import {
   DOMAIN_EVENTS,
   type DomainEventType,
@@ -2817,7 +2817,11 @@ async function roleName(tx: Tx, clubId: string, roleId: string): Promise<string>
     WHERE r.club_id = ${clubId} AND r.id = ${roleId}`);
   const row = rows[0];
   if (!row) return "";
-  return displayRoleName(row.names, row.template_key, row.scope, row.locale);
+  return roleDisplayName(localeOf(row.locale) ?? "sv", {
+    names: row.names,
+    templateKey: row.template_key,
+    scope: row.scope,
+  });
 }
 
 async function roleNameOfKey(tx: Tx, clubId: string, templateKey: string): Promise<string> {
@@ -2826,20 +2830,9 @@ async function roleNameOfKey(tx: Tx, clubId: string, templateKey: string): Promi
     FROM public.roles r JOIN public.clubs c ON c.id = r.club_id
     WHERE r.club_id = ${clubId} AND r.scope = 'club' AND r.template_key = ${templateKey}`);
   const row = rows[0];
-  return displayRoleName(row?.names ?? null, templateKey, "club", row?.locale ?? "sv");
-}
-
-function displayRoleName(
-  names: Record<string, string> | null,
-  templateKey: string | null,
-  scope: string,
-  clubLocale: string,
-): string {
-  const locale = localeOf(clubLocale) ?? "sv";
-  const own = names?.[locale] ?? names?.sv ?? names?.en ?? names?.nb;
-  if (own) return own;
-  if (!templateKey) return "";
-  const group = catalogues[locale][scope === "club" ? "roles" : "functions"];
-  const text = typeof group === "object" ? group[templateKey] : undefined;
-  return typeof text === "string" ? text : templateKey;
+  return roleDisplayName(localeOf(row?.locale) ?? "sv", {
+    names: row?.names ?? null,
+    templateKey,
+    scope: "club",
+  });
 }

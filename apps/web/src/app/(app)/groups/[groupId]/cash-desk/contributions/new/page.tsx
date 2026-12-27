@@ -8,7 +8,8 @@
 import { randomUUID } from "node:crypto";
 
 import { groupTexts } from "@laganda/i18n";
-import { formatDateTime, PersonName } from "@laganda/ui";
+import { localDate } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -56,11 +57,7 @@ export default async function NewContributionPage({ params, searchParams }: Prop
   const amountText = one(query.amount);
   const amountMinor = parseAmount(amountText);
   const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(one(query.dueDate)) ? one(query.dueDate) : "";
-  const inTwoWeeks = formatDateTime(new Date(Date.now() + 14 * 86_400_000), {
-    locale: "sv-SE",
-    timeZone,
-    dateStyle: "short",
-  });
+  const inTwoWeeks = localDate(new Date(Date.now() + 14 * 86_400_000), timeZone);
   const ready = title !== "" && amountMinor !== null && amountMinor > 0 && dueDate !== "";
   const preview = ready
     ? await previewCashDeskContribution(group.clubId, desk.id, {

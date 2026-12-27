@@ -5,6 +5,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { CLUB_ROLES } from "../domain/core.ts";
+import { RoleTextsSchema } from "../domain/role-texts.ts";
 import { z } from "../zod.ts";
 import { AssignmentSchema, LEAVE_BLOCKERS } from "./schemas.ts";
 
@@ -74,6 +75,8 @@ export const ErasureBlockerSchema = z
     /** For outstanding_invoices: how many, and whom to contact (a role, never a name). */
     count: z.number().int().optional(),
     contactRole: z.enum(CLUB_ROLES).optional(),
+    /** What the club calls it; absent: the built-in name (P3.33). */
+    contactRoleNames: RoleTextsSchema.nullable().optional(),
   })
   .openapi("ErasureBlocker");
 export type ErasureBlocker = z.infer<typeof ErasureBlockerSchema>;

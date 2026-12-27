@@ -5,7 +5,7 @@
 // Tilde decides at the adult age; Johan records a contact person from a paper
 // form; Emma links a helper to herself; an unknown invitation link says so.
 
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
 
@@ -22,47 +22,89 @@ test("Anna sees Elsa twice, merges and undoes it", async ({ page }) => {
   await expect(page.getByTestId("duplicate-pair")).toHaveCount(1);
 });
 
+/** The page with what one seldom does for a child, from the child's card. */
+async function openWard(page: Page, id: string): Promise<Locator> {
+  await page.goto("/me/family");
+  await page
+    .locator(`[data-testid="ward"][data-person="${id}"]`)
+    .getByTestId("ward-manage")
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/me/family/${id}$`));
+  return page.getByTestId("ward-page");
+}
+
+test("the card of a child shows the everyday; the rest is one row away (W18)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await loginAs(page, PERSONAS.anna, { returnTo: "/me/family" });
+  const elsa = page.locator(`[data-testid="ward"][data-person="${PERSONAS.elsa.id}"]`);
+  await expect(elsa.getByTestId("ward-next")).toBeVisible();
+  await expect(elsa.getByTestId("ward-group")).toHaveText(["F2017"]);
+  await expect(elsa.getByTestId("ward-chats")).toBeVisible();
+  // Forms for the uncommon are not among them.
+  await expect(elsa.locator("form")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // Everything that could be done before is on the child's own page.
+  const ward = await openWard(page, PERSONAS.elsa.id);
+  for (const id of [
+    "guardian",
+    "open-invite",
+    "ward-picture",
+    "ward-protection",
+    "carpool-age",
+    "ward-privacy",
+    "ward-leave",
+    "open-ward-erasure",
+  ]) {
+    await expect(ward.getByTestId(id).first(), id).toBeVisible();
+  }
+  await ward.getByTestId("ward-leave").click();
+  await expect(page).toHaveURL(new RegExp(`personId=${PERSONAS.elsa.id}`));
+  // Somebody else's child does not exist here.
+  await page.goto(`/me/family/${PERSONAS.vera.id}`);
+  await expect(page.getByTestId("not-found")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Vera");
+});
+
 test("Sara gives Vera her own login, changes Gunilla's rights and links a neighbour to Alva", async ({
   page,
 }) => {
   await loginAs(page, PERSONAS.sara, { returnTo: "/me/family" });
-  const vera = page.locator(`[data-testid="ward"][data-person="${PERSONAS.vera.id}"]`);
+  const vera = await openWard(page, PERSONAS.vera.id);
   await vera.getByTestId("open-own-login").click();
   await vera.getByTestId("own-login-email").fill("vera.ahmed@example.test");
   await vera.getByTestId("own-login-submit").click();
   await expect(page.getByTestId("notice")).toBeVisible();
 
-  const alva = page.locator(`[data-testid="ward"][data-person="${PERSONAS.alva.id}"]`);
+  const alva = await openWard(page, PERSONAS.alva.id);
   const gunilla = alva.locator(`[data-testid="guardian"][data-person="${PERSONAS.gunilla.id}"]`);
   await gunilla.locator("summary").click();
   await gunilla.getByTestId("right-receive_messages").check();
   await gunilla.getByTestId("save-rights").click();
   await expect(page.getByTestId("notice")).toBeVisible();
-  await expect(
-    page
-      .locator(`[data-testid="ward"][data-person="${PERSONAS.alva.id}"]`)
-      .locator(`[data-testid="guardian"][data-person="${PERSONAS.gunilla.id}"]`)
-      .getByTestId("guardian-rights"),
-  ).toContainText(/meddelanden/i);
+  await expect(gunilla.getByTestId("guardian-rights")).toContainText(/meddelanden/i);
 
-  const ward = page.locator(`[data-testid="ward"][data-person="${PERSONAS.alva.id}"]`);
-  await ward.getByTestId("open-invite").click();
-  const form = ward.getByTestId("link-form");
+  await alva.getByTestId("open-invite").click();
+  const form = alva.getByTestId("link-form");
   await form.getByTestId("link-given").fill("Kim");
   await form.getByTestId("link-family").fill("Skjutsare");
   await form.getByTestId("link-submit").click();
   await expect(page.getByTestId("notice")).toBeVisible();
-  await expect(
-    page.locator(`[data-testid="ward"][data-person="${PERSONAS.alva.id}"]`),
-  ).toContainText("Kim Skjutsare");
+  await expect(alva).toContainText("Kim Skjutsare");
 });
 
 test("Gunilla sees what is shared with her and ends her own link", async ({ page }) => {
   await loginAs(page, PERSONAS.gunilla, { returnTo: "/me/family" });
   const shared = page.getByTestId("shared-with-me");
   await expect(shared).toContainText(PERSONAS.alva.name);
-  await shared.locator('input[name="confirm"]').check();
-  await shared.getByTestId("end-guardianship").click();
+  await shared.getByTestId("shared-ward").click();
+  const ward = page.getByTestId("ward-page");
+  await expect(ward).toContainText(PERSONAS.sara.name);
+  await expect(ward.getByTestId("guardian")).toHaveCount(1);
+  await ward.locator('input[name="confirm"]').check();
+  await ward.getByTestId("end-guardianship").click();
+  // The child's page is no longer hers to open: back to the family.
+  await expect(page).toHaveURL(/\/me\/family\?ended=1$/);
   await expect(page.getByTestId("notice")).toBeVisible();
   await expect(page.getByTestId("shared-with-me")).toHaveCount(0);
 });

@@ -1,6 +1,6 @@
 ---
 id: pay-out-claims
-title: Slik attesterer og betaler du ut utlegg
+title: Slik godkjenner og betaler du ut utlegg
 summary: Godkjenn medlemmenes utlegg, betal dem samlet gjennom banken og marker dem som betalt.
 guides: treasurer 40, leader 75
 permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
@@ -10,18 +10,18 @@ related: claim-expense
 updated: 2026-12-26
 ---
 
-Et utlegg går gjennom to par hender: én attesterer det, og noen betaler det ut. Ingen kan gjøre noe av det med sitt eget utlegg.
+Et utlegg går gjennom to par hender: én godkjenner det, og noen betaler det ut. Ingen kan gjøre noe av det med sitt eget utlegg.
 
-## Attester {#attest}
+## Godkjenn {#attest}
 
-1. Åpne «Utlegg». Det som venter, står under «Utlegg til attestering».
+1. Åpne «Utlegg». Det som venter, står under «Utlegg til godkjenning».
 2. Kontroller linjene og åpne kvitteringen.
 3. Har laget en lagkasse, kan du velge «Belast lagkassen». Da bærer laget kostnaden når utlegget betales ut.
-4. Velg «Attester», eller avslå med en grunn som medlemmet får se.
+4. Velg «Godkjenn», eller avslå med en grunn som medlemmet får se.
 
 ### Kostnadssted og prosjekt {#booking}
 
-Fører klubben regnskapet i {product}, bokføres utlegget på gruppens kostnadssted, og på prosjektet hvis medlemmet valgte et. Stemmer det ikke, velger du «Endre kostnadssted og prosjekt» ved utlegget før du attesterer. Når utlegget er bokført, kan det ikke endres. Da flytter du kostnaden med et bilag.
+Fører klubben regnskapet i {product}, bokføres utlegget på gruppens kostnadssted, og på prosjektet hvis medlemmet valgte et. Stemmer det ikke, velger du «Endre kostnadssted og prosjekt» ved utlegget før du godkjenner. Når utlegget er bokført, kan det ikke endres. Da flytter du kostnaden med et bilag.
 
 ## Lag en utbetaling {#new}
 
@@ -30,7 +30,7 @@ Fører klubben regnskapet i {product}, bokføres utlegget på gruppens kostnadss
 3. Gå gjennom listen. Alle utlegg for samme person blir én betaling. Fjern haken for det som skal vente.
 4. Velg «Opprett utbetalingen». Ingen penger er sendt ennå.
 
-Les det som står i gult. Har noen byttet konto etter attesteringen, spør personen på en annen måte enn e-post om det stemmer.
+Les det som står i gult. Har noen byttet konto etter godkjenningen, spør personen på en annen måte enn e-post om det stemmer.
 
 ## Betal med en betalingsfil {#file}
 

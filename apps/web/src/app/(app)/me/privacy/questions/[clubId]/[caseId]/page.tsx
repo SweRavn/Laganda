@@ -36,7 +36,7 @@ export default async function MyPrivacyCasePage({ params, searchParams }: Props)
     getMyPrivacyCase(clubId, caseId),
     getMyPrivacyMessages(clubId, caseId, cursor),
   ]);
-  const day = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "long" });
+  const day = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   const back = `/me/privacy/questions/${clubId}/${caseId}`;
   return (
     <div className="max-w-3xl space-y-6">

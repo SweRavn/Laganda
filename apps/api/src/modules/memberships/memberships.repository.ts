@@ -108,11 +108,12 @@ export async function leaderFunctionsOfPerson(
   tx: Tx,
   clubId: string,
   personId: string,
-): Promise<{ id: string; groupId: string; function: GroupFunction }[]> {
+): Promise<{ id: string; groupId: string; function: GroupFunction; roleId: string | null }[]> {
   return tx
     .select({
       id: groupMemberships.id,
       groupId: groupMemberships.groupId,
+      roleId: groupMemberships.roleId,
       function: groupMemberships.function,
     })
     .from(groupMemberships)
@@ -565,7 +566,7 @@ export interface ReachedMemberRow {
   groupId: string;
   groupName: string;
   groupKind: GroupKind;
-  functions: GroupFunction[];
+  roles: { function: GroupFunction; roleId: string }[];
 }
 
 /**
@@ -597,7 +598,7 @@ export async function reachedMembersPage(
     page AS (
       SELECT min(v.id::text)::uuid AS membership_id, v.person_id, g.id AS group_id,
         g.name AS group_name, g.kind AS group_kind,
-        array_agg(DISTINCT v.function) AS functions,
+        jsonb_agg(DISTINCT jsonb_build_object('function', v.function, 'roleId', v.role_id)) AS roles,
         row_number() OVER (ORDER BY g.name, g.id, v.sort_given_name, v.person_id) AS ord
       FROM reached g
       JOIN app.visible_group_members v ON v.club_id = ${clubId}::uuid AND v.group_id = g.id
@@ -610,7 +611,7 @@ export async function reachedMembersPage(
     SELECT (${page.cursor}::uuid IS NULL OR EXISTS (SELECT 1 FROM anchor)) AS cursor_found,
       coalesce((SELECT jsonb_agg(jsonb_build_object(
         'membershipId', p.membership_id, 'personId', p.person_id, 'groupId', p.group_id,
-        'groupName', p.group_name, 'groupKind', p.group_kind, 'functions', p.functions)
+        'groupName', p.group_name, 'groupKind', p.group_kind, 'roles', p.roles)
         ORDER BY p.ord) FROM page p), '[]') AS items`);
   const row = rows[0]!;
   return { cursorFound: row.cursor_found, items: row.items };

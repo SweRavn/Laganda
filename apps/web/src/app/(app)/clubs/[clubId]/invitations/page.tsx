@@ -5,11 +5,11 @@
 // code is shown once, right after creation.
 import { enumKey } from "@laganda/i18n";
 import { GROUP_KINDS } from "@laganda/shared";
-import { EmptyState, personLabel } from "@laganda/ui";
+import { EmptyState, formatDateTime, personLabel } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
 import { cookies } from "next/headers";
 import { forbidden } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
   ActionForm,
@@ -69,7 +69,8 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
     ...options.clubRoles.map((r) => [r.id, roleName(t, locale, { ...r, scope: "club" })] as const),
   ]);
   const secret = query.created ? (jar.get(INVITATION_SECRET_COOKIE)?.value ?? null) : null;
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const timeZone = await getTimeZone();
+  const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
 
   return (
     <div className="space-y-6">
@@ -206,7 +207,7 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
                   : t("invitations.uses", { uses: i.uses, max: i.maxUses })}
               </span>
               <span className="text-sm text-muted">
-                {t("invitations.expires", { date: date.format(new Date(i.expiresAt)) })}
+                {t("invitations.expires", { date: date(i.expiresAt) })}
               </span>
               {i.groups.length > 0 || i.clubRoleId ? (
                 <span className="basis-full text-sm" data-testid="invitation-gives">

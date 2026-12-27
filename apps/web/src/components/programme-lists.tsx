@@ -3,6 +3,7 @@
 // programmes by first day, templates (the group's and the club's) with what
 // they hold, and a new empty template.
 import type { ProgrammeSummary, ProgrammeTemplateSummary } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { GoLink, LinkButton, RowLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -17,9 +18,7 @@ export async function ProgrammeList({
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const day = (d: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-      new Date(`${d}T12:00:00Z`),
-    );
+    formatDateTime(`${d}T12:00:00Z`, { locale, dateStyle: "medium", timeZone: "UTC" });
   if (programmes.length === 0) return <p className="text-muted">{t("programmes.none")}</p>;
   return (
     <ul

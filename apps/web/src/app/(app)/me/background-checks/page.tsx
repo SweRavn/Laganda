@@ -4,6 +4,7 @@
 // (who orders it, how old it may be when shown). Nothing here is kept but
 // what someone in the club ticked off.
 import { enumKey } from "@laganda/i18n";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -22,9 +23,7 @@ export default async function MyBackgroundChecksPage() {
     (r) => r.checks && (r.checks.status !== "not_required" || r.checks.records.length > 0),
   );
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
-      new Date(`${iso}T12:00:00Z`),
-    );
+    formatDateTime(`${iso}T12:00:00Z`, { locale, dateStyle: "medium", timeZone: "UTC" });
   return (
     <div className="max-w-2xl space-y-6" data-testid="my-background-checks">
       <div className="space-y-1">

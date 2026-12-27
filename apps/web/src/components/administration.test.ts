@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The links of Administration: "manage" only for those who may change
-// something there, and every address leads to a page.
+// The links of Administration: every address leads to a page, and what is a
+// tab of another link's page is named below that link.
 import { existsSync } from "node:fs";
 
 import type { Permission } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { ADMINISTRATION, ADMINISTRATION_PERMISSIONS, administrationFor } from "./administration.ts";
+import { sectionOf } from "./sections.ts";
 
 const links = ADMINISTRATION.flatMap((s) => s.links);
-const kinds = (permissions: Permission[], features = true) =>
+/** Each row with how many tabs are named below it. */
+const rows = (permissions: Permission[], features = true) =>
   Object.fromEntries(
     administrationFor(permissions, () => features).flatMap((s) =>
-      s.links.map((l) => [l.key, l.kind]),
+      s.links.map((l) => [l.key, l.tabs.length]),
     ),
   );
 
@@ -35,30 +37,24 @@ describe("the links of Administration", () => {
     expect(missing).toEqual([]);
   });
 
-  it.each([
-    ["accounting", "club.accounting.read", "club.accounting.manage"],
-    ["fees", "club.fees.read", "club.fees.manage"],
-    ["payments", "club.payments.read", "club.payments.manage"],
-    ["budget", "club.budget.read", "club.budget.manage"],
-    ["grants", "club.grants.read", "club.grants.report"],
-    ["duties", "club.duties.read", "club.duty_types.manage"],
-    ["billing", "billing.subscription.read", "billing.subscription.change"],
-    ["register", "club.members.read", "club.members.add"],
-    ["matrix", "club.roles.read", "club.roles.manage"],
-    ["roles", "club.roles.read", "club.roles.manage"],
-  ] as const)("%s: read with %s, changed with %s", (key, read, manage) => {
-    expect(kinds([read])[key]).toBe("view");
-    expect(kinds([read, manage])[key]).toBe("manage");
-    expect(kinds([])[key]).toBeUndefined();
+  it("name only the tabs of their own page", () => {
+    const address = (path: string) => path.split(/[?#]/, 1)[0]!;
+    for (const link of links.filter((l) => l.under)) {
+      const row = links.find((l) => l.key === link.under)!;
+      expect(row.under).toBeUndefined();
+      const parts = sectionOf(row.path)!.section.parts.map((p) => p.path);
+      expect(parts, link.key).toContain(address(link.path));
+    }
   });
 
-  it("signing the reopening of a year is not keeping the books", () => {
-    expect(kinds(["club.accounting.read", "club.accounting.sign_reopening"]).accounting).toBe(
-      "view",
-    );
+  it("have a row for what is a tab when the page it belongs to is not for the viewer", () => {
+    expect(rows(["club.members.read", "club.join_requests.manage"])).toEqual({ register: 1 });
+    expect(rows(["club.join_requests.manage"])).toEqual({ "join-requests": 0 });
+    expect(rows(["club.roles.read"])).toEqual({ roles: 3 });
+    expect(rows(["club.background_checks.verify"])).toEqual({ "background-checks": 0 });
   });
 
   it("leave out what the club does not have", () => {
-    expect(kinds(["club.budget.read", "club.public_pages.manage"], false)).toEqual({});
+    expect(rows(["club.budget.read", "club.public_pages.manage"], false)).toEqual({});
   });
 });

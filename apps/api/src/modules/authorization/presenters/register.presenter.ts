@@ -8,7 +8,6 @@
 
 import {
   type ClubRole,
-  CONSENT_PURPOSES,
   type ConsentPurpose,
   type Gender,
   GENDERS,
@@ -36,7 +35,7 @@ export interface PresentableRegisterRow {
   sharedFields: string[];
   groups: { groupId: string; name: string; functions: GroupFunction[] }[];
   roles: ClubRole[];
-  consents: ConsentPurpose[];
+  missingConsents: ConsentPurpose[];
   guardians: { personId: string; kind: GuardianshipKind }[];
   protection?: { global: boolean; club: boolean; clubSetAt: string | null };
 }
@@ -110,7 +109,7 @@ export class RegisterPresenter {
           ? [{ person: guardian, kind: g.kind, phone: people.get(g.personId)?.phone ?? null }]
           : [];
       });
-      member.missingConsents = CONSENT_PURPOSES.filter((p) => !row.consents.includes(p));
+      member.missingConsents = row.missingConsents;
       if (row.protection && (row.protection.global || row.protection.club)) {
         member.protection = {
           source:

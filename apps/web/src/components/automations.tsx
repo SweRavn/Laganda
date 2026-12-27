@@ -9,9 +9,9 @@ import type {
   AutomationStep,
 } from "@laganda/shared";
 import { AUTOMATION_LOCALES } from "@laganda/shared";
-import { PersonName } from "@laganda/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { getMyClubs } from "../server/data.ts";
 import type { Tr } from "./history-list.tsx";
@@ -86,14 +86,15 @@ export async function RunLog({
   /** The form for a run waiting for a manager ("Skicka ändå"). */
   confirm?: (runId: string) => React.ReactNode;
 }) {
-  const [t, locale] = await Promise.all([runtimeTranslations(), getLocale()]);
+  const [t, locale, timeZone] = await Promise.all([
+    runtimeTranslations(),
+    getLocale(),
+    getTimeZone(),
+  ]);
   if (runs.length === 0) {
     return <p className="text-sm text-muted">{t("automations.noRuns")}</p>;
   }
-  const when = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
-      new Date(iso),
-    );
+  const when = (iso: string) => formatDateTime(iso, { locale, timeZone });
   const protectedLabel = t("protected.tooltip");
   return (
     <div className="overflow-x-auto">

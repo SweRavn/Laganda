@@ -4,6 +4,7 @@
 // status.
 import { enumKey } from "@laganda/i18n";
 import type { AccountingObject, FiscalYear } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -31,9 +32,7 @@ export function amountInput(minor: number, locale: string): string {
 
 /** A date (YYYY-MM-DD) as written in the page's language. */
 export function formatDay(day: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(`${day}T12:00:00Z`),
-  );
+  return formatDateTime(`${day}T12:00:00Z`, { locale, dateStyle: "medium", timeZone: "UTC" });
 }
 
 export function yearLabel(year: Pick<FiscalYear, "startsOn" | "endsOn">): string {

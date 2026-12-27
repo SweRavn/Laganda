@@ -15,8 +15,8 @@ export async function ClubTime({
 }: {
   value: Date | string;
   timeZone: string;
-  dateStyle?: "full" | "long" | "medium" | "short";
-  timeStyle?: "full" | "long" | "medium" | "short";
+  dateStyle?: "full" | "medium";
+  timeStyle?: "short";
 }) {
   const [t, locale, viewer] = await Promise.all([getTranslations(), getLocale(), viewerTimeZone()]);
   return (

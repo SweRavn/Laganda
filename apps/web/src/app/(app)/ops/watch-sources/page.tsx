@@ -5,6 +5,7 @@
 // switch a source off or on with one tap (ADR 0055) and add a feed to the
 // catalogue of a country. The console asks for the second factor (the
 // layout).
+import { formatDateTime } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -39,9 +40,7 @@ export default async function OpsWatchSourcesPage({ searchParams }: Props) {
   const page = await getOpsWatchSources(cursor);
   if (!page) forbidden();
   const when = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(
-      new Date(iso),
-    );
+    formatDateTime(iso, { locale, dateStyle: "medium", timeStyle: "short", timeZone });
   const countries = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <div className="space-y-6" data-testid="ops-watch-sources">

@@ -44,7 +44,7 @@ import {
   type MemberExportColumn,
   MEMBERSHIP_TYPES,
   MyPrivacyCaseSchema,
-  NOTIFICATION_CATEGORIES,
+  NOTICE_LEVELS,
   parseEmailList,
   PICTURE_REMOVAL_REASONS,
   PRIVACY_CASE_KINDS,
@@ -57,9 +57,12 @@ import {
   RESPONSE_STATUSES,
   TASK_ASSIGNMENT_STATUSES,
   TRANSPORT_MODES,
+  type UpdateNotificationSettingsInput,
+  UpdateNotificationSettingsSchema,
   WAITLIST_MODES,
   WAITLIST_PRIORITY_REASONS,
   WAITLIST_REMOVAL_REASONS,
+  withNoticeLevel,
   zonedTime,
 } from "@laganda/shared";
 
@@ -1890,6 +1893,21 @@ const CLUB_ACTIONS: Record<string, FormAction> = {
 
 const clock = (value: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : null);
 
+/** The settings the page showed (`now`): each form there changes its own part of them. */
+function notificationSettings(form: FormData): UpdateNotificationSettingsInput | null {
+  try {
+    const parsed = UpdateNotificationSettingsSchema.safeParse(JSON.parse(text(form, "now")));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+const putNotificationSettings = (body: UpdateNotificationSettingsInput) => ({
+  path: "/api/v1/me/notification-settings",
+  method: "PUT" as const,
+  body,
+});
+
 /** Notifications (P1.7): the inbox, settings and phones of the logged-in person. */
 const NOTIFICATION_ACTIONS: Record<string, FormAction> = {
   /** Opens a notice (marks it read, then goes where it leads) or marks all read up to one. */
@@ -2134,19 +2152,37 @@ const NOTIFICATION_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => safeReturnTo(text(form, "to"), back(form, "/me/notifications")),
   },
+  // One of the three levels (P3.33): it writes the choices of every category.
+  "save-notification-level": {
+    call: (form) => {
+      const now = notificationSettings(form);
+      const level = oneOf(NOTICE_LEVELS, text(form, "level"));
+      return now && level
+        ? putNotificationSettings({ ...now, categories: withNoticeLevel(now.categories, level) })
+        : null;
+    },
+    done: (form) => withParam(back(form, "/me/notifications/settings"), "saved", "1"),
+  },
   "save-notification-settings": {
     call: (form) => {
-      const categories = text(form, "categories")
-        .split(",")
-        .filter((c) => (NOTIFICATION_CATEGORIES as readonly string[]).includes(c))
-        .map((category) => {
-          const email = text(form, `email.${category}`);
-          return {
-            category,
-            email: (EMAIL_MODES as readonly string[]).includes(email) ? email : "always",
-            push: form.get(`push.${category}`) === "on",
-          };
-        });
+      const now = notificationSettings(form);
+      return now
+        ? putNotificationSettings({
+            ...now,
+            categories: now.categories.map(({ category }) => ({
+              category,
+              email: oneOf(EMAIL_MODES, text(form, `email.${category}`)) ?? "always",
+              push: form.get(`push.${category}`) === "on",
+            })),
+          })
+        : null;
+    },
+    done: (form) => withParam(back(form, "/me/notifications/settings"), "saved", "1"),
+  },
+  "save-quiet-hours": {
+    call: (form) => {
+      const now = notificationSettings(form);
+      if (!now) return null;
       let quietHours: { from: string; to: string } | null = null;
       if (form.get("quiet") === "on") {
         const from = clock(text(form, "quietFrom"));
@@ -2154,11 +2190,11 @@ const NOTIFICATION_ACTIONS: Record<string, FormAction> = {
         if (!from || !to) return null;
         quietHours = { from, to };
       }
-      return {
-        path: "/api/v1/me/notification-settings",
-        method: "PUT",
-        body: { categories, quietHours, pushPreview: form.get("pushPreview") === "on" },
-      };
+      return putNotificationSettings({
+        ...now,
+        quietHours,
+        pushPreview: form.get("pushPreview") === "on",
+      });
     },
     done: (form) => withParam(back(form, "/me/notifications/settings"), "saved", "1"),
   },

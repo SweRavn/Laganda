@@ -24943,6 +24943,33 @@
               "credited",
               "overdue"
             ]
+          },
+          "invoices": {
+            "type": "object",
+            "properties": {
+              "invoiced": {
+                "type": "integer"
+              },
+              "credited": {
+                "type": "integer"
+              },
+              "paid": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              },
+              "overdue": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "invoiced",
+              "credited",
+              "paid",
+              "open",
+              "overdue"
+            ]
           }
         },
         "required": [
@@ -24952,7 +24979,8 @@
           "paidMinor",
           "openMinor",
           "overdueMinor",
-          "counts"
+          "counts",
+          "invoices"
         ]
       },
       "FolderPage": {
@@ -29225,7 +29253,8 @@
                   "contacts_group",
                   "contacts_club",
                   "name_publication",
-                  "contact_publication"
+                  "contact_publication",
+                  "any"
                 ]
               },
               "protected": {
@@ -33238,6 +33267,9 @@
               null
             ]
           },
+          "viewerRoleNames": {
+            "$ref": "#/components/schemas/RoleTexts"
+          },
           "person": {
             "$ref": "#/components/schemas/ProfileViewer"
           }
@@ -33319,6 +33351,29 @@
             ]
           }
         ]
+      },
+      "RoleTexts": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "sv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nb": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
       },
       "ProfileViewPage": {
         "type": "object",
@@ -36809,29 +36864,6 @@
           "version",
           "differsFromTemplate"
         ]
-      },
-      "RoleTexts": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "sv": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "en": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "nb": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          }
-        }
       },
       "RoleDescriptions": {
         "type": [
@@ -42187,6 +42219,12 @@
                     ]
                   }
                 },
+                "roleNames": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleTexts"
+                  }
+                },
                 "memberships": {
                   "type": "array",
                   "items": {
@@ -43142,6 +43180,12 @@
                 "physio",
                 "other_leader"
               ]
+            }
+          },
+          "roleNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleTexts"
             }
           }
         },
@@ -44273,6 +44317,9 @@
               "data_protection_contact",
               "staff"
             ]
+          },
+          "contactRoleNames": {
+            "$ref": "#/components/schemas/RoleTexts"
           }
         },
         "required": [
@@ -44333,6 +44380,13 @@
               "physio",
               "other_leader"
             ]
+          },
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roleNames": {
+            "$ref": "#/components/schemas/RoleTexts"
           },
           "blockedBy": {
             "type": [
@@ -45027,6 +45081,12 @@
                     ]
                   }
                 },
+                "roleNames": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleTexts"
+                  }
+                },
                 "permissions": {
                   "type": "array",
                   "items": {
@@ -45366,6 +45426,9 @@
                     "data_protection_contact",
                     "staff"
                   ]
+                },
+                "contactRoleNames": {
+                  "$ref": "#/components/schemas/RoleTexts"
                 }
               },
               "required": [
@@ -46914,6 +46977,12 @@
                       "other_leader"
                     ]
                   }
+                },
+                "roleNames": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleTexts"
+                  }
                 }
               },
               "required": [
@@ -46968,6 +47037,12 @@
                             "physio",
                             "other_leader"
                           ]
+                        }
+                      },
+                      "roleNames": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/RoleTexts"
                         }
                       }
                     },
@@ -53500,6 +53575,12 @@
                           "physio",
                           "other_leader"
                         ]
+                      }
+                    },
+                    "roleNames": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RoleTexts"
                       }
                     }
                   },
@@ -89777,6 +89858,21 @@
             "schema": {
               "type": "string",
               "enum": [
+                "invoiced",
+                "credited",
+                "paid",
+                "open",
+                "overdue"
+              ]
+            },
+            "required": false,
+            "name": "sum",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "open",
                 "partly_paid",
                 "paid",
@@ -104389,7 +104485,8 @@
                 "contacts_group",
                 "contacts_club",
                 "name_publication",
-                "contact_publication"
+                "contact_publication",
+                "any"
               ]
             },
             "required": false,

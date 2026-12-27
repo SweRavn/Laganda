@@ -704,7 +704,15 @@ export const FeeInvoicePageSchema = z
   .openapi("FeeInvoicePage");
 export type FeeInvoicePage = z.infer<typeof FeeInvoicePageSchema>;
 
+/**
+ * The amounts of the fee summary. With `sum`, the invoices are exactly those
+ * the amount is made up of (P3.33 part F).
+ */
+export const FEE_SUMS = ["invoiced", "credited", "paid", "open", "overdue"] as const;
+export type FeeSum = (typeof FEE_SUMS)[number];
+
 export const ClubFeeInvoicesQuerySchema = z.object({
+  sum: z.enum(FEE_SUMS).optional(),
   status: z.enum(FEE_INVOICE_STATUSES).optional(),
   kind: z.enum(FEE_INVOICE_KINDS).optional(),
   overdue: z
@@ -716,7 +724,7 @@ export const ClubFeeInvoicesQuerySchema = z.object({
   cursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
-export type ClubFeeInvoicesQuery = z.input<typeof ClubFeeInvoicesQuerySchema>;
+export type ClubFeeInvoicesQuery = z.infer<typeof ClubFeeInvoicesQuerySchema>;
 
 export const MyFeesQuerySchema = z.object({
   cursor: z.uuid().optional(),
@@ -838,6 +846,14 @@ export const FeeSummarySchema = z
       partlyPaid: z.number().int(),
       paid: z.number().int(),
       credited: z.number().int(),
+      overdue: z.number().int(),
+    }),
+    /** How many invoices each amount is made up of: as many as the list with `sum` holds. */
+    invoices: z.object({
+      invoiced: z.number().int(),
+      credited: z.number().int(),
+      paid: z.number().int(),
+      open: z.number().int(),
       overdue: z.number().int(),
     }),
   })

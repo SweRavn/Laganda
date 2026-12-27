@@ -23,7 +23,7 @@ Föreningar kan dela övningar och träningspass med varandra. Du hittar det and
 
 ## Dela något {#share}
 
-Den som har behörigheten ”Dela träningsbanken med andra föreningar” kan dela. Från början har huvudtränare och föreningsansvariga den.
+Den som har behörigheten ”Dela träningsbanken med andra föreningar” kan dela. Från början har huvudtränare och föreningsadministratörer den.
 
 1. Öppna övningen eller passet och välj ”Dela med andra”.
 2. Välj vem som ska se det: föreningar på {product} eller alla på internet.

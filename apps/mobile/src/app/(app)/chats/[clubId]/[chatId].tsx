@@ -465,7 +465,7 @@ function Messages({
           <Body>{m.body}</Body>
         )}
         <Muted style={{ fontSize: theme.type.tiny }}>
-          {format.dateTime(new Date(m.createdAt), { dateStyle: "short", timeStyle: "short" })}
+          {format.dateTime(new Date(m.createdAt), { dateStyle: "medium", timeStyle: "short" })}
           {m.editedAt ? ` · ${t("chat.edited")}` : ""}
         </Muted>
         {m.reactions.length > 0 ? (

@@ -5,7 +5,7 @@
 // themselves; a new role. Read with club.roles.read, changed with
 // club.roles.manage (and a second factor).
 import { helpAddress } from "@laganda/help";
-import { PersonName } from "@laganda/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -60,7 +60,8 @@ export default async function RolesPage({ params, searchParams }: Props) {
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   const canManage = permissions.includes("club.roles.manage");
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const date = (iso: string) =>
+    formatDateTime(iso, { locale, timeZone: club.timeZone, dateStyle: "medium" });
   const byId = new Map(roles.items.map((r) => [r.id, r]));
   const registrar = roles.items.find((r) => r.scope === "club" && r.templateKey === "registrar");
   const holdsRegistrar = registrar !== undefined && my.roleIds.includes(registrar.id);
@@ -235,7 +236,7 @@ export default async function RolesPage({ params, searchParams }: Props) {
                   <span className="text-sm text-muted">
                     {t("rolesAdmin.selfAssignedEntry", {
                       role: role ? roleName(t, locale, role) : "",
-                      date: date.format(new Date(a.since)),
+                      date: date(a.since),
                     })}
                   </span>
                 </li>

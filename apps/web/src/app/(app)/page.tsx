@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Home: my clubs, my groups and my children's groups, with role badges; the
 // onboarding for people without a club (P1.1) and what is in progress.
-import { enumKey } from "@laganda/i18n";
+import { clubRoleName, enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import type { MyGroups } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
 import { RowLink } from "@laganda/ui/links";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { FormError, Notice } from "../../components/form-error.tsx";
 import { InProgress, Onboarding } from "../../components/joining-panels.tsx";
@@ -31,8 +31,9 @@ export async function generateMetadata() {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function HomePage({ searchParams }: Props) {
-  const [t, me, clubs, groups, wards, params] = await Promise.all([
+  const [t, locale, me, clubs, groups, wards, params] = await Promise.all([
     getTranslations(),
+    getLocale(),
     getMe(),
     getMyClubs(),
     getMyGroups(),
@@ -97,15 +98,19 @@ export default async function HomePage({ searchParams }: Props) {
             {t("home.myClubs")}
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2" data-testid="my-clubs">
-            {clubs.clubs.map(({ club, roles, membership }) => (
+            {clubs.clubs.map(({ club, roles, roleNames, membership }) => (
               <li key={club.id} className="rounded-lg border border-border bg-raised p-4">
                 <RowLink href={`/clubs/${club.id}`}>{club.name}</RowLink>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {membership ? (
                     <RoleBadge label={t(enumKey("membershipStatus", membership.status))} />
                   ) : null}
-                  {roles.map((role) => (
-                    <RoleBadge key={role} tone="accent" label={t(enumKey("roles", role))} />
+                  {roles.map((role, i) => (
+                    <RoleBadge
+                      key={i}
+                      tone="accent"
+                      label={clubRoleName(t, locale, role, roleNames?.[i])}
+                    />
                   ))}
                 </div>
               </li>
@@ -144,25 +149,25 @@ async function GroupList({
   empty: string;
   testId: string;
 }) {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   if (groups.length === 0) return <p className="text-muted">{empty}</p>;
   return (
     <ul
       className="divide-y divide-border rounded-lg border border-border bg-raised"
       data-testid={testId}
     >
-      {groups.map(({ group, club, functions }) => (
+      {groups.map(({ group, club, functions, roleNames }) => (
         <li key={group.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
           <RowLink href={`/groups/${group.id}`}>{group.name}</RowLink>
           <span className="text-sm text-muted">
             {t(enumKey("kinds", group.kind))} · {club.name}
           </span>
           <span className="ml-auto flex flex-wrap gap-1">
-            {functions.map((fn) => (
+            {functions.map((fn, i) => (
               <RoleBadge
-                key={fn}
+                key={i}
                 tone={fn === "member" ? "neutral" : "accent"}
-                label={t(enumKey("functions", fn))}
+                label={groupFunctionName(t, null, fn, ownRoleName(locale, roleNames?.[i]))}
               />
             ))}
           </span>

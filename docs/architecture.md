@@ -424,9 +424,11 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   same list (`components/my-pages.ts`) is the submenu, which opens beside the
   menu, or unfolds in it below 640 px. Its code is in the menu's lazily
   loaded part.
-- **Administration** (`/clubs/[id]/administration`): the links, who sees them
-  and who may change something there are in `components/administration.ts`
-  ("Ändra" only with a permission to change).
+- **Administration** (`/clubs/[id]/administration`): the links and who sees
+  them are in `components/administration.ts`. A link that is a tab of another
+  link's page (`under`) is named below that one instead of having a row; it
+  has a row for who may not open the other page. A row has a mark only when
+  something there waits to be read.
 - **About** (`/about`, `/about/licences`, open to everyone): the version and
   commit with a link to exactly that source, the licence, the third-party
   licences (`src/licenses.json`, `licenses:generate`), who runs the service,
@@ -818,7 +820,9 @@ pack's exempt VAT code).
   belongs to, else the person's last club (also after "All clubs"), else
   their first (`apps/web/src/server/context.ts`).
 - Times stored UTC; club data displayed in the club's time zone with the
-  viewer's own time added when it differs (`DateTime` in `packages/ui`).
+  viewer's own time added, and the zone named, only when it differs
+  (`DateTime` in `packages/ui`). One date style and one time style:
+  `docs/word-list.md`.
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,
   nested by namespace. A unit test (part of `pnpm test`) fails if `sv` and
   `en` do not have the same keys, if a message is not valid ICU or uses other

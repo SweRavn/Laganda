@@ -8,7 +8,7 @@ keywords: kamera, sekretess, hot, foto, skydd
 updated: 2026-12-24
 ---
 
-En överstruken kamera bredvid ett namn betyder att personen har skyddad identitet. En del familjer har skyddade personuppgifter, till exempel för att någon är hotad: då får det inte spridas var de är och vilka de är med.
+En överstruken kamera bredvid ett namn betyder att personen har skyddad identitet. En del familjer har det, till exempel för att någon är hotad: då får det inte spridas var de är och vilka de är med.
 
 **Fotografera eller filma inte personen, publicera eller dela inte bilder, namn eller resultat, och berätta inte för andra var och när personen tränar eller spelar.**
 

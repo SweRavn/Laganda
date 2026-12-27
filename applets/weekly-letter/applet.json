@@ -10,7 +10,7 @@
   "description": {
     "sv": "Varje vecka ett utkast till anslag till en grupp, med en länk till veckans aktiviteter, för någon att se över och skicka.",
     "en": "Every week a draft announcement to a group with a link to the week's activities, for someone to review and send.",
-    "nb": "Hver uke et utkast til oppslag til en gruppe med lenke til ukens aktiviteter, for noen å se over og sende."
+    "nb": "Hver uke et utkast til kunngjøring til en gruppe med lenke til ukens aktiviteter, for noen å se over og sende."
   },
   "trigger": {
     "key": "schedule.weekly",

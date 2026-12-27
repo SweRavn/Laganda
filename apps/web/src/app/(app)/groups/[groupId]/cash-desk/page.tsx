@@ -17,8 +17,9 @@ import {
   type CashDeskEntry,
   cashDeskEntryLabel,
   isUuid,
+  localDate,
 } from "@laganda/shared";
-import { formatDateTime, PersonName } from "@laganda/ui";
+import { PersonName } from "@laganda/ui";
 import { BackLink, LinkButton, openerClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -150,7 +151,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
   const categories = new Map(view.categories.map((c) => [c.id, c]));
   const income = view.totals.filter((x) => x.kind === "income");
   const costs = view.totals.filter((x) => x.kind === "cost");
-  const today = formatDateTime(new Date(), { locale: "sv-SE", timeZone, dateStyle: "short" });
+  const today = localDate(new Date(), timeZone);
   const base = `/groups/${group.id}/cash-desk`;
   const filterHref = (change: Record<string, string | null>) => {
     const next = new URLSearchParams();
@@ -665,8 +666,7 @@ async function EntryRow({
   timeZone: string;
 }) {
   const t = await getTranslations();
-  const recordedToday =
-    formatDateTime(e.createdAt, { locale: "sv-SE", timeZone, dateStyle: "short" }) === today;
+  const recordedToday = localDate(new Date(e.createdAt), timeZone) === today;
   const reversible =
     ["deposit", "cost", "opening"].includes(e.kind) &&
     e.reversedByEntryId === null &&

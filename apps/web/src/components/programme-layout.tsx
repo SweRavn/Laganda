@@ -5,6 +5,7 @@
 // in red), then one form that creates everything at once.
 import { enumKey } from "@laganda/i18n";
 import type { ProgrammePreview } from "@laganda/shared";
+import { formatDateTime, formatDay } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -104,14 +105,7 @@ export async function ProgrammeLayout({
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
   const when = (iso: string, tz: string) =>
-    new Intl.DateTimeFormat(locale, {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: tz,
-    }).format(new Date(iso));
+    `${formatDay(iso, { locale, timeZone: tz })} ${formatDateTime(iso, { locale, timeZone: tz, timeStyle: "short" })}`;
   return (
     <div className="space-y-6">
       <form

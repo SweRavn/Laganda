@@ -198,7 +198,9 @@
     "current": "Den här webbläsaren",
     "lastSeen": "Senast aktiv {time}",
     "revoke": "Logga ut där",
-    "empty": "Inga sessioner."
+    "empty": "Inga sessioner.",
+    "passwordTitle": "Byta lösenord",
+    "password": "Logga ut och logga in igen. Skriv din e-postadress och tryck på ”Glömt lösenordet?”. Då får du en kod med e-post och väljer ett nytt lösenord."
   },
   "home": {
     "title": "Hem",
@@ -218,7 +220,7 @@
     "createClub": "Skapa en förening",
     "comingSoon": "Gå med i eller skapa en förening i webbappen.",
     "requestClub": "Ansök om att skapa en förening",
-    "creationNotAllowed": "På den här servern skapar bara administratörerna föreningar.",
+    "creationNotAllowed": "På den här servern skapas föreningar bara av den som driver den.",
     "completeProfile": "Fyll i din profil först",
     "completeProfileText": "Föreningar behöver ditt namn och födelsedatum innan du kan gå med.",
     "haveCode": "Jag har en inbjudningskod",
@@ -227,12 +229,12 @@
     "haveLink": "Har du fått en länk? Öppna den bara.",
     "startTitle": "Välkommen! Hur vill du börja?",
     "startText": "Gå med i en förening du känner, be en förening att ta in dig eller starta en ny förening.",
-    "findClubText": "Sök föreningen och ansök. Föreningens ansvariga får veta det, och du får en notis när de har beslutat. Vissa föreningar tar in alla direkt, andra bara via inbjudan."
+    "findClubText": "Sök föreningen och ansök. Föreningens administratörer får veta det, och du får en notis när de har beslutat. Vissa föreningar tar in alla direkt, andra bara via inbjudan."
   },
   "club": {
     "overview": "Översikt",
     "managers": "Föreningsadministratörer",
-    "noManagers": "Ingen föreningsansvarig.",
+    "noManagers": "Ingen föreningsadministratör.",
     "groups": "Grupper",
     "allGroups": "Alla grupper",
     "details": "Om föreningen",
@@ -242,7 +244,7 @@
     "localTime": "Tid hos föreningen",
     "logo": "Logotyp för {club}",
     "welcome": "Välkommen till föreningen!",
-    "created": "Föreningen är skapad. Du är dess första föreningsansvariga."
+    "created": "Föreningen är skapad. Du är dess första föreningsadministratör."
   },
   "groups": {
     "title": "Grupper i {club}",
@@ -362,7 +364,7 @@
     "limited": "Du ser styrelsens lista: namn, medlemsnummer, medlemstyp och grupper.",
     "memberNumber": "Nr {number}",
     "born": "Född {date}",
-    "missingConsents": "Saknar samtycke för: {purposes}",
+    "missingConsents": "Saknar {count, plural, one {# samtycke} other {# samtycken}}",
     "exports": "Exporter",
     "export": "Exportera listan",
     "membershipTitle": "Medlemskap",
@@ -381,7 +383,8 @@
       "paid": "Betald",
       "open": "Ej betald",
       "overdue": "Ej betald, förfallen"
-    }
+    },
+    "missingAny": "Något samtycke"
   },
   "time": {
     "viewerZone": "{time} hos dig ({zone})"
@@ -390,6 +393,14 @@
     "notFound": {
       "title": "Hittades inte",
       "text": "Sidan finns inte, eller så har du inte tillgång till den."
+    },
+    "noPage": {
+      "title": "Du kan inte se den här sidan",
+      "text": "Antingen finns den inte, eller så har du inte behörighet till den.",
+      "club": "Hör den till {club}? Då kan de som är administratörer där hjälpa dig. Annars kan du fråga den som gav dig adressen.",
+      "managers": "Visa administratörerna",
+      "general": "Har du fått adressen av någon? Be den personen kontrollera den. Handlar det om en förening kan de som är administratörer där hjälpa dig.",
+      "help": "Hjälp"
     },
     "forbidden": {
       "title": "Ingen behörighet",
@@ -423,7 +434,7 @@
     "claim_drive_invalid": "En av körningarna kan inte tas med: den är inte din, har inte ägt rum eller hör inte till gruppen.",
     "claim_distance_missing": "En körning saknar avstånd. Ange körsträckan för körningen först.",
     "claim_drive_claimed": "En av körningarna finns redan i ett utlägg.",
-    "claim_own": "Du kan inte attestera ditt eget utlägg.",
+    "claim_own": "Du kan inte godkänna ditt eget utlägg.",
     "claim_decided": "Utlägget är redan behandlat.",
     "export_too_large": "För många utlägg för en fil. Välj en kortare period.",
     "duty_alone_with_children_forbidden": "Ett arbetspass där en vuxen är ensam med barn är inte tillåtet i föreningen.",
@@ -445,7 +456,7 @@
     "duty_swap_open": "Passet är redan erbjudet.",
     "duty_swap_closed": "Bytet är redan klart, avböjt eller återkallat.",
     "duty_swap_own": "Du kan inte byta med dig själv.",
-    "background_check_required": "Passet kräver ett giltigt utdrag ur belastningsregistret, och det saknas eller har gått ut. Visa ett nytt för föreningens ansvariga.",
+    "background_check_required": "Passet kräver ett giltigt utdrag ur belastningsregistret, och det saknas eller har gått ut. Visa ett nytt för föreningens administratörer.",
     "background_check_own": "Du kan inte bocka av ditt eget utdrag.",
     "background_check_not_verified": "Utdraget kunde inte godtas. Se skälet vid datumet.",
     "background_check_off": "Tillägget för registerutdrag är avstängt i föreningen.",
@@ -474,7 +485,7 @@
     "deputy_board_member": "Suppleant",
     "auditor": "Revisor",
     "nomination_committee": "Valberedning",
-    "club_manager": "Föreningsansvarig",
+    "club_manager": "Föreningsadministratör",
     "registrar": "Medlemsansvarig",
     "safeguarding_officer": "Trygghetsansvarig",
     "communications": "Kommunikation",
@@ -601,18 +612,18 @@
     "swipeHint": "Svep åt höger för {right}, åt vänster för {left}",
     "stepUp": {
       "title": "Bekräfta att det är du",
-      "mfa": "Det här kräver att du loggar in igen med din andra faktor (kod eller säkerhetsnyckel).",
+      "mfa": "Det här kräver att du loggar in igen med tvåstegsverifiering (en kod eller en säkerhetsnyckel).",
       "recent": "Det här kräver att du har loggat in nyss. Logga in igen så fortsätter vi.",
       "button": "Bekräfta med inloggning",
-      "noSecondFactor": "Ditt konto har ingen andra faktor än. Lägg till en (en app för engångskoder eller en säkerhetsnyckel) och försök igen.",
-      "addSecondFactor": "Lägg till en andra faktor",
+      "noSecondFactor": "Ditt konto har ingen tvåstegsverifiering än. Slå på den (med en app för engångskoder eller en säkerhetsnyckel) och försök igen.",
+      "addSecondFactor": "Slå på tvåstegsverifiering",
       "otherAccount": "Du loggade in med ett annat konto. Logga in som dig själv för att fortsätta.",
       "failed": "Inloggningen misslyckades. Försök igen."
     },
     "admin": {
       "title": "Administration",
       "roles": "Roller och behörigheter",
-      "managers": "Föreningsansvariga",
+      "managers": "Föreningsadministratörer",
       "groupRoles": "Roller i gruppen",
       "searchMember": "Sök medlem (namn eller medlemsnummer)",
       "noMatches": "Ingen medlem matchar.",
@@ -632,12 +643,12 @@
     },
     "managers": {
       "since": "Sedan {date}",
-      "appoint": "Utse en till föreningsansvarig",
+      "appoint": "Utse en till föreningsadministratör",
       "handover": "Lämna över till en efterträdare",
-      "handoverHint": "Efterträdaren blir föreningsansvarig när hen tackar ja, och du lämnar då uppdraget.",
+      "handoverHint": "Efterträdaren blir föreningsadministratör när hen tackar ja, och du lämnar då uppdraget.",
       "remove": "Ta bort",
       "stepDown": "Lämna uppdraget",
-      "removeConfirm": "Ta bort {name} som föreningsansvarig?",
+      "removeConfirm": "Ta bort {name} som föreningsadministratör?",
       "handoverSent": "Förslaget är skickat. {name} får svara i appen eller på webben."
     },
     "groupRoles": {
@@ -701,7 +712,7 @@
     "footer": "Det här mejlet skickades av {product} för {club}.",
     "invitation": {
       "subject": "Inbjudan till {club}",
-      "body": "{hasInviter, select, yes {{inviter} bjuder in dig} other {Du är inbjuden}} att gå med i {club} i {product}.\n\n{waits, select, yes {Du kan tacka ja från och med {opens}. Föreningen har en ansvarig, som får tid att säga nej först. Länken är:} other {Tacka ja till inbjudan:}}\n{url}\n\nInbjudan gäller till {expires}. Om du inte väntade dig den kan du strunta i det här mejlet."
+      "body": "{hasInviter, select, yes {{inviter} bjuder in dig} other {Du är inbjuden}} att gå med i {club} i {product}.\n\n{waits, select, yes {Du kan tacka ja från och med {opens}. Föreningen har en administratör, som får tid att säga nej först. Länken är:} other {Tacka ja till inbjudan:}}\n{url}\n\nInbjudan gäller till {expires}. Om du inte väntade dig den kan du strunta i det här mejlet."
     },
     "joinRequest": {
       "approvedSubject": "{club}: välkommen!",
@@ -710,18 +721,18 @@
       "rejectedBody": "{club} har inte godkänt ansökan om att {person} ska gå med i föreningen.{hasMessage, select, yes {\n\nMeddelande från föreningen:\n{message}} other {}}"
     },
     "managers": {
-      "subject": "{club}: föreningsansvariga har ändrats",
-      "body": "{change, select, appointed {{person} är nu föreningsansvarig.} removed {{person} är inte längre föreningsansvarig.} handed_over {{person} har tagit över som föreningsansvarig.} claimed {{person}, styrelsens ordförande, har tagit över rollen som föreningsansvarig.} other {Supporten har utsett {person} till föreningsansvarig på föreningens begäran.}}\n\nSe föreningens ansvariga:\n{url}"
+      "subject": "{club}: föreningens administratörer har ändrats",
+      "body": "{change, select, appointed {{person} är nu föreningsadministratör.} removed {{person} är inte längre föreningsadministratör.} handed_over {{person} har tagit över som föreningsadministratör.} claimed {{person}, styrelsens ordförande, har tagit över rollen som föreningsadministratör.} other {Supporten har utsett {person} till föreningsadministratör på föreningens begäran.}}\n\nSe föreningens administratörer:\n{url}"
     },
     "clubCreation": {
       "approvedSubject": "Din förening {club} har skapats",
-      "approvedBody": "Din ansökan om att skapa {club} har godkänts. Du är dess första föreningsansvariga.\n\nÖppna föreningen:\n{url}",
+      "approvedBody": "Din ansökan om att skapa {club} har godkänts. Du är dess första föreningsadministratör.\n\nÖppna föreningen:\n{url}",
       "rejectedSubject": "Din ansökan om att skapa {club}",
       "rejectedBody": "Din ansökan om att skapa {club} har inte godkänts.{hasMessage, select, yes {\n\nMeddelande:\n{message}} other {}}"
     },
     "membersExported": {
       "subject": "{club}: medlemsregistret har exporterats",
-      "body": "{requester} har exporterat medlemsregistret i {club} ({columns}).{includeProtected, select, yes {\n\nExporten innehåller medlemmar med skyddade personuppgifter.} other {}}\n\nAlla föreningsansvariga får det här mejlet vid varje export. Se exporterna:\n{url}"
+      "body": "{requester} har exporterat medlemsregistret i {club} ({columns}).{includeProtected, select, yes {\n\nExporten innehåller medlemmar med skyddad identitet.} other {}}\n\nAlla föreningsadministratörer får det här mejlet vid varje export. Se exporterna:\n{url}"
     },
     "footerPlain": "Det här mejlet skickades av {product}.",
     "family": {
@@ -750,7 +761,7 @@
     },
     "eventOffer": {
       "offeredSubject": "{club}: en plats på {event} erbjuds {person}",
-      "offeredBody": "En plats på {event} ({date}) har blivit ledig och erbjuds {person}.\n\nSvara senast {deadline}, annars går platsen till nästa på väntelistan:\n{url}",
+      "offeredBody": "En plats på {event} ({date}) har blivit ledig och erbjuds {person}.\n\nSvara senast {deadline}, annars går platsen till nästa i kön:\n{url}",
       "confirmedSubject": "{club}: {person} har fått en plats på {event}",
       "confirmedBody": "{person} har en bekräftad plats på {event} ({date}).\n\nSe evenemanget:\n{url}"
     },
@@ -805,8 +816,8 @@
     "withdraw": "Dra tillbaka",
     "joined": "Du är nu medlem.",
     "requested": "Din ansökan är skickad. Föreningen tar ställning.",
-    "creationRequested": "Din ansökan om att skapa en förening har skickats till administratörerna.",
-    "handover": "{from} vill lämna över rollen som föreningsansvarig i {club} till dig.",
+    "creationRequested": "Din ansökan om att skapa en förening har skickats till den som driver servern.",
+    "handover": "{from} vill lämna över rollen som föreningsadministratör i {club} till dig.",
     "accept": "Tacka ja",
     "decline": "Tacka nej",
     "preferredGroups": "Önskar: {groups}",
@@ -829,7 +840,7 @@
   "createClubForm": {
     "title": "Skapa en förening",
     "requestTitle": "Ansök om att skapa en förening",
-    "requestIntro": "En administratör för den här servern granskar nya föreningar innan de skapas.",
+    "requestIntro": "Den som driver den här servern granskar nya föreningar innan de skapas.",
     "name": "Föreningens namn",
     "shortName": "Kortnamn (valfritt)",
     "slug": "Webbadress",
@@ -878,7 +889,7 @@
     "create": "Ny inbjudan",
     "kind": "Typ",
     "email": "E-postadress",
-    "role": "Föreningsroll (föreningsansvariga, kräver tvåfaktorsinloggning)",
+    "role": "Föreningsroll (föreningsadministratörer, kräver tvåstegsverifiering)",
     "noRole": "Ingen roll",
     "maxUses": "Hur många som får använda den (valfritt)",
     "expiresInDays": "Giltig i (dagar)",
@@ -923,7 +934,7 @@
     "invalid": "Inbjudan gäller inte längre. Be föreningen om en ny.",
     "login": "Logga in eller skapa ett konto för att tacka ja",
     "accept": "Gå med i {club}",
-    "waits": "Du kan tacka ja från och med {date}. Föreningen har en ansvarig, som får tid att säga nej först.",
+    "waits": "Du kan tacka ja från och med {date}. Föreningen har en administratör, som får tid att säga nej först.",
     "intro": "Du har bjudits in att gå med i {club} i {product}.",
     "completeProfile": "Fyll i din profil först, sedan kommer du tillbaka hit.",
     "gives": "Om du tackar ja",
@@ -931,9 +942,9 @@
     "clubRole": "får du rollen {role} i föreningen"
   },
   "managers": {
-    "title": "Föreningsansvariga",
+    "title": "Föreningsadministratörer",
     "since": "sedan {date}",
-    "appoint": "Gör till föreningsansvarig",
+    "appoint": "Gör till föreningsadministratör",
     "appointHint": "Välj en aktiv medlem med personens ID (medlemslistan kommer med medlemsregistret).",
     "personId": "Medlemmens person-ID",
     "remove": "Ta bort",
@@ -942,9 +953,9 @@
     "handOverSubmit": "Föreslå",
     "pendingHandover": "Väntar på att {name} tackar ja (till {date}).",
     "cancel": "Dra tillbaka förslaget",
-    "lastManager": "En förening behöver alltid minst en föreningsansvarig.",
-    "manage": "Hantera föreningsansvariga",
-    "handOverTo": "Lämna över min roll som föreningsansvarig till den här personen"
+    "lastManager": "En förening behöver alltid minst en föreningsadministratör.",
+    "manage": "Hantera föreningsadministratörer",
+    "handOverTo": "Lämna över min roll som föreningsadministratör till den här personen"
   },
   "joinErrors": {
     "profile_incomplete": "Fyll i din profil först.",
@@ -955,10 +966,10 @@
     "not_found": "Hittades inte.",
     "invitation_invalid": "Inbjudan gäller inte längre.",
     "invitation_email_mismatch": "Inbjudan skickades till en annan e-postadress. Logga in med den adressen.",
-    "invitation_not_yet": "Föreningen har en ansvarig, som får tid att säga nej först. Försök igen den dag som står i mejlet.",
-    "role_preset_not_allowed": "Bara föreningsansvariga kan bjuda in med en roll.",
-    "last_club_manager": "En förening behöver alltid minst en föreningsansvarig.",
-    "not_a_member": "Bara aktiva medlemmar kan bli föreningsansvariga.",
+    "invitation_not_yet": "Föreningen har en administratör, som får tid att säga nej först. Försök igen den dag som står i mejlet.",
+    "role_preset_not_allowed": "Bara föreningsadministratörer kan bjuda in med en roll.",
+    "last_club_manager": "En förening behöver alltid minst en föreningsadministratör.",
+    "not_a_member": "Bara aktiva medlemmar kan bli föreningsadministratörer.",
     "club_slug_taken": "Webbadressen är upptagen.",
     "creation_request_exists": "Du har redan en väntande ansökan.",
     "club_creation_not_allowed": "Du får inte skapa föreningar här.",
@@ -969,7 +980,7 @@
     "email_code_expired": "Koden gäller inte längre. Be om en ny.",
     "email_change_unavailable": "E-postadressen kan inte bytas på den här servern just nu.",
     "handover_invalid": "Överlämningen är inte längre öppen.",
-    "club_has_manager": "Föreningen har fortfarande en föreningsansvarig.",
+    "club_has_manager": "Föreningen har fortfarande en föreningsadministratör.",
     "mfa_required": "Det här kräver att du har loggat in med tvåstegsverifiering.",
     "rate_limited": "För många försök. Försök igen senare.",
     "invalid_input": "Kontrollera formuläret.",
@@ -1062,7 +1073,7 @@
     "group_cycle": "En grupp kan inte ligga under sig själv eller sina undergrupper.",
     "group_parent_invalid": "Den valda överordnade gruppen finns inte.",
     "group_archived": "Gruppen är arkiverad.",
-    "devMfaHint": "Utveckling: logga in igen med rutan för andra faktor (MFA) ikryssad.",
+    "devMfaHint": "Utveckling: logga in igen med rutan för tvåstegsverifiering ikryssad.",
     "devMfaLink": "Till inloggningen",
     "notification_mandatory": "De här e-postmeddelandena går inte att stänga av.",
     "push_not_available": "Pushnotiser finns inte på den här servern.",
@@ -1216,7 +1227,7 @@
     "respond_by_after_start": "Svara senast kan inte vara efter att aktiviteten börjar.",
     "role_names_required": "Ge rollen ett namn på föreningens språk och engelska.",
     "location_in_use": "Platsen används och kan inte tas bort – arkivera den i stället.",
-    "background_check_required": "Passet kräver ett giltigt utdrag ur belastningsregistret, och det saknas eller har gått ut. Visa ett nytt för föreningens ansvariga.",
+    "background_check_required": "Passet kräver ett giltigt utdrag ur belastningsregistret, och det saknas eller har gått ut. Visa ett nytt för föreningens administratörer.",
     "background_check_own": "Du kan inte bocka av ditt eget utdrag.",
     "background_check_not_verified": "Utdraget kunde inte godtas. Se skälet vid datumet.",
     "background_check_off": "Tillägget för registerutdrag är avstängt i föreningen.",
@@ -1291,7 +1302,7 @@
     "vat_code_unknown": "Okänd momskod.",
     "vat_settlement_empty": "Det finns ingen moms att redovisa.",
     "vat_settlement_exists": "Periodens moms är redan redovisad.",
-    "voucher_needs_attestation": "Verifikationen måste attesteras innan den bokförs.",
+    "voucher_needs_attestation": "Verifikationen måste godkännas innan den bokförs.",
     "voucher_not_posted": "Verifikationen är inte bokförd.",
     "voucher_posted": "Verifikationen är bokförd och kan inte ändras.",
     "voucher_reversed_already": "Verifikationen är redan rättad.",
@@ -1444,9 +1455,9 @@
     "claim_category_invalid": "Välj en av föreningens kategorier.",
     "claim_receipt_invalid": "Kvittot kan inte användas. Ladda upp det igen.",
     "claim_desk_unavailable": "Gruppen har ingen lagkassa att belasta.",
-    "claim_not_payable": "Utlägget kan inte betalas ut. Det är kanske redan betalt eller inte attesterat.",
+    "claim_not_payable": "Utlägget kan inte betalas ut. Det är kanske redan betalt eller inte godkänt.",
     "claim_in_batch": "Utlägget finns redan i en utbetalning.",
-    "claim_own": "Du kan inte betala ut eller attestera ditt eget utlägg.",
+    "claim_own": "Du kan inte betala ut eller godkänna ditt eget utlägg.",
     "payout_account_invalid": "Kontonumret stämmer inte. Kontrollera siffrorna.",
     "payout_account_kind_unavailable": "Den här sortens konto kan inte användas i föreningens land.",
     "payout_account_missing": "Någon i utbetalningen har inte angett något konto. Ta bort utlägget eller be personen fylla i sitt konto.",
@@ -1513,9 +1524,9 @@
     "platform_message_sent": "Meddelandet är redan skickat och går inte att ändra.",
     "platform_message_changed": "Texten eller mottagarna har ändrats. Läs igenom igen och skicka sedan.",
     "platform_message_not_counted": "Mottagarna räknas fortfarande. Vänta en stund.",
-    "platform_message_nobody": "Ingen får meddelandet. Välj minst en förening som har någon ansvarig.",
+    "platform_message_nobody": "Ingen får meddelandet. Välj minst en förening som har en administratör.",
     "platform_message_language_missing": "En text saknas på ett språk som någon av mottagarna har.",
-    "platform_message_members_only_if_concerned": "Kryssa i att det handlar om något som rör medlemmarna, eller skicka bara till de ansvariga.",
+    "platform_message_members_only_if_concerned": "Kryssa i att det handlar om något som rör medlemmarna, eller skicka bara till administratörerna.",
     "platform_message_other_operator": "En annan operatör måste godkänna meddelandet.",
     "platform_message_unfinished": "Texten har kvar något från mallen inom hakparenteser. Skriv klart eller ta bort det.",
     "test_user_not_added": "Det gick inte att ge rätten. Antingen loggar ingen in med adressen, eller så saknas personens födelsedatum eller visar att hen är under 18, eller så har personen rätten redan. Av integritetsskäl får du inte veta vilket.",
@@ -1552,7 +1563,7 @@
       "guardians": "Vårdnadshavare",
       "missingConsents": "Saknade samtycken"
     },
-    "protectedColumn": "Skyddade personuppgifter: dela inte",
+    "protectedColumn": "Skyddad identitet: dela inte",
     "protectedYes": "SKYDDAD"
   },
   "membershipTypes": {
@@ -1578,15 +1589,15 @@
   },
   "memberExports": {
     "title": "Exporter av medlemsregistret",
-    "intro": "Exporter förbereds i bakgrunden. Bara den som beställde en export kan ladda ner den, under 24 timmar. Alla föreningsansvariga får veta om varje export.",
+    "intro": "Exporter förbereds i bakgrunden. Bara den som beställde en export kan ladda ner den, under 24 timmar. Alla föreningsadministratörer får veta om varje export.",
     "filterNote": "Exporten innehåller medlemmarna i listan du kom från (dess sökning och filter).",
     "columns": "Kolumner",
-    "includeProtected": "Ta med medlemmar med skyddade personuppgifter (markerade ”dela inte”)",
+    "includeProtected": "Ta med medlemmar med skyddad identitet (markerade ”dela inte”)",
     "create": "Exportera",
     "requested": "Exporten förbereds. Ladda om sidan om en stund.",
     "list": "Senaste exporterna",
     "empty": "Inga exporter än.",
-    "byProtected": "Någon med skyddade personuppgifter",
+    "byProtected": "Någon med skyddad identitet",
     "rows": "{count, plural, one {# medlem} other {# medlemmar}}",
     "download": "Ladda ner",
     "mfa": "Exporter kräver att du har loggat in med tvåstegsverifiering.",
@@ -1599,6 +1610,22 @@
   },
   "family": {
     "title": "Familj",
+    "card": {
+      "next": "Nästa aktivitet",
+      "noNext": "Ingen aktivitet de närmaste fyra veckorna.",
+      "schedule": "Hela schemat",
+      "manage": "Mer om {name}",
+      "manageHint": "Vårdnadshavare, bild, skyddad identitet, inloggning, samtycken, lämna föreningen och radera",
+      "manageShared": "Vad du får se och göra",
+      "privacy": "Samtycken",
+      "privacyHint": "Och en kopia av uppgifterna",
+      "picture": "Profilbild",
+      "protection": "Skyddad identitet",
+      "carpool": "Samåkning",
+      "moreTitle": "Mer",
+      "leave": "Lämna {club}",
+      "rightsTitle": "Dina rättigheter"
+    },
     "children": "Mina barn",
     "noChildren": "Du har inte lagt till några barn.",
     "age": "{age} år",
@@ -1718,7 +1745,7 @@
     },
     "clubDuplicates": {
       "title": "Dubbletter",
-      "intro": "Medlemmar med samma födelsedatum och efternamn, eller samma personnummer. Föreningsansvariga slår ihop dem (med tvåstegsverifiering).",
+      "intro": "Medlemmar med samma födelsedatum och efternamn, eller samma personnummer. Föreningsadministratörer slår ihop dem (med tvåstegsverifiering).",
       "none": "Inga dubbletter hittades."
     }
   },
@@ -2192,7 +2219,7 @@
     "saved": "Närvaron sparades.",
     "stale": "{count, plural, one {# markering} other {# markeringar}} sparades inte: någon har registrerat en nyare.",
     "notOpen": "Närvaro kan tas från en timme före start.",
-    "locked": "Närvaron är låst. Föreningsadministratörer och registeransvariga kan rätta den, med en orsak.",
+    "locked": "Närvaron är låst. Föreningsadministratörer och medlemsansvariga kan rätta den, med en orsak.",
     "correctionReason": "Orsak till rättelsen (inte om personen)",
     "correct": "Spara rättelse",
     "corrected": "Rättad: {reason}",
@@ -2290,7 +2317,7 @@
     "draft": "Utkast",
     "cancelled": "Inställt",
     "full": "Fullt",
-    "waitingList": "Väntelista",
+    "waitingList": "Kö",
     "closes": "Stänger",
     "draftHint": "Utkast: bara arrangörerna ser evenemanget tills det publiceras.",
     "cancelledHint": "Evenemanget är inställt",
@@ -2328,10 +2355,10 @@
     "save": "Spara",
     "addQuestion": "Spara och lägg till en fråga",
     "places": "Platser",
-    "counts": "{confirmed} anmälda, {left} platser kvar, {waiting} på väntelistan",
+    "counts": "{confirmed} anmälda, {left} platser kvar, {waiting} i kön",
     "countsUnlimited": "{confirmed} anmälda",
     "mine": "Anmälan",
-    "position": "Nummer {position} på väntelistan",
+    "position": "Nummer {position} i kön",
     "offerUntil": "En plats erbjuds. Svara senast",
     "accept": "Ta platsen",
     "decline": "Tacka nej",
@@ -2351,7 +2378,7 @@
     "cancelEvent": "Ställ in evenemanget",
     "registrations": "Anmälningar",
     "export": "Exportera CSV",
-    "sensitiveRetention": "Svar på känsliga frågor tas bort 30 dagar efter evenemanget och ingår bara i exporten med tvåstegsinloggning.",
+    "sensitiveRetention": "Svar på känsliga frågor tas bort 30 dagar efter evenemanget och ingår bara i exporten med tvåstegsverifiering.",
     "person": "Person",
     "status": "Status",
     "decide": "Flytta upp / ta bort",
@@ -2364,7 +2391,7 @@
     "openForSignUp": "Öppet för anmälan",
     "signUpBy": "Anmäl senast",
     "waitlistModes": {
-      "none": "Ingen väntelista",
+      "none": "Ingen kö",
       "auto": "Flytta upp nästa automatiskt",
       "offer": "Erbjud platsen till nästa"
     },
@@ -2378,7 +2405,7 @@
     },
     "registrationStatus": {
       "confirmed": "Plats bekräftad",
-      "waitlisted": "På väntelistan",
+      "waitlisted": "I kön",
       "offered": "Plats erbjuden",
       "cancelled": "Avanmäld",
       "declined": "Tackade nej",
@@ -2535,7 +2562,7 @@
           "body": "{club}"
         },
         "waitlisted": {
-          "title": "På väntelistan: {title}",
+          "title": "I kön: {title}",
           "body": "{when}. {club}"
         },
         "removed": {
@@ -2579,12 +2606,12 @@
       },
       "manager": {
         "invited": {
-          "title": "Driften har bjudit in en ny ansvarig till {club}",
-          "body": "Driften av {product} skickade {when} en inbjudan att bli föreningsansvarig. Den kan tas emot från och med {date}. Förklaringen står i föreningens logg. Stämmer det inte? Återkalla den under Inbjudningar, och skriv till driften. Adressen finns på sidan Integritet i {product}."
+          "title": "Driften har bjudit in en ny administratör till {club}",
+          "body": "Driften av {product} skickade {when} en inbjudan att bli föreningsadministratör. Den kan tas emot från och med {date}. Förklaringen står i föreningens logg. Stämmer det inte? Återkalla den under Inbjudningar, och skriv till driften. Adressen finns på sidan Integritet i {product}."
         },
         "invitation_accepted": {
           "title": "Driftens inbjudan till {club} är besvarad",
-          "body": "Någon har tackat ja till inbjudan från driften av {product} och är nu föreningsansvarig. Inbjudan skickades {when}. Se vem det är under Administratörer. Stämmer det inte? Ta bort uppdraget och skriv till driften. Adressen finns på sidan Integritet i {product}."
+          "body": "Någon har tackat ja till inbjudan från driften av {product} och är nu föreningsadministratör. Inbjudan skickades {when}. Se vem det är under Administratörer. Stämmer det inte? Ta bort uppdraget och skriv till driften. Adressen finns på sidan Integritet i {product}."
         }
       },
       "privacy_policy": {
@@ -2790,8 +2817,8 @@
     },
     "roles": {
       "manager_split": {
-        "title": "Föreningsansvarigs roll är tydligare i {club}",
-        "body": "Föreningsansvariga sköter föreningen och vem som får göra vad. Medlemsregistrets uppgifter, medlemskap, vårdnadshavare, samtycken och närvarorättning ligger nu hos rollen {role}. Gör du det arbetet? Ge dig själv rollen under Roller och behörigheter."
+        "title": "Rollen föreningsadministratör är tydligare i {club}",
+        "body": "Föreningsadministratörer sköter föreningen och vem som får göra vad. Medlemsregistrets uppgifter, medlemskap, vårdnadshavare, samtycken och närvarorättning ligger nu hos rollen {role}. Gör du det arbetet? Ge dig själv rollen under Roller och behörigheter."
       }
     },
     "role": {
@@ -2897,7 +2924,7 @@
     },
     "expense": {
       "submitted": {
-        "title": "Ett utlägg väntar på attest",
+        "title": "Ett utlägg väntar på godkännande",
         "body": "Öppna utläggen i {club} för att godkänna eller avslå det."
       },
       "decided": {
@@ -2940,7 +2967,7 @@
     "background_check": {
       "expiring": {
         "title": "Ditt registerutdrag behöver förnyas",
-        "body": "Kontrollen i {club} gäller till {date}. Beställ ett nytt utdrag och visa det för föreningens ansvariga i god tid."
+        "body": "Kontrollen i {club} gäller till {date}. Beställ ett nytt utdrag och visa det för föreningens administratörer i god tid."
       },
       "follow_up": {
         "title": "Registerutdrag att följa upp",
@@ -3125,7 +3152,7 @@
         }
       }
     },
-    "platformMessageConfirm": "Öppna meddelandet och bekräfta att du har läst det. Räcker att en ansvarig i föreningen gör det.",
+    "platformMessageConfirm": "Öppna meddelandet och bekräfta att du har läst det. Räcker att en administratör i föreningen gör det.",
     "attendance": {
       "absent": {
         "title": "Kom inte: {title} {when}",
@@ -3211,6 +3238,24 @@
       "ios": "iPhone",
       "android": "Android-telefon"
     },
+    "levels": {
+      "title": "Vad vill du få veta?",
+      "everything": {
+        "title": "Allt",
+        "text": "Också nya chattmeddelanden, föreningens automatiska meddelanden och nyheter om {product}."
+      },
+      "important": {
+        "title": "Det viktiga",
+        "text": "Det som väntar på svar från dig eller som rör dig, till exempel påminnelser, anslag och köer. Inga chattmeddelanden."
+      },
+      "necessary": {
+        "title": "Bara det jag måste veta",
+        "text": "Det du eller dina barn ska vara med på: kallelser, ändrat och inställt, samåkning och arbetspass. Och det som rör familjen och ditt konto."
+      },
+      "custom": "Välj själv",
+      "chosen": "Du har valt själv vad du får veta. Trycker du på något av de tre valen ovan ersätter det dina egna val.",
+      "always": "En del skickas alltid som e-post, vad du än väljer: avgifter och kvitton, ditt kontos säkerhet, viktiga anslag och erbjudanden om plats från en kö. Allt finns också bland dina notiser."
+    },
     "settings": {
       "title": "Inställningar för notiser",
       "intro": "Välj hur du får veta det som rör dig och din familj. Allt finns alltid bland dina notiser här och i appen.",
@@ -3236,7 +3281,7 @@
       "pushPermission": "Tillåt notiser för att direkt få veta om inställda träningar och ändringar.",
       "pushDenied": "Notiser är avstängda för appen i telefonens inställningar.",
       "fromClubs": "Meddelanden från föreningen",
-      "fromClubsHint": "Det här skickar föreningen automatiskt till dig eller dina barn. Kategorin Från föreningen ovan bestämmer hur du får dem.",
+      "fromClubsHint": "Det här skickar föreningen automatiskt till dig eller dina barn. Du får det med Allt, eller om du väljer Från föreningen under Välj själv.",
       "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {
@@ -3531,7 +3576,7 @@
       "includesHistory": "Den innehåller också historiken för dina uppgifter: vem som ändrade vad, och när.",
       "requestSelf": "Begär mina uppgifter",
       "requestFor": "Begär {name}s uppgifter",
-      "requested": "Begärt. Du får en avisering när filen är klar.",
+      "requested": "Begärt. Du får en notis när filen är klar.",
       "none": "Inga begäranden än.",
       "subject": "Vems uppgifter",
       "created": "Begärd {date}",
@@ -3554,7 +3599,7 @@
       "blockersTitle": "Innan du kan radera ditt konto",
       "blocker": {
         "roles_must_be_removed": "{club}: lämna dina uppdrag först.",
-        "last_club_manager": "{club}: du är enda föreningsansvarig; lämna över till någon först.",
+        "last_club_manager": "{club}: du är enda föreningsadministratör; lämna över till någon först.",
         "outstanding_invoices": "{club}: {count, plural, one {# faktura är} other {# fakturor är}} inte reglerade; kontakta föreningens {role}."
       },
       "manageAssignments": "Lämna uppdrag i {club}",
@@ -3595,13 +3640,13 @@
     "no": "Nej",
     "empty": "Inget här.",
     "controller": {
-      "platform": "{product} ansvarar för den här delen: inloggning, inställningar, familjekopplingar och aviseringar.",
+      "platform": "{product} ansvarar för den här delen: inloggning, inställningar, familjekopplingar och notiser.",
       "club": "{club} ansvarar för den här delen (personuppgiftsansvarig enligt GDPR)."
     },
     "readme": {
       "title": "Om den här filen",
       "intro": "Filen innehåller det {product} har om personen, från plattformen och från varje förening. data.json innehåller samma sak i maskinläsbar form (beskrivet i dokumentationen för {product}, docs/api/data-export.md).",
-      "controllers": "Varje förening ansvarar för sin del; {product} ansvarar för inloggning, inställningar, familjekopplingar och aviseringar.",
+      "controllers": "Varje förening ansvarar för sin del; {product} ansvarar för inloggning, inställningar, familjekopplingar och notiser.",
       "notIncluded": "Ingår inte: föreningarnas interna anteckningar, andras kontaktuppgifter, tekniska säkerhetsloggar och säkerhetskopior.",
       "askClub": "Vill du se en förenings interna anteckningar eller be den rätta eller radera något, kontakta föreningen: kontaktuppgifterna finns i dess integritetspolicy.",
       "formats": "Datum visas i din tidszon. Personer som du inte kan se i {product} namnges inte.",
@@ -3610,12 +3655,12 @@
     "sections": {
       "person": "Person",
       "account": "Inloggning och inställningar",
-      "pushDevices": "Telefoner med aviseringar",
+      "pushDevices": "Telefoner med notiser",
       "calendarFeeds": "Kalenderprenumerationer",
       "testServer": "Rätt att byta till testservern",
       "guardianships": "Familjekopplingar",
       "guardianInvitations": "Skickade familjeinbjudningar",
-      "notifications": "Aviseringar (senaste 90 dagarna)",
+      "notifications": "Notiser (senaste 90 dagarna)",
       "dataExports": "Begäranden om dina uppgifter",
       "erasureRequests": "Begäranden om radering",
       "history": "Ändringshistorik",
@@ -3626,7 +3671,7 @@
       "employments": "Anställningar",
       "consents": "Samtycken",
       "joinRequests": "Ansökningar",
-      "waitingLists": "Väntelistor",
+      "waitingLists": "Köer",
       "responses": "Svar på aktiviteter",
       "attendance": "Närvaro",
       "callUps": "Kallelser",
@@ -3690,7 +3735,7 @@
       "locale": "Språk",
       "timeZone": "Tidszon",
       "theme": "Tema",
-      "notificationSettings": "Aviseringsinställningar",
+      "notificationSettings": "Notisinställningar",
       "provider": "Tjänst",
       "platform": "Plattform",
       "appVariant": "App",
@@ -3945,7 +3990,7 @@
       "member_export": "Export av medlemsregistret",
       "member_import": "Medlemsimport",
       "club_manager_handover": "Överlämning av föreningsansvar",
-      "club_manager_reassignment": "Ny föreningsansvarig via operatören",
+      "club_manager_reassignment": "Ny föreningsadministratör via operatören",
       "guardian_invitation": "Inbjudan av vårdnadshavare",
       "subscription": "Abonnemang",
       "calendar_feed": "Kalenderprenumeration",
@@ -4146,7 +4191,7 @@
       "activity_series_split": "{actor} delade en aktivitetsserie",
       "activity_series_dates_skipped": "{actor} tog bort datum ur en aktivitetsserie",
       "activity_series_date_restored": "{actor} tog tillbaka ett datum i en aktivitetsserie",
-      "activity_invitees_changed": "{actor} ändrade vilka som är inbjudna",
+      "activity_invitees_changed": "{actor} ändrade vilka som är kallade",
       "group_waitlist_withdrawn": "{actor} lämnade en kö",
       "person_club_data_purged": "{actor} tog bort en tidigare medlems uppgifter",
       "club_settings_decided": "{actor} registrerade ett styrelsebeslut",
@@ -4312,7 +4357,7 @@
       "shared_content_hidden": "{actor} dolde något som en förening delar",
       "shared_content_kept": "{actor} lät något som en förening delar vara kvar",
       "shared_content_restored": "{actor} visade något igen som en förening delar",
-      "club_manager_invited": "{actor} bjöd in en föreningsansvarig på styrelsens begäran",
+      "club_manager_invited": "{actor} bjöd in en föreningsadministratör på styrelsens begäran",
       "invitation_resent": "{actor} skickade en inbjudan igen",
       "account_sessions_ended": "{actor} loggade ut en person överallt",
       "job_retried": "{actor} körde om jobb som hade misslyckats",
@@ -4347,7 +4392,7 @@
       "privacy_case_opened": "{actor} öppnade en fråga om personuppgifter",
       "privacy_case_answered": "{actor} svarade på en fråga om personuppgifter",
       "privacy_case_closed": "En fråga om personuppgifter avslutades",
-      "privacy_case_sent_to_managers": "{actor} lämnade över en fråga om personuppgifter till de föreningsansvariga",
+      "privacy_case_sent_to_managers": "{actor} lämnade över en fråga om personuppgifter till föreningsadministratörerna",
       "privacy_case_officer_chosen": "{actor} utsåg ett dataskyddsombud",
       "privacy_case_officer_ended": "{actor} avslutade ett uppdrag som dataskyddsombud"
     },
@@ -4360,7 +4405,7 @@
     "placesUnlimited": "{occupied} spelare, ingen gräns för antal platser",
     "full": "Gruppen är full.",
     "ownersTitle": "Ägare",
-    "ownersEmpty": "Inga ägare: föreningsansvariga sköter gruppen.",
+    "ownersEmpty": "Inga ägare: föreningsadministratörer sköter gruppen.",
     "removeOwner": "Ta bort",
     "addOwnerTitle": "Lägg till ägare",
     "ownerHint": "En ägare måste vara en myndig medlem i föreningen med inloggning.",
@@ -4608,7 +4653,7 @@
     "setAt": "Påslagen {date}",
     "explain": "Om du har skyddade personuppgifter (sekretessmarkering eller skyddad folkbokföring hos Skatteverket), eller av annat goda skäl, slå på skyddad identitet.",
     "othersDont": "Andra medlemmar ser dig inte längre någonstans: inte i trupper, registret, aktiviteter eller svar.",
-    "whoSees": "Din familj, föreningens administratörer och registeransvariga och dina egna ledare ser dig fortfarande, med en överstruken kamera: de får inte fotografera, filma, publicera eller dela något om dig.",
+    "whoSees": "Din familj, föreningens administratörer och medlemsansvariga och dina egna ledare ser dig fortfarande, med en överstruken kamera: de får inte fotografera, filma, publicera eller dela något om dig.",
     "addressDeleted": "En sparad adress tas bort och ingen adress kan sparas.",
     "turnOn": "Slå på skyddad identitet",
     "turnOnConfirm": "Ja, slå på",
@@ -4663,7 +4708,7 @@
     "removeClubProtection": "Ta bort föreningens skydd",
     "clubTurnedOn": "Medlemmen är nu skyddad i föreningen.",
     "clubTurnedOff": "Föreningens skydd är borttaget.",
-    "clubHint": "Använd när familjen har berättat för föreningen. Det kräver en andra faktor; alla administratörer får veta det (utan namnet).",
+    "clubHint": "Använd när familjen har berättat för föreningen. Det kräver tvåstegsverifiering; alla administratörer får veta det (utan namnet).",
     "memberViews": "Vem har öppnat profilen",
     "protectedMembers": "Skyddade medlemmar",
     "protectedMembersIntro": "Medlemmar med skyddad identitet, från personen eller familjen eller satt i föreningen. Informera ledarna: inga foton, filmer, publiceringar eller delningar.",
@@ -4950,9 +4995,9 @@
         "example": "Kan till exempel se vilka som har rollen Kassör."
       },
       "club_managers_claim": {
-        "name": "Ta över som föreningsansvarig",
-        "description": "Kan bli föreningsansvarig när föreningen inte har någon kvar.",
-        "example": "Kan till exempel ta över när den enda föreningsansvariga har lämnat."
+        "name": "Ta över som föreningsadministratör",
+        "description": "Kan bli föreningsadministratör när föreningen inte har någon kvar.",
+        "example": "Kan till exempel ta över när den enda föreningsadministratören har lämnat."
       },
       "club_history_read": {
         "name": "Se föreningens ändringshistorik",
@@ -4986,7 +5031,7 @@
       },
       "club_people_contact_edit": {
         "name": "Ändra medlemmarnas kontaktuppgifter",
-        "description": "Kan se och ändra medlemmarnas telefonnummer och adress, och se deras e-postadress. Kräver tvåfaktorinloggning.",
+        "description": "Kan se och ändra medlemmarnas telefonnummer och adress, och se deras e-postadress. Kräver tvåstegsverifiering.",
         "example": "Kan till exempel rätta adressen för en medlem som flyttat."
       },
       "club_people_protected": {
@@ -5040,8 +5085,8 @@
         "example": "Kan till exempel ta bort en förälder som inte längre har vårdnaden."
       },
       "club_waitlists_read": {
-        "name": "Se alla väntelistor",
-        "description": "Kan se föreningens alla väntelistor och vilka som står på dem.",
+        "name": "Se alla köer",
+        "description": "Kan se föreningens alla köer och vilka som står på dem.",
         "example": "Kan till exempel se hur många som väntar på en plats i simskolan."
       },
       "person_protection_set": {
@@ -5105,8 +5150,8 @@
         "example": "Kan till exempel flytta upp en spelare till A-laget."
       },
       "group_waitlist_manage": {
-        "name": "Hantera gruppens väntelista",
-        "description": "Kan erbjuda platser till dem som väntar och ändra väntelistan.",
+        "name": "Hantera gruppens kö",
+        "description": "Kan erbjuda platser till dem som väntar och ändra kön.",
         "example": "Kan till exempel erbjuda en ledig plats till nästa på listan."
       },
       "group_people_details": {
@@ -5271,7 +5316,7 @@
       },
       "club_governing_documents_adopt": {
         "name": "Registrera antagna styrdokument",
-        "description": "Kan registrera att ett utkast har antagits (datum, möte och när det gäller från). Versionen låses och de inställningar texten markerar blir föreningens beslut. Kräver inloggning med en andra faktor.",
+        "description": "Kan registrera att ett utkast har antagits (datum, möte och när det gäller från). Versionen låses och de inställningar texten markerar blir föreningens beslut. Kräver inloggning med tvåstegsverifiering.",
         "example": "Kan till exempel registrera att årsmötet antog de nya stadgarna, så att gallringstiden de anger börjar gälla."
       },
       "club_carpools_manage": {
@@ -5280,12 +5325,12 @@
         "example": "Kan till exempel ta bort förra säsongens samåkningar."
       },
       "group_expenses_attest": {
-        "name": "Attestera gruppens utlägg",
+        "name": "Godkänna gruppens utlägg",
         "description": "Kan godkänna eller avslå utlägg som gäller gruppen, till exempel milersättning för samåkning. Aldrig sina egna.",
-        "example": "Kan till exempel attestera en förälders milersättning för bortamatcherna i november."
+        "example": "Kan till exempel godkänna en förälders milersättning för bortamatcherna i november."
       },
       "club_expenses_attest": {
-        "name": "Attestera föreningens utlägg",
+        "name": "Godkänna föreningens utlägg",
         "description": "Kan godkänna eller avslå alla utlägg i föreningen och exportera godkända utlägg till en fil för utbetalning. Aldrig sina egna.",
         "example": "Kan till exempel exportera månadens godkända milersättningar till bokföringen."
       },
@@ -5341,7 +5386,7 @@
       },
       "group_dietary_read": {
         "name": "Se gruppens kost och allergier",
-        "description": "Kan se kostval och allergier för gruppens deltagare, med antal per val, och exportera listan (kräver tvåfaktorsinloggning).",
+        "description": "Kan se kostval och allergier för gruppens deltagare, med antal per val, och exportera listan (kräver tvåstegsverifiering).",
         "example": "Till exempel kan hen berätta för vandrarhemmet hur många vegetarianer som kommer och vem som har svår nötallergi."
       },
       "group_jersey_numbers_manage": {
@@ -5376,7 +5421,7 @@
       },
       "club_accounting_close": {
         "name": "Stänga och fastställa räkenskapsår",
-        "description": "Kan låsa perioder, göra bokslut, registrera årsmötets fastställelse, begära att ett fastställt år öppnas igen och flytta bokföringen till och från andra system med SIE (kräver tvåfaktorsinloggning).",
+        "description": "Kan låsa perioder, göra bokslut, registrera årsmötets fastställelse, begära att ett fastställt år öppnas igen och flytta bokföringen till och från andra system med SIE (kräver tvåstegsverifiering).",
         "example": "Kan till exempel registrera att årsmötet fastställde balansräkningen."
       },
       "club_accounting_sign_reopening": {
@@ -5506,7 +5551,7 @@
       },
       "club_expenses_pay": {
         "name": "Betala ut utlägg",
-        "description": "Kan betala ut attesterade utlägg, se kontonumren i en utbetalning och markera den som betald. Aldrig sina egna. Kräver tvåstegsverifiering.",
+        "description": "Kan betala ut godkända utlägg, se kontonumren i en utbetalning och markera den som betald. Aldrig sina egna. Kräver tvåstegsverifiering.",
         "example": "Kan till exempel ladda ner en betalfil till banken med veckans utlägg."
       },
       "club_training_library_manage": {
@@ -5572,7 +5617,7 @@
     "selfAssignedEntry": "{role} sedan {date}",
     "whoCan": "Vem kan …?",
     "whoCanButton": "Visa vilka",
-    "managerSplit": "Föreningsansvariga sköter föreningen och vem som får göra vad. Registrets uppgifter, medlemskap, vårdnadshavare, samtycken och närvarorättning ligger hos rollen {role}.",
+    "managerSplit": "Föreningsadministratörer sköter föreningen och vem som får göra vad. Registrets uppgifter, medlemskap, vårdnadshavare, samtycken och närvarorättning ligger hos rollen {role}.",
     "giveMe": "Ge mig rollen {role}",
     "deleted": "Rollen är borttagen.",
     "saved": "Ändringen är sparad. Den gäller från nästa sida som de berörda öppnar.",
@@ -5693,7 +5738,7 @@
     "builtIn": "Inbyggd",
     "inactive": "Inte valbar",
     "newType": "Ny föreningstyp",
-    "newTypeHint": "Typen börjar med rollerna alla typer måste ha: Föreningsansvarig, Ordförande och deltagarrollen.",
+    "newTypeHint": "Typen börjar med rollerna alla typer måste ha: Föreningsadministratör, Ordförande och deltagarrollen.",
     "key": "Nyckel",
     "keyHint": "Små bokstäver, siffror och understreck, t.ex. chess_club. Kan inte ändras.",
     "descriptionSv": "En mening (svenska)",
@@ -6154,7 +6199,7 @@
     "reference": "Paragraf i protokollet (frivilligt)",
     "supersedes": "Ersätter",
     "adoptButton": "Registrera som antagen",
-    "adoptHelp": "Kräver inloggning med en andra faktor. Versionen låses och markerade inställningar blir föreningens beslut.",
+    "adoptHelp": "Kräver inloggning med tvåstegsverifiering. Versionen låses och markerade inställningar blir föreningens beslut.",
     "adoptedNotice": "Dokumentet är registrerat som antaget.",
     "archive": "Arkivera",
     "delete": "Ta bort utkastet",
@@ -6176,7 +6221,7 @@
     },
     "saveSigners": "Spara signerare",
     "sign": "Signera",
-    "signHelp": "Du signerar exakt den här versionen med din andra faktor. Signaturen sparas med kontrollsumman.",
+    "signHelp": "Du signerar exakt den här versionen med tvåstegsverifiering. Signaturen sparas med kontrollsumman.",
     "signedAt": "Signerade {date}",
     "waiting": "Väntar",
     "signedNotice": "Du har signerat.",
@@ -6184,7 +6229,7 @@
     "waitingForMe": "Väntar på min signatur",
     "noWaiting": "Inget väntar på din signatur.",
     "hash": "Kontrollsumma (SHA-256): {hash}",
-    "signOnWeb": "Signera på webben: det kräver inloggning med en andra faktor."
+    "signOnWeb": "Signera på webben: det kräver inloggning med tvåstegsverifiering."
   },
   "meetings": {
     "agenda": "Dagordning",
@@ -6348,36 +6393,36 @@
   "expenses": {
     "mine": "Mina utlägg",
     "mineIntro": "Begär ersättning för det du har köpt eller kört åt föreningen, och följ dina utlägg tills pengarna är utbetalda.",
-    "submitted": "Utlägget är skickat för attest.",
+    "submitted": "Utlägget är skickat för godkännande.",
     "new": "Ny milersättning",
-    "notInPlan": "Föreningens plan omfattar inte utlägg.",
+    "notInPlan": "Föreningens abonnemang omfattar inte utlägg.",
     "noRate": "Styrelsen har inte beslutat om någon milersättning.",
     "noDrives": "Inga körningar att begära ersättning för.",
     "rate": "Ersättning: {rate} per mil",
     "noDistance": "avstånd saknas",
     "km": "{km} km",
-    "submit": "Skicka för attest",
+    "submit": "Skicka för godkännande",
     "claims": "Mina begäranden",
     "none": "Inga utlägg ännu.",
     "statuses": {
       "submitted": "Inskickat",
-      "approved": "Attesterat",
+      "approved": "Godkänt",
       "rejected": "Avslaget",
       "exported": "Exporterat",
       "paid": "Utbetalt"
     },
     "decidedBy": "beslut av {name}",
-    "queue": "Utlägg att attestera",
-    "queueIntro": "Utlägg från grupperna du attesterar. Du kan inte attestera dina egna.",
+    "queue": "Utlägg att godkänna",
+    "queueIntro": "Utlägg från grupperna du godkänner. Du kan inte godkänna dina egna.",
     "decided": "Beslutet är sparat.",
     "queueEmpty": "Inga utlägg här.",
     "hiddenClaimant": "Dold person",
     "routedTo": "till {name}",
-    "approve": "Attestera",
+    "approve": "Godkänn",
     "reason": "Skäl",
     "reject": "Avslå",
     "export": "Export till bokföringen",
-    "exportHint": "Attesterade utlägg i perioden som CSV; de markeras som exporterade.",
+    "exportHint": "Godkända utlägg i perioden som CSV; de markeras som exporterade.",
     "from": "Från",
     "to": "Till",
     "download": "Ladda ner CSV",
@@ -6433,7 +6478,7 @@
       "charge": "Belasta lagkassan",
       "charged": "Lagkassan bär kostnaden när utlägget betalas ut."
     },
-    "ownAttest": "Det här är ditt eget utlägg. Någon annan måste attestera det.",
+    "ownAttest": "Det här är ditt eget utlägg. Någon annan måste godkänna det.",
     "ownPay": "Det här är ditt eget utlägg. Någon annan måste betala ut det.",
     "inBatch": "Ingår i en utbetalning",
     "markedPaid": "Utlägget är markerat som utbetalt.",
@@ -6730,15 +6775,14 @@
   "administration": {
     "nav": "Administration",
     "title": "Administration",
-    "intro": "Föreningens administration samlad på ett ställe. Du ser det du har behörighet till.",
-    "members": "Medlemmar",
+    "intro": "Du ser det du har behörighet till.",
+    "members": "Medlemmar och roller",
     "register": "Medlemsregister",
     "joinRequests": "Ansökningar",
     "invitations": "Inbjudningar",
     "waitlists": "Köer",
     "duplicates": "Dubbletter",
     "import": "Importera medlemmar",
-    "roles": "Roller och behörigheter",
     "matrix": "Rollöversikt: personer och roller",
     "roleList": "Roller",
     "whoCan": "Vem kan …?",
@@ -6758,10 +6802,6 @@
     "protected": "Skyddade medlemmar",
     "profileViews": "Vem har tittat på profiler",
     "safeguarding": "Trygghet",
-    "kindManage": "Ändra",
-    "kindManageHint": "Sidor där du ändrar inställningar eller hanterar något.",
-    "kindView": "Översikt",
-    "kindViewHint": "Sidor som bara visar information.",
     "accounting": "Bokföring",
     "payments": "Betalningar",
     "fees": "Avgifter",
@@ -6912,10 +6952,10 @@
     "mineValid": "Ditt utdrag gäller tills vidare.",
     "mineMissing": "Föreningen behöver se ett giltigt utdrag. Tills dess kan du inte skriva till barn i chatten eller ta pass med barn.",
     "mineNotRequired": "Inget utdrag krävs just nu.",
-    "mineExpiring": "Beställ ett nytt i god tid och visa det för föreningens ansvariga.",
+    "mineExpiring": "Beställ ett nytt i god tid och visa det för föreningens administratörer.",
     "mineBecause": "{type} krävs för {category} ({roles}).",
-    "howPerson": "Så gör du: beställ {name} hos Polisen och visa det för föreningens ansvariga. Det får vara högst {days} dagar gammalt.",
-    "howClub": "Så gör du: föreningen bekräftar ändamålet, du ansöker om {name} hos polisen och visar den för föreningens ansvariga."
+    "howPerson": "Så gör du: beställ {name} hos Polisen och visa det för föreningens administratörer. Det får vara högst {days} dagar gammalt.",
+    "howClub": "Så gör du: föreningen bekräftar ändamålet, du ansöker om {name} hos polisen och visar den för föreningens administratörer."
   },
   "programmes": {
     "title": "Program",
@@ -7111,7 +7151,7 @@
     "people": "Per person",
     "hidden": "{count, plural, one {# person med skyddad identitet} other {# personer med skyddad identitet}} räknas med men visas inte med namn.",
     "export": "Ladda ner som CSV",
-    "exportHint": "Kräver tvåfaktorsinloggning. Nedladdningen loggas.",
+    "exportHint": "Kräver tvåstegsverifiering. Nedladdningen loggas.",
     "groupTitle": "Kost och allergier",
     "groupIntro": "Gruppens deltagare med kostval och allergier. Visas bara för ledarna.",
     "eventTitle": "Kost och allergier",
@@ -7259,7 +7299,7 @@
     "signerRoles": {
       "treasurer": "kassör",
       "chair": "ordförande",
-      "club_manager": "föreningsansvarig",
+      "club_manager": "föreningsadministratör",
       "auditor": "revisor",
       "board_member": "styrelseledamot",
       "other": "signerare"
@@ -7456,7 +7496,7 @@
     "reopening": {
       "title": "Återöppning",
       "requestTitle": "Begär att året öppnas igen",
-      "requestIntro": "Bara efter ett allvarligt fel. {required} personer måste signera (du är den första); var och en signerar med en nyligen gjord tvåstegsinloggning. Ett nej stoppar begäran; den upphör efter 30 dagar.",
+      "requestIntro": "Bara efter ett allvarligt fel. {required} personer måste signera (du är den första); var och en signerar med en nyligen gjord tvåstegsverifiering. Ett nej stoppar begäran; den upphör efter 30 dagar.",
       "needsAuditor": "En av dem måste vara revisor.",
       "reason": "Varför (visas för signerarna)",
       "signers": "Signerare",
@@ -7499,7 +7539,7 @@
       "checked": "Kontrollerad: {vouchers} verifikationer, {accounts} nya konton, {errors} fel. Inget importerades.",
       "applied": "Importerat: {vouchers} verifikationer, {accounts} nya konton.",
       "exportTitle": "SIE-fil",
-      "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsinloggning).",
+      "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsverifiering).",
       "export": "Ladda ner SIE-filen"
     },
     "accountKinds": {
@@ -7823,7 +7863,7 @@
       "creditKept": "Sparat som tillgodo"
     },
     "clubTitle": "Avgifter",
-    "clubIntro": "Föreningens medlems- och träningsavgifter: vad som är fakturerat, betalt, obetalt och förfallet.",
+    "clubIntro": "Föreningens medlems- och träningsavgifter. Tryck på ett belopp för att se fakturorna.",
     "navLabel": "Avgifter",
     "tabs": {
       "overview": "Översikt",
@@ -7835,13 +7875,13 @@
       "credits": "Tillgodo"
     },
     "summary": {
-      "amount": "Belopp",
-      "count": "Antal",
       "invoiced": "Fakturerat",
       "credited": "Krediterat",
-      "paidTotal": "Betalt",
       "open": "Obetalt",
-      "overdueTotal": "Förfallet"
+      "all": "Alla",
+      "invoices": "{count, plural, one {# faktura} other {# fakturor}}",
+      "paid": "Betalt",
+      "overdue": "Förfallet"
     },
     "status": {
       "open": "Obetald",
@@ -7897,7 +7937,6 @@
     "creditNoteTitle": "Kreditfaktura {number}",
     "invoicesTitle": "Fakturor",
     "invoicesEmpty": "Det finns inga fakturor.",
-    "onlyOverdue": "Bara förfallna",
     "kindLabel": "Slag",
     "number": "Nummer",
     "payer": "Betalare",
@@ -7957,10 +7996,10 @@
     "newPlan": "Ny avgift",
     "createPlan": "Skapa avgift",
     "appliesTo": "Gäller",
-    "groups": "Grupper (håll ned Ctrl eller Cmd för flera)",
+    "groups": "Grupper",
     "periodLabel": "Period",
-    "startsOn": "Från (egna datum)",
-    "endsOn": "Till (egna datum)",
+    "startsOn": "Från",
+    "endsOn": "Till",
     "instalments": "Delbetalningar",
     "dueDays": "Dagar att betala",
     "siblingDiscountLabel": "Syskonrabatt (%)",
@@ -8070,7 +8109,12 @@
       "invoices": "Fakturor",
       "payments": "Betalningar"
     },
-    "exportSubmit": "Hämta filen"
+    "exportSubmit": "Hämta filen",
+    "moreChoices": "Fler val",
+    "ofTotal": "av {amount}",
+    "left": "kvar {amount}",
+    "wasDue": "förföll {date}",
+    "isDue": "betalas senast {date}"
   },
   "automations": {
     "title": "Automatiseringar",
@@ -8148,7 +8192,7 @@
       "permission_lapsed": "Den som installerade har inte längre behörigheten",
       "failures": "Flera fel i rad",
       "blocked": "Appleten är spärrad",
-      "not_entitled": "Ingår inte i föreningens plan",
+      "not_entitled": "Ingår inte i föreningens abonnemang",
       "declined": "Avböjd",
       "error": "Ett fel uppstod",
       "test": "Test till dig",
@@ -10752,7 +10796,7 @@
       "count": "{count, plural, =0 {Inget svar hittades} one {# svar} other {# svar}}",
       "none": "Prova ett annat ord, eller läs i någon av guiderna nedan.",
       "askClub": "Du kan också fråga din förening. Kontakterna står på föreningens sida:",
-      "askAnyone": "Du kan också fråga någon som är ansvarig i din förening.",
+      "askAnyone": "Du kan också fråga en administratör i din förening.",
       "failed": "Sökningen fungerar inte just nu. Alla svar finns i guiderna nedan."
     },
     "forYou": "För dig",
@@ -10801,7 +10845,7 @@
         "text": "Anmälningar, utdrag och skyddade personer."
       },
       "administrator": {
-        "title": "För dig som är föreningsansvarig",
+        "title": "För dig som är föreningsadministratör",
         "text": "Roller, inställningar och vem som får göra vad."
       },
       "start": {
@@ -10888,18 +10932,20 @@
       "report": "Säg vad som är fel. De som driver {product} läser det och bestämmer. Föreningen får inte veta vem du är."
     },
     "payouts": {
-      "club": "Här betalar föreningen ut attesterade utlägg, flera på en gång.",
-      "new": "Välj vilka attesterade utlägg som ska betalas ut nu, och hur. Dina egna måste någon annan betala.",
+      "club": "Här betalar föreningen ut godkända utlägg, flera på en gång.",
+      "new": "Välj vilka godkända utlägg som ska betalas ut nu, och hur. Dina egna måste någon annan betala.",
       "batch": "Betala i banken först, och markera sedan utbetalningen som betald. Prova en liten fil första gången."
     },
     "expenses": {
       "account": "Föreningen betalar dina utlägg till kontot. Bara de som betalar ut ser hela numret, och varje gång loggas.",
-      "claim": "Skicka in det du har köpt eller kört åt föreningen. Någon annan attesterar det innan pengarna betalas ut.",
-      "attest": "Kontrollera utlägg och kvitton, och attestera eller avslå. Dina egna måste någon annan ta."
+      "claim": "Skicka in det du har köpt eller kört åt föreningen. Någon annan godkänner det innan pengarna betalas ut.",
+      "attest": "Kontrollera utlägg och kvitton, och godkänn eller avslå. Dina egna måste någon annan ta."
     },
     "fees": {
       "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura.",
-      "runs": "Fakturorna räknas fram först. De skickas när du har gått igenom dem."
+      "runs": "Fakturorna räknas fram först. De skickas när du har gått igenom dem.",
+      "overview": "Vad som är förfallet, obetalt och betalt. Tryck på ett belopp för att se vilka fakturor det är.",
+      "plans": "Vad medlemmarna ska betala: hur mycket, vilka det gäller och för vilken tid."
     },
     "duties": {
       "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
@@ -10934,7 +10980,7 @@
       "operators": "Vilka som sköter driften och vad var och en får göra. Ge ingen mer än hen behöver.",
       "testUsers": "Bara vuxna som testar åt er. Ge inte rätten till fler än ni har pratat med.",
       "log": "Allt operatörer har gjort och varför. Loggen går inte att ändra.",
-      "messages": "Skriv till dem som är ansvariga i föreningarna. Du ser hur många som har läst, aldrig vilka.",
+      "messages": "Skriv till föreningarnas administratörer. Du ser hur många som har läst, aldrig vilka.",
       "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar.",
       "support": "Föreningarnas frågor. Du ser ingenting om en förening förrän den har gett dig tillgång, och allt du öppnar syns i dess logg.",
       "suspensions": "I en förening med två administratörer kan du vara den andra som bekräftar. Kontrollera först på ett annat sätt att det stämmer."
@@ -11153,9 +11199,9 @@
   },
   "payouts": {
     "title": "Utbetalningar",
-    "intro": "Attesterade utlägg betalas ut samlat: en betalfil till banken, eller en lista att betala efter i internetbanken.",
+    "intro": "Godkända utlägg betalas ut samlat: en betalfil till banken, eller en lista att betala efter i internetbanken.",
     "new": "Ny utbetalning",
-    "approvedClaims": "Visa attesterade utlägg",
+    "approvedClaims": "Visa godkända utlägg",
     "empty": "Inga utbetalningar ännu.",
     "payments": "{count, plural, one {# betalning} other {# betalningar}}",
     "payOn": "betalas {date}",
@@ -11180,22 +11226,22 @@
       "no_account": "Har inte angett något konto. Be personen fylla i det under Mina utlägg.",
       "no_phone": "Saknar mobilnummer för Swish.",
       "no_personal_id": "Saknar personnummer, som Swish kräver.",
-      "account_changed": "Kontot har ändrats efter att utlägget attesterades. Fråga personen, gärna på telefon, att ändringen stämmer.",
+      "account_changed": "Kontot har ändrats efter att utlägget godkändes. Fråga personen, gärna på telefon, att ändringen stämmer.",
       "taxable": "Milersättningen är högre än den skattefria. Skillnaden är skattepliktig och måste redovisas av föreningen."
     },
     "back": "Tillbaka till Utbetalningar",
-    "newIntro": "Utlägg som är attesterade och inte utbetalda. Alla utlägg för samma person blir en betalning. Bocka ur det som ska vänta.",
+    "newIntro": "Utlägg som är godkända och inte utbetalda. Alla utlägg för samma person blir en betalning. Bocka ur det som ska vänta.",
     "method": "Så här betalas det",
     "payOnLabel": "Dag då banken ska betala",
     "group": "Grupp",
     "kind": "Slag",
     "all": "Alla",
-    "decidedBefore": "Attesterade före",
+    "decidedBefore": "Godkända före",
     "show": "Visa",
     "ownClaims": "{count, plural, one {Ett av utläggen är ditt eget} other {# av utläggen är dina egna}} och är inte med här. Ingen betalar ut sina egna utlägg: någon annan måste göra det.",
     "nothing": "Det finns inga utlägg att betala ut.",
     "previewTotal": "{count, plural, one {# betalning} other {# betalningar}}, totalt {total}",
-    "approvedOn": "attesterat {date}",
+    "approvedOn": "godkänt {date}",
     "moreThanFits": "Det finns fler utlägg än en utbetalning rymmer. Gör en till efter den här.",
     "tryFirst": "Prova först med en liten fil, till exempel ett enda litet utlägg, och se att din bank tar emot den. Filen följer bankernas format (pain.001), men vi har inte kunnat pröva den mot varje bank.",
     "create": "Skapa utbetalningen",
@@ -11366,7 +11412,9 @@
     "help": "Hjälp",
     "loading": "Hämtar …",
     "failed": "Sökningen kunde inte hämtas. Tryck på Enter för att söka på en egen sida.",
-    "none": "Inget hittades. Prova ett annat ord.",
+    "none": "Inget hittades. Prova ett annat ord, eller gå vidare här:",
+    "noneAsk": "Hittar du det ändå inte kan den som sköter din förening hjälpa dig. Du ser bara det du själv får göra.",
+    "openHelp": "Läs i hjälpen",
     "count": "{count, plural, =0 {Inga träffar} one {# träff} other {# träffar}}",
     "mine": "För dig",
     "chooseGroup": "Välj grupp",
@@ -11377,7 +11425,7 @@
     "items": {
       "home": {
         "title": "Mitt schema och startsidan",
-        "words": "hem kalender vecka träningar matcher kommer svara kallelse"
+        "words": "hem kalender vecka träningar matcher kommer svara kallelse när nästa träning frånvaro sjuk förhinder tacka nej anmäla närvaro"
       },
       "myAccount": {
         "title": "Min sida: allt om mig",
@@ -11385,7 +11433,7 @@
       },
       "myProfile": {
         "title": "Ändra mina uppgifter",
-        "words": "profil namn byta telefon mobilnummer adress kontaktuppgifter personuppgifter flytta"
+        "words": "profil namn byta telefon mobilnummer adress kontaktuppgifter personuppgifter flytta ändra telefonnummer"
       },
       "myName": {
         "title": "Byta namn",
@@ -11401,7 +11449,7 @@
       },
       "myLanguage": {
         "title": "Byta språk och tidszon",
-        "words": "svenska engelska norska inställningar mörkt ljust tema"
+        "words": "svenska engelska norska inställningar mörkt ljust tema läge"
       },
       "myInbox": {
         "title": "Läsa mina notiser",
@@ -11413,7 +11461,7 @@
       },
       "myCalendar": {
         "title": "Prenumerera på min kalender",
-        "words": "ical ics google outlook apple telefon synka länk"
+        "words": "ical ics google outlook apple telefon synka länk dela"
       },
       "myPrivacy": {
         "title": "Integritet: mina uppgifter och samtycken",
@@ -11428,8 +11476,8 @@
         "words": "radera avsluta säga upp gdpr"
       },
       "myProtection": {
-        "title": "Skyddade personuppgifter och vem som sett min profil",
-        "words": "skyddad identitet sekretess hemlig dölja"
+        "title": "Skyddad identitet och vem som sett min profil",
+        "words": "skyddad identitet sekretess hemlig dölja skyddade personuppgifter"
       },
       "mySessions": {
         "title": "Se var jag är inloggad",
@@ -11437,7 +11485,11 @@
       },
       "mySecondFactor": {
         "title": "Säkrare inloggning i två steg",
-        "words": "tvåfaktor mfa kod lösenord passkey authenticator"
+        "words": "tvåfaktor mfa kod lösenord passkey authenticator tvåfaktorsinloggning tvåstegsinloggning tvåstegsverifiering andra faktor engångskod mobilen"
+      },
+      "myPassword": {
+        "title": "Byta lösenord",
+        "words": "glömt nytt välja ändra återställa inloggning"
       },
       "myRoles": {
         "title": "Mina roller och vad jag får göra",
@@ -11505,11 +11557,15 @@
       },
       "myLeave": {
         "title": "Lämna föreningen",
-        "words": "gå ur sluta säga upp medlemskap avsluta"
+        "words": "gå ur sluta säga upp medlemskap avsluta klubb medlemskapet utträde"
       },
       "about": {
         "title": "Om {product}",
         "words": "version licens licenser källkod manifest vem driver"
+      },
+      "help": {
+        "title": "Läsa i hjälpen",
+        "words": "support fråga problem hur fungerar guide"
       },
       "findClub": {
         "title": "Hitta en förening att gå med i",
@@ -11525,7 +11581,7 @@
       },
       "clubHome": {
         "title": "Föreningens startsida och kontaktuppgifter",
-        "words": "om klubben kontakt telefon adress styrelse föreningen"
+        "words": "om klubben kontakt telefon adress styrelse föreningen ledning ansvariga vem bestämmer administratör"
       },
       "clubGroups": {
         "title": "Se föreningens grupper och lag",
@@ -11620,8 +11676,8 @@
         "words": "godkänna avslå nya medlemmar"
       },
       "clubWaitlists": {
-        "title": "Föreningens väntelistor",
-        "words": "kö köplats erbjuda plats"
+        "title": "Föreningens köer",
+        "words": "kö köplats erbjuda plats väntelista väntelistor"
       },
       "clubDuplicates": {
         "title": "Slå ihop dubbletter av personer",
@@ -11633,7 +11689,7 @@
       },
       "clubRoleMatrix": {
         "title": "Ge någon en roll i föreningen",
-        "words": "behörighet rollmatris styrelse kassör sekreterare ordförande tilldela rättigheter"
+        "words": "behörighet rollmatris styrelse kassör sekreterare ordförande tilldela rättigheter tränare ledare coach"
       },
       "clubRoles": {
         "title": "Roller och vad de får göra",
@@ -11645,11 +11701,11 @@
       },
       "administrators": {
         "title": "Föreningens administratörer",
-        "words": "admin ansvarig minst två"
+        "words": "admin ansvarig minst två föreningsansvarig föreningsansvariga klubbansvarig"
       },
       "clubManagers": {
-        "title": "Lägga till eller byta föreningsansvarig",
-        "words": "överlåta lämna över admin administratör"
+        "title": "Lägga till eller byta föreningsadministratör",
+        "words": "överlåta lämna över admin administratör föreningsansvarig klubbansvarig"
       },
       "administration": {
         "title": "Administration: allt på ett ställe",
@@ -11796,8 +11852,8 @@
         "words": "betalning återbetala swish kort"
       },
       "clubExpenses": {
-        "title": "Attestera utlägg och reseersättningar",
-        "words": "godkänna kvitto milersättning"
+        "title": "Godkänna utlägg och reseersättningar",
+        "words": "godkänna kvitto milersättning attestera attest"
       },
       "clubPayouts": {
         "title": "Utbetalningar",
@@ -11832,8 +11888,8 @@
         "words": "historik ändringslogg ångra tidigare"
       },
       "clubProtected": {
-        "title": "Medlemmar med skyddade personuppgifter",
-        "words": "skyddad identitet sekretess"
+        "title": "Medlemmar med skyddad identitet",
+        "words": "skyddad identitet sekretess skyddade personuppgifter"
       },
       "clubProfileViews": {
         "title": "Se vem som öppnat medlemmars profiler",
@@ -11849,7 +11905,7 @@
       },
       "groupHome": {
         "title": "Öppna en grupp eller ett lag",
-        "words": "gå till laget sida"
+        "words": "gå till laget sida tränare tränaren ledare ledaren coach kontakta skriva fråga"
       },
       "groupActivityNew": {
         "title": "Lägga in en ny träning eller match",
@@ -11865,7 +11921,7 @@
       },
       "groupMembers": {
         "title": "Lägga till och ta bort medlemmar i en grupp",
-        "words": "spelare ledare tränare laget trupp"
+        "words": "spelare ledare tränare laget trupp coach"
       },
       "groupGuest": {
         "title": "Lägga till en gäst i en grupp",
@@ -11900,8 +11956,8 @@
         "words": "position roll fält"
       },
       "groupWaitlist": {
-        "title": "En grupps väntelista",
-        "words": "kö erbjuda plats intresseanmälan"
+        "title": "En grupps kö",
+        "words": "kö erbjuda plats intresseanmälan väntelista"
       },
       "groupAnnouncements": {
         "title": "Skriva ett anslag till en grupp",
@@ -12191,7 +12247,7 @@
         "rolesLink": "Se rollerna och vad de får göra",
         "giveRoles": "Ge någon en roll",
         "contact": "Vem som svarar om personuppgifter",
-        "contactIntro": "Välj gärna en dataskyddskontakt: någon som svarar när en medlem frågar om sina uppgifter. Tills ni har valt någon får de föreningsansvariga frågorna."
+        "contactIntro": "Välj gärna en dataskyddskontakt: någon som svarar när en medlem frågar om sina uppgifter. Tills ni har valt någon får föreningsadministratörerna frågorna."
       },
       "tools": {
         "title": "Verktyg",
@@ -12283,7 +12339,7 @@
       "creation_requests": "{count, plural, one {# ny förening} other {# nya föreningar}} att godkänna",
       "applet_reviews": "{count, plural, one {# automatisering} other {# automatiseringar}} att granska",
       "shared_content_reports": "{count, plural, one {# rapport} other {# rapporter}} om delat innehåll",
-      "clubs_without_manager": "{count, plural, one {# förening} other {# föreningar}} utan föreningsansvarig",
+      "clubs_without_manager": "{count, plural, one {# förening} other {# föreningar}} utan föreningsadministratör",
       "operator_invitations": "{count, plural, one {# förening} other {# föreningar}} med en obesvarad inbjudan från driften",
       "jobs_failed": "{count, plural, one {# jobb} other {# jobb}} har misslyckats",
       "emails_failed": "{count, plural, one {# meddelande} other {# meddelanden}} kom inte fram den senaste veckan",
@@ -12304,7 +12360,7 @@
       "creation_requests": "nya föreningar",
       "applet_reviews": "automatiseringar att granska",
       "shared_content_reports": "rapporter om delat innehåll",
-      "clubs_without_manager": "föreningsansvariga",
+      "clubs_without_manager": "föreningsadministratörer",
       "operator_invitations": "driftens inbjudningar",
       "jobs_failed": "jobb",
       "emails_failed": "meddelanden",
@@ -12331,13 +12387,13 @@
       "search": "Sök på namn",
       "state": "Åtkomst",
       "allStates": "Alla",
-      "noManager": "Utan föreningsansvarig",
+      "noManager": "Utan föreningsadministratör",
       "invited": "Med en inbjudan från driften",
       "show": "Visa",
       "empty": "Ingen förening passar.",
       "club": "Förening",
       "members": "Medlemmar",
-      "managers": "Föreningsansvariga",
+      "managers": "Föreningsadministratörer",
       "storage": "Filer",
       "since": "Skapad",
       "nightly": "Siffrorna räknas en gång per natt."
@@ -12352,20 +12408,20 @@
         "grace": "Föreningen har fått mer tid."
       },
       "manager": {
-        "title": "Bjud in en föreningsansvarig",
-        "intro": "När den sista föreningsansvariga är borta kan styrelsen skriftligen be om en ny. Kontrollera att begäran verkligen kommer från styrelsen. Föreningen ser i sin logg att inbjudan har skickats. Finns det en ansvarig kvar får den veta det direkt och har en vecka på sig att säga nej.",
+        "title": "Bjud in en föreningsadministratör",
+        "intro": "När den sista föreningsadministratören är borta kan styrelsen skriftligen be om en ny. Kontrollera att begäran verkligen kommer från styrelsen. Föreningen ser i sin logg att inbjudan har skickats. Finns det en administratör kvar får den veta det direkt och har en vecka på sig att säga nej.",
         "openOurs": "Inbjuden av en operatör {sent}. Gäller till {until}.",
         "openClubs": "Inbjuden av föreningen {sent}. Gäller till {until}.",
         "opens": "Kan tas emot från och med {date}.",
-        "active": "Någon som är ansvarig för föreningen har varit aktiv sedan inbjudan skickades. Hör av dig till styrelsen igen.",
-        "inactive": "Ingen som är ansvarig för föreningen har varit aktiv sedan inbjudan skickades.",
+        "active": "En administratör i föreningen har varit aktiv sedan inbjudan skickades. Hör av dig till styrelsen igen.",
+        "inactive": "Ingen administratör i föreningen har varit aktiv sedan inbjudan skickades.",
         "resend": "Skicka igen",
         "email": "E-postadress",
         "request": "Styrelsens begäran: datum och hur den kom",
         "invite": "Bjud in"
       },
       "grace": {
-        "title": "Tid för att få två föreningsansvariga",
+        "title": "Tid för att få två föreningsadministratörer",
         "until": "Föreningen har till {date} på sig.",
         "extended": "Föreningen har fått mer tid, till {date}. Det går bara en gång.",
         "extend": "Ge mer tid"
@@ -12559,7 +12615,7 @@
     },
     "capabilityHelp": {
       "support": "Hjälpa en förening som själv har gett tillgång.",
-      "clubs": "Godkänna nya föreningar, stänga av och öppna, bjuda in en föreningsansvarig, logga ut någon.",
+      "clubs": "Godkänna nya föreningar, stänga av och öppna, bjuda in en föreningsadministratör, logga ut någon.",
       "billing": "Abonnemang, fakturor och betalningar.",
       "messages": "Skriva till föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",
@@ -12575,7 +12631,7 @@
     },
     "explanation": {
       "label": "Förklaring till föreningen",
-      "help": "De som är ansvariga i föreningen läser det här i föreningens logg. Skriv inga namn."
+      "help": "Föreningens administratörer läser det här i föreningens logg. Skriv inga namn."
     },
     "messages": {
       "title": "Meddelanden till föreningarna",
@@ -12589,7 +12645,7 @@
         "news": "Nyheter"
       },
       "kindHelp": {
-        "security": "Går till alla ansvariga i föreningarna, också den som har stängt av notiser. De ombeds bekräfta, och får en påminnelse efter 24 timmar.",
+        "security": "Går till alla administratörer i föreningarna, också den som har stängt av notiser. De ombeds bekräfta, och får en påminnelse efter 24 timmar.",
         "operations": "Planerade avbrott och annat om driften. Följer vars och ens inställningar.",
         "news": "Följer vars och ens inställningar. Går att stänga av helt."
       },
@@ -12602,7 +12658,7 @@
       "form": {
         "kind": "Vad det handlar om",
         "audience": "Till",
-        "managers": "Föreningsansvariga",
+        "managers": "Föreningsadministratörer",
         "members": "Alla medlemmar",
         "membersHelp": "Bara för nyheter, och bara om det rör medlemmarna själva. Barnens vårdnadshavare får det också.",
         "clubs": "Föreningar",
@@ -12656,18 +12712,18 @@
       },
       "unconfirmed": {
         "title": "Föreningar att ringa",
-        "intro": "Ingen ansvarig har bekräftat. Telefonnumren finns i den krypterade kontaktlistan, som bara öppnas med driftens egen nyckel.",
+        "intro": "Ingen administratör har bekräftat. Telefonnumren finns i den krypterade kontaktlistan, som bara öppnas med driftens egen nyckel.",
         "none": "Alla föreningar har bekräftat.",
         "club": "Förening",
-        "managers": "Ansvariga",
+        "managers": "Administratörer",
         "read": "Har läst",
         "reminded": "Påminda",
         "notYet": "Inte än"
       },
       "contacts": {
         "title": "Kontaktlistan om allt ligger nere",
-        "written": "Listan över föreningsansvariga skrevs senast {when}. Den är krypterad och går bara att öppna med driftens egen nyckel, aldrig härifrån.",
-        "never": "Listan över föreningsansvariga skrivs inte. Den kräver att servern har en krypterad reservkopia med driftens nyckel. Utan den finns inga telefonnummer att ringa om allt ligger nere."
+        "written": "Listan över föreningsadministratörer skrevs senast {when}. Den är krypterad och går bara att öppna med driftens egen nyckel, aldrig härifrån.",
+        "never": "Listan över föreningsadministratörer skrivs inte. Den kräver att servern har en krypterad reservkopia med driftens nyckel. Utan den finns inga telefonnummer att ringa om allt ligger nere."
       },
       "done": {
         "saved": "Utkastet är sparat.",
@@ -12891,7 +12947,7 @@
     "more": "Visa fler",
     "earlier": "Visa tidigare meddelanden",
     "contacts": "Vem som svarar",
-    "nobody": "Ingen är vald. Tills dess får de föreningsansvariga frågorna.",
+    "nobody": "Ingen är vald. Tills dess får föreningsadministratörerna frågorna.",
     "choose": "Ge någon rollen Dataskyddskontakt",
     "change": "Ändra vem som har rollen",
     "officer": "Dataskyddsombud",
@@ -12901,7 +12957,7 @@
     "endOfficer": "Avsluta uppdraget som ombud",
     "conflict": "Har också uppdrag som {tasks}. Ett dataskyddsombud ska inte granska sina egna beslut, så välj hellre någon annan. Ni bestämmer själva.",
     "conflicts": {
-      "manager": "föreningsansvarig",
+      "manager": "föreningsadministratör",
       "chair": "ordförande",
       "treasurer": "ansvarig för ekonomin"
     },
@@ -12933,7 +12989,7 @@
     "emailWaits": "på väg med e-post",
     "answer": "Svara",
     "answerByEmail": "Svaret skickas med e-post. Den som får det ser inte ditt namn.",
-    "answerHere": "Den som frågade får en avisering och läser svaret här i {product}.",
+    "answerHere": "Den som frågade får en notis och läser svaret här i {product}.",
     "yourAnswer": "Ditt svar",
     "showName": "Visa mitt namn. Annars står det att föreningens dataskydd svarar.",
     "after": "När svaret är skickat",
@@ -12944,8 +13000,8 @@
     "closeAnswered": "Frågan är besvarad. Skriver personen igen öppnas ärendet på nytt.",
     "closeWithdrawn": "Avsluta utan svar bara om frågan inte behövs längre eller inte är en riktig fråga.",
     "close": "Avsluta ärendet",
-    "toManagersWhat": "Gäller frågan dataskyddskontakten? Då ska de föreningsansvariga svara. Du ser den inte längre efteråt.",
-    "toManagers": "Lämna över till de föreningsansvariga",
+    "toManagersWhat": "Gäller frågan dataskyddskontakten? Då ska föreningsadministratörerna svara. Du ser den inte längre efteråt.",
+    "toManagers": "Lämna över till föreningsadministratörerna",
     "closedNote": "Ärendet är avslutat. Det tas bort 24 månader efter att det avslutades.",
     "ask": {
       "title": "Fråga om dina uppgifter",
@@ -12963,10 +13019,10 @@
       "what": "Vad vill du?",
       "text": "Berätta mer",
       "textHint": "Skriv vad du undrar eller vad som är fel. Skriv inte personnummer eller hälsouppgifter.",
-      "aboutContact": "Frågan gäller den som är dataskyddskontakt i föreningen. Då får de föreningsansvariga den i stället.",
+      "aboutContact": "Frågan gäller den som är dataskyddskontakt i föreningen. Då får föreningsadministratörerna den i stället.",
       "send": "Skicka frågan",
       "waits": "Dataskyddskontakten har frågan. Du får svar senast {date}.",
-      "waitsManagers": "De föreningsansvariga har frågan. Du får svar senast {date}.",
+      "waitsManagers": "Föreningsadministratörerna har frågan. Du får svar senast {date}.",
       "opened": "Öppnad {date}.",
       "addMore": "Vill du lägga till något?",
       "reply": "Skriv igen",
@@ -12985,5 +13041,9 @@
       "failed": "Det gick inte att skicka frågan. Gå tillbaka och försök igen.",
       "invalid": "Kontrollera e-postadressen och att du har skrivit en fråga. Gå tillbaka för att ändra det du skrev."
     }
+  },
+  "checkList": {
+    "search": "Sök i listan",
+    "none": "Inget matchar."
   }
 }

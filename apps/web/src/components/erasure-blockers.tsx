@@ -4,10 +4,10 @@
 // leave page, where each is ended), the last-manager handover, and invoices
 // to settle with the club.
 
-import { enumKey } from "@laganda/i18n";
+import { clubRoleName } from "@laganda/i18n";
 import type { ErasureBlocker } from "@laganda/shared";
 import { LinkButton } from "@laganda/ui/links";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 const BLOCKERS = {
   roles_must_be_removed: "privacy.deletion.blocker.roles_must_be_removed",
@@ -15,7 +15,7 @@ const BLOCKERS = {
 } as const;
 
 export async function ErasureBlockers({ blockers }: { blockers: readonly ErasureBlocker[] }) {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   if (blockers.length === 0) return null;
   return (
     <section
@@ -30,7 +30,7 @@ export async function ErasureBlockers({ blockers }: { blockers: readonly Erasure
               ? t("privacy.deletion.blocker.outstanding_invoices", {
                   club: b.clubName,
                   count: b.count ?? 1,
-                  role: t(enumKey("roles", b.contactRole ?? "treasurer")),
+                  role: clubRoleName(t, locale, b.contactRole ?? "treasurer", b.contactRoleNames),
                 })
               : t(BLOCKERS[b.code], { club: b.clubName })}
             {b.code === "roles_must_be_removed" ? (

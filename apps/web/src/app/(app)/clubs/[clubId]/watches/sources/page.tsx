@@ -5,6 +5,7 @@
 // the club's watches follow or stop following a source with one tap, keep
 // keywords per source (saved in place, ADR 0055) and add a feed by its
 // URL; the others see what the club follows.
+import { formatDateTime } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -42,9 +43,7 @@ export default async function WatchSourcesPage({ params, searchParams }: Props) 
   const [sources, watches] = await Promise.all([getWatchSources(clubId), getWatches(clubId)]);
   const keywordsOf = new Map(watches.items.map((w) => [w.id, w.keywords]));
   const when = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(
-      new Date(iso),
-    );
+    formatDateTime(iso, { locale, dateStyle: "medium", timeStyle: "short", timeZone });
   const sections = [
     { key: "catalogue", items: sources.items.filter((s) => s.catalogue) },
     { key: "own", items: sources.items.filter((s) => !s.catalogue) },

@@ -9,7 +9,7 @@
 import { randomUUID } from "node:crypto";
 
 import { enumKey } from "@laganda/i18n";
-import { DUTY_VISIBILITIES } from "@laganda/shared";
+import { DUTY_VISIBILITIES, localDate } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
 import { LinkButton, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -76,7 +76,7 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
     getGroupCashDesk(group.clubId, group.id, null, null),
     getLocale(),
   ]);
-  const clubToday = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
+  const clubToday = localDate(new Date(), timeZone);
   const typedPrice = quota?.buyoutPriceMinor
     ? (quota.buyoutPriceMinor / 100).toFixed(2).replace(".", ",").replace(",00", "")
     : "";

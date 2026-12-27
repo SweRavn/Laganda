@@ -5,7 +5,7 @@ summary: Search for a function, and choose which club the menu is for.
 guides: member 5, leader 5
 screens: /search
 keywords: more, phone, mobile, viewing as, search, find, menu, shortcut, function, change club, all clubs, menu gone
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 There are many pages. The search box at the top takes you straight to the right one.
@@ -14,6 +14,8 @@ There are many pages. The search box at the top takes you straight to the right 
 
 1. Write what you want to do in the search box at the top, for example invite or pay. On a phone, press the magnifying glass first.
 2. Choose what you want to do in the list.
+
+Use your own words, for example coach, leave the club or change password. If nothing is found you can go to everything you may do, or to the help.
 
 You see only what you may do. You do not need to write the whole word, and a small spelling mistake does not matter. Pages of the help are at the end of the list.
 

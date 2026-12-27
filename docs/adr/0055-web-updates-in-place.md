@@ -237,4 +237,33 @@ everyone fills in, and only what the choices made need:
 - An action that tells others says so before it is done: cancelling says how
   many people are told (`GET /activities/{id}/cancellation`), a count and
   never who, by the rule the notice itself follows.
+- To choose several there are check boxes (`CheckList`), never a multi-select:
+  it needs Ctrl, which a phone does not have. With more than six a field
+  above them searches the list; what is ticked stays in view.
 - "Change role" stands by the member's name and opens where it is pressed.
+
+**The everyday first, and who can help (P3.33 part F, 2026-12-27).**
+- **The family page has a card per child** with the next activity, the groups
+  and the chats. What one seldom does (guardians and their rights, picture,
+  protected identity, own login, car pools, consents, leaving, erasing) is on
+  the child's own page, `/me/family/<id>`, behind one row, "More about …".
+  The family page makes the same few requests however many children there are
+  (it made four per child). "Add child" is folded when there are children.
+- **A page one may not see (403) and one that is not there (404) say the
+  same**, word for word: it does not exist or one lacks the permission, who
+  can help, and ways on (the club's administrators, home, help). Which club
+  to ask is taken from the address and the reader's own clubs only
+  (`server/error-club.ts`), never from the thing asked for. The way there is
+  the club's own page, where the administrators are shown as each reader may
+  see them; the error page itself has no names. Somebody outside the club
+  gets a text without any club.
+
+**Sums, lists and marks (P3.33 part F, 2026-12-27).**
+- A sum leads to what it is made up of. The API works the sum out and filters
+  the list with the same condition (`inSum` in the fees), so that they agree;
+  the list shows the part of each amount that is in the sum. What one does
+  about it (the reminders) is a button by the list.
+- A list says how many of something are missing, not which: that is on the
+  page of the person. There is a filter for those who miss some.
+- A row has a mark only when something there waits for the reader. That a page
+  is only read, or can be changed, is seen on the page itself.

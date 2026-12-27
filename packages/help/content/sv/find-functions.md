@@ -5,7 +5,7 @@ summary: Sök efter en funktion, och välj vilken förening menyn gäller.
 guides: member 5, leader 5
 screens: /search
 keywords: sök, hitta, meny, mer, telefon, mobil, visar som, genväg, funktion, byta förening, alla föreningar, försvunnen meny
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Det finns många sidor. Med sökrutan högst upp kommer du direkt till rätt sida.
@@ -14,6 +14,8 @@ Det finns många sidor. Med sökrutan högst upp kommer du direkt till rätt sid
 
 1. Skriv vad du vill göra i sökrutan högst upp, till exempel bjud in eller betala. I telefonen trycker du först på förstoringsglaset.
 2. Välj det du vill göra i listan.
+
+Skriv med dina egna ord, till exempel tränare, lämna föreningen eller byta lösenord. Hittas inget kan du gå till allt du får göra, eller till hjälpen.
 
 Du ser bara det du får göra. Du behöver inte skriva hela ordet, och ett litet stavfel gör inget. Längst ner i listan finns sidor i hjälpen.
 

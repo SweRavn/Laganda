@@ -5,7 +5,7 @@ summary: Hva som gjelder i chatten for barn, foreldre og ledere, hvordan du meld
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: kanal, melding, melde, trygghet
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 I chatten kan du snakke med laget ditt og lederne dine. Her står det hva som gjelder, slik at alle føler seg trygge.
@@ -19,7 +19,7 @@ Hvis noe føles feil, skummelt eller slemt: trykk på «Meld». Den du melder f�
 
 ## For foreldre {#parents}
 
-På familiesiden ser du hvilke chatter barnet ditt er med i og hvem som er med. Meldingene leser du bare hvis du blir med i chatten – da ser alle der at du ble med. Når en leder eller en annen voksen er i en chat med barn, legges barnas foreldre til automatisk, med hele historikken.
+Under «Chatter» på barnets kort på familiesiden ser du hvilke chatter barnet er med i og hvem som er med. Meldingene leser du bare hvis du blir med i chatten – da ser alle der at du ble med. Når en leder eller en annen voksen er i en chat med barn, legges barnas foreldre til automatisk, med hele historikken.
 
 ## Skriv til lederne {#write-to-leaders}
 
@@ -39,4 +39,4 @@ Du ser hvem som meldte, hvorfor og hvilken melding – ikke chatten. For å lese
 
 ## Hva som lagres {#kept}
 
-Meldinger lagres så lenge chatten finnes. En melding du sletter skjules, men lagres, og tidligere versjoner av redigerte meldinger lagres – det er klubbens dokumentasjon hvis noe skjer. Varsler om nye meldinger viser aldri teksten eller hvem som skrev. Meldinger eldre enn tre år vises bare for dem som er med i chatten.
+Meldinger lagres så lenge chatten finnes. En melding du sletter skjules, men lagres, og tidligere versjoner av redigerte meldinger lagres – det er klubbens dokumentasjon hvis noe skjer. Varsler om nye meldinger viser aldri teksten eller hvem som skrev. Vil du ikke ha dem, trykker du på «Det viktige» i innstillingene for varsler. Meldinger eldre enn tre år vises bare for dem som er med i chatten.

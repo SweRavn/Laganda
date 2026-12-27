@@ -8,7 +8,8 @@
 // own protection, global or in this club, never by the member's. Shareable
 // fields only if the person shared them with the club.
 
-import { registerConditions, sql, type Tx } from "@laganda/db";
+import { missingConsentsOf, registerConditions, sql, type Tx } from "@laganda/db";
+import { ownRoleName } from "@laganda/i18n";
 import type { MemberExportColumn, RegisterFilter } from "@laganda/shared";
 
 import { csvRow } from "../csv.ts";
@@ -28,8 +29,9 @@ export type ExportBatchRow = {
   phone: string | null;
   address: { street: string; postalCode: string; city: string; country: string } | null;
   groups: string[];
-  roles: string[];
-  consents: string[];
+  /** The key, and what the club calls the role. */
+  roles: { key: string; names: Record<string, string> | null }[];
+  missing_consents: string[];
   guardians: { name: string; phone: string | null; protected: boolean }[];
 };
 
@@ -63,11 +65,10 @@ export async function exportBatch(
             WHERE gm.club_id = e.club_id AND gm.person_id = e.person_id AND gm.valid_to IS NULL
               AND gr.archived_at IS NULL
             GROUP BY gr.name ORDER BY gr.name) AS groups,
-      ARRAY(SELECT r.role FROM public.club_role_assignments r
-            WHERE r.club_id = e.club_id AND r.person_id = e.person_id AND r.valid_to IS NULL
-            ORDER BY r.role) AS roles,
-      ARRAY(SELECT c.purpose FROM public.consents c
-            WHERE c.club_id = e.club_id AND c.person_id = e.person_id AND c.revoked_at IS NULL) AS consents,
+      coalesce((SELECT jsonb_agg(jsonb_build_object('key', r.role, 'names', ro.names) ORDER BY r.role)
+        FROM public.club_role_assignments r JOIN public.roles ro ON ro.id = r.role_id
+        WHERE r.club_id = e.club_id AND r.person_id = e.person_id AND r.valid_to IS NULL), '[]') AS roles,
+      ${missingConsentsOf(clubId, "e")} AS missing_consents,
       coalesce((SELECT jsonb_agg(jsonb_build_object(
           'name', g.given_name || ' ' || g.family_name,
           'phone', g.phone,
@@ -103,7 +104,7 @@ export function exportHeader(
 export function exportLine(
   row: ExportBatchRow,
   columns: readonly MemberExportColumn[],
-  options: { includeProtected: boolean; consentPurposes: readonly string[]; t: Translate },
+  options: { includeProtected: boolean; locale: string; t: Translate },
 ): string {
   const { t } = options;
   const list = (values: readonly string[]) => values.join("; ");
@@ -128,7 +129,9 @@ export function exportLine(
       case "groups":
         return list(row.groups);
       case "roles":
-        return list(row.roles.map((r) => t(`roles.${r}`)));
+        return list(
+          row.roles.map((r) => ownRoleName(options.locale, r.names) ?? t(`roles.${r.key}`)),
+        );
       case "phone":
         return row.phone;
       case "address":
@@ -145,11 +148,7 @@ export function exportLine(
             }),
         );
       case "missingConsents":
-        return list(
-          options.consentPurposes
-            .filter((p) => !row.consents.includes(p))
-            .map((p) => t(`consentPurposes.${p}`)),
-        );
+        return list(row.missing_consents.map((p) => t(`consentPurposes.${p}`)));
     }
   };
   const cells = columns.map(value);

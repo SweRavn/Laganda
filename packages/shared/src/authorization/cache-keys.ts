@@ -34,6 +34,11 @@ export const pictureRulesVersionKey = (clubId: string): string => `authz:pic:v:$
  */
 export const pictureRulesKey = (clubId: string): string => `authz:pic:1:${clubId}`;
 
+/** Version of what a club calls its roles (P3.33). */
+export const roleNamesVersionKey = (clubId: string): string => `authz:roles:v:${clubId}`;
+/** A club's own names of its roles ({ version, names }). */
+export const roleNamesKey = (clubId: string): string => `authz:roles:1:${clubId}`;
+
 /**
  * Public club pages (P3.11, ADR 0077): the version of what a club shows. A
  * changed global protected flag invalidates every club's

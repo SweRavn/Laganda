@@ -10,7 +10,7 @@ related: write-training-sessions, take-attendance
 updated: 2026-12-25
 ---
 
-The plan is for the leaders. Players, members and parents do not see it: not on the activity, in notices or in the calendar.
+The plan is for the leaders. Players, members and parents do not see it: not on the activity, in notifications or in the calendar.
 
 ## Choose a plan {#choose}
 

@@ -4,11 +4,11 @@
 // in, for its leaders only. Reach is not insight: the people reached see
 // none of this. People only as the API presented them (PersonPresenter,
 // ADR 0022): those the viewer may not see are left out.
-import { enumKey } from "@laganda/i18n";
+import { groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { PersonName, RoleBadge } from "@laganda/ui";
 import { LinkButton, RowLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getReachedMembers } from "../../../../../server/data.ts";
@@ -24,7 +24,7 @@ export async function generateMetadata() {
 
 export default async function ReachedMembersPage({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
-  const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
+  const [t, locale, group] = await Promise.all([getTranslations(), getLocale(), getGroup(groupId)]);
   if (!group.canReadReachedMembers) forbidden();
   const cursor = typeof query.cursor === "string" ? query.cursor : null;
   const page = await getReachedMembers(group.id, cursor);
@@ -53,11 +53,15 @@ export default async function ReachedMembersPage({ params, searchParams }: Props
                 protectedLabel={protectedLabel}
               />
               <RowLink href={`/groups/${m.group.id}`}>{m.group.name}</RowLink>
-              {m.functions
-                .filter((fn) => fn !== "member")
-                .map((fn) => (
-                  <RoleBadge key={fn} tone="accent" label={t(enumKey("functions", fn))} />
-                ))}
+              {m.functions.map((fn, i) =>
+                fn === "member" ? null : (
+                  <RoleBadge
+                    key={i}
+                    tone="accent"
+                    label={groupFunctionName(t, null, fn, ownRoleName(locale, m.roleNames?.[i]))}
+                  />
+                ),
+              )}
             </li>
           ))}
         </ul>

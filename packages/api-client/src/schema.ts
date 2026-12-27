@@ -21302,6 +21302,13 @@ export interface components {
         credited: number;
         overdue: number;
       };
+      invoices: {
+        invoiced: number;
+        credited: number;
+        paid: number;
+        open: number;
+        overdue: number;
+      };
     };
     FolderPage: {
       items: components["schemas"]["FolderSummary"][];
@@ -22416,7 +22423,8 @@ export interface components {
           | "contacts_group"
           | "contacts_club"
           | "name_publication"
-          | "contact_publication";
+          | "contact_publication"
+          | "any";
         /** @enum {string} */
         protected?: "only";
       };
@@ -23469,6 +23477,7 @@ export interface components {
         | "guardian"
         | "member"
         | null;
+      viewerRoleNames?: components["schemas"]["RoleTexts"];
       person?: components["schemas"]["ProfileViewer"];
     };
     ProfileViewer:
@@ -23489,6 +23498,11 @@ export interface components {
           /** @enum {string} */
           kind: "former_member";
         };
+    RoleTexts: {
+      sv?: string;
+      en?: string;
+      nb?: string;
+    } | null;
     ProfileViewPage: {
       items: components["schemas"]["ProfileViewEntry"][];
       /** Format: uuid */
@@ -24368,11 +24382,6 @@ export interface components {
         "regular_contact_with_children" | "alone_with_children" | "overnight" | "board" | null;
       guest?: boolean;
     };
-    RoleTexts: {
-      sv?: string;
-      en?: string;
-      nb?: string;
-    } | null;
     RoleDescriptions: {
       sv?: string;
       en?: string;
@@ -25688,6 +25697,7 @@ export interface components {
         functions: (
           "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
         )[];
+        roleNames?: components["schemas"]["RoleTexts"][];
         memberships?: {
           /** Format: uuid */
           id: string;
@@ -25959,6 +25969,7 @@ export interface components {
       functions: (
         "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
       )[];
+      roleNames?: components["schemas"]["RoleTexts"][];
     };
     GroupSeasonList: {
       items: components["schemas"]["GroupSeason"][];
@@ -26281,6 +26292,7 @@ export interface components {
         | "communications"
         | "data_protection_contact"
         | "staff";
+      contactRoleNames?: components["schemas"]["RoleTexts"];
     };
     Assignment: {
       /** Format: uuid */
@@ -26309,6 +26321,9 @@ export interface components {
       /** @enum {string} */
       function?:
         "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader";
+      /** Format: uuid */
+      roleId?: string;
+      roleNames?: components["schemas"]["RoleTexts"];
       /** @enum {string|null} */
       blockedBy: "last_club_manager" | null;
     };
@@ -26478,6 +26493,7 @@ export interface components {
           | "data_protection_contact"
           | "staff"
         )[];
+        roleNames?: components["schemas"]["RoleTexts"][];
         permissions: (
           | "club.read"
           | "club.settings.update"
@@ -26744,6 +26760,7 @@ export interface components {
           | "communications"
           | "data_protection_contact"
           | "staff";
+        contactRoleNames?: components["schemas"]["RoleTexts"];
       }[];
       ends: (
         | "membership"
@@ -27162,6 +27179,7 @@ export interface components {
         functions: (
           "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
         )[];
+        roleNames?: components["schemas"]["RoleTexts"][];
       }[];
       wards: {
         /** Format: uuid */
@@ -27176,6 +27194,7 @@ export interface components {
           functions: (
             "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
           )[];
+          roleNames?: components["schemas"]["RoleTexts"][];
         }[];
       }[];
     };
@@ -28869,6 +28888,7 @@ export interface components {
           functions: (
             "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
           )[];
+          roleNames?: components["schemas"]["RoleTexts"][];
         }[];
       };
       guardians?: {
@@ -53517,6 +53537,7 @@ export interface operations {
   Fees_invoices: {
     parameters: {
       query?: {
+        sum?: "invoiced" | "credited" | "paid" | "open" | "overdue";
         status?: "open" | "partly_paid" | "paid" | "credited";
         kind?: "invoice" | "credit_note";
         overdue?: "true" | "false";
@@ -63314,7 +63335,8 @@ export interface operations {
           | "contacts_group"
           | "contacts_club"
           | "name_publication"
-          | "contact_publication";
+          | "contact_publication"
+          | "any";
         protected?: "only";
         sort?: "name" | "family_name" | "member_number" | "joined";
         order?: "asc" | "desc";

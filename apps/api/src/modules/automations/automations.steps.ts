@@ -6,7 +6,7 @@
 
 import { type Tx } from "@laganda/db";
 import { sql } from "@laganda/db";
-import { catalogues, localeOf } from "@laganda/i18n";
+import { localeOf, roleDisplayName } from "@laganda/i18n";
 import { type AutomationVars, type LocalizedText } from "@laganda/server-kit/automations";
 import {
   type AppletManifest,
@@ -346,20 +346,6 @@ export class Resolver {
   }
 }
 
-/** A role's name in the club's language: the club's own, or the catalogue's. */
-export function roleName(
-  role: { names: Record<string, string> | null; templateKey: string | null; scope: string },
-  clubLocale: string,
-): string {
-  const locale = localeOf(clubLocale) ?? "sv";
-  const own = role.names?.[locale] ?? role.names?.sv ?? role.names?.en ?? role.names?.nb;
-  if (own) return own;
-  if (!role.templateKey) return "";
-  const group = catalogues[locale][role.scope === "club" ? "roles" : "functions"];
-  const text = typeof group === "object" ? group[role.templateKey] : undefined;
-  return typeof text === "string" ? text : role.templateKey;
-}
-
 /** Where a message's {link} leads: the occurrence's page in the web app. */
 export function occurrenceLink(
   clubId: string,
@@ -430,7 +416,7 @@ export async function occurrenceVars(
     ...names,
     ...(item ?? {}),
     ...(input.grant ? { grant: input.grant } : {}),
-    ...(role ? { role: roleName(role, input.club.locale) } : {}),
+    ...(role ? { role: roleDisplayName(localeOf(input.club.locale) ?? "sv", role) } : {}),
     ...(typeof c.date === "string" ? { date: c.date } : {}),
     ...(typeof c.amountMinor === "number" ? { amountMinor: c.amountMinor } : {}),
     ...(typeof c.currency === "string" ? { currency: c.currency } : {}),

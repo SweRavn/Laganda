@@ -30,7 +30,7 @@ export default async function PlatformMessagePage({ params, searchParams }: Prop
   const message = await getMyPlatformMessage(messageId, locale);
   await markPlatformMessageRead(messageId);
   const format = new Intl.DateTimeFormat(locale, {
-    dateStyle: "long",
+    dateStyle: "medium",
     timeStyle: "short",
     timeZone,
   });

@@ -2,8 +2,9 @@
 // A member's club roles on their profile (P1.15 A2): what they hold, ended
 // by those who administer roles, and a role to give. Group roles are given
 // in the group's member list.
+import { formatDateTime } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { getClubRoles, getRoleAssignments } from "../server/data.ts";
 import { ActionForm, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -29,7 +30,8 @@ export async function PersonClubRoles({
   if (!assignments) return null;
   const byId = new Map(roles.items.map((r) => [r.id, r]));
   const held = new Set(assignments.items.map((a) => a.roleId));
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const timeZone = await getTimeZone();
+  const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   return (
     <section aria-labelledby="person-roles" className="space-y-2" data-testid="person-roles">
       <h2 id="person-roles" className="text-lg font-semibold">
@@ -47,7 +49,7 @@ export async function PersonClubRoles({
                   {role ? roleName(t, locale, role) : ""}
                 </TextLink>
                 <span className="text-sm text-muted">
-                  {date.format(new Date(a.validFrom))}
+                  {date(a.validFrom)}
                   {a.self ? ` · ${t("rolesAdmin.selfMark")}` : ""}
                 </span>
                 {canManage && !role?.locked ? (

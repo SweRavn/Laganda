@@ -638,11 +638,35 @@ export function useMessageAutomations() {
 export function useUpdateNotificationSettings() {
   const { api, personId } = useSession();
   const queryClient = useQueryClient();
+  const key = ["me", personId, "notification-settings"];
   return useMutation({
+    mutationKey: key,
     mutationFn: async (body: NotificationSettingsUpdate) =>
       data(await api.PUT("/api/v1/me/notification-settings", { body })),
-    onSuccess: (settings) =>
-      queryClient.setQueryData(["me", personId, "notification-settings"], settings),
+    // Shown at once, put back when it is not saved.
+    onMutate: async (body) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<NotificationSettings>(key);
+      if (previous) {
+        const chosen = new Map(body.categories.map((c) => [c.category, c]));
+        queryClient.setQueryData<NotificationSettings>(key, {
+          ...previous,
+          categories: previous.categories.map((c) => ({ ...c, ...chosen.get(c.category) })),
+          quietHours: body.quietHours,
+          pushPreview: body.pushPreview,
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _body, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    // With another tap on its way its answer counts, not this one's.
+    onSuccess: (settings) => {
+      if (queryClient.isMutating({ mutationKey: key }) === 1) {
+        queryClient.setQueryData(key, settings);
+      }
+    },
   });
 }
 

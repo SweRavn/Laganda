@@ -253,6 +253,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
               loading: t("functionSearch.loading"),
               failed: t("functionSearch.failed"),
               none: t("functionSearch.none"),
+              all: t("functionSearch.all"),
+              openHelp: t("functionSearch.openHelp"),
               count: [0, 1, 2].map((count) =>
                 t("functionSearch.count", { count }).replace("2", "#"),
               ) as [string, string, string],
@@ -385,7 +387,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
               date: formatDateTime(me.pendingDeletion.scheduledFor, {
                 locale,
                 timeZone,
-                dateStyle: "long",
+                dateStyle: "medium",
               }),
             })}
           </span>

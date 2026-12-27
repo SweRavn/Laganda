@@ -4,7 +4,7 @@
 // parent group); co-owners only where the club allows it. Searching is a GET
 // form and every change a server action, so the page works without
 // JavaScript.
-import { groupFunctionName } from "@laganda/i18n";
+import { groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { GROUP_FUNCTIONS, isSport, roleSuits, shows } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
 import { quietButtonClass } from "@laganda/ui/links";
@@ -92,7 +92,6 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
   const seasonCapacity = new Map(
     (groupSeasons?.items ?? []).map((s) => [s.seasonId, s.capacity] as const),
   );
-  const fnLabel = (f: string) => groupFunctionName(t, group.profile, f);
   const candidateLine = (c: {
     person: { id: string } & Parameters<typeof personLabel>[0];
     birthYear: number | null;
@@ -229,17 +228,25 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
               <li key={m.person.id} className="flex flex-wrap items-center gap-3">
                 <PersonName person={m.person} protectedLabel={protectedLabel} />
                 {(m.memberships ?? m.functions.map((f) => ({ id: null, function: f }))).map(
-                  (ms, _, all) => (
+                  (ms, i, all) => (
                     <span
                       key={ms.id ?? `${m.person.id}-${ms.function}`}
                       className="flex flex-wrap items-center gap-1"
                     >
-                      <span className="text-sm text-muted">{fnLabel(ms.function)}</span>
+                      <span className="text-sm text-muted">
+                        {groupFunctionName(
+                          t,
+                          group.profile,
+                          ms.function,
+                          ownRoleName(locale, m.roleNames?.[i]),
+                        )}
+                      </span>
                       {ms.id && group.canManageMembers && !group.archived ? (
                         <ChangeRole
                           group={group}
                           person={m.person}
                           membership={ms}
+                          roleNames={m.roleNames?.[i]}
                           several={all.length > 1}
                           on="manage"
                           open={one(query.change) || undefined}
@@ -300,7 +307,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
                       roleSuits(group.profile, { templateKey: f }),
                     ).map((f) => (
                       <option key={f} value={f}>
-                        {fnLabel(f)}
+                        {groupFunctionName(t, group.profile, f)}
                       </option>
                     ))}
                   </select>

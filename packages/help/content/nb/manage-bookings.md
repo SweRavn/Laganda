@@ -28,7 +28,7 @@ Fjerner du krysset ved «Stedet kan bookes», kommer det ingen nye forespørsler
 
 ## Hvem kan booke direkte? {#direct}
 
-Til å begynne med svarer noen på hver forespørsel. Kryss av for «Foreningens grupper booker direkte når flaten er ledig» og dagene det gjelder, så slipper dere å svare på dem. Uten noen dag bookes ingenting direkte.
+Til å begynne med svarer noen på hver forespørsel. Kryss av for «Klubbens grupper booker direkte når flaten er ledig» og dagene det gjelder, så slipper dere å svare på dem. Uten noen dag bookes ingenting direkte.
 
 Vil dere leie ut til medlemmer? Kryss av for «Voksne medlemmer kan be om å leie for egen del». De forespørslene venter alltid på svar. Priser og fakturaer finnes ikke her ennå, så avtal betalingen på en annen måte.
 

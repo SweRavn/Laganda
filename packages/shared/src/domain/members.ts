@@ -77,8 +77,11 @@ export const RegisterFilterSchema = z.object({
   bornTo: year.optional(),
   /** Only people who shared their gender with the club. */
   gender: z.enum(GENDERS).optional(),
-  /** Members without an active consent for this purpose. */
-  missingConsent: z.enum(CONSENT_PURPOSES).optional(),
+  /**
+   * Members without an active consent for this purpose; `any`: those with
+   * `missingConsents`.
+   */
+  missingConsent: z.enum([...CONSENT_PURPOSES, "any"]).optional(),
   /** P1.12: only members with protected identity (global or in the club); full view only. */
   protected: z.enum(["only"]).optional(),
 });
@@ -132,6 +135,10 @@ export const RegisterMemberSchema = z
         }),
       )
       .optional(),
+    /**
+     * What the club asks this person for and has no active consent to; not what
+     * nobody with a protected identity, or nobody of that age, is asked.
+     */
     missingConsents: z.array(z.enum(CONSENT_PURPOSES)).optional(),
     /**
      * The membership fee for today (P3.7): only for viewers who may read

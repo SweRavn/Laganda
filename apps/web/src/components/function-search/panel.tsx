@@ -6,8 +6,9 @@
 // sent anywhere. The field keeps the focus; the arrows move through the
 // options, which are links and can be opened in a new tab too.
 
-import { helpAddress, type HelpIndex, helpIndexJson, searchHelp } from "@laganda/help";
+import { helpAddress, helpHome, type HelpIndex, helpIndexJson, searchHelp } from "@laganda/help";
 import type { Locale } from "@laganda/i18n";
+import { RowLink } from "@laganda/ui/links";
 import { type RefObject, useEffect, useImperativeHandle, useMemo, useState } from "react";
 
 import { findFunctions, type FunctionIndex, respelled } from "./match.ts";
@@ -149,6 +150,16 @@ export function SearchPanel({ query, clubId, locale, texts, handle, onActive }: 
       <p role="status" className={count > 0 ? "sr-only" : "px-3 py-2 text-sm text-muted"}>
         {status}
       </p>
+      {status === texts.none ? (
+        <ul className="px-3" data-testid="function-search-ways-on">
+          <li>
+            <RowLink href={`/search${clubId ? `?club=${clubId}` : ""}`}>{texts.all}</RowLink>
+          </li>
+          <li>
+            <RowLink href={helpHome(locale as Locale)}>{texts.openHelp}</RowLink>
+          </li>
+        </ul>
+      ) : null}
     </div>
   );
 }

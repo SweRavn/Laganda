@@ -69,7 +69,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
   ]);
   const sessions = (calendar?.items ?? []).filter((a) => a.seriesId === series.id).slice(0, 12);
   const day = (date: string) =>
-    formatDateTime(`${date}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "long" });
+    formatDateTime(`${date}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "medium" });
   const openEnded = series.openEnded === true;
   const rule = series.rule ?? { freq: "weekly" as const, interval: 1 };
   const summary = await recurrenceText({

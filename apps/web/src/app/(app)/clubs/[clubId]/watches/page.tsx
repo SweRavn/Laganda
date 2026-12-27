@@ -8,6 +8,7 @@
 // it made. For club.watches.read; handling and forwarding for
 // club.watches.manage (forwarding also club.announcements.send).
 import { isUuid, WATCH_ITEM_STATES } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { Choices, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -62,8 +63,7 @@ export default async function WatchesPage({ params, searchParams }: Props) {
     const q = next.toString();
     return q ? `${base}?${q}` : base;
   };
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone }).format(new Date(iso));
+  const date = (iso: string) => formatDateTime(iso, { locale, dateStyle: "medium", timeZone });
 
   return (
     <div className="space-y-6" data-testid="watches">

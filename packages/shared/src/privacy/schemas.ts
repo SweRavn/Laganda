@@ -12,6 +12,7 @@ import {
   DECISION_BODIES,
   GROUP_FUNCTIONS,
 } from "../domain/core.ts";
+import { RoleTextsSchema } from "../domain/role-texts.ts";
 import { z } from "../zod.ts";
 
 const day = z.iso.date();
@@ -296,6 +297,9 @@ export const AssignmentSchema = z
     groupId: z.uuid().optional(),
     groupName: z.string().optional(),
     function: z.enum(GROUP_FUNCTIONS).optional(),
+    /** The role, and what the club calls it (absent: the built-in name; P3.33). */
+    roleId: z.uuid().optional(),
+    roleNames: RoleTextsSchema.nullable().optional(),
     /** Null when the person may step down; otherwise why not. */
     blockedBy: z.enum(["last_club_manager"]).nullable(),
   })
@@ -329,6 +333,8 @@ export const LeavePreviewSchema = z
         /** For outstanding_invoices: how many, and whom to contact (a role, never a name). */
         count: z.number().int().optional(),
         contactRole: z.enum(CLUB_ROLES).optional(),
+        /** What the club calls it; absent: the built-in name. */
+        contactRoleNames: RoleTextsSchema.nullable().optional(),
       }),
     ),
     /** What ends now. */

@@ -251,7 +251,7 @@ function RuleCardView({
                 source: card.source,
                 version: card.version,
                 date: format.dateTime(new Date(`${card.checkedOn}T12:00:00Z`), {
-                  dateStyle: "long",
+                  dateStyle: "medium",
                   timeZone: "UTC",
                 }),
               })}

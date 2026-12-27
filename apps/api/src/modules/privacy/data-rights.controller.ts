@@ -13,6 +13,7 @@ import {
   DataExportParamsSchema,
   DataExportSchema,
   DataExportsPageSchema,
+  type ErasureBlocker,
   type ErasureRequest,
   ErasureRequestSchema,
   PageQuerySchema,
@@ -32,6 +33,7 @@ import {
   CurrentAuthorization,
   PersonPresenter,
   type RequestAuthorization,
+  RoleNames,
 } from "../authorization/index.ts";
 import { RecentAuth } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
@@ -68,17 +70,31 @@ export class DataRightsController {
   private readonly erasure: ErasureService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly roleNames: RoleNames;
 
   constructor(
     exports: DataExportsService,
     erasure: ErasureService,
     people: PeopleService,
     presenter: PersonPresenter,
+    roleNames: RoleNames,
   ) {
     this.exports = exports;
     this.erasure = erasure;
     this.people = people;
     this.presenter = presenter;
+    this.roleNames = roleNames;
+  }
+
+  /** Whom to contact, by the name the club has given the role (P3.33). */
+  private async named(blockers: readonly ErasureBlocker[]): Promise<ErasureBlocker[]> {
+    const names = await this.roleNames.ofClubs(
+      blockers.flatMap((b) => (b.contactRole ? [b.clubId] : [])),
+    );
+    return blockers.map((b) => {
+      const contactRoleNames = names.get(b.clubId)?.byKey[`club:${b.contactRole}`];
+      return contactRoleNames ? { ...b, contactRoleNames } : b;
+    });
   }
 
   private async present(
@@ -191,11 +207,15 @@ export class DataRightsController {
     );
     return {
       graceDays: preview.graceDays,
-      blockers: preview.blockers,
-      wards: preview.wards.flatMap((w) => {
-        const person = people.get(w.personId);
-        return person ? [{ person, blockers: w.blockers }] : [];
-      }),
+      blockers: await this.named(preview.blockers),
+      wards: (
+        await Promise.all(
+          preview.wards.map(async (w) => {
+            const person = people.get(w.personId);
+            return person ? [{ person, blockers: await this.named(w.blockers) }] : [];
+          }),
+        )
+      ).flat(),
       pending: preview.pending ? erasureResponse(preview.pending, me) : null,
     };
   }
@@ -252,7 +272,7 @@ export class DataRightsController {
     return {
       graceDays: preview.graceDays,
       hasLogin: preview.hasLogin,
-      blockers: preview.blockers,
+      blockers: await this.named(preview.blockers),
       pending: preview.pending ? erasureResponse(preview.pending, authz.actor.personId) : null,
     };
   }

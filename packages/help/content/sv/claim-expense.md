@@ -15,7 +15,7 @@ updated: 2026-12-25
 2. Skriv vad du köpte, vad det kostade och när. Fler köp på samma gång skriver du under ”Fler rader”.
 3. Välj vem köpet var för: gruppen eller föreningen. Hör det till något särskilt, som en cup, väljer du också projektet. Valet syns bara om föreningen har projekt i sin bokföring.
 4. Lägg till kvittot, som foto eller PDF. Saknas det skriver du varför.
-5. Välj ”Skicka för attest”.
+5. Välj ”Skicka för godkännande”.
 
 I appen kan du fota kvittot direkt. Har du ingen täckning sparas utlägget och bilden i telefonen och skickas när kontakten kommer tillbaka.
 
@@ -33,6 +33,6 @@ Under ”Konto för utbetalningar” anger du vart föreningen ska betala. Det f
 
 ## Följ ditt utlägg {#follow}
 
-Utlägget är först ”Inskickat”. Sedan attesterar någon annan det, eller avslår det med ett skäl. När pengarna är betalda står dagen vid utlägget.
+Utlägget är först ”Inskickat”. Sedan godkänner någon annan det, eller avslår det med ett skäl. När pengarna är betalda står dagen vid utlägget.
 
-> Ingen kan attestera eller betala ut sitt eget utlägg, inte heller kassören.
+> Ingen kan godkänna eller betala ut sitt eget utlägg, inte heller kassören.

@@ -98,7 +98,7 @@ export function ChatRow({
         {chat.lastMessageAt ? (
           <Muted>
             {format.dateTime(new Date(chat.lastMessageAt), {
-              dateStyle: "short",
+              dateStyle: "medium",
               timeStyle: "short",
             })}
           </Muted>

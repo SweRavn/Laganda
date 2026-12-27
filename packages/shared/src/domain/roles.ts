@@ -9,6 +9,7 @@ import { ROLE_PERMISSIONS } from "../authorization/permission-catalogue.ts";
 import { z } from "../zod.ts";
 import { GROUP_KINDS } from "./core.ts";
 import { PageQuerySchema } from "./responses.ts";
+import { RoleTextsSchema } from "./role-texts.ts";
 
 export const ROLE_SCOPES = ["club", "group"] as const;
 export const RoleScopeSchema = z.enum(ROLE_SCOPES);
@@ -19,15 +20,7 @@ export const RolePermissionSchema = z
   .refine((p) => (ROLE_PERMISSIONS as readonly string[]).includes(p), "unknown permission")
   .openapi("RolePermission", { description: "A key of the permission catalogue" });
 
-/** A text per language (sv, en, nb); at least one language. */
-export const RoleTextsSchema = z
-  .object({
-    sv: z.string().trim().min(1).max(60).optional(),
-    en: z.string().trim().min(1).max(60).optional(),
-    nb: z.string().trim().min(1).max(60).optional(),
-  })
-  .openapi("RoleTexts");
-export type RoleTexts = z.infer<typeof RoleTextsSchema>;
+export { type RoleTexts, RoleTextsSchema } from "./role-texts.ts";
 
 const RoleDescriptionsSchema = z
   .object({

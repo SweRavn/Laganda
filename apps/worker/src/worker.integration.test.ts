@@ -603,8 +603,8 @@ describe("transactional email (P1.1)", () => {
     await dispatchMail(changed, provider, key);
     const managerMails = provider.sent.slice(1);
     expect(managerMails.map((m) => m.subject).sort()).toEqual([
-      "Mail IF: club managers changed",
-      "Mail IF: föreningsansvariga har ändrats",
+      "Mail IF: föreningens administratörer har ändrats",
+      "Mail IF: the club's administrators changed",
     ]);
     expect(managerMails.every((m) => m.text.includes("Nils Ek"))).toBe(true);
     expect(new Set(managerMails.map((m) => m.messageId)).size).toBe(2);
@@ -922,7 +922,7 @@ describe("member exports (P1.2)", () => {
     const marked = await requestExport(club, manager, true);
     expect(await runMemberExport(t.db, storage, marked, club)).toBe(4);
     const text = await (await fetchFile(`exports/${club}/${marked}.csv`)).text();
-    expect(text).toContain("Skyddade personuppgifter: dela inte");
+    expect(text).toContain("Skyddad identitet: dela inte");
     expect(text).toMatch(/Nadia Skyddad,\d+,,2024-03-01,SKYDDAD/);
   });
 
@@ -1045,7 +1045,7 @@ describe("member exports (P1.2)", () => {
     expect(mail!.subject).toBe("Export IF: medlemsregistret har exporterats");
     expect(mail!.text).toContain("Maja Chef har exporterat medlemsregistret i Export IF");
     expect(mail!.text).toContain("Namn, Medlemsnummer, Telefon och Inträde");
-    expect(mail!.text).toContain("skyddade personuppgifter");
+    expect(mail!.text).toContain("skyddad identitet");
     expect(mail!.text).toContain(`https://laganda.test/clubs/${club}/members/exports`);
   });
 

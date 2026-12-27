@@ -210,7 +210,7 @@ function Activity({ activityId }: { activityId: string }) {
                 a.recurrence,
                 (date) =>
                   format.dateTime(new Date(`${date}T12:00:00Z`), {
-                    dateStyle: "long",
+                    dateStyle: "medium",
                     timeZone: "UTC",
                   }),
               )}

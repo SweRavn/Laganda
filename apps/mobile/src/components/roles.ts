@@ -3,7 +3,7 @@
 // there): a role's name in the viewer's language, a permission's texts from
 // the catalogue's messages, the permissions a role may hold grouped by area,
 // and what the viewer may do (from GET /me/permissions, never role keys).
-import { enumKey } from "@laganda/i18n";
+import { enumKey, ownRoleName } from "@laganda/i18n";
 import { PERMISSION_AREAS, PERMISSION_CATALOGUE, type RolePermission } from "@laganda/shared";
 import { useLocale, useTranslations } from "use-intl";
 
@@ -23,8 +23,7 @@ export function useRoleTexts() {
     t(key as never, values as never);
   return {
     roleName: (role: NamedRole) => {
-      const names = role.names ?? {};
-      const own = names[locale] ?? names.sv ?? names.nb ?? names.en;
+      const own = ownRoleName(locale, role.names);
       if (own) return own;
       if (role.templateKey)
         return tr(enumKey(role.scope === "club" ? "roles" : "functions", role.templateKey));

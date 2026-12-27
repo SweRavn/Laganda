@@ -21,6 +21,8 @@ beforeAll(async () => {
   app = await createTestApp({
     NODE_ENV: "development",
     DATABASE_URL: t.url("app"),
+    // With the cache: a renamed role must be seen at once all the same.
+    VALKEY_URL: process.env.VALKEY_URL ?? "redis://127.0.0.1:6379",
     DEV_AUTH: "true",
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
     ...NO_RATE_LIMITS,
@@ -64,5 +66,71 @@ describe("a group's roster (P3.2)", () => {
       `/groups/${group.id}/members`,
     );
     expect(own.items.every((i) => i.memberships === undefined)).toBe(true);
+  });
+
+  it("shows roles by the names the club has given them (P3.33)", async () => {
+    const club = await buildClub(s);
+    const group = await s.groups.createGroup(club.ctx, { name: "F2016", kind: "team" });
+    const leader = await buildPerson(s);
+    await s.memberships.addMember(club.ctx, leader.id);
+    await s.memberships.addToGroup(club.ctx, group.id, leader.id, "team_manager");
+    type Named = { roleNames?: unknown };
+    const read = async () => {
+      const roster = await get<{ items: (Named & { person: { id: string } })[] }>(
+        leader.id,
+        `/groups/${group.id}/members`,
+      );
+      const mine = await get<{ groups: Named[] }>(leader.id, "/me/groups");
+      const profile = await get<{ club?: { groups: Named[] } }>(
+        leader.id,
+        `/people/${leader.id}?clubId=${club.ctx.clubId}`,
+      );
+      return [
+        roster.items.find((i) => i.person.id === leader.id)?.roleNames,
+        mine.groups[0]?.roleNames,
+        profile.club?.groups[0]?.roleNames,
+      ];
+    };
+    // Nothing named: the field is left out, the built-in names apply.
+    expect(await read()).toEqual([undefined, undefined, undefined]);
+
+    const inject = async (method: "GET" | "PATCH", url: string, payload?: object) => {
+      const res = await app.app
+        .getHttpAdapter()
+        .getInstance()
+        .inject({
+          method,
+          url: `/api/v1${url}`,
+          headers: {
+            authorization: `Bearer ${await devToken(club.manager.id, { mfa: true })}`,
+          },
+          ...(payload ? { payload } : {}),
+        } satisfies InjectOptions);
+      expect(res.statusCode, res.body).toBe(200);
+      return res;
+    };
+    const rename = async (key: string, sv: string) => {
+      const roles = (await inject("GET", `/clubs/${club.ctx.clubId}/roles`)).json<{
+        items: { id: string; templateKey: string | null; version: number }[];
+      }>();
+      const role = roles.items.find((r) => r.templateKey === key)!;
+      await inject("PATCH", `/clubs/${club.ctx.clubId}/roles/${role.id}`, {
+        version: role.version,
+        names: { sv },
+      });
+    };
+    // A new name is seen at once, not when the cached names have expired.
+    await rename("team_manager", "Lagansvarig");
+    const named = [{ sv: "Lagansvarig" }];
+    expect(await read()).toEqual([named, named, named]);
+    await rename("club_manager", "Kanslist");
+    const clubs = await get<{ clubs: (Named & { roles: string[] })[] }>(
+      club.manager.id,
+      "/me/clubs",
+    );
+    expect(clubs.clubs[0]).toMatchObject({
+      roles: ["club_manager", "registrar"],
+      roleNames: [{ sv: "Kanslist" }, null],
+    });
   });
 });

@@ -13,7 +13,7 @@ import {
   type BookingTakenBy,
   localDate,
 } from "@laganda/shared";
-import { formatDateTime, PersonName } from "@laganda/ui";
+import { formatDateTime, formatDay, PersonName } from "@laganda/ui";
 import { GoLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -45,13 +45,7 @@ export const dateAndSpan = (
   locale: string,
   timeZone: string,
 ): string => {
-  const date = new Intl.DateTimeFormat(locale, {
-    timeZone,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(item.startsAt));
+  const date = formatDateTime(item.startsAt, { locale, timeZone, dateStyle: "full" });
   return `${date} ${timeSpan(item, locale, timeZone)}`;
 };
 
@@ -214,12 +208,6 @@ export async function WeekCalendar({
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const { timeZone } = calendar;
-  const label = new Intl.DateTimeFormat(locale, {
-    timeZone: "UTC",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
   return (
     <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="booking-week">
       {calendar.days.map((day) => {
@@ -233,7 +221,7 @@ export async function WeekCalendar({
           >
             <h3 className="font-semibold">
               <TextLink href={dayHref(day.date)}>
-                {label.format(new Date(`${day.date}T00:00:00Z`))}
+                {formatDay(`${day.date}T00:00:00Z`, { locale, timeZone: "UTC" })}
               </TextLink>
             </h3>
             <p className="text-xs text-muted">
@@ -356,12 +344,6 @@ export async function BookingForm({
   const problem = result && "error" in result ? result.error : (check?.problem ?? null);
   const taken = check?.times.filter((x) => !x.free) ?? [];
   const free = (check?.times.length ?? 0) - taken.length;
-  const dayName = new Intl.DateTimeFormat(locale, {
-    timeZone: "UTC",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
   const query = (values: Record<string, string>) =>
     `${path}?${new URLSearchParams({ placeId: place.id, view, ...values }).toString()}#book`;
   return (
@@ -494,7 +476,7 @@ export async function BookingForm({
                       })}
                       className={secondaryButtonClass}
                     >
-                      {`${wanted.until ? "" : `${dayName.format(new Date(`${s.date}T00:00:00Z`))} · `}${t(
+                      {`${wanted.until ? "" : `${formatDay(`${s.date}T00:00:00Z`, { locale, timeZone: "UTC" })} · `}${t(
                         "facilities.suggestion",
                         { space: s.spaceName, start: s.startTime, end: s.endTime },
                       )}`}

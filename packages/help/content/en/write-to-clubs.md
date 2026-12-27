@@ -11,7 +11,7 @@ updated: 2026-12-26
 
 You need “Messages” for this. First choose what it is about:
 
-- **Security** goes to everyone who manages the clubs, also those who have turned notices off. They are asked to confirm that they have read it.
+- **Security** goes to everyone who manages the clubs, also those who have turned notifications off. They are asked to confirm that they have read it.
 - **Operations** is for planned downtime and the like.
 - **News** can be turned off by each person. Only news can go to all members.
 
@@ -29,13 +29,13 @@ A message to all members must be about something that concerns them. If there is
 
 ## Who has confirmed? {#confirmed}
 
-Open the message. You see how many have read it and which clubs have not confirmed. You never see the managers’ names. It is enough that one manager of each club confirms.
+Open the message. You see how many have read it and which clubs have not confirmed. You never see the administrators’ names. It is enough that one administrator of each club confirms.
 
-After 24 hours the managers of clubs that have not confirmed get a reminder. You call the clubs that are still missing.
+After 24 hours the administrators of clubs that have not confirmed get a reminder. You call the clubs that are still missing.
 
 ## The phone numbers {#contacts}
 
-The managers’ names, email addresses and phone numbers are written every night to an encrypted list outside the server. It opens only with the operators’ own key, on a computer that has the key. So the numbers are there also when everything is down, but never in the console.
+The administrators’ names, email addresses and phone numbers are written every night to an encrypted list outside the server. It opens only with the operators’ own key, on a computer that has the key. So the numbers are there also when everything is down, but never in the console.
 
 Someone with a protected identity is on the list without details. Reach them through somebody else in the club.
 
