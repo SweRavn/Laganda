@@ -157,7 +157,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   (`announcements_club_board_idx`, `announcements_group_board_idx`) before
   the audience check; a group's board starts from the group. Club and group
   names are looked up by primary key per row (a join let the planner scan
-  `clubs` and `groups`, which grew with the data). Fan-out happens in the
+  `clubs` and `groups`, which grew with the data), and `app.audience_includes`
+  starts from the person's own memberships, never from the group's members
+  (0157). Fan-out happens in the
   worker in batches of 1,000 notices. Request budgets cover the board, a
   group's board, one announcement and marking it read.
 - Documents (P2.2): a folder lists its documents by name (keyset on the

@@ -237,14 +237,28 @@ export type WardLogin = {
   otherGuardiansWithLogin: number;
 };
 
+const wardLoginColumns = sql`ward_person_id AS "wardPersonId", ward_has_login AS "wardHasLogin",
+  other_guardian_ids AS "otherGuardianIds",
+  other_guardians_with_login AS "otherGuardiansWithLogin"`;
+
 /** The guardian's wards (full guardianship) and who else can log in for them. */
 export async function wardLogins(tx: Tx, guardianId: string): Promise<WardLogin[]> {
-  const { rows } = await tx.execute<WardLogin>(sql`
-    SELECT ward_person_id AS "wardPersonId", ward_has_login AS "wardHasLogin",
-      other_guardian_ids AS "otherGuardianIds",
-      other_guardians_with_login AS "otherGuardiansWithLogin"
-    FROM app.ward_logins(${guardianId})`);
+  const { rows } = await tx.execute<WardLogin>(
+    sql`SELECT ${wardLoginColumns} FROM app.ward_logins(${guardianId})`,
+  );
   return rows;
+}
+
+/** As `wardLogins`, for one ward (undefined when they are not the guardian's). */
+export async function wardLogin(
+  tx: Tx,
+  guardianId: string,
+  wardId: string,
+): Promise<WardLogin | undefined> {
+  const { rows } = await tx.execute<WardLogin>(
+    sql`SELECT ${wardLoginColumns} FROM app.ward_logins(${guardianId}, ${wardId})`,
+  );
+  return rows[0];
 }
 
 /** The person's account language (null without an account). */

@@ -2021,7 +2021,8 @@ const CASES: Case[] = [
     persona: "erik",
     method: "GET",
     url: () => "/api/v1/me/announcements",
-    // The pinned ones and the rest in one question (0156): 132 pages with the
+    // The pinned ones and the rest in one question (0156), names by key and
+    // audiences from the person's own rows (0157): 118 to 126 pages with the
     // large data, down from 278; room for the difference between machines.
     statements: 2,
     pages: 170,
@@ -3097,7 +3098,7 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/me/wards/${key("elsa")}/erasure`,
-    // As the deletion preview, for one ward.
+    // As the deletion preview, for one ward (only that ward's logins: 0157).
     statements: 5,
     pages: 75,
   },
