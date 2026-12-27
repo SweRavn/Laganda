@@ -2,6 +2,8 @@
 // The frame of what clubs share with everyone (P3.13 part D, ADR 0078). As
 // for the clubs' public pages, the visitor's cookies never reach here
 // (src/proxy.ts), and none is set.
+import "../globals.css";
+
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";

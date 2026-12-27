@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/*
+ * The style sheet of the clubs' public pages (P3.11): only what they use. The
+ * first paint waits for it, and on a phone each kilobyte is about 15 ms
+ * (docs/performance.md). A component that a public page begins to use is
+ * added to the sources below; styles.test.ts fails otherwise.
+ */
+@import "tailwindcss" source(none);
+@import "@laganda/ui/tokens.css";
+@import "@laganda/ui/links.css";
+@import "../../fonts/figtree.css";
+@import "../base.css";
+
+@source "./";
+@source "../layout.tsx";
+@source "../../components/error-page.tsx";
+@source "../../components/hosting-notice.tsx";
+@source "../../components/markdown.tsx";
+@source "../../components/public-posts.tsx";
+@source "../../components/public-site.tsx";
+@source "../../../../../packages/ui/src/links.tsx";
