@@ -5,7 +5,7 @@ summary: Vad gäller i chatten för barn, föräldrar och ledare, hur du anmäle
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: chatt, kanal, meddelande, anmäla, trygghet
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 I chatten kan du prata med ditt lag och dina ledare. Här står vad som gäller, så att alla känner sig trygga.
@@ -19,7 +19,7 @@ Om något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmä
 
 ## För föräldrar {#parents}
 
-Du ser vilka chattar ditt barn är med i och vilka som är med, på familjesidan. Meddelandena läser du bara om du går med i chatten – då ser alla där att du gick med. När en ledare eller en annan vuxen är i en chatt med barn läggs barnens föräldrar till automatiskt, med hela historiken.
+Under ”Chattar” på barnets kort på familjesidan ser du vilka chattar barnet är med i och vilka som är med. Meddelandena läser du bara om du går med i chatten – då ser alla där att du gick med. När en ledare eller en annan vuxen är i en chatt med barn läggs barnens föräldrar till automatiskt, med hela historiken.
 
 ## Skriv till ledarna {#write-to-leaders}
 
@@ -39,4 +39,4 @@ Du ser vem som anmält, varför och vilket meddelande – inte chatten. För att
 
 ## Vad som sparas {#kept}
 
-Meddelanden sparas så länge chatten finns. Tar du bort ett meddelande döljs det men finns kvar, och tidigare versioner av redigerade meddelanden sparas – det är föreningens underlag om något händer. Notiser om nya meddelanden visar aldrig texten eller vem som skrev. Meddelanden äldre än tre år visas bara för dem som är med i chatten.
+Meddelanden sparas så länge chatten finns. Tar du bort ett meddelande döljs det men finns kvar, och tidigare versioner av redigerade meddelanden sparas – det är föreningens underlag om något händer. Notiser om nya meddelanden visar aldrig texten eller vem som skrev. Vill du inte ha dem trycker du på ”Det viktiga” i inställningarna för notiser. Meddelanden äldre än tre år visas bara för dem som är med i chatten.

@@ -5,7 +5,12 @@
 
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { unsubscribeToken } from "@laganda/server-kit/notifications";
-import { uuidv7 } from "@laganda/shared";
+import {
+  noticeLevelOf,
+  type NotificationSettingsResponse,
+  uuidv7,
+  withNoticeLevel,
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -237,6 +242,41 @@ describe("settings", () => {
     });
     expect(mandatory.statusCode).toBe(400);
     expect(detail(mandatory)).toBe("notification_mandatory");
+  });
+});
+
+describe("the three levels (P3.33)", () => {
+  type Categories = NotificationSettingsResponse["categories"];
+  const read = async (personId: string) =>
+    (await api(personId, "GET", "/me/notification-settings")).json<NotificationSettingsResponse>();
+  const put = (personId: string, categories: Categories) =>
+    api(personId, "PUT", "/me/notification-settings", {
+      body: {
+        categories: categories.map(({ category, email, push }) => ({ category, email, push })),
+        quietHours: { from: "21:00", to: "07:00" },
+        pushPreview: true,
+      },
+    });
+
+  it("each level can be saved and is read back; the first one stores nothing", async () => {
+    const person = await buildPerson(s);
+    const { categories } = await read(person.id);
+    expect(noticeLevelOf(categories)).toBe("everything");
+    expect((await put(person.id, withNoticeLevel(categories, "everything"))).statusCode).toBe(200);
+    const { rows } = await t.query<{ settings: object }>(
+      "admin",
+      "SELECT notification_settings AS settings FROM accounts WHERE person_id = $1",
+      [person.id],
+    );
+    expect(rows[0]!.settings).toEqual({});
+    for (const level of ["necessary", "important", "everything"] as const) {
+      // What cannot be turned off is not refused: a level never tries.
+      expect((await put(person.id, withNoticeLevel(categories, level))).statusCode).toBe(200);
+      expect(noticeLevelOf((await read(person.id)).categories)).toBe(level);
+    }
+    const own = categories.map((c) => (c.category === "events" ? { ...c, push: false } : c));
+    expect((await put(person.id, own)).statusCode).toBe(200);
+    expect(noticeLevelOf((await read(person.id)).categories)).toBeNull();
   });
 });
 

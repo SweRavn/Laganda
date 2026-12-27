@@ -238,3 +238,19 @@ everyone fills in, and only what the choices made need:
   many people are told (`GET /activities/{id}/cancellation`), a count and
   never who, by the rule the notice itself follows.
 - "Change role" stands by the member's name and opens where it is pressed.
+
+**The everyday first, and who can help (P3.33 part F, 2026-12-27).**
+- **The family page has a card per child** with the next activity, the groups
+  and the chats. What one seldom does (guardians and their rights, picture,
+  protected identity, own login, car pools, consents, leaving, erasing) is on
+  the child's own page, `/me/family/<id>`, behind one row, "More about …".
+  The family page makes the same few requests however many children there are
+  (it made four per child). "Add child" is folded when there are children.
+- **A page one may not see (403) and one that is not there (404) say the
+  same**, word for word: it does not exist or one lacks the permission, who
+  can help, and ways on (the club's administrators, home, help). Which club
+  to ask is taken from the address and the reader's own clubs only
+  (`server/error-club.ts`), never from the thing asked for. The way there is
+  the club's own page, where the administrators are shown as each reader may
+  see them; the error page itself has no names. Somebody outside the club
+  gets a text without any club.

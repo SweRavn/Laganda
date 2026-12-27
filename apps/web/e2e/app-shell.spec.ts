@@ -169,6 +169,37 @@ test("another club's pages show the not-found page", async ({ browser }) => {
   await page.context().close();
 });
 
+test("a page one may not see says who can help, and the same whatever the reason", async ({
+  browser,
+}) => {
+  const texts = async (page: Page, url: string) => {
+    await page.goto(url);
+    const main = page.getByTestId("not-found").or(page.getByTestId("forbidden"));
+    await expect(main, url).toBeVisible();
+    return main.innerText();
+  };
+  // Erik is in the club: its administrators can help, whether he lacks the
+  // permission (403) or there is nothing at the address (404).
+  const erik = await asPersona(browser, PERSONAS.erik);
+  const refused = await texts(erik, `/clubs/${CLUBS.svk}/settings`);
+  expect(refused).toContain("Strandvikens Volleybollklubb");
+  const nothing = "0199a000-0000-7000-8002-0000000000ff";
+  expect(await texts(erik, `/groups/${nothing}`)).toBe(refused);
+  await erik.getByTestId("ask-managers").click();
+  await expect(erik).toHaveURL(new RegExp(`/clubs/${CLUBS.svk}#club-managers$`));
+  await expect(erik.getByTestId("club-managers")).toBeVisible();
+  await erik.context().close();
+
+  // Emma is in no club: a general text, the same for a club that exists as for none.
+  const emma = await asPersona(browser, PERSONAS.emma);
+  const there = await texts(emma, `/clubs/${CLUBS.svk}/settings`);
+  expect(there).not.toContain("Strandviken");
+  expect(await texts(emma, `/clubs/${nothing}/settings`)).toBe(there);
+  expect(await texts(emma, `/groups/${GROUPS.svkF2017}`)).toBe(there);
+  await expect(emma.getByTestId("ask-managers")).toHaveCount(0);
+  await emma.context().close();
+});
+
 test("Anna views as Elsa and as Oskar, then as herself", async ({ browser }) => {
   const page = await asPersona(browser, PERSONAS.anna);
   const switchTo = async (name: string) => {

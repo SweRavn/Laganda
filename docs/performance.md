@@ -598,6 +598,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     the first five activities with their answers and car pools and the rest
     with a tap. CI measures the heaviest group page of the demo data (F2017
     as Erik) beside an ordinary one.
+    A list of hundreds of choices is not sent twice: the time zones are
+    made in the browser too (`time-zone-options.tsx`), which took
+    `/me/preferences` from 154 to 145 KB (P3.33).
   - Lighthouse CI (`pnpm --filter @laganda/web lighthouse`,
     `apps/web/lighthouserc.json`): home and a group page, three runs each on
     the mobile profile (simulated 4G, 4× CPU slowdown); medians must meet

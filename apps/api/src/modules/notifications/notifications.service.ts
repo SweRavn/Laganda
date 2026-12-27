@@ -12,6 +12,7 @@ import {
   verifyUnsubscribeToken,
 } from "@laganda/server-kit/notifications";
 import {
+  CATEGORY_DEFAULTS,
   effectiveSettings,
   MANDATORY_EMAIL_CATEGORIES,
   type MarkNotificationsReadInput,
@@ -164,9 +165,14 @@ export class NotificationsService {
       const changed = new Set<string>();
       for (const c of data.categories) {
         const before = current.categories[c.category];
-        if (before.email === c.email && before.push === c.push) continue;
-        categories[c.category] = { email: c.email, push: c.push };
-        changed.add(`categories.${c.category}`);
+        const same = before.email === c.email && before.push === c.push;
+        // A choice that came from the level (a category newer than it) is the
+        // person's own once they save: it stays when the rest no longer is a level.
+        const usual = CATEGORY_DEFAULTS[c.category];
+        if (!same || c.email !== usual.email || c.push !== usual.push) {
+          categories[c.category] = { email: c.email, push: c.push };
+        }
+        if (!same) changed.add(`categories.${c.category}`);
       }
       const sameQuiet =
         JSON.stringify(current.quietHours) === JSON.stringify(data.quietHours ?? null);

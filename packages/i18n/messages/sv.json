@@ -391,6 +391,14 @@
       "title": "Hittades inte",
       "text": "Sidan finns inte, eller så har du inte tillgång till den."
     },
+    "noPage": {
+      "title": "Du kan inte se den här sidan",
+      "text": "Antingen finns den inte, eller så har du inte behörighet till den.",
+      "club": "Hör den till {club}? Då kan de som är administratörer där hjälpa dig. Annars kan du fråga den som gav dig adressen.",
+      "managers": "Visa administratörerna",
+      "general": "Har du fått adressen av någon? Be den personen kontrollera den. Handlar det om en förening kan de som är administratörer där hjälpa dig.",
+      "help": "Hjälp"
+    },
     "forbidden": {
       "title": "Ingen behörighet",
       "text": "Du har inte behörighet att se det här."
@@ -1599,6 +1607,22 @@
   },
   "family": {
     "title": "Familj",
+    "card": {
+      "next": "Nästa aktivitet",
+      "noNext": "Ingen aktivitet de närmaste fyra veckorna.",
+      "schedule": "Hela schemat",
+      "manage": "Mer om {name}",
+      "manageHint": "Vårdnadshavare, bild, skyddad identitet, inloggning, samtycken, lämna föreningen och radera",
+      "manageShared": "Vad du får se och göra",
+      "privacy": "Samtycken",
+      "privacyHint": "Och en kopia av uppgifterna",
+      "picture": "Profilbild",
+      "protection": "Skyddad identitet",
+      "carpool": "Samåkning",
+      "moreTitle": "Mer",
+      "leave": "Lämna {club}",
+      "rightsTitle": "Dina rättigheter"
+    },
     "children": "Mina barn",
     "noChildren": "Du har inte lagt till några barn.",
     "age": "{age} år",
@@ -3211,6 +3235,24 @@
       "ios": "iPhone",
       "android": "Android-telefon"
     },
+    "levels": {
+      "title": "Vad vill du få veta?",
+      "everything": {
+        "title": "Allt",
+        "text": "Också nya chattmeddelanden, föreningens automatiska meddelanden och nyheter om {product}."
+      },
+      "important": {
+        "title": "Det viktiga",
+        "text": "Det som väntar på svar från dig eller som rör dig, till exempel påminnelser, anslag och köer. Inga chattmeddelanden."
+      },
+      "necessary": {
+        "title": "Bara det jag måste veta",
+        "text": "Det du eller dina barn ska vara med på: kallelser, ändrat och inställt, samåkning och arbetspass. Och det som rör familjen och ditt konto."
+      },
+      "custom": "Välj själv",
+      "chosen": "Du har valt själv vad du får veta. Trycker du på något av de tre valen ovan ersätter det dina egna val.",
+      "always": "En del skickas alltid som e-post, vad du än väljer: avgifter och kvitton, ditt kontos säkerhet, viktiga anslag och erbjudanden om plats från en kö. Allt finns också bland dina notiser."
+    },
     "settings": {
       "title": "Inställningar för notiser",
       "intro": "Välj hur du får veta det som rör dig och din familj. Allt finns alltid bland dina notiser här och i appen.",
@@ -3236,7 +3278,7 @@
       "pushPermission": "Tillåt notiser för att direkt få veta om inställda träningar och ändringar.",
       "pushDenied": "Notiser är avstängda för appen i telefonens inställningar.",
       "fromClubs": "Meddelanden från föreningen",
-      "fromClubsHint": "Det här skickar föreningen automatiskt till dig eller dina barn. Kategorin Från föreningen ovan bestämmer hur du får dem.",
+      "fromClubsHint": "Det här skickar föreningen automatiskt till dig eller dina barn. Du får det med Allt, eller om du väljer Från föreningen under Välj själv.",
       "fromClubsGroup": "{name} ({group})"
     },
     "unsubscribe": {

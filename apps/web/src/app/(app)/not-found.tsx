@@ -2,19 +2,9 @@
 // 404: also what a person sees for another club's pages or a person they
 // may not see (the API answers 404, never revealing that it exists).
 // Inside the app's frame: the menu and the chosen club stay.
-
-import { getTranslations } from "next-intl/server";
-
 import { ErrorPage } from "../../components/error-page.tsx";
+import { errorClub } from "../../server/error-club.ts";
 
 export default async function NotFound() {
-  const t = await getTranslations();
-  return (
-    <ErrorPage
-      framed
-      testId="not-found"
-      title={t("errors.notFound.title")}
-      text={t("errors.notFound.text")}
-    />
-  );
+  return <ErrorPage framed testId="not-found" club={await errorClub()} />;
 }

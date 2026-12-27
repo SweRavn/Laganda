@@ -72,6 +72,85 @@ export const CATEGORY_DEFAULTS: Record<NotificationCategory, CategoryDefaults> =
   platform_news: { email: "no_app", push: true },
 };
 
+/**
+ * How much one wants to be told (P3.33, B9), the most first. A level is not
+ * stored: it is a set of choices per category, and is read back from them
+ * (`noticeLevelOf`). Nothing changes until somebody taps one.
+ */
+export const NOTICE_LEVELS = ["everything", "important", "necessary"] as const;
+export type NoticeLevel = (typeof NOTICE_LEVELS)[number];
+
+/**
+ * The shortest level each category still belongs to. The rule:
+ * - `necessary`: without it one misses something, or turns up in vain: what
+ *   one is to attend or do at a certain time; and one's family and account.
+ * - `important`: it waits for an answer from one, or was decided about one.
+ * - `everything`: the rest, good to know.
+ * Emails that cannot be turned off come at every level.
+ */
+export const CATEGORY_LEVELS: Record<NotificationCategory, NoticeLevel> = {
+  schedule: "necessary",
+  events: "necessary",
+  carpool: "necessary",
+  duties: "necessary",
+  family: "necessary",
+  account: "necessary",
+  responses: "important",
+  leader: "important",
+  membership: "important",
+  club_admin: "important",
+  waitlist: "important",
+  documents: "important",
+  announcements: "important",
+  website: "important",
+  chat: "everything",
+  club: "everything",
+  platform_news: "everything",
+};
+
+/** What a level chooses for a category: its default, or nothing beyond the inbox. */
+export function levelChoice(level: NoticeLevel, category: NotificationCategory): CategoryDefaults {
+  return NOTICE_LEVELS.indexOf(CATEGORY_LEVELS[category]) >= NOTICE_LEVELS.indexOf(level)
+    ? CATEGORY_DEFAULTS[category]
+    : { email: "never", push: false };
+}
+
+type CategoryChoice = CategoryDefaults & { category: string };
+const isCategory = (value: string): value is NotificationCategory =>
+  Object.hasOwn(CATEGORY_LEVELS, value);
+
+/** The level these choices are, or null: chosen one by one. Unknown categories (a newer server) are passed over. */
+export function noticeLevelOf(choices: readonly CategoryChoice[]): NoticeLevel | null {
+  const known = choices.filter((c) => isCategory(c.category));
+  if (known.length === 0) return null;
+  return (
+    NOTICE_LEVELS.find((level) =>
+      known.every((c) => {
+        const preset = levelChoice(level, c.category as NotificationCategory);
+        return c.email === preset.email && c.push === preset.push;
+      }),
+    ) ?? null
+  );
+}
+
+/** The choices of a level, for the categories the server has; unknown ones stay as they are. */
+export function withNoticeLevel<C extends CategoryChoice>(
+  choices: readonly C[],
+  level: NoticeLevel,
+): C[] {
+  return choices.map((c) =>
+    isCategory(c.category) ? { ...c, ...levelChoice(level, c.category) } : c,
+  );
+}
+
+/**
+ * Categories added after the levels. Somebody whose other choices are a level
+ * gets these by the level too, until they choose for themselves: who asked
+ * only for what is necessary is not told about each new function. A new
+ * category goes here (notifications.test.ts fails until it does).
+ */
+export const CATEGORIES_SINCE_LEVELS: readonly NotificationCategory[] = [];
+
 export interface NotificationTypeInfo {
   category: NotificationCategory;
   /** The email cannot be turned off (it is sent whatever the settings say). */
@@ -385,7 +464,10 @@ export interface EffectiveSettings {
 }
 
 /** The settings with the defaults filled in; mandatory email categories keep email on. */
-export function effectiveSettings(stored: unknown): EffectiveSettings {
+export function effectiveSettings(
+  stored: unknown,
+  sinceLevels: readonly NotificationCategory[] = CATEGORIES_SINCE_LEVELS,
+): EffectiveSettings {
   const parsed = NotificationSettingsSchema.safeParse(stored ?? {});
   const settings: NotificationSettings = parsed.success ? parsed.data : {};
   const categories = Object.fromEntries(
@@ -394,6 +476,15 @@ export function effectiveSettings(stored: unknown): EffectiveSettings {
       { ...CATEGORY_DEFAULTS[category], ...settings.categories?.[category] },
     ]),
   ) as Record<NotificationCategory, CategoryDefaults>;
+  const unchosen = sinceLevels.filter((category) => !settings.categories?.[category]);
+  if (unchosen.length > 0) {
+    const level = noticeLevelOf(
+      NOTIFICATION_CATEGORIES.filter((category) => !unchosen.includes(category)).map(
+        (category) => ({ category, ...categories[category] }),
+      ),
+    );
+    if (level) for (const c of unchosen) categories[c] = levelChoice(level, c);
+  }
   return {
     categories,
     quietHours: settings.quietHours === undefined ? DEFAULT_QUIET_HOURS : settings.quietHours,
