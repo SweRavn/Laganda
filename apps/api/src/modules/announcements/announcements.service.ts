@@ -246,19 +246,14 @@ export class AnnouncementsService {
     query: { cursor?: string | undefined; limit: number },
   ): Promise<BoardPage> {
     return this.db.withActor(context, async (tx) => {
-      const pinned = query.cursor
-        ? []
-        : (await repo.myBoard(tx, { cursor: null, limit: PINNED_MAX, pinned: true }))
-            .sort(newestFirst)
-            .slice(0, PINNED_MAX);
-      // At most limit + 1 per club: merged here, newest first.
-      const rows = (
-        await repo.myBoard(tx, {
-          cursor: query.cursor ?? null,
-          limit: query.limit + 1,
-          pinned: false,
-        })
-      ).sort(newestFirst);
+      // At most limit + 1 (and PINNED_MAX) per club: merged here, newest first.
+      const found = await repo.myBoard(tx, {
+        cursor: query.cursor ?? null,
+        limit: query.limit + 1,
+        pinnedLimit: PINNED_MAX,
+      });
+      const pinned = found.pinned.sort(newestFirst).slice(0, PINNED_MAX);
+      const rows = found.rest.sort(newestFirst);
       const items = rows.slice(0, query.limit);
       return {
         pinned,

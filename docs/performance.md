@@ -151,7 +151,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   items by the meeting's indexes). Request budgets cover "Mina
   uppgifter", marking a task, the signatures waiting and a governing
   document.
-- Announcements (P2.3): "Anslagstavlan" (`app.my_announcements`) reads the
+- Announcements (P2.3): "Anslagstavlan" (`app.my_board`) reads the
   person's clubs one at a time and, in each, a page of the club's and of
   each of the person's groups' announcements from the board indexes
   (`announcements_club_board_idx`, `announcements_group_board_idx`) before
