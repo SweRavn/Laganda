@@ -5,7 +5,8 @@
 // flag that shows the icon. The text comes from personLabel
 // (packages/shared), shared with the mobile app.
 
-import { type Exactly, personLabel, type PersonSummary } from "@laganda/shared";
+import type { Exactly, PersonSummary } from "@laganda/shared";
+import { personLabel } from "@laganda/shared/person-display";
 import type { ReactNode } from "react";
 
 import { TextLink } from "./links.tsx";

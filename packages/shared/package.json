@@ -7,8 +7,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./challenge-solver": "./src/domain/challenge-solver.ts",
     "./markdown": "./src/markdown.ts",
     "./markdown-write": "./src/markdown-write.ts",
+    "./person-display": "./src/person-display.ts",
     "./product-name": "./src/product-name.ts"
   },
   "scripts": {

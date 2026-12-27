@@ -5617,6 +5617,7 @@
     "selfAssignedEntry": "{role} sedan {date}",
     "whoCan": "Vem kan …?",
     "whoCanButton": "Visa vilka",
+    "whoCanHint": "Välj något och se vilka som får göra det.",
     "managerSplit": "Föreningsadministratörer sköter föreningen och vem som får göra vad. Registrets uppgifter, medlemskap, vårdnadshavare, samtycken och närvarorättning ligger hos rollen {role}.",
     "giveMe": "Ge mig rollen {role}",
     "deleted": "Rollen är borttagen.",

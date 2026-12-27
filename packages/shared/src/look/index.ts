@@ -2,4 +2,5 @@
 export * from "./colours.ts";
 export * from "./drawings.ts";
 export * from "./schemas.ts";
+export * from "./svg.ts";
 export * from "./variants.ts";

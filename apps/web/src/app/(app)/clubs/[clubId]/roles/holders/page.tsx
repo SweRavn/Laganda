@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Who may do something (P1.15 A2): the people holding a permission in the
+// Who may do something (P1.15 A2): choose a permission, then the people holding a permission in the
 // club, through which roles and in how many groups. Names through the person
 // presenter; keyset-paginated.
 import { isRolePermission } from "@laganda/shared";
@@ -8,13 +8,20 @@ import { LinkButton } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { inputClass, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
+  byPermissionName,
   permissionDescription,
   permissionName,
   roleName,
 } from "../../../../../../components/roles.ts";
-import { getClub, getClubRoles, getPermissionHolders } from "../../../../../../server/data.ts";
+import {
+  getClub,
+  getClubRoles,
+  getPermissionCatalogue,
+  getPermissionHolders,
+} from "../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -25,9 +32,51 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("rolesAdmin.whoCan") };
 }
 
+/** The choice itself, on its own page: the list is long, and few come to the roles for it. */
+async function ChoosePermission({ clubId }: { clubId: string }) {
+  const [t, locale, club, catalogue] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getClub(clubId),
+    getPermissionCatalogue(),
+  ]);
+  const entries = byPermissionName(
+    t,
+    locale,
+    catalogue.items.filter((e) => e.kind === "role"),
+  );
+  return (
+    <div className="space-y-6" data-testid="permission-choose">
+      <PageHeading helpTopic="roles.holders">{t("rolesAdmin.whoCan")}</PageHeading>
+      <p>{t("rolesAdmin.whoCanHint")}</p>
+      <form
+        method="get"
+        action={`/clubs/${club.id}/roles/holders`}
+        className="flex flex-wrap items-end gap-2"
+      >
+        <select
+          name="permission"
+          className={`${inputClass} max-w-md`}
+          aria-label={t("rolesAdmin.whoCan")}
+        >
+          {entries.map((e) => (
+            <option key={e.permission} value={e.permission}>
+              {permissionName(t, e.permission)}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className={secondaryButtonClass}>
+          {t("rolesAdmin.whoCanButton")}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 export default async function PermissionHoldersPage({ params, searchParams }: Props) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
   const permission = typeof query.permission === "string" ? query.permission : "";
+  if (!permission) return <ChoosePermission clubId={clubId} />;
   if (!isRolePermission(permission)) notFound();
   const cursor = typeof query.cursor === "string" ? query.cursor : null;
   const [t, locale, club, roles, page] = await Promise.all([

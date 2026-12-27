@@ -6,6 +6,7 @@
 // page in place) and, once paid, the receipt. A declined or failed payment
 // can be tried again. Works without client JavaScript ("Check status").
 import { enumKey } from "@laganda/i18n";
+import { PAYMENT_PENDING_POLL_SECONDS } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { BackLink, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -108,6 +109,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
               clubId={r.clubId}
               paymentId={payment.id}
               csrf={session.record.csrf}
+              everySeconds={PAYMENT_PENDING_POLL_SECONDS}
               waiting={t("payments.waitingHint")}
               stillWaiting={t("payments.stillWaiting")}
             />

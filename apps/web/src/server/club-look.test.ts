@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs";
 
-import { LOOK_BACKGROUNDS, PRODUCT_LOOK } from "@laganda/shared";
+import { LOOK_BACKGROUNDS, LOOK_VARIANTS, markColours, PRODUCT_LOOK } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
-import { colourPair, lookClass, lookHref, lookStylesheet } from "./club-look.ts";
+import {
+  colourPair,
+  lookClass,
+  lookHref,
+  lookStylesheet,
+  markFile,
+  markHref,
+} from "./club-look.ts";
 import { CLUB_LOOK_ACTIONS, typedColour } from "./club-look-actions.ts";
 
 const clubId = "01900000-0000-7000-8000-000000000001";
@@ -16,6 +23,27 @@ const form = (entries: [string, string][]) => {
 };
 const call = (name: string, entries: [string, string][] = []) =>
   CLUB_LOOK_ACTIONS[name]!.call(form(entries));
+
+describe("the mark as a picture", () => {
+  it("is drawn from its address, for every variant, with the club's own colour", () => {
+    for (const variant of LOOK_VARIANTS) {
+      for (const primaryColour of [null, "#ffd200"]) {
+        const look = { variant, primaryColour, accentColour: null };
+        const { tile, leg } = markColours(look);
+        const svg = markFile(markHref(look).slice("/club-look/".length))!;
+        expect(svg).toMatch(/^<svg xmlns.*<\/svg>$/);
+        expect(svg).toContain(`fill="${tile}"`);
+        expect(svg).toContain(`fill="${leg}"`);
+      }
+    }
+    expect(markHref(null)).toBe("/club-look/general.svg");
+  });
+
+  it("answers nothing for an address that is not a variant and a colour", () => {
+    for (const bad of ["x.svg", "general-red.svg", 'general-0b4f9c".svg', "general", "a>.svg", ""])
+      expect(markFile(bad)).toBeNull();
+  });
+});
 
 describe("the style sheet of a club's colours", () => {
   it("is computed from its address, for both themes and the preview", () => {

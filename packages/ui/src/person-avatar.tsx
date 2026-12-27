@@ -5,7 +5,8 @@
 // the person's ID (avatarFor, shared with the app). Decorative: the name is
 // always shown next to it, so it has no alternative text of its own.
 
-import { type AVATAR_COLORS, avatarFor, type Exactly, type PersonSummary } from "@laganda/shared";
+import type { AVATAR_COLORS, Exactly, PersonSummary } from "@laganda/shared";
+import { avatarFor } from "@laganda/shared/person-display";
 
 /**
  * Pixel sizes: lists (ADR 0059's compact rows), headers, the profile. As

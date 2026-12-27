@@ -326,6 +326,12 @@ export const ADMINISTRATION_SECTIONS: readonly Section[] = [
         show: ["club.roles.read"],
       },
       {
+        key: "who-can",
+        path: "/roles/holders",
+        label: "administration.whoCan",
+        show: ["club.roles.read"],
+      },
+      {
         key: "administrators",
         path: "/administrators",
         label: "administrators.title",

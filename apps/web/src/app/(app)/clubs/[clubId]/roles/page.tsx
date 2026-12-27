@@ -19,13 +19,7 @@ import { AdministratorsBanner } from "../../../../../components/administrators-b
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { RoleNameFields } from "../../../../../components/role-name-fields.tsx";
-import {
-  byPermissionName,
-  isSensitive,
-  permissionName,
-  roleName,
-  roleSummary,
-} from "../../../../../components/roles.ts";
+import { isSensitive, roleName, roleSummary } from "../../../../../components/roles.ts";
 import {
   getAdministrators,
   getClub,
@@ -33,7 +27,6 @@ import {
   getMe,
   getMyClubs,
   getMyPermissions,
-  getPermissionCatalogue,
 } from "../../../../../server/data.ts";
 
 type Props = {
@@ -47,14 +40,13 @@ export async function generateMetadata() {
 
 export default async function RolesPage({ params, searchParams }: Props) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
-  const [t, locale, club, roles, mine, me, catalogue, my, administrators] = await Promise.all([
+  const [t, locale, club, roles, mine, me, my, administrators] = await Promise.all([
     getTranslations(),
     getLocale(),
     getClub(clubId),
     getClubRoles(clubId),
     getMyClubs(),
     getMe(),
-    getPermissionCatalogue(),
     getMyPermissions(clubId),
     getAdministrators(clubId),
   ]);
@@ -65,7 +57,6 @@ export default async function RolesPage({ params, searchParams }: Props) {
   const byId = new Map(roles.items.map((r) => [r.id, r]));
   const registrar = roles.items.find((r) => r.scope === "club" && r.templateKey === "registrar");
   const holdsRegistrar = registrar !== undefined && my.roleIds.includes(registrar.id);
-  const rolePermissions = catalogue.items.filter((e) => e.kind === "role");
 
   const card = (r: (typeof roles.items)[number]) => (
     <li
@@ -190,32 +181,6 @@ export default async function RolesPage({ params, searchParams }: Props) {
           </ul>
         </section>
       ) : null}
-
-      <section aria-labelledby="who-can" className="space-y-2">
-        <h2 id="who-can" className="text-lg font-semibold">
-          {t("rolesAdmin.whoCan")}
-        </h2>
-        <form
-          method="get"
-          action={`/clubs/${club.id}/roles/holders`}
-          className="flex flex-wrap items-end gap-2"
-        >
-          <select
-            name="permission"
-            className={`${inputClass} max-w-md`}
-            aria-label={t("rolesAdmin.whoCan")}
-          >
-            {byPermissionName(t, locale, rolePermissions).map((e) => (
-              <option key={e.permission} value={e.permission}>
-                {permissionName(t, e.permission)}
-              </option>
-            ))}
-          </select>
-          <button type="submit" className={secondaryButtonClass}>
-            {t("rolesAdmin.whoCanButton")}
-          </button>
-        </form>
-      </section>
 
       {roles.selfAssignments.length > 0 ? (
         <section aria-labelledby="self-assigned" className="space-y-2">

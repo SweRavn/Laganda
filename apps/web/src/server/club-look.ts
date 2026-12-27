@@ -3,15 +3,18 @@
 // ADR 0092): its address says the one or two colours, its class carries them,
 // as for the public pages (public-theme.ts). It replaces the accents, the
 // focus ring and the club's line of tokens.css and nothing else, in the light
-// and the dark theme.
+// and the dark theme. The mark in the header has an address of its own too:
+// drawn in the page it was sent twice, as HTML and as data (docs/performance.md).
 
 import {
   HEX_COLOUR,
+  LOOK_VARIANTS,
   lookAccent,
   type LookBase,
   type LookColours,
   lookPrimary,
   lookTheme,
+  markSvg,
 } from "@laganda/shared";
 
 /** What the style sheet is computed from; no accent: the first colour's own line. */
@@ -53,4 +56,16 @@ export function lookStylesheet(name: string): string | null {
 @media (prefers-color-scheme:dark){:root${c}:not([data-theme="light"]){${variables(dark)}}}
 :root${c}[data-theme="dark"],${c}[data-preview="dark"]{${variables(dark)}}
 `;
+}
+
+/** The mark of a look: its variant, and the club's own first colour if it has one; the product's without a look. */
+export const markHref = (look: LookBase | null | undefined): string =>
+  `/club-look/${look?.variant ?? "general"}${look?.primaryColour ? `-${look.primaryColour.slice(1)}` : ""}.svg`;
+
+/** The mark for an address, or null if it does not name a variant and at most one colour. */
+export function markFile(name: string): string | null {
+  const [, found, colour] = /^([a-z]+)(?:-([0-9a-f]{6}))?\.svg$/.exec(name) ?? [];
+  const variant = LOOK_VARIANTS.find((v) => v === found);
+  if (!variant) return null;
+  return markSvg({ variant, primaryColour: colour ? `#${colour}` : null, accentColour: null });
 }

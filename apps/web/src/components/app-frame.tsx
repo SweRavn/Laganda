@@ -8,18 +8,12 @@
 
 import { helpHome } from "@laganda/help";
 import { isProductLook } from "@laganda/shared";
-import {
-  BrandMark,
-  ClubSwitcher,
-  formatDateTime,
-  Menu,
-  type MenuItem,
-  personLabel,
-} from "@laganda/ui";
+import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
 import { PhoneBar } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { markHref } from "../server/club-look.ts";
 import { getMenuClub, getPageLook } from "../server/context.ts";
 import {
   currentPath,
@@ -226,7 +220,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       >
         <div className="topbar">
           <a href="/">
-            <BrandMark look={look} />
+            <img src={markHref(look)} alt="" width={28} height={28} />
             <span>{t("common.appName")}</span>
           </a>
           {choices.length > 0 ? (

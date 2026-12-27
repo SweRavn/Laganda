@@ -3,14 +3,13 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
+import { challengeOf, parseChallengeSolution } from "./challenge.ts";
 import {
   challengeBlock,
-  challengeOf,
   hasLeadingZeroBits,
-  parseChallengeSolution,
   setChallengeNumber,
   solveChallenge,
-} from "./challenge.ts";
+} from "./challenge-solver.ts";
 
 const hash = (data: Uint8Array) => new Uint8Array(createHash("sha256").update(data).digest());
 

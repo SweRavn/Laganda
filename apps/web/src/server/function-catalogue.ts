@@ -131,7 +131,7 @@ export const FUNCTIONS = {
   // Roles.
   clubRoleMatrix: { href: "/clubs/[clubId]/roles/matrix", any: ["club.roles.read"] },
   clubRoles: { href: "/clubs/[clubId]/roles", any: ["club.roles.read"] },
-  clubRoleHolders: { href: "/clubs/[clubId]/roles#who-can", any: ["club.roles.read"] },
+  clubRoleHolders: { href: "/clubs/[clubId]/roles/holders", any: ["club.roles.read"] },
   support: { href: "/clubs/[clubId]/support", any: ["club.support.manage"] },
   administrators: { href: "/clubs/[clubId]/administrators", any: ["club.roles.read"] },
   clubManagers: { href: "/clubs/[clubId]/managers", any: ["club.roles.manage"] },
@@ -538,7 +538,6 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/programmes/[programmeId]": "one programme",
   "/clubs/[clubId]/programmes/[programmeId]/copy": "one programme",
   "/clubs/[clubId]/roles/[roleId]": "one role",
-  "/clubs/[clubId]/roles/holders": "one permission, from the roles",
   "/clubs/[clubId]/safeguarding/[reportId]": "one case",
   "/clubs/[clubId]/data-protection/[caseId]": "one question",
   "/me/privacy/questions/[clubId]/[caseId]": "one question of one's own",

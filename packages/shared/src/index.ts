@@ -26,6 +26,7 @@ export * from "./domain/calendar.ts";
 export * from "./domain/carpool.ts";
 export * from "./domain/cash-desks.ts";
 export * from "./domain/challenge.ts";
+export * from "./domain/challenge-solver.ts";
 export * from "./domain/chat.ts";
 export * from "./domain/club-setup.ts";
 export * from "./domain/club-types.ts";
