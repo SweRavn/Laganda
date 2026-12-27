@@ -239,18 +239,22 @@ export async function archive(
   return rows.map(toRow);
 }
 
-/** "Anslagstavlan" across the caller's clubs (app.my_announcements; outside a club). */
+/** "Anslagstavlan" across the caller's clubs (app.my_board; outside a club): pinned and the rest. */
 export async function myBoard(
   tx: Tx,
-  input: { cursor: string | null; limit: number; pinned: boolean },
-): Promise<AnnouncementRow[]> {
-  const { rows } = await tx.execute<Omit<RowSql, "id"> & { announcement_id: string }>(sql`
+  input: { cursor: string | null; limit: number; pinnedLimit: number },
+): Promise<{ pinned: AnnouncementRow[]; rest: AnnouncementRow[] }> {
+  const { rows } = await tx.execute<
+    Omit<RowSql, "id"> & { announcement_id: string; in_pinned: boolean }
+  >(sql`
     SELECT announcement_id, club_id, club_name, group_id, group_name, NULL::uuid AS audience_id,
       title, body, channels, important, pinned_until::text, expires_at::text,
       NULL::text AS scheduled_at, sent_at::text, edited_at::text, NULL::text AS withdrawn_at,
-      created_by_person_id, is_read
-    FROM app.my_announcements(${input.cursor}::uuid, ${input.limit}, ${input.pinned})`);
-  return rows.map((r) => toRow({ ...r, id: r.announcement_id }));
+      created_by_person_id, is_read, in_pinned
+    FROM app.my_board(${input.cursor}::uuid, ${input.limit}, ${input.pinnedLimit})`);
+  const of = (pinned: boolean) =>
+    rows.filter((r) => r.in_pinned === pinned).map((r) => toRow({ ...r, id: r.announcement_id }));
+  return { pinned: of(true), rest: of(false) };
 }
 
 /** Marks an announcement read, and its notice in the inbox. */
