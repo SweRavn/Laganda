@@ -23,13 +23,20 @@ export const PUBLIC_BUDGET_BYTES = 138 * 1024;
 export const budgetFor = (path: string): number =>
   path.startsWith("/c/") ? PUBLIC_BUDGET_BYTES : BUDGET_BYTES;
 
+/** The style sheets that a page's first paint waits for: about 15 ms a kilobyte on a phone. */
+export const STYLE_BUDGET_BYTES = 15 * 1024;
+/** The clubs' public pages have a sheet of their own (6.4 KB, 2026-12-27). */
+export const PUBLIC_STYLE_BUDGET_BYTES = 8 * 1024;
+export const styleBudgetFor = (path: string): number =>
+  path.startsWith("/c/") ? PUBLIC_STYLE_BUDGET_BYTES : STYLE_BUDGET_BYTES;
+
 const compressed = (text: string) => gzipSync(Buffer.from(text), { level: 6 }).length;
 
 export async function initialJavaScript(
   baseUrl: string,
   cookie: string,
   path: string,
-): Promise<{ files: Map<string, number>; inline: number; pictures: string[] }> {
+): Promise<{ files: Map<string, number>; inline: number; pictures: string[]; styles: number }> {
   const get = async (url: string) => {
     const res = await fetch(new URL(url, baseUrl), { headers: { cookie }, redirect: "manual" });
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -53,7 +60,11 @@ export async function initialJavaScript(
   // React preloads a picture without fetchPriority="low" or loading="lazy"; it then takes the
   // phone's line from the style sheets that the first paint waits for.
   const pictures = [...html.matchAll(/<link\b[^>]*\bas="image"[^>]*>/g)].map((m) => m[0]);
-  return { files, inline: compressed(inline), pictures };
+  // Fetched ones too, not only those in use: they share the phone's line.
+  let styles = 0;
+  const sheets = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css)"[^>]*>/g)].map((m) => m[1]!);
+  for (const href of new Set(sheets)) styles += compressed(await get(href));
+  return { files, inline: compressed(inline), pictures, styles };
 }
 
 /**
@@ -82,7 +93,7 @@ if (import.meta.main) {
     failed = true;
   }
   for (const path of paths) {
-    const { files, inline, pictures } = await initialJavaScript(baseUrl, cookie, path);
+    const { files, inline, pictures, styles } = await initialJavaScript(baseUrl, cookie, path);
     const total = [...files.values()].reduce((a, b) => a + b, 0) + inline;
     const budget = budgetFor(path);
     const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
@@ -93,13 +104,18 @@ if (import.meta.main) {
       console.log(`  ${kb(size).padStart(9)}  ${file}`);
     }
     if (total > budget) failed = true;
+    const styleBudget = styleBudgetFor(path);
+    console.log(`  ${kb(styles).padStart(9)}  style sheets, of ${kb(styleBudget)}`);
+    if (styles > styleBudget) failed = true;
     for (const picture of pictures) {
       console.error(`${path}: a picture is preloaded before the style sheet: ${picture}`);
       failed = true;
     }
   }
   if (failed) {
-    console.error("Initial JavaScript over budget, or a line above (docs/performance.md).");
+    console.error(
+      "Initial JavaScript or style sheets over budget, or a line above (docs/performance.md).",
+    );
     process.exit(1);
   }
 }

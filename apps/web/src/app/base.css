@@ -1,0 +1,63 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* What the members' pages (globals.css) and the clubs' public pages (c/public.css) share. */
+
+/*
+ * A field the server refused (P2.7c, P2.7d): red border and ring, so it is
+ * seen next to its message (aria-invalid is set by field-errors.ts and by
+ * the summary's fields without JavaScript).
+ */
+@layer base {
+  [aria-invalid="true"] {
+    border-color: var(--ca-protected);
+    box-shadow: 0 0 0 1px var(--ca-protected);
+    background-color: var(--ca-protected-soft);
+  }
+
+  /* A narrow screen never scrolls sideways: long words in headings break, and
+     the browser's file field stays within the form. */
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  input[type="file"] {
+    max-width: 100%;
+  }
+
+  /* The page reaches the edges of the screen (viewportFit in layout.tsx); what
+     is on it keeps clear of a phone's rounded corners and home bar. The bar of
+     a signed-in page takes the bottom's room itself (frame.css). */
+  body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (width < 40rem) {
+    body:has(> .phonebar) {
+      padding-bottom: 0;
+    }
+  }
+}
+
+/* Below 16 px an iPhone enlarges the whole page when a field gets the focus. */
+@media (width < 40rem) {
+  input:not([type="checkbox"], [type="radio"], [type="file"]),
+  select,
+  textarea,
+  .ca-text {
+    font-size: 1rem;
+  }
+}
+
+/* The product's mark at the bottom of every page (footer.tsx). */
+.product-mark {
+  background: url("./icon.svg") center / contain no-repeat;
+  print-color-adjust: exact;
+}
+
+/* What does nothing without JavaScript (the help's search) is not shown then. */
+@media (scripting: none) {
+  .needs-script {
+    display: none;
+  }
+}

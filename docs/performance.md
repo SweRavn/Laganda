@@ -649,6 +649,13 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     `check-bundle.ts` fails if a measured page preloads a picture. The margin
     is still thin on a slow machine in CI
     ([#65](https://github.com/SweRavn/Laganda/issues/65)).
+    Style sheets (2026-12): the first paint waits for them, about 15 ms per
+    kilobyte (locally, sheets cut to 11.7 and 7.3 KB gave 1.44 and 1.38 s
+    instead of 1.49 s). The clubs' public pages therefore have a sheet of
+    their own with only what they use (`apps/web/src/app/c/public.css`, 6.4 KB;
+    all other pages `globals.css`, 13.2 KB), which made their first paint
+    0.07–0.1 s earlier. `styles.test.ts` keeps it complete, and
+    `check-bundle.ts` fails above 8 KB on a public page and 15 KB on others.
     Figtree (2026-12): preloading the typeface made every page's first paint
     about 0.1 s later in CI (home 1.35 to 1.48 s, a club's public page 1.36 to
     1.58 s). It is no longer preloaded: the text is drawn at once in the
