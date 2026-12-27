@@ -62,12 +62,11 @@ export type NewMatchEvent = MatchEventBody & {
   at?: number;
 };
 
-/** The match as this phone knows it, and how to add to it. */
-export function useMatch(activityId: string) {
+/** The match as this phone knows it, read only; not asked for unless `enabled`. */
+export function useMatchReading(activityId: string, enabled = true) {
   const { api, personId } = useSession();
-  const client = useQueryClient();
   const scope = useScope();
-  const documentation = useQuery(matchQuery(api, scope, activityId));
+  const documentation = useQuery({ ...matchQuery(api, scope, activityId), enabled });
   const doc = documentation.data;
   const local =
     useQuery<LocalMatch>({
@@ -81,6 +80,14 @@ export function useMatch(activityId: string) {
     () => allEvents(doc, local.unsent, offset, deviceId),
     [doc, local.unsent, offset, deviceId],
   );
+  return { documentation, doc, local, offset, events, deviceId };
+}
+
+/** The match as this phone knows it, and how to add to it. */
+export function useMatch(activityId: string) {
+  const { personId } = useSession();
+  const client = useQueryClient();
+  const { documentation, doc, local, offset, events, deviceId } = useMatchReading(activityId);
   const vars = useMemo(() => ({ activityId, personId: personId ?? "" }), [activityId, personId]);
 
   useEffect(() => flushMatch(client, vars), [client, vars]);

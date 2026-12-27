@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: kampreferat, blogg, nyhet, innlegg, bilde, foto, sladde ansikt, publisere, godkjenne
 related: public-website, protected-identity
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Du kan fortelle om kamper og annet som skjer i laget, på klubbens åpne nettside. Alle på internett kan lese det som er publisert.
@@ -26,6 +26,17 @@ Det unge skriver, leses alltid av en voksen før det publiseres. Ingen voksen ka
 5. Velg «Publiser» eller «Send til godkjenning». Hvilken knapp du ser, avhenger av hva du kan gjøre.
 
 Klubbens egne nyheter skriver du under «Administrasjon» og «Nyheter og innlegg». En melding som allerede er sendt, kan bli et innlegg: velg «Vis også på nettsiden».
+
+## Skriv i appen {#app}
+
+1. Åpne kampen og velg «Kampreferat». Det finnes fra kampen begynner til sju dager etter den. Et vanlig innlegg skriver du på lagets side, under «Kampreferater og innlegg».
+2. Skriv noen ord. Overskriften er allerede fylt ut i et kampreferat, og resultatet kommer med av seg selv om laget viser resultatene sine.
+3. Ta et bilde eller velg et fra telefonen, om du vil. Svar på hvem som kan kjennes igjen, og beskriv bildet.
+4. Velg «Publiser» eller «Send til godkjenning».
+
+Du trenger ikke være på nett. Alt du skriver, lagres på telefonen med en gang, også om appen lukkes. Under innlegget står det hvordan det går: «Sendes når du er på nett», «Venter på godkjenning» eller «Publisert».
+
+Kan du publisere, kan du lese det som venter, også uten nett. For å publisere eller sende tilbake må du være på nett.
 
 ## Skriv om personer {#names}
 
@@ -56,6 +67,6 @@ En besøkende kan velge «Meld fra om innhold». Et bilde det meldes fra om, skj
 
 Åpne innlegget og velg «Fjern innlegget». Det forsvinner med en gang, med bildene sine.
 
-Under «Personvern og beskyttelse» i kontomenyen finnes «Her vises du». Der ser du hvor du og barna dine vises, og kan fjerne det selv uten å spørre noen.
+Under «Personvern og beskyttelse» i kontomenyen, og i innstillingene i appen, finnes «Her vises du». Der ser du hvor du og barna dine vises, og kan fjerne det selv uten å spørre noen.
 
 Søkemotorer og andre kan fortsatt ha kopier. Dem kan ikke klubben ta tilbake.

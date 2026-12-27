@@ -11401,6 +11401,36 @@
       },
       "removed": "Borttaget.",
       "more": "Visa fler"
+    },
+    "app": {
+      "report": "Matchreferat",
+      "reportTitle": "Match mot {opponent}",
+      "onThisPhone": "På den här telefonen",
+      "draft": "Utkast på den här telefonen",
+      "whenOnline": "Skickas när du har nät",
+      "sending": "Skickas…",
+      "notSent": "Inte skickat, det ligger kvar på telefonen.",
+      "waiting": "Väntar på godkännande",
+      "pictureWaits": "Publicerat. Bilden väntar.",
+      "change": "Ändra",
+      "removeDraft": "Ta bort utkastet",
+      "removeDraftText": "Texten och bilderna försvinner från telefonen.",
+      "everyone": "Alla som var med",
+      "noPhotoConsent": "Har inte sagt ja till att synas på bild",
+      "offlineDecide": "Du kan läsa utan nät. För att publicera eller skicka tillbaka behöver du ha nät.",
+      "hideHint": "Lägg till en ruta och dra den över ansiktet. Knapparna under bilden flyttar rutan och ändrar storleken. Ansiktet tas bort ur bilden för alltid.",
+      "box": {
+        "left": "Flytta ruta {n} åt vänster",
+        "right": "Flytta ruta {n} åt höger",
+        "up": "Flytta ruta {n} uppåt",
+        "down": "Flytta ruta {n} nedåt",
+        "larger": "Gör ruta {n} större",
+        "smaller": "Gör ruta {n} mindre"
+      },
+      "onWebsiteOf": "På webbplatsen: {club}",
+      "guardian": "Vårdnadshavare",
+      "saidYes": "Har sagt ja",
+      "notYet": "Har inte sagt ja"
     }
   },
   "functionSearch": {

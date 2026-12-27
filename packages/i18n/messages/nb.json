@@ -11401,6 +11401,36 @@
       },
       "removed": "Fjernet.",
       "more": "Vis flere"
+    },
+    "app": {
+      "report": "Kampreferat",
+      "reportTitle": "Kamp mot {opponent}",
+      "onThisPhone": "På denne telefonen",
+      "draft": "Utkast på denne telefonen",
+      "whenOnline": "Sendes når du er på nett",
+      "sending": "Sendes…",
+      "notSent": "Ikke sendt, det ligger fortsatt på telefonen.",
+      "waiting": "Venter på godkjenning",
+      "pictureWaits": "Publisert. Bildet venter.",
+      "change": "Endre",
+      "removeDraft": "Slett utkastet",
+      "removeDraftText": "Teksten og bildene forsvinner fra telefonen.",
+      "everyone": "Alle som var med",
+      "noPhotoConsent": "Har ikke sagt ja til å være med på bilde",
+      "offlineDecide": "Du kan lese uten nett. For å publisere eller sende tilbake må du være på nett.",
+      "hideHint": "Legg til en rute og dra den over ansiktet. Knappene under bildet flytter ruten og endrer størrelsen. Ansiktet fjernes fra bildet for alltid.",
+      "box": {
+        "left": "Flytt rute {n} til venstre",
+        "right": "Flytt rute {n} til høyre",
+        "up": "Flytt rute {n} opp",
+        "down": "Flytt rute {n} ned",
+        "larger": "Gjør rute {n} større",
+        "smaller": "Gjør rute {n} mindre"
+      },
+      "onWebsiteOf": "På nettsiden: {club}",
+      "guardian": "Foresatt",
+      "saidYes": "Har sagt ja",
+      "notYet": "Har ikke sagt ja"
     }
   },
   "functionSearch": {

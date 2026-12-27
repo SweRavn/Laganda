@@ -35,6 +35,11 @@ import {
 import { flushMatches, registerMatches } from "../api/match-outbox.ts";
 import { restoreUnsent } from "../api/match-unsent.ts";
 import { registerOutbox, restoreWrites } from "../api/outbox.ts";
+import {
+  clearPostPictures,
+  flushAllPosts,
+  registerPublicPosts,
+} from "../api/public-posts-outbox.ts";
 import { createQueryClient } from "../api/query-client.ts";
 import { fetchDevTokens } from "../auth/dev-login.ts";
 import { refreshWithZitadel, signInWithZitadel, signOutOfZitadel } from "../auth/oidc.ts";
@@ -366,12 +371,14 @@ function QueryLayer({
     registerOutbox(created, api);
     registerMatches(created, api);
     registerMatchNotes(created, api);
+    registerPublicPosts(created, api);
     return created;
   });
   const owner = cache?.personId;
   // Marks taken are sent on leaving the app and with coverage; nothing after signing out (P3.34).
   useEffect(() => startAttendance(client), [client]);
-  // What was recorded in a match is sent as soon as there is coverage (P3.22).
+  // What was recorded in a match, and what was written for the website, is
+  // sent as soon as there is coverage (P3.22, P3.11).
   useEffect(
     () =>
       owner
@@ -379,6 +386,7 @@ function QueryLayer({
             if (!online) return;
             flushMatches(client, owner);
             flushAllNotes(client, owner);
+            flushAllPosts(client, owner);
           })
         : undefined,
     [client, owner],
@@ -394,9 +402,11 @@ function QueryLayer({
     void client.resumePausedMutations();
     restoreWrites(client);
     clearRecordingFiles();
+    clearPostPictures();
     if (!owner) return;
     flushMatches(client, owner);
     flushAllNotes(client, owner);
+    flushAllPosts(client, owner);
   };
   if (!persister) return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   return (

@@ -4,32 +4,14 @@
 // picture, moved by dragging or with the arrow keys. The form sends them as
 // shares of the picture; the worker makes what is under them unreadable in
 // the stored files. Nothing is drawn or kept in the browser.
+import {
+  changeBox,
+  FACE_BOX_STEP as STEP,
+  type FaceBox,
+  NEW_FACE_BOX,
+} from "@laganda/shared/masks";
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 
-export interface FaceBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-const STEP = 0.02;
-const SMALLEST = 0.03;
-const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-
-/** Moved or, with `size`, made larger or smaller; never outside the picture. */
-export function changeBox(box: FaceBox, dx: number, dy: number, size: boolean): FaceBox {
-  return size
-    ? {
-        ...box,
-        width: clamp(box.width + dx, SMALLEST, 1 - box.x),
-        height: clamp(box.height + dy, SMALLEST, 1 - box.y),
-      }
-    : {
-        ...box,
-        x: clamp(box.x + dx, 0, 1 - box.width),
-        y: clamp(box.y + dy, 0, 1 - box.height),
-      };
-}
 const ARROWS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-STEP, 0],
   ArrowRight: [STEP, 0],
@@ -127,7 +109,7 @@ export function HideFaces({
         <button
           type="button"
           disabled={boxes.length >= max}
-          onClick={() => setBoxes((all) => [...all, { x: 0.4, y: 0.3, width: 0.15, height: 0.2 }])}
+          onClick={() => setBoxes((all) => [...all, NEW_FACE_BOX])}
           className={buttonClass}
           data-testid="face-add"
         >

@@ -37,6 +37,8 @@ export const SERVER_FEATURES = [
   "calendar.feeds",
   /** Changing one's own or a ward's name (PATCH /people/{id}/name). */
   "people.name",
+  /** P3.11: posts on the clubs' public pages, and "Här syns du" (`/me/public-appearances`). */
+  "public.posts",
 ] as const;
 
 /** Dotted numeric version, e.g. "1.4.0". */

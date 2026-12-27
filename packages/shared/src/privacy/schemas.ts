@@ -61,6 +61,8 @@ export const ConsentStatusSchema = z
     waitingFor: z.enum(["person", "guardian"]).nullable().optional(),
     /** The caller is a guardian who may add that yes. */
     mayConfirm: z.boolean().optional(),
+    /** A guardian's yes stands beside the person's own (P3.11): the two are shown apart. */
+    guardianConfirmed: z.boolean().optional(),
   })
   .openapi("ConsentStatus");
 export type ConsentStatus = z.infer<typeof ConsentStatusSchema>;

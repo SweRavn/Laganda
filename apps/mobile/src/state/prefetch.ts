@@ -7,7 +7,7 @@
 // activity with that day of it, P2.9), the
 // programme of a concert with its sheet music (P3.23), the
 // training plans of those who lead (P3.13) with the pictures of today's and tomorrow's, the
-// matches a coach documents (P3.22), the attendance sheets of the sessions one
+// matches a coach documents (P3.22) with what the report of one today or tomorrow needs (P3.11), the attendance sheets of the sessions one
 // leads in the next days (P3.34), the events on the schedule, the inbox and its count. Prefetched data is kept
 // fresh for PREFETCH_FRESH_MS, so reopening the app does not fetch it again.
 
@@ -16,12 +16,15 @@ import { useEffect } from "react";
 
 import { teamFormsQuery } from "../api/match-rules.ts";
 import { documentsMatch, matchFormatsQuery, matchQuery } from "../api/matches.ts";
+import { groupPostsQuery } from "../api/public-posts.ts";
 import {
   activityQuery,
   type Attendance,
   attendanceQuery,
   carpoolQuery,
+  entitlementsQuery,
   eventQuery,
+  groupMembersQuery,
   myGroupsQuery,
   myPermissionsQuery,
   programmeQuery,
@@ -186,6 +189,21 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
         if (!documentsMatch(client.getQueryData(permissions.queryKey), match)) return;
         void client.prefetchQuery({ ...matchQuery(api, scope, match.activityId), ...options });
         void client.prefetchQuery({ ...matchFormatsQuery(api, scope, match.clubId), ...options });
+        // The report is written in the hall (P3.11): whether the team shows
+        // them, and its people for "@" and the pictures.
+        const start = entries.find((e) => e.activityId === match.activityId)?.startsAt;
+        const team = match.groups[0]?.id;
+        if (viewing !== "self" || !team || !start || !soon(start, Date.now())) return;
+        const club = entitlementsQuery(api, scope, match.clubId);
+        void client.prefetchQuery({ ...club, ...options }).then(() => {
+          const has = client.getQueryData<{ features: Record<string, boolean> }>(club.queryKey);
+          if (!has?.features.public_pages) return;
+          void client.prefetchInfiniteQuery({
+            ...groupPostsQuery(api, personId, team),
+            ...options,
+          });
+          void client.prefetchQuery({ ...groupMembersQuery(api, scope, team), ...options });
+        });
       });
     }
     // As oneself only: a ward's view takes no attendance.

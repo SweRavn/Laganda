@@ -8,7 +8,13 @@ import { appConfig } from "./config.ts";
 export const webUrl = (path: string) => `${appConfig.apiUrl.replace("://api.", "://")}${path}`;
 
 /** The help pages that screens open; the texts are on the web only (P3.34). */
-export type HelpPage = "answer-activity" | "take-attendance" | "chat" | "plan-activity";
+export type HelpPage =
+  | "answer-activity"
+  | "take-attendance"
+  | "chat"
+  | "plan-activity"
+  | "write-for-website"
+  | "public-website";
 
 /** A page of the help, or its start. */
 export const helpUrl = (locale: Locale, page?: HelpPage) =>

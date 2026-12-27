@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: matchreferat, blogg, nyhet, inlägg, bild, foto, sudda ansikte, publicera, godkänna
 related: public-website, protected-identity
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Du kan berätta om matcher och annat som händer i laget på föreningens öppna webbplats. Alla på internet kan läsa det som är publicerat.
@@ -26,6 +26,17 @@ Det unga skriver läses alltid av en vuxen innan det publiceras. Ingen vuxen kan
 5. Välj ”Publicera” eller ”Skicka för godkännande”. Vilken knapp du ser beror på vad du får göra.
 
 Föreningens egna nyheter skriver du under ”Administration” och ”Nyheter och inlägg”. Ett utskick som redan är skickat kan bli ett inlägg: välj ”Visa också på webbplatsen”.
+
+## Skriv i appen {#app}
+
+1. Öppna matchen och välj ”Matchreferat”. Det finns från att matchen börjar till sju dagar efter den. Ett vanligt inlägg skriver du på lagets sida, under ”Matchreferat och inlägg”.
+2. Skriv några ord. Rubriken är redan ifylld i ett matchreferat, och resultatet kommer med av sig självt om laget visar sina resultat.
+3. Ta ett foto eller välj ett från telefonen, om du vill. Svara på vem som går att känna igen och beskriv bilden.
+4. Välj ”Publicera” eller ”Skicka för godkännande”.
+
+Du behöver inte ha nät. Allt du skriver sparas på telefonen direkt, även om appen stängs. Under inlägget står hur det går: ”Skickas när du har nät”, ”Väntar på godkännande” eller ”Publicerat”.
+
+Får du publicera kan du läsa det som väntar även utan nät. För att publicera eller skicka tillbaka behöver du ha nät.
 
 ## Skriv om personer {#names}
 
@@ -56,6 +67,6 @@ En besökare kan välja ”Anmäl innehåll”. En bild som anmäls döljs genas
 
 Öppna inlägget och välj ”Ta bort inlägget”. Det försvinner genast, med sina bilder.
 
-Under ”Integritet och skydd” i kontomenyn finns ”Här syns du”. Där ser du var du och dina barn syns, och kan ta bort det själv utan att fråga någon.
+Under ”Integritet och skydd” i kontomenyn, och i appens inställningar, finns ”Här syns du”. Där ser du var du och dina barn syns, och kan ta bort det själv utan att fråga någon.
 
 Sökmotorer och andra kan ha kvar kopior. Dem kan föreningen inte ta tillbaka.

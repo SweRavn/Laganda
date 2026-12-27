@@ -115,6 +115,26 @@ export const keptRecordings = (): string[] =>
     .filter((k) => k.startsWith(RECORDING))
     .map((k) => k.slice(RECORDING.length));
 
+// --- Pictures of posts that are not sent yet (P3.11 part C) ----------------------------
+
+const PICTURE = "post-picture:";
+
+/** Keeps a picture encrypted until it is sent; false when no account's cache is open. */
+export function keepPicture(id: string, bytes: ArrayBuffer): boolean {
+  if (!open) return false;
+  open.mmkv.set(PICTURE + id, bytes);
+  return true;
+}
+export const keptPicture = (id: string): ArrayBuffer | null =>
+  open?.mmkv.getBuffer(PICTURE + id) ?? null;
+export const dropPicture = (id: string): void => {
+  open?.mmkv.remove(PICTURE + id);
+};
+export const keptPictures = (): string[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(PICTURE))
+    .map((k) => k.slice(PICTURE.length));
+
 // --- What a match has recorded and not sent (P3.22) --------------------------------------
 
 /**

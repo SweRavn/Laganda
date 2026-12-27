@@ -13,6 +13,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 import { useSession } from "../state/session.tsx";
 import { data } from "./response.ts";
@@ -140,14 +141,14 @@ export function useClub(clubId: string) {
 }
 
 /** The club's access state and plan (billing banners, P1.13). */
-export function useEntitlements(clubId: string) {
+export const entitlementsQuery = (api: ApiClient, scope: Scope, clubId: string) => ({
+  queryKey: ["entitlements", clubId, ...scope] as const,
+  queryFn: async () =>
+    data(await api.GET("/api/v1/clubs/{clubId}/entitlements", { params: { path: { clubId } } })),
+});
+export function useEntitlements(clubId: string, enabled = true) {
   const { api } = useSession();
-  const scope = useScope();
-  return useQuery({
-    queryKey: ["entitlements", clubId, ...scope],
-    queryFn: async () =>
-      data(await api.GET("/api/v1/clubs/{clubId}/entitlements", { params: { path: { clubId } } })),
-  });
+  return useQuery({ ...entitlementsQuery(api, useScope(), clubId), enabled });
 }
 
 export function useClubGroups(clubId: string | null) {
@@ -444,9 +445,9 @@ export function useProgrammeTimeline(clubId: string, programmeId: string, day: s
   });
 }
 
-export function useActivity(activityId: string) {
+export function useActivity(activityId: string, enabled = true) {
   const { api } = useSession();
-  return useQuery(activityQuery(api, useScope(), activityId));
+  return useQuery({ ...activityQuery(api, useScope(), activityId), enabled });
 }
 
 // Responses and attendance (P1.5); writes go through the outbox (outbox.ts).
@@ -710,6 +711,44 @@ interface ConsentChange {
   give: string | null;
 }
 
+/** A guardian's yes beside the child's own (P3.11): both are needed at that age. */
+export function useConfirmConsent() {
+  const { api, personId } = useSession();
+  const queryClient = useQueryClient();
+  const key = ["me", personId, "consents"];
+  return useMutation({
+    mutationFn: async (change: Omit<ConsentChange, "give">) => {
+      await api.POST("/api/v1/people/{personId}/consents/{purpose}/confirm", {
+        params: {
+          path: { personId: change.personId, purpose: change.purpose },
+          query: { clubId: change.clubId },
+        },
+      });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}
+
+/**
+ * Those in the group who have not said yes to pictures: for leaders who may
+ * read the consents, while they choose who is in a picture.
+ */
+export function useWithoutPhotoConsent(groupId: string, enabled: boolean): ReadonlySet<string> {
+  const { api } = useSession();
+  const scope = useScope();
+  const { data: people } = useQuery({
+    queryKey: ["group", groupId, "withoutPhotoConsent", ...scope],
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/groups/{groupId}/consents", {
+          params: { path: { groupId }, query: { purpose: "photo_publication", limit: 200 } },
+        }),
+      ).items.flatMap((i) => (i.consents.some((c) => c.status !== "given") ? [i.person.id] : [])),
+    enabled,
+  });
+  return useMemo(() => new Set(people), [people]);
+}
+
 export function useChangeConsent() {
   const { api, personId } = useSession();
   const queryClient = useQueryClient();
@@ -757,7 +796,7 @@ export function useChangeConsent() {
                                     ? ({
                                         textVersion: change.give,
                                         current: true,
-                                        source: "self",
+                                        source: change.personId === personId ? "self" : "guardian",
                                         givenAt: new Date().toISOString(),
                                         givenBy: null,
                                       } as unknown as Schemas["OpenConsent"])
@@ -775,7 +814,11 @@ export function useChangeConsent() {
     onError: (_error, _change, context) => {
       if (context?.previous) queryClient.setQueryData(key, context.previous);
     },
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: key }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      // A yes taken back takes the name off the team's public squad (P3.11).
+      void queryClient.invalidateQueries({ queryKey: ["me", personId, "publicAppearances"] });
+    },
   });
 }
 
@@ -1574,18 +1617,21 @@ export function useLocations(clubId: string | undefined) {
   });
 }
 
+export const groupMembersQuery = (api: ApiClient, scope: Scope, groupId: string | null) => ({
+  queryKey: ["group", groupId, "members", "all", ...scope] as const,
+  queryFn: async () =>
+    data(
+      await api.GET("/api/v1/groups/{groupId}/members", {
+        params: { path: { groupId: groupId! }, query: { limit: 200 } },
+      }),
+    ).items,
+});
+
 /** A group's members for the call-up list, the guests and the channel's leaders (first 200). */
 export function useGroupMembers(groupId: string | null) {
   const { api, personId } = useSession();
-  const scope = useScope();
   return useQuery({
-    queryKey: ["group", groupId, "members", "all", ...scope],
-    queryFn: async () =>
-      data(
-        await api.GET("/api/v1/groups/{groupId}/members", {
-          params: { path: { groupId: groupId! }, query: { limit: 200 } },
-        }),
-      ).items,
+    ...groupMembersQuery(api, useScope(), groupId),
     enabled: personId !== null && groupId !== null,
   });
 }

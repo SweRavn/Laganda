@@ -11401,6 +11401,36 @@
       },
       "removed": "Removed.",
       "more": "Show more"
+    },
+    "app": {
+      "report": "Match report",
+      "reportTitle": "Match against {opponent}",
+      "onThisPhone": "On this phone",
+      "draft": "Draft on this phone",
+      "whenOnline": "Is sent when you are online",
+      "sending": "Sending…",
+      "notSent": "Not sent, it is still on the phone.",
+      "waiting": "Waiting for approval",
+      "pictureWaits": "Published. The picture is waiting.",
+      "change": "Change",
+      "removeDraft": "Delete the draft",
+      "removeDraftText": "The text and the pictures disappear from the phone.",
+      "everyone": "Everyone who was there",
+      "noPhotoConsent": "Has not said yes to being in a picture",
+      "offlineDecide": "You can read this offline. To publish it or send it back you need to be online.",
+      "hideHint": "Add a box and drag it over the face. The buttons below the picture move the box and change its size. The face is removed from the picture for good.",
+      "box": {
+        "left": "Move box {n} left",
+        "right": "Move box {n} right",
+        "up": "Move box {n} up",
+        "down": "Move box {n} down",
+        "larger": "Make box {n} larger",
+        "smaller": "Make box {n} smaller"
+      },
+      "onWebsiteOf": "On the website: {club}",
+      "guardian": "Guardian",
+      "saidYes": "Has said yes",
+      "notYet": "Has not said yes"
     }
   },
   "functionSearch": {

@@ -530,6 +530,10 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   A child's post waits for an adult. A typed name of a member who may not be
   shown, an email address, a telephone number or a personal identity number
   stops the text; the writer is not told which, or about whom.
+- **On the phone** (part C) a post and its pictures wait in the account's
+  encrypted store; a picture is a file only while it is uploaded, and all of it
+  goes once it is sent and at logout. The app re-draws every picture, so EXIF
+  and location never leave the phone. Deciding about a post is never queued.
 - **A report** needs no login and stores nothing about who sent it. It can hide
   at most five pictures a day in a club, never one a leader has restored; five
   reports an hour for each address.

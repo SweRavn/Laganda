@@ -216,3 +216,31 @@ are in "Download my data"; erasure and merging cover them.
 | Date | 2026-12-25 |
 | Covers | The judgements J1 to J6 |
 | Conditions | None beyond points 2 to 4 in section 7 |
+
+## 12. Part C: writing in the app
+
+**Status: awaits the maintainer's approval.** The hosted service keeps the
+feature off until points 2 to 4 in section 7 are done.
+
+**What is new.** Nothing new is collected or shown: the app writes the same posts
+through the same check as the web (section 11). New is that a text and its
+pictures can lie on the writer's phone until there is coverage, and that the yes
+and "Här syns du" are in the app, also for those between 13 and 15.
+
+**Risks and measures.**
+
+- _A lost phone with a draft on it._ The text, the answers about who is in a
+  picture and the picture itself are in the account's encrypted store, whose key
+  is in the phone's keychain. A picture is a file in the app's own directory only
+  while it is uploaded. All of it goes at logout, and when it has been sent.
+- _What the camera wrote in the picture._ The app draws it anew before keeping
+  it: no place, time or device leaves the phone. The picker's copy is deleted.
+- _A yes that is taken back while the phone has no coverage._ The worker reads the
+  consents when the post arrives, never what the phone knew.
+- _The team's list on the phone._ The writer sees only those they may already
+  see. A score keeper gets no line-up. Who has not said yes to pictures is shown
+  only to leaders who may read the consents.
+- _A child under pressure._ The child's own yes and the guardian's are shown
+  apart, with the text, and each is taken back with one tap.
+
+**Judgement.** The residual risk is that of section 11.

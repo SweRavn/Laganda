@@ -61,15 +61,22 @@ export const updateNotes = (
   );
 
 const filesName = named("match-notes");
-/** A recording as a file, for the player or the upload; the caller deletes it. */
-export function recordingFile(id: string, bytes: ArrayBuffer): File {
+/**
+ * Something kept encrypted as a file, while it is played or sent; the caller
+ * deletes it, and what is left after a crash goes at the next start
+ * (clearRecordingFiles).
+ */
+export function temporaryFile(name: string, bytes: ArrayBuffer): File {
   const directory = new Directory(Paths.cache, filesName);
   directory.create({ intermediates: true, idempotent: true });
-  const file = new File(directory, `${id}.m4a`);
+  const file = new File(directory, name);
   file.create({ overwrite: true });
   file.write(new Uint8Array(bytes));
   return file;
 }
+/** A recording as a file, for the player or the upload; the caller deletes it. */
+export const recordingFile = (id: string, bytes: ArrayBuffer): File =>
+  temporaryFile(`${id}.m4a`, bytes);
 
 /** What was left when the app was closed in the middle: ours, and the recorder's own. */
 export function clearRecordingFiles(): void {

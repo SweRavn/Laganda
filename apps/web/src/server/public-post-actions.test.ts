@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { changeBox } from "@laganda/shared/masks";
 import { describe, expect, it } from "vitest";
 
-import { changeBox } from "../components/hide-faces.tsx";
 import type { ApiCall } from "./form-action.ts";
 import { pictureAnswers, PUBLIC_POST_ACTIONS } from "./public-post-actions.ts";
 

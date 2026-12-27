@@ -306,6 +306,10 @@ function statusOf(s: PurposeStatus, shown: Map<string, PersonSummary>): ConsentS
     mayWithdraw: s.mayWithdraw,
     waitingFor: s.waitingFor,
     mayConfirm: s.mayConfirm,
+    guardianConfirmed:
+      s.open !== null &&
+      s.open.guardianConfirmedAt !== null &&
+      s.open.withdrawnByGuardianPersonId === null,
   };
 }
 

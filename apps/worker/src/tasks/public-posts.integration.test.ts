@@ -588,6 +588,25 @@ describe("pictures", () => {
     }
   });
 
+  it("a yes taken back while the report lay on a phone counts when it arrives", async () => {
+    // Elsa said yes when it was written, and no before the phone had coverage.
+    await admin("UPDATE consents SET revoked_at = now() WHERE person_id = $1", [ids.elsa]);
+    try {
+      const post = await sent({ body: `${mentionToken(ids.elsa)} scored` });
+      const id = await pictureIn(post, { recognisable: "picked", people: [ids.elsa] });
+      await process_(id);
+      expect((await check(post)).post).toBe("published");
+      expect(await visitor(post)).toMatchObject({ people: [null], pictures: [] });
+      expect(await served(id)).toBeNull();
+      expect(await pictureRow(id)).toMatchObject({
+        visibility: "held",
+        held_reason: "consent_missing",
+      });
+    } finally {
+      await admin("UPDATE consents SET revoked_at = NULL WHERE person_id = $1", [ids.elsa]);
+    }
+  });
+
   it("of a writer who may not publish waits for a look, also when added later", async () => {
     const post = await sent({ as: "writer", approvedBy: ids.coach, author: ids.parent });
     await check(post);
