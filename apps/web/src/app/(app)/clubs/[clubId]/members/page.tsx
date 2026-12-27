@@ -19,6 +19,7 @@ import { EmptyState } from "@laganda/ui";
 import { LinkButton, openerClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { createElement } from "react";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { Notice } from "../../../../../components/form-error.tsx";
@@ -87,13 +88,11 @@ export default async function MembersPage({ params, searchParams }: Props) {
     protectedTooltip: t("protected.tooltip"),
     memberNumber: t("members.memberNumber", { number: "{number}" }),
     born: t("members.born", { date: "{date}" }),
-    missingConsents: t("members.missingConsents", { purposes: "{purposes}" }),
+    // By how many are missing: the client list has no plural rules of its own.
+    missingConsents: CONSENT_PURPOSES.map((_, i) => t("members.missingConsents", { count: i + 1 })),
     types: Object.fromEntries(MEMBERSHIP_TYPES.map((v) => [v, t(enumKey("membershipTypes", v))])),
     statuses: Object.fromEntries(
       REGISTER_STATUSES.map((v) => [v, t(enumKey("membershipStatus", v))]),
-    ),
-    consents: Object.fromEntries(
-      CONSENT_PURPOSES.map((v) => [v, t(enumKey("consentPurposes", v))]),
     ),
     fees: {
       paid: t("members.fee.paid"),
@@ -104,21 +103,26 @@ export default async function MembersPage({ params, searchParams }: Props) {
   };
   const count = (list: { value: string; count: number }[] | undefined, value: string) =>
     list?.find((f) => f.value === value)?.count ?? 0;
-  const select = (name: string, label: string, options: { value: string; label: string }[]) => (
+  const select = (
+    name: string,
+    label: string,
+    options: { value: string; label: string }[],
+    any = true,
+  ) => (
     <label className="block space-y-1">
       <span className="text-sm">{label}</span>
-      <select
-        name={name}
-        defaultValue={filter[name as keyof typeof filter] ?? ""}
-        className={inputClass}
-      >
-        <option value="">{t("members.any")}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      {/* Static children, without keys: they would send every value twice (docs/performance.md). */}
+      {createElement(
+        "select",
+        {
+          name,
+          defaultValue: filter[name as keyof typeof filter] ?? (any ? "" : options[0]?.value),
+          className: inputClass,
+        },
+        ...[...(any ? [{ value: "", label: t("members.any") }] : []), ...options].map((o) =>
+          createElement("option", { value: o.value }, o.label),
+        ),
+      )}
     </label>
   );
 
@@ -232,14 +236,13 @@ export default async function MembersPage({ params, searchParams }: Props) {
                   t("members.gender"),
                   GENDERS.map((g) => ({ value: g, label: t(enumKey("genders", g)) })),
                 )}
-                {select(
-                  "missingConsent",
-                  t("members.missingConsent"),
-                  CONSENT_PURPOSES.map((p) => ({
+                {select("missingConsent", t("members.missingConsent"), [
+                  { value: "any", label: t("members.missingAny") },
+                  ...CONSENT_PURPOSES.map((p) => ({
                     value: p,
                     label: t(enumKey("consentPurposes", p)),
                   })),
-                )}
+                ])}
               </>
             ) : null}
             {select(
@@ -249,11 +252,17 @@ export default async function MembersPage({ params, searchParams }: Props) {
                 value: s,
                 label: t(SORT_LABELS[s]),
               })),
+              false,
             )}
-            {select("order", t("members.order"), [
-              { value: "asc", label: t("members.orderAsc") },
-              { value: "desc", label: t("members.orderDesc") },
-            ])}
+            {select(
+              "order",
+              t("members.order"),
+              [
+                { value: "asc", label: t("members.orderAsc") },
+                { value: "desc", label: t("members.orderDesc") },
+              ],
+              false,
+            )}
           </div>
         </details>
         <div className="flex gap-2">
@@ -285,7 +294,8 @@ export default async function MembersPage({ params, searchParams }: Props) {
       ) : (
         <ul className="divide-y divide-border" data-testid="register" aria-label={t("nav.members")}>
           {page.items.map((member) => (
-            <li key={member.person.id}>
+            // The number is the club's own; the ID is in the row as it is.
+            <li key={member.memberNumber}>
               <RegisterEntry member={member} clubId={club.id} texts={texts} />
             </li>
           ))}

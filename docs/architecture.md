@@ -424,9 +424,11 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   same list (`components/my-pages.ts`) is the submenu, which opens beside the
   menu, or unfolds in it below 640 px. Its code is in the menu's lazily
   loaded part.
-- **Administration** (`/clubs/[id]/administration`): the links, who sees them
-  and who may change something there are in `components/administration.ts`
-  ("Ändra" only with a permission to change).
+- **Administration** (`/clubs/[id]/administration`): the links and who sees
+  them are in `components/administration.ts`. A link that is a tab of another
+  link's page (`under`) is named below that one instead of having a row; it
+  has a row for who may not open the other page. A row has a mark only when
+  something there waits to be read.
 - **About** (`/about`, `/about/licences`, open to everyone): the version and
   commit with a link to exactly that source, the licence, the third-party
   licences (`src/licenses.json`, `licenses:generate`), who runs the service,

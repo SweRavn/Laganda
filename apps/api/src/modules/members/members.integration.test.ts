@@ -258,6 +258,60 @@ describe("member register", () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it("lists who misses a consent the club asks for, as many as each row says", async () => {
+    const purposes = async (list: string[]) =>
+      t.query("admin", `UPDATE clubs SET consent_purposes = $2 WHERE id = $1`, [club.id, list]);
+    const missing = (page: Page) =>
+      new Map(page.items.map((i) => [i.person.id, i.missingConsents]));
+    // Photo and video, as from the start: Elsa has said yes to photos.
+    const all = missing(await register(registrar.id));
+    expect(all.get(elsa.id)).toEqual(["video_publication"]);
+    expect(all.get(family.child.id)).toEqual(["photo_publication", "video_publication"]);
+    // Nobody with a protected identity is asked for them.
+    expect(all.get(hidden.id)).toEqual([]);
+    try {
+      await purposes(["photo_publication", "marketing", "contact_publication"]);
+      const everyone = await register(registrar.id);
+      const some = await register(registrar.id, "&missingConsent=any");
+      expect(ids(some)).toEqual(
+        everyone.items.filter((i) => i.missingConsents!.length > 0).map((i) => i.person.id),
+      );
+      expect(some.totalCount).toBe(some.items.length);
+      const now = missing(everyone);
+      expect(now.get(elsa.id)).toEqual(["marketing"]);
+      expect(now.get(hidden.id)).toEqual(["marketing"]);
+      // A function in the club is an adult's.
+      expect(now.get(registrar.id)).toEqual([
+        "photo_publication",
+        "marketing",
+        "contact_publication",
+      ]);
+      // The same as the person's page says.
+      for (const person of [elsa, hidden, registrar, family.child]) {
+        const res = await api(
+          registrar.id,
+          "GET",
+          `/people/${person.id}/consents?clubId=${club.id}`,
+        );
+        expect(res.statusCode, res.body).toBe(200);
+        const page = res.json<{
+          purposes: { purpose: string; applicable: boolean; consent: object | null }[];
+        }>();
+        expect(
+          page.purposes.filter((p) => p.applicable && !p.consent).map((p) => p.purpose),
+        ).toEqual(now.get(person.id));
+      }
+      await purposes(["photo_publication"]);
+      expect(ids(await register(registrar.id, "&missingConsent=any"))).not.toContain(elsa.id);
+      const pages = await register(registrar.id, "&missingConsent=any&sort=member_number");
+      expect(pages.items.length).toBeGreaterThan(1);
+    } finally {
+      await purposes(["photo_publication", "video_publication"]);
+    }
+    const limited = await api(treasurer.id, "GET", `/clubs/${club.id}/members?missingConsent=any`);
+    expect(detail(limited)).toBe("register_filter_not_allowed");
+  });
+
   it("pages with a cursor in every sort order", async () => {
     for (const sort of ["name", "family_name", "member_number", "joined"]) {
       for (const order of ["asc", "desc"]) {

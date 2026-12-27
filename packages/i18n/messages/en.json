@@ -364,7 +364,7 @@
     "limited": "You see the board's list: name, member number, membership type and groups.",
     "memberNumber": "No. {number}",
     "born": "Born {date}",
-    "missingConsents": "No consent for: {purposes}",
+    "missingConsents": "{count, plural, one {# consent} other {# consents}} missing",
     "exports": "Exports",
     "export": "Export this list",
     "membershipTitle": "Membership",
@@ -383,7 +383,8 @@
       "paid": "Paid",
       "open": "Not paid",
       "overdue": "Not paid, overdue"
-    }
+    },
+    "missingAny": "Any consent"
   },
   "time": {
     "viewerZone": "{time} for you ({zone})"
@@ -6774,15 +6775,14 @@
   "administration": {
     "nav": "Administration",
     "title": "Administration",
-    "intro": "The club's administration in one place. You see what you have permission for.",
-    "members": "Members",
+    "intro": "You see what you have permission for.",
+    "members": "Members and roles",
     "register": "Member register",
     "joinRequests": "Applications",
     "invitations": "Invitations",
     "waitlists": "Waiting lists",
     "duplicates": "Duplicates",
     "import": "Import members",
-    "roles": "Roles and permissions",
     "matrix": "Role overview: people and roles",
     "roleList": "Roles",
     "whoCan": "Who can …?",
@@ -6802,10 +6802,6 @@
     "protected": "Protected members",
     "profileViews": "Who has viewed profiles",
     "safeguarding": "Safeguarding",
-    "kindManage": "Change",
-    "kindManageHint": "Pages where you change settings or manage something.",
-    "kindView": "Overview",
-    "kindViewHint": "Pages that only show information.",
     "accounting": "Bookkeeping",
     "payments": "Payments",
     "fees": "Fees",
@@ -7867,7 +7863,7 @@
       "creditKept": "Kept as credit"
     },
     "clubTitle": "Fees",
-    "clubIntro": "The club's membership and training fees: what is invoiced, paid, unpaid and overdue.",
+    "clubIntro": "The club's membership and training fees. Tap an amount to see its invoices.",
     "navLabel": "Fees",
     "tabs": {
       "overview": "Overview",
@@ -7879,13 +7875,13 @@
       "credits": "Credits"
     },
     "summary": {
-      "amount": "Amount",
-      "count": "Count",
       "invoiced": "Invoiced",
       "credited": "Credited",
-      "paidTotal": "Paid",
       "open": "Unpaid",
-      "overdueTotal": "Overdue"
+      "all": "All",
+      "invoices": "{count, plural, one {# invoice} other {# invoices}}",
+      "paid": "Paid",
+      "overdue": "Overdue"
     },
     "status": {
       "open": "Unpaid",
@@ -7941,7 +7937,6 @@
     "creditNoteTitle": "Credit note {number}",
     "invoicesTitle": "Invoices",
     "invoicesEmpty": "There are no invoices.",
-    "onlyOverdue": "Only overdue",
     "kindLabel": "Kind",
     "number": "Number",
     "payer": "Payer",
@@ -8001,10 +7996,10 @@
     "newPlan": "New fee",
     "createPlan": "Create fee",
     "appliesTo": "Applies to",
-    "groups": "Groups (hold Ctrl or Cmd for several)",
+    "groups": "Groups",
     "periodLabel": "Period",
-    "startsOn": "From (own dates)",
-    "endsOn": "To (own dates)",
+    "startsOn": "From",
+    "endsOn": "To",
     "instalments": "Instalments",
     "dueDays": "Days to pay",
     "siblingDiscountLabel": "Sibling discount (%)",
@@ -8114,7 +8109,12 @@
       "invoices": "Invoices",
       "payments": "Payments"
     },
-    "exportSubmit": "Fetch the file"
+    "exportSubmit": "Fetch the file",
+    "moreChoices": "More choices",
+    "ofTotal": "of {amount}",
+    "left": "{amount} left",
+    "wasDue": "was due {date}",
+    "isDue": "due {date}"
   },
   "automations": {
     "title": "Automations",
@@ -10943,7 +10943,9 @@
     },
     "fees": {
       "credits": "When someone pays too much, the money is kept here and taken off the next invoice.",
-      "runs": "The invoices are worked out first. They are sent when you have gone through them."
+      "runs": "The invoices are worked out first. They are sent when you have gone through them.",
+      "overview": "What is overdue, unpaid and paid. Tap an amount to see which invoices it is.",
+      "plans": "What members pay: how much, who it applies to and for which period."
     },
     "duties": {
       "plan": "Here you plan the group’s shifts and how many each player does. You also decide whether they can be bought out, and at what price."
@@ -13039,5 +13041,9 @@
       "failed": "The question could not be sent. Go back and try again.",
       "invalid": "Check the email address and that you have written a question. Go back to change what you wrote."
     }
+  },
+  "checkList": {
+    "search": "Search the list",
+    "none": "Nothing matches."
   }
 }

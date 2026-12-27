@@ -168,6 +168,13 @@ describe("member register plans (10,000 members, 100,000 people)", () => {
     noSeqScan(nodes);
   });
 
+  it("everyone with some consent missing", async () => {
+    const nodes = await c.t.db.withTenant(registrar(), (tx) =>
+      plan(tx, page({ missingConsent: "any" })),
+    );
+    noSeqScan(nodes);
+  });
+
   it("facets", async () => {
     const nodes = await c.t.db.withTenant(registrar(), (tx) =>
       plan(tx, registerFacetsQuery(ids.club)),
@@ -182,11 +189,18 @@ describe("member register plans (10,000 members, 100,000 people)", () => {
   // through register_sort_keys, #47; 90 ms when it sorted the club), search
   // 65 ms, filtered 20 ms, facets 30 ms.
   it("answers a page, a search and the facets within the budget", async () => {
-    const timings: Record<string, number[]> = { page: [], search: [], filtered: [], facets: [] };
+    const timings: Record<string, number[]> = {
+      page: [],
+      search: [],
+      filtered: [],
+      missing: [],
+      facets: [],
+    };
     const queries: Record<string, SQLWrapper> = {
       page: page({}),
       search: page({ q: "els" }),
       filtered: page({ groupId: ids.group, missingConsent: "photo_publication" }),
+      missing: page({ missingConsent: "any" }),
       facets: registerFacetsQuery(ids.club),
     };
     for (let run = 0; run < 22; run++) {

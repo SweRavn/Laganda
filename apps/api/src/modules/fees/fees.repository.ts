@@ -5,7 +5,7 @@
 // keyset, the payer, the invoice, the plan's people); a run writes its
 // invoices and lines in a few statements, not one per member.
 
-import { sql, type Tx } from "@laganda/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import {
   FEE_DUE_NOTICE_DAYS,
   type FeeDiscountKind,
@@ -18,6 +18,7 @@ import {
   type FeeKind,
   type FeePartYear,
   type FeePeriod,
+  type FeeSum,
   type MembershipType,
 } from "@laganda/shared";
 
@@ -889,10 +890,32 @@ export async function setInvoiceVoucher(tx: Tx, id: string, voucherId: string): 
     WHERE club_id = app.current_club_id() AND id = ${id}::uuid`);
 }
 
+/**
+ * The invoices an amount of the summary is made up of: the summary and the
+ * list ask with the same words, so that they agree. "Open" and "overdue" are
+ * in the partial index of unpaid invoices, "credited" in one of its own.
+ */
+function inSum(sum: FeeSum, today: string): SQL {
+  switch (sum) {
+    case "invoiced":
+      return sql`i.kind = 'invoice'`;
+    case "credited":
+      return sql`i.kind = 'invoice' AND i.credited_minor > 0`;
+    case "paid":
+      return sql`i.kind = 'invoice' AND i.paid_minor <> 0`;
+    case "open":
+      return sql`i.status IN ('open', 'partly_paid')`;
+    case "overdue":
+      return sql`i.status IN ('open', 'partly_paid') AND i.due_date < ${today}::date`;
+  }
+}
+
 export interface InvoiceFilter {
+  sum: FeeSum | null;
+  today: string;
   status: FeeInvoiceStatus | null;
   kind: FeeInvoiceKind | null;
-  overdueOn: string | null;
+  overdue: boolean;
   payerPersonId: string | null;
   runId: string | null;
   cursor: string | null;
@@ -909,11 +932,8 @@ export async function clubInvoices(tx: Tx, f: InvoiceFilter): Promise<InvoiceRow
       AND (${f.kind}::text IS NULL OR i.kind = ${f.kind})
       AND (${f.payerPersonId}::uuid IS NULL OR i.payer_person_id = ${f.payerPersonId}::uuid)
       AND (${f.runId}::uuid IS NULL OR i.run_id = ${f.runId}::uuid)
-      ${
-        f.overdueOn
-          ? sql`AND i.status IN ('open', 'partly_paid') AND i.due_date < ${f.overdueOn}::date`
-          : sql``
-      }
+      ${f.sum ? sql`AND ${inSum(f.sum, f.today)}` : sql``}
+      ${f.overdue ? sql`AND ${inSum("overdue", f.today)}` : sql``}
     ORDER BY i.id DESC LIMIT ${f.limit}`);
   return rows.map(toInvoice);
 }
@@ -1166,7 +1186,10 @@ export async function summary(
   open: number;
   overdue: number;
   counts: Record<"open" | "partly_paid" | "paid" | "credited" | "overdue", number>;
+  invoices: Record<FeeSum, number>;
 }> {
+  // What is left to pay has the reminder fee in it, as on each invoice.
+  const left = sql`i.total_minor - i.credited_minor + i.reminder_fee_minor - i.paid_minor`;
   const { rows } = await tx.execute<{
     currency: string | null;
     invoiced: string;
@@ -1179,22 +1202,26 @@ export async function summary(
     n_paid: number;
     n_credited: number;
     n_overdue: number;
+    in_invoiced: number;
+    in_credited: number;
+    in_paid: number;
+    in_open: number;
   }>(sql`
     SELECT max(i.currency) AS currency,
-      coalesce(sum(i.total_minor) FILTER (WHERE i.kind = 'invoice'), 0)::text AS invoiced,
-      coalesce(sum(i.credited_minor) FILTER (WHERE i.kind = 'invoice'), 0)::text AS credited,
-      coalesce(sum(i.paid_minor) FILTER (WHERE i.kind = 'invoice'), 0)::text AS paid,
-      coalesce(sum(i.total_minor - i.credited_minor - i.paid_minor)
-        FILTER (WHERE i.status IN ('open', 'partly_paid')), 0)::text AS open,
-      coalesce(sum(i.total_minor - i.credited_minor - i.paid_minor)
-        FILTER (WHERE i.status IN ('open', 'partly_paid') AND i.due_date < ${today}::date), 0)::text
-        AS overdue,
+      coalesce(sum(i.total_minor) FILTER (WHERE ${inSum("invoiced", today)}), 0)::text AS invoiced,
+      coalesce(sum(i.credited_minor) FILTER (WHERE ${inSum("credited", today)}), 0)::text AS credited,
+      coalesce(sum(i.paid_minor) FILTER (WHERE ${inSum("paid", today)}), 0)::text AS paid,
+      coalesce(sum(${left}) FILTER (WHERE ${inSum("open", today)}), 0)::text AS open,
+      coalesce(sum(${left}) FILTER (WHERE ${inSum("overdue", today)}), 0)::text AS overdue,
       count(*) FILTER (WHERE i.kind = 'invoice' AND i.status = 'open')::int AS n_open,
       count(*) FILTER (WHERE i.status = 'partly_paid')::int AS n_partly,
       count(*) FILTER (WHERE i.status = 'paid')::int AS n_paid,
       count(*) FILTER (WHERE i.kind = 'invoice' AND i.status = 'credited')::int AS n_credited,
-      count(*) FILTER (WHERE i.status IN ('open', 'partly_paid') AND i.due_date < ${today}::date)::int
-        AS n_overdue
+      count(*) FILTER (WHERE ${inSum("overdue", today)})::int AS n_overdue,
+      count(*) FILTER (WHERE ${inSum("invoiced", today)})::int AS in_invoiced,
+      count(*) FILTER (WHERE ${inSum("credited", today)})::int AS in_credited,
+      count(*) FILTER (WHERE ${inSum("paid", today)})::int AS in_paid,
+      count(*) FILTER (WHERE ${inSum("open", today)})::int AS in_open
     FROM public.fee_invoices i
     WHERE i.club_id = app.current_club_id()
       AND (${from}::date IS NULL OR i.issue_date >= ${from}::date)
@@ -1212,6 +1239,13 @@ export async function summary(
       partly_paid: r.n_partly,
       paid: r.n_paid,
       credited: r.n_credited,
+      overdue: r.n_overdue,
+    },
+    invoices: {
+      invoiced: r.in_invoiced,
+      credited: r.in_credited,
+      paid: r.in_paid,
+      open: r.in_open,
       overdue: r.n_overdue,
     },
   };

@@ -850,6 +850,7 @@ export class FeesController {
         credited: s.counts.credited,
         overdue: s.counts.overdue,
       },
+      invoices: s.invoices,
     };
   }
 
