@@ -10,7 +10,7 @@ updated: 2026-12-26
 
 Personvernkontakten tar imot spørsmål om personopplysninger, svarer i tide og gir styret råd. Klubben bestemmer og har ansvaret.
 
-Er ingen valgt, får de klubbansvarlige spørsmålene. Samme person kan ha rollen i flere klubber.
+Er ingen valgt, får klubbadministratorene spørsmålene. Samme person kan ha rollen i flere klubber.
 
 ## Spør om opplysningene dine {#ask}
 
@@ -20,7 +20,7 @@ Er ingen valgt, får de klubbansvarlige spørsmålene. Samme person kan ha rolle
 
 Klubben skal svare innen en måned. Du kan spørre for et barn du er foresatt for. Er du ung og har egen innlogging, ser ikke de foresatte spørsmålet ditt.
 
-Gjelder spørsmålet personvernkontakten? Kryss av for det, så får de klubbansvarlige det i stedet.
+Gjelder spørsmålet personvernkontakten? Kryss av for det, så får klubbadministratorene det i stedet.
 
 ## Svar på et spørsmål {#answer}
 

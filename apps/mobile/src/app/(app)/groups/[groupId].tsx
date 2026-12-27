@@ -18,6 +18,7 @@ import {
   enumKey,
   groupFunctionName,
   groupTexts,
+  ownRoleName,
   profileFieldName,
   profileWord,
 } from "@laganda/i18n";
@@ -31,7 +32,7 @@ import {
 } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useFormatter, useLocale, useTranslations } from "use-intl";
 
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
@@ -86,6 +87,7 @@ export default function GroupScreen() {
 
 function Group({ groupId }: { groupId: string }) {
   const t = useTranslations();
+  const locale = useLocale();
   const theme = useTheme();
   const format = useFormatter();
   const detailLines = useDetailLines();
@@ -318,15 +320,15 @@ function Group({ groupId }: { groupId: string }) {
         person={entry.person}
         href={`/people/${entry.person.id}?clubId=${clubId}`}
       >
-        {entry.functions
-          .filter((fn) => fn !== "member" || !(onlyLeaders || said))
-          .map((fn) => (
+        {entry.functions.map((fn, i) =>
+          fn === "member" && (onlyLeaders || said) ? null : (
             <RoleBadge
-              key={fn}
+              key={i}
               tone={fn === "member" ? "neutral" : "accent"}
-              label={groupFunctionName(t, profile, fn)}
+              label={groupFunctionName(t, profile, fn, ownRoleName(locale, entry.roleNames?.[i]))}
             />
-          ))}
+          ),
+        )}
         {said && !onlyLeaders ? <RoleBadge tone="neutral" label={said} /> : null}
       </PersonName>
       {memberLines(entry).map((line) => (

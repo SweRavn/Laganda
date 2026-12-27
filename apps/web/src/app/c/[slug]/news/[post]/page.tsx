@@ -60,7 +60,7 @@ export default async function PublicPostPage({ params }: Props) {
             {formatDateTime(post.publishedAt, {
               locale,
               timeZone: site.timeZone,
-              dateStyle: "long",
+              dateStyle: "medium",
             })}
           </time>
           {post.author ? ` · ${t("publicSite.by", { name: post.author })}` : ""}

@@ -13,6 +13,7 @@ import {
   EXPENSE_CLAIM_STATUSES,
   type ExpenseClaim,
   isUuid,
+  localDate,
 } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { Choices, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
@@ -74,7 +75,7 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
   const projects = page.accounting?.projects ?? [];
   const timeZone = mine.clubs.find((c) => c.club.id === clubId)?.club.timeZone ?? "UTC";
   const day = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
+  const today = localDate(new Date(), timeZone);
   const monthStart = `${today.slice(0, 8)}01`;
 
   return (

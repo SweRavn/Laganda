@@ -47,7 +47,7 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
     getSafeguardingReport(clubId, reportId),
   ]);
   const when = (iso: string) =>
-    formatDateTime(iso, { locale, timeZone, dateStyle: "short", timeStyle: "short" });
+    formatDateTime(iso, { locale, timeZone, dateStyle: "medium", timeStyle: "short" });
   if (!found.page) {
     return (
       <div className="space-y-4">

@@ -3,8 +3,9 @@
 // no new members with fewer than two (or the grace period's end), and the
 // recommendation of a third (hidden for 90 days on this device).
 import type { AdministratorsOverview } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { DismissibleHint } from "./dismissible-hint.tsx";
 
@@ -35,9 +36,11 @@ export async function AdministratorsBanner({
     );
   }
   if (overview.state === "grace" && overview.graceUntil) {
-    const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
-      new Date(overview.graceUntil),
-    );
+    const date = formatDateTime(overview.graceUntil, {
+      locale,
+      timeZone: await getTimeZone(),
+      dateStyle: "medium",
+    });
     return (
       <div
         className="space-y-1 rounded-md bg-notice p-3 text-notice-fg"

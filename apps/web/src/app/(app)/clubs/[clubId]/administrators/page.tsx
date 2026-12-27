@@ -6,7 +6,7 @@
 // target's recent role changes to review. Read with club.roles.read; acting
 // needs club.roles.manage (or the chair, for confirming with two).
 import { SUSPENSION_REVIEW_DAYS } from "@laganda/shared";
-import { PersonName } from "@laganda/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { foldClass, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -55,7 +55,13 @@ export default async function AdministratorsPage({ params, searchParams }: Props
   const canManage = permissions.includes("club.roles.manage");
   const isChair = permissions.includes("club.managers.claim");
   const roleById = new Map(roles.items.map((r) => [r.id, r]));
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const date = (iso: string) =>
+    formatDateTime(iso, {
+      locale,
+      timeZone: club.timeZone,
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
   const back = `/clubs/${club.id}/administrators`;
   const reviews = canManage
     ? await Promise.all(overview.suspensions.map((s) => getSuspensionReview(club.id, s.id)))
@@ -185,7 +191,7 @@ export default async function AdministratorsPage({ params, searchParams }: Props
                     {s.note ? ` — ${s.note}` : ""}
                   </p>
                   <p className="text-sm text-muted">
-                    {t("administrators.expires", { date: date.format(new Date(s.expiresAt)) })}
+                    {t("administrators.expires", { date: date(s.expiresAt) })}
                     {s.demote ? ` ${t("administrators.willDemote")}` : ""}
                   </p>
                   {s.reason === "compromised" ? (
@@ -199,7 +205,7 @@ export default async function AdministratorsPage({ params, searchParams }: Props
                       <ul className="mt-2 space-y-1 text-sm" data-testid="suspension-review">
                         {review.items.map((r) => (
                           <li key={`${r.occurredAt}:${r.action}:${r.resourceId ?? ""}`}>
-                            {date.format(new Date(r.occurredAt))}: {r.action}
+                            {date(r.occurredAt)}: {r.action}
                           </li>
                         ))}
                       </ul>

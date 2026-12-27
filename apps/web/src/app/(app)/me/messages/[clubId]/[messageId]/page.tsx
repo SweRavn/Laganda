@@ -4,9 +4,9 @@
 // it is about (a ward, for guardians), and the attached documents. Only
 // someone who was sent it can open it (their notice); the link in the
 // notice and email leads here.
-import { PersonName } from "@laganda/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { Markdown } from "../../../../../../components/markdown.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
@@ -25,9 +25,10 @@ export default async function AutomationMessagePage({ params }: Props) {
     getLocale(),
   ]);
   const message = await getAutomationMessage(clubId, messageId, locale);
-  const sent = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(
-    new Date(message.createdAt),
-  );
+  const sent = formatDateTime(message.createdAt, {
+    locale,
+    timeZone: await getTimeZone(),
+  });
   return (
     <article className="max-w-prose space-y-4" data-testid="automation-message">
       <header>

@@ -9,7 +9,7 @@ related: find-functions, protected-identity
 updated: 2026-12-26
 ---
 
-You need to be allowed to write to the support for the club. The club manager is, and anyone who has been given that permission in a role of the club's own. Everyone else asks somebody in the club first.
+You need to be allowed to write to the support for the club. The club administrator is, and anyone who has been given that permission in a role of the club's own. Everyone else asks somebody in the club first.
 
 ## Write {#write}
 

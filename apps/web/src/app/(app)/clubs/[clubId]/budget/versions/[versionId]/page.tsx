@@ -6,7 +6,7 @@
 // the version, records its adoption and makes the papers. An adopted
 // version is only shown.
 import { enumKey } from "@laganda/i18n";
-import { type BudgetUnit, isUuid } from "@laganda/shared";
+import { type BudgetUnit, isUuid, localDate } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
 import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
@@ -84,7 +84,7 @@ export default async function BudgetVersionPage({ params, searchParams }: Props)
     value: `event:${e.id}`,
     label: `${formatDateTime(e.startsAt, { locale, timeZone, dateStyle: "medium" })} ${e.title}`,
   }));
-  const today = formatDateTime(new Date(), { locale: "sv-SE", timeZone, dateStyle: "short" });
+  const today = localDate(new Date(), timeZone);
   const base = `/clubs/${clubId}/budget`;
   const here = `${base}/versions/${version.id}`;
   const club = sheet.units[0]!;

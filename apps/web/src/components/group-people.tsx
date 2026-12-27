@@ -3,7 +3,13 @@
 // appear only as the API presents them (PersonSummary): hidden people are not
 // in the response, protected people the viewer may see carry the
 // crossed-camera icon.
-import { assignmentName, groupFunctionName, profileFieldName, profileWord } from "@laganda/i18n";
+import {
+  assignmentName,
+  groupFunctionName,
+  ownRoleName,
+  profileFieldName,
+  profileWord,
+} from "@laganda/i18n";
 import {
   assignmentField,
   byAssignment,
@@ -63,6 +69,7 @@ export async function GroupPeople({
         }),
   );
   const rosterTexts = {
+    locale,
     protectedTooltip: protectedLabel,
     functions: Object.fromEntries(
       GROUP_FUNCTIONS.map((fn) => [fn, groupFunctionName(t, group.profile, fn)]),
@@ -119,15 +126,19 @@ export async function GroupPeople({
                         href={profile(entry.person.id)}
                         protectedLabel={protectedLabel}
                       />
-                      {entry.functions
-                        .filter((fn) => fn !== "member")
-                        .map((fn) => (
+                      {entry.functions.map((fn, i) =>
+                        fn === "member" ? null : (
                           <RoleBadge
-                            key={fn}
+                            key={i}
                             tone="accent"
-                            label={rosterTexts.functions[fn] ?? rosterTexts.otherFunction}
+                            label={
+                              ownRoleName(locale, entry.roleNames?.[i]) ??
+                              rosterTexts.functions[fn] ??
+                              rosterTexts.otherFunction
+                            }
                           />
-                        ))}
+                        ),
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -171,12 +182,13 @@ export async function GroupPeople({
                       assignment={assignmentName(t, group.profile, entry.fieldValues)}
                     >
                       {manages
-                        ? entry.memberships?.map((m, _, all) => (
+                        ? entry.memberships?.map((m, i, all) => (
                             <ChangeRole
                               key={m.id}
                               group={group}
                               person={entry.person}
                               membership={m}
+                              roleNames={entry.roleNames?.[i]}
                               several={all.length > 1}
                               on="members"
                               open={change}

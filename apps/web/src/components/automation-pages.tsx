@@ -5,9 +5,9 @@
 // around these parts.
 import type { HelpTopicId } from "@laganda/help";
 import type { AppletManifest, AutomationInstallation, AutomationRunPage } from "@laganda/shared";
-import { PersonName } from "@laganda/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { GoLink, LinkButton } from "@laganda/ui/links";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { ParameterFields } from "./automation-fields.tsx";
@@ -41,11 +41,8 @@ export async function AutomationList({
   place: AutomationPlace;
   items: readonly AutomationInstallation[];
 }) {
-  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
-  const when = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
-      new Date(iso),
-    );
+  const [t, locale, timeZone] = await Promise.all([getTranslations(), getLocale(), getTimeZone()]);
+  const when = (iso: string) => formatDateTime(iso, { locale, timeZone });
   return (
     <ul className="divide-y divide-border rounded-lg border border-border">
       {items.map((a) => (

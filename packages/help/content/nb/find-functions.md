@@ -5,7 +5,7 @@ summary: Søk etter en funksjon, og velg hvilken klubb menyen gjelder.
 guides: member 5, leader 5
 screens: /search
 keywords: mer, telefon, mobil, viser som, søk, finne, meny, snarvei, funksjon, bytte klubb, alle klubber, meny borte
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 Det finnes mange sider. Med søkefeltet øverst kommer du rett til den riktige.
@@ -14,6 +14,8 @@ Det finnes mange sider. Med søkefeltet øverst kommer du rett til den riktige.
 
 1. Skriv hva du vil gjøre i søkefeltet øverst, for eksempel inviter eller betale. På telefonen trykker du først på forstørrelsesglasset.
 2. Velg det du vil gjøre i listen.
+
+Bruk dine egne ord, for eksempel trener, forlate klubben eller bytte passord. Blir ingenting funnet, kan du gå til alt du kan gjøre, eller til hjelpen.
 
 Du ser bare det du kan gjøre. Du trenger ikke å skrive hele ordet, og en liten skrivefeil gjør ingenting. Nederst i listen står sider i hjelpen.
 

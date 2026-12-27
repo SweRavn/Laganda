@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
-  type GroupFunction,
   type MeResponse,
   MeResponseSchema,
   type MyClubs,
@@ -31,8 +30,11 @@ import { AccountsService } from "../accounts/index.ts";
 import {
   clubPermissions,
   CurrentAuthorization,
+  type GroupAssignment,
   PersonPresenter,
   type RequestAuthorization,
+  RoleNames,
+  roleNamesOf,
   tenantContext,
 } from "../authorization/index.ts";
 import { ClubLooksService } from "../club-looks/index.ts";
@@ -56,6 +58,7 @@ export class MeController {
   private readonly groups: GroupsService;
   private readonly looks: ClubLooksService;
   private readonly roles: RolesService;
+  private readonly roleNames: RoleNames;
   private readonly testServer: TestServerService;
   private readonly erasure: PendingDeletionLookup;
 
@@ -68,6 +71,7 @@ export class MeController {
     groups: GroupsService,
     looks: ClubLooksService,
     roles: RolesService,
+    roleNames: RoleNames,
     testServer: TestServerService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
   ) {
@@ -79,6 +83,7 @@ export class MeController {
     this.groups = groups;
     this.looks = looks;
     this.roles = roles;
+    this.roleNames = roleNames;
     this.testServer = testServer;
     this.erasure = erasure;
   }
@@ -148,10 +153,14 @@ export class MeController {
   async myClubs(@CurrentAuthorization() authz: RequestAuthorization): Promise<MyClubs> {
     const { relationships } = authz.actor;
     const clubIds = authz.actor.clubIds();
-    const clubs = await this.clubs.findClubsWithLooks(authz.context, clubIds);
+    const [clubs, names] = await Promise.all([
+      this.clubs.findClubsWithLooks(authz.context, clubIds),
+      this.roleNames.ofClubs(relationships.roles.map((r) => r.clubId)),
+    ]);
     return {
       clubs: clubs
         .map((club) => {
+          const roles = relationships.roles.filter((r) => r.clubId === club.id);
           const membership = relationships.memberships.find((m) => m.clubId === club.id);
           return {
             club: {
@@ -168,7 +177,11 @@ export class MeController {
             membership: membership
               ? { status: membership.status, membershipType: membership.membershipType }
               : null,
-            roles: relationships.roles.filter((r) => r.clubId === club.id).map((r) => r.role),
+            roles: roles.map((r) => r.role),
+            ...roleNamesOf(
+              names.get(club.id),
+              roles.map((r) => r.roleId),
+            ),
             permissions: clubPermissions(authz.actor, club.id),
           };
         })
@@ -190,27 +203,31 @@ export class MeController {
     // One tenant transaction per club (a person's clubs are few), in parallel.
     const byClub = new Map<string, Set<string>>();
     for (const g of all) byClub.set(g.clubId, (byClub.get(g.clubId) ?? new Set()).add(g.groupId));
-    const [clubs, ...loaded] = await Promise.all([
+    const [clubs, names, ...loaded] = await Promise.all([
       this.clubs.findClubs(authz.context, [...byClub.keys()]),
+      this.roleNames.ofClubs(byClub.keys()),
       ...[...byClub].map(([clubId, ids]) =>
         this.groups.findGroupsWithSports(tenantContext(authz, clubId), [...ids]),
       ),
     ]);
     const groups = new Map<string, GroupWithSport>(loaded.flat().map((g) => [g.id, g]));
     const clubNames = new Map(clubs.map((c) => [c.id, c.name]));
-    const entries = (rows: readonly { groupId: string; function: GroupFunction }[]) => {
-      const functions = new Map<string, GroupFunction[]>();
-      for (const r of rows)
-        functions.set(r.groupId, [...(functions.get(r.groupId) ?? []), r.function]);
-      return [...functions]
-        .flatMap(([groupId, fns]) => {
+    const entries = (rows: readonly GroupAssignment[]) => {
+      const held = new Map<string, GroupAssignment[]>();
+      for (const r of rows) held.set(r.groupId, [...(held.get(r.groupId) ?? []), r]);
+      return [...held]
+        .flatMap(([groupId, roles]) => {
           const group = groups.get(groupId);
           if (!group || group.archivedAt !== null) return [];
           return [
             {
               group: toGroupResponse(group),
               club: { id: group.clubId, name: clubNames.get(group.clubId) ?? "" },
-              functions: fns,
+              functions: roles.map((r) => r.function),
+              ...roleNamesOf(
+                names.get(group.clubId),
+                roles.map((r) => r.roleId),
+              ),
             },
           ];
         })

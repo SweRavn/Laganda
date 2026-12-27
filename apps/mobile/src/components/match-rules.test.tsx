@@ -57,7 +57,7 @@ it("the match's form is there without anything fetched", () => {
   expect(screen.getByText("4 mot 4 nivå 5")).toBeTruthy();
   expect(screen.getByText("200 cm")).toBeTruthy();
   expect(screen.getByTestId("rules-news")).toBeTruthy();
-  expect(screen.getByTestId("rule-source")).toHaveTextContent(/Kontrollerad 23 december 2026/);
+  expect(screen.getByTestId("rule-source")).toHaveTextContent(/Kontrollerad 23 dec\. 2026/);
   expect(screen.queryByTestId("team-forms")).toBeNull();
 });
 

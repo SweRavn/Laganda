@@ -5,7 +5,7 @@
 // and naming signers; for a named signer the signing (MFA, the hash of the
 // version). Editors, recorders and signers go through the PersonPresenter.
 import { enumKey } from "@laganda/i18n";
-import { DECISION_BODIES, type GoverningVersion, SIGNER_ROLES } from "@laganda/shared";
+import { DECISION_BODIES, type GoverningVersion, localDate, SIGNER_ROLES } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
 import { BackLink, LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -40,7 +40,7 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
     getGoverningDocument(clubId, documentId),
   ]);
   const members = doc.canManage ? await getAdultMembersIfAllowed(clubId) : null;
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
+  const today = localDate(new Date(), timeZone);
   // A calendar day (YYYY-MM-DD), the same everywhere.
   const day = (iso: string) =>
     formatDateTime(`${iso}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "medium" });

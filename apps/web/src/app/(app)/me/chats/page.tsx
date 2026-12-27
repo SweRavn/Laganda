@@ -46,7 +46,7 @@ export default async function MyChatsPage() {
                     ? formatDateTime(chat.lastMessageAt, {
                         locale,
                         timeZone,
-                        dateStyle: "short",
+                        dateStyle: "medium",
                         timeStyle: "short",
                       })
                     : null

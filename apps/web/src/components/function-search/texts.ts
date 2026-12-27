@@ -8,7 +8,10 @@ export interface SearchTexts {
   help: string;
   loading: string;
   failed: string;
+  /** Nothing found, and the two ways on: everything one may do, and the help. */
   none: string;
+  all: string;
+  openHelp: string;
   /** The number of matches: none, one, and more with "#". */
   count: readonly [string, string, string];
 }

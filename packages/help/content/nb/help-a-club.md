@@ -1,7 +1,7 @@
 ---
 id: help-a-club
 title: Slik hjelper du en klubb som står fast
-summary: Godkjenn nye klubber, inviter en ny ansvarlig, gi mer tid, steng eller logg ut noen.
+summary: Godkjenn nye klubber, inviter en ny administrator, gi mer tid, steng eller logg ut noen.
 guides: operator 20
 screens: /ops/clubs, /ops/clubs/[clubId], /ops/creation-requests, /ops/sessions
 keywords: klubb, ansvarlig borte, styre, stengt, mistet telefon
@@ -9,26 +9,26 @@ related: operator-console, roles
 updated: 2026-12-26
 ---
 
-Du trenger «Klubber» for dette. Åpne «Alle klubber» og søk på navnet. Du ser klubbens tilgang og hvor mange medlemmer og ansvarlige den har, men aldri hvem de er.
+Du trenger «Klubber» for dette. Åpne «Alle klubber» og søk på navnet. Du ser klubbens tilgang og hvor mange medlemmer og administratorer den har, men aldri hvem de er.
 
-## Den siste ansvarlige er borte {#manager}
+## Den siste administratoren er borte {#manager}
 
-Er klubbens eneste ansvarlige borte, kan styret få en ny.
+Er klubbens eneste administrator borte, kan styret få en ny.
 
 1. Be styret om en skriftlig anmodning. Kontroller at den kommer fra styret, for eksempel ved å ringe et nummer du finner et annet sted.
-2. Åpne klubben og fyll inn den nye personens adresse under «Inviter en klubbansvarlig».
+2. Åpne klubben og fyll inn den nye personens adresse under «Inviter en klubbadministrator».
 3. Skriv datoen for anmodningen og hvordan den kom. Det leser bare operatørene.
 4. Skriv en forklaring til klubben. Velg «Inviter».
 
 Personen takker ja gjennom e-posten. Kom den ikke fram? Velg «Send på nytt». Ble adressen feil? Inviter på nytt, så slutter den forrige invitasjonen å gjelde.
 
-Er det en ansvarlig igjen, får vedkommende vite det med en gang og har en uke på seg til å si nei. Først deretter går det an å takke ja. På klubbens side ser du om en ansvarlig har vært aktiv siden da. Ta i så fall kontakt med styret igjen.
+Er det en administrator igjen, får vedkommende vite det med en gang og har en uke på seg til å si nei. Først deretter går det an å takke ja. På klubbens side ser du om en administrator har vært aktiv siden da. Ta i så fall kontakt med styret igjen.
 
-> Ruten vises bare når klubben har høyst én ansvarlig. Har den flere, må de løse det selv. Du kan ikke invitere deg selv.
+> Ruten vises bare når klubben har høyst én administrator. Har den flere, må de løse det selv. Du kan ikke invitere deg selv.
 
 ## Mer tid {#grace}
 
-En klubb skal ha minst to ansvarlige. Trenger den mer tid til å finne den andre, kan du velge «Gi mer tid», én gang.
+En klubb skal ha minst to administratorer. Trenger den mer tid til å finne den andre, kan du velge «Gi mer tid», én gang.
 
 ## Steng og åpne {#access}
 

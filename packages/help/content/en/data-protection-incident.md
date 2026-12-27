@@ -11,7 +11,7 @@ updated: 2026-12-26
 Was a list sent to the wrong person, a phone lost, or has somebody got into an account? Do this at once. Do not wait until you know everything.
 
 1. **Stop it:** Ask whoever got the data to delete it. Change passwords and log out lost devices.
-2. **Tell:** Talk to the data protection contact or a club manager the same day.
+2. **Tell:** Talk to the data protection contact or a club administrator the same day.
 3. **Write down:** What happened, when, what data it is and roughly how many people.
 4. **Judge the risk:** Can anybody be harmed? Take extra care with children and protected identity.
 5. **Notify:** If there is a risk for anybody, the club notifies the supervisory authority within 72 hours of finding out.

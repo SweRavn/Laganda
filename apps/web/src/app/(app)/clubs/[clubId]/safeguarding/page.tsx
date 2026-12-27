@@ -42,7 +42,7 @@ export default async function SafeguardingPage({ params, searchParams }: Props) 
     getSafeguardingMutes(clubId),
   ]);
   const when = (iso: string) =>
-    formatDateTime(iso, { locale, timeZone, dateStyle: "short", timeStyle: "short" });
+    formatDateTime(iso, { locale, timeZone, dateStyle: "medium", timeStyle: "short" });
   const back = `/clubs/${club.id}/safeguarding?status=${status}`;
   return (
     <div className="space-y-6">

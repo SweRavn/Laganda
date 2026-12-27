@@ -17,12 +17,12 @@ import {
 } from "../../../../../components/history-filters.tsx";
 import {
   ActorText,
-  formatDateTime,
   HistoryError,
   type HistoryFormat,
   recordHref,
   RefText,
   translator,
+  whenIn,
 } from "../../../../../components/history-list.tsx";
 import { cursorOf } from "../../../../../components/history-view.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -104,9 +104,7 @@ export default async function AuditPage({ params, searchParams }: Props) {
                   data-testid="audit-entry"
                   data-action={item.action}
                 >
-                  <td className="py-2 pr-4 whitespace-nowrap">
-                    {formatDateTime(f, item.createdAt)}
-                  </td>
+                  <td className="py-2 pr-4 whitespace-nowrap">{whenIn(f, item.createdAt)}</td>
                   <td className="py-2 pr-4">
                     <Sentence item={item} f={f} />
                     {item.about ? (

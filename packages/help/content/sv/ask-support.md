@@ -9,7 +9,7 @@ related: find-functions, protected-identity
 updated: 2026-12-26
 ---
 
-Du behöver få skriva till supporten för föreningen. Det får den som är föreningsansvarig, och den som har fått den behörigheten i en egen roll. Alla andra frågar någon i föreningen först.
+Du behöver få skriva till supporten för föreningen. Det får den som är föreningsadministratör, och den som har fått den behörigheten i en egen roll. Alla andra frågar någon i föreningen först.
 
 ## Skriv {#write}
 

@@ -4,7 +4,7 @@
     "validation": "The request contains invalid data",
     "unauthenticated": "You need to log in",
     "forbidden": "You do not have permission to do this",
-    "mfa-required": "This requires two-factor authentication",
+    "mfa-required": "This requires two-step verification",
     "reauthentication-required": "Please log in again to continue",
     "not-found": "Not found",
     "method-not-allowed": "Method not allowed",
@@ -129,7 +129,7 @@
     "dev": {
       "title": "Development login",
       "hint": "Log in as any person without a password. Only available in development.",
-      "mfa": "As if logged in with two-factor authentication",
+      "mfa": "As if logged in with two-step verification",
       "loginAs": "Log in as {name}",
       "empty": "Nobody has a login yet. Create an account with email first.",
       "noClub": "Without a club",
@@ -141,8 +141,8 @@
   "account": {
     "loggedInAs": "Logged in as {name}",
     "mfa": {
-      "on": "You logged in with two-factor authentication.",
-      "off": "You logged in without a second factor."
+      "on": "You logged in with two-step verification.",
+      "off": "You logged in without two-step verification."
     },
     "backgroundChecks": "Background checks",
     "groups": {
@@ -198,7 +198,9 @@
     "current": "This browser",
     "lastSeen": "Last active {time}",
     "revoke": "Log out there",
-    "empty": "No sessions."
+    "empty": "No sessions.",
+    "passwordTitle": "Change password",
+    "password": "Log out and log in again. Write your email address and press “Forgot your password?”. You then get a code by email and choose a new password."
   },
   "home": {
     "title": "Home",
@@ -218,7 +220,7 @@
     "createClub": "Create a club",
     "comingSoon": "Join or create a club in the web app.",
     "requestClub": "Ask to create a club",
-    "creationNotAllowed": "On this server only the administrators create clubs.",
+    "creationNotAllowed": "On this server, only whoever runs it creates clubs.",
     "completeProfile": "Complete your profile first",
     "completeProfileText": "Clubs need your name and birth date before you can join.",
     "haveCode": "I have an invitation code",
@@ -227,12 +229,12 @@
     "haveLink": "Got a link? Just open it.",
     "startTitle": "Welcome! How do you want to start?",
     "startText": "Join a club you know, ask a club to take you in, or start a new club.",
-    "findClubText": "Search for the club and apply. The club's managers are told, and you get a notice when they have decided. Some clubs let everyone join at once, others only by invitation."
+    "findClubText": "Search for the club and apply. The club's administrators are told, and you get a notification when they have decided. Some clubs let everyone join at once, others only by invitation."
   },
   "club": {
     "overview": "Overview",
     "managers": "Club administrators",
-    "noManagers": "No club manager.",
+    "noManagers": "No club administrator.",
     "groups": "Groups",
     "allGroups": "All groups",
     "details": "About the club",
@@ -242,7 +244,7 @@
     "localTime": "Time at the club",
     "logo": "Logo of {club}",
     "welcome": "Welcome to the club!",
-    "created": "The club has been created. You are its first club manager."
+    "created": "The club has been created. You are its first club administrator."
   },
   "groups": {
     "title": "Groups in {club}",
@@ -431,7 +433,7 @@
     "claim_drive_invalid": "One of the drives cannot be included: it is not yours, has not taken place or is not the group's.",
     "claim_distance_missing": "A drive has no distance. Enter the distance driven first.",
     "claim_drive_claimed": "One of the drives is already in a claim.",
-    "claim_own": "You cannot attest your own claim.",
+    "claim_own": "You cannot approve your own claim.",
     "claim_decided": "The claim has been decided already.",
     "export_too_large": "Too many claims for one file. Choose a shorter period.",
     "duty_alone_with_children_forbidden": "A duty where an adult is alone with children is not allowed in the club.",
@@ -482,7 +484,7 @@
     "deputy_board_member": "Deputy board member",
     "auditor": "Auditor",
     "nomination_committee": "Nomination committee",
-    "club_manager": "Club manager",
+    "club_manager": "Club administrator",
     "registrar": "Registrar",
     "safeguarding_officer": "Safeguarding officer",
     "communications": "Communications",
@@ -571,10 +573,10 @@
     "searchTimeZone": "Search time zones (e.g. Stockholm)",
     "billing": {
       "readOnly": "The club is read-only because an invoice is unpaid. Nothing is deleted.",
-      "readOnlyOperator": "The club is read-only. Nothing is deleted. Contact a club manager.",
+      "readOnlyOperator": "The club is read-only. Nothing is deleted. Contact a club administrator.",
       "pastDue": "An invoice is overdue; the club becomes read-only unless it is paid.",
       "payOnWeb": "Billing is handled in the web app.",
-      "contactManager": "Contact a club manager."
+      "contactManager": "Contact a club administrator."
     },
     "more": "More",
     "clear": "Clear",
@@ -609,18 +611,18 @@
     "swipeHint": "Swipe right for {right}, left for {left}",
     "stepUp": {
       "title": "Confirm it is you",
-      "mfa": "This needs you to sign in again with your second factor (a code or a security key).",
-      "recent": "This needs a recent sign-in. Sign in again and we will carry on.",
-      "button": "Confirm by signing in",
-      "noSecondFactor": "Your account has no second factor yet. Add one (a one-time code app or a security key) and try again.",
-      "addSecondFactor": "Add a second factor",
-      "otherAccount": "You signed in with another account. Sign in as yourself to carry on.",
-      "failed": "Signing in failed. Try again."
+      "mfa": "This needs you to log in again with two-step verification (a code or a security key).",
+      "recent": "This needs a recent login. Log in again and we will carry on.",
+      "button": "Confirm by logging in",
+      "noSecondFactor": "Your account has no two-step verification yet. Turn it on (with a one-time code app or a security key) and try again.",
+      "addSecondFactor": "Turn on two-step verification",
+      "otherAccount": "You logged in with another account. Log in as yourself to carry on.",
+      "failed": "Login failed. Try again."
     },
     "admin": {
       "title": "Administration",
       "roles": "Roles and permissions",
-      "managers": "Club managers",
+      "managers": "Club administrators",
       "groupRoles": "Roles in the group",
       "searchMember": "Find a member (name or member number)",
       "noMatches": "No member matches.",
@@ -640,12 +642,12 @@
     },
     "managers": {
       "since": "Since {date}",
-      "appoint": "Appoint another club manager",
+      "appoint": "Appoint another club administrator",
       "handover": "Hand over to a successor",
-      "handoverHint": "The successor becomes club manager when they accept, and you step down then.",
+      "handoverHint": "The successor becomes club administrator when they accept, and you step down then.",
       "remove": "Remove",
       "stepDown": "Step down",
-      "removeConfirm": "Remove {name} as club manager?",
+      "removeConfirm": "Remove {name} as club administrator?",
       "handoverSent": "The proposal is sent. {name} answers in the app or on the web."
     },
     "groupRoles": {
@@ -709,7 +711,7 @@
     "footer": "This email was sent by {product} on behalf of {club}.",
     "invitation": {
       "subject": "Invitation to {club}",
-      "body": "{hasInviter, select, yes {{inviter} invites you} other {You are invited}} to join {club} in {product}.\n\n{waits, select, yes {You can accept from {opens}. The club has a manager, who gets time to say no first. The link is:} other {Accept the invitation:}}\n{url}\n\nThe invitation is valid until {expires}. If you did not expect it, you can ignore this email."
+      "body": "{hasInviter, select, yes {{inviter} invites you} other {You are invited}} to join {club} in {product}.\n\n{waits, select, yes {You can accept from {opens}. The club has an administrator, who gets time to say no first. The link is:} other {Accept the invitation:}}\n{url}\n\nThe invitation is valid until {expires}. If you did not expect it, you can ignore this email."
     },
     "joinRequest": {
       "approvedSubject": "{club}: welcome!",
@@ -718,18 +720,18 @@
       "rejectedBody": "{club} did not approve the request for {person} to join the club.{hasMessage, select, yes {\n\nMessage from the club:\n{message}} other {}}"
     },
     "managers": {
-      "subject": "{club}: club managers changed",
-      "body": "{change, select, appointed {{person} is now a club manager.} removed {{person} is no longer a club manager.} handed_over {{person} has taken over as club manager.} claimed {{person}, the board chair, has taken over the manager role.} other {Support appointed {person} as club manager on the club's request.}}\n\nSee the club's managers:\n{url}"
+      "subject": "{club}: the club's administrators changed",
+      "body": "{change, select, appointed {{person} is now a club administrator.} removed {{person} is no longer a club administrator.} handed_over {{person} has taken over as club administrator.} claimed {{person}, the board chair, has taken over the role of club administrator.} other {Support appointed {person} as club administrator on the club's request.}}\n\nSee the club's administrators:\n{url}"
     },
     "clubCreation": {
       "approvedSubject": "Your club {club} has been created",
-      "approvedBody": "Your request to create {club} was approved. You are its first club manager.\n\nOpen the club:\n{url}",
+      "approvedBody": "Your request to create {club} was approved. You are its first club administrator.\n\nOpen the club:\n{url}",
       "rejectedSubject": "Your request to create {club}",
       "rejectedBody": "Your request to create {club} was not approved.{hasMessage, select, yes {\n\nMessage:\n{message}} other {}}"
     },
     "membersExported": {
       "subject": "{club}: the member register was exported",
-      "body": "{requester} exported the member register of {club} ({columns}).{includeProtected, select, yes {\n\nThe export includes members with protected identity.} other {}}\n\nEvery club manager gets this email for each export. See the exports:\n{url}"
+      "body": "{requester} exported the member register of {club} ({columns}).{includeProtected, select, yes {\n\nThe export includes members with protected identity.} other {}}\n\nEvery club administrator gets this email for each export. See the exports:\n{url}"
     },
     "footerPlain": "This email was sent by {product}.",
     "family": {
@@ -754,7 +756,7 @@
     },
     "membersImportFinished": {
       "subject": "{club}: a member import {status, select, done {is finished} other {failed}}",
-      "body": "{importer} imported members into {club}: {imported} added, {skipped} skipped, {errors} with errors{hasInvitations, select, yes {, {invitations} invitations sent} other {}}.\n\nEvery club manager gets this email for each import. See the report:\n{url}"
+      "body": "{importer} imported members into {club}: {imported} added, {skipped} skipped, {errors} with errors{hasInvitations, select, yes {, {invitations} invitations sent} other {}}.\n\nEvery club administrator gets this email for each import. See the report:\n{url}"
     },
     "eventOffer": {
       "offeredSubject": "{club}: a place at {event} is offered to {person}",
@@ -813,8 +815,8 @@
     "withdraw": "Withdraw",
     "joined": "You are now a member.",
     "requested": "Your request has been sent. The club will decide.",
-    "creationRequested": "Your request to create a club has been sent to the administrators.",
-    "handover": "{from} wants to hand over the manager role of {club} to you.",
+    "creationRequested": "Your request to create a club has been sent to whoever runs the server.",
+    "handover": "{from} wants to hand over the role of club administrator in {club} to you.",
     "accept": "Accept",
     "decline": "Decline",
     "preferredGroups": "Wishes: {groups}",
@@ -837,7 +839,7 @@
   "createClubForm": {
     "title": "Create a club",
     "requestTitle": "Ask to create a club",
-    "requestIntro": "An administrator of this server reviews new clubs before they are created.",
+    "requestIntro": "Whoever runs this server reviews new clubs before they are created.",
     "name": "Club name",
     "shortName": "Short name (optional)",
     "slug": "Web address",
@@ -886,7 +888,7 @@
     "create": "New invitation",
     "kind": "Kind",
     "email": "Email address",
-    "role": "Club role (club managers, needs two-factor login)",
+    "role": "Club role (club administrators, needs two-step verification)",
     "noRole": "No role",
     "maxUses": "How many people may use it (optional)",
     "expiresInDays": "Valid for (days)",
@@ -931,7 +933,7 @@
     "invalid": "This invitation is no longer valid. Ask the club for a new one.",
     "login": "Log in or create an account to accept",
     "accept": "Join {club}",
-    "waits": "You can accept from {date}. The club has a manager, who gets time to say no first.",
+    "waits": "You can accept from {date}. The club has an administrator, who gets time to say no first.",
     "intro": "You have been invited to join {club} in {product}.",
     "completeProfile": "Complete your profile first; you then come back here.",
     "gives": "If you accept",
@@ -939,9 +941,9 @@
     "clubRole": "you get the role {role} in the club"
   },
   "managers": {
-    "title": "Club managers",
+    "title": "Club administrators",
     "since": "since {date}",
-    "appoint": "Make manager",
+    "appoint": "Make club administrator",
     "appointHint": "Choose an active member by their ID (member list comes with the member register).",
     "personId": "Member's person ID",
     "remove": "Remove",
@@ -950,9 +952,9 @@
     "handOverSubmit": "Propose",
     "pendingHandover": "Waiting for {name} to accept (until {date}).",
     "cancel": "Withdraw the proposal",
-    "lastManager": "A club always needs at least one manager.",
-    "manage": "Manage club managers",
-    "handOverTo": "Hand over my manager role to this person"
+    "lastManager": "A club always needs at least one administrator.",
+    "manage": "Manage club administrators",
+    "handOverTo": "Hand over my role as club administrator to this person"
   },
   "joinErrors": {
     "profile_incomplete": "Complete your profile first.",
@@ -963,10 +965,10 @@
     "not_found": "Not found.",
     "invitation_invalid": "This invitation is no longer valid.",
     "invitation_email_mismatch": "This invitation was sent to another email address. Log in with that address.",
-    "invitation_not_yet": "The club has a manager, who gets time to say no first. Try again on the day given in the email.",
-    "role_preset_not_allowed": "Only club managers can invite with a role.",
-    "last_club_manager": "A club always needs at least one manager.",
-    "not_a_member": "Only active members can become managers.",
+    "invitation_not_yet": "The club has an administrator, who gets time to say no first. Try again on the day given in the email.",
+    "role_preset_not_allowed": "Only club administrators can invite with a role.",
+    "last_club_manager": "A club always needs at least one administrator.",
+    "not_a_member": "Only active members can become administrators.",
     "club_slug_taken": "This web address is taken.",
     "creation_request_exists": "You already have a pending request.",
     "club_creation_not_allowed": "You may not create clubs here.",
@@ -977,7 +979,7 @@
     "email_code_expired": "The code no longer works. Ask for a new one.",
     "email_change_unavailable": "Email cannot be changed on this server right now.",
     "handover_invalid": "The hand-over is no longer open.",
-    "club_has_manager": "The club still has a manager.",
+    "club_has_manager": "The club still has an administrator.",
     "mfa_required": "This needs a login with two-step verification.",
     "rate_limited": "Too many attempts. Try again later.",
     "invalid_input": "Please check the form.",
@@ -1070,7 +1072,7 @@
     "group_cycle": "A group cannot be placed under itself or its subgroups.",
     "group_parent_invalid": "The chosen parent group does not exist.",
     "group_archived": "The group is archived.",
-    "devMfaHint": "Development: log in again with the second factor (MFA) box ticked.",
+    "devMfaHint": "Development: log in again with the two-step verification box ticked.",
     "devMfaLink": "To the login",
     "notification_mandatory": "These emails cannot be turned off.",
     "push_not_available": "Push notifications are not available on this server.",
@@ -1099,7 +1101,7 @@
     "already_on_waitlist": "Already on this waiting list.",
     "not_on_waitlist": "Not on this waiting list.",
     "waitlist_entry_closed": "This waiting-list place is no longer open.",
-    "out_of_order_reason_required": "Someone is ahead in the queue: give a reason.",
+    "out_of_order_reason_required": "Someone is ahead on the waiting list: give a reason.",
     "queue_bypass_reason_required": "People are waiting for this group: give a reason for adding a member directly.",
     "priority_reason_required": "A priority needs a reason.",
     "join_request_rejected": "The club did not approve the membership.",
@@ -1185,7 +1187,7 @@
     "storage_limit_group_exceeded": "The group's storage is not enough for the file. Delete files or ask the club to give the group more space.",
     "storage_limit_invalid": "The limits do not add up: the club's limit may not exceed the one that applies to the club, and the groups' limits together may not exceed the club's.",
     "delete_after_past": "The deletion date must be after today.",
-    "notice_attachments_full": "The notice already has as many documents as it can.",
+    "notice_attachments_full": "The call-up already has as many documents as it can.",
     "document_upload_failed": "The file could not be uploaded. Please try again.",
     "announcement_withdrawn": "The announcement is withdrawn and cannot be changed.",
     "announcement_already_sent": "The announcement is already sent: only its title, text, pin and end date can change.",
@@ -1299,7 +1301,7 @@
     "vat_code_unknown": "Unknown VAT code.",
     "vat_settlement_empty": "There is no VAT to settle.",
     "vat_settlement_exists": "The period's VAT is already settled.",
-    "voucher_needs_attestation": "The voucher must be attested before it is posted.",
+    "voucher_needs_attestation": "The voucher must be approved before it is posted.",
     "voucher_not_posted": "The voucher is not posted.",
     "voucher_posted": "The voucher is posted and cannot be changed.",
     "voucher_reversed_already": "The voucher is already reversed.",
@@ -1521,9 +1523,9 @@
     "platform_message_sent": "The message has been sent and cannot be changed.",
     "platform_message_changed": "The text or who gets it has changed. Read it again and then send.",
     "platform_message_not_counted": "We are still counting who gets it. Wait a moment.",
-    "platform_message_nobody": "Nobody gets the message. Choose at least one club that has a manager.",
+    "platform_message_nobody": "Nobody gets the message. Choose at least one club that has an administrator.",
     "platform_message_language_missing": "There is no text in a language that one of the recipients has.",
-    "platform_message_members_only_if_concerned": "Tick that it is about something that concerns the members, or send it to the managers only.",
+    "platform_message_members_only_if_concerned": "Tick that it is about something that concerns the members, or send it to the administrators only.",
     "platform_message_other_operator": "Another operator must approve the message.",
     "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out.",
     "test_user_not_added": "The right could not be given. Either nobody logs in with the address, or the person's birth date is missing or shows that they are under 18, or the person has the right already. For privacy reasons you are not told which.",
@@ -1586,7 +1588,7 @@
   },
   "memberExports": {
     "title": "Exports of the member register",
-    "intro": "Exports are prepared in the background. Only the person who asked for one can download it, for 24 hours. Every club manager is told about each export.",
+    "intro": "Exports are prepared in the background. Only the person who asked for one can download it, for 24 hours. Every club administrator is told about each export.",
     "filterNote": "The export contains the members of the list you came from (its search and filters).",
     "columns": "Columns",
     "includeProtected": "Include members with protected identity (marked “do not share”)",
@@ -1742,7 +1744,7 @@
     },
     "clubDuplicates": {
       "title": "Duplicates",
-      "intro": "Members with the same birth date and last name, or the same personal identity number. Club managers merge them (with a second factor).",
+      "intro": "Members with the same birth date and last name, or the same personal identity number. Club administrators merge them (with two-step verification).",
       "none": "No duplicates found."
     }
   },
@@ -2216,7 +2218,7 @@
     "saved": "Attendance was saved.",
     "stale": "{count, plural, one {# mark was} other {# marks were}} not saved: someone recorded a newer one.",
     "notOpen": "Attendance can be taken from an hour before the start.",
-    "locked": "Attendance is locked. Club managers and registrars can correct it, with a reason.",
+    "locked": "Attendance is locked. Club administrators and registrars can correct it, with a reason.",
     "correctionReason": "Reason for the correction (not about the person)",
     "correct": "Save correction",
     "corrected": "Corrected: {reason}",
@@ -2375,7 +2377,7 @@
     "cancelEvent": "Cancel the event",
     "registrations": "Registrations",
     "export": "Export CSV",
-    "sensitiveRetention": "Answers to sensitive questions are deleted 30 days after the event and are in the export only with two-step login.",
+    "sensitiveRetention": "Answers to sensitive questions are deleted 30 days after the event and are in the export only with two-step verification.",
     "person": "Person",
     "status": "Status",
     "decide": "Move up / remove",
@@ -2457,7 +2459,7 @@
     "archiveHint": "A group that has ended is archived: its history stays, but members no longer see it.",
     "archive": "Archive the group",
     "restoreTitle": "Restore",
-    "restoreHint": "The club's managers can restore an archived group.",
+    "restoreHint": "The club's administrators can restore an archived group.",
     "restore": "Restore the group",
     "deleteTitle": "Delete",
     "deleteHint": "The group was never used (no members, activities or events) and can be deleted.",
@@ -2465,7 +2467,7 @@
     "delete": "Delete the group",
     "waitlistVisiblePublicly": "Show the waiting list in the club search (people outside the club can apply)",
     "waitlistAutoOffer": "Offers go out automatically to the next in line",
-    "admissionModesHint": "Direct: members apply and a leader admits them (or adds them). Waiting list: members queue and are offered a place in turn. Closed: no applications; only leaders add members."
+    "admissionModesHint": "Direct: members apply and a leader admits them (or adds them). Waiting list: members go on the list and are offered a place in turn. Closed: no applications; only leaders add members."
   },
   "timeZones": {
     "other": "Other"
@@ -2597,18 +2599,18 @@
     "club": {
       "managers": {
         "changed": {
-          "title": "The club's managers changed",
+          "title": "The club's administrators changed",
           "body": "{club}"
         }
       },
       "manager": {
         "invited": {
-          "title": "The operators have invited a new manager to {club}",
-          "body": "The operators of {product} sent an invitation to become club manager on {when}. It can be accepted from {date}. The explanation is in the club’s log. Is this wrong? Revoke it under Invitations, and write to the operators. The address is on {product}’s Privacy page."
+          "title": "The operators have invited a new administrator to {club}",
+          "body": "The operators of {product} sent an invitation to become club administrator on {when}. It can be accepted from {date}. The explanation is in the club’s log. Is this wrong? Revoke it under Invitations, and write to the operators. The address is on {product}’s Privacy page."
         },
         "invitation_accepted": {
           "title": "The operators’ invitation to {club} has been accepted",
-          "body": "Someone has accepted the invitation from the operators of {product} and is now a club manager. The invitation was sent on {when}. See who it is under Administrators. Is this wrong? End the role and write to the operators. The address is on {product}’s Privacy page."
+          "body": "Someone has accepted the invitation from the operators of {product} and is now a club administrator. The invitation was sent on {when}. See who it is under Administrators. Is this wrong? End the role and write to the operators. The address is on {product}’s Privacy page."
         }
       },
       "privacy_policy": {
@@ -2738,7 +2740,7 @@
         },
         "created": {
           "title": "On the waiting list for {group}",
-          "body": "The place in the queue for {group} ({club}) is shown under Waiting lists."
+          "body": "The place on the waiting list for {group} ({club}) is shown under Waiting lists."
         },
         "received": {
           "title": "New application to {group}",
@@ -2814,8 +2816,8 @@
     },
     "roles": {
       "manager_split": {
-        "title": "The club manager's role is clearer in {club}",
-        "body": "Club managers run the club and who may do what. The member register's details, memberships, guardians, consents and correcting attendance now belong to the {role} role. Do you do that work? Give yourself the role under Roles and permissions."
+        "title": "The club administrator's role is clearer in {club}",
+        "body": "Club administrators run the club and who may do what. The member register's details, memberships, guardians, consents and correcting attendance now belong to the {role} role. Do you do that work? Give yourself the role under Roles and permissions."
       }
     },
     "role": {
@@ -2921,7 +2923,7 @@
     },
     "expense": {
       "submitted": {
-        "title": "An expense claim waits for attestation",
+        "title": "An expense claim waits for approval",
         "body": "Open the expense claims in {club} to approve or reject it."
       },
       "decided": {
@@ -3149,7 +3151,7 @@
         }
       }
     },
-    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one manager of the club does.",
+    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one administrator of the club does.",
     "attendance": {
       "absent": {
         "title": "Did not come: {title} {when}",
@@ -3573,7 +3575,7 @@
       "includesHistory": "It also includes the history of your data: who changed what, and when.",
       "requestSelf": "Request my data",
       "requestFor": "Request {name}'s data",
-      "requested": "Requested. You will get a notice when the file is ready.",
+      "requested": "Requested. You will get a notification when the file is ready.",
       "none": "No requests yet.",
       "subject": "Whose data",
       "created": "Requested {date}",
@@ -3596,7 +3598,7 @@
       "blockersTitle": "Before you can delete your account",
       "blocker": {
         "roles_must_be_removed": "{club}: step down from your roles first.",
-        "last_club_manager": "{club}: you are the only club manager; hand over to someone first.",
+        "last_club_manager": "{club}: you are the only club administrator; hand over to someone first.",
         "outstanding_invoices": "{club}: {count, plural, one {# invoice is} other {# invoices are}} not settled; contact the club's {role}."
       },
       "manageAssignments": "Step down in {club}",
@@ -3798,7 +3800,7 @@
       "message": "Message",
       "decisionMessage": "The club's answer",
       "decidedAt": "Decided",
-      "queuedAt": "In the queue since",
+      "queuedAt": "On the waiting list since",
       "applicantNote": "Your note",
       "activityTitle": "Activity",
       "activityStartsAt": "Starts",
@@ -3986,8 +3988,8 @@
       "invitation_acceptance": "Accepted invitation",
       "member_export": "Member register export",
       "member_import": "Member import",
-      "club_manager_handover": "Club manager hand-over",
-      "club_manager_reassignment": "New club manager by the operator",
+      "club_manager_handover": "Club administrator hand-over",
+      "club_manager_reassignment": "New club administrator by the operator",
       "guardian_invitation": "Guardian invitation",
       "subscription": "Subscription",
       "calendar_feed": "Calendar subscription",
@@ -4354,7 +4356,7 @@
       "shared_content_hidden": "{actor} hid something that a club shares",
       "shared_content_kept": "{actor} left something that a club shares as it was",
       "shared_content_restored": "{actor} showed something that a club shares again",
-      "club_manager_invited": "{actor} invited a club manager at the board’s request",
+      "club_manager_invited": "{actor} invited a club administrator at the board’s request",
       "invitation_resent": "{actor} sent an invitation again",
       "account_sessions_ended": "{actor} logged a person out everywhere",
       "job_retried": "{actor} ran failed jobs again",
@@ -4389,7 +4391,7 @@
       "privacy_case_opened": "{actor} opened a question about personal data",
       "privacy_case_answered": "{actor} answered a question about personal data",
       "privacy_case_closed": "A question about personal data was closed",
-      "privacy_case_sent_to_managers": "{actor} passed a question about personal data to the club managers",
+      "privacy_case_sent_to_managers": "{actor} passed a question about personal data to the club administrators",
       "privacy_case_officer_chosen": "{actor} appointed a data protection officer",
       "privacy_case_officer_ended": "{actor} ended an appointment as data protection officer"
     },
@@ -4402,7 +4404,7 @@
     "placesUnlimited": "{occupied} players, no limit on places",
     "full": "The group is full.",
     "ownersTitle": "Owners",
-    "ownersEmpty": "No owners: the club managers run the group.",
+    "ownersEmpty": "No owners: the club administrators run the group.",
     "removeOwner": "Remove",
     "addOwnerTitle": "Add an owner",
     "ownerHint": "An owner must be an adult member of the club with a login.",
@@ -4467,7 +4469,7 @@
     "autoOfferOn": "Offers go out automatically to the next in line.",
     "empty": "Nobody is waiting.",
     "emptyClosed": "No places closed in the last 12 months.",
-    "open": "In the queue",
+    "open": "On the waiting list",
     "closed": "Closed (12 months)",
     "filterBirthYear": "Born",
     "filterFitsGender": "Fits the group's category",
@@ -4477,7 +4479,7 @@
     "born": "Born {year}",
     "outsideBirthYears": "Outside the group's birth years",
     "outsideCategory": "Outside the group's category",
-    "waitingSince": "In the queue since {date}",
+    "waitingSince": "On the waiting list since {date}",
     "applicantNote": "Note from the applicant",
     "ownerNote": "Note for the owners (never shown to the applicant)",
     "priority": "Priority",
@@ -4495,7 +4497,7 @@
     "removeReason": "Why",
     "withdrawOffer": "Withdraw the offer",
     "save": "Save",
-    "skipReason": "Reason for skipping those ahead in the queue (club managers see it)",
+    "skipReason": "Reason for skipping those ahead on the waiting list (club administrators see it)",
     "skipHint": "Leave empty when this is the next in line.",
     "overCapacity": "The group is full: do it anyway",
     "statuses": {
@@ -4557,7 +4559,7 @@
     "queueBypassReason": "Reason for adding past the waiting list ({count} waiting)",
     "groupWaiting": "{count, plural, =0 {Nobody is waiting} one {# person waiting} other {# people waiting}}",
     "applyPlace": "Apply for a place",
-    "joinAnother": "Put another child in the queue",
+    "joinAnother": "Put another child on the waiting list",
     "applyAnother": "Apply for a place for another child",
     "applyPlaceButton": "Send the application",
     "directOpen": "Places free: a leader admits the application",
@@ -4650,7 +4652,7 @@
     "setAt": "Turned on {date}",
     "explain": "If you have protected personal data (in Sweden: skyddade personuppgifter, sekretessmarkering or skyddad folkbokföring), or for another good reason, turn on protected identity.",
     "othersDont": "Other members no longer see you anywhere: not in rosters, the register, activities or answers.",
-    "whoSees": "Your family, the club's managers and registrars and your own leaders still see you, with a crossed-out camera: they must not photograph, film, publish or share anything about you.",
+    "whoSees": "Your family, the club's administrators and registrars and your own leaders still see you, with a crossed-out camera: they must not photograph, film, publish or share anything about you.",
     "addressDeleted": "Any address stored about you is deleted and none can be stored.",
     "turnOn": "Turn on protected identity",
     "turnOnConfirm": "Yes, turn it on",
@@ -4705,7 +4707,7 @@
     "removeClubProtection": "Remove club protection",
     "clubTurnedOn": "The member is now protected in the club.",
     "clubTurnedOff": "The club's protection is removed.",
-    "clubHint": "Use this when the family has told the club. A second factor is needed; every club manager is told (without the name).",
+    "clubHint": "Use this when the family has told the club. Two-step verification is needed; every club administrator is told (without the name).",
     "memberViews": "Who has opened this profile",
     "protectedMembers": "Protected members",
     "protectedMembersIntro": "Members with protected identity, from the person or family or set in the club. Brief the leaders: no photos, films, publishing or sharing.",
@@ -4814,7 +4816,7 @@
     "acceptTerms": "I accept the terms of service and the data processing agreement on behalf of the club (version {version}).",
     "readTerms": "Read the terms",
     "startNow": "Start the paid period now instead of when the trial ends",
-    "chooseHint": "Upgrades apply at once and the difference is added to the next invoice. Downgrades, removed add-ons and a change of billing period apply at the end of the period. Choosing needs two-factor authentication.",
+    "chooseHint": "Upgrades apply at once and the difference is added to the next invoice. Downgrades, removed add-ons and a change of billing period apply at the end of the period. Choosing needs two-step verification.",
     "chooseSubmit": "Choose plan",
     "cancel": "Cancel subscription",
     "cancelHint": "The subscription ends at the end of the period; there are no refunds for unused time.",
@@ -4881,8 +4883,8 @@
       "pastDue": "An invoice is overdue. Pay it before {date} or the club becomes read-only.",
       "readOnly": "The club is read-only because an invoice is unpaid. Nothing is deleted and exports still work.",
       "readOnlyPayer": "Paying the open invoices restores it at once.",
-      "readOnlyOther": "Contact a club manager.",
-      "readOnlyOperator": "The club is read-only. Nothing is deleted and exports still work. Contact a club manager."
+      "readOnlyOther": "Contact a club administrator.",
+      "readOnlyOperator": "The club is read-only. Nothing is deleted and exports still work. Contact a club administrator."
     },
     "ops": {
       "title": "Billing",
@@ -4992,14 +4994,14 @@
         "example": "For example, can see who holds the Treasurer role."
       },
       "club_managers_claim": {
-        "name": "Take over as club manager",
-        "description": "Can become club manager when the club has none left.",
-        "example": "For example, can take over when the only club manager has left."
+        "name": "Take over as club administrator",
+        "description": "Can become club administrator when the club has none left.",
+        "example": "For example, can take over when the only club administrator has left."
       },
       "club_history_read": {
         "name": "See the club's change history",
         "description": "Can see every change in the club: who changed what and when.",
-        "example": "For example, can see who moved a practice last week."
+        "example": "For example, can see who moved a training session last week."
       },
       "club_audit_read": {
         "name": "See the audit log",
@@ -5028,7 +5030,7 @@
       },
       "club_people_contact_edit": {
         "name": "Change members' contact details",
-        "description": "Can see and change members' phone numbers and addresses, and see their email address. Requires two-factor login.",
+        "description": "Can see and change members' phone numbers and addresses, and see their email address. Requires two-step verification.",
         "example": "For example, can correct the address of a member who moved."
       },
       "club_people_protected": {
@@ -5169,7 +5171,7 @@
       "group_participate": {
         "name": "Take part in the group's activities",
         "description": "Gets the group's activities in their schedule and is asked whether they will come.",
-        "example": "For example, can answer that they will come to Thursday's practice."
+        "example": "For example, can answer that they will come to Thursday's training."
       },
       "group_lead": {
         "name": "Count as a leader",
@@ -5179,12 +5181,12 @@
       "group_activities_read": {
         "name": "See the group's activities",
         "description": "Can see the group's activities also without being in the group.",
-        "example": "For example, can see every team's practice times."
+        "example": "For example, can see every team's training times."
       },
       "group_activities_manage": {
         "name": "Plan the group's activities",
-        "description": "Can add, change and cancel the group's practices, matches and other activities.",
-        "example": "For example, can add a practice or cancel a match."
+        "description": "Can add, change and cancel the group's training sessions, matches and other activities.",
+        "example": "For example, can add a training session or cancel a match."
       },
       "club_activities_read": {
         "name": "See the club calendar",
@@ -5214,12 +5216,12 @@
       "group_attendance_read": {
         "name": "See the group's attendance",
         "description": "Can see attendance statistics for the group.",
-        "example": "For example, can see how often players came to practice."
+        "example": "For example, can see how often players came to training."
       },
       "activity_history_read": {
         "name": "See activities' history",
         "description": "Can see changes made to activities.",
-        "example": "For example, can see who cancelled a practice."
+        "example": "For example, can see who cancelled a training session."
       },
       "club_events_create": {
         "name": "Create events for the whole club",
@@ -5313,7 +5315,7 @@
       },
       "club_governing_documents_adopt": {
         "name": "Record governing documents as adopted",
-        "description": "Can record that a draft was adopted (date, meeting and when it applies from). The version is locked and the settings the text marks become the club's decision. Needs a login with a second factor.",
+        "description": "Can record that a draft was adopted (date, meeting and when it applies from). The version is locked and the settings the text marks become the club's decision. Needs a login with two-step verification.",
         "example": "For example, can record that the annual meeting adopted the new statutes, so that the retention period they set applies."
       },
       "club_carpools_manage": {
@@ -5322,12 +5324,12 @@
         "example": "Can, for example, delete last season's car pools."
       },
       "group_expenses_attest": {
-        "name": "Attest the group's expenses",
+        "name": "Approve the group's expenses",
         "description": "Can approve or reject expense claims of the group, such as mileage for car pooling. Never their own.",
-        "example": "Can, for example, attest a parent's mileage for the away matches in November."
+        "example": "Can, for example, approve a parent's mileage for the away matches in November."
       },
       "club_expenses_attest": {
-        "name": "Attest the club's expenses",
+        "name": "Approve the club's expenses",
         "description": "Can approve or reject every expense claim of the club and export approved claims to a file for payment. Never their own.",
         "example": "Can, for example, export the month's approved mileage claims to the bookkeeping."
       },
@@ -5383,7 +5385,7 @@
       },
       "group_dietary_read": {
         "name": "See the group's dietary needs",
-        "description": "Can see the dietary choices and allergies of the group's participants, with the counts, and export the list (with a second factor).",
+        "description": "Can see the dietary choices and allergies of the group's participants, with the counts, and export the list (needs two-step verification).",
         "example": "For example, they can tell the hostel how many vegetarians are coming and who has a severe nut allergy."
       },
       "group_jersey_numbers_manage": {
@@ -5418,7 +5420,7 @@
       },
       "club_accounting_close": {
         "name": "Close and adopt fiscal years",
-        "description": "Can lock periods, close the year, record the annual meeting's adoption, ask to reopen an adopted year and move the books to and from other systems with SIE (needs two-factor sign-in).",
+        "description": "Can lock periods, close the year, record the annual meeting's adoption, ask to reopen an adopted year and move the books to and from other systems with SIE (needs two-step verification).",
         "example": "For example, can record that the annual meeting adopted the balance sheet."
       },
       "club_accounting_sign_reopening": {
@@ -5614,7 +5616,7 @@
     "selfAssignedEntry": "{role} since {date}",
     "whoCan": "Who can …?",
     "whoCanButton": "Show who",
-    "managerSplit": "Club managers run the club and who may do what. The register's details, memberships, guardians, consents and correcting attendance belong to the {role} role.",
+    "managerSplit": "Club administrators run the club and who may do what. The register's details, memberships, guardians, consents and correcting attendance belong to the {role} role.",
     "giveMe": "Give me the {role} role",
     "deleted": "The role was deleted.",
     "saved": "The change is saved. It applies from the next page those concerned open.",
@@ -5735,7 +5737,7 @@
     "builtIn": "Built in",
     "inactive": "Not selectable",
     "newType": "New club type",
-    "newTypeHint": "The type starts with the roles every type needs: club manager, chair and the participant role.",
+    "newTypeHint": "The type starts with the roles every type needs: club administrator, chair and the participant role.",
     "key": "Key",
     "keyHint": "Lower-case letters, digits and underscores, e.g. chess_club. Cannot be changed.",
     "descriptionSv": "One sentence (Swedish)",
@@ -6012,7 +6014,7 @@
       "shownTo": "Shown to: {who}",
       "inherit": "Same as the folder above",
       "club": "The whole club",
-      "public": "Everyone (public, also without signing in)",
+      "public": "Everyone (public, also without logging in)",
       "leaders": "The group's leaders",
       "custom": "Chosen groups and roles",
       "guardians": "Guardians see what their children see (if they receive the club's messages).",
@@ -6196,7 +6198,7 @@
     "reference": "Paragraph of the minutes (optional)",
     "supersedes": "Supersedes",
     "adoptButton": "Record as adopted",
-    "adoptHelp": "Needs a login with a second factor. The version is locked and marked settings become the club's decision.",
+    "adoptHelp": "Needs a login with two-step verification. The version is locked and marked settings become the club's decision.",
     "adoptedNotice": "The document is recorded as adopted.",
     "archive": "Archive",
     "delete": "Delete the draft",
@@ -6218,7 +6220,7 @@
     },
     "saveSigners": "Save signers",
     "sign": "Sign",
-    "signHelp": "You sign exactly this version with your second factor. The signature is kept with the checksum.",
+    "signHelp": "You sign exactly this version with two-step verification. The signature is kept with the checksum.",
     "signedAt": "Signed {date}",
     "waiting": "Waiting",
     "signedNotice": "You have signed.",
@@ -6226,7 +6228,7 @@
     "waitingForMe": "Waiting for my signature",
     "noWaiting": "Nothing is waiting for your signature.",
     "hash": "Checksum (SHA-256): {hash}",
-    "signOnWeb": "Sign on the web: it needs a login with a second factor."
+    "signOnWeb": "Sign on the web: it needs a login with two-step verification."
   },
   "meetings": {
     "agenda": "Agenda",
@@ -7153,7 +7155,7 @@
     "people": "Per person",
     "hidden": "{count, plural, one {# person with protected identity is} other {# people with protected identity are}} counted but not shown by name.",
     "export": "Download as CSV",
-    "exportHint": "Needs two-factor sign-in. The download is logged.",
+    "exportHint": "Needs two-step verification. The download is logged.",
     "groupTitle": "Diet and allergies",
     "groupIntro": "The group's participants with dietary choices and allergies. Shown to the leaders only.",
     "eventTitle": "Diet and allergies",
@@ -7301,7 +7303,7 @@
     "signerRoles": {
       "treasurer": "treasurer",
       "chair": "chair",
-      "club_manager": "club manager",
+      "club_manager": "club administrator",
       "auditor": "auditor",
       "board_member": "board member",
       "other": "signer"
@@ -7498,7 +7500,7 @@
     "reopening": {
       "title": "Reopening",
       "requestTitle": "Ask to reopen the year",
-      "requestIntro": "Only after a serious error. {required} people must sign (you are the first); each signs with a recent second factor. Any refusal stops the request; it expires after 30 days.",
+      "requestIntro": "Only after a serious error. {required} people must sign (you are the first); each signs with a recent two-step verification. Any refusal stops the request; it expires after 30 days.",
       "needsAuditor": "One of them must be an auditor.",
       "reason": "Why (shown to the signers)",
       "signers": "Signers",
@@ -7541,7 +7543,7 @@
       "checked": "Checked: {vouchers} vouchers, {accounts} new accounts, {errors} errors. Nothing was imported.",
       "applied": "Imported: {vouchers} vouchers, {accounts} new accounts.",
       "exportTitle": "SIE file",
-      "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs a second factor).",
+      "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs two-step verification).",
       "export": "Download the SIE file"
     },
     "accountKinds": {
@@ -7747,7 +7749,7 @@
     "refundAmount": "Amount",
     "refundReason": "Reason",
     "refundSubmit": "Refund",
-    "refundMfa": "Refunds need you to have signed in with two-step verification.",
+    "refundMfa": "Refunds need you to have logged in with two-step verification.",
     "refunded": "The refund has been recorded.",
     "refundStatus": {
       "pending": "Under way",
@@ -8048,8 +8050,8 @@
     "reminderFeeNone": "The club's country allows no reminder fee.",
     "reminderDays": "Reminders (days after the due date)",
     "reminderDaysHint": "For example 10, 25. Empty: the country's default.",
-    "dueNoticeDays": "Friendly notice before the due date (days)",
-    "dueNoticeHint": "Empty: no notice before the due date.",
+    "dueNoticeDays": "Friendly reminder before the due date (days)",
+    "dueNoticeHint": "Empty: no reminder before the due date.",
     "leaderView": "Leaders see whether their players' fees are paid (without amounts)",
     "groupLink": "Fees",
     "groupTitle": "Paid fees",
@@ -8489,7 +8491,7 @@
     "noWatches": "The club does not watch any sources yet.",
     "forGroup": "Only for {group}",
     "group": {
-      "intro": "Something that happens in the group can send a message to the person it is about, a notice to those in charge of the group, or prepare an announcement. An automation for the group reaches only those who belong to it.",
+      "intro": "Something that happens in the group can send a message to the person it is about, a notification to those in charge of the group, or prepare an announcement. An automation for the group reaches only those who belong to it.",
       "empty": "The group has no automations yet.",
       "add": "Add for the group",
       "nothing": "There is nothing you can add for this group right now.",
@@ -9573,7 +9575,7 @@
       "inherit": "What the group's type, the group above it or the club gives",
       "missing": "Is what you do not here?",
       "missingManager": "Make a profile of your own",
-      "missingOther": "Ask the club's managers to add one.",
+      "missingOther": "Ask the club's administrators to add one.",
       "details": "Details about the group",
       "activityDetails": "More about the activity",
       "notGiven": "Not given",
@@ -9670,7 +9672,7 @@
     "title": "Badges",
     "clubIntro": "The badges that leaders give to their members. Only the member, their guardians and the group's leaders see who has which.",
     "none": "No badges yet.",
-    "noneInClub": "The club has no badges yet. A club manager adds them.",
+    "noneInClub": "The club has no badges yet. A club administrator adds them.",
     "new": "New badge",
     "name": "Name",
     "description": "What it takes",
@@ -10313,7 +10315,7 @@
     },
     "places": {
       "open": "There is room",
-      "queue": "There is a queue"
+      "queue": "There is a waiting list"
     },
     "born": "born {years}",
     "match": "Match",
@@ -10495,7 +10497,7 @@
       "news": "News.",
       "events": "Events that someone chose to show.",
       "groups": "The names and ages of teams and groups.",
-      "open_places": "Which groups have room or a queue, where the group shows it.",
+      "open_places": "Which groups have room or a waiting list, where the group shows it.",
       "documents": "Documents meant for everyone.",
       "contacts": "The contacts you add here."
     },
@@ -10843,7 +10845,7 @@
         "text": "Reports, record checks and protected people."
       },
       "administrator": {
-        "title": "For club managers",
+        "title": "For club administrators",
         "text": "Roles, settings and who may do what."
       },
       "start": {
@@ -11408,7 +11410,9 @@
     "help": "Help",
     "loading": "Loading …",
     "failed": "The search could not be loaded. Press Enter to search on a page of its own.",
-    "none": "Nothing was found. Try another word.",
+    "none": "Nothing was found. Try another word, or go on here:",
+    "noneAsk": "If you still cannot find it, the person who runs your club can help you. You only see what you may do yourself.",
+    "openHelp": "Read the help",
     "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "mine": "For you",
     "chooseGroup": "Choose a group",
@@ -11419,7 +11423,7 @@
     "items": {
       "home": {
         "title": "My schedule and the start page",
-        "words": "home calendar week training matches answer coming call-up"
+        "words": "home calendar week training matches answer coming call-up when next practice absence report sick cannot come attendance"
       },
       "myAccount": {
         "title": "My page: everything about me",
@@ -11443,7 +11447,7 @@
       },
       "myLanguage": {
         "title": "Change language and time zone",
-        "words": "swedish english norwegian settings dark light theme"
+        "words": "swedish english norwegian settings dark light theme mode"
       },
       "myInbox": {
         "title": "Read my notifications",
@@ -11455,7 +11459,7 @@
       },
       "myCalendar": {
         "title": "Subscribe to my calendar",
-        "words": "ical ics google outlook apple phone sync link"
+        "words": "ical ics google outlook apple phone sync link share"
       },
       "myPrivacy": {
         "title": "Privacy: my data and consents",
@@ -11471,15 +11475,19 @@
       },
       "myProtection": {
         "title": "Protected identity and who has seen my profile",
-        "words": "secrecy hidden hide secret"
+        "words": "secrecy hidden hide secret protected personal data"
       },
       "mySessions": {
         "title": "See where I am logged in",
-        "words": "sessions devices log out everywhere security"
+        "words": "sessions devices log out everywhere security sign signed sign-out"
       },
       "mySecondFactor": {
         "title": "Safer login in two steps",
-        "words": "two-factor 2fa mfa code password passkey authenticator"
+        "words": "two-factor 2fa mfa code password passkey authenticator two-step verification second factor one-time login sign in"
+      },
+      "myPassword": {
+        "title": "Change password",
+        "words": "forgot forgotten new choose reset login"
       },
       "myRoles": {
         "title": "My roles and what I may do",
@@ -11542,16 +11550,20 @@
         "words": "police record criminal"
       },
       "myWaitlists": {
-        "title": "My applications and places in the queue",
-        "words": "waiting list"
+        "title": "My applications and places on the waiting list",
+        "words": "waiting list queue"
       },
       "myLeave": {
         "title": "Leave the club",
-        "words": "quit stop end membership resign"
+        "words": "quit stop end membership resign cancel terminate"
       },
       "about": {
         "title": "About {product}",
         "words": "version licence licenses source code manifesto who runs"
+      },
+      "help": {
+        "title": "Read the help",
+        "words": "support question problem how works guide"
       },
       "findClub": {
         "title": "Find a club to join",
@@ -11567,7 +11579,7 @@
       },
       "clubHome": {
         "title": "The club’s home page and contact details",
-        "words": "about contact phone address board"
+        "words": "about contact phone address board management who decides administrator"
       },
       "clubGroups": {
         "title": "See the club’s groups and teams",
@@ -11675,7 +11687,7 @@
       },
       "clubRoleMatrix": {
         "title": "Give someone a role in the club",
-        "words": "permission role matrix board treasurer secretary chair assign rights"
+        "words": "permission role matrix board treasurer secretary chair assign rights coach trainer leader"
       },
       "clubRoles": {
         "title": "Roles and what they may do",
@@ -11687,11 +11699,11 @@
       },
       "administrators": {
         "title": "The club’s administrators",
-        "words": "admin responsible at least two"
+        "words": "admin responsible at least two club manager managers"
       },
       "clubManagers": {
-        "title": "Add or change a club manager",
-        "words": "hand over transfer admin administrator"
+        "title": "Add or change a club administrator",
+        "words": "hand over transfer admin administrator manager"
       },
       "administration": {
         "title": "Administration: everything in one place",
@@ -11875,7 +11887,7 @@
       },
       "clubProtected": {
         "title": "Members with protected identity",
-        "words": "secrecy hidden"
+        "words": "secrecy hidden protected personal data"
       },
       "clubProfileViews": {
         "title": "See who opened members’ profiles",
@@ -11891,11 +11903,11 @@
       },
       "groupHome": {
         "title": "Open a group or a team",
-        "words": "go to page"
+        "words": "go to page coach trainer leader contact write ask"
       },
       "groupActivityNew": {
         "title": "Add a new training or match",
-        "words": "activity create call up competition meeting"
+        "words": "activity create call up competition meeting practice"
       },
       "groupSeriesNew": {
         "title": "Add recurring training",
@@ -11907,7 +11919,7 @@
       },
       "groupMembers": {
         "title": "Add and remove members of a group",
-        "words": "players leaders coach team squad"
+        "words": "players leaders coach team squad trainer"
       },
       "groupGuest": {
         "title": "Add a guest to a group",
@@ -12233,7 +12245,7 @@
         "rolesLink": "See the roles and what they may do",
         "giveRoles": "Give someone a role",
         "contact": "Who answers about personal data",
-        "contactIntro": "Choose a data protection contact if you can: somebody who answers when a member asks about their data. Until you have chosen somebody, the club managers get the questions."
+        "contactIntro": "Choose a data protection contact if you can: somebody who answers when a member asks about their data. Until you have chosen somebody, the club administrators get the questions."
       },
       "tools": {
         "title": "Tools",
@@ -12325,7 +12337,7 @@
       "creation_requests": "{count, plural, one {# new club} other {# new clubs}} to approve",
       "applet_reviews": "{count, plural, one {# automation} other {# automations}} to review",
       "shared_content_reports": "{count, plural, one {# report} other {# reports}} about shared content",
-      "clubs_without_manager": "{count, plural, one {# club} other {# clubs}} without a club manager",
+      "clubs_without_manager": "{count, plural, one {# club} other {# clubs}} without a club administrator",
       "operator_invitations": "{count, plural, one {# club} other {# clubs}} with an unanswered invitation from the operators",
       "jobs_failed": "{count, plural, one {# job has} other {# jobs have}} failed",
       "emails_failed": "{count, plural, one {# message} other {# messages}} did not arrive in the last week",
@@ -12346,7 +12358,7 @@
       "creation_requests": "new clubs",
       "applet_reviews": "automations to review",
       "shared_content_reports": "reports about shared content",
-      "clubs_without_manager": "club managers",
+      "clubs_without_manager": "club administrators",
       "operator_invitations": "the operators’ invitations",
       "jobs_failed": "jobs",
       "emails_failed": "messages",
@@ -12373,13 +12385,13 @@
       "search": "Search by name",
       "state": "Access",
       "allStates": "All",
-      "noManager": "Without a club manager",
+      "noManager": "Without a club administrator",
       "invited": "With an invitation from the operators",
       "show": "Show",
       "empty": "No club matches.",
       "club": "Club",
       "members": "Members",
-      "managers": "Club managers",
+      "managers": "Club administrators",
       "storage": "Files",
       "since": "Created",
       "nightly": "The numbers are counted once a night."
@@ -12394,8 +12406,8 @@
         "grace": "The club has more time."
       },
       "manager": {
-        "title": "Invite a club manager",
-        "intro": "When the last club manager is gone, the board can ask for a new one in writing. Check that the request really comes from the board. The club sees in its log that the invitation was sent. If a manager is still there, they are told at once and have a week to say no.",
+        "title": "Invite a club administrator",
+        "intro": "When the last club administrator is gone, the board can ask for a new one in writing. Check that the request really comes from the board. The club sees in its log that the invitation was sent. If an administrator is still there, they are told at once and have a week to say no.",
         "openOurs": "Invited by an operator on {sent}. Valid until {until}.",
         "openClubs": "Invited by the club on {sent}. Valid until {until}.",
         "opens": "Can be accepted from {date}.",
@@ -12407,7 +12419,7 @@
         "invite": "Invite"
       },
       "grace": {
-        "title": "Time to get two club managers",
+        "title": "Time to get two club administrators",
         "until": "The club has until {date}.",
         "extended": "The club has been given more time, until {date}. That is possible once.",
         "extend": "Give more time"
@@ -12601,7 +12613,7 @@
     },
     "capabilityHelp": {
       "support": "Help a club that has given access itself.",
-      "clubs": "Approve new clubs, suspend and reopen, invite a club manager, log someone out.",
+      "clubs": "Approve new clubs, suspend and reopen, invite a club administrator, log someone out.",
       "billing": "Subscriptions, invoices and payments.",
       "messages": "Write to the clubs. You see how many have read it, never who.",
       "maintenance": "Jobs, backups, the database, automations and plugins.",
@@ -12631,7 +12643,7 @@
         "news": "News"
       },
       "kindHelp": {
-        "security": "Goes to everyone who manages the clubs, also those who have turned notices off. They are asked to confirm, and reminded after 24 hours.",
+        "security": "Goes to everyone who manages the clubs, also those who have turned notifications off. They are asked to confirm, and reminded after 24 hours.",
         "operations": "Planned downtime and the like. Follows each person’s settings.",
         "news": "Follows each person’s settings. Can be turned off completely."
       },
@@ -12644,7 +12656,7 @@
       "form": {
         "kind": "What it is about",
         "audience": "To",
-        "managers": "Club managers",
+        "managers": "Club administrators",
         "members": "All members",
         "membersHelp": "Only for news, and only when it concerns the members themselves. Children’s guardians get it too.",
         "clubs": "Clubs",
@@ -12698,18 +12710,18 @@
       },
       "unconfirmed": {
         "title": "Clubs to call",
-        "intro": "No manager has confirmed. The phone numbers are in the encrypted contact list, which opens only with the operators’ own key.",
+        "intro": "No administrator has confirmed. The phone numbers are in the encrypted contact list, which opens only with the operators’ own key.",
         "none": "Every club has confirmed.",
         "club": "Club",
-        "managers": "Managers",
+        "managers": "Administrators",
         "read": "Have read",
         "reminded": "Reminded",
         "notYet": "Not yet"
       },
       "contacts": {
         "title": "The contact list for when everything is down",
-        "written": "The list of club managers was last written on {when}. It is encrypted and opens only with the operators’ own key, never from here.",
-        "never": "The list of club managers is not written. It needs an encrypted copy of the backups with the operators’ key. Without it there are no phone numbers to call when everything is down."
+        "written": "The list of club administrators was last written on {when}. It is encrypted and opens only with the operators’ own key, never from here.",
+        "never": "The list of club administrators is not written. It needs an encrypted copy of the backups with the operators’ key. Without it there are no phone numbers to call when everything is down."
       },
       "done": {
         "saved": "The draft is saved.",
@@ -12844,7 +12856,7 @@
       "opens": "Settings, groups and roles, and a list of the members with name, member number, status and groups.",
       "never": "Never: anyone with a protected identity, addresses, telephone numbers, email, birth dates, personal identity numbers, pictures, diet and health, chats, documents, attendance or money.",
       "log": "All that is opened shows here and in the club's log.",
-      "needsMfa": "You must have logged in with a second factor to give access. You can send the case now and give access later.",
+      "needsMfa": "You must have logged in with two-step verification to give access. You can send the case now and give access later.",
       "length": "For how long",
       "none": "No access",
       "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -12933,7 +12945,7 @@
     "more": "Show more",
     "earlier": "Show earlier messages",
     "contacts": "Who answers",
-    "nobody": "Nobody is chosen. Until then the club managers get the questions.",
+    "nobody": "Nobody is chosen. Until then the club administrators get the questions.",
     "choose": "Give somebody the role Data protection contact",
     "change": "Change who has the role",
     "officer": "Data protection officer",
@@ -12943,7 +12955,7 @@
     "endOfficer": "End the appointment as officer",
     "conflict": "Is also {tasks}. A data protection officer should not review their own decisions, so somebody else is a better choice. You decide.",
     "conflicts": {
-      "manager": "club manager",
+      "manager": "club administrator",
       "chair": "chair",
       "treasurer": "responsible for the finances"
     },
@@ -12986,8 +12998,8 @@
     "closeAnswered": "The question is answered. If the person writes again, the case opens again.",
     "closeWithdrawn": "Close without an answer only if the question is not needed any more or is not a real question.",
     "close": "Close the case",
-    "toManagersWhat": "Is the question about the data protection contact? Then the club managers should answer. You will not see it afterwards.",
-    "toManagers": "Pass to the club managers",
+    "toManagersWhat": "Is the question about the data protection contact? Then the club administrators should answer. You will not see it afterwards.",
+    "toManagers": "Pass to the club administrators",
     "closedNote": "The case is closed. It is deleted 24 months after it was closed.",
     "ask": {
       "title": "Ask about your data",
@@ -13005,10 +13017,10 @@
       "what": "What do you want?",
       "text": "Tell us more",
       "textHint": "Write what you wonder or what is wrong. Do not write identity numbers or health information.",
-      "aboutContact": "The question is about the club’s data protection contact. The club managers get it instead.",
+      "aboutContact": "The question is about the club’s data protection contact. The club administrators get it instead.",
       "send": "Send the question",
       "waits": "The data protection contact has the question. You get an answer by {date}.",
-      "waitsManagers": "The club managers have the question. You get an answer by {date}.",
+      "waitsManagers": "The club administrators have the question. You get an answer by {date}.",
       "opened": "Opened {date}.",
       "addMore": "Do you want to add something?",
       "reply": "Write again",

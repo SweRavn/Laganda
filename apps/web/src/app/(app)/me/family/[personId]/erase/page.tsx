@@ -35,7 +35,7 @@ export default async function EraseWardPage({ params, searchParams }: Props) {
   const ward = wards.wards.find((w) => w.person.id === personId);
   if (!preview || !ward) notFound();
   const name = personLabel(ward.person);
-  const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "long" });
+  const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   const when = date(new Date(Date.now() + preview.graceDays * 86_400_000).toISOString());
   return (
     <div className="max-w-2xl space-y-6" data-testid="erase-ward">

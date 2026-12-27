@@ -7,7 +7,7 @@
 // email. A new email waits for the code sent to it; until then the old one
 // logs in and the page says the change is waiting. Children's contact
 // details are changed on their profiles (a guardian acting for them).
-import { personLabel, PersonName } from "@laganda/ui";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { foldClass, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -189,10 +189,11 @@ export default async function ProfilePage({ searchParams }: Props) {
               <p>
                 {t("contact.pending", {
                   email: profile.pendingEmail.email,
-                  until: new Intl.DateTimeFormat(locale, {
+                  until: formatDateTime(profile.pendingEmail.expiresAt, {
+                    locale,
                     timeStyle: "short",
                     timeZone: zone,
-                  }).format(new Date(profile.pendingEmail.expiresAt)),
+                  }),
                 })}
               </p>
               <EmailNotSent

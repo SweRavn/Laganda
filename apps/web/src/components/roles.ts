@@ -2,7 +2,7 @@
 // Club-defined roles (P1.15 A2) in the web app: a role's name in the
 // viewer's language (the club's own name, or the catalogue's for a template
 // role) and a permission's texts from the message catalogue.
-import { enumKey, groupFunctionName } from "@laganda/i18n";
+import { enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import {
   type GroupProfile,
   PERMISSION_AREAS,
@@ -23,10 +23,7 @@ export interface NamedRole {
 }
 
 export function roleName(t: Translate, locale: string, role: NamedRole): string {
-  const names = role.names ?? {};
-  // In the viewer's language, else the club's (Swedish or Norwegian; a club's own role is
-  // always named in it, P2.7b), else English.
-  const own = names[locale as "sv" | "en" | "nb"] ?? names.sv ?? names.nb ?? names.en;
+  const own = ownRoleName(locale, role.names);
   if (own) return own;
   if (role.templateKey) {
     return tr(t, enumKey(role.scope === "club" ? "roles" : "functions", role.templateKey));

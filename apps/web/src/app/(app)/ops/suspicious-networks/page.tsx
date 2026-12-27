@@ -2,6 +2,7 @@
 // The operators' suspicious address ranges (S.1 part B, ADR 0018): sign-up
 // and joining requests from them always meet a challenge.
 import { SUSPICIOUS_NETWORK_LIMITS } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -30,7 +31,7 @@ export default async function SuspiciousNetworksPage({ searchParams }: Props) {
   ]);
   const page = await getSuspiciousNetworks(typeof query.cursor === "string" ? query.cursor : null);
   if (!page) forbidden();
-  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone });
+  const day = (iso: string) => formatDateTime(iso, { locale, dateStyle: "medium", timeZone });
   return (
     <div className="space-y-6" data-testid="suspicious-networks">
       <div>
@@ -52,7 +53,7 @@ export default async function SuspiciousNetworksPage({ searchParams }: Props) {
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{n.network}</p>
                 <p className="text-sm text-muted">
-                  {t("suspiciousNetworks.until", { date: day.format(new Date(n.expiresAt)) })}
+                  {t("suspiciousNetworks.until", { date: day(n.expiresAt) })}
                   {n.note ? ` · ${n.note}` : ""}
                 </p>
               </div>

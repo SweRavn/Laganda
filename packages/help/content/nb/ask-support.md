@@ -9,7 +9,7 @@ related: find-functions, protected-identity
 updated: 2026-12-26
 ---
 
-Du må ha lov til å skrive til support for klubben. Det har den som er klubbansvarlig, og den som har fått den tillatelsen i en egen rolle. Alle andre spør noen i klubben først.
+Du må ha lov til å skrive til support for klubben. Det har den som er klubbadministrator, og den som har fått den tillatelsen i en egen rolle. Alle andre spør noen i klubben først.
 
 ## Skriv {#write}
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A group's badges (P3.23 part C, ADR 0073): its leaders give one to several
 // at once, by patrol where the group is divided, and see who has which.
-import { personLabel, PersonName } from "@laganda/ui";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { LinkButton, quietButtonClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -34,7 +34,8 @@ export default async function GroupBadgesPage({ params, searchParams }: Props) {
   ]);
   if (!view) notFound();
   const protectedLabel = t("protected.tooltip");
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const date = (iso: string) =>
+    formatDateTime(iso, { locale, dateStyle: "medium", timeZone: "UTC" });
   const inPart = new Map(
     (division?.parts ?? []).flatMap((p) => p.members.map((m) => [m.person.id, p.id] as const)),
   );
@@ -135,9 +136,7 @@ export default async function GroupBadgesPage({ params, searchParams }: Props) {
                   <TextLink href={`/people/${person.id}?clubId=${group.clubId}`}>
                     <PersonName avatar="xs" person={person} protectedLabel={protectedLabel} />
                   </TextLink>
-                  <span className="text-sm text-muted">
-                    {date.format(new Date(`${award.awardedOn}T00:00:00Z`))}
-                  </span>
+                  <span className="text-sm text-muted">{date(`${award.awardedOn}T00:00:00Z`)}</span>
                   <ActionForm action="badge-take-back" className="ml-auto">
                     <input type="hidden" name="groupId" value={group.id} />
                     <input type="hidden" name="awardId" value={award.id} />

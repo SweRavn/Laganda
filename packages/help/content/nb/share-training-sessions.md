@@ -23,7 +23,7 @@ Endrer den andre klubben teksten sin, påvirkes ikke planen din. Du får vite at
 
 ## Del noe {#share}
 
-Den som har tillatelsen «Dele treningsbanken med andre klubber», kan dele. Fra starten har hovedtrenere og klubbansvarlige den.
+Den som har tillatelsen «Dele treningsbanken med andre klubber», kan dele. Fra starten har hovedtrenere og klubbadministratorer den.
 
 1. Åpne øvelsen eller økten og velg «Del med andre».
 2. Velg hvem som skal se den: klubber på {product} eller alle på internett.

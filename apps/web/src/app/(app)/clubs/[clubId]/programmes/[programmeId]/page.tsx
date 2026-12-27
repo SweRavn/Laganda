@@ -6,6 +6,7 @@
 // marked, and copy it, save it as a template or remove it while untouched.
 import { enumKey } from "@laganda/i18n";
 import type { ProgrammeTimeline } from "@laganda/shared";
+import { formatDateTime, formatDay } from "@laganda/ui";
 import { BackLink, Choices, LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -40,15 +41,8 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
   const day = asked && programme.days.includes(asked) ? asked : programme.days[0]!;
   const timeline = await getProgrammeTimeline(club.id, programme.id, day);
   const tz = programme.timeZone;
-  const time = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: tz }).format(new Date(iso));
-  const dayName = (d: string) =>
-    new Intl.DateTimeFormat(locale, {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    }).format(new Date(`${d}T12:00:00Z`));
+  const time = (iso: string) => formatDateTime(iso, { locale, timeZone: tz, timeStyle: "short" });
+  const dayName = (d: string) => formatDay(`${d}T12:00:00Z`, { locale, timeZone: "UTC" });
   const here = `/clubs/${club.id}/programmes/${programme.id}?day=${day}`;
   const columns = programme.places.filter(
     (p) =>

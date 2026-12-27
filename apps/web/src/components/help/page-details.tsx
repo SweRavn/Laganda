@@ -84,7 +84,7 @@ export async function HelpPageDetails({ page, children }: { page: HelpPage; chil
           date: formatDateTime(`${page.updated}T00:00:00Z`, {
             locale: page.locale,
             timeZone: "UTC",
-            dateStyle: "long",
+            dateStyle: "medium",
           }),
         })}
       </p>

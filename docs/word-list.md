@@ -14,6 +14,53 @@ in a message, a help page or an automation that comes with the product.
 | The chat a group always has | gruppens chatt | gruppens chat | the group's chat | sv: standardkanal |
 | All one's own chats | Mina chattar | Mine chatter | My chats | sv: Mina kanaler |
 | What one writes to a group's leaders | Skriv till ledarna | Skriv til lederne | Write to the leaders | |
+| The code or key asked for besides the password | tvåstegsverifiering | totrinnsbekreftelse | two-step verification | sv: tvåfaktorsinloggning, tvåstegsinloggning, andra faktor, MFA; nb: tofaktorautentisering, totrinnsinnlogging, andre faktor, ekstra faktor; en: two-factor, second factor, two-step login |
+| Whoever runs the club, and the built-in role's own name | föreningsadministratör | klubbadministrator | club administrator | sv: föreningsansvarig; nb: klubbansvarlig; en: club manager |
+| Whoever runs the server | den som driver servern, driften | den som drifter serveren, driften | whoever runs the server, the operators | "the administrators" |
+| Whoever keeps the member register | medlemsansvarig | medlemsansvarlig | registrar | sv: registeransvarig; nb: registeransvarlig |
+| A message from the product, in the app or on the phone | notis | varsel (pushvarsel) | notification | sv: avisering; nb: push-varsel; en: notice |
+| What is written on the noticeboard | anslag | kunngjøring | announcement | nb: oppslag (the board is still "Oppslagstavlen") |
+| Waiting for a place | kö | venteliste | waiting list | sv: väntelista; nb: kø; en: queue |
+| Saying yes to an expense or a trip | godkänna | godkjenne | approve | sv: attestera; nb: attestere; en: attest |
+| A person whose details are secret | skyddad identitet | beskyttet identitet | protected identity | sv: skyddade personuppgifter; nb: beskyttede or skjermede personopplysninger |
+| What a team does between matches | träning | trening | training | en: practice |
+| Asking people to come to an activity | kallelse | innkalling | call-up | |
+| Getting into the product | logga in | logge inn | log in | en: sign in |
+| What the club pays for the product | abonnemang | abonnement | subscription | sv, nb: plan |
+
+## Roles
+A club names its own roles. Wherever a role somebody holds is shown, the
+club's name for it is used (`clubRoleName` and `ownRoleName` in
+`packages/i18n/src/profiles.ts`; `roleNames` in the API's answers), and the
+built-in name only when the club has none. Texts that explain a role in general
+keep the general name. Permissions decide what somebody may do, never a name.
+
+## Not the same thing
+These look alike but differ, and keep a word each:
+
+- **avgift / faktura** (fee, invoice): what is owed, and the document that
+  asks for it.
+- **grupp / lag** (group, team): a team is one kind of group. General texts say
+  group.
+- **medlem / person** (member, person): a guardian or a leader need not be a
+  member.
+- **förälder / vårdnadshavare** (parent, guardian): "vårdnadshavare" where the
+  law decides who it is, "förälder" in everyday texts.
+- **aktivitet / evenemang** (activity, event): what a group does, and what one
+  signs up for.
+- **inbjudan / kallelse** (invitation, call-up): into the club, and to an
+  activity or a meeting.
+- **anslag / notis**: what somebody wrote for many to read, and the product
+  saying that something happened.
+- **mejl / e-post(adress)**: the message, and the address it goes to.
+
+## Dates and times
+One style each, in the web and the app, in the reader's language:
+`dateStyle: "medium"` ("27 dec. 2026"), `"full"` where the weekday matters, and
+`timeStyle: "short"`. `packages/ui/src/date-time.tsx` and
+`apps/mobile/src/components/date-time.tsx` write them; the time zone is
+named only when its clock differs from the reader's. `date-style.test.ts` in
+both apps stops other styles.
 
 ## Swedish grammar
 "Klubben" was a common-gender word and so is "förening": *en förening,
@@ -33,5 +80,5 @@ gets an *s*: *föreningsadministratör, föreningssida, föreningskläder*.
 
 ## Adding a word
 Add a row here and, when a word must not be used, a line in `NOT_USED` in the
-test. An exception goes in `ALLOWED` there, with its reason. More words are
-gathered in part E of [P3.33](prompts/P3.33-easier-web.md).
+test. An exception goes in `ALLOWED` there, with its reason. Add the old word to
+the search words too (`function-catalogue.test.ts` in the web tests some).

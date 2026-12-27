@@ -21,7 +21,7 @@ When a club has been created you go through eight short steps. Everything is sav
 
 The guide remembers what is done. It is shared, so someone else can go on where you stopped. On the club's page, press “Continue”. After “Do not show the guide again” it is still there under “Administration”.
 
-> Saving the club's settings requires that you log in with a second factor, for example a code on your phone.
+> Saving the club's settings requires that you log in with two-step verification, for example a code on your phone.
 
 ## What is fixed {#fixed}
 

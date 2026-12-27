@@ -11,7 +11,7 @@ updated: 2026-12-26
 Er en liste sendt til feil person, en telefon mistet, eller har noen kommet seg inn på en konto? Gjør dette med en gang. Ikke vent til dere vet alt.
 
 1. **Stopp det:** Be den som fikk opplysningene, om å slette dem. Bytt passord og logg ut mistede enheter.
-2. **Si fra:** Snakk med personvernkontakten eller en klubbansvarlig samme dag.
+2. **Si fra:** Snakk med personvernkontakten eller en klubbadministrator samme dag.
 3. **Skriv ned:** Hva som skjedde, når, hvilke opplysninger det gjelder, og omtrent hvor mange personer.
 4. **Vurder risikoen:** Kan noen komme til skade? Vær ekstra forsiktig med barn og beskyttet identitet.
 5. **Meld fra:** Er det en risiko for noen, skal klubben melde det til tilsynsmyndigheten innen 72 timer etter at dere fikk vite det.

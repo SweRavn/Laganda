@@ -3,6 +3,7 @@
 // day with a column per space or a week, and asking for a time. Everyone in
 // the club sees which group has a time, and otherwise only that it is let.
 import { addDays, isoWeekday, isUuid, localDate } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { Choices, LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -96,7 +97,8 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
     until: isDate(param("until")) ? param("until") : "",
   };
   const step = view === "week" ? 7 : 1;
-  const heading = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" });
+  const heading = (iso: string) =>
+    formatDateTime(iso, { locale, dateStyle: "full", timeZone: "UTC" });
 
   return (
     <div className="space-y-6" data-testid="facilities">
@@ -141,8 +143,8 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
       <section aria-labelledby="calendar-title" className="space-y-3">
         <h2 id="calendar-title" className="text-lg font-semibold first-letter:uppercase">
           {view === "day"
-            ? heading.format(new Date(`${date}T00:00:00Z`))
-            : new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).formatRange(
+            ? heading(`${date}T00:00:00Z`)
+            : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(
                 new Date(`${from}T00:00:00Z`),
                 new Date(`${to}T00:00:00Z`),
               )}

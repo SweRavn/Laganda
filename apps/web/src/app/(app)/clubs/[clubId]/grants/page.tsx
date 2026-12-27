@@ -6,6 +6,7 @@
 // report's files. People only through the PersonPresenter (PersonName).
 import { enumKey } from "@laganda/i18n";
 import type { GrantPeriod, GrantReport, GrantSchemeList } from "@laganda/shared";
+import { localDate } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { foldClass, GoLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
@@ -40,8 +41,7 @@ export async function generateMetadata() {
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
 /** Today in the club's time zone (YYYY-MM-DD). */
-const today = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" }).format(new Date());
+const today = (timeZone: string) => localDate(new Date(), timeZone);
 
 export default async function GrantsPage({ params, searchParams }: Props) {
   const [{ clubId }, query, t, locale] = await Promise.all([
@@ -60,7 +60,7 @@ export default async function GrantsPage({ params, searchParams }: Props) {
   const canReport = permissions.includes("club.grants.report");
   const canPlugins = permissions.includes("club.plugins.manage");
   const day = (d: string) =>
-    formatDateTime(`${d}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "long" });
+    formatDateTime(`${d}T12:00:00Z`, { locale, timeZone: "UTC", dateStyle: "medium" });
   const now = today(club.timeZone);
 
   const key = {

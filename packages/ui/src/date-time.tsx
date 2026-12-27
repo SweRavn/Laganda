@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Dates and times in a given time zone (the club's for club data), with the
-// viewer's own time added when their zone differs (docs/architecture.md,
-// "Locale"). Pure: renders the same on the server and in the browser.
+// Dates and times in a given time zone (the club's for club data). One style
+// each (P3.33): a date is "27 dec. 2026", with the weekday ("full") where
+// something happens, a time is hours and minutes; the reader's language
+// decides how they look. The zone is named, and the viewer's own time added,
+// only when their zone differs (docs/architecture.md, "Locale"). Pure:
+// renders the same on the server and in the browser.
 
 import type { ReactNode } from "react";
 
 export interface DateTimeFormatOptions {
   locale: string;
   timeZone: string;
-  dateStyle?: "full" | "long" | "medium" | "short";
-  timeStyle?: "full" | "long" | "medium" | "short";
+  dateStyle?: "full" | "medium";
+  timeStyle?: "short";
 }
 
 export function formatDateTime(value: Date | string, options: DateTimeFormatOptions): string {
@@ -19,6 +22,19 @@ export function formatDateTime(value: Date | string, options: DateTimeFormatOpti
     ...(dateStyle ? { dateStyle } : {}),
     ...(timeStyle ? { timeStyle } : {}),
     ...(!dateStyle && !timeStyle ? { dateStyle: "medium", timeStyle: "short" } : {}),
+  }).format(typeof value === "string" ? new Date(value) : value);
+}
+
+/** A day in a list or a calendar, where the year is known: "sön 27 dec.". */
+export function formatDay(
+  value: Date | string,
+  { locale, timeZone }: Pick<DateTimeFormatOptions, "locale" | "timeZone">,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
   }).format(typeof value === "string" ? new Date(value) : value);
 }
 
@@ -51,7 +67,7 @@ export function sameOffset(value: Date | string, a: string, b: string): boolean 
 
 export interface DateTimeProps extends DateTimeFormatOptions {
   value: Date | string;
-  /** The viewer's zone; shown in addition when its time differs from `timeZone`. */
+  /** The viewer's zone; its time is added, and both zones named, when it differs from `timeZone`. */
   viewerTimeZone?: string | null;
   /** Renders the viewer's time, e.g. "14:00 for you (EST)". */
   renderViewerTime?: (time: string, zone: string) => ReactNode;
@@ -64,7 +80,8 @@ export function DateTime({ value, viewerTimeZone, renderViewerTime, ...options }
   return (
     <span data-time-zone={options.timeZone}>
       <time dateTime={iso}>
-        {formatDateTime(value, options)} {zoneName(value, options.locale, options.timeZone)}
+        {formatDateTime(value, options)}
+        {showViewer ? ` ${zoneName(value, options.locale, options.timeZone)}` : null}
       </time>
       {showViewer ? (
         <span className="ml-1 text-muted" data-viewer-time-zone={viewerTimeZone}>

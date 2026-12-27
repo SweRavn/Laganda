@@ -3,6 +3,7 @@
 // groups by capability, the texts every action asks for, times and sizes.
 import { enumKey } from "@laganda/i18n";
 import type { OperatorCapability, OpsOverview } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { GoLink, Tabs } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -229,10 +230,7 @@ export async function opsFormats() {
     time: (iso: string) => time.format(new Date(iso)),
     day: (iso: string) => day.format(new Date(iso)),
     /** A date without a time, such as a club's day. */
-    date: (day: string) =>
-      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-        new Date(day),
-      ),
+    date: (day: string) => formatDateTime(day, { locale, dateStyle: "medium", timeZone: "UTC" }),
     number: (n: number) => number.format(n),
     percent: (share: number) => percent.format(share),
     size,

@@ -1,7 +1,7 @@
 ---
 id: board-group
 title: A group for the board or a committee
-summary: The board gets meetings, board members and minutes by itself, without matches, sizes and a queue.
+summary: The board gets meetings, board members and minutes by itself, without matches, sizes and a waiting list.
 guides: administrator 15, leader 22, board 10
 permissions: group.members.manage, group.update
 screens: /groups/[groupId]/member-details
@@ -32,4 +32,4 @@ A new activity in the group is a meeting. The group's minutes are under “Docum
 
 ## Is something missing? {#more}
 
-The queue, sizes, birth years and other things for teams are not shown. If there is something there already, for example someone in the queue, it is shown until it is empty. Whoever looks after the club's activities can turn on more under “Sport and activities” and “Shown for the groups”.
+The waiting list, sizes, birth years and other things for teams are not shown. If there is something there already, for example someone on the waiting list, it is shown until it is empty. Whoever looks after the club's activities can turn on more under “Sport and activities” and “Shown for the groups”.

@@ -818,7 +818,9 @@ pack's exempt VAT code).
   belongs to, else the person's last club (also after "All clubs"), else
   their first (`apps/web/src/server/context.ts`).
 - Times stored UTC; club data displayed in the club's time zone with the
-  viewer's own time added when it differs (`DateTime` in `packages/ui`).
+  viewer's own time added, and the zone named, only when it differs
+  (`DateTime` in `packages/ui`). One date style and one time style:
+  `docs/word-list.md`.
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,
   nested by namespace. A unit test (part of `pnpm test`) fails if `sv` and
   `en` do not have the same keys, if a message is not valid ICU or uses other

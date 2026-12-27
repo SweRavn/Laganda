@@ -71,7 +71,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
               day: formatDateTime(`${document.deleteAfter}T12:00:00Z`, {
                 locale,
                 timeZone,
-                dateStyle: "long",
+                dateStyle: "medium",
               }),
             })}
           </p>

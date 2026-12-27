@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 
 import { enumKey } from "@laganda/i18n";
 import type { ClaimableDrives, MyPayoutAccount } from "@laganda/shared";
+import { localDate } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { Choices, LinkButton, openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -128,7 +129,7 @@ export default async function MyExpensesPage({ searchParams }: Props) {
           key={page.items[0]?.id ?? "none"}
           clubId={clubId}
           back={here}
-          today={new Intl.DateTimeFormat("sv-SE", { timeZone: zoneOf(clubId) }).format(new Date())}
+          today={localDate(new Date(), zoneOf(clubId))}
           categories={claimable.categories}
           projects={claimable.projects}
           currency={claimable.currency}

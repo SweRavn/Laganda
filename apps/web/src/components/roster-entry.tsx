@@ -2,11 +2,12 @@
 // One row of a group's roster, rendered by the server page and by the
 // client list alike.
 
-import type { GroupFunction, PersonSummary } from "@laganda/shared";
+import type { GroupFunction, PersonSummary, RoleTexts } from "@laganda/shared";
 import { PersonName, RoleBadge } from "@laganda/ui";
 import type { ReactNode } from "react";
 
 export interface RosterTexts {
+  locale: string;
   protectedTooltip: string;
   functions: Record<GroupFunction, string>;
   /** For a function a newer API added (ADR 0029). */
@@ -17,6 +18,10 @@ export interface RosterTexts {
   changeRole?: string;
 }
 
+/** As ownRoleName in @laganda/i18n, which would bring the catalogues' code to the browser. */
+const ownName = (locale: string, names: RoleTexts | null | undefined) =>
+  names?.[locale as keyof RoleTexts] ?? names?.sv ?? names?.nb ?? names?.en;
+
 export function RosterEntry({
   entry,
   clubId,
@@ -25,7 +30,13 @@ export function RosterEntry({
   assignment,
   children,
 }: {
-  entry: { person: PersonSummary; functions: GroupFunction[]; guest?: boolean | undefined };
+  entry: {
+    person: PersonSummary;
+    functions: GroupFunction[];
+    /** What the club calls them, in the same order (null: the built-in name). */
+    roleNames?: (RoleTexts | null)[] | undefined;
+    guest?: boolean | undefined;
+  };
   clubId: string;
   texts: RosterTexts;
   /** The activity profile's details about the member (P3.23), as text. */
@@ -46,15 +57,19 @@ export function RosterEntry({
       {entry.guest ? (
         <RoleBadge tone="neutral" label={texts.guest} />
       ) : (
-        entry.functions
-          .filter((fn) => fn !== "member" || !assignment)
-          .map((fn) => (
+        entry.functions.map((fn, i) =>
+          fn === "member" && assignment ? null : (
             <RoleBadge
-              key={fn}
+              key={i}
               tone={fn === "member" ? "neutral" : "accent"}
-              label={texts.functions[fn] ?? texts.otherFunction}
+              label={
+                ownName(texts.locale, entry.roleNames?.[i]) ??
+                texts.functions[fn] ??
+                texts.otherFunction
+              }
             />
-          ))
+          ),
+        )
       )}
       {assignment ? (
         <span data-testid="member-assignment">

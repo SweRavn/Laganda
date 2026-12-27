@@ -29,7 +29,7 @@ The page fills itself with what is already in {product}. Under “Content” you
 
 - **Teams and groups** are shown unless you hide them under “Teams on the page”.
 - **Events** are shown only if someone has chosen “Shown” on the event's page.
-- **Documents** are shown only if they are for “Everyone (public, also without signing in)”.
+- **Documents** are shown only if they are for “Everyone (public, also without logging in)”.
 - **News** is what you and the teams write. [How to write for the website](help:write-for-website).
 - **Contacts** you add yourself. Use the club's address, not somebody's private one.
 

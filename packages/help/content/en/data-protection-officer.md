@@ -26,4 +26,4 @@ The club may appoint an officer anyway. Then the rules of the law apply:
 
 ## Who is suitable? {#who}
 
-Rather not the chair, somebody who manages the finances or a club manager. They would review their own decisions. If you choose one of them anyway a warning is shown, but you decide.
+Rather not the chair, somebody who manages the finances or a club administrator. They would review their own decisions. If you choose one of them anyway a warning is shown, but you decide.

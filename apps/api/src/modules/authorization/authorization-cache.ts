@@ -6,6 +6,7 @@
 
 import {
   AUTHZ_CACHE_TTL_SECONDS,
+  AUTHZ_VERSION_TTL_SECONDS,
   pictureRulesKey,
   pictureRulesVersionKey,
   PROTECTED_GLOBAL_VERSION_KEY,
@@ -13,6 +14,9 @@ import {
   protectedVersionKey,
   relationshipSetKey,
   relationshipVersionKey,
+  roleNamesKey,
+  roleNamesVersionKey,
+  type RoleTexts,
 } from "@laganda/shared";
 
 import type { ValkeyClient } from "../../platform/infra/valkey.ts";
@@ -31,6 +35,12 @@ export interface PictureRules {
   clubPictures: Record<string, string>;
   /** Person ID → the common picture taken away in this club. */
   hidden: Record<string, string>;
+}
+
+/** The names a club has given its roles (P3.33), by the role's ID and by `scope:key`. */
+export interface ClubRoleNames {
+  byId: Record<string, RoleTexts>;
+  byKey: Record<string, RoleTexts>;
 }
 
 interface Versioned<T> {
@@ -109,21 +119,38 @@ export class AuthorizationCache {
     return value;
   }
 
-  async pictureRules(clubId: string, load: () => Promise<PictureRules>): Promise<PictureRules> {
-    const client = this.client;
-    const read = await client
-      ?.mget(pictureRulesVersionKey(clubId), pictureRulesKey(clubId))
+  pictureRules(clubId: string, load: () => Promise<PictureRules>): Promise<PictureRules> {
+    return this.versioned(pictureRulesVersionKey(clubId), pictureRulesKey(clubId), load);
+  }
+
+  roleNames(clubId: string, load: () => Promise<ClubRoleNames>): Promise<ClubRoleNames> {
+    return this.versioned(roleNamesVersionKey(clubId), roleNamesKey(clubId), load);
+  }
+
+  /** The club has named a role: what is cached, or being loaded, is out of date. */
+  async roleNamesChanged(clubId: string): Promise<void> {
+    const key = roleNamesVersionKey(clubId);
+    await this.client
+      ?.multi()
+      .incr(key)
+      .expire(key, AUTHZ_VERSION_TTL_SECONDS)
+      .exec()
       .catch(() => undefined);
+  }
+
+  private async versioned<T>(versionKey: string, key: string, load: () => Promise<T>): Promise<T> {
+    const client = this.client;
+    const read = await client?.mget(versionKey, key).catch(() => undefined);
     if (!client || !read) return load();
     const [v, raw] = read;
     const version = v ?? "0";
-    const cached = parse<PictureRules>(raw ?? null);
+    const cached = parse<T>(raw ?? null);
     if (cached && cached.v === version) return cached.value;
     const value = await load();
     await client
       .set(
-        pictureRulesKey(clubId),
-        JSON.stringify({ v: version, value } satisfies Versioned<PictureRules>),
+        key,
+        JSON.stringify({ v: version, value } satisfies Versioned<T>),
         "EX",
         AUTHZ_CACHE_TTL_SECONDS,
       )

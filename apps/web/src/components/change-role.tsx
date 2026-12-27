@@ -2,8 +2,8 @@
 // "Change role" by a member's name (P3.33): a link per role, and the form
 // where it was pressed (`?change=<membership>`), so that a long list does not
 // carry a list of roles for everyone. The old role ends as the new one starts.
-import { groupFunctionName } from "@laganda/i18n";
-import type { GroupDetail, GroupMemberList } from "@laganda/shared";
+import { groupFunctionName, ownRoleName } from "@laganda/i18n";
+import type { GroupDetail, GroupMemberList, RoleTexts } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -25,6 +25,7 @@ export async function ChangeRole({
   group,
   person,
   membership,
+  roleNames,
   several,
   on,
   open,
@@ -32,14 +33,21 @@ export async function ChangeRole({
   group: GroupDetail;
   person: Entry["person"];
   membership: Membership;
+  /** What the club calls the role. */
+  roleNames: RoleTexts | null | undefined;
   /** The person has more than one role in the group: say which. */
   several: boolean;
   on: RolesOn;
   /** The membership whose form is open. */
   open: string | undefined;
 }) {
-  const t = await getTranslations();
-  const role = groupFunctionName(t, group.profile, membership.function);
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const role = groupFunctionName(
+    t,
+    group.profile,
+    membership.function,
+    ownRoleName(locale, roleNames),
+  );
   if (open !== membership.id) {
     return (
       <LinkButton
@@ -54,7 +62,7 @@ export async function ChangeRole({
       </LinkButton>
     );
   }
-  const [locale, roles] = await Promise.all([getLocale(), getAssignableRoles(group.id)]);
+  const roles = await getAssignableRoles(group.id);
   const items = roles?.items ?? [];
   const now = items.some((r) => r.id === membership.roleId) ? membership.roleId! : "";
   const full = group.effectiveCapacity != null && (group.occupied ?? 0) >= group.effectiveCapacity;

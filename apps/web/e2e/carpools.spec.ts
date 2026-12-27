@@ -59,7 +59,7 @@ test("claims: approved, rejected and submitted for Anna, in the queue for Ahmed"
   await loginAs(page, PERSONAS.anna, { returnTo: "/me/expenses" });
   const claims = page.getByTestId("my-claim");
   await expect(claims).toHaveCount(3);
-  await expect(claims.filter({ hasText: "Attesterat" })).toHaveCount(1);
+  await expect(claims.filter({ hasText: "Godkänt" })).toHaveCount(1);
   await expect(claims.filter({ hasText: "Avslaget" })).toContainText("buss");
   await expect(claims.filter({ hasText: "Inskickat" })).toHaveCount(1);
 

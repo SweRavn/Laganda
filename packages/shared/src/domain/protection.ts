@@ -6,6 +6,7 @@
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
 import { CLUB_ROLES, PROFILE_VIEW_LOGGING_MODES, PROFILE_VIEW_SURFACES } from "./core.ts";
+import { RoleTextsSchema } from "./role-texts.ts";
 
 export const SetProtectionSchema = z
   .object({ protected: z.boolean() })
@@ -75,6 +76,8 @@ export const ProfileViewEntrySchema = z
     viewer: ProfileViewerSchema,
     onBehalfOf: PersonSummarySchema.nullable(),
     viewerRole: z.enum(PROFILE_VIEWER_ROLES).nullable(),
+    /** What the club calls that role; absent: the built-in name (P3.33). */
+    viewerRoleNames: RoleTextsSchema.nullable().optional(),
     /** The club log only: whose profile. */
     person: ProfileViewerSchema.optional(),
   })

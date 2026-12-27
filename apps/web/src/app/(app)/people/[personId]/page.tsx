@@ -2,9 +2,9 @@
 // A person's profile as the viewer may see it: the API leaves out fields the
 // relationship does not include (docs/domain-model.md, "Field visibility").
 import { helpAddress } from "@laganda/help";
-import { enumKey } from "@laganda/i18n";
+import { enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@laganda/shared";
-import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
+import { formatDateTime, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -128,9 +128,11 @@ export default async function PersonPage({ params, searchParams }: Props) {
       key: "birthDate",
       label: t("person.birthDate"),
       // A calendar date: formatted without a time zone shift.
-      value: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
-        new Date(`${profile.birthDate}T00:00:00Z`),
-      ),
+      value: formatDateTime(`${profile.birthDate}T00:00:00Z`, {
+        locale,
+        dateStyle: "medium",
+        timeZone: "UTC",
+      }),
     });
   if (profile.gender)
     rows.push({
@@ -284,8 +286,11 @@ export default async function PersonPage({ params, searchParams }: Props) {
                 <TextLink href={`/groups/${g.groupId}`}>
                   {groupNames.get(g.groupId) ?? g.groupId}
                 </TextLink>
-                {g.functions.map((fn) => (
-                  <RoleBadge key={fn} label={t(enumKey("functions", fn))} />
+                {g.functions.map((fn, i) => (
+                  <RoleBadge
+                    key={i}
+                    label={groupFunctionName(t, null, fn, ownRoleName(locale, g.roleNames?.[i]))}
+                  />
                 ))}
               </li>
             ))}

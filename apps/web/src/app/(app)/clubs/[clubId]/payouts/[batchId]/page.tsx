@@ -6,6 +6,7 @@
 // the day the bank paid. An open batch can be cancelled. A payer with a
 // claim of their own in it can do none of it, and the page says why.
 import { enumKey } from "@laganda/i18n";
+import { localDate } from "@laganda/shared";
 import { PersonName, RoleBadge } from "@laganda/ui";
 import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -47,9 +48,7 @@ export default async function PayoutBatchPage({ params, searchParams }: Props) {
   const protectedLabel = t("protected.tooltip");
   const base = `/clubs/${clubId}/payouts`;
   const here = `${base}/${batch.id}`;
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: access.club.timeZone }).format(
-    new Date(),
-  );
+  const today = localDate(new Date(), access.club.timeZone);
   const open = batch.status === "draft" || batch.status === "sent";
   const acts = open && batch.canPay;
   // One payment per person: the items that share a payout.

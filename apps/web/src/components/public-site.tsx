@@ -12,7 +12,7 @@ import type {
   PublicGroupSummary,
   PublicSite,
 } from "@laganda/shared";
-import { formatDateTime } from "@laganda/ui";
+import { formatDateTime, formatDay } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -207,12 +207,7 @@ export async function PublicFrame({
 // --- Dates --------------------------------------------------------------------------
 
 const day = (on: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, {
-    timeZone: "UTC",
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(`${on}T12:00:00Z`));
+  formatDay(`${on}T12:00:00Z`, { locale, timeZone: "UTC" });
 const clock = (at: string, locale: string, timeZone: string) =>
   formatDateTime(at, { locale, timeZone, timeStyle: "short" });
 

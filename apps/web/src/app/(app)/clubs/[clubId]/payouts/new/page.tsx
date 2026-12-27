@@ -8,7 +8,7 @@
 import { randomUUID } from "node:crypto";
 
 import { enumKey } from "@laganda/i18n";
-import { EXPENSE_CLAIM_KINDS, isUuid, type PayoutMethod } from "@laganda/shared";
+import { EXPENSE_CLAIM_KINDS, isUuid, localDate, type PayoutMethod } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -45,7 +45,7 @@ export default async function NewPayoutPage({ params, searchParams }: Props) {
   const access = await payoutAccess(clubId);
   if (!access.pay) notFound();
   const { timeZone } = access.club;
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
+  const today = localDate(new Date(), timeZone);
   const method = METHODS.find((m) => m === one(query.method)) ?? "bank_file";
   const payOn = isDate(one(query.payOn)) ? one(query.payOn) : today;
   const groupId = isUuid(one(query.groupId)) ? one(query.groupId) : "";

@@ -26,4 +26,4 @@ Klubben kan utnevne et ombud likevel. Da gjelder lovens regler:
 
 ## Hvem passer? {#who}
 
-Velg helst ikke lederen, noen som styrer økonomien, eller en klubbansvarlig. De ville vurdert sine egne beslutninger. Velger dere en av dem likevel, vises en advarsel, men dere bestemmer.
+Velg helst ikke lederen, noen som styrer økonomien, eller en klubbadministrator. De ville vurdert sine egne beslutninger. Velger dere en av dem likevel, vises en advarsel, men dere bestemmer.
