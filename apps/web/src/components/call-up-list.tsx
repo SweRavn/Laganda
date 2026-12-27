@@ -3,6 +3,7 @@
 // the group's players, all ticked; untick those who are not called up. The
 // form sends who was offered (`callUpCandidate`) and who is ticked
 // (`callUp`); the action sends those left out.
+import type { GroupTexts } from "@laganda/i18n";
 import type { PersonSummary } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
 import { foldClass } from "@laganda/ui/links";
@@ -12,9 +13,12 @@ export async function CallUpList({
   people,
   legend,
   ticked,
+  count = "callUp.count",
 }: {
   people: readonly PersonSummary[];
   legend?: string | undefined;
+  /** "12 players", or people where there are none (groupTexts). */
+  count?: GroupTexts["calledUp"];
   /** Who stays ticked (a kept draft); otherwise everyone. */
   ticked?: ReadonlySet<string> | null | undefined;
 }) {
@@ -24,9 +28,7 @@ export async function CallUpList({
     <details open className="space-y-2" data-testid="call-up-list">
       <summary className={foldClass}>
         {legend ?? t("callUp.title")}{" "}
-        <span className="text-sm font-normal text-muted">
-          {t("callUp.count", { count: people.length })}
-        </span>
+        <span className="text-sm font-normal text-muted">{t(count, { count: people.length })}</span>
       </summary>
       <p className="text-sm text-muted">{t("callUp.hint")}</p>
       <ul className="grid gap-1 sm:grid-cols-2">

@@ -31,7 +31,9 @@ export const noProfileKeys = {
   create(context) {
     const keyOf = (node) =>
       node?.type === "Literal" && PROFILE_KEYS.has(node.value) ? node.value : null;
-    const names = (node) => PROFILE.test(context.sourceCode.getText(node));
+    // Not what a lookup is by: `CLUB_SETTINGS[key].decidedBy === "board"` is no profile's key.
+    const names = (node) =>
+      PROFILE.test(context.sourceCode.getText(node).replaceAll(/\[[^\]]*\]/g, ""));
     const report = (node, name) => context.report({ node, messageId: "key", data: { name } });
     return {
       BinaryExpression(node) {

@@ -4,7 +4,7 @@
 // the call-up, the request body from local dates and times in the club's
 // time zone, and the car pool's default return time.
 
-import { defaultResponseMode, localDate, localTime, zonedTime } from "@laganda/shared";
+import { defaultResponseMode, firstKind, localDate, localTime, zonedTime } from "@laganda/shared";
 
 export const KINDS = ["training", "match", "meeting", "other"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -77,16 +77,19 @@ export interface ActivityValues {
   leaderNotes: string;
 }
 
-/** The kind a new activity begins with: training, or what the server says the group often has. */
+/** The kind a new activity begins with: what the server says the group often has, else its profile's first. */
 export function startKind(
   defaults: { kind: string; profileKind: string | null } | undefined,
   /** The profile's own kinds, named. */
   kinds: readonly { key: string; name: string; base: string }[],
+  /** Its profile: what it does first, when the server has not said. */
+  profile?: Parameters<typeof firstKind>[0],
 ): { kind: Kind; own: OwnKind | null } {
-  const own = kinds.find((k) => k.key === defaults?.profileKind);
+  const start = defaults ?? firstKind(profile);
+  const own = kinds.find((k) => k.key === start.profileKind);
   return own
     ? { kind: oneOf(KINDS, own.base, "other"), own: { key: own.key, name: own.name } }
-    : { kind: oneOf(KINDS, defaults?.kind, "training"), own: null };
+    : { kind: oneOf(KINDS, start.kind, "training"), own: null };
 }
 
 /** A new activity's values: tomorrow 18:00–19:30, answers as is usual for its kind. */

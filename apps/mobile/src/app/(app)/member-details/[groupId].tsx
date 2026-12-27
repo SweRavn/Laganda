@@ -2,7 +2,8 @@
 // The activity profile's details about a group's members (P3.23): those who
 // manage the members open one person at a time. A choice is saved with one
 // tap; a number with "Save".
-import type { ProfileField } from "@laganda/shared";
+import { profileFieldName } from "@laganda/i18n";
+import { assignmentField, type ProfileField } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
@@ -57,13 +58,19 @@ function MemberDetails({ groupId }: { groupId: string }) {
   if (!group.data || !roster.data) return <Loading label={t("common.loading")} />;
   if (!group.data.canManageMembers) return <NotFound />;
   const fields = (group.data.profile?.fields ?? []).filter((f) => f.on === "member");
+  const assignment = assignmentField(group.data.profile);
   return (
     <Screen
       refreshing={roster.isRefetching}
       onRefresh={() => void roster.refetch()}
       testID="member-details-screen"
     >
-      <Stack.Screen options={{ title: t("profiles.memberDetails.title") }} />
+      <Stack.Screen
+        options={{
+          title: assignment ? profileFieldName(t, assignment) : t("profiles.memberDetails.title"),
+        }}
+      />
+      {assignment ? <Muted>{t("profiles.memberDetails.assignmentHint")}</Muted> : null}
       {online ? null : <Muted testID="needs-connection">{t("mobile.needsConnection")}</Muted>}
       {entries.map((entry, i) => {
         // The membership that takes part, if there is one: the details are kept there.

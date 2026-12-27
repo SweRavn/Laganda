@@ -6,14 +6,14 @@ guides: start 10, administrator 10
 permissions: club.settings.update
 screens: /clubs/[clubId]/setup, /clubs/[clubId]/setup/[step]
 keywords: new club, create, guide, begin, statutes, board, language, country
-related: roles, public-website
+related: board-group, roles, public-website
 updated: 2026-12-26
 ---
 
 When a club has been created you go through eight short steps. Everything is saved at once, and every step can be skipped.
 
 1. Choose a language and an activity, for example a sport.
-2. Add the first groups. A couple of teams and the board are enough.
+2. Add the first groups. A couple of teams and the board are enough. The board gets meetings and board members by itself.
 3. Make a place for statutes and minutes, and give roles to those who have the tasks.
 4. Invite others. At least two administrators are needed before the club can take in members.
 

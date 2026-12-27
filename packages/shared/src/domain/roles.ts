@@ -265,6 +265,8 @@ export const MyGroupPermissionsSchema = z
         permissions: z.array(z.string()),
         /** The tools of the group's activity profile that are in use (P3.23). */
         tools: z.array(z.string()),
+        /** The functions the group shows (ADR 0093). */
+        shows: z.array(z.string()),
       }),
     ),
     nextCursor: z.uuid().nullable(),

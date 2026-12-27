@@ -892,6 +892,13 @@
       "breakpoints": true
     },
     {
+      "idx": 154,
+      "version": "7",
+      "when": 1802476800000,
+      "tag": "0154_association_work",
+      "breakpoints": true
+    },
+    {
       "idx": 155,
       "version": "7",
       "when": 1802563200000,
@@ -903,6 +910,13 @@
       "version": "7",
       "when": 1802649600000,
       "tag": "0156_board_in_one_question",
+      "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1802653200000,
+      "tag": "0157_board_by_person",
       "breakpoints": true
     }
   ]

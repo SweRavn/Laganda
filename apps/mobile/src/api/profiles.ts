@@ -3,7 +3,7 @@
 // parts, and the details about its members. Reads are cached (ADR 0040);
 // writes need a connection. A group's own profile comes with the group.
 import type { components } from "@laganda/api-client";
-import type { ProfileField, ProfileKind } from "@laganda/shared";
+import { type ProfileField, type ProfileKind, showsTogether } from "@laganda/shared";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useSession } from "../state/session.tsx";
@@ -33,6 +33,7 @@ export function useProfilesOf(groupIds: readonly string[]): {
   ready: boolean;
   kinds: ProfileKind[];
   fields: ProfileField[];
+  shows: string[] | undefined;
 } {
   const { api } = useSession();
   const scope = useScope();
@@ -49,6 +50,7 @@ export function useProfilesOf(groupIds: readonly string[]): {
     ready: results.every((r) => !r.isPending),
     kinds: once(results.flatMap((r) => r.data?.kinds ?? [])),
     fields: once(results.flatMap((r) => r.data?.fields ?? [])),
+    shows: showsTogether(results.map((r) => r.data)),
   };
 }
 

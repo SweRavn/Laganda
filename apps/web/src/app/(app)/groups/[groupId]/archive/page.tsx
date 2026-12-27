@@ -3,6 +3,7 @@
 // Its players and leaders leave it (they stay club members), its waiting
 // list closes and the applicants are told; restoring brings back only the
 // group. Refused while it has subgroups that are not archived.
+import { shows } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -25,6 +26,7 @@ export default async function ArchiveGroupPage({ params, searchParams }: Props) 
   const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
   if (!group.canManage || group.archived) forbidden();
   const preview = await getGroupArchivePreview(group.id);
+  const coached = shows(group.profile, "coaching");
   return (
     <div className="space-y-6" data-testid="group-archive-page">
       <div className="space-y-2">
@@ -42,9 +44,21 @@ export default async function ArchiveGroupPage({ params, searchParams }: Props) 
           <div className="space-y-2" data-testid="archive-preview">
             <p>{t("groupAdmin.archiveIntro")}</p>
             <ul className="ml-5 list-disc">
-              <li>{t("groupAdmin.archiveMembers", { count: preview.members })}</li>
-              <li>{t("groupAdmin.archiveLeaders", { count: preview.leaders })}</li>
-              <li>{t("groupAdmin.archiveWaitlist", { count: preview.waitlist })}</li>
+              <li>
+                {t(coached ? "groupAdmin.archiveMembers" : "groupAdmin.archivePeople", {
+                  count: preview.members,
+                })}
+              </li>
+              {coached || preview.leaders > 0 ? (
+                <li>
+                  {t(coached ? "groupAdmin.archiveLeaders" : "groupAdmin.archiveInCharge", {
+                    count: preview.leaders,
+                  })}
+                </li>
+              ) : null}
+              {shows(group.profile, "waitlist") || preview.waitlist > 0 ? (
+                <li>{t("groupAdmin.archiveWaitlist", { count: preview.waitlist })}</li>
+              ) : null}
             </ul>
             <p className="text-sm text-muted">{t("groupAdmin.archiveStay")}</p>
             <p className="text-sm text-muted">{t("groupAdmin.archiveRestoreNote")}</p>

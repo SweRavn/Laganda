@@ -11,8 +11,12 @@ export * from "./messages.ts";
 export {
   activityKindName,
   activityName,
+  assignmentName,
   copiedProfile,
   fieldValueText,
+  groupFunctionName,
+  type GroupTexts,
+  groupTexts,
   matchFormChoiceName,
   matchFormName,
   profileChoiceName,

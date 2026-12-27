@@ -3,7 +3,7 @@
 // the app (numbers are given and the list exported on the web); cached for
 // the kit shop or the cup without coverage.
 
-import { personLabel } from "@laganda/shared";
+import { personLabel, shows } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
@@ -33,6 +33,7 @@ function GroupSizes({ groupId }: { groupId: string }) {
       );
     return <Loading label={t("common.loading")} />;
   }
+  const numbers = shows(group.data?.profile, "jersey_numbers");
   const items = [...list.data.items].sort(
     (a, b) =>
       (a.jerseyNumber ?? 1000) - (b.jerseyNumber ?? 1000) ||
@@ -53,7 +54,7 @@ function GroupSizes({ groupId }: { groupId: string }) {
           {items.map((i, index) => (
             <Row key={i.person.id} last={index === items.length - 1}>
               <Body>
-                {i.jerseyNumber !== null && i.jerseyNumber !== undefined
+                {numbers && i.jerseyNumber !== null && i.jerseyNumber !== undefined
                   ? `#${i.jerseyNumber} `
                   : ""}
               </Body>

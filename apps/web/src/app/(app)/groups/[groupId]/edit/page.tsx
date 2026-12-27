@@ -58,6 +58,7 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
             parents={groups.filter((g) => g.id !== group.id)}
             values={group}
             draft={draft}
+            profile={group.profile}
           />
           <DetailFields
             fields={group.profile?.fields ?? []}

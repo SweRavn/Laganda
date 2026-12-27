@@ -3,8 +3,8 @@
 // (one membership per role); those who manage the group's members give a
 // role from the ones they may give (no escalation) or end one, and add a
 // club member to the group as a participant or a guest (part C, P2.10).
-import { enumKey } from "@laganda/i18n";
-import { personLabel } from "@laganda/shared";
+import { groupFunctionName } from "@laganda/i18n";
+import { type GroupProfile, personLabel, roleSuits, shows } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -42,9 +42,9 @@ type Change = Parameters<ReturnType<typeof useGroupRoleChange>["mutate"]>[0];
 function GroupRoles({ groupId }: { groupId: string }) {
   const t = useTranslations();
   const theme = useTheme();
-  const texts = useRoleTexts();
   const online = useOnline();
   const group = useGroup(groupId);
+  const nameOf = useGroupRoleName(group.data?.profile);
   const roster = useRoster(groupId);
   const assignable = useAssignableRoles(groupId);
   const change = useGroupRoleChange(groupId);
@@ -73,9 +73,11 @@ function GroupRoles({ groupId }: { groupId: string }) {
     );
   if (!roster.data || !group.data) return <Loading label={t("common.loading")} />;
   const roles = assignable.data?.items ?? [];
+  const { profile } = group.data;
+  const offered = roles.filter((r) => roleSuits(profile, r));
   const roleLabel = (m: { roleId?: string; function: string }) => {
     const role = roles.find((r) => r.id === m.roleId);
-    return role ? texts.roleName({ ...role, scope: "group" }) : t(enumKey("functions", m.function));
+    return role ? nameOf(role) : groupFunctionName(t, profile, m.function);
   };
   const entries: RosterEntry[] = roster.data.pages.flatMap((p) => p.items);
   const confirmEnd = (entry: RosterEntry, membershipId: string, label: string) =>
@@ -106,7 +108,9 @@ function GroupRoles({ groupId }: { groupId: string }) {
       <ActionError error={change.error} retry={() => last && run(last)}>
         <FormError errors={formErrorsOf(change.error)} />
       </ActionError>
-      {roles.length > 0 ? <AddMember groupId={groupId} roles={roles} /> : null}
+      {offered.length > 0 ? (
+        <AddMember groupId={groupId} roles={offered} profile={profile} />
+      ) : null}
       <Section title={group.data.name}>
         {entries.map((entry, index) => {
           const memberships = entry.memberships ?? [];
@@ -136,16 +140,16 @@ function GroupRoles({ groupId }: { groupId: string }) {
                   </View>
                 );
               })}
-              {roles.length > 0 ? (
+              {offered.length > 0 ? (
                 open === entry.person.id ? (
                   <View style={{ gap: theme.space(1) }}>
-                    {roles
+                    {offered
                       .filter((r) => !held.has(r.id))
                       .map((r) => (
                         <Button
                           key={r.id}
                           kind="secondary"
-                          label={texts.roleName({ ...r, scope: "group" })}
+                          label={nameOf(r)}
                           onPress={() =>
                             run({ kind: "add", personId: entry.person.id, roleId: r.id })
                           }
@@ -183,11 +187,29 @@ function GroupRoles({ groupId }: { groupId: string }) {
 
 type AssignableRole = NonNullable<ReturnType<typeof useAssignableRoles>["data"]>["items"][number];
 
+/** A role's name in the group: where there are no coaches, by its words ("Ledamot"). */
+function useGroupRoleName(profile: GroupProfile | undefined) {
+  const t = useTranslations();
+  const texts = useRoleTexts();
+  return (role: AssignableRole) =>
+    role.templateKey && !role.names && !shows(profile, "coaching")
+      ? groupFunctionName(t, profile, role.templateKey)
+      : texts.roleName({ ...role, scope: "group" });
+}
+
 /** Adds a club member who is not in the group yet, with a role (a guest takes no place). */
-function AddMember({ groupId, roles }: { groupId: string; roles: AssignableRole[] }) {
+function AddMember({
+  groupId,
+  roles,
+  profile,
+}: {
+  groupId: string;
+  roles: AssignableRole[];
+  profile: GroupProfile | undefined;
+}) {
   const t = useTranslations();
   const theme = useTheme();
-  const texts = useRoleTexts();
+  const nameOf = useGroupRoleName(profile);
   const online = useOnline();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<{ id: string; label: string } | null>(null);
@@ -228,11 +250,7 @@ function AddMember({ groupId, roles }: { groupId: string; roles: AssignableRole[
               <Button
                 key={r.id}
                 kind={r.guest ? "secondary" : "primary"}
-                label={
-                  r.guest
-                    ? `${texts.roleName({ ...r, scope: "group" })} · ${t("group.addGuest")}`
-                    : texts.roleName({ ...r, scope: "group" })
-                }
+                label={r.guest ? `${nameOf(r)} · ${t("group.addGuest")}` : nameOf(r)}
                 onPress={() => run({ roleId: r.id })}
                 busy={add.isPending && last?.roleId === r.id}
                 disabled={!online || add.isPending}

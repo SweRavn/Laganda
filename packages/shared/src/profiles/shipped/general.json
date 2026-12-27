@@ -5,12 +5,26 @@
     "name": "General",
     "sport": null,
     "words": {
-      "member": null,
-      "leader": null,
+      "member": {
+        "key": "member",
+        "one": "Member",
+        "many": "Members"
+      },
+      "leader": {
+        "key": "in_charge",
+        "one": "Person in charge",
+        "many": "People in charge"
+      },
       "part": null
     },
-    "kinds": [],
+    "kinds": [
+      {
+        "key": "get_together",
+        "name": "Get-together",
+        "base": "other"
+      }
+    ],
     "fields": [],
-    "tools": ["playing_time", "score", "notes", "training_plans"]
+    "tools": []
   }
 }

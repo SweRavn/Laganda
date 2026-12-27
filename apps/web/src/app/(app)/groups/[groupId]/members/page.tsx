@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A tab of a group: who is in it, and the pages about them as rows (ADR 0055,
 // rule 12).
+import { shows } from "@laganda/shared";
 import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
@@ -30,6 +31,7 @@ export default async function GroupMembersPage({ params, searchParams }: Props) 
   const [{ groupId }, query, t] = await Promise.all([params, searchParams, getTranslations()]);
   const [group, label] = await Promise.all([getGroup(groupId), groupPartLabel(groupId, "members")]);
   const adds = group.canManageMembers && !group.archived;
+  const guests = adds && shows(group.profile, "guests");
   return (
     <GroupPart
       groupId={groupId}
@@ -53,18 +55,20 @@ export default async function GroupMembersPage({ params, searchParams }: Props) 
             >
               {t("groupAdmin.addMemberTitle")}
             </LinkButton>
-            <LinkButton
-              href={`/groups/${group.id}/manage?guest=1#add-member`}
-              data-testid="group-add-guest"
-            >
-              {t("group.addGuest")}
-            </LinkButton>
+            {guests ? (
+              <LinkButton
+                href={`/groups/${group.id}/manage?guest=1#add-member`}
+                data-testid="group-add-guest"
+              >
+                {t("group.addGuest")}
+              </LinkButton>
+            ) : null}
           </div>
         ) : null}
       </div>
       {query.member === "changed" ? <Notice>{t("groupAdmin.roleChanged")}</Notice> : null}
       <FormError code={query.error} />
-      {adds ? <p className="max-w-prose text-sm text-muted">{t("group.guestHint")}</p> : null}
+      {guests ? <p className="max-w-prose text-sm text-muted">{t("group.guestHint")}</p> : null}
     </GroupPart>
   );
 }

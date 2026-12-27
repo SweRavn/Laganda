@@ -5,8 +5,12 @@
 
 import { and, eq, inArray, schema, type SQL, sql, type Tx } from "@laganda/db";
 import {
+  type ActivityProfileContent,
   type AdmissionMode,
   OPEN_WAITLIST_STATUSES,
+  shippedProfile,
+  shownFunctions,
+  type ToolSwitch,
   type WaitlistClosedReason,
   type WaitlistPriorityReason,
   type WaitlistStatus,
@@ -465,6 +469,8 @@ export interface OpenGroupRow {
   full: boolean;
   waiting: number;
   admissionMode: AdmissionMode;
+  /** Insiders: false where one does not apply to a group like this. */
+  offersPlaces?: boolean;
 }
 
 type OpenGroupDbRow = {
@@ -480,7 +486,20 @@ type OpenGroupDbRow = {
   full_now: boolean;
   waiting_count: number;
   admission_mode?: string;
+  /** Its profile, for insiders (`app.applied_profiles`). */
+  profile_key?: string | null;
+  profile_id?: string | null;
+  content?: ActivityProfileContent | null;
+  switches?: ToolSwitch[];
 };
+
+/** Whether people get in by applying (ADR 0093): not to a board, unless somebody has. */
+function offersPlaces(r: OpenGroupDbRow): boolean {
+  const content = r.content ?? shippedProfile(r.profile_key ?? "")?.content;
+  if (!content || r.waiting_count > 0) return true;
+  const reference = r.profile_id ? { id: r.profile_id } : { key: r.profile_key ?? "" };
+  return shownFunctions(content, reference, r.switches ?? []).includes("waitlist");
+}
 
 const toOpenGroup = (r: OpenGroupDbRow): OpenGroupRow => ({
   id: r.id,
@@ -511,7 +530,10 @@ export async function publicOpenGroups(tx: Tx, clubId: string): Promise<OpenGrou
  */
 export async function insiderOpenGroups(tx: Tx, clubId: string): Promise<OpenGroupRow[]> {
   const { rows } = await tx.execute<OpenGroupDbRow>(sql`
-    SELECT g.id, g.name, g.kind, p.name AS parent_name, app.group_sport(g, c) AS sport, g.birth_year_from,
+    SELECT g.id, g.name, g.kind, p.name AS parent_name, g.birth_year_from,
+      CASE WHEN ap.profile_id IS NOT NULL THEN ap.content->>'sport'
+        ELSE app.shipped_sport_name(ap.profile_key, c.default_locale) END AS sport,
+      ap.profile_key, ap.profile_id, ap.content, (SELECT app.profile_switches(${clubId})) AS switches,
       g.birth_year_to, g.gender_category, g.level, g.admission_mode,
       coalesce(pl.capacity IS NOT NULL AND pl.occupied >= pl.capacity, false) AS full_now,
       (SELECT count(*)::int FROM public.group_waitlist_entries w
@@ -519,12 +541,13 @@ export async function insiderOpenGroups(tx: Tx, clubId: string): Promise<OpenGro
     FROM public.groups g
     JOIN public.clubs c ON c.id = g.club_id
     LEFT JOIN public.groups p ON p.club_id = g.club_id AND p.id = g.parent_group_id
+    JOIN LATERAL app.applied_profiles(ARRAY[g.id]) ap ON true
     LEFT JOIN LATERAL app.group_places(g.id) pl ON true
     WHERE g.club_id = ${clubId} AND g.archived_at IS NULL
       AND g.admission_mode IN ('waitlist', 'direct')
     ORDER BY g.name, g.id
     LIMIT 200`);
-  return rows.map(toOpenGroup);
+  return rows.map((r) => ({ ...toOpenGroup(r), offersPlaces: offersPlaces(r) }));
 }
 
 // --- The club managers' view ---------------------------------------------------------------
