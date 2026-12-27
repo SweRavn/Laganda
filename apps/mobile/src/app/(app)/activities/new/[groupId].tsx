@@ -3,6 +3,7 @@
 // its activities, with the call-up list of its players. Needs a connection;
 // opens the new activity when it is created.
 
+import { groupTexts } from "@laganda/i18n";
 import { router, Stack } from "expo-router";
 import { useMemo } from "react";
 import { useTranslations } from "use-intl";
@@ -39,7 +40,7 @@ function NewActivity({ groupId }: { groupId: string }) {
   const club = useClub(group.data?.clubId ?? "");
   const locations = useLocations(group.data?.clubId);
   const members = useGroupMembers(groupId);
-  // The group's screen has fetched it; without coverage, or a server without it: training.
+  // The group's screen has fetched it; without coverage, or a server without it: its profile's first.
   const defaults = useActivityDefaults(groupId);
   const ownKinds = useOwnKinds(group.data?.profile?.kinds);
   const create = useCreateActivity(groupId);
@@ -54,9 +55,15 @@ function NewActivity({ groupId }: { groupId: string }) {
   );
   const zone = club.data?.timeZone;
   // The form keeps its first values (ActivityForm's state); later renders keep what was typed.
-  const initial = zone
-    ? newActivityValues(new Date(), zone, titles, startKind(defaults.data, ownKinds))
-    : null;
+  const initial =
+    zone && group.data
+      ? newActivityValues(
+          new Date(),
+          zone,
+          titles,
+          startKind(defaults.data, ownKinds, group.data?.profile),
+        )
+      : null;
 
   if (group.isError) {
     return (
@@ -86,7 +93,7 @@ function NewActivity({ groupId }: { groupId: string }) {
     <Screen testID="new-activity-screen">
       <Stack.Screen
         options={{
-          title: t("activities.newTitle"),
+          title: t(groupTexts(group.data.profile).newOne),
           headerRight: () => <HelpButton page="plan-activity" />,
         }}
       />

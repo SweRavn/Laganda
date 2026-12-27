@@ -23,10 +23,7 @@ export default async function GroupLayout({
   ]);
   return (
     <>
-      <Breadcrumbs
-        club={{ id: club.id, name: club.name }}
-        group={{ id: group.id, name: group.name }}
-      />
+      <Breadcrumbs club={{ id: club.id, name: club.name }} group={group} />
       {below ? (
         <div className="space-y-6">
           <GroupHeader group={group} />

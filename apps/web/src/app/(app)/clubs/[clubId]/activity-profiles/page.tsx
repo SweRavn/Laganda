@@ -4,7 +4,7 @@
 // the club's own and the built-in ones, and each one's tools, on and off with
 // one tap. Everyone in the club may read; club managers change.
 import { enumKey, profileName } from "@laganda/i18n";
-import { ACTIVITY_TOOL_KEYS, type ActivityProfile } from "@laganda/shared";
+import { ACTIVITY_TOOL_KEYS, type ActivityProfile, SHOWN_FUNCTION_KEYS } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -22,6 +22,7 @@ import {
 } from "../../../../../components/activity-profiles.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import { getActivityProfiles } from "../../../../../server/data.ts";
 
 type Props = {
@@ -86,6 +87,34 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
     );
   };
 
+  // The functions are many: one profile's at a time.
+  const opened = list.canManage && typeof query.shows === "string" ? query.shows : null;
+  const functions = (profile: ActivityProfile) => (
+    <section id="shows" className="space-y-2" data-testid="profile-shows">
+      <h5 className="text-sm font-semibold">{t("profiles.admin.functions")}</h5>
+      <p className="max-w-prose text-sm text-muted">{t("profiles.admin.functionsHint")}</p>
+      <ActionForm action="activity-profile-shows" className="flex flex-wrap gap-2">
+        <input type="hidden" name="clubId" value={clubId} />
+        <input type="hidden" name="profile" value={profileReferenceOf(profile)} />
+        {SHOWN_FUNCTION_KEYS.map((key) => {
+          const on = profile.shows.includes(key);
+          return (
+            <TapChoice
+              key={key}
+              name="switch"
+              value={`${key} ${on ? "off" : "on"}`}
+              chosen={on}
+              toggle="each"
+              testId={`shows-${key}`}
+            >
+              {t(enumKey("profiles.functionNames", key))}
+            </TapChoice>
+          );
+        })}
+      </ActionForm>
+    </section>
+  );
+
   const item = (profile: ActivityProfile) => {
     const mine = profileReferenceOf(profile);
     const isDefault = mine === reference;
@@ -112,8 +141,18 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
         ) : null}
         <ProfileFacts content={profile.content} />
         {tools(profile)}
+        {opened === mine ? functions(profile) : null}
         {list.canManage ? (
           <div className="flex flex-wrap items-center gap-2">
+            {profile.archived || opened === mine ? null : (
+              <LinkButton
+                href={`${base}?shows=${encodeURIComponent(mine)}#shows`}
+                aria-label={`${t("profiles.admin.functions")}: ${name}`}
+                data-testid="profile-functions"
+              >
+                {t("profiles.admin.functions")}
+              </LinkButton>
+            )}
             {profile.id && !profile.archived ? (
               <LinkButton
                 href={`${base}/edit?profile=${encodeURIComponent(mine)}`}

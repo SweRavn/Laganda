@@ -3,11 +3,15 @@
 // tabs for the parts of what it does. A part with several pages has a page of
 // its own with a row for each (GroupPart); with one, the tab leads straight
 // there. Everything only for those who may open it; the pages check again.
-import { enumKey, profileName, profileWord } from "@laganda/i18n";
+import { enumKey, groupTexts, profileFieldName, profileName, profileWord } from "@laganda/i18n";
 import {
+  assignmentField,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   type GroupDetail,
+  isForMeetings,
   PUBLIC_GROUP_KINDS,
+  type ShownFunctionKey,
+  shows,
 } from "@laganda/shared";
 import { LinkButton, LinkRows, type MoreItem, type RowItem, type TabItem } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -30,6 +34,8 @@ interface Part {
   label: string;
   /** Shows something itself, not only its rows: the calendar, who is in the group. */
   page?: boolean;
+  /** The calendar: the viewer plans in it. */
+  plans?: boolean;
   rows: RowItem[];
 }
 
@@ -105,28 +111,47 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
     path = `${base}/${key}`,
   ): RowItem => ({ key, href: path, label, hint, testId: `group-row-${key}` });
   const when = (yes: unknown, item: () => RowItem) => (yes ? [item()] : []);
+  // What suits the group (ADR 0093); who may open it is the permissions' to say.
+  const has = (key: ShownFunctionKey) => shows(group.profile, key);
+  const assignment = assignmentField(group.profile);
+  const texts = groupTexts(group.profile);
   const matches = group.canManagePlayingTime || tools.includes("rules");
   return [
     {
       key: "activities",
-      label: t("group.tabs.activities"),
+      label: t(texts.activities),
       page: calendar !== null,
+      plans,
       rows: [
         ...(calendar
           ? [
               ...when(reads, () =>
                 row("attendance", t("attendance.summary"), t("group.rows.attendance")),
               ),
-              ...when(plans, () => row("duties", t("duties.title"), t("group.rows.duties"))),
+              ...when(plans && has("duties"), () =>
+                row("duties", t("duties.title"), t("group.rows.duties")),
+              ),
               ...when(plans, () =>
                 row("bookings", t("facilities.groupTitle"), t("group.rows.bookings")),
               ),
-              row("programmes", t("programmes.title"), t("group.rows.programmes")),
-              row("carpools", t("carpool.stats"), t("group.rows.carpools")),
+              ...when(has("programmes"), () =>
+                row("programmes", t("programmes.title"), t("group.rows.programmes")),
+              ),
+              ...when(has("carpools"), () =>
+                row("carpools", t("carpool.stats"), t("group.rows.carpools")),
+              ),
             ]
           : []),
+        // What the meetings gave one to do.
+        ...when(calendar && isForMeetings(group.profile), () =>
+          row("tasks", t("tasks.title"), t("tasks.intro"), "/me/tasks"),
+        ),
         ...when(posts && (posts.kinds.length > 0 || posts.items.length > 0), () =>
-          row("public-posts", t("publicSiteAdmin.team.posts.title"), t("group.rows.publicPosts")),
+          row(
+            "public-posts",
+            t("publicSiteAdmin.team.posts.title"),
+            has("matches") ? t("group.rows.publicPosts") : null,
+          ),
         ),
       ],
     },
@@ -139,9 +164,14 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
           row("collection", t("sections.collectionGroups"), t("group.rows.collection")),
         ),
         ...when(group.canManage || group.canManageMembers || group.canManageOwners, () =>
-          row("manage", t("groupAdmin.title"), t("group.rows.manage")),
+          row(
+            "manage",
+            t("groupAdmin.title"),
+            // "Uppdrag" is another row there: chair, treasurer and so on.
+            t(assignment ? "group.rows.manageOnly" : "group.rows.manage"),
+          ),
         ),
-        ...when(group.kind !== "section" && group.kind !== "collection", () =>
+        ...when(group.kind !== "section" && group.kind !== "collection" && has("parts"), () =>
           row(
             "parts",
             profileWord(t, group.profile?.words, "part")?.many ?? t("profiles.parts.title"),
@@ -153,16 +183,30 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
             !group.archived &&
             (group.profile?.fields ?? []).some((f) => f.on === "member"),
           () =>
-            row("member-details", t("profiles.memberDetails.title"), t("group.rows.memberDetails")),
+            row(
+              "member-details",
+              assignment ? profileFieldName(t, assignment) : t("profiles.memberDetails.title"),
+              t(assignment ? "group.rows.assignment" : "group.rows.memberDetails"),
+            ),
         ),
-        ...when(group.canManageWaitlist, () =>
+        ...when(group.canManageWaitlist && has("waitlist"), () =>
           row("waitlist", t("waitlist.tab"), t("group.rows.waitlist")),
         ),
-        ...when(group.canReadSizes, () => row("sizes", t("sizes.link"), t("group.rows.sizes"))),
+        ...when(group.canReadSizes && (has("sizes") || has("jersey_numbers")), () =>
+          row(
+            "sizes",
+            has("sizes") && has("jersey_numbers")
+              ? t("sizes.link")
+              : t(`profiles.functionNames.${has("sizes") ? "sizes" : "jersey_numbers"}`),
+            has("sizes") && has("jersey_numbers") ? t("group.rows.sizes") : null,
+          ),
+        ),
         ...when(group.canReadDietary, () =>
           row("dietary", t("dietary.link"), t("group.rows.dietary")),
         ),
-        ...when(reads, () => row("consents", t("privacy.groupConsents"), t("group.rows.consents"))),
+        ...when(reads && has("consents"), () =>
+          row("consents", t("privacy.groupConsents"), t("group.rows.consents")),
+        ),
         ...when(group.canReadReachedMembers, () =>
           row("reached", t("sections.reachedTitle"), t("group.rows.reached")),
         ),
@@ -175,8 +219,8 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
     },
     {
       key: "documents",
-      label: t("documents.groupTitle"),
-      rows: [row("documents", t("documents.groupTitle"))],
+      label: t(texts.documents),
+      rows: [row("documents", t(texts.documents))],
     },
     {
       key: "match",
@@ -217,7 +261,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
           ),
         ),
         ...when(group.canReadCashDesk, () =>
-          row("cash-desk", t("cashDesks.groupTitle"), t("group.rows.cashDesk")),
+          row("cash-desk", t(texts.cashDesk), t("group.rows.cashDesk")),
         ),
         ...when(group.canReadBudget, () =>
           row("budget", t("budgets.title"), t("group.rows.budget")),
@@ -229,7 +273,13 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
       key: "settings",
       label: t("group.tabs.settings"),
       rows: [
-        ...when(group.canManage, () => row("edit", t("groupForm.editTitle"), t("group.rows.edit"))),
+        ...when(group.canManage, () =>
+          row(
+            "edit",
+            t("groupForm.editTitle"),
+            t(has("birth_years") || has("waitlist") ? "group.rows.edit" : "group.rows.editName"),
+          ),
+        ),
         ...when(group.canManage, () =>
           row("profile", t("profiles.group.title"), t("group.rows.profile")),
         ),
@@ -301,16 +351,17 @@ export async function groupTabs(group: GroupDetail): Promise<Parts> {
   return { name: group.name, tabs, more };
 }
 
-/** What a group is, in one line: its activity (else its kind), and whether it is archived. */
+/** What a group is, in one line: its kind, what it does where that says more, and whether it is archived. */
 export async function groupFacts(group: GroupDetail): Promise<string> {
   const t = await getTranslations();
-  return [
+  const { profile } = group;
+  const chosen = profile && profile.source !== "none" && profile.source !== "kind";
+  const facts = [
     t(enumKey("kinds", group.kind)),
-    group.profile ? profileName(t, group.profile) : null,
+    chosen ? profileName(t, profile) : null,
     group.archived ? t("groups.archived") : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
+  return [...new Set(facts)].join(" · ");
 }
 
 /** The header of every page of a group but its start page. */
@@ -365,8 +416,8 @@ export async function GroupPart({
 /** "Ny aktivitet" and "Ny träningsserie", for those who plan the group's activities. */
 export async function NewActivityButtons({ groupId }: { groupId: string }) {
   const [t, parts] = await Promise.all([getTranslations(), groupParts(groupId)]);
-  const plans = parts.some((p) => p.rows.some((r) => r.key === "duties"));
-  if (!plans) return null;
+  if (!parts.some((p) => p.plans)) return null;
+  const texts = groupTexts((await getGroup(groupId)).profile);
   return (
     <>
       <LinkButton
@@ -374,10 +425,10 @@ export async function NewActivityButtons({ groupId }: { groupId: string }) {
         look="primary"
         data-testid="new-activity"
       >
-        {t("activities.newTitle")}
+        {t(texts.newOne)}
       </LinkButton>
       <LinkButton href={`/groups/${groupId}/series/new`} data-testid="new-series">
-        {t("series.newTitle")}
+        {t(texts.newSeries)}
       </LinkButton>
     </>
   );

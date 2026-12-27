@@ -233,7 +233,10 @@ export class GroupsService {
   groupsWithTools(
     context: TenantContext,
     page: { cursor?: string | undefined; limit: number },
-  ): Promise<{ items: (Group & { tools: string[] })[]; nextCursor: string | null }> {
+  ): Promise<{
+    items: (Group & { tools: string[]; shows: string[] })[];
+    nextCursor: string | null;
+  }> {
     return this.db.withTenant(context, async (tx) => {
       const { rows, cursorFound } = await repo.listGroupsPage(tx, context.clubId, {
         cursor: page.cursor ?? null,
@@ -247,7 +250,10 @@ export class GroupsService {
         items.map((g) => g.id),
       );
       return {
-        items: items.map((g) => ({ ...g, tools: profiles.get(g.id)?.tools ?? [] })),
+        items: items.map((g) => {
+          const { tools = [], shows = [] } = profiles.get(g.id) ?? {};
+          return { ...g, tools, shows };
+        }),
         nextCursor: rows.length > page.limit ? items.at(-1)!.id : null,
       };
     });

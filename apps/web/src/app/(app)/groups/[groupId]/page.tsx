@@ -2,12 +2,13 @@
 // A group's start page: what it is, its chats, its next activities and
 // events. Everything else is a tab (ADR 0055, rule 12): who is in it under
 // Members, the whole calendar under Activities.
-import { enumKey } from "@laganda/i18n";
+import { enumKey, groupTexts } from "@laganda/i18n";
 import {
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   type GroupDetail,
   type GroupTree,
-  isGeneral,
+  isForMeetings,
+  shows,
 } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
 import { LinkButton, LinkRows, RowLink, TextLink } from "@laganda/ui/links";
@@ -93,6 +94,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
   const joins =
     !noActivities &&
     !group.archived &&
+    shows(group.profile, "waitlist") &&
     group.admissionMode !== "closed" &&
     candidates.some((id) => !inGroup.has(id));
   const joinHref = `/clubs/find/${group.clubId}?group=${group.id}`;
@@ -100,7 +102,10 @@ export default async function GroupPage({ params, searchParams }: Params) {
   const subgroups = groups.filter((g) => g.parentGroupId === group.id && !g.archived);
   const plans = calendar?.canManage === true;
   const profile = group.profile;
+  const texts = groupTexts(profile);
   const details = withValues(profile?.fields ?? [], "group", group.fieldValues);
+  // A group for meetings rarely has events: until there is one, making it is under "More".
+  const eventsUnderMore = plans && events?.items.length === 0 && isForMeetings(profile);
   const drafts = events?.items.filter((e) => e.status === "draft") ?? [];
   const facts: ReactNode[] = [
     t(enumKey("kinds", group.kind)),
@@ -111,10 +116,11 @@ export default async function GroupPage({ params, searchParams }: Params) {
     ) : null,
     profile &&
     group.kind !== "collection" &&
-    (!isGeneral(profile) || choosesActivity(group, team)) ? (
+    profile.source !== "kind" &&
+    (profile.source !== "none" || choosesActivity(group, team)) ? (
       <GroupActivityText group={group} team={team} />
     ) : null,
-    group.birthYearFrom !== null && group.birthYearTo !== null
+    shows(profile, "birth_years") && group.birthYearFrom !== null && group.birthYearTo !== null
       ? `${t("group.birthYears")} ${
           group.birthYearFrom === group.birthYearTo
             ? group.birthYearFrom
@@ -124,7 +130,9 @@ export default async function GroupPage({ params, searchParams }: Params) {
               })
         }`
       : null,
-    group.capacity !== null ? `${t("group.capacity")}: ${group.capacity}` : null,
+    shows(profile, "places") && group.capacity !== null
+      ? `${t("group.capacity")}: ${group.capacity}`
+      : null,
     group.archived ? t("groups.archived") : null,
   ].filter(Boolean);
   const member = [
@@ -138,12 +146,13 @@ export default async function GroupPage({ params, searchParams }: Params) {
         {t("waitlist.wardIsMember", { name: personLabel(w.person) })}
       </span>
     )),
-    group.waitingCount !== undefined && !noActivities ? (
+    group.waitingCount !== undefined && !noActivities && shows(profile, "waitlist") ? (
       <span key="waiting" className="text-muted" data-testid="group-waiting-count">
         {t("waitlist.groupWaiting", { count: group.waitingCount })}
       </span>
     ) : null,
     !noActivities &&
+    shows(profile, "waitlist") &&
     group.admissionMode === "closed" &&
     !group.archived &&
     !group.canManageWaitlist ? (
@@ -179,7 +188,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
                 look="primary"
                 data-testid="new-activity"
               >
-                {t("activities.newTitle")}
+                {t(texts.newOne)}
               </LinkButton>
             ) : null}
             {/* Only for a family that is not in the group (P3.33): a sibling is under "More". */}
@@ -202,8 +211,14 @@ export default async function GroupPage({ params, searchParams }: Params) {
             plans && {
               key: "series",
               href: `/groups/${group.id}/series/new`,
-              label: t("series.newTitle"),
+              label: t(texts.newSeries),
               testId: "new-series",
+            },
+            eventsUnderMore && {
+              key: "event",
+              href: `/clubs/${group.clubId}/events/new?groupId=${group.id}`,
+              label: t("events.newTitle"),
+              testId: "group-new-event",
             },
             joins &&
               inGroup.size > 0 &&
@@ -234,13 +249,13 @@ export default async function GroupPage({ params, searchParams }: Params) {
         </dl>
       ) : null}
       {/* The team cash desk's summary for the families when shared (P3.8). */}
-      {group.canReadCashDesk ? null : <CashDeskSummary clubId={group.clubId} groupId={group.id} />}
+      {group.canReadCashDesk ? null : <CashDeskSummary group={group} />}
       {/* Chat (P2.1). */}
       <GroupChats clubId={group.clubId} groupId={group.id} archived={group.archived} />
       {calendar ? (
         <section aria-labelledby="group-calendar" className="space-y-3">
           <h2 id="group-calendar" className="text-lg font-semibold">
-            {t("group.next")}
+            {t(texts.next)}
           </h2>
           <GroupCalendar
             group={group}
@@ -258,7 +273,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
           />
         </section>
       ) : null}
-      {events && (events.items.length > 0 || plans) ? (
+      {events && !eventsUnderMore && (events.items.length > 0 || plans) ? (
         <section aria-labelledby="group-events" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="group-events" className="text-lg font-semibold">

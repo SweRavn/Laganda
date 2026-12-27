@@ -7,6 +7,7 @@
 // The confirmation carries an idempotency key, so posting twice asks once.
 import { randomUUID } from "node:crypto";
 
+import { groupTexts } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -77,7 +78,9 @@ export default async function NewContributionPage({ params, searchParams }: Prop
         <PageHeading helpTopic="cash-desks.contributions">
           {t("cashDesks.contributions.ask")}
         </PageHeading>
-        <p className="mt-1 max-w-prose text-sm text-muted">{t("cashDesks.contributions.intro")}</p>
+        <p className="mt-1 max-w-prose text-sm text-muted">
+          {t(groupTexts(group.profile).contributionsIntro)}
+        </p>
       </div>
       <FormError code={query.error} />
       <form

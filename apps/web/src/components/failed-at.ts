@@ -50,13 +50,20 @@ export function failedAt(form: HTMLElement, button: HTMLElement | null, text?: s
   if (text === undefined) changed();
 }
 
-/** Shows a choice as made; returns how to undo it. */
+/**
+ * Shows a choice as made; returns how to undo it. With `data-toggle` a
+ * tapped one that is chosen is taken away; "each" leaves the others.
+ */
 export function showChoice(button: HTMLButtonElement): () => void {
   const buttons = Array.from(button.form?.elements ?? []).filter(
     (b) => b instanceof HTMLButtonElement && b.name === button.name && b.hasAttribute(NOW),
   );
   const before = buttons.map((b) => b.getAttribute("aria-pressed") ?? "false");
-  for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+  const { toggle } = button.dataset;
+  for (const [i, b] of buttons.entries()) {
+    if (b === button) b.setAttribute("aria-pressed", String(!toggle || before[i] !== "true"));
+    else if (toggle !== "each") b.setAttribute("aria-pressed", "false");
+  }
   return () => {
     for (const [i, b] of buttons.entries()) b.setAttribute("aria-pressed", before[i] ?? "false");
   };

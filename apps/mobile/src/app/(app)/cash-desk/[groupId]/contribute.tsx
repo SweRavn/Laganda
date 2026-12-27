@@ -33,6 +33,7 @@ import {
   TextField,
   useOnline,
 } from "../../../../components/form.tsx";
+import { useGroupTexts } from "../../../../components/group-texts.ts";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { ActionError } from "../../../../components/step-up.tsx";
@@ -74,6 +75,7 @@ function Contribute({
   view: GroupCashDesk;
 }) {
   const t = useTranslations();
+  const texts = useGroupTexts(groupId);
   const theme = useTheme();
   const money = useCashMoney();
   const date = useCalendarDate();
@@ -145,7 +147,7 @@ function Contribute({
     <Screen testID="contribute-screen">
       <Stack.Screen options={{ title: t("cashDesks.contributions.ask") }} />
       <Muted>{view.desk.name}</Muted>
-      <Muted>{t("cashDesks.contributions.intro")}</Muted>
+      <Muted>{t(texts.contributionsIntro)}</Muted>
       <TextField
         label={t("cashDesks.contributions.titleField")}
         name="contribution-title"

@@ -55,13 +55,15 @@ export default async function GroupProfilePage({ params, searchParams }: Props) 
       ? t("profiles.group.above", { group: profile.from.name })
       : profile.source === "club"
         ? t("profiles.group.club")
-        : null;
+        : profile.source === "kind"
+          ? t("profiles.group.kind", { kind: t(enumKey("kinds", group.kind)) })
+          : null;
   const families = PROFILE_FAMILIES.map((family) => ({
     family,
     items: (list?.items ?? []).filter((p) => p.content.family === family),
   })).filter((f) => f.items.length > 0);
   const forms = team?.items.map((i) => i.format) ?? [];
-  const nameless = isSport(profile) && !group.sport;
+  const nameless = isSport(profile) && profile.source !== "none" && !group.sport;
   const other = list?.items.find((p) => isAnotherSport(p));
 
   return (
@@ -71,7 +73,12 @@ export default async function GroupProfilePage({ params, searchParams }: Props) 
           {t("profiles.group.choose", { group: group.name })}
         </PageHeading>
         <p data-testid="group-profile-now">
-          {t("profiles.group.now", { name: activityName(t, profile, forms) })}
+          {t("profiles.group.now", {
+            name:
+              profile.source === "none"
+                ? t("profiles.admin.none")
+                : activityName(t, profile, forms),
+          })}
           {from ? ` (${from})` : ""}
         </p>
         {list ? (

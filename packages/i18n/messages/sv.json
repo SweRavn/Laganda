@@ -258,6 +258,7 @@
     "memberCount": "{count, plural, one {# medlem} other {# medlemmar}}",
     "noOwners": "Inga ägare.",
     "noLeaders": "Inga ledare.",
+    "noneInCharge": "Inga ansvariga.",
     "noMembers": "Inga medlemmar.",
     "rosterHidden": "Bara gruppens medlemmar, ledare och deras vårdnadshavare ser vilka som är med i gruppen.",
     "partOf": "Del av",
@@ -271,11 +272,14 @@
     "guestHint": "En gäst från en annan grupp tränar med här: deltar och svarar, men tar ingen plats i gruppen.",
     "tabs": {
       "activities": "Aktiviteter",
+      "meetings": "Möten",
       "match": "Match",
       "money": "Ekonomi",
-      "settings": "Inställningar"
+      "settings": "Inställningar",
+      "documents": "Dokument och protokoll"
     },
     "next": "Kommande aktiviteter",
+    "nextMeetings": "Kommande möten",
     "rows": {
       "attendance": "Vem som var med, och statistik",
       "duties": "Kiosk, matchvärd och annat som ska bemannas",
@@ -284,8 +288,10 @@
       "carpools": "Vem som har skjutsat och åkt med",
       "collection": "Grupperna som ingår här",
       "manage": "Lägg till, ta bort och ge uppdrag",
+      "manageOnly": "Lägg till och ta bort",
       "parts": "Mindre delar inom gruppen",
       "memberDetails": "Till exempel position eller stämma",
+      "assignment": "Vem som är ordförande, sekreterare och så vidare",
       "waitlist": "De som väntar på en plats",
       "sizes": "Kläder och tröjnummer",
       "dietary": "Allergier och specialkost",
@@ -301,6 +307,7 @@
       "budget": "Årets budget och utfall",
       "fees": "Vad gruppens medlemmar betalar",
       "edit": "Namn, årgångar, platser och vem som kan gå med",
+      "editName": "Namn och vilken grupp den hör till",
       "profile": "Vad gruppen håller på med",
       "automations": "Det som sköts av sig självt i gruppen",
       "publicPage": "Vad alla ser på föreningens webbplats",
@@ -1961,6 +1968,7 @@
     "deleteConfirm": "Ja, ta bort aktiviteten",
     "deleteSessionConfirm": "Ja, ta bort tillfället (datumet hoppas över i serien)",
     "newTitle": "Ny aktivitet",
+    "newMeeting": "Nytt möte",
     "create": "Skapa aktiviteten",
     "kind": "Typ",
     "titleField": "Rubrik",
@@ -1990,7 +1998,10 @@
   },
   "series": {
     "newTitle": "Ny träningsserie",
+    "newMeetings": "Ny mötesserie",
+    "newOther": "Ny serie",
     "intro": "Välj hur träningen upprepas; tillfällena skapas direkt (för serier tills vidare 13 månader framåt, sedan löpande). Förhandsgranska först.",
+    "introAny": "Välj hur ofta det upprepas. Tillfällena skapas direkt, 13 månader framåt om serien gäller tills vidare. Förhandsgranska först.",
     "slots": "Veckodagar och tider",
     "weekday": "Veckodag",
     "noSlot": "–",
@@ -2237,7 +2248,7 @@
     "seriesLink": "Seriens kallelse",
     "guest": "Gäst",
     "reason": "Anledning om någon tas bort",
-    "reasonHint": "Kallelsen har redan gått ut. Spelaren och vårdnadshavarna får ett meddelande om återkallelse och ser anledningen.",
+    "reasonHint": "Kallelsen har redan gått ut. Den som tas bort och eventuella vårdnadshavare får ett meddelande om återkallelse och ser anledningen.",
     "others": "Kalla från andra grupper",
     "searchPlaceholder": "Sök medlem i föreningen",
     "search": "Sök",
@@ -4380,7 +4391,9 @@
     "archiveTitle": "Arkivera {group}",
     "archiveIntro": "När gruppen arkiveras:",
     "archiveMembers": "{count, plural, =0 {inga spelare lämnar den} one {# spelare lämnar den} other {# spelare lämnar den}}",
+    "archivePeople": "{count, plural, =0 {ingen lämnar den} one {# person lämnar den} other {# personer lämnar den}}",
     "archiveLeaders": "{count, plural, =0 {inga ledare lämnar den} one {# ledare lämnar den} other {# ledare lämnar den}}",
+    "archiveInCharge": "{count, plural, =0 {inga ansvariga lämnar den} one {# ansvarig lämnar den} other {# ansvariga lämnar den}}",
     "archiveWaitlist": "{count, plural, =0 {ingen står i dess kö} one {# person i kön får veta att platsen har stängts} other {# personer i kön får veta att platserna har stängts}}",
     "archiveStay": "De förblir medlemmar i föreningen. Ägarna kan fortfarande läsa gruppen; aktiviteter och historik finns kvar.",
     "archiveRestoreNote": "Om gruppen återställs senare kommer bara gruppen tillbaka, inte dess medlemmar eller kö.",
@@ -6001,7 +6014,9 @@
     "folders": "Mappar",
     "files": "Filer",
     "openFailed": "Filen kunde inte öppnas. Försök igen.",
-    "groupTitle": "Filer"
+    "groupTitle": "Filer",
+    "minutes": "Protokoll",
+    "minutesIntro": "Gruppens protokoll, mappar och filer."
   },
   "announcements": {
     "title": "Anslag",
@@ -6812,6 +6827,7 @@
   "callUp": {
     "title": "Kallas",
     "count": "{count, plural, one {# spelare} other {# spelare}}",
+    "countPeople": "{count, plural, one {# person} other {# personer}}",
     "hint": "Alla i gruppen är förvalda. Bocka ur dem som inte ska kallas; ledarna är med som vanligt.",
     "eventTitle": "Inbjudna från {group}"
   },
@@ -8743,6 +8759,13 @@
       "shares": "Familjerna",
       "webOnly": "Nya lagkassor, överföringar och avstämningar görs på webben.",
       "missingCount": "{count, plural, one {# utan kvitto} other {# utan kvitto}}"
+    },
+    "anyGroup": {
+      "title": "Kassa",
+      "noDesk": "Gruppen har ingen kassa.",
+      "heldHelp": "Pengar som gruppen håller för ett ändamål och inte får använda till annat.",
+      "contributionsIntro": "Be medlemmarna betala in till kassan. Var och en får en avgift att betala.",
+      "create": "Ny kassa"
     }
   },
   "sections": {
@@ -9279,7 +9302,8 @@
       "general": "Allmänt",
       "sport": "Idrott",
       "music": "Musik",
-      "scouting": "Scouting"
+      "scouting": "Scouting",
+      "association": "Föreningsarbete"
     },
     "names": {
       "general": "Allmän",
@@ -9293,7 +9317,10 @@
       "choir": "Kör",
       "orchestra": "Orkester eller band",
       "music_teaching": "Musikundervisning",
-      "scout_troop": "Scoutavdelning"
+      "scout_troop": "Scoutavdelning",
+      "board": "Styrelse",
+      "committee": "Kommitté eller utskott",
+      "working_group": "Arbetsgrupp"
     },
     "kinds": {
       "friendly_match": "Träningsmatch",
@@ -9309,7 +9336,8 @@
       "troop_meeting": "Scoutmöte",
       "hike": "Hajk",
       "camp": "Läger",
-      "scout_competition": "Scouttävling"
+      "scout_competition": "Scouttävling",
+      "get_together": "Träff"
     },
     "wordOne": {
       "participant": "Deltagare",
@@ -9328,7 +9356,11 @@
       "lesson_group": "Lektionsgrupp",
       "scout": "Scout",
       "scout_leader": "Scoutledare",
-      "patrol": "Patrull"
+      "patrol": "Patrull",
+      "board_member": "Ledamot",
+      "committee_member": "Ledamot",
+      "member": "Medlem",
+      "in_charge": "Ansvarig"
     },
     "wordMany": {
       "participant": "Deltagare",
@@ -9347,7 +9379,11 @@
       "lesson_group": "Lektionsgrupper",
       "scout": "Scouter",
       "scout_leader": "Scoutledare",
-      "patrol": "Patruller"
+      "patrol": "Patruller",
+      "board_member": "Ledamöter",
+      "committee_member": "Ledamöter",
+      "member": "Medlemmar",
+      "in_charge": "Ansvariga"
     },
     "toolNames": {
       "playing_time": "Uppställning och speltid",
@@ -9366,6 +9402,34 @@
       "badges": "Föreningens egna märken, och vem som har vilka.",
       "rules": "Korta regler för spelformen, också utan nät.",
       "training_plans": "Ledarna väljer övningar och pass ur träningsbanken till varje aktivitet."
+    },
+    "functionNames": {
+      "training": "Träningar",
+      "matches": "Matcher",
+      "coaching": "Roller som tränare",
+      "guests": "Gäster som tränar med",
+      "places": "Antal platser",
+      "waitlist": "Ansökan och kö",
+      "birth_years": "Årgångar och klass",
+      "level": "Nivå",
+      "sizes": "Storlekar",
+      "jersey_numbers": "Tröjnummer",
+      "parts": "Gruppens delar",
+      "programmes": "Program för flera dagar",
+      "carpools": "Samåkningsstatistik",
+      "duties": "Arbetspass",
+      "consents": "Samtycken"
+    },
+    "fields": {
+      "assignment": "Uppdrag"
+    },
+    "choices": {
+      "chair": "Ordförande",
+      "vice_chair": "Vice ordförande",
+      "secretary": "Sekreterare",
+      "treasurer": "Kassör",
+      "ordinary_member": "Ledamot",
+      "deputy_member": "Suppleant"
     },
     "bases": {
       "training": "Träning",
@@ -9446,17 +9510,20 @@
       "several": "Har ni flera idrotter, eller något annat vid sidan av? Gör en sektion för var och en och välj verksamhet på sektionens sida.",
       "all": "Alla profiler och deras verktyg",
       "none": "Inte valt ännu",
-      "pick": "Välj"
+      "pick": "Välj",
+      "functions": "Det här visas för grupperna",
+      "functionsHint": "Av betyder att grupperna inte ser det. Finns det redan något där, till exempel någon i kön, visas det ändå tills det är tomt. Inget tas bort."
     },
     "group": {
       "title": "Verksamhet",
       "change": "Byt",
       "above": "från {group}",
       "club": "föreningens",
+      "kind": "Grupper av typen {kind} har det här från början",
       "choose": "Vad gör {group}?",
       "chooseHint": "Välj så följer rätt ord, regler, spelformer och övningar med. Det gäller även grupperna under den, om de inte väljer något eget.",
       "now": "Nu: {name}",
-      "inherit": "Samma som gruppen över eller föreningen",
+      "inherit": "Det som gruppens typ, gruppen över eller föreningen ger",
       "missing": "Finns inte det ni gör här?",
       "missingManager": "Gör en egen profil",
       "missingOther": "Be föreningens administratörer att lägga till en.",
@@ -9483,6 +9550,7 @@
       "offerHint": "så följer rätt ord, regler och övningar med.",
       "inheritFrom": "Samma som {group}: {name}",
       "inheritClub": "Samma som gruppen över, annars föreningens: {name}",
+      "kindGives": "Typen av grupp ger rätt ord och menyer av sig själv. Välj bara något här om den ska ha något annat.",
       "selectOther": "Annat",
       "new": "Vad gör gruppen?"
     },
@@ -9505,7 +9573,8 @@
     "memberDetails": {
       "title": "Uppgifter om medlemmar",
       "saved": "Sparat.",
-      "save": "Spara"
+      "save": "Spara",
+      "assignmentHint": "Vem som är ordförande, sekreterare och så vidare. Uppdraget ger inga rättigheter i appen, det gör bara rollen."
     }
   },
   "repertoire": {
@@ -10778,7 +10847,8 @@
       "room": "Alla som är med i chatten ser det du skriver. Är barn med kan deras föräldrar se vilka som är med och gå med själva."
     },
     "groups": {
-      "profile": "Välj det gruppen gör, till exempel volleyboll 4 mot 4 nivå 6. Regler, övningar och ord följer med."
+      "profile": "Välj det gruppen gör, till exempel volleyboll 4 mot 4 nivå 6. Regler, övningar och ord följer med.",
+      "assignment": "Tryck på det uppdrag var och en har. Det syns bredvid namnet men ger inga rättigheter i appen."
     },
     "protection": {
       "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
@@ -11069,6 +11139,11 @@
       "cash_desk_costs": "Lagkassornas utgifter",
       "claims": "Godkända utlägg och milersättning",
       "buyouts": "Friköpta arbetspass"
+    },
+    "anyGroup": {
+      "drafts": "Fyll i gruppens rader",
+      "draftsHelp": "Föreningens nästa budget är ett utkast. Skriv vad gruppen räknar med att få in och betala, så räknas det med i föreningens budget.",
+      "lines": "Gruppens rader"
     }
   },
   "payouts": {
@@ -12089,7 +12164,7 @@
       "groups": {
         "title": "Sektioner och grupper",
         "short": "Lagen, styrelsen och det som finns från början",
-        "intro": "Börja med några få: ett par lag och styrelsen räcker. Sektioner behövs bara om ni har flera idrotter eller stora delar som sköter sig själva.",
+        "intro": "Börja med några få: ett par lag och styrelsen räcker. Sektioner behövs bara om ni har flera idrotter eller stora delar som sköter sig själva. Styrelsen får möten och ledamöter av sig själv.",
         "name": "Namn",
         "kind": "Vad det är",
         "add": "Lägg till",

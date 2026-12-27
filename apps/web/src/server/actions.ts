@@ -63,6 +63,7 @@ import {
   zonedTime,
 } from "@laganda/shared";
 
+import { partsLeftOut } from "../components/new-group-shows.ts";
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
 import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
 import { BOOKING_ACTIONS } from "./booking-actions.ts";
@@ -1449,15 +1450,20 @@ function groupFields(form: FormData) {
   if (Object.values(numbers).some((n) => n === undefined)) return null;
   const days = Number(text(form, "offerReplyDays") || "7");
   const admissionMode = oneOf(ADMISSION_MODES, text(form, "admissionMode"));
+  // The form asks only what suits the group (ADR 0093): the rest is as it was.
+  const asked = <T extends object>(values: T): Partial<T> =>
+    Object.fromEntries(Object.entries(values).filter(([key]) => form.has(key))) as Partial<T>;
   return {
     name,
     kind,
     parentGroupId: id(form, "parentGroupId"),
-    level: text(form, "level") || null,
-    genderCategory: oneOf(GENDER_CATEGORIES, text(form, "genderCategory")),
-    ...numbers,
+    ...asked({
+      level: text(form, "level") || null,
+      genderCategory: oneOf(GENDER_CATEGORIES, text(form, "genderCategory")),
+      ...numbers,
+      offerReplyDays: Number.isInteger(days) && days >= 1 && days <= 60 ? days : undefined,
+    }),
     ...(admissionMode ? { admissionMode } : {}),
-    ...(Number.isInteger(days) && days >= 1 && days <= 60 ? { offerReplyDays: days } : {}),
     // Checkboxes send nothing when off: the marker says the form had them (P1.10b).
     ...(text(form, "waitlistFields") === "1"
       ? {
@@ -1465,6 +1471,25 @@ function groupFields(form: FormData) {
           waitlistAutoOffer: form.get("waitlistAutoOffer") === "on",
         }
       : {}),
+  };
+}
+
+/** The fields of a new group without what its form hid; one without a queue takes no applications. */
+export function newGroupFields(form: FormData) {
+  const fields = groupFields(form);
+  if (!fields || !form.has("leavesOut")) return fields;
+  const out = partsLeftOut(text(form, "leavesOut"), fields.kind, text(form, "activity"));
+  const { birthYearFrom, birthYearTo, genderCategory, level, capacity, ...rest } = fields;
+  const { admissionMode, offerReplyDays, waitlistVisiblePublicly, waitlistAutoOffer, ...always } =
+    rest;
+  return {
+    ...always,
+    ...(out.has("birth") ? {} : { birthYearFrom, birthYearTo, genderCategory }),
+    ...(out.has("level") ? {} : { level }),
+    ...(out.has("places") ? {} : { capacity }),
+    ...(out.has("queue")
+      ? { admissionMode: "closed" as const }
+      : { admissionMode, offerReplyDays, waitlistVisiblePublicly, waitlistAutoOffer }),
   };
 }
 
@@ -1495,7 +1520,7 @@ const GROUP_ACTIONS: Record<string, FormAction> = {
   "create-group": {
     call: (form) => {
       const clubId = id(form, "clubId");
-      const fields = groupFields(form);
+      const fields = newGroupFields(form);
       const activity = groupActivity(text(form, "activity"));
       if (!clubId || !fields || !activity) return null;
       const created: ApiCall = {

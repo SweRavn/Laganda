@@ -181,8 +181,8 @@ export class TrainingPlansService {
   }
 
   private async offeredInTx(tx: Tx, groupIds: readonly string[]): Promise<boolean> {
-    const { tools } = await this.deps.profiles.togetherInTx(tx, groupIds);
-    return tools.includes("training_plans");
+    const { usable } = await this.deps.profiles.togetherInTx(tx, groupIds);
+    return usable.includes("training_plans");
   }
 
   /** A plan can always be emptied; one that is there already stays, also when archived since. */

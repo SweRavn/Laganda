@@ -1,0 +1,25 @@
+{
+  "key": "working_group",
+  "content": {
+    "family": "association",
+    "name": "Working group",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "member",
+        "one": "Member",
+        "many": "Members"
+      },
+      "leader": {
+        "key": "in_charge",
+        "one": "Person in charge",
+        "many": "People in charge"
+      },
+      "part": null
+    },
+    "kinds": [],
+    "fields": [],
+    "tools": [],
+    "shows": ["duties"]
+  }
+}

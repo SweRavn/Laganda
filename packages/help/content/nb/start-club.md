@@ -6,14 +6,14 @@ guides: start 10, administrator 10
 permissions: club.settings.update
 screens: /clubs/[clubId]/setup, /clubs/[clubId]/setup/[step]
 keywords: ny forening, opprette, guide, idrett, volleyball, virksomhet, begynne, vedtekter, styre, språk, land
-related: roles, public-website
+related: board-group, roles, public-website
 updated: 2026-12-26
 ---
 
 Når en forening er opprettet, går du gjennom åtte korte steg. Alt lagres med en gang, og alle steg kan hoppes over.
 
 1. Velg språk og virksomhet, for eksempel en idrett.
-2. Legg til de første gruppene. Et par lag og styret er nok.
+2. Legg til de første gruppene. Et par lag og styret er nok. Styret får møter og styremedlemmer av seg selv.
 3. Lag plass for vedtekter og protokoller, og gi roller til dem som har oppgavene.
 4. Inviter flere. Det trengs minst to administratorer før foreningen kan ta imot medlemmer.
 

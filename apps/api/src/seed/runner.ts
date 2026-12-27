@@ -13,6 +13,7 @@ import { seedMinimal } from "./minimal.ts";
 import { accountingDemoStep } from "./steps/accounting.ts";
 import { activitiesDemoStep } from "./steps/activities.ts";
 import { announcementsDemoStep } from "./steps/announcements.ts";
+import { associationDemoStep } from "./steps/association.ts";
 import { attendanceDemoStep } from "./steps/attendance.ts";
 import { automationsDemoStep } from "./steps/automations.ts";
 import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
@@ -114,6 +115,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
     // SVK's exercises and a session plan (P3.13).
     trainingLibraryDemoStep,
   ],
+  // Board and committee (P3.35): their assignments and meetings.
+  associationDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
   // Public club pages (P3.11): after the matches, whose results IKN shows.

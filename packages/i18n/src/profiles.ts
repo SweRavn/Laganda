@@ -4,12 +4,15 @@
 // A key this client does not know yet is shown with the text it came with.
 
 import {
+  assignmentField,
+  isForMeetings,
   isOwnProfileKey,
   type OwnProfileContent,
   type ProfileField,
   type ProfileFieldValue,
   type ProfileKind,
   type ProfileWords,
+  shows,
 } from "@laganda/shared";
 
 import { enumKey, type MessageKey } from "./messages.ts";
@@ -106,6 +109,103 @@ export function copiedProfile(
       choices: f.choices.map((c) => ({ key: own(c.key), name: profileChoiceName(t, c) })),
     })),
   };
+}
+
+export interface GroupTexts {
+  /** The tab with the calendar. */
+  activities: MessageKey;
+  next: MessageKey;
+  newOne: MessageKey;
+  newSeries: MessageKey;
+  seriesIntro: MessageKey;
+  documents: MessageKey;
+  documentsIntro: MessageKey;
+  /** Who is called up, counted. */
+  calledUp: MessageKey;
+  cashDesk: MessageKey;
+  noCashDesk: MessageKey;
+  newCashDesk: MessageKey;
+  heldHelp: MessageKey;
+  contributionsIntro: MessageKey;
+  budgetDrafts: MessageKey;
+  budgetDraftsHelp: MessageKey;
+  budgetLines: MessageKey;
+}
+const TEAM = {
+  calledUp: "callUp.count",
+  cashDesk: "cashDesks.groupTitle",
+  noCashDesk: "cashDesks.noDesk",
+  newCashDesk: "cashDesks.create.title",
+  heldHelp: "cashDesks.heldHelp",
+  contributionsIntro: "cashDesks.contributions.intro",
+  budgetDrafts: "budgets.drafts",
+  budgetDraftsHelp: "budgets.draftsHelp",
+  budgetLines: "budgets.app.lines",
+} as const satisfies Partial<GroupTexts>;
+/** The same without a team, its players and their families. */
+const ANY_GROUP = {
+  calledUp: "callUp.countPeople",
+  cashDesk: "cashDesks.anyGroup.title",
+  noCashDesk: "cashDesks.anyGroup.noDesk",
+  newCashDesk: "cashDesks.anyGroup.create",
+  heldHelp: "cashDesks.anyGroup.heldHelp",
+  contributionsIntro: "cashDesks.anyGroup.contributionsIntro",
+  budgetDrafts: "budgets.anyGroup.drafts",
+  budgetDraftsHelp: "budgets.anyGroup.draftsHelp",
+  budgetLines: "budgets.anyGroup.lines",
+} as const satisfies Partial<GroupTexts>;
+const PRACTICES: GroupTexts = {
+  ...TEAM,
+  activities: "group.tabs.activities",
+  next: "group.next",
+  newOne: "activities.newTitle",
+  newSeries: "series.newTitle",
+  seriesIntro: "series.intro",
+  documents: "documents.groupTitle",
+  documentsIntro: "documents.groupIntro",
+};
+const ANYTHING: GroupTexts = {
+  ...PRACTICES,
+  ...ANY_GROUP,
+  newSeries: "series.newOther",
+  seriesIntro: "series.introAny",
+};
+const MEETINGS: GroupTexts = {
+  ...ANYTHING,
+  activities: "group.tabs.meetings",
+  next: "group.nextMeetings",
+  newOne: "activities.newMeeting",
+  newSeries: "series.newMeetings",
+  documents: "group.tabs.documents",
+  documentsIntro: "documents.minutesIntro",
+};
+
+/** What things are called in a group (ADR 0093): a board has meetings, a team trains and has players. */
+export const groupTexts = (profile: Parameters<typeof isForMeetings>[0]): GroupTexts =>
+  isForMeetings(profile) ? MEETINGS : shows(profile, "training") ? PRACTICES : ANYTHING;
+
+type GroupWords = { words?: ProfileWords | undefined; shows?: readonly string[] | undefined };
+
+/** A role in a group: where there are no coaches, by the profile's words ("Ledamot", "Ansvarig"). */
+export function groupFunctionName(
+  t: Translate,
+  profile: GroupWords | null | undefined,
+  fn: string,
+): string {
+  const which = fn === "member" ? "member" : fn === "other_leader" ? "leader" : null;
+  const word = which && !shows(profile, "coaching") ? profileWord(t, profile?.words, which) : null;
+  return word?.one ?? t(enumKey("functions", fn));
+}
+
+/** What a member is in a board or committee ("Kassör"); null: nothing said, or no such group. */
+export function assignmentName(
+  t: Translate,
+  profile: Parameters<typeof assignmentField>[0],
+  values: Readonly<Record<string, unknown>> | undefined,
+): string | null {
+  const field = assignmentField(profile);
+  const choice = field?.choices.find((c) => c.key === values?.[field.key]);
+  return choice ? profileChoiceName(t, choice) : null;
 }
 
 type NamedForm = { key: string | null; name: string; series?: string | null | undefined };

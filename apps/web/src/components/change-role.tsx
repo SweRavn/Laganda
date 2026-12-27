@@ -2,7 +2,7 @@
 // "Change role" by a member's name (P3.33): a link per role, and the form
 // where it was pressed (`?change=<membership>`), so that a long list does not
 // carry a list of roles for everyone. The old role ends as the new one starts.
-import { enumKey } from "@laganda/i18n";
+import { groupFunctionName } from "@laganda/i18n";
 import type { GroupDetail, GroupMemberList } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
 import { LinkButton } from "@laganda/ui/links";
@@ -10,7 +10,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { getAssignableRoles } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
-import { roleName } from "./roles.ts";
+import { groupRoleOptions } from "./roles.ts";
 
 type Entry = GroupMemberList["items"][number];
 type Membership = NonNullable<Entry["memberships"]>[number];
@@ -39,7 +39,7 @@ export async function ChangeRole({
   open: string | undefined;
 }) {
   const t = await getTranslations();
-  const role = t(enumKey("functions", membership.function));
+  const role = groupFunctionName(t, group.profile, membership.function);
   if (open !== membership.id) {
     return (
       <LinkButton
@@ -80,9 +80,9 @@ export async function ChangeRole({
           data-testid="change-role-choice"
         >
           {now === "" ? <option value="">{role}</option> : null}
-          {items.map((r) => (
+          {groupRoleOptions(t, locale, group.profile, items, now).map((r) => (
             <option key={r.id} value={r.id}>
-              {roleName(t, locale, { ...r, scope: "group" })}
+              {r.name}
             </option>
           ))}
         </select>

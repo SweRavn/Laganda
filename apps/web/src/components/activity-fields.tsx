@@ -12,7 +12,6 @@ import {
   type Location,
   type ProfileField,
   type ProfileFieldValues,
-  type ProfileKind,
   type RequestLead,
   TRANSPORT_MODES,
 } from "@laganda/shared";
@@ -22,7 +21,7 @@ import type { ReactNode } from "react";
 
 import { currentPath } from "../server/data.ts";
 import { inputClass } from "./action-form.tsx";
-import { DetailFields, kindOptions } from "./activity-profiles.tsx";
+import { DetailFields, kindOptions, type KindsOfProfile } from "./activity-profiles.tsx";
 import { fieldCodesOf } from "./field-errors.ts";
 import { PlaceFields } from "./place-fields.tsx";
 import { RequestLeadFields, ResponseModeFields } from "./response-mode-fields.tsx";
@@ -132,13 +131,13 @@ export async function ActivityFields({
   /** The places page, for those who may add a place (P1.6b). */
   addPlaceHref?: string | null;
   /** The kinds and details of the group's activity profile (P3.23). */
-  profile?: { kinds: readonly ProfileKind[]; fields: readonly ProfileField[] } | undefined;
+  profile?: (KindsOfProfile & { fields: readonly ProfileField[] }) | undefined;
   /** More of the form's own, last under "More choices". */
   children?: ReactNode;
 }) {
   const [t, path] = await Promise.all([getTranslations(), currentPath()]);
   const kind = values.kind ?? "training";
-  const kinds = kindOptions(t, profile?.kinds ?? [], { ...values, kind });
+  const kinds = kindOptions(t, profile, { ...values, kind });
   const chosenKind = values.profileKind ? `profile.${values.profileKind}` : kind;
   const kindTitles = Object.fromEntries(kinds.map((k) => [k.value, k.label])) as Record<
     string,

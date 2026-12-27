@@ -173,6 +173,12 @@ export default defineConfig({
           testMatch: /activity-profiles\.spec\.ts/,
           dependencies: ["match-rules"],
         },
+        // Association work (P3.35): Karin's board and committee, and a new group.
+        {
+          name: "association-work",
+          testMatch: /association-work\.spec\.ts/,
+          dependencies: ["activity-profiles"],
+        },
         // The choir's repertoire and its concert (P3.23 part B): Britt, put back at the end.
         {
           name: "repertoire",

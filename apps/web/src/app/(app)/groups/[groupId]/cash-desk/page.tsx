@@ -11,7 +11,7 @@
 // reconciles and closes the desk. Entries never carry names.
 import { randomUUID } from "node:crypto";
 
-import { enumKey } from "@laganda/i18n";
+import { enumKey, groupTexts } from "@laganda/i18n";
 import {
   CASH_DESK_ENTRY_KINDS,
   type CashDeskEntry,
@@ -54,8 +54,12 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata() {
-  return { title: (await getTranslations())("cashDesks.groupTitle") };
+export async function generateMetadata({ params }: Pick<Props, "params">) {
+  const [t, group] = await Promise.all([
+    getTranslations(),
+    params.then((p) => getGroup(p.groupId)),
+  ]);
+  return { title: t(groupTexts(group.profile).cashDesk) };
 }
 
 const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : "");
@@ -72,6 +76,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
     getTimeZone(),
   ]);
   const group = await getGroup(groupId);
+  const texts = groupTexts(group.profile);
   const from = dateOrNull(one(query.from));
   const to = dateOrNull(one(query.to));
   const [view, access, session, path] = await Promise.all([
@@ -97,14 +102,14 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
     return (
       <div className="space-y-4" data-testid="group-cash-desk">
         {header}
-        <PageHeading helpTopic="cash-desks.group">{t("cashDesks.groupTitle")}</PageHeading>
+        <PageHeading helpTopic="cash-desks.group">{t(texts.cashDesk)}</PageHeading>
         <p className="text-muted" data-testid="group-cash-desk-none">
-          {t("cashDesks.noDesk")}
+          {t(texts.noCashDesk)}
           {access.manage ? (
             <>
               {" "}
               <LinkButton href={`/clubs/${group.clubId}/cash-desks`}>
-                {t("cashDesks.create.title")}
+                {t(texts.newCashDesk)}
               </LinkButton>
             </>
           ) : null}
@@ -166,7 +171,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
     <div className="space-y-6" data-testid="group-cash-desk" data-desk-id={desk.id}>
       {header}
       <div>
-        <PageHeading helpTopic="cash-desks.group">{t("cashDesks.groupTitle")}</PageHeading>
+        <PageHeading helpTopic="cash-desks.group">{t(texts.cashDesk)}</PageHeading>
         <p className="text-sm text-muted">
           {t(enumKey("cashDesks.holdings", desk.holding))}
           {desk.assetAccountNumber
@@ -193,7 +198,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
             <p className="text-lg" data-testid="cash-desk-held">
               {m(desk.heldMinor)}
             </p>
-            <p className="max-w-xs text-xs text-muted">{t("cashDesks.heldHelp")}</p>
+            <p className="max-w-xs text-xs text-muted">{t(texts.heldHelp)}</p>
           </div>
         ) : null}
         {view.lastReconciliation ? (

@@ -11,7 +11,9 @@ import { z } from "../zod.ts";
 import { PROFILE_FIELDS_MAX, ProfileFieldSchema } from "./fields.ts";
 import { profileKey as key } from "./reference.ts";
 import basketball from "./shipped/basketball.json" with { type: "json" };
+import board from "./shipped/board.json" with { type: "json" };
 import choir from "./shipped/choir.json" with { type: "json" };
+import committee from "./shipped/committee.json" with { type: "json" };
 import floorball from "./shipped/floorball.json" with { type: "json" };
 import football from "./shipped/football.json" with { type: "json" };
 import general from "./shipped/general.json" with { type: "json" };
@@ -22,13 +24,15 @@ import orchestra from "./shipped/orchestra.json" with { type: "json" };
 import scoutTroop from "./shipped/scout_troop.json" with { type: "json" };
 import sport from "./shipped/sport.json" with { type: "json" };
 import volleyball from "./shipped/volleyball.json" with { type: "json" };
+import workingGroup from "./shipped/working_group.json" with { type: "json" };
+import { SHOWN_FUNCTION_KEYS } from "./shown.ts";
 import { ACTIVITY_TOOL_KEYS } from "./tools.ts";
 
 /** What profiles have in common; the order the lists show them in. */
-export const PROFILE_FAMILIES = ["general", "sport", "music", "scouting"] as const;
+export const PROFILE_FAMILIES = ["general", "sport", "music", "scouting", "association"] as const;
 export type ProfileFamily = (typeof PROFILE_FAMILIES)[number];
 
-/** Everyone's profile until another is chosen. */
+/** For groups that are nothing in particular. */
 export const GENERAL_PROFILE = "general";
 
 /** How many profiles a club can make, and what one can hold. */
@@ -83,6 +87,11 @@ export const ActivityProfileContentSchema = z
     tools: z
       .array(z.enum(ACTIVITY_TOOL_KEYS))
       .refine((t) => new Set(t).size === t.length, "a tool once"),
+    /**
+     * What its groups show beside the functions of its family (ADR 0093).
+     * Missing in a club's own from before that.
+     */
+    shows: z.array(z.enum(SHOWN_FUNCTION_KEYS)).optional(),
   })
   .strict()
   .openapi("ActivityProfileContent");
@@ -124,6 +133,9 @@ export const SHIPPED_PROFILES: readonly ShippedProfile[] = [
   orchestra,
   musicTeaching,
   scoutTroop,
+  board,
+  committee,
+  workingGroup,
 ].map((file) => ShippedProfileSchema.parse(file));
 
 export const shippedProfile = (profileKey: string): ShippedProfile | undefined =>

@@ -2,13 +2,15 @@
 // The families' view of a team cash desk (P3.8, question 5): the balance
 // and the period's totals per category, when the desk shares them; no
 // names, no receipts, no per-person lines. Nothing at all otherwise.
+import { groupTexts } from "@laganda/i18n";
+import type { GroupDetail } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getCashDeskSummary } from "../server/data.ts";
 import { amount, calendarDate, categoryName } from "./cash-desks.tsx";
 
-export async function CashDeskSummary({ clubId, groupId }: { clubId: string; groupId: string }) {
-  const summary = await getCashDeskSummary(clubId, groupId);
+export async function CashDeskSummary({ group }: { group: GroupDetail }) {
+  const summary = await getCashDeskSummary(group.clubId, group.id);
   if (!summary) return null;
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const m = (minor: number) => amount(locale, minor, summary.currency);
@@ -21,7 +23,7 @@ export async function CashDeskSummary({ clubId, groupId }: { clubId: string; gro
       data-testid="cash-desk-summary"
     >
       <h2 id="cash-desk-summary" className="text-lg font-semibold">
-        {t("cashDesks.groupTitle")}
+        {t(groupTexts(group.profile).cashDesk)}
       </h2>
       <p>
         {t("cashDesks.balance")}:{" "}

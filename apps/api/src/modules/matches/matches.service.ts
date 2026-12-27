@@ -504,12 +504,13 @@ export class MatchesService {
     tx: Tx,
     clubId: string,
     groupId: string,
-    { content }: Pick<AppliedProfile, "content">,
+    { content: described, source }: Pick<AppliedProfile, "content" | "source">,
   ): Promise<{
     formats: MatchFormatCopy[];
     source: NonNullable<GroupMatchFormats["source"]>;
     from: { id: string; name: string } | null;
   }> {
+    const content = { ...described, source };
     const chosen =
       (await this.firstThatSuits(tx, clubId, content, await repo.groupFormats(tx, groupId))) ??
       (await this.firstThatSuits(tx, clubId, content, await repo.formatsAbove(tx, groupId)));
@@ -530,7 +531,7 @@ export class MatchesService {
   private async firstThatSuits(
     tx: Tx,
     clubId: string,
-    content: AppliedProfile["content"],
+    content: Parameters<typeof formSuits>[0],
     choices: readonly repo.ChosenFormats[],
   ): Promise<{ formats: MatchFormatCopy[]; group: { id: string; name: string } | null } | null> {
     // The club's own are read together, and only when somebody chose one.
@@ -569,8 +570,8 @@ export class MatchesService {
         "key" in r ? shippedMatchFormat(r.key)?.format : own.find((f) => f.id === r.id)?.content,
       );
       if (!found.every((f) => f !== undefined)) throw new DomainError("match_format_unknown");
-      const { content } = await this.deps.profiles.forGroupInTx(tx, groupId);
-      if (!found.every((f) => formSuits(content, f))) {
+      const { content, source } = await this.deps.profiles.forGroupInTx(tx, groupId);
+      if (!found.every((f) => formSuits({ ...content, source }, f))) {
         throw new DomainError("match_format_other_sport");
       }
       await repo.setGroupFormats(tx, context.clubId, groupId, formats);
@@ -624,7 +625,7 @@ export class MatchesService {
   ): Promise<{ tools: MatchToolKey[]; profile: AppliedProfile }> {
     // What the team's profile offers and the club uses (P3.23).
     const profile = await this.deps.profiles.forGroupInTx(tx, groupId);
-    const inUse: readonly string[] = profile.tools;
+    const inUse: readonly string[] = profile.usable;
     const own = tools.filter((t) => inUse.includes(t));
     // The clock is for the tools that write to the log; notes do without it.
     const logs = own.some((t) => MATCH_TOOLS[t].keeper);
@@ -765,7 +766,7 @@ export class MatchesService {
   ): Promise<SeasonView> {
     return this.db.withTenant(context, async (tx) => {
       const club = await this.deps.clubs.getClubInTx(tx, context.clubId);
-      const { tools } = await this.deps.profiles.forGroupInTx(tx, groupId);
+      const { usable: tools } = await this.deps.profiles.forGroupInTx(tx, groupId);
       if (!tools.includes("playing_time")) throw new DomainError("not_allowed");
       const today = localDate(this.now(), club.timeZone);
       const year = today.slice(0, 4);

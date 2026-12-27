@@ -60,6 +60,8 @@ function JoinClub({ clubId, name }: { clubId: string; name: string }) {
       </Screen>
     );
   if (!me.data || !groups.data) return <Loading label={t("common.loading")} />;
+  // A board is no group one applies to (ADR 0093).
+  const offered = groups.data.items.filter((g) => g.offersPlaces !== false);
   const self = {
     id: me.data.personId,
     label: `${t("findClub.yourself")} (${personLabel(me.data.person)})`,
@@ -98,10 +100,10 @@ function JoinClub({ clubId, name }: { clubId: string; name: string }) {
               name={`join-for-${p.id}`}
             />
           ))}
-          {groups.data.items.length > 0 ? (
+          {offered.length > 0 ? (
             <>
               <Body style={{ fontWeight: "600" }}>{t("mobile.joining.preferred")}</Body>
-              {groups.data.items.slice(0, 20).map((g) => (
+              {offered.slice(0, 20).map((g) => (
                 <SwitchField
                   key={g.id}
                   label={g.name}
@@ -152,20 +154,16 @@ function JoinClub({ clubId, name }: { clubId: string; name: string }) {
         </View>
       </Section>
       <Section title={t("waitlist.openGroups")}>
-        {groups.data.items.length === 0 ? (
+        {offered.length === 0 ? (
           <Row last>
             <Muted>{t("waitlist.noOpenGroups")}</Muted>
           </Row>
         ) : (
-          groups.data.items.map((g, index) => {
+          offered.map((g, index) => {
             const place = g.admissionMode === "direct" && !g.full;
             const person = applyFor[g.id] ?? self.id;
             return (
-              <Row
-                key={g.id}
-                last={index === groups.data.items.length - 1}
-                testID={`open-group-${g.id}`}
-              >
+              <Row key={g.id} last={index === offered.length - 1} testID={`open-group-${g.id}`}>
                 <Body style={{ fontWeight: "600" }}>{g.name}</Body>
                 <Muted>
                   {[

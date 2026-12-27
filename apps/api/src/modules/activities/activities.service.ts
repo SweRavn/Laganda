@@ -32,6 +32,8 @@ import {
   type LocationInput,
   LocationInputSchema,
   type ProfileField,
+  proposedKind,
+  repeatsLast,
   requestAt,
   type ResponseMode,
   SERIES_HORIZON_DAYS,
@@ -342,19 +344,17 @@ export class ActivitiesService {
     );
   }
 
-  /** What a new activity starts with (P3.33): the kind the group added last, else practice. */
+  /** What a new activity starts with (P3.33): the kind the group added last, else its profile's first. */
   activityDefaults(context: TenantContext, groupId: string): Promise<ActivityDefaults> {
     return this.db.withTenant(context, async (tx) => {
-      const last = await repo.lastKind(tx, context.clubId, groupId);
-      if (!last?.profileKind) return { kind: last?.kind ?? "training", profileKind: null };
-      try {
-        await this.profiles.kindInTx(tx, context.clubId, [groupId], last.profileKind);
-        return last;
-      } catch (error) {
-        // The club has taken the kind away since.
-        if (error instanceof DomainError) return { kind: "training", profileKind: null };
-        throw error;
-      }
+      const { last, family: applied } = await repo.lastKind(tx, context.clubId, groupId);
+      // The usual case needs no second look: a team that trained last trains again.
+      if (last && !last.profileKind && repeatsLast(applied)) return last;
+      const profile = await this.profiles.forGroupInTx(tx, groupId);
+      const { kinds, family } = profile.content;
+      // Perhaps the club has taken the kind away since.
+      const there = !last?.profileKind || kinds.some((k) => k.key === last.profileKind);
+      return proposedKind({ kinds, family, shows: profile.shows }, there ? last : null);
     });
   }
 
@@ -591,12 +591,15 @@ export class ActivitiesService {
       if (!activity) throw new DomainError("not_found");
       const view = (await this.views(tx, context.clubId, [activity]))[0]!;
       const series = activity.seriesId ? await repo.findSeries(tx, activity.seriesId) : null;
+      const { fields, tools, usable } = await this.profiles.togetherInTx(
+        tx,
+        view.groups.map((g) => g.id),
+      );
       return {
         ...view,
-        ...(await this.profiles.togetherInTx(
-          tx,
-          view.groups.map((g) => g.id),
-        )),
+        fields,
+        // A match that is there has its tools, also where matches are left out of the menus.
+        tools: activity.kind === "match" ? [...new Set([...tools, ...usable])] : tools,
         revocations:
           revocationsOf.length > 0
             ? await records.revocations(tx, [activity.id], [...revocationsOf])

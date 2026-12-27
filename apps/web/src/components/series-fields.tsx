@@ -7,7 +7,7 @@
 // without client JavaScript: every choice is a plain form field, and the
 // styles hide what does not concern it (a browser that cannot shows it all).
 import { weekdayName } from "@laganda/i18n";
-import type { Location, ProfileKind, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
+import type { Location, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -18,7 +18,7 @@ import {
 } from "../server/series-form.ts";
 import { inputClass } from "./action-form.tsx";
 import { TransportModeField } from "./activity-fields.tsx";
-import { kindOptions } from "./activity-profiles.tsx";
+import { kindOptions, type KindsOfProfile } from "./activity-profiles.tsx";
 import { PlaceFields } from "./place-fields.tsx";
 import { RequestLeadFields, ResponseModeFields } from "./response-mode-fields.tsx";
 
@@ -68,7 +68,7 @@ export async function SeriesFields({
   locations,
   values = {},
   withStart = true,
-  kinds = [],
+  profile,
 }: {
   timeZone: string;
   locations: readonly Location[];
@@ -76,13 +76,13 @@ export async function SeriesFields({
   /** The first date (new series only; a change keeps it). */
   withStart?: boolean;
   /** The kinds of the group's activity profile (P3.23). */
-  kinds?: readonly ProfileKind[];
+  profile?: KindsOfProfile | undefined;
 }) {
   const t = await getTranslations();
   const days = weekdayNames(await getLocale());
   const kindChoice = values.kindChoice ?? "training";
   const profileKind = kindChoice.startsWith("profile.") ? kindChoice.slice(8) : null;
-  const options = kindOptions(t, kinds, {
+  const options = kindOptions(t, profile, {
     kind: profileKind ? "other" : kindChoice,
     kindLabel: values.kindLabel ?? null,
     profileKind,

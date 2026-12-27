@@ -19,6 +19,7 @@ import {
   type ProfileField,
   type ProfileFieldPatch,
   type ProfileReference,
+  SHOWN_FUNCTION_KEYS,
   typedFieldValue,
   uuidv7,
 } from "@laganda/shared";
@@ -150,6 +151,9 @@ export function profileOf(
       kinds,
       fields,
       tools: ACTIVITY_TOOL_KEYS.filter((tool) => form.getAll("tool").includes(tool)),
+      ...(form.has("shows")
+        ? { shows: SHOWN_FUNCTION_KEYS.filter((k) => text(form, "shows").split(" ").includes(k)) }
+        : {}),
     },
   };
 }
@@ -242,7 +246,23 @@ export const PROFILE_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => saved(form, list(form)),
   },
-  /** `inherit`: as the group above it, or the club. */
+  /** What a profile's groups show (ADR 0093): `<function> on|off`, one tap each. */
+  "activity-profile-shows": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const profile = profileReference(text(form, "profile"));
+      const [key = "", state] = text(form, "switch").split(" ");
+      const shown = oneOf(SHOWN_FUNCTION_KEYS, key);
+      if (!clubId || !profile || !shown || (state !== "on" && state !== "off")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/tools/${shown}`,
+        method: "PUT",
+        body: { profile, enabled: state === "on" },
+      };
+    },
+    done: (form) => `${list(form)}?shows=${encodeURIComponent(text(form, "profile"))}#shows`,
+  },
+  /** `inherit`: as its kind, the group above it, or the club. */
   "group-profile": {
     call: (form) => {
       const groupId = id(form, "groupId");

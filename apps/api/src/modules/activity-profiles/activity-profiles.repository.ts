@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Activity profiles and the clubs' tool settings (P3.23, ADR 0073).
 import { sql, type Tx } from "@laganda/db";
-import type { ActivityProfileContent, ToolSwitch } from "@laganda/shared";
+import {
+  type ActivityProfileContent,
+  type GroupProfile,
+  NEUTRAL_FAMILIES,
+  type ToolSwitch,
+} from "@laganda/shared";
+
+type GroupProfileSource = GroupProfile["source"];
 
 const uuidArray = (ids: readonly string[]) => `{${[...new Set(ids)].join(",")}}`;
 
@@ -56,13 +63,12 @@ export async function saveProfile(
   return rows[0]!.id;
 }
 
-/** What the club has said about its tools. */
+/** What the club has said about its tools and functions. */
 export async function toolSwitches(tx: Tx, clubId: string): Promise<ToolSwitch[]> {
-  const { rows } = await tx.execute<ToolSwitch & Record<string, unknown>>(sql`
-    SELECT tool, enabled, CASE WHEN profile_key IS NOT NULL THEN jsonb_build_object('key', profile_key)
-      WHEN profile_id IS NOT NULL THEN jsonb_build_object('id', profile_id) END AS profile
-    FROM public.club_tool_settings WHERE club_id = ${clubId}`);
-  return rows;
+  const { rows } = await tx.execute<{ switches: ToolSwitch[] }>(
+    sql`SELECT app.profile_switches(${clubId}) AS switches`,
+  );
+  return rows[0]!.switches;
 }
 
 /** Says it, or (null) forgets it; whether anything changed. */
@@ -95,9 +101,11 @@ export interface GroupProfileRow {
   id: string | null;
   /** The club's own profile's content. */
   content: ActivityProfileContent | null;
-  /** The group it comes from; null: the club, or nowhere (`chosen` false). */
+  source: GroupProfileSource;
+  /** The group above that it comes from. */
   from: { id: string; name: string } | null;
-  chosen: boolean;
+  /** What there is something of in the group (`app.group_contents`); read for the neutral families only. */
+  contents: string[];
   switches: ToolSwitch[];
   /** What the sport is called, in the club's language (`app.shipped_sport_name`, or its own); null unless asked for. */
   sport: string | null;
@@ -116,26 +124,28 @@ export async function groupProfiles(
     content: ActivityProfileContent | null;
     from_group_id: string | null;
     from_group_name: string | null;
-    chosen: boolean;
+    source: GroupProfileSource;
+    contents: string[] | null;
     switches: ToolSwitch[];
     sport: string | null;
   }>(sql`
-    SELECT g.id AS group_id, gp.profile_key, gp.profile_id, p.content, gp.from_group_id,
-      gp.from_group_name, gp.group_id IS NOT NULL AS chosen,
-      coalesce((SELECT jsonb_agg(jsonb_build_object('tool', s.tool, 'enabled', s.enabled, 'profile',
-          CASE WHEN s.profile_key IS NOT NULL THEN jsonb_build_object('key', s.profile_key)
-            WHEN s.profile_id IS NOT NULL THEN jsonb_build_object('id', s.profile_id) END))
-        FROM public.club_tool_settings s WHERE s.club_id = g.club_id), '[]') AS switches,
+    SELECT g.id AS group_id, gp.profile_key, gp.profile_id, gp.content, gp.from_group_id,
+      gp.from_group_name, gp.source,
+      -- Only where functions are left out: a team shows them all as it is.
+      CASE WHEN gp.family IN (${sql.join(
+        NEUTRAL_FAMILIES.map((f) => sql`${f}`),
+        sql`, `,
+      )}) THEN app.group_contents(g.id) END AS contents,
+      app.profile_switches(g.club_id) AS switches,
       ${
         options.sport
-          ? sql`CASE WHEN gp.profile_id IS NOT NULL THEN p.content->>'sport'
+          ? sql`CASE WHEN gp.profile_id IS NOT NULL THEN gp.content->>'sport'
               WHEN gp.profile_key IS NOT NULL THEN app.shipped_sport_name(gp.profile_key,
                 (SELECT c.default_locale FROM public.clubs c WHERE c.id = g.club_id)) END`
           : sql`NULL`
       } AS sport
     FROM public.groups g
-    LEFT JOIN app.group_profiles(${uuidArray(groupIds)}::uuid[]) gp ON gp.group_id = g.id
-    LEFT JOIN public.activity_profiles p ON p.id = gp.profile_id
+    JOIN app.applied_profiles(${uuidArray(groupIds)}::uuid[]) gp ON gp.group_id = g.id
     WHERE g.id = ANY (${uuidArray(groupIds)}::uuid[])`);
   return rows.map((r) => ({
     groupId: r.group_id,
@@ -143,7 +153,8 @@ export async function groupProfiles(
     id: r.profile_id,
     content: r.content,
     from: r.from_group_id ? { id: r.from_group_id, name: r.from_group_name! } : null,
-    chosen: r.chosen,
+    source: r.source,
+    contents: r.contents ?? [],
     switches: r.switches,
     sport: r.sport,
   }));

@@ -12,8 +12,23 @@
 // before the coming activities; the rest is folded under "Hantera laget".
 
 import { ApiError } from "@laganda/api-client";
-import { activityName, enumKey, profileWord } from "@laganda/i18n";
-import { GROUP_KINDS_WITHOUT_ACTIVITIES, isSport } from "@laganda/shared";
+import {
+  activityName,
+  assignmentName,
+  enumKey,
+  groupFunctionName,
+  groupTexts,
+  profileFieldName,
+  profileWord,
+} from "@laganda/i18n";
+import {
+  assignmentField,
+  byAssignment,
+  GROUP_KINDS_WITHOUT_ACTIVITIES,
+  isSport,
+  type ShownFunctionKey,
+  shows,
+} from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
@@ -150,7 +165,11 @@ function Group({ groupId }: { groupId: string }) {
   // What the group's activity profile (P3.23) says: its words, and the details about members.
   const profile = group.data.profile;
   const word = (which: "member" | "leader" | "part") => profileWord(t, profile?.words, which)?.many;
-  const memberFields = (profile?.fields ?? []).filter((f) => f.on === "member");
+  // What suits the group (ADR 0093); who may open it is the permissions' to say.
+  const has = (key: ShownFunctionKey) => shows(profile, key);
+  // What a member is in a board stands in the role's place, not among the details.
+  const assignment = assignmentField(profile);
+  const memberFields = (profile?.fields ?? []).filter((f) => f.on === "member" && f !== assignment);
   const groupDetails = detailLines(
     withValues(profile?.fields ?? [], "group", group.data.fieldValues),
   );
@@ -159,7 +178,7 @@ function Group({ groupId }: { groupId: string }) {
   const firstActions = [
     canManage
       ? {
-          label: t("activities.newTitle"),
+          label: t(groupTexts(profile).newOne),
           href: `/activities/new/${groupId}`,
           testID: "group-new-activity",
         }
@@ -190,21 +209,21 @@ function Group({ groupId }: { groupId: string }) {
         }
       : null,
     // P3.2 part C: the waiting list and the duty shifts.
-    group.data?.canManageWaitlist
+    group.data?.canManageWaitlist && has("waitlist")
       ? {
           label: t("waitlist.tab"),
           href: `/waitlist/${groupId}`,
           testID: "group-waitlist",
         }
       : null,
-    canManage
+    canManage && has("duties")
       ? {
           label: t("duties.title"),
           href: `/duties/${groupId}`,
           testID: "group-duties",
         }
       : null,
-    group.data?.canReadSizes
+    group.data?.canReadSizes && (has("sizes") || has("jersey_numbers"))
       ? {
           label: t("sizes.link"),
           href: `/sizes/${groupId}`,
@@ -228,9 +247,9 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-profile",
         }
       : null,
-    memberFields.length > 0 && group.data?.canManageMembers && !group.data.archived
+    (memberFields.length > 0 || assignment) && group.data?.canManageMembers && !group.data.archived
       ? {
-          label: t("profiles.memberDetails.title"),
+          label: assignment ? profileFieldName(t, assignment) : t("profiles.memberDetails.title"),
           href: `/member-details/${groupId}`,
           testID: "group-member-details",
         }
@@ -238,7 +257,7 @@ function Group({ groupId }: { groupId: string }) {
     // P3.8: the team's cash desk, for its keepers and readers.
     group.data?.canReadCashDesk
       ? {
-          label: t("cashDesks.groupTitle"),
+          label: t(groupTexts(profile).cashDesk),
           href: `/cash-desk/${groupId}`,
           testID: "group-cash-desk",
         }
@@ -291,6 +310,7 @@ function Group({ groupId }: { groupId: string }) {
     index: number,
     list: RosterEntry[],
     onlyLeaders: boolean,
+    said = assignmentName(t, profile, entry.fieldValues),
   ) => (
     <Row key={entry.person.id} last={index === list.length - 1}>
       <PersonName
@@ -299,14 +319,15 @@ function Group({ groupId }: { groupId: string }) {
         href={`/people/${entry.person.id}?clubId=${clubId}`}
       >
         {entry.functions
-          .filter((fn) => !onlyLeaders || fn !== "member")
+          .filter((fn) => fn !== "member" || !(onlyLeaders || said))
           .map((fn) => (
             <RoleBadge
               key={fn}
               tone={fn === "member" ? "neutral" : "accent"}
-              label={t(enumKey("functions", fn))}
+              label={groupFunctionName(t, profile, fn)}
             />
           ))}
+        {said && !onlyLeaders ? <RoleBadge tone="neutral" label={said} /> : null}
       </PersonName>
       {memberLines(entry).map((line) => (
         <Muted key={line}>{line}</Muted>
@@ -323,7 +344,7 @@ function Group({ groupId }: { groupId: string }) {
       <Stack.Screen options={{ title: group.data.name }} />
       <View style={{ flexDirection: "row", gap: theme.space(2), flexWrap: "wrap" }}>
         <RoleBadge label={t(enumKey("kinds", group.data.kind))} />
-        {profile && profile.source !== "none" ? (
+        {profile && profile.source !== "none" && profile.source !== "kind" ? (
           <RoleBadge
             label={activityName(t, profile, team.data?.items.map((i) => i.format) ?? [])}
           />
@@ -522,25 +543,27 @@ function Group({ groupId }: { groupId: string }) {
         </Section>
       ) : (
         <>
-          <Section
-            title={word("leader") ?? t("group.leaders")}
-            collapsible
-            storageKey="group.leaders"
-            summary={String(leaders.length)}
-            testID="group-leaders"
-          >
-            {leaders.length === 0 ? (
-              <EmptyState title={t("group.noLeaders")} />
-            ) : (
-              leaders.map((entry, index, list) => renderEntry(entry, index, list, true))
-            )}
-          </Section>
+          {has("coaching") || leaders.length > 0 ? (
+            <Section
+              title={word("leader") ?? t("group.leaders")}
+              collapsible
+              storageKey="group.leaders"
+              summary={String(leaders.length)}
+              testID="group-leaders"
+            >
+              {leaders.length === 0 ? (
+                <EmptyState title={t("group.noLeaders")} />
+              ) : (
+                leaders.map((entry, index, list) => renderEntry(entry, index, list, true))
+              )}
+            </Section>
+          ) : null}
           {firstActions.length < 3 ? null : writeToLeaders}
           <Section title={word("member") ?? t("group.members")}>
             <Muted style={{ paddingTop: theme.space(2) }}>
               {t("group.memberCount", { count: total })}
             </Muted>
-            {noActivities ? null : (
+            {noActivities || !has("parts") ? null : (
               <Button
                 kind="secondary"
                 label={word("part") ?? t("profiles.parts.title")}
@@ -551,7 +574,9 @@ function Group({ groupId }: { groupId: string }) {
             {entries.length === 0 && !roster.isPending ? (
               <EmptyState title={t("group.noMembers")} />
             ) : (
-              entries.map((entry, index, list) => renderEntry(entry, index, list, false))
+              byAssignment(profile, entries).map((entry, index, list) =>
+                renderEntry(entry, index, list, false),
+              )
             )}
           </Section>
           {roster.hasNextPage ? (

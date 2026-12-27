@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A new match, meeting or other single activity of a group (P1.4); with
 // other groups ticked, a joint activity (the API checks that the viewer
-// manages each). It starts with the kind the group added last, else practice
-// (P3.33); what is rarely changed is under "More choices". Works without
+// manages each). It starts with the kind the group added last, else its
+// profile's first (P3.33, P3.35); what is rarely changed is under "More choices". Works without
 // client JavaScript.
+import { groupTexts } from "@laganda/i18n";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -28,8 +29,12 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata() {
-  return { title: (await getTranslations())("activities.newTitle") };
+export async function generateMetadata({ params }: Pick<Props, "params">) {
+  const [t, group] = await Promise.all([
+    getTranslations(),
+    params.then((p) => getGroup(p.groupId)),
+  ]);
+  return { title: t(groupTexts(group.profile).newOne) };
 }
 
 export default async function NewActivityPage({ params, searchParams }: Props) {
@@ -56,7 +61,7 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <PageHeading helpTopic="activities.create">{t("activities.newTitle")}</PageHeading>
+      <PageHeading helpTopic="activities.create">{t(groupTexts(group.profile).newOne)}</PageHeading>
       <FormError code={query.error} />
       <ActionForm action="create-activity" guard className="space-y-4" testId="new-activity-form">
         <input type="hidden" name="groupId" value={group.id} />
@@ -68,7 +73,7 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
           profile={group.profile}
           values={{ kind: defaults.kind, profileKind: defaults.profileKind }}
         >
-          <CallUpList people={players} />
+          <CallUpList people={players} count={groupTexts(group.profile).calledUp} />
           {others.length > 0 ? (
             <fieldset className="space-y-1">
               <legend className="text-sm">{t("activities.jointGroups")}</legend>

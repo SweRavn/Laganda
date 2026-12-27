@@ -17,32 +17,36 @@ import {
   type ActivityProfileContent,
   type ActivityProfileList,
   type FieldWithValue,
-  GENERAL_PROFILE,
+  offeredKinds,
   PROFILE_WORDS,
   type ProfileField,
   type ProfileFieldTarget,
   type ProfileFieldValue,
   type ProfileFieldValues,
   type ProfileKind,
+  suitsClub,
 } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, inputClass } from "./action-form.tsx";
+import { profileReferenceOf } from "./profile-reference.ts";
 import { TapChoice } from "./tap-choice.tsx";
 
 export type Translator = Awaited<ReturnType<typeof getTranslations<never>>>;
 
-export const profileReferenceOf = (profile: { id: string | null; key: string | null }) =>
-  profile.id ? `id:${profile.id}` : `key:${profile.key ?? ""}`;
+export { profileReferenceOf };
 
 /** The profile of the groups that neither choose nor inherit one. */
 export function clubProfile(list: ActivityProfileList) {
   const chosen = list.defaultProfile;
-  const reference = profileReferenceOf({
-    id: chosen && "id" in chosen ? chosen.id : null,
-    key: chosen && "key" in chosen ? chosen.key : GENERAL_PROFILE,
-  });
+  // Nothing chosen is not "Allmänt": a team does some sport then (ADR 0093).
+  const reference =
+    chosen &&
+    profileReferenceOf({
+      id: "id" in chosen ? chosen.id : null,
+      key: "key" in chosen ? chosen.key : null,
+    });
   return {
     reference,
     profile: list.items.find((p) => profileReferenceOf(p) === reference) ?? null,
@@ -71,7 +75,11 @@ export async function ClubProfileChoice({
     >
       <input type="hidden" name="clubId" value={clubId} />
       {list.items
-        .filter((p) => !p.archived)
+        // Association work comes with the kind of group, and is no club's activity.
+        .filter(
+          (p) =>
+            !p.archived && (suitsClub(p.content.family) || profileReferenceOf(p) === reference),
+        )
         .map((p) => {
           const value = profileReferenceOf(p);
           return (
@@ -119,16 +127,27 @@ export async function ProfileFacts({ content }: { content: ActivityProfileConten
   );
 }
 
-/** The choices of what an activity is: the usual kinds, then the profile's own. */
+/** What a group offers for its activities: the kinds of its profile, and which of the usual it shows. */
+export interface KindsOfProfile {
+  kinds: readonly ProfileKind[];
+  shows?: readonly string[] | undefined;
+}
+
+/** The choices of what an activity is: the usual kinds that suit the group, then the profile's own. */
 export function kindOptions(
   t: Translator,
-  kinds: readonly ProfileKind[],
+  profile: KindsOfProfile | undefined,
   /** The activity's own kind, which the profile may no longer have. */
   current?: { kind: string; kindLabel?: string | null; profileKind?: string | null },
 ): { value: string; label: string; base: string }[] {
+  const kinds = profile?.kinds ?? [];
   const known = kinds.some((k) => k.key === current?.profileKind);
+  const offered = offeredKinds(profile);
+  const usual = ACTIVITY_KINDS.filter(
+    (k) => k !== "other" && (offered.includes(k) || (k === current?.kind && !current.profileKind)),
+  );
   return [
-    ...ACTIVITY_KINDS.filter((k) => k !== "other").map((k) => ({
+    ...usual.map((k) => ({
       value: k,
       label: t(enumKey("activityKinds", k)),
       base: k,

@@ -10,7 +10,7 @@
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
 import { activityKindName, enumKey, matchFormName } from "@laganda/i18n";
-import { fieldValues, localDate, localTime } from "@laganda/shared";
+import { fieldValues, localDate, localTime, showsTogether } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -90,6 +90,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
   const profile = {
     kinds: once(profiles.flatMap((p) => p?.kinds ?? [])),
     fields: once(profiles.flatMap((p) => p?.fields ?? [])),
+    shows: showsTogether(profiles),
   };
   // The rules of the form the team plays.
   const rulesOf =

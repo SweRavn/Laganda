@@ -1,0 +1,58 @@
+{
+  "key": "board",
+  "content": {
+    "family": "association",
+    "name": "Board",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "board_member",
+        "one": "Board member",
+        "many": "Board members"
+      },
+      "leader": {
+        "key": "in_charge",
+        "one": "Person in charge",
+        "many": "People in charge"
+      },
+      "part": null
+    },
+    "kinds": [],
+    "fields": [
+      {
+        "key": "assignment",
+        "name": "Assignment",
+        "on": "member",
+        "type": "choice",
+        "choices": [
+          {
+            "key": "chair",
+            "name": "Chair"
+          },
+          {
+            "key": "vice_chair",
+            "name": "Vice chair"
+          },
+          {
+            "key": "secretary",
+            "name": "Secretary"
+          },
+          {
+            "key": "treasurer",
+            "name": "Treasurer"
+          },
+          {
+            "key": "ordinary_member",
+            "name": "Member"
+          },
+          {
+            "key": "deputy_member",
+            "name": "Deputy"
+          }
+        ],
+        "readers": "group"
+      }
+    ],
+    "tools": []
+  }
+}

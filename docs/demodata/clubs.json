@@ -302,6 +302,17 @@
       ]
     },
     {
+      "key": "ikn-cupkommitten",
+      "id": "0199a000-0000-7000-8002-000000000013",
+      "club": "ikn",
+      "name": "Cupkommittén",
+      "kind": "committee",
+      "admissionMode": "closed",
+      "owners": [
+        "karin"
+      ]
+    },
+    {
       "key": "fil-j2014",
       "id": "0199a000-0000-7000-8002-000000000009",
       "club": "fil",

@@ -206,6 +206,8 @@ export const OpenGroupsSchema = z
         waiting: z.number().int(),
         /** P1.14: `direct` groups are listed for insiders; applying with free places asks an owner to admit. */
         admissionMode: z.enum(ADMISSION_MODES).optional(),
+        /** False: one does not apply to a group like this (a board), so it is not offered (ADR 0093). */
+        offersPlaces: z.boolean().optional(),
       }),
     ),
   })

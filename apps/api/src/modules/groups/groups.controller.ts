@@ -196,6 +196,7 @@ export class GroupsController {
                 kind: g.kind,
                 permissions: groupPermissions(authz.actor, resource),
                 tools: g.tools,
+                shows: g.shows,
               },
             ]
           : [];

@@ -61,6 +61,8 @@ export const GROUPS = {
   svkHerr: group(3),
   iknP2012: group(5),
   iknF2015: group(7),
+  iknStyrelsen: group(8),
+  iknCupkommitten: group(13),
   strandkoren: group(11),
   spejarna: group(12),
 } as const;
