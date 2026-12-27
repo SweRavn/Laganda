@@ -14,8 +14,10 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.members.import",
   "club.roles.read",
   "club.roles.manage",
+  "club.managers.claim",
   "club.settings.update",
   "club.setup.manage",
+  "club.support.manage",
   "club.activity_profiles.manage",
   "club.match_formats.manage",
   "club.locations.manage",
@@ -44,6 +46,7 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.history.read",
   "club.profile_views.read",
   "club.safeguarding.handle",
+  "club.privacy.cases.manage",
   "club.background_checks.manage",
   "club.background_checks.verify",
   "club.look.manage",
@@ -189,6 +192,13 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         label: "administration.setup",
         show: ["club.setup.manage"],
         manage: ["club.setup.manage"],
+      },
+      {
+        key: "support",
+        path: "/support",
+        label: "administration.support",
+        show: ["club.support.manage"],
+        manage: ["club.support.manage"],
       },
       {
         key: "public-site",
@@ -379,6 +389,15 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         label: "administration.profileViews",
         show: ["club.profile_views.read"],
         manage: [],
+      },
+      // Questions about personal data (P3.31): the managers choose who
+      // answers them, and answer them when nobody is chosen.
+      {
+        key: "data-protection",
+        path: "/data-protection",
+        label: "dataProtection.title",
+        show: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
+        manage: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
       },
       {
         key: "safeguarding",

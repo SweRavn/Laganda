@@ -64,7 +64,6 @@ const datetime = (name: string, label = c(name)) => value("datetime", label);
 const num = (name: string, label = c(name)) => value("number", label);
 const bool = (name: string, label = c(name)) => value("boolean", label);
 const enumOf = (name: string, key: string): ColumnRule => value({ enum: key }, c(name));
-const person = (name: string): ColumnRule => ({ kind: "person", label: c(name) });
 const ref = (name: string, kind: HistoryRecordKind): ColumnRule => ({
   kind: "ref",
   ref: kind,
@@ -190,6 +189,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
     columns: {
       person_id: "hidden",
       role: "name_only",
+      data_protection_officer: bool("data_protection_officer"),
       assigned_by_person_id: "hidden",
       ended_by_person_id: "hidden",
       ...validity,
@@ -776,8 +776,10 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
     link: { kind: "club", column: "club_id" },
     about: [],
     columns: {
-      // The operator is named to the club's managers in their grant (ADR 0042, decision 7).
-      operator_person_id: person("operator_person_id"),
+      // A volunteer's name is not the club's to know: the case and the audit log say what
+      // the support calls them (ADR 0084, part D; before, ADR 0042 decision 7).
+      operator_person_id: "hidden",
+      case_id: "hidden",
       granted_by_person_id: "hidden",
       reason: text("reason"),
       expires_at: datetime("expires_at"),
@@ -899,6 +901,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
+  "public.support_cases":
+    "the club's cases with the support: on the case's page; what is done is in the audit log (support.*)",
+  "public.support_case_messages": "encrypted messages of a support case: on the case's page",
+  "public.support_case_notes": "the operators' own notes on a support case; never shown to clubs",
   "public.platform_messages":
     "the operators' messages to the clubs (global, operators); a club reads the message itself",
   "public.test_server_users":
@@ -946,6 +952,12 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the two-person rule's reads of a reported chat: on the case page and in the audit log",
   "public.chat_mutes":
     "who may not write in the club's chats: on the safeguarding page and in the audit log (chat.member.muted)",
+  // Questions about personal data (P3.31, ADR 0091): only the person's own and
+  // whoever answers them, on the case page. What was written is sealed.
+  "public.privacy_cases":
+    "questions about personal data: on the case page for whoever answers them and in the audit log (privacy_case.*)",
+  "public.privacy_case_messages":
+    "the conversation of a question about personal data (sealed), and who opened it: on the case page and in the audit log",
   // The file archive (P2.2, ADR 0049): a folder and a file show their own
   // record (versions with uploader and date, the audience); every change and
   // the downloads of narrower audiences are in the audit log (document.*).

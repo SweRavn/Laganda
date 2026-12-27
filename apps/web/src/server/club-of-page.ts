@@ -40,6 +40,7 @@ export const CLUB_OF_PAGE: Readonly<Record<string, Rule>> = {
   "/me/fees/[id]": "club",
   "/me/messages/[id]": "club",
   "/me/payments/[id]": "club",
+  "/me/privacy/questions/[id]": "club",
 };
 
 /** Addresses with an ID that belong to no club of the viewer's, and why. */
@@ -52,6 +53,7 @@ export const CHOSEN: Readonly<Record<string, string>> = {
   "/ops/club-types/[id]": "for the operator, about all clubs",
   "/ops/shared-content-reports/[id]": "for the operator, about all clubs",
   "/ops/messages/[id]": "for the operator, about all clubs",
+  "/ops/support/[id]": "for the operator, who is not in the club",
   "/me/platform-messages/[id]": "from the operators, about the installation",
   "/shared-training/[id]": "shared by a club to all the others",
 };

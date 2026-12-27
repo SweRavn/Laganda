@@ -306,6 +306,13 @@ export const PERMISSIONS = [
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",
+  // Questions about personal data (P3.31, ADR 0091): the data protection
+  // contact's list, and the club managers' when nobody is appointed; a case
+  // for whoever handles it, and for whoever asked.
+  "club.privacy.cases.manage",
+  "club.privacy.cases.ask",
+  "privacy_case.handle",
+  "privacy_case.follow",
   // The operator console (P3.26, ADR 0084): each for operators with one
   // capability (ops/console.ts, OPERATOR_PERMISSIONS); the first page for all.
   "ops.overview.read",
@@ -321,6 +328,15 @@ export const PERMISSIONS = [
   "ops.messages.send",
   // Who may switch the app to the test server (S.4, ADR 0086).
   "ops.test_users.manage",
+  // Support (P3.26 part D): writing to the support, and giving it access for
+  // some hours (derived, with a second factor); reading and handling the
+  // cases (operators with `support`). An operator confirms the suspension of
+  // an administrator in a club with two or fewer (operators with `clubs`).
+  "club.support.manage",
+  "club.support.access",
+  "ops.support.read",
+  "ops.support.handle",
+  "ops.suspensions.confirm",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

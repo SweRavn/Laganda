@@ -217,6 +217,8 @@ import {
   MyPayoutAccountSchema,
   MyPermissionsSchema,
   MyPlatformMessageSchema,
+  MyPrivacyCasePageSchema,
+  MyPrivacyCaseSchema,
   MyProfileSchema,
   MyProgrammesSchema,
   MyReopeningRequestListSchema,
@@ -240,6 +242,9 @@ import {
   OpsJobsSchema,
   OpsMessageClubListSchema,
   OpsOverviewSchema,
+  OpsSupportCasePageSchema,
+  OpsSupportCaseSchema,
+  OpsSuspensionListSchema,
   OpsWatchSourcePageSchema,
   parseChallengeSolution,
   PaymentPageSchema,
@@ -262,6 +267,11 @@ import {
   PlayingTimeSummarySchema,
   PostListSchema,
   PostSchema,
+  PrivacyCaseDetailSchema,
+  PrivacyCasePageSchema,
+  type PrivacyCaseState,
+  PrivacyMessagePageSchema,
+  PrivacyOverviewSchema,
   PrivacyPolicySchema,
   ProfileViewPageSchema,
   ProgrammeDetailSchema,
@@ -305,6 +315,13 @@ import {
   SizesListSchema,
   StorageSchema,
   SubscriptionResponseSchema,
+  SupportCasePageSchema,
+  SupportCaseSchema,
+  SupportGroupsViewSchema,
+  SupportMembersViewSchema,
+  SupportRolesViewSchema,
+  SupportSettingsViewSchema,
+  type SupportView,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
   TestServerUserPageSchema,
@@ -1265,6 +1282,52 @@ export const getHistory = cache((path: string, query: string) =>
 );
 export const getAuditEvents = cache((clubId: string, query: string) =>
   historyGet(`/api/v1/clubs/${requireId(clubId)}/audit-events?${query}`, AuditPageSchema),
+);
+
+// Questions about personal data (P3.31, ADR 0091): the list of whoever answers
+// them (a second factor), and the person's own.
+export const getPrivacyOverview = cache((clubId: string) =>
+  historyGet(`/api/v1/clubs/${requireId(clubId)}/privacy/overview`, PrivacyOverviewSchema),
+);
+export const getPrivacyCases = cache(
+  (clubId: string, state: PrivacyCaseState, cursor: string | null) => {
+    const query = new URLSearchParams({ state });
+    if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+    return historyGet(
+      `/api/v1/clubs/${requireId(clubId)}/privacy/cases?${query}`,
+      PrivacyCasePageSchema,
+    );
+  },
+);
+export const getPrivacyCase = cache((clubId: string, caseId: string) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/cases/${requireId(caseId)}`,
+    PrivacyCaseDetailSchema,
+  ),
+);
+const pageOf = (cursor: string | null) =>
+  cursor && isUuid(cursor) ? `?${new URLSearchParams({ cursor })}` : "";
+export const getPrivacyCaseMessages = cache(
+  (clubId: string, caseId: string, cursor: string | null) =>
+    historyGet(
+      `/api/v1/clubs/${requireId(clubId)}/privacy/cases/${requireId(caseId)}/messages${pageOf(cursor)}`,
+      PrivacyMessagePageSchema,
+    ),
+);
+export const getMyPrivacyCases = cache((cursor: string | null) =>
+  required(`/api/v1/me/privacy-cases${pageOf(cursor)}`, MyPrivacyCasePageSchema),
+);
+export const getMyPrivacyCase = cache((clubId: string, caseId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/my-cases/${requireId(caseId)}`,
+    MyPrivacyCaseSchema,
+  ),
+);
+export const getMyPrivacyMessages = cache((clubId: string, caseId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/privacy/my-cases/${requireId(caseId)}/messages${pageOf(cursor)}`,
+    PrivacyMessagePageSchema,
+  ),
 );
 
 // Child safety in chat (P2.1 part B): the club's safeguarding officers, with a
@@ -2575,6 +2638,63 @@ export const getOpsMessageUnconfirmed = cache((messageId: string, cursor: string
     UnconfirmedClubsSchema,
     { nullOn: [403] },
   ),
+);
+// Support cases and suspensions (part D).
+const cursorOf = (cursor: string | null): Record<string, string> =>
+  cursor && isUuid(cursor) ? { cursor } : {};
+export const getSupportCases = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/support-cases${page(new URLSearchParams(cursorOf(cursor)))}`,
+    SupportCasePageSchema,
+  ),
+);
+export const getSupportCase = cache((clubId: string, caseId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/support-cases/${requireId(caseId)}`,
+    SupportCaseSchema,
+  ),
+);
+export const getOpsSupportCases = cache((closed: boolean, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/support/cases${page(
+      new URLSearchParams({ ...(closed ? { closed: "1" } : {}), ...cursorOf(cursor) }),
+    )}`,
+    OpsSupportCasePageSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsSupportCase = cache((caseId: string) =>
+  apiGet(`/api/v1/ops/support/cases/${requireId(caseId)}`, OpsSupportCaseSchema, {
+    nullOn: [403],
+  }),
+);
+/** Opens one part of a club with the access it gave: written in its log each time. Null: no access. */
+export async function openSupportView(caseId: string, view: SupportView, cursor: string | null) {
+  const path = `/api/v1/ops/support/cases/${requireId(caseId)}/access/${view}${page(
+    new URLSearchParams(cursorOf(cursor)),
+  )}`;
+  const none = { nullOn: [403] };
+  switch (view) {
+    case "settings": {
+      const data = await apiGet(path, SupportSettingsViewSchema, none);
+      return data && { view, data };
+    }
+    case "groups": {
+      const data = await apiGet(path, SupportGroupsViewSchema, none);
+      return data && { view, data };
+    }
+    case "roles": {
+      const data = await apiGet(path, SupportRolesViewSchema, none);
+      return data && { view, data };
+    }
+    case "members": {
+      const data = await apiGet(path, SupportMembersViewSchema, none);
+      return data && { view, data };
+    }
+  }
+}
+export const getOpsSuspensions = cache(() =>
+  apiGet("/api/v1/ops/administrator-suspensions", OpsSuspensionListSchema, { nullOn: [403] }),
 );
 export const findOpsMessageClubs = cache((q: string) =>
   apiGet(

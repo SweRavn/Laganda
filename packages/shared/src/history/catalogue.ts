@@ -152,6 +152,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "person.erased",
       "person.erasure.",
       "account.deletion.",
+      "privacy_case.",
     ],
   ],
   [
@@ -367,6 +368,15 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "public_picture.reported",
   "public_picture.removed",
   "consent.guardian_confirmed",
+  // Questions about personal data (P3.31).
+  "privacy_case.asked",
+  "privacy_case.asked_again",
+  "privacy_case.opened",
+  "privacy_case.answered",
+  "privacy_case.closed",
+  "privacy_case.sent_to_managers",
+  "privacy_case.officer_chosen",
+  "privacy_case.officer_ended",
   // Facility booking (P3.15): "created: booking request" says too little.
   "booking_place.enabled",
   "booking_place.changed",
@@ -426,6 +436,19 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "platform.test_user.added",
   "platform.test_user.refused",
   "platform.test_user.ended",
+  // Support cases (P3.26 part D). The club reads what was opened with its
+  // access, each time, and which of the operators opened it.
+  "support.case.created",
+  "support.case.answered",
+  "support.case.taken",
+  "support.case.closed",
+  "support.case.noted",
+  "support.access.given",
+  "support.access.revoked",
+  "support.access.settings_read",
+  "support.access.groups_read",
+  "support.access.roles_read",
+  "support.access.members_read",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

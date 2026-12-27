@@ -58,6 +58,7 @@ with two entries:
 | `account` | Login email, language, time zone, theme, notification settings, car-pool defaults (never the identity provider's subject or session handles) |
 | `pushDevices` | Phones with notifications: service, platform, app variant, last used, turned off (never the token) |
 | `calendarFeeds` | Calendar subscriptions (P1.11): scope, club and group, the chosen people, label, last fetched, revoked and why (never the secret or its hash) |
+| `supportMessages` | What the subject wrote to Laganda's support for the club (P3.26 part D): the case's subject, the text and when (decrypted for this file only). The support's answers and notes are not included |
 | `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
@@ -115,6 +116,7 @@ with two entries:
 | `backgroundCheckRequests` | Checks the club asked for: type, status, who asked, the check that came of it (never the plugin's reference; also removed from `history`) |
 | `clubMessages` | "Från föreningen" (P3.18): the automations' messages about the subject or sent to them, as the reader got them (title and text in the file's language, the given name as the requester may see it), the documents attached |
 | `tasks` | Tasks assigned to the subject (meetings' action items, automations' tasks), with their status, and the automations' tasks about the subject |
+| `privacyCases` | Questions about personal data the subject asked (P3.31): kind, state, outcome, whom it was about, when it came and was closed, and the conversation (the club's answers without who wrote them). Only in a file the person asked for themselves |
 | `invitationsSent` | Club invitations the subject sent (without addresses) |
 | `history` | Record history of the rows above (the club's notes, addresses and secrets removed) |
 

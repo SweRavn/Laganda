@@ -83,11 +83,6 @@ export function relationshipSetQuery(personId: string) {
         SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on))
         FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date)
       ), '[]'),
-      'supportGrants', coalesce((
-        SELECT jsonb_agg(jsonb_build_object('clubId', s.club_id, 'expiresAt', s.expires_at))
-        FROM public.support_access_grants s
-        WHERE s.operator_person_id = ${personId} AND s.revoked_at IS NULL AND s.expires_at > now()
-      ), '[]'),
       'wards', coalesce((
         SELECT jsonb_agg(jsonb_build_object('personId', w.person_id, 'kind', w.kind, 'rights', w.rights)) FROM wards w
       ), '[]'),
@@ -635,6 +630,36 @@ export async function loadPaymentRequestScope(
     SELECT person_id, payer_person_id FROM public.payment_requests
     WHERE id = ${requestId}::uuid AND club_id = ${clubId}::uuid`);
   return rows[0] ? { personId: rows[0].person_id, payerPersonId: rows[0].payer_person_id } : null;
+}
+
+/** Who asked a question about personal data and who gets it now (P3.31), or null when it is not in the club. */
+export async function loadPrivacyCaseScope(
+  tx: Tx,
+  clubId: string,
+  caseId: string,
+): Promise<{
+  askedByPersonId: string | null;
+  subjectPersonId: string | null;
+  handlers: string[];
+} | null> {
+  const { rows } = await tx.execute<{
+    asked_by_person_id: string | null;
+    subject_person_id: string | null;
+    handlers: string[];
+  }>(sql`
+    SELECT c.asked_by_person_id, c.subject_person_id,
+      app.privacy_case_handlers(c.handled_by, c.asked_by_person_id, c.subject_person_id,
+        d.contacts, d.managers, d.chairs) AS handlers
+    FROM public.privacy_cases c, app.privacy_case_duty(${clubId}::uuid) d
+    WHERE c.id = ${caseId}::uuid AND c.club_id = ${clubId}::uuid`);
+  const row = rows[0];
+  return row
+    ? {
+        askedByPersonId: row.asked_by_person_id,
+        subjectPersonId: row.subject_person_id,
+        handlers: row.handlers,
+      }
+    : null;
 }
 
 /** An invoice's payer and the people on its lines (P3.7), or null when it is not in the club. */

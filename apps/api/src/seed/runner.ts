@@ -41,6 +41,7 @@ import { payoutsDemoStep } from "./steps/payouts.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
 import { pluginsDemoStep } from "./steps/plugins.ts";
 import { privacyDemoStep } from "./steps/privacy.ts";
+import { privacyCasesDemoStep } from "./steps/privacy-cases.ts";
 import { profilesDemoStep } from "./steps/profiles.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
@@ -48,6 +49,7 @@ import { publicPagesDemoStep } from "./steps/public-pages.ts";
 import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
+import { supportDemoStep } from "./steps/support.ts";
 import { trainingLibraryDemoStep } from "./steps/training-library.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
 import { SeedClock } from "./time.ts";
@@ -64,6 +66,7 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   attendanceDemoStep,
   eventsDemoStep,
   privacyDemoStep,
+  privacyCasesDemoStep,
   notificationsDemoStep,
   calendarDemoStep,
   protectionDemoStep,
@@ -126,6 +129,7 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   automationsDemoStep,
   // The operator console (P3.26): counts what the steps before it made.
   operatorConsoleDemoStep,
+  supportDemoStep,
   // Bookkeeping (P3.5): SVK and FIL keep their books.
 ];
 

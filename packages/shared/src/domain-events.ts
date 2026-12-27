@@ -263,6 +263,14 @@ export const DOMAIN_EVENTS = {
   "platform.message.changed": z.object({ messageId: id }),
   /** An operator sent a message to the clubs: the worker sends it club by club. */
   "platform.message.sent": z.object({ messageId: id }),
+  /** A support case has something new for the other side (P3.26 part D); `ref`: what it is, for one notice each. */
+  "support.case.changed": z.object({
+    clubId: id,
+    caseId: id,
+    ref: id,
+    /** Who is told: the support, or the club. */
+    to: z.enum(["support", "club"]),
+  }),
   "administrator.suspended": z.object({ clubId: id, suspensionId: id, personId: id }),
   /** An open request was cancelled by its initiator or expired: target and initiator are told. */
   "administrator.suspension.closed": z.object({
@@ -501,6 +509,19 @@ export const DOMAIN_EVENTS = {
   "public_picture.held": z.object({ clubId: id, postId: id, pictureId: id }),
   /** A visitor reported a post or a picture in it: those who publish are told. */
   "public_post.reported": z.object({ clubId: id, postId: id, reportId: id }),
+  /**
+   * Questions about personal data (P3.31, ADR 0091): somebody asked or wrote
+   * again (whoever handles it is told), it was answered (whoever asked), a
+   * protected person's case was opened (that person), an answer to an address
+   * without an account is to be emailed. Never what anybody wrote.
+   */
+  "privacy_case.received": z.object({ clubId: id, caseId: id }),
+  "privacy_case.answered": z.object({ clubId: id, caseId: id, messageId: id }),
+  "privacy_case.opened": z.object({ clubId: id, caseId: id }),
+  "privacy_case.answer_emailed": z.object({ clubId: id, caseId: id, messageId: id }),
+  /** The daily job: the last day comes near, or has passed (the managers too). */
+  "privacy_case.due_soon": z.object({ clubId: id, caseId: id }),
+  "privacy_case.overdue": z.object({ clubId: id, caseId: id }),
   /** Pictures of the public page are gone: their files go too. */
   "public_pictures.deleted": z.object({
     clubId: id,

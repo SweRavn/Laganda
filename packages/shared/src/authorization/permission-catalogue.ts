@@ -197,6 +197,10 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "chat.post": builtIn,
   "chat.manage": derived("group.channels.manage"),
   "club.safeguarding.handle": role("club", "communication", true),
+  "club.privacy.cases.manage": role("club", "privacy", true),
+  "club.privacy.cases.ask": builtIn,
+  "privacy_case.handle": derived("club.privacy.cases.manage"),
+  "privacy_case.follow": builtIn,
   // The file archive (P2.2, ADR 0049): who reads a folder or file is decided
   // by its audience; managing them by these two.
   "club.documents.read": builtIn,
@@ -365,6 +369,12 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.messages.read": builtIn,
   "ops.messages.send": builtIn,
   "ops.test_users.manage": builtIn,
+  // Support (P3.26 part D).
+  "club.support.manage": role("club", "club"),
+  "club.support.access": derived("club.support.manage"),
+  "ops.support.read": builtIn,
+  "ops.support.handle": builtIn,
+  "ops.suspensions.confirm": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */
@@ -527,6 +537,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.bookings.decide",
       "club.training_library.manage",
       "club.training_library.share",
+      "club.support.manage",
     ],
   },
   registrar: {
@@ -638,6 +649,11 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   safeguarding_officer: {
     scope: "club",
     permissions: ["club.safeguarding.handle", "club.background_checks.verify"],
+  },
+  // P3.31 (ADR 0091 decision 3): the cases and the logs, never the register.
+  data_protection_contact: {
+    scope: "club",
+    permissions: ["club.privacy.cases.manage", "club.audit.read", "club.profile_views.read"],
   },
   communications: {
     scope: "club",
@@ -785,6 +801,17 @@ export const NON_POWERS: readonly RolePermission[] = [
   "group.lead",
   "group.channels.create",
 ];
+
+/**
+ * Holding one of these a data protection officer would review their own
+ * decisions (P3.31, ADR 0091 decision 4): the club's managers, the chair and
+ * the treasurer. A warning, never a stop.
+ */
+export const OFFICER_CONFLICTS = {
+  manager: "club.roles.manage",
+  chair: "club.managers.claim",
+  treasurer: "club.accounting.manage",
+} as const satisfies Record<string, RolePermission>;
 
 /**
  * The club manager's day-to-day permissions that moved to the registrar

@@ -5,7 +5,6 @@
 import {
   OPERATOR_CAPABILITIES,
   OPERATOR_PERMISSIONS,
-  type OperatorCapability,
   type OperatorPermission,
   type Permission,
   PERMISSIONS,
@@ -73,11 +72,6 @@ const otherClubManager = as({
   ...member(otherClub),
   roles: [{ clubId: otherClub, role: "club_manager" }],
 });
-const soon = new Date(Date.now() + 3_600_000).toISOString();
-const operatorWithGrant = as(
-  { operator: true, supportGrants: [{ clubId: club, expiresAt: soon }] },
-  { mfa: true },
-);
 const operatorWithoutGrant = as({ operator: true }, { mfa: true });
 const supportVolunteer = as({ operator: true, operatorCapabilities: ["support"] }, { mfa: true });
 
@@ -396,6 +390,25 @@ const deskR = (sharesSummary = false): Resource => ({
   status: "active",
 });
 
+/** Questions about personal data (P3.31): the contact, and a case they get. */
+const privacyContact = as(
+  { ...member(), roles: [{ clubId: club, role: "data_protection_contact" }] },
+  { mfa: true },
+);
+const otherPrivacyContact = as(
+  { roles: [{ clubId: uuidv7(), role: "data_protection_contact" }] },
+  { mfa: true },
+);
+const caseR = (overrides: Partial<Extract<Resource, { kind: "privacy_case" }>> = {}): Resource => ({
+  kind: "privacy_case",
+  clubId: club,
+  caseId: uuidv7(),
+  askedByPersonId: plainMember.personId,
+  subjectPersonId: plainMember.personId,
+  handlers: [privacyContact.personId],
+  ...overrides,
+});
+
 /** The training library (P3.13): leaders read and write it, nobody else in the club. */
 const TRAINING_LIBRARY_USERS: Case[] = [
   { name: "club manager", actor: manager, resource: clubR, allowed: true },
@@ -423,12 +436,6 @@ const CASES: Record<Permission, Case[]> = {
       resource: clubR,
       allowed: true,
     },
-    {
-      name: "operator with support access",
-      actor: operatorWithGrant,
-      resource: clubR,
-      allowed: true,
-    },
     { name: "outsider", actor: outsider, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
     {
@@ -438,14 +445,8 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     {
-      name: "operator without grant",
+      name: "operator (also with a club's support access, which is the support module's)",
       actor: operatorWithoutGrant,
-      resource: clubR,
-      allowed: false,
-    },
-    {
-      name: "operator with grant but no second factor",
-      actor: as({ operator: true, supportGrants: [{ clubId: club, expiresAt: soon }] }),
       resource: clubR,
       allowed: false,
     },
@@ -852,12 +853,7 @@ const CASES: Record<Permission, Case[]> = {
     { name: "coach", actor: coach, resource: teamR, allowed: true },
     { name: "teammate", actor: teammate, resource: teamR, allowed: true },
     { name: "parent of a member", actor: parent, resource: teamR, allowed: true },
-    {
-      name: "operator with support access",
-      actor: operatorWithGrant,
-      resource: teamR,
-      allowed: true,
-    },
+    { name: "operator with support", actor: supportVolunteer, resource: teamR, allowed: false },
     { name: "relative (view_schedule only)", actor: relative, resource: teamR, allowed: false },
     { name: "club member outside the group", actor: plainMember, resource: teamR, allowed: false },
     {
@@ -1218,6 +1214,97 @@ const CASES: Record<Permission, Case[]> = {
     { name: "platform operator", actor: operatorWithoutGrant, resource: clubR, allowed: true },
     { name: "club manager", actor: manager, resource: clubR, allowed: false },
   ],
+  // Questions about personal data (P3.31, ADR 0091).
+  "club.privacy.cases.manage": [
+    { name: "data protection contact", actor: privacyContact, resource: clubR, allowed: true },
+    { name: "club manager (nobody appointed)", actor: manager, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    {
+      name: "contact of another club",
+      actor: otherPrivacyContact,
+      resource: clubR,
+      allowed: false,
+    },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.privacy.cases.ask": [
+    { name: "member", actor: plainMember, resource: clubR, allowed: true },
+    { name: "guardian of a member", actor: parent, resource: clubR, allowed: true },
+    {
+      name: "outsider (the public form is theirs)",
+      actor: outsider,
+      resource: clubR,
+      allowed: false,
+    },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "privacy_case.handle": [
+    { name: "whoever gets the case", actor: privacyContact, resource: caseR(), allowed: true },
+    {
+      name: "a contact who does not get it (it is about them)",
+      actor: privacyContact,
+      resource: caseR({ handlers: [uuidv7()] }),
+      allowed: false,
+    },
+    {
+      name: "a contact who asked it",
+      actor: privacyContact,
+      resource: caseR({ askedByPersonId: privacyContact.personId }),
+      allowed: false,
+    },
+    {
+      name: "a contact whom it is about",
+      actor: privacyContact,
+      resource: caseR({ subjectPersonId: privacyContact.personId }),
+      allowed: false,
+    },
+    {
+      name: "club manager while a contact has it",
+      actor: manager,
+      resource: caseR(),
+      allowed: false,
+    },
+    { name: "plain member", actor: plainMember, resource: caseR(), allowed: false },
+    { name: "outsider", actor: outsider, resource: caseR(), allowed: false },
+  ],
+  "privacy_case.follow": [
+    {
+      name: "the asker, about themselves",
+      actor: plainMember,
+      resource: caseR({
+        askedByPersonId: plainMember.personId,
+        subjectPersonId: plainMember.personId,
+      }),
+      allowed: true,
+    },
+    {
+      name: "a guardian about the child they act for",
+      actor: parent,
+      resource: caseR({ askedByPersonId: parent.personId, subjectPersonId: ward }),
+      allowed: true,
+    },
+    {
+      name: "a guardian who is one no longer",
+      actor: plainMember,
+      resource: caseR({ askedByPersonId: plainMember.personId, subjectPersonId: ward }),
+      allowed: false,
+    },
+    {
+      name: "the guardian of a child who asked alone",
+      actor: parent,
+      resource: caseR({ askedByPersonId: ward, subjectPersonId: ward }),
+      allowed: false,
+    },
+    { name: "whoever answers", actor: privacyContact, resource: caseR(), allowed: false },
+    {
+      name: "nobody follows an outsider's",
+      actor: plainMember,
+      resource: caseR({ askedByPersonId: null, subjectPersonId: null }),
+      allowed: false,
+    },
+  ],
   "billing.plans.read": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
@@ -1484,15 +1571,9 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     {
-      name: "an operator with two administrators",
+      name: "an operator (they have ops.suspensions.confirm)",
       actor: operatorWithoutGrant,
       resource: suspensionR(2),
-      allowed: true,
-    },
-    {
-      name: "an operator with three administrators",
-      actor: operatorWithoutGrant,
-      resource: suspensionR(3),
       allowed: false,
     },
     { name: "the target", actor: targetAdminActor, resource: suspensionR(3), allowed: false },
@@ -2841,6 +2922,40 @@ const CASES: Record<Permission, Case[]> = {
     { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
   ],
+  // Support (P3.26 part D).
+  "club.support.manage": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    {
+      name: "manager without a second factor (who may have lost it)",
+      actor: managerWithoutMfa,
+      resource: clubR,
+      allowed: true,
+    },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "chair", actor: chair, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "operator with support", actor: supportVolunteer, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.support.access": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "operator with support", actor: supportVolunteer, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "ops.support.read": [
+    { name: "volunteer", actor: supportVolunteer, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.support.handle": [
+    { name: "volunteer", actor: supportVolunteer, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.suspensions.confirm": [
+    { name: "operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
   "ops.test_users.manage": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
@@ -2935,13 +3050,8 @@ describe("policies", () => {
 });
 
 describe("operator capabilities (P3.26, ADR 0084)", () => {
-  const suspension = suspensionR(2);
   const resourceFor = (permission: OperatorPermission): Resource =>
-    permission === "club.administrators.confirm_suspension"
-      ? suspension
-      : policyFor(permission)!.resource === "club"
-        ? clubR
-        : platformR;
+    policyFor(permission)!.resource === "club" ? clubR : platformR;
 
   it.each(OPERATOR_CAPABILITIES)("%s opens its own permissions and no others", (capability) => {
     const operator = as({ operator: true, operatorCapabilities: [capability] }, { mfa: true });
@@ -2963,14 +3073,6 @@ describe("operator capabilities (P3.26, ADR 0084)", () => {
     expect(former.hasCapability("clubs")).toBe(false);
     const { operatorCapabilities: _none, ...old } = relationships({ operator: true });
     expect(actorOf(old, { mfa: true }).hasCapability("clubs")).toBe(false);
-  });
-
-  it("needs support for the access a club has given", () => {
-    const grant = { supportGrants: [{ clubId: club, expiresAt: soon }] };
-    const withOnly = (c: OperatorCapability) =>
-      as({ operator: true, operatorCapabilities: [c], ...grant }, { mfa: true });
-    expect(withOnly("support").hasSupportAccess(club)).toBe(true);
-    expect(withOnly("clubs").hasSupportAccess(club)).toBe(false);
   });
 });
 

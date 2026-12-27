@@ -31,7 +31,9 @@ import {
   LeavingService,
   OUTSTANDING_OBLIGATIONS,
   type OutstandingObligationsProvider,
+  PrivacyCasesService,
 } from "./modules/privacy/index.ts";
+import { SupportService } from "./modules/support/index.ts";
 import { loadWatchCatalogue, packCatalogue, WatchesFetcher } from "./modules/watches/index.ts";
 import { DATABASE, requireDatabase } from "./platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "./platform/infra/object-storage.ts";
@@ -110,7 +112,9 @@ function privacyJobDeps() {
       people: app.get(PeopleService),
       events: app.get(EventsService),
       dietary: app.get(DietaryService),
+      privacyCases: app.get(PrivacyCasesService),
       payouts: app.get(PayoutsService),
+      support: app.get(SupportService),
       presenter: app.get(PersonPresenter),
       authorization: app.get(AuthorizationService),
     },

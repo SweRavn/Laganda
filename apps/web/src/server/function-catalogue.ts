@@ -39,6 +39,7 @@ export const FUNCTIONS = {
   myNotificationSettings: { href: "/me/notifications/settings" },
   myCalendar: { href: "/me/calendar" },
   myPrivacy: { href: "/me/privacy" },
+  myPrivacyQuestions: { href: "/me/privacy/questions" },
   myExport: { href: "/me/privacy#exports-title" },
   myDeletion: { href: "/me/privacy/delete" },
   myProtection: { href: "/me/privacy#protected-identity" },
@@ -127,6 +128,7 @@ export const FUNCTIONS = {
   clubRoleMatrix: { href: "/clubs/[clubId]/roles/matrix", any: ["club.roles.read"] },
   clubRoles: { href: "/clubs/[clubId]/roles", any: ["club.roles.read"] },
   clubRoleHolders: { href: "/clubs/[clubId]/roles#who-can", any: ["club.roles.read"] },
+  support: { href: "/clubs/[clubId]/support", any: ["club.support.manage"] },
   administrators: { href: "/clubs/[clubId]/administrators", any: ["club.roles.read"] },
   clubManagers: { href: "/clubs/[clubId]/managers", any: ["club.roles.manage"] },
   // The club and its tools.
@@ -303,6 +305,10 @@ export const FUNCTIONS = {
     feature: "billing",
   },
   // Privacy, logs and safety.
+  clubDataProtection: {
+    href: "/clubs/[clubId]/data-protection",
+    any: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
+  },
   clubAudit: { href: "/clubs/[clubId]/audit", any: ["club.audit.read"] },
   clubHistory: { href: "/clubs/[clubId]/history", any: ["club.history.read"] },
   clubProtected: { href: "/clubs/[clubId]/protected", any: ["club.profile_views.read"] },
@@ -472,6 +478,8 @@ export const FUNCTIONS = {
   opsSources: { href: "/ops/watch-sources", operator: true },
   opsNetworks: { href: "/ops/suspicious-networks", operator: true },
   opsMessages: { href: "/ops/messages", operator: true },
+  opsSupport: { href: "/ops/support", operator: true },
+  opsSuspensions: { href: "/ops/suspensions", operator: true },
   opsMessageNew: { href: "/ops/messages/new", operator: true },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
@@ -508,6 +516,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/roles/[roleId]": "one role",
   "/clubs/[clubId]/roles/holders": "one permission, from the roles",
   "/clubs/[clubId]/safeguarding/[reportId]": "one case",
+  "/clubs/[clubId]/data-protection/[caseId]": "one question",
+  "/me/privacy/questions/[clubId]/[caseId]": "one question of one's own",
   "/clubs/[clubId]/training/[itemId]": "one exercise",
   "/clubs/[clubId]/training/[itemId]/edit": "one exercise",
   "/clubs/[clubId]/training/[itemId]/share": "one exercise",
@@ -539,5 +549,9 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/ops/club-types/[clubTypeId]": "one club type",
   "/ops/shared-content-reports/[reportId]": "one report",
   "/ops/messages/[messageId]": "one message",
+  "/ops/support/[caseId]": "one case",
+  "/ops/support/[caseId]/[view]": "what a club lets the support read, from its case",
+  "/clubs/[clubId]/support/[caseId]": "one case",
+  "/clubs/[clubId]/support/new": "a new case, from the support's page and the help",
   "/me/platform-messages/[messageId]": "one message",
 };

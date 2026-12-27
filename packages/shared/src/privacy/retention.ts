@@ -116,6 +116,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Support cases (P3.26 part D, ADR 0084): after they were closed.
+    key: "support_cases",
+    period: { value: 24, unit: "months" },
+    task: "support_cases:retention",
+    status: "implemented",
+  },
+  {
     // Automations (P3.18, ADR 0066): the run log and the messages' texts.
     key: "automation_runs",
     period: { value: 90, unit: "days" },
@@ -232,6 +239,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     // that needs one (no automatic deletion).
     key: "background_checks",
     period: { value: 12, unit: "months" },
+    status: "implemented",
+  },
+  {
+    // Questions about personal data (P3.31, ADR 0091), after they are closed.
+    key: "privacy_cases",
+    period: { value: 24, unit: "months" },
+    task: "privacy:cases",
     status: "implemented",
   },
   { key: "restorable_club_profiles", period: { value: 60, unit: "months" }, status: "planned" },

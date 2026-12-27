@@ -53,6 +53,12 @@ export default defineConfig({
           testMatch: /function-search\.spec\.ts/,
           dependencies: ["dev-auth"],
         },
+        // The frame on a phone (P3.33 part B): reads only.
+        {
+          name: "phone-menu",
+          testMatch: /phone-menu\.spec\.ts/,
+          dependencies: ["function-search"],
+        },
         // Reads the seeded inboxes before other specs create notices (P1.7).
         {
           name: "notifications",
@@ -228,7 +234,13 @@ export default defineConfig({
           testMatch: /platform-messages\.spec\.ts/,
           dependencies: ["operator-console"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["platform-messages"] },
+        // Support cases (P3.26 part D): Kari's in FIL, answered by Selma and closed.
+        {
+          name: "support",
+          testMatch: /support\.spec\.ts/,
+          dependencies: ["platform-messages"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["support"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },
@@ -262,5 +274,11 @@ export default defineConfig({
         { name: "pictures", testMatch: /pictures\.spec\.ts/, dependencies: ["history"] },
         { name: "waitlists", testMatch: /waitlists\.spec\.ts/, dependencies: ["pictures"] },
         { name: "privacy", testMatch: /privacy\.spec\.ts/, dependencies: ["waitlists"] },
+        // Questions about personal data (P3.31).
+        {
+          name: "data-protection",
+          testMatch: /data-protection\.spec\.ts/,
+          dependencies: ["privacy"],
+        },
       ],
 });

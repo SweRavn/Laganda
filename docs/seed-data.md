@@ -37,7 +37,7 @@ This document describes the same data in prose and tables; keep both in step.
 - **Rows written directly** (waiting lists with their past offers and
   decisions, P1.10b: an entry outside the club is linked to its pending join
   request as applying does today; join requests, club invitations,
-  consents, employments, support grants): rows are inserted in a transaction
+  consents, employments): rows are inserted in a transaction
   of the acting persona, so history records who did it. Johan's application
   last year goes through the join-request service (requested, then approved
   by Anna).
@@ -173,7 +173,7 @@ club has roughly 10 named/central users plus generated players.
 | # | Person | Age | Has login | Relationships (what it tests) |
 |---|---|---|---|---|
 | 1 | **Anna Lindqvist** | 41 | yes | SVK: **chair** (board) + **club manager** + **registrar** (does the register's work herself, P1.15 A2). Parent of Elsa (SVK) and Oskar (IKN) → board role + parent in two clubs |
-| 2 | **Mikael Lindqvist** | 43 | yes | Parent of Elsa and Oskar; separate household from Anna (divorced) → two full guardians, separate addresses. SVK **supporting member** and **auditor** (revisor, P3.5): signs reopenings of a fiscal year as the auditor |
+| 2 | **Mikael Lindqvist** | 43 | yes | Parent of Elsa and Oskar; separate household from Anna (divorced) → two full guardians, separate addresses. SVK **supporting member** and **auditor** (revisor, P3.5): signs reopenings of a fiscal year as the auditor; SVK's **data protection contact** (P3.31) |
 | 3 | **Elsa Lindqvist** | 9 | **no** | SVK F2017 player → child without account, managed by guardians |
 | 4 | **Oskar Lindqvist** | 14 | yes | IKN P2012 player → teen with own login *and* guardians; was created by Anna as a child without email and **got his own email/login last year** (visible in history) |
 | 5 | **Erik Johansson** | 38 | yes | SVK F2017 **head coach**; IKN floorball F2015 **assistant coach**; parent of Maja → leader in two clubs + parent; background checks **valid** in SVK and IKN (P2.8) |
@@ -191,7 +191,7 @@ club has roughly 10 named/central users plus generated players.
 | 17 | **Nora Lund** | 30 | invited | SVK new leader, **invitation pending** (not yet accepted) |
 | 18 | **Sofie Dahl** | 12 | no | Applied to FIL (J2014 preferred) through her mother: a **pending join request** (P1.1: no membership until approved); a scout in Spejarna, in the patrol Räven (P3.23) |
 | 19 | **Ola Former** | 34 | yes | Left SVK 25 months ago: the first `privacy:retention` run purges his SVK profile (contact details, notes, consents); his account stays |
-| 20 | **Platform Operator** | — | yes | Operator account with **no** club access; one time-limited support grant to IKN |
+| 20 | **Platform Operator** | — | yes | Operator account with **no** club access |
 | 21 | **Emma Svensson** | 29 | yes | **Signed up without invitation, no club yet** → onboarding screen (find club / create club) |
 | 22 | **Henrik Malm** | 36 | yes | Self-signed-up, added his son **Viktor Malm** (8, no login, no email) via "Add child"; Viktor is **#2 on SVK F2017's waiting list**, which also created a pending club join request |
 | 23 | **Samira Karimi** | 39 | yes | Guardian of Nadia; **protected identity** (global, self-set); sees in Nadia's **access log** who opened her profile (P1.12); accepted IKN F2015's "Föräldrar" chat (P2.1) |
@@ -215,7 +215,7 @@ club has roughly 10 named/central users plus generated players.
 | 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt; sings bass in Strandkören, and is Musikföreningen's second administrator; founded **Sjöviks Scoutkår** and leads its troop Spejarna (P3.23) |
 | 42 | **Patrik Forsberg** | 39 | yes | Wilma's father: her place in SVK F2017 is offered (three days left), so he can accept it on "Mina köer" (P2.7b) |
 | 43 | **Wilma Forsberg** | 9 | no | Patrik's daughter, offered a place in SVK F2017 (a pending join request) |
-| 44 | **Selma Lindh** | 48 | yes | Volunteer in support (P3.26): an operator with `support` only, after signing the confidentiality agreement two months ago; in no club. Opens `/ops` and nothing behind it |
+| 44 | **Selma Lindh** | 48 | yes | Volunteer in support (P3.26): an operator with `support` only, after signing the confidentiality agreement two months ago; in no club. Handles Sara's support case, with access to SVK for three days |
 
 Ahmed is Liam's parent; Liam, like Oskar, was created as a child and got his
 own login (half a year ago). The waiting list of F2017 has five waiting, one
@@ -546,6 +546,12 @@ schedule (Ola left two years ago).
   `/me/sizes` (and in the app's Settings → Storlekar). Johan is SVK's
   "Klädansvarig": `/clubs/<svk>/sizes` lists every member's sizes and
   exports them. Try `/groups/<svk-f2017>/sizes` as Erik (give Elsa a number).
+- **Questions about personal data** (P3.31, ADR 0091,
+  `apps/api/src/seed/steps/privacy-cases.ts`, only with
+  `ENCRYPTION_MASTER_KEYS`): Mikael is SVK's data protection contact. Johan
+  asked three weeks ago what the club knows about him and has his answer;
+  Erik asked four days ago for Maja's birth date to be corrected, which waits
+  and is not opened. Log in as Mikael (with a second factor) to answer it.
 - **Dietary needs** (P3.4, `apps/api/src/seed/steps/dietary.ts`, only
   with `ENCRYPTION_MASTER_KEYS`): Sara recorded that Alva is vegetarian,
   Erik that Maja is gluten-free with a severe milk allergy, and Oskar (14,
@@ -807,6 +813,10 @@ schedule (Ola left two years ago).
   message sent two days ago (`/ops/messages`) has been confirmed by every
   club but Fjordvik; Kari opens and confirms it at
   `/me/platform-messages/<id>`, the ID from the console.
+- **Support cases** (P3.26 part D, `apps/api/src/seed/steps/support.ts`):
+  Sara's open one about a leader's group, handled by Selma, who may read four
+  pages of SVK for 72 hours; one of hers that was closed 30 days ago; and Kari's,
+  which nobody has taken. Needs `ENCRYPTION_MASTER_KEYS`.
 - **A tester** (S.4): Karin may change her app to the test server
   (`/ops/test-users`, "Karin, lagvyn"). It shows in the app only with
   `TEST_SERVER_SWITCH=true` and a build that knows of a test server.

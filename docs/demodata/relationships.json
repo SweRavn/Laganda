@@ -355,6 +355,13 @@
       "since": "-1y"
     },
     {
+      "person": "mikael",
+      "club": "svk",
+      "role": "data_protection_contact",
+      "since": "-6mo",
+      "by": "sara"
+    },
+    {
       "person": "karin",
       "club": "ikn",
       "role": "safeguarding_officer",
@@ -821,15 +828,6 @@
       "person": "volunteer",
       "label": "Support (ideell)",
       "agreementSignedOn": "-2mo"
-    }
-  ],
-  "supportGrants": [
-    {
-      "operator": "operator",
-      "club": "ikn",
-      "grantedBy": "karin",
-      "reason": "Help importing the member register",
-      "expiresIn": "+7d"
     }
   ],
   "memberExports": [

@@ -42,9 +42,23 @@ import type { Actor, GroupRef } from "./relationship-set.ts";
  * - leader: owner (incl. parent groups) of one of the person's groups, or
  *   `group.people.details` in one (the template's leader roles);
  * - member: someone in one of the person's groups (or their guardian), or
- *   support access; never for a protected person (ADR 0022).
+ *   never for a protected person (ADR 0022).
  */
 export type ProfileAccess = "self" | "admin" | "leader" | "member";
+
+/**
+ * Reads and writes in a case they asked (P3.31): about themselves, or about a
+ * child for as long as they may act for them. Nobody else's guardian: a child
+ * who asks with a login of their own asks alone.
+ */
+export const canFollowPrivacyCase = (
+  actor: Actor,
+  asked: { askedByPersonId: string | null; subjectPersonId: string | null },
+): boolean =>
+  !actor.onBehalfOf &&
+  asked.askedByPersonId === actor.personId &&
+  asked.subjectPersonId !== null &&
+  (asked.subjectPersonId === actor.personId || actor.isFullGuardianOf(asked.subjectPersonId));
 
 /** Reads a team cash desk (P3.8): its group's readers and keepers, the club's readers. */
 export function canReadCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
@@ -195,8 +209,7 @@ export function profileAccess(actor: Actor, resource: PersonResource): ProfileAc
     groups.some(
       (g) =>
         actor.isGroupMember(g.groupId) || actor.isGuardianOfGroupMember(g.groupId, "act_on_behalf"),
-    ) ||
-    actor.hasSupportAccess(clubId)
+    )
   ) {
     return "member";
   }
@@ -358,8 +371,8 @@ const usesTrainingLibrary = (actor: Actor, clubId: string): boolean =>
 
 /**
  * Who reads a group's roster: holders of `group.members.read`
- * (administrators), owners; for active groups also everyone in the group,
- * guardians (with act_on_behalf) of its members, and support access.
+ * (administrators), owners; for active groups also everyone in the group, and
+ * guardians (with act_on_behalf) of its members.
  * Protected members are filtered per viewer.
  */
 export function canReadGroupMembers(actor: Actor, group: GroupRef, archived = false): boolean {
@@ -369,8 +382,7 @@ export function canReadGroupMembers(actor: Actor, group: GroupRef, archived = fa
     actor.isGroupMember(group.groupId) ||
     // Leaders of a section above lead the group too (P3.20, ADR 0069).
     actor.holds("group.lead", group) ||
-    actor.isGuardianOfGroupMember(group.groupId, "act_on_behalf") ||
-    actor.hasSupportAccess(group.clubId)
+    actor.isGuardianOfGroupMember(group.groupId, "act_on_behalf")
   );
 }
 
@@ -651,7 +663,7 @@ export const POLICIES: readonly Policy[] = [
       (resource.ownersCanAppointCoOwners && actor.ownsGroup(resource)),
   ),
   // The roster: administrators, owners, everyone in the group, guardians of
-  // its members, and support access. Protected members are filtered per
+  // its members. Protected members are filtered per
   // viewer (PersonVisibility).
   definePolicy("group.members.read", "group", ({ actor, resource }) =>
     canReadGroupMembers(actor, resource, resource.archived),
@@ -1061,10 +1073,9 @@ export const POLICIES: readonly Policy[] = [
   // operator no access to club data.
   operatorPolicy("club.managers.reassign", "club"),
   // The two-person rule (P1.15 A3): never the target or the initiator; an
-  // administrator, the chair when the club has exactly two administrators,
-  // or an operator through the documented recovery when it has two or fewer
-  // (ADR 0018). The database checks the same in
-  // app.confirm_administrator_suspension.
+  // administrator, or the chair when the club has exactly two administrators.
+  // An operator, when it has two or fewer (ADR 0018): ops.suspensions.confirm.
+  // The database checks the same in app.confirm_administrator_suspension.
   definePolicy(
     "club.administrators.confirm_suspension",
     "administrator_suspension",
@@ -1073,8 +1084,7 @@ export const POLICIES: readonly Policy[] = [
       !actor.isSelf(resource.targetPersonId) &&
       !actor.isSelf(resource.requestedByPersonId) &&
       (actor.holds("club.roles.manage", resource.clubId) ||
-        (actor.holds("club.managers.claim", resource.clubId) && resource.administrators === 2) ||
-        (actor.hasCapability("clubs") && resource.administrators <= 2)),
+        (actor.holds("club.managers.claim", resource.clubId) && resource.administrators === 2)),
     { mfa: true },
   ),
   // An operator gives a club with fewer than two administrators more time, once (audited).
@@ -1125,6 +1135,43 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("club.safeguarding.handle", "club", holdsInClub("club.safeguarding.handle"), {
     mfa: true,
   }),
+  // Questions about personal data (P3.31, ADR 0091): the contact's page, which
+  // the club managers and the chair open too (which cases each of them gets is
+  // decided case by case), and one case, for whoever gets it now and for
+  // whoever asked. A second factor: people write about private matters.
+  definePolicy(
+    "club.privacy.cases.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.privacy.cases.manage", resource.clubId) ||
+        actor.holds("club.roles.manage", resource.clubId) ||
+        actor.holds("club.managers.claim", resource.clubId)),
+    { mfa: true },
+  ),
+  definePolicy(
+    "club.privacy.cases.ask",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.isClubMember(resource.clubId) ||
+        actor.hasAnyClubRole(resource.clubId) ||
+        actor.isEmployee(resource.clubId) ||
+        actor.isGuardianOfClubMember(resource.clubId)),
+  ),
+  definePolicy(
+    "privacy_case.handle",
+    "privacy_case",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.askedByPersonId !== actor.personId &&
+      resource.subjectPersonId !== actor.personId &&
+      resource.handlers.includes(actor.personId),
+    { mfa: true },
+  ),
+  definePolicy("privacy_case.follow", "privacy_case", ({ actor, resource }) =>
+    canFollowPrivacyCase(actor, resource),
+  ),
   // The file archive (P2.2): the lists show what the audiences let the
   // caller read; managing as canManageDocuments.
   definePolicy("club.documents.read", "club", ({ actor, resource }) =>
@@ -1852,6 +1899,13 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.messages.read", "platform"),
   operatorPolicy("ops.messages.send", "platform"),
   operatorPolicy("ops.test_users.manage", "platform"),
+  // Support (P3.26 part D). Writing to the support needs no second factor,
+  // so that whoever has lost theirs can ask; giving access does.
+  definePolicy("club.support.manage", "club", holdsInClub("club.support.manage")),
+  definePolicy("club.support.access", "club", holdsInClub("club.support.manage"), { mfa: true }),
+  operatorPolicy("ops.support.read", "platform"),
+  operatorPolicy("ops.support.handle", "platform"),
+  operatorPolicy("ops.suspensions.confirm", "platform"),
 ];
 
 const byPermission = new Map<Permission, Policy>(POLICIES.map((p) => [p.permission, p]));

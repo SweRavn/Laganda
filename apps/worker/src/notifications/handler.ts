@@ -42,6 +42,8 @@ import {
   eventFacts,
   eventParams,
   participants,
+  privacyCaseAsker,
+  privacyCasePeople,
   publicPostApprovers,
   publicPostPeople,
   registrants,
@@ -117,6 +119,35 @@ export async function administratorsAndChair(tx: Tx, clubId: string): Promise<st
     ${clubHolders(clubId, "club.roles.manage")}
     UNION
     ${clubHolders(clubId, "club.managers.claim")}`);
+  return rows.map((r) => r.person_id);
+}
+
+/**
+ * Who hears of something new in a support case (P3.26 part D). The club: the
+ * one who wrote it, or everybody who may write to the support once they no
+ * longer may. The support: whoever handles it, or all of it before anybody
+ * does; never the one who wrote it.
+ */
+async function supportCaseRecipients(
+  tx: Tx,
+  clubId: string,
+  caseId: string,
+  to: "support" | "club",
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH c AS (SELECT created_by_person_id AS author, handled_by_person_id AS handler
+      FROM public.support_cases WHERE id = ${caseId}::uuid AND club_id = ${clubId}::uuid),
+    able AS (${
+      to === "club"
+        ? clubHolders(clubId, "club.support.manage")
+        : sql`SELECT o.person_id FROM public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            CROSS JOIN c WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'support'
+              AND o.person_id IS DISTINCT FROM c.author`
+    })
+    SELECT able.person_id FROM able CROSS JOIN c
+    WHERE able.person_id = ${to === "club" ? sql`c.author` : sql`c.handler`}
+      OR NOT EXISTS (SELECT 1 FROM able a WHERE a.person_id = ${to === "club" ? sql`c.author` : sql`c.handler`})`);
   return rows.map((r) => r.person_id);
 }
 
@@ -236,6 +267,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "public_post.returned",
       "public_picture.held",
       "public_post.shown",
+      // Questions about personal data (P3.31).
+      "privacy_case.received",
+      "privacy_case.due_soon",
+      "privacy_case.overdue",
+      "privacy_case.answered",
+      "privacy_case.opened",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -264,6 +301,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // An operator's invitation to become manager (P3.26).
       "club.manager.invited",
       "club.manager.invitation_accepted",
+      // A case with the support (P3.26 part D): something new for the other side.
+      "support.case.changed",
       "club.privacy_policy.published",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
@@ -1371,6 +1410,71 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // The public page (P3.11 part B): something waits for somebody who may
         // publish, or was reported. Never the writer, a title, a name or why.
+        // Questions about personal data (P3.31, ADR 0091): to whoever answers
+        // them, and after the last day also to the club managers. Never what
+        // was asked, by whom or about whom.
+        case "privacy_case.received":
+        case "privacy_case.due_soon":
+        case "privacy_case.overdue": {
+          const { type } = event;
+          const { clubId, caseId } = DOMAIN_EVENTS[type].parse(event.payload);
+          await useClub(tx, clubId);
+          const { outside, handlers, others } = await privacyCasePeople(
+            tx,
+            clubId,
+            caseId,
+            type === "privacy_case.overdue",
+          );
+          // Many questions from outside in an hour are one notice.
+          const once =
+            type === "privacy_case.received" && outside
+              ? `outside:${clubId}:${Math.floor(now().getTime() / HOUR_MS)}`
+              : event.idempotencyKey;
+          const notice = (recipientPersonId: string) => ({
+            recipientPersonId,
+            clubId,
+            type,
+            about: [],
+            params: {},
+            dedupeKey: `${type}:${once}:${recipientPersonId}`,
+          });
+          await notify(tx, [
+            ...handlers.map((id) => ({
+              ...notice(id),
+              subjectType: "privacy_case",
+              subjectId: caseId,
+            })),
+            // They see that one is late, not which: it is not theirs to read.
+            ...others.map((id) => ({
+              ...notice(id),
+              subjectType: "privacy_cases",
+              subjectId: clubId,
+            })),
+          ]);
+          return;
+        }
+        // The asker: an answer, and that a protected person's case was opened.
+        case "privacy_case.answered":
+        case "privacy_case.opened": {
+          const { type } = event;
+          const { clubId, caseId } = DOMAIN_EVENTS["privacy_case.opened"].parse(event.payload);
+          await useClub(tx, clubId);
+          const asker = await privacyCaseAsker(tx, clubId, caseId);
+          if (!asker) return;
+          await notify(tx, [
+            {
+              recipientPersonId: asker,
+              clubId,
+              type,
+              subjectType: "my_privacy_case",
+              subjectId: caseId,
+              about: [],
+              params: {},
+              dedupeKey: `${type}:${event.idempotencyKey}:${asker}`,
+            },
+          ]);
+          return;
+        }
         case "public_post.waiting":
         case "public_post.reported": {
           const { clubId, postId } = DOMAIN_EVENTS["public_post.waiting"].parse(event.payload);
@@ -1834,6 +1938,26 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [personId],
               params: {},
               dedupeKey: `administrator.added:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "support.case.changed": {
+          const { clubId, caseId, ref, to } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          const recipients = await supportCaseRecipients(tx, clubId, caseId, to);
+          await notify(
+            tx,
+            recipients.map((recipientPersonId) => ({
+              recipientPersonId,
+              // An operator is nobody in the club; neither text says what the case is about.
+              clubId: to === "club" ? clubId : null,
+              type: to === "club" ? "support.case.answered" : "support.case.received",
+              subjectType: to === "club" ? "support_case" : "ops_support_case",
+              subjectId: caseId,
+              about: [],
+              params: {},
+              dedupeKey: `support.case:${ref}`,
             })),
           );
           return;

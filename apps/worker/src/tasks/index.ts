@@ -78,6 +78,7 @@ import {
   protectionChangedTask,
   purgeMemberTask,
 } from "./privacy.ts";
+import { privacyCasesTask } from "./privacy-cases.ts";
 import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-views.ts";
 import {
   cleanupPublicPicturesTask,
@@ -92,6 +93,7 @@ import {
 import { sharedContentReportsRetentionTask } from "./shared-content.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
+import { supportCasesRetentionTask } from "./support-cases.ts";
 import { testServerRetentionTask } from "./test-server.ts";
 import {
   cleanupTrainingPicturesTask,
@@ -227,6 +229,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "chat:maintenance": chatMaintenanceTask(deps.db, deps.valkey),
     "privacy:anonymize_profile_views": anonymizeProfileViewsTask(deps.db),
     "privacy:profile_views": profileViewsRetentionTask(deps.db),
+    // Questions about personal data (P3.31): reminders, closing and retention.
+    "privacy:cases": privacyCasesTask(deps.db),
     "attendance:retention": attendanceRetentionTask(deps.db),
     "grants:attendance_changed": attendanceChangedTask(deps.db),
     "members:export": memberExportTask(deps.db, deps.storage ?? null),
@@ -288,6 +292,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
+    "support_cases:retention": supportCasesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
     ...billingTasks(deps),
     ...notificationTasks(deps),
@@ -419,6 +424,7 @@ export const crontab = [
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
+  "37 6 * * * privacy:cases ?fill=2d",
   "*/10 * * * * members:expire_exports ?max=1",
   "17 * * * * members:purge_imports ?max=1",
   "* * * * * notifications:deliver ?max=1&jobKey=notifications:deliver",
@@ -461,6 +467,7 @@ export const crontab = [
   "13 8 * * * notifications:size_checks ?fill=2d",
   "41 5 * * * sizes:retention ?fill=2d",
   "44 5 * * * test_server:retention ?fill=2d",
+  "49 5 * * * support_cases:retention ?fill=2d",
   "47 5 * * * dietary:retention ?fill=2d",
   "13 6 * * * fees:daily ?fill=2d",
   "49 5 * * * fees:retention ?fill=2d",

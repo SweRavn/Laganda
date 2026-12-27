@@ -41,7 +41,11 @@ import {
 } from "./modules/joining/index.ts";
 import { MatchesService, MatchNotesService } from "./modules/matches/index.ts";
 import { MeetingsService } from "./modules/meetings/index.ts";
-import { MemberImportsService, MemberIntakeService } from "./modules/members/index.ts";
+import {
+  MemberImportsService,
+  MemberIntakeService,
+  MembersService,
+} from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
@@ -55,6 +59,7 @@ import {
   ErasureService,
   LeavingService,
   type OutstandingObligationsProvider,
+  PrivacyCasesService,
 } from "./modules/privacy/index.ts";
 import { ProgrammesService } from "./modules/programmes/index.ts";
 import {
@@ -67,6 +72,7 @@ import {
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
+import { SupportService } from "./modules/support/index.ts";
 import {
   SharedContentService,
   TrainingLibraryService,
@@ -145,11 +151,15 @@ export interface CoreServices {
   announcements: AnnouncementsService;
   consents: ConsentsService;
   clubPrivacy: ClubPrivacyService;
+  /** Questions about personal data (P3.31). */
+  privacyCases: PrivacyCasesService;
   publicPages: PublicPagesService;
   publicSite: PublicSiteSettingsService;
   clubLooks: ClubLooksService;
   publicPosts: PublicPostsService;
   leaving: LeavingService;
+  /** The clubs' cases with the support (P3.26 part D). */
+  support: SupportService;
   dataExports: DataExportsService;
   erasure: ErasureService;
 }
@@ -160,6 +170,8 @@ export function createCoreServices(
     encryption: FieldEncryption;
     defaultCountry?: string;
     invitationTokenKey?: string;
+    /** NOTIFICATION_TOKEN_KEY: an answer by email to somebody without an account (P3.31). */
+    tokenKey?: string | undefined;
     webUrl?: string;
     storage?: ObjectStorage | null;
     /** What members owe their clubs (P1.8a; tests register a fake). */
@@ -366,6 +378,12 @@ export function createCoreServices(
     documents,
     consents,
     clubPrivacy,
+    privacyCases: new PrivacyCasesService(db, {
+      clubs,
+      roles,
+      encryption,
+      tokenKey: options.tokenKey,
+    }),
     governing,
     meetings,
     accounting,
@@ -373,6 +391,18 @@ export function createCoreServices(
       accounting,
       meetings,
       signer: inAppSignatureProvider(),
+    }),
+    support: new SupportService(db, {
+      encryption,
+      clubs,
+      groups,
+      members: new MembersService(db, options.storage ?? null, {
+        exportsPerPersonPerDay: 0,
+        exportsPerClubPerDay: 0,
+      }),
+      people,
+      roles: clubRoles,
+      version: "seed",
     }),
     dataExports: new DataExportsService(db, { storage: options.storage ?? null }),
     erasure: new ErasureService(db, {

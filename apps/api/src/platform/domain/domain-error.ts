@@ -28,6 +28,20 @@ export const DOMAIN_ERRORS = {
   range_too_large: "validation",
   /** A history read ran into the history pool's statement timeout. */
   history_timeout: "unavailable",
+  // Questions about personal data (P3.31, ADR 0091)
+  /** Too many questions from this person, or from outside to this club, today. */
+  privacy_case_limit: "rate-limited",
+  /** Nobody in the club could answer without answering a question about themselves. */
+  privacy_case_nobody: "conflict",
+  /** The conversation is read and answered after opening the case, which is logged. */
+  privacy_case_not_opened: "conflict",
+  privacy_case_closed: "conflict",
+  /** A question that waits is closed with an answer, or as withdrawn. */
+  privacy_case_not_answered: "conflict",
+  /** The conversation has as many messages as one can have. */
+  privacy_case_full: "conflict",
+  /** The server cannot send email: an answer to an outsider would reach nobody. */
+  privacy_case_no_email: "unavailable",
   // people
   protected_address: "validation",
   invalid_personal_identity_number: "validation",
@@ -1009,6 +1023,16 @@ export const DOMAIN_ERRORS = {
   // Who may switch the app to the test server (S.4).
   /** One answer whatever the cause: no login, not known to be an adult, or on the list already. */
   test_user_not_added: "conflict",
+  // Support cases (P3.26 part D).
+  support_cases_too_many: "conflict",
+  support_case_closed: "conflict",
+  /** It has as many messages as a case can have: write a new one. */
+  support_case_full: "conflict",
+  /** Another operator handles it: take it over first. */
+  support_case_not_yours: "conflict",
+  support_case_yours: "conflict",
+  /** The club has not given the caller access in this case, or it has ended. */
+  support_access_missing: "forbidden",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

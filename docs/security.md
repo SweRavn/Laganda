@@ -202,9 +202,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   the invited address (`invitation_email_mismatch`, only for a valid token).
   The landing page and the email name the ward (given name) and the inviter
   only if they are not protected.
-- Platform operators have no club access unless the club grants time-limited
-  support access (`support_access_grants`), used only with a second factor;
-  protected persons stay hidden from them.
+- Platform operators have no club access. Whoever handles a club's support
+  case can be given 1, 24 or 72 hours to read four pages of it
+  (`support_access_grants`, below), with a second factor.
 - Relationship and protected sets are cached in Valkey with version keys,
   bumped by the worker on domain events; a change applies on the next request
   after the event is handled (under a second; tested).
@@ -263,6 +263,17 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   names. Row-level security keeps the receipts from operators. Sending needs a
   recent login and repeats the version and the numbers on the screen; every
   member is reached only with a second operator's approval, when there is one.
+- Support access (P3.26 part D) is no relationship: no policy and no ordinary
+  endpoint knows of it. The four endpoints under `ops/support/cases/…/access`
+  write the club's audit event and then ask `ops.support_access` in the same
+  transaction, on every request: the case's present handler, not ended, not
+  closed, and given by somebody who may still give it. Answers are `no-store`.
+  Refused and missing look the same to an operator. Protected people are left
+  out in the query, without a count.
+- What clubs write to the support is untrusted text shown to people with
+  rights: rendered as text, never as a link or markup, and the page warns of
+  links. It is encrypted with the installation's key and never in a log, a job, a
+  notice or the operators' action list.
 - The managers' contact list exists only encrypted, in the vault (ADR 0074).
   `ops.manager_contact_list()` runs with the caller's rights and may be run by
   the database's superuser only.
@@ -687,6 +698,14 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   read is an audit event; hiding, muting and closing are audited too, and
   the person concerned is told. Reporting is limited per account (20 an
   hour).
+- **Questions about personal data (P3.31, ADR 0091).** Texts and an
+  outsider's address are sealed with the club's key and never in logs, record
+  history, notices, jobs or events. A case is read only after "Öppna
+  ärendet", which is audited; the role gives no other way to a member's
+  details. The public form is challenged and limited (five an hour per IP, 30
+  a day per club), answers the same for every address and sends no email by
+  itself. What an outsider writes is shown as plain text without links, and
+  an answer's subject and sender hold nothing they wrote.
 - Request body limits and timeouts.
 - **Rate limits** (fixed one-minute windows in Valkey, shared by all API
   instances; in memory without Valkey; `429` problem details with
