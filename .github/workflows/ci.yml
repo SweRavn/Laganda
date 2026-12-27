@@ -181,7 +181,10 @@ jobs:
           PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
         run: |
           echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
-          set -a; . ./.env.local; set +a
+          set -a; . ./.env.local
+          # Every test logs in as the same few people, faster than anybody reads.
+          # The limits have tests of their own (rate-limits.integration.test.ts).
+          RATE_LIMIT_ACCOUNT_MAX=6000 RATE_LIMIT_IP_BACKSTOP=60000; set +a
           pnpm --filter @laganda/api build
           pnpm --filter @laganda/worker build
           (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
