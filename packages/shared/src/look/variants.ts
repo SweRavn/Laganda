@@ -9,6 +9,7 @@ const VARIANT_OF_FAMILY: Readonly<Record<ProfileFamily, LookVariant>> = {
   sport: "sport",
   music: "music",
   scouting: "scouting",
+  association: "general",
 };
 
 /**

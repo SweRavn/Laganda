@@ -3,7 +3,8 @@
 // Förening › Grupp › Sida, from the route, so a new page gets it by being
 // there. Pages not in the map below show the trail without their own crumb.
 // On narrow screens only the parent link shows ("‹ F2017").
-import type { MessageKey } from "@laganda/i18n";
+import { groupTexts, type MessageKey, profileFieldName } from "@laganda/i18n";
+import { assignmentField, type GroupDetail } from "@laganda/shared";
 import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
@@ -95,7 +96,7 @@ export async function Breadcrumbs({
   group,
 }: {
   club: { id: string; name: string };
-  group?: { id: string; name: string } | undefined;
+  group?: Pick<GroupDetail, "id" | "name" | "profile"> | undefined;
 }) {
   const [t, path, mine] = await Promise.all([getTranslations(), currentPath(), getMyClubs()]);
   const pathname = new URL(path, "https://internal.invalid").pathname;
@@ -134,7 +135,20 @@ export async function Breadcrumbs({
   } else if (pageKey && segment) {
     // The chats of every club are one list.
     const href = !group && segment === "chats" ? "/me/chats" : `${base}/${segment}`;
-    crumbs.push({ href, label: t(pageKey) });
+    // A board has meetings, and the members' details are their assignments.
+    const assignment = segment === "member-details" ? assignmentField(group?.profile) : null;
+    const label = assignment
+      ? profileFieldName(t, assignment)
+      : t(
+          group && segment === "activities"
+            ? groupTexts(group.profile).activities
+            : group && segment === "cash-desk"
+              ? groupTexts(group.profile).cashDesk
+              : group && segment === "documents"
+                ? groupTexts(group.profile).documents
+                : pageKey,
+        );
+    crumbs.push({ href, label });
   }
   const current = crumbs.findLastIndex((c) => c.href === pathname);
   const last = current === -1 ? crumbs.length : current + 1;

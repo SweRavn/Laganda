@@ -17659,10 +17659,11 @@ export interface components {
       content: components["schemas"]["ActivityProfileContent"];
       archived: boolean;
       enabledTools: string[];
+      shows: string[];
     };
     ActivityProfileContent: {
       /** @enum {string} */
-      family: "general" | "sport" | "music" | "scouting";
+      family: "general" | "sport" | "music" | "scouting" | "association";
       name: string;
       /** @default null */
       sport: string | null;
@@ -17671,6 +17672,23 @@ export interface components {
       fields: components["schemas"]["ProfileField"][];
       tools: (
         "playing_time" | "score" | "notes" | "rules" | "repertoire" | "badges" | "training_plans"
+      )[];
+      shows?: (
+        | "training"
+        | "matches"
+        | "coaching"
+        | "guests"
+        | "places"
+        | "waitlist"
+        | "birth_years"
+        | "level"
+        | "sizes"
+        | "jersey_numbers"
+        | "parts"
+        | "programmes"
+        | "carpools"
+        | "duties"
+        | "consents"
       )[];
     };
     ProfileWords: {
@@ -22587,6 +22605,7 @@ export interface components {
         waiting: number;
         /** @enum {string} */
         admissionMode?: "direct" | "waitlist" | "closed";
+        offersPlaces?: boolean;
       }[];
     };
     PaymentRequest: {
@@ -24855,14 +24874,15 @@ export interface components {
       /** Format: uuid */
       id: string | null;
       /** @enum {string} */
-      family: "general" | "sport" | "music" | "scouting";
+      family: "general" | "sport" | "music" | "scouting" | "association";
       name: string;
       words: components["schemas"]["ProfileWords"];
       kinds: components["schemas"]["ProfileKind"][];
       fields: components["schemas"]["ProfileField"][];
       tools: string[];
+      shows: string[];
       /** @enum {string} */
-      source: "group" | "above" | "club" | "none";
+      source: "group" | "above" | "club" | "none" | "kind";
       from: {
         /** Format: uuid */
         id: string;
@@ -26720,6 +26740,7 @@ export interface components {
           | "collection";
         permissions: string[];
         tools: string[];
+        shows: string[];
       }[];
       /** Format: uuid */
       nextCursor: string | null;
@@ -71456,7 +71477,28 @@ export interface operations {
       path: {
         clubId: string;
         tool:
-          "playing_time" | "score" | "notes" | "rules" | "repertoire" | "badges" | "training_plans";
+          | "playing_time"
+          | "score"
+          | "notes"
+          | "rules"
+          | "repertoire"
+          | "badges"
+          | "training_plans"
+          | "training"
+          | "matches"
+          | "coaching"
+          | "guests"
+          | "places"
+          | "waitlist"
+          | "birth_years"
+          | "level"
+          | "sizes"
+          | "jersey_numbers"
+          | "parts"
+          | "programmes"
+          | "carpools"
+          | "duties"
+          | "consents";
       };
       cookie?: never;
     };

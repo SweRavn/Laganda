@@ -375,9 +375,15 @@ Everything common stays common.
   the shared schema, `archived_at`) are a club's own; their keys start with
   `own_` and their texts are never translated. An archived one is not
   offered, but still applies to the groups that have it.
-- **Which one applies** (`app.group_profiles(ids)`): the group's
-  (`groups.profile_key` or `profile_id`), else that of the nearest group
-  above it, else the club's (the same columns on `clubs`), else `general`.
+- **Which one applies** (`app.applied_profiles(ids)`, migration 0154, ADR
+  0093): the group's (`groups.profile_key` or `profile_id`), else what its
+  kind suggests (`app.kind_profile`: a board, a committee, volunteers), else
+  that of the nearest group above it that has one either way, else the
+  club's (the same columns on `clubs`), else `sport` for a team, a training
+  group and an age group and `general` for the rest. Association work never
+  reaches those three kinds from above or from the club. What a kind
+  suggests is worked out when read and never stored. (`app.group_profiles`,
+  the order before, stays for the previous API version and is dropped later.)
   `club_types.profile_key` is what new clubs of the type start with. The
   group's sport is that profile's: `app.group_sport(group, club)` in SQL, for
   the API's `sport`, grants, collections, waiting lists and public pages
@@ -406,6 +412,20 @@ Everything common stays common.
   permission. `clubs.match_playing_time`, `match_notes` and `match_score`
   follow the rows for all, and the other way round, until the previous API
   version is gone; the columns go in a later migration.
+- **What a group shows** (P3.35, ADR 0093). Beside the tools there is a
+  closed list of functions (`packages/shared/src/profiles/shown.ts`): the
+  waiting list, places, sizes, shirt numbers, birth years and class, level,
+  practices, matches, roles as a coach, guests, parts, programmes, car-pool
+  statistics, duties and consents. Each says which families show it, and
+  `club_tool_settings` holds what the club has turned on or off, as for the
+  tools. `shows` in a group's profile says which are shown. One with
+  something in it is shown whatever the profile says
+  (`app.group_contents(group)`, read for the neutral families only). It
+  decides what pages show, never who may do what: endpoints and permissions
+  are the same for every group.
+- **Assignment.** Boards and committees have a detail about a member,
+  `assignment` (chair, vice chair, secretary, treasurer, member, deputy),
+  read by whoever reads the roster. It gives no rights.
 - **Repertoire** (part B, migration 0090, the tool `repertoire`).
   `repertoire_works` (title, composer, arranger, minutes, notes,
   `archived_at`) belong to a group; the groups below it use them too.
@@ -424,6 +444,47 @@ Everything common stays common.
   leaders and owners. Not in the roster, on public pages or in anyone
   else's view. Deleted with the person's erasure and when a former
   member is purged; in the person's data export.
+
+#### Kinds of groups and profiles
+
+Which profile a group has that chose none, by its kind (rows) and what a
+group above it or the club has (columns). A group that chose one has that
+one, whatever its kind. `shown.test.ts` checks both tables.
+
+| Kind | nothing | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| section | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
+| team | sport | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | sport | sport | sport |
+| training_group | sport | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | sport | sport | sport |
+| age_group | sport | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | sport | sport | sport |
+| committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee | committee |
+| board | board | board | board | board | board | board | board | board | board | board | board | board | board | board | board | board |
+| volunteers | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group |
+| other | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
+| collection | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
+
+What a group with the profile shows until its club says otherwise. "First
+activity" is what a new one is proposed as when the group has none; a
+profile's own kinds come beside "Kinds". Sections and collections have no
+activities of their own, whatever their profile says.
+
+| Profile | Members | Leaders | First activity | Kinds | Tools | Functions |
+| --- | --- | --- | --- | --- | --- | --- |
+| general | Members | People in charge | get_together | meeting, other | none | parts, programmes, carpools, duties, consents |
+| sport | Participants | Coaches | training | training, match, meeting, other | playing_time, score, notes, training_plans | all |
+| football | Players | Coaches | training | training, match, meeting, other | playing_time, score, notes, training_plans | all |
+| floorball | Players | Coaches | training | training, match, meeting, other | playing_time, score, notes, training_plans | all |
+| handball | Players | Coaches | training | training, match, meeting, other | playing_time, score, notes, training_plans | all |
+| ice_hockey | Players | Coaches | training | training, match, meeting, other | playing_time, score, notes, training_plans | all |
+| basketball | Players | Coaches | training | training, match, meeting, other | playing_time, score, notes, training_plans | all |
+| volleyball | Players | Coaches | training | training, match, meeting, other | playing_time, score, notes, rules, training_plans | all |
+| choir | Singers | Choir leaders | training | training, match, meeting, other | repertoire, training_plans | all |
+| orchestra | Musicians | Leaders | training | training, match, meeting, other | repertoire, training_plans | all |
+| music_teaching | Pupils | Teachers | training | training, match, meeting, other | repertoire, training_plans | all |
+| scout_troop | Scouts | Scout leaders | training | training, match, meeting, other | badges, training_plans | all |
+| board | Board members | People in charge | meeting | meeting, other | none | none |
+| committee | Committee members | People in charge | meeting | meeting, other | none | none |
+| working_group | Members | People in charge | meeting | meeting, other | none | duties |
 
 ### The training library (P3.13 part A, ADR 0078; migrations 0114–0115)
 Exercises and session plans belong to the club. All five tables have

@@ -11,7 +11,13 @@
 // in the ZIP) and listed in the part's `files`; the job copies them in.
 
 import { type Database, type SQL, sql, type Tx } from "@laganda/db";
-import type { Locale } from "@laganda/i18n";
+import {
+  format,
+  type Locale,
+  type MessageKey,
+  profileChoiceName,
+  profileFieldName,
+} from "@laganda/i18n";
 import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
 import {
   type ActivityProfileContent,
@@ -108,19 +114,23 @@ export interface CollectDeps {
 
 /**
  * What the group's profile's fields say about the member (P3.23), with their
- * names; a value whose field the profile no longer has is named by its key.
+ * names in the reader's language; a value whose field the profile no longer has is named by its key.
  */
-function memberDetails(row: ExportRow): Record<string, unknown> | null {
+function memberDetails(row: ExportRow, locale: Locale): Record<string, unknown> | null {
   const values = (row.profileFields ?? {}) as Record<string, string | number | boolean>;
   if (Object.keys(values).length === 0) return null;
   const content =
     (row.profileContent as ActivityProfileContent | null) ??
     shippedProfile((row.profileKey as string | null) ?? GENERAL_PROFILE)?.content;
+  const t = (key: MessageKey) => format(locale, key);
   return Object.fromEntries(
     Object.entries(values).map(([key, value]) => {
       const field = content?.fields.find((f) => f.key === key && f.on === "member");
       const choice = field?.choices.find((c) => c.key === value);
-      return [field?.name ?? key, choice?.name ?? value];
+      return [
+        field ? profileFieldName(t, field) : key,
+        choice ? profileChoiceName(t, choice) : value,
+      ];
     }),
   );
 }
@@ -525,12 +535,12 @@ async function clubPart(
       SELECT gm.id, gm.group_id, g.name AS group_name, gm.function, gm.jersey_number,
         gm.valid_from, gm.valid_to, gm.profile_fields, gp.profile_key, ap.content AS profile_content
       FROM public.group_memberships gm JOIN public.groups g ON g.id = gm.group_id
-      LEFT JOIN app.group_profiles(ARRAY(SELECT m.group_id FROM public.group_memberships m
+      LEFT JOIN app.applied_profiles(ARRAY(SELECT m.group_id FROM public.group_memberships m
         WHERE m.club_id = ${clubId} AND m.person_id = ${subjectId})) gp ON gp.group_id = gm.group_id
       LEFT JOIN public.activity_profiles ap ON ap.id = gp.profile_id
       WHERE gm.club_id = ${clubId} AND gm.person_id = ${subjectId} ORDER BY gm.valid_from`);
     for (const m of groupMemberships) {
-      m.details = memberDetails(m);
+      m.details = memberDetails(m, locale);
       delete m.profileFields;
       delete m.profileKey;
       delete m.profileContent;

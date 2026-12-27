@@ -258,6 +258,7 @@
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "noOwners": "No owners.",
     "noLeaders": "No leaders.",
+    "noneInCharge": "Nobody is in charge.",
     "noMembers": "No members.",
     "rosterHidden": "Only the group's members, leaders and their guardians see who is in the group.",
     "partOf": "Part of",
@@ -271,11 +272,14 @@
     "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group.",
     "tabs": {
       "activities": "Activities",
+      "meetings": "Meetings",
       "match": "Match",
       "money": "Money",
-      "settings": "Settings"
+      "settings": "Settings",
+      "documents": "Documents and minutes"
     },
     "next": "Upcoming activities",
+    "nextMeetings": "Upcoming meetings",
     "rows": {
       "attendance": "Who took part, and statistics",
       "duties": "Kiosk, match host and other shifts to fill",
@@ -284,8 +288,10 @@
       "carpools": "Who has driven and ridden along",
       "collection": "The groups that belong here",
       "manage": "Add, remove and give roles",
+      "manageOnly": "Add and remove",
       "parts": "Smaller parts of the group",
       "memberDetails": "A position or a voice, for example",
+      "assignment": "Who is the chair, the secretary and so on",
       "waitlist": "Those waiting for a place",
       "sizes": "Clothes and shirt numbers",
       "dietary": "Allergies and special diets",
@@ -301,6 +307,7 @@
       "budget": "This year's budget and outcome",
       "fees": "What the group's members pay",
       "edit": "Name, birth years, places and who can join",
+      "editName": "Name, and which group it belongs to",
       "profile": "What the group does",
       "automations": "What happens by itself in the group",
       "publicPage": "What everyone sees on the club's website",
@@ -1949,6 +1956,7 @@
     "deleteConfirm": "Yes, delete the activity",
     "deleteSessionConfirm": "Yes, delete the session (the series skips its date)",
     "newTitle": "New activity",
+    "newMeeting": "New meeting",
     "create": "Create activity",
     "kind": "Type",
     "titleField": "Title",
@@ -1978,7 +1986,10 @@
   },
   "series": {
     "newTitle": "New training series",
+    "newMeetings": "New series of meetings",
+    "newOther": "New series",
     "intro": "Choose how the training repeats; the sessions are made at once (for series until further notice 13 months ahead, then as time passes). Preview first.",
+    "introAny": "Choose how often it repeats. The sessions are made at once, 13 months ahead if the series has no end. Preview first.",
     "slots": "Weekdays and times",
     "weekday": "Weekday",
     "noSlot": "–",
@@ -2225,7 +2236,7 @@
     "seriesLink": "The series' call-up",
     "guest": "Guest",
     "reason": "Reason if anyone is removed",
-    "reasonHint": "The call-up has already gone out. The player and their guardians are told it was withdrawn and see the reason.",
+    "reasonHint": "The call-up has already gone out. Whoever is removed, and any guardians, are told it was withdrawn and see the reason.",
     "others": "Call up from other groups",
     "searchPlaceholder": "Search the club's members",
     "search": "Search",
@@ -4334,7 +4345,9 @@
     "archiveTitle": "Archive {group}",
     "archiveIntro": "Archiving the group:",
     "archiveMembers": "{count, plural, =0 {no players leave it} one {# player leaves it} other {# players leave it}}",
+    "archivePeople": "{count, plural, =0 {nobody leaves it} one {# person leaves it} other {# people leave it}}",
     "archiveLeaders": "{count, plural, =0 {no leaders leave it} one {# leader leaves it} other {# leaders leave it}}",
+    "archiveInCharge": "{count, plural, =0 {nobody in charge leaves it} one {# person in charge leaves it} other {# people in charge leave it}}",
     "archiveWaitlist": "{count, plural, =0 {nobody is on its waiting list} one {# person on its waiting list is told the place has closed} other {# people on its waiting list are told their places have closed}}",
     "archiveStay": "They stay members of the club. The owners keep read access; activities and history are kept.",
     "archiveRestoreNote": "Restoring the group later brings back only the group, not its members or waiting list.",
@@ -5950,7 +5963,9 @@
     "folders": "Folders",
     "files": "Files",
     "openFailed": "The file could not be opened. Please try again.",
-    "groupTitle": "Files"
+    "groupTitle": "Files",
+    "minutes": "Minutes",
+    "minutesIntro": "The group's minutes, folders and files."
   },
   "announcements": {
     "title": "Announcements",
@@ -6761,6 +6776,7 @@
   "callUp": {
     "title": "Called up",
     "count": "{count, plural, one {# player} other {# players}}",
+    "countPeople": "{count, plural, one {# person} other {# people}}",
     "hint": "Everyone in the group is ticked. Untick those who are not called up; the leaders take part as usual.",
     "eventTitle": "Invited from {group}"
   },
@@ -8692,6 +8708,13 @@
       "shares": "The families",
       "webOnly": "New cash desks, transfers and reconciliations are made on the web.",
       "missingCount": "{count, plural, one {# without receipt} other {# without receipt}}"
+    },
+    "anyGroup": {
+      "title": "Cash desk",
+      "noDesk": "The group has no cash desk.",
+      "heldHelp": "Money the group holds for a purpose and may not use for anything else.",
+      "contributionsIntro": "Ask the members to pay into the cash desk. Each of them gets a charge to pay.",
+      "create": "New cash desk"
     }
   },
   "sections": {
@@ -9228,7 +9251,8 @@
       "general": "General",
       "sport": "Sport",
       "music": "Music",
-      "scouting": "Scouting"
+      "scouting": "Scouting",
+      "association": "Association work"
     },
     "names": {
       "general": "General",
@@ -9242,7 +9266,10 @@
       "choir": "Choir",
       "orchestra": "Orchestra or band",
       "music_teaching": "Music teaching",
-      "scout_troop": "Scout troop"
+      "scout_troop": "Scout troop",
+      "board": "Board",
+      "committee": "Committee",
+      "working_group": "Working group"
     },
     "kinds": {
       "friendly_match": "Friendly match",
@@ -9258,7 +9285,8 @@
       "troop_meeting": "Troop meeting",
       "hike": "Hike",
       "camp": "Camp",
-      "scout_competition": "Scout competition"
+      "scout_competition": "Scout competition",
+      "get_together": "Get-together"
     },
     "wordOne": {
       "participant": "Participant",
@@ -9277,7 +9305,11 @@
       "lesson_group": "Lesson group",
       "scout": "Scout",
       "scout_leader": "Scout leader",
-      "patrol": "Patrol"
+      "patrol": "Patrol",
+      "board_member": "Board member",
+      "committee_member": "Committee member",
+      "member": "Member",
+      "in_charge": "Person in charge"
     },
     "wordMany": {
       "participant": "Participants",
@@ -9296,7 +9328,11 @@
       "lesson_group": "Lesson groups",
       "scout": "Scouts",
       "scout_leader": "Scout leaders",
-      "patrol": "Patrols"
+      "patrol": "Patrols",
+      "board_member": "Board members",
+      "committee_member": "Committee members",
+      "member": "Members",
+      "in_charge": "People in charge"
     },
     "toolNames": {
       "playing_time": "Line-up and playing time",
@@ -9315,6 +9351,34 @@
       "badges": "The club's own badges, and who has which.",
       "rules": "Short rules for how you play, also without a network.",
       "training_plans": "The leaders choose exercises and sessions from the training library for each activity."
+    },
+    "functionNames": {
+      "training": "Training sessions",
+      "matches": "Matches",
+      "coaching": "Roles as a coach",
+      "guests": "Guests who train along",
+      "places": "Number of places",
+      "waitlist": "Applications and waiting list",
+      "birth_years": "Birth years and category",
+      "level": "Level",
+      "sizes": "Sizes",
+      "jersey_numbers": "Shirt numbers",
+      "parts": "Parts of the group",
+      "programmes": "Programmes over several days",
+      "carpools": "Car-pool statistics",
+      "duties": "Volunteer duties",
+      "consents": "Consents"
+    },
+    "fields": {
+      "assignment": "Assignment"
+    },
+    "choices": {
+      "chair": "Chair",
+      "vice_chair": "Vice chair",
+      "secretary": "Secretary",
+      "treasurer": "Treasurer",
+      "ordinary_member": "Member",
+      "deputy_member": "Deputy"
     },
     "bases": {
       "training": "Training",
@@ -9395,17 +9459,20 @@
       "several": "Do you have several sports, or something else besides? Make a section for each and choose what it does on the section's page.",
       "all": "All profiles and their tools",
       "none": "Not chosen yet",
-      "pick": "Choose"
+      "pick": "Choose",
+      "functions": "Shown for the groups",
+      "functionsHint": "Off means that the groups do not see it. If there is something there already, such as somebody waiting for a place, it is shown until it is empty. Nothing is deleted."
     },
     "group": {
       "title": "Activity profile",
       "change": "Change",
       "above": "from {group}",
       "club": "the club's",
+      "kind": "Groups of the type {kind} have this from the start",
       "choose": "What does {group} do?",
       "chooseHint": "Choose, and the right words, rules, forms of play and exercises follow. It also applies to the groups below it, unless they choose their own.",
       "now": "Now: {name}",
-      "inherit": "Same as the group above it or the club",
+      "inherit": "What the group's type, the group above it or the club gives",
       "missing": "Is what you do not here?",
       "missingManager": "Make a profile of your own",
       "missingOther": "Ask the club's managers to add one.",
@@ -9432,6 +9499,7 @@
       "offerHint": "and the right words, rules and exercises follow.",
       "inheritFrom": "The same as {group}: {name}",
       "inheritClub": "The same as the group above it, otherwise the club's: {name}",
+      "kindGives": "The type of group gives the right words and menus by itself. Only choose something here if it should have something else.",
       "selectOther": "Other",
       "new": "What does the group do?"
     },
@@ -9454,7 +9522,8 @@
     "memberDetails": {
       "title": "Details about members",
       "saved": "Saved.",
-      "save": "Save"
+      "save": "Save",
+      "assignmentHint": "Who is the chair, the secretary and so on. The assignment gives no rights in the app, only the role does."
     }
   },
   "repertoire": {
@@ -10727,7 +10796,8 @@
       "room": "Everyone in the chat sees what you write. If children are in it, their parents can see who is there and join themselves."
     },
     "groups": {
-      "profile": "Choose what the group does, for example volleyball 4 against 4 level 6. Rules, exercises and words follow."
+      "profile": "Choose what the group does, for example volleyball 4 against 4 level 6. Rules, exercises and words follow.",
+      "assignment": "Press the assignment each person has. It is shown beside the name but gives no rights in the app."
     },
     "protection": {
       "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
@@ -11012,6 +11082,11 @@
       "cash_desk_costs": "The team cash desks' costs",
       "claims": "Approved expenses and mileage",
       "buyouts": "Shifts bought out"
+    },
+    "anyGroup": {
+      "drafts": "Fill in the group's lines",
+      "draftsHelp": "The club's next budget is a draft. Enter what the group expects to receive and pay, and it is added to the club's budget.",
+      "lines": "The group's lines"
     }
   },
   "payouts": {
@@ -12024,7 +12099,7 @@
       "groups": {
         "title": "Sections and groups",
         "short": "The teams, the board and what is there from the start",
-        "intro": "Begin with a few: a couple of teams and the board are enough. Sections are needed only if you have several sports or large parts that run themselves.",
+        "intro": "Begin with a few: a couple of teams and the board are enough. Sections are needed only if you have several sports or large parts that run themselves. The board gets meetings and board members by itself.",
         "name": "Name",
         "kind": "What it is",
         "add": "Add",

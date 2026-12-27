@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 import { catalogues } from "@laganda/i18n";
+import { SHOWN_FUNCTION_KEYS } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -84,6 +85,7 @@ const group = (id: string, name: string, permissions: string[], more = {}) => ({
   kind: "team" as const,
   permissions,
   tools: [],
+  shows: [...SHOWN_FUNCTION_KEYS],
   ...more,
 });
 const club = (more: Partial<ClubToSearch> = {}): ClubToSearch => ({
@@ -124,6 +126,24 @@ describe("what a person is shown", () => {
     });
     expect(placesOf(FUNCTIONS.groupActivityNew, [where])?.map((p) => p.id)).toEqual(["g1"]);
     expect(placesOf(FUNCTIONS.groupBadges, [where])).toEqual([]);
+  });
+
+  it("is in the groups that show it: no queue or sizes in a board", () => {
+    const may = ["group.waitlist.manage", "group.sizes.read", "group.activities.manage"];
+    const where = club({
+      groups: [
+        group("g1", "F2015", may),
+        group("g2", "Styrelsen", may, { kind: "board", shows: [] }),
+        group("g3", "Valberedningen", may, { kind: "committee", shows: ["waitlist"] }),
+      ],
+    });
+    const ids = (entry: FunctionEntry) => placesOf(entry, [where])?.map((p) => p.id);
+    expect(ids(FUNCTIONS.groupWaitlist)).toEqual(["g1", "g3"]);
+    expect(ids(FUNCTIONS.groupSizes)).toEqual(["g1"]);
+    expect(ids(FUNCTIONS.groupActivityNew)).toEqual(["g1", "g2", "g3"]);
+  });
+
+  it("puts the group and its club in the address", () => {
     expect(addressOf(FUNCTIONS.groupChannelNew, { id: "g1", clubId: "c1" })).toBe(
       "/clubs/c1/chats/new?groupId=g1",
     );

@@ -4,8 +4,8 @@
 // parent group); co-owners only where the club allows it. Searching is a GET
 // form and every change a server action, so the page works without
 // JavaScript.
-import { enumKey } from "@laganda/i18n";
-import { GROUP_FUNCTIONS } from "@laganda/shared";
+import { groupFunctionName } from "@laganda/i18n";
+import { GROUP_FUNCTIONS, isSport, roleSuits, shows } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
 import { quietButtonClass } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
@@ -21,7 +21,7 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../components/live-search.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { roleName } from "../../../../../components/roles.ts";
+import { groupRoleOptions } from "../../../../../components/roles.ts";
 import { SeasonForm } from "../../../../../components/season-form.tsx";
 import {
   getAssignableRoles,
@@ -92,7 +92,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
   const seasonCapacity = new Map(
     (groupSeasons?.items ?? []).map((s) => [s.seasonId, s.capacity] as const),
   );
-  const fnLabel = (f: string) => t(enumKey("functions", f));
+  const fnLabel = (f: string) => groupFunctionName(t, group.profile, f);
   const candidateLine = (c: {
     person: { id: string } & Parameters<typeof personLabel>[0];
     birthYear: number | null;
@@ -127,7 +127,9 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
         {group.occupied !== undefined ? (
           <p data-testid="group-places">
             {group.effectiveCapacity === null || group.effectiveCapacity === undefined
-              ? t("groupAdmin.placesUnlimited", { occupied: group.occupied })
+              ? isSport(group.profile)
+                ? t("groupAdmin.placesUnlimited", { occupied: group.occupied })
+                : t("group.memberCount", { count: group.occupied })
               : t("groupAdmin.places", {
                   occupied: group.occupied,
                   capacity: group.effectiveCapacity,
@@ -284,15 +286,19 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
                     className={inputClass}
                     data-testid="member-role"
                   >
-                    {assignable.items.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {roleName(t, locale, { ...r, scope: "group" })}
-                      </option>
-                    ))}
+                    {groupRoleOptions(t, locale, group.profile, assignable.items, chosen?.id).map(
+                      (r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                        </option>
+                      ),
+                    )}
                   </select>
                 ) : (
                   <select name="function" defaultValue={fn} className={inputClass}>
-                    {GROUP_FUNCTIONS.map((f) => (
+                    {GROUP_FUNCTIONS.filter((f) =>
+                      roleSuits(group.profile, { templateKey: f }),
+                    ).map((f) => (
                       <option key={f} value={f}>
                         {fnLabel(f)}
                       </option>
@@ -364,7 +370,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
         ) : null}
       </section>
 
-      {seasons ? (
+      {seasons && shows(group.profile, "places") ? (
         <section className="space-y-3" data-testid="group-seasons">
           <h2 className="text-lg font-semibold">{t("groupAdmin.seasonsTitle")}</h2>
           {seasons.items.length === 0 ? (

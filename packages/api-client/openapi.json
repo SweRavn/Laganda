@@ -11447,6 +11447,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -11454,7 +11460,8 @@
           "id",
           "content",
           "archived",
-          "enabledTools"
+          "enabledTools",
+          "shows"
         ]
       },
       "ActivityProfileContent": {
@@ -11466,7 +11473,8 @@
               "general",
               "sport",
               "music",
-              "scouting"
+              "scouting",
+              "association"
             ]
           },
           "name": {
@@ -11512,6 +11520,29 @@
                 "repertoire",
                 "badges",
                 "training_plans"
+              ]
+            }
+          },
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "training",
+                "matches",
+                "coaching",
+                "guests",
+                "places",
+                "waitlist",
+                "birth_years",
+                "level",
+                "sizes",
+                "jersey_numbers",
+                "parts",
+                "programmes",
+                "carpools",
+                "duties",
+                "consents"
               ]
             }
           }
@@ -30680,6 +30711,9 @@
                     "waitlist",
                     "closed"
                   ]
+                },
+                "offersPlaces": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -39900,7 +39934,8 @@
               "general",
               "sport",
               "music",
-              "scouting"
+              "scouting",
+              "association"
             ]
           },
           "name": {
@@ -39927,13 +39962,20 @@
               "type": "string"
             }
           },
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "source": {
             "type": "string",
             "enum": [
               "group",
               "above",
               "club",
-              "none"
+              "none",
+              "kind"
             ]
           },
           "from": {
@@ -39965,6 +40007,7 @@
           "kinds",
           "fields",
           "tools",
+          "shows",
           "source",
           "from"
         ]
@@ -46197,6 +46240,12 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "shows": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -46204,7 +46253,8 @@
                 "name",
                 "kind",
                 "permissions",
-                "tools"
+                "tools",
+                "shows"
               ]
             }
           },
@@ -116034,7 +116084,22 @@
                 "rules",
                 "repertoire",
                 "badges",
-                "training_plans"
+                "training_plans",
+                "training",
+                "matches",
+                "coaching",
+                "guests",
+                "places",
+                "waitlist",
+                "birth_years",
+                "level",
+                "sizes",
+                "jersey_numbers",
+                "parts",
+                "programmes",
+                "carpools",
+                "duties",
+                "consents"
               ]
             },
             "required": true,

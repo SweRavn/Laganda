@@ -6,7 +6,7 @@
 // date and until further notice) and, from a session's page, "this and
 // following" (a new series takes over from that session).
 import { activityKindName } from "@laganda/i18n";
-import { isUuid, localDate } from "@laganda/shared";
+import { isUuid, localDate, showsTogether } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { openerClass, quietButtonClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -259,7 +259,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               timeZone={zone}
               locations={locations}
               values={values}
-              kinds={kinds}
+              profile={{ kinds, shows: showsTogether(profiles) }}
               withStart={false}
             />
             <button type="submit" className={buttonClass} data-testid="series-split">
@@ -295,7 +295,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               timeZone={zone}
               locations={locations}
               values={values}
-              kinds={kinds}
+              profile={{ kinds, shows: showsTogether(profiles) }}
               withStart={false}
             />
             <button type="submit" className={buttonClass} data-testid="series-save">

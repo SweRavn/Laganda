@@ -25,7 +25,7 @@ const match = (tool: Exclude<MatchToolKey, "clock">) =>
     attachesTo: "match",
     permission: MATCH_TOOLS[tool].permission,
     settings: noSettings,
-    families: ["general", "sport"],
+    families: ["general", "sport", "association"],
   }) as const;
 
 export const ACTIVITY_TOOLS = {
@@ -37,14 +37,14 @@ export const ACTIVITY_TOOLS = {
     attachesTo: "group",
     permission: null,
     settings: noSettings,
-    families: ["general", "sport"],
+    families: ["general", "sport", "association"],
   },
   /** What a choir or an orchestra plays: the works, their sheet music, a concert's order. */
   repertoire: {
     attachesTo: "activity",
     permission: "group.activities.manage",
     settings: noSettings,
-    families: ["general", "music"],
+    families: ["general", "music", "association"],
   },
   /** What a scout troop gives its scouts: the club's own list. */
   badges: {
@@ -58,7 +58,7 @@ export const ACTIVITY_TOOLS = {
     attachesTo: "activity",
     permission: "group.activities.manage",
     settings: noSettings,
-    families: ["general", "sport", "music", "scouting"],
+    families: ["general", "sport", "music", "scouting", "association"],
   },
 } as const satisfies Record<string, ActivityTool>;
 export type ActivityToolKey = keyof typeof ACTIVITY_TOOLS;
@@ -66,33 +66,3 @@ export const ACTIVITY_TOOL_KEYS = Object.keys(ACTIVITY_TOOLS) as [
   ActivityToolKey,
   ...ActivityToolKey[],
 ];
-
-/** What a club has said about a tool: for one profile, or for all (`profile` null). */
-export interface ToolSwitch {
-  tool: string;
-  profile: { key: string } | { id: string } | null;
-  enabled: boolean;
-}
-
-/**
- * The tools in use for a profile. What the club says about the profile
- * decides; otherwise the tool is on when the profile offers it, unless the
- * club has turned it off for all.
- */
-export function enabledActivityTools(
-  offered: readonly ActivityToolKey[],
-  profile: { key: string } | { id: string },
-  switches: readonly ToolSwitch[],
-): ActivityToolKey[] {
-  const same = (p: ToolSwitch["profile"]) =>
-    p !== null &&
-    ("key" in p
-      ? "key" in profile && p.key === profile.key
-      : "id" in profile && p.id === profile.id);
-  return ACTIVITY_TOOL_KEYS.filter((tool) => {
-    const mine = switches.filter((s) => s.tool === tool);
-    const own = mine.find((s) => same(s.profile));
-    if (own) return own.enabled;
-    return offered.includes(tool) && (mine.find((s) => s.profile === null)?.enabled ?? true);
-  });
-}

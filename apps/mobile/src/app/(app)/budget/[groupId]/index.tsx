@@ -14,6 +14,7 @@ import { FollowUpLines, useWholeAmount } from "../../../../components/budgets.ts
 import { useCalendarDate } from "../../../../components/cash-desks.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { useGroupTexts } from "../../../../components/group-texts.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
 import {
   Body,
@@ -36,6 +37,7 @@ export default function BudgetScreen() {
 
 function GroupBudgetView({ groupId }: { groupId: string }) {
   const t = useTranslations();
+  const texts = useGroupTexts(groupId);
   const theme = useTheme();
   const date = useCalendarDate();
   const whole = useWholeAmount();
@@ -61,7 +63,7 @@ function GroupBudgetView({ groupId }: { groupId: string }) {
       <DataAge updatedAt={budget.dataUpdatedAt} />
       {drafts.length > 0 ? (
         <View style={{ gap: theme.space(2) }}>
-          <Muted>{t("budgets.draftsHelp")}</Muted>
+          <Muted>{t(texts.budgetDraftsHelp)}</Muted>
           {drafts.map((d) => (
             <Button
               key={d.versionId}

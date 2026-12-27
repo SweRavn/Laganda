@@ -2,8 +2,14 @@
 // Club-defined roles (P1.15 A2) in the web app: a role's name in the
 // viewer's language (the club's own name, or the catalogue's for a template
 // role) and a permission's texts from the message catalogue.
-import { enumKey } from "@laganda/i18n";
-import { PERMISSION_AREAS, PERMISSION_CATALOGUE, type RolePermission } from "@laganda/shared";
+import { enumKey, groupFunctionName } from "@laganda/i18n";
+import {
+  type GroupProfile,
+  PERMISSION_AREAS,
+  PERMISSION_CATALOGUE,
+  type RolePermission,
+  roleSuits,
+} from "@laganda/shared";
 
 /** next-intl's typed translator, or any translator (keys are built here). */
 type Translate = (key: never, values?: never) => string;
@@ -27,6 +33,27 @@ export function roleName(t: Translate, locale: string, role: NamedRole): string 
   }
   return tr(t, "rolesAdmin.ownRole");
 }
+
+type GroupRole = Omit<NamedRole, "scope"> & { id: string; guest?: boolean | undefined };
+
+/** The roles one chooses among in a group: those that suit what it does (ADR 0093), with their names there. */
+export const groupRoleOptions = (
+  t: Translate,
+  locale: string,
+  profile: GroupProfile | undefined,
+  roles: readonly GroupRole[],
+  /** One that is chosen already stays in the list. */
+  current?: string,
+): { id: string; name: string }[] =>
+  roles
+    .filter((r) => r.id === current || roleSuits(profile, r))
+    .map((r) => ({
+      id: r.id,
+      name:
+        r.templateKey && !r.names
+          ? groupFunctionName(t as never, profile, r.templateKey)
+          : roleName(t, locale, { ...r, scope: "group" }),
+    }));
 
 const keyOf = (permission: string) => permission.replaceAll(".", "_");
 

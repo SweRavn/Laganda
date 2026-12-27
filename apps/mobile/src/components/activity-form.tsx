@@ -7,9 +7,10 @@
 // up). Needs a connection: offline, the button says so. The API's field
 // errors are shown next to their fields.
 
-import { enumKey, profileKindName } from "@laganda/i18n";
+import { enumKey, type GroupTexts, groupTexts, profileKindName } from "@laganda/i18n";
 import {
   defaultResponseMode,
+  offeredKinds,
   type PersonSummary,
   type ProfileField,
   type ProfileKind,
@@ -89,7 +90,13 @@ export function ActivityForm({
   /** Changing an activity: empty fields clear, no "all day" (as the API). */
   edit?: boolean;
   /** The group's activity profile (P3.23): its own kinds and details. */
-  profile?: { kinds: readonly ProfileKind[]; fields: readonly ProfileField[] } | undefined;
+  profile?:
+    | {
+        kinds: readonly ProfileKind[];
+        fields: readonly ProfileField[];
+        shows?: readonly string[] | undefined;
+      }
+    | undefined;
   /** The details filled in before. */
   details?: DetailTexts;
 }) {
@@ -149,14 +156,17 @@ export function ActivityForm({
     );
   };
 
-  // The usual kinds, then the profile's own; "Other" last. One the profile no
-  // longer has stays while the activity has it.
+  // The usual kinds that suit the group, then the profile's own; "Other" last.
+  // One it no longer has stays while the activity has it.
   const own = useOwnKinds(profile?.kinds);
   if (initial.own && !own.some((k) => k.key === initial.own?.key)) {
     own.push({ ...initial.own, base: initial.kind });
   }
+  const offered = offeredKinds(profile);
   const kinds = [
-    ...KINDS.filter((k) => k !== "other").map((k) => ({ value: k, label: titles[k] })),
+    ...KINDS.filter(
+      (k) => k !== "other" && (offered.includes(k) || (k === initial.kind && !initial.own)),
+    ).map((k) => ({ value: k, label: titles[k] })),
     ...own.map((k) => ({ value: `profile.${k.key}`, label: k.name })),
     { value: "other", label: titles.other },
   ];
@@ -403,6 +413,7 @@ export function ActivityForm({
       {players && players.length > 0 ? (
         <CallUpList
           players={players}
+          count={groupTexts(profile).calledUp}
           ticked={ticked}
           onToggle={(id) =>
             setTicked((old) => {
@@ -430,17 +441,19 @@ export function ActivityForm({
 /** The players to call up (P2.7e): all ticked; untick those who are not called up. */
 function CallUpList({
   players,
+  count,
   ticked,
   onToggle,
 }: {
   players: readonly PersonSummary[];
+  count: GroupTexts["calledUp"];
   ticked: ReadonlySet<string>;
   onToggle: (id: string) => void;
 }) {
   const t = useTranslations();
   const theme = useTheme();
   return (
-    <Section title={`${t("callUp.title")} · ${t("callUp.count", { count: ticked.size })}`}>
+    <Section title={`${t("callUp.title")} · ${t(count, { count: ticked.size })}`}>
       <Muted style={{ paddingTop: theme.space(2) }}>{t("callUp.hint")}</Muted>
       {players.map((p) => {
         const on = ticked.has(p.id);

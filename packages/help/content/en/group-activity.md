@@ -6,7 +6,7 @@ guides: leader 20
 permissions: group.update, group.playing_time.manage
 screens: /groups/[groupId]/profile
 keywords: sport, connect team, form of play, level, volleyball, football, activity, choir, scouts, judo
-related: start-club, choose-training-plan
+related: board-group, start-club, choose-training-plan
 updated: 2026-12-26
 ---
 
@@ -27,6 +27,8 @@ If you play several forms, choose them all. The first is suggested at a match. T
 When you have chosen, the page shows what the group has: rules for the form, line-ups, exercises for the sport, kinds of activities and the words you use. There is nothing more to set.
 
 Groups under a section do the same as the section, until they choose something of their own. That includes the forms of play.
+
+A board, a committee or a working group has what suits it from the start. [Read more about groups for the board](help:board-group).
 
 ## Your sport is not in the list {#other}
 

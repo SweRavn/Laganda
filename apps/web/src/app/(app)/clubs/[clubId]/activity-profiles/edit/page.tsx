@@ -42,6 +42,8 @@ export default async function EditActivityProfilePage({ params, searchParams }: 
   if (asked && !profile) notFound();
   const editing = query.profile !== undefined && profile?.id ? profile : null;
   const content = editing ? editing.content : profile ? copiedProfile(t, profile) : EMPTY;
+  // A copy of one from before ADR 0093 goes on showing what that shows.
+  const shown = editing || !profile?.id ? undefined : profile.shows;
   return (
     <div className="space-y-6" data-testid="activity-profile-edit">
       <div className="space-y-1">
@@ -61,6 +63,10 @@ export default async function EditActivityProfilePage({ params, searchParams }: 
       <ActionForm action="activity-profile-save" guard className="space-y-6" testId="profile-form">
         <input type="hidden" name="clubId" value={clubId} />
         <input type="hidden" name="profileId" value={editing?.id ?? ""} />
+        {/* What a copy shows beside its family's functions; the page before turns them on and off. */}
+        {content.shows || shown ? (
+          <input type="hidden" name="shows" value={(content.shows ?? shown ?? []).join(" ")} />
+        ) : null}
         <OwnProfileFields content={content} />
         <button type="submit" className={buttonClass} data-testid="profile-save">
           {t("profiles.admin.save")}

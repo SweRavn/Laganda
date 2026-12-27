@@ -28,6 +28,7 @@ import {
 } from "../../../../components/cash-desks.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { useGroupTexts } from "../../../../components/group-texts.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
 import {
   Body,
@@ -49,6 +50,7 @@ export default function CashDeskScreen() {
 
 function CashDeskLoader({ groupId }: { groupId: string }) {
   const t = useTranslations();
+  const texts = useGroupTexts(groupId);
   const group = useGroup(groupId);
   const desk = useGroupCashDesk(group.data?.clubId ?? "", groupId);
   if (!group.data || desk.data === undefined) {
@@ -56,8 +58,8 @@ function CashDeskLoader({ groupId }: { groupId: string }) {
     if (error instanceof ApiError && error.status === 404 && group.data) {
       return (
         <Screen testID="cash-desk-screen">
-          <Stack.Screen options={{ title: t("cashDesks.groupTitle") }} />
-          <EmptyState title={t("cashDesks.noDesk")} />
+          <Stack.Screen options={{ title: t(texts.cashDesk) }} />
+          <EmptyState title={t(texts.noCashDesk)} />
         </Screen>
       );
     }
@@ -100,6 +102,7 @@ function CashDesk({
   updatedAt: number;
 }) {
   const t = useTranslations();
+  const texts = useGroupTexts(groupId);
   const theme = useTheme();
   const locale = useLocale();
   const money = useCashMoney();
@@ -124,7 +127,7 @@ function CashDesk({
         void contributions.refetch();
       }}
     >
-      <Stack.Screen options={{ title: t("cashDesks.groupTitle") }} />
+      <Stack.Screen options={{ title: t(texts.cashDesk) }} />
       <DataAge updatedAt={updatedAt} />
       <View style={{ gap: theme.space(1) }}>
         <Muted>{desk.name}</Muted>

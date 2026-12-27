@@ -27,8 +27,12 @@ import {
   PutClubToolSchema,
   SHIPPED_PROFILES,
   shippedProfile,
+  type ShownFunctionKey,
+  shownFunctions,
   type UpdateActivityProfileInput,
   UpdateActivityProfileSchema,
+  usableActivityTools,
+  withContents,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -42,6 +46,10 @@ export interface AppliedProfile {
   id: string | null;
   content: ActivityProfileContent;
   tools: ActivityToolKey[];
+  /** Those a write is accepted for: also what a neutral profile only leaves out of the menus. */
+  usable: ActivityToolKey[];
+  /** The functions the group shows (ADR 0093), those with something in them included. */
+  shows: ShownFunctionKey[];
   source: GroupProfile["source"];
   /** The group above that it comes from. */
   from: { id: string; name: string } | null;
@@ -65,6 +73,15 @@ export interface ChosenKind {
 const refer = (p: { key: string | null; id: string | null }) =>
   p.id ? { id: p.id } : { key: p.key ?? GENERAL_PROFILE };
 
+/** An older app or page sends no `shows`: what the profile had stays. */
+const withShows = (
+  content: ActivityProfileContent,
+  stored: ActivityProfileContent,
+): ActivityProfileContent => {
+  const shows = content.shows ?? stored.shows;
+  return shows ? { ...content, shows } : content;
+};
+
 export function toGroupProfile(p: AppliedProfile): GroupProfile {
   const { family, name, words, kinds, fields } = p.content;
   return {
@@ -76,6 +93,7 @@ export function toGroupProfile(p: AppliedProfile): GroupProfile {
     kinds,
     fields,
     tools: p.tools,
+    shows: p.shows,
     source: p.source,
     from: p.from,
   };
@@ -98,9 +116,10 @@ export class ActivityProfilesService {
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const own = await repo.profiles(tx, context.clubId, options);
       const switches = await repo.toolSwitches(tx, context.clubId);
-      const item = (p: Omit<ActivityProfile, "enabledTools">): ActivityProfile => ({
+      const item = (p: Omit<ActivityProfile, "enabledTools" | "shows">): ActivityProfile => ({
         ...p,
         enabledTools: enabledActivityTools(p.content.tools, refer(p), switches),
+        shows: shownFunctions(p.content, refer(p), switches),
       });
       return {
         items: [
@@ -118,7 +137,9 @@ export class ActivityProfilesService {
   }
 
   create(context: TenantContext, input: CreateActivityProfileInput): Promise<ActivityProfile> {
-    const { content } = parseInput(CreateActivityProfileSchema, input);
+    const parsed = parseInput(CreateActivityProfileSchema, input).content;
+    // Said from the beginning: one that says nothing is from before ADR 0093.
+    const content = { ...parsed, shows: parsed.shows ?? [] };
     return this.db.withTenant(context, async (tx) => {
       await repo.lockProfiles(tx, context.clubId);
       const all = await repo.profiles(tx, context.clubId, { archived: false });
@@ -146,7 +167,7 @@ export class ActivityProfilesService {
       if (!row) throw new DomainError("not_found");
       const next = {
         id: row.id,
-        content: patch.content ?? row.content,
+        content: patch.content ? withShows(patch.content, row.content) : row.content,
         archived: patch.archived ?? row.archived,
       };
       if (row.archived && !next.archived) {
@@ -175,7 +196,11 @@ export class ActivityProfilesService {
     });
   }
 
-  setTool(context: TenantContext, tool: ActivityToolKey, input: PutClubToolInput): Promise<void> {
+  setTool(
+    context: TenantContext,
+    tool: ActivityToolKey | ShownFunctionKey,
+    input: PutClubToolInput,
+  ): Promise<void> {
     const { profile, enabled } = parseInput(PutClubToolSchema, input);
     return this.db.withTenant(context, async (tx) => {
       const { profileKey, profileId } = await this.choiceInTx(tx, context.clubId, profile, {
@@ -213,15 +238,20 @@ export class ActivityProfilesService {
           id,
           content: r.content ?? shipped.content,
         };
-        const above = r.from !== null && r.from.id !== r.groupId;
-        const source = !r.chosen ? "none" : r.from === null ? "club" : above ? "above" : "group";
+        const { content } = profile;
+        const reference = refer(profile);
+        const shown = {
+          tools: enabledActivityTools(content.tools, reference, r.switches),
+          shows: shownFunctions(content, reference, r.switches),
+        };
         return [
           r.groupId,
           {
             ...profile,
-            tools: enabledActivityTools(profile.content.tools, refer(profile), r.switches),
-            source,
-            from: above ? r.from : null,
+            ...withContents(shown, r.contents, content, reference, r.switches),
+            usable: usableActivityTools(content, reference, r.switches),
+            source: r.source,
+            from: r.from,
             sport: r.sport,
           },
         ] as const;
@@ -248,7 +278,7 @@ export class ActivityProfilesService {
   async togetherInTx(
     tx: Tx,
     groupIds: readonly string[],
-  ): Promise<{ fields: ProfileField[]; tools: string[] }> {
+  ): Promise<{ fields: ProfileField[]; tools: string[]; usable: string[] }> {
     const profiles = await this.forGroupsInTx(tx, groupIds);
     const fields = new Map<string, ProfileField>();
     for (const id of groupIds) {
@@ -259,6 +289,7 @@ export class ActivityProfilesService {
     return {
       fields: [...fields.values()],
       tools: [...new Set([...profiles.values()].flatMap((p) => p.tools))],
+      usable: [...new Set([...profiles.values()].flatMap((p) => p.usable))],
     };
   }
 
@@ -335,6 +366,7 @@ export class ActivityProfilesService {
       key: null,
       ...p,
       enabledTools: enabledActivityTools(p.content.tools, { id: p.id }, switches),
+      shows: shownFunctions(p.content, { id: p.id }, switches),
     };
   }
 }

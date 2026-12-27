@@ -12,12 +12,13 @@ import {
   ProfileWordsSchema,
 } from "./profile.ts";
 import { ProfileReferenceSchema } from "./reference.ts";
-import { ACTIVITY_TOOL_KEYS } from "./tools.ts";
+import { PROFILE_SWITCH_KEYS } from "./shown.ts";
 
 export const ClubProfileParamsSchema = z.object({ clubId: z.uuid(), profileId: z.uuid() });
 export const ClubToolParamsSchema = z.object({
   clubId: z.uuid(),
-  tool: z.enum(ACTIVITY_TOOL_KEYS),
+  /** A tool, or a function that groups show (ADR 0093). */
+  tool: z.enum(PROFILE_SWITCH_KEYS),
 });
 
 export const ActivityProfileSchema = z
@@ -30,6 +31,8 @@ export const ActivityProfileSchema = z
     archived: z.boolean(),
     /** The tools in use for its groups: what it offers and what the club has said. */
     enabledTools: z.array(z.string()),
+    /** The functions its groups show (ADR 0093): its family's and what the club has said. */
+    shows: z.array(z.string()),
   })
   .openapi("ActivityProfile");
 export type ActivityProfile = z.infer<typeof ActivityProfileSchema>;
@@ -84,9 +87,10 @@ export const PutClubToolSchema = z
   .openapi("PutClubTool");
 export type PutClubToolInput = z.input<typeof PutClubToolSchema>;
 
-export const PROFILE_SOURCES = ["group", "above", "club", "none"] as const;
+/** `kind`: what the group's kind suggests, such as a board (ADR 0093). The list may grow. */
+export const PROFILE_SOURCES = ["group", "above", "club", "none", "kind"] as const;
 
-/** A group's profile as it applies: its own, a group's above it, or the club's. */
+/** A group's profile as it applies: its own, its kind's, a group's above it, or the club's. */
 export const GroupProfileSchema = z
   .object({
     key: z.string().nullable(),
@@ -98,6 +102,11 @@ export const GroupProfileSchema = z
     fields: z.array(ProfileFieldSchema),
     /** The tools in use here. Whether the reader may use one is a permission. */
     tools: z.array(z.string()),
+    /**
+     * The functions the group shows, those with something in them included
+     * (ADR 0093). Never what somebody may do: that is a permission.
+     */
+    shows: z.array(z.string()),
     /** Where it comes from; `above` names the group. */
     source: z.enum(PROFILE_SOURCES),
     from: z.object({ id: z.uuid(), name: z.string() }).nullable(),

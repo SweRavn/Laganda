@@ -6,7 +6,7 @@ guides: leader 20
 permissions: group.update, group.playing_time.manage
 screens: /groups/[groupId]/profile
 keywords: idrott, sport, koppla lag, spelform, nivå, volleyboll, fotboll, verksamhet, kör, scouter, judo
-related: start-club, choose-training-plan
+related: board-group, start-club, choose-training-plan
 updated: 2026-12-26
 ---
 
@@ -27,6 +27,8 @@ Spelar ni i flera former väljer du alla. Den första föreslås vid match. Lage
 När du har valt visar sidan vad gruppen har: regler för spelformen, laguppställningar, övningar för idrotten, slag av aktiviteter och de ord ni använder. Du behöver inte ställa in något mer.
 
 Grupper under en sektion gör samma sak som sektionen, tills de väljer något eget. Det gäller även spelformerna.
+
+En styrelse, en kommitté eller en arbetsgrupp har det som passar den från början. [Läs mer om grupper för styrelsen](help:board-group).
 
 ## Er idrott finns inte i listan {#other}
 

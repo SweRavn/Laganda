@@ -36,7 +36,9 @@ export default async function OpenGroupsPage({ params, searchParams }: Props) {
   ]);
   const children = wards.wards.filter((w) => w.rights.includes("act_on_behalf"));
   const only = typeof query.group === "string" ? query.group : null;
-  const items = only ? groups.items.filter((g) => g.id === only) : groups.items;
+  // A board is no group one applies to (ADR 0093).
+  const offered = groups.items.filter((g) => g.offersPlaces !== false);
+  const items = only ? offered.filter((g) => g.id === only) : offered;
 
   return (
     <div className="space-y-6" data-testid="open-groups">

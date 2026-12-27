@@ -6,7 +6,7 @@ guides: leader 20
 permissions: group.update, group.playing_time.manage
 screens: /groups/[groupId]/profile
 keywords: idrett, sport, koble lag, spilleform, nivå, volleyball, fotball, virksomhet, kor, speider, judo
-related: start-club, choose-training-plan
+related: board-group, start-club, choose-training-plan
 updated: 2026-12-26
 ---
 
@@ -27,6 +27,8 @@ Spiller dere flere former, velger du alle. Den første foreslås ved kamp. Laget
 Når du har valgt, viser siden hva gruppen har: regler for spilleformen, lagoppstillinger, øvelser for idretten, typer aktiviteter og ordene dere bruker. Du trenger ikke å stille inn noe mer.
 
 Grupper under en seksjon gjør det samme som seksjonen, til de velger noe eget. Det gjelder også spilleformene.
+
+Et styre, en komité eller en arbeidsgruppe har det som passer fra starten. [Les mer om grupper for styret](help:board-group).
 
 ## Idretten deres er ikke i listen {#other}
 

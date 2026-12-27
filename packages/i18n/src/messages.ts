@@ -164,6 +164,7 @@ export type EnumNamespace =
   | "profiles.wordMany"
   | "profiles.toolNames"
   | "profiles.toolIntros"
+  | "profiles.functionNames"
   | "profiles.fields"
   | "profiles.choices"
   | "profiles.bases"

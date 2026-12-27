@@ -29,6 +29,8 @@ import {
   ClubPictureSettings,
 } from "./club-switches.tsx";
 import { ActivitySelect } from "./group-activity.tsx";
+import { LeavesOut } from "./group-fields.tsx";
+import { newGroupShows } from "./new-group-shows.ts";
 import { permissionName } from "./roles.ts";
 import { SeasonForm } from "./season-form.tsx";
 
@@ -207,6 +209,7 @@ async function GroupsStep({ club, here, permissions }: StepProps) {
     permissions.has("club.groups.create") ? getActivityProfiles(club.id, false) : null,
   ]);
   const active = groups.filter((g) => !g.archived);
+  const given = profiles ? newGroupShows(profiles, null) : null;
   return (
     <div className="space-y-4">
       <Text>{t("clubSetup.steps.groups.intro")}</Text>
@@ -214,27 +217,40 @@ async function GroupsStep({ club, here, permissions }: StepProps) {
         <ActionForm
           action="create-group"
           back={here}
-          className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3"
+          className="group/new flex flex-wrap items-start gap-3 rounded-lg border border-border p-3"
           testId="setup-group-form"
         >
           <input type="hidden" name="clubId" value={club.id} />
           <input type="hidden" name="stay" value="1" />
-          <label className="min-w-48 flex-1 space-y-1 text-sm">
-            <span>{t("clubSetup.steps.groups.name")}</span>
-            <input name="name" required maxLength={100} autoComplete="off" className={inputClass} />
-          </label>
           <label className="space-y-1 text-sm">
             <span>{t("clubSetup.steps.groups.kind")}</span>
-            <select name="kind" className={inputClass} defaultValue="team">
+            <select name="kind" className={inputClass} defaultValue="team" data-kinds="">
               {FIRST_KINDS.map((k) => (
-                <option key={k} value={k}>
+                <option
+                  key={k}
+                  value={k}
+                  {...(given?.suggesting.includes(k) ? { "data-gives": "" } : {})}
+                >
                   {t(enumKey("kinds", k))}
                 </option>
               ))}
             </select>
           </label>
-          {profiles ? <ActivitySelect clubId={club.id} list={profiles} /> : null}
-          <button type="submit" className={secondaryButtonClass} data-testid="setup-group-add">
+          <label className="min-w-48 flex-1 space-y-1 text-sm">
+            <span>{t("clubSetup.steps.groups.name")}</span>
+            <input name="name" required maxLength={100} autoComplete="off" className={inputClass} />
+          </label>
+          {profiles && given ? (
+            <>
+              <ActivitySelect clubId={club.id} list={profiles} given={given} />
+              <LeavesOut given={given} />
+            </>
+          ) : null}
+          <button
+            type="submit"
+            className={`self-end ${secondaryButtonClass}`}
+            data-testid="setup-group-add"
+          >
             {t("clubSetup.steps.groups.add")}
           </button>
         </ActionForm>

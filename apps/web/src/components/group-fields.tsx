@@ -6,13 +6,16 @@ import {
   ADMISSION_MODES,
   GENDER_CATEGORIES,
   GROUP_KINDS,
+  type GroupProfile,
   type GroupResponse,
+  shows,
 } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import type { FormDraft } from "../server/form-drafts.ts";
 import { inputClass } from "./action-form.tsx";
+import { FORM_PARTS, type FormPart, type NewGroupShows, PART_CLASS } from "./new-group-shows.ts";
 
 export interface GroupFieldValues {
   name?: string | undefined;
@@ -36,6 +39,8 @@ export async function GroupFields({
   draft = null,
   only,
   activity = null,
+  given,
+  profile,
 }: {
   values?: GroupFieldValues;
   /** The groups that may be the parent (not the group itself). */
@@ -48,6 +53,10 @@ export async function GroupFields({
   only?: "section" | "collection" | undefined;
   /** What a new group does (`ActivitySelect`); a group that is there has a page for it. */
   activity?: ReactNode;
+  /** A new group: what each kind leaves out of the form. */
+  given?: NewGroupShows | undefined;
+  /** A group that is there: what it shows is asked, and nothing else changes. */
+  profile?: GroupProfile | undefined;
 }) {
   const t = await getTranslations();
   const checked = (name: "waitlistVisiblePublicly" | "waitlistAutoOffer") =>
@@ -102,6 +111,8 @@ export async function GroupFields({
       </select>
     </label>
   );
+  const has = (part: FormPart) => shows(profile, FORM_PARTS[part]);
+  const hidden = (part: FormPart) => (given ? PART_CLASS[part] : "");
   // A collection is never a parent or below one (ADR 0069).
   const parentOptions = [
     { value: "", label: t("groupForm.noParent") },
@@ -121,45 +132,96 @@ export async function GroupFields({
     );
   }
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="group/new grid gap-3 sm:grid-cols-2">
+      {/* The kind first: it says which of the others are asked. */}
+      <label className="block space-y-1">
+        <span className="text-sm">{t("group.kind")}</span>
+        <select
+          name="kind"
+          className={inputClass}
+          defaultValue={value("kind")}
+          data-kinds=""
+          data-testid="group-kind"
+        >
+          {GROUP_KINDS.map((k) => (
+            <option
+              key={k}
+              value={k}
+              data-hides={given?.kinds[k]}
+              {...(given?.suggesting.includes(k) ? { "data-gives": "" } : {})}
+            >
+              {t(enumKey("kinds", k))}
+            </option>
+          ))}
+        </select>
+      </label>
       {input("name", t("groupForm.name"), { required: true, maxLength: 100 })}
-      {select(
-        "kind",
-        t("group.kind"),
-        GROUP_KINDS.map((k) => ({ value: k, label: t(enumKey("kinds", k)) })),
-      )}
       {select("parentGroupId", t("group.partOf"), parentOptions)}
       {activity}
-      {input("birthYearFrom", t("groupForm.birthYearFrom"), {
-        type: "number",
-        min: 1900,
-        max: 2100,
-      })}
-      {input("birthYearTo", t("groupForm.birthYearTo"), { type: "number", min: 1900, max: 2100 })}
-      {select("genderCategory", t("groupForm.genderCategory"), [
-        { value: "", label: t("groupForm.notSet") },
-        ...GENDER_CATEGORIES.map((g) => ({
-          value: g,
-          label: t(enumKey("groupForm.genderCategories", g)),
-        })),
-      ])}
-      {input("level", t("groupForm.level"), { maxLength: 50 })}
-      {input("capacity", t("group.capacity"), { type: "number", min: 0, max: 10000 })}
-      {select(
-        "admissionMode",
-        t("groupForm.admissionMode"),
-        ADMISSION_MODES.map((m) => ({
-          value: m,
-          label: t(enumKey("groupForm.admissionModes", m)),
-        })),
-      )}
-      <p className="text-xs text-muted sm:col-span-2" data-testid="admission-modes-hint">
-        {t("groupForm.admissionModesHint")}
-      </p>
-      {input("offerReplyDays", t("groupForm.offerReplyDays"), { type: "number", min: 1, max: 60 })}
-      <input type="hidden" name="waitlistFields" value="1" />
-      {checkbox("waitlistVisiblePublicly", t("groupForm.waitlistVisiblePublicly"))}
-      {checkbox("waitlistAutoOffer", t("groupForm.waitlistAutoOffer"))}
+      {has("birth") ? (
+        <div className={`grid gap-3 sm:col-span-2 sm:grid-cols-3 ${hidden("birth")}`}>
+          {input("birthYearFrom", t("groupForm.birthYearFrom"), {
+            type: "number",
+            min: 1900,
+            max: 2100,
+          })}
+          {input("birthYearTo", t("groupForm.birthYearTo"), {
+            type: "number",
+            min: 1900,
+            max: 2100,
+          })}
+          {select("genderCategory", t("groupForm.genderCategory"), [
+            { value: "", label: t("groupForm.notSet") },
+            ...GENDER_CATEGORIES.map((g) => ({
+              value: g,
+              label: t(enumKey("groupForm.genderCategories", g)),
+            })),
+          ])}
+        </div>
+      ) : null}
+      {has("level") ? (
+        <div className={hidden("level")}>
+          {input("level", t("groupForm.level"), { maxLength: 50 })}
+        </div>
+      ) : null}
+      {has("places") ? (
+        <div className={hidden("places")}>
+          {input("capacity", t("group.capacity"), { type: "number", min: 0, max: 10000 })}
+        </div>
+      ) : null}
+      {has("queue") ? (
+        <div className={`grid gap-3 sm:col-span-2 sm:grid-cols-2 ${hidden("queue")}`}>
+          {select(
+            "admissionMode",
+            t("groupForm.admissionMode"),
+            ADMISSION_MODES.map((m) => ({
+              value: m,
+              label: t(enumKey("groupForm.admissionModes", m)),
+            })),
+          )}
+          <p className="text-xs text-muted sm:col-span-2" data-testid="admission-modes-hint">
+            {t("groupForm.admissionModesHint")}
+          </p>
+          {input("offerReplyDays", t("groupForm.offerReplyDays"), {
+            type: "number",
+            min: 1,
+            max: 60,
+          })}
+          <input type="hidden" name="waitlistFields" value="1" />
+          {checkbox("waitlistVisiblePublicly", t("groupForm.waitlistVisiblePublicly"))}
+          {checkbox("waitlistAutoOffer", t("groupForm.waitlistAutoOffer"))}
+        </div>
+      ) : null}
+      {given ? <LeavesOut given={given} /> : null}
     </div>
   );
 }
+
+/** What each kind leaves out, for the action: a new board is made without a queue. */
+export const LeavesOut = ({ given }: { given: NewGroupShows }) => (
+  <input
+    type="hidden"
+    name="leavesOut"
+    value={JSON.stringify({ kinds: given.kinds, does: given.does })}
+  />
+);

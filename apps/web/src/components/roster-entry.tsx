@@ -22,6 +22,7 @@ export function RosterEntry({
   clubId,
   texts,
   details,
+  assignment,
   children,
 }: {
   entry: { person: PersonSummary; functions: GroupFunction[]; guest?: boolean | undefined };
@@ -29,6 +30,8 @@ export function RosterEntry({
   texts: RosterTexts;
   /** The activity profile's details about the member (P3.23), as text. */
   details?: string | undefined;
+  /** What the member is in a board or committee ("Kassör"): instead of "member". */
+  assignment?: string | null;
   /** What one can do with the member, after the name and roles. */
   children?: ReactNode;
 }) {
@@ -43,14 +46,21 @@ export function RosterEntry({
       {entry.guest ? (
         <RoleBadge tone="neutral" label={texts.guest} />
       ) : (
-        entry.functions.map((fn) => (
-          <RoleBadge
-            key={fn}
-            tone={fn === "member" ? "neutral" : "accent"}
-            label={texts.functions[fn] ?? texts.otherFunction}
-          />
-        ))
+        entry.functions
+          .filter((fn) => fn !== "member" || !assignment)
+          .map((fn) => (
+            <RoleBadge
+              key={fn}
+              tone={fn === "member" ? "neutral" : "accent"}
+              label={texts.functions[fn] ?? texts.otherFunction}
+            />
+          ))
       )}
+      {assignment ? (
+        <span data-testid="member-assignment">
+          <RoleBadge tone="neutral" label={assignment} />
+        </span>
+      ) : null}
       {details ? (
         <span className="text-sm text-muted" data-testid="member-details-text">
           {details}

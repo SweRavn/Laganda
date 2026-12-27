@@ -41,6 +41,7 @@ export const HELP_TOPICS = {
   "expenses.claim": { page: "claim-expense", section: null },
   "fees.credits": { page: "member-credits", section: null },
   "fees.runs": { page: "send-fees", section: null },
+  "groups.assignment": { page: "board-group", section: "assignment" },
   "groups.profile": { page: "group-activity", section: null },
   "ops.overview": { page: "operator-console", section: null },
   "ops.clubs": { page: "help-a-club", section: null },
