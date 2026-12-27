@@ -118,6 +118,7 @@ describe("buying out shares", () => {
     const done = await cancel(x, id);
     expect(done.json<DutyBuyout>().status, done.body).toBe("cancelled");
     expect(await counts(x, seasonId)).toEqual({ planned: 0, boughtOut: 0 });
+    expect(await clubAuditOf(c.t, x.club.id)).toContain("duty.buyout.cancelled");
     expect((await buy(x, seasonId, { shares: 3, amountMinor: 3 * PRICE })).statusCode).toBe(201);
   });
 
@@ -200,6 +201,7 @@ describe("where the money goes", () => {
       paymentRequestId: null,
     });
     expect(await counts(x, seasonId)).toEqual({ planned: 0, boughtOut: 1 });
+    expect(await clubAuditOf(c.t, x.club.id)).toContain("duty.buyout.marked");
     if (day(-1).startsWith(String(THIS_YEAR))) {
       expect(await accountsOf(c.t, x.club.id, ["duty_buyout"])).toEqual({
         "1910": 25_000,
@@ -230,6 +232,34 @@ describe("where the money goes", () => {
     );
     expect(after.json<CashDesk>().balanceMinor).toBe(PRICE);
     expect((await accountsOf(c.t, x.club.id, ["duty_buyout"]))["1930"]).toBe(PRICE);
+  });
+
+  it("a cash desk older than the buy-outs gets their category, on the pack's account", async () => {
+    const x = await moneyClub(c);
+    const desk = await c.api(x.treasurer.id, "POST", `${x.url}/cash-desks`, {
+      body: {
+        groupId: x.groupId,
+        holding: "club_account",
+        openingBalanceMinor: 0,
+        openingDate: `${THIS_YEAR}-01-01`,
+      },
+      mfa: true,
+    });
+    expect(desk.statusCode, desk.body).toBe(201);
+    // As in a club whose categories were made before P3.9.
+    const { rowCount } = await c.t.query(
+      "admin",
+      "DELETE FROM cash_desk_categories WHERE club_id = $1 AND pack_key = 'income.duty_buyouts'",
+      [x.club.id],
+    );
+    expect(rowCount).toBe(1);
+    const seasonId = await buyoutSeason(c, x, { priceMinor: PRICE, toCashDesk: true });
+    const made = await buy(x, seasonId, { shares: 1, amountMinor: PRICE });
+    await payRequest(c, x, x.parent.id, made.json<DutyBuyout>().paymentRequestId!);
+    expect(await accountsOf(c.t, x.club.id, ["duty_buyout"])).toEqual({
+      "1930": PRICE,
+      "3060": -PRICE,
+    });
   });
 });
 

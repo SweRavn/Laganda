@@ -1468,6 +1468,7 @@
     "payout_date_invalid": "The date cannot be used.",
     "payout_batch_closed": "The payout is already paid or cancelled.",
     "payout_batch_started": "The payout has already started and cannot be cancelled.",
+    "payout_under_way": "The payment service has the payout and may still carry it out, so it cannot be ended as not made. Wait for the answer.",
     "duty_buyout_unavailable": "The group does not offer buying out duties.",
     "duty_buyout_price_changed": "The price has changed. Check it and try again.",
     "duty_buyout_none_left": "There are not that many shifts left to buy out.",
@@ -2938,6 +2939,10 @@
       "payout_account_changed": {
         "title": "Your account for payouts has changed",
         "body": "An account for payouts from {club} was added or changed in your profile. Was it not you? Change it back under My expenses and contact the club at once."
+      },
+      "payout_needs_attention": {
+        "title": "A payout needs a look",
+        "body": "The payment service has not given a certain answer about a payout of claims in {club}. Open it to see what you can do."
       }
     },
     "duty": {
@@ -4325,6 +4330,8 @@
       "expense_payout_batch_sent": "{actor} sent a payout of claims",
       "expense_payout_batch_paid": "{actor} marked a payout of claims as paid",
       "expense_payout_batch_cancelled": "{actor} cancelled a payout of claims",
+      "expense_payout_needs_attention": "A payout of claims needed a look",
+      "expense_payout_settled": "{actor} settled a payout of claims that the payment service had not answered about",
       "expense_payout_file_downloaded": "{actor} downloaded a payment file for claims",
       "expense_payment_list_viewed": "{actor} opened a payment list with account numbers",
       "duty_buyout_requested": "{actor} asked to buy out duties",
@@ -11269,6 +11276,23 @@
     "cancelReason": "Reason",
     "cancel": "Cancel",
     "cancelledNotice": "The payout is cancelled. The claims can be paid out again.",
+    "reason": {
+      "payout": {
+        "no_answer": "The payment service has not answered yet. Do not pay in another way: we keep asking.",
+        "amount_mismatch": "The payment service says that another amount was paid out. Do not pay again before you have checked it.",
+        "refused": "The payment service refused the payout. No money has moved, and the claims can be paid out again.",
+        "payee_missing": "The person has no mobile number or no personal identity number. No money has been sent.",
+        "provider_unavailable": "The payment service could not be reached. No money has been sent, and the claims can be paid out again.",
+        "settled_unpaid": "A payer has checked that the payout was not made."
+      }
+    },
+    "attention": {
+      "title": "Needs a look",
+      "help": "Look in the club's Swish or bank account before you answer. If you say that a payout was not made, its claims can be paid out again, and the person could then get the money twice.",
+      "check": "Ask the payment service again",
+      "paid": "The money has been paid out",
+      "not_paid": "The payout was not made"
+    },
     "listTitle": "List to pay from",
     "listIntro": "Pay one at a time in the internet bank, with the message below. The list shows full account numbers, and every view is logged.",
     "backToBatch": "Back to the payout",

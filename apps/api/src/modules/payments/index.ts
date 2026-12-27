@@ -6,6 +6,7 @@ export { PaymentsModule } from "./payments.module.ts";
 export { PAYMENT_PERSON_REFERENCES } from "./payments.references.ts";
 export type { RequestRow as PaymentRequestRow } from "./payments.repository.ts";
 export {
+  nextCheckAt,
   type PaymentPurposeHandler,
   PaymentsService,
   type PurposeRequestInput,

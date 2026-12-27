@@ -1468,6 +1468,7 @@
     "payout_date_invalid": "Datumet kan inte användas.",
     "payout_batch_closed": "Utbetalningen är redan betald eller avbruten.",
     "payout_batch_started": "Utbetalningen har redan börjat och kan inte avbrytas.",
+    "payout_under_way": "Betaltjänsten har tagit emot utbetalningen och kan fortfarande genomföra den, så den kan inte avslutas som inte gjord. Vänta på svaret.",
     "duty_buyout_unavailable": "Gruppen erbjuder inte friköp av arbetspass.",
     "duty_buyout_price_changed": "Priset har ändrats. Kontrollera det och försök igen.",
     "duty_buyout_none_left": "Det finns inte så många pass kvar att köpa loss.",
@@ -2938,6 +2939,10 @@
       "payout_account_changed": {
         "title": "Ditt konto för utbetalningar har ändrats",
         "body": "Ett konto för utbetalningar från {club} har lagts till eller ändrats i din profil. Var det inte du? Ändra tillbaka under Mina utlägg och kontakta föreningen genast."
+      },
+      "payout_needs_attention": {
+        "title": "En utbetalning behöver ses över",
+        "body": "Betaltjänsten har inte gett ett säkert svar om en utbetalning av utlägg i {club}. Öppna den för att se vad du kan göra."
       }
     },
     "duty": {
@@ -4325,6 +4330,8 @@
       "expense_payout_batch_sent": "{actor} skickade en utbetalning av utlägg",
       "expense_payout_batch_paid": "{actor} markerade en utbetalning av utlägg som betald",
       "expense_payout_batch_cancelled": "{actor} avbröt en utbetalning av utlägg",
+      "expense_payout_needs_attention": "En utbetalning av utlägg behövde ses över",
+      "expense_payout_settled": "{actor} avgjorde en utbetalning av utlägg som betaltjänsten inte svarat om",
       "expense_payout_file_downloaded": "{actor} laddade ner en betalfil för utlägg",
       "expense_payment_list_viewed": "{actor} öppnade en betallista med kontonummer",
       "duty_buyout_requested": "{actor} begärde att få köpa loss arbetspass",
@@ -11269,6 +11276,23 @@
     "cancelReason": "Skäl",
     "cancel": "Avbryt",
     "cancelledNotice": "Utbetalningen är avbruten. Utläggen kan betalas ut igen.",
+    "reason": {
+      "payout": {
+        "no_answer": "Betaltjänsten har inte svarat än. Betala inte på annat sätt: vi fortsätter att fråga.",
+        "amount_mismatch": "Betaltjänsten säger att ett annat belopp har betalats ut. Betala inte igen innan du har kontrollerat det.",
+        "refused": "Betaltjänsten nekade utbetalningen. Inga pengar har gått, och utläggen kan betalas ut på nytt.",
+        "payee_missing": "Personen saknar mobilnummer eller personnummer. Inga pengar har skickats.",
+        "provider_unavailable": "Betaltjänsten gick inte att nå. Inga pengar har skickats, och utläggen kan betalas ut på nytt.",
+        "settled_unpaid": "Den som betalar ut har kontrollerat att utbetalningen inte blev av."
+      }
+    },
+    "attention": {
+      "title": "Behöver ses över",
+      "help": "Titta i föreningens Swish eller på bankkontot innan du svarar. Om du anger att en utbetalning inte blev av kan utläggen betalas ut igen, och personen kan då få pengarna två gånger.",
+      "check": "Fråga betaltjänsten igen",
+      "paid": "Pengarna är utbetalda",
+      "not_paid": "Utbetalningen blev inte av"
+    },
     "listTitle": "Lista att betala efter",
     "listIntro": "Betala en i taget i internetbanken, med meddelandet nedan. Listan visar fullständiga kontonummer, och varje visning loggas.",
     "backToBatch": "Tillbaka till utbetalningen",

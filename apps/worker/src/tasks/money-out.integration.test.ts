@@ -210,6 +210,22 @@ describe("notices", () => {
     ).toEqual([
       { type: "expense.payout_account_changed", recipient_person_id: parent, params: {} },
     ]);
+    // No answer about a payout: whoever pays the club's claims, once per payout.
+    await admin(
+      "INSERT INTO club_role_assignments (club_id, person_id, role) VALUES ($1, $2, 'treasurer')",
+      [club, parent],
+    );
+    const unanswered = { clubId: club, batchId: uuidv7(), payoutId: uuidv7() };
+    const told = {
+      type: "expense.payout_needs_attention",
+      recipient_person_id: parent,
+      params: {},
+    };
+    expect(await notified("expense_payout.needs_attention", unanswered)).toEqual([told]);
+    await notified("expense_payout.needs_attention", unanswered);
+    expect(
+      await admin("SELECT id FROM notifications WHERE type = 'expense.payout_needs_attention'"),
+    ).toHaveLength(1);
     const { buyoutId } = await paidBuyout(0);
     expect(
       await notified("duty.buyout", { clubId: club, buyoutId, kind: "paid", byPersonId: left }),

@@ -182,7 +182,8 @@ nothing; `GET` answers 404 for an ID it has not created; a refund's DS24
 means that the outcome is not known. If the last two are wrong, payments
 wait longer for the treasurer; none is booked wrongly.
 
-Known gaps: expense payouts still end as failed without an answer, today only
-with the fake provider ([#60](https://github.com/SweRavn/Laganda/issues/60)),
-and the payments and plugins modules have no logger in production
-([#59](https://github.com/SweRavn/Laganda/issues/59)).
+Payouts of expense claims follow the same rules since 2026-12-27 (issue 60,
+ADR 0048 as amended). The services of the modules get the application's
+logger since the same day (issue 59): a payment that could not be posted, or a
+plugin call that failed, is logged with IDs and codes, never with an error's
+message.

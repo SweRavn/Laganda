@@ -31740,6 +31740,9 @@
                         "null"
                       ]
                     },
+                    "needsAttention": {
+                      "type": "boolean"
+                    },
                     "notes": {
                       "type": "array",
                       "items": {
@@ -31767,6 +31770,7 @@
                     "lastDigits",
                     "status",
                     "errorCode",
+                    "needsAttention",
                     "notes"
                   ]
                 }
@@ -31905,6 +31909,22 @@
           "totalMinor",
           "payments"
         ]
+      },
+      "SettlePayoutRequest": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "not_paid"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "additionalProperties": false
       },
       "RemovePicture": {
         "type": "object",
@@ -107342,7 +107362,7 @@
     "/api/v1/clubs/{clubId}/payout-batches/{batchId}/payouts": {
       "post": {
         "operationId": "Payouts_startPayouts",
-        "summary": "Starts a batch's payouts through the club's payment plugin (Swish)",
+        "summary": "Starts a batch's payouts through the club's payment plugin, or asks about them again",
         "x-second-factor": true,
         "tags": [
           "expenses"
@@ -107373,6 +107393,133 @@
             "in": "path"
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/payout-batches/{batchId}/payouts/{payoutId}/settle": {
+      "post": {
+        "operationId": "Payouts_settlePayout",
+        "summary": "Ends a payout the provider has not answered about, by a payer who has looked",
+        "x-second-factor": true,
+        "tags": [
+          "expenses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "payoutId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlePayoutRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",

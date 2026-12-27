@@ -516,6 +516,8 @@ export const PayoutBatchSchema = PayoutBatchSummarySchema.extend({
       lastDigits: z.string().nullable(),
       status: z.enum(PAYOUT_ITEM_STATUSES),
       errorCode: z.string().nullable(),
+      /** The provider has not said how it ended: a payer looks and says (`settle`). */
+      needsAttention: z.boolean(),
       notes: z.array(z.enum(PAYOUT_NOTES)),
     }),
   ),
@@ -525,6 +527,17 @@ export const PayoutBatchSchema = PayoutBatchSummarySchema.extend({
 export type PayoutBatch = z.infer<typeof PayoutBatchSchema>;
 
 export const PayoutBatchParamsSchema = z.object({ clubId: z.uuid(), batchId: z.uuid() });
+export const PayoutParamsSchema = PayoutBatchParamsSchema.extend({ payoutId: z.uuid() });
+
+/**
+ * A payer's word about a payout the provider has not answered about
+ * (`needsAttention`), after looking in the club's own Swish or bank account.
+ */
+export const SettlePayoutSchema = z
+  .object({ outcome: z.enum(["paid", "not_paid"]) })
+  .strict()
+  .openapi("SettlePayoutRequest");
+export type SettlePayoutInput = z.input<typeof SettlePayoutSchema>;
 
 /** The full accounts, for paying by hand in the internet bank: shown to the treasurer, each view audited. */
 export const PayoutPaymentListSchema = z

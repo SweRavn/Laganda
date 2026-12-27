@@ -445,6 +445,10 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - The payment file is written for the ISO 20022 schema pain.001.001.03 but
   is not checked against the published schema files: a club is told, on the
   screen and in the help, to try a small file with its bank first.
+- A payout through a provider is sent once. Without a certain answer it stays
+  pending and its claims cannot be paid in another way; a payer with a second
+  factor, and no claim in the batch, settles it after looking in the bank
+  (ADR 0048 as amended 2026-12-27). Both are audited.
 - A buy-out's amount is the one the family was shown, compared by the
   server. The planners' list shows people through the presenter.
 

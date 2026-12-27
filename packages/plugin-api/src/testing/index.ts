@@ -447,10 +447,22 @@ export async function checkConformance(
       }
       const state = await call(
         `payoutStatus[${i}]`,
-        () => payouts.status(ctx, started.reference),
+        () => payouts.status(ctx, payouts.reference(input.payoutId)),
         PayoutStateSchema,
         false,
       );
+      // 1.5.0: found by the reference known before the call; another is unknown.
+      if (state?.status === "unknown") {
+        problems.push(`payoutStatus[${i}]: not found by its reference`);
+      }
+      const never = await call(
+        `payoutStatus[${i}].never`,
+        () => payouts.status(ctx, payouts.reference(`${input.payoutId.slice(0, -1)}f`)),
+        PayoutStateSchema,
+      );
+      if (never && never.status !== "unknown") {
+        problems.push(`payoutStatus[${i}]: a payout never started is not unknown`);
+      }
       if (state?.status === "paid" && state.paidAmountMinor !== input.amountMinor) {
         problems.push(`payoutStatus[${i}]: paid an amount other than asked`);
       }

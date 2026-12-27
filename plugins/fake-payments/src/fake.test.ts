@@ -104,5 +104,7 @@ describe("dev.laganda.fake-payments", () => {
       status: "failed",
       errorCode: "fake.payout_failed",
     });
+    // One it never got is unknown, which is not a refusal.
+    expect((await payouts.status(ctx, payouts.reference("never"))).status).toBe("unknown");
   });
 });

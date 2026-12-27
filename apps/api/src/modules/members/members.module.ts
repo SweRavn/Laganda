@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubProfilesModule, ClubProfilesService } from "../club-profiles/index.ts";
@@ -85,6 +87,7 @@ import { MembersService } from "./members.service.ts";
         ClubsService,
         GroupsService,
         ClubProfilesService,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -96,10 +99,11 @@ import { MembersService } from "./members.service.ts";
         clubs: ClubsService,
         groups: GroupsService,
         profiles: ClubProfilesService,
+        logger: Logger,
       ) =>
         new MemberImportsService(
           requireDatabase(db),
-          { storage, encryption, intake, people, clubs, groups, profiles },
+          { storage, encryption, intake, people, clubs, groups, profiles, logger },
           {
             importsPerClubPerDay: config.MEMBER_IMPORTS_PER_CLUB_DAY,
             invitationsPerClubPerDay: config.MEMBER_IMPORT_INVITATIONS_PER_CLUB_DAY,

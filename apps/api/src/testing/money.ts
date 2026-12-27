@@ -4,6 +4,7 @@
 // treasurers (one pays the other's claims), the fake payment provider, the
 // club's bank giro and books, and what its vouchers add up to per account.
 
+import { mod10CheckDigit } from "@laganda/country-packs";
 import type { TestDatabase } from "@laganda/db/testing";
 import { expect } from "vitest";
 
@@ -105,6 +106,26 @@ export async function moneyClub(
     );
   }
   return { club, url, groupId: group.id, keeper, coach, parent, child, treasurer, other };
+}
+
+/** Gives a person the phone and personal identity number a payout needs; the number. */
+export async function identify(
+  c: MoneyTest,
+  personId: string,
+  phone: string,
+  serial: string,
+): Promise<string> {
+  const { rows } = await c.t.query<{ birth: string }>(
+    "admin",
+    "UPDATE people SET phone = $2 WHERE id = $1 RETURNING birth_date::text AS birth",
+    [personId, phone],
+  );
+  const day = rows[0]!.birth.replaceAll("-", "");
+  const number = `${day}${serial}${mod10CheckDigit(day.slice(2) + serial)}`;
+  await c.s.people.updateProfile(actor(personId), personId, {
+    personalIdentityNumber: { country: "SE", value: number },
+  });
+  return number;
 }
 
 /** Everything audited in a club, by action. */

@@ -64,10 +64,10 @@ const state = (
 export const fakePayments = definePlugin({
   manifest: {
     id: "dev.laganda.fake-payments",
-    version: "1.1.0",
+    version: "1.2.0",
     publisher: "Laganda",
     licence: "AGPL-3.0-only",
-    pluginApi: "^1.4.0",
+    pluginApi: "^1.5.0",
     capabilities: ["payments", "payouts"],
     regions: ["SE", "NO"],
     data: ["payerPhone", "payeeIdentity"],
@@ -128,6 +128,7 @@ export const fakePayments = definePlugin({
   },
   payouts: {
     method: "fake",
+    reference: (hostId) => hostId,
     start: async (ctx, input): Promise<PayoutState> => {
       if (input.amountMinor <= 0) return payout(input.payoutId, "failed", null, "fake.amount");
       const known = await ctx.state.get(payoutKey(input.payoutId));
@@ -143,7 +144,7 @@ export const fakePayments = definePlugin({
     status: async (ctx, reference): Promise<PayoutState> => {
       const known = await ctx.state.get(payoutKey(reference));
       if (typeof known !== "object" || known === null || !("amountMinor" in known)) {
-        return payout(reference, "failed", null, "fake.unknown");
+        return payout(reference, "unknown", null, "fake.unknown");
       }
       const { amountMinor, fails } = known as unknown as { amountMinor: number; fails: boolean };
       return fails

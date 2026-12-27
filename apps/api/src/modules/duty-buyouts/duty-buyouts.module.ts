@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A module of its own: the duties module is below payments (activities
 // show duties, events are paid), and this one uses both.
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AccountingModule, AccountingService } from "../accounting/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BudgetOutcomes, BudgetOutcomesModule } from "../budget-outcomes/index.ts";
@@ -42,6 +44,7 @@ import { DutyBuyoutsService } from "./duty-buyouts.service.ts";
         FeesService,
         PaymentsService,
         BudgetOutcomes,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -52,6 +55,7 @@ import { DutyBuyoutsService } from "./duty-buyouts.service.ts";
         fees: FeesService,
         payments: PaymentsService,
         outcomes: BudgetOutcomes,
+        logger: Logger,
       ) => {
         const service = new DutyBuyoutsService(requireDatabase(db), {
           accounting,
@@ -60,6 +64,7 @@ import { DutyBuyoutsService } from "./duty-buyouts.service.ts";
           duties,
           fees,
           payments,
+          logger,
         });
         service.registerWithPayments();
         outcomes.register(BUYOUT_OUTCOMES);

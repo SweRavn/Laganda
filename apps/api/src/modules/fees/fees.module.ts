@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AccountingModule, AccountingService } from "../accounting/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BudgetOutcomes, BudgetOutcomesModule } from "../budget-outcomes/index.ts";
@@ -34,6 +36,7 @@ import { FeesService } from "./fees.service.ts";
         OBJECT_STORAGE,
         OUTSTANDING_OBLIGATIONS,
         BudgetOutcomes,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -42,8 +45,14 @@ import { FeesService } from "./fees.service.ts";
         storage: OptionalObjectStorage,
         obligations: OutstandingObligationsProvider[],
         outcomes: BudgetOutcomes,
+        logger: Logger,
       ) => {
-        const fees = new FeesService(requireDatabase(db), { accounting, payments, storage });
+        const fees = new FeesService(requireDatabase(db), {
+          accounting,
+          payments,
+          storage,
+          logger,
+        });
         // Invoices are paid through payment requests (purpose `invoice`).
         fees.registerWithPayments();
         // An open invoice is money owed: it blocks leaving and erasure (ADR 0041).

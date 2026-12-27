@@ -8,7 +8,7 @@
 import { z } from "@laganda/shared";
 
 /** The version of this contract; a plugin states the range it needs (`pluginApi`). */
-export const PLUGIN_API_VERSION = "1.4.0";
+export const PLUGIN_API_VERSION = "1.5.0";
 
 /**
  * 1.1.0 (P3.6): `payments`, the `payerPhone` data field and client certificates.
@@ -16,6 +16,7 @@ export const PLUGIN_API_VERSION = "1.4.0";
  * 1.3.0 (P3.9): `payouts` (paying a person) and the `payeeIdentity` data field.
  * 1.4.0: `unknown` as an answer about a payment or refund, and `reference`
  *   (the provider's ID known before the call).
+ * 1.5.0: the same two for payouts.
  */
 export const CAPABILITIES = [
   "grant-reporting",
