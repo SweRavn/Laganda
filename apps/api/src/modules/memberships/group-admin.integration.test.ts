@@ -140,6 +140,25 @@ describe("members and capacity", () => {
       limit: 20,
     });
     expect(page.items.map((i) => i.personId)).toEqual([anna.id]);
+    // A role of the club's own is a leader's or a member's role too: whoever has
+    // another role in the group is found for it, and the other way round.
+    const own = await c.s.clubRoles.createRole(club.ctx, {
+      scope: "group",
+      names: { sv: "Materialansvarig", en: "Equipment manager" },
+      permissions: ["group.activities.manage"],
+    });
+    const forOwn = () =>
+      c.s.memberships.groupCandidates(club.ctx, team.id, {
+        q: "annab",
+        function: "member",
+        roleId: own.id,
+        limit: 20,
+      });
+    expect((await forOwn()).items.map((i) => i.personId).sort()).toEqual([anna.id, bo.id].sort());
+    await c.s.memberships.addGroupMember(club.ctx, team.id, bo.id, "member", {
+      role: { id: own.id, participates: false },
+    });
+    expect((await forOwn()).items.map((i) => i.personId)).toEqual([anna.id]);
     const any = await c.s.memberships.groupCandidates(club.ctx, team.id, { q: "annab", limit: 1 });
     expect(any.items).toHaveLength(1);
     expect(any.nextCursor).not.toBeNull();

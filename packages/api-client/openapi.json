@@ -127107,7 +127107,7 @@
     "/api/v1/groups/{groupId}/candidates": {
       "get": {
         "operationId": "GroupMembers_candidates",
-        "summary": "Club members to add: active or paused, by name or member number, not in the group with the function",
+        "summary": "Club members to add: active or paused, by name or member number, not in the group with the role or function",
         "tags": [
           "groups"
         ],
@@ -127151,6 +127151,15 @@
             },
             "required": false,
             "name": "function",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "roleId",
             "in": "query"
           },
           {

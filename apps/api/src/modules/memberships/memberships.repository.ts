@@ -368,9 +368,18 @@ export async function groupCandidates(
   tx: Tx,
   clubId: string,
   groupId: string,
-  query: { q: string; function: GroupFunction | null; cursor: string | null; limit: number },
+  query: {
+    q: string;
+    function: GroupFunction | null;
+    roleId: string | null;
+    cursor: string | null;
+    limit: number;
+  },
 ): Promise<{ rows: CandidateRow[]; cursorFound: boolean }> {
   const conditions = registerConditions(clubId, { q: query.q });
+  const held = query.roleId
+    ? sql`gm.role_id = ${query.roleId}`
+    : sql`gm.function = ${query.function}`;
   const { rows } = await tx.execute<{
     person_id: string;
     birth_year: number | null;
@@ -385,10 +394,11 @@ export async function groupCandidates(
       (${query.cursor}::uuid IS NULL OR EXISTS (SELECT 1 FROM anchor)) AS cursor_found
     FROM app.register_entries e
     WHERE ${conditions} AND e.visible AND e.valid_to IS NULL
-      AND (${query.function}::text IS NULL OR NOT EXISTS (
+      -- The OR makes it a lookup for each match, never a join with the group.
+      AND (${query.roleId ?? query.function}::text IS NULL OR NOT EXISTS (
         SELECT 1 FROM public.group_memberships gm
         WHERE gm.group_id = ${groupId} AND gm.person_id = e.person_id
-          AND gm.function = ${query.function} AND gm.valid_to IS NULL))
+          AND ${held} AND gm.valid_to IS NULL))
       AND (${query.cursor}::uuid IS NULL
         OR (e.sort_given_name, e.person_id) > (SELECT a.sort_given_name, a.person_id FROM anchor a))
     ORDER BY e.sort_given_name, e.person_id

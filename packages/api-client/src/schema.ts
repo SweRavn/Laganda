@@ -10230,7 +10230,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Club members to add: active or paused, by name or member number, not in the group with the function
+     * Club members to add: active or paused, by name or member number, not in the group with the role or function
      * @description Requires permission `group.members.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["GroupMembers_candidates"];
@@ -79192,6 +79192,7 @@ export interface operations {
         q: string;
         function?:
           "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader";
+        roleId?: string;
         cursor?: string;
         limit?: number;
       };

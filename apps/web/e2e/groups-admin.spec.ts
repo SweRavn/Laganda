@@ -16,13 +16,20 @@ test("a club manager adds a leader to a team and ends the function", async ({ pa
   await members.locator("select[name=role]").selectOption({ label: "Ledare" });
   // Search as you type (P2.7b).
   await page.getByTestId("member-search").fill("Lars");
-  await page.getByTestId("add-member").first().click();
+  // Lars has a role of the club's own there already, "Materialansvarig", which
+  // is a leader's too: he is found all the same.
+  const matches = page.locator("#member-matches li");
+  await matches.filter({ hasText: PERSONAS.lars.name }).getByTestId("add-member").click();
   await expect(page.getByText("Tillagd i gruppen.")).toBeVisible();
   const lars = page
     .getByTestId("group-members-admin")
     .locator("li", { has: page.locator(`[data-person-id="${PERSONAS.lars.id}"]`) });
+  await expect(lars).toContainText("Materialansvarig");
   await expect(lars).toContainText("Ledare");
-  await lars.locator("span", { hasText: "Ledare" }).getByTestId("end-membership").click();
+  await lars
+    .locator("span", { hasText: /^Ledare/ })
+    .getByTestId("end-membership")
+    .click();
   await expect(page.getByText("Funktionen har avslutats.")).toBeVisible();
 });
 
