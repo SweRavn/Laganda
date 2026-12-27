@@ -22,5 +22,8 @@ describe("appRoute", () => {
     expect(appRoute(`/clubs/${id}/automations/${id}`)).toBe(`/clubs/${id}/automations/${id}`);
     expect(appRoute(`/clubs/${id}/automations`)).toBe(`/clubs/${id}/automations`);
     expect(appRoute(`/clubs/${id}/automations/x`)).toBe("/notifications");
+    // Public pages (P3.11): a post that waits or was sent back, and "Här syns du".
+    expect(appRoute(`/public-posts/${id}`)).toBe(`/public-posts/${id}`);
+    expect(appRoute("/me/privacy")).toBe("/settings/privacy");
   });
 });

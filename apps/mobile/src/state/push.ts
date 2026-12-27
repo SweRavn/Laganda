@@ -52,6 +52,9 @@ export function appRoute(link: string): string {
   // A message from the operators (P3.26 part C).
   const platform = /^\/me\/platform-messages\/([0-9a-f-]{36})$/.exec(path);
   if (platform) return `/platform-messages/${platform[1]}`;
+  // Public pages (P3.11): the post, and "Här syns du" in the privacy settings.
+  if (/^\/public-posts\/[0-9a-f-]{36}$/.test(path)) return path;
+  if (path === "/me/privacy") return "/settings/privacy";
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
 }

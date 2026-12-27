@@ -87,6 +87,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "payout-cancel",
   "payout-create",
   "payout-paid",
+  "payout-settle",
   "payout-start",
   "privacy-case-answer",
   "privacy-case-close",

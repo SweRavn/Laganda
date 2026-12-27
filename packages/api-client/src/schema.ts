@@ -7387,10 +7387,30 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Starts a batch's payouts through the club's payment plugin (Swish)
+     * Starts a batch's payouts through the club's payment plugin, or asks about them again
      * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Payouts_startPayouts"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}/payouts/{payoutId}/settle": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ends a payout the provider has not answered about, by a payer who has looked
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Payouts_settlePayout"];
     delete?: never;
     options?: never;
     head?: never;
@@ -23108,6 +23128,7 @@ export interface components {
         /** @enum {string} */
         status: "pending" | "paid" | "failed" | "cancelled";
         errorCode: string | null;
+        needsAttention: boolean;
         notes: ("no_account" | "no_phone" | "no_personal_id" | "account_changed" | "taxable")[];
       }[];
       canPay: boolean;
@@ -23140,6 +23161,10 @@ export interface components {
         amountMinor: number;
         reference: string;
       }[];
+    };
+    SettlePayoutRequest: {
+      /** @enum {string} */
+      outcome: "paid" | "not_paid";
     };
     RemovePicture: {
       /** @enum {string} */
@@ -26817,6 +26842,7 @@ export interface components {
       /** @enum {string|null} */
       waitingFor?: "person" | "guardian" | null;
       mayConfirm?: boolean;
+      guardianConfirmed?: boolean;
     };
     OpenConsent: {
       textVersion: string;
@@ -65263,6 +65289,88 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatch"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_settlePayout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SettlePayoutRequest"];
+      };
+    };
     responses: {
       /** @description Success */
       200: {

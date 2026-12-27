@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AccountingModule, AccountingService } from "../accounting/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BudgetOutcomes, BudgetOutcomesModule } from "../budget-outcomes/index.ts";
@@ -51,6 +53,7 @@ import { PayoutsService } from "./payouts.service.ts";
         DocumentsService,
         AccountingService,
         BudgetOutcomes,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -61,6 +64,7 @@ import { PayoutsService } from "./payouts.service.ts";
         documents: DocumentsService,
         accounting: AccountingService,
         outcomes: BudgetOutcomes,
+        logger: Logger,
       ) => {
         outcomes.register(CLAIM_OUTCOMES);
         return new ExpensesService(requireDatabase(db), {
@@ -70,6 +74,7 @@ import { PayoutsService } from "./payouts.service.ts";
           cashDesks,
           documents,
           accounting,
+          logger,
         });
       },
     },
@@ -85,6 +90,7 @@ import { PayoutsService } from "./payouts.service.ts";
         PluginsService,
         PLUGIN_REGISTRY,
         FIELD_ENCRYPTION,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -96,6 +102,7 @@ import { PayoutsService } from "./payouts.service.ts";
         plugins: PluginsService,
         registry: PluginRegistry,
         encryption: FieldEncryption,
+        logger: Logger,
       ) =>
         new PayoutsService(requireDatabase(db), {
           accounting,
@@ -106,6 +113,7 @@ import { PayoutsService } from "./payouts.service.ts";
           plugins,
           registry,
           encryption,
+          logger,
         }),
     },
   ],

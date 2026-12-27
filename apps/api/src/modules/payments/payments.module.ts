@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AccountingModule, AccountingService } from "../accounting/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BudgetOutcomes, BudgetOutcomesModule } from "../budget-outcomes/index.ts";
@@ -41,6 +43,7 @@ import { PaymentsService } from "./payments.service.ts";
         EventsService,
         BudgetOutcomes,
         OBJECT_STORAGE,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -51,6 +54,7 @@ import { PaymentsService } from "./payments.service.ts";
         events: EventsService,
         outcomes: BudgetOutcomes,
         storage: OptionalObjectStorage,
+        logger: Logger,
       ) => {
         const payments = new PaymentsService(requireDatabase(db), {
           plugins,
@@ -58,6 +62,7 @@ import { PaymentsService } from "./payments.service.ts";
           accounting,
           publicApiUrl: config.PUBLIC_API_URL,
           storage,
+          logger,
         });
         // Confirmed places with a fee get their requests (P3.6).
         events.setFeeHandler(payments.eventFees());

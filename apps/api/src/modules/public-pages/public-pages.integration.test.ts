@@ -827,11 +827,28 @@ describe("the second yes", () => {
     const status = mine.clubs[0]!.people.find((p) => p.person.id === f.child.id)!.purposes.find(
       (p) => p.purpose === "name_publication",
     )!;
-    expect(status).toMatchObject({ waitingFor: "guardian", mayConfirm: true });
+    expect(status).toMatchObject({
+      waitingFor: "guardian",
+      mayConfirm: true,
+      guardianConfirmed: false,
+    });
     await refused(409, "consent_confirmation_not_needed", ...f.confirm(f.child));
     await ok(...f.confirm(f.parent));
     await ok(...f.confirm(f.second)); // Again changes nothing.
     expect(await f.names()).toEqual(["Alva"]);
+    // Both see that the two have said yes (the app shows them apart).
+    for (const who of [f.parent, f.child]) {
+      const { clubs } = await ok<MyConsents>(who, "GET", "/me/consents");
+      expect(
+        clubs[0]!.people
+          .find((p) => p.person.id === f.child.id)!
+          .purposes.find((p) => p.purpose === "name_publication"),
+      ).toMatchObject({
+        consent: { source: "self" },
+        waitingFor: null,
+        guardianConfirmed: true,
+      });
+    }
     const { rows } = await admin(
       `SELECT count(*)::int AS n FROM audit.events e JOIN consents c ON c.id = e.resource_id
        WHERE e.action = 'consent.guardian_confirmed' AND c.person_id = $1`,

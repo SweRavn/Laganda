@@ -202,12 +202,23 @@ export async function markBatchCancelled(tx: Tx, id: string, reason: string | nu
     WHERE id = ${id}::uuid AND status IN ('draft', 'sent')`);
 }
 
-/** Swish batches under way, across clubs (expense_payout_batches_provider_idx; system). */
-export async function dueBatches(tx: Tx, limit: number): Promise<{ id: string; clubId: string }[]> {
+/** Swish batches to ask about now, across clubs (expense_payout_batches_next_check_idx; system). */
+export async function dueBatches(
+  tx: Tx,
+  now: Date,
+  limit: number,
+): Promise<{ id: string; clubId: string }[]> {
   const { rows } = await tx.execute<{ id: string; clubId: string }>(sql`
     SELECT id, club_id AS "clubId" FROM public.expense_payout_batches
-    WHERE method = 'swish' AND status = 'sent' ORDER BY sent_at LIMIT ${limit}`);
+    WHERE method = 'swish' AND status = 'sent' AND next_check_at <= ${now.toISOString()}::timestamptz
+    ORDER BY next_check_at LIMIT ${limit}`);
   return rows;
+}
+
+export async function setNextCheck(tx: Tx, id: string, at: Date): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.expense_payout_batches SET next_check_at = ${at.toISOString()}::timestamptz
+    WHERE id = ${id}::uuid`);
 }
 
 // --- Items -----------------------------------------------------------------------------------
@@ -224,6 +235,10 @@ export interface ItemRow {
   providerReference: string | null;
   status: PayoutItemStatus;
   errorCode: string | null;
+  /** When the provider was asked to pay it: set before the call, which is made once. */
+  startedAt: Date | null;
+  /** When the payers were told to look at it. */
+  attentionAt: Date | null;
   kind: ExpenseClaimKind;
   groupId: string | null;
   groupName: string;
@@ -238,7 +253,8 @@ export async function items(tx: Tx, batchId: string): Promise<ItemRow[]> {
     SELECT i.id, i.batch_id AS "batchId", i.claim_id AS "claimId", i.person_id AS "personId",
       i.payout_id AS "payoutId", i.amount_minor::float8 AS "amountMinor",
       i.last_digits AS "lastDigits", i.fingerprint, i.provider_reference AS "providerReference",
-      i.status, i.error_code AS "errorCode", c.kind, c.group_id AS "groupId",
+      i.status, i.error_code AS "errorCode", i.started_at AS "startedAt",
+      i.attention_at AS "attentionAt", c.kind, c.group_id AS "groupId",
       coalesce(g.name, '') AS "groupName", c.decided_at AS "decidedAt",
       (SELECT max(l.unit_amount_minor) FROM public.expense_claim_lines l
         WHERE l.claim_id = c.id) AS "rateMinor"
@@ -250,6 +266,8 @@ export async function items(tx: Tx, batchId: string): Promise<ItemRow[]> {
   return rows.map((r) => ({
     ...r,
     amountMinor: Number(r.amountMinor),
+    startedAt: time(r.startedAt),
+    attentionAt: time(r.attentionAt),
     decidedAt: new Date(r.decidedAt),
   }));
 }
@@ -298,16 +316,36 @@ export async function settleItems(
     WHERE batch_id = ${batchId}::uuid AND status = 'pending'`);
 }
 
-/** One payout's items (a provider's answer). */
+/** Takes a payout to start it: true for one caller only, ever. */
+export async function markStarted(
+  tx: Tx,
+  batchId: string,
+  payoutId: string,
+  at: Date,
+): Promise<boolean> {
+  const { rowCount } = await tx.execute(sql`
+    UPDATE public.expense_payout_items SET started_at = ${at.toISOString()}::timestamptz
+    WHERE batch_id = ${batchId}::uuid AND payout_id = ${payoutId}::uuid AND status = 'pending'
+      AND started_at IS NULL AND provider_reference IS NULL`);
+  return (rowCount ?? 0) > 0;
+}
+
+/** One payout's items (a provider's answer, or none). */
 export async function updatePayout(
   tx: Tx,
   batchId: string,
   payoutId: string,
-  values: { status: PayoutItemStatus; reference: string | null; errorCode: string | null },
+  values: {
+    status: PayoutItemStatus;
+    reference?: string | null;
+    errorCode: string | null;
+    attentionAt?: Date | null;
+  },
 ): Promise<void> {
   await tx.execute(sql`
     UPDATE public.expense_payout_items SET status = ${values.status},
-      provider_reference = coalesce(provider_reference, ${values.reference}),
+      provider_reference = coalesce(provider_reference, ${values.reference ?? null}),
+      attention_at = coalesce(attention_at, ${values.attentionAt?.toISOString() ?? null}::timestamptz),
       error_code = ${values.errorCode}
     WHERE batch_id = ${batchId}::uuid AND payout_id = ${payoutId}::uuid AND status = 'pending'`);
 }

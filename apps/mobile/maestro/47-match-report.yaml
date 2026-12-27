@@ -1,0 +1,119 @@
+# A match report without coverage (P3.11 part C): Ahmed opens the match IKN's
+# P2012 played two days ago (seeded), turns coverage off, writes the report
+# with a picture from the phone's photos (media/picture.png: no real data),
+# publishes it, and the app is killed. After a restart it still waits; with
+# coverage it is sent, once, and nothing is left on the phone.
+appId: ${APP_ID}
+name: A match report written without coverage, through a restart
+---
+- addMedia:
+    - media/picture.png
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000014
+# The team's page has its posts, so that the phone knows what he may write.
+- openLink: ${APP_SCHEME}://group-posts/0199a000-0000-7000-8002-000000000005
+- extendedWaitUntil:
+    visible:
+      id: "new-blog"
+    timeout: 30000
+- openLink: ${APP_SCHEME}://activities/0199a000-0000-7000-8022-000000000002
+- scrollUntilVisible:
+    element:
+      id: "match-report"
+    direction: DOWN
+    timeout: 30000
+- waitForAnimationToEnd
+- setAirplaneMode: enabled
+- tapOn:
+    id: "match-report"
+- extendedWaitUntil:
+    visible:
+      id: "field-post-text"
+    timeout: 20000
+- tapOn:
+    id: "field-post-text"
+- inputText: "Tufft motstand men harlig kamp"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "post-library"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "post-library"
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 20000
+- tapOn:
+    text: "Photo taken on .*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "picture-1"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "picture-1-who-nobody"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "picture-1-who-nobody"
+- scrollUntilVisible:
+    element:
+      id: "field-picture-1-alt"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "field-picture-1-alt"
+- inputText: "Planen efter matchen"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "post-send"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "post-send"
+- extendedWaitUntil:
+    notVisible:
+      id: "post-edit"
+    timeout: 20000
+# Killed in airplane mode: the text and the picture are on the disk already.
+- stopApp
+- launchApp
+- openLink: ${APP_SCHEME}://group-posts/0199a000-0000-7000-8002-000000000005
+- extendedWaitUntil:
+    visible:
+      id: "posts-local"
+    timeout: 30000
+- assertVisible: ".*(Skickas när du har nät|Is sent when you are online).*"
+- takeScreenshot: match-report-waiting
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible:
+      id: "posts-local"
+    timeout: 90000
+- extendedWaitUntil:
+    visible: "Match (mot|against) .*"
+    timeout: 60000
+- tapOn:
+    text: "Match (mot|against) .*"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*Tufft motstand men harlig kamp.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Planen efter matchen"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: match-report-sent

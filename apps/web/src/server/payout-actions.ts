@@ -146,6 +146,17 @@ export const PAYOUT_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => back(form, `${batches(form)}/${text(form, "batchId")}`),
   },
+  // A payout the provider has not answered about (issue 60): how it ended.
+  "payout-settle": {
+    call: (form) => {
+      const path = batchPath(form);
+      const payoutId = id(form, "payoutId");
+      const outcome = text(form, "outcome");
+      if (!path || !payoutId || (outcome !== "paid" && outcome !== "not_paid")) return null;
+      return { path: `${path}/payouts/${payoutId}/settle`, method: "POST", body: { outcome } };
+    },
+    done: (form) => back(form, `${batches(form)}/${text(form, "batchId")}`),
+  },
   // "Köp loss": the price shown is sent along, so a changed price stops it.
   "duty-buyout": {
     call: (form) => {

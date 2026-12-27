@@ -421,6 +421,49 @@ and let children's teams show results and reports without squads.
 - _Not in part B:_ writing from the match in the app, its outbox and "Här
   syns du" in the app (part C).
 
+**Part C (2026-12-27, no migration).**
+
+- _The report is not a key in `MATCH_TOOLS`_ (decision 12 said so). What may be
+  written is already said by the team's switches and the caller's rights
+  (`kinds` in `GET /groups/{id}/public-posts`), and a second answer in the
+  match document could contradict it. "Matchreferat" stands in the match's bar
+  and on the activity's page, from the start until seven days after the end.
+  It opens the report that is there instead of beginning a second one.
+- _On the phone_ a post is a row with the ID it will have on the server
+  (`public-posts-outbox.ts`, as the match notes), kept in the account's
+  encrypted store at every letter; its pictures lie beside it there, already
+  re-drawn as JPEG of at most 2048 px, and are a file only while they are
+  uploaded. A post is sent only when its writer has said so; before that it is
+  a draft on this phone.
+- _Exactly once_, also when the app dies between "sent in" and the answer: a
+  post that was tried is looked up first. If it is sent in, published, sent
+  back or taken away it is done, and is not written again: that would undo
+  what an approver corrected.
+- _Refused for good_ (a report exists already, no right any more, a day's
+  limit) it stays on the phone with the reason until the writer changes or
+  deletes it. A picture that is gone stops the post; it is never published
+  without what the writer chose.
+- _One status line_ from the server's state and the phone's
+  (`post-logic.ts`). "Publicerat. Bilden väntar." is followed by the reason
+  the web gives; a protected person and a missing consent still read the same.
+- _As oneself._ Posts and "Här syns du" are never sent on behalf of a ward,
+  also when the app shows a ward's view while the outbox sends.
+- _No line-up for a score keeper._ The people to choose are the group's
+  members as the caller may read them. "Alla som var med" is there only for
+  those whose match document has the playing time.
+- _Who has not said yes to pictures_ is marked with the crossed-out camera
+  for those who hold `group.consents.read`, while they choose.
+- _The queue_ is cached and can be read without coverage. Publishing and
+  sending back are never queued: they are about the text and pictures on the
+  screen, whose revisions go with them. Handling reports, showing a held
+  picture and the club's news stay on the web.
+- _The yes in two parts._ `ConsentStatus.guardianConfirmed` says that a
+  guardian's yes stands beside the child's, so the app can show both.
+  "Här syns du" needs the server feature `public.posts`.
+- _Faces_ are hidden with the web's rules (`changeBox`, now shared); each box
+  can also be moved with buttons. Boxes drawn before sending are applied
+  before any size of the picture is made.
+
 **Alternatives considered.**
 
 - _A public audience on everything_ (announcements, activities, groups): one

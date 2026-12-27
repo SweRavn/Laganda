@@ -308,6 +308,9 @@ export const NOTIFICATION_TYPES = {
   "fee.invoice_covered": { category: "account", mandatoryEmail: true, immediate: true },
   "expense.paid": { category: "carpool" },
   "expense.payout_account_changed": { category: "account", mandatoryEmail: true, immediate: true },
+  // The provider has not said how a payout ended: to those who pay claims,
+  // who can look in Swish. Fixed text.
+  "expense.payout_needs_attention": { category: "club_admin", immediate: true },
   // A duty bought out (P3.9): to the group's planners, or to the family when a
   // planner cancelled it. Fixed texts, never a name.
   "duty.buyout": { category: "duties" },

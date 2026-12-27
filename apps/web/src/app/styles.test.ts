@@ -50,6 +50,12 @@ describe("style sheets", () => {
     }
   });
 
+  it("the frame's icons are one picture", () => {
+    // Each picture in a sheet is opened as a document before the first paint.
+    const frame = read(resolve(app, "../../../../packages/ui/src/frame.css"));
+    expect(frame.match(/url\("data:image/g)).toHaveLength(1);
+  });
+
   it("a part whose pages can answer 404 has a 404 of its own, within its sheet", () => {
     for (const part of parts) {
       // The API's 404 becomes one in server/public-*.ts; server/data.ts is for signed-in pages.

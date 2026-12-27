@@ -10,6 +10,8 @@ the demo. The API bundles it only outside production
   failure path can be tried by hand and in the end-to-end tests.
 - Refunds succeed up to the amount paid (`fake.refund_too_large` otherwise).
 - Pending payments can be cancelled.
+- A payout is pending when started and paid at the first status check, unless
+  the payee's phone number ends in **13** (`fake.payout_failed`).
 
 The attempts live in the plugin's state per club; the plugin calls no host
 and gets no names.

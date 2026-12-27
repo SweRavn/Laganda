@@ -397,6 +397,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "expense.payout_batch.sent",
   "expense.payout_batch.paid",
   "expense.payout_batch.cancelled",
+  "expense.payout.needs_attention",
+  "expense.payout.settled",
   "expense.payout_file.downloaded",
   "expense.payment_list.viewed",
   "duty.buyout.requested",

@@ -87,21 +87,26 @@
   max-width: 100%;
 }
 
-/* Icons as masks in the colour of the text; the words beside them say what they are. */
+/*
+ * Icons as masks in the colour of the text; the words beside them say what
+ * they are. All seven are one picture, a row of squares, and --icon is the
+ * square: the browser opens each picture in a style sheet as a document of its
+ * own before the first paint, which took half the page's style calculation.
+ */
 .i-home {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'/%3E%3C/svg%3E");
+  --icon: 0;
 }
 .i-chat {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11h-9l-5 4v-4H4z'/%3E%3C/svg%3E");
+  --icon: 1;
 }
 .i-announcements {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM7 9h5v6H7zM15.5 9.500H17M15.5 14.500H17'/%3E%3C/svg%3E");
+  --icon: 2;
 }
 .i-more {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");
+  --icon: 3;
 }
 .i-bell {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E");
+  --icon: 4;
 }
 .i-bell::before,
 .phonebar > ::before,
@@ -113,7 +118,8 @@
   width: 22px;
   height: 22px;
   background: currentColor;
-  mask: var(--icon) center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cg stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'/%3E%3C/g%3E%3Cg transform='translate(24)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11h-9l-5 4v-4H4z'/%3E%3C/g%3E%3Cg transform='translate(48)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM7 9h5v6H7zM15.5 9.500H17M15.5 14.500H17'/%3E%3C/g%3E%3Cg transform='translate(72)' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/g%3E%3Cg transform='translate(96)'%3E%3Cpath d='M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/g%3E%3Cg transform='translate(120)' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7'/%3E%3C/g%3E%3Cg transform='translate(144)' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.500L21 21'/%3E%3C/g%3E%3C/svg%3E")
+    calc(var(--icon) * 100% / 6) / 700% 100% no-repeat;
   /* Colours the reader has chosen (forced colours) keep the text's. */
   forced-color-adjust: none;
 }
@@ -201,7 +207,7 @@
       line-height: 1.35;
     }
     .tb-me {
-      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7'/%3E%3C/svg%3E");
+      --icon: 5;
     }
     .tb-me > button::before,
     .phonebar > ::before {
@@ -218,7 +224,7 @@
      * the focus. A press beside it, on the cross for one, closes it.
      */
     .findbox {
-      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.500L21 21'/%3E%3C/svg%3E");
+      --icon: 6;
       flex: none;
       min-width: 0;
       width: 44px;

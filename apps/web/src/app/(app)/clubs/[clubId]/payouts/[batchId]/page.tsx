@@ -4,7 +4,9 @@
 // list with the full accounts for paying by hand (a second factor and a
 // login of the last ten minutes, each time audited), then mark it paid on
 // the day the bank paid. An open batch can be cancelled. A payer with a
-// claim of their own in it can do none of it, and the page says why.
+// claim of their own in it can do none of it, and the page says why. A
+// payout the provider has not answered about is said so (ADR 0064), and
+// after a while a payer can ask again or say how it ended.
 import { enumKey } from "@laganda/i18n";
 import { localDate } from "@laganda/shared";
 import { PersonName, RoleBadge } from "@laganda/ui";
@@ -23,7 +25,12 @@ import { calendarDate } from "../../../../../../components/cash-desks.tsx";
 import { ClaimFor } from "../../../../../../components/expenses.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
-import { payoutAccess, PayoutNotes } from "../../../../../../components/payouts.tsx";
+import {
+  payoutAccess,
+  PayoutNotes,
+  PayoutReason,
+  SettlePayout,
+} from "../../../../../../components/payouts.tsx";
 import { getPayoutBatch, requireSession } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -216,7 +223,6 @@ export default async function PayoutBatchPage({ params, searchParams }: Props) {
                   </span>
                   <span className="text-sm">
                     {t(enumKey("payouts.itemStatuses", first.status))}
-                    {first.errorCode ? ` (${first.errorCode})` : ""}
                   </span>
                 </p>
                 <ul className="text-sm text-muted">
@@ -228,6 +234,10 @@ export default async function PayoutBatchPage({ params, searchParams }: Props) {
                   ))}
                 </ul>
                 <PayoutNotes notes={notes} />
+                {first.errorCode ? <PayoutReason code={first.errorCode} /> : null}
+                {first.needsAttention ? (
+                  <SettlePayout facts={common} payoutId={payoutId} canSettle={batch.canPay} />
+                ) : null}
               </li>
             );
           })}

@@ -1468,6 +1468,7 @@
     "payout_date_invalid": "Datoen kan ikke brukes.",
     "payout_batch_closed": "Utbetalingen er allerede betalt eller avbrutt.",
     "payout_batch_started": "Utbetalingen har allerede startet og kan ikke avbrytes.",
+    "payout_under_way": "Betalingstjenesten har mottatt utbetalingen og kan fortsatt gjennomføre den, så den kan ikke avsluttes som ikke gjort. Vent på svaret.",
     "duty_buyout_unavailable": "Gruppen tilbyr ikke frikjøp av dugnad.",
     "duty_buyout_price_changed": "Prisen er endret. Kontroller den og prøv igjen.",
     "duty_buyout_none_left": "Det er ikke så mange vakter igjen å kjøpe fri.",
@@ -2938,6 +2939,10 @@
       "payout_account_changed": {
         "title": "Kontoen din for utbetalinger er endret",
         "body": "En konto for utbetalinger fra {club} er lagt til eller endret i profilen din. Var det ikke deg? Endre den tilbake under Mine utlegg og kontakt klubben med en gang."
+      },
+      "payout_needs_attention": {
+        "title": "En utbetaling må ses på",
+        "body": "Betalingstjenesten har ikke gitt et sikkert svar om en utbetaling av utlegg i {club}. Åpne den for å se hva du kan gjøre."
       }
     },
     "duty": {
@@ -4325,6 +4330,8 @@
       "expense_payout_batch_sent": "{actor} sendte en utbetaling av utlegg",
       "expense_payout_batch_paid": "{actor} markerte en utbetaling av utlegg som betalt",
       "expense_payout_batch_cancelled": "{actor} avbrøt en utbetaling av utlegg",
+      "expense_payout_needs_attention": "En utbetaling av utlegg måtte ses på",
+      "expense_payout_settled": "{actor} avgjorde en utbetaling av utlegg som betalingstjenesten ikke hadde svart på",
       "expense_payout_file_downloaded": "{actor} lastet ned en betalingsfil for utlegg",
       "expense_payment_list_viewed": "{actor} åpnet en betalingsliste med kontonumre",
       "duty_buyout_requested": "{actor} ba om å kjøpe seg fri fra dugnad",
@@ -11269,6 +11276,23 @@
     "cancelReason": "Grunn",
     "cancel": "Avbryt",
     "cancelledNotice": "Utbetalingen er avbrutt. Utleggene kan betales ut på nytt.",
+    "reason": {
+      "payout": {
+        "no_answer": "Betalingstjenesten har ikke svart ennå. Ikke betal på annen måte: vi fortsetter å spørre.",
+        "amount_mismatch": "Betalingstjenesten sier at et annet beløp er betalt ut. Ikke betal igjen før du har kontrollert det.",
+        "refused": "Betalingstjenesten avviste utbetalingen. Ingen penger er sendt, og utleggene kan betales ut på nytt.",
+        "payee_missing": "Personen mangler mobilnummer eller personnummer. Ingen penger er sendt.",
+        "provider_unavailable": "Betalingstjenesten kunne ikke nås. Ingen penger er sendt, og utleggene kan betales ut på nytt.",
+        "settled_unpaid": "Den som betaler ut, har kontrollert at utbetalingen ikke ble gjort."
+      }
+    },
+    "attention": {
+      "title": "Må ses på",
+      "help": "Se i klubbens Swish eller på bankkontoen før du svarer. Hvis du oppgir at en utbetaling ikke ble gjort, kan utleggene betales ut igjen, og personen kan da få pengene to ganger.",
+      "check": "Spør betalingstjenesten igjen",
+      "paid": "Pengene er utbetalt",
+      "not_paid": "Utbetalingen ble ikke gjort"
+    },
     "listTitle": "Liste å betale etter",
     "listIntro": "Betal én om gangen i nettbanken, med meldingen under. Listen viser fullstendige kontonumre, og hver visning logges.",
     "backToBatch": "Tilbake til utbetalingen",
@@ -11401,6 +11425,36 @@
       },
       "removed": "Fjernet.",
       "more": "Vis flere"
+    },
+    "app": {
+      "report": "Kampreferat",
+      "reportTitle": "Kamp mot {opponent}",
+      "onThisPhone": "På denne telefonen",
+      "draft": "Utkast på denne telefonen",
+      "whenOnline": "Sendes når du er på nett",
+      "sending": "Sendes…",
+      "notSent": "Ikke sendt, det ligger fortsatt på telefonen.",
+      "waiting": "Venter på godkjenning",
+      "pictureWaits": "Publisert. Bildet venter.",
+      "change": "Endre",
+      "removeDraft": "Slett utkastet",
+      "removeDraftText": "Teksten og bildene forsvinner fra telefonen.",
+      "everyone": "Alle som var med",
+      "noPhotoConsent": "Har ikke sagt ja til å være med på bilde",
+      "offlineDecide": "Du kan lese uten nett. For å publisere eller sende tilbake må du være på nett.",
+      "hideHint": "Legg til en rute og dra den over ansiktet. Knappene under bildet flytter ruten og endrer størrelsen. Ansiktet fjernes fra bildet for alltid.",
+      "box": {
+        "left": "Flytt rute {n} til venstre",
+        "right": "Flytt rute {n} til høyre",
+        "up": "Flytt rute {n} opp",
+        "down": "Flytt rute {n} ned",
+        "larger": "Gjør rute {n} større",
+        "smaller": "Gjør rute {n} mindre"
+      },
+      "onWebsiteOf": "På nettsiden: {club}",
+      "guardian": "Foresatt",
+      "saidYes": "Har sagt ja",
+      "notYet": "Har ikke sagt ja"
     }
   },
   "functionSearch": {

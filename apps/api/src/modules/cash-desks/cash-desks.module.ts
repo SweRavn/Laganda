@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Logger } from "@laganda/server-kit";
 import { Module } from "@nestjs/common";
 
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { AccountingModule, AccountingService } from "../accounting/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BudgetOutcomes, BudgetOutcomesModule } from "../budget-outcomes/index.ts";
@@ -34,6 +36,7 @@ import { CashDesksService } from "./cash-desks.service.ts";
         DocumentsService,
         FeesService,
         BudgetOutcomes,
+        APP_LOGGER,
       ],
       useFactory: (
         db: OptionalDatabase,
@@ -42,12 +45,14 @@ import { CashDesksService } from "./cash-desks.service.ts";
         documents: DocumentsService,
         fees: FeesService,
         outcomes: BudgetOutcomes,
+        logger: Logger,
       ) => {
         const desks = new CashDesksService(requireDatabase(db), {
           accounting,
           payments,
           documents,
           fees,
+          logger,
         });
         // Contributions are paid through payment requests (purpose `cash_desk_contribution`).
         desks.registerWithPayments();

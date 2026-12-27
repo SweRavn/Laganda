@@ -8,7 +8,7 @@
 // identity, which never waits for the consents; who has viewed my profile
 // and what the crossed-out camera means open on the web.
 
-import { personLabel } from "@laganda/shared";
+import { isPublicationPurpose, personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { Linking, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -17,10 +17,13 @@ import { useChangeConsent, useClientInfo, useMe, useMyConsents } from "../../../
 import { ErrorView } from "../../../components/error-view.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { ProtectionToggle } from "../../../components/protection-toggle.tsx";
+import { PublicPresence } from "../../../components/public-presence.tsx";
 import { Body, LinkButton, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { hasFeature } from "../../../state/client-info.ts";
 import { useTheme } from "../../../theme.ts";
 import { webUrl } from "../../../web-url.ts";
+
+const aside = (p: { purpose: string }) => !isPublicationPurpose(p.purpose);
 
 export default function PrivacyScreen() {
   const t = useTranslations();
@@ -48,6 +51,7 @@ export default function PrivacyScreen() {
         />
       </Section>
       {hasFeature(info.data, "privacy.consents") ? <Consents meId={personId} /> : null}
+      <PublicPresence meId={personId} />
       <Section title={t("protection.accessLog")}>
         <Muted>{t("protection.accessLogIntro")}</Muted>
         <LinkButton
@@ -101,7 +105,8 @@ function Consents({ meId }: { meId: string }) {
                   {person.id === meId ? t("privacy.me") : personLabel(person)}
                 </Body>
               </Row>
-              {purposes.map((p) => {
+              {/* A yes to the public website has its own part (P3.11, public-presence.tsx). */}
+              {purposes.filter(aside).map((p) => {
                 const text = club.texts.find((x) => x.purpose === p.purpose);
                 const label = t(`consentPurposes.${p.purpose}`);
                 const on = p.consent !== null;

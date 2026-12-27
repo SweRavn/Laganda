@@ -90,7 +90,7 @@ export async function createApp(
   });
 
   const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule.register(config, options.modules),
+    AppModule.register(config, logger, options.modules),
     adapter,
     {
       logger: new NestPinoLogger(logger),

@@ -141,6 +141,11 @@ flows match maestro/35-match.yaml
 # timeline and the season's playing time.
 flows match-notes maestro/36-match-notes.yaml
 
+# A match report for the public website (P3.11 part C): written with a picture
+# in airplane mode, the app killed, sent once afterwards. Alone, for its
+# addMedia file.
+flows match-report maestro/47-match-report.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

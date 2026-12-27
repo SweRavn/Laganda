@@ -656,6 +656,13 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     all other pages `globals.css`, 13.2 KB), which made their first paint
     0.07–0.1 s earlier. `styles.test.ts` keeps it complete, and
     `check-bundle.ts` fails above 8 KB on a public page and 15 KB on others.
+    Icons (2026-12): the browser opens every picture in a style sheet as a
+    document of its own before the first paint. The frame's seven icons were
+    half of a member page's style calculation (19 ms, 11 with one picture, on a
+    desktop processor). They are one picture now, a row of squares
+    (`packages/ui/src/frame.css`), which made the first paint about 35 ms
+    earlier (group page, medians of six: 1.52 to 1.48 s, locally). A preload
+    header for the style sheet gave no more than the noise and was not built.
     Figtree (2026-12): preloading the typeface made every page's first paint
     about 0.1 s later in CI (home 1.35 to 1.48 s, a club's public page 1.36 to
     1.58 s). It is no longer preloaded: the text is drawn at once in the

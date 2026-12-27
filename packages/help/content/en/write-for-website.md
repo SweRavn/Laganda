@@ -6,7 +6,7 @@ guides: leader 85, administrator 62, member 95
 screens: /groups/[groupId]/public-posts, /groups/[groupId]/public-posts/new, /clubs/[clubId]/public-posts, /clubs/[clubId]/public-posts/new, /public-posts/[postId]
 keywords: match report, blog, news, post, picture, photo, blur a face, publish, approve
 related: public-website, protected-identity
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 You can tell about matches and other things that happen in the team on the club's public website. Everyone on the internet can read what is published.
@@ -26,6 +26,17 @@ What young people write is always read by an adult before it is published. No ad
 5. Choose “Publish” or “Send for approval”. Which button you see depends on what you may do.
 
 The club's own news is written under “Administration” and “News and posts”. An announcement that has been sent can become a post: choose “Also show on the website”.
+
+## Write in the app {#app}
+
+1. Open the match and choose “Match report”. It is there from the start of the match until seven days after it. You write an ordinary post on the team's page, under “Match reports and posts”.
+2. Write a few words. The title of a match report is filled in already, and the result comes along by itself if the team shows its results.
+3. Take a photo or choose one from the phone, if you like. Answer who can be recognised and describe the picture.
+4. Choose “Publish” or “Send for approval”.
+
+You do not need to be online. Everything you write is saved on the phone at once, even if the app is closed. Below the post it says how it is going: “Is sent when you are online”, “Waiting for approval” or “Published”.
+
+If you may publish, you can read what is waiting offline too. To publish it or send it back you need to be online.
 
 ## Write about people {#names}
 
@@ -56,6 +67,6 @@ A visitor can choose “Report content”. A picture that is reported is hidden 
 
 Open the post and choose “Remove the post”. It is gone at once, with its pictures.
 
-Under “Privacy and protection” in the account menu there is “Where you are shown”. There you see where you and your children are shown, and can remove it yourself without asking anyone.
+Under “Privacy and protection” in the account menu, and in the settings of the app, there is “Where you are shown”. There you see where you and your children are shown, and can remove it yourself without asking anyone.
 
 Search engines and others may still have copies. The club cannot take those back.

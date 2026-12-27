@@ -2185,6 +2185,11 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: {},
     },
+    "POST /api/v1/clubs/:clubId/payout-batches/:batchId/payouts/:payoutId/settle": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}/payouts/${SOME_ID}/settle`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "paid" },
+    },
     "GET /api/v1/clubs/:clubId/groups/:groupId/duty-buyouts": {
       url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/duty-buyouts?seasonId=${SOME_ID}`,
       expected: TEAM_MANAGERS(200),
