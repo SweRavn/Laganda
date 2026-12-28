@@ -21,6 +21,7 @@ import { EditButton } from "../../../components/form.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { useMoney } from "../../../components/payments.ts";
 import { PersonName } from "../../../components/person-name.tsx";
+import { PlaceDetails } from "../../../components/place-map.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Text, TextInput } from "../../../components/text.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
@@ -82,7 +83,7 @@ function Event({ eventId }: { eventId: string }) {
         <Muted>
           {at(e.startsAt)} – {at(e.endsAt)}
         </Muted>
-        {e.location || e.locationText ? <Muted>{e.location?.name ?? e.locationText}</Muted> : null}
+        {!e.location && e.locationText ? <Muted>{e.locationText}</Muted> : null}
         {e.status === "cancelled" ? (
           <Body style={{ fontWeight: "600" }}>
             {t("events.cancelledHint")}
@@ -97,6 +98,14 @@ function Event({ eventId }: { eventId: string }) {
         <Muted testID="event-counts">{counts}</Muted>
         <Muted>{`${t("events.closesField")}: ${at(e.registrationClosesAt)}`}</Muted>
       </View>
+      {e.location ? (
+        <Section testID="event-place">
+          <Row last>
+            <Muted>{t("activities.where")}</Muted>
+            <PlaceDetails place={e.location} linkTestID="event-map" />
+          </Row>
+        </Section>
+      ) : null}
       <NoticeDocuments kind="events" noticeId={e.id} />
       {e.mine.map((m) => (
         <Person key={m.person.id} event={e} mine={m} at={at} />

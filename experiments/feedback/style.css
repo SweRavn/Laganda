@@ -312,21 +312,6 @@ body.fill main {
 .msg .state.warn {
   color: var(--warn);
 }
-.msg .photo {
-  display: block;
-  min-height: 0;
-  margin: 4px 0;
-  padding: 0;
-  border: 0;
-  background: var(--surface);
-  overflow: hidden;
-}
-.msg .photo img {
-  /* Its size is set before it has loaded (session.js), so that the chat does not jump. */
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
 .composer {
   display: grid;
   gap: 8px;
@@ -347,26 +332,8 @@ body.fill main {
   max-height: 30vh;
   resize: none;
 }
-.composer .pictures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.composer .pictures button {
-  flex: 1 1 auto;
-}
 .composer p {
   margin: 0;
-}
-.draft {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.draft img {
-  max-width: 45%;
-  max-height: 130px;
-  border-radius: 8px;
 }
 @media (min-width: 800px) {
   body.leader #chats {
@@ -460,17 +427,6 @@ dialog {
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 55%);
-}
-dialog.photo {
-  width: fit-content;
-  max-width: 98vw;
-  padding: 8px;
-}
-dialog.photo img {
-  display: block;
-  max-width: 100%;
-  max-height: calc(92dvh - 90px);
-  margin: 0 auto 8px;
 }
 progress {
   width: 100%;

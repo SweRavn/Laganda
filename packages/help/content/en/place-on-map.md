@@ -32,6 +32,7 @@ Go to the map with the Tab key. Move it with the arrow keys and zoom with + and 
 ## I see no map {#no-map}
 
 - On a phone you move the map with two fingers, so that the page can be scrolled with one.
+- In the app the button is on an activity and an event. If it says that the map could not be shown, there is no network, the server has no map, or the app is too old. Update the app and try again.
 - If there is no button, the place is not set, or the server has no map. The link to OpenStreetMap is still there.
 - The map covers only the countries that the server has fetched.
 

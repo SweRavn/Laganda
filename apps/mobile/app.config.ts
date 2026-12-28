@@ -203,6 +203,9 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       ...(iosAppId ? { associatedDomains: [`applinks:${webHost}`] } : {}),
       infoPlist: {
         NSFaceIDUsageDescription: `Unlock ${productName} with Face ID.`,
+        // The map library asks this address for a style of its own before it
+        // has ours; its default is the library's own server (ADR 0089).
+        MLNTileServerBaseURL: "file:///dev/null",
       },
     },
     android: {
@@ -215,6 +218,9 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       // over other apps is for React Native's development menu.
       blockedPermissions: [
         "android.permission.READ_MEDIA_IMAGES",
+        // The map library's: our map never asks where the phone is (ADR 0089).
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
         ...(variant === "development" ? [] : ["android.permission.SYSTEM_ALERT_WINDOW"]),
       ],
       // The query cache holds names of protected people: never in device backups.
@@ -272,6 +278,8 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       // Spoken notes at a match (P3.22): asked for at the first one, and
       // nothing is recorded or played in the background.
       ["expo-audio", { microphonePermission: MICROPHONE, enableBackgroundPlayback: false }],
+      // Our own map (P3.30, ADR 0089). Without its options: no location service.
+      "@maplibre/maplibre-react-native",
       // Development builds trust Caddy's local CA (never preview or production).
       ["./plugins/with-development-ca.ts", { enabled: variant === "development" || localCa }],
       // A fixed version for dependencies requested by a range (CI's Android build).

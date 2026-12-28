@@ -81,6 +81,12 @@ catalog:
   # Our own maps (P3.30, ADR 0089). Exact: MapLibre's sheet and its worker
   # are taken apart in apps/web/src/components/map.
   maplibre-gl: 6.23.0
+  # The same map in the mobile app: a native library, so another version is a
+  # new build in the stores. It brings MapLibre Native (docs/licensing.md).
+  "@maplibre/maplibre-react-native": 11.5.2
+  # Types and the check of our style (packages/shared/src/map-style.ts); the
+  # version maplibre-gl depends on.
+  "@maplibre/maplibre-gl-style-spec": 27.6.0
   next: ^16.4.5
   next-intl: ^4.14.0
   nodemailer: ^10.1.4

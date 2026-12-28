@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Draws a map with MapLibre (P3.30, ADR 0089). Fetched when a map is opened,
 // never with a page. What the map shows is also said in the text below it.
+import { MAP_SOURCE, mapStyle, MAX_ZOOM, PLACE_ZOOM } from "@laganda/shared/map-style";
 import {
   addProtocol,
   Map as Drawing,
@@ -10,14 +11,11 @@ import {
 } from "maplibre-gl";
 
 import { archiveOf, forgetArchive } from "./archive.ts";
-import { mapStyle } from "./style.ts";
 import type { MapRequest, MapTexts, Point } from "./types.ts";
 
 const PROTOCOL = "laganda-map";
-/** A few blocks around the place. */
-const PLACE_ZOOM = 15;
 const NEAR_ZOOM = 12;
-const COPYRIGHT = "https://www.openstreetmap.org/copyright";
+const FONT = ["Figtree Latin", "Figtree Arial"];
 
 export interface DrawnMap {
   remove(): void;
@@ -117,9 +115,8 @@ export async function drawMap(
 
   const style = () =>
     mapStyle({
-      tiles: `${PROTOCOL}://${path}/{z}/{x}/{y}`,
-      bounds,
-      maxZoom: header.maxZoom,
+      source: { tiles: `${PROTOCOL}://${path}/{z}/{x}/{y}`, bounds, maxZoom: header.maxZoom },
+      font: FONT,
       dark: isDark(),
       language: document.documentElement.lang,
     });
@@ -136,7 +133,7 @@ export async function drawMap(
       ? { center: [start[1], start[0]], zoom: marked ? PLACE_ZOOM : NEAR_ZOOM }
       : { bounds }),
     maxBounds: bounds,
-    maxZoom: 19,
+    maxZoom: MAX_ZOOM,
     renderWorldCopies: false,
     attributionControl: false,
     cooperativeGestures: true,
@@ -211,8 +208,8 @@ export async function drawMap(
         },
       ),
     );
-  const link = element("a", "", "© OpenStreetMap contributors");
-  link.href = COPYRIGHT;
+  const link = element("a", "", MAP_SOURCE.text);
+  link.href = MAP_SOURCE.url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   room.append(buttons, element("p", "place-map-source", link));

@@ -162,6 +162,10 @@ flows match-notes maestro/36-match-notes.yaml
 # addMedia file.
 flows match-report maestro/47-match-report.yaml
 
+# A place on our own map (P3.30): the only flow with the map library's native
+# part. A screenshot of the map is in the report.
+flows place-map --test-output-dir "$out/place-map-screens" maestro/48-place-map.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

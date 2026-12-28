@@ -1002,6 +1002,13 @@
       "when": 1804068000000,
       "tag": "0182_money_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1805191200000,
+      "tag": "0195_own_memberships_at_once",
+      "breakpoints": true
     }
   ]
 }

@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The report: one PDF made in the browser, without a library. Each page is
 // drawn on a canvas, so every alphabet and emoji looks as on the screen, and
-// becomes one picture in the PDF. The photographs are put in as they are,
-// not drawn on the canvas, so they keep all their detail. On top lies the
-// same text once more, invisible, so that the report can be searched and
-// copied. One page at a time: a phone never holds more than one canvas.
+// becomes one picture in the PDF. On top lies the same text once more,
+// invisible, so that the report can be searched and copied. One page at a
+// time: a phone never holds more than one canvas.
 //
 // A classic script that sets globalThis.FeedbackReport; `layout` and `writer`
 // need no browser, so Node can test them (report.test.mjs).
 //
 // A report: { name, date, made, overview, sections: [{ player, messages:
-// [{ who, leader, day, time, text, picture?: { w, h, key } }] }] }, where all
-// but the numbers are texts ready to show.
+// [{ who, leader, day, time, text }] }] }, where all are texts ready to show.
 
 (function () {
   "use strict";
@@ -77,17 +75,10 @@
     return lines;
   }
 
-  /** How large a photograph is on the page: at most about 10 x 12 cm, never blown up. */
-  function pictureSize({ w, h }) {
-    const scale = Math.min(290 / w, 340 / h, 0.75);
-    return { w: w * scale, h: h * scale };
-  }
-
   /**
    * The report as pages of things to draw: { type: "text", x, y (baseline),
-   * str, size, weight, color }, { type: "rect", x, y, w, h, color } and
-   * { type: "picture", x, y, w, h, pixels, key }. `measure(str, size, weight)` gives
-   * a text's width.
+   * str, size, weight, color } and { type: "rect", x, y, w, h, color }.
+   * `measure(str, size, weight)` gives a text's width.
    */
   function layout(report, measure) {
     const pages = [];
@@ -159,42 +150,18 @@
         y += dayHeight;
       };
 
-      let rest = m.text;
-      let from;
-      if (m.picture) {
-        const size = pictureSize(m.picture);
-        const side = width - size.w - 14;
-        const beside = lines(rest, side, BODY).slice(0, Math.floor(size.h / LINE_HEIGHT));
-        // A picture is never cut, and stands with who sent it and its text.
-        const height = Math.max(size.h, beside.length * LINE_HEIGHT);
-        if (y + dayHeight + META_HEIGHT + height > BOTTOM) newPage();
-        day();
-        from = y;
-        meta(m, x);
-        const { w: pw, h: ph, key } = m.picture;
-        page.ops.push({ type: "picture", x, y, ...size, pixels: { width: pw, height: ph }, key });
-        beside.forEach((l, i) =>
-          put(l.str, x + size.w + 14, y + (i + 1) * LINE_HEIGHT - 4.5, BODY),
-        );
-        y += height;
-        rest = beside.length ? rest.slice(beside.at(-1).end) : rest;
-        if (rest) y += 6;
-      }
-
-      let left = rest ? lines(rest, width, BODY) : [];
-      if (!m.picture) {
-        const height = dayHeight + META_HEIGHT + left.length * LINE_HEIGHT;
-        const room = BOTTOM - y;
-        // Short messages stay whole; long ones may continue, but not after a line or two.
-        if (
-          height > room &&
-          (height < (BOTTOM - TOP) / 3 || room < dayHeight + META_HEIGHT + 3 * LINE_HEIGHT)
-        )
-          newPage();
-        day();
-        from = y;
-        meta(m, x);
-      }
+      let left = lines(m.text, width, BODY);
+      const height = dayHeight + META_HEIGHT + left.length * LINE_HEIGHT;
+      const room = BOTTOM - y;
+      // Short messages stay whole; long ones may continue, but not after a line or two.
+      if (
+        height > room &&
+        (height < (BOTTOM - TOP) / 3 || room < dayHeight + META_HEIGHT + 3 * LINE_HEIGHT)
+      )
+        newPage();
+      day();
+      let from = y;
+      meta(m, x);
       while (left.length) {
         let n = Math.max(0, Math.min(left.length, Math.floor((BOTTOM - y) / LINE_HEIGHT)));
         if (left.length - n === 1 && n > 2) n--; // no line alone on the next page
@@ -226,10 +193,10 @@
       y += 18;
       const head = { size: 10, weight: 700, color: MUTED };
       const cell = { size: 11, weight: 400, color: INK };
-      const columns = [LEFT + WIDTH - 130, LEFT + WIDTH - 60, LEFT + WIDTH];
+      const columns = [LEFT + WIDTH - 60, LEFT + WIDTH];
       const header = () => {
         put("Spelare", LEFT, y + 10, head);
-        ["Meddelanden", "Bilder", "Sida"].forEach((c, i) => right(c, columns[i], y + 10, head));
+        ["Meddelanden", "Sida"].forEach((c, i) => right(c, columns[i], y + 10, head));
         y += 16;
         rect(LEFT, y, WIDTH, 0.7, LINE);
         y += 4;
@@ -240,9 +207,8 @@
           newPage();
           header();
         }
-        put(fit(s.player, WIDTH - 230, cell), LEFT, y + 13, { ...cell, weight: 600 });
+        put(fit(s.player, WIDTH - 160, cell), LEFT, y + 13, { ...cell, weight: 600 });
         right(String(s.messages.length), columns[0], y + 13, cell);
-        right(String(s.messages.filter((m) => m.picture).length), columns[1], y + 13, cell);
         rows.push({ page, y: y + 13, style: cell });
         y += 20;
       }
@@ -292,9 +258,9 @@
   const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 
   /**
-   * Collects the file's parts. `page({ image, pictures, texts })` adds one
-   * page, `end()` gives all parts in order: strings of ASCII, bytes, and what
-   * was given as pictures ({ data, size, width, height, gray }).
+   * Collects the file's parts. `page({ image, texts })` adds one page,
+   * `end()` gives all parts in order: strings of ASCII, bytes, and what was
+   * given as the page's image ({ data, size, width, height }).
    */
   function writer({ title, measure }) {
     const parts = [];
@@ -378,7 +344,7 @@
         reserve(),
         ...stream(
           `/Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} ` +
-            `/ColorSpace /${p.gray ? "DeviceGray" : "DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode`,
+            `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,
           p,
         ),
       );
@@ -438,22 +404,15 @@
     }
 
     return {
-      page({ image: background, pictures, texts }) {
-        const names = [`/P ${image(background)} 0 R`];
+      page({ image: background, texts }) {
         const content = [`q ${PAGE.w} 0 0 ${PAGE.h} 0 0 cm /P Do Q`];
-        pictures.forEach((p, i) => {
-          names.push(`/I${i} ${image(p)} 0 R`);
-          content.push(
-            `q ${num(p.w)} 0 0 ${num(p.h)} ${num(p.x)} ${num(PAGE.h - p.y - p.h)} cm /I${i} Do Q`,
-          );
-        });
         content.push(textLayer(texts));
         const contents = object(reserve(), ...stream("", content.join("\n")));
         pageNumbers.push(
           object(
             reserve(),
             `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${PAGE.w} ${PAGE.h}] ` +
-              `/Contents ${contents} 0 R /Resources << /XObject << ${names.join(" ")} >> /Font ${fontList} 0 R >> >>`,
+              `/Contents ${contents} 0 R /Resources << /XObject << /P ${image(background)} 0 R >> /Font ${fontList} 0 R >> >>`,
           ),
         );
       },
@@ -486,24 +445,11 @@
   const fontOf = (size, weight) =>
     `${weight} ${size}px Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 
-  /** Is this JPEG in shades of grey only? Read from its frame header. */
-  async function isGray(blob) {
-    const b = new DataView(await blob.arrayBuffer());
-    let i = 2;
-    while (i + 10 < b.byteLength) {
-      const marker = b.getUint8(i + 1);
-      if (marker >= 0xc0 && marker <= 0xc2) return b.getUint8(i + 9) === 1;
-      i += 2 + b.getUint16(i + 2);
-    }
-    return false;
-  }
-
   /**
-   * The report as a PDF (a Blob). `getPicture(key)` gives a photograph's JPEG
-   * as a Blob, or null when it is deleted; `progress(done, all)` is called
-   * for each page; `stopped()` ends the work early (then null is returned).
+   * The report as a PDF (a Blob). `progress(done, all)` is called for each
+   * page; `stopped()` ends the work early (then null is returned).
    */
-  async function create(report, { getPicture, progress = () => {}, stopped = () => false }) {
+  async function create(report, { progress = () => {}, stopped = () => false }) {
     await Promise.all([400, 600, 700, 800].map((w) => document.fonts.load(fontOf(16, w))));
     const canvas = document.createElement("canvas");
     const scale = DPI / 72;
@@ -524,7 +470,6 @@
       const file = writer({ title: `${report.name} · ${report.date}`, measure });
       for (const [i, page] of pages.entries()) {
         progress(i, pages.length);
-        const pictures = [];
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, PAGE.w, PAGE.h);
@@ -533,29 +478,16 @@
           if (op.type === "rect") {
             ctx.fillStyle = op.color;
             ctx.fillRect(op.x, op.y, op.w, op.h);
-          } else if (op.type === "text") {
+          } else {
             setFont(op.size, op.weight);
             ctx.fillStyle = op.color;
             ctx.fillText(op.str, op.x, op.y);
-          } else {
-            const blob = await getPicture(op.key);
-            if (blob) {
-              const gray = await isGray(blob);
-              pictures.push({ ...op, data: blob, size: blob.size, gray, ...op.pixels });
-            } else {
-              ctx.fillStyle = "#f6f4f9";
-              ctx.fillRect(op.x, op.y, op.w, op.h);
-              setFont(10, 400);
-              ctx.fillStyle = MUTED;
-              ctx.fillText("Bilden är borttagen.", op.x + 10, op.y + 20, op.w - 20);
-            }
           }
         }
         const drawn = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
         if (!drawn) throw new Error("the canvas could not be read");
         file.page({
           image: { data: drawn, size: drawn.size, width: canvas.width, height: canvas.height },
-          pictures,
           texts: page.ops.filter((op) => op.type === "text"),
         });
       }
@@ -566,5 +498,5 @@
     }
   }
 
-  globalThis.FeedbackReport = { wrap, pictureSize, layout, writer, create, PAGE };
+  globalThis.FeedbackReport = { wrap, layout, writer, create, PAGE };
 })();

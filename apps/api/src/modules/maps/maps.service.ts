@@ -11,6 +11,9 @@ import {
   MapDocumentSchema,
 } from "@laganda/shared";
 
+import { GLYPHS, GLYPHS_VERSION } from "./glyphs.data.ts";
+
+const GLYPHS_PATH = `/api/v1/maps/glyphs/${GLYPHS_VERSION}/{fontstack}/{range}.pbf`;
 const KEEP_MS = 60_000;
 const MAX_BYTES = 16_384;
 const NONE: CurrentMap = { map: null };
@@ -47,9 +50,28 @@ export class MapsService {
     const document = MapDocumentSchema.safeParse(parsed(stored));
     if (!document.success) return NONE;
     const { file, date, countries, bounds, maxZoom } = document.data;
-    return { map: { path: `${MAP_FILES_PATH}${file}`, date, countries, bounds, maxZoom } };
+    const path = `${MAP_FILES_PATH}${file}`;
+    return { map: { path, glyphs: GLYPHS_PATH, date, countries, bounds, maxZoom } };
   }
 }
+
+/**
+ * The letters of 256 characters ("0-255"), written by `pnpm dev:map-glyphs`.
+ * A range that the typeface has nothing of is a file without letters and no
+ * error: the app's library draws a piece of the map only when every range that
+ * its names need has been answered.
+ */
+export function glyphFile(range: string): Buffer {
+  const file = GLYPHS[range];
+  return file ? Buffer.from(file, "base64") : field(1, field(1, "Figtree"), field(2, range));
+}
+/** A short field of a protocol buffer (under 128 bytes). */
+const field = (id: number, ...content: (Buffer | string)[]): Buffer => {
+  const bytes = Buffer.concat(content.map((part) => Buffer.from(part)));
+  return Buffer.concat([Buffer.from([id * 8 + 2, bytes.length]), bytes]);
+};
+/** Whether an address is that of the files as they are now. */
+export const isCurrentGlyphs = (version: string): boolean => version === GLYPHS_VERSION;
 
 function parsed(bytes: Buffer): unknown {
   try {

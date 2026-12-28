@@ -31,7 +31,7 @@
     session: null,
     /** Player ID -> { id, name, key?, messages }, in the order they were added. */
     players: new Map(),
-    /** Messages not on the server yet: { id, player, text, name, picture, error? }. */
+    /** Messages not on the server yet: { id, player, text, name, error? }. */
     outbox: [],
     leaderLink: () =>
       location.origin + location.pathname + "#key=" + String(access).replace("Leader ", ""),
@@ -53,34 +53,30 @@
   };
 
   /** A request with the key. Throws { status, message } when it is not done (status 0: no answer). */
-  F.request = async (method, path, body, timeout = 20_000) => {
+  F.request = async (method, path, body) => {
     let res;
     try {
       res = await fetch(api + path, {
         method,
         headers,
-        body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(timeout),
+        body: body === undefined ? body : JSON.stringify(body),
+        signal: AbortSignal.timeout(20_000),
       });
     } catch {
       throw { status: 0, message: "Ingen anslutning. Försök igen om en stund." };
     }
     if (res.ok) return res;
-    if (res.status === 404 && !path.includes("/pictures/")) setStatus("gone");
+    if (res.status === 404) setStatus("gone");
     throw {
       status: res.status,
       message:
         {
           410: "Finns inte längre.",
-          413: "För stort.",
           429: "För mycket på en gång. Vänta en minut.",
           507: "Passet är fullt.",
         }[res.status] ?? `Det gick inte (fel ${res.status}).`,
     };
   };
-
-  F.picture = async (player, message) =>
-    (await F.request("GET", `/players/${player}/pictures/${message}`, undefined, 60_000)).blob();
 
   // --- what the server says ----------------------------------------------------------
 
@@ -205,8 +201,8 @@
     void Store.sent(messageId);
   }
 
-  /** Puts a message in the queue. `picture`: { bytes, w, h }, a JPEG, or null. */
-  F.send = ({ player, text, name, picture }) => {
+  /** Puts a message in the queue. */
+  F.send = ({ player, text, name }) => {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const message = {
       // Made here, so that the server knows a message sent twice.
@@ -217,7 +213,6 @@
       player,
       text,
       name,
-      picture,
     };
     F.outbox.push(message);
     void Store.wait(message);
@@ -245,15 +240,9 @@
     try {
       let m;
       while ((m = F.outbox.find((x) => !x.error)) && F.status !== "gone") {
-        const head = JSON.stringify({ text: m.text, name: m.name });
-        const body = new Blob(m.picture ? [head, "\n", m.picture.bytes] : [head]);
+        const body = { text: m.text, name: m.name };
         try {
-          const res = await F.request(
-            "PUT",
-            `/players/${m.player}/messages/${m.id}`,
-            body,
-            m.picture ? 110_000 : 20_000,
-          );
+          const res = await F.request("PUT", `/players/${m.player}/messages/${m.id}`, body);
           const message = await res.json();
           unqueue(m.id);
           store(m.player, message);
@@ -282,7 +271,9 @@
     if (!access) return;
     // Written before the page was closed or reloaded, with this same link.
     const waiting = (await Store.waiting(id)).filter((m) => m.access === access);
-    F.outbox = [...waiting, ...F.outbox];
+    // Pictures are no longer sent: of what waited, the text goes and the rest is forgotten.
+    for (const m of waiting) if (!m.text) void Store.sent(m.id);
+    F.outbox = [...waiting.filter((m) => m.text), ...F.outbox];
     void stream();
   };
 }

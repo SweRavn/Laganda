@@ -24,11 +24,24 @@ const listed = execFileSync(
   { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 );
 /** Files of others that lie in the repository instead of coming with a package. */
-const BUNDLED = [{ name: "Figtree (typeface)", version: "2.002", license: "OFL-1.1" }];
+const FIGTREE = { name: "Figtree (typeface)", version: "2.002", license: "OFL-1.1" };
+/**
+ * The native library that @maplibre/maplibre-react-native fetches when the app
+ * is built (Android and iOS), with what is compiled into it (docs/licensing.md).
+ */
+const MAPLIBRE_NATIVE = {
+  name: "MapLibre Native",
+  version: "13.6.1 (Android), 6.31.0 (iOS)",
+  license: "BSD-2-Clause",
+};
+const BUNDLED = [
+  ...(apps.some((app) => ["@laganda/web", "@laganda/mobile"].includes(app)) ? [FIGTREE] : []),
+  ...(apps.includes("@laganda/mobile") ? [MAPLIBRE_NATIVE] : []),
+];
 const packages = parsePnpmLicenses(JSON.parse(listed))
   .filter((p) => !p.name.startsWith("@laganda/"))
   .flatMap((p) => p.versions.map((version) => ({ name: p.name, version, license: p.license })))
-  .concat(apps.some((app) => ["@laganda/web", "@laganda/mobile"].includes(app)) ? BUNDLED : [])
+  .concat(BUNDLED)
   .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
 
 // One [name, version, licence] per line: compact in the bundle, readable in diffs.

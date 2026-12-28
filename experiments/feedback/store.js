@@ -24,7 +24,7 @@
   const accessKey = (id) => "feedback-access:" + id;
   const readKey = (id) => "feedback-read:" + id;
 
-  // --- messages waiting to be sent: IndexedDB, since pictures do not fit elsewhere ----
+  // --- messages waiting to be sent: IndexedDB ----
 
   let opened;
   const database = () =>

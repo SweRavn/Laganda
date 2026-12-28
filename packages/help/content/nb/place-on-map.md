@@ -32,6 +32,7 @@ Gå til kartet med tabulatortasten. Flytt det med piltastene og zoom med + og �
 ## Jeg ser ikke noe kart {#no-map}
 
 - På telefonen flytter du kartet med to fingre, slik at siden kan rulles med én.
+- I appen er knappen på en aktivitet og et arrangement. Står det at kartet ikke kunne vises, mangler nettet eller serverens kart, eller så er appen for gammel. Oppdater appen og prøv igjen.
 - Er det ingen knapp, er stedet ikke satt ut, eller serveren mangler et kart. Lenken til OpenStreetMap er der likevel.
 - Kartet dekker bare de landene serveren har hentet.
 
