@@ -10998,6 +10998,7 @@
     "more": "Visa fler",
     "times": "{count, plural, one {# tid} other {# tider}}",
     "timesBooked": "{confirmed} av {count} tider bokade",
+    "timesTaken": "{count, plural, one {# är upptagen} other {# är upptagna}}",
     "requestTitle": "Bokning av {place}",
     "askedBy": "Bad om tiden",
     "reason": "Svar",
@@ -11082,11 +11083,43 @@
       "save": "Spara",
       "saveAnyway": "Spara ändå",
       "effects": "Inget är sparat än",
-      "effectActivities": "{count, plural, one {# kommande aktivitet} other {# kommande aktiviteter}} på platsen har ingen bokad tid. De står kvar, men tiden kan bokas av andra tills någon bokar den.",
+      "effectActivities": "{count, plural, one {# kommande aktivitet är planerad} other {# kommande aktiviteter är planerade}} på platsen utan bokad tid. De bokas när du sparar. Krockar två av dem väntar den ena på svar under Förfrågningar.",
       "effectSpaces": "{count, plural, one {# yta} other {# ytor}} med {times, plural, one {# kommande tid} other {# kommande tider}} går inte längre att boka. Tiderna som redan är bokade gäller fortfarande."
     },
     "purposeLabel": "Ändamål",
     "message": "Meddelande"
+  },
+  "placeBooking": {
+    "wholePlace": "{place} (hela)",
+    "spaceOption": "{place} · {space}",
+    "status": "Bokning av platsen",
+    "confirmed": "Bokad: {space}",
+    "unconfirmed": "Platsen är inte bekräftad",
+    "waiting": "Förfrågan om {space} väntar på svar.",
+    "taken": "Något annat har tiden. Förfrågan om {space} väntar på svar.",
+    "declined": "Förfrågan om {space} är avslagen. Välj en annan tid eller en annan del av platsen.",
+    "unbooked": "Ingen tid är bokad på platsen.",
+    "kept": "{space} {when} är bokad tills den nya tiden är bekräftad.",
+    "showRequest": "Visa förfrågan",
+    "showRequests": "Visa gruppens förfrågningar",
+    "seriesAll": "{count, plural, one {# kommande tid är bokad.} other {Alla # kommande tider är bokade.}}",
+    "seriesConfirmed": "{count, plural, one {# tid är bokad} other {# tider är bokade}}",
+    "seriesWaiting": "{count, plural, one {# väntar på svar} other {# väntar på svar}}",
+    "seriesTaken": "{count, plural, one {# är upptagen och väntar på svar} other {# är upptagna och väntar på svar}}",
+    "seriesUnbooked": "{count, plural, one {# saknar bokning} other {# saknar bokning}}",
+    "takenBy": "{when}: {who} ({space})",
+    "app": {
+      "swipe": "Svep åt höger för att godkänna det som inte krockar.",
+      "askOnWeb": "Fråga om en tid på webben"
+    },
+    "check": {
+      "direct": "Ledigt. Platsen bokas när du sparar.",
+      "ask": "Ledigt. En förfrågan skickas när du sparar.",
+      "taken": "Upptaget. Du kan spara ändå, och då skickas en förfrågan.",
+      "someTaken": "{taken} av {count} tider är upptagna. Du kan spara ändå, och då skickas en förfrågan om dem.",
+      "rules": "Tiden följer inte platsens regler för bokning. Du kan spara ändå, och då skickas en förfrågan.",
+      "suggestions": "Närmaste lediga tider"
+    }
   },
   "help": {
     "title": "Hjälp",

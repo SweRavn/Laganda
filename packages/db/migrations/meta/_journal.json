@@ -974,6 +974,13 @@
       "when": 1803117600000,
       "tag": "0171_club_look_header",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1803895200000,
+      "tag": "0179_activities_book_their_place",
+      "breakpoints": true
     }
   ]
 }

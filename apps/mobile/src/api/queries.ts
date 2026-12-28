@@ -1625,7 +1625,15 @@ export function useGroupMembers(groupId: string | null) {
 function useActivityRefresh() {
   const queryClient = useQueryClient();
   return () => {
-    for (const key of ["activity", "schedule", "group", "responses", "carpool", "attendance"]) {
+    for (const key of [
+      "activity",
+      "schedule",
+      "group",
+      "responses",
+      "carpool",
+      "attendance",
+      "bookings",
+    ]) {
       void queryClient.invalidateQueries({ queryKey: [key] });
     }
   };

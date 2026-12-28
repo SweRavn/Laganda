@@ -56,6 +56,8 @@ function EditActivity({ activityId }: { activityId: string }) {
       <Stack.Screen options={{ title: t("activities.edit") }} />
       {a.seriesId ? <Muted>{t("mobile.seriesSessionOnly")}</Muted> : null}
       <ActivityForm
+        clubId={a.clubId}
+        activityId={activityId}
         edit
         initial={initial}
         profile={profile}

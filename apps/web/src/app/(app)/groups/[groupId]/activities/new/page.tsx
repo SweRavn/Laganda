@@ -67,6 +67,7 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
         <input type="hidden" name="groupId" value={group.id} />
         <ActivityFields
           action="create-activity"
+          clubId={club.id}
           timeZone={club.timeZone}
           locations={locations}
           addPlaceHref={`/clubs/${club.id}/locations#new-location`}

@@ -5,23 +5,25 @@ import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform
 import { ActivitiesModule, ActivitiesService } from "../activities/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
+import { EntitlementsModule, EntitlementsService } from "../entitlements/index.ts";
 import { PeopleModule, PeopleService } from "../people/index.ts";
 import { BookingsController } from "./bookings.controller.ts";
 import { BookingsService } from "./bookings.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, PeopleModule, ClubsModule, ActivitiesModule],
+  imports: [AuthorizationModule, PeopleModule, ClubsModule, ActivitiesModule, EntitlementsModule],
   controllers: [BookingsController],
   providers: [
     {
       provide: BookingsService,
-      inject: [DATABASE, ActivitiesService, ClubsService, PeopleService],
+      inject: [DATABASE, ActivitiesService, ClubsService, PeopleService, EntitlementsService],
       useFactory: (
         db: OptionalDatabase,
         activities: ActivitiesService,
         clubs: ClubsService,
         people: PeopleService,
-      ) => new BookingsService(requireDatabase(db), { activities, clubs, people }),
+        entitlements: EntitlementsService,
+      ) => new BookingsService(requireDatabase(db), { activities, clubs, people, entitlements }),
     },
   ],
   exports: [BookingsService],

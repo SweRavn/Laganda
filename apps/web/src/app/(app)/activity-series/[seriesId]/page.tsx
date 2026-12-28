@@ -20,6 +20,7 @@ import {
 import { Agenda, agendaItemOf } from "../../../../components/agenda.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { SeriesPlaceStatus } from "../../../../components/place-booking.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { SeriesFields } from "../../../../components/series-fields.tsx";
 import { GroupBackLinks, PageHeader, seriesParts } from "../../../../components/thing-header.tsx";
@@ -97,6 +98,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
     skipPublicHolidays: series.skipPublicHolidays,
     locationId: series.location?.id ?? null,
     locationText: series.locationText,
+    spaceId: series.spaceId ?? null,
     notes: series.notes,
     leaderNotes: series.leaderNotes ?? null,
     responseMode: series.responseMode ?? null,
@@ -149,7 +151,22 @@ export default async function SeriesPage({ params, searchParams }: Props) {
         {series.location || series.locationText ? (
           <>
             <dt className="text-muted">{t("activities.where")}</dt>
-            <dd>{series.location?.name ?? series.locationText}</dd>
+            <dd>
+              {[series.location?.name ?? series.locationText, series.placeBooking?.spaceName]
+                .filter(Boolean)
+                .join(" · ")}
+            </dd>
+          </>
+        ) : null}
+        {series.placeBooking ? (
+          <>
+            <dt className="text-muted">{t("placeBooking.status")}</dt>
+            <dd>
+              <SeriesPlaceStatus
+                booking={series.placeBooking}
+                requestsHref={series.groups[0] ? `/groups/${series.groups[0].id}/bookings` : null}
+              />
+            </dd>
           </>
         ) : null}
         <dt className="text-muted">{t("series.sessions")}</dt>
@@ -256,6 +273,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
             <input type="hidden" name="seriesId" value={series.id} />
             <input type="hidden" name="activityId" value={split.id} />
             <SeriesFields
+              clubId={series.clubId}
               timeZone={zone}
               locations={locations}
               values={values}
@@ -292,6 +310,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               <span className="text-xs text-muted">{t("series.fromHint")}</span>
             </label>
             <SeriesFields
+              clubId={series.clubId}
               timeZone={zone}
               locations={locations}
               values={values}

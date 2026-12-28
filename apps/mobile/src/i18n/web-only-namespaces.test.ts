@@ -22,7 +22,12 @@ function sources(dir: string): string[] {
 
 describe("web-only message namespaces", () => {
   it("are namespaces of the catalogues", () => {
-    for (const namespace of webOnly) expect(Object.keys(catalogues.en)).toContain(namespace);
+    // "facilities.setup" names a part of a namespace.
+    for (const namespace of webOnly) {
+      const [name = "", part] = namespace.split(".");
+      const found = (catalogues.en as Record<string, Record<string, unknown>>)[name];
+      expect(part ? found?.[part] : found).toBeDefined();
+    }
   });
 
   it("are not used by the app", () => {

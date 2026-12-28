@@ -609,6 +609,7 @@ export async function BookingRequestList({
                   timeStyle: "short",
                 })}
                 {r.times > 1 ? ` · ${t("facilities.times", { count: r.times })}` : ""}
+                {r.taken ? ` · ${t("facilities.timesTaken", { count: r.taken })}` : ""}
               </p>
               <p className="text-muted">
                 {r.renter ? (

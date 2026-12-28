@@ -10998,6 +10998,7 @@
     "more": "Vis flere",
     "times": "{count, plural, one {# tid} other {# tider}}",
     "timesBooked": "{confirmed} av {count} tider booket",
+    "timesTaken": "{count, plural, one {# er opptatt} other {# er opptatt}}",
     "requestTitle": "Booking av {place}",
     "askedBy": "Ba om tiden",
     "reason": "Svar",
@@ -11082,11 +11083,43 @@
       "save": "Lagre",
       "saveAnyway": "Lagre likevel",
       "effects": "Ingenting er lagret ennå",
-      "effectActivities": "{count, plural, one {# kommende aktivitet} other {# kommende aktiviteter}} på stedet har ingen booket tid. De blir stående, men tiden kan bookes av andre til noen booker den.",
+      "effectActivities": "{count, plural, one {# kommende aktivitet er planlagt} other {# kommende aktiviteter er planlagt}} på stedet uten booket tid. De bookes når du lagrer. Hvis to av dem kolliderer, venter den ene på svar under Forespørsler.",
       "effectSpaces": "{count, plural, one {# flate} other {# flater}} med {times, plural, one {# kommende tid} other {# kommende tider}} kan ikke lenger bookes. Tidene som allerede er booket, gjelder fortsatt."
     },
     "purposeLabel": "Formål",
     "message": "Melding"
+  },
+  "placeBooking": {
+    "wholePlace": "{place} (hele)",
+    "spaceOption": "{place} · {space}",
+    "status": "Booking av stedet",
+    "confirmed": "Booket: {space}",
+    "unconfirmed": "Stedet er ikke bekreftet",
+    "waiting": "Forespørselen om {space} venter på svar.",
+    "taken": "Noe annet har tiden. Forespørselen om {space} venter på svar.",
+    "declined": "Forespørselen om {space} er avslått. Velg en annen tid eller en annen del av stedet.",
+    "unbooked": "Ingen tid er booket på stedet.",
+    "kept": "{space} {when} er booket til den nye tiden er bekreftet.",
+    "showRequest": "Vis forespørselen",
+    "showRequests": "Vis gruppens forespørsler",
+    "seriesAll": "{count, plural, one {# kommende tid er booket.} other {Alle # kommende tider er booket.}}",
+    "seriesConfirmed": "{count, plural, one {# tid er booket} other {# tider er booket}}",
+    "seriesWaiting": "{count, plural, one {# venter på svar} other {# venter på svar}}",
+    "seriesTaken": "{count, plural, one {# er opptatt og venter på svar} other {# er opptatt og venter på svar}}",
+    "seriesUnbooked": "{count, plural, one {# mangler booking} other {# mangler booking}}",
+    "takenBy": "{when}: {who} ({space})",
+    "app": {
+      "swipe": "Sveip mot høyre for å godkjenne det som ikke kolliderer.",
+      "askOnWeb": "Spør om en tid på nettet"
+    },
+    "check": {
+      "direct": "Ledig. Stedet bookes når du lagrer.",
+      "ask": "Ledig. En forespørsel sendes når du lagrer.",
+      "taken": "Opptatt. Du kan lagre likevel, og da sendes en forespørsel.",
+      "someTaken": "{taken} av {count} tider er opptatt. Du kan lagre likevel, og da sendes en forespørsel om dem.",
+      "rules": "Tiden følger ikke stedets regler for booking. Du kan lagre likevel, og da sendes en forespørsel.",
+      "suggestions": "Nærmeste ledige tider"
+    }
   },
   "help": {
     "title": "Hjelp",

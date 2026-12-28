@@ -312,6 +312,112 @@
           }
         ]
       },
+      "ActivityPlaceBooking": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "spaceName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "kept": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "endsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "spaceName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startsAt",
+              "endsAt",
+              "spaceName"
+            ]
+          },
+          "collisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "spaceName": {
+                  "type": "string"
+                },
+                "takenBy": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "groupId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "groupName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "groupId",
+                    "groupName"
+                  ]
+                }
+              },
+              "required": [
+                "startsAt",
+                "endsAt",
+                "spaceName",
+                "takenBy"
+              ]
+            }
+          }
+        },
+        "required": [
+          "status",
+          "spaceName",
+          "requestId",
+          "kept",
+          "collisions"
+        ]
+      },
       "ResponseCounts": {
         "type": "object",
         "properties": {
@@ -461,6 +567,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "spaceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
@@ -922,6 +1035,16 @@
             ],
             "format": "uuid"
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "placeBooking": {
+            "$ref": "#/components/schemas/ActivityPlaceBooking"
+          },
           "responseCounts": {
             "$ref": "#/components/schemas/ResponseCounts"
           }
@@ -1054,6 +1177,13 @@
             ],
             "minLength": 1,
             "maxLength": 200
+          },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           },
           "startsAt": {
             "type": "string",
@@ -5474,6 +5604,16 @@
               "null"
             ]
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "placeBooking": {
+            "$ref": "#/components/schemas/SeriesPlaceBooking"
+          },
           "slots": {
             "type": "array",
             "items": {
@@ -5507,6 +5647,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "spaceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
@@ -5620,6 +5767,43 @@
           "canManage"
         ]
       },
+      "SeriesPlaceBooking": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "spaceName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed": {
+            "type": "integer"
+          },
+          "waiting": {
+            "type": "integer"
+          },
+          "taken": {
+            "type": "integer"
+          },
+          "unbooked": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "spaceName",
+          "confirmed",
+          "waiting",
+          "taken",
+          "unbooked"
+        ]
+      },
       "ActivitySeriesChange": {
         "type": "object",
         "properties": {
@@ -5702,6 +5886,13 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "slots": {
             "type": "array",
             "items": {
@@ -5735,6 +5926,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "spaceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
@@ -6018,6 +6216,13 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "slots": {
             "type": "array",
             "items": {
@@ -6051,6 +6256,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "spaceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
@@ -7502,6 +7714,9 @@
             "type": "integer"
           },
           "confirmed": {
+            "type": "integer"
+          },
+          "taken": {
             "type": "integer"
           },
           "createdAt": {
@@ -16254,6 +16469,23 @@
               "none"
             ],
             "default": "group"
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "minItems": 1,
+            "maxItems": 60
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seriesId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -16673,6 +16905,9 @@
             "type": "integer"
           },
           "confirmed": {
+            "type": "integer"
+          },
+          "taken": {
             "type": "integer"
           },
           "createdAt": {
@@ -35003,6 +35238,14 @@
             "maxLength": 200,
             "default": null
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "default": null
+          },
           "meetMinutesBefore": {
             "type": [
               "integer",
@@ -35281,6 +35524,14 @@
             "maxLength": 200,
             "default": null
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "default": null
+          },
           "meetMinutesBefore": {
             "type": [
               "integer",
@@ -35384,6 +35635,9 @@
           },
           "dutyShifts": {
             "type": "integer"
+          },
+          "placeBooking": {
+            "$ref": "#/components/schemas/SeriesPlaceBooking"
           }
         },
         "required": [
@@ -35812,6 +36066,9 @@
               },
               "untouched": {
                 "type": "boolean"
+              },
+              "placeBooking": {
+                "$ref": "#/components/schemas/SeriesPlaceBooking"
               }
             },
             "required": [
@@ -42145,6 +42402,13 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "startsAt": {
             "type": "string",
             "format": "date-time"
@@ -42307,6 +42571,13 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "spaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "slots": {
             "type": "array",
             "items": {
@@ -42340,6 +42611,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "spaceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
@@ -42519,6 +42797,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "spaceId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [

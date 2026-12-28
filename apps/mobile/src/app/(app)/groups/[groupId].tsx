@@ -34,6 +34,7 @@ import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
+import { useBookingPlaces } from "../../../api/bookings.ts";
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import { useGroupFiles } from "../../../api/group-files.ts";
@@ -133,6 +134,10 @@ function Group({ groupId }: { groupId: string }) {
   const localPosts = useLocalPosts(groupId).posts;
   // The kind "Ny aktivitet" begins with, so that the form opens at once.
   useActivityDefaults(groupId, calendar.data?.canManage === true);
+  // P3.15: the places its activities can book, for the form and "Bokningar av lokaler".
+  const bookable =
+    (useBookingPlaces(group.data?.clubId, calendar.data?.canManage === true).data?.items ?? [])
+      .length > 0;
   const entries: RosterEntry[] = roster.data?.pages.flatMap((page) => page.items) ?? [];
   const showsProtected =
     entries.some((e) => e.person.protected) || (group.data?.owners ?? []).some((p) => p.protected);
@@ -246,6 +251,14 @@ function Group({ groupId }: { groupId: string }) {
           label: t("waitlist.tab"),
           href: `/waitlist/${groupId}`,
           testID: "group-waitlist",
+        }
+      : null,
+    // P3.15: what the group has asked for at the club's places.
+    canManage && bookable
+      ? {
+          label: t("facilities.groupTitle"),
+          href: `/group-bookings/${groupId}`,
+          testID: "group-bookings",
         }
       : null,
     canManage && has("duties")

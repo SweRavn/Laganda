@@ -88,6 +88,8 @@ export const activitySeries = pgTable(
     leaderNotes: text(),
     locationId: uuid(),
     locationText: text(),
+    /** The space of a bookable place (P3.15, ADR 0079); null: all of it. */
+    spaceId: uuid(),
     /** Weekly sessions: ISO weekday, local start time, duration (weekly rules). */
     slots: jsonb().$type<SeriesSlot[]>().notNull(),
     /** How it repeats (P1.14): a subset of RFC 5545 RRULE. */
@@ -198,6 +200,8 @@ export const activities = pgTable(
     meetPlace: text(),
     locationId: uuid(),
     locationText: text(),
+    /** The space of a bookable place (P3.15, ADR 0079); null: all of it. The bookings module's. */
+    spaceId: uuid(),
     notes: text(),
     leaderNotes: text(),
     opponent: text(),

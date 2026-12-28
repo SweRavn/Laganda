@@ -7,6 +7,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
+import { BookingCollisionSchema, BookingTakenBySchema } from "./place-bookings.ts";
 import { addDays, isoWeekday } from "./recurrence.ts";
 import { PageQuerySchema } from "./responses.ts";
 import { localDate, localTime, zonedTime } from "./zoned-time.ts";
@@ -239,18 +240,6 @@ export const BookingPlaceParamsSchema = z.object({ clubId: z.uuid(), placeId: z.
 export const BookingCalendarQuerySchema = z.object({ from: z.iso.date(), to: z.iso.date() });
 export type BookingCalendarQuery = z.infer<typeof BookingCalendarQuerySchema>;
 
-/**
- * Who a time is taken by, as everyone in the club sees it: the group's name,
- * or only that it is let or blocked. Never a person's name.
- */
-const TakenBySchema = z.object({
-  /** group, person, none; clients treat a kind they do not know as let. */
-  kind: z.string(),
-  groupId: z.uuid().nullable(),
-  groupName: z.string().nullable(),
-});
-export type BookingTakenBy = z.infer<typeof TakenBySchema>;
-
 export const BookingCalendarSchema = z
   .object({
     place: BookingPlaceSchema,
@@ -275,7 +264,7 @@ export const BookingCalendarSchema = z
         status: z.string(),
         /** `private`: a person rents, and the reader may not read the request. */
         purpose: z.string(),
-        takenBy: TakenBySchema,
+        takenBy: BookingTakenBySchema,
       }),
     ),
     /** Activities at the place without a booking: they do not hold their time. */
@@ -308,6 +297,7 @@ export interface BookingWhen {
   endTime: string;
   repeatUntil?: string | null | undefined;
   skipDates?: readonly string[] | undefined;
+  dates?: readonly string[] | undefined;
 }
 
 export const BookingCheckInputSchema = z
@@ -316,18 +306,15 @@ export const BookingCheckInputSchema = z
     ...when,
     /** Who it is for: a private renter's time has the place's buffer around it. */
     renter: z.enum(BOOKING_RENTER_KINDS).default("group"),
+    /** These dates instead of once or weekly (a series that repeats in another way). */
+    dates: z.array(z.iso.date()).min(1).max(BOOKING_LIMITS.times).optional(),
+    /** An activity or a series being changed: what it has booked is not in its way. */
+    activityId: z.uuid().optional(),
+    seriesId: z.uuid().optional(),
   })
   .strict()
   .openapi("BookingCheckInput");
 export type BookingCheckInput = z.input<typeof BookingCheckInputSchema>;
-
-const CollisionSchema = z.object({
-  startsAt: instant,
-  endsAt: instant,
-  spaceName: z.string(),
-  takenBy: TakenBySchema,
-});
-export type BookingCollision = z.infer<typeof CollisionSchema>;
 
 export const BookingCheckSchema = z
   .object({
@@ -342,7 +329,7 @@ export const BookingCheckSchema = z
         endsAt: instant,
         free: z.boolean(),
         /** What is in the way. */
-        collisions: z.array(CollisionSchema),
+        collisions: z.array(BookingCollisionSchema),
       }),
     ),
     /** The nearest free times the day of the first time that is taken. */
@@ -407,7 +394,7 @@ const summary = {
   timeZone: z.string(),
   place: z.object({ id: z.uuid(), name: z.string() }),
   space: z.object({ id: z.uuid(), name: z.string() }),
-  takenBy: TakenBySchema,
+  takenBy: BookingTakenBySchema,
   /** The private renter, for themselves and those who may see who rents. */
   renter: PersonSummarySchema.nullable(),
   /** Who asked, for the renter's side and those who decide. */
@@ -419,6 +406,8 @@ const summary = {
   /** How many times it is for, and how many of them are booked. */
   times: z.int(),
   confirmed: z.int(),
+  /** While it waits: how many of its times something else has now. */
+  taken: z.int().optional(),
   createdAt: instant,
   decidedAt: instant.nullable(),
 };
@@ -437,7 +426,7 @@ export const BookingRequestSchema = z
         endsAt: instant,
         status: z.string(),
         /** What is in the way, while the request waits. */
-        collisions: z.array(CollisionSchema),
+        collisions: z.array(BookingCollisionSchema),
         canCancel: z.boolean(),
         /** Cancelling is free until then. */
         freeUntil: instant,
@@ -498,8 +487,13 @@ export function bookingTimes(input: BookingWhen, timeZone: string): BookingTime[
   }
   const skip = new Set(input.skipDates ?? []);
   const times: BookingTime[] = [];
-  for (let date = input.date; date <= until; date = addDays(date, 7)) {
-    if (skip.has(date)) continue;
+  const dates = input.dates ? [...new Set(input.dates)].sort() : [];
+  if (!input.dates) {
+    for (let date = input.date; date <= until; date = addDays(date, 7)) {
+      if (!skip.has(date)) dates.push(date);
+    }
+  }
+  for (const date of dates) {
     if (times.length >= BOOKING_LIMITS.times) throw new BookingWhenError("booking_too_many_times");
     const startsAt = zonedTime(date, input.startTime, timeZone);
     const endsAt = zonedTime(date, input.endTime, timeZone);

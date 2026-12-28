@@ -155,6 +155,7 @@ type ItemDb = {
   notes: string | null;
   location_id: string | null;
   location_text: string | null;
+  space_id: string | null;
   meet_minutes_before: number | null;
   meet_place: string | null;
   transport_mode: ProgrammeItemValues["transportMode"];
@@ -169,7 +170,7 @@ export async function items(tx: Tx, templateId: string): Promise<StoredItem[]> {
   const { rows } = await tx.execute<ItemDb>(sql`
     SELECT id, kind, parent_item_id, day_offset, to_char(start_time, 'HH24:MI') AS start_time,
       end_day_offset, to_char(end_time, 'HH24:MI') AS end_time, slot_keys, activity_kind,
-      kind_label, title, notes, location_id, location_text, meet_minutes_before, meet_place,
+      kind_label, title, notes, location_id, location_text, space_id, meet_minutes_before, meet_place,
       transport_mode, home_away, opponent, response_mode, duty_type_id, needed
     FROM public.programme_template_items
     WHERE template_id = ${templateId}::uuid ORDER BY sort, id`);
@@ -188,6 +189,7 @@ export async function items(tx: Tx, templateId: string): Promise<StoredItem[]> {
     notes: r.notes,
     locationId: r.location_id,
     locationText: r.location_text,
+    spaceId: r.space_id,
     meetMinutesBefore: r.meet_minutes_before,
     meetPlace: r.meet_place,
     transportMode: r.transport_mode,
@@ -225,17 +227,19 @@ export async function replaceContent(
       INSERT INTO public.programme_template_items (id, template_id, club_id, kind,
         parent_item_id, sort, day_offset, start_time, end_day_offset, end_time, slot_keys,
         activity_kind, kind_label, title, notes, location_id, location_text,
-        meet_minutes_before, meet_place, transport_mode, home_away, opponent, response_mode,
+        space_id, meet_minutes_before, meet_place, transport_mode, home_away, opponent, response_mode,
         duty_type_id, needed)
       SELECT i.id, ${templateId}::uuid, ${clubId}::uuid, i.kind, i."parentItemId", i.sort,
         i."dayOffset", i."startTime"::time, i."endDayOffset", i."endTime"::time,
         ARRAY(SELECT jsonb_array_elements_text(i."slotKeys")), i."activityKind", i."kindLabel",
-        i.title, i.notes, i."locationId", i."locationText", i."meetMinutesBefore", i."meetPlace",
+        i.title, i.notes, i."locationId", i."locationText", i."spaceId",
+        i."meetMinutesBefore", i."meetPlace",
         i."transportMode", i."homeAway", i.opponent, i."responseMode", i."dutyTypeId", i.needed
       FROM jsonb_to_recordset(${JSON.stringify(ordered)}::jsonb) AS i(id uuid, kind text,
         "parentItemId" uuid, sort integer, "dayOffset" integer, "startTime" text,
         "endDayOffset" integer, "endTime" text, "slotKeys" jsonb, "activityKind" text,
         "kindLabel" text, title text, notes text, "locationId" uuid, "locationText" text,
+        "spaceId" uuid,
         "meetMinutesBefore" integer, "meetPlace" text, "transportMode" text, "homeAway" text,
         opponent text, "responseMode" text, "dutyTypeId" uuid, needed integer)
       ORDER BY (i."parentItemId" IS NOT NULL), i.sort`);

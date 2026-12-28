@@ -22,6 +22,7 @@ import {
   type ProgrammeSlot,
   type ProgrammeTemplateSource,
   type ProgrammeTimeline,
+  type SeriesPlaceBooking,
   type UpdateProgrammeTemplateInput,
   UpdateProgrammeTemplateSchema,
   uuidv7,
@@ -29,7 +30,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
-import type { ActivitiesService } from "../activities/index.ts";
+import type { ActivitiesService, Holds } from "../activities/index.ts";
 import type { CarpoolsService } from "../carpools/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { DutiesService, ShiftRow } from "../duties/index.ts";
@@ -40,6 +41,7 @@ import {
   instantOf,
   type Layout,
   layOut,
+  samePlace,
   slotMapping,
   type SourceActivity,
   type SourceShift,
@@ -312,11 +314,13 @@ export class ProgrammesService {
     context: TenantContext,
     from: { templateId: string } | { programmeId: string },
     input: ApplyProgrammeInput | CopyProgrammeInput,
+    options: { holds?: Holds | undefined } = {},
   ): Promise<{
     programme: repo.ProgrammeRow;
     groupNames: Map<string, string>;
     activities: number;
     dutyShifts: number;
+    placeBooking: SeriesPlaceBooking | null;
   }> {
     return this.db.withTenant(context, async (tx) => {
       const { layout, snapshot, timeZone } = await this.layout(tx, context, from, input);
@@ -384,6 +388,7 @@ export class ProgrammesService {
           notes: a.source.notes,
           locationId: a.locationId,
           locationText: a.locationText,
+          spaceId: a.spaceId,
           startsAt: a.startsAt,
           endsAt: a.endsAt,
           meetAt: a.meetAt,
@@ -394,6 +399,7 @@ export class ProgrammesService {
           responseMode: a.source.responseMode,
           inviteesOnly: eventId !== null,
         })),
+        options,
       );
       if (eventId) {
         await this.deps.events.linkProgrammeActivitiesInTx(tx, context.clubId, eventId, ids);
@@ -434,6 +440,7 @@ export class ProgrammesService {
         groupNames: await this.groupNames(tx, context.clubId, [programme]),
         activities: activities.length,
         dutyShifts: shifts.length,
+        placeBooking: await this.placeBooking(tx, context.clubId, programmeId, activities),
       };
     });
   }
@@ -544,6 +551,7 @@ export class ProgrammesService {
   getProgramme(
     context: TenantContext,
     programmeId: string,
+    options: { organiser?: boolean } = {},
   ): Promise<{
     programme: repo.ProgrammeRow;
     groupNames: Map<string, string>;
@@ -551,6 +559,7 @@ export class ProgrammesService {
     days: string[];
     places: { locationId: string | null; name: string | null }[];
     untouched: boolean;
+    placeBooking: SeriesPlaceBooking | null;
   }> {
     return this.db.withTenant(context, async (tx) => {
       const programme = await repo.programme(tx, programmeId);
@@ -580,6 +589,9 @@ export class ProgrammesService {
         days,
         places,
         untouched: await this.untouched(tx, programme, activities, shifts),
+        placeBooking: options.organiser
+          ? await this.placeBooking(tx, context.clubId, programmeId, activities)
+          : null,
       };
     });
   }
@@ -632,7 +644,7 @@ export class ProgrammesService {
               existing.some(
                 (e) =>
                   e.id !== a.id &&
-                  e.locationId === a.locationId &&
+                  samePlace(e, a) &&
                   e.startsAt < a.endsAt &&
                   e.endsAt > a.startsAt,
               ),
@@ -720,6 +732,18 @@ export class ProgrammesService {
   }
 
   // --- Internals ------------------------------------------------------------------
+
+  /** How many of the activities have their bookable place (P3.15); null: none is at one. */
+  private placeBooking(
+    tx: Tx,
+    clubId: string,
+    programmeId: string,
+    activities: readonly { locationId: string | null }[],
+  ): Promise<SeriesPlaceBooking | null> {
+    return activities.some((a) => a.locationId)
+      ? this.deps.activities.placeBookingsInTx(tx, clubId, { programmeId })
+      : Promise.resolve(null);
+  }
 
   private async untouched(
     tx: Tx,
@@ -963,6 +987,7 @@ export class ProgrammesService {
         notes: r.notes,
         locationId: r.locationId,
         locationText: r.locationText,
+        spaceId: r.spaceId,
         startsAt: r.startsAt,
         endsAt: r.endsAt,
         meetAt: r.meetAt,
@@ -1000,6 +1025,7 @@ export class ProgrammesService {
     if (places.filter((l) => l.clubId === clubId).length !== locationIds.length) {
       throw new DomainError("not_found");
     }
+    await this.deps.activities.checkSpacesInTx(tx, clubId, items);
     const typeIds = [...new Set(items.flatMap((i) => (i.dutyTypeId ? [i.dutyTypeId] : [])))];
     if ((await this.deps.duties.typesByIdInTx(tx, typeIds)).length !== typeIds.length) {
       throw new DomainError("not_found");

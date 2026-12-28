@@ -51,6 +51,7 @@ import {
   canReadGroupActivities,
   CurrentAuthorization,
   type GroupRef,
+  holdsIn,
   permits,
   type RequestAuthorization,
   resourceOf,
@@ -270,11 +271,14 @@ export class ProgrammesController {
     const resource = resourceOf(authz, "programme_template");
     const from = { templateId: resource.templateId };
     await this.requireLayout(authz, resource.clubId, from, body);
-    const created = await this.programmes.apply(tenantContext(authz, resource.clubId), from, body);
+    const created = await this.programmes.apply(tenantContext(authz, resource.clubId), from, body, {
+      holds: holdsIn(authz, resource.clubId),
+    });
     return {
       programme: summary(created.programme, created.groupNames),
       activities: created.activities,
       dutyShifts: created.dutyShifts,
+      placeBooking: created.placeBooking,
     };
   }
 
@@ -319,11 +323,14 @@ export class ProgrammesController {
     const resource = resourceOf(authz, "programme");
     const from = { programmeId: resource.programmeId };
     await this.requireLayout(authz, resource.clubId, from, body);
-    const created = await this.programmes.apply(tenantContext(authz, resource.clubId), from, body);
+    const created = await this.programmes.apply(tenantContext(authz, resource.clubId), from, body, {
+      holds: holdsIn(authz, resource.clubId),
+    });
     return {
       programme: summary(created.programme, created.groupNames),
       activities: created.activities,
       dutyShifts: created.dutyShifts,
+      placeBooking: created.placeBooking,
     };
   }
 
@@ -396,17 +403,20 @@ export class ProgrammesController {
     @CurrentAuthorization() authz: RequestAuthorization,
   ): Promise<ProgrammeDetail> {
     const resource = resourceOf(authz, "programme");
+    const canManage = canManageProgramme(authz.actor, resource);
     const found = await this.programmes.getProgramme(
       tenantContext(authz, resource.clubId),
       resource.programmeId,
+      { organiser: canManage },
     );
     return {
       ...summary(found.programme, found.groupNames),
       timeZone: found.timeZone,
       days: found.days,
       places: found.places,
-      canManage: canManageProgramme(authz.actor, resource),
+      canManage,
       untouched: found.untouched,
+      ...(canManage ? { placeBooking: found.placeBooking } : {}),
     };
   }
 

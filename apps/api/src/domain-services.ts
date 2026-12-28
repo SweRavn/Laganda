@@ -310,7 +310,12 @@ export function createCoreServices(
     carpools,
     programmes: new ProgrammesService(db, { clubs, activities, duties, events, carpools }),
     // Seed and tests: every feature is entitled (the API checks the plan).
-    bookings: new BookingsService(db, { activities, clubs, people }),
+    bookings: new BookingsService(db, {
+      activities,
+      clubs,
+      people,
+      entitlements: { has: () => Promise.resolve(true), known: () => true },
+    }),
     expenses: new ExpensesService(db, {
       carpools,
       clubs,

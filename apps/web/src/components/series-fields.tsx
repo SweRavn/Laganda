@@ -8,6 +8,7 @@
 // styles hide what does not concern it (a browser that cannot shows it all).
 import { weekdayName } from "@laganda/i18n";
 import type { Location, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
+import { placeChoice } from "@laganda/shared/place-check";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -19,7 +20,7 @@ import {
 import { inputClass } from "./action-form.tsx";
 import { TransportModeField } from "./activity-fields.tsx";
 import { kindOptions, type KindsOfProfile } from "./activity-profiles.tsx";
-import { PlaceFields } from "./place-fields.tsx";
+import { chosenPlace, PlaceFields, placeOptions } from "./place-fields.tsx";
 import { RequestLeadFields, ResponseModeFields } from "./response-mode-fields.tsx";
 
 export interface SeriesFieldValues {
@@ -37,6 +38,7 @@ export interface SeriesFieldValues {
   skipPublicHolidays?: boolean;
   locationId?: string | null;
   locationText?: string | null;
+  spaceId?: string | null;
   notes?: string | null;
   leaderNotes?: string | null;
   responseMode?: string | null;
@@ -64,12 +66,14 @@ const AFTER_ROW = [
 const AFTER_POSITION = "group-has-[[data-position='0']_option[value='']:checked]/repeats:hidden";
 
 export async function SeriesFields({
+  clubId,
   timeZone,
   locations,
   values = {},
   withStart = true,
   profile,
 }: {
+  clubId: string;
   timeZone: string;
   locations: readonly Location[];
   values?: SeriesFieldValues;
@@ -80,6 +84,12 @@ export async function SeriesFields({
 }) {
   const t = await getTranslations();
   const days = weekdayNames(await getLocale());
+  // An archived place only where it is chosen already.
+  const used = new Set((values.slots ?? []).map((s) => s.locationId));
+  const places = await placeOptions(
+    clubId,
+    locations.filter((l) => !l.archived || used.has(l.id)),
+  );
   const kindChoice = values.kindChoice ?? "training";
   const profileKind = kindChoice.startsWith("profile.") ? kindChoice.slice(8) : null;
   const options = kindOptions(t, profile, {
@@ -202,17 +212,15 @@ export async function SeriesFields({
                   name={`slotLocation.${n}`}
                   aria-label={t("series.slotLocation")}
                   className={inputClass}
-                  defaultValue={slot?.locationId ?? ""}
+                  defaultValue={chosenPlace(places, slot?.locationId, slot?.spaceId)}
                   data-testid={`series-slot-location-${n}`}
                 >
                   <option value="">{t("series.slotLocationDefault")}</option>
-                  {locations
-                    .filter((l) => !l.archived || l.id === slot?.locationId)
-                    .map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.name}
-                      </option>
-                    ))}
+                  {places.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             );
@@ -388,6 +396,8 @@ export async function SeriesFields({
         {t("series.skipPublicHolidays")}
       </label>
       <PlaceFields
+        clubId={clubId}
+        spaceId={values.spaceId}
         locations={locations}
         locationId={values.locationId}
         locationText={values.locationText}
@@ -443,7 +453,7 @@ export function seriesValuesFromQuery(
       .split(/[\s,;]+/)
       .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
     skipPublicHolidays: query.preview === undefined ? true : value("skipPublicHolidays") === "on",
-    locationId: value("locationId") || null,
+    ...placeChoice(value("locationId")),
     locationText:
       (value("placeChoice") !== "1" || value("locationId") === "other") && value("locationText")
         ? value("locationText")

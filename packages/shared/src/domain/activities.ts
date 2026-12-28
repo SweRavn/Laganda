@@ -16,6 +16,7 @@ import {
 } from "./attendance.ts";
 import { TRANSPORT_MODES } from "./carpool.ts";
 import { ScheduleDutySchema } from "./duties.ts";
+import { ActivityPlaceBookingSchema, SeriesPlaceBookingSchema } from "./place-bookings.ts";
 import { RECURRENCE_FREQS, ruleProblem, type SeriesRule, WEEKDAY_ORDINALS } from "./recurrence.ts";
 
 export const ACTIVITY_KINDS = ["training", "match", "meeting", "other"] as const;
@@ -131,6 +132,11 @@ export const RequestLeadSchema = z
 const place = {
   locationId: z.uuid().nullish(),
   locationText: text(200).nullish(),
+  /**
+   * The space of a bookable place (P3.15, ADR 0079); null or left out: all of
+   * it. Left out in a change that keeps the place: the space stays.
+   */
+  spaceId: z.uuid().nullish(),
 };
 
 /** How participants get there (P2.5): on their own, or car pooling; null: not said. */
@@ -264,6 +270,8 @@ export const SeriesSlotSchema = z
      */
     locationId: z.uuid().nullish(),
     locationText: text(200).nullish(),
+    /** The space of that place (P3.15), as for the series. */
+    spaceId: z.uuid().nullish(),
   })
   .strict();
 export type SeriesSlot = z.infer<typeof SeriesSlotSchema>;
@@ -471,6 +479,13 @@ export const ActivitySchema = z
     carpoolReturnMinutes: z.number().int().nullable().optional(),
     /** The programme it belongs to (P2.9: "Del av Höstcupen"), or null. */
     programmeId: z.uuid().nullable().optional(),
+    /** The space of its place that was chosen (P3.15); null: all of the place. */
+    spaceId: z.uuid().nullable().optional(),
+    /**
+     * Whether its bookable place is booked (P3.15), on the activity's own page
+     * and after saving it; null: a place that is not booked. Not in lists.
+     */
+    placeBooking: ActivityPlaceBookingSchema.nullable().optional(),
     /** For those who manage it, in the group calendar. */
     responseCounts: ResponseCountsSchema.optional(),
   })
@@ -531,6 +546,10 @@ export const SeriesSchema = z
     leaderNotes: z.string().nullable().optional(),
     location: LocationSchema.nullable(),
     locationText: z.string().nullable(),
+    /** The space of its place (P3.15); null: all of the place. */
+    spaceId: z.uuid().nullable().optional(),
+    /** How many coming sessions have their place booked (P3.15), for those who manage it. */
+    placeBooking: SeriesPlaceBookingSchema.nullable().optional(),
     slots: z.array(SeriesSlotSchema),
     /** How it repeats (P1.14); weekly rules take their days from `slots`. */
     rule: SeriesRuleSchema.optional(),

@@ -7,7 +7,7 @@ permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
 keywords: hall, plan, vaktmästare, godkänna, avslå, spärra, öppettider, uthyrning
 related: book-facility
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 Föreningen väljer själv vilka platser som ska gå att boka. Alla andra platser fungerar som förut.
@@ -22,7 +22,7 @@ Du behöver behörigheten ”Hantera bokningsbara lokaler”.
 4. Fyll i ”Öppettider” och ”Dagar som avviker”.
 5. Gå igenom ”Regler” och välj ”Spara”.
 
-Står det ”Inget är sparat än”? Då påverkar ändringen något som redan är planerat eller bokat. Läs vad det är och välj ”Spara ändå” om det är som du vill.
+Står det ”Inget är sparat än”? Då påverkar ändringen något som redan är planerat eller bokat. Läs vad det är och välj ”Spara ändå” om det är som du vill. Kommande aktiviteter på platsen bokas då. Krockar två av dem väntar den ena på svar.
 
 Tar du bort krysset vid ”Platsen kan bokas” kommer inga nya förfrågningar. Det som redan är bokat gäller fortfarande.
 
@@ -41,7 +41,7 @@ Du behöver behörigheten ”Besluta om bokningar”. Du får ett meddelande nä
 3. Välj ”Godkänn” eller ”Godkänn alla tider”. Är några tider upptagna kan du godkänna bara de lediga. Då får resten nej.
 4. Vill du säga nej? Skriv varför och välj ”Avslå”.
 
-Den som bad om tiden får ditt svar.
+Den som bad om tiden får ditt svar. I appen öppnar du föreningen, ”Lokaler” och ”Förfrågningar”. Där godkänner du det som inte krockar genom att svepa åt höger.
 
 > Samma yta kan aldrig bokas av två samtidigt, inte ens av dig. Avboka den ena tiden, eller be någon välja en annan yta.
 
@@ -53,4 +53,4 @@ Ska det städas? Fyll i tiden under ”Boka en tid”, välj ”Ingen: spärra t
 
 ## Aktiviteter utan bokad tid {#unbooked}
 
-En aktivitet bokar inte sin plats av sig själv. Under ”Aktiviteter utan bokning”, nedanför kalendern, ser du det som är planerat på platsen men inte bokat. Be gruppen boka, så att ingen annan tar tiden.
+En aktivitet bokar sin plats när den sparas. Får gruppen nej, eller avbokar någon tiden, finns aktiviteten kvar utan plats. Då ser du den under ”Aktiviteter utan bokning”, nedanför kalendern. Be gruppen välja en annan tid eller yta.

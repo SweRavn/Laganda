@@ -30,6 +30,7 @@ import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { ActivityPlaceStatus } from "../../../../components/place-booking.tsx";
 import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
@@ -170,6 +171,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           <input type="hidden" name="activityId" value={activity.id} />
           <ActivityFields
             action="update-activity"
+            clubId={activity.clubId}
             timeZone={zone}
             locations={locations}
             addPlaceHref={`/clubs/${activity.clubId}/locations#new-location`}
@@ -187,6 +189,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
               meetPlace: activity.meetPlace,
               locationId: activity.location?.id ?? null,
               locationText: activity.locationText,
+              spaceId: activity.spaceId ?? null,
               opponent: activity.opponent,
               homeAway: activity.homeAway,
               competition: activity.competition,
@@ -301,6 +304,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                       {t("activities.map")}
                     </TextLink>
                   ) : null}
+                  <ActivityPlaceStatus activity={activity} />
                 </>
               ) : (
                 activity.locationText

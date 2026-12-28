@@ -65,6 +65,7 @@ import {
   withNoticeLevel,
   zonedTime,
 } from "@laganda/shared";
+import { placeChoice } from "@laganda/shared/place-check";
 
 import { partsLeftOut } from "../components/new-group-shows.ts";
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
@@ -412,13 +413,22 @@ function clearable(
   }
   return out;
 }
+/** The chosen place; `<place>:<space>` is a part of a bookable one (P3.15), the place alone all of it. */
+const chosenPlace = (form: FormData) => {
+  const { locationId, spaceId } = placeChoice(text(form, "locationId"));
+  return {
+    locationId: isUuid(locationId) ? locationId : null,
+    spaceId: isUuid(locationId) && spaceId !== null && isUuid(spaceId) ? spaceId : null,
+  };
+};
 /** A club location, or a free-text place, or neither. */
-const placeOf = (form: FormData, clear: boolean) => {
-  const locationId = id(form, "locationId");
+const placeOf = (form: FormData, clear: boolean): Record<string, string | null> => {
+  const { locationId, spaceId } = chosenPlace(form);
+  const space = spaceId || form.has("placeParts") ? { spaceId } : {};
   // In a list with "another place", a text is only meant when that is chosen (P3.33).
   const meant = text(form, "placeChoice") !== "1" || text(form, "locationId") === "other";
   const locationText = meant ? text(form, "locationText") : "";
-  if (locationId) return { locationId, ...(clear ? { locationText: null } : {}) };
+  if (locationId) return { locationId, ...space, ...(clear ? { locationText: null } : {}) };
   if (locationText) return { locationText, ...(clear ? { locationId: null } : {}) };
   return clear ? { locationId: null, locationText: null } : {};
 };
@@ -4211,8 +4221,8 @@ const PROGRAMME_ACTIONS: Record<string, FormAction> = {
             activityKind: isShift ? null : activityKind,
             kindLabel: activityKind === "other" ? title.slice(0, 60) : null,
             notes: null,
-            locationId: id(form, "locationId"),
-            locationText: id(form, "locationId")
+            ...chosenPlace(form),
+            locationText: chosenPlace(form).locationId
               ? null
               : (optional(text(form, "locationText")) ?? null),
             meetMinutesBefore: null,

@@ -688,14 +688,15 @@ schedule (Ola left two years ago).
   in Herr senior is for that team only (the players of F2017 have no accounts
   to write with), so not even Anna reads it. The match report above is the one
   that is on the public page.
-- **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
+- **Facility booking** (P3.15, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on
-  Sundays, and members may rent. F2017 and Herr senior have their training
-  times confirmed for ten weeks. F2017 asks for the hall on ten Sundays, two
+  Sundays, and members may rent. F2017's training series has Halva A and Herr
+  senior's the whole hall: their coming sessions and the home matches booked
+  their place when the hall was turned on. F2017 asks for the hall on ten Sundays, two
   of which the floor is cleaned; Anna asks for Bana 3 for a children's party.
   Try `/clubs/<svk>/facilities` as Mats (requests and settings), as Erik
-  (book for F2017) and as Mikael (only "Uthyrd" for private renters). IKN and FIL do not book places.
+  (book for F2017; choose a part of the hall in "Ny aktivitet") and as Mikael (only "Uthyrd" for private renters). IKN and FIL do not book places.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

@@ -2,7 +2,9 @@
 // Facility booking on the web (P3.15 part A) on the demo data: Erik asks for
 // a court for F2017 and Sara approves it; a colliding time is explained with
 // free ones beside it; Anna rents for herself and other members see only
-// that the time is let; the setup says what it affects before it saves.
+// that the time is let; the setup says what it affects before it saves. An
+// activity books its place (part C): the form says whether it is free, and it
+// is saved also when it is not.
 import { expect, type Page, test } from "@playwright/test";
 
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
@@ -32,6 +34,7 @@ async function check(page: Page, values: Record<string, string>) {
 
 let request = "";
 let rental = "";
+const activities: string[] = [];
 
 test("a leader asks for a court for the team", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/bookings` });
@@ -104,6 +107,44 @@ test("a member rents for herself", async ({ page }) => {
   await expect(page.getByTestId("booking-status")).toHaveText("Bokad");
 });
 
+test("an activity books its place, and is saved also when it is taken", async ({ page }) => {
+  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/activities/new` });
+  const time = async (start: string, end: string) => {
+    await page.getByTestId("activity-date").fill(SATURDAY);
+    await page.getByTestId("activity-startTime").fill(start);
+    await page.getByTestId("activity-endTime").fill(end);
+  };
+  const place = page.locator("[name=locationId]");
+  const check = page.getByTestId("place-check");
+  await place.selectOption({ label: "Strandvikens sporthall · Bana 1" });
+  await time("08:00", "09:00");
+  await expect(check).toContainText("Ledigt. Platsen bokas när du sparar.");
+  await page.getByTestId("activity-create").click();
+  await page.waitForURL(/\/activities\/.*saved=1/);
+  await expect(page.getByTestId("activity-place-booking")).toHaveText("Bokad: Bana 1");
+  activities.push(new URL(page.url()).pathname);
+
+  // Halva A has court 1's units: taken by the activity above, with free times beside it.
+  await page.goto(`/groups/${GROUPS.svkF2017}/activities/new`);
+  await place.selectOption({ label: "Strandvikens sporthall · Halva A" });
+  await time("08:30", "09:30");
+  await expect(check).toContainText("Upptaget. Du kan spara ändå");
+  await expect(page.getByTestId("place-check-taken")).toContainText("F2017 (Bana 1)");
+  await expect(
+    page.getByTestId("place-check-suggestions").getByRole("button").first(),
+  ).toBeVisible();
+  await page.getByTestId("activity-create").click();
+  await page.waitForURL(/\/activities\/.*saved=1/);
+  const status = page.getByTestId("activity-place-booking");
+  await expect(status).toContainText("Platsen är inte bekräftad");
+  await expect(status).toContainText("F2017 (Bana 1)");
+  activities.push(new URL(page.url()).pathname);
+
+  // A player's parent learns that it is not confirmed, and no more.
+  await loginAs(page, PERSONAS.mikael, { returnTo: activities[1]! });
+  await expect(status).toHaveText("Platsen är inte bekräftad");
+});
+
 test("other members see that the time is let, and not to whom", async ({ page }) => {
   await loginAs(page, PERSONAS.maja, {
     returnTo: `${FACILITIES}?placeId=${HALL}&date=${SATURDAY}`,
@@ -143,6 +184,15 @@ test("the setup says what it affects before it saves", async ({ page }) => {
 });
 
 test("the times are cancelled again", async ({ page }) => {
+  // Cancelling the activities frees their place.
+  for (const path of activities) {
+    await loginAs(page, PERSONAS.erik, { returnTo: path });
+    await page.getByTestId("more").click();
+    await page.getByTestId("activity-cancel-open").click();
+    await page.getByTestId("activity-cancel").click();
+    await expect(page.getByTestId("activity-cancelled")).toBeVisible();
+    await expect(page.getByTestId("activity-place-booking")).toHaveCount(0);
+  }
   for (const [persona, path] of [
     [PERSONAS.anna, rental],
     [PERSONAS.erik, request],

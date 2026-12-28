@@ -1,6 +1,7 @@
 # 0079 — Facility booking: places made of units, requests that are decided, slots that never overlap
 
-**Status:** Accepted (2026-12-24, P3.15; part A, the booking core, built). The points
+**Status:** Accepted (2026-12-24, P3.15; parts A, the booking core, and C,
+activities that book their place, built). The points
 marked _chosen here_ were confirmed the same day. Builds on ADR
 0034 (places and activities), ADR 0054 (programmes), ADR 0065 and ADR 0081
 (invoices) and the integration plugins (ADR 0051, amendment of the same day).
@@ -97,9 +98,34 @@ clubs do not own a hall: the municipality does, in a system of its own.
   three courts and two halves of one floor are six units.
 - A place that is turned off keeps its bookings and takes no new requests.
 - The setup's preview counts future activities at the place. They get their
-  bookings with part C; until then the calendar lists them as without booking.
+  bookings when it is saved (part C).
 - Someone who may decide is confirmed at once when they book, and may book
   outside the opening hours.
+
+**Added when part C was built.**
+
+- **The space is the activity's own choice** (`space_id` beside
+  `location_id`, null: the whole place), what is booked is in `bookings`. An
+  older app that sends no space asks for the whole place, and one that
+  changes only the time keeps the space.
+- **One request per group, space and outcome.** A series of thirty Tuesdays of
+  which two are taken is one confirmed request and one that waits, so whoever
+  decides sees only the two. Sessions added by the daily extension join what
+  already waits. A programme makes one request per group and space.
+- **An activity's request ignores the place's rules** (opening hours, how far
+  ahead, how late): saving never fails, so it waits to be decided instead.
+- **Waiting times expire one by one** for activities; a request someone made
+  by hand still expires as a whole with its first time.
+- **Turning booking on** gives the coming activities their bookings, the
+  earliest first, whoever books directly: they were there before. What
+  collides waits.
+- **Members learn only confirmed or not**, on the activity's own page. What is
+  in the way, and that a request waits, is for those who manage it.
+- An activity longer than seven days is not booked; the place is agreed by
+  hand.
+- After a no or a cancelled time the activity stays, without its place; a
+  changed time or place asks again.
+- Without the feature, activities at the place behave as before booking.
 
 **Alternatives considered.**
 

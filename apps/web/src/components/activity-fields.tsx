@@ -42,6 +42,7 @@ export interface ActivityFieldValues {
   meetPlace?: string | null;
   locationId?: string | null;
   locationText?: string | null;
+  spaceId?: string | null;
   opponent?: string | null;
   homeAway?: string | null;
   competition?: string | null;
@@ -116,6 +117,7 @@ function hasMore(values: ActivityFieldValues, kindName: string | undefined): boo
 
 export async function ActivityFields({
   action,
+  clubId,
   timeZone,
   locations,
   values = {},
@@ -125,6 +127,7 @@ export async function ActivityFields({
 }: {
   /** The form's action: what was wrong in it opens "More choices". */
   action: string;
+  clubId: string;
   timeZone: string;
   locations: readonly Location[];
   values?: ActivityFieldValues;
@@ -210,6 +213,8 @@ export async function ActivityFields({
           <p className="text-xs text-muted">{t("activities.timeZoneHint", { zone: timeZone })}</p>
         </div>
         <PlaceFields
+          clubId={clubId}
+          spaceId={values.spaceId}
           locations={locations}
           locationId={values.locationId}
           locationText={values.locationText}
