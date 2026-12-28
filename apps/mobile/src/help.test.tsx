@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
-import { useKeepHelp } from "./api/help.ts";
+import { KEEP_HELP_AFTER_MS, useKeepHelp } from "./api/help.ts";
 import HelpPageScreen from "./app/(app)/help/[page].tsx";
 import HelpScreen from "./app/(app)/help/index.tsx";
 import { keepHelp, readKeptHelp } from "./cache/help.ts";
@@ -176,6 +176,19 @@ describe("keeping the help", () => {
     useKeepHelp("sv");
     return null;
   };
+  // Not while the app starts: nothing until the time has passed.
+  const showAndWait = async () => {
+    jest.useFakeTimers();
+    try {
+      const shown = show(<Keep />);
+      await jest.advanceTimersByTimeAsync(1_000);
+      await shown;
+      expect(fetched()).toEqual([]);
+      await act(() => jest.advanceTimersByTimeAsync(KEEP_HELP_AFTER_MS));
+    } finally {
+      jest.useRealTimers();
+    }
+  };
   const fetched = () =>
     mockFetch.mock.calls.map(([url]) => (url as string).replace(/^https?:\/\/[^/]+/, ""));
 
@@ -189,13 +202,13 @@ describe("keeping the help", () => {
     });
     served["/help/sv/index.json"] = INDEX;
     served["/help/sv/take-attendance.json"] = page("take-attendance", "Så tar du närvaro");
-    await show(<Keep />);
+    await showAndWait();
     expect(fetched()).toEqual(["/help/sv/index.json", "/help/sv/take-attendance.json"]);
   });
 
   it("fetches nothing over the mobile network", async () => {
     jest.spyOn(NetInfo, "fetch").mockResolvedValue({ type: "cellular" } as never);
-    await show(<Keep />);
+    await showAndWait();
     expect(fetched()).toEqual([]);
   });
 });

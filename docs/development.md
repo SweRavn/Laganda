@@ -188,10 +188,6 @@ To add a page:
    `pnpm --filter @laganda/web exec vitest run src/help-topics.test.ts` checks
    the pages' topics.
 
-`HELP_TOPICS_WAITING` has the topics that still wait for their text; they show
-no "?". Whoever writes the text moves the line to `HELP_TOPICS`. A new page
-never goes there.
-
 The web app builds the pages when it starts or is built (`next.config.ts`
 writes `packages/help/dist/help.json`). While writing, run
 `pnpm --filter @laganda/help dev` beside it (`pnpm dev` does): a saved file

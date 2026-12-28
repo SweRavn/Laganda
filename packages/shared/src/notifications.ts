@@ -377,6 +377,14 @@ export const NOTIFICATION_TYPES = {
   "public_post.returned": { category: "website" },
   "public_picture.held": { category: "website" },
   "public_page.shown": { category: "website" },
+  // Posts inside the club (P3.29, ADR 0094): to read first, reported, one's
+  // own is out, a new one in a group (only for those who asked), and one by
+  // somebody under age, to the group's leaders. Fixed texts here too.
+  "post.waiting": { category: "website", immediate: true },
+  "post.reported": { category: "website", immediate: true },
+  "post.published": { category: "website" },
+  "post.new": { category: "website" },
+  "post.by_child": { category: "website" },
   "duty.swap": { category: "duties", immediate: true },
   // Questions about personal data (P3.31, ADR 0091): fixed texts, never what
   // was asked, by whom or about whom. A deadline is behind them, so the

@@ -54,7 +54,7 @@ export default async function NewGroupPostPage({ params, searchParams }: Props) 
         <FormError code={query.error} />
         {from ? <Notice>{t("fromAnnouncementHint")}</Notice> : null}
       </div>
-      {!posts.kinds.includes(kind) ? (
+      {!(kind === "blog" ? posts.reaches.length > 0 : posts.kinds.includes(kind)) ? (
         <p>{t("nothingOn")}</p>
       ) : kind === "match_report" && !activityId ? (
         <ChooseMatch groupId={groupId} />
@@ -69,6 +69,17 @@ export default async function NewGroupPostPage({ params, searchParams }: Props) 
           body={from?.body ?? ""}
           roster={rosterOf(members?.items ?? [])}
           send="new"
+          reach={{
+            choices: posts.reaches,
+            // From the group's blog; else for the website, where one can write for it.
+            chosen:
+              posts.reaches.find((r) => r.reach === (query.reach === "group" ? "group" : "public"))
+                ?.reach ??
+              posts.reaches[0]?.reach ??
+              "group",
+            group: group.name,
+            section: posts.section?.name ?? null,
+          }}
         />
       )}
     </div>

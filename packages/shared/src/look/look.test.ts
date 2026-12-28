@@ -5,6 +5,12 @@ import { SHIPPED_PROFILES } from "../index.ts";
 import { contrast } from "../public-pages/colours.ts";
 import {
   drawingOf,
+  HEADER_BACKDROPS,
+  HEADER_BASES,
+  HEADER_PATTERNS,
+  HEADER_STYLES,
+  headerColours,
+  headerOf,
   isProductLook,
   LOOK_BACKGROUNDS,
   LOOK_TEXT,
@@ -13,6 +19,9 @@ import {
   lookTheme,
   type LookVariant,
   markColours,
+  mixColours,
+  patternDrawing,
+  patternSvg,
   PRODUCT_LOOK,
 } from "./index.ts";
 import { variantOfFamily } from "./variants.ts";
@@ -81,6 +90,59 @@ describe("a club's colours", () => {
       ...readable("light", PRODUCT_LOOK.light),
       ...readable("dark", PRODUCT_LOOK.dark),
     ]).toEqual([]);
+  });
+});
+
+describe("the club's header", () => {
+  it("can be read in every style, on every pattern and on any picture", () => {
+    const problems: string[] = [];
+    let unseen = 0;
+    for (const [primary, accent] of pairs()) {
+      for (const style of HEADER_STYLES) {
+        for (const backdrop of [null, ...HEADER_BACKDROPS]) {
+          for (const [name, base] of Object.entries(HEADER_BASES)) {
+            const c = headerColours({ primary, accent }, style, backdrop, base);
+            const where = `${primary} ${accent} ${style} ${backdrop} ${name}`;
+            const behind = [
+              c.bg,
+              c.chosen,
+              ...(backdrop === "picture"
+                ? ["#000000", "#ffffff", "#808080", "#ff0000", "#00ff00", "#0000ff"].map((spot) =>
+                    mixColours(spot, c.bg, c.picture),
+                  )
+                : backdrop
+                  ? [c.pattern]
+                  : []),
+            ];
+            for (const text of [c.fg, c.muted])
+              for (const b of behind)
+                if (contrast(text, b) < 4.5) problems.push(`${where}: ${text} on ${b}`);
+            if (backdrop === "picture" && c.picture < 0.35) problems.push(`${where}: no picture`);
+            if (contrast(c.chosen, c.bg) < 1.1) unseen++;
+            if (backdrop && backdrop !== "picture" && contrast(c.pattern, c.bg) < 1.1) unseen++;
+          }
+        }
+      }
+    }
+    expect(problems.slice(0, 10)).toEqual([]);
+    expect(unseen).toBe(0);
+  }, 60_000);
+
+  it("is the plain one until the club chooses, also from an older server", () => {
+    expect(headerOf({})).toBeNull();
+    expect(headerOf({ headerStyle: "clear", headerPattern: null, headerPicture: null })).toBeNull();
+    expect(headerOf({ headerPattern: "waves" })).toEqual({ style: "clear", backdrop: "waves" });
+    expect(headerOf({ headerStyle: "bold", headerPicture: {} })).toEqual({
+      style: "bold",
+      backdrop: "picture",
+    });
+  });
+
+  it("has patterns that are drawn, and nothing for one that this version does not know", () => {
+    for (const pattern of HEADER_PATTERNS)
+      expect(patternSvg(pattern)).toMatch(/^<svg [^>]+><path d="M[^"<]+" [^<]*\/><\/svg>$/);
+    expect(patternDrawing("constellations")).toBeNull();
+    expect(patternDrawing(null)).toBeNull();
   });
 });
 

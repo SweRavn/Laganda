@@ -29,6 +29,7 @@ import type { Task } from "graphile-worker";
 
 import { type FeeDocument, renderFeePdf } from "../fees-pdf.ts";
 import { useClub } from "../notifications/recipients.ts";
+import { loadPdfLook } from "../pdf-look.ts";
 import { visibleName } from "../presenters/mail-names.ts";
 
 const RENDER = "fees:render_pdf";
@@ -216,7 +217,7 @@ const sha256 = (data: Buffer) => createHash("sha256").update(data).digest("hex")
 /** Renders and stores one document's PDF (once; a stored PDF is kept). */
 export async function renderFeeDocument(
   db: Database,
-  storage: Pick<ObjectStorage, "putObject"> | null,
+  storage: (Pick<ObjectStorage, "putObject"> & Partial<ObjectStorage>) | null,
   payload: z.infer<typeof RenderPayload>,
 ): Promise<"stored" | "exists" | "missing" | "no_storage"> {
   if (!storage) return "no_storage";
@@ -226,7 +227,11 @@ export async function renderFeeDocument(
       if (!invoice) return "missing";
       if (invoice.pdf_object_key) return "exists";
       const { doc, locale } = await documentOf(tx, payload.clubId, invoice);
-      const pdf = await renderFeePdf(doc, locale ?? DEFAULT_LOCALE);
+      const pdf = await renderFeePdf(
+        doc,
+        locale ?? DEFAULT_LOCALE,
+        await loadPdfLook(tx, storage, payload.clubId),
+      );
       const key = `fees/${payload.clubId}/${invoice.id}.pdf`;
       await storage.putObject(key, pdf, "application/pdf");
       await tx.execute(sql`
@@ -268,6 +273,7 @@ export async function renderFeeDocument(
         toPayMinor: left + reminder.fees,
       },
       locale ?? DEFAULT_LOCALE,
+      await loadPdfLook(tx, storage, payload.clubId),
     );
     const key = `fees/${payload.clubId}/${invoice.id}-r${reminder.step}.pdf`;
     await storage.putObject(key, pdf, "application/pdf");

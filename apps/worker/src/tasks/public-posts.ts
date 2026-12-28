@@ -13,6 +13,8 @@
 //   over.
 // - public_pages:retention (daily): reports, held pictures, drafts, and names
 //   and pictures of children.
+// A post inside the club (P3.29, ADR 0094) goes the same way with the rules of
+// its reach, and gets a wider one here, never before the check has passed.
 // IDs and codes only in logs; never a text or a name.
 
 import { audit, type Database, outbox, sql, type Tx } from "@laganda/db";
@@ -24,6 +26,7 @@ import {
   mentionToken,
   phoneKey,
   pictureVerdict,
+  type PostReach,
   postVerdict,
   PUBLIC_POST_PICTURE_SIZES,
   type PublicHeldReason,
@@ -199,6 +202,11 @@ interface CheckedPost {
   id: string;
   group_id: string | null;
   kind: PublicPostKind;
+  reach: PostReach;
+  wanted_reach: PostReach | null;
+  /** The section for a post that is, or will be, for one. */
+  section_id: string | null;
+  approve_inside: boolean;
   activity_id: string | null;
   title: string;
   body: string;
@@ -224,14 +232,22 @@ interface CheckedPicture {
   recognisable: PublicRecognisable;
   reviewed: boolean;
   alt: string;
-  picked: { protected: boolean; mayBeShown: boolean; child: boolean }[];
+  picked: {
+    protected: boolean;
+    /** For everyone, and for the section or the club. */
+    mayBeShown: boolean;
+    inside: boolean;
+    child: boolean;
+  }[];
 }
 
 async function lockPost(tx: Tx, clubId: string, postId: string): Promise<CheckedPost | null> {
   await tx.execute(sql`
     SELECT 1 FROM public.public_posts WHERE club_id = ${clubId}::uuid AND id = ${postId}::uuid FOR UPDATE`);
   const { rows } = await tx.execute<CheckedPost & Record<string, unknown>>(sql`
-    SELECT p.id, p.group_id, p.kind, p.activity_id, p.title, p.body, p.status, p.pending,
+    SELECT p.id, p.group_id, p.kind, p.reach, p.wanted_reach,
+      coalesce(p.section_group_id, app.post_section(p.group_id)) AS section_id,
+      c.approve_inside_posts AS approve_inside, p.activity_id, p.title, p.body, p.status, p.pending,
       p.waiting_reason, p.submitted_as, p.approved_at IS NOT NULL AS approved, p.author_person_id,
       (p.author_person_id IS NOT NULL AND coalesce(a.birth_date > (now() AT TIME ZONE c.time_zone)::date
         - make_interval(years => app.adult_age(c.country)), true)) AS minor_author,
@@ -256,12 +272,15 @@ async function lockPictures(tx: Tx, clubId: string, postId: string): Promise<Che
       WHERE x.picture_id IN (SELECT id FROM pictures)),
     allowed AS MATERIALIZED (
       SELECT person_id FROM app.publishable_people(${clubId}::uuid, 'photo_publication',
-        ARRAY(SELECT person_id FROM picked)))
+        ARRAY(SELECT person_id FROM picked))),
+    inside AS MATERIALIZED (
+      SELECT person_id FROM app.people_shown_inside(${clubId}::uuid, ARRAY(SELECT person_id FROM picked)))
     SELECT k.id, k.status, k.visibility, k.held_reason, k.recognisable,
       k.reviewed_at IS NOT NULL AS reviewed, k.alt,
       coalesce((SELECT jsonb_agg(jsonb_build_object(
           'protected', p.protected_identity OR coalesce(cp.protected_identity_club, false),
           'mayBeShown', EXISTS (SELECT 1 FROM allowed a WHERE a.person_id = p.id),
+          'inside', EXISTS (SELECT 1 FROM inside i WHERE i.person_id = p.id),
           'child', coalesce(p.birth_date > (now() AT TIME ZONE c.time_zone)::date
             - make_interval(years => app.adult_age(c.country)), true)))
         FROM picked x JOIN public.people p ON p.id = x.person_id
@@ -373,14 +392,26 @@ export function checkPublicPost(
     if (!post || post.status === "withdrawn") return { post: "gone", pictures: [] };
     const pictures = await lockPictures(tx, clubId, postId);
     const text = post.pending ?? post;
-    const sent = text.status === "submitted" || text.status === "waiting";
+    // Sent in, or out already and asked for by more (then nothing else is pending).
+    const widens = post.status === "published" && !post.pending && post.wanted_reach !== null;
+    const sent = widens || text.status === "submitted" || text.status === "waiting";
+    let reach = widens ? post.wanted_reach! : post.reach;
     const live = post.status === "published";
-    const people = await namedPeople(
-      tx,
-      clubId,
-      { groupId: post.group_id, authorPersonId: post.minor_author ? null : post.author_person_id },
-      [text.title, text.body, ...pictures.map((p) => p.alt)].join("\n"),
-    );
+    // In the team's own post people are named as in its chat (ADR 0094, 15).
+    const found =
+      reach === "group"
+        ? []
+        : await namedPeople(
+            tx,
+            clubId,
+            {
+              groupId: post.group_id,
+              authorPersonId: post.minor_author ? null : post.author_person_id,
+            },
+            [text.title, text.body, ...pictures.map((p) => p.alt)].join("\n"),
+          );
+    // Inside the club only a protected person's name makes it wait, and none is linked.
+    const people = reach === "public" ? found : found.filter((p) => p.protected);
     const names = typedNames({ body: text.body, others: [text.title] }, people);
     const result: CheckResult = { post: "unchanged", pictures: [] };
 
@@ -401,21 +432,39 @@ export function checkPublicPost(
         clubApproves: post.club_approves,
         approved: post.approved,
         nameInText:
-          names.hold || (await hasPrivateContacts(tx, clubId, post, `${text.title}\n${text.body}`)),
+          names.hold ||
+          (reach === "public" &&
+            (await hasPrivateContacts(tx, clubId, post, `${text.title}\n${text.body}`))),
+        reach,
+        approveInside: post.approve_inside,
         matchNotOver: after !== null && after > now(),
       });
-      if (verdict.result === "wait") {
+      if (widens && reach === "section" && !post.section_id) {
+        // The team has left its section meanwhile: it stays as it is.
+        reach = post.reach;
+        await tx.execute(sql`
+          UPDATE public.public_posts SET wanted_reach = NULL, waiting_reason = NULL
+          WHERE id = ${postId}::uuid`);
+      } else if (verdict.result === "wait") {
+        // Until somebody has read it, those who could read it still do.
+        if (widens) reach = post.reach;
         result.post = verdict.reason;
         await tx.execute(sql`
           UPDATE public.public_posts SET waiting_reason = ${verdict.reason},
             publish_after = ${verdict.reason === "match_not_over" ? after : null},
-            status = CASE WHEN pending IS NULL THEN 'waiting' ELSE status END,
+            status = CASE WHEN pending IS NULL AND status <> 'published' THEN 'waiting' ELSE status END,
             pending = CASE WHEN pending IS NULL THEN NULL
               ELSE pending || '{"status": "waiting"}'::jsonb END
           WHERE id = ${postId}::uuid`);
         if (verdict.reason !== "match_not_over" && verdict.reason !== post.waiting_reason) {
           await outbox.publish(tx, "public_post.waiting", { clubId, postId });
         }
+      } else if (widens) {
+        result.post = "changed";
+        await tx.execute(sql`
+          UPDATE public.public_posts SET reach = ${reach}, wanted_reach = NULL, waiting_reason = NULL,
+            section_group_id = ${reach === "section" ? post.section_id : null}::uuid
+          WHERE id = ${postId}::uuid`);
       } else if (post.pending) {
         result.post = "changed";
         await tx.execute(sql`
@@ -438,8 +487,11 @@ export function checkPublicPost(
           result.post = "published";
           await tx.execute(sql`
             UPDATE public.public_posts SET status = 'published', published_at = now(),
-              waiting_reason = NULL, publish_after = NULL, slug = ${await newSlug(tx, clubId, postId)}
+              waiting_reason = NULL, publish_after = NULL,
+              slug = ${reach === "public" ? await newSlug(tx, clubId, postId) : null}
             WHERE id = ${postId}::uuid`);
+          if (reach !== "public")
+            await outbox.publish(tx, "public_post.inside", { clubId, postId });
         }
       }
       if (result.post === "published" || result.post === "changed") {
@@ -457,6 +509,8 @@ export function checkPublicPost(
       submittedAs: post.submitted_as,
       minorAuthor: post.minor_author,
       clubApproves: post.club_approves,
+      reach,
+      approveInside: post.approve_inside,
     });
     let newlyShown = false;
     let toLookAt = false;
@@ -467,7 +521,11 @@ export function checkPublicPost(
       const verdict = pictureVerdict({
         ready: picture.status === "ready",
         recognisable: picture.recognisable,
-        picked: picture.picked,
+        picked:
+          reach === "public"
+            ? picture.picked
+            : picture.picked.map((p) => ({ ...p, mayBeShown: p.inside })),
+        reach,
         childPictures: post.child_pictures ? "standing_consent" : "unavailable",
         reviewed: picture.reviewed,
         needsApproval: needs !== null || typed.hold,
@@ -504,10 +562,17 @@ export function checkPublicPost(
     if (toLookAt && out && !waits) {
       await outbox.publish(tx, "public_post.waiting", { clubId, postId });
     }
-    if (out && (newlyShown || result.post === "published" || result.post === "changed")) {
+    // Those shown are told of what everyone sees; the rest stands under "Här syns du".
+    if (
+      reach === "public" &&
+      out &&
+      (newlyShown || result.post === "published" || result.post === "changed")
+    ) {
       await outbox.publish(tx, "public_post.shown", { clubId, postId });
     }
-    if (out) await outbox.publish(tx, "club.public_site.changed", { clubId });
+    if (out && reach === "public") {
+      await outbox.publish(tx, "club.public_site.changed", { clubId });
+    }
     return result;
   });
 }
@@ -587,10 +652,11 @@ async function retainClub(tx: Tx, clubId: string): Promise<Omit<RetentionResult,
       AND created_at < now() - ${UPLOADS_GIVEN_UP}::interval`);
 
   // Children in posts older than the club's months: the name leaves the text,
-  // a picture goes with its files.
+  // a picture goes with its files. Only what everyone reads: inside the club
+  // it stays until somebody takes it away (ADR 0094, decision 20).
   const old = sql`
     SELECT p.id FROM public.public_posts p JOIN public.clubs c ON c.id = p.club_id
-    WHERE p.club_id = ${club} AND p.published_at < now() - make_interval(months => c.public_children_months)`;
+    WHERE p.club_id = ${club} AND p.reach = 'public' AND p.published_at < now() - make_interval(months => c.public_children_months)`;
   const child = (person: ReturnType<typeof sql>) => sql`
     EXISTS (SELECT 1 FROM public.people kid JOIN public.clubs c ON c.id = ${club}
       WHERE kid.id = ${person} AND coalesce(kid.birth_date > (now() AT TIME ZONE c.time_zone)::date
@@ -614,8 +680,10 @@ async function retainClub(tx: Tx, clubId: string): Promise<Omit<RetentionResult,
       SELECT k.id, k.post_id FROM public.public_pictures k JOIN public.public_posts p ON p.id = k.post_id
       WHERE k.club_id = ${club} AND k.purpose = 'post' AND k.visibility = 'shown'
         AND p.status = 'published' AND k.recognisable = 'picked'),
+    posts AS MATERIALIZED (SELECT ARRAY(SELECT DISTINCT post_id FROM shown) AS ids),
     allowed AS MATERIALIZED (
-      SELECT picture_id FROM app.public_post_pictures(${club}, ARRAY(SELECT DISTINCT post_id FROM shown)))
+      SELECT picture_id FROM app.public_post_pictures(${club}, (SELECT ids FROM posts))
+      UNION ALL SELECT picture_id FROM app.post_pictures(${club}, (SELECT ids FROM posts)))
     UPDATE public.public_pictures k SET visibility = 'held', held_reason = 'consent_missing', held_at = now()
     FROM shown WHERE k.id = shown.id AND k.id NOT IN (SELECT picture_id FROM allowed)
     RETURNING k.id, k.post_id`);

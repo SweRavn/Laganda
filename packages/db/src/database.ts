@@ -151,7 +151,10 @@ export function createDatabase(options: DatabaseOptions): Database {
     withTenant: async (context, fn) => {
       if (!context.clubId) throw new Error("withTenant requires clubId");
       return run(
-        settingsFor(context, context.clubId, { viewerPrivileged: context.viewerPrivileged }),
+        settingsFor(context, context.clubId, {
+          viewerPrivileged: context.viewerPrivileged,
+          postDesk: context.postDesk,
+        }),
         fn,
       );
     },

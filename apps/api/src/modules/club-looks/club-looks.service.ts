@@ -1,21 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The club's own look (P3.32, ADR 0092): colours, the ready-made variant and
-// the logo, used on the club's pages for members, in the app and on its
+// The club's own look (P3.32, ADR 0092): colours, the ready-made variant,
+// the header and the logo, used on the club's pages for members, in the app and on its
 // public page. Without a choice the variant follows from what the club does.
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
+  activityVariantOf,
   type ClubLook,
   type ClubLookSettings,
-  LOOK_VARIANTS,
-  type LookBase,
+  HEADER_PATTERNS,
+  HEADER_PICTURE_SIZES,
+  type HeaderPattern,
+  knownVariant,
+  lookBaseOf,
   lookTheme,
-  type LookVariant,
   pictureUploadKey,
   publicPictureKey,
   type PutClubLookInput,
   PutClubLookSchema,
+  type StartClubHeaderUploadInput,
+  StartClubHeaderUploadSchema,
   type StartClubLogoUploadInput,
   StartClubLogoUploadSchema,
   uuidv7,
@@ -26,7 +31,7 @@ import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/ru
 import * as repo from "./club-looks.repository.ts";
 
 export const LOGO_UPLOAD_SECONDS = 15 * 60;
-/** At most this many logo uploads per club in a day (against abuse). */
+/** At most this many uploads of a logo, and of a header, per club in a day (against abuse). */
 export const LOGO_UPLOADS_PER_DAY = 20;
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -37,16 +42,17 @@ export interface LogoUpload {
   uploadExpiresAt: Date;
 }
 
-/** A variant that this version knows; null: none, or one of a later version's. */
-const known = (variant: string | null): LookVariant | null =>
-  LOOK_VARIANTS.find((v) => v === variant) ?? null;
+const LOOK_FIELDS = [
+  "variant",
+  "primaryColour",
+  "accentColour",
+  "headerStyle",
+  "headerPattern",
+] as const;
 
-/** What a look is computed from: what the club chose, else the variant of what it does. */
-export const lookBase = (raw: Omit<repo.RawClubLook, "logo">): LookBase => ({
-  variant: known(raw.variant) ?? repo.activityVariantOf(raw),
-  primaryColour: raw.primaryColour,
-  accentColour: raw.accentColour,
-});
+/** A pattern that this version knows; null: none, or one of a later version's. */
+export const knownPattern = (pattern: string | null): HeaderPattern | null =>
+  HEADER_PATTERNS.find((p) => p === pattern) ?? null;
 
 export class ClubLooksService {
   private readonly db: Database;
@@ -62,32 +68,41 @@ export class ClubLooksService {
   /** A look as clients get it, from what the database answered with the club. */
   present(value: unknown): ClubLook {
     const raw = repo.parseListedLook(value);
-    return { ...lookBase(raw), logo: raw.logo ? this.logoLinks(raw.logo.id) : null };
+    return {
+      ...lookBaseOf(raw),
+      logo: raw.logo ? this.links(raw.logo.id, [128, 512]) : null,
+      headerStyle: raw.headerStyle ?? "clear",
+      headerPattern: knownPattern(raw.headerPattern),
+      headerPicture: raw.headerPicture
+        ? this.links(raw.headerPicture.id, HEADER_PICTURE_SIZES)
+        : null,
+    };
   }
 
   /**
    * Signed at the start of the UTC day and valid for two, as people's
    * pictures: the same address all day, so that browsers and phones keep it.
    */
-  private logoLinks(id: string): ClubLook["logo"] {
+  private links(id: string, [small, large]: readonly [number, number]): ClubLook["logo"] {
     if (!this.storage) return null;
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-    const url = (size: 128 | 512) =>
+    const url = (size: number) =>
       this.storage!.presignView(publicPictureKey(id, size), {
         expiresSeconds: 2 * DAY_SECONDS,
         signedAt,
       });
-    return { id, small: url(128), large: url(512) };
+    return { id, small: url(small), large: url(large) };
   }
 
   /** The look and how its newest upload goes, for the page with the public page's settings. */
   async lookInTx(
     tx: Tx,
     clubId: string,
-  ): Promise<{ look: repo.RawClubLook; logoUpload: ClubLookSettings["logoUpload"] }> {
+  ): Promise<{ look: repo.RawClubLook } & Pick<ClubLookSettings, "logoUpload" | "headerUpload">> {
     const row = await repo.lookSettings(tx, clubId);
     if (!row) throw new DomainError("not_found");
-    return { look: row.look, logoUpload: row.upload === "ready" ? null : row.upload };
+    const open = (status: typeof row.upload) => (status === "ready" ? null : status);
+    return { look: row.look, logoUpload: open(row.upload), headerUpload: open(row.headerUpload) };
   }
 
   // --- The settings ----------------------------------------------------------------------
@@ -97,15 +112,16 @@ export class ClubLooksService {
   }
 
   private async settingsInTx(tx: Tx, clubId: string): Promise<ClubLookSettings> {
-    const { look: raw, logoUpload } = await this.lookInTx(tx, clubId);
+    const { look: raw, logoUpload, headerUpload } = await this.lookInTx(tx, clubId);
     const look = this.present(raw);
     return {
       clubId,
       look,
-      chosenVariant: known(raw.variant),
-      activityVariant: repo.activityVariantOf(raw),
+      chosenVariant: knownVariant(raw.variant),
+      activityVariant: activityVariantOf(raw),
       adjusted: look.primaryColour ? lookTheme(look.primaryColour, look.accentColour).adjusted : [],
       logoUpload,
+      headerUpload,
     };
   }
 
@@ -116,7 +132,10 @@ export class ClubLooksService {
     });
   }
 
-  /** What is left out is as before; without a first colour there is no second. */
+  /**
+   * What is left out is as before; without a first colour there is no second.
+   * A pattern, or none, takes the place of the header's picture, whose files go.
+   */
   async updateInTx(tx: Tx, clubId: string, input: PutClubLookInput): Promise<void> {
     const data = definedOnly(parseInput(PutClubLookSchema, input));
     const current = await repo.lockLook(tx, clubId);
@@ -125,20 +144,22 @@ export class ClubLooksService {
       if (data.accentColour) throw new DomainError("invalid_input");
       next.accentColour = null;
     }
-    const changed = (["variant", "primaryColour", "accentColour"] as const).filter(
-      (key) => next[key] !== current[key],
-    );
+    if (data.headerPattern !== undefined) next.headerPictureId = null;
+    const changed: string[] = LOOK_FIELDS.filter((key) => next[key] !== current[key]);
+    if (current.headerPictureId !== next.headerPictureId) changed.push("headerPicture");
+    if (changed.length > 0) await repo.updateLook(tx, next);
+    // Also an upload on its way: it would come back over what was chosen now.
+    if (data.headerPattern !== undefined) await this.deletePicturesInTx(tx, clubId, ["header"]);
     if (changed.length === 0) return;
-    await repo.updateLook(tx, next);
     await this.changedInTx(tx, clubId, changed);
   }
 
-  /** Back to the variant: no colours, no logo and no choice of the club's own. */
+  /** Back to the variant: no colours, no logo, no header and no choice of the club's own. */
   reset(context: TenantContext): Promise<ClubLookSettings> {
     return this.db.withTenant(context, async (tx) => {
       const { clubId } = context;
       const had = await repo.deleteLook(tx, clubId);
-      await this.deletePicturesInTx(tx, clubId);
+      await this.deletePicturesInTx(tx, clubId, ["logo", "header"]);
       if (had) {
         await audit.record(tx, {
           action: "club.look.removed",
@@ -162,31 +183,54 @@ export class ClubLooksService {
     await outbox.publish(tx, "club.public_site.changed", { clubId });
   }
 
-  private async deletePicturesInTx(tx: Tx, clubId: string): Promise<boolean> {
-    const pictureIds = await repo.deleteLogoPictures(tx, clubId);
+  private async deletePicturesInTx(
+    tx: Tx,
+    clubId: string,
+    purposes: readonly repo.LookPicture[],
+  ): Promise<boolean> {
+    const pictureIds = await repo.deletePictures(tx, clubId, purposes);
     if (pictureIds.length === 0) return false;
     await outbox.publish(tx, "public_pictures.deleted", { clubId, pictureIds });
     return true;
   }
 
-  // --- The logo ----------------------------------------------------------------------------
+  // --- The logo and the header's picture ----------------------------------------------------------------------------
 
-  startLogoUpload(context: TenantContext, input: StartClubLogoUploadInput): Promise<LogoUpload> {
+  async startLogoUpload(
+    context: TenantContext,
+    input: StartClubLogoUploadInput,
+  ): Promise<LogoUpload> {
+    return this.startUpload(context, "logo", parseInput(StartClubLogoUploadSchema, input));
+  }
+
+  /** Whoever uploads it has said that nobody can be recognised in it. */
+  async startHeaderUpload(
+    context: TenantContext,
+    input: StartClubHeaderUploadInput,
+  ): Promise<LogoUpload> {
+    return this.startUpload(context, "header", parseInput(StartClubHeaderUploadSchema, input));
+  }
+
+  private startUpload(
+    context: TenantContext,
+    purpose: repo.LookPicture,
+    data: { contentType: string; size: number },
+  ): Promise<LogoUpload> {
     const by = actorPersonId(context);
     const storage = this.storage;
     if (!storage) throw new DomainError("pictures_storage_unavailable");
-    const data = parseInput(StartClubLogoUploadSchema, input);
     return this.db.withTenant(context, async (tx) => {
       // Serialises the count.
       await repo.lockLook(tx, context.clubId);
       const since = new Date(Date.now() - DAY_SECONDS * 1000);
-      if ((await repo.uploadsSince(tx, context.clubId, since)) >= LOGO_UPLOADS_PER_DAY) {
+      if ((await repo.uploadsSince(tx, context.clubId, purpose, since)) >= LOGO_UPLOADS_PER_DAY) {
         throw new DomainError("picture_upload_limit");
       }
       const pictureId = uuidv7();
       await repo.insertPicture(tx, {
         id: pictureId,
         clubId: context.clubId,
+        purpose,
         contentType: data.contentType,
         size: data.size,
         uploadedBy: by,
@@ -204,16 +248,20 @@ export class ClubLooksService {
     });
   }
 
-  /** The file is uploaded: the worker checks and resizes it, then it is the logo. */
-  completeLogoUpload(context: TenantContext, pictureId: string): Promise<void> {
+  /** The file is uploaded: the worker checks and resizes it, then it is shown. */
+  completeUpload(
+    context: TenantContext,
+    purpose: repo.LookPicture,
+    pictureId: string,
+  ): Promise<void> {
     return this.db.withTenant(context, async (tx) => {
-      const status = await repo.lockPicture(tx, context.clubId, pictureId);
+      const status = await repo.lockPicture(tx, context.clubId, purpose, pictureId);
       if (!status) throw new DomainError("not_found");
       if (status === "processing" || status === "ready") return;
       if (status !== "uploading") throw new DomainError("picture_upload_not_open");
       await repo.markProcessing(tx, pictureId);
       await audit.record(tx, {
-        action: "club.look.logo_added",
+        action: `club.look.${purpose}_added`,
         resourceType: "club",
         resourceId: context.clubId,
       });
@@ -221,11 +269,11 @@ export class ClubLooksService {
     });
   }
 
-  removeLogo(context: TenantContext): Promise<void> {
+  removePicture(context: TenantContext, purpose: repo.LookPicture): Promise<void> {
     return this.db.withTenant(context, async (tx) => {
-      await repo.clearLogo(tx, context.clubId);
-      if (await this.deletePicturesInTx(tx, context.clubId)) {
-        await this.changedInTx(tx, context.clubId, ["logo"]);
+      await repo.clearPicture(tx, context.clubId, purpose);
+      if (await this.deletePicturesInTx(tx, context.clubId, [purpose])) {
+        await this.changedInTx(tx, context.clubId, [purpose === "logo" ? "logo" : "headerPicture"]);
       }
     });
   }

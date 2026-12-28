@@ -11,6 +11,8 @@ import {
   ClubParamsSchema,
   type PutClubLookInput,
   PutClubLookSchema,
+  type StartClubHeaderUploadInput,
+  StartClubHeaderUploadSchema,
   type StartClubLogoUploadInput,
   StartClubLogoUploadSchema,
   z,
@@ -57,7 +59,7 @@ export class ClubLooksController {
   @Endpoint({
     method: "PUT",
     path: "",
-    summary: "Choose the club's colours or a ready-made variant",
+    summary: "Choose the club's colours, a ready-made variant or the header",
     tags: TAGS,
     access: MANAGE,
     request: { params: ClubParamsSchema, body: PutClubLookSchema },
@@ -73,7 +75,8 @@ export class ClubLooksController {
   @Endpoint({
     method: "DELETE",
     path: "",
-    summary: "Remove the club's own colours and logo: back to the variant that suits its activity",
+    summary:
+      "Remove the club's own colours, header and logo: back to the variant that suits its activity",
     tags: TAGS,
     access: MANAGE,
     request: { params: ClubParamsSchema },
@@ -115,7 +118,7 @@ export class ClubLooksController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() { pictureId }: z.infer<typeof ClubLogoParamsSchema>,
   ): Promise<Record<string, never>> {
-    await this.looks.completeLogoUpload(contextOf(authz), pictureId);
+    await this.looks.completeUpload(contextOf(authz), "logo", pictureId);
     return {};
   }
 
@@ -131,7 +134,63 @@ export class ClubLooksController {
   async removeLogo(
     @CurrentAuthorization() authz: RequestAuthorization,
   ): Promise<Record<string, never>> {
-    await this.looks.removeLogo(contextOf(authz));
+    await this.looks.removePicture(contextOf(authz), "logo");
+    return {};
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "header/uploads",
+    summary:
+      "Start uploading a picture for the header, in which nobody can be recognised (a short-lived pre-signed link)",
+    tags: TAGS,
+    access: MANAGE,
+    request: { params: ClubParamsSchema, body: StartClubHeaderUploadSchema },
+    response: ClubLogoUploadSchema,
+    status: 201,
+  })
+  async startHeader(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: StartClubHeaderUploadInput,
+  ): Promise<z.infer<typeof ClubLogoUploadShape>> {
+    const { uploadExpiresAt, ...upload } = await this.looks.startHeaderUpload(
+      contextOf(authz),
+      body,
+    );
+    return { ...upload, uploadExpiresAt: uploadExpiresAt.toISOString() };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "header/uploads/:pictureId/complete",
+    summary: "The picture is uploaded: it is checked and resized, then shown",
+    tags: TAGS,
+    access: MANAGE,
+    request: { params: ClubLogoParamsSchema },
+    response: EmptySchema,
+    status: 202,
+  })
+  async completeHeader(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() { pictureId }: z.infer<typeof ClubLogoParamsSchema>,
+  ): Promise<Record<string, never>> {
+    await this.looks.completeUpload(contextOf(authz), "header", pictureId);
+    return {};
+  }
+
+  @Endpoint({
+    method: "DELETE",
+    path: "header",
+    summary: "Remove the header's picture",
+    tags: TAGS,
+    access: MANAGE,
+    request: { params: ClubParamsSchema },
+    response: EmptySchema,
+  })
+  async removeHeader(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<Record<string, never>> {
+    await this.looks.removePicture(contextOf(authz), "header");
     return {};
   }
 }

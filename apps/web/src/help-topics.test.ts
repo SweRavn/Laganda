@@ -5,7 +5,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 
-import { HELP_TOPICS, HELP_TOPICS_WAITING } from "@laganda/help";
+import { HELP_TOPICS } from "@laganda/help";
 import { readHelp, screensOf } from "@laganda/help/build";
 import { describe, expect, it } from "vitest";
 
@@ -40,7 +40,7 @@ const covers = (entry: string, route: string) =>
   entry.endsWith("/*") ? `${route}/`.startsWith(entry.slice(0, -1)) : route === entry;
 const excluded = (route: string) => Object.keys(HELP_EXCLUSIONS).some((e) => covers(e, route));
 
-const known = new Set<string>([...Object.keys(HELP_TOPICS), ...Object.keys(HELP_TOPICS_WAITING)]);
+const known = new Set<string>(Object.keys(HELP_TOPICS));
 
 describe("help topics", () => {
   it("are declared by every page, or the page is listed with a reason", () => {

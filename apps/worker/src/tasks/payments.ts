@@ -26,6 +26,7 @@ import { DOMAIN_EVENTS, localDate, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { renderReceiptPdf } from "../payments-pdf.ts";
+import { loadPdfLook } from "../pdf-look.ts";
 import { visibleName } from "../presenters/mail-names.ts";
 
 const RENDER = "payments:render_receipt";
@@ -55,7 +56,7 @@ export function paymentReceiptsHandler(): OutboxHandler {
 /** Renders and stores one receipt (once; a stored one is kept). */
 export async function renderPaymentReceipt(
   db: Database,
-  storage: Pick<ObjectStorage, "putObject"> | null,
+  storage: (Pick<ObjectStorage, "putObject"> & Partial<ObjectStorage>) | null,
   payload: z.infer<typeof RenderPayload>,
 ): Promise<"stored" | "exists" | "missing" | "no_storage"> {
   if (!storage) return "no_storage";
@@ -117,6 +118,7 @@ export async function renderPaymentReceipt(
         vatInvoiceNumber: row.vat_invoice,
       },
       localeOf(row.locale) ?? localeOf(row.default_locale) ?? DEFAULT_LOCALE,
+      await loadPdfLook(tx, storage, clubId),
     );
     const key = `payments/${clubId}/${paymentId}${refundId ? `-${refundId}` : ""}.pdf`;
     await storage.putObject(key, pdf, "application/pdf");

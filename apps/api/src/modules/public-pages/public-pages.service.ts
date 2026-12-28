@@ -38,7 +38,7 @@ const CACHED_POSTS = 10;
 /** The first page of events is what almost everyone reads: only that is kept. */
 const CACHED_EVENTS = 20;
 /** Pictures anonymous reports hide in a club in a day; more are only queued. */
-const REPORTS_THAT_HIDE_PER_DAY = 5;
+export const REPORTS_THAT_HIDE_PER_DAY = 5;
 const PICTURE_MAX_BYTES = 2 * 1024 * 1024;
 
 const PolicyRowSchema = z.object({

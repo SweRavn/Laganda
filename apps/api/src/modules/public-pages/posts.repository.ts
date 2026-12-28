@@ -3,6 +3,7 @@
 // the club's own context. What visitors read comes from migration 0118.
 import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
+  PostReach,
   PublicHeldReason,
   PublicMask,
   PublicPostKind,
@@ -27,6 +28,12 @@ export interface PostRow {
   groupId: string | null;
   groupName: string | null;
   kind: PublicPostKind;
+  /** Who reads it (ADR 0094), and a wider reach that waits for the check. */
+  reach: PostReach;
+  wantedReach: PostReach | null;
+  /** The section it is for, or could be for; null: the group has none. */
+  sectionId: string | null;
+  sectionName: string | null;
   activityId: string | null;
   revision: number;
   title: string;
@@ -40,7 +47,7 @@ export interface PostRow {
   returnedMessage: string | null;
   publishAfter: string | null;
   publishedAt: string | null;
-  /** Its address while everyone can read it. */
+  /** Its address while somebody else than those who write can read it. */
   path: string | null;
 }
 
@@ -78,14 +85,19 @@ const POSTS = (where: SQL, order: SQL, limit: number) => sql`
     SELECT p.* FROM public.public_posts p WHERE ${where} ORDER BY ${order} LIMIT ${limit}),
   states AS MATERIALIZED (
     SELECT st.* FROM (SELECT DISTINCT club_id, group_id FROM page
-      WHERE group_id IS NOT NULL AND status = 'published') d
-    CROSS JOIN LATERAL app.public_group_states(d.club_id, d.group_id) st)
+      WHERE group_id IS NOT NULL AND status = 'published' AND reach = 'public') d
+    CROSS JOIN LATERAL app.public_group_states(d.club_id, d.group_id) st),
+  sections AS MATERIALIZED (
+    SELECT d.group_id, app.post_section(d.group_id) AS id
+    FROM (SELECT DISTINCT group_id FROM page WHERE group_id IS NOT NULL) d)
   SELECT p.id, p.club_id AS "clubId", p.group_id AS "groupId", g.name AS "groupName", p.kind,
+    p.reach, p.wanted_reach AS "wantedReach", sg.id AS "sectionId", sg.name AS "sectionName",
     p.activity_id AS "activityId", p.revision, p.title, p.body, p.author_person_id AS "authorPersonId",
     p.status, p.waiting_reason AS "waitingReason", p.pending, p.submitted_as AS "submittedAs",
     p.submitted_at AS "submittedAt", p.returned_message AS "returnedMessage",
     p.publish_after AS "publishAfter", p.published_at AS "publishedAt",
-    CASE WHEN p.status = 'published' AND s.turned_on_at IS NOT NULL AND CASE p.kind
+    CASE WHEN p.reach <> 'public' THEN CASE WHEN p.status = 'published' THEN '/posts/' || p.id END
+      WHEN p.status = 'published' AND s.turned_on_at IS NOT NULL AND CASE p.kind
         WHEN 'news' THEN app.public_block_shown(p.club_id, 'news')
         WHEN 'match_report' THEN 'match_reports' = ANY (st.items)
         ELSE 'blog' = ANY (st.items) END
@@ -95,6 +107,8 @@ const POSTS = (where: SQL, order: SQL, limit: number) => sql`
   LEFT JOIN public.club_public_sites s ON s.club_id = p.club_id
   LEFT JOIN public.groups g ON g.id = p.group_id
   LEFT JOIN states st ON st.group_id = p.group_id
+  LEFT JOIN sections pos ON pos.group_id = p.group_id
+  LEFT JOIN public.groups sg ON sg.id = coalesce(p.section_group_id, pos.id)
   ORDER BY ${order}`;
 
 async function posts(tx: Tx, where: SQL, order: SQL, limit: number): Promise<PostRow[]> {
@@ -114,15 +128,31 @@ export async function lockPost(tx: Tx, clubId: string, id: string): Promise<Post
   return findPost(tx, clubId, id);
 }
 
-/** A team's posts, or the club's own and every team's, newest first; `author`: only theirs. */
+/** What a team wrote for itself is only for `reader`'s own, or while it is reported (ADR 0094). */
+const notTheTeamsOwn = (reader: string | null) =>
+  reader === null
+    ? sql``
+    : sql`AND (p.reach <> 'group' OR p.author_person_id = ${reader} OR EXISTS (
+        SELECT 1 FROM public.public_reports r WHERE r.post_id = p.id AND r.handled_at IS NULL))`;
+
+/**
+ * A team's posts, or the club's own and every team's, newest first; `author`:
+ * only theirs. `outsider`: publishes for the club and not in the team.
+ */
 export function listPosts(
   tx: Tx,
-  scope: { clubId: string; groupId: string | null; author: string | null },
+  scope: {
+    clubId: string;
+    groupId: string | null;
+    author: string | null;
+    outsider: string | null;
+  },
   page: { cursor: string | null; limit: number },
 ): Promise<PostRow[]> {
   const where = sql`p.club_id = ${scope.clubId}
     ${scope.groupId ? sql`AND p.group_id = ${scope.groupId}` : sql``}
     ${scope.author ? sql`AND p.author_person_id = ${scope.author}` : sql``}
+    ${notTheTeamsOwn(scope.outsider)}
     ${page.cursor ? sql`AND p.id < ${page.cursor}` : sql``}`;
   return posts(tx, where, sql`p.id DESC`, page.limit);
 }
@@ -133,7 +163,7 @@ export function listPosts(
  */
 export function waitingPosts(
   tx: Tx,
-  scope: { clubId: string; groupId: string | null },
+  scope: { clubId: string; groupId: string | null; outsider: string | null },
   page: { cursor: string | null; limit: number },
 ): Promise<PostRow[]> {
   const where = sql`p.club_id = ${scope.clubId}
@@ -146,6 +176,7 @@ export function waitingPosts(
       UNION SELECT r.post_id FROM public.public_reports r WHERE r.club_id = ${scope.clubId}
         AND r.handled_at IS NULL)
     AND p.status IN ('waiting', 'published')
+    ${notTheTeamsOwn(scope.outsider)}
     ${scope.groupId ? sql`AND p.group_id = ${scope.groupId}` : sql``}
     ${page.cursor ? sql`AND p.id > ${page.cursor}` : sql``}`;
   return posts(tx, where, sql`p.id`, page.limit);
@@ -206,6 +237,10 @@ export async function writerFacts(
   member: boolean;
   adult: boolean;
   clubApproves: boolean;
+  /** Posts for the section or the club are read by one of their leaders first (ADR 0094). */
+  approveInside: boolean;
+  /** The section the group's posts can be for. */
+  section: { id: string; name: string } | null;
 }> {
   const { rows } = await tx.execute<{
     items: string[] | null;
@@ -213,6 +248,8 @@ export async function writerFacts(
     member: boolean;
     adult: boolean;
     club_approves: boolean;
+    approve_inside: boolean;
+    section: { id: string; name: string } | null;
   }>(sql`
     SELECT
       (SELECT st.items FROM app.public_group_states(c.id, ${groupId}::uuid) st
@@ -224,7 +261,9 @@ export async function writerFacts(
       coalesce((SELECT p.birth_date <= (now() AT TIME ZONE c.time_zone)::date
           - make_interval(years => app.adult_age(c.country))
         FROM public.people p WHERE p.id = ${personId}), false) AS adult,
-      c.public_post_approval = 'club' AS club_approves
+      c.public_post_approval = 'club' AS club_approves, c.approve_inside_posts AS approve_inside,
+      (SELECT jsonb_build_object('id', s.id, 'name', s.name) FROM public.groups s
+        WHERE s.id = app.post_section(${groupId}::uuid)) AS section
     FROM public.clubs c WHERE c.id = ${clubId}`);
   const row = rows[0]!;
   return {
@@ -233,6 +272,8 @@ export async function writerFacts(
     member: row.member,
     adult: row.adult,
     clubApproves: row.club_approves,
+    approveInside: row.approve_inside,
+    section: row.section,
   };
 }
 
@@ -268,6 +309,8 @@ export async function insertPost(
     clubId: string;
     groupId: string | null;
     kind: PublicPostKind;
+    reach: PostReach;
+    sectionId: string | null;
     activityId: string | null;
     announcementId: string | null;
     title: string;
@@ -276,9 +319,10 @@ export async function insertPost(
   },
 ): Promise<boolean> {
   const { rows } = await tx.execute(sql`
-    INSERT INTO public.public_posts (id, club_id, group_id, kind, activity_id, announcement_id,
-      title, body, author_person_id)
-    VALUES (${row.id}, ${row.clubId}, ${row.groupId}, ${row.kind}, ${row.activityId},
+    INSERT INTO public.public_posts (id, club_id, group_id, kind, reach, section_group_id,
+      activity_id, announcement_id, title, body, author_person_id)
+    VALUES (${row.id}, ${row.clubId}, ${row.groupId}, ${row.kind}, ${row.reach},
+      ${row.reach === "section" ? row.sectionId : null}, ${row.activityId},
       (SELECT a.id FROM public.announcements a WHERE a.club_id = ${row.clubId}
         AND a.id = ${row.announcementId}::uuid AND a.group_id IS NOT DISTINCT FROM ${row.groupId}::uuid),
       ${row.title}, ${row.body}, ${row.authorPersonId})
@@ -289,19 +333,61 @@ export async function insertPost(
 export async function setText(
   tx: Tx,
   id: string,
-  text: { title: string; body: string; activityId: string | null; status: PublicPostStatus },
+  text: {
+    title: string;
+    body: string;
+    activityId: string | null;
+    status: PublicPostStatus;
+    reach: PostReach;
+    sectionId: string | null;
+  },
 ): Promise<void> {
   await tx.execute(sql`
     UPDATE public.public_posts SET title = ${text.title}, body = ${text.body},
-      activity_id = ${text.activityId}, status = ${text.status},
+      activity_id = ${text.activityId}, status = ${text.status}, reach = ${text.reach},
+      section_group_id = ${text.reach === "section" ? text.sectionId : null},
       waiting_reason = CASE WHEN ${text.status} = 'waiting' THEN waiting_reason END
     WHERE id = ${id}`);
+}
+
+/** At once: fewer read it from now on, and nothing wider waits any more. */
+export async function narrow(
+  tx: Tx,
+  id: string,
+  to: { reach: PostReach; sectionId: string | null },
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.public_posts SET reach = ${to.reach},
+      section_group_id = ${to.reach === "section" ? to.sectionId : null}, wanted_reach = NULL,
+      waiting_reason = CASE WHEN pending IS NULL THEN NULL ELSE waiting_reason END
+    WHERE id = ${id}`);
+}
+
+/** More will read it once the worker has checked it for them; earlier answers were for fewer. */
+export async function askWider(
+  tx: Tx,
+  post: PostRow,
+  to: { reach: PostReach | null; as: PublicSubmittedAs; approvedBy: string | null },
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.public_posts SET wanted_reach = ${to.reach}, waiting_reason = NULL,
+      returned_message = NULL, submitted_as = ${to.as},
+      approved_by_person_id = ${to.approvedBy}::uuid,
+      approved_at = CASE WHEN ${to.approvedBy}::uuid IS NULL THEN NULL ELSE now() END
+    WHERE id = ${post.id}`);
+}
+
+/** Whoever looked at the pictures looked for those who read them then. */
+export async function forgetReviews(tx: Tx, postId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.public_pictures SET reviewed_at = NULL, reviewed_by_person_id = NULL
+    WHERE post_id = ${postId} AND reviewed_at IS NOT NULL`);
 }
 
 export async function setPending(tx: Tx, id: string, pending: PendingText | null): Promise<void> {
   await tx.execute(sql`
     UPDATE public.public_posts SET pending = ${pending && JSON.stringify(pending)}::jsonb,
-      waiting_reason = NULL
+      wanted_reach = NULL, waiting_reason = NULL
     WHERE id = ${id}`);
 }
 
@@ -342,7 +428,7 @@ export async function sendBack(tx: Tx, post: PostRow, message: string): Promise<
       status = CASE WHEN status = 'published' THEN status ELSE 'returned' END,
       pending = CASE WHEN pending IS NULL THEN NULL
         ELSE pending || '{"status": "returned"}'::jsonb END,
-      waiting_reason = NULL, returned_message = ${message}
+      wanted_reach = NULL, waiting_reason = NULL, returned_message = ${message}
     WHERE id = ${post.id}`);
 }
 
@@ -365,7 +451,8 @@ export async function removeMention(tx: Tx, mentionId: string): Promise<void> {
 
 export async function withdraw(tx: Tx, id: string): Promise<void> {
   await tx.execute(sql`
-    UPDATE public.public_posts SET status = 'withdrawn', waiting_reason = NULL, pending = NULL
+    UPDATE public.public_posts SET status = 'withdrawn', waiting_reason = NULL, pending = NULL,
+      wanted_reach = NULL
     WHERE id = ${id}`);
 }
 

@@ -21,6 +21,7 @@ import {
   PostPictureParamsSchema,
   type PostPictureUpload,
   PostPictureUploadSchema,
+  type PostReach,
   PostSchema,
   type PublicAppearanceList,
   PublicAppearanceListSchema,
@@ -32,6 +33,8 @@ import {
   PutGroupPostSchema,
   type PutPostPictureInput,
   PutPostPictureSchema,
+  type PutPostReachInput,
+  PutPostReachSchema,
   type ReturnPostInput,
   ReturnPostSchema,
   type ReviewPictureInput,
@@ -47,11 +50,13 @@ import {
   CurrentAuthorization,
   PersonPresenter,
   publishesAs,
+  publishesInGroup,
   type RequestAuthorization,
   resourceOf,
+  sectionRef,
   tenantContext,
 } from "../authorization/index.ts";
-import { RequiresEntitlement } from "../entitlements/index.ts";
+import { EntitlementsService } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { AppearancesService } from "./appearances.service.ts";
 import { type PostAccess, type PostView, PublicPostsService } from "./posts.service.ts";
@@ -70,26 +75,37 @@ export class PublicPostsController {
   private readonly appearances: AppearancesService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly entitlements: EntitlementsService;
 
   constructor(
     posts: PublicPostsService,
     appearances: AppearancesService,
     people: PeopleService,
     presenter: PersonPresenter,
+    entitlements: EntitlementsService,
   ) {
     this.posts = posts;
     this.appearances = appearances;
     this.people = people;
     this.presenter = presenter;
+    this.entitlements = entitlements;
   }
 
   private access(
     { actor }: RequestAuthorization,
     clubId: string,
     group: Parameters<typeof publishesAs>[2],
+    /** The post's own section, which the team may have left. */
+    section: Parameters<typeof publishesAs>[2] = null,
   ): PostAccess {
     return {
-      as: publishesAs(actor, clubId, group),
+      inClub: publishesAs(actor, clubId, null) !== null,
+      inGroup: group !== null && publishesInGroup(actor, group),
+      inSection: (sectionId) => {
+        const ref =
+          section?.groupId === sectionId ? section : group && sectionRef(group, sectionId);
+        return ref !== null && publishesInGroup(actor, ref);
+      },
       keepsScore:
         group !== null && !actor.onBehalfOf && actor.holds("group.match_score.record", group),
     };
@@ -101,8 +117,33 @@ export class PublicPostsController {
     return {
       context: tenantContext(authz, post.clubId),
       postId: post.postId,
-      access: this.access(authz, post.clubId, post.group),
+      access: this.access(authz, post.clubId, post.group, post.section),
+      reach: post.reach,
     };
+  }
+
+  /** What is for everyone needs the public pages; what stays in the club does not (ADR 0094, 12). */
+  private async needsFeature(clubId: string, reach: PostReach | null): Promise<void> {
+    if (reach !== null && reach !== "public") return;
+    await this.entitlements.enforce({
+      ...{ clubId, method: "GET", feature: "public_pages" },
+      clubAccess: "exempt",
+    });
+  }
+
+  private async needsFeatureToWrite(
+    authz: RequestAuthorization,
+    clubId: string,
+    postId: string,
+    reach: PostReach | undefined,
+  ): Promise<void> {
+    if (reach === undefined && !(await this.entitlements.has(clubId, "public_pages"))) {
+      return this.needsFeature(
+        clubId,
+        await this.posts.reachOf(tenantContext(authz, clubId), postId),
+      );
+    }
+    return this.needsFeature(clubId, reach ?? null);
   }
 
   /** People only as the caller may see them; whoever is hidden is left out, without a trace. */
@@ -133,6 +174,9 @@ export class PublicPostsController {
       clubId: post.clubId,
       group: post.groupId ? { id: post.groupId, name: post.groupName ?? "" } : null,
       kind: post.kind,
+      reach: post.reach,
+      wantedReach: post.wantedReach,
+      section: post.sectionId ? { id: post.sectionId, name: post.sectionName ?? "" } : null,
       activityId: post.activityId,
       revision: post.revision,
       title: post.title,
@@ -256,7 +300,6 @@ export class PublicPostsController {
     return this.list(authz, clubId, null, this.access(authz, clubId, null), query);
   }
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "PUT",
     path: "groups/:groupId/public-posts/:postId",
@@ -272,6 +315,7 @@ export class PublicPostsController {
     @Body() body: PutGroupPostInput,
   ): Promise<Post> {
     const group = resourceOf(authz, "group");
+    await this.needsFeatureToWrite(authz, group.clubId, params.postId, body.reach);
     const view = await this.posts.putGroupPost(
       tenantContext(authz, group.clubId),
       group.groupId,
@@ -282,7 +326,6 @@ export class PublicPostsController {
     return this.toPost(authz, view);
   }
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "PUT",
     path: "clubs/:clubId/public-posts/:postId",
@@ -298,6 +341,7 @@ export class PublicPostsController {
     @Body() body: PutClubPostInput,
   ): Promise<Post> {
     const { clubId } = resourceOf(authz, "club");
+    await this.needsFeatureToWrite(authz, clubId, params.postId, body.reach);
     const view = await this.posts.putClubPost(
       tenantContext(authz, clubId),
       params.postId,
@@ -323,7 +367,6 @@ export class PublicPostsController {
     return this.toPost(authz, await this.posts.get(context, postId, access));
   }
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "POST",
     path: "public-posts/:postId/submit",
@@ -338,11 +381,11 @@ export class PublicPostsController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: SubmitPostInput,
   ): Promise<Post> {
-    const { context, postId, access } = this.post(authz);
+    const { context, postId, access, reach } = this.post(authz);
+    await this.needsFeature(context.clubId, reach);
     return this.toPost(authz, await this.posts.submit(context, postId, body, access));
   }
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "POST",
     path: "public-posts/:postId/approve",
@@ -357,7 +400,8 @@ export class PublicPostsController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: ApprovePostInput,
   ): Promise<Post> {
-    const { context, postId, access } = this.post(authz);
+    const { context, postId, access, reach } = this.post(authz);
+    await this.needsFeature(context.clubId, reach);
     return this.toPost(authz, await this.posts.approve(context, postId, body, access));
   }
 
@@ -410,9 +454,25 @@ export class PublicPostsController {
     return this.toPost(authz, await this.posts.handleReports(context, postId, access));
   }
 
+  @Endpoint({
+    method: "PUT",
+    path: "posts/:postId/reach",
+    summary: "Who reads a published post: fewer at once, more once it is checked for them",
+    tags: TAGS,
+    access: { permission: "public_post.withdraw", resource: "public_post" },
+    request: { params: PostParamsSchema, body: PutPostReachSchema },
+    response: PostSchema,
+  })
+  async setReach(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: PutPostReachInput,
+  ): Promise<Post> {
+    const { context, postId, access } = this.post(authz);
+    return this.toPost(authz, await this.posts.setReach(context, postId, body, access));
+  }
+
   // --- Its pictures -------------------------------------------------------------------------------
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "PUT",
     path: "public-posts/:postId/pictures/:pictureId",
@@ -427,7 +487,8 @@ export class PublicPostsController {
     @Param() params: { pictureId: string },
     @Body() body: PutPostPictureInput,
   ): Promise<PostPictureUpload> {
-    const { context, postId, access } = this.post(authz);
+    const { context, postId, access, reach } = this.post(authz);
+    await this.needsFeature(context.clubId, reach);
     const answers =
       body.recognisable === "picked" && !body.contentType
         ? await this.withHidden(authz, body, params.pictureId)
@@ -445,7 +506,6 @@ export class PublicPostsController {
     };
   }
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "POST",
     path: "public-posts/:postId/pictures/:pictureId/uploaded",
@@ -460,11 +520,11 @@ export class PublicPostsController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { pictureId: string },
   ): Promise<Post> {
-    const { context, postId, access } = this.post(authz);
+    const { context, postId, access, reach } = this.post(authz);
+    await this.needsFeature(context.clubId, reach);
     return this.toPost(authz, await this.posts.uploaded(context, postId, params.pictureId, access));
   }
 
-  @RequiresEntitlement("public_pages")
   @Endpoint({
     method: "POST",
     path: "public-posts/:postId/pictures/:pictureId/review",
@@ -480,7 +540,8 @@ export class PublicPostsController {
     @Param() params: { pictureId: string },
     @Body() body: ReviewPictureInput,
   ): Promise<Post> {
-    const { context, postId, access } = this.post(authz);
+    const { context, postId, access, reach } = this.post(authz);
+    await this.needsFeature(context.clubId, reach);
     return this.toPost(
       authz,
       await this.posts.reviewPicture(context, postId, params.pictureId, body, access),
@@ -535,9 +596,10 @@ export class PublicPostsController {
       items: items.flatMap((r) => {
         const person = people.get(r.personId);
         if (!person) return [];
-        const { id, kind, group, title, path } = r;
+        const { id, kind, group, title, reach, path } = r;
         const club = { id: r.clubId, name: r.club };
-        return [{ id, kind, person, club, group, title, publishedAt: iso(r.publishedAt), path }];
+        const publishedAt = iso(r.publishedAt);
+        return [{ id, kind, person, club, group, title, publishedAt, reach, path }];
       }),
       nextCursor,
       squads: squads.flatMap((r) => {

@@ -137,3 +137,66 @@ describe("a box over a face", () => {
     expect(changeBox(box, 1, -1, true)).toEqual({ x: 0.4, y: 0.4, width: 0.6, height: 0.03 });
   });
 });
+
+describe("the blog inside the club (P3.29)", () => {
+  it("sends who is to read it, and nothing where the page gave no choice", () => {
+    const written: [string, string][] = [
+      ["groupId", group],
+      ["kind", "blog"],
+      ["title", "x"],
+      ["body", "y"],
+    ];
+    expect(call("public-post-save", [...written, ["reach", "group"]])).toMatchObject({
+      body: { reach: "group" },
+    });
+    for (const more of [[], [["reach", "everybody"]]] as [string, string][][]) {
+      const { body } = call("public-post-save", [...written, ...more]) as ApiCall;
+      // Left out of the JSON: the API then keeps the one it has.
+      expect(JSON.parse(JSON.stringify(body))).not.toHaveProperty("reach");
+    }
+  });
+
+  it("changes who reads it only when that is confirmed, with what was on the page", () => {
+    const wider: [string, string][] = [
+      ["reach", "club"],
+      ["revision", "3"],
+      ["seenPicture", `${picture}:2`],
+    ];
+    expect(call("post-reach", wider)).toMatchObject({ invalid: "invalid_input" });
+    expect(call("post-reach", [...wider, ["confirm", "true"]])).toEqual({
+      path: `/api/v1/posts/${post}/reach`,
+      method: "PUT",
+      body: { reach: "club", revision: 3, pictures: [{ id: picture, revision: 2 }] },
+    });
+    expect(call("post-reach", [["confirm", "true"]])).toBeNull();
+  });
+
+  it("reports the text or a picture, and saves a switch with one tap", () => {
+    expect(
+      call("post-report", [
+        ["reason", "other"],
+        ["pictureId", ""],
+      ]),
+    ).toMatchObject({
+      path: `/api/v1/posts/${post}/reports`,
+      body: { reason: "other", pictureId: null, message: null },
+    });
+    expect(
+      call("post-notices", [
+        ["groupId", group],
+        ["on", "true"],
+      ]),
+    ).toMatchObject({
+      path: `/api/v1/groups/${group}/posts/notices`,
+      body: { notify: true },
+    });
+    expect(
+      call("post-members", [
+        ["groupId", group],
+        ["on", "false"],
+      ]),
+    ).toMatchObject({
+      body: { memberPosts: false },
+    });
+  });
+});

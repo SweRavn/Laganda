@@ -7,10 +7,16 @@
 // or a hit slop instead of padding). Text scales with the system font size.
 
 import {
+  HEADER_BASES,
+  type HeaderColours,
+  headerColours,
+  headerOf,
+  type HeaderShape,
   isProductLook,
   lookAccent,
   type LookBase,
   type LookColours,
+  type LookHeader,
   lookPrimary,
   lookTheme,
   PRODUCT_LOOK,
@@ -58,6 +64,11 @@ export interface Theme {
   };
   /** The club's line under the header (P3.32); null: the product's look, without one. */
   clubLine: string | null;
+  /** The header (P3.32 part B): the club's, else the surface and its text. */
+  header: Pick<HeaderColours, "bg" | "fg" | "whiteText"> & {
+    /** Null: the plain one, with nothing to draw. */
+    club: (HeaderShape & HeaderColours) | null;
+  };
   /** Spacing step n (4 pt per step, 3 pt from the second step when compact). */
   space: (n: number) => number;
   /** Minimum touch target (pt), the same in both densities. */
@@ -141,28 +152,59 @@ export function clubColours(
   }
 }
 
+/** The club's header for both modes, or null: the plain one. */
+export function clubHeader(
+  look: (LookBase & LookHeader) | null | undefined,
+): Record<"light" | "dark", HeaderShape & HeaderColours> | null {
+  const shape = look ? headerOf(look) : null;
+  if (!look || !shape) return null;
+  const colours = { primary: lookPrimary(look), accent: lookAccent(look) };
+  const on = (base: "appLight" | "dark") => ({
+    ...shape,
+    ...headerColours(colours, shape.style, shape.backdrop, HEADER_BASES[base]),
+  });
+  try {
+    return { light: on("appLight"), dark: on("dark") };
+  } catch {
+    return null;
+  }
+}
+
 export function themeFor(
   preference: ThemePreference,
   system: string | null | undefined,
   density: Density = "compact",
   club: ReturnType<typeof clubColours> = null,
+  header: ReturnType<typeof clubHeader> = null,
 ): Theme {
   const mode = preference === "light" || preference === "dark" ? preference : system;
   const dark = mode === "dark";
   const own = dark ? darkColors : lightColors;
+  const top = header?.[dark ? "dark" : "light"] ?? null;
   const { line, ...accents } = club ? club[dark ? "dark" : "light"] : { line: null };
   return {
     dark,
     density,
     colors: { ...own, ...accents },
     clubLine: line,
+    header: {
+      bg: top?.bg ?? own.surface,
+      fg: top?.fg ?? own.fg,
+      whiteText: top?.whiteText ?? dark,
+      club: top,
+    },
     touch: 44,
     ...DENSITY[density],
   };
 }
 
 const ThemeContext = createContext<ThemePreference>(null);
-const LookContext = createContext<ReturnType<typeof clubColours>>(null);
+interface LookOfClub {
+  colours: ReturnType<typeof clubColours>;
+  header: ReturnType<typeof clubHeader>;
+}
+const NO_LOOK: LookOfClub = { colours: null, header: null };
+const LookContext = createContext(NO_LOOK);
 const DensityContext = createContext<{ density: Density; setDensity: (d: Density) => void }>({
   density: "compact",
   setDensity: () => undefined,
@@ -242,32 +284,45 @@ export function ThemeProvider({
 }: {
   preference: ThemePreference;
   /** The chosen club's (P3.32), from what is kept on the phone; null: the product's. */
-  look?: LookBase | null | undefined;
+  look?: (LookBase & LookHeader) | null | undefined;
   children: ReactNode;
 }) {
-  const { variant, primaryColour, accentColour } = look ?? {};
-  // By the look's values: the clubs are fetched anew often, the colours rarely change.
-  const club = useMemo(
-    () =>
-      variant === undefined
-        ? null
-        : clubColours({
-            variant,
-            primaryColour: primaryColour ?? null,
-            accentColour: accentColour ?? null,
-          }),
-    [variant, primaryColour, accentColour],
-  );
   const weight = useBoldText() ? bolderWeight : plainWeight;
   return createElement(
     ThemeContext.Provider,
     { value: preference },
     createElement(
-      LookContext.Provider,
-      { value: club },
+      ClubLookProvider,
+      { look },
       createElement(FontWeightContext.Provider, { value: weight }, children),
     ),
   );
+}
+
+/** A club's look for what is below: the chosen club's, or the one that invites. */
+export function ClubLookProvider({
+  look,
+  children,
+}: {
+  look: (LookBase & LookHeader) | null | undefined;
+  children?: ReactNode;
+}) {
+  const { variant, primaryColour, accentColour, headerStyle, headerPattern } = look ?? {};
+  const picture = Boolean(look?.headerPicture);
+  // By the look's values: the clubs are fetched anew often, the colours rarely change.
+  const value = useMemo((): LookOfClub => {
+    if (variant === undefined) return NO_LOOK;
+    const own = {
+      variant,
+      primaryColour: primaryColour ?? null,
+      accentColour: accentColour ?? null,
+      headerStyle,
+      headerPattern,
+      headerPicture: picture ? {} : null,
+    };
+    return { colours: clubColours(own), header: clubHeader(own) };
+  }, [variant, primaryColour, accentColour, headerStyle, headerPattern, picture]);
+  return createElement(LookContext.Provider, { value }, children);
 }
 
 /** This phone's density ("Kompakt"/"Luftigt", kept on the phone) for everything below. */
@@ -298,7 +353,7 @@ export function useTheme(): Theme {
   const club = useContext(LookContext);
   // One theme for as long as nothing changes: hundreds of components read it.
   return useMemo(
-    () => themeFor(preference, system, density, club),
+    () => themeFor(preference, system, density, club.colours, club.header),
     [preference, system, density, club],
   );
 }

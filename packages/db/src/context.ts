@@ -38,6 +38,12 @@ export interface TenantContext extends ActorContext {
    * (app.visible_group_members, ADR 0022). Set only by the authorization module.
    */
   viewerPrivileged?: boolean;
+  /**
+   * Posts are written, approved or taken away (ADR 0094): those with a
+   * narrower reach than everybody are there too (app.post_desk). Set only by
+   * the posts' service, after a policy has let the caller in.
+   */
+  postDesk?: boolean;
 }
 
 export interface Settings {
@@ -48,6 +54,7 @@ export interface Settings {
   "app.actor_kind": ActorKind;
   "app.ip_hash": string;
   "app.viewer_privileged": "on" | "";
+  "app.post_desk": "on" | "";
   "app.seed_time": string;
   "app.caused_by": string;
 }
@@ -70,7 +77,7 @@ function causedBy(value: string | null | undefined): string {
 export function settingsFor(
   actor: { actorKind: ActorKind } & Omit<ActorContext, "actorKind">,
   clubId?: string | null,
-  options: { viewerPrivileged?: boolean | undefined } = {},
+  options: { viewerPrivileged?: boolean | undefined; postDesk?: boolean | undefined } = {},
 ): Settings {
   if ((actor.actorKind === "person" || actor.actorKind === "operator") && !actor.personId) {
     throw new Error(`actorKind "${actor.actorKind}" requires personId`);
@@ -84,6 +91,7 @@ export function settingsFor(
     "app.actor_kind": actor.actorKind,
     "app.ip_hash": actor.ipHash ?? "",
     "app.viewer_privileged": options.viewerPrivileged ? "on" : "",
+    "app.post_desk": options.postDesk ? "on" : "",
     "app.seed_time": actor.seedTime ? actor.seedTime.toISOString() : "",
     "app.caused_by": causedBy(actor.causedBy),
   };

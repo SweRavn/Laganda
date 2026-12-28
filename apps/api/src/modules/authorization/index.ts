@@ -39,7 +39,10 @@ export {
   type ProfileAccess,
   profileAccess,
   publishesAs,
+  publishesInGroup,
+  publishesPostAs,
   registerAccess,
+  sectionRef,
   seesClubContact,
   seesPrivateRenters,
 } from "./authorization.policy.ts";

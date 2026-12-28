@@ -303,6 +303,28 @@ export async function rootFolders(
 }
 
 /**
+ * The folder a group's files are put in (ADR 0094): the oldest at the top
+ * whose audience is the group and nobody else.
+ */
+export async function groupOwnFolder(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+): Promise<FolderRow | null> {
+  const { rows } = await tx.execute<FolderSql>(sql`
+    SELECT ${FOLDER_COLUMNS} FROM public.document_folders f
+    WHERE f.club_id = ${clubId}::uuid AND f.group_id = ${groupId}::uuid
+      AND f.parent_id IS NULL AND f.deleted_at IS NULL AND f.purpose = 'files'
+      AND EXISTS (SELECT 1 FROM public.audience_entries e
+        WHERE e.audience_id = f.audience_id AND e.kind = 'group' AND e.group_id = f.group_id)
+      AND NOT EXISTS (SELECT 1 FROM public.audience_entries e
+        WHERE e.audience_id = f.audience_id
+          AND (e.kind <> 'group' OR e.group_id IS DISTINCT FROM f.group_id))
+    ORDER BY f.id LIMIT 1`);
+  return rows[0] ? toFolder(rows[0]) : null;
+}
+
+/**
  * A folder's subfolders by name that the person reads: their own audience,
  * or (none) the folder's, whose answer the caller passes.
  */

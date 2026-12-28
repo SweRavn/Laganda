@@ -8,7 +8,7 @@
 // club → browser.
 
 import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@laganda/i18n";
-import type { ClubLook, MyClubs } from "@laganda/shared";
+import type { ClubLook, InvitationLookup, MyClubs } from "@laganda/shared";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";
@@ -25,6 +25,7 @@ import {
   getMyClubs,
   getMyWards,
   getPost,
+  getReadPost,
   getSeries,
   getSession,
   lookupGuardianInvitation,
@@ -74,6 +75,7 @@ const readers = {
   event: getEvent,
   bookingRequest: getBookingRequest,
   publicPost: getPost,
+  post: getReadPost,
 };
 
 /**
@@ -137,15 +139,32 @@ export const getMenuClub = async (): Promise<CurrentClub | null> => {
  * The look of the page's own club (ADR 0092). Null, the product's: on one's
  * own pages, in the help, for the operator, with "Alla föreningar", for a
  * person who wants the same colours everywhere, and on the public pages,
- * which have their own frame. Costs no request: the frame reads all of it.
+ * which have their own frame. Costs no request: the frame reads all of it. An
+ * invitation by link or code has the look of the club that invites. A
+ * guardian's has the product's: a club's colours would say which club a child
+ * is in to whoever got the link by mistake.
  */
 export const getPageLook = cache(async (): Promise<ClubLook | null> => {
   const path = await currentPath();
+  const invited = (await invitedBy(path))?.clubLook;
+  if (invited) return (await ownColours()) ? null : invited;
   if (!clubRule(new URL(path, "https://internal.invalid").pathname)) return null;
   const { club, here } = await getClubContext();
   if (!here || !club?.look) return null;
-  return (await quietly(getMe))?.preferences.sameColours ? null : club.look;
+  return (await ownColours()) ? null : club.look;
 });
+const ownColours = async (): Promise<boolean> =>
+  Boolean((await getSession()) && (await quietly(getMe))?.preferences.sameColours);
+
+/** The invitation by link or code that a page is about (the page looks it up too: cached). */
+async function invitedBy(path: string): Promise<InvitationLookup | null> {
+  const invitation = invitationInPath(path);
+  if (!invitation || invitation.kind === "guardian") return null;
+  const answer = await quietly(() =>
+    lookupInvitation(invitation.secret, invitation.kind, invitation.proof),
+  );
+  return answer?.state === "found" ? answer.invitation : null;
+}
 
 /** The language of the club that an invitation's page is about (the page looks it up too: cached). */
 async function invitationLocale(path: string): Promise<Locale | null> {
@@ -154,10 +173,7 @@ async function invitationLocale(path: string): Promise<Locale | null> {
   if (invitation.kind === "guardian") {
     return localeOf((await quietly(() => lookupGuardianInvitation(invitation.secret)))?.clubLocale);
   }
-  const answer = await quietly(() =>
-    lookupInvitation(invitation.secret, invitation.kind, invitation.proof),
-  );
-  return answer?.state === "found" ? localeOf(answer.invitation.clubLocale) : null;
+  return localeOf((await invitedBy(path))?.clubLocale);
 }
 
 export const resolveLocale = cache(async (): Promise<Locale> => {

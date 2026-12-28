@@ -5,14 +5,18 @@
 // "Spara färgerna".
 import { enumKey } from "@laganda/i18n";
 import {
+  type ClubLook,
+  HEADER_PATTERNS,
+  HEADER_STYLES,
+  headerOf,
+  type HeaderPattern,
   isProductLook,
   LOOK_VARIANTS,
   type LookAdjustment,
   type LookBase,
   lookPrimary,
   lookTheme,
-  PICTURE_CONTENT_TYPES,
-  PICTURE_MAX_BYTES,
+  PATTERN_DRAWINGS,
 } from "@laganda/shared";
 import { BrandMark } from "@laganda/ui";
 import { foldClass, quietButtonClass } from "@laganda/ui/links";
@@ -28,7 +32,8 @@ import { FormError } from "../../../../../components/form-error.tsx";
 import { LookColours } from "../../../../../components/look-colours.tsx";
 import { LookPreview } from "../../../../../components/look-preview.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { RefreshWhile } from "../../../../../components/refresh-while.tsx";
+import { PictureUpload } from "../../../../../components/picture-upload.tsx";
+import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import { typedColour } from "../../../../../server/club-look-actions.ts";
 import { getClub, getClubLook, getMyClubs, requireSession } from "../../../../../server/data.ts";
 
@@ -52,6 +57,24 @@ const Swatch = ({ colour }: { colour: string }) => (
   </svg>
 );
 
+/** A pattern in the text's colour, as a drawing in the page. */
+function PatternSwatch({ pattern }: { pattern: HeaderPattern }) {
+  const { width, height, shape } = PATTERN_DRAWINGS[pattern];
+  return (
+    <svg aria-hidden="true" className="h-6 w-12 shrink-0">
+      <pattern id={`p-${pattern}`} width={width} height={height} patternUnits="userSpaceOnUse">
+        <path
+          d={shape.d}
+          {...(shape.line
+            ? { fill: "none", stroke: "currentColor", strokeWidth: shape.line }
+            : { fill: "currentColor" })}
+        />
+      </pattern>
+      <rect width="100%" height="100%" fill={`url(#p-${pattern})`} />
+    </svg>
+  );
+}
+
 export default async function ClubLookPage({ params, searchParams }: Props) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
   const [t, tAll, mine] = await Promise.all([
@@ -70,8 +93,8 @@ export default async function ClubLookPage({ params, searchParams }: Props) {
   const primary = colourOf(query.primary);
   const accent = colourOf(query.accent);
   /** What the preview shows: the colours being tried, else what the club has. */
-  const tried: LookBase = primary
-    ? { variant: look.variant, primaryColour: primary, accentColour: accent }
+  const tried: ClubLook = primary
+    ? { ...look, primaryColour: primary, accentColour: accent }
     : look;
   const fields = (l: LookBase) => ({
     primary: lookPrimary(l),
@@ -87,7 +110,11 @@ export default async function ClubLookPage({ params, searchParams }: Props) {
   };
   const clubField = <input type="hidden" name="clubId" value={clubId} />;
   const page = `/clubs/${clubId}/look`;
-  const own = look.primaryColour !== null || look.logo !== null || chosenVariant !== null;
+  const own =
+    look.primaryColour !== null ||
+    look.logo !== null ||
+    chosenVariant !== null ||
+    headerOf(look) !== null;
   const variantName = (v: (typeof LOOK_VARIANTS)[number]) => tAll(enumKey("clubLook.variants", v));
   const choices = [
     { value: "", variant: activityVariant, chosen: chosenVariant === null },
@@ -201,6 +228,94 @@ export default async function ClubLookPage({ params, searchParams }: Props) {
             </ActionForm>
           </section>
 
+          <section aria-labelledby="header" className={sectionClass}>
+            <h2 id="header" className="text-lg font-semibold">
+              {t("header.title")}
+            </h2>
+            <p className="text-sm">{t("header.text")}</p>
+            <h3 id="header-style" className="font-medium">
+              {t("header.style")}
+            </h3>
+            <ActionForm
+              action="club-look-header"
+              back={page}
+              className="flex flex-wrap gap-2"
+              testId="look-header-styles"
+            >
+              {clubField}
+              {HEADER_STYLES.map((style) => (
+                <TapChoice
+                  key={style}
+                  name="headerStyle"
+                  value={style}
+                  chosen={(look.headerStyle ?? "clear") === style}
+                  testId={`header-${style}`}
+                >
+                  {t(`header.styles.${style}`)}
+                </TapChoice>
+              ))}
+            </ActionForm>
+            <h3 id="header-behind" className="font-medium">
+              {t("header.behind")}
+            </h3>
+            <ActionForm
+              action="club-look-header"
+              back={page}
+              className="flex flex-wrap gap-2"
+              testId="look-header-patterns"
+            >
+              {clubField}
+              <TapChoice
+                name="headerPattern"
+                value=""
+                chosen={!look.headerPattern && !look.headerPicture}
+                testId="pattern-none"
+              >
+                {t("header.none")}
+              </TapChoice>
+              {HEADER_PATTERNS.map((pattern) => (
+                <TapChoice
+                  key={pattern}
+                  name="headerPattern"
+                  value={pattern}
+                  chosen={look.headerPattern === pattern}
+                  testId={`pattern-${pattern}`}
+                >
+                  <span className="flex items-center gap-2">
+                    <PatternSwatch pattern={pattern} />
+                    {t(`header.patterns.${pattern}`)}
+                  </span>
+                </TapChoice>
+              ))}
+            </ActionForm>
+            <h3 className="font-medium">{t("header.picture")}</h3>
+            <p className="text-sm">{t("header.pictureText")}</p>
+            <p className="text-sm">{t("header.people")}</p>
+            {look.headerPicture ? (
+              <img
+                src={look.headerPicture.small}
+                alt={t("header.alt")}
+                className="aspect-[4/1] w-full rounded-md object-cover"
+                data-testid="look-header-picture"
+              />
+            ) : null}
+            <PictureUpload
+              action={`${page}/header`}
+              csrf={session.record.csrf}
+              status={settings.headerUpload}
+              testId="header"
+              confirm={t("header.nobody")}
+            />
+            {look.headerPicture ? (
+              <ActionForm action="club-look-remove-header" back={page}>
+                {clubField}
+                <button type="submit" className={quietButtonClass} data-testid="header-remove">
+                  {t("header.remove")}
+                </button>
+              </ActionForm>
+            ) : null}
+          </section>
+
           <section aria-labelledby="logo" className={sectionClass}>
             <h2 id="logo" className="text-lg font-semibold">
               {t("logo.title")}
@@ -214,37 +329,12 @@ export default async function ClubLookPage({ params, searchParams }: Props) {
                 data-testid="look-logo"
               />
             ) : null}
-            {settings.logoUpload === "uploading" || settings.logoUpload === "processing" ? (
-              <p role="status" className="text-sm">
-                {t("logo.processing")}
-                {settings.logoUpload === "processing" ? <RefreshWhile /> : null}
-              </p>
-            ) : null}
-            {settings.logoUpload === "failed" ? (
-              <p className="text-sm text-danger">{t("logo.failed")}</p>
-            ) : null}
-            <form
-              method="post"
+            <PictureUpload
               action={`${page}/logo`}
-              encType="multipart/form-data"
-              className="flex flex-wrap items-end gap-3"
-            >
-              <input type="hidden" name="csrf" value={session.record.csrf} />
-              <label className="block text-sm">
-                {t("logo.choose", { mb: PICTURE_MAX_BYTES / (1024 * 1024) })}
-                <input
-                  type="file"
-                  name="file"
-                  required
-                  accept={PICTURE_CONTENT_TYPES.join(",")}
-                  className="mt-1 block max-w-full text-sm"
-                  data-testid="logo-file"
-                />
-              </label>
-              <button type="submit" className={secondaryButtonClass} data-testid="logo-upload">
-                {t("logo.upload")}
-              </button>
-            </form>
+              csrf={session.record.csrf}
+              status={settings.logoUpload}
+              testId="logo"
+            />
             {look.logo ? (
               <ActionForm action="club-look-remove-logo" back={page}>
                 {clubField}

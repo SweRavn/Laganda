@@ -21,6 +21,7 @@ import { cache, type ReactNode } from "react";
 import {
   getEntitlements,
   getGroup,
+  getGroupBlogGlance,
   getGroupCalendarIfAllowed,
   getGroupPosts,
 } from "../server/data.ts";
@@ -59,6 +60,7 @@ const TAB_OF: Record<string, string> = {
   reached: "members",
   collection: "members",
   announcements: "announcements",
+  blog: "blog",
   documents: "documents",
   match: "match",
   rules: "match",
@@ -86,7 +88,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   const now = new Date();
   const mayHavePage = PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) && !group.archived;
-  const [t, calendar, entitlements] = await Promise.all([
+  const [t, calendar, entitlements, blog] = await Promise.all([
     getTranslations(),
     // What the viewer may do with the activities is said with the calendar: a minute of it.
     noActivities
@@ -97,6 +99,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
           new Date(now.getTime() + 60_000).toISOString(),
         ),
     mayHavePage ? getEntitlements(group.clubId) : null,
+    group.kind === "collection" ? null : getGroupBlogGlance(group.id),
   ]);
   const onSite = entitlements?.features.public_pages === true;
   const posts = onSite ? await getGroupPosts(group.id, "limit=1") : null;
@@ -216,6 +219,13 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
       key: "announcements",
       label: t("announcements.title"),
       rows: [row("announcements", t("announcements.title"))],
+    },
+    {
+      key: "blog",
+      label: t(blog?.isNew ? "posts.tabNew" : "posts.title"),
+      rows: when(blog && (blog.hasPosts || (blog.canWrite && !group.archived)), () =>
+        row("blog", t("posts.title")),
+      ),
     },
     {
       key: "documents",

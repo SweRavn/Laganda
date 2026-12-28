@@ -31,7 +31,7 @@ import {
 import { Markdown } from "../../../components/markdown.tsx";
 import { pictureText, postStatus, readableText } from "../../../components/post-logic.ts";
 import { PictureAnswers, type PictureAnswersValue } from "../../../components/post-picture.tsx";
-import { editHref, LocalPostRow } from "../../../components/post-status.tsx";
+import { editHref, LocalPostRow, useReadBy } from "../../../components/post-status.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { holds } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
@@ -63,6 +63,7 @@ function PostView({ postId }: { postId: string }) {
   const post = query.data;
   const local = useLocalPosts(post?.group?.id).posts.find((p) => p.id === postId);
   const withdraw = useWithdrawPost(postId);
+  const readByOf = useReadBy();
   useProtectScreen(
     [...(post?.mentions ?? []), ...(post?.pictures.flatMap((p) => p.people) ?? [])].some(
       (p) => p.protected,
@@ -81,15 +82,21 @@ function PostView({ postId }: { postId: string }) {
   const text = post.pending ?? post;
   const state = postState(post);
   const { group, kind } = post;
+  // Inside the club (P3.29): who reads it is chosen and changed on the web.
+  const readBy = readByOf(post);
   const takeAway = () =>
-    Alert.alert(t("publicPosts.withdraw.title"), t("publicPosts.withdraw.text"), [
-      { text: t("matches.cancel"), style: "cancel" },
-      {
-        text: t("publicPosts.withdraw.button"),
-        style: "destructive",
-        onPress: () => withdraw.mutate(),
-      },
-    ]);
+    Alert.alert(
+      t("publicPosts.withdraw.title"),
+      t(readBy ? "publicPosts.withdraw.textInside" : "publicPosts.withdraw.text"),
+      [
+        { text: t("matches.cancel"), style: "cancel" },
+        {
+          text: t("publicPosts.withdraw.button"),
+          style: "destructive",
+          onPress: () => withdraw.mutate(),
+        },
+      ],
+    );
   return (
     <Screen
       testID="post-screen"
@@ -103,6 +110,7 @@ function PostView({ postId }: { postId: string }) {
           {[
             ...(group ? [group.name] : []),
             ...(post.author ? [t("publicPosts.by", { name: personLabel(post.author) })] : []),
+            ...(readBy ? [readBy] : []),
           ].join(" · ")}
         </Muted>
       </View>
@@ -111,7 +119,9 @@ function PostView({ postId }: { postId: string }) {
       {post.waitingReason && post.waitingReason !== "match_not_over" ? (
         <Muted testID="post-reason">{t(`publicPosts.reasons.${post.waitingReason}`)}</Muted>
       ) : null}
-      {post.pending ? <Muted>{t("publicPosts.pending")}</Muted> : null}
+      {post.pending ? (
+        <Muted>{t(readBy ? "publicPosts.pendingInside" : "publicPosts.pending")}</Muted>
+      ) : null}
       <Markdown source={readableText(t, text.body, post.mentions).text} testID="post-body" />
       {post.pictures.length > 0 ? (
         <Section title={t("publicPosts.pictures.title")} testID="post-pictures">
@@ -145,7 +155,7 @@ function PostView({ postId }: { postId: string }) {
       ) : null}
       {post.path ? (
         <LinkButton
-          label={t("publicPosts.seeOnSite")}
+          label={t(readBy ? "publicPosts.seeInside" : "publicPosts.seeOnSite")}
           onPress={() => void Linking.openURL(webUrl(post.path!))}
           testID="post-on-site"
         />

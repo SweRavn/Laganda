@@ -22,6 +22,15 @@ export const PUBLIC_POST_STATUSES = [
 ] as const;
 export type PublicPostStatus = (typeof PUBLIC_POST_STATUSES)[number];
 
+/** Who reads a post (ADR 0094), from the narrowest to everyone on the internet. */
+export const POST_REACHES = ["group", "section", "club", "public"] as const;
+export type PostReach = (typeof POST_REACHES)[number];
+/** Whether more people read it with `next` than with `now`. */
+export const widensReach = (now: PostReach, next: PostReach): boolean =>
+  POST_REACHES.indexOf(next) > POST_REACHES.indexOf(now);
+/** A link to a picture in a post inside the club works this long. */
+export const POST_PICTURE_LINK_SECONDS = 15 * 60;
+
 export const PUBLIC_POST_TITLE_MAX = 120;
 export const PUBLIC_POST_BODY_MAX = 10_000;
 export const PUBLIC_PICTURE_ALT_MAX = 250;
@@ -43,23 +52,33 @@ export const PUBLIC_WAITING_REASONS = [
 export type PublicWaitingReason = (typeof PUBLIC_WAITING_REASONS)[number];
 
 /** What whoever sent a post in may publish without anyone else. */
-export type PublicSubmittedAs = "writer" | "group" | "club";
+export type PublicSubmittedAs = "writer" | "group" | "section" | "club";
 
 interface ApprovalFacts {
   submittedAs: PublicSubmittedAs;
   /** The author is below the adult age, or it is not known. */
   minorAuthor: boolean;
   clubApproves: boolean;
+  /** Who will read it; left out: everyone. */
+  reach?: PostReach;
+  /** The club wants posts for the section or the club read by their leaders first (ADR 0094). */
+  approveInside?: boolean;
 }
 
 /** Decision 10: why somebody else must read it first, or null. */
 export function approvalNeeded(
   facts: ApprovalFacts,
 ): "minor_author" | "club_approves" | "needs_approval" | null {
+  // For the group itself a post appears at once, also a child's (ADR 0094).
+  if (facts.reach === "group") return null;
   if (facts.minorAuthor) return "minor_author";
+  if (facts.reach === "section" || facts.reach === "club") {
+    const answers = facts.submittedAs === "section" || facts.submittedAs === "club";
+    return facts.approveInside && !answers ? "needs_approval" : null;
+  }
   if (facts.submittedAs === "club") return null;
   if (facts.clubApproves) return "club_approves";
-  return facts.submittedAs === "group" ? null : "needs_approval";
+  return facts.submittedAs === "writer" ? "needs_approval" : null;
 }
 
 export interface PostFacts extends ApprovalFacts {
@@ -109,6 +128,8 @@ export interface PictureFacts {
   reviewed: boolean;
   /** Its writer may not publish alone (approvalNeeded), or its alt text needs a look. */
   needsApproval: boolean;
+  /** Who will read it; left out: everyone. */
+  reach?: PostReach;
 }
 
 export type PictureVerdict = { result: "show" } | { result: "hold"; reason: PublicHeldReason };
@@ -116,6 +137,8 @@ export type PictureVerdict = { result: "show" } | { result: "hold"; reason: Publ
 export function pictureVerdict(facts: PictureFacts): PictureVerdict {
   const hold = (reason: PublicHeldReason): PictureVerdict => ({ result: "hold", reason });
   if (!facts.ready) return hold("not_ready");
+  // The group's own: anybody may be in it (ADR 0094, decision 16).
+  if (facts.reach === "group") return { result: "show" };
   if (facts.picked.some((p) => p.protected)) return hold("protected");
   if (
     facts.picked.some((p) => !p.mayBeShown) ||

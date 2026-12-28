@@ -101,6 +101,7 @@ import {
   ClubPaymentSchema,
   ClubPlansSchema,
   ClubPluginListSchema,
+  ClubPostListSchema,
   ClubPrivacySchema,
   ClubProfileViewsSchema,
   ClubSearchResultSchema,
@@ -161,11 +162,14 @@ import {
   GroupDetailSchema,
   GroupDutySettingsSchema,
   GroupFeesSchema,
+  GroupFilesSchema,
   type GroupList,
   GroupListSchema,
   GroupMatchFormatsSchema,
   GroupMemberListSchema,
   GroupPartsSchema,
+  GroupPostListSchema,
+  GroupPostsNewSchema,
   GroupProfileSchema,
   GroupPublicPageSchema,
   GroupSeasonListSchema,
@@ -295,6 +299,7 @@ import {
   PublicSiteSettingsSchema,
   PushDeviceListSchema,
   ReachedMemberListSchema,
+  ReadPostSchema,
   RegisterFacetsSchema,
   RegisterPageSchema,
   RegistrationListSchema,
@@ -691,6 +696,31 @@ export const getClubPosts = cache((clubId: string, query: string) =>
 export const getPost = cache((postId: string) =>
   required(`/api/v1/public-posts/${requireId(postId)}`, PostSchema),
 );
+/** The blog inside the club (P3.29, ADR 0094): what the viewer may read. */
+const pageQuery = (cursor: string | null) =>
+  `limit=20${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`;
+export const getGroupBlog = cache((groupId: string, cursor: string | null) =>
+  required(`/api/v1/groups/${requireId(groupId)}/posts?${pageQuery(cursor)}`, GroupPostListSchema),
+);
+export const getClubBlog = cache((clubId: string, cursor: string | null) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/posts?${pageQuery(cursor)}`, ClubPostListSchema),
+);
+export const getGroupBlogGlance = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/posts/new`, GroupPostsNewSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+export const getReadPost = cache((postId: string) =>
+  required(`/api/v1/posts/${requireId(postId)}`, ReadPostSchema),
+);
+/** The viewer looked at a group's blog: nothing is new there now. */
+export async function markPostsSeen(groupId: string): Promise<void> {
+  const session = await requireSession();
+  if (session.record.viewingAs) return;
+  await apiFetch(`/api/v1/groups/${requireId(groupId)}/posts/seen`, session.record, {
+    method: "POST",
+  }).catch(() => null);
+}
 /** "Här syns du": where I and my children are on clubs' pages. */
 export const getMyAppearances = cache((cursor: string | null) =>
   required(
@@ -1414,6 +1444,14 @@ export const getGroupFolders = cache((clubId: string, groupId: string) =>
     { nullOn: [402, 403, 404] },
   ),
 );
+/** What a group's files tab shows (ADR 0094). */
+export const getGroupFiles = cache((groupId: string, cursor: string | null) => {
+  const query = new URLSearchParams({ limit: "100" });
+  if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+  return apiGet(`/api/v1/groups/${requireId(groupId)}/files?${query}`, GroupFilesSchema, {
+    nullOn: [402, 403, 404],
+  });
+});
 export const getFolder = cache((clubId: string, folderId: string, cursor: string | null) => {
   const query = new URLSearchParams({ limit: "100" });
   if (cursor && isUuid(cursor)) query.set("cursor", cursor);

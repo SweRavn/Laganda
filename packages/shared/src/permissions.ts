@@ -282,6 +282,8 @@ export const PERMISSIONS = [
   "group.public_posts.publish",
   "group.public_posts.write",
   "public_post.read",
+  // The same post as its readers see it (P3.29).
+  "post.read",
   "public_post.write",
   "public_post.approve",
   "public_post.withdraw",

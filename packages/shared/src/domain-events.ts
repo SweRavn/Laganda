@@ -508,6 +508,11 @@ export const DOMAIN_EVENTS = {
   "public_post.published": z.object({ clubId: id, postId: id }),
   /** People are shown in it who were not: they, or their guardians, are told once. */
   "public_post.shown": z.object({ clubId: id, postId: id }),
+  /**
+   * A post inside the club (P3.29) is out for the first time: those in its
+   * group who asked are told, and its leaders when a child wrote it.
+   */
+  "public_post.inside": z.object({ clubId: id, postId: id }),
   /** Sent back with a message. */
   "public_post.returned": z.object({ clubId: id, postId: id }),
   /** A picture is not shown: its writer is told, never why in more than general words. */

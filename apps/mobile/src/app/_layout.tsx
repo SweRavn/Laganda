@@ -99,11 +99,11 @@ function AppStack() {
   return (
     <NavigationThemeProvider value={navigationTheme}>
       {/* The test server's band has its own (S.4). */}
-      {ON_TEST_SERVER ? null : <StatusBar style={theme.dark ? "light" : "dark"} />}
+      {ON_TEST_SERVER ? null : <StatusBar style={theme.header.whiteText ? "light" : "dark"} />}
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: theme.colors.surface },
-          headerTintColor: theme.colors.fg,
+          headerStyle: { backgroundColor: theme.header.bg },
+          headerTintColor: theme.header.fg,
           contentStyle: { backgroundColor: theme.colors.bg },
           headerBackButtonDisplayMode: "minimal",
         }}

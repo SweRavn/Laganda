@@ -3,7 +3,7 @@
 // actor's relationships and the resource scope its loader read. Every policy
 // has allow and deny tests (authorization.policy.test.ts).
 
-import type { GroupKind, Permission } from "@laganda/shared";
+import type { GroupKind, Permission, PostReach } from "@laganda/shared";
 
 import type { PersonGroupRow, PersonInClubRow } from "./authorization.repository.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";
@@ -241,6 +241,14 @@ export interface PublicPostResource {
   /** The team it is about, with its ancestors; null: the club's news. */
   group: GroupRef | null;
   authorPersonId: string | null;
+  /** Who reads it (P3.29, ADR 0094). */
+  reach: PostReach;
+  /** The section it is, or could be, for. */
+  section: GroupRef | null;
+  /** The caller is one of those it is for now (app.may_read_post); false with the reach public. */
+  readable: boolean;
+  /** Somebody has reported it, and nobody has looked yet. */
+  reported: boolean;
 }
 
 /**

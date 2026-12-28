@@ -137,6 +137,8 @@ export const clubs = pgTable(
     matchScore: boolean().notNull().default(true),
     /** Public club pages (P3.11, ADR 0077): whose squads teams may show to everyone. */
     publicSquads: text().$type<PublicSquads>().notNull().default("none"),
+    /** Posts for the section or the club are read by one of its leaders first (ADR 0094). */
+    approveInsidePosts: boolean().notNull().default(false),
     /** Whether posts are approved by the team or by the club. */
     publicPostApproval: text().$type<PublicPostApproval>().notNull().default("team"),
     /** Months that children are named and pictured in posts. */

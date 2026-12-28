@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs";
 
-import { LOOK_BACKGROUNDS, LOOK_VARIANTS, markColours, PRODUCT_LOOK } from "@laganda/shared";
+import {
+  HEADER_PATTERNS,
+  LOOK_BACKGROUNDS,
+  LOOK_VARIANTS,
+  type LookBase,
+  type LookHeader,
+  markColours,
+  PRODUCT_LOOK,
+} from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {
   colourPair,
+  headerClass,
+  isPlainLook,
   lookClass,
   lookHref,
   lookStylesheet,
@@ -47,7 +57,7 @@ describe("the mark as a picture", () => {
 
 describe("the style sheet of a club's colours", () => {
   it("is computed from its address, for both themes and the preview", () => {
-    const colours = { primary: "#0b4f9c", accent: "#ffd200" };
+    const colours = { primary: "#0b4f9c", accent: "#ffd200", header: null };
     expect(lookHref(colours)).toBe("/club-look/0b4f9c-ffd200.css");
     const css = lookStylesheet("0b4f9c-ffd200.css")!;
     const name = lookClass(colours);
@@ -77,7 +87,7 @@ describe("the style sheet of a club's colours", () => {
   it("takes a variant's colour when the club has none, and no second colour with it", () => {
     expect(
       colourPair({ variant: "scouting", primaryColour: null, accentColour: "#ffd200" }),
-    ).toEqual({ primary: "#3f7d54", accent: null });
+    ).toEqual({ primary: "#3f7d54", accent: null, header: null });
   });
 
   it("is computed against the backgrounds that tokens.css has", () => {
@@ -99,6 +109,74 @@ describe("the style sheet of a club's colours", () => {
       // Whom one acts for looks the same whatever the club's colours are.
       expect(value("viewing-as")).toBe(PRODUCT_LOOK[theme].accent);
     }
+  });
+});
+
+describe("the club's header", () => {
+  const plain = { variant: "general", primaryColour: null, accentColour: null } as const;
+  const waves = { ...plain, headerStyle: "bold", headerPattern: "waves" } as const;
+
+  it("is named by its class and by the style sheet's address, which has its rules", () => {
+    expect(headerClass(waves)).toBe("hd-bold-waves");
+    const href = lookHref(colourPair({ ...waves, primaryColour: "#0b4f9c" }));
+    expect(href).toBe("/club-look/0b4f9c-bold-waves.css");
+    const css = lookStylesheet(href.slice("/club-look/".length))!;
+    expect(css).toContain(":root.cl-0b4f9c-bold-waves,");
+    expect(css).toContain("--hd-bg:#0b4f9c");
+    expect(css).toContain("mask:url(/club-look/pattern-waves.svg)");
+    // A picture is an element of the page: the sheet names none.
+    const picture = lookStylesheet("0b4f9c-ffd200-classic-picture.css")!;
+    expect(picture).toContain("--hd-share:0.");
+    expect(picture).not.toContain("url(");
+    expect(picture).toContain("border-bottom-style:double");
+  });
+
+  it("costs a club without one nothing", () => {
+    const looks: (LookBase & LookHeader)[] = [
+      plain,
+      { ...plain, headerStyle: "clear", headerPattern: null },
+    ];
+    for (const look of looks) {
+      expect(headerClass(look)).toBe("");
+      expect(isPlainLook(look)).toBe(true);
+      expect(lookHref(colourPair({ ...look, primaryColour: "#0b4f9c" }))).toBe(
+        "/club-look/0b4f9c.css",
+      );
+    }
+    expect(lookStylesheet("0b4f9c.css")).not.toMatch(/hd-|url\(/);
+    // The product's colours with a header of the club's own need the sheet.
+    expect(isPlainLook(waves)).toBe(false);
+  });
+
+  it("answers nothing for a style or a pattern that there is not", () => {
+    for (const bad of [
+      "0b4f9c-loud.css",
+      "0b4f9c-bold-x.css",
+      "0b4f9c-waves.css",
+      "0b4f9c-bold-waves-dots.css",
+      "0b4f9c-.css",
+    ])
+      expect(lookStylesheet(bad), bad).toBeNull();
+    for (const pattern of HEADER_PATTERNS)
+      expect(markFile(`pattern-${pattern}.svg`)).toMatch(/^<svg xmlns.*<\/svg>$/);
+    expect(markFile("pattern-x.svg")).toBeNull();
+  });
+
+  it("is chosen with one tap: the style, or what is behind it", () => {
+    expect(call("club-look-header", [["headerStyle", "bold"]])).toMatchObject({
+      method: "PUT",
+      body: { headerStyle: "bold" },
+    });
+    expect(call("club-look-header", [["headerPattern", "waves"]])).toMatchObject({
+      body: { headerPattern: "waves" },
+    });
+    expect(call("club-look-header", [["headerPattern", ""]])).toMatchObject({
+      body: { headerPattern: null },
+    });
+    expect(call("club-look-remove-header")).toEqual({
+      path: `/api/v1/clubs/${clubId}/look/header`,
+      method: "DELETE",
+    });
   });
 });
 

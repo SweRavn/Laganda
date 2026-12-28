@@ -8,6 +8,7 @@ import type { BudgetPaperContent, BudgetPaperLabel } from "@laganda/shared";
 
 import { formatDay } from "./fees-pdf.ts";
 import { render } from "./mail.ts";
+import { drawPdfLook, type PdfLook } from "./pdf-look.ts";
 import { PdfDocument, pdfText as plain } from "./pdf-text.ts";
 
 const label = (locale: Locale, key: string, values: Record<string, string> = {}) =>
@@ -31,6 +32,7 @@ export function renderBudgetPaper(
   paper: BudgetPaperContent,
   /** The day it is made, in the club's time zone. */
   madeOn: string,
+  look?: PdfLook | null,
 ): Promise<Buffer> {
   const what = label(locale, `kind.${NAMES[paper.kind]}`);
   const pdf = new PdfDocument({
@@ -39,6 +41,7 @@ export function renderBudgetPaper(
     bufferPages: true,
     info: { Title: paper.title ? `${what}: ${paper.title}` : what, Author: clubName },
   });
+  drawPdfLook(pdf, look);
   const chunks: Buffer[] = [];
   pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
   const done = new Promise<Buffer>((resolve, reject) => {
