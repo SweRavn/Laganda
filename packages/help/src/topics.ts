@@ -76,6 +76,7 @@ export const HELP_TOPICS = {
   "data-protection.officer": { page: "data-protection-officer", section: null },
   "dietary.kitchen": { page: "food-and-allergies", section: "kitchen" },
   "dietary.mine": { page: "food-and-allergies", section: "mine" },
+  "documents.group": { page: "group-files", section: null },
   "documents.manage": { page: "club-documents", section: "upload" },
   "documents.read": { page: "club-documents", section: "find" },
   "documents.storage": { page: "club-documents", section: "storage" },
@@ -149,6 +150,7 @@ export const HELP_TOPICS = {
   "payouts.batch": { page: "pay-out-claims", section: "file" },
   "payouts.club": { page: "pay-out-claims", section: null },
   "payouts.new": { page: "pay-out-claims", section: "new" },
+  "posts.write": { page: "team-blog", section: null },
   "privacy.club": { page: "club-privacy", section: null },
   "privacy.delete": { page: "leave-or-delete", section: "delete" },
   "privacy.group-consents": { page: "privacy-choices", section: "group" },
@@ -190,29 +192,4 @@ export const HELP_TOPICS = {
   "watches.club": { page: "watch-news", section: null },
 } as const satisfies Record<string, { page: string; section: string | null }>;
 
-/** The sets the remaining texts are written in (P3.14 part E). */
-export const HELP_TEXT_SETS = {
-  E1: "members, guardians and young members",
-  E2: "leaders",
-  E3: "registrars and club managers",
-  E4: "treasurers",
-  E5: "secretaries, the board and safeguarding",
-  E6: "getting started",
-} as const;
-
-/**
- * Topics whose text is not written yet, with the set it belongs to. Their
- * pages show no "?" until the topic moves to HELP_TOPICS; the pages
- * themselves then need no change. Nothing may be added here for a new page.
- */
-export const HELP_TOPICS_WAITING = {
-  "documents.group": "E2",
-} as const satisfies Record<string, keyof typeof HELP_TEXT_SETS>;
-
-/** A topic with a text. */
 export type HelpTopic = keyof typeof HELP_TOPICS;
-/** What a page may declare. */
-export type HelpTopicId = HelpTopic | keyof typeof HELP_TOPICS_WAITING;
-
-export const hasHelp = (topic: HelpTopicId): topic is HelpTopic =>
-  Object.hasOwn(HELP_TOPICS, topic);

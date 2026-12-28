@@ -317,6 +317,9 @@ export function noticeLink(input: NoticeInput): string {
     // publish; "Här syns du".
     case "public_post":
       return id ? `/public-posts/${id}` : "/";
+    // Posts inside the club (P3.29), as those who read them see them.
+    case "post":
+      return id ? `/posts/${id}` : "/";
     case "public_appearance":
       return "/me/privacy";
     // Shared training content (P3.13): the club's item, which says why it was hidden.

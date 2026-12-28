@@ -9,6 +9,7 @@ import { type Locale } from "@laganda/i18n";
 import { formatMoney } from "./billing-pdf.ts";
 import { formatDay } from "./fees-pdf.ts";
 import { render } from "./mail.ts";
+import { drawPdfLook, type PdfLook } from "./pdf-look.ts";
 import { PdfDocument } from "./pdf-text.ts";
 
 export interface ReceiptDocument {
@@ -33,13 +34,18 @@ const label = (locale: Locale, key: string, values: Record<string, string> = {})
   render(locale, key, values, "payments.pdf.");
 
 /** Renders the PDF; resolves with its bytes. */
-export function renderReceiptPdf(doc: ReceiptDocument, locale: Locale): Promise<Buffer> {
+export function renderReceiptPdf(
+  doc: ReceiptDocument,
+  locale: Locale,
+  look?: PdfLook | null,
+): Promise<Buffer> {
   const title = label(locale, doc.kind === "payment" ? "receipt" : "refund");
   const pdf = new PdfDocument({
     size: "A4",
     margin: 50,
     info: { Title: `${title} ${doc.number}`, Author: doc.club.name },
   });
+  drawPdfLook(pdf, look);
   const chunks: Buffer[] = [];
   pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
   const done = new Promise<Buffer>((resolve, reject) => {

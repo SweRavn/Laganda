@@ -118,3 +118,41 @@ it("copies what the clubs had chosen for their public pages, and not the old def
   expect((await site(club(2)))?.primary_colour).toBe("#1d4e89");
   expect((await site(club(3)))?.primary_colour).toBe("#7f5bb5");
 });
+
+it("copies the public pages' styles (0171), and writes the old column after that", async () => {
+  await t.query("admin", "DELETE FROM club_looks; DELETE FROM club_public_sites;");
+  await t.query(
+    "admin",
+    `INSERT INTO club_public_sites (club_id, theme) VALUES
+      ('${club(1)}', 'bold'), ('${club(2)}', 'clear'), ('${club(3)}', 'classic');
+     INSERT INTO club_looks (club_id, primary_colour) VALUES ('${club(1)}', '#112233');
+     ALTER TABLE club_public_sites DISABLE TRIGGER USER;
+     UPDATE club_public_sites SET theme = 'bold' WHERE club_id = '${club(1)}';
+     ALTER TABLE club_public_sites ENABLE TRIGGER USER;`,
+  );
+  const migration = readFileSync(
+    new URL("../migrations/0171_club_look_header.sql", import.meta.url),
+    "utf8",
+  );
+  const step = /^DO \$\$[\s\S]*?^\$\$;$/m.exec(migration)![0];
+  await t.query(
+    "owner",
+    `BEGIN; SELECT set_config('app.actor_kind', 'migration', true); ${step} COMMIT;`,
+  );
+  const { rows } = await t.query(
+    "admin",
+    "SELECT club_id AS id, header_style AS style, primary_colour AS p FROM club_looks ORDER BY club_id",
+  );
+  expect(rows).toEqual([
+    { id: club(1), style: "bold", p: "#112233" },
+    { id: club(3), style: "classic", p: null },
+  ]);
+  const theme = async (n: number) =>
+    (await t.query("admin", "SELECT theme FROM club_public_sites WHERE club_id = $1", [club(n)]))
+      .rows[0];
+  await t.query("admin", "UPDATE club_looks SET header_style = 'clear' WHERE club_id = $1", [
+    club(1),
+  ]);
+  expect(await theme(1)).toEqual({ theme: "clear" });
+  expect(await theme(3)).toEqual({ theme: "classic" });
+});

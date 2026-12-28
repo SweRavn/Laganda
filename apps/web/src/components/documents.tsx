@@ -283,6 +283,7 @@ export async function UploadForm({
   target,
   targetId,
   newFile,
+  several = false,
   children,
 }: {
   clubId: string;
@@ -290,6 +291,8 @@ export async function UploadForm({
   targetId: string;
   /** A new file (a name and push may be given), not a new version. */
   newFile: boolean;
+  /** Several files at once, chosen or dropped on the field; they keep their names. */
+  several?: boolean;
   /** More of the target's own fields. */
   children?: ReactNode;
 }) {
@@ -299,7 +302,7 @@ export async function UploadForm({
     currentPath(),
   ]);
   const back = new URL(path, "https://internal.invalid");
-  for (const key of ["error", "uploaded", "saved", "deleted"]) back.searchParams.delete(key);
+  for (const key of ["error", "uploaded", "of", "saved", "deleted"]) back.searchParams.delete(key);
   return (
     <form
       method="post"
@@ -314,15 +317,32 @@ export async function UploadForm({
       <input type="hidden" name="targetId" value={targetId} />
       {children}
       <label className="block text-sm">
-        {newFile ? t("documents.upload.file") : t("documents.upload.version")}
-        <input type="file" name="file" required accept={ACCEPT} className="mt-1 block text-sm" />
+        {several
+          ? t("documents.upload.files")
+          : newFile
+            ? t("documents.upload.file")
+            : t("documents.upload.version")}
+        <input
+          type="file"
+          name="file"
+          required
+          multiple={several}
+          accept={ACCEPT}
+          className={
+            several
+              ? "mt-1 block w-full cursor-pointer rounded-md border border-dashed border-border px-3 py-8 text-sm"
+              : "mt-1 block text-sm"
+          }
+        />
       </label>
       {newFile ? (
         <>
-          <label className="block text-sm">
-            {t("documents.upload.name")}
-            <input name="name" maxLength={200} className={inputClass} />
-          </label>
+          {several ? null : (
+            <label className="block text-sm">
+              {t("documents.upload.name")}
+              <input name="name" maxLength={200} className={inputClass} />
+            </label>
+          )}
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="notify" value="true" />
             {t("documents.upload.notify")}

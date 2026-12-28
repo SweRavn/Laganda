@@ -678,12 +678,24 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     The price is the sheet, about 13 KB, in every page instead of once. Next.js
     also repeats it in the page's data and would link to it again after each
     form; `scripts/move-sheets.ts` takes that out after the build, and
-    `<StyledBy>` in a part's layout writes the sheet into the head. The Content
+    the root layout writes the sheet into the head. The Content
     Security Policy names the sheets by their checksum
     (`apps/web/src/server/page-sheets.ts`), and `check-bundle.ts` fails if a
     page's sheet is not among them: the browser would refuse it. A club's
     colours are a link of their own before the sheet, so their rules win by
     being more specific, not by coming last.
+    A club's header (P3.32, ADR 0092): a club without one gets no extra rule,
+    file or byte. Medians of seven, before and after (locally): Home 1.49 and
+    1.47 s, a group's page 1.48 and 1.47 s, the club's page 1.43 and 1.44 s.
+    With a style and a pattern the club's page took 1.46 s: the rules are 0.3
+    to 0.5 KB compressed in the club's own sheet, and the pattern is a mask in a file of its
+    own that comes after the first paint. A picture (10 KB on a phone, low
+    priority) leaves the first paint where it was (1.45 s) and moves nothing,
+    but being the largest thing on a short page it becomes the largest paint,
+    at about 2.1 s on the club's page: above the 1.5 s, by the club's own
+    choice, and no measured page has one. A club's logo on its public page now
+    says its drawn size: before, the bold header moved the page by 0.106 when
+    the logo came.
     Figtree (2026-12): preloading the typeface made every page's first paint
     about 0.1 s later in CI (home 1.35 to 1.48 s, a club's public page 1.36 to
     1.58 s). It is no longer preloaded: the text is drawn at once in the

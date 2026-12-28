@@ -9,24 +9,20 @@ import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { type InvitationSecret, useAcceptInvitation, useInvitationLookup } from "../api/joining.ts";
+import { useMe } from "../api/queries.ts";
 import { appConfig } from "../config.ts";
 import { useFormatter } from "../i18n/use-formatter.ts";
 import { useSession } from "../state/session.tsx";
-import { useTheme } from "../theme.ts";
+import { ClubLookProvider, useTheme } from "../theme.ts";
+import { ClubMark, type Look } from "./club-mark.tsx";
 import { FormError, formErrorsOf, useOnline } from "./form.tsx";
 import { useRoleTexts } from "./roles.ts";
 import { Banner, Body, Button, EmptyState, Loading, Muted } from "./ui.tsx";
 
 export function InvitationView({ secret }: { secret: InvitationSecret }) {
   const t = useTranslations();
-  const format = useFormatter();
-  const theme = useTheme();
-  const texts = useRoleTexts();
-  const online = useOnline();
-  const { status, signIn } = useSession();
   const lookup = useInvitationLookup(secret);
-  const accept = useAcceptInvitation();
-  const [signingIn, setSigningIn] = useState(false);
+  const me = useMe();
   if (lookup.isError)
     return (
       <View testID="invitation-invalid">
@@ -34,7 +30,33 @@ export function InvitationView({ secret }: { secret: InvitationSecret }) {
       </View>
     );
   if (!lookup.data) return <Loading label={t("common.loading")} />;
-  const invitation = lookup.data;
+  // In the colours of the club that invites (ADR 0092).
+  const look = me.data?.preferences?.sameColours ? null : lookup.data.clubLook;
+  return (
+    <ClubLookProvider look={look}>
+      <Invitation secret={secret} invitation={lookup.data} look={look} />
+    </ClubLookProvider>
+  );
+}
+
+type Found = NonNullable<ReturnType<typeof useInvitationLookup>["data"]>;
+function Invitation({
+  secret,
+  invitation,
+  look,
+}: {
+  secret: InvitationSecret;
+  invitation: Found;
+  look: Look | null | undefined;
+}) {
+  const t = useTranslations();
+  const format = useFormatter();
+  const theme = useTheme();
+  const texts = useRoleTexts();
+  const online = useOnline();
+  const { status, signIn } = useSession();
+  const accept = useAcceptInvitation();
+  const [signingIn, setSigningIn] = useState(false);
   const join = () =>
     accept.mutate(secret, {
       onSuccess: (result) => router.replace(`/clubs/${result.clubId}`),
@@ -62,6 +84,7 @@ export function InvitationView({ secret }: { secret: InvitationSecret }) {
   return (
     <View style={{ gap: theme.layout.sections }} testID="invitation">
       <View style={{ gap: theme.space(1) }}>
+        {look ? <ClubMark look={look} size={48} /> : null}
         <Body style={{ fontWeight: "700", fontSize: theme.type.title }} testID="invitation-club">
           {t("joinLanding.title", { club: invitation.clubName })}
         </Body>

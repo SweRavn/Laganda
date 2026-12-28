@@ -86,7 +86,7 @@ export class PublicSiteSettingsService {
     const site = await repo.findSite(tx, club.id);
     const groups = await publicPageGroups(tx, club.id, { hintAge: RESULTS_HINT_BELOW_AGE });
     const own = new Map((await repo.groupSettings(tx, club.id)).map((s) => [s.groupId, s]));
-    // The colours and the logo are the club's look (ADR 0092).
+    // The colours, the header and the logo are the club's look (ADR 0092).
     const { look, logoUpload } = await this.deps.looks.lookInTx(tx, club.id);
     const chosen = publicColours(look, site?.storedColour ?? null);
     const { adjusted, ...colours } = themeColours(chosen.primaryColour, chosen.accentColour);
@@ -95,7 +95,7 @@ export class PublicSiteSettingsService {
       slug: club.slug,
       on: site?.turnedOnAt != null,
       turnedOnAt: site?.turnedOnAt ? new Date(site.turnedOnAt).toISOString() : null,
-      theme: site?.theme ?? "clear",
+      theme: look.headerStyle ?? "clear",
       ...chosen,
       colours,
       adjusted,
@@ -125,6 +125,7 @@ export class PublicSiteSettingsService {
 
   update(context: TenantContext, input: UpdatePublicSiteInput): Promise<PublicSiteSettings> {
     const {
+      theme,
       squads,
       postApproval,
       childrenMonths,
@@ -134,25 +135,27 @@ export class PublicSiteSettingsService {
       ...data
     } = definedOnly(parseInput(UpdatePublicSiteSchema, input));
     return this.db.withTenant(context, async (tx) => {
-      const site = await repo.lockSite(tx, context.clubId);
-      const next = { ...site, ...data };
-      const changed = (Object.keys(data) as (keyof typeof data)[]).filter(
-        (key) => JSON.stringify(data[key]) !== JSON.stringify(site[key]),
-      );
-      if (changed.length > 0) {
-        await repo.updateSite(tx, next);
-        await this.recordInTx(
-          tx,
-          context.clubId,
-          "public_site.changed",
-          { type: "club", id: context.clubId },
-          changed,
+      const fields = Object.keys(data) as (keyof typeof data)[];
+      if (fields.length > 0) {
+        const site = await repo.lockSite(tx, context.clubId);
+        const changed = fields.filter(
+          (key) => JSON.stringify(data[key]) !== JSON.stringify(site[key]),
         );
+        if (changed.length > 0) {
+          await repo.updateSite(tx, { ...site, ...data });
+          await this.recordInTx(
+            tx,
+            context.clubId,
+            "public_site.changed",
+            { type: "club", id: context.clubId },
+            changed,
+          );
+        }
       }
-      // The colours are the club's look, wherever they are chosen.
-      const colours = definedOnly({ primaryColour, accentColour });
-      if (Object.keys(colours).length > 0) {
-        await this.deps.looks.updateInTx(tx, context.clubId, colours);
+      // The colours and the style are the club's look, wherever they are chosen.
+      const chosen = definedOnly({ primaryColour, accentColour, headerStyle: theme });
+      if (Object.keys(chosen).length > 0) {
+        await this.deps.looks.updateInTx(tx, context.clubId, chosen);
       }
       // More names than before: assessed first, or with a reason (P3.31).
       const shows = squads && squadsFunction(squads);

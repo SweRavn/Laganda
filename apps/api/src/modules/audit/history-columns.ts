@@ -690,6 +690,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       match_notes: "name_only",
       public_squads: "name_only",
       public_post_approval: "name_only",
+      approve_inside_posts: "name_only",
       public_children_months: num("public_children_months"),
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),
@@ -1163,7 +1164,7 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "what is played at an activity (no personal data): on its page (activity.works.changed)",
   // The club's own look (P3.32, ADR 0092).
   "public.club_looks":
-    "the club's colours, variant and logo (no personal data): on its settings page (club.look.*)",
+    "the club's colours, variant, header and logo (no personal data): on its settings page (club.look.*)",
   // Public club pages (P3.11, ADR 0077).
   "public.club_public_sites":
     "the club's public page (no personal data but who turned it on): on its settings page (public_site.*)",

@@ -164,7 +164,9 @@ interface NewPost {
   title?: string;
   body?: string;
   author?: string | null;
-  as?: "writer" | "group" | "club";
+  as?: "writer" | "group" | "section" | "club";
+  /** Who it is for (P3.29); everyone when left out. */
+  reach?: "group" | "section" | "club";
   activityId?: string | null;
   approvedBy?: string;
 }
@@ -174,9 +176,9 @@ async function sent(input: NewPost = {}): Promise<string> {
   const kind = input.kind ?? "blog";
   await admin(
     `INSERT INTO public_posts (id, club_id, group_id, kind, activity_id, title, body,
-       author_person_id, status, submitted_as, submitted_at, approved_by_person_id, approved_at)
+       author_person_id, status, submitted_as, submitted_at, approved_by_person_id, approved_at, reach)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'submitted', $9, now(), $10,
-       CASE WHEN $10::uuid IS NULL THEN NULL ELSE now() END)`,
+       CASE WHEN $10::uuid IS NULL THEN NULL ELSE now() END, $11)`,
     [
       id,
       ids.club,
@@ -188,6 +190,7 @@ async function sent(input: NewPost = {}): Promise<string> {
       input.author === undefined ? ids.coach : input.author,
       input.as ?? "group",
       input.approvedBy ?? null,
+      input.reach ?? "public",
     ],
   );
   await admin(
@@ -750,5 +753,133 @@ describe("what is deleted when", () => {
       "SELECT payload FROM outbox.events WHERE type = 'public_pictures.deleted'",
     );
     expect(event!.payload.pictureIds).toEqual([child]);
+  });
+});
+
+describe("a post inside the club (P3.29)", () => {
+  const reachOf = async (id: string) =>
+    (
+      await admin<{ reach: string; wanted_reach: string | null; slug: string | null }>(
+        "SELECT reach, wanted_reach, slug FROM public_posts WHERE id = $1",
+        [id],
+      )
+    )[0]!;
+  const types = async () =>
+    (await admin<{ type: string }>("SELECT type FROM outbox.events ORDER BY id")).map(
+      (e) => e.type,
+    );
+
+  it("is published without an address, and nothing of it reaches the public page", async () => {
+    const id = await sent({ reach: "group" });
+    const picture = await pictureIn(id);
+    expect((await check(id)).post).toBe("published");
+    await process_(picture);
+    await check(id);
+    expect((await pictureRow(picture))?.visibility).toBe("shown");
+    expect(await reachOf(id)).toEqual({ reach: "group", wanted_reach: null, slug: null });
+    expect(await served(picture)).toBeNull();
+    // The cached public page does not change, and nobody is told they are shown there.
+    const events = await types();
+    expect(events).toContain("public_post.inside");
+    expect(events).not.toContain("club.public_site.changed");
+    expect(events).not.toContain("public_post.shown");
+  });
+
+  it("names typed by hand do not stop it, but a protected person's do outside the group", async () => {
+    const elsa = `Elsa ${FAMILY.elsa} sprang fort.`;
+    expect((await check(await sent({ reach: "section", body: elsa }))).post).toBe("published");
+    const noor = `Noor ${FAMILY.noor} var med.`;
+    expect((await check(await sent({ reach: "club", body: noor }))).post).not.toBe("published");
+    expect((await check(await sent({ reach: "group", body: noor }))).post).toBe("published");
+  });
+
+  it("shows a picture to the group without a yes, and to more only with everyone's", async () => {
+    const judge = async (reach: "group" | "club", who: string) => {
+      const id = await sent({ reach });
+      const picture = await pictureIn(id, { recognisable: "picked", people: [who] });
+      await check(id);
+      await process_(picture);
+      await check(id);
+      return (await pictureRow(picture))?.visibility;
+    };
+    expect(await judge("group", ids.alva)).toBe("shown");
+    expect(await judge("club", ids.elsa)).toBe("shown");
+    expect(await judge("club", ids.alva)).toBe("held");
+    expect(await judge("club", ids.noor)).toBe("held");
+  });
+
+  it("gets more readers only when the check has passed", async () => {
+    const id = await sent({ reach: "group" });
+    await check(id);
+    await admin("UPDATE public_posts SET wanted_reach = 'club' WHERE id = $1", [id]);
+    expect((await check(id)).post).toBe("changed");
+    expect(await reachOf(id)).toMatchObject({ reach: "club", wanted_reach: null });
+    // With a protected name in it, it stays with those who had it.
+    const noor = await sent({ reach: "group", body: `Noor ${FAMILY.noor} var med.` });
+    await check(noor);
+    await admin("UPDATE public_posts SET wanted_reach = 'club' WHERE id = $1", [noor]);
+    await check(noor);
+    expect(await reachOf(noor)).toMatchObject({ reach: "group", wanted_reach: "club" });
+    expect((await row(noor)).status).toBe("published");
+    // And for a section that is no longer there it stays as it is.
+    const gone = await sent({ reach: "group" });
+    await check(gone);
+    await admin("UPDATE public_posts SET wanted_reach = 'section' WHERE id = $1", [gone]);
+    await check(gone);
+    expect(await reachOf(gone)).toEqual({ reach: "group", wanted_reach: null, slug: null });
+  });
+
+  it("for more than the group waits for somebody responsible, where the club wants that", async () => {
+    await admin("UPDATE clubs SET approve_inside_posts = true");
+    expect((await check(await sent({ reach: "group", as: "writer", author: ids.sten }))).post).toBe(
+      "published",
+    );
+    const id = await sent({ reach: "club", as: "writer", author: ids.sten });
+    await check(id);
+    expect((await row(id)).status).toBe("waiting");
+    const { list } = await deliver();
+    expect(list.filter((n) => n.endsWith("post.waiting")).length).toBeGreaterThan(0);
+    await admin("UPDATE clubs SET approve_inside_posts = false");
+  });
+
+  it("tells only those who asked, and never of a post that is not for them", async () => {
+    const follow = (who: string) =>
+      admin(
+        `INSERT INTO post_follows (club_id, person_id, group_id, notify) VALUES ($1, $2, $3, true)
+         ON CONFLICT (person_id, group_id) DO UPDATE SET notify = true`,
+        [ids.club, who, ids.team],
+      );
+    // Elsa's parent asked; Sten too, but he is not in the team. Alva did not ask.
+    for (const who of [ids.parent, ids.sten]) await follow(who);
+    await check(await sent({ reach: "group", title: "Hemlig rubrik" }));
+    const { list, raw } = await deliver();
+    expect(list.filter((n) => n.endsWith("post.new"))).toEqual(["parent: post.new"]);
+    expect(raw).not.toContain("Hemlig rubrik");
+    await admin("DELETE FROM post_follows");
+  });
+
+  it("tells the leaders when somebody young has written, though it is out", async () => {
+    await check(await sent({ reach: "group", as: "writer", author: ids.elsa }));
+    const { list } = await deliver();
+    expect(list).toContain("coach: post.by_child");
+  });
+
+  it("keeps the names of children when the public page's months have passed", async () => {
+    const old = async (reach?: "group") => {
+      const id = await sent({
+        ...(reach ? { reach } : {}),
+        body: `Heja ${mentionToken(ids.elsa)}!`,
+      });
+      await check(id);
+      await admin(
+        "UPDATE public_posts SET published_at = now() - interval '5 years' WHERE id = $1",
+        [id],
+      );
+      return id;
+    };
+    const [inside, everyone] = [await old("group"), await old()];
+    await publicPagesRetention(t.db);
+    expect((await row(inside)).body).toContain(ids.elsa);
+    expect((await row(everyone)).body).not.toContain(ids.elsa);
   });
 });

@@ -8,10 +8,20 @@ import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { loadEnvFiles } from "@laganda/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
-import { pictureUploadKey, PUBLIC_LOGO_SIZES, publicPictureKey, uuidv7 } from "@laganda/shared";
+import {
+  contrast,
+  HEADER_PICTURE_RATIO,
+  HEADER_PICTURE_SIZES,
+  pictureUploadKey,
+  PUBLIC_LOGO_SIZES,
+  publicPictureKey,
+  uuidv7,
+} from "@laganda/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { renderReceiptPdf } from "../payments-pdf.ts";
+import { loadPdfLook } from "../pdf-look.ts";
 import {
   cleanupPublicPictures,
   deletePublicPictureObjects,
@@ -52,12 +62,16 @@ const logo = () =>
     .withExif({ IFD0: { ImageDescription: "59.3293N 18.0686E" } })
     .png()
     .toBuffer();
-async function uploaded(data: Buffer, contentType = "image/png"): Promise<string> {
+async function uploaded(
+  data: Buffer,
+  contentType = "image/png",
+  purpose: "logo" | "header" = "logo",
+): Promise<string> {
   const id = uuidv7();
   await admin(
-    `INSERT INTO public_pictures (id, club_id, purpose, content_type, size, status)
-     VALUES ($1, $2, 'logo', $3, $4, 'processing')`,
-    [id, club, contentType, data.length],
+    `INSERT INTO public_pictures (id, club_id, purpose, content_type, size, status, recognisable)
+     VALUES ($1, $2, $5, $3, $4, 'processing', $6)`,
+    [id, club, contentType, data.length, purpose, purpose === "header" ? "nobody" : null],
   );
   await storage.putObject(pictureUploadKey(id), data, contentType);
   return id;
@@ -136,6 +150,60 @@ describe("public_pages:process_picture", () => {
     expect(await process_(await uploaded(Buffer.from("<svg onload=alert(1)>")))).toBe("failed");
     expect(await process_(await uploaded(png.subarray(0, 60)))).toBe("failed");
     expect(await shown()).toBe(before);
+  });
+});
+
+describe("a header's picture", () => {
+  it("is a strip of the middle without metadata, takes the pattern's place and leaves the logo", async () => {
+    const before = await shown();
+    await admin("UPDATE club_looks SET header_pattern = 'dots'");
+    const id = await uploaded(await logo(), "image/png", "header");
+    expect(await process_(id)).toBe("ready");
+    const [look] = await admin("SELECT header_picture_id, header_pattern FROM club_looks");
+    expect(look).toEqual({ header_picture_id: id, header_pattern: null });
+    expect(await shown()).toBe(before);
+    for (const width of HEADER_PICTURE_SIZES) {
+      const meta = await sharp((await image(id, width))!).metadata();
+      expect(meta).toMatchObject({ format: "webp", width, height: width / HEADER_PICTURE_RATIO });
+      expect(meta.exif).toBeUndefined();
+    }
+    await deletePublicPictureObjects(storage, [id]);
+    for (const width of HEADER_PICTURE_SIZES) expect(await image(id, width)).toBeNull();
+  });
+});
+
+describe("the club's look on its papers", () => {
+  it("is its line and its logo, and a paper without the logo when the file is gone", async () => {
+    const load = () =>
+      t.db.withSystem("test", { clubId: club }, (tx) => loadPdfLook(tx, storage, club));
+    await process_(await uploaded(await logo()));
+    await admin("UPDATE club_looks SET primary_colour = '#ffdd00'");
+    const look = (await load())!;
+    expect(contrast(look.line, "#ffffff")).toBeGreaterThanOrEqual(3);
+    expect((await sharp(look.logo!).metadata()).format).toBe("png");
+    const receipt = {
+      kind: "payment" as const,
+      number: 1,
+      date: "2026-12-28",
+      club: { name: "Sida IF", organisationNumber: null },
+      payer: null,
+      description: "x",
+      amountMinor: 100,
+      currency: "SEK",
+      method: "swish",
+      reference: null,
+      vatInvoiceNumber: null,
+    };
+    const [plain, own] = await Promise.all([
+      renderReceiptPdf(receipt, "sv"),
+      renderReceiptPdf(receipt, "sv", look),
+    ]);
+    expect(own.includes("/Subtype /Image")).toBe(true);
+    expect(plain.includes("/Subtype /Image")).toBe(false);
+    await deletePublicPictureObjects(storage, [(await shown())!]);
+    expect((await load())?.logo).toBeNull();
+    await admin("UPDATE club_looks SET primary_colour = NULL, logo_picture_id = NULL");
+    expect(await load()).toBeNull();
   });
 });
 

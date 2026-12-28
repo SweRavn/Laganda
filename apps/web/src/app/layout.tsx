@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import "../i18n/types.ts";
 
-import { isProductLook } from "@laganda/shared";
 import { DismissTooltips } from "@laganda/ui/dismiss-tooltips";
 import { buttonClass } from "@laganda/ui/links";
 import type { Viewport } from "next";
@@ -13,11 +12,13 @@ import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
-import { colourPair, lookClass, lookHref } from "../server/club-look.ts";
+import { PageSheet } from "../components/page-sheet.tsx";
+import { colourPair, isPlainLook, lookClass, lookHref } from "../server/club-look.ts";
 import { isTestServer } from "../server/config.ts";
 import { getPageLook } from "../server/context.ts";
 import { currentPath, getMe, getSession } from "../server/data.ts";
 import { isHelpPath } from "../server/help-path.ts";
+import { builtSheets, sheetOf } from "../server/page-sheets.ts";
 import { isPublicPage } from "../server/public-pages.ts";
 
 export async function generateMetadata() {
@@ -48,7 +49,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     isPublicPage(),
     getPageLook(),
   ]);
-  const colours = look && !isProductLook(look) ? colourPair(look) : null;
+  builtSheets();
+  const colours = look && !isPlainLook(look) ? colourPair(look) : null;
   // The request's own policy, from proxy.ts.
   const nonce = /'nonce-([^']+)'/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   // Client components get translated texts from the server, never the
@@ -66,6 +68,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       {/* The club's colours (ADR 0092). In the head, so nothing is painted before they are there. */}
       {colours ? <link rel="stylesheet" href={lookHref(colours)} precedence="club" /> : null}
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
+        <PageSheet name={sheetOf(await currentPath())} />
         {/* A public page has no form that posts (ADR 0077). */}
         {publicPage ? null : <EarlySubmits nonce={nonce} />}
         {publicPage ? null : <DismissTooltips />}

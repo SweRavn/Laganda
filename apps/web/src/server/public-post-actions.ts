@@ -4,6 +4,8 @@
 // hidden faces, reports, and "Här syns du". The API decides who may what.
 import {
   isUuid,
+  POST_REACHES,
+  type PostReach,
   PUBLIC_MASKS_MAX,
   PUBLIC_POST_APPROVAL,
   PUBLIC_RECOGNISABLE,
@@ -26,6 +28,9 @@ const id = (form: FormData, name: string): string | null => {
 };
 const isRecognisable = (value: string): value is PublicRecognisable =>
   (PUBLIC_RECOGNISABLE as readonly string[]).includes(value);
+/** Who is to read it; left out where the page gave no choice. */
+const reachOf = (form: FormData): PostReach | undefined =>
+  POST_REACHES.find((r) => r === text(form, "reach"));
 const postPage = (form: FormData, notice = "") =>
   `/public-posts/${text(form, "postId")}${notice ? `?${notice}=1` : ""}`;
 
@@ -107,6 +112,7 @@ export const PUBLIC_POST_ACTIONS: Record<string, FormAction> = {
         title: text(form, "title"),
         body: fromEditable(text(form, "body"), labelsOf(form)),
         announcementId: id(form, "announcementId"),
+        reach: reachOf(form),
       };
       const save: ApiCall = groupId
         ? {
@@ -132,6 +138,55 @@ export const PUBLIC_POST_ACTIONS: Record<string, FormAction> = {
         : save;
     },
     done: (form) => postPage(form, text(form, "send") ? "" : "saved"),
+  },
+  "post-reach": {
+    call: (form) => {
+      const postId = id(form, "postId");
+      const reach = reachOf(form);
+      if (!postId || !reach) return null;
+      if (text(form, "confirm") !== "true") {
+        return { invalid: "invalid_input", fields: { confirm: "required" } };
+      }
+      const body = {
+        reach,
+        revision: revisionOf(text(form, "revision")),
+        pictures: seenPictures(form),
+      };
+      return { path: `/api/v1/posts/${postId}/reach`, method: "PUT", body };
+    },
+    done: (form) => postPage(form, "saved"),
+  },
+  "post-report": {
+    call: (form) => {
+      const postId = id(form, "postId");
+      const body = {
+        pictureId: id(form, "pictureId"),
+        reason: text(form, "reason"),
+        message: text(form, "message") || null,
+      };
+      return postId ? { path: `/api/v1/posts/${postId}/reports`, method: "POST", body } : null;
+    },
+    done: (form) => `/posts/${text(form, "postId")}?reported=1`,
+  },
+  "post-notices": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const body = { notify: text(form, "on") === "true" };
+      return groupId
+        ? { path: `/api/v1/groups/${groupId}/posts/notices`, method: "PUT", body }
+        : null;
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/blog`,
+  },
+  "post-members": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const body = { memberPosts: text(form, "on") === "true" };
+      return groupId
+        ? { path: `/api/v1/groups/${groupId}/posts/settings`, method: "PUT", body }
+        : null;
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/blog`,
   },
   "public-post-approve": {
     call: (form) =>

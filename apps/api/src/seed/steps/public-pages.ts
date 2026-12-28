@@ -18,9 +18,13 @@
 //   pictures are drawn (docs/demodata/pictures/), nobody is in them, and they
 //   are only there when the seed has object storage.
 // - The clubs' looks (P3.32, ADR 0092): SVK is blue and yellow with a drawn
-//   logo (docs/demodata/pictures/, only with object storage), IKN green and
-//   FIL wine red. The choir, the scouts and the others have chosen nothing and
+//   logo (docs/demodata/pictures/, only with object storage) and waves behind a
+//   bold header, IKN green and FIL wine red with a classic one. The choir, the scouts and the others have chosen nothing and
 //   have the variant of what they do.
+// - Inside the club (P3.29, ADR 0094): Erik's report from a trip with two
+//   pictures is for everyone under SVK's "Ungdom", Johan's post in Herr senior
+//   for the team only, and F2017 has a packing list on its files tab. The
+//   match report above is the one that everybody reads.
 // - FIL has chosen its look and not turned the page on: only the preview.
 
 import { readFileSync } from "node:fs";
@@ -31,6 +35,7 @@ import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type ConsentPurpose,
   mentionToken,
+  type PostReach,
   PUBLIC_LOGO_SIZES,
   PUBLIC_POST_PICTURE_SIZES,
   publicPictureKey,
@@ -39,6 +44,7 @@ import {
 
 import { demoDataDir } from "../demodata.ts";
 import type { DemoStep, SeedEnvironment } from "../environment.ts";
+import { demoFile } from "./documents.ts";
 import { DEMO_MATCH_IDS } from "./matches.ts";
 
 const HOUR = 3_600_000;
@@ -50,14 +56,27 @@ export const DEMO_POST_IDS = {
   waitingSenior: "0199a000-0000-7000-8011-000000000003",
   waitingTeen: "0199a000-0000-7000-8011-000000000004",
   reported: "0199a000-0000-7000-8011-000000000005",
+  trip: "0199a000-0000-7000-8011-000000000006",
+  teamOnly: "0199a000-0000-7000-8011-000000000007",
 } as const;
 export const DEMO_POST_PICTURE_IDS = {
   report: "0199a000-0000-7000-8011-000000000011",
   held: "0199a000-0000-7000-8011-000000000012",
   reported: "0199a000-0000-7000-8011-000000000013",
+  trip: "0199a000-0000-7000-8011-000000000014",
+  tripToo: "0199a000-0000-7000-8011-000000000015",
 } as const;
 
 const DEMO_LOGO_ID = "0199a000-0000-7000-8011-000000000021";
+
+interface DemoPicture {
+  id: string;
+  drawing: "volleyball" | "football";
+  alt: string;
+  /** Who is in it (the demo's drawings show nobody). */
+  person?: string;
+  state: "shown" | "consent_missing" | "reported";
+}
 
 interface DemoPost {
   id: string;
@@ -66,6 +85,8 @@ interface DemoPost {
   group: string | null;
   author: string;
   kind: PublicPostKind;
+  /** Who reads it; left out: everyone. */
+  reach?: PostReach;
   title: string;
   body: string;
   /** The club's news have their title in the address, a team's posts the team and the day. */
@@ -73,14 +94,7 @@ interface DemoPost {
   activityId?: string;
   /** Hours since it was published, or why it waits (sent in three hours ago). */
   state: { publishedHoursAgo: number } | { waiting: "minor_author" | "needs_approval" };
-  picture?: {
-    id: string;
-    drawing: "volleyball" | "football";
-    alt: string;
-    /** Who is in it (the demo's drawings show nobody). */
-    person?: string;
-    state: "shown" | "consent_missing" | "reported";
-  };
+  pictures?: DemoPicture[];
 }
 
 /** SVK's logo, as the worker leaves it. */
@@ -165,6 +179,8 @@ export const publicPagesDemoStep: DemoStep = {
       // The assessment waits for the contact's advice (the privacy-cases step).
       withoutAssessment: { reason: "Familjerna har frågat efter det sedan säsongen började." },
     });
+    // Waves behind the header, on the members' pages and in the app too.
+    await s.clubLooks.update(anna, { headerPattern: "waves" });
     if (env.storage) await logo(env, anna, env.storage);
     await s.publicSite.createContact(anna, {
       roleId: await role(anna, "chair"),
@@ -262,10 +278,11 @@ export const publicPagesDemoStep: DemoStep = {
     const at = (hoursAgo: number) => new Date(now - hoursAgo * HOUR).toISOString();
     const post = async (p: DemoPost) => {
       const context = as(p.author, p.club);
-      const access = { as: null, keepsScore: false };
-      const text = { title: p.title, body: p.body };
+      const writer = { inClub: false, inGroup: false, inSection: () => false, keepsScore: false };
+      const reach = p.reach ?? "public";
+      const text = { title: p.title, body: p.body, reach };
       if (p.group === null) {
-        await s.publicPosts.putClubPost(context, p.id, text, { ...access, as: "club" });
+        await s.publicPosts.putClubPost(context, p.id, text, { ...writer, inClub: true });
       } else {
         await s.publicPosts.putGroupPost(
           context,
@@ -276,12 +293,12 @@ export const publicPagesDemoStep: DemoStep = {
             kind: p.kind === "blog" ? "blog" : "match_report",
             activityId: p.activityId ?? null,
           },
-          { ...access, as: "publishedHoursAgo" in p.state ? "group" : null },
+          { ...writer, inGroup: "publishedHoursAgo" in p.state },
         );
       }
       // From here on as the worker's check and its pictures leave it.
-      const { state, picture } = p;
-      await env.db.withTenant(context, async (tx) => {
+      const { state, pictures = [] } = p;
+      await env.db.withTenant({ ...context, postDesk: true }, async (tx) => {
         if ("waiting" in state) {
           await tx.execute(sql`
             UPDATE public.public_posts SET status = 'waiting', waiting_reason = ${state.waiting},
@@ -291,34 +308,37 @@ export const publicPagesDemoStep: DemoStep = {
           await tx.execute(sql`
             UPDATE public.public_posts SET status = 'published', published_at = ${when}::timestamptz,
               submitted_at = ${when}::timestamptz, submitted_as = ${p.group ? "group" : "club"},
-              slug = coalesce(${p.slug ?? null}, (SELECT g.slug FROM public.group_public_settings g
-                WHERE g.group_id = public_posts.group_id) || '-' || ${when.slice(0, 10)}::text)
+              slug = CASE WHEN reach = 'public' THEN coalesce(${p.slug ?? null}, (SELECT g.slug FROM public.group_public_settings g
+                WHERE g.group_id = public_posts.group_id) || '-' || ${when.slice(0, 10)}::text) END
             WHERE id = ${p.id}::uuid`);
         }
-        if (!picture || !env.storage) return;
-        const shown = picture.state === "shown";
-        await tx.execute(sql`
+        if (!env.storage) return;
+        for (const [position, picture] of pictures.entries()) {
+          const shown = picture.state === "shown";
+          await tx.execute(sql`
           INSERT INTO public.public_pictures (id, club_id, purpose, post_id, content_type, size,
             status, width, height, visibility, held_reason, held_at, recognisable, alt,
-            uploaded_by_person_id, stored_bytes)
+            uploaded_by_person_id, stored_bytes, position)
           VALUES (${picture.id}::uuid, ${id(p.club)}::uuid, 'post', ${p.id}::uuid, 'image/webp', 20000,
             'ready', 1600, 900, ${shown ? "shown" : picture.state === "reported" ? "hidden" : "held"},
             ${picture.state === "consent_missing" ? "consent_missing" : null},
             ${shown ? null : at(1)}::timestamptz, ${picture.person ? "picked" : "nobody"},
-            ${picture.alt}, ${id(p.author)}::uuid, 30000)`);
-        if (picture.person) {
-          await tx.execute(sql`
+            ${picture.alt}, ${id(p.author)}::uuid, 30000, ${position})`);
+          if (picture.person) {
+            await tx.execute(sql`
             INSERT INTO public.public_picture_people (club_id, picture_id, person_id)
             VALUES (${id(p.club)}::uuid, ${picture.id}::uuid, ${id(picture.person)}::uuid)`);
-        }
-        if (picture.state === "reported") {
-          await tx.execute(sql`
+          }
+          if (picture.state === "reported") {
+            await tx.execute(sql`
             INSERT INTO public.public_reports (club_id, post_id, picture_id, reason, message, hid)
             VALUES (${id(p.club)}::uuid, ${p.id}::uuid, ${picture.id}::uuid, 'other',
               'Är det här verkligen vår plan?', true)`);
+          }
         }
       });
-      if (picture && env.storage) {
+      if (!env.storage) return;
+      for (const picture of pictures) {
         for (const px of PUBLIC_POST_PICTURE_SIZES) {
           await env.storage.putObject(
             publicPictureKey(picture.id, px),
@@ -338,12 +358,14 @@ export const publicPagesDemoStep: DemoStep = {
       body: `Vi spelade två jämna set hemma i sporthallen. ${mentionToken(id("elsa"))} servade modigt, ${mentionToken(id("maja"))} räddade boll efter boll och ${mentionToken(id("alva"))} gjorde sin första smash.\n\n**Tack till alla** som hejade och till dem som stod i kiosken!`,
       activityId: DEMO_MATCH_IDS.volleyballPlayed,
       state: { publishedHoursAgo: 90 },
-      picture: {
-        id: DEMO_POST_PICTURE_IDS.report,
-        drawing: "volleyball",
-        alt: "En gul boll precis ovanför nätet i sporthallen",
-        state: "shown",
-      },
+      pictures: [
+        {
+          id: DEMO_POST_PICTURE_IDS.report,
+          drawing: "volleyball",
+          alt: "En gul boll precis ovanför nätet i sporthallen",
+          state: "shown",
+        },
+      ],
     });
     await post({
       id: DEMO_POST_IDS.news,
@@ -376,12 +398,14 @@ export const publicPagesDemoStep: DemoStep = {
       body: "En match som levde till slutet. Killarna kämpade och hjälptes åt hela vägen.",
       activityId: DEMO_MATCH_IDS.lastWeek,
       state: { publishedHoursAgo: 8 * 24 },
-      picture: {
-        id: DEMO_POST_PICTURE_IDS.reported,
-        drawing: "football",
-        alt: "Ett mål på en grön plan i solsken",
-        state: "reported",
-      },
+      pictures: [
+        {
+          id: DEMO_POST_PICTURE_IDS.reported,
+          drawing: "football",
+          alt: "Ett mål på en grön plan i solsken",
+          state: "reported",
+        },
+      ],
     });
     await post({
       id: DEMO_POST_IDS.waitingTeen,
@@ -392,13 +416,62 @@ export const publicPagesDemoStep: DemoStep = {
       title: "Min första träning som målvakt",
       body: "Jag trodde att det skulle vara lugnt. Det var det inte!",
       state: { waiting: "minor_author" },
-      picture: {
-        id: DEMO_POST_PICTURE_IDS.held,
-        drawing: "football",
-        alt: "Målet sett från straffpunkten",
-        person: "oskar",
-        state: "consent_missing",
-      },
+      pictures: [
+        {
+          id: DEMO_POST_PICTURE_IDS.held,
+          drawing: "football",
+          alt: "Målet sett från straffpunkten",
+          person: "oskar",
+          state: "consent_missing",
+        },
+      ],
     });
+
+    // Inside the club (P3.29).
+    await post({
+      id: DEMO_POST_IDS.trip,
+      club: "svk",
+      group: "svk-f2017",
+      author: "erik",
+      kind: "blog",
+      reach: "section",
+      title: "Två dagar på läger",
+      body: "Vi bodde i en skola, spelade på fyra planer och åt pannkakor till middag båda dagarna.\n\nNästa gång hoppas vi att fler lag från ungdom följer med. Det finns plats för **alla**.",
+      state: { publishedHoursAgo: 50 },
+      pictures: [
+        {
+          id: DEMO_POST_PICTURE_IDS.trip,
+          drawing: "volleyball",
+          alt: "Bollen över nätet på lägrets första dag",
+          state: "shown",
+        },
+        {
+          id: DEMO_POST_PICTURE_IDS.tripToo,
+          drawing: "football",
+          alt: "Planen utanför skolan där vi bodde",
+          state: "shown",
+        },
+      ],
+    });
+    await post({
+      id: DEMO_POST_IDS.teamOnly,
+      club: "svk",
+      group: "svk-herr",
+      author: "johan",
+      kind: "blog",
+      reach: "group",
+      title: "Vem har min blå tröja?",
+      body: "Den låg i omklädningsrummet i tisdags. Den som har den kan ta med den på torsdag.",
+      state: { publishedHoursAgo: 20 },
+    });
+    const erik = as("erik", "svk");
+    const files = await s.documents.createFolder(
+      erik,
+      { groupId: id("svk-f2017") },
+      { name: "Filer" },
+    );
+    await demoFile(env, erik, files, id("svk-f2017"), "Packlista till lägret.pdf", [
+      "Packlista - sovsack, inneskor, vattenflaska",
+    ]);
   },
 };

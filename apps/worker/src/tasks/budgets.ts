@@ -20,6 +20,7 @@ import { BudgetPaperContentSchema, DOMAIN_EVENTS, localDate } from "@laganda/sha
 import type { Task } from "graphile-worker";
 
 import { renderBudgetPaper } from "../budget-papers-pdf.ts";
+import { loadPdfLook } from "../pdf-look.ts";
 
 const PAPERS = "budgets:papers";
 
@@ -59,7 +60,7 @@ export async function makeBudgetPaper(
       JOIN public.clubs c ON c.id = p.club_id
       WHERE p.id = ${paperId}::uuid AND p.club_id = ${clubId}::uuid
         AND p.rendered_at IS NULL AND d.deleted_at IS NULL`);
-    return rows[0];
+    return rows[0] && { ...rows[0], look: await loadPdfLook(tx, storage, clubId) };
   });
   if (!paper) return false;
   const pdf = await renderBudgetPaper(
@@ -67,6 +68,7 @@ export async function makeBudgetPaper(
     paper.name,
     BudgetPaperContentSchema.parse(paper.content),
     localDate(now, paper.time_zone),
+    paper.look,
   );
   await storage.putObject(paper.object_key, pdf, "application/pdf");
   const sha256 = createHash("sha256").update(pdf).digest("hex");

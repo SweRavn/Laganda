@@ -5,10 +5,12 @@
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../components/action-form.tsx";
+import { ClubHeader } from "../../components/club-header.tsx";
 import { FormError } from "../../components/form-error.tsx";
 import { InvitationChallenge } from "../../components/invitation-challenge.tsx";
 import { InvitationText } from "../../components/invitation-text.tsx";
 import { JoinActions } from "../../components/join-actions.tsx";
+import { getPageLook } from "../../server/context.ts";
 import { lookupInvitation } from "../../server/data.ts";
 import { normalizedCode } from "../../server/invitation-path.ts";
 
@@ -28,50 +30,53 @@ export default async function JoinWithCodePage({ searchParams }: Props) {
   const invitation = answer?.state === "found" ? answer.invitation : null;
   const here = `/join?code=${encodeURIComponent(code)}`;
   return (
-    <main id="main" className="mx-auto w-full max-w-lg flex-1 space-y-4 px-4 py-8">
-      {invitation ? null : <h1 className="text-2xl font-semibold">{t("joinCode.title")}</h1>}
-      {invitation ? (
-        <>
-          <InvitationText invitation={invitation} />
-          <FormError code={query.error} />
-          {invitation.acceptableFrom ? null : (
-            <JoinActions
-              clubLocale={invitation.clubLocale}
-              clubName={invitation.clubName}
-              here={here}
-              secret={{ code }}
-            />
-          )}
-        </>
-      ) : answer?.state === "challenge" ? (
-        <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />
-      ) : (
-        <>
-          <p>{t("joinCode.intro")}</p>
-          {code ? (
-            <p role="alert" data-testid="invitation-invalid">
-              {t("joinLanding.invalid")}
-            </p>
-          ) : null}
-          <form method="get" action="/join" className="space-y-2" data-testid="join-code-form">
-            <label className="block space-y-1">
-              <span className="text-sm">{t("onboarding.code")}</span>
-              <input
-                name="code"
-                required
-                defaultValue={code}
-                autoComplete="off"
-                autoCapitalize="characters"
-                className={inputClass}
-                data-testid="join-code"
+    <>
+      {invitation ? <ClubHeader look={await getPageLook()} club={invitation.clubName} /> : null}
+      <main id="main" className="mx-auto w-full max-w-lg flex-1 space-y-4 px-4 py-8">
+        {invitation ? null : <h1 className="text-2xl font-semibold">{t("joinCode.title")}</h1>}
+        {invitation ? (
+          <>
+            <InvitationText invitation={invitation} />
+            <FormError code={query.error} />
+            {invitation.acceptableFrom ? null : (
+              <JoinActions
+                clubLocale={invitation.clubLocale}
+                clubName={invitation.clubName}
+                here={here}
+                secret={{ code }}
               />
-            </label>
-            <button type="submit" className={buttonClass} data-testid="join-code-submit">
-              {t("joinCode.lookUp")}
-            </button>
-          </form>
-        </>
-      )}
-    </main>
+            )}
+          </>
+        ) : answer?.state === "challenge" ? (
+          <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />
+        ) : (
+          <>
+            <p>{t("joinCode.intro")}</p>
+            {code ? (
+              <p role="alert" data-testid="invitation-invalid">
+                {t("joinLanding.invalid")}
+              </p>
+            ) : null}
+            <form method="get" action="/join" className="space-y-2" data-testid="join-code-form">
+              <label className="block space-y-1">
+                <span className="text-sm">{t("onboarding.code")}</span>
+                <input
+                  name="code"
+                  required
+                  defaultValue={code}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  className={inputClass}
+                  data-testid="join-code"
+                />
+              </label>
+              <button type="submit" className={buttonClass} data-testid="join-code-submit">
+                {t("joinCode.lookUp")}
+              </button>
+            </form>
+          </>
+        )}
+      </main>
+    </>
   );
 }

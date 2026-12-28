@@ -667,7 +667,8 @@ schedule (Ola left two years ago).
   (`/groups/<svk-f2017>/public-page`).
   Colours and logos (P3.32, ADR 0092) are the clubs' own look, on the pages
   for members too: Strandviken is blue and yellow with a drawn logo (when the
-  seed has file storage), IK Norrbacka green and Fjordvik wine red. The choir
+  seed has file storage), IK Norrbacka green and Fjordvik wine red. Strandviken has a
+  bold header with waves and Fjordvik a classic one. The choir
   and the scouts have chosen nothing and show the ready-made variants for
   music and scouting. Try it as Anna on `/clubs/<svk>/look`; switch between
   the clubs as Lars.
@@ -680,6 +681,13 @@ schedule (Ola left two years ago).
   the picture of Ahmed's match report, so it is hidden until Karin has looked.
   Read them as a visitor at `/c/strandvikens-vk/news`, and decide on
   `/clubs/<club>/public-site` or the team's page.
+- **Files and the blog inside the club** (P3.29, in `public-pages.ts`):
+  F2017's tab "Filer" has a packing list put straight on the team. In its
+  blog Erik tells, with two pictures, about the trip to the cup, for the whole
+  section Volleyboll ungdom: read it as Mikael or Anna. Johan's own post
+  in Herr senior is for that team only (the players of F2017 have no accounts
+  to write with), so not even Anna reads it. The match report above is the one
+  that is on the public page.
 - **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on

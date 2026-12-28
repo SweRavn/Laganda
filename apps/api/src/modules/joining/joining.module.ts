@@ -6,6 +6,7 @@ import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { ClubLooksModule } from "../club-looks/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { GroupsModule, GroupsService } from "../groups/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
@@ -22,6 +23,7 @@ import { WaitlistsService } from "./waitlists.service.ts";
   imports: [
     AccountsModule,
     AuthorizationModule,
+    ClubLooksModule,
     ClubsModule,
     GroupsModule,
     MembershipsModule,

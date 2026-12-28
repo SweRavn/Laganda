@@ -43,8 +43,9 @@ export default function SignedInLayout() {
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <Stack
         screenOptions={({ route }) => ({
-          headerStyle: { backgroundColor: theme.colors.surface },
-          headerTintColor: theme.colors.fg,
+          // The club's colours; its pattern or picture is drawn where the tabs are.
+          headerStyle: { backgroundColor: theme.header.bg },
+          headerTintColor: theme.header.fg,
           contentStyle: { backgroundColor: theme.colors.bg },
           headerBackButtonDisplayMode: "minimal",
           // The "?" (P3.14); a screen with a header of its own puts it there itself.
@@ -150,6 +151,7 @@ export default function SignedInLayout() {
           options={{ title: t("announcements.title") }}
         />
         <Stack.Screen name="documents/index" options={{ title: t("documents.mine") }} />
+        <Stack.Screen name="group-files/[groupId]" options={{ title: t("documents.groupTitle") }} />
         <Stack.Screen
           name="documents/[clubId]/[folderId]"
           options={{ title: t("documents.title") }}

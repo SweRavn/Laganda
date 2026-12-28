@@ -42,6 +42,7 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { ClubLooksService } from "../club-looks/index.ts";
 import { GroupsService } from "../groups/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { ClubRolesService, mayAssignGroupRole } from "../roles/index.ts";
@@ -88,6 +89,7 @@ export class InvitationsController {
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
   private readonly authorization: AuthorizationService;
+  private readonly looks: ClubLooksService;
   private readonly clubRoles: ClubRolesService;
   private readonly groups: GroupsService;
 
@@ -96,6 +98,7 @@ export class InvitationsController {
     people: PeopleService,
     presenter: PersonPresenter,
     authorization: AuthorizationService,
+    looks: ClubLooksService,
     clubRoles: ClubRolesService,
     groups: GroupsService,
   ) {
@@ -103,6 +106,7 @@ export class InvitationsController {
     this.people = people;
     this.presenter = presenter;
     this.authorization = authorization;
+    this.looks = looks;
     this.clubRoles = clubRoles;
     this.groups = groups;
   }
@@ -336,8 +340,9 @@ export class InvitationsController {
     rateLimit: { max: 20, timeWindowMs: 60_000 },
     challenge: true,
   })
-  lookup(@Query() query: { token?: string; code?: string }): Promise<InvitationLookup> {
-    return this.invitations.lookup(secretOf(query));
+  async lookup(@Query() query: { token?: string; code?: string }): Promise<InvitationLookup> {
+    const { clubLook, ...found } = await this.invitations.lookup(secretOf(query));
+    return { ...found, clubLook: this.looks.present(clubLook) };
   }
 
   @Endpoint({

@@ -153,6 +153,7 @@ export class PublicReader {
       theme: site.theme,
       colours,
       logo: site.logo,
+      header: site.header,
       indexed: isIndexable({ kind: "home", siteIndexed: site.indexed }),
       joinPath: `/clubs/find/${site.clubId}`,
       pages: [

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Form actions of the club's look (P3.32, ADR 0092): its colours, the
-// ready-made variant (one tap), the logo away, and back to the variant. The
+// ready-made variant and the header (one tap), the pictures away, and back to the variant. The
 // API checks the values.
 
 import { HEX_COLOUR, isUuid } from "@laganda/shared";
@@ -49,6 +49,17 @@ export const CLUB_LOOK_ACTIONS: Record<string, FormAction> = {
   },
   "club-look-variant": {
     call: (form) => look(form, "PUT", { variant: text(form, "variant") || null }),
+    done: lookPage,
+  },
+  "club-look-header": {
+    call: (form) =>
+      form.has("headerStyle")
+        ? look(form, "PUT", { headerStyle: text(form, "headerStyle") })
+        : look(form, "PUT", { headerPattern: text(form, "headerPattern") || null }),
+    done: lookPage,
+  },
+  "club-look-remove-header": {
+    call: (form) => look(form, "DELETE", undefined, "/header"),
     done: lookPage,
   },
   "club-look-reset": { call: (form) => look(form, "DELETE"), done: lookPage },

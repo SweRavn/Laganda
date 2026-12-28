@@ -3,7 +3,7 @@
 // with a switch on each, and one with its settings, "Testa", its runs and
 // removing it. The pages differ in who may open them and what they show
 // around these parts.
-import type { HelpTopicId } from "@laganda/help";
+import type { HelpTopic } from "@laganda/help";
 import type { AppletManifest, AutomationInstallation, AutomationRunPage } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { GoLink, LinkButton } from "@laganda/ui/links";
@@ -122,7 +122,7 @@ export async function AutomationDetail({
   runs: AutomationRunPage;
   query: Record<string, string | string[] | undefined>;
   preview?: React.ReactNode;
-  helpTopic: HelpTopicId;
+  helpTopic: HelpTopic;
 }) {
   const t = await getTranslations();
   const protectedLabel = t("protected.tooltip");

@@ -5,6 +5,10 @@
 // the worker (public_posts:check): this service records what people did and
 // asks for the check. Who may do what is the policies'; what the service adds
 // is the team's settings, the writer's age and "never one's own".
+//
+// A post has a reach (P3.29, ADR 0094): everything here runs as the "post
+// desk", which the row-level security lets see posts the caller is not a
+// reader of. So nothing here answers readers: that is inside-posts.service.ts.
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
@@ -14,6 +18,8 @@ import {
   ApprovePostSchema,
   mentionedIds,
   mentionToken,
+  POST_REACHES,
+  type PostReach,
   PUBLIC_POST_PICTURE_SIZES,
   PUBLIC_POST_PICTURES_MAX,
   PUBLIC_POSTS_PER_DAY,
@@ -26,12 +32,15 @@ import {
   PutGroupPostSchema,
   type PutPostPictureInput,
   PutPostPictureSchema,
+  type PutPostReachInput,
+  PutPostReachSchema,
   type ReturnPostInput,
   ReturnPostSchema,
   type ReviewPictureInput,
   ReviewPictureSchema,
   type SubmitPostInput,
   SubmitPostSchema,
+  widensReach,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -42,12 +51,31 @@ import * as repo from "./posts.repository.ts";
 export const PICTURE_UPLOAD_SECONDS = 15 * 60;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Where somebody publishes a post without anyone else. */
+export type PublishesAs = "club" | "section" | "group" | null;
+
 /** What the caller's permissions say, in the club or the post's team. */
 export interface PostAccess {
-  /** What they publish without anyone else (publishesAs). */
-  as: "club" | "group" | null;
+  /** They publish for the whole club. */
+  inClub: boolean;
+  /** They publish in the team itself. */
+  inGroup: boolean;
+  /** They publish in the section, one of the groups above the team. */
+  inSection: (sectionId: string) => boolean;
   /** They keep the score of the team's matches. */
   keepsScore: boolean;
+}
+
+/** What they publish of posts with this reach (publishesPostAs is the same rule). */
+function publishes(
+  access: PostAccess,
+  post: { reach: PostReach; sectionId: string | null },
+  reported = false,
+): PublishesAs {
+  if (access.inClub && (post.reach !== "group" || reported)) return "club";
+  const inside = post.reach === "section" || post.reach === "club";
+  if (inside && post.sectionId !== null && access.inSection(post.sectionId)) return "section";
+  return access.inGroup ? "group" : null;
 }
 
 export interface PostView {
@@ -62,6 +90,7 @@ export interface PostView {
     submit: "publish" | "approval" | null;
     approve: boolean;
     withdraw: boolean;
+    reaches: PostReach[];
   };
 }
 
@@ -87,6 +116,11 @@ export class PublicPostsService {
     this.deps = deps;
   }
 
+  /** Writing and approving: a policy has let the caller in (class comment). */
+  private atDesk<T>(context: TenantContext, work: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.db.withTenant({ ...context, postDesk: true }, work);
+  }
+
   // --- Reading -----------------------------------------------------------------------
 
   /** The team's (or the club's) posts: all for those who publish, else one's own. */
@@ -100,61 +134,112 @@ export class PublicPostsService {
     nextCursor: string | null;
     kinds: PublicPostKind[];
     submit: "publish" | "approval";
+    reaches: { reach: PostReach; submit: "publish" | "approval" }[];
+    section: { id: string; name: string } | null;
+    memberPosts: boolean | null;
   }> {
     const me = actorPersonId(context);
     const { clubId } = context;
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const writer = await repo.writerFacts(tx, clubId, groupId, me);
       const kinds = groupId ? this.kinds(writer, access) : (["news"] as const).slice();
-      const scope = { clubId, groupId };
+      const publisher = access.inClub || access.inGroup;
+      const scope = { clubId, groupId, outsider: access.inGroup ? null : me };
       const page = { cursor: query.cursor, limit: query.limit + 1 };
       const rows = query.waiting
-        ? access.as
+        ? publisher
           ? await repo.waitingPosts(tx, scope, page)
           : []
-        : await repo.listPosts(tx, { ...scope, author: access.as ? null : me }, page);
+        : await repo.listPosts(tx, { ...scope, author: publisher ? null : me }, page);
       const shown = rows.slice(0, query.limit);
       return {
-        items: await this.views(tx, shown, me, () => access, writer),
+        items: await this.views(tx, shown, me, access, writer),
         nextCursor: rows.length > query.limit ? shown.at(-1)!.id : null,
         kinds,
-        submit: this.publishesAlone(writer, access) ? "publish" : "approval",
+        submit: this.submits(writer, access, "public"),
+        reaches: this.reaches(writer, access, groupId).map((reach) => ({
+          reach,
+          submit: this.submits(writer, access, reach),
+        })),
+        section: writer.section,
+        memberPosts: groupId ? writer.memberPosts : null,
       };
     });
   }
 
   get(context: TenantContext, postId: string, access: PostAccess): Promise<PostView> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await repo.findPost(tx, context.clubId, postId);
       if (!post) throw new DomainError("not_found");
       return this.view(tx, context, post, access);
     });
   }
 
-  /** What the caller may write in a team now. */
+  /** The reach a post has now, for a request that does not say one; null: there is no such post. */
+  reachOf(context: TenantContext, postId: string): Promise<PostReach | null> {
+    return this.atDesk(
+      context,
+      async (tx) => (await repo.findPost(tx, context.clubId, postId))?.reach ?? null,
+    );
+  }
+
+  /** What the caller may write for everyone in a team now. */
   private kinds(writer: Writer, access: PostAccess): PublicPostKind[] {
     const member = writer.memberPosts && writer.member;
+    const publisher = access.inClub || access.inGroup;
     return [
-      ...(writer.items.includes("match_reports") && (access.as || access.keepsScore || member)
+      ...(writer.items.includes("match_reports") && (publisher || access.keepsScore || member)
         ? (["match_report"] as const)
         : []),
-      ...(writer.items.includes("blog") && (access.as || member) ? (["blog"] as const) : []),
+      ...(writer.items.includes("blog") && (publisher || member) ? (["blog"] as const) : []),
     ];
   }
 
-  private publishesAlone(writer: Writer, access: PostAccess): boolean {
+  /**
+   * Whom the caller may write a post for now (ADR 0094): inside the club
+   * whatever the public page shows, and for everyone where it shows posts.
+   */
+  private reaches(writer: Writer, access: PostAccess, groupId: string | null): PostReach[] {
+    if (!groupId) return access.inClub ? ["club", "public"] : [];
+    const member = writer.memberPosts && writer.member;
+    const sectionId = writer.section?.id ?? null;
+    return POST_REACHES.filter((reach) => {
+      if (reach === "public") return this.kinds(writer, access).includes("blog");
+      if (reach === "section" && !sectionId) return false;
+      return member || publishes(access, { reach, sectionId }) !== null;
+    });
+  }
+
+  private submits(writer: Writer, access: PostAccess, reach: PostReach): "publish" | "approval" {
+    const as = publishes(access, { reach, sectionId: writer.section?.id ?? null });
+    return this.publishesAlone(writer, as, reach) ? "publish" : "approval";
+  }
+
+  private publishesAlone(writer: Writer, as: PublishesAs, reach: PostReach): boolean {
     return (
       approvalNeeded({
-        submittedAs: access.as ?? "writer",
+        submittedAs: as ?? "writer",
         minorAuthor: !writer.adult,
         clubApproves: writer.clubApproves,
+        reach,
+        approveInside: writer.approveInside,
       }) === null
     );
   }
 
   /** An adult who publishes there, for somebody else's post. */
-  private mayApprove(writer: Writer, access: PostAccess): boolean {
-    return access.as !== null && writer.adult && !(writer.clubApproves && access.as === "group");
+  private mayApprove(writer: Writer, as: PublishesAs, reach: PostReach): boolean {
+    if (as === null || !writer.adult) return false;
+    if (reach === "group") return true;
+    const higher = reach === "public" ? writer.clubApproves : writer.approveInside;
+    return !(higher && as === "group");
+  }
+
+  /** What the caller publishes of this post: the team's own is the club's only while reported. */
+  private async asOf(tx: Tx, post: repo.PostRow, access: PostAccess): Promise<PublishesAs> {
+    const as = publishes(access, post);
+    if (as !== null || !access.inClub) return as;
+    return publishes(access, post, (await repo.openReportsOf(tx, [post.id])).length > 0);
   }
 
   private async view(
@@ -165,23 +250,34 @@ export class PublicPostsService {
   ): Promise<PostView> {
     const me = actorPersonId(context);
     const writer = await repo.writerFacts(tx, context.clubId, post.groupId, me);
-    return (await this.views(tx, [post], me, () => access, writer))[0]!;
+    return (await this.views(tx, [post], me, access, writer))[0]!;
   }
 
   private async views(
     tx: Tx,
     posts: repo.PostRow[],
     me: string,
-    accessOf: (post: repo.PostRow) => PostAccess,
+    access: PostAccess,
     writer: Writer,
   ): Promise<PostView[]> {
     if (posts.length === 0) return [];
     const ids = posts.map((p) => p.id);
     const pictures = await repo.picturesOf(tx, ids);
     const mentions = await repo.mentionsOf(tx, ids);
-    const reports = posts.some((p) => accessOf(p).as) ? await repo.openReportsOf(tx, ids) : [];
+    const reports =
+      access.inClub || posts.some((p) => publishes(access, p))
+        ? await repo.openReportsOf(tx, ids)
+        : [];
     return posts.map((post) => {
-      const access = accessOf(post);
+      const reported = reports.some((r) => r.postId === post.id);
+      const as = publishes(access, post, reported);
+      // A wider reach that waits is what there is to say yes to.
+      const asked = post.wantedReach ?? post.reach;
+      const mayApprove = this.mayApprove(
+        writer,
+        publishes(access, { ...post, reach: asked }, reported),
+        asked,
+      );
       const mine = post.authorPersonId === me;
       const people = new Map(
         mentions.filter((m) => m.postId === post.id).map((m) => [m.token, m.personId]),
@@ -196,35 +292,58 @@ export class PublicPostsService {
       const body = text(post.body);
       const pending = post.pending && { ...post.pending, body: text(post.pending.body) };
       const gone = post.status === "withdrawn";
-      const edit = !gone && (mine || access.as !== null);
+      const edit = !gone && (mine || as !== null);
       const open = pending ? OPEN.includes(pending.status) : OPEN.includes(post.status);
       return {
         post: { ...post, body, pending },
         pictures: pictures.filter((p) => p.postId === post.id),
         mentionedIds: [...new Set([...mentionedIds(body), ...mentionedIds(pending?.body ?? "")])],
-        reports: access.as ? reports.filter((r) => r.postId === post.id) : [],
+        reports: as ? reports.filter((r) => r.postId === post.id) : [],
         can: {
           edit,
           submit:
             edit && open
               ? mine
-                ? this.publishesAlone(writer, access)
+                ? this.publishesAlone(writer, as, post.reach)
                   ? "publish"
                   : "approval"
-                : this.mayApprove(writer, access)
+                : mayApprove
                   ? "publish"
                   : null
               : null,
           approve:
             !gone &&
             !mine &&
-            this.mayApprove(writer, access) &&
+            mayApprove &&
             post.waitingReason !== null &&
             post.waitingReason !== "match_not_over",
           withdraw: !gone,
+          reaches:
+            post.status === "published" && post.reach !== "public" && post.kind !== "news"
+              ? POST_REACHES.filter(
+                  (reach) =>
+                    reach !== "public" &&
+                    reach !== post.reach &&
+                    (reach !== "section" || post.sectionId !== null) &&
+                    (!widensReach(post.reach, reach) ||
+                      (pending === null && this.mayWiden(writer, access, post, reach, mine))),
+                )
+              : [],
         },
       };
     });
+  }
+
+  /** Whoever publishes for the new readers; an adult, for somebody else's post. */
+  private mayWiden(
+    writer: Writer,
+    access: PostAccess,
+    post: { sectionId: string | null },
+    reach: PostReach,
+    mine: boolean,
+  ): boolean {
+    const as = publishes(access, { reach, sectionId: post.sectionId });
+    return mine ? as !== null : this.mayApprove(writer, as, reach);
   }
 
   // --- Writing -------------------------------------------------------------------------
@@ -256,6 +375,7 @@ export class PublicPostsService {
     postId: string,
     data: {
       kind: PublicPostKind;
+      reach?: PostReach | undefined;
       title: string;
       body: string;
       activityId: string | null;
@@ -265,18 +385,32 @@ export class PublicPostsService {
   ): Promise<PostView> {
     const me = actorPersonId(context);
     const { clubId } = context;
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await repo.lockPost(tx, clubId, postId);
-      if (post && (post.groupId !== groupId || (!access.as && post.authorPersonId !== me))) {
+      const as = post ? await this.asOf(tx, post, access) : null;
+      if (post && (post.groupId !== groupId || (!as && post.authorPersonId !== me))) {
         throw new DomainError("not_found");
       }
+      // An app that knows of no reach changes none, and writes for everyone (ADR 0094, 10).
+      const reach = data.reach ?? post?.reach ?? "public";
+      if (post?.kind === "match_report" && reach !== "public") throw new DomainError("not_allowed");
       const shown = post?.pending ?? post;
       const same = shown?.title === data.title && shown.body === data.body;
-      if (post && same && post.activityId === data.activityId) {
+      if (post && same && post.activityId === data.activityId && post.reach === reach) {
         return this.view(tx, context, post, access);
       }
       const writer = await repo.writerFacts(tx, clubId, groupId, me);
-      if (groupId && !this.kinds(writer, access).includes(data.kind)) {
+      if (post?.status === "published" && post.reach !== reach) {
+        throw new DomainError("post_reach_published");
+      }
+      const sectionId = writer.section?.id ?? null;
+      if (reach !== "public" && reach !== post?.reach) {
+        if (reach === "section" && !sectionId) throw new DomainError("post_no_section");
+        if (!this.reaches(writer, access, groupId).includes(reach)) {
+          throw new DomainError("not_allowed");
+        }
+      }
+      if (reach === "public" && groupId && !this.kinds(writer, access).includes(data.kind)) {
         // Their own that is waiting may still be changed by those who read it.
         if (!post || post.authorPersonId === me) {
           const on = writer.items.includes(data.kind === "blog" ? "blog" : "match_reports");
@@ -294,7 +428,7 @@ export class PublicPostsService {
         if ((await repo.postsSince(tx, me, since)) >= PUBLIC_POSTS_PER_DAY) {
           throw new DomainError("public_post_limit");
         }
-        const row = { ...data, id: postId, clubId, groupId, authorPersonId: me };
+        const row = { ...data, reach, sectionId, id: postId, clubId, groupId, authorPersonId: me };
         if (!(await repo.insertPost(tx, row))) throw new DomainError("not_found");
       } else if (post.status === "published") {
         // What is shown stays until the change has passed.
@@ -305,7 +439,10 @@ export class PublicPostsService {
           back ? null : { title: data.title, body: data.body, status: "draft" },
         );
       } else {
-        await repo.setText(tx, postId, { ...data, status: "draft" });
+        if (widensReach(post.reach, reach)) await repo.forgetReviews(tx, postId);
+        // A team that has moved since keeps the section the post was written for.
+        const section = post.reach === reach ? post.sectionId : sectionId;
+        await repo.setText(tx, postId, { ...data, reach, sectionId: section, status: "draft" });
       }
       const next = (await repo.findPost(tx, clubId, postId))!;
       await repo.replaceMentions(tx, clubId, postId, [
@@ -324,7 +461,7 @@ export class PublicPostsService {
   ): Promise<PostView> {
     const me = actorPersonId(context);
     const seen = parseInput(SubmitPostSchema, input);
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       const state = post.pending?.status ?? post.status;
       if (state === "withdrawn") throw new DomainError("public_post_not_draft");
@@ -339,10 +476,63 @@ export class PublicPostsService {
         // They may have changed it: they answer for the whole of it.
         await this.reviewPictures(tx, post, me, { ...seen, confirmedPictureIds: [] });
       }
-      await repo.submit(tx, post, { as: access.as ?? "writer", approvedBy: mine ? null : me });
+      const as = (await this.asOf(tx, post, access)) ?? "writer";
+      await repo.submit(tx, post, { as, approvedBy: mine ? null : me });
       await this.record(tx, "public_post.submitted", postId);
       await outbox.publish(tx, "public_post.submitted", { clubId: context.clubId, postId });
       return this.view(tx, context, (await repo.findPost(tx, context.clubId, postId))!, access);
+    });
+  }
+
+  /**
+   * Who reads a published post from now on (ADR 0094, decisions 8 and 9):
+   * fewer at once, also for its writer alone; more when somebody who may
+   * publish for them says so and the worker has checked it for them.
+   */
+  setReach(
+    context: TenantContext,
+    postId: string,
+    input: PutPostReachInput,
+    access: PostAccess,
+  ): Promise<PostView> {
+    const me = actorPersonId(context);
+    const { reach, ...seen } = parseInput(PutPostReachSchema, input);
+    const { clubId } = context;
+    return this.atDesk(context, async (tx) => {
+      const post = await this.lock(tx, context, postId);
+      if (post.status !== "published") throw new DomainError("public_post_changed");
+      if (reach !== post.reach && (reach === "public" || post.reach === "public")) {
+        throw new DomainError("post_reach_public");
+      }
+      if (reach !== post.reach && post.kind !== "blog") throw new DomainError("not_allowed");
+      const { sectionId } = post;
+      if (reach === "section" && reach !== post.reach && !sectionId) {
+        throw new DomainError("post_no_section");
+      }
+      const next = async () => {
+        await this.record(tx, "public_post.reach_changed", postId);
+        await outbox.publish(tx, "public_post.submitted", { clubId, postId });
+        return this.view(tx, context, (await repo.findPost(tx, clubId, postId))!, access);
+      };
+      if (!widensReach(post.reach, reach)) {
+        if (reach === post.reach && post.wantedReach === null) {
+          return this.view(tx, context, post, access);
+        }
+        await repo.narrow(tx, postId, { reach, sectionId });
+        return next();
+      }
+      if (post.pending) throw new DomainError("post_reach_pending");
+      if (post.wantedReach === reach) return this.view(tx, context, post, access);
+      const mine = post.authorPersonId === me;
+      const as = publishes(access, { reach, sectionId });
+      if (mine && as === null) throw new DomainError("not_allowed");
+      if (!mine) await this.requireApprover(tx, context, post, access, reach);
+      if (post.reach === "group") await repo.forgetReviews(tx, postId);
+      // Somebody else's: they answer for what they have in front of them.
+      if (!mine)
+        await this.reviewPictures(tx, post, me, { ...seen, confirmedPictureIds: [] }, true);
+      await repo.askWider(tx, post, { reach, as: as ?? "writer", approvedBy: mine ? null : me });
+      return next();
     });
   }
 
@@ -354,7 +544,7 @@ export class PublicPostsService {
   ): Promise<PostView> {
     const me = actorPersonId(context);
     const seen = parseInput(ApprovePostSchema, input);
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       await this.requireApprover(tx, context, post, access);
       // First: a post the writer has changed since may not wait right now either.
@@ -386,6 +576,7 @@ export class PublicPostsService {
       pictures: readonly { id: string; revision: number }[];
       confirmedPictureIds: readonly string[];
     },
+    widening = false,
   ): Promise<void> {
     if (post.revision !== seen.revision) throw new DomainError("public_post_changed");
     const revisions = new Map(seen.pictures.map((p) => [p.id, p.revision]));
@@ -401,7 +592,7 @@ export class PublicPostsService {
       (p) =>
         revisions.has(p.id) &&
         p.status === "ready" &&
-        p.visibility === "held" &&
+        (p.visibility === "held" || (widening && p.visibility === "shown")) &&
         (p.recognisable !== "others" || seen.confirmedPictureIds.includes(p.id)),
     );
     await repo.markReviewed(
@@ -418,7 +609,7 @@ export class PublicPostsService {
     access: PostAccess,
   ): Promise<PostView> {
     const { message } = parseInput(ReturnPostSchema, input);
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       if (post.authorPersonId === actorPersonId(context)) {
         throw new DomainError("own_post_approval");
@@ -433,7 +624,7 @@ export class PublicPostsService {
 
   /** Taken away at once: the page, its pictures and their files. */
   withdraw(context: TenantContext, postId: string, access: PostAccess): Promise<PostView> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       if (post.status !== "withdrawn") await this.withdrawInTx(tx, context, post);
       return this.view(tx, context, (await repo.findPost(tx, context.clubId, postId))!, access);
@@ -456,7 +647,7 @@ export class PublicPostsService {
 
   /** Everyone picked in a picture, also those the caller may not see: IDs for the presenter. */
   pickedIn(context: TenantContext, postId: string, pictureId: string): Promise<string[]> {
-    return this.db.withTenant(context, (tx) => repo.pickedIn(tx, postId, pictureId));
+    return this.atDesk(context, (tx) => repo.pickedIn(tx, postId, pictureId));
   }
 
   async putPicture(
@@ -479,7 +670,7 @@ export class PublicPostsService {
     const answers = { ...data, recognisable };
     const file = contentType && size ? { contentType, size } : null;
     const limit = file ? await this.deps.documents.storageLimit(context.clubId) : 0;
-    const view = await this.db.withTenant(context, async (tx) => {
+    const view = await this.atDesk(context, async (tx) => {
       const { clubId } = context;
       const post = await this.lock(tx, context, postId);
       if (post.status === "withdrawn") throw new DomainError("public_post_not_draft");
@@ -527,7 +718,7 @@ export class PublicPostsService {
       }
       // What the writer may do now decides whether somebody looks first.
       if (changed && post.authorPersonId === me) {
-        await repo.setSubmittedAs(tx, postId, access.as ?? "writer");
+        await repo.setSubmittedAs(tx, postId, (await this.asOf(tx, post, access)) ?? "writer");
       }
       const view = await this.view(tx, context, (await repo.findPost(tx, clubId, postId))!, access);
       return { view, upload: Boolean(upload) };
@@ -556,7 +747,7 @@ export class PublicPostsService {
     pictureId: string,
     access: PostAccess,
   ): Promise<PostView> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const { clubId } = context;
       const post = await this.lock(tx, context, postId);
       const picture = await repo.lockPicture(tx, clubId, postId, pictureId);
@@ -580,7 +771,7 @@ export class PublicPostsService {
     pictureId: string,
     access: PostAccess,
   ): Promise<PostView> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       if (await repo.lockPicture(tx, context.clubId, postId, pictureId)) {
         await this.removePictureInTx(tx, context, postId, pictureId);
@@ -625,7 +816,7 @@ export class PublicPostsService {
     const me = actorPersonId(context);
     const { show, revision } = parseInput(ReviewPictureSchema, input);
     const { clubId } = context;
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       await this.requireApprover(tx, context, post, access);
       const picture = await repo.lockPicture(tx, clubId, postId, pictureId);
@@ -647,7 +838,7 @@ export class PublicPostsService {
 
   /** The reports of the post itself are dealt with, and it stays (else it is withdrawn). */
   handleReports(context: TenantContext, postId: string, access: PostAccess): Promise<PostView> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       await this.requireApprover(tx, context, post, access);
       const about = { postId, pictureId: null };
@@ -672,13 +863,16 @@ export class PublicPostsService {
     context: TenantContext,
     post: repo.PostRow,
     access: PostAccess,
+    wider?: PostReach,
   ): Promise<void> {
     const me = actorPersonId(context);
     if (post.authorPersonId === me) throw new DomainError("own_post_approval");
     const writer = await repo.writerFacts(tx, context.clubId, post.groupId, me);
-    if (!access.as) throw new DomainError("not_allowed");
+    const reach = wider ?? post.wantedReach ?? post.reach;
+    const as = await this.asOf(tx, { ...post, reach }, access);
+    if (!as) throw new DomainError("not_allowed");
     if (!writer.adult) throw new DomainError("public_post_adult_needed");
-    if (!this.mayApprove(writer, access)) throw new DomainError("public_post_club_approves");
+    if (!this.mayApprove(writer, as, reach)) throw new DomainError("public_post_club_approves");
   }
 
   private async record(
@@ -713,7 +907,7 @@ export class PublicPostsService {
       pictureId: string | null;
     },
   ): Promise<void> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, row.postId);
       if (row.kind === "author") {
         if (post.status !== "withdrawn") await this.withdrawInTx(tx, context, post);

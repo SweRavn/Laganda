@@ -28,9 +28,10 @@ import {
   canReadDocuments,
   canReadEvent,
   canReadGroupActivities,
+  canReadPost,
   canReadProgramme,
-  canReadPublicPost,
   policyFor,
+  sectionRef,
   seesCalledUp,
 } from "./authorization.policy.ts";
 import { permits } from "./authorization.policy.ts";
@@ -286,9 +287,9 @@ export class AuthorizationService {
     if (resource.kind === "booking_request") {
       return canReadBookingRequest(actor, resource) ? "forbidden" : "not-found";
     }
-    // Posts one may not read do not exist (P3.11 part B).
+    // Posts one may not read do not exist (P3.11 part B, P3.29).
     if (resource.kind === "public_post") {
-      return canReadPublicPost(actor, resource) ? "forbidden" : "not-found";
+      return canReadPost(actor, resource) ? "forbidden" : "not-found";
     }
     // Whether there is a case at all is told to nobody else (P3.31).
     if (resource.kind === "privacy_case") return "not-found";
@@ -447,15 +448,21 @@ export class AuthorizationService {
     return this.db.withActor(authorization.context, async (tx) => {
       const scope = await loadPublicPostScope(tx, postId);
       if (!scope) throw new ProblemError("not-found");
-      const { clubId, groupId, authorPersonId } = scope;
+      const { clubId, groupId, sectionId, authorPersonId, reach, readable, reported } = scope;
+      const group = groupId
+        ? { clubId, groupId, ...leadingRef(await loadGroupScope(tx, groupId)) }
+        : null;
       return {
         kind: "public_post" as const,
-        clubId,
-        postId,
-        authorPersonId,
-        group: groupId
-          ? { clubId, groupId, ...leadingRef(await loadGroupScope(tx, groupId)) }
-          : null,
+        ...{ clubId, postId, authorPersonId, reach, readable, reported, group },
+        section:
+          group && sectionId
+            ? (sectionRef(group, sectionId) ?? {
+                // The team has moved since: the section it was written for.
+                ...{ clubId, groupId: sectionId },
+                ...leadingRef(await loadGroupScope(tx, sectionId)),
+              })
+            : null,
       };
     });
   }

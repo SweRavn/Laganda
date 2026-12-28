@@ -43,7 +43,10 @@ import {
   eventAudience,
   eventFacts,
   eventParams,
+  insidePostApprovers,
+  insidePostReaders,
   participants,
+  postReach,
   privacyCaseAsker,
   privacyCasePeople,
   publicPostApprovers,
@@ -270,6 +273,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "public_post.returned",
       "public_picture.held",
       "public_post.shown",
+      "public_post.inside",
       // Questions about personal data (P3.31).
       "privacy_case.received",
       "privacy_case.due_soon",
@@ -1544,13 +1548,24 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         case "public_post.reported": {
           const { clubId, postId } = DOMAIN_EVENTS["public_post.waiting"].parse(event.payload);
           await useClub(tx, clubId);
-          const recipients = await publicPostApprovers(tx, clubId, postId);
+          const inside = await postReach(tx, postId);
+          if (inside === null) return;
+          const reported = event.type === "public_post.reported";
+          const recipients =
+            inside === "public"
+              ? await publicPostApprovers(tx, clubId, postId)
+              : await insidePostApprovers(tx, clubId, postId, reported);
           await notify(
             tx,
             recipients.map((recipientPersonId) => ({
               recipientPersonId,
               clubId,
-              type: event.type as "public_post.waiting" | "public_post.reported",
+              type:
+                inside === "public"
+                  ? (event.type as "public_post.waiting" | "public_post.reported")
+                  : reported
+                    ? ("post.reported" as const)
+                    : ("post.waiting" as const),
               subjectType: "public_post",
               subjectId: postId,
               about: [],
@@ -1567,22 +1582,50 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         case "public_picture.held": {
           const { clubId, postId } = DOMAIN_EVENTS["public_post.published"].parse(event.payload);
           await useClub(tx, clubId);
-          const { rows } = await tx.execute<{ author_person_id: string | null }>(sql`
-            SELECT author_person_id FROM public.public_posts WHERE id = ${postId}::uuid`);
+          const { rows } = await tx.execute<{ author_person_id: string | null; reach: string }>(sql`
+            SELECT author_person_id, reach FROM public.public_posts WHERE id = ${postId}::uuid`);
           const author = rows[0]?.author_person_id;
           if (!author) return;
+          const inside = event.type === "public_post.published" && rows[0]!.reach !== "public";
           await notify(tx, [
             {
               recipientPersonId: author,
               clubId,
-              type: event.type,
-              subjectType: "public_post",
+              type: inside ? "post.published" : event.type,
+              subjectType: inside ? "post" : "public_post",
               subjectId: postId,
               about: [],
               params: {},
               dedupeKey: `${event.type}:${event.idempotencyKey}`,
             },
           ]);
+          return;
+        }
+        // A new post inside the club (P3.29): to those in its group who asked,
+        // and, when somebody under age wrote it for the group, to its leaders.
+        case "public_post.inside": {
+          const { clubId, postId } = DOMAIN_EVENTS["public_post.inside"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { followers, leaders } = await insidePostReaders(tx, clubId, postId);
+          const notices = [
+            ...leaders.map((id) => ({ id, type: "post.by_child" as const })),
+            ...followers
+              .filter((id) => !leaders.includes(id))
+              .map((id) => ({ id, type: "post.new" as const })),
+          ];
+          await notify(
+            tx,
+            notices.map(({ id, type }) => ({
+              recipientPersonId: id,
+              clubId,
+              type,
+              subjectType: "post",
+              subjectId: postId,
+              about: [],
+              params: {},
+              dedupeKey: `post.new:${postId}:${id}`,
+            })),
+          );
           return;
         }
         // Those written about or in a picture that is shown, and the guardians

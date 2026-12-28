@@ -11,6 +11,7 @@ import type {
   MembershipStatus,
   MembershipType,
   OperatorCapability,
+  PostReach,
 } from "@laganda/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
@@ -774,17 +775,35 @@ export async function loadBookingRequestScope(
 export async function loadPublicPostScope(
   tx: Tx,
   postId: string,
-): Promise<{ clubId: string; groupId: string | null; authorPersonId: string | null } | null> {
+): Promise<{
+  clubId: string;
+  groupId: string | null;
+  authorPersonId: string | null;
+  reach: PostReach;
+  sectionId: string | null;
+  readable: boolean;
+  reported: boolean;
+} | null> {
   const { rows } = await tx.execute<{
     club_id: string;
     group_id: string | null;
     author_person_id: string | null;
-  }>(sql`
-    SELECT club_id, group_id, author_person_id FROM public.public_posts
-    WHERE id = ${postId}::uuid`);
+    reach: PostReach;
+    section_id: string | null;
+    readable: boolean;
+    reported: boolean;
+  }>(sql`SELECT * FROM app.post_access(${postId}::uuid)`);
   const row = rows[0];
   return row
-    ? { clubId: row.club_id, groupId: row.group_id, authorPersonId: row.author_person_id }
+    ? {
+        clubId: row.club_id,
+        groupId: row.group_id,
+        authorPersonId: row.author_person_id,
+        reach: row.reach,
+        sectionId: row.section_id,
+        readable: row.readable,
+        reported: row.reported,
+      }
     : null;
 }
 

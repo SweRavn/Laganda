@@ -45,10 +45,23 @@ export function LocalPostRow({
   );
 }
 
+/** Who reads a post inside the club (P3.29); null: everyone, on the website. */
+export function useReadBy() {
+  const t = useTranslations("posts.readBy");
+  return (post: Pick<Post, "reach" | "group" | "section">): string | null =>
+    !post.reach || post.reach === "public"
+      ? null
+      : t(post.reach === "section" && !post.section ? "group" : post.reach, {
+          group: post.group?.name ?? "",
+          section: post.section?.name ?? "",
+        });
+}
+
 export function PostRow({ post, last, team }: { post: Post; last: boolean; team?: boolean }) {
   const t = useTranslations();
   const title = (post.pending ?? post).title;
   const status = postStatus(t, post);
+  const readBy = useReadBy()(post);
   return (
     <Row
       last={last}
@@ -61,6 +74,7 @@ export function PostRow({ post, last, team }: { post: Post; last: boolean; team?
         {[
           t(`publicSite.kinds.${post.kind}`),
           ...(team && post.group ? [post.group.name] : []),
+          ...(readBy ? [readBy] : []),
         ].join(" · ")}
       </Muted>
       <Muted testID="post-status">{status}</Muted>

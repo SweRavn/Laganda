@@ -874,6 +874,14 @@ export const DOMAIN_ERRORS = {
   public_post_not_waiting: "conflict",
   /** The text or a picture is not the one the approver had in front of them. */
   public_post_changed: "conflict",
+  /** Whoever has a post read by others does so in a place of its own (P3.29, ADR 0094). */
+  post_reach_published: "conflict",
+  /** To or from everyone on the internet: not yet once it is published. */
+  post_reach_public: "conflict",
+  /** The team belongs to no section. */
+  post_no_section: "conflict",
+  /** A change of the text waits: first that, then who reads it. */
+  post_reach_pending: "conflict",
   /** Nothing to send in: it is waiting, or was not changed. */
   public_post_not_draft: "conflict",
   /** At most 20 posts by one writer in a day. */

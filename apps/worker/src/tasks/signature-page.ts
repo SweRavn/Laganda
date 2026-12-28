@@ -14,6 +14,7 @@ import { DOMAIN_EVENTS } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { render } from "../mail.ts";
+import { drawPdfLook, loadPdfLook, type PdfLook } from "../pdf-look.ts";
 import { PdfDocument } from "../pdf-text.ts";
 import { visibleName } from "../presenters/mail-names.ts";
 
@@ -30,8 +31,13 @@ const label = (locale: Locale, key: string, values: Record<string, string> = {})
   render(locale, key, values, "signaturePage.");
 
 /** The page as a PDF. */
-export function renderSignaturePage(locale: Locale, page: SignaturePageInput): Promise<Buffer> {
+export function renderSignaturePage(
+  locale: Locale,
+  page: SignaturePageInput,
+  look?: PdfLook | null,
+): Promise<Buffer> {
   const pdf = new PdfDocument({ size: "A4", margin: 56, info: { Title: page.documentName } });
+  drawPdfLook(pdf, look);
   const chunks: Buffer[] = [];
   pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
   const done = new Promise<Buffer>((resolve) =>
@@ -136,11 +142,12 @@ export async function makeSignaturePage(
   clubId: string,
   versionId: string,
 ): Promise<boolean> {
-  const found = await db.withSystem("documents:signature_page", { clubId }, (tx) =>
-    pageInput(tx, clubId, versionId),
-  );
+  const found = await db.withSystem("documents:signature_page", { clubId }, async (tx) => {
+    const page = await pageInput(tx, clubId, versionId);
+    return page && { ...page, look: await loadPdfLook(tx, storage, clubId) };
+  });
   if (!found) return false;
-  const pdf = await renderSignaturePage(found.locale, found.input);
+  const pdf = await renderSignaturePage(found.locale, found.input, found.look);
   await storage.putObject(found.key, pdf, "application/pdf");
   await db.withSystem("documents:signature_page", { clubId }, (tx) =>
     tx.execute(sql`

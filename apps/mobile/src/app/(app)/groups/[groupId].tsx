@@ -36,6 +36,7 @@ import { useLocale, useTranslations } from "use-intl";
 
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
+import { useGroupFiles } from "../../../api/group-files.ts";
 import { useTeamForms } from "../../../api/match-rules.ts";
 import { useGroupPosts, useLocalPosts, usePublicPages } from "../../../api/public-posts.ts";
 import {
@@ -48,7 +49,6 @@ import {
   useGroupAnnouncements,
   useGroupCalendar,
   useGroupChats,
-  useGroupFolders,
   useMyCarpoolSettings,
   useMyPermissions,
   useRoster,
@@ -98,8 +98,11 @@ function Group({ groupId }: { groupId: string }) {
   // The group's channels (P2.1), in parallel with the group; a club without
   // chat answers 403 and the section stays hidden.
   const chats = useGroupChats(group.data?.clubId, groupId);
-  // The group's folders (P2.2); hidden without access or the feature.
-  const folders = useGroupFolders(group.data?.clubId, groupId);
+  // The group's files (P2.2, P3.29); hidden without access or the feature.
+  const files = useGroupFiles(groupId);
+  const fileNames = files.data
+    ? [...files.data.documents, ...files.data.subfolders, ...files.data.folders].map((f) => f.name)
+    : [];
   // The group's board (P2.3): pinned and the newest few.
   const board = useGroupAnnouncements(group.data?.clubId, groupId);
   // Sections and collections (P3.20): no activities of their own; a
@@ -159,7 +162,7 @@ function Group({ groupId }: { groupId: string }) {
     void group.refetch();
     void roster.refetch();
     void chats.refetch();
-    void folders.refetch();
+    void files.refetch();
     void board.refetch();
     if (!noActivities) void calendar.refetch();
     if (kind === "section") void clubGroups.refetch();
@@ -505,18 +508,18 @@ function Group({ groupId }: { groupId: string }) {
           ))}
         </Section>
       ) : null}
-      {folders.data && folders.data.items.length > 0 ? (
-        <Section title={t("documents.title")}>
-          {folders.data.items.map((folder, index, list) => (
-            <Row
-              key={folder.id}
-              onPress={() => router.push(`/documents/${clubId}/${folder.id}`)}
-              last={index === list.length - 1}
-              testID={`group-folder-${folder.id}`}
-            >
-              <Body>{folder.name}</Body>
-            </Row>
-          ))}
+      {files.data ? (
+        <Section title={t("documents.groupTitle")}>
+          <Row
+            onPress={() => router.push(`/group-files/${groupId}`)}
+            accessibilityLabel={t("documents.groupTitle")}
+            last
+            testID="group-files"
+          >
+            <Body>
+              {fileNames.length > 0 ? fileNames.slice(0, 3).join(", ") : t("documents.noFiles")}
+            </Body>
+          </Row>
         </Section>
       ) : null}
       {/* The cash desk's summary for the families, when shared (P3.9). */}

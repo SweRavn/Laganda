@@ -393,6 +393,88 @@ export async function publicPostApprovers(
   return rows.map((r) => r.person_id);
 }
 
+export async function postReach(tx: Tx, postId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ reach: string }>(sql`
+    SELECT coalesce(wanted_reach, reach) AS reach FROM public.public_posts
+    WHERE id = ${postId}::uuid AND status NOT IN ('withdrawn', 'draft')`);
+  return rows[0]?.reach ?? null;
+}
+
+/** Those who publish by a role in one of `led`, or as an owner of one of `groups`. */
+const publishersIn = (groups: ReturnType<typeof sql>, led = groups) => sql`
+  SELECT gm.person_id FROM public.group_memberships gm
+  JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
+  WHERE gm.group_id IN (${led}) AND gm.valid_to IS NULL
+    AND rp.permission = 'group.public_posts.publish'
+  UNION SELECT o.person_id FROM public.group_owners o
+  WHERE o.group_id IN (${groups}) AND o.valid_to IS NULL`;
+
+/**
+ * Those who answer for a post inside the club (P3.29, ADR 0094): the team's
+ * publishers, or the section's where the club wants them to read it first;
+ * the club's where there is nobody. A report is told to the club's as well,
+ * so that it never ends with whom it is about. Never the writer.
+ */
+export async function insidePostApprovers(
+  tx: Tx,
+  clubId: string,
+  postId: string,
+  reported: boolean,
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH RECURSIVE post AS MATERIALIZED (
+      SELECT p.group_id, p.author_person_id, c.approve_inside_posts AND NOT ${reported}::boolean AS higher,
+        coalesce(p.section_group_id, app.post_section(p.group_id)) AS section_id
+      FROM public.public_posts p JOIN public.clubs c ON c.id = p.club_id
+      WHERE p.id = ${postId}::uuid AND p.club_id = ${clubId}::uuid
+        AND p.status NOT IN ('withdrawn', 'draft')),
+    line AS (
+      SELECT g.id, g.parent_group_id, true AS led FROM public.groups g JOIN post
+        ON g.id = CASE WHEN post.higher THEN post.section_id ELSE post.group_id END
+      UNION SELECT g.id, g.parent_group_id, g.kind = 'section' FROM public.groups g JOIN line l ON g.id = l.parent_group_id),
+    others AS (
+      SELECT t.person_id FROM (${publishersIn(sql`SELECT id FROM line`, sql`SELECT id FROM line WHERE led`)}) t, post
+      WHERE t.person_id IS DISTINCT FROM post.author_person_id)
+    SELECT person_id FROM others
+    UNION
+    SELECT h.person_id FROM (${clubHolders(clubId, "club.public_posts.publish")}) h, post
+    WHERE h.person_id IS DISTINCT FROM post.author_person_id
+      AND (${reported}::boolean OR NOT EXISTS (SELECT 1 FROM others))`);
+  return rows.map((r) => r.person_id);
+}
+
+/**
+ * Who hears of a new post inside the club: those who asked and still read it,
+ * and the group's leaders when somebody under age wrote it for the group.
+ */
+export async function insidePostReaders(
+  tx: Tx,
+  clubId: string,
+  postId: string,
+): Promise<{ followers: string[]; leaders: string[] }> {
+  const { rows } = await tx.execute<{ person_id: string; leader: boolean }>(sql`
+    WITH post AS MATERIALIZED (
+      SELECT p.group_id, p.reach, p.section_group_id, p.author_person_id,
+        p.reach = 'group' AND p.author_person_id IS NOT NULL
+          AND coalesce(a.birth_date > (now() AT TIME ZONE c.time_zone)::date
+            - make_interval(years => app.adult_age(c.country)), true) AS by_child
+      FROM public.public_posts p JOIN public.clubs c ON c.id = p.club_id
+      LEFT JOIN public.people a ON a.id = p.author_person_id
+      WHERE p.id = ${postId}::uuid AND p.club_id = ${clubId}::uuid AND p.status = 'published'
+        AND p.reach <> 'public')
+    SELECT f.person_id, false AS leader FROM post JOIN public.post_follows f
+      ON f.group_id = post.group_id AND f.notify AND f.club_id = ${clubId}::uuid
+    WHERE f.person_id IS DISTINCT FROM post.author_person_id
+      AND app.may_read_post(app.post_reader_of(${clubId}::uuid, f.person_id),
+        post.group_id, post.reach, post.section_group_id)
+    UNION ALL
+    SELECT l.person_id, true FROM post CROSS JOIN LATERAL (
+      ${publishersIn(sql`SELECT post.group_id`)}) l
+    WHERE post.by_child AND l.person_id IS DISTINCT FROM post.author_person_id`);
+  const ids = (leader: boolean) => rows.filter((r) => r.leader === leader).map((r) => r.person_id);
+  return { followers: ids(false), leaders: ids(true) };
+}
+
 /** Who is shown in a post now, with the guardians of those below the publication age. */
 export async function publicPostPeople(tx: Tx, clubId: string, postId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ person_id: string }>(sql`

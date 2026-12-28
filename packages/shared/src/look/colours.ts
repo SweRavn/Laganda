@@ -65,7 +65,12 @@ export function mixColours(colour: string, other: string, share: number): string
 
 const STEPS = 50;
 /** The colour moved towards `end` in small steps until it can be told from all of these. */
-function until(colour: string, end: string, against: readonly string[], ratio: number): string {
+export function until(
+  colour: string,
+  end: string,
+  against: readonly string[],
+  ratio: number,
+): string {
   for (let step = 0; step < STEPS; step++) {
     const shown = mixColours(colour, end, 1 - step / STEPS);
     if (against.every((b) => contrast(shown, b) >= ratio)) return shown;
@@ -74,7 +79,7 @@ function until(colour: string, end: string, against: readonly string[], ratio: n
 }
 
 /** The most of the colour, up to `most`, that text can still be read on. */
-function soft(colour: string, base: string, text: readonly string[], most: number): string {
+export function soft(colour: string, base: string, text: readonly string[], most: number): string {
   for (let share = most; share > 0; share -= 0.01) {
     const shown = mixColours(colour, base, share);
     if (text.every((t) => contrast(t, shown) >= 4.5)) return shown;
@@ -82,7 +87,7 @@ function soft(colour: string, base: string, text: readonly string[], most: numbe
   return base;
 }
 
-const DARK_FG = "#1a1322";
+export const DARK_FG = "#1a1322";
 
 export function lookTheme(primary: string, accent: string | null): LookTheme {
   const second = accent ?? primary;

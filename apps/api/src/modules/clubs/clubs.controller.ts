@@ -138,6 +138,7 @@ function contactOf(club: Club, phoneNumbers: readonly ClubPhoneNumber[]) {
     },
     chatSettings: { writeToLeaders: club.writeToLeaders },
     attendanceSettings: { absenceNotices: club.absenceNotices },
+    postSettings: { approveInsidePosts: club.approveInsidePosts },
     pictureSettings: { hideMinorPictures: club.hideMinorPictures },
     sizeCheck: sizeCheckOf(club),
   };

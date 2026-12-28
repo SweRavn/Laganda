@@ -8,6 +8,7 @@ import { HOME_AWAY } from "../domain/activities.ts";
 import { PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "../domain/pictures.ts";
 import { z } from "../zod.ts";
 import {
+  POST_REACHES,
   PUBLIC_HELD_SHOWN,
   PUBLIC_MASKS_MAX,
   PUBLIC_PICTURE_ALT_MAX,
@@ -141,6 +142,12 @@ export const PublicPostQueueQuerySchema = z.object({
 export type PublicPostQueueQuery = z.infer<typeof PublicPostQueueQuerySchema>;
 
 const postText = {
+  /**
+   * Who reads it (ADR 0094). Left out: everyone for a new post, and as it is
+   * for one that is there. Of a published post it is changed by
+   * `PUT /posts/:postId/reach` only.
+   */
+  reach: z.enum(POST_REACHES).optional(),
   title: z.string().trim().min(1).max(PUBLIC_POST_TITLE_MAX),
   /** People are `@{person ID}`, never their names. */
   body: z.string().trim().min(1).max(PUBLIC_POST_BODY_MAX),
@@ -158,11 +165,19 @@ export const PutGroupPostSchema = z
     path: ["activityId"],
     message: "a match report has its match",
   })
+  .refine((p) => p.kind !== "match_report" || p.reach === undefined || p.reach === "public", {
+    path: ["reach"],
+    message: "a match report is for everyone",
+  })
   .openapi("PutGroupPost");
 export type PutGroupPostInput = z.input<typeof PutGroupPostSchema>;
 export const PutClubPostSchema = z
   .object({ ...postText, announcementId: z.uuid().nullable().default(null) })
   .strict()
+  .refine((p) => p.reach === undefined || p.reach === "club" || p.reach === "public", {
+    path: ["reach"],
+    message: "the club's own are for the club or everyone",
+  })
   .openapi("PutClubPost");
 export type PutClubPostInput = z.input<typeof PutClubPostSchema>;
 
@@ -238,6 +253,11 @@ export const PostSchema = z
     clubId: z.uuid(),
     group: z.object({ id: z.uuid(), name: z.string() }).nullable(),
     kind: z.enum(PUBLIC_POST_KINDS),
+    /** Who reads it (ADR 0094), and a wider reach that waits to be checked. */
+    reach: z.enum(POST_REACHES),
+    wantedReach: z.enum(POST_REACHES).nullable(),
+    /** The section it is, or could be, for. */
+    section: z.object({ id: z.uuid(), name: z.string() }).nullable(),
     activityId: z.uuid().nullable(),
     /** Which text this is, the change that waits included: sent back when it is approved. */
     revision: z.number().int(),
@@ -272,6 +292,8 @@ export const PostSchema = z
       submit: z.enum(["publish", "approval"]).nullable(),
       approve: z.boolean(),
       withdraw: z.boolean(),
+      /** The reaches a published post may be given (`PUT /posts/:postId/reach`). */
+      reaches: z.array(z.enum(POST_REACHES)),
     }),
   })
   .openapi("Post");
@@ -285,6 +307,14 @@ export const PostListSchema = z
     kinds: z.array(z.enum(PUBLIC_POST_KINDS)),
     /** What sending in means for the caller. */
     submit: z.enum(["publish", "approval"]),
+    /** Whom the caller may write a post for (ADR 0094), and what sending it in means then. */
+    reaches: z.array(
+      z.object({ reach: z.enum(POST_REACHES), submit: z.enum(["publish", "approval"]) }),
+    ),
+    /** The group's section; null: it has none. */
+    section: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+    /** The team lets its members write; null for the club's own posts. */
+    memberPosts: z.boolean().nullable(),
   })
   .openapi("PostList");
 export type PostList = z.infer<typeof PostListSchema>;
@@ -351,6 +381,114 @@ export const PostPictureUploadSchema = z
   .openapi("PostPictureUpload");
 export type PostPictureUpload = z.infer<typeof PostPictureUploadSchema>;
 
+// --- Posts inside the club (P3.29, ADR 0094) --------------------------------------------
+
+export const PostsQuerySchema = z.object({
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+export type PostsQuery = z.infer<typeof PostsQuerySchema>;
+
+/** Who reads a post inside the club. */
+const insideReach = z.enum(["group", "section", "club"]);
+const ReadPictureSchema = z
+  .object({
+    id: z.uuid(),
+    alt: z.string(),
+    width: z.number().int(),
+    height: z.number().int(),
+    /** A short-lived link, given only to somebody who may read the post. */
+    url: z.url(),
+  })
+  .openapi("ReadPostPicture");
+const readPost = {
+  id: z.uuid(),
+  clubId: z.uuid(),
+  group: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  reach: insideReach,
+  section: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  title: z.string(),
+  /** Null: not visible to the caller, or erased. */
+  author: PersonSummarySchema.nullable(),
+  publishedAt: z.iso.datetime(),
+};
+/** A post as its readers see it. */
+export const ReadPostSchema = z
+  .object({
+    ...readPost,
+    /** People are `@{person ID}`; those the caller may see are in `mentions`. */
+    body: z.string(),
+    mentions: z.array(PersonSummarySchema),
+    pictures: z.array(ReadPictureSchema),
+    can: z.object({
+      /** It has more on its own page for the writer and those who publish. */
+      manage: z.boolean(),
+    }),
+  })
+  .openapi("ReadPost");
+export type ReadPost = z.infer<typeof ReadPostSchema>;
+export const ReadPostSummarySchema = z
+  .object({
+    ...readPost,
+    /** The first picture. */
+    picture: ReadPictureSchema.nullable(),
+  })
+  .openapi("ReadPostSummary");
+export type ReadPostSummary = z.infer<typeof ReadPostSummarySchema>;
+export const ClubPostListSchema = z
+  .object({ items: z.array(ReadPostSummarySchema), nextCursor: z.uuid().nullable() })
+  .openapi("ClubPostList");
+export type ClubPostList = z.infer<typeof ClubPostListSchema>;
+export const GroupPostListSchema = ClubPostListSchema.extend({
+  /** When the caller last looked at the group's posts; null: never. */
+  lastSeenAt: z.iso.datetime().nullable(),
+  /** They asked to be told about new posts; null: only those in the group can. */
+  notify: z.boolean().nullable(),
+  /** They may write here: the group's own page for that says for whom. */
+  canWrite: z.boolean(),
+  /** Its members may write; null for those who do not decide that. */
+  memberPosts: z.boolean().nullable(),
+}).openapi("GroupPostList");
+export type GroupPostList = z.infer<typeof GroupPostListSchema>;
+
+/** Whether a group's posts are anything for the caller, and whether something there is new. */
+export const GroupPostsNewSchema = z
+  .object({ isNew: z.boolean(), hasPosts: z.boolean(), canWrite: z.boolean() })
+  .openapi("GroupPostsNew");
+export type GroupPostsNew = z.infer<typeof GroupPostsNewSchema>;
+
+export const PutPostReachSchema = z
+  .object({
+    reach: z.enum(POST_REACHES),
+    /** What the caller had in front of them; needed to widen somebody else's post. */
+    revision: seen.revision.optional(),
+    pictures: seen.pictures,
+  })
+  .strict()
+  .openapi("PutPostReach");
+export type PutPostReachInput = z.input<typeof PutPostReachSchema>;
+
+export const PutGroupPostSettingsSchema = z
+  .object({ memberPosts: z.boolean() })
+  .strict()
+  .openapi("PutGroupPostSettings");
+export type PutGroupPostSettingsInput = z.input<typeof PutGroupPostSettingsSchema>;
+export const PutPostNoticesSchema = z
+  .object({ notify: z.boolean() })
+  .strict()
+  .openapi("PutPostNotices");
+export type PutPostNoticesInput = z.input<typeof PutPostNoticesSchema>;
+
+export const ReportPostSchema = z
+  .object({
+    pictureId: z.uuid().nullable().default(null),
+    reason: z.enum(PUBLIC_REPORT_REASONS),
+    message: z.string().trim().min(1).max(PUBLIC_REPORT_MESSAGE_MAX).nullable().default(null),
+  })
+  .strict()
+  .openapi("ReportPost");
+export type ReportPostInput = z.input<typeof ReportPostSchema>;
+
 // --- "Här syns du" -----------------------------------------------------------------------
 
 export const PublicAppearanceSchema = z
@@ -363,7 +501,9 @@ export const PublicAppearanceSchema = z
     group: z.string().nullable(),
     title: z.string(),
     publishedAt: z.iso.datetime().nullable(),
-    /** Where it is shown; null: not shown to anyone now. */
+    /** Who reads it (ADR 0094). */
+    reach: z.enum(POST_REACHES),
+    /** Where the caller can read it; null: not shown now, or not to them. */
     path: z.string().nullable(),
   })
   .openapi("PublicAppearance");

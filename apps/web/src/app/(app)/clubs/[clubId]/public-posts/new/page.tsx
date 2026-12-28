@@ -47,6 +47,12 @@ export default async function NewClubPostPage({ params, searchParams }: Props) {
         body={from?.body ?? ""}
         roster={[]}
         send="new"
+        reach={{
+          choices: posts.reaches,
+          chosen: query.reach === "club" ? "club" : "public",
+          group: null,
+          section: null,
+        }}
       />
     </div>
   );

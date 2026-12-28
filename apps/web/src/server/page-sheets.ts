@@ -10,12 +10,11 @@ import { join } from "node:path";
 
 /** `globals.css`, or `c/public.css` for the clubs' public pages. */
 export type SheetName = "globals" | "public";
-export interface Sheet {
-  /** Its address, for a page that comes without a document of its own. */
-  href: string;
-  css: string;
-}
-export type Sheets = Partial<Record<SheetName, Sheet>>;
+export type Sheets = Partial<Record<SheetName, string>>;
+
+/** The sheet that the layout of the page's part imports (app/styles.test.ts). */
+export const sheetOf = (path: string): SheetName =>
+  /^\/c\/[^/?]/.test(path) ? "public" : "globals";
 
 /** Where the build writes the files' names, from `.next`. */
 export const SHEETS_FILE = "server/page-sheets.json";
@@ -29,16 +28,13 @@ export function readSheets(build: string): Sheets {
     return {};
   }
   return Object.fromEntries(
-    Object.entries(files).map(([name, file]) => [
-      name,
-      { href: `/_next/${file}`, css: readFileSync(join(build, file), "utf8") },
-    ]),
+    Object.entries(files).map(([name, file]) => [name, readFileSync(join(build, file), "utf8")]),
   );
 }
 
 export const hashesOf = (sheets: Sheets): string[] =>
   Object.values(sheets).map(
-    ({ css }) => `'sha256-${createHash("sha256").update(css).digest("base64")}'`,
+    (css) => `'sha256-${createHash("sha256").update(css).digest("base64")}'`,
   );
 
 /**

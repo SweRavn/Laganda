@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Uploading the club's logo (P3.11, P3.32): as a profile
+// Uploading the club's logo or the picture of its header (P3.11, P3.32): as a profile
 // picture (me/picture/upload), the web server starts the upload in the API,
 // puts the image to the pre-signed link and tells the API; the worker
 // checks, scans and resizes it.
@@ -30,12 +30,12 @@ const isPictureType = (type: string): type is PictureContentType =>
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ clubId: string }> },
+  { params }: { params: Promise<{ clubId: string; picture: string }> },
 ): Promise<NextResponse> {
-  const { clubId } = await params;
-  if (!isUuid(clubId)) return problem("not-found");
+  const { clubId, picture } = await params;
+  if (!isUuid(clubId) || (picture !== "logo" && picture !== "header")) return problem("not-found");
   const back = `/clubs/${clubId}/look`;
-  const fail = (code: string) => redirectTo(`${back}?error=${encodeURIComponent(code)}#logo`);
+  const fail = (code: string) => redirectTo(`${back}?error=${encodeURIComponent(code)}#${picture}`);
   const form = await request.formData();
   const loaded = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
   if (!loaded) return redirectTo(`/login?returnTo=${encodeURIComponent(back)}`);
@@ -57,13 +57,15 @@ export async function POST(
   if (!(file instanceof File) || file.size === 0) return fail("invalid_input");
   if (file.size > PICTURE_MAX_BYTES) return fail("picture_too_large");
   if (!isPictureType(file.type)) return fail("picture_type_not_allowed");
+  // The API asks for it too: nobody can be recognised in a header's picture.
+  const nobody = picture === "header" ? { nobodyRecognisable: form.has("nobody") } : {};
   const forwardedFor = request.headers.get("x-forwarded-for");
-  const uploads = `/api/v1/clubs/${clubId}/look/logo/uploads`;
+  const uploads = `/api/v1/clubs/${clubId}/look/${picture}/uploads`;
 
   const started = await apiFetch(uploads, session.record, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ contentType: file.type, size: file.size }),
+    body: JSON.stringify({ contentType: file.type, size: file.size, ...nobody }),
     forwardedFor,
   });
   const body = (await started.json().catch(() => null)) as {
@@ -89,5 +91,5 @@ export async function POST(
   if (!completed.ok) {
     return fail(codeOf(await completed.json().catch(() => null), completed.status));
   }
-  return redirectTo(`${back}#logo`);
+  return redirectTo(`${back}#${picture}`);
 }

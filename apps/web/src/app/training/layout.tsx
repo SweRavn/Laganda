@@ -8,15 +8,12 @@ import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { StyledBy } from "../../components/styled-by.tsx";
-
 export const dynamic = "force-dynamic";
 
 export default async function PublicTrainingLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations();
   return (
     <div className="flex flex-1 flex-col" data-testid="public-training">
-      <StyledBy sheet="globals" />
       <header className="border-b border-border print:hidden">
         <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
           <a href="/training" className="font-semibold">

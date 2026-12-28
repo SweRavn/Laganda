@@ -76,6 +76,9 @@ describe("the club's own look", () => {
       primaryColour: null,
       accentColour: null,
       logo: null,
+      headerStyle: "clear",
+      headerPattern: null,
+      headerPicture: null,
     });
     await t.query("admin", "UPDATE clubs SET profile_key = 'scout_troop' WHERE id = $1", [club.id]);
     const settings = await ok<ClubLookSettings>(club.manager, "GET", url(club));
@@ -100,6 +103,9 @@ describe("the club's own look", () => {
       primaryColour: "#ffdd00",
       accentColour: "#1144aa",
       logo: null,
+      headerStyle: "clear",
+      headerPattern: null,
+      headerPicture: null,
     });
     expect((await lookOf(other.manager, other.id))?.primaryColour).toBeNull();
     expect((await call(other.manager, "GET", url(club))).statusCode).toBe(404);
@@ -116,6 +122,7 @@ describe("the club's own look", () => {
     await ok(club.manager, "PATCH", `/clubs/${club.id}/public-site`, {
       primaryColour: "#116644",
       accentColour: null,
+      indexed: true,
     });
     expect(await lookOf(member, club.id)).toMatchObject({
       primaryColour: "#116644",
@@ -139,6 +146,80 @@ describe("the club's own look", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("has a header with a style and one thing behind it, the public page's too", async () => {
+    const theme = async () =>
+      (await t.query("admin", "SELECT theme FROM club_public_sites WHERE club_id = $1", [club.id]))
+        .rows[0];
+    await ok(club.manager, "PUT", url(club), { headerStyle: "bold", headerPattern: "waves" });
+    expect(await lookOf(member, club.id)).toMatchObject({
+      headerStyle: "bold",
+      headerPattern: "waves",
+      headerPicture: null,
+    });
+    // The earlier version of the API reads the old column.
+    expect(await theme()).toEqual({ theme: "bold" });
+    const site = `/clubs/${club.id}/public-site`;
+    expect(await ok<PublicSiteSettings>(club.manager, "GET", site)).toMatchObject({
+      theme: "bold",
+    });
+    await ok(club.manager, "PATCH", site, { theme: "classic" });
+    expect((await lookOf(member, club.id))?.headerStyle).toBe("classic");
+    expect(await theme()).toEqual({ theme: "classic" });
+    expect(
+      (await call(club.manager, "PUT", url(club), { headerPattern: "rockets" })).statusCode,
+    ).toBe(400);
+  });
+
+  it("takes a picture only when whoever uploads it says that nobody can be recognised", async () => {
+    const file = { contentType: "image/jpeg", size: 1000 };
+    const uploads = url(club, "/header/uploads");
+    expect((await call(club.manager, "POST", uploads, file)).statusCode).toBe(400);
+    expect(
+      (await call(club.manager, "POST", uploads, { ...file, nobodyRecognisable: false }))
+        .statusCode,
+    ).toBe(400);
+    expect(
+      (await call(member, "POST", uploads, { ...file, nobodyRecognisable: true })).statusCode,
+    ).toBe(403);
+    // And the database keeps none that is said to be anything else.
+    await expect(
+      t.query(
+        "admin",
+        `INSERT INTO public_pictures (id, club_id, purpose, content_type, size, recognisable)
+         VALUES ($2, $1, 'header', 'image/png', 1, 'others')`,
+        [club.id, uuidv7()],
+      ),
+    ).rejects.toThrow(/public_pictures_of_a_header/);
+  });
+
+  it("a pattern takes the place of the picture, whose files go", async () => {
+    const id = uuidv7();
+    await t.query(
+      "admin",
+      `INSERT INTO public_pictures (id, club_id, purpose, status, content_type, size, width, height,
+         recognisable)
+       VALUES ($1, $2, 'header', 'ready', 'image/png', 1, 1600, 400, 'nobody')`,
+      [id, club.id],
+    );
+    await t.query(
+      "admin",
+      "UPDATE club_looks SET header_picture_id = $1, header_pattern = NULL WHERE club_id = $2",
+      [id, club.id],
+    );
+    const pictures = async () =>
+      (await t.query("admin", "SELECT id FROM public_pictures WHERE club_id = $1", [club.id])).rows;
+    // The style alone leaves it.
+    await ok(club.manager, "PUT", url(club), { headerStyle: "bold" });
+    expect(await pictures()).toHaveLength(1);
+    await ok(club.manager, "PUT", url(club), { headerPattern: "dots" });
+    expect(await pictures()).toHaveLength(0);
+    const gone = await t.query(
+      "admin",
+      "SELECT payload FROM outbox.events WHERE type = 'public_pictures.deleted' ORDER BY id DESC LIMIT 1",
+    );
+    expect(gone.rows[0]).toMatchObject({ payload: { pictureIds: [id] } });
+  });
+
   it("goes back to the variant, with an audit event and the public page's cache dropped", async () => {
     const id = uuidv7();
     await t.query(
@@ -154,7 +235,14 @@ describe("the club's own look", () => {
     const settings = await ok<ClubLookSettings>(club.manager, "DELETE", url(club));
     expect(settings).toMatchObject({
       chosenVariant: null,
-      look: { variant: "scouting", primaryColour: null, accentColour: null, logo: null },
+      look: {
+        variant: "scouting",
+        primaryColour: null,
+        accentColour: null,
+        logo: null,
+        headerStyle: "clear",
+        headerPattern: null,
+      },
     });
     const count = async (text: string) => {
       const res = await t.query("admin", text, [club.id]);

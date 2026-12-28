@@ -1079,21 +1079,6 @@ export function useMyDocuments() {
   });
 }
 
-/** A group's top-level folders (403/402 without access or the feature: the section stays hidden). */
-export function useGroupFolders(clubId: string | undefined, groupId: string) {
-  const { api, personId } = useSession();
-  return useQuery({
-    queryKey: ["documents", personId, "group", groupId],
-    queryFn: async () =>
-      data(
-        await api.GET("/api/v1/clubs/{clubId}/groups/{groupId}/folders", {
-          params: { path: { clubId: clubId!, groupId }, query: { limit: 100 } },
-        }),
-      ),
-    enabled: personId !== null && clubId !== undefined,
-  });
-}
-
 export function useFolder(clubId: string, folderId: string) {
   const { api, personId } = useSession();
   return useQuery({

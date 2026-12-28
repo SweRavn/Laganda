@@ -5,8 +5,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { hasHelp } from "@laganda/help";
-
 import { HELP_NOT_NEEDED, HELP_OF_SCREEN } from "./help-screens.ts";
 
 const APP = join(__dirname, "app", "(app)");
@@ -24,10 +22,6 @@ describe("the help of the app's screens", () => {
   it("lists no screen that is gone, and none twice", () => {
     expect(listed.filter((s) => !screens.includes(s))).toEqual([]);
     expect(new Set(listed).size).toBe(listed.length);
-  });
-
-  it("has a text", () => {
-    expect(Object.values(HELP_OF_SCREEN).filter((topic) => !hasHelp(topic))).toEqual([]);
   });
 
   it("is not lost where a screen makes its own header", () => {

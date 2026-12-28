@@ -23,7 +23,7 @@ export function HelpButton({ topic }: { topic: HelpTopic }) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const line = {
-    stroke: theme.colors.accent,
+    stroke: theme.header.fg,
     strokeWidth: 2,
     strokeLinecap: "round",
     strokeLinejoin: "round",
@@ -47,7 +47,7 @@ export function HelpButton({ topic }: { topic: HelpTopic }) {
         <Svg width={24} height={24} viewBox="0 0 24 24">
           <Circle cx={12} cy={12} r={9.5} {...line} />
           <Path d="M9 9.2a3 3 0 1 1 4.6 2.6c-1 .6-1.6 1.1-1.6 2.2" {...line} />
-          <Circle cx={12} cy={17.2} r={1.2} fill={theme.colors.accent} />
+          <Circle cx={12} cy={17.2} r={1.2} fill={theme.header.fg} />
         </Svg>
       </Pressable>
       {open ? <HelpSheet topic={topic} onClose={() => setOpen(false)} /> : null}

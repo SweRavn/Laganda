@@ -17,6 +17,8 @@ import { webUrl } from "../web-url.ts";
 import { useMyPermissions } from "./queries.ts";
 
 export const HELP_FRESH_MS = 24 * 60 * 60_000;
+/** The app's start is for what the person opened it for; the help waits this long. */
+export const KEEP_HELP_AFTER_MS = 15_000;
 
 /** Not on this server: it is older than the app, or the page has another name. */
 export class NoSuchHelp extends Error {
@@ -58,6 +60,7 @@ export const helpPageQuery = (locale: Locale, page: string) =>
 /**
  * On Wi-Fi: the pages of the reader's own guides, one at a time, those the
  * phone lacks or whose text has changed. The guides are chosen on the phone.
+ * Not while the app starts: reading what is kept would delay the first screen.
  */
 export function useKeepHelp(locale: Locale): void {
   const client = useQueryClient();
@@ -66,8 +69,8 @@ export function useKeepHelp(locale: Locale): void {
   useEffect(() => {
     if (!permissions) return;
     let stopped = false;
-    void (async () => {
-      if ((await NetInfo.fetch()).type !== NetInfoStateType.wifi) return;
+    const keep = async () => {
+      if (stopped || (await NetInfo.fetch()).type !== NetInfoStateType.wifi) return;
       const index = await client.fetchQuery(helpIndexQuery(locale));
       const held = new Set([
         ...permissions.permissions,
@@ -86,9 +89,11 @@ export function useKeepHelp(locale: Locale): void {
         await client.fetchQuery({ ...query, staleTime: 0 });
       }
       // Without coverage or on an older server: another time.
-    })().catch(() => undefined);
+    };
+    const timer = setTimeout(() => void keep().catch(() => undefined), KEEP_HELP_AFTER_MS);
     return () => {
       stopped = true;
+      clearTimeout(timer);
     };
   }, [client, locale, permissions]);
 }

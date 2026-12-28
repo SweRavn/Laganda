@@ -616,6 +616,10 @@ describe("tenant isolation of club-owned tables", () => {
               SELECT ${a.id}, k.id, person_id FROM k, who)
         INSERT INTO public_reports (club_id, post_id, picture_id, reason)
         SELECT ${a.id}, post_id, id, 'other' FROM k`);
+      // Somebody follows a group's blog (P3.29).
+      await tx.execute(sql`
+        INSERT INTO post_follows (club_id, person_id, group_id)
+        SELECT ${a.id}, ${member.id}, id FROM groups WHERE club_id = ${a.id} LIMIT 1`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

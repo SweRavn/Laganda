@@ -330,6 +330,40 @@ export function publishesAs(
     ? "group"
     : null;
 }
+/** One of the groups above, as the resource it is itself; null: it is not above. */
+export function sectionRef(group: GroupRef, sectionId: string): GroupRef | null {
+  if (sectionId === group.groupId) return group;
+  const at = group.ancestorIds.indexOf(sectionId);
+  if (at < 0) return null;
+  const above = group.ancestorIds.slice(at + 1);
+  return {
+    clubId: group.clubId,
+    groupId: sectionId,
+    ancestorIds: above,
+    leadingAncestorIds: (group.leadingAncestorIds ?? []).filter((id) => above.includes(id)),
+  };
+}
+/** Publishes in the group itself, whatever they may do in the club (P3.29). */
+export const publishesInGroup = (actor: Actor, group: GroupRef): boolean =>
+  !actor.onBehalfOf && (actor.holds("group.public_posts.publish", group) || actor.ownsGroup(group));
+
+/**
+ * The same of one post with its reach (P3.29, ADR 0094): what a team writes
+ * for itself is the team's, and the club's publishers open it only while
+ * somebody has reported it. One for the section is its leaders' too.
+ */
+export function publishesPostAs(
+  actor: Actor,
+  post: Pick<Resources["public_post"], "clubId" | "group" | "section" | "reach" | "reported">,
+): "club" | "section" | "group" | null {
+  if (post.reach !== "group" || post.reported) {
+    const club = publishesAs(actor, post.clubId, null);
+    if (club) return club;
+  }
+  const inside = post.reach === "section" || post.reach === "club";
+  if (inside && post.section && publishesInGroup(actor, post.section)) return "section";
+  return post.group && publishesInGroup(actor, post.group) ? "group" : null;
+}
 /**
  * Writes posts of a team: whoever publishes them, keeps the score or is in
  * it. Whether the team lets its members write, and which kinds, is the
@@ -341,9 +375,8 @@ export const canWritePublicPosts = (actor: Actor, group: GroupRef): boolean =>
     actor.holds("group.match_score.record", group) ||
     actor.isGroupMember(group.groupId));
 
-type PostScope = Pick<Resources["public_post"], "clubId" | "group" | "authorPersonId">;
-const publishesPost = (actor: Actor, post: PostScope) =>
-  publishesAs(actor, post.clubId, post.group) !== null;
+type PostScope = Omit<Resources["public_post"], "kind" | "postId">;
+const publishesPost = (actor: Actor, post: PostScope) => publishesPostAs(actor, post) !== null;
 /** Its writer, as long as they may still write there. */
 const writesPost = (actor: Actor, post: PostScope) =>
   !actor.onBehalfOf &&
@@ -357,6 +390,9 @@ const ownsPost = (actor: Actor, post: PostScope) =>
   (actor.isSelf(post.authorPersonId) || actor.isFullGuardianOf(post.authorPersonId));
 export const canReadPublicPost = (actor: Actor, post: PostScope): boolean =>
   publishesPost(actor, post) || ownsPost(actor, post);
+/** As a reader, or as somebody who manages it. */
+export const canReadPost = (actor: Actor, post: PostScope): boolean =>
+  post.readable || canReadPublicPost(actor, post);
 export const canEditPublicPost = (actor: Actor, post: PostScope): boolean =>
   publishesPost(actor, post) || writesPost(actor, post);
 
@@ -1725,6 +1761,7 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("public_post.read", "public_post", ({ actor, resource }) =>
     canReadPublicPost(actor, resource),
   ),
+  definePolicy("post.read", "public_post", ({ actor, resource }) => canReadPost(actor, resource)),
   definePolicy("public_post.write", "public_post", ({ actor, resource }) =>
     canEditPublicPost(actor, resource),
   ),
