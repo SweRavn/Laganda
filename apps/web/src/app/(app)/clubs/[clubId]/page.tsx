@@ -12,6 +12,7 @@ import { ClubTime } from "../../../../components/club-time.tsx";
 import { Copy } from "../../../../components/copy.tsx";
 import { Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { SponsorRow } from "../../../../components/sponsors.tsx";
 import { PageHeader } from "../../../../components/thing-header.tsx";
 import { UndeliveredEmails } from "../../../../components/undelivered-emails.tsx";
 import {
@@ -20,6 +21,7 @@ import {
   getClub,
   getClubGroups,
   getMyClubs,
+  getShownSponsors,
 } from "../../../../server/data.ts";
 
 type Params = {
@@ -39,6 +41,8 @@ export default async function ClubPage({ params, searchParams }: Params) {
     getClubGroups(clubId),
     getMyClubs(),
     getActivityProfiles(clubId, true),
+    // Read by the row at the end, with the rest.
+    getShownSponsors(clubId, null),
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   const canManage = permissions.includes("club.roles.manage");
@@ -231,6 +235,7 @@ export default async function ClubPage({ params, searchParams }: Params) {
           />
         )}
       </section>
+      <SponsorRow clubId={club.id} />
     </div>
   );
 }

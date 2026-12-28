@@ -900,6 +900,22 @@ export const DOMAIN_ERRORS = {
   consent_confirmation_not_needed: "conflict",
   /** Another guardian said no last: only they can say yes again. */
   consent_withdrawn_by_guardian: "conflict",
+  // Sponsors (P3.12)
+  /** An active agreement has an amount, or goods and services in words. */
+  sponsor_agreement_empty: "validation",
+  /** Its last day is before its first. */
+  sponsor_agreement_dates: "validation",
+  /** Only an agreement for a group is shown on a group's page. */
+  sponsor_placement_group: "validation",
+  /** Alcohol, gambling, tobacco and loans are never on the public pages. */
+  sponsor_business_public: "conflict",
+  /** Nor for a group whose members are children. */
+  sponsor_business_children: "conflict",
+  /** The instalments together are not the amount. */
+  sponsor_instalments_sum: "validation",
+  sponsor_limit: "conflict",
+  /** What is invoiced already is more than the amount, or the group has changed. */
+  sponsor_agreement_invoiced: "conflict",
   // Facility booking (P3.15, ADR 0079)
   /** The space is booked at one of the times (also a lost race). */
   space_taken: "conflict",

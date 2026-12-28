@@ -547,6 +547,15 @@ describe("tenant isolation of club-owned tables", () => {
         cl AS (INSERT INTO club_looks (club_id, variant) VALUES (${a.id}, 'water'))
         INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
       await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
+      // Sponsors (P3.12): an agreement with what is to be invoiced.
+      await tx.execute(sql`
+        WITH st AS (INSERT INTO sponsor_settings (club_id, main_name) VALUES (${a.id}, 'Fixture')),
+        s AS (INSERT INTO sponsors (club_id, name) VALUES (${a.id}, 'Fixture') RETURNING id),
+        ag AS (INSERT INTO sponsor_agreements (club_id, sponsor_id, level, starts_on, ends_on,
+                 amount_minor, currency)
+               SELECT ${a.id}, id, 'main', '2030-01-01', '2030-12-31', 100, 'SEK' FROM s RETURNING id)
+        INSERT INTO sponsor_instalments (club_id, agreement_id, due_on, amount_minor)
+        SELECT ${a.id}, id, '2030-01-01', 100 FROM ag`);
       // A question about personal data (P3.31).
       await tx.execute(sql`
         WITH c AS (INSERT INTO privacy_cases (club_id, kind, asker_kind, asked_by_person_id,

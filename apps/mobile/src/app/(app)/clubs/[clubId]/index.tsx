@@ -16,6 +16,7 @@ import { DateTime } from "../../../../components/date-time.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { SponsorRow } from "../../../../components/sponsor-row.tsx";
 import {
   Body,
   EmptyState,
@@ -129,6 +130,7 @@ function Club({ clubId }: { clubId: string }) {
           </Link>
         </Row>
       </Section>
+      <SponsorRow clubId={clubId} />
     </Screen>
   );
 }

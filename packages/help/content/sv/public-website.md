@@ -32,6 +32,7 @@ Sidan fylls på med det som redan finns i {product}. Under ”Innehåll” välj
 - **Dokument** visas bara om de är till för ”Alla (publik, även utan inloggning)”.
 - **Nyheter** är det du och lagen skriver. [Så skriver du för webbplatsen](help:write-for-website).
 - **Kontakter** lägger du in själv. Skriv föreningens adress, inte någons privata.
+- **Sponsorer** visas sist, om avtalet säger det. [Så lägger du in sponsorer](help:sponsors).
 
 Under ”Lagens sidor” väljer du vad lagen får visa. Sedan bestämmer varje lag själv.
 

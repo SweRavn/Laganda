@@ -1563,7 +1563,15 @@
     "post_reach_published": "Innlegget er publisert. Endre hvem som kan lese det for seg, ikke sammen med teksten.",
     "post_no_section": "Gruppen hører ikke til noen seksjon.",
     "post_young_writer": "Den som skrev innlegget, er ikke myndig og skrev det for noen i klubben. Bare skribenten selv kan legge det ut på nettsiden.",
-    "post_reach_pending": "En endring av teksten er ikke publisert ennå. Gjør ferdig den først."
+    "post_reach_pending": "En endring av teksten er ikke publisert ennå. Gjør ferdig den først.",
+    "sponsor_agreement_empty": "Skriv et beløp eller hvilke varer og tjenester avtalen gjelder.",
+    "sponsor_agreement_dates": "Avtalens siste dag kan ikke være før den første.",
+    "sponsor_placement_group": "Velg hvilken gruppe avtalen gjelder for at sponsoren skal vises på gruppens side.",
+    "sponsor_business_public": "Alkohol, pengespill, tobakk og lån kan ikke vises på nettsiden.",
+    "sponsor_business_children": "Det er barn i gruppen. Alkohol, pengespill, tobakk og lån kan ikke vises der.",
+    "sponsor_instalments_sum": "Delene blir til sammen ikke hele beløpet.",
+    "sponsor_limit": "Det er allerede så mange som det er plass til.",
+    "sponsor_agreement_invoiced": "En del av avtalen er allerede fakturert. Gruppen kan ikke endres, og beløpet kan ikke bli lavere enn det som er fakturert."
   },
   "memberExport": {
     "columns": {
@@ -3278,6 +3286,12 @@
         "title": "Noen under 18 år har skrevet i bloggen deres",
         "body": "Gruppen ser innlegget. Les det gjerne. {club}"
       }
+    },
+    "sponsor": {
+      "ending": {
+        "title": "En sponsoravtale går snart ut",
+        "body": "{kind, select, private {Avtalen med en privat giver} other {Avtalen med {title}}} gjelder til og med {date}. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -4606,7 +4620,22 @@
       "privacy_breach_closed": "{actor} avsluttet et avvik med personopplysninger",
       "privacy_breach_reopened": "{actor} åpnet et avvik med personopplysninger igjen",
       "public_post_reach_changed": "{actor} endret hvem som kan lese et innlegg",
-      "public_post_member_posts_changed": "{actor} endret hvem som får skrive innlegg i gruppen"
+      "public_post_member_posts_changed": "{actor} endret hvem som får skrive innlegg i gruppen",
+      "sponsor_created": "{actor} la til en sponsor",
+      "sponsor_changed": "{actor} endret en sponsor",
+      "sponsor_archived": "{actor} arkiverte en sponsor",
+      "sponsor_restored": "{actor} tok tilbake en arkivert sponsor",
+      "sponsor_deleted": "En privat giver ble slettet",
+      "sponsor_logo_changed": "{actor} endret en sponsors logo",
+      "sponsor_levels_changed": "{actor} endret navnene på sponsorenes nivåer",
+      "sponsor_agreement_created": "{actor} skrev en avtale med en sponsor",
+      "sponsor_agreement_changed": "{actor} endret en avtale med en sponsor",
+      "sponsor_agreement_activated": "{actor} lot en avtale med en sponsor gjelde",
+      "sponsor_agreement_ended": "{actor} avsluttet en avtale med en sponsor",
+      "sponsor_agreement_instalment_handled": "{actor} merket en del av en sponsoravtale som fakturert",
+      "sponsor_agreement_instalment_reopened": "{actor} tok tilbake at en del av en sponsoravtale var fakturert",
+      "sponsor_agreement_file_added": "{actor} lastet opp en signert sponsoravtale",
+      "sponsor_agreement_file_removed": "{actor} fjernet en signert sponsoravtale"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -5806,6 +5835,16 @@
         "name": "Beslutte om vurderinger av personvern",
         "description": "Bestemmer om en funksjon som viser personopplysninger til mange, skal brukes, etter å ha lest vurderingen og rådet.",
         "example": "For eksempel styret eller en klubbadministrator."
+      },
+      "club_sponsors_read": {
+        "name": "Se klubbens sponsorer",
+        "description": "Kan se sponsorene, avtalene med beløp og hva som skal faktureres.",
+        "example": "For eksempel kan kassereren se at en bedrift skal få en faktura i mars."
+      },
+      "club_sponsors_manage": {
+        "name": "Administrere klubbens sponsorer",
+        "description": "Kan legge til sponsorer, avtaler og logoer og bestemme hvor de vises.",
+        "example": "For eksempel kan den sponsoransvarlige legge inn en ny hovedsponsor med logo."
       }
     }
   },
@@ -10583,7 +10622,8 @@
       "events": "Kommende arrangementer",
       "documents": "Dokumenter",
       "contacts": "Kontakt",
-      "news": "Nyheter"
+      "news": "Nyheter",
+      "sponsors": "Sponsorer"
     },
     "parts": {
       "leaders": "Ledere",
@@ -10792,7 +10832,8 @@
       "groups": "Lag og grupper",
       "open_places": "Ledige plasser",
       "documents": "Dokumenter",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "sponsors": "Sponsorer"
     },
     "blockHints": {
       "about": "Teksten om klubben.",
@@ -10801,7 +10842,8 @@
       "groups": "Navn og aldre på lag og grupper.",
       "open_places": "Hvilke grupper som har plass eller venteliste, om gruppen viser det.",
       "documents": "Dokumenter som er for alle.",
-      "contacts": "Kontaktene dere legger inn her."
+      "contacts": "Kontaktene dere legger inn her.",
+      "sponsors": "Sponsorer med en avtale om å vises på nettsiden. De vises alltid sist."
     },
     "items": {
       "leaders": {
@@ -11445,6 +11487,10 @@
     },
     "posts": {
       "write": "For hvert innlegg velger du hvem som kan lese det: bare gruppen, hele seksjonen eller hele klubben. Den som slutter i gruppen, kan ikke lese lenger."
+    },
+    "sponsors": {
+      "register": "Hvem som støtter klubben, hva dere har avtalt og hvor logoene vises. Barn ser dem aldri når de er innlogget.",
+      "invoicing": "Det sponsorene skal betale, etter dato. Merk det du har fakturert."
     }
   },
   "budgets": {
@@ -12690,6 +12736,14 @@
       "groupBlog": {
         "title": "En gruppes blogg",
         "words": "innlegg fortelle bilder laget skrive"
+      },
+      "clubSponsors": {
+        "title": "Klubbens sponsorer og avtaler",
+        "words": "sponsor sponsing bedrift reklame logo partner støttespiller giver avtale"
+      },
+      "clubSponsorInvoicing": {
+        "title": "Sponsorer å fakturere",
+        "words": "sponsing faktura beløp avdrag"
       }
     }
   },
@@ -13810,6 +13864,166 @@
       "settingIntro": "Skal noen med ansvar for seksjonen eller klubben lese innlegg som er for flere enn gruppen, før de publiseres?",
       "on": "Ja, les dem først",
       "off": "Nei, publiser med en gang"
+    }
+  },
+  "sponsors": {
+    "title": "Sponsorer",
+    "linkLabel": "{name}, åpne nettstedet",
+    "intro": "Her er klubbens sponsorer, hva dere har avtalt og hvor logoene vises.",
+    "none": "Klubben har ingen sponsorer ennå.",
+    "noneArchived": "Det finnes ingen arkiverte sponsorer.",
+    "noAgreement": "Ingen avtale",
+    "showArchived": "Vis arkiverte",
+    "showPresent": "Vis nåværende",
+    "more": "Vis flere",
+    "due": "Å fakturere: {amount}",
+    "new": "Ny sponsor",
+    "add": "Legg til",
+    "save": "Lagre",
+    "change": "Endre",
+    "renew": "Fornye",
+    "privateHint": "Velg aldri en person fra medlemsregisteret. En privatperson vises bare hvis den har sagt ja til det.",
+    "levelNames": "Navn på nivåene",
+    "levelNamesHint": "La feltet stå tomt for å bruke navnet over det. Nivået avgjør rekkefølge og størrelse.",
+    "noNumbers": "Vi teller ikke hvor mange som ser eller trykker på en logo. Derfor finnes det ingen tall å vise.",
+    "kinds": {
+      "company": "Bedrift",
+      "private": "Privatperson"
+    },
+    "archived": "Arkivert",
+    "archive": "Arkiver",
+    "restore": "Ta tilbake",
+    "archiveHint": "En arkivert sponsor vises ingen steder. Ingenting slettes.",
+    "details": "Opplysninger",
+    "noteHint": "Vises bare for dem som får se klubbens sponsorer.",
+    "restrictedHint": "Alkohol, pengespill, tobakk og lån vises aldri på nettsiden eller i grupper med barn.",
+    "fields": {
+      "name": "Navn",
+      "business": "Bransje",
+      "website": "Nettsted",
+      "note": "Notat",
+      "private": "Dette er en privatperson",
+      "donorAgreed": "Personen har sagt ja til å vises med navn",
+      "group": "Gjelder",
+      "level": "Nivå",
+      "startsOn": "Fra og med",
+      "endsOn": "Til og med",
+      "amount": "Beløp",
+      "inKind": "Varer og tjenester",
+      "promised": "Hva klubben har lovet",
+      "placements": "Vises"
+    },
+    "businesses": {
+      "building": "Bygg",
+      "food": "Matvarer",
+      "restaurant": "Restaurant og kafé",
+      "shop": "Butikk",
+      "transport": "Transport",
+      "vehicles": "Kjøretøy",
+      "energy": "Energi",
+      "bank_insurance": "Bank og forsikring",
+      "property": "Eiendom",
+      "it_media": "IT og medier",
+      "health": "Helse",
+      "sport": "Sport",
+      "travel": "Reise",
+      "industry": "Industri",
+      "farming": "Landbruk",
+      "education_culture": "Utdanning og kultur",
+      "public_sector": "Offentlig virksomhet",
+      "alcohol": "Alkohol",
+      "gambling": "Pengespill",
+      "tobacco": "Tobakk og nikotin",
+      "loans": "Lån og kreditt",
+      "other": "Annet"
+    },
+    "levels": {
+      "main": "Hovedsponsor",
+      "partner": "Partner",
+      "supporter": "Støttespiller"
+    },
+    "placements": {
+      "public_page": "På nettsiden",
+      "app_club": "På klubbens side, for innloggede voksne",
+      "app_group": "På gruppens side, for innloggede voksne"
+    },
+    "states": {
+      "draft": "Utkast",
+      "coming": "Har ikke begynt",
+      "running": "Gjelder",
+      "over": "Avsluttet"
+    },
+    "hidden": {
+      "nowhere": "Avtalen sier ikke at sponsoren skal vises.",
+      "archived": "Vises ikke: sponsoren er arkivert.",
+      "draft": "Vises ikke: avtalen er et utkast.",
+      "coming": "Vises fra avtalens første dag.",
+      "over": "Vises ikke: avtalen er avsluttet.",
+      "donor": "Vises ikke: personen har ikke sagt ja til det.",
+      "restricted": "Vises aldri på nettsiden eller i grupper med barn, på grunn av bransjen."
+    },
+    "agreements": "Avtaler",
+    "newAgreement": "Ny avtale",
+    "changeAgreement": "Endre avtale",
+    "renewAgreement": "Fornye avtale",
+    "agreementWith": "Avtale med {name}",
+    "renewHint": "Opplysningene kommer fra den tidligere avtalen, som ikke endres. Datoene er nye.",
+    "wholeClub": "Hele klubben",
+    "instalments": "Deles opp",
+    "split": {
+      "none": "Ikke bestemt",
+      "parts": "{count, plural, =1 {Alt på én gang} other {# like deler}}",
+      "own": "Egne dager og beløp",
+      "ownHint": "Dag og beløp. Til sammen skal de bli hele beløpet.",
+      "day": "Dag for del {n}",
+      "amount": "Beløp for del {n}"
+    },
+    "invoicedAlready": "Allerede fakturert og kan ikke endres:",
+    "invoicedOn": "Fakturert {date}",
+    "notInvoiced": "ikke fakturert",
+    "placementsHint": "Barn ser aldri sponsorer når de er innlogget. Nettsiden kan alle se.",
+    "placementsRestricted": "Med denne bransjen kan sponsoren ikke vises på nettsiden eller i en gruppe med barn.",
+    "saveActive": "Lagre, avtalen gjelder",
+    "saveDraft": "Lagre som utkast",
+    "preview": "Slik vises det",
+    "previewHint": "Velg nivå og hvor sponsoren skal vises.",
+    "status": {
+      "title": "Avtalen: {state}",
+      "draft": "Et utkast vises ingen steder og gir ingenting å fakturere.",
+      "active": "Logoen forsvinner dagen etter avtalens siste dag. Du trenger ikke å gjøre noe.",
+      "ended": "Avtalen er avsluttet før tiden.",
+      "end": "Avslutt avtalen nå",
+      "start": "La avtalen gjelde"
+    },
+    "file": {
+      "title": "Signert avtale",
+      "text": "Filen kan bare åpnes herfra, av dem som får se klubbens sponsorer.",
+      "choose": "Velg en fil",
+      "upload": "Last opp",
+      "remove": "Fjern filen"
+    },
+    "fileProcessing": "{name} kontrolleres",
+    "logo": {
+      "title": "Logo",
+      "text": "Alle kan se bildet når sponsoren vises på nettsiden. Uten logo vises navnet.",
+      "light": "For lys bakgrunn",
+      "dark": "For mørk bakgrunn",
+      "noneLight": "Ingen logo",
+      "noneDark": "Uten denne vises den lyse på en hvit plate",
+      "remove": "Fjern logoen"
+    },
+    "toInvoice": {
+      "title": "Å fakturere",
+      "doneTitle": "Fakturert",
+      "intro": "Send fakturaen som dere pleier, og merk den her. Da forsvinner den fra listen.",
+      "showDone": "Vis fakturerte",
+      "showOpen": "Vis det som gjenstår",
+      "none": "Det er ingenting å fakturere.",
+      "noneDone": "Ingenting er fakturert ennå.",
+      "due": "skal faktureres siden {date}",
+      "coming": "skal faktureres {date}",
+      "mark": "Fakturert",
+      "undo": "Angre"
     }
   }
 }

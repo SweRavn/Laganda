@@ -121,7 +121,7 @@ approved this without conditions (section 9).
 
 **Updates required before:** posts and pictures (part B: who is in a picture,
 hidden faces, reports, ageing), writing in the app (part C), addresses of the
-clubs' own (P3.11b), sponsors (P3.12).
+clubs' own (P3.11b), sponsors (P3.12: companies, and private donors who agreed; no counting).
 
 ## 8. As built (part A, 2026-12-24)
 

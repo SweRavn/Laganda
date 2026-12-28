@@ -30,6 +30,7 @@ import { CALENDAR_WEEKS, GroupCalendar } from "../../../../components/group-cale
 import { groupTabs } from "../../../../components/group-header.tsx";
 import { membersOfGroup } from "../../../../components/group-membership.ts";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { SponsorRow } from "../../../../components/sponsors.tsx";
 import { PageHeader } from "../../../../components/thing-header.tsx";
 import { WriteToLeaders } from "../../../../components/write-to-leaders.tsx";
 import {
@@ -44,6 +45,7 @@ import {
   getMe,
   getMyGroups,
   getMyWards,
+  getShownSponsors,
 } from "../../../../server/data.ts";
 
 type Params = {
@@ -81,6 +83,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
     getGroupChatsIfAllowed(group.clubId, group.id),
     getLeadersChatIfAllowed(group.clubId, group.id),
     group.canReadCashDesk ? null : getCashDeskSummary(group.clubId, group.id),
+    getShownSponsors(group.clubId, group.id),
   ]);
   // Events (P1.6): for those who see the group's activities.
   const events = calendar ? await getGroupEvents(group.id, new Date().toISOString()) : null;
@@ -317,6 +320,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
           />
         </section>
       ) : null}
+      <SponsorRow clubId={group.clubId} groupId={group.id} />
     </div>
   );
 }

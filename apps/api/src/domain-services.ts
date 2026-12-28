@@ -74,6 +74,7 @@ import {
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
+import { SponsorsService } from "./modules/sponsors/index.ts";
 import { SupportService } from "./modules/support/index.ts";
 import {
   SharedContentService,
@@ -141,6 +142,7 @@ export interface CoreServices {
   carpools: CarpoolsService;
   expenses: ExpensesService;
   bookings: BookingsService;
+  sponsors: SponsorsService;
   /** Payout accounts and paying claims (P3.9). */
   payouts: PayoutsService;
   payments: PaymentsService;
@@ -310,6 +312,11 @@ export function createCoreServices(
     carpools,
     programmes: new ProgrammesService(db, { clubs, activities, duties, events, carpools }),
     // Seed and tests: every feature is entitled (the API checks the plan).
+    sponsors: new SponsorsService(db, {
+      documents,
+      entitlements: { has: () => Promise.resolve(true) },
+      storage: options.storage ?? null,
+    }),
     bookings: new BookingsService(db, { activities, clubs, people }),
     expenses: new ExpensesService(db, {
       carpools,

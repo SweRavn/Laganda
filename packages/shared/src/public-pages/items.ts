@@ -14,6 +14,7 @@ export const PUBLIC_CLUB_ITEMS = [
   "open_places",
   "documents",
   "contacts",
+  "sponsors",
 ] as const;
 export type PublicClubItem = (typeof PUBLIC_CLUB_ITEMS)[number];
 
@@ -77,6 +78,8 @@ export const PUBLIC_ITEMS: Readonly<Record<PublicItemKey, PublicItem>> = {
   open_places: club(),
   documents: club(),
   contacts: club({ default: true }),
+  // Each agreement says whether it is to be here, so the block is on by default.
+  sponsors: club({ default: true }),
   leaders: group(),
   squad: group({ children: "names", neverIndexedForChildren: true }),
   results: group({ marks: "opt_out", markPermission: "group.public_page.manage" }),
@@ -124,7 +127,9 @@ export function publicBlocks(chosen: readonly { key: string; shown: boolean }[])
   for (const key of PUBLIC_CLUB_ITEMS) {
     if (!seen.has(key)) blocks.push({ key, shown: PUBLIC_ITEMS[key].default });
   }
-  return blocks.filter((b) => PUBLIC_ITEMS[b.key].available);
+  // Sponsors are quiet: last on the page, whatever the order (P3.12 decision 6).
+  const last = (b: PublicBlock) => Number(b.key === "sponsors");
+  return blocks.filter((b) => PUBLIC_ITEMS[b.key].available).sort((a, b) => last(a) - last(b));
 }
 
 export const PUBLIC_SQUADS = ["none", "adults", "all"] as const;

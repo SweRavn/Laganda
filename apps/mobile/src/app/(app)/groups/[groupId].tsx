@@ -67,6 +67,7 @@ import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { holds } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
+import { SponsorRow } from "../../../components/sponsor-row.tsx";
 import {
   Body,
   Button,
@@ -632,6 +633,7 @@ function Group({ groupId }: { groupId: string }) {
           ) : null}
         </>
       )}
+      <SponsorRow clubId={clubId} groupId={groupId} />
     </Screen>
   );
 }

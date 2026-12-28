@@ -361,7 +361,14 @@ schedule (Ola left two years ago).
   föreningar" in the library.
 - Club documents: statutes (stadgar), last annual meeting minutes, a board
   meeting with agenda.
-- Two sponsor banners for SVK.
+- **Sponsors** (P3.12, `apps/api/src/seed/steps/sponsors.ts`; fictional names,
+  logos drawn for the demo in `docs/demodata/pictures/sponsor-*`): SVK has
+  Strandvikens Bygg (main sponsor of the volleyball section, 20,000 kr in two
+  parts, one invoiced by Sara and one due, a logo for each background), Bageri
+  Hamnen (F2017 and the public page), Lyckosjuan Spel (gambling: only on the
+  club's page, for adults) and Kustens Cykel (ended: shown nowhere). IKN has
+  Ängssport, which gives goods. Log in as Anna for the register, as Erik for
+  F2017's page, and as Oskar (14) to see none.
 - **Notifications** (P1.7, ADR 0039, `apps/api/src/seed/steps/notifications.ts`):
   the seed has no worker, so it writes the inboxes directly (system
   context) with the params the worker would store, and marks its own domain

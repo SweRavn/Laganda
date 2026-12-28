@@ -393,6 +393,17 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "privacy_breach.letter_made",
   "privacy_breach.closed",
   "privacy_breach.reopened",
+  // Sponsors (P3.12)
+  "sponsor.archived",
+  "sponsor.restored",
+  "sponsor.logo_changed",
+  "sponsor.levels_changed",
+  "sponsor_agreement.activated",
+  "sponsor_agreement.ended",
+  "sponsor_agreement.instalment_handled",
+  "sponsor_agreement.instalment_reopened",
+  "sponsor_agreement.file_added",
+  "sponsor_agreement.file_removed",
   // Facility booking (P3.15): "created: booking request" says too little.
   "booking_place.enabled",
   "booking_place.changed",

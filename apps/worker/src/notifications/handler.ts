@@ -257,6 +257,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking_request.waiting",
       "booking_request.answered",
       "booking.cancelled",
+      // Sponsors (P3.12): an agreement ends soon.
+      "sponsor_agreement.ending",
       // Shared training content that an operator hid or shows again (P3.13).
       "shared_content.hidden",
       "shared_content.restored",
@@ -1681,6 +1683,48 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 params: { ...request.params, ...(reminder ? { kind: reminder } : {}) },
                 dedupeKey: `booking:${requestId}:${reminder ?? "requested"}:${r.person_id}`,
               })),
+          );
+          return;
+        }
+        // Sponsors (P3.12): an agreement ends soon, to those who manage
+        // sponsors. A private donor is a person and is not named.
+        case "sponsor_agreement.ending": {
+          const { clubId, agreementId } = DOMAIN_EVENTS["sponsor_agreement.ending"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows: found } = await tx.execute<{
+            sponsor_id: string;
+            name: string;
+            kind: string;
+            ends_on: string;
+          }>(sql`
+            SELECT s.id AS sponsor_id, s.name, s.kind, a.ends_on::text
+            FROM public.sponsor_agreements a
+            JOIN public.sponsors s ON s.club_id = a.club_id AND s.id = a.sponsor_id
+            WHERE a.club_id = ${clubId} AND a.id = ${agreementId} AND a.status = 'active'
+              AND s.archived_at IS NULL`);
+          const agreement = found[0];
+          if (!agreement) return;
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.sponsors.manage"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "sponsor.ending" as const,
+              subjectType: "sponsor",
+              subjectId: agreement.sponsor_id,
+              about: [],
+              params: {
+                kind: agreement.kind,
+                ...(agreement.kind === "company" ? { title: agreement.name } : {}),
+                date: `${agreement.ends_on}T12:00:00Z`,
+              },
+              dedupeKey: `sponsor:${agreementId}:ending:${agreement.ends_on}:${r.person_id}`,
+            })),
           );
           return;
         }

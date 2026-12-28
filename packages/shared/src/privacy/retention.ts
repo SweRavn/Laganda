@@ -198,6 +198,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   },
   { key: "chat_messages", period: { value: 24, unit: "months" }, status: "planned" },
   {
+    // Sponsors (P3.12): a private donor, after the last agreement ended.
+    key: "private_donors",
+    period: { value: 24, unit: "months" },
+    task: "sponsors:daily",
+    status: "implemented",
+  },
+  {
     // Facility booking (P3.15): requests that never became bookings; the
     // bookings of private renters.
     key: "booking_requests",

@@ -1,7 +1,7 @@
 # 0081 — Invoices to customers: companies and others outside the club
 
 **Status:** Accepted (2026-12-24; not built). Amends ADR 0065. Needed by P3.12
-(sponsors) and P3.15 (outside renters); whichever starts first builds it.
+(sponsors, whose register is built and lists what is due, without invoices) and P3.15 (outside renters); whichever starts first builds it.
 
 **Context.** The roadmap says that a sponsor and a renter are invoiced
 "through P3.7". The code cannot: `fee_invoices.payer_person_id` and

@@ -129,7 +129,7 @@ Swedish, English and Norwegian (bokmål); country packs for Sweden and Norway.
 ## Planned
 
 From the [roadmap](docs/roadmap.md): paying claims and buying out duties, a
-club budget, public club pages at the club's own address, sponsors, a
+club budget, public club pages at the club's own address, invoices to sponsors, a
 training plan library, help in the apps, facility booking, and app updates
 from our own server (the rest of Phase 3); tournaments, live
 streaming, payroll and bookkeeping integrations (Phase 4).

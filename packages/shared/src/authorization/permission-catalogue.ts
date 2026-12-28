@@ -346,6 +346,8 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "booking_request.read": derived("club.bookings.decide"),
   "booking_request.decide": derived("club.bookings.decide"),
   "booking_request.cancel": derived("club.bookings.decide"),
+  "club.sponsors.read": role("club", "finance", true),
+  "club.sponsors.manage": role("club", "finance", true),
   // The training library (P3.13): reading and writing follow planning activities.
   "club.training_library.read": derived("group.activities.manage"),
   "club.training_library.contribute": derived("group.activities.manage"),
@@ -450,6 +452,7 @@ const BOARD: readonly RolePermission[] = [
   "club.members.read",
   "club.activities.read",
   "club.events.create",
+  "club.sponsors.read",
 ];
 
 const LEADER: readonly RolePermission[] = [
@@ -541,6 +544,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.activity_profiles.manage",
       "club.facilities.manage",
       "club.bookings.decide",
+      "club.sponsors.read",
+      "club.sponsors.manage",
       "club.training_library.manage",
       "club.training_library.share",
       "club.support.manage",

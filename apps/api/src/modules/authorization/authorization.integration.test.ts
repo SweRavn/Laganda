@@ -180,6 +180,7 @@ beforeAll(async () => {
       "automations",
       "public_pages",
       "facility_booking",
+      "sponsors",
     ],
   );
   // Public club pages (P3.11 part B): what the coach has published.
@@ -3181,6 +3182,93 @@ describe("permission matrix", () => {
     "DELETE /api/v1/clubs/:clubId/look/header": {
       url: () => `/api/v1/clubs/${m.clubA.id}/look/header`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    // Sponsors (P3.12): the register for those who manage the club or its
+    // finances; the shown ones for any member, and the service leaves out children.
+    "GET /api/v1/clubs/:clubId/sponsors": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/sponsors": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: { name: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/sponsors/shown": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/shown`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/clubs/:clubId/sponsor-levels": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-levels`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { main: null, partner: null, supporter: null },
+    },
+    "GET /api/v1/clubs/:clubId/sponsors/:sponsorId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "PATCH /api/v1/clubs/:clubId/sponsors/:sponsorId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { note: null },
+    },
+    "POST /api/v1/clubs/:clubId/sponsors/:sponsorId/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}/logo`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { contentType: "image/png", size: 100, background: "light" },
+    },
+    "POST /api/v1/clubs/:clubId/sponsors/:sponsorId/logo/uploaded": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}/logo/uploaded`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { pictureId: SOME_ID },
+    },
+    "DELETE /api/v1/clubs/:clubId/sponsors/:sponsorId/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}/logo?background=light`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/sponsor-agreements": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {
+        sponsorId: SOME_ID,
+        level: "partner",
+        startsOn: "2026-01-01",
+        endsOn: "2026-12-31",
+        amountMinor: 100,
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/sponsor-agreements/:agreementId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { status: "ended" },
+    },
+    "POST /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { fileName: "a.pdf", size: 100 },
+    },
+    "POST /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document/uploaded": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document/uploaded`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { documentId: SOME_ID, versionId: SOME_ID },
+    },
+    "GET /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/clubs/:clubId/sponsor-instalments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-instalments`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    // Fees are the treasurer's: a club manager does not invoice.
+    "PATCH /api/v1/clubs/:clubId/sponsor-instalments/:instalmentId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-instalments/${uuidv7()}`,
+      expected: CLUB_FORBIDDEN,
+      body: { handled: true },
     },
     // Public club pages (P3.11, ADR 0077): the club's page for the managers,
     // a team's for its leaders and owners, a thing's mark for either.

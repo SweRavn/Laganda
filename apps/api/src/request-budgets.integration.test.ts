@@ -1009,6 +1009,25 @@ const CASES: Case[] = [
     statements: 6,
     pages: 60,
   },
+  // Sponsors (P3.12): shown on pages everyone opens.
+  {
+    // Measured 33→35 pages.
+    route: "GET /api/v1/clubs/{clubId}/sponsors/shown",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/sponsors/shown?groupId=${key("svk-f2017")}`,
+    statements: 1,
+    pages: 50,
+  },
+  {
+    // Measured 28→30 pages.
+    route: "GET /api/v1/clubs/{clubId}/sponsors",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/sponsors`,
+    statements: 3,
+    pages: 45,
+  },
   // Activity profiles (P3.23, ADR 0073).
   {
     route: "GET /api/v1/clubs/{clubId}/activity-profiles",
@@ -1555,6 +1574,16 @@ const CASES: Case[] = [
     url: () => "/api/v1/public/clubs/strandvikens-vk/privacy-policy",
     statements: 2,
     pages: 45,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 37→35 pages.
+    route: "GET /api/v1/public/clubs/{slug}/sponsors",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/sponsors",
+    statements: 2,
+    pages: 50,
     reset: resetPublicPage,
   },
   // Posts and pictures (part B): a club with twenty and then 600 of them.
