@@ -32,6 +32,7 @@ The page fills itself with what is already in {product}. Under “Content” you
 - **Documents** are shown only if they are for “Everyone (public, also without logging in)”.
 - **News** is what you and the teams write. [How to write for the website](help:write-for-website).
 - **Contacts** you add yourself. Use the club's address, not somebody's private one.
+- **Sponsors** are shown last, if the agreement says so. [How to add sponsors](help:sponsors).
 
 Under “The teams' pages” you choose what the teams may show. Then each team decides for itself.
 

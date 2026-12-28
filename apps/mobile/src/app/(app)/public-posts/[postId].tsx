@@ -31,6 +31,7 @@ import {
 import { Markdown } from "../../../components/markdown.tsx";
 import { pictureText, postStatus, readableText } from "../../../components/post-logic.ts";
 import { PictureAnswers, type PictureAnswersValue } from "../../../components/post-picture.tsx";
+import { ChangeReach } from "../../../components/post-reach.tsx";
 import { editHref, LocalPostRow, useReadBy } from "../../../components/post-status.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { holds } from "../../../components/roles.ts";
@@ -81,8 +82,10 @@ function PostView({ postId }: { postId: string }) {
   }
   const text = post.pending ?? post;
   const state = postState(post);
+  // Also one that is out, when more are to read it and somebody has to look first.
+  const waits = state === "waiting" || (post.wantedReach != null && post.waitingReason !== null);
   const { group, kind } = post;
-  // Inside the club (P3.29): who reads it is chosen and changed on the web.
+  // Inside the club (P3.29).
   const readBy = readByOf(post);
   const takeAway = () =>
     Alert.alert(
@@ -130,7 +133,14 @@ function PostView({ postId }: { postId: string }) {
           ))}
         </Section>
       ) : null}
-      {post.can.approve && state === "waiting" ? <Decide post={post} online={online} /> : null}
+      {post.wantedReach ? (
+        <Muted testID="post-wanted">
+          {t("posts.reach.wanted", {
+            reach: readByOf({ ...post, reach: post.wantedReach }) ?? t("posts.readBy.public"),
+          })}
+        </Muted>
+      ) : null}
+      {post.can.approve && waits ? <Decide post={post} online={online} /> : null}
       {post.can.approve && post.reports.length > 0 ? (
         <Section title={t("publicPosts.reports.title")}>
           <LinkButton
@@ -156,10 +166,13 @@ function PostView({ postId }: { postId: string }) {
       {post.path ? (
         <LinkButton
           label={t(readBy ? "publicPosts.seeInside" : "publicPosts.seeOnSite")}
-          onPress={() => void Linking.openURL(webUrl(post.path!))}
+          onPress={() =>
+            readBy ? router.push(`/posts/${post.id}`) : void Linking.openURL(webUrl(post.path!))
+          }
           testID="post-on-site"
         />
       ) : null}
+      {(post.can.reaches ?? []).length > 0 ? <ChangeReach post={post} online={online} /> : null}
       {withdraw.isError ? <FormError errors={formErrorsOf(withdraw.error)} /> : null}
       {post.can.withdraw && post.status !== "withdrawn" ? (
         <Button
@@ -184,12 +197,20 @@ function Decide({ post, online }: { post: Post; online: boolean }) {
   const [message, setMessage] = useState("");
   const [returning, setReturning] = useState(false);
   const others = post.pictures.filter(
-    (p) => p.status === "ready" && p.recognisable === "others" && p.visibility === "held",
+    (p) =>
+      p.status === "ready" &&
+      p.recognisable === "others" &&
+      // For more readers also those that are shown to fewer already.
+      (p.visibility === "held" || (post.wantedReach != null && p.visibility === "shown")),
   );
+  // What somebody says yes to: the wider reach that waits, else the one it has.
+  const forSite = (post.wantedReach ?? post.reach ?? "public") === "public";
   return (
     <Section title={t("review.title")} testID="post-review">
       <View style={{ gap: theme.space(3), paddingVertical: theme.space(2) }}>
-        <Muted>{t(online ? "review.text" : "app.offlineDecide")}</Muted>
+        <Muted>
+          {t(!online ? "app.offlineDecide" : forSite ? "review.text" : "review.textInside")}
+        </Muted>
         {others.map((p) => (
           <SwitchField
             key={p.id}

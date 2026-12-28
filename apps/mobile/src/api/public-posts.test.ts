@@ -297,6 +297,24 @@ describe("sending", () => {
     expect(listed()).toEqual([id(2)]);
   });
 
+  it("says who it is for as it was chosen, and nothing where nothing was", async () => {
+    const { api } = fakeServer();
+    const put = jest.spyOn(api, "PUT");
+    waiting(unsent(1, { kind: "blog", reach: "section" }), unsent(2));
+    await sendPosts(client, api, vars);
+    const bodies = put.mock.calls.map((call) => (call as unknown as [string, { body: object }])[1]);
+    expect(bodies[0]!.body).toMatchObject({ reach: "section" });
+    expect(bodies[1]!.body).not.toHaveProperty("reach");
+  });
+
+  it("is not tried for ever where the club has no public pages", async () => {
+    const { api, fail } = fakeServer();
+    fail.set("PUT", problem(402));
+    waiting(unsent(1, { kind: "blog", reach: "public" }));
+    await sendPosts(client, api, vars);
+    expect(local().unsent).toMatchObject([{ refused: "entitlement-required" }]);
+  });
+
   it("never publishes without a picture the writer chose", async () => {
     waiting(unsent(1, { pictures: [picture(2)] }));
     const { api, calls } = fakeServer();

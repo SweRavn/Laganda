@@ -50,6 +50,7 @@ type Row = Pick<
   | "clubId"
   | "groupId"
   | "groupName"
+  | "kind"
   | "reach"
   | "sectionId"
   | "sectionName"
@@ -87,6 +88,7 @@ export class InsidePostsController {
       id: post.id,
       clubId: post.clubId,
       group: post.groupId ? { id: post.groupId, name: post.groupName ?? "" } : null,
+      kind: post.kind,
       reach: post.reach,
       section: post.sectionId ? { id: post.sectionId, name: post.sectionName ?? "" } : null,
       title: post.title,
@@ -231,7 +233,7 @@ export class InsidePostsController {
   @Endpoint({
     method: "GET",
     path: "posts/:postId",
-    summary: "A published post inside the club, for those it is for",
+    summary: "A published post, as those in the club it is for read it",
     tags: TAGS,
     access: { permission: "post.read", resource: "public_post" },
     request: { params: PostParamsSchema },

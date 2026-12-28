@@ -45,6 +45,7 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.cash_desks.manage",
   "club.budget.read",
   "club.budget.manage",
+  "club.sponsors.read",
   "club.automations.manage",
   "club.watches.read",
   "billing.subscription.read",
@@ -284,6 +285,13 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/grants",
         label: "administration.grants",
         show: ["club.grants.read"],
+      },
+      {
+        key: "sponsors",
+        path: "/sponsors",
+        label: "sponsors.title",
+        show: ["club.sponsors.read"],
+        feature: "sponsors",
       },
       {
         key: "billing",

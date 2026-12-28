@@ -10,12 +10,14 @@ import { useBookingPlaces } from "../../../../api/bookings.ts";
 import { useClub, useClubGroups } from "../../../../api/queries.ts";
 import { useAdminEntries } from "../../../../components/admin-entries.ts";
 import { BillingNotice } from "../../../../components/banners.tsx";
+import { ClubBlogEntry } from "../../../../components/blog.tsx";
 import { ClubMark } from "../../../../components/club-mark.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { DateTime } from "../../../../components/date-time.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { SponsorRow } from "../../../../components/sponsor-row.tsx";
 import {
   Body,
   EmptyState,
@@ -82,6 +84,7 @@ function Club({ clubId }: { clubId: string }) {
           ))}
         </Section>
       ) : null}
+      <ClubBlogEntry clubId={clubId} />
       {places && places.items.length > 0 ? (
         <Section>
           <Row
@@ -147,6 +150,7 @@ function Club({ clubId }: { clubId: string }) {
           </Link>
         </Row>
       </Section>
+      <SponsorRow clubId={clubId} />
     </Screen>
   );
 }

@@ -2,7 +2,8 @@
 // A group's files and the blog inside the club (P3.29) on the demo data: Erik
 // puts a file on F2017 without making a folder, writes a post for the team
 // only, which Mikael (a player's father) reads and Karin (in another club)
-// does not find; then Erik takes it away. Who reads what is covered by the
+// does not find; it goes out to the public page and back in, and then Erik
+// takes it away. Who reads what is covered by the
 // API's integration tests.
 
 import { expect, test } from "@playwright/test";
@@ -54,8 +55,31 @@ test("a file straight on the team, and a post for the team only", async ({ page,
   await expect(stranger.getByTestId("post-body")).toHaveCount(0);
   await stranger.close();
 
+  // Out to the public page, and back in: the address stops answering at once.
+  const move = async (reach: string) => {
+    await page.getByText("Ändra vem som kan läsa").click();
+    const form = page.getByTestId("reach-form");
+    await form.getByTestId(`reach-${reach}`).check();
+    await form.locator('input[name="confirm"]').check();
+    await form.getByTestId("reach-save").click();
+  };
+  await move("public");
+  const outside = page.getByRole("link", { name: "Se det på webbplatsen" });
+  await expect(outside).toBeVisible({ timeout: 60_000 });
+  const address = (await outside.getAttribute("href"))!;
+  const visitor = await browser.newPage();
+  await visitor.goto(address);
+  await expect(visitor.getByRole("heading", { name: title })).toBeVisible();
+  await move("group");
+  await expect(outside).toHaveCount(0);
+  await visitor.goto(address);
+  await expect(visitor.getByRole("heading", { name: title })).toHaveCount(0);
+  await visitor.close();
+
   await page.getByText("Ta bort inlägget").click();
   await page.getByRole("button", { name: "Ta bort", exact: true }).click();
+  // Gone once the answer is here; leaving before that would stop the request.
+  await expect(page.getByTestId("post-withdraw-open")).toHaveCount(0);
   await page.goto(`${group}/blog`);
   await expect(page.getByText(title)).toHaveCount(0);
 });

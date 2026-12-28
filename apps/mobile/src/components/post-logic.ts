@@ -27,6 +27,7 @@ export function reportOffered(
 
 /** Why the server did not take it, in words. */
 export function refusalText(t: T, code: string): string {
+  if (code === "entitlement-required") return t("problem.entitlement-required");
   const key = enumKey("joinErrors", code);
   return t(key === "common.other" ? "joinErrors.failed" : key);
 }

@@ -42,7 +42,10 @@ export { postState } from "./public-posts-outbox.ts";
 
 /** The worker publishes, or says why somebody must look, within a minute: look again soon. */
 export const awaitsWorker = (post: Post): boolean =>
-  postState(post) === "submitted" || post.pictures.some((p) => p.status === "processing");
+  postState(post) === "submitted" ||
+  // More are to read it (ADR 0094): the check for them has not been made yet.
+  (post.wantedReach != null && post.waitingReason === null) ||
+  post.pictures.some((p) => p.status === "processing");
 const POLL_MS = 5_000;
 const poll = (posts: readonly Post[] | undefined) =>
   posts?.some(awaitsWorker) ? POLL_MS : (false as const);
@@ -208,7 +211,7 @@ export function useLocalPosts(groupId: string | undefined) {
       };
     });
   /** Sent in, now or when there is coverage: once. */
-  const send = (post: NewPost, as: Pick<UnsentPost, "title" | "text" | "body">): void => {
+  const send = (post: NewPost, as: Pick<UnsentPost, "title" | "text" | "body" | "reach">): void => {
     write(post, { ...as, ready: true, refused: null });
     flushPosts(client, vars);
   };
@@ -245,14 +248,15 @@ export type LocalPostsStore = ReturnType<typeof useLocalPosts>;
 // --- Deciding, with coverage ---------------------------------------------------------------
 
 /** Never kept for later: it is a decision about what the screen shows now. */
-const NOW = { networkMode: "always", retry: false } as const;
+export const NOW = { networkMode: "always", retry: false } as const;
 
-function useStored() {
+export function useStored() {
   const { personId } = useSession();
   const client = useQueryClient();
   return async (post: Post) => {
     await storePost(client, personId ?? "", post);
     await client.invalidateQueries({ queryKey: ["publicPosts"] });
+    await client.invalidateQueries({ queryKey: ["blog"] });
   };
 }
 

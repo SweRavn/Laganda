@@ -55,6 +55,7 @@ import {
   useRoster,
 } from "../../../api/queries.ts";
 import { AnnouncementRow } from "../../../components/announcements.tsx";
+import { GroupBlogEntry } from "../../../components/blog.tsx";
 import { CarpoolQuickButton } from "../../../components/carpool.tsx";
 import { CashDeskSummarySection } from "../../../components/cash-desks.tsx";
 import { ChatRow } from "../../../components/chat-parts.tsx";
@@ -67,6 +68,7 @@ import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { holds } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
+import { SponsorRow } from "../../../components/sponsor-row.tsx";
 import {
   Body,
   Button,
@@ -535,6 +537,7 @@ function Group({ groupId }: { groupId: string }) {
           </Row>
         </Section>
       ) : null}
+      <GroupBlogEntry groupId={groupId} />
       {/* The cash desk's summary for the families, when shared (P3.9). */}
       {clubId && group.data && group.data.canReadCashDesk !== true ? (
         <CashDeskSummarySection clubId={clubId} groupId={groupId} />
@@ -643,6 +646,7 @@ function Group({ groupId }: { groupId: string }) {
           ) : null}
         </>
       )}
+      <SponsorRow clubId={clubId} groupId={groupId} />
     </Screen>
   );
 }

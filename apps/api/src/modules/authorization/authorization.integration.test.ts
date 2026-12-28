@@ -180,6 +180,7 @@ beforeAll(async () => {
       "automations",
       "public_pages",
       "facility_booking",
+      "sponsors",
     ],
   );
   // Public club pages (P3.11 part B): what the coach has published.
@@ -370,6 +371,16 @@ describe("permission matrix", () => {
     manager: status,
     owner: status,
     coach: status,
+  });
+  /**
+   * A published post for everyone: the same get `status`; those who read it in
+   * the club's blog (P3.29 part C) know that it is there, and get 403.
+   */
+  const POST_MANAGERS = (status: number) => ({
+    ...POST_READERS(status),
+    registrar: 403,
+    member: 403,
+    parent: 403,
   });
   /** The team's own post (P3.29): its leaders, not the club's managers; to readers 403. */
   const INSIDE_MANAGERS = (status: number) => ({
@@ -3172,6 +3183,93 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/look/header`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
     },
+    // Sponsors (P3.12): the register for those who manage the club or its
+    // finances; the shown ones for any member, and the service leaves out children.
+    "GET /api/v1/clubs/:clubId/sponsors": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/sponsors": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: { name: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/sponsors/shown": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/shown`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/clubs/:clubId/sponsor-levels": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-levels`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { main: null, partner: null, supporter: null },
+    },
+    "GET /api/v1/clubs/:clubId/sponsors/:sponsorId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "PATCH /api/v1/clubs/:clubId/sponsors/:sponsorId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { note: null },
+    },
+    "POST /api/v1/clubs/:clubId/sponsors/:sponsorId/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}/logo`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { contentType: "image/png", size: 100, background: "light" },
+    },
+    "POST /api/v1/clubs/:clubId/sponsors/:sponsorId/logo/uploaded": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}/logo/uploaded`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { pictureId: SOME_ID },
+    },
+    "DELETE /api/v1/clubs/:clubId/sponsors/:sponsorId/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsors/${uuidv7()}/logo?background=light`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/sponsor-agreements": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {
+        sponsorId: SOME_ID,
+        level: "partner",
+        startsOn: "2026-01-01",
+        endsOn: "2026-12-31",
+        amountMinor: 100,
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/sponsor-agreements/:agreementId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { status: "ended" },
+    },
+    "POST /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { fileName: "a.pdf", size: 100 },
+    },
+    "POST /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document/uploaded": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document/uploaded`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { documentId: SOME_ID, versionId: SOME_ID },
+    },
+    "GET /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/sponsor-agreements/:agreementId/document": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-agreements/${uuidv7()}/document`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/clubs/:clubId/sponsor-instalments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-instalments`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    // Fees are the treasurer's: a club manager does not invoice.
+    "PATCH /api/v1/clubs/:clubId/sponsor-instalments/:instalmentId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sponsor-instalments/${uuidv7()}`,
+      expected: CLUB_FORBIDDEN,
+      body: { handled: true },
+    },
     // Public club pages (P3.11, ADR 0077): the club's page for the managers,
     // a team's for its leaders and owners, a thing's mark for either.
     "GET /api/v1/clubs/:clubId/public-site": {
@@ -3269,7 +3367,7 @@ describe("permission matrix", () => {
     },
     "GET /api/v1/public-posts/:postId": {
       url: () => `/api/v1/public-posts/${publicPostId}`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
     },
     // Inside the club (P3.29): whether a post is for the caller is the API's own
     // tests' (inside-posts.integration.test.ts); this one is for the team.
@@ -3315,40 +3413,40 @@ describe("permission matrix", () => {
     },
     "POST /api/v1/public-posts/:postId/submit": {
       url: () => `/api/v1/public-posts/${publicPostId}/submit`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
       body: () => ({ revision: 1, pictures: [{ id: publicPictureId, revision: 1 }] }),
     },
     "POST /api/v1/public-posts/:postId/approve": {
       url: () => `/api/v1/public-posts/${publicPostId}/approve`,
-      expected: { ...POST_READERS(409), coach: 403 },
+      expected: { ...POST_MANAGERS(409), coach: 403 },
       body: { revision: 1 },
     },
     "POST /api/v1/public-posts/:postId/return": {
       url: () => `/api/v1/public-posts/${publicPostId}/return`,
-      expected: { ...POST_READERS(409), coach: 403 },
+      expected: { ...POST_MANAGERS(409), coach: 403 },
       body: { message: "Matrix" },
     },
     "POST /api/v1/public-posts/:postId/reports/handle": {
       url: () => `/api/v1/public-posts/${publicPostId}/reports/handle`,
-      expected: { ...POST_READERS(200), coach: 403 },
+      expected: { ...POST_MANAGERS(200), coach: 403 },
     },
     "PUT /api/v1/public-posts/:postId/pictures/:pictureId": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
       body: { alt: "Matrix", recognisable: "nobody" },
     },
     "POST /api/v1/public-posts/:postId/pictures/:pictureId/uploaded": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}/uploaded`,
-      expected: POST_READERS(202),
+      expected: POST_MANAGERS(202),
     },
     "POST /api/v1/public-posts/:postId/pictures/:pictureId/review": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}/review`,
-      expected: { ...POST_READERS(200), coach: 403 },
+      expected: { ...POST_MANAGERS(200), coach: 403 },
       body: { show: true, revision: 1 },
     },
     "DELETE /api/v1/public-posts/:postId/pictures/:pictureId": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
     },
     "POST /api/v1/public-posts/:postId/withdraw": {
       url: () => `/api/v1/public-posts/${publicPostId}/withdraw`,

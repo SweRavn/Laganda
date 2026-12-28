@@ -38,7 +38,17 @@ Ett inlägg för fler än laget kan behöva läsas av någon ansvarig först. D�
 
 Öppna inlägget, välj ”Ändra, välj vem som läser eller ta bort” och sedan ”Ändra vem som kan läsa”. Färre läsare gäller genast. Fler kan läsa när bilderna har kontrollerats för dem.
 
-Ett publicerat inlägg kan inte flyttas till eller från webbplatsen.
+Väljer du ”Alla, på webbplatsen” kontrolleras allt en gång till. Namn och bilder visas där bara för dem som har sagt ja till det. Har någon ung skrivit inlägget för laget, sektionen eller föreningen kan ingen annan lägga ut det på webbplatsen. Tills det är klart läses inlägget av samma som förut.
+
+Du kan också ta tillbaka ett inlägg från webbplatsen: välj några som är färre. Det försvinner därifrån genast, med sina bilder. Sökmotorer och andra kan ha kvar kopior.
+
+## I appen {#app}
+
+1. Öppna laget och välj ”Blogg”. Hela föreningens blogg finns på föreningens sida.
+2. Välj ”Skriv ett inlägg”. Skriv, lägg till bilder och välj vem som ska kunna läsa.
+3. Välj ”Publicera” eller ”Skicka för godkännande”.
+
+Du behöver inte ha nät för att läsa det som redan har visats, eller för att skriva. Ditt inlägg skickas när du har nät. För att ändra vem som läser ett publicerat inlägg behöver du ha nät.
 
 ## Bilder {#pictures}
 

@@ -29,7 +29,7 @@ Klubbens egne nyheter skriver du under «Administrasjon» og «Nyheter og innleg
 
 ## Skriv i appen {#app}
 
-1. Åpne kampen og velg «Kampreferat». Det finnes fra kampen begynner til sju dager etter den. Et vanlig innlegg skriver du på lagets side, under «Kampreferater og innlegg».
+1. Åpne kampen og velg «Kampreferat». Det finnes fra kampen begynner til sju dager etter den. Et vanlig innlegg skriver du på lagets side, under «Blogg». Velg «Alle, på nettsiden» der.
 2. Skriv noen ord. Overskriften er allerede fylt ut i et kampreferat, og resultatet kommer med av seg selv om laget viser resultatene sine.
 3. Ta et bilde eller velg et fra telefonen, om du vil. Svar på hvem som kan kjennes igjen, og beskriv bildet.
 4. Velg «Publiser» eller «Send til godkjenning».

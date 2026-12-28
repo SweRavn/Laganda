@@ -1561,9 +1561,17 @@
     "privacy_breaches_full": "There are too many open incidents. Close one first.",
     "documents_too_many": "You can add at most 20 files at a time, at most 100 MB together.",
     "post_reach_published": "The post is published. Change who can read it separately, not together with the text.",
-    "post_reach_public": "A published post cannot be moved to or from the website yet.",
     "post_no_section": "The group does not belong to a section.",
-    "post_reach_pending": "A change of the text is not published yet. Finish that first."
+    "post_young_writer": "Whoever wrote this post is under age and wrote it for some in the club. Only they can put it on the website.",
+    "post_reach_pending": "A change of the text is not published yet. Finish that first.",
+    "sponsor_agreement_empty": "Write an amount or which goods and services the agreement is about.",
+    "sponsor_agreement_dates": "The agreement’s last day cannot be before the first.",
+    "sponsor_placement_group": "Choose which group the agreement applies to, to show the sponsor on the group’s page.",
+    "sponsor_business_public": "Alcohol, gambling, tobacco and loans cannot be shown on the website.",
+    "sponsor_business_children": "There are children in the group. Alcohol, gambling, tobacco and loans cannot be shown there.",
+    "sponsor_instalments_sum": "The parts do not add up to the whole amount.",
+    "sponsor_limit": "There are already as many as there is room for.",
+    "sponsor_agreement_invoiced": "A part of the agreement is already invoiced. The group cannot be changed, and the amount cannot be less than what is invoiced."
   },
   "memberExport": {
     "columns": {
@@ -3278,6 +3286,12 @@
         "title": "Somebody under age has written in your blog",
         "body": "The group can see the post. Please read it. {club}"
       }
+    },
+    "sponsor": {
+      "ending": {
+        "title": "A sponsor’s agreement ends soon",
+        "body": "{kind, select, private {The agreement with a private donor} other {The agreement with {title}}} runs until {date}. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -4606,7 +4620,22 @@
       "privacy_breach_closed": "{actor} closed an incident with personal data",
       "privacy_breach_reopened": "{actor} opened an incident with personal data again",
       "public_post_reach_changed": "{actor} changed who can read a post",
-      "public_post_member_posts_changed": "{actor} changed who may write posts in the group"
+      "public_post_member_posts_changed": "{actor} changed who may write posts in the group",
+      "sponsor_created": "{actor} added a sponsor",
+      "sponsor_changed": "{actor} changed a sponsor",
+      "sponsor_archived": "{actor} archived a sponsor",
+      "sponsor_restored": "{actor} brought back an archived sponsor",
+      "sponsor_deleted": "A private donor was deleted",
+      "sponsor_logo_changed": "{actor} changed a sponsor’s logo",
+      "sponsor_levels_changed": "{actor} changed the names of the sponsors’ levels",
+      "sponsor_agreement_created": "{actor} added an agreement with a sponsor",
+      "sponsor_agreement_changed": "{actor} changed an agreement with a sponsor",
+      "sponsor_agreement_activated": "{actor} put an agreement with a sponsor in force",
+      "sponsor_agreement_ended": "{actor} ended an agreement with a sponsor",
+      "sponsor_agreement_instalment_handled": "{actor} marked a part of a sponsor’s agreement as invoiced",
+      "sponsor_agreement_instalment_reopened": "{actor} took back that a part of a sponsor’s agreement was invoiced",
+      "sponsor_agreement_file_added": "{actor} uploaded a signed agreement with a sponsor",
+      "sponsor_agreement_file_removed": "{actor} removed a signed agreement with a sponsor"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -5806,6 +5835,16 @@
         "name": "Decide on data protection assessments",
         "description": "Decides whether a function that shows personal data to many is used, after reading the assessment and the advice.",
         "example": "For example the board or a club administrator."
+      },
+      "club_sponsors_read": {
+        "name": "See the club’s sponsors",
+        "description": "Can see the sponsors, the agreements with their amounts and what is to be invoiced.",
+        "example": "For example, the treasurer can see that a company is to have an invoice in March."
+      },
+      "club_sponsors_manage": {
+        "name": "Manage the club’s sponsors",
+        "description": "Can add sponsors, agreements and logos and decide where they are shown.",
+        "example": "For example, whoever is responsible for sponsors can add a new main sponsor with a logo."
       }
     }
   },
@@ -10583,7 +10622,8 @@
       "events": "Coming events",
       "documents": "Documents",
       "contacts": "Contact",
-      "news": "News"
+      "news": "News",
+      "sponsors": "Sponsors"
     },
     "parts": {
       "leaders": "Leaders",
@@ -10792,7 +10832,8 @@
       "groups": "Teams and groups",
       "open_places": "Open places",
       "documents": "Documents",
-      "contacts": "Contact"
+      "contacts": "Contact",
+      "sponsors": "Sponsors"
     },
     "blockHints": {
       "about": "The text about the club.",
@@ -10801,7 +10842,8 @@
       "groups": "The names and ages of teams and groups.",
       "open_places": "Which groups have room or a waiting list, where the group shows it.",
       "documents": "Documents meant for everyone.",
-      "contacts": "The contacts you add here."
+      "contacts": "The contacts you add here.",
+      "sponsors": "Sponsors with an agreement to be shown on the website. They always come last."
     },
     "items": {
       "leaders": {
@@ -11478,6 +11520,10 @@
     },
     "posts": {
       "write": "For each post you choose who can read it: only the group, the whole section or the whole club. Whoever leaves the group can no longer read it."
+    },
+    "sponsors": {
+      "register": "Who supports the club, what you have agreed on and where the logos are shown. Children never see them when logged in.",
+      "invoicing": "What sponsors are to pay, by date. Mark what you have invoiced."
     }
   },
   "budgets": {
@@ -12723,6 +12769,14 @@
       "groupBlog": {
         "title": "A group’s blog",
         "words": "posts tell pictures team write"
+      },
+      "clubSponsors": {
+        "title": "The club’s sponsors and agreements",
+        "words": "sponsor sponsorship company advertising logo partner supporter donor agreement"
+      },
+      "clubSponsorInvoicing": {
+        "title": "Sponsors to invoice",
+        "words": "sponsorship invoice amount instalment"
       }
     }
   },
@@ -13781,7 +13835,7 @@
   "posts": {
     "title": "Blog",
     "groupIntro": "What is written here is read only by those the post is for.",
-    "clubIntro": "Posts for the whole club and from your groups.",
+    "clubIntro": "Posts for the whole club, from your groups and from the website.",
     "write": "Write a post",
     "mine": "Drafts and posts to read through",
     "none": "There are no posts here yet.",
@@ -13810,6 +13864,8 @@
       "first": "Somebody who may publish reads it first.",
       "change": "Change who can read it",
       "changeText": "Fewer readers takes effect at once. More can read it once the text and the pictures have been checked for them. That usually takes a minute.",
+      "changeToSite": "On the website anyone can read the post. Names and pictures are shown only of those who have said yes to it. An adult leader first reads what young people write.",
+      "changeFromSite": "The post is gone from the website at once, with its pictures. Search engines and others may still have copies.",
       "confirm": "I want those I have chosen to be able to read the post and see the pictures.",
       "save": "Change",
       "wanted": "More people will be able to read the post: {reach}. Until then the same people as before read it."
@@ -13841,6 +13897,166 @@
       "settingIntro": "Should somebody responsible for the section or the club read posts that are for more than the group before they are published?",
       "on": "Yes, read them first",
       "off": "No, publish at once"
+    }
+  },
+  "sponsors": {
+    "title": "Sponsors",
+    "linkLabel": "{name}, open the website",
+    "intro": "Here are the club’s sponsors, what you have agreed on and where the logos are shown.",
+    "none": "The club has no sponsors yet.",
+    "noneArchived": "There are no archived sponsors.",
+    "noAgreement": "No agreement",
+    "showArchived": "Show archived",
+    "showPresent": "Show present",
+    "more": "Show more",
+    "due": "To invoice: {amount}",
+    "new": "New sponsor",
+    "add": "Add",
+    "save": "Save",
+    "change": "Change",
+    "renew": "Renew",
+    "privateHint": "Never choose a person from the member register. A private person is only shown if they have said yes to it.",
+    "levelNames": "Names of the levels",
+    "levelNamesHint": "Leave empty to use the name above the field. The level decides order and size.",
+    "noNumbers": "We do not count how many people see or tap a logo. That is why there are no figures to show.",
+    "kinds": {
+      "company": "Company",
+      "private": "Private person"
+    },
+    "archived": "Archived",
+    "archive": "Archive",
+    "restore": "Bring back",
+    "archiveHint": "An archived sponsor is not shown anywhere. Nothing is deleted.",
+    "details": "Details",
+    "noteHint": "Only seen by those who may see the club’s sponsors.",
+    "restrictedHint": "Alcohol, gambling, tobacco and loans are never shown on the website or in groups with children.",
+    "fields": {
+      "name": "Name",
+      "business": "Line of business",
+      "website": "Website",
+      "note": "Note",
+      "private": "This is a private person",
+      "donorAgreed": "The person has said yes to being shown by name",
+      "group": "Applies to",
+      "level": "Level",
+      "startsOn": "From",
+      "endsOn": "Until",
+      "amount": "Amount",
+      "inKind": "Goods and services",
+      "promised": "What the club has promised",
+      "placements": "Shown"
+    },
+    "businesses": {
+      "building": "Building",
+      "food": "Food",
+      "restaurant": "Restaurant and café",
+      "shop": "Shop",
+      "transport": "Transport",
+      "vehicles": "Vehicles",
+      "energy": "Energy",
+      "bank_insurance": "Banking and insurance",
+      "property": "Property",
+      "it_media": "IT and media",
+      "health": "Health",
+      "sport": "Sport",
+      "travel": "Travel",
+      "industry": "Industry",
+      "farming": "Farming",
+      "education_culture": "Education and culture",
+      "public_sector": "Public sector",
+      "alcohol": "Alcohol",
+      "gambling": "Gambling",
+      "tobacco": "Tobacco and nicotine",
+      "loans": "Loans and credit",
+      "other": "Other"
+    },
+    "levels": {
+      "main": "Main sponsor",
+      "partner": "Partner",
+      "supporter": "Supporter"
+    },
+    "placements": {
+      "public_page": "On the website",
+      "app_club": "On the club’s page, for adults who have logged in",
+      "app_group": "On the group’s page, for adults who have logged in"
+    },
+    "states": {
+      "draft": "Draft",
+      "coming": "Not started",
+      "running": "In force",
+      "over": "Ended"
+    },
+    "hidden": {
+      "nowhere": "The agreement does not say that the sponsor is shown.",
+      "archived": "Not shown: the sponsor is archived.",
+      "draft": "Not shown: the agreement is a draft.",
+      "coming": "Shown from the agreement’s first day.",
+      "over": "Not shown: the agreement has ended.",
+      "donor": "Not shown: the person has not said yes to it.",
+      "restricted": "Never shown on the website or in groups with children, because of the line of business."
+    },
+    "agreements": "Agreements",
+    "newAgreement": "New agreement",
+    "changeAgreement": "Change agreement",
+    "renewAgreement": "Renew agreement",
+    "agreementWith": "Agreement with {name}",
+    "renewHint": "The details come from the earlier agreement, which is not changed. The dates are new.",
+    "wholeClub": "The whole club",
+    "instalments": "Divided into",
+    "split": {
+      "none": "Not decided",
+      "parts": "{count, plural, =1 {All at once} other {# equal parts}}",
+      "own": "Days and amounts of your own",
+      "ownHint": "Day and amount. Together they must be the whole amount.",
+      "day": "Day for part {n}",
+      "amount": "Amount for part {n}"
+    },
+    "invoicedAlready": "Already invoiced and cannot be changed:",
+    "invoicedOn": "Invoiced {date}",
+    "notInvoiced": "not invoiced",
+    "placementsHint": "Children never see sponsors when they are logged in. Everyone can see the website.",
+    "placementsRestricted": "With this line of business the sponsor cannot be shown on the website or in a group with children.",
+    "saveActive": "Save, the agreement is in force",
+    "saveDraft": "Save as draft",
+    "preview": "How it looks",
+    "previewHint": "Choose a level and where the sponsor is shown.",
+    "status": {
+      "title": "The agreement: {state}",
+      "draft": "A draft is not shown anywhere and gives nothing to invoice.",
+      "active": "The logo disappears the day after the agreement’s last day. You do not need to do anything.",
+      "ended": "The agreement was ended early.",
+      "end": "End the agreement now",
+      "start": "Put the agreement in force"
+    },
+    "file": {
+      "title": "Signed agreement",
+      "text": "The file can only be opened from here, by those who may see the club’s sponsors.",
+      "choose": "Choose a file",
+      "upload": "Upload",
+      "remove": "Remove the file"
+    },
+    "fileProcessing": "{name} is being checked",
+    "logo": {
+      "title": "Logo",
+      "text": "Everyone can see the picture when the sponsor is shown on the website. Without a logo the name is shown.",
+      "light": "For a light background",
+      "dark": "For a dark background",
+      "noneLight": "No logo",
+      "noneDark": "Without this one, the light logo is shown on a white plate",
+      "remove": "Remove the logo"
+    },
+    "toInvoice": {
+      "title": "To invoice",
+      "doneTitle": "Invoiced",
+      "intro": "Send the invoice as you usually do and mark it here. It then leaves the list.",
+      "showDone": "Show invoiced",
+      "showOpen": "Show what is left",
+      "none": "There is nothing to invoice.",
+      "noneDone": "Nothing is invoiced yet.",
+      "due": "to be invoiced since {date}",
+      "coming": "to be invoiced {date}",
+      "mark": "Invoiced",
+      "undo": "Undo"
     }
   }
 }

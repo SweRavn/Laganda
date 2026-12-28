@@ -9,7 +9,14 @@ import { ApiError } from "@laganda/api-client";
 import { enumKey } from "@laganda/i18n";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { onlineManager } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { AccessibilityInfo, Platform, Pressable, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -157,6 +164,38 @@ export function TextField({
         }}
       />
     </Field>
+  );
+}
+
+/**
+ * A text field whose value is kept somewhere that answers a moment later (a
+ * draft on the phone, in the query cache). It shows what is typed at once:
+ * given the older value back in between, the phone puts that in the field, and
+ * a letter typed just then is lost. A change from elsewhere is shown.
+ */
+export function DraftTextField({ value, onChange, ...rest }: ComponentProps<typeof TextField>) {
+  const [typed, setTyped] = useState(value);
+  // What was typed and has not come back yet, oldest first.
+  const sent = useRef<string[]>([]);
+  useEffect(() => {
+    const echo = sent.current.indexOf(value);
+    if (echo >= 0) {
+      sent.current = sent.current.slice(echo + 1);
+    } else {
+      sent.current = [];
+      setTyped(value);
+    }
+  }, [value]);
+  return (
+    <TextField
+      {...rest}
+      value={typed}
+      onChange={(text) => {
+        sent.current = [...sent.current, text];
+        setTyped(text);
+        onChange(text);
+      }}
+    />
   );
 }
 

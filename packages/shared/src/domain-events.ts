@@ -221,6 +221,8 @@ export const DOMAIN_EVENTS = {
   "expense_claim.submitted": z.object({ clubId: id, claimId: id }),
   /** A claim was approved or rejected (P2.5): the claimant is told. */
   "expense_claim.decided": z.object({ clubId: id, claimId: id }),
+  /** A sponsor's agreement ends in 60 days (P3.12): to those who manage sponsors. */
+  "sponsor_agreement.ending": z.object({ clubId: id, agreementId: id }),
   // Facility booking (P3.15, ADR 0079): a request to decide, still waiting
   // (after three days and the day before its first time), answered (decided
   // or expired), and times cancelled by someone else than the renter's side.

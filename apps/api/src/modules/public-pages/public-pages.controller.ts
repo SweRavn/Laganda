@@ -39,6 +39,8 @@ import {
   type PublicSite,
   PublicSiteParamsSchema,
   PublicSiteSchema,
+  type PublicSponsorList,
+  PublicSponsorListSchema,
   type PublicSquad,
   PublicSquadSchema,
   z,
@@ -164,6 +166,20 @@ export class PublicPagesController {
   })
   contacts(@Param() params: { slug: string }): Promise<PublicContactList> {
     return this.pages.contacts(params.slug);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "public/clubs/:slug/sponsors",
+    summary: "The sponsors the club shows to everyone: never alcohol, gambling, tobacco or loans",
+    tags: TAGS,
+    access: { public: true },
+    request: { params: PublicSiteParamsSchema },
+    response: PublicSponsorListSchema,
+    rateLimit: PAGE_LIMIT,
+  })
+  sponsors(@Param() params: { slug: string }): Promise<PublicSponsorList> {
+    return this.pages.sponsors(params.slug);
   }
 
   @Endpoint({

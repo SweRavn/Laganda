@@ -49,15 +49,23 @@ export function pictureProblem(file: FormDataEntryValue | null): string | null {
   return isPictureType(file.type) ? null : "picture_type_not_allowed";
 }
 
-/** `path` starts an upload; `path/<id>/uploaded` ends it. */
+/**
+ * `path` starts an upload; `path/<id>/uploaded` ends it, or `path/uploaded`
+ * with the picture's ID in the body. `start`: what else the API is told.
+ */
 export async function storePicture(
   call: ApiCall,
   path: string,
   file: FormDataEntryValue | null,
+  options: { start?: Record<string, string>; uploadedInBody?: boolean } = {},
 ): Promise<{ id: string } | { error: string }> {
   const wrong = pictureProblem(file);
   if (wrong || !(file instanceof File)) return { error: wrong ?? "invalid_input" };
-  const start = await call("POST", path, { contentType: file.type, size: file.size });
+  const start = await call("POST", path, {
+    ...options.start,
+    contentType: file.type,
+    size: file.size,
+  });
   if (!start.ok) return { error: start.code };
   const { pictureId, uploadUrl } = PictureUploadStartedSchema.parse(start.json);
   // The storage unreachable is a failed upload, never an error page.
@@ -69,6 +77,8 @@ export async function storePicture(
   }).catch(() => null);
   await put?.body?.cancel();
   if (!put?.ok) return { error: "picture_upload_failed" };
-  const uploaded = await call("POST", `${path}/${pictureId}/uploaded`);
+  const uploaded = await (options.uploadedInBody
+    ? call("POST", `${path}/uploaded`, { pictureId })
+    : call("POST", `${path}/${pictureId}/uploaded`));
   return uploaded.ok ? { id: pictureId } : { error: uploaded.code };
 }

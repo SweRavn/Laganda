@@ -253,7 +253,8 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                 {settings.blocks.map((b, i) => (
                   <li
                     key={b.key}
-                    draggable
+                    // Sponsors stay last (P3.12).
+                    draggable={b.key !== "sponsors"}
                     className="flex flex-wrap items-center gap-2 bg-raised px-3 py-2"
                     data-testid={`block-row-${b.key}`}
                   >
@@ -263,7 +264,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                       type="submit"
                       name="up"
                       value={i}
-                      disabled={i === 0}
+                      disabled={i === 0 || b.key === "sponsors"}
                       aria-label={t("content.up", { block: t(`blocks.${b.key}`) })}
                       className={`${secondaryButtonClass} disabled:opacity-40`}
                     >
@@ -273,7 +274,10 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                       type="submit"
                       name="down"
                       value={i}
-                      disabled={i === settings.blocks.length - 1}
+                      disabled={
+                        b.key === "sponsors" ||
+                        (settings.blocks[i + 1]?.key ?? "sponsors") === "sponsors"
+                      }
                       aria-label={t("content.down", { block: t(`blocks.${b.key}`) })}
                       className={`${secondaryButtonClass} disabled:opacity-40`}
                     >

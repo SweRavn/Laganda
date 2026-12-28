@@ -487,3 +487,10 @@ and let children's teams show results and reports without squads.
   `public_children_months`) decide only over what is public. `member_posts`
   holds for both.
 - "Här syns du" also lists posts inside the club.
+- A post written for some in the club can go on to the public page, and a public
+  one be taken back in (part C). Going out is the whole check above, made anew;
+  going in takes it from the page and its caches at once, and keeps its address
+  for if it goes out again. A post's months for children count from when it was
+  first published, also inside the club.
+- Whoever is in the club reads the public posts in the club's blog too, with
+  the pictures the public page would show.

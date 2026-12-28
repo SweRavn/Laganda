@@ -125,6 +125,9 @@ export default function SignedInLayout() {
           name="group-roles/[groupId]"
           options={{ title: t("mobile.admin.groupRoles") }}
         />
+        <Stack.Screen name="group-blog/[groupId]" options={{ title: t("posts.title") }} />
+        <Stack.Screen name="clubs/[clubId]/blog" options={{ title: t("posts.title") }} />
+        <Stack.Screen name="posts/[postId]" options={{ title: t("posts.title") }} />
         <Stack.Screen name="post-edit/[postId]" options={{ title: t("publicPosts.title") }} />
         <Stack.Screen name="public-posts/[postId]" options={{ title: t("publicPosts.title") }} />
         <Stack.Screen

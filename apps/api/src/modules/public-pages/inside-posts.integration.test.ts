@@ -125,7 +125,7 @@ async function setting() {
   return { club, section, team, sister, beside, join, child, ...people };
 }
 type Setting = Awaited<ReturnType<typeof setting>>;
-type Reach = "group" | "section" | "club";
+type Reach = "group" | "section" | "club" | "public";
 
 const BLOG = { kind: "blog", title: "Bussen till cupen", body: "Vi åker **åtta**." };
 const write = (
@@ -142,6 +142,8 @@ const checked = (postId: string) =>
        reach = coalesce(wanted_reach, reach), wanted_reach = NULL,
        section_group_id = CASE WHEN coalesce(wanted_reach, reach) = 'section'
          THEN coalesce(section_group_id, app.post_section(group_id)) END,
+       slug = CASE WHEN coalesce(wanted_reach, reach) = 'public'
+         THEN coalesce(slug, 'post-' || right(id::text, 12)) ELSE slug END,
        published_at = coalesce(published_at, now()) WHERE id = $1`,
     [postId],
   );
@@ -189,6 +191,34 @@ async function picture(x: Setting, postId: string, answers: Record<string, unkno
   await storage.putObject(publicPictureKey(id, 960), Buffer.from("webp"), "image/webp");
   return id;
 }
+
+/** The club's public page is on, and shows the first team's posts. */
+async function withPublicPage(x: Setting): Promise<void> {
+  await subscribeToFeatures(t, [x.club.id], ["public_pages"]);
+  await ok(x.club.manager, "PATCH", `/clubs/${x.club.id}/public-site`, {
+    groupItems: ["match_reports", "blog"],
+    blocks: ["news", "groups"].map((key) => ({ key, shown: true })),
+  });
+  await ok(x.club.manager, "POST", `/clubs/${x.club.id}/public-site/on`, {
+    withoutAssessment: { reason: "Test" },
+  });
+  await ok(x.coach, "PATCH", `/groups/${x.team.id}/public-page`, { items: ["blog"] });
+}
+const visit = (x: Setting, path: string) =>
+  inject({ method: "GET", url: `/api/v1/public/clubs/${x.club.slug}${path}` });
+/** What a change of reach sends along: the post and its pictures as `who` has them. */
+async function asSeen(who: Who, id: string, reach: Reach) {
+  const post = await ok<Post>(who, "GET", `/public-posts/${id}`);
+  const pictures = post.pictures.flatMap((p) =>
+    p.revision === null ? [] : [{ id: p.id, revision: p.revision }],
+  );
+  return { reach, revision: post.revision, pictures };
+}
+const move = async (who: Who, id: string, reach: Reach) =>
+  ok<Post>(who, "PUT", `/posts/${id}/reach`, await asSeen(who, id, reach));
+const slugOf = async (id: string) =>
+  (await admin<{ slug: string | null }>("SELECT slug FROM public_posts WHERE id = $1", [id]))[0]!
+    .slug;
 
 describe("who reads a post", () => {
   it("of the group: those in it and their children's guardians, and nobody else", async () => {
@@ -314,15 +344,7 @@ describe("who reads a post", () => {
 describe("the public page", () => {
   it("never has a post, a picture or an address of a narrower reach", async () => {
     const x = await setting();
-    await subscribeToFeatures(t, [x.club.id], ["public_pages"]);
-    await ok(x.club.manager, "PATCH", `/clubs/${x.club.id}/public-site`, {
-      groupItems: ["match_reports", "blog"],
-      blocks: ["news", "groups"].map((key) => ({ key, shown: true })),
-    });
-    await ok(x.club.manager, "POST", `/clubs/${x.club.id}/public-site/on`, {
-      withoutAssessment: { reason: "Test" },
-    });
-    await ok(x.coach, "PATCH", `/groups/${x.team.id}/public-page`, { items: ["blog"] });
+    await withPublicPage(x);
     const inner: { id: string; picture: string; slug: string }[] = [];
     for (const reach of ["group", "section", "club"] as const) {
       const { id } = await write(x, x.coach, { reach, title: `Hemligt ${reach}` });
@@ -341,18 +363,16 @@ describe("the public page", () => {
        WHERE id = $1`,
       [open.id],
     );
-    const visit = (path: string) =>
-      inject({ method: "GET", url: `/api/v1/public/clubs/${x.club.slug}${path}` });
-    const list = (await visit("/posts")).json<PublicPostList>();
+    const list = (await visit(x, "/posts")).json<PublicPostList>();
     expect(list.items.map((p) => p.id)).toEqual([open.id]);
     for (const path of ["/site", "/groups", "/posts", `/posts?groupId=${x.team.id}`]) {
-      const { body } = await visit(path);
+      const { body } = await visit(x, path);
       expect(body).not.toContain("emligt");
       for (const p of inner) expect(body).not.toContain(p.id);
     }
     for (const p of inner) {
-      expect((await visit(`/posts/${p.slug}`)).statusCode).toBe(404);
-      expect((await visit(`/media/${p.picture}/960`)).statusCode).toBe(404);
+      expect((await visit(x, `/posts/${p.slug}`)).statusCode).toBe(404);
+      expect((await visit(x, `/media/${p.picture}/960`)).statusCode).toBe(404);
       const report = await inject({
         method: "POST",
         url: `/api/v1/public/clubs/${x.club.slug}/reports`,
@@ -398,11 +418,214 @@ describe("the public page", () => {
     );
   });
 
-  it("nor can a post be moved there or from there yet", async () => {
+  it("gets a post once it has been checked for everyone, and loses it at once", async () => {
     const x = await setting();
-    const id = await posted(x, "club");
-    const body = { reach: "public", revision: 1, pictures: [] };
-    await refused(409, "post_reach_public", x.coach, "PUT", `/posts/${id}/reach`, body);
+    await withPublicPage(x);
+    const { id } = await write(x, x.coach, { reach: "group", title: "Cupen" });
+    const pictureId = await picture(x, id);
+    await ok(x.coach, "POST", `/public-posts/${id}/submit`);
+    await checked(id);
+    await admin("UPDATE public_pictures SET reviewed_at = now() WHERE id = $1", [pictureId]);
+    const before = await ok<Post>(x.coach, "GET", `/public-posts/${id}`);
+    expect(before.can.reaches).toEqual(["section", "club", "public"]);
+
+    // Asked for: nobody else reads it yet, and an earlier look at the picture counts for nothing.
+    expect(await move(x.coach, id, "public")).toMatchObject({
+      ...{ reach: "group", wantedReach: "public", path: `/posts/${id}` },
+    });
+    expect((await visit(x, "/posts")).json<PublicPostList>().items).toEqual([]);
+    expect(await reads(x, x.outside, id)).toBe(false);
+    const [row] = await admin("SELECT reviewed_at FROM public_pictures WHERE id = $1", [pictureId]);
+    expect(row!.reviewed_at).toBeNull();
+
+    await checked(id);
+    const slug = await slugOf(id);
+    const page = [`/posts/${slug}`, `/media/${pictureId}/960`];
+    for (const path of page) expect((await visit(x, path)).statusCode).toBe(200);
+    expect(await reads(x, x.outside, id)).toBe(true);
+
+    // In again: the same request takes it off the page, the list and the pictures.
+    await admin("DELETE FROM outbox.events");
+    expect(await move(x.coach, id, "section")).toMatchObject({
+      ...{ reach: "section", wantedReach: null, path: `/posts/${id}` },
+    });
+    for (const path of page) expect((await visit(x, path)).statusCode).toBe(404);
+    expect((await visit(x, "/posts")).json<PublicPostList>().items).toEqual([]);
+    expect(await reads(x, x.outside, id)).toBe(false);
+    expect(await reads(x, x.sisterPlayer, id)).toBe(true);
+    // What the servers in front have kept goes with this event.
+    const types = (await admin<{ type: string }>("SELECT type FROM outbox.events")).map(
+      (e) => e.type,
+    );
+    expect(types).toContain("club.public_site.changed");
+    const changes = await admin(
+      "SELECT 1 FROM audit.events WHERE resource_id = $1 AND action = 'public_post.reach_changed'",
+      [id],
+    );
+    expect(changes).toHaveLength(2);
+  });
+
+  it("has a post only from those who publish for everyone, where the team shows its posts", async () => {
+    const x = await setting();
+    await withPublicPage(x);
+    await ok(x.coach, "PUT", `/groups/${x.team.id}/posts/settings`, { memberPosts: true });
+    const { id } = await write(x, x.player, { reach: "club" });
+    await ok(x.player, "POST", `/public-posts/${id}/submit`);
+    await checked(id);
+    const url = `/posts/${id}/reach`;
+    // The writer, who publishes nothing alone; a reader; somebody of another club.
+    const body = await asSeen(x.player, id, "public");
+    expect((await ok<Post>(x.player, "GET", `/public-posts/${id}`)).can.reaches).toEqual([
+      ...["group", "section"],
+    ]);
+    await refused(403, "not_allowed", x.player, "PUT", url, body);
+    await refused(403, "", x.outside, "PUT", url, body);
+    await refused(404, "", (await buildClub(s)).manager, "PUT", url, body);
+    // What they have in front of them is not what is there now.
+    await refused(409, "public_post_changed", x.coach, "PUT", url, { ...body, revision: 99 });
+    // Not where the team has no posts on its page.
+    await ok(x.coach, "PATCH", `/groups/${x.team.id}/public-page`, { items: [] });
+    await refused(409, "public_item_not_allowed", x.coach, "PUT", url, body);
+    const own = await ok<Post>(x.coach, "GET", `/public-posts/${id}`);
+    expect(own.can.reaches).not.toContain("public");
+    await ok(x.coach, "PATCH", `/groups/${x.team.id}/public-page`, { items: ["blog"] });
+    expect((await move(x.coach, id, "public")).wantedReach).toBe("public");
+    // The writer takes it in again, alone.
+    await checked(id);
+    expect((await move(x.player, id, "group")).reach).toBe("group");
+  });
+
+  it("never has what somebody young wrote for the club, unless they put it there", async () => {
+    const x = await setting();
+    await withPublicPage(x);
+    const { id } = await write(x, x.coach, { reach: "club" });
+    await ok(x.coach, "POST", `/public-posts/${id}/submit`);
+    await checked(id);
+    const draft = await write(x, x.coach, { reach: "group" });
+    // As if the child had written both: by somebody under age, then of unknown age.
+    for (const birth of ["2017-04-01", null]) {
+      await admin("UPDATE people SET birth_date = $2 WHERE id = $1", [x.family.child.id, birth]);
+      await admin("UPDATE public_posts SET author_person_id = $2 WHERE id = ANY ($1)", [
+        [id, draft.id],
+        x.family.child.id,
+      ]);
+      const seen = await ok<Post>(x.coach, "GET", `/public-posts/${id}`);
+      expect(seen.can.reaches).toEqual(["group", "section"]);
+      const body = await asSeen(x.coach, id, "public");
+      await refused(403, "post_young_writer", x.coach, "PUT", `/posts/${id}/reach`, body);
+      await refused(
+        403,
+        "post_young_writer",
+        x.coach,
+        "PUT",
+        `/groups/${x.team.id}/public-posts/${draft.id}`,
+        { ...BLOG, reach: "public" },
+      );
+    }
+    // An adult's goes out as before.
+    await admin("UPDATE public_posts SET author_person_id = $2 WHERE id = $1", [id, x.player.id]);
+    expect((await move(x.coach, id, "public")).wantedReach).toBe("public");
+  });
+
+  it("needs the public pages to go out, and nothing to come in", async () => {
+    const x = await setting();
+    await withPublicPage(x);
+    const id = await posted(x, "public");
+    const inner = await posted(x, "club");
+    const body = await asSeen(x.coach, inner, "public");
+    // Without the addition; with billing off the installation's own flag decides.
+    await admin("DELETE FROM billing.subscriptions WHERE club_id = $1", [x.club.id]);
+    const without = await createTestApp({
+      ...{ NODE_ENV: "development", DATABASE_URL: t.url("app"), DEV_AUTH: "true" },
+      ...{ DEV_AUTH_KEY: TEST_DEV_AUTH_KEY, ...S3, ...NO_RATE_LIMITS },
+      BILLING_ENABLED: "true",
+    });
+    try {
+      const send = async (method: "GET" | "PUT", url: string, payload?: object) =>
+        without.app
+          .getHttpAdapter()
+          .getInstance()
+          .inject({
+            ...{ method, url: `/api/v1${url}` },
+            headers: { authorization: `Bearer ${await devToken(x.coach.id, { mfa: true })}` },
+            ...(payload ? { payload } : {}),
+          });
+      const out = await send("PUT", `/posts/${inner}/reach`, body);
+      expect(out.statusCode, out.body).toBe(402);
+      expect(out.body).toContain("public_pages");
+      const post = (await send("GET", `/public-posts/${inner}`)).json<Post>();
+      expect(post.can.reaches).toEqual(["group", "section"]);
+      const list = (await send("GET", `/groups/${x.team.id}/public-posts`)).json<PostList>();
+      expect(list.reaches.map((r) => r.reach)).toEqual(["group", "section", "club"]);
+      const now = (await send("GET", `/public-posts/${id}`)).json<Post>();
+      const into = await send("PUT", `/posts/${id}/reach`, {
+        ...{ reach: "group", revision: now.revision, pictures: [] },
+      });
+      expect(into.statusCode, into.body).toBe(200);
+      expect(into.json<Post>().reach).toBe("group");
+    } finally {
+      await without.close();
+    }
+  });
+
+  it("shares its posts with those in the club, by the page's own rule for pictures", async () => {
+    const x = await setting();
+    await withPublicPage(x);
+    const { id } = await write(x, x.coach, { title: "Öppet" });
+    const pictureId = await picture(x, id, {
+      ...{ recognisable: "picked", personIds: [x.player.id] },
+    });
+    await ok(x.coach, "POST", `/public-posts/${id}/submit`);
+    await checked(id);
+    for (const who of [x.player, x.family.guardian, x.outside, x.club.manager]) {
+      expect(await reads(x, who, id)).toBe(true);
+      expect(await inGroup(x, who)).toEqual([id]);
+    }
+    expect(await opens((await buildClub(s)).manager, id)).toBe(404);
+    const read = () => ok<ReadPost>(x.outside, "GET", `/posts/${id}`);
+    // Whether or not the club asks its members for a consent: everyone sees it.
+    await admin("UPDATE clubs SET consent_purposes = '{}' WHERE id = $1", [x.club.id]);
+    expect(await read()).toMatchObject({ reach: "public", kind: "blog", pictures: [] });
+    await admin(
+      `INSERT INTO consents (club_id, person_id, purpose, text_version, given_by_person_id, source)
+       VALUES ($1, $2, 'photo_publication', 'default:1', $2, 'self')`,
+      [x.club.id, x.player.id],
+    );
+    expect((await read()).pictures.map((p) => p.id)).toEqual([pictureId]);
+    // Reported inside, it is gone from the public page too.
+    await admin("DELETE FROM outbox.events");
+    await ok(x.outside, "POST", `/posts/${id}/reports`, { reason: "other", pictureId });
+    expect((await visit(x, `/media/${pictureId}/960`)).statusCode).toBe(404);
+    expect(
+      await admin("SELECT 1 FROM outbox.events WHERE type = 'club.public_site.changed'"),
+    ).toHaveLength(1);
+    await admin("UPDATE groups SET archived_at = now() WHERE id = $1", [x.team.id]);
+    expect(await inClub(x, x.outside)).toEqual([]);
+    expect(await opens(x.outside, id)).toBeGreaterThanOrEqual(403);
+  });
+
+  it("takes the club's news in and out; a match report stays there", async () => {
+    const x = await setting();
+    await withPublicPage(x);
+    const id = uuidv7();
+    await ok(x.club.manager, "PUT", `/clubs/${x.club.id}/public-posts/${id}`, {
+      ...{ title: "Årsmöte", body: "Välkomna.", reach: "club" },
+    });
+    await ok(x.club.manager, "POST", `/public-posts/${id}/submit`);
+    await checked(id);
+    const news = await ok<Post>(x.club.manager, "GET", `/public-posts/${id}`);
+    expect(news.can.reaches).toEqual(["public"]);
+    const group = await asSeen(x.club.manager, id, "group");
+    await refused(403, "not_allowed", x.club.manager, "PUT", `/posts/${id}/reach`, group);
+    expect((await move(x.club.manager, id, "public")).wantedReach).toBe("public");
+    await checked(id);
+    expect((await move(x.club.manager, id, "club")).reach).toBe("club");
+    const report = await posted(x, "public");
+    await admin("UPDATE public_posts SET kind = 'match_report' WHERE id = $1", [report]);
+    const own = await ok<Post>(x.coach, "GET", `/public-posts/${report}`);
+    expect(own.can.reaches).toEqual([]);
+    const body = await asSeen(x.coach, report, "club");
+    await refused(403, "not_allowed", x.coach, "PUT", `/posts/${report}/reach`, body);
   });
 });
 

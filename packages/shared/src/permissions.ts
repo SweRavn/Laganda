@@ -297,6 +297,10 @@ export const PERMISSIONS = [
   "booking_request.read",
   "booking_request.decide",
   "booking_request.cancel",
+  // Sponsors (P3.12): the register with agreements and amounts, and changing
+  // it. Issuing their invoices is club.fees.manage.
+  "club.sponsors.read",
+  "club.sponsors.manage",
   // The training library (P3.13, ADR 0078): read and written by those who
   // plan some group's activities (derived); changing and archiving
   // everybody's items is the club managers'.

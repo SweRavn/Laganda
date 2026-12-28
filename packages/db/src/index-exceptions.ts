@@ -127,6 +127,7 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.guardianships(recorded_by_club_id)": PARENT_STAYS,
   "public.invitations(club_role_id)": PARENT_STAYS,
   "public.shared_training_items(publisher_club_id)": PARENT_STAYS,
+  "public.sponsor_settings(club_id, document_folder_id)": PARENT_STAYS,
 
   // Parents that are deleted, seldom.
   "public.background_checks(superseded_by_id)": SMALL,

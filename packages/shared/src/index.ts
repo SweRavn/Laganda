@@ -65,6 +65,7 @@ export * from "./domain/schemas.ts";
 export * from "./domain/sections.ts";
 export * from "./domain/shorten.ts";
 export * from "./domain/sizes.ts";
+export * from "./domain/sponsors.ts";
 export * from "./domain/suspicious-networks.ts";
 export * from "./domain/training.ts";
 export * from "./domain/waitlists.ts";

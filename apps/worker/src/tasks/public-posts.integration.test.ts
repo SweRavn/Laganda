@@ -829,6 +829,85 @@ describe("a post inside the club (P3.29)", () => {
     expect(await reachOf(gone)).toEqual({ reach: "group", wanted_reach: null, slug: null });
   });
 
+  it("goes out to the public page when it has been checked for everyone", async () => {
+    const id = await sent({ reach: "group", body: `Heja ${mentionToken(ids.elsa)}!` });
+    const [yes, no] = [
+      await pictureIn(id, { recognisable: "picked", people: [ids.elsa] }),
+      await pictureIn(id, { recognisable: "picked", people: [ids.alva] }),
+    ];
+    const hidden = await pictureIn(id, { recognisable: "picked", people: [ids.noor] });
+    await check(id);
+    for (const picture of [yes, no, hidden]) await process_(picture);
+    await check(id);
+    for (const p of [yes, no, hidden]) expect((await pictureRow(p))?.visibility).toBe("shown");
+    await admin("DELETE FROM outbox.events");
+    const widen = async (reach: string) => {
+      await admin("UPDATE public_posts SET wanted_reach = $2 WHERE id = $1", [id, reach]);
+      return (await check(id)).post;
+    };
+    expect(await widen("public")).toBe("changed");
+    const { slug, ...now } = await reachOf(id);
+    expect(now).toEqual({ reach: "public", wanted_reach: null });
+    expect(slug).toMatch(/^flickor-9-\d{4}-\d\d-\d\d$/);
+    // Only a yes shows a name and a picture.
+    const page = await visitor(id);
+    expect(page!.body).toBe("Heja @{0}!");
+    expect(page!.people).toEqual([{ givenName: "Elsa", familyName: null, child: true }]);
+    expect(page!.pictures.map((p) => p.id)).toEqual([yes]);
+    for (const p of [no, hidden]) {
+      expect((await pictureRow(p))?.visibility).toBe("held");
+      expect(await served(p)).toBeNull();
+    }
+    const events = await types();
+    expect(events).toContain("club.public_site.changed");
+    expect(events).toContain("public_post.shown");
+    expect(events).not.toContain("public_post.inside");
+
+    // In again: nothing answers, and the group sees every picture as before.
+    await admin("UPDATE public_posts SET reach = 'group' WHERE id = $1", [id]);
+    expect(await visitor(id)).toBeNull();
+    expect(await served(yes)).toBeNull();
+    await check(id);
+    for (const p of [yes, no, hidden]) expect((await pictureRow(p))?.visibility).toBe("shown");
+    // Out once more: the links that were shared work again, and no other post has had them.
+    const other = await sent();
+    await check(other);
+    expect((await row(other)).slug).not.toBe(slug);
+    expect(await widen("public")).toBe("changed");
+    expect((await reachOf(id)).slug).toBe(slug);
+  });
+
+  it("somebody young, a team that may not publish alone and an unread picture wait for an adult", async () => {
+    const out = async (input: NewPost) => {
+      const id = await sent({ reach: "group", ...input });
+      const picture = await pictureIn(id);
+      await check(id);
+      await process_(picture);
+      await check(id);
+      await admin("UPDATE public_posts SET wanted_reach = 'public' WHERE id = $1", [id]);
+      const { post } = await check(id);
+      return { id, picture, post };
+    };
+    const young = await out({ author: ids.elsa, as: "group" });
+    expect(young.post).toBe("minor_author");
+    expect(await reachOf(young.id)).toEqual({ reach: "group", wanted_reach: "public", slug: null });
+    expect(await served(young.picture)).toBeNull();
+    // The adult has said yes to the text, and has not looked at the picture.
+    await admin(
+      `UPDATE public_posts SET approved_at = now(), approved_by_person_id = $2, waiting_reason = NULL
+       WHERE id = $1`,
+      [young.id, ids.coach],
+    );
+    expect((await check(young.id)).post).toBe("changed");
+    expect((await reachOf(young.id)).reach).toBe("public");
+    expect(await served(young.picture)).toBeNull();
+    expect((await pictureRow(young.picture))?.held_reason).toBe("needs_approval");
+    await admin("UPDATE clubs SET public_post_approval = 'club'");
+    expect((await out({})).post).toBe("club_approves");
+    const { list } = await deliver();
+    expect(list).toContain("manager: public_post.waiting");
+  });
+
   it("for more than the group waits for somebody responsible, where the club wants that", async () => {
     await admin("UPDATE clubs SET approve_inside_posts = true");
     expect((await check(await sent({ reach: "group", as: "writer", author: ids.sten }))).post).toBe(
@@ -855,6 +934,13 @@ describe("a post inside the club (P3.29)", () => {
     const { list, raw } = await deliver();
     expect(list.filter((n) => n.endsWith("post.new"))).toEqual(["parent: post.new"]);
     expect(raw).not.toContain("Hemlig rubrik");
+    // One for everyone is new in the group's blog too; Sten is in the club, and reads it there.
+    await admin("DELETE FROM notifications");
+    await check(await sent());
+    expect((await deliver()).list.filter((n) => n.endsWith("post.new"))).toEqual([
+      "parent: post.new",
+      "sten: post.new",
+    ]);
     await admin("DELETE FROM post_follows");
   });
 

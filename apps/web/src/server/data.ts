@@ -323,7 +323,12 @@ import {
   SharedContentReportSchema,
   SharedTrainingItemListSchema,
   SharedTrainingItemSchema,
+  type ShownSponsors,
+  ShownSponsorsSchema,
   SizesListSchema,
+  SponsorInstalmentPageSchema,
+  SponsorPageSchema,
+  SponsorSchema,
   StorageSchema,
   SubscriptionResponseSchema,
   SupportCasePageSchema,
@@ -689,6 +694,50 @@ export const getClubProfileViews = cache((clubId: string, query: string) =>
 /** The club's own look, for those who may change it (ADR 0092). */
 export const getClubLook = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/look`, ClubLookSettingsSchema),
+);
+
+// Sponsors (P3.12).
+const sponsorQuery = (filter: Record<string, string>, cursor: string | null) =>
+  new URLSearchParams({ ...filter, ...(cursor && isUuid(cursor) ? { cursor } : {}) }).toString();
+export const getSponsors = (
+  clubId: string,
+  { archived, cursor }: { archived: boolean; cursor: string | null },
+) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/sponsors?${sponsorQuery({ archived: String(archived) }, cursor)}`,
+    SponsorPageSchema,
+  );
+export const getSponsor = cache((clubId: string, sponsorId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/sponsors/${requireId(sponsorId)}`, SponsorSchema),
+);
+export const getSponsorInstalments = (
+  clubId: string,
+  { handled, cursor }: { handled: boolean; cursor: string | null },
+) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/sponsor-instalments?${sponsorQuery({ handled: String(handled) }, cursor)}`,
+    SponsorInstalmentPageSchema,
+  );
+/** The page is never kept waiting for its sponsors, and never fails for them. */
+const SPONSORS_WAIT_MS = 400;
+/** Those shown on the club's page, or a group's: none when the API says so, fails or is slow. */
+export const getShownSponsors = cache(
+  async (clubId: string, groupId: string | null): Promise<ShownSponsors["items"]> => {
+    const session = await requireSession();
+    try {
+      const res = await apiFetch(
+        `/api/v1/clubs/${requireId(clubId)}/sponsors/shown${groupId ? `?groupId=${requireId(groupId)}` : ""}`,
+        session.record,
+        {
+          onBehalfOf: session.record.viewingAs ?? null,
+          signal: AbortSignal.timeout(SPONSORS_WAIT_MS),
+        },
+      );
+      return res.ok ? ShownSponsorsSchema.parse(await res.json()).items : [];
+    } catch {
+      return [];
+    }
+  },
 );
 
 // Public pages' settings (P3.11, ADR 0077).

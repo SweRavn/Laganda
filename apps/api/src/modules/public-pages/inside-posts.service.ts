@@ -215,6 +215,10 @@ export class InsidePostsService {
         resourceId: pictureId ?? postId,
       });
       await outbox.publish(tx, "public_post.reported", { clubId, postId, reportId });
+      // The same picture is gone from the public page.
+      if (hid && post.reach === "public") {
+        await outbox.publish(tx, "club.public_site.changed", { clubId });
+      }
       return hid;
     });
   }

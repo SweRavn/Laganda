@@ -4,7 +4,7 @@
 // them (app.may_read_post), and the conditions here only keep the database
 // from looking where there can be nothing.
 import { type SQL, sql, type Tx } from "@laganda/db";
-import type { PostReach } from "@laganda/shared";
+import type { PostReach, PublicPostKind } from "@laganda/shared";
 
 const uuids = (ids: readonly string[]) => `{${ids.join(",")}}`;
 
@@ -13,7 +13,8 @@ export interface ReadPostRow {
   clubId: string;
   groupId: string | null;
   groupName: string | null;
-  reach: Exclude<PostReach, "public">;
+  kind: PublicPostKind;
+  reach: PostReach;
   sectionId: string | null;
   sectionName: string | null;
   title: string;
@@ -34,7 +35,7 @@ interface Page {
   limit: number;
 }
 
-const COLUMNS = sql`p.id, p.club_id AS "clubId", p.group_id AS "groupId", g.name AS "groupName", p.reach,
+const COLUMNS = sql`p.id, p.club_id AS "clubId", p.group_id AS "groupId", g.name AS "groupName", p.kind, p.reach,
   s.id AS "sectionId", s.name AS "sectionName", p.title, p.author_person_id AS "authorPersonId",
   p.published_at AS "publishedAt"`;
 const NAMES = sql`LEFT JOIN public.groups g ON g.id = p.group_id
@@ -52,7 +53,9 @@ async function pageOf(
         WHERE c.club_id = ${context.clubId} AND c.id = ${page.cursor})`
     : sql``;
   // What the list shows, read once: every row is asked by the row's policy.
-  const part = (where: SQL) => sql`(SELECT p.id, p.club_id, p.group_id, p.reach, p.section_group_id,
+  const part = (
+    where: SQL,
+  ) => sql`(SELECT p.id, p.club_id, p.group_id, p.kind, p.reach, p.section_group_id,
       p.title, p.author_person_id, p.published_at FROM public.public_posts p
     WHERE p.club_id = ${context.clubId} AND p.status = 'published' AND ${where} ${after}
     ORDER BY p.published_at DESC, p.id DESC LIMIT ${page.limit})`;
@@ -67,9 +70,17 @@ async function pageOf(
   return rows;
 }
 
+const inClub = sql`(SELECT r.in_club FROM reader r)`;
 /**
- * A group's posts that the caller reads: its own with every reach inside the
- * club, and, on a section's page, what its teams wrote for the section.
+ * What is for everyone is read inside the club too, by those in it (ADR 0094,
+ * 11). An archived group's is not; the row's policy says so of the others.
+ */
+const forEveryone = sql`p.reach = 'public' AND ${inClub} AND NOT EXISTS (
+  SELECT 1 FROM public.groups a WHERE a.id = p.group_id AND a.archived_at IS NOT NULL)`;
+
+/**
+ * A group's posts that the caller reads: its own with every reach, and, on a
+ * section's page, what its teams wrote for the section.
  */
 export function groupPosts(
   tx: Tx,
@@ -81,7 +92,8 @@ export function groupPosts(
   return pageOf(tx, context, page, (part) => [
     part(sql`p.group_id = ${group} AND p.reach = 'group'
       AND (SELECT ${group} = ANY (r.groups) FROM reader r)`),
-    part(sql`p.group_id = ${group} AND p.reach = 'club' AND (SELECT r.in_club FROM reader r)`),
+    part(sql`p.group_id = ${group} AND p.reach = 'club' AND ${inClub}`),
+    part(sql`p.group_id = ${group} AND ${forEveryone}`),
     part(sql`p.section_group_id = ${group} AND (SELECT ${group} = ANY (r.sections) FROM reader r)`),
     part(sql`p.group_id = ${group} AND p.reach = 'section'
       AND p.section_group_id IS DISTINCT FROM ${group}
@@ -89,14 +101,15 @@ export function groupPosts(
   ]);
 }
 
-/** Everything inside the club that the caller reads: the club's, their sections' and their teams'. */
+/** Everything the caller reads: the club's, everyone's, their sections' and their teams'. */
 export function clubPosts(
   tx: Tx,
   context: { clubId: string; personId: string },
   page: Page,
 ): Promise<ReadPostRow[]> {
   return pageOf(tx, context, page, (part) => [
-    part(sql`p.reach = 'club' AND (SELECT r.in_club FROM reader r)`),
+    part(sql`p.reach = 'club' AND ${inClub}`),
+    part(forEveryone),
     sql`(SELECT x.* FROM reader r, unnest(r.sections) sec (id) CROSS JOIN LATERAL
       ${part(sql`p.section_group_id = sec.id`)} x)`,
     sql`(SELECT x.* FROM reader r, unnest(r.groups) own (id) CROSS JOIN LATERAL
@@ -115,8 +128,7 @@ export async function readPost(
 ): Promise<(ReadPostRow & { body: string }) | null> {
   const { rows } = await tx.execute<ReadPostRow & { body: string } & Record<string, unknown>>(sql`
     SELECT ${COLUMNS}, p.body FROM public.public_posts p ${NAMES}
-    WHERE p.club_id = ${clubId} AND p.id = ${postId} AND p.status = 'published'
-      AND p.reach <> 'public'`);
+    WHERE p.club_id = ${clubId} AND p.id = ${postId} AND p.status = 'published'`);
   return rows[0] ?? null;
 }
 

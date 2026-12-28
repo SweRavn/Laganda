@@ -8,14 +8,16 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { readByText } from "./post-reach.tsx";
 
-/** "Skrivet av Erik · 3 maj · För F2017". */
+/** "Matchreferat · Skrivet av Erik · 3 maj · För alla, på webbplatsen". */
 export async function postFacts(post: ReadPostSummary | ReadPost): Promise<string> {
-  const [t, locale, timeZone] = await Promise.all([
+  const [t, tKinds, locale, timeZone] = await Promise.all([
     getTranslations("posts"),
+    getTranslations("publicSite.kinds"),
     getLocale(),
     getTimeZone(),
   ]);
   return [
+    ...(post.kind === "match_report" ? [tKinds("match_report")] : []),
     ...(post.author ? [t("by", { name: personLabel(post.author) })] : []),
     formatDateTime(post.publishedAt, { locale, timeZone, dateStyle: "medium" }),
     await readByText(post.reach, {

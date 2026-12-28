@@ -407,7 +407,8 @@ const resetWaitingPost = (status: "draft" | "waiting") => async () => {
 const resetShownPost = async () => {
   await t.query(
     "admin",
-    "UPDATE public_posts SET status = 'published', pending = NULL, waiting_reason = NULL WHERE id = $1",
+    `UPDATE public_posts SET status = 'published', pending = NULL, waiting_reason = NULL,
+       reach = 'public', wanted_reach = NULL WHERE id = $1`,
     [publicPost.id],
   );
   await t.query(
@@ -1008,6 +1009,25 @@ const CASES: Case[] = [
     statements: 6,
     pages: 60,
   },
+  // Sponsors (P3.12): shown on pages everyone opens.
+  {
+    // Measured 33→35 pages.
+    route: "GET /api/v1/clubs/{clubId}/sponsors/shown",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/sponsors/shown?groupId=${key("svk-f2017")}`,
+    statements: 1,
+    pages: 50,
+  },
+  {
+    // Measured 28→30 pages.
+    route: "GET /api/v1/clubs/{clubId}/sponsors",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/sponsors`,
+    statements: 3,
+    pages: 45,
+  },
   // Activity profiles (P3.23, ADR 0073).
   {
     route: "GET /api/v1/clubs/{clubId}/activity-profiles",
@@ -1556,6 +1576,16 @@ const CASES: Case[] = [
     pages: 45,
     reset: resetPublicPage,
   },
+  {
+    // Measured 37→35 pages.
+    route: "GET /api/v1/public/clubs/{slug}/sponsors",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/sponsors",
+    statements: 2,
+    pages: 50,
+    reset: resetPublicPage,
+  },
   // Posts and pictures (part B): a club with twenty and then 600 of them.
   {
     // Measured 113→284 pages.
@@ -1640,6 +1670,32 @@ const CASES: Case[] = [
     url: () => `/api/v1/posts/${DEMO_POST_IDS.trip}`,
     statements: 6,
     pages: 175,
+  },
+  {
+    // Each time somebody opens the group's blog.
+    route: "POST /api/v1/groups/{groupId}/posts/seen",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/posts/seen`,
+    statements: 3,
+    pages: 60,
+  },
+  {
+    // From the club to the website: a new check of the text and the picture is asked for.
+    // Measured 500→332 pages: the locks, the audit and the event of an approval, and who may.
+    route: "PUT /api/v1/posts/{postId}/reach",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/posts/${publicPost.id}/reach`,
+    body: () => ({ reach: "public" }),
+    reset: async () => {
+      await resetShownPost();
+      await t.query("admin", "UPDATE public_posts SET reach = 'club' WHERE id = $1", [
+        publicPost.id,
+      ]);
+    },
+    statements: 15,
+    pages: 510,
   },
   {
     // Measured 128→195 pages.
@@ -4679,6 +4735,10 @@ const NOT_HERE: Record<string, string> = {
   // picture by its key, each with audit, history and outbox; what the app
   // does often (writing, sending, publishing) is measured above.
   "POST /api/v1/public-posts/{postId}/return": "the post by key, as an approval without publishing",
+  // The blog in the app (P3.29 part D): seldom, and by keys.
+  "PUT /api/v1/groups/{groupId}/posts/notices": "as marking its posts as seen (measured above)",
+  "POST /api/v1/posts/{postId}/reports":
+    "as reading the post (measured above), and one report with its audit (inside-posts tests)",
   "POST /api/v1/public-posts/{postId}/withdraw":
     "the post by key, its pictures and mentions by their index (public-pages tests)",
   "DELETE /api/v1/public-posts/{postId}/pictures/{pictureId}": "the picture by key",

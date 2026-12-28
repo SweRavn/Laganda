@@ -29,7 +29,7 @@ Föreningens egna nyheter skriver du under ”Administration” och ”Nyheter o
 
 ## Skriv i appen {#app}
 
-1. Öppna matchen och välj ”Matchreferat”. Det finns från att matchen börjar till sju dagar efter den. Ett vanligt inlägg skriver du på lagets sida, under ”Matchreferat och inlägg”.
+1. Öppna matchen och välj ”Matchreferat”. Det finns från att matchen börjar till sju dagar efter den. Ett vanligt inlägg skriver du på lagets sida, under ”Blogg”. Välj där ”Alla, på webbplatsen”.
 2. Skriv några ord. Rubriken är redan ifylld i ett matchreferat, och resultatet kommer med av sig självt om laget visar sina resultat.
 3. Ta ett foto eller välj ett från telefonen, om du vill. Svara på vem som går att känna igen och beskriv bilden.
 4. Välj ”Publicera” eller ”Skicka för godkännande”.

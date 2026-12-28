@@ -94,6 +94,7 @@ import { WATCH_ACTIONS } from "./watch-actions.ts";
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 import { DATA_PROTECTION_ACTIONS } from "./data-protection-actions.ts";
 import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
+import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -4569,6 +4570,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...PUBLIC_SITE_ACTIONS,
   ...CLUB_LOOK_ACTIONS,
   ...PUBLIC_POST_ACTIONS,
+  ...SPONSOR_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,
   ...MATCH_ACTIONS,
