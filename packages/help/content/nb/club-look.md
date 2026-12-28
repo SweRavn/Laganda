@@ -1,15 +1,15 @@
 ---
 id: club-look
 title: Gi sidene klubbens farger og logo
-summary: Velg farger, symbol og logo, og se hvordan det blir før andre gjør det.
+summary: Velg farger, topp, symbol og logo, og se hvordan det blir før andre gjør det.
 guides: administrator 63, start 42, member 90
 screens: /clubs/[clubId]/look, /me/preferences
-keywords: farge, farger, logo, emblem, symbol, utseende, tema, mørk modus, samme farger
+keywords: topp, mønster, bakgrunn, farge, farger, logo, emblem, symbol, utseende, tema, mørk modus, samme farger
 related: public-website, start-club
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
-Klubbens farger vises på klubbens sider, i appen og på den åpne nettsiden. En ny klubb får et symbol og en farge etter det dere gjør, for eksempel musikk eller idrett.
+Klubbens farger vises på klubbens sider, i appen, på den åpne nettsiden, i invitasjoner og på utskrifter. En ny klubb får et symbol og en farge etter det dere gjør, for eksempel musikk eller idrett.
 
 ## Velg farger {#colours}
 
@@ -32,9 +32,20 @@ Under «Symbol» bytter du bildet på merket. Det gjelder så snart du trykker p
 
 Under «Logo» laster du opp klubbens egen. Den vises ved siden av klubbens navn. Alle kan se bildet når nettsiden er på, så ikke bruk et bilde av en person.
 
+## Toppen av siden {#header}
+
+Under «Toppen av siden» velger du hvordan det øverste på sidene og i appen ser ut. Hvert valg gjelder så snart du trykker på det.
+
+- **Stil:** «Ren» har sidens egen bakgrunn. «Kraftfull» fyller toppen med fargen deres. «Klassisk» har en dobbel linje.
+- **Bak teksten:** ingenting, et mønster i fargene deres eller et eget bilde.
+
+{product} velger selv lys eller mørk tekst og hvor mye av bildet som vises, slik at alt kan leses.
+
+Bildet blir en lav stripe fra midten av originalen. Velg et bilde der ingen kan kjennes igjen, for eksempel banen eller lokalet. Kan noen kjennes igjen, kreves samtykke, og et samtykke kan trekkes tilbake. Alle kan se bildet når nettsiden er på.
+
 ## Fjern det egne utseendet {#reset}
 
-Velg «Bruk utseendet til {product}» nederst og deretter «Fjern vårt utseende». Da forsvinner farger, logo og symbol som dere har valgt.
+Velg «Bruk utseendet til {product}» nederst og deretter «Fjern vårt utseende». Da forsvinner farger, topp, logo og symbol som dere har valgt.
 
 ## Jeg vil ha samme farger overalt {#own}
 

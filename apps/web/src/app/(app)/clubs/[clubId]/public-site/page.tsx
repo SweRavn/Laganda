@@ -7,7 +7,6 @@ import {
   PUBLIC_ABOUT_MAX,
   PUBLIC_POST_APPROVAL,
   PUBLIC_SQUADS,
-  PUBLIC_THEMES,
   squadsFunction,
   widensSquads,
 } from "@laganda/shared";
@@ -32,6 +31,7 @@ import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import {
   getClubPrivacy,
   getClubRolesIfAllowed,
+  getMyClubs,
   getMyPermissions,
   getPrivacyAssessments,
   getPublicContactSettings,
@@ -70,6 +70,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
     getClubRolesIfAllowed(clubId),
     getPrivacyAssessments(clubId),
   ]);
+  const mine = (await getMyClubs()).clubs.find((c) => c.club.id === clubId);
   const mayDecide = has("club.settings.update");
   const asked =
     settings.purposesNotAsked.length > 0 && mayDecide
@@ -213,21 +214,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
             <h2 id="site-look" className="text-lg font-semibold">
               {t("look.title")}
             </h2>
-            <ActionForm action="public-site-theme" className="flex flex-wrap gap-2">
-              {club}
-              {PUBLIC_THEMES.map((theme) => (
-                <TapChoice
-                  key={theme}
-                  name="theme"
-                  value={theme}
-                  chosen={settings.theme === theme}
-                  testId={`theme-${theme}`}
-                >
-                  {t(`look.themes.${theme}`)}
-                </TapChoice>
-              ))}
-            </ActionForm>
-            {/* The colours and the logo are the club's look, on every page (ADR 0092). */}
+            {/* The colours, the header and the logo are the club's look, on every page (ADR 0092). */}
             <p className="text-sm">{t("look.shared")}</p>
             {mayDecide ? (
               <p>
@@ -590,6 +577,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                     site={preview}
                     links={(page) => publicPath(settings.slug, page)}
                     logoUrl={settings.logoUrl}
+                    headerUrl={mine?.club.look?.headerPicture?.large}
                     preview
                   >
                     <PublicHome site={preview} links={(page) => publicPath(settings.slug, page)} />

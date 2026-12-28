@@ -450,6 +450,7 @@ export const AUDIT_ACTIONS = [
   "person.badge.taken_back",
   "club.look.changed",
   "club.look.logo_added",
+  "club.look.header_added",
   "club.look.removed",
   "public_site.turned_on",
   "public_site.turned_off",

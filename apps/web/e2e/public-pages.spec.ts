@@ -31,6 +31,9 @@ test("everyone can read the page; it sets no cookie and asks nobody else", async
   await page.goto(SITE);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("public-site")).toHaveAttribute("data-look", "bold");
+  // The logo's place is kept until it comes: nothing moves (docs/performance.md).
+  const logo = page.getByTestId("public-site").locator("header img").first();
+  expect(Number(await logo.getAttribute("width"))).toBe(96);
   for (const path of ["/teams", "/teams/f2017", "/teams/f2017/squad", "/contact", "/privacy"]) {
     expect((await page.goto(SITE + path))?.status(), path).toBe(200);
   }
@@ -90,12 +93,19 @@ test("the club's settings: one tap, seen in the preview and on the page", async 
   });
   const preview = page.getByTestId("site-preview").getByTestId("public-site");
   await expect(preview).toHaveAttribute("data-look", "bold");
-  await tap(page, "theme-classic");
+  // The header is the club's look, the same on every page (ADR 0092).
+  await page.goto(`/clubs/${CLUBS.svk}/look`);
+  await tap(page, "header-classic");
+  await expect(page.getByTestId("header-classic")).toHaveAttribute("aria-pressed", "true");
+  await page.goto(`/clubs/${CLUBS.svk}/public-site`);
   await expect(preview).toHaveAttribute("data-look", "classic");
   const outside = await visitor(browser);
   await outside.goto(SITE);
   await expect(outside.getByTestId("public-site")).toHaveAttribute("data-look", "classic");
-  await page.getByTestId("theme-bold").click();
+  await page.goto(`/clubs/${CLUBS.svk}/look`);
+  await tap(page, "header-bold");
+  await expect(page.getByTestId("header-bold")).toHaveAttribute("aria-pressed", "true");
+  await page.goto(`/clubs/${CLUBS.svk}/public-site`);
   await expect(preview).toHaveAttribute("data-look", "bold");
   // Closed and opened again.
   await page.getByTestId("site-turn-off").click();

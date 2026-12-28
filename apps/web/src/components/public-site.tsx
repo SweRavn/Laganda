@@ -6,6 +6,7 @@
 
 import { enumKey, type Messages } from "@laganda/i18n";
 import type {
+  HeaderPictureSize,
   PublicContact,
   PublicEvent,
   PublicGroup,
@@ -17,7 +18,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import type { PublicLinks } from "../server/public-path.ts";
-import { themeClass, themeHref } from "../server/public-theme.ts";
+import { siteHeaderClass, themeClass, themeHref } from "../server/public-theme.ts";
 import { HostingNotice } from "./hosting-notice.tsx";
 import { Markdown } from "./markdown.tsx";
 import { PublicPostCards } from "./public-posts.tsx";
@@ -55,6 +56,16 @@ const LOOK = {
   },
 } as const;
 
+/**
+ * The logo as it is drawn, in a square of 96 px: said in the page, so that its
+ * place is kept until it comes and nothing moves (docs/performance.md).
+ */
+const LOGO_PX = 96;
+const logoBox = ({ width, height }: { width: number; height: number }) => {
+  const scale = LOGO_PX / Math.max(width, height);
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+};
+
 export const lookOf = (site: Pick<PublicSite, "theme">) => LOOK[site.theme];
 
 export function PublicHeading({ site, id, children }: Titled & { id?: string }) {
@@ -84,6 +95,7 @@ export async function PublicFrame({
   site,
   links,
   logoUrl,
+  headerUrl,
   preview = false,
   children,
 }: {
@@ -91,24 +103,41 @@ export async function PublicFrame({
   links: PublicLinks;
   /** The logo elsewhere than at the page's own address (the preview). */
   logoUrl?: string | null;
+  /** The same for the header's picture. */
+  headerUrl?: string | null | undefined;
   preview?: boolean;
   children: ReactNode;
 }) {
   const t = await getTranslations();
   const look = lookOf(site);
   const media = (size: number) => links(`media/${site.logo?.id}/${size}`);
+  const picture = site.header?.picture;
+  const behind = (size: HeaderPictureSize) => links(`media/${picture?.id}/${size}`);
   const Header = preview ? "div" : "header";
   const Main = preview ? "div" : "main";
   const Footer = preview ? "div" : "footer";
   return (
     <div
-      className={`${themeClass(site.colours)} flex flex-1 flex-col bg-bg text-fg`}
+      className={`${themeClass(site)} flex flex-1 flex-col bg-bg text-fg`}
       data-testid="public-site"
       data-look={site.theme}
     >
-      <link rel="stylesheet" href={themeHref(site.colours)} />
-      <Header className={look.header}>
-        <div className={`mx-auto flex w-full px-4 py-4 ${look.width} ${look.row}`}>
+      <link rel="stylesheet" href={themeHref(site)} />
+      <Header className={`${look.header} ${siteHeaderClass(site)}`}>
+        {picture ? (
+          // Behind the text (ADR 0092); low, and it moves nothing when it comes.
+          <img
+            src={headerUrl ?? behind(960)}
+            {...(headerUrl ? {} : { srcSet: `${behind(960)} 960w, ${behind(1600)} 1600w` })}
+            sizes="100vw"
+            alt=""
+            fetchPriority="low"
+            decoding="async"
+            className="hd-pic print:hidden"
+            data-testid="header-picture"
+          />
+        ) : null}
+        <div className={`hd-item mx-auto flex w-full px-4 py-4 ${look.width} ${look.row}`}>
           {site.logo ? (
             // The club's name stands beside it. Low: otherwise React preloads it, and it
             // takes the phone's line from the style sheet that the first paint waits for.
@@ -118,9 +147,8 @@ export async function PublicFrame({
               {...(logoUrl ? {} : { srcSet: `${media(128)} 128w, ${media(512)} 512w` })}
               sizes="6rem"
               alt=""
-              width={site.logo.width}
-              height={site.logo.height}
-              className="h-auto max-h-24 w-auto max-w-24 shrink-0"
+              {...logoBox(site.logo)}
+              className="shrink-0"
             />
           ) : null}
           <a
@@ -134,7 +162,7 @@ export async function PublicFrame({
         {site.pages.length > 0 ? (
           <nav
             aria-label={t("publicSite.menu")}
-            className={`mx-auto w-full px-4 pb-3 print:hidden ${look.width}`}
+            className={`hd-item mx-auto w-full px-4 pb-3 print:hidden ${look.width}`}
           >
             <ul
               className={`flex flex-wrap gap-x-5 gap-y-2 ${site.theme === "classic" ? "justify-center" : ""}`}

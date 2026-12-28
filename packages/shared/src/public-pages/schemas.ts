@@ -6,6 +6,7 @@
 import { HOME_AWAY } from "../domain/activities.ts";
 import { CONSENT_PURPOSES, GENDER_CATEGORIES, GROUP_KINDS } from "../domain/core.ts";
 import { PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "../domain/pictures.ts";
+import { HEADER_PATTERNS } from "../look/patterns.ts";
 import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
 import { z } from "../zod.ts";
 import { HEX_COLOUR } from "./colours.ts";
@@ -44,6 +45,13 @@ const colour = z.string().regex(HEX_COLOUR);
 /** Longest side in pixels of the images made of a logo. */
 export const PUBLIC_LOGO_SIZES = [128, 512] as const;
 export type PublicLogoSize = (typeof PUBLIC_LOGO_SIZES)[number];
+/**
+ * Widths in pixels of the images made of a header's picture (P3.32 part B),
+ * four times as wide as high. Also sizes of a post's pictures.
+ */
+export const HEADER_PICTURE_SIZES = [960, 1600] as const;
+export type HeaderPictureSize = (typeof HEADER_PICTURE_SIZES)[number];
+export const HEADER_PICTURE_RATIO = 4;
 export const publicPictureKey = (pictureId: string, size: number): string =>
   `public/${pictureId}/${size}.webp`;
 
@@ -166,6 +174,12 @@ export const PublicSiteSchema = z
     theme: z.enum(PUBLIC_THEMES),
     colours: PublicColoursSchema,
     logo: PublicLogoSchema.nullable(),
+    /** Behind the header's text (ADR 0092): a ready-made pattern or a picture; null: nothing. */
+    header: z
+      .object({ pattern: z.enum(HEADER_PATTERNS).nullable(), picture: PublicLogoSchema.nullable() })
+      .strict()
+      .nullable()
+      .default(null),
     /** Search engines may index the club's own pages. */
     indexed: z.boolean(),
     /** Where one applies to the club, after logging in (a path of the app). */

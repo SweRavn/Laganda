@@ -6473,16 +6473,76 @@ export interface paths {
      */
     get: operations["ClubLooks_get"];
     /**
-     * Choose the club's colours or a ready-made variant
+     * Choose the club's colours, a ready-made variant or the header
      * @description Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["ClubLooks_put"];
     post?: never;
     /**
-     * Remove the club's own colours and logo: back to the variant that suits its activity
+     * Remove the club's own colours, header and logo: back to the variant that suits its activity
      * @description Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     delete: operations["ClubLooks_reset"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/look/header": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove the header's picture
+     * @description Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["ClubLooks_removeHeader"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/look/header/uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading a picture for the header, in which nobody can be recognised (a short-lived pre-signed link)
+     * @description Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["ClubLooks_startHeader"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/look/header/uploads/{pictureId}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The picture is uploaded: it is checked and resized, then shown
+     * @description Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["ClubLooks_completeHeader"];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -17457,6 +17517,18 @@ export interface components {
         /** Format: uri */
         large: string;
       } | null;
+      /** @enum {string} */
+      headerStyle?: "clear" | "bold" | "classic";
+      /** @enum {string|null} */
+      headerPattern?: "stripes" | "waves" | "dots" | "peaks" | "checks" | "diamonds" | null;
+      headerPicture?: {
+        /** Format: uuid */
+        id: string;
+        /** Format: uri */
+        small: string;
+        /** Format: uri */
+        large: string;
+      } | null;
     };
     ClubAccessState: {
       /** Format: uuid */
@@ -22519,6 +22591,11 @@ export interface components {
       adjusted: ("primary_light" | "primary_dark" | "accent_light" | "accent_dark")[];
       /** @enum {string|null} */
       logoUpload: "uploading" | "processing" | "failed" | null;
+      /**
+       * @default null
+       * @enum {string|null}
+       */
+      headerUpload: "uploading" | "processing" | "failed" | null;
     };
     PutClubLook: {
       /** @enum {string|null} */
@@ -22538,6 +22615,10 @@ export interface components {
         | null;
       primaryColour?: string | null;
       accentColour?: string | null;
+      /** @enum {string} */
+      headerStyle?: "clear" | "bold" | "classic";
+      /** @enum {string|null} */
+      headerPattern?: "stripes" | "waves" | "dots" | "peaks" | "checks" | "diamonds" | null;
     };
     ClubLogoUpload: {
       /** Format: uuid */
@@ -22548,6 +22629,13 @@ export interface components {
       };
       /** Format: date-time */
       uploadExpiresAt: string;
+    };
+    StartClubHeaderUpload: {
+      /** @enum {string} */
+      contentType: "image/jpeg" | "image/png" | "image/webp";
+      size: number;
+      /** @enum {boolean} */
+      nobodyRecognisable: true;
     };
     StartClubLogoUpload: {
       /** @enum {string} */
@@ -24665,6 +24753,17 @@ export interface components {
         width: number;
         height: number;
       } | null;
+      /** @default null */
+      header: {
+        /** @enum {string|null} */
+        pattern: "stripes" | "waves" | "dots" | "peaks" | "checks" | "diamonds" | null;
+        picture: {
+          /** Format: uuid */
+          id: string;
+          width: number;
+          height: number;
+        } | null;
+      } | null;
       indexed: boolean;
       joinPath: string;
       pages: ("teams" | "news" | "events" | "documents" | "contact")[];
@@ -26693,6 +26792,7 @@ export interface components {
       clubId: string;
       clubName: string;
       clubLocale?: string;
+      clubLook?: components["schemas"]["ClubLook"];
       /** @enum {string} */
       kind: "email" | "link" | "code";
       /** @default [] */
@@ -61476,6 +61576,239 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ClubLookSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubLooks_removeHeader: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubLooks_startHeader: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartClubHeaderUpload"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubLogoUpload"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ClubLooks_completeHeader: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
         };
       };
       /** @description Invalid request */

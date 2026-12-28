@@ -7,13 +7,12 @@
 // parallel.
 
 import { helpHome } from "@laganda/help";
-import { isProductLook } from "@laganda/shared";
 import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
 import { PhoneBar } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { markHref } from "../server/club-look.ts";
+import { headerClass, isPlainLook, markHref } from "../server/club-look.ts";
 import { getMenuClub, getPageLook } from "../server/context.ts";
 import {
   currentPath,
@@ -25,6 +24,7 @@ import {
 } from "../server/data.ts";
 import { ActionForm } from "./action-form.tsx";
 import { ADMINISTRATION_PERMISSIONS } from "./administration.ts";
+import { HeaderPicture, PrintedClub } from "./club-header.tsx";
 import { FunctionSearch } from "./function-search/box.tsx";
 import { MY_PAGES, myPageOf } from "./my-pages.ts";
 import { entryOf, MENU_SECTIONS, partsFor, sectionOf } from "./sections.ts";
@@ -216,8 +216,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
   return (
     <>
       <header
-        className={`border-club-line bg-surface print:hidden ${look && !isProductLook(look) ? "border-b-4" : "border-b"}`}
+        className={`border-club-line bg-surface print:hidden ${look && !isPlainLook(look) ? `border-b-4 ${headerClass(look)}` : "border-b"}`}
       >
+        <HeaderPicture look={look} />
         <div className="topbar">
           <a href="/">
             {/* Low: a preloaded picture competes with the style sheet (docs/performance.md). */}
@@ -340,6 +341,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <PrintedClub look={look} club={club?.name} />
       {session.record.devAuth ? (
         <p
           role="status"

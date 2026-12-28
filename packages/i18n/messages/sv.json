@@ -4354,6 +4354,7 @@
       "budget_purged": "En budget togs bort när lagens tid för att spara bokföringen hade gått ut",
       "club_look_changed": "{actor} ändrade föreningens utseende",
       "club_look_logo_added": "{actor} laddade upp en logotyp för föreningen",
+      "club_look_header_added": "{actor} laddade upp en bild till föreningens sidhuvud",
       "club_look_removed": "{actor} tog bort föreningens eget utseende",
       "public_site_turned_on": "{actor} slog på föreningens öppna webbsida",
       "public_site_turned_off": "{actor} stängde av föreningens öppna webbsida",
@@ -10452,7 +10453,7 @@
   },
   "clubLook": {
     "title": "Föreningens utseende",
-    "intro": "Färger och logotyp på föreningens sidor, i appen och på den öppna webbplatsen. Alla medlemmar ser det.",
+    "intro": "Färger, sidhuvud och logotyp på föreningens sidor, i appen och på den öppna webbplatsen. Alla medlemmar ser det.",
     "guide": "Så här ser föreningen ut tills ni väljer något eget.",
     "colours": {
       "title": "Färger",
@@ -10502,10 +10503,36 @@
       "processing": "Bilden kontrolleras. Den syns om en liten stund.",
       "failed": "Bilden gick inte att använda. Prova en annan."
     },
+    "header": {
+      "title": "Sidhuvud",
+      "text": "Det översta på varje sida och i appen. Texten får den färg som går bäst att läsa.",
+      "style": "Stil",
+      "styles": {
+        "clear": "Ren",
+        "bold": "Kraftfull",
+        "classic": "Klassisk"
+      },
+      "behind": "Bakom texten",
+      "none": "Inget",
+      "patterns": {
+        "stripes": "Ränder",
+        "waves": "Vågor",
+        "dots": "Prickar",
+        "peaks": "Toppar",
+        "checks": "Rutor",
+        "diamonds": "Romber"
+      },
+      "picture": "Egen bild",
+      "pictureText": "Bilden syns svagt bakom texten, som en låg remsa från mitten av den. Den tar mönstrets plats. Alla kan se den, även utan inloggning när webbplatsen är på.",
+      "people": "Går någon att känna igen krävs samtycke, och ett samtycke kan tas tillbaka. Välj därför en bild där ingen går att känna igen, till exempel planen, lokalen eller naturen.",
+      "nobody": "Ingen går att känna igen på bilden.",
+      "alt": "Bilden i sidhuvudet",
+      "remove": "Ta bort bilden"
+    },
     "reset": {
       "title": "Använd utseendet från {product}",
-      "text": "Färgerna, logotypen och symbolen ni har valt tas bort. Sidorna får utseendet för {variant}.",
-      "textProduct": "Färgerna, logotypen och symbolen ni har valt tas bort. Sidorna får färgerna från {product}.",
+      "text": "Färgerna, sidhuvudet, logotypen och symbolen ni har valt tas bort. Sidorna får utseendet för {variant}.",
+      "textProduct": "Färgerna, sidhuvudet, logotypen och symbolen ni har valt tas bort. Sidorna får färgerna från {product}.",
       "button": "Ta bort vårt utseende"
     },
     "preview": {
@@ -10547,12 +10574,7 @@
     },
     "look": {
       "title": "Utseende",
-      "themes": {
-        "clear": "Ren",
-        "bold": "Kraftfull",
-        "classic": "Klassisk"
-      },
-      "shared": "Färger och logotyp är desamma som på föreningens sidor.",
+      "shared": "Färger, sidhuvud och logotyp är desamma som på föreningens sidor.",
       "askManager": "Den som sköter föreningens inställningar kan ändra dem."
     },
     "content": {

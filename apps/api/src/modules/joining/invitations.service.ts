@@ -424,6 +424,8 @@ export class InvitationsService {
     clubId: string;
     clubName: string;
     clubLocale: string;
+    /** For ClubLooksService.present: whoever holds the invitation sees the club's colours and logo. */
+    clubLook: unknown;
     kind: "email" | "link" | "code";
     groups: { groupId: string; groupName: string; role: InvitationRole }[];
     clubRole: InvitationRole | null;
@@ -437,15 +439,16 @@ export class InvitationsService {
       "invitations:lookup",
       { clubId: found.clubId },
       async (tx) => {
-        const clubLocale = (await this.clubs.getClubInTx(tx, found.clubId)).defaultLocale;
+        const club = await this.clubs.getClubWithLookInTx(tx, found.clubId);
+        const own = { clubLocale: club.defaultLocale, clubLook: club.look };
         const invitation = await repo.findInvitation(tx, found.invitationId);
-        if (!invitation) return { clubLocale, groups: [], clubRole: null, acceptableFrom: null };
+        if (!invitation) return { ...own, groups: [], clubRole: null, acceptableFrom: null };
         const wait = invitation.byOperator ? await operatorInvitationWait(tx, invitation.id) : null;
         const acceptableFrom = wait && !wait.open ? wait.from : null;
         const [withGroups] = await this.withGroupsInTx(tx, [invitation]);
         const rows = withGroups!.groups;
         if (rows.length === 0 && !invitation.clubRoleId && !invitation.rolePreset) {
-          return { clubLocale, groups: [], clubRole: null, acceptableFrom };
+          return { ...own, groups: [], clubRole: null, acceptableFrom };
         }
         const [groups, roles] = await Promise.all([
           this.groups.findGroupsInTx(
@@ -462,7 +465,7 @@ export class InvitationsService {
             ? roles.find((r) => r.scope === "club" && r.templateKey === invitation.rolePreset)
             : undefined;
         return {
-          clubLocale,
+          ...own,
           groups: rows.flatMap((g) => {
             const group = groupById.get(g.groupId);
             const role = roleById.get(g.roleId);

@@ -4354,6 +4354,7 @@
       "budget_purged": "Et budsjett ble slettet da lovens tid for å oppbevare regnskapet var ute",
       "club_look_changed": "{actor} endret klubbens utseende",
       "club_look_logo_added": "{actor} lastet opp en logo for klubben",
+      "club_look_header_added": "{actor} lastet opp et bilde til toppen av klubbens sider",
       "club_look_removed": "{actor} fjernet klubbens eget utseende",
       "public_site_turned_on": "{actor} slo på klubbens åpne nettside",
       "public_site_turned_off": "{actor} slo av klubbens åpne nettside",
@@ -10452,7 +10453,7 @@
   },
   "clubLook": {
     "title": "Klubbens utseende",
-    "intro": "Farger og logo på klubbens sider, i appen og på den åpne nettsiden. Alle medlemmer ser det.",
+    "intro": "Farger, topp og logo på klubbens sider, i appen og på den åpne nettsiden. Alle medlemmer ser det.",
     "guide": "Slik ser klubben ut til dere velger noe eget.",
     "colours": {
       "title": "Farger",
@@ -10502,10 +10503,36 @@
       "processing": "Bildet kontrolleres. Det vises om en liten stund.",
       "failed": "Bildet kunne ikke brukes. Prøv et annet."
     },
+    "header": {
+      "title": "Toppen av siden",
+      "text": "Det øverste på hver side og i appen. Teksten får den fargen som er lettest å lese.",
+      "style": "Stil",
+      "styles": {
+        "clear": "Ren",
+        "bold": "Kraftfull",
+        "classic": "Klassisk"
+      },
+      "behind": "Bak teksten",
+      "none": "Ingenting",
+      "patterns": {
+        "stripes": "Striper",
+        "waves": "Bølger",
+        "dots": "Prikker",
+        "peaks": "Topper",
+        "checks": "Ruter",
+        "diamonds": "Romber"
+      },
+      "picture": "Eget bilde",
+      "pictureText": "Bildet vises svakt bak teksten, som en lav stripe fra midten av det. Det tar mønsterets plass. Alle kan se det, også uten innlogging når nettsiden er på.",
+      "people": "Kan noen kjennes igjen, kreves samtykke, og et samtykke kan trekkes tilbake. Velg derfor et bilde der ingen kan kjennes igjen, for eksempel banen, lokalet eller naturen.",
+      "nobody": "Ingen kan kjennes igjen på bildet.",
+      "alt": "Bildet øverst på siden",
+      "remove": "Fjern bildet"
+    },
     "reset": {
       "title": "Bruk utseendet til {product}",
-      "text": "Fargene, logoen og symbolet dere har valgt, fjernes. Sidene får utseendet for {variant}.",
-      "textProduct": "Fargene, logoen og symbolet dere har valgt, fjernes. Sidene får fargene til {product}.",
+      "text": "Fargene, toppen, logoen og symbolet dere har valgt, fjernes. Sidene får utseendet for {variant}.",
+      "textProduct": "Fargene, toppen, logoen og symbolet dere har valgt, fjernes. Sidene får fargene til {product}.",
       "button": "Fjern vårt utseende"
     },
     "preview": {
@@ -10547,12 +10574,7 @@
     },
     "look": {
       "title": "Utseende",
-      "themes": {
-        "clear": "Ren",
-        "bold": "Kraftig",
-        "classic": "Klassisk"
-      },
-      "shared": "Fargene og logoen er de samme som på klubbens sider.",
+      "shared": "Fargene, toppen og logoen er de samme som på klubbens sider.",
       "askManager": "Den som styrer klubbens innstillinger, kan endre dem."
     },
     "content": {

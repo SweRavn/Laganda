@@ -32,6 +32,7 @@ jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
 jest.mock("../api/watches.ts", () => ({ useWatchUnreadCount: () => ({ data: undefined }) }));
 jest.mock("../config.ts", () => ({ appConfig: { authClientId: "app" } }));
 jest.mock("../api/queries.ts", () => ({
+  useMe: () => ({ data: undefined }),
   useMyPermissions: () => ({ data: mockPermissions, isError: false }),
   useMyClubs: () => ({ data: undefined }),
   useEntitlements: () => ({ data: undefined }),

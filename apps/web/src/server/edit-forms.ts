@@ -112,7 +112,6 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
 export const NOT_EDITS: Readonly<Record<string, string>> = {
   "budget-settings": "a switch, saved with one tap",
   "group-profile": "one of a few choices, saved with one tap",
-  "public-site-theme": "one of a few choices, saved with one tap",
   "save-notification-level": "one of a few choices, saved with one tap",
   "set-automation-enabled": "a switch, saved with one tap",
   "set-invitee": "a switch, saved with one tap",

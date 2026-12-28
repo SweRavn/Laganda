@@ -37,12 +37,12 @@ test("colours are tried in the preview, saved, and are on the club's pages only"
   const before = await accent(page);
   await page.getByTestId("look-primary-code").fill("#ffd200");
   // The preview follows; the page itself waits for "Save".
-  await expect(page.getByTestId("look-light")).toHaveClass(/cl-ffd200/);
+  await expect(page.getByTestId("look-light")).toHaveClass(/cl-ffd200-classic/);
   await expect(page.getByTestId("look-adjusted")).toBeVisible();
   expect(await accent(page)).toBe(before);
 
   await save(page, "#116644", "#ffd200");
-  await expect(page.locator("html")).toContainClass("cl-116644-ffd200");
+  await expect(page.locator("html")).toContainClass("cl-116644-ffd200-classic");
   await expect.poll(() => accent(page)).toBe("#116644");
 
   await page.goto(`/clubs/${CLUBS.fil}`);
@@ -58,7 +58,9 @@ test("colours are tried in the preview, saved, and are on the club's pages only"
 
 test("nothing is painted before the club's colours are there", async ({ page }) => {
   await lars(page, `/clubs/${CLUBS.fil}`);
-  const sheet = page.locator('head link[rel="stylesheet"][href="/club-look/116644-ffd200.css"]');
+  const sheet = page.locator(
+    'head link[rel="stylesheet"][href="/club-look/116644-ffd200-classic.css"]',
+  );
   await expect(sheet).toHaveCount(1);
   expect(await sheet.evaluate((l) => l.hasAttribute("media"))).toBe(false);
   // No script and no style in the page writes them.
@@ -80,7 +82,7 @@ test("no accessibility violations with a dark, a light and a red colour, in both
   for (const colour of ["#101030", "#fff3a0", "#d01010"]) {
     await page.goto(LOOK);
     await save(page, colour, null);
-    await expect(page.locator("html")).toContainClass(`cl-${colour.slice(1)}`);
+    await expect(page.locator("html")).toContainClass(`cl-${colour.slice(1)}-classic`);
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       for (const path of [LOOK, `/clubs/${CLUBS.fil}`]) {
@@ -94,6 +96,59 @@ test("no accessibility violations with a dark, a light and a red colour, in both
     }
     await page.emulateMedia({ colorScheme: "light" });
   }
+});
+
+test("the header: a style and a pattern with one tap, and all text can be read", async ({
+  page,
+}) => {
+  await lars(page);
+  await tap(page, "header-bold");
+  await tap(page, "pattern-waves");
+  await expect(page.locator("html")).toHaveClass(/-bold-waves$/);
+  await expect(page.getByTestId("pattern-waves")).toHaveAttribute("aria-pressed", "true");
+  const header = page.locator("header").first();
+  await expect(header).toContainClass("hd-bold-waves");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const path of [LOOK, `/clubs/${CLUBS.fil}`]) {
+      await page.goto(path);
+      const { violations } = await axe(page);
+      expect(
+        violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`),
+        `${colorScheme} ${path}`,
+      ).toEqual([]);
+    }
+  }
+  // One's own pages have the product's plain one, and no style sheet for it.
+  await page.goto("/");
+  await expect(header).not.toHaveClass(/hd-/);
+  await expect(page.locator('link[href^="/club-look/"][rel="stylesheet"]')).toHaveCount(0);
+  await page.goto(LOOK);
+  await tap(page, "pattern-none");
+  await tap(page, "header-classic");
+  await expect(header).toContainClass("hd-classic");
+});
+
+test("an invitation looks like the club that invites, also without logging in", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/join?code=KNB7DEMA");
+  await expect(page.getByTestId("invitation-club")).toBeVisible();
+  await expect(page.getByTestId("club-header")).toBeVisible();
+  expect(await accent(page)).not.toBe(PRODUCT_LIGHT);
+  const { violations } = await axe(page);
+  expect(violations.map((v) => v.id)).toEqual([]);
+  // Nobody is told of a club by a code that is not one.
+  await page.goto("/join?code=AAAAAAAA");
+  await expect(page.getByTestId("club-header")).toHaveCount(0);
+  expect(await accent(page)).toBe(PRODUCT_LIGHT);
+});
+
+test("a picture for the header asks whether somebody can be recognised", async ({ page }) => {
+  await lars(page);
+  await expect(page.getByTestId("header-nobody")).toHaveAttribute("required", "");
+  await expect(page.getByTestId("header-nobody")).not.toBeChecked();
 });
 
 test("the same colours in all clubs is the person's own choice", async ({ page }) => {
@@ -121,8 +176,9 @@ test("back to the variant of what the club does, and another one with one tap", 
   await expect(page.locator("html")).not.toContainClass("cl-2f74a8");
   await tap(page, "variant-activity");
   await expect(page.locator("html")).toContainClass("cl-2f74a8");
+  await tap(page, "header-classic");
   await save(page, "#8c1d40", null);
-  await expect(page.locator("html")).toContainClass("cl-8c1d40");
+  await expect(page.locator("html")).toContainClass("cl-8c1d40-classic");
   // The preview that waited does not come after what was saved.
   await page.waitForTimeout(500);
   await expect(page).not.toHaveURL(/primary=/);

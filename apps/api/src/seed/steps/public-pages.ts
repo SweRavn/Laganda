@@ -18,8 +18,8 @@
 //   pictures are drawn (docs/demodata/pictures/), nobody is in them, and they
 //   are only there when the seed has object storage.
 // - The clubs' looks (P3.32, ADR 0092): SVK is blue and yellow with a drawn
-//   logo (docs/demodata/pictures/, only with object storage), IKN green and
-//   FIL wine red. The choir, the scouts and the others have chosen nothing and
+//   logo (docs/demodata/pictures/, only with object storage) and waves behind a
+//   bold header, IKN green and FIL wine red with a classic one. The choir, the scouts and the others have chosen nothing and
 //   have the variant of what they do.
 // - FIL has chosen its look and not turned the page on: only the preview.
 
@@ -165,6 +165,8 @@ export const publicPagesDemoStep: DemoStep = {
       // The assessment waits for the contact's advice (the privacy-cases step).
       withoutAssessment: { reason: "Familjerna har frågat efter det sedan säsongen började." },
     });
+    // Waves behind the header, on the members' pages and in the app too.
+    await s.clubLooks.update(anna, { headerPattern: "waves" });
     if (env.storage) await logo(env, anna, env.storage);
     await s.publicSite.createContact(anna, {
       roleId: await role(anna, "chair"),

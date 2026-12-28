@@ -36,8 +36,9 @@ export default function SignedInLayout() {
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: theme.colors.surface },
-          headerTintColor: theme.colors.fg,
+          // The club's colours; its pattern or picture is drawn where the tabs are.
+          headerStyle: { backgroundColor: theme.header.bg },
+          headerTintColor: theme.header.fg,
           contentStyle: { backgroundColor: theme.colors.bg },
           headerBackButtonDisplayMode: "minimal",
         }}
