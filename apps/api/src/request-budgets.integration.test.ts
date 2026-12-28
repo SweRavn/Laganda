@@ -1773,7 +1773,7 @@ const CASES: Case[] = [
     method: "POST",
     url: () => `/api/v1/public-posts/${DEMO_POST_IDS.waitingSenior}/submit`,
     reset: resetWaitingPost("draft"),
-    statements: 13,
+    statements: 12,
     pages: 330,
   },
   {

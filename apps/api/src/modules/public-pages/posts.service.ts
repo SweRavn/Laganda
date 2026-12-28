@@ -496,10 +496,10 @@ export class PublicPostsService {
         await this.reviewPictures(tx, post, me, { ...seen, confirmedPictureIds: [] });
       }
       const as = (await this.asOf(tx, post, access)) ?? "writer";
-      await repo.submit(tx, post, { as, approvedBy: mine ? null : me });
+      const sent = await repo.submit(tx, post, { as, approvedBy: mine ? null : me });
       await this.record(tx, "public_post.submitted", postId);
       await outbox.publish(tx, "public_post.submitted", { clubId: context.clubId, postId });
-      return this.view(tx, context, (await repo.findPost(tx, context.clubId, postId))!, access);
+      return this.view(tx, context, sent, access);
     });
   }
 
