@@ -35,29 +35,36 @@ export type { AssessmentRow } from "./privacy-assessments.repository.ts";
 const RESOURCE = "privacy_assessment";
 
 /** Whether each function is on in the club now. A new function says so here. */
-const ASSESSED_FUNCTION_STATE: Record<AssessedFunction, (club: Club, pageOn: boolean) => boolean> =
-  {
-    public_page: (_club, pageOn) => pageOn,
-    public_squads: (club) => squadsFunction(club.publicSquads) === "public_squads",
-    public_squads_children: (club) =>
-      squadsFunction(club.publicSquads) === "public_squads_children",
-  };
+const ASSESSED_FUNCTION_STATE: Record<
+  AssessedFunction,
+  (club: Club, now: { pageOn: boolean; filmOn: boolean }) => boolean
+> = {
+  public_page: (_club, now) => now.pageOn,
+  public_squads: (club) => squadsFunction(club.publicSquads) === "public_squads",
+  public_squads_children: (club) => squadsFunction(club.publicSquads) === "public_squads_children",
+  film_learning: (_club, now) => now.filmOn,
+};
 
 export class PrivacyAssessmentsService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
 
-  constructor(db: Database, deps: { clubs: ClubsService }) {
+  private readonly film: boolean;
+
+  /** `film`: FEATURE_FILM; without it nothing about filming is asked of a club. */
+  constructor(db: Database, deps: { clubs: ClubsService; film?: boolean }) {
     this.db = db;
     this.clubs = deps.clubs;
+    this.film = deps.film ?? false;
   }
 
   private async statusInTx(tx: Tx, clubId: string): Promise<AssessmentStatus[]> {
     const club = await this.clubs.getClubInTx(tx, clubId);
     const pageOn = await isPublic(tx, club.slug);
+    const filmOn = this.film && (await repo.filmLearningOn(tx, clubId));
     const states = await repo.states(tx, clubId);
-    return ASSESSED_FUNCTION_KEYS.map((fn) => {
-      const on = ASSESSED_FUNCTION_STATE[fn](club, pageOn);
+    return ASSESSED_FUNCTION_KEYS.filter((fn) => this.film || fn !== "film_learning").map((fn) => {
+      const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, filmOn });
       const cleared = isCleared(states, fn);
       const waiting = states.get(fn)?.waiting ?? false;
       return { function: fn, on, cleared, waiting, asked: on && !cleared && !waiting };
@@ -79,7 +86,8 @@ export class PrivacyAssessmentsService {
     hasAdviser: boolean;
   }> {
     return this.db.withTenant(context, async (tx) => {
-      const status = (await this.statusInTx(tx, context.clubId)).find((s) => s.function === fn)!;
+      const status = (await this.statusInTx(tx, context.clubId)).find((s) => s.function === fn);
+      if (!status) throw new DomainError("not_found");
       const rows = await repo.versions(tx, context.clubId, fn, {
         cursor: page.cursor ?? null,
         limit: page.limit + 1,

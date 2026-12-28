@@ -292,6 +292,16 @@ export const NOTIFICATION_TYPES = {
   // Sponsors (P3.12): an agreement ends soon; to those who manage sponsors.
   // The sponsor's name and the day, never an amount.
   "sponsor.ending": { category: "club_admin" },
+  // Film for the team's own learning (P4.1): a new film, to those who took
+  // part and the leaders, never to guardians; another club's question and its
+  // answer (that there is one, not what it says), to the leaders; a request to
+  // take a film away, to those who handle it; a group begins to film, to its
+  // members and the children's guardians. Fixed texts, never a name.
+  "film.new": { category: "announcements" },
+  "film.question": { category: "leader" },
+  "film.answered": { category: "leader" },
+  "film.request": { category: "club_admin", immediate: true },
+  "film.turned_on": { category: "membership" },
   // Where the money goes (D.2): the day the members first see it; to those who
   // read the club's budget, once. No amounts.
   "money_flow.opening": { category: "club_admin" },

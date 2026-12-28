@@ -1571,7 +1571,17 @@
     "sponsor_business_children": "Det finns barn i gruppen. Alkohol, spel, tobak och lån kan inte visas där.",
     "sponsor_instalments_sum": "Delarna blir inte tillsammans hela beloppet.",
     "sponsor_limit": "Det finns redan så många som får plats.",
-    "sponsor_agreement_invoiced": "En del av avtalet är redan fakturerad. Grupp kan inte ändras, och beloppet kan inte bli lägre än det som är fakturerat."
+    "sponsor_agreement_invoiced": "En del av avtalet är redan fakturerad. Grupp kan inte ändras, och beloppet kan inte bli lägre än det som är fakturerat.",
+    "film_not_allowed": "Det kan inte filmas.",
+    "film_too_late": "Tiden för det är över.",
+    "film_limit": "Det finns redan 20 filmer härifrån.",
+    "film_hours_full": "Föreningens plats för film är full. Ta bort en film först.",
+    "film_upload_incomplete": "Hela filmen har inte kommit fram.",
+    "film_keep_date": "Välj en dag inom ett år.",
+    "film_keep_agreed": "Den andra föreningen har sagt ja till färre dagar.",
+    "film_maker_not_in_group": "Alla du väljer behöver vara med i gruppen.",
+    "film_requests_full": "Föreningen har fått många sådana. Försök igen senare.",
+    "film_look_again": "Det finns fler att titta efter än när du öppnade sidan. Titta på filmen igen."
   },
   "memberExport": {
     "columns": {
@@ -3298,6 +3308,28 @@
         "title": "Medlemmarna får snart se vart pengarna går",
         "body": "Från och med {date} ser de vad varje del av föreningen drog in och kostade. Du ser sidan redan nu. {club}"
       }
+    },
+    "film": {
+      "new": {
+        "title": "{kind, select, match {Ny film från matchen} other {Ny film från träningen}}",
+        "body": "Öppna den i {club}."
+      },
+      "question": {
+        "title": "Ett annat lag vill filma matchen mot er",
+        "body": "Svara ja eller nej. {club}"
+      },
+      "answered": {
+        "title": "Motståndarna har svarat om film",
+        "body": "Se om matchen får filmas. {club}"
+      },
+      "request": {
+        "title": "Någon har skrivit om en film",
+        "body": "Titta på det så snart du kan. {club}"
+      },
+      "turned_on": {
+        "title": "{group} börjar filma för att lära sig",
+        "body": "Vill du eller ditt barn inte vara med på film? Säg till här, utan att säga varför. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3582,6 +3614,52 @@
         "title": "Föreningens öppna webbsida",
         "body": "Om föreningen har slagit på sin öppna webbsida kan alla på internet läsa den. Lag, tider, resultat och evenemang visas utan namn på personer och bygger på föreningens berättigade intresse. Ditt namn visas bara om du har sagt ja, och en bild där någon i föreningen går att känna igen visas bara om alla som går att känna igen har sagt ja. För ett barn krävs ja från dem som ska godkänna det i barnets ålder, och en vårdnadshavare kan alltid ta tillbaka det. Av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Vem som skrev ett inlägg och vilka som är på en bild sparas i föreningen men visas inte på sidan. Barns namn och bilder i inlägg tas bort efter en tid som föreningen väljer, normalt 12 månader. Under Här syns du ser du var du visas och kan ta bort det, och tar du tillbaka ditt ja försvinner uppgiften från sidan direkt. Sökmotorer och andra som redan har sparat en kopia kan ha den kvar. Alla kan anmäla en bild på sidan, utan att logga in. Sidan sätter inga kakor och spårar inte besökare."
       }
+    },
+    "v5": {
+      "controller": {
+        "title": "Vem som ansvarar",
+        "body": "{club}{hasNumber, select, yes { (organisationsnummer {organizationNumber})} other {}} är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för föreningens räkning."
+      },
+      "data": {
+        "title": "Vad vi sparar",
+        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med föreningen, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
+      },
+      "purposes": {
+        "title": "Varför",
+        "body": "För att driva föreningen: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
+      },
+      "consents": {
+        "title": "Samtycken",
+        "body": "Föreningen ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
+      },
+      "retention": {
+        "title": "Hur länge",
+        "body": "När du lämnat föreningen sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon förening raderas efter {orphanMonths} månader."
+      },
+      "recipients": {
+        "title": "Vem som får uppgifter",
+        "body": "De förbund föreningen tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
+      },
+      "rights": {
+        "title": "Dina rättigheter",
+        "body": "Du får se vilka uppgifter föreningen har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "{hasContact, select, yes {Frågor om personuppgifter: {contact}.} other {Frågor om personuppgifter ställer du till föreningen här i {product}.}}"
+      },
+      "chat": {
+        "title": "Chatt",
+        "body": "Om föreningen använder chatten sparas meddelanden, vem som är med i varje chatt och varför, läsmarkeringar och reaktioner. Meddelanden sparas så länge chatten finns; ett meddelande som tas bort döljs men sparas, och tidigare versioner av redigerade meddelanden sparas. Ingen vuxen kan vara ensam med ett barn i en chatt: barnets föräldrar läggs till automatiskt och kan alltid se vilka chattar barnet är med i. Den som anmäler något i en chatt är okänd för den som anmäls. Föreningens trygghetsansvariga tar emot anmälningar och läser en anmäld chatt bara när två av dem är överens, och varje läsning loggas. Meddelanden äldre än tre år visas bara för de som är med i chatten och, vid en anmälan, för de trygghetsansvariga."
+      },
+      "public_page": {
+        "title": "Föreningens öppna webbsida",
+        "body": "Om föreningen har slagit på sin öppna webbsida kan alla på internet läsa den. Lag, tider, resultat och evenemang visas utan namn på personer och bygger på föreningens berättigade intresse. Ditt namn visas bara om du har sagt ja, och en bild där någon i föreningen går att känna igen visas bara om alla som går att känna igen har sagt ja. För ett barn krävs ja från dem som ska godkänna det i barnets ålder, och en vårdnadshavare kan alltid ta tillbaka det. Av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Vem som skrev ett inlägg och vilka som är på en bild sparas i föreningen men visas inte på sidan. Barns namn och bilder i inlägg tas bort efter en tid som föreningen väljer, normalt 12 månader. Under Här syns du ser du var du visas och kan ta bort det, och tar du tillbaka ditt ja försvinner uppgiften från sidan direkt. Sökmotorer och andra som redan har sparat en kopia kan ha den kvar. Alla kan anmäla en bild på sidan, utan att logga in. Sidan sätter inga kakor och spårar inte besökare."
+      },
+      "film": {
+        "title": "Film för lagens eget lärande",
+        "body": "Om föreningen har slagit på film kan ett lag filma situationer på träningar och matcher för att lära sig. Det bygger på föreningens berättigade intresse. Bara de som var med och lagets ledare ser filmerna, efter att ha loggat in. Plats, telefon och andra uppgifter tas bort ur filmen, och ljudet om det inte har valts. Filmerna tas bort efter högst 90 dagar; en enstaka film kan sparas längre, i högst ett år. De finns inte i säkerhetskopiorna. Du eller ditt barn kan när som helst säga nej utan att säga varför. Då filmas inte det ni är med på, och filmer ni redan är med i döljs direkt. Den som har skyddad identitet filmas aldrig. En match filmas bara om den andra föreningen har sagt ja."
+      }
     }
   },
   "publicPrivacy": {
@@ -3865,7 +3943,9 @@
       "publicAppearances": "Var personen syns i inlägg",
       "supportMessages": "Det du skrivit till supporten",
       "privacyCases": "Frågor om personuppgifter",
-      "postFollows": "Bloggar personen följer"
+      "postFollows": "Bloggar personen följer",
+      "films": "Filmer du gjort",
+      "filmObjections": "Ska inte filmas"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -4246,7 +4326,8 @@
       "support_cases": "supporten",
       "training": "övningar och pass",
       "waitlists": "köer",
-      "watches": "bevakningar"
+      "watches": "bevakningar",
+      "films": "filmer"
     },
     "sources": {
       "self": "personen själv",
@@ -4644,7 +4725,21 @@
       "sponsor_agreement_file_removed": "{actor} tog bort ett undertecknat sponsoravtal",
       "money_flow_settings_changed": "{actor} ändrade hur Vart pengarna går visas",
       "money_flow_shares_changed": "{actor} ändrade andelarna av gemensamma kostnader",
-      "money_flow_announced": "Dagen då medlemmarna ser vart pengarna går bestämdes"
+      "money_flow_announced": "Dagen då medlemmarna ser vart pengarna går bestämdes",
+      "club_film_settings_changed": "{actor} ändrade föreningens inställningar för film",
+      "group_film_settings_changed": "{actor} ändrade en grupps inställningar för film",
+      "film_objection_made": "{actor} sa nej till att bli filmad",
+      "film_objection_withdrawn": "{actor} tog tillbaka ett nej till att bli filmad",
+      "film_agreement_asked": "{actor} frågade en annan förening om en match får filmas",
+      "film_agreement_answered": "En fråga om att filma en match besvarades",
+      "film_sent": "{actor} skickade en film",
+      "film_taken_down": "{actor} tog bort en film",
+      "film_cleared": "{actor} tittade på en film och visade den för laget",
+      "film_kept_longer": "{actor} bestämde hur länge en film sparas",
+      "film_viewed_by_officer": "{actor} öppnade en anmäld film",
+      "film_reported": "En film anmäldes",
+      "film_request_received": "Någon bad om att få en film borttagen",
+      "film_request_closed": "{actor} avslutade en fråga om en film"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"
@@ -11540,6 +11635,12 @@
     "money": {
       "club": "Här ser du vad varje del av föreningen drog in och kostade under ett avslutat år. Små grupper visas tillsammans med andra.",
       "settings": "Välj vem som ser siffrorna och hur gemensamma kostnader fördelas. Du ser bilden innan du använder ett nytt sätt."
+    },
+    "film": {
+      "activity": "Filmer från träningen eller matchen. Bara de som var med och ledarna ser dem, och de tas bort av sig själva.",
+      "group": "Slå på film för gruppen, välj vem som får filma och svara andra lag.",
+      "club": "Om lagen får filma, hur långt de får gå och hur länge filmerna finns.",
+      "mine": "Säg att du eller ditt barn inte ska filmas. Du behöver inte säga varför."
     }
   },
   "budgets": {
@@ -12801,6 +12902,26 @@
       "clubMoneySettings": {
         "title": "Vem ser vart pengarna går",
         "words": "ekonomi gemensamma kostnader fördela kommentar"
+      },
+      "clubFilm": {
+        "title": "Låta lagen filma för att lära sig",
+        "words": "film filma video kamera inspelning match träning"
+      },
+      "clubFilmRequests": {
+        "title": "Frågor om att ta bort film",
+        "words": "film ta bort radera anmälan video"
+      },
+      "clubFilmSign": {
+        "title": "Skriva ut en skylt om film",
+        "words": "skylt QR-kod affisch film utskrift"
+      },
+      "groupFilm": {
+        "title": "Vem som får filma i gruppen",
+        "words": "film filma video kamera lära motståndare fråga"
+      },
+      "myFilm": {
+        "title": "Säga nej till att vara med på film",
+        "words": "film video inte filmas invändning nej barn"
       }
     }
   },
@@ -13664,12 +13785,14 @@
       "functions": {
         "public_page": "Föreningens sida för alla på internet",
         "public_squads": "Namn på vuxna spelare på internet",
-        "public_squads_children": "Namn på barn på internet"
+        "public_squads_children": "Namn på barn på internet",
+        "film_learning": "Film för lagens eget lärande"
       },
       "about": {
         "public_page": "Sidan visar lag, tider och de kontakter som har sagt ja. Alla kan läsa den, även sökmotorer.",
         "public_squads": "Vuxna som har sagt ja syns med namn i sitt lag. Uppgifterna kan kopieras och ligga kvar.",
-        "public_squads_children": "Barn syns med förnamn i sitt lag när vårdnadshavaren har sagt ja. Ett förnamn, ett lag och en ort kan räcka för att hitta ett barn."
+        "public_squads_children": "Barn syns med förnamn i sitt lag när vårdnadshavaren har sagt ja. Ett förnamn, ett lag och en ort kan räcka för att hitta ett barn.",
+        "film_learning": "Lagen filmar träningar och matcher. De som var med och ledarna ser filmerna. Barn kan vara med på dem, också barn från andra föreningar."
       },
       "status": {
         "asked": "Påslagen utan bedömning",
@@ -14191,5 +14314,306 @@
     "pick": "Tryck på kartan där platsen är, eller flytta kartan så att platsen är i mitten och tryck på knappen. Spara sedan formuläret.",
     "pickHere": "Sätt platsen i kartans mitt",
     "pickClear": "Ta bort från kartan"
+  },
+  "film": {
+    "title": "Film",
+    "intro": "Filmerna är till för att laget ska lära sig. Bara de som var med och lagets ledare ser dem.",
+    "childNote": "Ett barn utan egen inloggning ser filmen tillsammans med ledaren.",
+    "cannot": "{kind, select, match {Matchen kan inte filmas.} other {Träningen kan inte filmas.}}",
+    "can": "{kind, select, match {Matchen kan filmas, i appen på telefonen.} other {Träningen kan filmas, i appen på telefonen.}}",
+    "closed": "{kind, select, match {Matchen kan filmas från en timme innan den börjar, och filmer kan skickas i en vecka efteråt.} other {Träningen kan filmas från en timme innan den börjar, och filmer kan skickas i en vecka efteråt.}}",
+    "none": "Det finns inga filmer här än.",
+    "films": "Filmer",
+    "madeBy": "Filmad av {name}",
+    "mine": "Din film",
+    "name": "Film {number}",
+    "length": "Längd {length}",
+    "keepUntil": "Tas bort efter {date}",
+    "withSound": "Med ljud",
+    "state": {
+      "uploading": "Skickas från telefonen",
+      "processing": "Görs i ordning. Den syns för laget om en stund.",
+      "hidden": "Laget ser inte filmen nu. En ledare behöver titta på den.",
+      "refused": "Filmen kunde inte användas. Filma igen med telefonens vanliga kamera."
+    },
+    "watch": "Titta",
+    "opening": "Öppnar filmen…",
+    "watchFailed": "Filmen gick inte att öppna. Försök igen.",
+    "tryAgain": "Försök igen",
+    "cannotPlay": "Den här webbläsaren kan inte spela upp filmen. Öppna den i appen i stället.",
+    "before": {
+      "title": "Innan du tittar",
+      "text": "Filmen är bara för laget. Spela inte in den, ta inte bilder av den och skicka den inte vidare.",
+      "ok": "Jag förstår, visa filmen"
+    },
+    "takeDown": {
+      "open": "Ta bort filmen",
+      "text": "Filmen försvinner direkt för alla och raderas inom ett dygn. Det går inte att ångra.",
+      "confirm": "Ja, ta bort filmen"
+    },
+    "report": {
+      "open": "Anmäl filmen",
+      "text": "Anmälan går till dem i föreningen som tar hand om trygghet. De kan titta på filmen. Lagets ledare får inte veta att du har anmält.",
+      "about": "Vad är fel?",
+      "send": "Skicka anmälan"
+    },
+    "look": {
+      "title": "Titta på filmen innan laget ser den",
+      "names": "Ska inte filmas: {names}",
+      "unnamed": "{count, plural, one {# person ska inte filmas} other {# personer ska inte filmas}}",
+      "other": "Den andra föreningen har inte sagt ja till att matchen filmas. Filmen visas inte förrän de har gjort det.",
+      "text": "Syns någon av dem i filmen? Ta då bort den. Syns ingen av dem kan laget få se den.",
+      "confirm": "Jag har tittat. Ingen av dem syns i filmen.",
+      "keep": "Visa filmen för laget",
+      "underAge": "{count, plural, one {# person är under {age} år} other {# personer är under {age} år}}",
+      "reason": "Någon i det andra laget är under {age} år. Filmen visas när gruppen har skrivit varför ni filmar ändå.",
+      "removalAsked": "Någon har bett föreningen ta bort film härifrån. Filmen visas inte för laget medan föreningen tittar på det."
+    },
+    "longer": {
+      "open": "Spara filmen till en annan dag",
+      "text": "Filmer tas bort av sig själva. En film som laget lär sig mycket av kan sparas längre, i högst ett år.",
+      "date": "Spara till och med",
+      "save": "Spara dagen"
+    },
+    "check": {
+      "title": "Det här saknas för att ni ska få filma",
+      "off": "Film är inte påslaget för gruppen.",
+      "age": "Någon är under {age} år. Gruppen behöver skriva varför ni filmar ändå.",
+      "people": "{count, plural, one {# person som är med ska inte filmas} other {# personer som är med ska inte filmas}}",
+      "peopleHint": "Fråga inte varför, och tala inte om för laget vem det är.",
+      "opponent": "Den andra föreningen har inte sagt ja.",
+      "not_allowed": "Du får inte filma i gruppen.",
+      "toSettings": "Öppna gruppens inställningar för film",
+      "closed": "Tiden för att filma och skicka film är inte nu.",
+      "few": "Bara en eller två är med. Då behöver var och en säga ja till att filmas, och det går inte att göra i {product} än."
+    },
+    "ask": {
+      "title": "Fråga motståndarna",
+      "text": "En match får filmas först när den andra föreningen har sagt ja. De svarar för sig själva och sina spelare. Inget svar är ett nej.",
+      "search": "Finns laget i {product}? Sök på föreningens namn.",
+      "searchLabel": "Den andra föreningen",
+      "searchButton": "Sök",
+      "noHits": "Ingen förening hittades. Skicka en länk i stället.",
+      "askTeam": "Fråga {team}",
+      "link": "Gör en länk att skicka",
+      "linkHint": "För ett lag som inte använder {product}. Länken öppnar en sida där de svarar ja eller nej, utan att logga in.",
+      "linkReady": "Skicka den här texten till den andra föreningen",
+      "linkOnce": "Länken visas bara nu. Gör en ny om den kommer bort: då slutar den gamla att gälla.",
+      "message": "Hej! {team} vill filma matchen mot er {date} för att laget ska lära sig. Bara de som var med och lagets ledare ser filmen, i högst {days, plural, one {# dag} other {# dagar}}. Svara ja eller nej här: {link}",
+      "state": {
+        "asked": "Frågan är ställd. De har inte sagt ja än.",
+        "yes": "Den andra föreningen har sagt ja.",
+        "no": "Den andra föreningen har sagt nej."
+      },
+      "askedTeam": "Frågan gick till {team} i {club}.",
+      "askedLink": "Frågan går med en länk.",
+      "answeredBy": "Svarade: {name}, {role}, {date}",
+      "again": "Fråga igen, eller ett annat lag"
+    },
+    "own": {
+      "title": "Ska inte filmas",
+      "intro": "Några lag filmar träningar och matcher för att lära sig. Bara de som var med och lagets ledare ser filmerna. Du kan säga nej.",
+      "noReason": "Du behöver inte säga varför, och ingen får ett meddelande om det. Då filmas inte det du är med på, och filmer du redan är med i döljs direkt. Lagets ledare kan se ditt namn, så att de kan titta igenom filmerna.",
+      "none": "Ingen av föreningarna filmar för lagens eget lärande.",
+      "me": "Du",
+      "may": "Får filmas",
+      "not": "Ska inte filmas",
+      "cannotChange": "Det här kan du inte ändra själv.",
+      "link": "Vill du eller ditt barn inte vara med på film?",
+      "linkText": "Säg till här. Du behöver inte säga varför.",
+      "saved": "Sparat."
+    },
+    "group": {
+      "title": "Film för lagets eget lärande",
+      "row": "Vem som får filma, och frågor från andra lag",
+      "intro": "Laget filmar en situation på en träning eller en match och tittar på den efteråt. Bara de som var med och lagets ledare ser filmen.",
+      "on": "På",
+      "off": "Av",
+      "inherit": "Som gruppen ovanför",
+      "now": "{on, select, true {Film är på i gruppen.} other {Film är av i gruppen.}}",
+      "told": "När du slår på film får medlemmarna och barnens vårdnadshavare en notis om det, och om att de kan säga nej.",
+      "who": {
+        "title": "Vem får filma?",
+        "furthest": "Föreningen har bestämt hur långt grupperna får gå: {who}."
+      },
+      "chosen": {
+        "title": "De som ni har valt",
+        "hint": "Markera dem som får filma, och spara.",
+        "save": "Spara vilka som får filma"
+      },
+      "days": {
+        "title": "Hur länge sparas filmerna?",
+        "label": "Antal dagar, högst {max}",
+        "hint": "Tomt: som föreningen har bestämt.",
+        "save": "Spara antalet dagar"
+      },
+      "age": {
+        "title": "Barn under {age} år",
+        "source": "{name}: {title}, {date}",
+        "why": "Varför filmar ni ändå?",
+        "hint": "Det finns barn under {age} år i gruppen. Skriv varför film är bra för dem, och att ni har pratat med barnen och deras föräldrar. Utan det här kan gruppen inte filma.",
+        "save": "Spara varför",
+        "other": "Någon i det andra laget är under {age} år. Skriv varför film är bra för båda lagen, och hur ni har tänkt kring barnen. Utan det här kan ni inte filma matchen."
+      },
+      "clubOff": "Föreningen har inte slagit på film."
+    },
+    "who": {
+      "leaders": "Bara ledarna",
+      "chosen": "Ledarna och de som ni väljer",
+      "adults": "Ledarna och alla vuxna i gruppen",
+      "everyone": "Alla i gruppen, också barnen"
+    },
+    "questions": {
+      "title": "Andra lag som vill filma",
+      "none": "Ingen har frågat.",
+      "text": "{team} i {club} vill filma matchen mot er {date}. Bara deras spelare och ledare ser filmen, i högst {days, plural, one {# dag} other {# dagar}}.",
+      "answerFor": "Du svarar för laget och era spelare. Fråga dem gärna först.",
+      "refusing": "I ert lag finns någon som inte ska filmas. Matchen filmas inte om hen är med, också om du svarar ja. Den som frågar får inte veta varför.",
+      "yes": "Ja, de får filma",
+      "no": "Nej"
+    },
+    "club": {
+      "title": "Film för lagens eget lärande",
+      "short": "Film",
+      "intro": "Lagen filmar situationer på träningar och matcher och tittar på dem efteråt. Bara de som var med och lagets ledare ser filmerna. Föräldrar, andra lag och ni som sköter föreningen gör det inte.",
+      "onTitle": "{on, select, true {Lagen får filma} other {Lagen får inte filma}}",
+      "onText": "Varje grupp väljer själv om den vill använda det. Ingen grupp börjar filma av att föreningen säger ja.",
+      "offText": "Slår ni av det syns inga filmer längre. De tas bort när deras tid är slut.",
+      "turnOn": "Låt lagen filma",
+      "turnOff": "Slå av film i föreningen",
+      "who": {
+        "title": "Hur långt får grupperna gå?",
+        "hint": "Varje grupp väljer vem som får filma, men inte fler än så här."
+      },
+      "days": {
+        "title": "Hur länge sparas filmerna som längst?",
+        "hint": "Tomt: 90 dagar. En grupp kan välja kortare tid."
+      },
+      "hours": "{limit, select, none {Just nu finns {used} timmar film.} other {Just nu finns {used} timmar film, av {limit} som ryms.}}",
+      "backups": "Filmerna finns inte i säkerhetskopiorna. En film som är borta går inte att få tillbaka.",
+      "adviceTitle": "Barn under {age} år",
+      "toRequests": "Frågor om att ta bort film",
+      "toSign": "Skylt att skriva ut",
+      "signHint": "En skylt till planen eller hallen, med en QR-kod till föreningens information om film."
+    },
+    "sign": {
+      "title": "Här filmar vi ibland",
+      "heading": "Skylt om film",
+      "text": "{club} filmar ibland träningar och matcher för att lagen ska lära sig. Bara de som var med och lagets ledare ser filmerna. Vill du inte vara med på film? Säg till en ledare.",
+      "scan": "Läs mer, eller be oss ta bort en film",
+      "print": "Skriv ut",
+      "printHint": "Skriv ut sidan på ett papper i storlek A4.",
+      "qr": "QR-kod till {url}"
+    },
+    "requests": {
+      "title": "Frågor om att ta bort film",
+      "intro": "Den som vill få en film borttagen och inte har något konto skriver hit. Anmälningar från medlemmar ser bara de som tar hand om trygghet.",
+      "none": "Ingen har skrivit.",
+      "kind": {
+        "removal": "Vill få en film borttagen",
+        "report": "Anmäld film"
+      },
+      "about": "Det här skrev de",
+      "contact": "Svara till",
+      "received": "Kom {date}",
+      "look": "Se filmen",
+      "close": "Vad gjorde ni?",
+      "closeHint": "Svara dem först. När du väljer raderas det de skrev och deras kontaktuppgift.",
+      "more": "Visa fler",
+      "outcome": {
+        "taken_down": "Filmen är borttagen",
+        "kept": "Filmen får vara kvar",
+        "not_found": "Vi hittade ingen sådan film"
+      }
+    },
+    "info": {
+      "title": "Film i {club}",
+      "intro": "{club} filmar ibland träningar och matcher för att lagen ska lära sig.",
+      "who": {
+        "title": "Vem ser filmerna?",
+        "text": "Bara de som var med på träningen eller matchen och lagets ledare. De loggar in för att titta. Filmerna läggs aldrig ut på internet."
+      },
+      "long": {
+        "title": "Hur länge finns de?",
+        "text": "I högst {days, plural, one {# dag} other {# dagar}}. En enstaka film kan sparas längre, i högst ett år. Plats och telefon tas bort ur filmen, och ljudet om det inte har valts."
+      },
+      "no": {
+        "title": "Vill du inte vara med?",
+        "text": "Är du med i föreningen säger du till i {product}, utan att säga varför. Annars säger du till en ledare. Ett annat lag filmas bara om dess förening har sagt ja."
+      },
+      "right": {
+        "title": "Varför får föreningen filma?",
+        "text": "Det bygger på föreningens berättigade intresse av att lagen lär sig. Du kan alltid säga nej, få veta vad som finns om dig och klaga hos dataskyddsmyndigheten."
+      },
+      "contact": "Frågor om personuppgifter: {email}",
+      "remove": {
+        "title": "Be om att en film tas bort",
+        "text": "Skriv vilken match eller träning det gäller. Föreningen svarar dig.",
+        "about": "Vilken match eller träning?",
+        "aboutHint": "Till exempel lagen och dagen. Skriv inte varför, om du inte vill.",
+        "contact": "E-post eller telefon",
+        "contactHint": "Föreningen svarar dit. Det raderas när frågan är klar.",
+        "send": "Skicka",
+        "sent": "Tack. Föreningen har fått det. Numret är {reference}.",
+        "many": "Det har kommit för många på en gång. Försök igen om en stund.",
+        "invalid": "Fyll i båda fälten.",
+        "failed": "Det gick inte att skicka. Försök igen."
+      }
+    },
+    "answer": {
+      "title": "Får matchen filmas?",
+      "question": "{team} i {club} vill filma matchen {opponent, select, none {} other {mot {opponent} }}{date} för att laget ska lära sig.",
+      "who": "Bara deras spelare som var med och deras ledare ser filmen, efter att ha loggat in. Den tas bort efter högst {days, plural, one {# dag} other {# dagar}}.",
+      "for": "Du svarar för laget och era spelare. Är det någon hos er som inte ska filmas svarar du nej. Du behöver inte säga varför.",
+      "name": "Ditt namn",
+      "role": "Din uppgift i laget eller föreningen",
+      "roleHint": "Till exempel tränare.",
+      "kept": "Namnet och uppgiften visas för deras ledare och sparas i högst 90 dagar efter matchen.",
+      "yes": "Ja, matchen får filmas",
+      "no": "Nej",
+      "answered": "{answer, select, yes {Ni har svarat ja: matchen får filmas.} other {Ni har svarat nej: matchen filmas inte.}}",
+      "change": "Du kan ändra svaret tills matchen är slut.",
+      "closed": "Matchen är slut. Det går inte att svara längre.",
+      "gone": "Länken gäller inte längre",
+      "goneText": "Matchen kan vara slut, eller så har laget gjort en ny länk. Fråga dem som skickade den.",
+      "failed": "Svaret kunde inte sparas. Försök igen.",
+      "invalid": "Skriv ditt namn och vad du gör.",
+      "remove": {
+        "text": "Filmerna från matchen döljs direkt. Föreningen tittar på dem och svarar dig. Du behöver inte säga varför.",
+        "about": "Vill du skriva något? (frivilligt)",
+        "invalid": "Skriv en e-postadress eller ett telefonnummer."
+      }
+    },
+    "app": {
+      "film": "Filma",
+      "before": {
+        "title": "Innan du filmar",
+        "who": "Alla som var med och lagets ledare ser filmen.",
+        "rooms": "Filma aldrig i ett omklädningsrum eller i närheten av ett.",
+        "game": "Filma spelet, inte ett enda barn.",
+        "length": "En film är högst 10 minuter. Filma en situation, inte hela matchen."
+      },
+      "sound": "Ta med ljudet",
+      "soundHint": "Utan ljud hörs inte vad någon säger. Det är oftast bäst.",
+      "start": "Öppna kameran",
+      "noCamera": "Ge appen rätt att använda kameran i telefonens inställningar.",
+      "tooLong": "Filmen är längre än 10 minuter och kan inte skickas.",
+      "failed": "Filmen gick inte att spara. Försök igen.",
+      "waiting": {
+        "title": "Filmer på den här telefonen",
+        "wifi": "Väntar på wifi",
+        "network": "Väntar på nätet",
+        "sending": "Skickas: {percent} %",
+        "refused": "Kunde inte skickas: {why}",
+        "mobile": "Skicka med mobildata",
+        "mobileHint": "Filmen är {size} MB.",
+        "delete": "Ta bort från telefonen",
+        "hint": "Filmen ligger bara i appen, inte bland telefonens bilder. Den tas bort här när den är skickad, eller efter 7 dagar."
+      },
+      "webFor": "Fler val finns på webben.",
+      "share": "Skicka en länk",
+      "tooBig": "Filmen är för stor för att skickas. Filma kortare, eller välj lägre kvalitet i kameran.",
+      "openSettings": "Öppna inställningarna"
+    }
   }
 }

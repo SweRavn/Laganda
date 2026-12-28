@@ -140,6 +140,21 @@ export const SE: CountryPack = {
     },
   },
   childPictures: "standing_consent",
+  // RF's guidelines are about streaming; a film only the team sees is not
+  // named in them (docs/dpia-video.md, section 3).
+  film: {
+    learningAge: 13,
+    advice: {
+      sv: "Riksidrottsförbundet avråder i allmänhet från att strömma idrott för barn under 13 år, och vill att barnens egen syn hörs när de är äldre. Råden handlar om film som andra ser. En film som bara laget ser är något annat, men barnen är lika unga.",
+      en: "The Swedish Sports Confederation advises against streaming sport for children under 13 in general, and wants older children’s own view to be heard. The advice is about film that others see. A film only the team sees is something else, but the children are just as young.",
+      nb: "Det svenske idrettsforbundet fraråder i alminnelighet å strømme idrett for barn under 13 år, og vil at eldre barns eget syn blir hørt. Rådene gjelder film som andre ser. En film bare laget ser er noe annet, men barna er like unge.",
+    },
+    source: {
+      name: "Riksidrottsförbundet",
+      title: "Riktlinjer vid streaming av barn- och ungdomsidrott",
+      date: "2025-09-02",
+    },
+  },
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },
   normalizeOrganizationNumber: normalizeOrganisationsnummer,

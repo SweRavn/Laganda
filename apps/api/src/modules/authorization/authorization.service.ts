@@ -8,13 +8,17 @@
 // the resource's club, the resource does not exist, or it is a person (a
 // person's existence is itself information); 403 otherwise.
 
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import type { ActorContext, Database } from "@laganda/db";
 import {
+  FILM_LEARNING_AGE,
+  filmStanding,
   type GroupKind,
   isOperatorPermission,
   isUuid,
   ON_BEHALF_OF_HEADER,
   type Permission,
+  yearsOld,
 } from "@laganda/shared";
 import type { FastifyRequest } from "fastify";
 
@@ -27,6 +31,7 @@ import {
   canReadChat,
   canReadDocuments,
   canReadEvent,
+  canReadFilms,
   canReadGroupActivities,
   canReadPost,
   canReadProgramme,
@@ -45,6 +50,7 @@ import {
   loadDocumentScope,
   loadEventScope,
   loadFamilyResourcePerson,
+  loadFilmScope,
   loadGroupScope,
   loadGroupScopes,
   loadGroupsOfPeople,
@@ -71,6 +77,7 @@ import type {
   ClubResource,
   DocumentResource,
   EventResource,
+  FilmingResource,
   FolderResource,
   GroupResource,
   HandoverResource,
@@ -115,14 +122,20 @@ export class AuthorizationService {
   private readonly cache: AuthorizationCache;
   private readonly clubCreation: ClubCreationMode;
 
+  /** FEATURE_FILM: off, no film and nothing about filming exists for anybody. */
+  private readonly films: boolean;
+
   constructor(
     db: Database,
     cache: AuthorizationCache,
-    options: { clubCreation: ClubCreationMode } = { clubCreation: "operators_only" },
+    options: { clubCreation: ClubCreationMode; films?: boolean } = {
+      clubCreation: "operators_only",
+    },
   ) {
     this.db = db;
     this.cache = cache;
     this.clubCreation = options.clubCreation;
+    this.films = options.films ?? false;
   }
 
   /** The person's relationship set: Valkey (current version) or one query. */
@@ -291,6 +304,16 @@ export class AuthorizationService {
     if (resource.kind === "public_post") {
       return canReadPost(actor, resource) ? "forbidden" : "not-found";
     }
+    // A film one may not see does not exist; an activity's films are refused to
+    // those who see the activity (P4.1).
+    if (resource.kind === "filming") {
+      const sees =
+        resource.film !== null
+          ? canReadFilms(actor, resource)
+          : resource.groups.some((g) => canReadGroupActivities(actor, g)) ||
+            seesCalledUp(actor, resource);
+      return sees ? "forbidden" : "not-found";
+    }
     // Whether there is a case at all is told to nobody else (P3.31).
     if (resource.kind === "privacy_case") return "not-found";
     // Programmes one cannot see do not exist (P2.9).
@@ -346,9 +369,57 @@ export class AuthorizationService {
         return this.bookingRequestResource(authorization, request);
       case "public_post":
         return this.publicPostResource(authorization, request);
+      case "filming":
+        return this.filmingResource(authorization, request);
       case "privacy_case":
         return this.privacyCaseResource(request);
     }
+  }
+
+  /**
+   * A training or a match by :activityId, or by one of its films (:filmId),
+   * and who the caller is there (P4.1). One statement, and the groups' scopes.
+   */
+  private async filmingResource(
+    authorization: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<FilmingResource> {
+    const activityId = param(request, "activityId") ?? null;
+    const filmId = param(request, "filmId") ?? null;
+    const id = filmId ?? activityId;
+    if (!this.films || !id || !isUuid(id)) throw new ProblemError("not-found");
+    return this.db.withActor(authorization.context, async (tx) => {
+      const scope = await loadFilmScope(tx, filmId ? { filmId } : { activityId: id });
+      if (!scope?.facts) throw new ProblemError("not-found");
+      const { clubId, facts, birthDate, memberOf } = scope;
+      const groups = await Promise.all(
+        facts.groups.map(async (g) => ({
+          clubId,
+          groupId: g.id,
+          ...leadingRef(await loadGroupScope(tx, g.id)),
+        })),
+      );
+      const rules = isSupportedCountry(facts.country) ? getCountryPack(facts.country) : null;
+      const learningAge = rules?.film.learningAge ?? FILM_LEARNING_AGE;
+      const standing = filmStanding(facts, learningAge);
+      const me = authorization.actor.personId;
+      const own = facts.people.find((p) => p.personId === me);
+      return {
+        kind: "filming" as const,
+        ...{ clubId, activityId: scope.activityId, groups, calledUp: scope.calledUp },
+        ...{ facts, standing, learningAge, film: scope.film },
+        tookPart: own !== undefined && own.tookPart && own.member && !own.guest,
+        maker: standing.groups.map((g) => ({
+          groupId: g.id,
+          whoMayFilm: g.whoMayFilm,
+          chosen: g.chosen.includes(me),
+          adult:
+            birthDate !== null &&
+            yearsOld(birthDate, facts.today) >= (rules?.ageRules.adultAge ?? 18),
+          member: memberOf.includes(g.id),
+        })),
+      };
+    });
   }
 
   /** A question about personal data within :clubId (P3.31): who asked and who gets it. */

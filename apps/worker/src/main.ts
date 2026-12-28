@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { tmpdir } from "node:os";
+
 import { createDatabase } from "@laganda/db";
 import { setProductName } from "@laganda/i18n";
 import { createLogger, loadEnvFiles, onShutdown } from "@laganda/server-kit";
@@ -6,6 +8,7 @@ import { auditStreamConfig } from "@laganda/server-kit/audit-stream";
 import { mailIsRestricted } from "@laganda/server-kit/mail";
 import {
   FILE_EXPIRY_RULES,
+  FILM_EXPIRY_RULES,
   ObjectStorage,
   objectStorageConfig,
 } from "@laganda/server-kit/object-storage";
@@ -20,6 +23,7 @@ import { graphileLogger } from "./graphile-logger.ts";
 import { expoPushProvider, fakePushProvider } from "./notifications/push.ts";
 import { createOutboxHandlers } from "./outbox-handlers.ts";
 import { observedMailProvider, restrictedMailProvider, smtpMailProvider } from "./smtp.ts";
+import { sweepWorkDir } from "./tasks/films.ts";
 import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
 import { followJobs, jobRunRecorder, registerWorker } from "./tasks/operator-console.ts";
 
@@ -50,6 +54,10 @@ const valkey = config.VALKEY_URL
   : undefined;
 const storageConfig = objectStorageConfig(config);
 const storage = storageConfig ? new ObjectStorage(storageConfig) : null;
+/** Films (P4.1): a bucket of their own, which the file backups do not read. */
+const filmStorage = storageConfig
+  ? new ObjectStorage({ ...storageConfig, bucket: config.S3_BUCKET_FILMS })
+  : null;
 // The audit stream (S.1 part C): its own bucket and credentials, at the backup provider.
 const auditStreamBucket = auditStreamConfig(config);
 if (!auditStreamBucket && config.NODE_ENV === "production") {
@@ -134,6 +142,8 @@ const runner = await run({
     historyPartitionsAhead: config.HISTORY_PARTITIONS_AHEAD,
     storage,
     auditStreamStorage: auditStreamBucket ? new ObjectStorage(auditStreamBucket) : null,
+    filmStorage,
+    ...(config.FILM_WORK_DIR ? { filmWorkDir: config.FILM_WORK_DIR } : {}),
     scanner: virusScanner(config),
     billing: billing
       ? {
@@ -187,6 +197,24 @@ if (storage) {
     })
     .catch((error: unknown) =>
       logger.warn({ err: error }, "could not set the bucket lifecycle rule"),
+    );
+}
+
+// The same backstop for films (P4.1): whatever the jobs miss goes in the end.
+if (filmStorage && config.FEATURE_FILM) {
+  // Films a stopped worker left on the disk in the middle of its work.
+  sweepWorkDir(config.FILM_WORK_DIR ?? tmpdir()).catch((error: unknown) =>
+    logger.warn({ err: error }, "could not empty the films' work directory"),
+  );
+  filmStorage
+    .ensureExpiryRules(FILM_EXPIRY_RULES)
+    .then((result) => {
+      if (result === "conflict") {
+        logger.warn("the films bucket has other lifecycle rules (docs/gdpr.md, films)");
+      }
+    })
+    .catch((error: unknown) =>
+      logger.warn({ err: error }, "could not set the films bucket's lifecycle rules"),
     );
 }
 

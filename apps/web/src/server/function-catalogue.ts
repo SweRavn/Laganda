@@ -150,6 +150,28 @@ export const FUNCTIONS = {
     any: ["club.sponsors.read"],
     feature: "sponsors",
   },
+  // Film for the team's own learning (P4.1). The permissions follow from these.
+  clubFilm: {
+    href: "/clubs/[clubId]/film",
+    any: ["club.settings.update"],
+    feature: "streaming",
+  },
+  clubFilmRequests: {
+    href: "/clubs/[clubId]/film/requests",
+    any: ["club.settings.update", "club.safeguarding.handle"],
+    feature: "streaming",
+  },
+  clubFilmSign: {
+    href: "/clubs/[clubId]/film/sign",
+    any: ["club.settings.update"],
+    feature: "streaming",
+  },
+  groupFilm: {
+    href: "/groups/[groupId]/film",
+    any: ["group.film.configure"],
+    feature: "streaming",
+  },
+  myFilm: { href: "/me/film", feature: "streaming" },
   clubProfiles: {
     href: "/clubs/[clubId]/activity-profiles",
     any: ["club.activity_profiles.manage"],

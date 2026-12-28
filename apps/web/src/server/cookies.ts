@@ -14,6 +14,9 @@ export const INVITATION_SECRET_COOKIE = "ca-invitation";
 /** The URL of a new or regenerated calendar subscription, for /me/calendar (2 minutes, that path only). */
 export const CALENDAR_URL_COOKIE = "ca-calendar-feed";
 
+/** The link the other club answers with (P4.1), for the films' page (5 minutes, that path only). */
+export const FILM_LINK_COOKIE = "ca-film-link";
+
 export const sessionCookieOptions = {
   httpOnly: true,
   secure: true,

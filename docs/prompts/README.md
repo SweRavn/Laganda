@@ -133,7 +133,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.34 Easier to use: the app](P3.34-easier-app.md) (parts A–E) | part A: —; B, C and E: P3.33 parts A–C |
 | [P3.35 Association work, and what a group shows](P3.35-association-work.md) | P3.23, P3.33 part D, P3.34 part C |
 | [P3.36 Invoicing in practice: the bank's payment file, and a single invoice](P3.36-invoicing-in-practice.md) (parts A–B) | P3.7, P3.9 |
-| [P4.1 Film for learning, live video and recordings](P4.1-live-video.md) (parts A–E) | P3.22, P3.31 parts A–B; film for learning (part A) is first, the trial (part B) before live |
+| [P4.1 Film for learning, live video and recordings](P4.1-live-video.md) (parts A–E) | P3.22, P3.31 parts A–B; film for learning (part A) is **built**, the trial (part B) before live |
 | [P4.2 The app on iPhone](P4.2-ios.md) (parts A–C) | the app in use on Android; an Apple Developer account |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it

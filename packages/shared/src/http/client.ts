@@ -43,6 +43,8 @@ export const SERVER_FEATURES = [
   "posts.reach",
   /** P3.31: questions to the club about one's personal data, and their answers. */
   "privacy.questions",
+  /** P4.1: film for the team's own learning (only with FEATURE_FILM=true). */
+  "films",
 ] as const;
 
 /** Dotted numeric version, e.g. "1.4.0". */

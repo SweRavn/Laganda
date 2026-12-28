@@ -358,6 +358,18 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   // Held in a group (head coaches), it is for the whole library: items are the club's.
   "club.training_library.share": role("group", "activities"),
   "activity.training_plans.manage": derived("group.activities.manage"),
+  // P4.1 (ADR 0090): the club's switch with its settings; the rest follows
+  // leading the group, and what the group has said about who films.
+  "club.film.configure": derived("club.settings.update"),
+  "club.film_requests.handle": derived("club.safeguarding.handle"),
+  "group.film.configure": derived("group.lead"),
+  "group.film.make": derived("group.lead"),
+  "activity.films.read": derived("group.lead"),
+  "activity.film_agreement.ask": derived("group.lead"),
+  "film.send": derived("group.lead"),
+  "film.watch": derived("group.lead"),
+  "film.take_down": derived("group.lead"),
+  "film.keep": derived("group.lead"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,

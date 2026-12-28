@@ -23,6 +23,8 @@ export const ASSESSED_FUNCTIONS = {
   public_squads: { settings: "public-site" },
   /** Names of players under the adult age too. */
   public_squads_children: { settings: "public-site" },
+  /** Film for the teams' own learning (P4.1). */
+  film_learning: { settings: "film" },
 } as const satisfies Record<string, { settings: string }>;
 export type AssessedFunction = keyof typeof ASSESSED_FUNCTIONS;
 export const ASSESSED_FUNCTION_KEYS = Object.keys(ASSESSED_FUNCTIONS) as [

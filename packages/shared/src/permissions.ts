@@ -326,6 +326,21 @@ export const PERMISSIONS = [
   "club.privacy.assessments.write",
   "club.privacy.assessments.advise",
   "club.privacy.assessments.decide",
+  // Film for the team's own learning (P4.1, ADR 0090): the club's switch and
+  // the group's (its leaders); a training's or match's films for those who took
+  // part and the leaders; making one by the group's setting; looking at one
+  // again, keeping it and asking the other club (leaders); and requests to take
+  // a film away, for the club managers and whoever handles safeguarding.
+  "club.film.configure",
+  "club.film_requests.handle",
+  "group.film.configure",
+  "group.film.make",
+  "activity.films.read",
+  "activity.film_agreement.ask",
+  "film.send",
+  "film.watch",
+  "film.take_down",
+  "film.keep",
   // The operator console (P3.26, ADR 0084): each for operators with one
   // capability (ops/console.ts, OPERATOR_PERMISSIONS); the first page for all.
   "ops.overview.read",

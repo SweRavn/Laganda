@@ -74,6 +74,8 @@ const env = (t: TestDatabase, extra: Record<string, string> = {}) => ({
   DATABASE_URL: t.url("app"),
   DEV_AUTH: "true",
   DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
+  // All of `streaming` there is so far (P4.1): without it no club has the feature.
+  FEATURE_FILM: "true",
   ...NO_RATE_LIMITS,
   ...extra,
 });
@@ -167,19 +169,24 @@ describe("billing off (self-hosted)", () => {
     expect(plans.statusCode).toBe(404);
   });
 
-  it("treats a feature switched off for the installation as not found", async () => {
-    const off = await createTestApp(
-      env(t, { BILLING_ENABLED: "false", FEATURE_STREAMING: "false" }),
-      [SampleModule],
-    );
-    try {
-      const res = await sample(off, "streams");
-      expect(res.statusCode).toBe(404);
-      expect((await entitlements(off)).features.streaming).toBe(false);
-    } finally {
-      await off.close();
-    }
-  });
+  it.each([
+    ["FEATURE_STREAMING", "false"],
+    ["FEATURE_FILM", "false"],
+  ])(
+    "treats a feature switched off for the installation as not found (%s)",
+    async (name, value) => {
+      const off = await createTestApp(env(t, { BILLING_ENABLED: "false", [name]: value }), [
+        SampleModule,
+      ]);
+      try {
+        const res = await sample(off, "streams");
+        expect(res.statusCode).toBe(404);
+        expect((await entitlements(off)).features.streaming).toBe(false);
+      } finally {
+        await off.close();
+      }
+    },
+  );
 
   it("lets only operators change the access state; read-only refuses changes but not reads or exports", async () => {
     const byManager = await request(app, m.manager.id, {

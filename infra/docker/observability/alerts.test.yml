@@ -44,6 +44,23 @@ tests:
             exp_annotations:
               summary: "An account deletion does not finish (idp_unavailable)"
               runbook: docs/operations/production.md
+  # Films past their time for an hour alert; none do not.
+  - interval: 5m
+    input_series:
+      - series: "laganda_films_overdue"
+        values: "0x12 2x24"
+      - series: "laganda_films_waiting"
+        values: "0x36"
+    alert_rule_test:
+      - { eval_time: 60m, alertname: LagandaFilmsNotDeleted, exp_alerts: [] }
+      - eval_time: 150m
+        alertname: LagandaFilmsNotDeleted
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "2 films should have been deleted and are not (job films:daily)"
+              runbook: docs/operations/production.md
+      - { eval_time: 150m, alertname: LagandaFilmsWaiting, exp_alerts: [] }
   # The mail server refuses the login; one wrong recipient is no alert.
   - interval: 1m
     input_series:

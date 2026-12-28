@@ -98,7 +98,9 @@ export class MetaController {
           ? this.config.PUSH_PROVIDER !== undefined
           : f === "calendar.feeds"
             ? this.config.FEATURE_CALENDAR_FEEDS !== false
-            : true,
+            : f === "films"
+              ? this.config.FEATURE_FILM
+              : true,
       ),
       flags: parseFeatureFlags(this.config.FEATURE_FLAGS),
     };

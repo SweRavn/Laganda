@@ -43,6 +43,8 @@ import {
   eventAudience,
   eventFacts,
   eventParams,
+  filmAudience,
+  groupLeaders,
   insidePostApprovers,
   insidePostReaders,
   participants,
@@ -259,6 +261,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking.cancelled",
       // Sponsors (P3.12): an agreement ends soon.
       "sponsor_agreement.ending",
+      // Film for the team's own learning (P4.1).
+      "film.ready",
+      "film.agreement.asked",
+      "film.agreement.answered",
+      "film.requested",
+      "film.turned_on",
       // Where the money goes (D.2): the members see it in 30 days.
       "money_flow.announced",
       // Shared training content that an operator hid or shows again (P3.13).
@@ -1726,6 +1734,146 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 date: `${agreement.ends_on}T12:00:00Z`,
               },
               dedupeKey: `sponsor:${agreementId}:ending:${agreement.ends_on}:${r.person_id}`,
+            })),
+          );
+          return;
+        }
+        // Film for the team's own learning (P4.1). Never a name, nor why a
+        // film is hidden: whoever cannot see it yet is told when it is shown.
+        case "film.ready": {
+          const { clubId, filmId } = DOMAIN_EVENTS["film.ready"].parse(event.payload);
+          await useClub(tx, clubId);
+          const audience = await filmAudience(tx, clubId, filmId);
+          if (!audience) return;
+          await notify(
+            tx,
+            audience.people.map((recipient) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "film.new" as const,
+              subjectType: "activity_films",
+              subjectId: audience.activityId,
+              about: [],
+              params: { kind: audience.kind },
+              dedupeKey: `film:${filmId}`,
+            })),
+          );
+          return;
+        }
+        case "film.agreement.asked": {
+          const { clubId, groupId, agreementId } = DOMAIN_EVENTS["film.agreement.asked"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await groupLeaders(tx, clubId, [groupId])).map((recipient) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "film.question" as const,
+              subjectType: "group_film",
+              subjectId: groupId,
+              about: [],
+              params: {},
+              dedupeKey: `film:question:${agreementId}`,
+            })),
+          );
+          return;
+        }
+        // That there is an answer: the page says which, and what else is
+        // missing. A yes that does not hold, because somebody of theirs "ska
+        // inte filmas", tells nobody: the page says "asked", and a notice
+        // beside it would say that somebody refuses. Nor is there one when it
+        // begins to hold: it would say the same afterwards.
+        case "film.agreement.answered": {
+          const { clubId, agreementId } = DOMAIN_EVENTS["film.agreement.answered"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            activity_id: string;
+            holds: boolean;
+            groups: string[];
+          }>(sql`
+            SELECT g.activity_id,
+              g.answer IS NOT NULL AND (g.answer = 'no' OR coalesce(
+                (app.film_facts(g.club_id, g.activity_id) #>> '{agreement,otherRefuses}')
+                  = 'false', false)) AS holds,
+              ARRAY(SELECT ag.group_id FROM public.activity_groups ag
+              WHERE ag.club_id = g.club_id AND ag.activity_id = g.activity_id) AS groups
+            FROM public.film_agreements g WHERE g.club_id = ${clubId} AND g.id = ${agreementId}`);
+          const asked = rows[0];
+          if (!asked?.holds) return;
+          await notify(
+            tx,
+            (await groupLeaders(tx, clubId, asked.groups)).map((recipient) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "film.answered" as const,
+              subjectType: "activity_films",
+              subjectId: asked.activity_id,
+              about: [],
+              params: {},
+              dedupeKey: `film:answered:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // A report goes to those who handle safeguarding, and to nobody else.
+        case "film.requested": {
+          const { clubId, requestId } = DOMAIN_EVENTS["film.requested"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT DISTINCT h.person_id FROM public.film_removal_requests r
+            CROSS JOIN LATERAL (
+              SELECT x.person_id FROM (${clubHolders(clubId, "club.safeguarding.handle")}) x
+              UNION
+              SELECT y.person_id FROM (${clubHolders(clubId, "club.settings.update")}) y
+              WHERE r.kind = 'removal') h
+            WHERE r.club_id = ${clubId} AND r.id = ${requestId} AND r.closed_at IS NULL
+              AND h.person_id IS DISTINCT FROM r.asked_by_person_id`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "film.request" as const,
+              subjectType: "film_requests",
+              subjectId: requestId,
+              about: [],
+              params: {},
+              dedupeKey: `film:request:${requestId}`,
+            })),
+          );
+          return;
+        }
+        // The group begins to film: its members and the children's guardians
+        // are told, and that they may say no.
+        case "film.turned_on": {
+          const { clubId, groupId } = DOMAIN_EVENTS["film.turned_on"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string; name: string }>(sql`
+            SELECT DISTINCT gm.person_id, g.name FROM public.groups g
+            JOIN public.group_memberships gm ON gm.club_id = g.club_id AND gm.valid_to IS NULL
+              AND NOT gm.guest AND gm.group_id IN (SELECT ga.group_id FROM public.group_ancestors ga
+                WHERE ga.club_id = g.club_id AND ga.ancestor_id = g.id)
+            WHERE g.club_id = ${clubId} AND g.id = ${groupId} AND g.archived_at IS NULL`);
+          const people = await withGuardians(
+            tx,
+            rows.map((r) => r.person_id),
+            RIGHTS.messages,
+          );
+          await notify(
+            tx,
+            [...people].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "film.turned_on" as const,
+              subjectType: "my_film_objections",
+              subjectId: groupId,
+              about,
+              params: { group: rows[0]?.name ?? null },
+              dedupeKey: `film:turned_on:${event.idempotencyKey}`,
             })),
           );
           return;

@@ -164,6 +164,10 @@ jobs:
           docker compose --project-name laganda exec -T postgres psql -U postgres
           -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"
 
+      # The worker looks at films with it (P4.1; in the image it is from Debian).
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Integration tests against the services
         env:
           BILLING_ENABLED: ${{ matrix.billing }}

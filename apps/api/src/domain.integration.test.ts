@@ -561,6 +561,22 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 'main', '2030-01-01', '2030-12-31', 100, 'SEK' FROM s RETURNING id)
         INSERT INTO sponsor_instalments (club_id, agreement_id, due_on, amount_minor)
         SELECT ${a.id}, id, '2030-01-01', 100 FROM ag`);
+      // Film for the team's own learning (P4.1): settings, somebody chosen, a
+      // no, another club's answer, a film that waits and a request.
+      await tx.execute(sql`
+        WITH vs AS (INSERT INTO video_settings (club_id, learning_on) VALUES (${a.id}, true)),
+        vm AS (INSERT INTO video_makers (club_id, group_id, person_id)
+               VALUES (${a.id}, ${group.id}, ${member.id})),
+        fo AS (INSERT INTO film_objections (club_id, person_id) VALUES (${a.id}, ${member.id})),
+        x AS (SELECT id FROM activities WHERE club_id = ${a.id} LIMIT 1),
+        fa AS (INSERT INTO film_agreements (club_id, activity_id, keep_days, key_hash)
+               SELECT ${a.id}, id, 90, repeat('c', 64) FROM x),
+        f AS (INSERT INTO films (id, club_id, activity_id, content_type, size, seconds, keep_until)
+              SELECT uuidv7(), ${a.id}, id, 'video/mp4', 1, 1, '2030-01-01' FROM x RETURNING id)
+        INSERT INTO film_removal_requests (club_id, kind, film_id) SELECT ${a.id}, 'removal', id FROM f`);
+      await tx.execute(sql`
+        INSERT INTO film_clearances (club_id, film_id, person_id)
+        SELECT ${a.id}, id, ${member.id} FROM films WHERE club_id = ${a.id}`);
       // A question about personal data (P3.31).
       await tx.execute(sql`
         WITH c AS (INSERT INTO privacy_cases (club_id, kind, asker_kind, asked_by_person_id,

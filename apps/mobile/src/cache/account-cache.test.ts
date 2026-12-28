@@ -55,6 +55,6 @@ describe("account cache", () => {
     await wipeAccountCache("liam", secure);
     expect(secure.values.has("laganda.cache-key.liam")).toBe(false);
     expect(cache.getItem("queries")).toBeNull();
-    expect(mockDeleted).toEqual(["sheet-music/liam", "training-pictures/liam"]);
+    expect(mockDeleted).toEqual(["sheet-music/liam", "training-pictures/liam", "films/liam"]);
   });
 });

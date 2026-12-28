@@ -36,6 +36,21 @@ describe("scrubSpanAttributes", () => {
     });
   });
 
+  it("removes the key of another club's question about a film (P4.1)", () => {
+    const attributes: Record<string, unknown> = {
+      "url.path": "/api/v1/public/film-agreements/0123abc",
+      "http.target": "/film-answer/0123abc/send",
+      // An address to a film: what makes it work is in the query.
+      "url.full": "https://films.example/laganda-films/1/2.mp4?X-Amz-Signature=abc",
+    };
+    scrubSpanAttributes(attributes);
+    expect(attributes).toEqual({
+      "url.path": "/api/v1/public/film-agreements/[redacted]",
+      "http.target": "/film-answer/[redacted]/send",
+      "url.full": "https://films.example/laganda-films/1/2.mp4",
+    });
+  });
+
   it("removes the hash prefix of a breached-password check", () => {
     const attributes: Record<string, unknown> = {
       "url.full": "https://api.pwnedpasswords.com/range/5BAA6",

@@ -9,6 +9,7 @@ import {
   MATCH_TOOL_PERMISSIONS,
   MATCH_TOOLS,
   type MatchToolKey,
+  mayFilmIn,
   OPERATOR_PERMISSIONS,
   type OperatorPermission,
   type Permission,
@@ -24,6 +25,7 @@ import {
   definePolicy,
   type DocumentResource,
   type EventResource,
+  type FilmingResource,
   type FolderResource,
   type PersonResource,
   type Policy,
@@ -458,7 +460,7 @@ export function canManageProgramme(actor: Actor, programme: ProgrammeResource): 
  * Called up from another group (P2.10): the person sees the activity, and so
  * do their guardians who see their schedule; also after it was taken back.
  */
-export function seesCalledUp(actor: Actor, activity: ActivityResource): boolean {
+export function seesCalledUp(actor: Actor, activity: { calledUp?: readonly string[] }): boolean {
   return (activity.calledUp ?? []).some(
     (id) =>
       id === actor.personId ||
@@ -468,6 +470,36 @@ export function seesCalledUp(actor: Actor, activity: ActivityResource): boolean 
       ),
   );
 }
+
+/**
+ * Leads the team in a film's sense (P4.1): a leader of one of the activity's
+ * groups, a section's too. Not owners or club managers, nobody for a child.
+ */
+export const leadsFilming = (actor: Actor, { groups }: FilmingResource): boolean =>
+  !actor.onBehalfOf && groups.some((g) => actor.holds("group.lead", g));
+
+/** May film there, by what each group (or the club) has said. */
+export const mayFilmThere = (actor: Actor, resource: FilmingResource): boolean =>
+  !actor.onBehalfOf &&
+  resource.groups.some((g) => {
+    const own = resource.maker.find((m) => m.groupId === g.groupId);
+    return own ? mayFilmIn(own.whoMayFilm, { ...own, leads: actor.holds("group.lead", g) }) : false;
+  });
+
+/** Sees that there are films: those who took part, the leaders, and who films (their own). */
+export const canReadFilms = (actor: Actor, resource: FilmingResource): boolean =>
+  !actor.onBehalfOf &&
+  (resource.tookPart || leadsFilming(actor, resource) || mayFilmThere(actor, resource));
+
+/** A film's audience as it is now: those who took part and the leaders. */
+const inFilmAudience = (actor: Actor, resource: FilmingResource): boolean =>
+  !actor.onBehalfOf && (resource.tookPart || leadsFilming(actor, resource));
+
+/** A reported film, for those who handle safeguarding. */
+export const looksAtReportedFilm = (actor: Actor, resource: FilmingResource): boolean =>
+  !actor.onBehalfOf &&
+  resource.film?.reported === true &&
+  actor.holds("club.safeguarding.handle", resource.clubId);
 
 /** Called up from another group: the person answers, and guardians with sign_up for them. */
 function answersCalledUp(actor: Actor, activity: ActivityResource): boolean {
@@ -1966,6 +1998,59 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.background_checks.verify", resource.clubId),
   ),
+  // Film for the team's own learning (P4.1, ADR 0090). The club's switch goes
+  // with its settings; the group's is its leaders' (leading the group, not
+  // owning it). Who sees a film is worked out now: whoever leaves the group,
+  // or was not there, does not; guardians and guests never do.
+  definePolicy("club.film.configure", "club", holdsInClub("club.settings.update")),
+  definePolicy(
+    "club.film_requests.handle",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.settings.update", resource.clubId) ||
+        actor.holds("club.safeguarding.handle", resource.clubId)),
+    { mfa: true },
+  ),
+  definePolicy(
+    "group.film.configure",
+    "group",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("group.lead", resource),
+  ),
+  definePolicy("group.film.make", "filming", ({ actor, resource }) =>
+    mayFilmThere(actor, resource),
+  ),
+  definePolicy("activity.films.read", "filming", ({ actor, resource }) =>
+    canReadFilms(actor, resource),
+  ),
+  definePolicy("activity.film_agreement.ask", "filming", ({ actor, resource }) =>
+    leadsFilming(actor, resource),
+  ),
+  definePolicy(
+    "film.send",
+    "filming",
+    ({ actor, resource }) => !actor.onBehalfOf && resource.film?.mine === true,
+  ),
+  // A reported film can be opened by those who handle safeguarding, with a
+  // second factor; the service writes an audit event of it.
+  definePolicy(
+    "film.watch",
+    "filming",
+    ({ actor, resource }) =>
+      inFilmAudience(actor, resource) || looksAtReportedFilm(actor, resource),
+    { mfa: ({ actor, resource }) => !inFilmAudience(actor, resource) },
+  ),
+  definePolicy(
+    "film.take_down",
+    "filming",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (resource.film?.mine === true ||
+        leadsFilming(actor, resource) ||
+        actor.holds("club.settings.update", resource.clubId) ||
+        looksAtReportedFilm(actor, resource)),
+  ),
+  definePolicy("film.keep", "filming", ({ actor, resource }) => leadsFilming(actor, resource)),
   // The operator console (P3.26): the first page for every operator, showing
   // what their capabilities cover.
   definePolicy("ops.overview.read", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),

@@ -35,6 +35,7 @@ import { CarpoolSection } from "../../../components/carpool.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { DutyShifts } from "../../../components/duties.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { FilmsButton } from "../../../components/films-button.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { HelpButton } from "../../../components/help.tsx";
 import { MatchReportButton } from "../../../components/match-report.tsx";
@@ -318,6 +319,7 @@ function Activity({ activityId }: { activityId: string }) {
       ) : (
         plan
       )}
+      <FilmsButton activity={a} />
       <MatchReportButton activityId={activityId} />
       {rulesOf ? (
         <Button

@@ -176,3 +176,11 @@ describe("organisation numbers (P1.6b)", () => {
     expect(getCountryPack("NO").normalizeOrganizationNumber("970078852")).toBeNull();
   });
 });
+
+describe("film for the team's own learning (P4.1, ADR 0090 decision 14)", () => {
+  it.each([SE, NO])("$code: from 13, with the confederation's advice and where it is from", (p) => {
+    expect(p.film.learningAge).toBe(13);
+    for (const text of Object.values(p.film.advice)) expect(text.length).toBeGreaterThan(40);
+    expect(p.film.source.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});

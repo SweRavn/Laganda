@@ -95,6 +95,7 @@ import {
   ClubCreationRequestListSchema,
   ClubDetailSchema,
   ClubDuplicatesSchema,
+  ClubFilmSettingsSchema,
   ClubGuardiansSchema,
   ClubLookSettingsSchema,
   ClubPaymentPageSchema,
@@ -141,6 +142,11 @@ import {
   FeeRunDraftPageSchema,
   FeeSettingsSchema,
   FeeSummarySchema,
+  FilmListSchema,
+  FilmObjectionListSchema,
+  FilmOpponentListSchema,
+  FilmQuestionListSchema,
+  FilmRequestListSchema,
   FiscalYearAdoptionListSchema,
   FiscalYearListSchema,
   FolderContentSchema,
@@ -163,6 +169,7 @@ import {
   GroupDutySettingsSchema,
   GroupFeesSchema,
   GroupFilesSchema,
+  GroupFilmSettingsSchema,
   type GroupList,
   GroupListSchema,
   GroupMatchFormatsSchema,
@@ -734,6 +741,38 @@ export const getMoneyFlowPreview = (
     nullOn: [402],
   });
 };
+
+// Film for the team's own learning (P4.1). Null: off, not in the club's plan, or not for the viewer.
+const NO_FILM = { nullOn: [402, 403, 404] };
+export const getActivityFilms = cache((activityId: string) =>
+  apiGet(`/api/v1/activities/${requireId(activityId)}/films`, FilmListSchema, NO_FILM),
+);
+export const getFilmOpponents = (activityId: string, q: string) =>
+  apiGet(
+    `/api/v1/activities/${requireId(activityId)}/film-opponents?${new URLSearchParams({ q }).toString()}`,
+    FilmOpponentListSchema,
+    { nullOn: [400, 402, 403, 404, 429] },
+  );
+export const getClubFilmSettings = (clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/film-settings`, ClubFilmSettingsSchema, {
+    inLanguage: true,
+  });
+export const getGroupFilmSettings = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/film-settings`, GroupFilmSettingsSchema, {
+    ...NO_FILM,
+    inLanguage: true,
+  }),
+);
+export const getFilmQuestions = (groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/film-agreements`, FilmQuestionListSchema);
+export const getFilmRequests = (clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/film-requests${cursor && isUuid(cursor) ? `?cursor=${cursor}` : ""}`,
+    FilmRequestListSchema,
+  );
+export const getFilmObjections = cache((personId: string) =>
+  apiGet(`/api/v1/me/film-objections/${requireId(personId)}`, FilmObjectionListSchema, NO_FILM),
+);
 
 // Sponsors (P3.12).
 const sponsorQuery = (filter: Record<string, string>, cursor: string | null) =>

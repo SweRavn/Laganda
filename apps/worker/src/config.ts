@@ -32,6 +32,8 @@ export const workerConfigSchema = z
     /** Fallback polling interval; jobs are normally picked up instantly via LISTEN/NOTIFY. */
     WORKER_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(2_000),
     HISTORY_PARTITIONS_AHEAD: z.coerce.number().int().min(1).max(24).default(3),
+    /** Room for two copies of the largest film (2 GB) while one is looked at (P4.1); the system's temporary files when unset. */
+    FILM_WORK_DIR: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
     ...mailConfigShape,
     MAIL_FROM_ADDRESS: z.email().default("noreply@laganda.invalid"),
     /** Links in emails point here. */

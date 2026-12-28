@@ -407,6 +407,21 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         label: "backgroundChecks.title",
         show: ["club.background_checks.manage", "club.background_checks.verify"],
       },
+      // Film for the teams' own learning (P4.1).
+      {
+        key: "film",
+        path: "/film",
+        label: "film.club.short",
+        show: ["club.settings.update"],
+        feature: "streaming",
+      },
+      {
+        key: "film-requests",
+        path: "/film/requests",
+        label: "film.requests.title",
+        show: ["club.settings.update", "club.safeguarding.handle"],
+        feature: "streaming",
+      },
     ],
   },
 ];

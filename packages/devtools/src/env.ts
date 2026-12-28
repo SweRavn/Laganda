@@ -46,6 +46,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "The clubs' public pages; off unless set (docs/dpia-public-pages.md)",
       },
       {
+        key: "FEATURE_FILM",
+        value: "true",
+        comment: "Film for the teams' own learning; off unless set (docs/dpia-video.md)",
+      },
+      {
         key: "INVITATION_TOKEN_KEY",
         value: () => hex(32),
         comment: "Derives the tokens of email invitations (API and worker, ADR 0032)",
@@ -206,6 +211,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "S3_REGION", value: "garage" },
       { key: "S3_BUCKET_FILES", value: "laganda-files" },
       { key: "S3_BUCKET_MAPS", value: "laganda-maps" },
+      { key: "S3_BUCKET_FILMS", value: "laganda-films" },
       { key: "S3_BUCKET_BACKUPS", value: "laganda-backups" },
       { key: "S3_ACCESS_KEY_ID", value: () => `GK${hex(12)}` },
       { key: "S3_SECRET_ACCESS_KEY", value: () => hex(32) },

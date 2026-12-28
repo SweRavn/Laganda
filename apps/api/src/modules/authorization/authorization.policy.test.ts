@@ -21,7 +21,7 @@ import {
   relationships,
 } from "../../testing/authorization.ts";
 import { policyFor, policyGaps, profileAccess, registerAccess } from "./authorization.policy.ts";
-import type { PublicPostResource, Resource } from "./policy.ts";
+import type { FilmingResource, PublicPostResource, Resource } from "./policy.ts";
 import { Actor } from "./relationship-set.ts";
 
 const club = uuidv7();
@@ -436,6 +436,30 @@ const TRAINING_LIBRARY_USERS: Case[] = [
   { name: "registrar", actor: registrar, resource: clubR, allowed: false },
   { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
 ];
+
+// Film for the team's own learning (P4.1): a training of the team.
+const filmingR = (overrides: Partial<FilmingResource> = {}): FilmingResource => ({
+  kind: "filming",
+  clubId: club,
+  activityId: uuidv7(),
+  groups: [{ clubId: club, groupId: team, ancestorIds: [section] }],
+  calledUp: [],
+  // The policies read none of the activity's facts.
+  facts: {} as FilmingResource["facts"],
+  standing: {} as FilmingResource["standing"],
+  learningAge: 13,
+  tookPart: false,
+  maker: [{ groupId: team, whoMayFilm: "leaders", chosen: false, adult: true, member: true }],
+  film: null,
+  ...overrides,
+});
+const makersR = (whoMayFilm: "chosen" | "adults" | "everyone", me: object = {}) =>
+  filmingR({
+    maker: [{ groupId: team, whoMayFilm, chosen: false, adult: false, member: true, ...me }],
+  });
+const filmR = (mine: boolean, overrides: Partial<FilmingResource> = {}) =>
+  filmingR({ film: { id: uuidv7(), mine, reported: false }, ...overrides });
+const reportedFilmR = filmingR({ film: { id: uuidv7(), mine: false, reported: true } });
 
 const CASES: Record<Permission, Case[]> = {
   "club.read": [
@@ -2986,6 +3010,158 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     { name: "player, the club's", actor: teammate, resource: clubTemplateR, allowed: false },
+  ],
+  // Film for the team's own learning (P4.1).
+  "club.film.configure": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.film_requests.handle": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "safeguarding officer", actor: safeguardingOfficer, resource: clubR, allowed: true },
+    { name: "coach", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "group.film.configure": [
+    { name: "coach", actor: coach, resource: teamR, allowed: true },
+    {
+      name: "leader of its section",
+      actor: sectionLeader,
+      resource: teamInSectionR,
+      allowed: true,
+    },
+    { name: "owner of its section", actor: sectionOwner, resource: teamR, allowed: false },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "leader of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+    { name: "player", actor: teammate, resource: teamR, allowed: false },
+    { name: "parent on behalf of a child", actor: onBehalf, resource: teamR, allowed: false },
+  ],
+  "group.film.make": [
+    { name: "coach", actor: coach, resource: filmingR(), allowed: true },
+    {
+      name: "player where the leaders film",
+      actor: teammate,
+      resource: filmingR(),
+      allowed: false,
+    },
+    {
+      name: "player the leaders chose",
+      actor: teammate,
+      resource: makersR("chosen", { chosen: true }),
+      allowed: true,
+    },
+    {
+      name: "player whom nobody chose",
+      actor: teammate,
+      resource: makersR("chosen"),
+      allowed: false,
+    },
+    {
+      name: "adult player where adults may",
+      actor: teammate,
+      resource: makersR("adults", { adult: true }),
+      allowed: true,
+    },
+    {
+      name: "child where only adults may",
+      actor: teammate,
+      resource: makersR("adults"),
+      allowed: false,
+    },
+    { name: "child where all may", actor: teammate, resource: makersR("everyone"), allowed: true },
+    {
+      name: "no member where all may",
+      actor: plainMember,
+      resource: makersR("everyone", { member: false }),
+      allowed: false,
+    },
+    { name: "club manager", actor: manager, resource: filmingR({ maker: [] }), allowed: false },
+    { name: "parent on behalf", actor: onBehalf, resource: makersR("everyone"), allowed: false },
+  ],
+  "activity.films.read": [
+    {
+      name: "who took part",
+      actor: teammate,
+      resource: filmingR({ tookPart: true }),
+      allowed: true,
+    },
+    { name: "coach", actor: coach, resource: filmingR(), allowed: true },
+    { name: "member who may film", actor: teammate, resource: makersR("everyone"), allowed: true },
+    { name: "member who was not there", actor: teammate, resource: filmingR(), allowed: false },
+    { name: "guardian", actor: parent, resource: filmingR(), allowed: false },
+    { name: "club manager", actor: manager, resource: filmingR(), allowed: false },
+    {
+      name: "parent on behalf of one who took part",
+      actor: onBehalf,
+      resource: filmingR({ tookPart: true }),
+      allowed: false,
+    },
+  ],
+  "activity.film_agreement.ask": [
+    { name: "coach", actor: coach, resource: filmingR(), allowed: true },
+    { name: "player", actor: teammate, resource: filmingR({ tookPart: true }), allowed: false },
+    { name: "club manager", actor: manager, resource: filmingR(), allowed: false },
+  ],
+  "film.send": [
+    { name: "who made it", actor: teammate, resource: filmR(true), allowed: true },
+    { name: "coach, another's film", actor: coach, resource: filmR(false), allowed: false },
+  ],
+  "film.watch": [
+    {
+      name: "who took part",
+      actor: teammate,
+      resource: filmR(false, { tookPart: true }),
+      allowed: true,
+    },
+    { name: "coach", actor: coach, resource: filmR(false), allowed: true },
+    {
+      name: "safeguarding officer, a reported film",
+      actor: safeguardingOfficer,
+      resource: reportedFilmR,
+      allowed: true,
+    },
+    {
+      name: "safeguarding officer, another film",
+      actor: safeguardingOfficer,
+      resource: filmR(false),
+      allowed: false,
+    },
+    { name: "club manager", actor: manager, resource: reportedFilmR, allowed: false },
+    { name: "guardian", actor: parent, resource: filmR(false), allowed: false },
+    { name: "member who was not there", actor: teammate, resource: filmR(false), allowed: false },
+    { name: "who made it, not there", actor: teammate, resource: filmR(true), allowed: false },
+    { name: "another team's coach", actor: otherTeamCoach, resource: filmR(false), allowed: false },
+    {
+      name: "parent on behalf of one who took part",
+      actor: onBehalf,
+      resource: filmR(false, { tookPart: true }),
+      allowed: false,
+    },
+  ],
+  "film.take_down": [
+    { name: "who made it", actor: teammate, resource: filmR(true), allowed: true },
+    { name: "coach", actor: coach, resource: filmR(false), allowed: true },
+    { name: "club manager", actor: manager, resource: filmR(false), allowed: true },
+    {
+      name: "safeguarding officer, a reported film",
+      actor: safeguardingOfficer,
+      resource: reportedFilmR,
+      allowed: true,
+    },
+    {
+      name: "who took part, another's film",
+      actor: teammate,
+      resource: filmR(false, { tookPart: true }),
+      allowed: false,
+    },
+    { name: "guardian", actor: parent, resource: filmR(false), allowed: false },
+  ],
+  "film.keep": [
+    { name: "coach", actor: coach, resource: filmR(false), allowed: true },
+    { name: "who made it", actor: teammate, resource: filmR(true), allowed: false },
+    { name: "club manager", actor: manager, resource: filmR(false), allowed: false },
   ],
   // The operator console (P3.26): the first page for every operator; the rest by capability.
   "ops.overview.read": [

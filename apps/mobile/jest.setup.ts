@@ -76,6 +76,12 @@ jest.mock("expo-audio", () => {
   };
 });
 
+// The player of films (P4.1).
+jest.mock("expo-video", () => ({
+  useVideoPlayer: () => ({ play: jest.fn(), addListener: () => ({ remove: jest.fn() }) }),
+  VideoView: () => null,
+}));
+
 // The swipeable row (P3.1): its actions are tested through the row's
 // accessibility actions and long-press menu, which run the same handlers.
 jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {

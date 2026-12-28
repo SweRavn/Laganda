@@ -28,5 +28,13 @@
   "timeZones",
   "facilities.setup",
   "aboutPage",
-  "hostingOrganization"
+  "hostingOrganization",
+  "film.who",
+  "film.club",
+  "film.group",
+  "film.sign",
+  "film.requests",
+  "film.info",
+  "film.answer",
+  "film.longer"
 ]

@@ -170,6 +170,17 @@ export const FILE_EXPIRY_RULES = [
   { id: "public-uploads", prefix: "public-uploads/", days: 2 },
 ] as const;
 
+/**
+ * Lifecycle rules of the films' bucket (P4.1): the net under films:daily. An
+ * upload nobody finished goes after the phone has given up (7 days); nothing
+ * is kept longer than a film may be (a year, when the leaders say so).
+ */
+export const FILM_EXPIRY_RULES = [
+  { id: "film-uploads", prefix: "uploads/", days: 8, abortDays: 8 },
+  { id: "films", prefix: "films/", days: 380 },
+  { id: "film-stills", prefix: "stills/", days: 380 },
+] as const;
+
 /** S3_* settings (api and worker); without S3_ENDPOINT there is no object storage. */
 export const objectStorageConfigShape = {
   S3_ENDPOINT: z.url().optional(),
@@ -184,6 +195,11 @@ export const objectStorageConfigShape = {
   S3_BUCKET_FILES: z.string().default("laganda-files"),
   /** The map file (P3.30): a bucket of its own, whose files anyone may read through the proxy. */
   S3_BUCKET_MAPS: z.string().default("laganda-maps"),
+  /**
+   * Films for the teams' own learning (P4.1): a private bucket of its own,
+   * never copied to the backups (they copy S3_BUCKET_FILES).
+   */
+  S3_BUCKET_FILMS: z.string().default("laganda-films"),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
 } as const;
@@ -348,6 +364,48 @@ export class ObjectStorage {
     return etag;
   }
 
+  /**
+   * A link that receives one part on the public endpoint (P4.1: the phone
+   * sends a film in parts), of exactly `size` bytes.
+   */
+  presignPart(
+    key: string,
+    options: { uploadId: string; partNumber: number; size: number; expiresSeconds: number },
+  ): string {
+    return presignGetUrl({
+      url: this.objectUrl(key, this.config.publicEndpoint),
+      region: this.config.region,
+      accessKeyId: this.config.accessKeyId,
+      secretAccessKey: this.config.secretAccessKey,
+      expiresSeconds: options.expiresSeconds,
+      method: "PUT",
+      headers: { "content-length": String(options.size) },
+      query: { partNumber: String(options.partNumber), uploadId: options.uploadId },
+    });
+  }
+
+  /** The parts the storage has received, or null: there is no such upload (any more). */
+  async listParts(
+    key: string,
+    uploadId: string,
+  ): Promise<{ partNumber: number; etag: string; size: number }[] | null> {
+    const url = this.objectUrl(key);
+    url.searchParams.set("uploadId", uploadId);
+    let text: string;
+    try {
+      text = await (await this.send("list parts", "GET", url)).text();
+    } catch (error) {
+      if (error instanceof ObjectStorageError && error.status === 404) return null;
+      throw error;
+    }
+    return [...text.matchAll(/<Part>([\s\S]*?)<\/Part>/g)].flatMap(([, part]) => {
+      const number = Number(tag(part!, "PartNumber"));
+      const etag = tag(part!, "ETag");
+      const size = Number(tag(part!, "Size"));
+      return number > 0 && etag ? [{ partNumber: number, etag: unescapeXml(etag), size }] : [];
+    });
+  }
+
   async completeMultipartUpload(
     key: string,
     uploadId: string,
@@ -372,8 +430,13 @@ export class ObjectStorage {
   async abortMultipartUpload(key: string, uploadId: string): Promise<void> {
     const url = this.objectUrl(key);
     url.searchParams.set("uploadId", uploadId);
-    const response = await this.send("abort multipart upload", "DELETE", url);
-    await response.body?.cancel();
+    try {
+      const response = await this.send("abort multipart upload", "DELETE", url);
+      await response.body?.cancel();
+    } catch (error) {
+      // Already aborted or completed: there is nothing left to abort.
+      if (!(error instanceof ObjectStorageError && error.status === 404)) throw error;
+    }
   }
 
   /**
@@ -474,7 +537,7 @@ export class ObjectStorage {
    * its own rules besides these IDs.
    */
   async ensureExpiryRules(
-    rules: readonly { id: string; prefix: string; days: number }[],
+    rules: readonly { id: string; prefix: string; days: number; abortDays?: number }[],
   ): Promise<"present" | "added" | "conflict"> {
     const url = new URL(this.config.endpoint);
     url.pathname = `${url.pathname.replace(/\/$/, "")}/${this.config.bucket}`;
@@ -495,7 +558,7 @@ export class ObjectStorage {
           (rule) =>
             `<Rule><ID>${rule.id}</ID><Status>Enabled</Status>` +
             `<Filter><Prefix>${rule.prefix}</Prefix></Filter><Expiration><Days>${rule.days}</Days></Expiration>` +
-            `<AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload>` +
+            `<AbortIncompleteMultipartUpload><DaysAfterInitiation>${rule.abortDays ?? 1}</DaysAfterInitiation></AbortIncompleteMultipartUpload>` +
             `</Rule>`,
         )
         .join("")}</LifecycleConfiguration>`,
@@ -536,7 +599,10 @@ export class ObjectStorage {
    * on the public endpoint. Signed at `signedAt`: links signed at the same
    * moment are the same string, so a client may cache them.
    */
-  presignView(key: string, options: { expiresSeconds: number; signedAt: Date }): string {
+  presignView(
+    key: string,
+    options: { expiresSeconds: number; signedAt: Date; query?: Record<string, string> },
+  ): string {
     return presignGetUrl({
       url: this.objectUrl(key, this.config.publicEndpoint),
       region: this.config.region,
@@ -544,6 +610,7 @@ export class ObjectStorage {
       secretAccessKey: this.config.secretAccessKey,
       expiresSeconds: options.expiresSeconds,
       now: options.signedAt,
+      ...(options.query ? { query: options.query } : {}),
     });
   }
 

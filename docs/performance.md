@@ -251,6 +251,14 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   statement), and "Närvaro" reads a group's sessions with `limit=1` on the
   member statistics.
 
+- Film for the team's own learning (P4.1): film never passes through the API or
+  the web server, and is never re-encoded: the worker copies the streams, one
+  film at a time, for a few seconds of processor time. The check of who may be
+  filmed (`app.film_facts`) starts from the activity's own rows and reads each
+  of those who take part by index: 4 statements and 253 → 381 pages for the list
+  of an activity with 20 people, 3 and 199 → 345 for an address to watch by.
+  It grows with the team, not with the club. The player is the browser's own.
+
 ### Web
 - React Server Components and streaming for first load; client components only
   where interactive.

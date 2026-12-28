@@ -1643,3 +1643,148 @@ describe("announcements (P2.3)", () => {
     expect(events.map((e) => e.type)).toEqual(["announcement.sent"]);
   });
 });
+
+describe("film for the team's own learning (P4.1)", () => {
+  /** F2016 films with a reason why; Liv plays there too and has an account; a training that was. */
+  async function filmed() {
+    const x = await team();
+    const [liv, film] = [uuidv7(), uuidv7()];
+    await t.query(
+      "admin",
+      "INSERT INTO people (id, given_name, family_name) VALUES ($1, 'Liv', 'Lund')",
+      [liv],
+    );
+    await t.query(
+      "admin",
+      "INSERT INTO accounts (person_id, email, email_verified_at) VALUES ($1, $2, now())",
+      [liv, `p-${liv.slice(-12)}@example.test`],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO group_memberships (club_id, group_id, person_id, function, valid_from)
+       VALUES ($1, $2, $3, 'member', now() - interval '1 year')`,
+      [x.club, x.group, liv],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO video_settings (club_id, group_id, learning_on, under_age_reason)
+       VALUES ($1, NULL, true, NULL), ($1, $2, true, 'Vi har pratat om det')`,
+      [x.club, x.group],
+    );
+    const training = await activity(x, -2 * HOUR);
+    await t.query(
+      "admin",
+      `INSERT INTO films (id, club_id, activity_id, made_by_person_id, content_type, size, seconds,
+         state, codec, keep_until)
+       VALUES ($1, $2, $3, $4, 'video/mp4', 100, 5, 'ready', 'h264', current_date + 90)`,
+      [film, x.club, training, x.nils],
+    );
+    return { ...x, liv, film, training };
+  }
+  const typesOf = async (person: string) => (await noticesOf(person)).map((n) => n.type);
+  async function send(type: Parameters<typeof publish>[1], payload: { clubId: string }) {
+    await outbox.dispatch(t.db, await publish(payload.clubId, type, payload), [handler()]);
+  }
+
+  it("tells the team of a new film, and of one that waits only the leaders", async () => {
+    const x = await filmed();
+    await send("film.ready", { clubId: x.club, filmId: x.film } as never);
+    expect(await typesOf(x.coach)).toEqual(["film.new"]);
+    expect(await typesOf(x.liv)).toEqual(["film.new"]);
+    // Not whoever made it, nor the children's guardians: they do not see it.
+    for (const p of [x.nils, x.anna, x.mikael, x.gunilla]) expect(await typesOf(p)).toEqual([]);
+    expect((await noticesOf(x.liv))[0]).toMatchObject({
+      about_person_ids: [],
+      subject_id: x.training,
+    });
+
+    // A no and a protected identity: the same notices, about nobody.
+    for (const refuse of [
+      "INSERT INTO film_objections (club_id, person_id) SELECT club_id, person_id FROM group_memberships WHERE person_id = $1",
+      "UPDATE people SET protected_identity = true WHERE id = $1",
+    ]) {
+      const y = await filmed();
+      await t.query("admin", refuse, [y.elsa]);
+      await send("film.ready", { clubId: y.club, filmId: y.film } as never);
+      expect((await noticesOf(y.coach)).map((n) => [n.type, n.about_person_ids])).toEqual([
+        ["film.new", []],
+      ]);
+      expect(await typesOf(y.liv)).toEqual([]);
+    }
+  });
+
+  it("tells nobody of a yes that does not hold: the page says that no yes has come", async () => {
+    const [x, y] = [await filmed(), await filmed()];
+    const agreement = uuidv7();
+    await t.query(
+      "admin",
+      `INSERT INTO film_agreements (id, club_id, activity_id, other_club_id, other_group_id,
+         keep_days, answer, answered_at)
+       VALUES ($1, $2, $3, $4, $5, 90, 'yes', now())`,
+      [agreement, x.club, x.training, y.club, y.group],
+    );
+    const answered = () =>
+      send("film.agreement.answered", { clubId: x.club, agreementId: agreement } as never);
+    await t.query("admin", "UPDATE people SET protected_identity = true WHERE id = $1", [y.liv]);
+    await answered();
+    expect(await typesOf(x.coach)).toEqual([]);
+    // A no is said, whoever refuses; so is a yes that holds.
+    await t.query("admin", "UPDATE film_agreements SET answer = 'no' WHERE id = $1", [agreement]);
+    await answered();
+    expect(await typesOf(x.coach)).toEqual(["film.answered"]);
+    await t.query("admin", "UPDATE film_agreements SET answer = 'yes' WHERE id = $1", [agreement]);
+    await t.query("admin", "UPDATE people SET protected_identity = false WHERE id = $1", [y.liv]);
+    await answered();
+    expect(await typesOf(x.coach)).toEqual(["film.answered", "film.answered"]);
+  });
+
+  it("keeps a film from those who took part while a request to take it away waits", async () => {
+    const x = await filmed();
+    await t.query(
+      "admin",
+      "INSERT INTO film_removal_requests (club_id, kind, activity_id) VALUES ($1, 'removal', $2)",
+      [x.club, x.training],
+    );
+    await send("film.ready", { clubId: x.club, filmId: x.film } as never);
+    expect(await typesOf(x.coach)).toEqual(["film.new"]);
+    expect(await typesOf(x.liv)).toEqual([]);
+  });
+
+  it("tells members and the children's guardians when a group begins to film", async () => {
+    const x = await filmed();
+    await send("film.turned_on", { clubId: x.club, groupId: x.group } as never);
+    expect(await typesOf(x.liv)).toEqual(["film.turned_on"]);
+    expect((await noticesOf(x.anna)).map((n) => [n.type, n.about_person_ids])).toEqual([
+      ["film.turned_on", [x.elsa]],
+    ]);
+    expect(await typesOf(x.gunilla)).toEqual([]);
+  });
+
+  it("brings questions and answers to the leaders, and requests to those who handle them", async () => {
+    const [x, y] = [await filmed(), await filmed()];
+    const [agreement, request] = [uuidv7(), uuidv7()];
+    await t.query(
+      "admin",
+      `INSERT INTO film_agreements (id, club_id, activity_id, other_club_id, other_group_id, keep_days)
+       VALUES ($1, $2, $3, $4, $5, 90)`,
+      [agreement, x.club, x.training, y.club, y.group],
+    );
+    const asked = { clubId: y.club, groupId: y.group, agreementId: agreement };
+    await send("film.agreement.asked", asked);
+    await t.query(
+      "admin",
+      "UPDATE film_agreements SET answer = 'yes', answered_at = now() WHERE id = $1",
+      [agreement],
+    );
+    await send("film.agreement.answered", { clubId: x.club, agreementId: agreement } as never);
+    await t.query(
+      "admin",
+      "INSERT INTO film_removal_requests (id, club_id, kind, about_sealed) VALUES ($1, $2, 'removal', 'x')",
+      [request, x.club],
+    );
+    await send("film.requested", { clubId: x.club, requestId: request } as never);
+    expect(await typesOf(y.coach)).toEqual(["film.question"]);
+    expect(await typesOf(x.coach)).toEqual(["film.answered", "film.request"]);
+    for (const p of [x.liv, x.anna, y.liv]) expect(await typesOf(p)).toEqual([]);
+  });
+});

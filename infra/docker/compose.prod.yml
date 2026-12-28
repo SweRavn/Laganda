@@ -273,6 +273,11 @@ services:
     image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-worker:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
+      FILM_WORK_DIR: /var/lib/laganda/films
+    volumes:
+      - ${LAGANDA_CA_FILE:-/dev/null}:/etc/laganda/ca.crt:ro
+      # One film at a time, twice (at most 2 GB): too much for /tmp's memory.
+      - film-work:/var/lib/laganda/films
     depends_on:
       postgres:
         condition: service_healthy
@@ -489,6 +494,7 @@ networks:
   scan:
 
 volumes:
+  film-work:
   log-shipper-data:
   prometheus-data:
   alertmanager-data:

@@ -17,6 +17,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
 import { Appearances } from "../../../../components/appearances.tsx";
 import { DownloadNow } from "../../../../components/download-now.tsx";
+import { FilmOwnLink } from "../../../../components/film-own-link.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HelpButton } from "../../../../components/help-button.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -236,6 +237,8 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
         cursor={typeof query.appearances === "string" ? query.appearances : null}
         removed={query.appearance === "removed"}
       />
+
+      <FilmOwnLink personIds={[me.personId, ...children.map((w) => w.person.id)]} />
 
       <section
         className="space-y-2"

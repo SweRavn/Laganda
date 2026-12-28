@@ -1,7 +1,7 @@
 # 0090 — Live video and recordings
 
 **Status:** Accepted (the maintainer's decisions of 2026-12-26, changed by
-those of 2026-12-28 below; P4.1, not built). Builds on ADR 0072 (match documentation, decision 9), 0022 (protected
+those of 2026-12-28 below; P4.1 part A, film for learning, built; live and recordings not). Builds on ADR 0072 (match documentation, decision 9), 0022 (protected
 identity), 0025 (authorization), 0047 (chat and children) and 0061 (pictures).
 
 **Context.** A grandparent wants to see the match, and a coach wants to look at
@@ -101,6 +101,43 @@ two differ, these apply instead of decisions 2, 6, 7, 8 and 9:
 
 **Still open:** a lawyer reads the DPIA before the first real club films; the
 federations and young people themselves are asked (the DPIA's section 9).
+
+**As built (part A).** What was settled while building it:
+- **Nothing about hiding is stored.** Whether a film waits is worked out at each
+  request from who took part, who says no now, and whether a request from the
+  other club, made with its link's key, still waits: also for films that were
+  being made ready, or are sent, after it. Nobody gets a notice when a no hides
+  a film: the notice would say that somebody has just said no.
+- **A leader who has looked** clears exactly the people the page showed: the page
+  sends back a keyed mark of them, and is refused when somebody has been added.
+  Those hidden for their age are shown as a number.
+- **A no that is deleted** with a person's data, or a protected identity that no
+  longer can be told, would show the films they are in again. Those films, also
+  the ones other clubs made of matches against their team, are deleted first
+  unless a leader has said that they are not in them.
+- **One or two in the picture** (decision 13) cannot be filmed at all yet: each of
+  them would have to consent, and that is built with part C. Counted among those
+  who play, since the leader is who films. It is asked when a film is sent; a
+  film of three is not hidden because attendance later says two.
+- **Who counts.** Once attendance is taken: those marked present. Until then
+  the check of who may be filmed counts everybody in the squad who has not
+  declined, while only those who said yes may watch (the squad, if nobody has
+  answered). Leaders count unless they declined. Somebody without a birth date counts as young.
+- **The other club** learns no reason when its yes does not count because a player
+  there says no: the asking club still reads "asked", and its leaders get no
+  notice that somebody has answered, neither then nor when the yes begins to
+  count. Only when a yes counts does that club also say whether somebody there is
+  under the age, yes or no; the asking group then needs the same written reason
+  as for its own. A team that answers by a link has no ages to ask for.
+- **A yes is for that match**: another opponent deletes the question and its link;
+  another day clears the answer, and the same question can be answered again.
+- **A birth date that is missing:** the person and their guardians may both say
+  no, and the guardian takes it back; without a guardian, the person.
+- **Answering** is `PUT /groups/:groupId/film-agreements/:agreementId`, since the
+  other club's leaders cannot reach the match itself.
+- **The objection** is not in any history view, and its audit event names no club.
+- **The first step of the settings** is `FEATURE_FILM`: without it the entitlement
+  `streaming` is off for every club, so nothing else needs to ask.
 
 **Consequences.** One more server to run, watch and update. The app gets native
 libraries, which need a new build in the stores. Someone can always film the

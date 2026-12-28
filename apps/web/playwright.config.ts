@@ -277,6 +277,8 @@ const PROJECTS: Suite[] = [
   { name: "money-flow", testMatch: /money-flow\.spec\.ts/, dependencies: ["sponsors"] },
   // The map at a place (P3.30): the place Anna adds is deleted again.
   { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["money-flow"] },
+  // Film for the team's own learning (P4.1): Sara's no is taken back; the other club has answered.
+  { name: "films", testMatch: /films\.spec\.ts/, dependencies: ["maps"] },
 ];
 
 /**

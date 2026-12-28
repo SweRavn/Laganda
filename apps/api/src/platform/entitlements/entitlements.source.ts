@@ -29,12 +29,21 @@ export interface EntitlementSource {
 
 export const ENTITLEMENT_SOURCE = Symbol("ENTITLEMENT_SOURCE");
 
-/** The FEATURE_* flags of the configuration: false turns a feature off everywhere. */
+/**
+ * The FEATURE_* flags of the configuration: false turns a feature off
+ * everywhere. Film for the team's own learning is all of `streaming` there is
+ * so far (P4.1 part A), so without FEATURE_FILM no club has the feature: its
+ * routes answer 404 and the clients, which read the entitlements, show nothing.
+ */
 export function enabledFeatures(
   config: Readonly<Record<string, unknown>>,
 ): Record<EntitlementFeature, boolean> {
   return Object.fromEntries(
-    ENTITLEMENT_FEATURES.map((feature) => [feature, config[featureFlagName(feature)] !== false]),
+    ENTITLEMENT_FEATURES.map((feature) => [
+      feature,
+      config[featureFlagName(feature)] !== false &&
+        (feature !== "streaming" || config.FEATURE_FILM !== false),
+    ]),
   ) as Record<EntitlementFeature, boolean>;
 }
 

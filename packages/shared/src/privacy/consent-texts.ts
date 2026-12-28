@@ -40,7 +40,8 @@ export function parseTextVersion(
 /** v2 (P2.1 part C) adds the chat section (child safety, reports, what is kept). */
 /** v3 (P3.11) adds the club's public page. */
 /** v4 (P3.11 parts B and C) says what the page does with posts, pictures and copies. */
-export const PRIVACY_POLICY_TEMPLATE_VERSION = 4;
+/** v5 (P4.1 part A) adds film for the teams' own learning. */
+export const PRIVACY_POLICY_TEMPLATE_VERSION = 5;
 
 /** The sections of a policy template, in order (messages `privacyPolicy.v<n>.<section>.title|body`). */
 export const PRIVACY_POLICY_SECTIONS = [
@@ -56,11 +57,16 @@ export const PRIVACY_POLICY_SECTIONS = [
   "chat",
   // From template version 3 (P3.11).
   "public_page",
+  // From template version 5 (P4.1).
+  "film",
 ] as const;
 export type PrivacyPolicySection = (typeof PRIVACY_POLICY_SECTIONS)[number];
 
 /** The sections a template version has (earlier versions keep theirs). */
 export const privacyPolicySections = (templateVersion: number): readonly PrivacyPolicySection[] =>
   PRIVACY_POLICY_SECTIONS.filter(
-    (s) => !(s === "chat" && templateVersion < 2) && !(s === "public_page" && templateVersion < 3),
+    (s) =>
+      !(s === "chat" && templateVersion < 2) &&
+      !(s === "public_page" && templateVersion < 3) &&
+      !(s === "film" && templateVersion < 5),
   );

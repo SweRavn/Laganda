@@ -8,6 +8,7 @@ import {
   type ActivityDetail,
   type EventDetail,
   type GroupDetail,
+  isFilmedKind,
   MATCH_TOOL_PERMISSIONS,
   MATCH_TOOLS,
 } from "@laganda/shared";
@@ -18,8 +19,10 @@ import type { ReactNode } from "react";
 import {
   currentPath,
   getActivity,
+  getActivityFilms,
   getActivityTrainingPlans,
   getAgenda,
+  getEntitlements,
   getEvent,
   getMyClubs,
   getMyPermissions,
@@ -146,14 +149,22 @@ async function documentsMatches(activity: ActivityDetail): Promise<boolean> {
   );
 }
 
+/** Whether the viewer sees the films of a training or a match (P4.1); off, they are never asked for. */
+async function hasFilms(activity: ActivityDetail): Promise<boolean> {
+  if (!isFilmedKind(activity.kind)) return false;
+  if ((await getEntitlements(activity.clubId))?.features.streaming !== true) return false;
+  return (await getActivityFilms(activity.id))?.on === true;
+}
+
 export async function activityParts(activity: ActivityDetail): Promise<Parts> {
   const base = `/activities/${activity.id}`;
-  const [t, below, list, plans, matches, history] = await Promise.all([
+  const [t, below, list, plans, matches, films, history] = await Promise.all([
     getTranslations(),
     pathBelow(base),
     getResponseList(activity.id),
     activity.canPlan ? getActivityTrainingPlans(activity.id) : null,
     documentsMatches(activity),
+    hasFilms(activity),
     historyItem(activity.clubId, base),
   ]);
   const planned =
@@ -170,6 +181,7 @@ export async function activityParts(activity: ActivityDetail): Promise<Parts> {
       Boolean(list) && ["invitees", t("invitees.title"), "invitees-link"],
       Boolean(planned) && ["training-plan", t("training.plan.title"), "activity-plan-tab"],
       matches && ["match", t("matches.title"), "activity-match-link"],
+      films && ["films", t("film.title"), "activity-films-tab"],
       activity.kind === "meeting" && ["agenda", t("meetings.agenda"), "agenda-link"],
     ]),
     more: [

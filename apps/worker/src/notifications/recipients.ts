@@ -4,8 +4,15 @@
 // One statement per question, never one per person (no N+1). Reads in the
 // worker's system context; club-owned rows after setting the club.
 
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import { sql, type Tx } from "@laganda/db";
-import type { GuardianshipRight } from "@laganda/shared";
+import {
+  FILM_LEARNING_AGE,
+  type FilmFactsRow,
+  filmStanding,
+  type GuardianshipRight,
+  isFilmHidden,
+} from "@laganda/shared";
 
 import { activityGroupHolders, clubHolders } from "../holders.ts";
 import { uuidArray } from "./fanout.ts";
@@ -609,4 +616,66 @@ export async function breachPeople(
   if (!row) return [];
   const people = [...new Set(row.people.length > 0 ? row.people : row.chairs)];
   return reminder ? people : people.filter((id) => id !== row.recorder);
+}
+
+/** Those who lead one of the groups (`group.lead` there or in the section above), as of now. */
+export async function groupLeaders(
+  tx: Tx,
+  clubId: string,
+  groupIds: readonly string[],
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    SELECT DISTINCT gm.person_id FROM public.group_ancestors ga
+    JOIN public.groups g ON g.club_id = ga.club_id AND g.id = ga.ancestor_id
+      AND (ga.depth = 0 OR g.kind = 'section')
+    JOIN public.group_memberships gm ON gm.club_id = ga.club_id AND gm.group_id = ga.ancestor_id
+      AND gm.valid_to IS NULL
+    JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
+      AND rp.permission = 'group.lead'
+    WHERE ga.club_id = ${clubId} AND ga.group_id = ANY (${uuidArray(groupIds)}::uuid[])`);
+  return rows.map((r) => r.person_id);
+}
+
+/**
+ * Who is told of a new film (P4.1): the leaders, and those who took part and
+ * are in the group now, once the film is shown to them. By the same rules as
+ * the API (packages/shared, film.ts). Null: there is nothing to tell.
+ */
+export async function filmAudience(
+  tx: Tx,
+  clubId: string,
+  filmId: string,
+): Promise<{ activityId: string; kind: string; people: string[] } | null> {
+  const { rows } = await tx.execute<{
+    activity_id: string;
+    made_by: string | null;
+    cleared: string[];
+    facts: FilmFactsRow | null;
+  }>(sql`
+    SELECT f.activity_id, f.made_by_person_id AS made_by,
+      ARRAY(SELECT c.person_id FROM public.film_clearances c WHERE c.film_id = f.id) AS cleared,
+      app.film_facts(f.club_id, f.activity_id) AS facts
+    FROM public.films f WHERE f.club_id = ${clubId} AND f.id = ${filmId} AND f.state = 'ready'`);
+  const film = rows[0];
+  if (!film?.facts) return null;
+  const { facts } = film;
+  const standing = filmStanding(
+    facts,
+    isSupportedCountry(facts.country)
+      ? getCountryPack(facts.country).film.learningAge
+      : FILM_LEARNING_AGE,
+  );
+  if (!standing.on) return null;
+  const people = new Set(
+    await groupLeaders(
+      tx,
+      clubId,
+      standing.groups.map((g) => g.id),
+    ),
+  );
+  if (!isFilmHidden(standing, new Set(film.cleared))) {
+    for (const p of facts.people) if (p.tookPart && p.member && !p.guest) people.add(p.personId);
+  }
+  if (film.made_by) people.delete(film.made_by);
+  return { activityId: film.activity_id, kind: facts.kind, people: [...people] };
 }

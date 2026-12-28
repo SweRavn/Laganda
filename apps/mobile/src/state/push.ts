@@ -33,6 +33,10 @@ export function appRoute(link: string): string {
   const path = link.split("?")[0] ?? "";
   if (/^\/activities\/[0-9a-f-]{36}$/.test(path)) return path;
   if (/^\/events\/[0-9a-f-]{36}$/.test(path)) return path;
+  // Film (P4.1): an activity's films, another team's question, and saying no.
+  const film = /^\/(activities|groups)\/([0-9a-f-]{36})\/films?$/.exec(path);
+  if (film) return `/${film[1] === "groups" ? "film-questions" : "films"}/${film[2]}`;
+  if (path === "/me/film") return "/settings/film";
   // A request for a place of the club (P3.15).
   if (/^\/booking-requests\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/family") return "/settings/family";

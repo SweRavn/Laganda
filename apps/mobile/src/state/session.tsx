@@ -27,6 +27,7 @@ import { Platform } from "react-native";
 
 import { startAttendance } from "../api/attendance-outbox.ts";
 import { createAppApiClient } from "../api/client.ts";
+import { registerFilms, restoreFilms, watchFilmNetwork } from "../api/films-outbox.ts";
 import {
   clearRecordingFiles,
   flushAllNotes,
@@ -371,6 +372,7 @@ function QueryLayer({
     registerOutbox(created, api);
     registerMatches(created, api);
     registerMatchNotes(created, api);
+    registerFilms(created, api);
     registerPublicPosts(created, api);
     return created;
   });
@@ -391,6 +393,8 @@ function QueryLayer({
         : undefined,
     [client, owner],
   );
+  // Films go on Wi-Fi (P4.1), which a phone may come to without having been offline.
+  useEffect(() => (owner ? watchFilmNetwork(client, owner) : undefined), [client, owner]);
   const [persister] = useState(() =>
     cache
       ? createSyncStoragePersister({ storage: cache.storage, key: "queries", throttleTime: 1000 })
@@ -407,6 +411,7 @@ function QueryLayer({
     flushMatches(client, owner);
     flushAllNotes(client, owner);
     flushAllPosts(client, owner);
+    restoreFilms(client, owner);
   };
   if (!persister) return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   return (

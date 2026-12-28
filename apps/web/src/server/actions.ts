@@ -93,6 +93,7 @@ import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 import { DATA_PROTECTION_ACTIONS } from "./data-protection-actions.ts";
+import { FILM_ACTIONS } from "./film-actions.ts";
 import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 import { MONEY_FLOW_ACTIONS } from "./money-flow-actions.ts";
 import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
@@ -4573,6 +4574,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...CLUB_LOOK_ACTIONS,
   ...PUBLIC_POST_ACTIONS,
   ...SPONSOR_ACTIONS,
+  ...FILM_ACTIONS,
   ...MONEY_FLOW_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,

@@ -1037,6 +1037,22 @@ export const DOMAIN_ERRORS = {
   budget_agenda_item_missing: "conflict",
   /** There is no adopted budget or closed year to make the paper of. */
   budget_paper_unavailable: "conflict",
+  // Film for the team's own learning (P4.1).
+  /** One answer whatever the cause: why is told to the leaders only, where the films are. */
+  film_not_allowed: "conflict",
+  /** Before it can be filmed, or a week after; for an answer: the match has ended. */
+  film_too_late: "conflict",
+  film_limit: "conflict",
+  /** The club keeps as many hours of film as it has room for. */
+  film_hours_full: "conflict",
+  /** The storage has not received every part: ask for the missing ones. */
+  film_upload_incomplete: "conflict",
+  film_keep_date: "validation",
+  /** The other club agreed to a number of days. */
+  film_keep_agreed: "conflict",
+  film_look_again: "conflict",
+  film_maker_not_in_group: "validation",
+  film_requests_full: "rate-limited",
   // The operator console (P3.26).
   /** Nobody lets themselves into a club. */
   operator_not_self: "conflict",

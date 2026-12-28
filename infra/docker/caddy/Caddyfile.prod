@@ -11,13 +11,15 @@
 	https_port {$CADDY_HTTPS_PORT}
 	import /etc/caddy/tls/{$CADDY_TLS}.caddy
 	# Errors are logged with the request: never which piece of the map it was
-	# (P3.30, ADR 0089).
+	# (P3.30, ADR 0089), nor what makes an address to a file or a film work
+	# (P4.1).
 	log {
 		format filter {
 			wrap json
 			request>headers>Range delete
-			request>uri regexp ^/maps/files/.* /maps/files/-
+			request>uri regexp "^(/maps/files/|/film-answer/|/api/v1/public/film-agreements/|[^?]*[?](?:.*?&)??X-Amz-).*" "$1-"
 			request>headers>If-Range delete
+			request>headers>Referer delete
 		}
 	}
 	# Behind a CDN: its address ranges, whose X-Forwarded-For is believed
