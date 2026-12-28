@@ -98,7 +98,7 @@ export function ScheduleHeader() {
       options={{
         headerRight: () => (
           <View style={{ flexDirection: "row" }}>
-            <HelpButton page="answer-activity" />
+            <HelpButton topic="schedule.mine" />
             <BellButton />
           </View>
         ),

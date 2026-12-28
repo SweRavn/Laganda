@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, träning, match, träningsserie, upprepa, inställd, avboka, ändra tid
 related: take-attendance, answer-activity, choose-training-plan
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 En aktivitet behöver bara fyra saker: vad det är, dag, tid och plats.
@@ -17,6 +17,8 @@ En aktivitet behöver bara fyra saker: vad det är, dag, tid och plats.
 1. Öppna gruppens aktiviteter och välj ”Ny aktivitet”.
 2. Välj typ. Den typ gruppen lade till senast är redan vald, annars träning.
 3. Fyll i dag, tid och plats, och välj ”Skapa aktiviteten”.
+
+![Formuläret för en ny aktivitet. Resten av valen är inramade längst ner.](shot:new-activity)
 
 I appen finns ”Ny aktivitet” överst på gruppens sida.
 

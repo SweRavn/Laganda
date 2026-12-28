@@ -7,7 +7,7 @@ permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
 screens: /clubs/[clubId]/payouts, /clubs/[clubId]/payouts/new, /clubs/[clubId]/payouts/[batchId], /clubs/[clubId]/payouts/[batchId]/payments, /clubs/[clubId]/expenses
 keywords: utbetalning, betalfil, pain.001, bankfil, attest, internetbank
 related: claim-expense
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 Ett utlägg går genom två par händer: en godkänner det, och någon betalar ut det. Ingen kan göra något av det med sitt eget utlägg.
@@ -49,3 +49,13 @@ Välj ”Visa listan att betala efter”. Där står konto, belopp och meddeland
 När banken har betalat väljer du dagen och ”Markera som betald”. Då ser medlemmarna att pengarna är utbetalda. Har föreningen sin bokföring i {product} bokförs utbetalningen samtidigt.
 
 Gick pengarna på ett annat sätt, till exempel kontant? Öppna ”Redan betalt på annat sätt” vid utlägget.
+
+## Swish: när svaret dröjer {#unclear}
+
+Betalar föreningen ut med Swish kan betaltjänsten ibland dröja med svaret. Då står utbetalningen under ”Behöver ses över”.
+
+1. Välj ”Fråga betaltjänsten igen”.
+2. Kommer inget svar, titta i föreningens Swish eller på bankkontot.
+3. Välj ”Pengarna är utbetalda” eller ”Utbetalningen blev inte av”.
+
+> Gissa inte. Svarar du att den inte blev av kan utlägget betalas ut igen, och personen kan få pengarna två gånger.

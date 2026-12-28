@@ -10994,10 +10994,12 @@
     "activities": {
       "answer": "Answer whether you or your child is coming. You can change the answer until the deadline.",
       "create": "What it is, the day, the time and the place are enough. The rest is under More choices.",
-      "series": "A series is the same session every day, week or month. Each one can be changed or cancelled on its own."
+      "series": "A series is the same session every day, week or month. Each one can be changed or cancelled on its own.",
+      "callup": "Choose who is to take part. They are told when you send."
     },
     "attendance": {
-      "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come."
+      "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come.",
+      "summary": "The share only counts times when attendance was taken."
     },
     "bookings": {
       "calendar": "Here you see when the facilities are taken, and you can ask for a time. An activity does not book its place by itself.",
@@ -11023,12 +11025,22 @@
     },
     "groups": {
       "profile": "Choose what the group does, for example volleyball 4 against 4 level 6. Rules, exercises and words follow.",
-      "assignment": "Press the assignment each person has. It is shown beside the name but gives no rights in the app."
+      "assignment": "Press the assignment each person has. It is shown beside the name but gives no rights in the app.",
+      "archive": "The group leaves the lists. The history remains.",
+      "club": "The club’s teams, sections and other groups.",
+      "create": "A type and a name are enough. The rest can wait.",
+      "edit": "Name, picture, times and how to join.",
+      "home": "The group’s page: what is on, who is in it and what you share.",
+      "members": "Add people, change their tasks and remove them.",
+      "parts": "Divide the group into smaller parts, for example for training.",
+      "sections": "A section leads its teams. A collection reaches several at once."
     },
     "protection": {
       "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
       "members": "These members have protected identity. Other members do not see them, and nobody may spread where they are.",
-      "mine": "With protected identity, other members do not see you. Turn it on if your personal data is protected or you have another good reason."
+      "mine": "With protected identity, other members do not see you. Turn it on if your personal data is protected or you have another good reason.",
+      "access-log": "Who has opened the profile, and when.",
+      "views": "Who has looked at whose profile."
     },
     "public-site": {
       "club": "Here you decide what everyone on the internet may see about the club. Only those who have said yes are shown by name.",
@@ -11043,7 +11055,9 @@
     },
     "safeguarding": {
       "case": "To read the chat you ask for it, and another safeguarding officer confirms. Every read is logged.",
-      "cases": "Here are the reports from the club's chats. You see who reported and why, but not the chat itself."
+      "cases": "Here are the reports from the club's chats. You see who reported and why, but not the chat itself.",
+      "background-checks": "Only note that the extract was shown. Never keep the paper.",
+      "my-check": "What you need to show, and how long it is valid."
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
@@ -11071,14 +11085,20 @@
       "credits": "When someone pays too much, the money is kept here and taken off the next invoice.",
       "runs": "The invoices are worked out first. They are sent when you have gone through them.",
       "overview": "What is overdue, unpaid and paid. Tap an amount to see which invoices it is.",
-      "plans": "What members pay: how much, who it applies to and for which period."
+      "plans": "What members pay: how much, who it applies to and for which period.",
+      "group": "Who has paid. You never see amounts.",
+      "invoices": "Open an invoice to register a payment or correct it.",
+      "reminders": "Register the bank’s payments first, so nobody is reminded needlessly.",
+      "settings": "The account, the terms and when reminders go out."
     },
     "duties": {
       "plan": "Here you plan the group’s shifts and how many each player does. You also decide whether they can be bought out, and at what price."
     },
     "automations": {
       "files": "A file from another club becomes a draft. Nothing happens until someone has read and approved it.",
-      "group": "Automations here are for this group alone and send in your name."
+      "group": "Automations here are for this group alone and send in your name.",
+      "build": "Decide what starts it, who it is for and what it does.",
+      "club": "Let things that repeat take care of themselves."
     },
     "search": {
       "functions": "Write what you want to do and go straight there. Press / or Ctrl+K to start searching."
@@ -11086,11 +11106,24 @@
     "club": {
       "look": "Choose colours, a symbol and a logo. Every member sees them on the club's pages and in the app.",
       "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done.",
-      "support": "Write when something does not work or is hard to understand. The support does not see your club unless you give access, and you can take it back at any time."
+      "support": "Write when something does not work or is hard to understand. The support does not see your club unless you give access, and you can take it back at any time.",
+      "administration": "Everything about the whole club. You see what you may handle.",
+      "administrators": "At least two are needed. Suspend someone here in an emergency.",
+      "billing": "What the club pays for the service.",
+      "create": "You need a name and at least one more who can be an administrator.",
+      "home": "The club’s front page, with your groups and news.",
+      "locations": "Halls and pitches that you choose for activities.",
+      "managers": "Those who run the club, and how you change them.",
+      "plugins": "Read what data the add-on gets before you turn it on.",
+      "settings": "Contact details and rules for the whole club."
     },
     "accounting": {
       "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
-      "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup."
+      "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup.",
+      "overview": "The club’s accounts, one financial year at a time.",
+      "reports": "Choose a report, a year and perhaps a team.",
+      "vouchers": "What is posted never changes. Correct mistakes with a new voucher.",
+      "year": "Lock periods, close the year and enter the annual meeting’s decision."
     },
     "ops": {
       "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
@@ -11118,6 +11151,120 @@
       "ask": "You can ask what data there is, ask for a correction or for something to be deleted. The club answers within a month.",
       "assessments": "A short assessment before you show personal data to many people. It stops nothing: you decide.",
       "incident": "Record what has happened as soon as you know. If it is a risk to anybody, the authority must be told within 72 hours."
+    },
+    "account": {
+      "language": "Choose your language and how the app looks for you.",
+      "profile": "Your details are the same in all your clubs.",
+      "second-factor": "An extra check when you log in. It stops someone who has your password.",
+      "sessions": "Don’t recognise a device? Log it out."
+    },
+    "announcements": {
+      "read": "News from the club and your groups.",
+      "write": "Choose who it is for. Children’s guardians get it too."
+    },
+    "badges": {
+      "award": "Choose a badge and who has earned it.",
+      "catalogue": "The club’s own badges. All leaders can award them."
+    },
+    "calendar": {
+      "club": "Everything that happens in the club, on one page.",
+      "subscribe": "Get the activities in your phone’s own calendar."
+    },
+    "carpools": {
+      "group": "Who has driven, so that it is fair.",
+      "mine": "Trips where you drive or have a seat."
+    },
+    "cash-desks": {
+      "club": "All the teams’ money with balances. You also move money here.",
+      "contributions": "Ask the families for the same sum and see who has paid.",
+      "group": "The team’s money: what has come in and gone out."
+    },
+    "dietary": {
+      "kitchen": "How many of each diet, for whoever cooks.",
+      "mine": "Only those who need to know can see it."
+    },
+    "documents": {
+      "manage": "Decide for each folder who sees it.",
+      "read": "The club’s files. You see what is meant for you.",
+      "storage": "How much space the files take."
+    },
+    "events": {
+      "club": "Camps, tournaments and meetings that you sign up for.",
+      "plan": "It is a draft until you publish it.",
+      "register": "Choose who you are signing up and answer the questions."
+    },
+    "family": {
+      "adult": "You are an adult now and decide who sees your details.",
+      "mine": "Your children, and which adults handle things for them."
+    },
+    "governing": {
+      "documents": "Statutes, minutes and policies. What is adopted is locked."
+    },
+    "grants": {
+      "report": "The report is built on attendance. You send the file yourself."
+    },
+    "history": {
+      "audit": "Who did what. The data itself is never here.",
+      "club": "All changes in the club, latest first.",
+      "record": "What has changed here, when and by whom."
+    },
+    "joining": {
+      "find": "Find a club and apply to join."
+    },
+    "matches": {
+      "formats": "Playing time, number of players and the size of the pitch.",
+      "playing-time": "Playing time and goals over the season. Only leaders see it.",
+      "record": "Line up the team, start the clock and note what happens.",
+      "rules": "Choose which match rules the team plays by."
+    },
+    "meetings": {
+      "agenda": "The agenda becomes the minutes when the meeting is over."
+    },
+    "members": {
+      "add": "For someone who handed in a form. Otherwise inviting is easier.",
+      "applications": "Those who want to become members of the club.",
+      "duplicates": "The same person may be here twice.",
+      "export": "Only include what you need. The administrators are told.",
+      "import": "Move in a list from another system. Nothing is added until you confirm.",
+      "invite": "The link is shown only once. Copy it right away.",
+      "profile": "Details, groups, roles and membership for one person.",
+      "register": "Search or filter, and open a person to make changes."
+    },
+    "notifications": {
+      "inbox": "The latest that concerns you and your children.",
+      "settings": "Decide what you want to be told, and how."
+    },
+    "payments": {
+      "club": "What has been paid directly here. You also refund here.",
+      "mine": "What you are to pay and have paid, also for your children."
+    },
+    "privacy": {
+      "club": "The club’s privacy policy, built from the board’s decisions.",
+      "delete": "Read what is deleted and what has to be kept.",
+      "group-consents": "Who in the group may be in pictures and the like.",
+      "leave": "You leave a club but keep your login.",
+      "mine": "What you say yes to. You can change your mind at any time."
+    },
+    "programmes": {
+      "plan": "A plan for the camp or the term. It becomes activities in the calendar."
+    },
+    "repertoire": {
+      "works": "What you sing or play. Add pieces and make an order."
+    },
+    "sizes": {
+      "club": "All sizes in the club, for the order.",
+      "group": "The team’s sizes and shirt numbers.",
+      "mine": "Fill in the sizes, and the leader need not ask."
+    },
+    "tasks": {
+      "mine": "What you have promised to do, and your shifts."
+    },
+    "waitlists": {
+      "manage": "Those waiting for a place. You choose who gets it.",
+      "mine": "Answer in time when you are offered a place."
+    },
+    "watches": {
+      "club": "News from federations and others. You pass on what matters."
     }
   },
   "budgets": {

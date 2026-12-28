@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
 import { buildHelp, helpProblems, readHelp } from "./build.ts";
 import { readManifesto } from "./manifesto.ts";
+import { pictureSize } from "./pictures.ts";
 
 const DIST = new URL("../dist/", import.meta.url);
 
@@ -33,6 +34,6 @@ export function writeHelp({ force = false }: { force?: boolean } = {}): string[]
   const sources = readHelp();
   const problems = helpProblems(sources);
   if (problems.length > 0 && !force) return problems;
-  write("help.json", buildHelp(sources));
+  write("help.json", buildHelp(sources, { picture: pictureSize }));
   return problems;
 }

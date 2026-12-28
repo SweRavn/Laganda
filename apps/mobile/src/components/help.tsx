@@ -1,32 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Help from the screen one is on (P3.34 part D): a question mark in the
-// header, or a row, that opens the web's help page inside the app. The app
-// has no help texts of its own; without coverage it says so.
+// Help from the screen one is on (P3.14 part C): a question mark in the
+// header opens the short text, which is in the app, and "Read more" the help
+// page inside the app. Which text a screen has: help-screens.ts.
 
-import { openBrowserAsync } from "expo-web-browser";
-import { Alert, Pressable } from "react-native";
+import { HELP_TOPICS, type HelpTopic } from "@laganda/help";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
-import { useLocale, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
-import { type HelpPage, helpUrl } from "../web-url.ts";
-import { useOnline } from "./form.tsx";
-import { LinkButton } from "./ui.tsx";
+import { Body, Button, LinkButton } from "./ui.tsx";
 
-export function useOpenHelp() {
-  const t = useTranslations("mobile");
-  const locale = useLocale();
-  const online = useOnline();
-  return (page?: HelpPage) => {
-    if (!online) return Alert.alert(t("needsConnection"));
-    openBrowserAsync(helpUrl(locale, page)).catch(() => Alert.alert(t("needsConnection")));
-  };
-}
+/** A help page's address in the app. */
+export const helpHref = (page: string, section?: string | null) =>
+  `/help/${page}${section ? `?section=${section}` : ""}` as const;
 
-export function HelpButton({ page }: { page: HelpPage }) {
-  const t = useTranslations("mobile.easier");
+export function HelpButton({ topic }: { topic: HelpTopic }) {
+  const t = useTranslations();
   const theme = useTheme();
-  const open = useOpenHelp();
+  const [open, setOpen] = useState(false);
   const line = {
     stroke: theme.colors.accent,
     strokeWidth: 2,
@@ -35,37 +30,94 @@ export function HelpButton({ page }: { page: HelpPage }) {
     fill: "none",
   } as const;
   return (
-    <Pressable
-      onPress={() => open(page)}
-      accessibilityRole="button"
-      accessibilityLabel={t("help")}
-      testID="open-help"
-      style={({ pressed }) => ({
-        width: theme.touch,
-        height: theme.touch,
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
-      <Svg width={24} height={24} viewBox="0 0 24 24">
-        <Circle cx={12} cy={12} r={9.5} {...line} />
-        <Path d="M9 9.2a3 3 0 1 1 4.6 2.6c-1 .6-1.6 1.1-1.6 2.2" {...line} />
-        <Circle cx={12} cy={17.2} r={1.2} fill={theme.colors.accent} />
-      </Svg>
-    </Pressable>
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t("mobile.easier.help")}
+        testID="open-help"
+        style={({ pressed }) => ({
+          width: theme.touch,
+          height: theme.touch,
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: pressed ? 0.6 : 1,
+        })}
+      >
+        <Svg width={24} height={24} viewBox="0 0 24 24">
+          <Circle cx={12} cy={12} r={9.5} {...line} />
+          <Path d="M9 9.2a3 3 0 1 1 4.6 2.6c-1 .6-1.6 1.1-1.6 2.2" {...line} />
+          <Circle cx={12} cy={17.2} r={1.2} fill={theme.colors.accent} />
+        </Svg>
+      </Pressable>
+      {open ? <HelpSheet topic={topic} onClose={() => setOpen(false)} /> : null}
+    </>
   );
 }
 
-/** The same as a line of its own, where the header has no room. */
-export function HelpLink({ page }: { page?: HelpPage }) {
+function HelpSheet({ topic, onClose }: { topic: HelpTopic; onClose: () => void }) {
   const t = useTranslations();
-  const open = useOpenHelp();
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { page, section } = HELP_TOPICS[topic];
+  return (
+    <Modal transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={{ flex: 1, justifyContent: "flex-end" }}>
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t("help.close")}
+          testID="help-beside"
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+          }}
+        />
+        <View
+          accessibilityViewIsModal
+          testID="help-text"
+          style={{
+            maxHeight: "80%",
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.border,
+            borderTopWidth: 1,
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+            padding: theme.layout.screen,
+            paddingBottom: theme.layout.screen + insets.bottom,
+            gap: theme.space(3),
+          }}
+        >
+          <ScrollView style={{ flexGrow: 0 }}>
+            <Body>{t(`helpTopics.${topic}`)}</Body>
+          </ScrollView>
+          <Button
+            label={t("help.more")}
+            onPress={() => {
+              onClose();
+              router.push(helpHref(page, section));
+            }}
+            testID="help-more"
+          />
+          <Button label={t("help.close")} kind="secondary" onPress={onClose} testID="help-close" />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/** All the help, as a row. */
+export function HelpLink() {
+  const t = useTranslations();
   return (
     <LinkButton
-      label={page ? t("mobile.easier.help") : t("help.title")}
-      onPress={() => open(page)}
-      testID="open-help"
+      label={t("help.title")}
+      onPress={() => router.push("/help")}
+      testID="open-all-help"
     />
   );
 }

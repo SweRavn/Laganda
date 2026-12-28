@@ -10,7 +10,6 @@ import { shippedProfile } from "@laganda/shared";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Alert } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
@@ -40,10 +39,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
   useLocalSearchParams: () => mockParams,
   useFocusEffect: () => undefined,
-}));
-const mockBrowser = jest.fn().mockResolvedValue({ type: "opened" });
-jest.mock("expo-web-browser", () => ({
-  openBrowserAsync: (url: string) => mockBrowser(url) as unknown,
 }));
 jest.mock("./components/protect-screen.ts", () => ({ useProtectScreen: () => undefined }));
 jest.mock("./app/+not-found.tsx", () => ({ __esModule: true, default: () => null }));
@@ -160,7 +155,7 @@ beforeEach(() => {
   mockViewingAs = null;
   mockParams = { activityId: ACTIVITY, groupId: GROUP };
   mockHeader.length = 0;
-  for (const mock of [mockPush, mockBrowser, mockPOST, mockPATCH]) mock.mockClear();
+  for (const mock of [mockPush, mockPOST, mockPATCH]) mock.mockClear();
   mockGET.mockImplementation(serve);
   mockPOST.mockResolvedValue({ data: { id: CHAT } });
   answers = {
@@ -448,7 +443,7 @@ describe("Mer and Inställningar", () => {
   it("has three headings, with fees one tap away", async () => {
     await open("more");
     inOrder("more-to-do", "open-attendance", "more-family", "open-payments", "open-family");
-    inOrder(`viewing-as-${ELSA}`, "more-clubs", `group-${GROUP}`, "open-help");
+    inOrder(`viewing-as-${ELSA}`, "more-clubs", `group-${GROUP}`, "open-all-help");
     for (const heading of ["Att göra", "Min familj", "Föreningar"])
       expect(screen.getByText(heading)).toBeTruthy();
     await press("open-payments");
@@ -474,23 +469,23 @@ describe("Mer and Inställningar", () => {
 });
 
 describe("help", () => {
-  it("opens the web's page for the screen, in one's language", async () => {
+  it("shows the short text at once, and leads to the page about it", async () => {
     await open("activity");
     const button = mockHeader.at(-1)?.headerRight?.();
     screen.unmount();
+    // Without coverage too: the text is in the app.
+    onlineManager.setOnline(false);
     await show(button);
     fireEvent.press(screen.getByLabelText("Hjälp med den här sidan"));
-    expect(mockBrowser).toHaveBeenCalledWith(
-      expect.stringMatching(/^https?:\/\/[^/]+\/help\/sv\/answer-activity$/),
-    );
+    expect(screen.getByText(/^Svara om du eller ditt barn kommer/)).toBeTruthy();
+    fireEvent.press(screen.getByText("Läs mer"));
+    expect(mockPush).toHaveBeenCalledWith("/help/answer-activity?section=answer");
+    expect(screen.queryByTestId("help-text")).toBeNull();
   });
 
-  it("says that it needs a connection", async () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
-    onlineManager.setOnline(false);
+  it("has a row to all of it", async () => {
     await show(<HelpLink />);
     fireEvent.press(screen.getByText("Hjälp"));
-    expect(alert).toHaveBeenCalledWith("Kräver anslutning. Försök igen när du är online.");
-    expect(mockBrowser).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith("/help");
   });
 });

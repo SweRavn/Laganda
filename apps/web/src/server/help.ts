@@ -4,6 +4,8 @@
 // knows who is reading.
 
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import type { HelpBuild, HelpIndex, HelpPage } from "@laganda/help";
 import built from "@laganda/help/built" with { type: "json" };
@@ -38,13 +40,11 @@ export function helpPage(locale: Locale, id: string): HelpPage | null {
   return Object.hasOwn(pages, id) ? pages[id]! : null;
 }
 
-/** GET /help/<locale>/<page>.json and /help/<locale>/index.json. */
-export function helpFile(request: Request, locale: string, file: string): Response {
-  const known = helpLocale(locale);
-  const content = known ? (file === "index" ? helpIndex(known) : helpPage(known, file)) : null;
-  if (!content) return new Response(null, { status: 404 });
-  const body = JSON.stringify(content);
-  const etag = `"${createHash("sha256").update(body).digest("base64url").slice(0, 27)}"`;
+const etagOf = (body: string | Uint8Array): string =>
+  `"${createHash("sha256").update(body).digest("base64url").slice(0, 27)}"`;
+
+function answer(request: Request, body: string | Uint8Array<ArrayBuffer>, type: string): Response {
+  const etag = etagOf(body);
   const headers = {
     // Shared caches too: the same for everyone. Asked again after an update of the server.
     "cache-control": "public, max-age=300, stale-while-revalidate=86400",
@@ -56,7 +56,36 @@ export function helpFile(request: Request, locale: string, file: string): Respon
   if (has?.split(",").some((t) => t.trim().replace(/^W\//, "") === etag)) {
     return new Response(null, { status: 304, headers });
   }
-  return new Response(body, {
-    headers: { ...headers, "content-type": "application/json; charset=utf-8" },
-  });
+  return new Response(body, { headers: { ...headers, "content-type": type } });
+}
+
+/** GET /help/<locale>/<page>.json and /help/<locale>/index.json. */
+export function helpFile(request: Request, locale: string, file: string): Response {
+  const known = helpLocale(locale);
+  const content = known ? (file === "index" ? helpIndex(known) : helpPage(known, file)) : null;
+  if (!content) return new Response(null, { status: 404 });
+  return answer(request, JSON.stringify(content), "application/json; charset=utf-8");
+}
+
+/** Where the screenshots are: beside the web app, in the container too (Dockerfile). */
+const PICTURES = join(process.cwd(), "..", "..", "packages", "help", "screenshots");
+
+/** GET /help/<locale>/pictures/<id>.webp: only pictures that a page shows. */
+export async function helpPictureFile(
+  request: Request,
+  locale: string,
+  id: string,
+): Promise<Response> {
+  const known = helpLocale(locale);
+  const shown =
+    known &&
+    Object.values(help()[known].pages).some((page) =>
+      page.blocks.some((b) => b.type === "picture" && b.id === id),
+    );
+  if (!shown) return new Response(null, { status: 404 });
+  const file = await readFile(
+    /* turbopackIgnore: true */ join(PICTURES, known, `${id}.webp`),
+  ).catch(() => null);
+  if (!file) return new Response(null, { status: 404 });
+  return answer(request, new Uint8Array(file), "image/webp");
 }

@@ -164,7 +164,9 @@ function Activity({ activityId }: { activityId: string }) {
       onRefresh={() => void activity.refetch()}
       testID="activity-screen"
     >
-      <Stack.Screen options={{ title, headerRight: () => <HelpButton page="answer-activity" /> }} />
+      <Stack.Screen
+        options={{ title, headerRight: () => <HelpButton topic="activities.answer" /> }}
+      />
       {a ? <DataAge updatedAt={activity.dataUpdatedAt} /> : null}
       <Body
         style={{

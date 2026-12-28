@@ -6,15 +6,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Redirect, Stack } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { onAuthzChanged } from "../../api/authz-version.ts";
+import { useKeepHelp } from "../../api/help.ts";
 import { useClientInfo } from "../../api/queries.ts";
 import { Banners } from "../../components/banners.tsx";
+import { HelpButton } from "../../components/help.tsx";
+import { HELP_OF_SCREEN } from "../../help-screens.ts";
 import { hasFeature } from "../../state/client-info.ts";
 import { usePush } from "../../state/push.ts";
 import { useSession } from "../../state/session.tsx";
 import { useTheme } from "../../theme.ts";
+
+const helpOf = (screen: string) =>
+  screen.startsWith("(tabs)") ? undefined : HELP_OF_SCREEN[screen];
 
 export default function SignedInLayout() {
   const { status, api, personId } = useSession();
@@ -31,16 +37,21 @@ export default function SignedInLayout() {
     status === "signedIn" ? personId : null,
     hasFeature(info.data, "notifications.push"),
   );
+  useKeepHelp(useLocale());
   if (status === "signedOut") return <Redirect href="/login" />;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <Stack
-        screenOptions={{
+        screenOptions={({ route }) => ({
           headerStyle: { backgroundColor: theme.colors.surface },
           headerTintColor: theme.colors.fg,
           contentStyle: { backgroundColor: theme.colors.bg },
           headerBackButtonDisplayMode: "minimal",
-        }}
+          // The "?" (P3.14); a screen with a header of its own puts it there itself.
+          ...(helpOf(route.name)
+            ? { headerRight: () => <HelpButton topic={helpOf(route.name)!} /> }
+            : {}),
+        })}
         screenLayout={({ children }) => (
           <View style={{ flex: 1 }}>
             <Banners />
@@ -166,6 +177,8 @@ export default function SignedInLayout() {
         />
         <Stack.Screen name="settings/family" options={{ title: t("family.title") }} />
         <Stack.Screen name="settings/about" options={{ title: t("mobile.about") }} />
+        <Stack.Screen name="help/index" options={{ title: t("help.title") }} />
+        <Stack.Screen name="help/[page]" options={{ title: t("help.title") }} />
         <Stack.Screen name="notifications/index" options={{ title: t("notifications.title") }} />
         <Stack.Screen
           name="notifications/settings"

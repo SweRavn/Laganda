@@ -433,6 +433,9 @@ importers:
       '@laganda/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@laganda/help':
+        specifier: workspace:*
+        version: link:../../packages/help
       '@laganda/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl";
 import { useMarkNotificationsRead, useNotifications } from "../../../api/queries.ts";
 import { DateTime } from "../../../components/date-time.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { HelpButton } from "../../../components/help.tsx";
 import {
   Body,
   EmptyState,
@@ -50,11 +51,14 @@ export default function Notifications() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <LinkButton
-              label={t("notifications.settingsLink")}
-              onPress={() => router.push("/notifications/settings")}
-              testID="open-notification-settings"
-            />
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <LinkButton
+                label={t("notifications.settingsLink")}
+                onPress={() => router.push("/notifications/settings")}
+                testID="open-notification-settings"
+              />
+              <HelpButton topic="notifications.inbox" />
+            </View>
           ),
         }}
       />

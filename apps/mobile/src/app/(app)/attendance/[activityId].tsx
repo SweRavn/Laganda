@@ -281,7 +281,7 @@ function Sheet({ activityId }: { activityId: string }) {
         <Stack.Screen
           options={{
             title: t("attendance.title"),
-            headerRight: () => <HelpButton page="take-attendance" />,
+            headerRight: () => <HelpButton topic="attendance.take" />,
           }}
         />
         {data.hasProtected ? <Muted>{t("attendance.protectedNotice")}</Muted> : null}
