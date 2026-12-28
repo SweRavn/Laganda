@@ -3623,15 +3623,15 @@
       },
       "data": {
         "title": "What we keep",
-        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, messages and what you enter yourself. The data is used to run the club. It is never sold, nor used for advertising or tracking."
+        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. The data is used to run the club. It is never sold, nor used for advertising or tracking."
       },
       "phone": {
         "title": "What the app may use on your phone",
-        "body": "The camera and pictures only when you take or choose a picture yourself, such as a profile picture, a receipt or a picture for a post, the microphone only when you record a note, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The app does not read your place or your contacts."
+        "body": "The camera and pictures only when you take or choose a picture yourself, such as a profile picture, a receipt or a picture for a post, the microphone only when you record a note, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The maps come from this server and only show where places are. The app does not read your position or your contacts."
       },
       "recipients": {
         "title": "Who receives data",
-        "body": "Those in the club who need it for their role, the federations the club belongs to, and the providers the server uses for hosting and email. Notifications pass through Expo, Google and Apple and hold only the short text shown on the lock screen; you can turn the text off."
+        "body": "Those in the club who need it for their role, the federations the club belongs to, and the providers the server uses for hosting and email. When you pay in {product}, the payment service gets what the payment needs. If you book a place that somebody else owns, the owner''s booking system may be told which club is booking, when and for what. Notifications pass through Expo, Google and Apple and hold only the short text shown on the lock screen; you can turn the text off."
       },
       "deletion": {
         "title": "Delete your account",

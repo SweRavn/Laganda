@@ -3623,15 +3623,15 @@
       },
       "data": {
         "title": "Hva vi lagrer",
-        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, meldinger og det du selv legger inn. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
-        "body": "Kameraet og bildene bare når du selv tar eller velger et bilde, for eksempel et profilbilde, en kvittering eller et bilde til et innlegg, mikrofonen bare når du tar opp et notat, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Appen leser ikke posisjonen din eller kontaktene dine."
+        "body": "Kameraet og bildene bare når du selv tar eller velger et bilde, for eksempel et profilbilde, en kvittering eller et bilde til et innlegg, mikrofonen bare når du tar opp et notat, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Kartene kommer fra denne serveren og viser bare hvor steder ligger. Appen leser ikke posisjonen din eller kontaktene dine."
       },
       "recipients": {
         "title": "Hvem som får opplysninger",
-        "body": "De i klubben som trenger dem i rollen sin, forbundene klubben tilhører, og leverandørene serveren bruker til drift og e-post. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten."
+        "body": "De i klubben som trenger dem i rollen sin, forbundene klubben tilhører, og leverandørene serveren bruker til drift og e-post. Når du betaler i {product}, får betalingstjenesten det som trengs for betalingen. Booker du et lokale som noen andre eier, kan eierens bookingsystem få vite hvilken klubb som booker, når og til hva. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten."
       },
       "deletion": {
         "title": "Slett kontoen din",

@@ -111,10 +111,16 @@ placeholder page served by Caddy.
 
 `pnpm check:policies` reads the migrations, without a database, and stops at a
 row-level security policy that looks something up for every row
-(`packages/db/src/policy-checks.ts` says how to ask once instead). It takes
-less than a second and runs first: before `pnpm lint`, `pnpm test`,
+(`packages/db/src/policy-checks.ts` says how to ask once instead). `pnpm check:privacy` compares what has
+to do with people's data (tables that point at people, consents, functions,
+plugins, outside services, the app's packages and what it asks the phone for)
+with what the privacy notice speaks of
+(`packages/config/scripts/privacy-notice.ts`): something new needs a section in
+the notice or a reason why not. Together (`pnpm check:fast`) they take
+less than a second and run first: before `pnpm lint`, `pnpm test`,
 `pnpm test:integration` and `pnpm test:e2e`, when a single integration test
-file is run, and in CI's first job, which every other job waits for. It finds
+file is run, and in CI's first job, which every other job waits for. What libraries add to the
+built Android app is checked after the build. The first finds
 the pattern, not the cost: how many pages a request reads depends on the plan
 PostgreSQL chooses, so whoever changes a policy also runs the request budgets
 before pushing (`npx vitest run --config vitest.integration.config.ts --mode

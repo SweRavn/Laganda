@@ -51,6 +51,8 @@ jobs:
       # Seconds, without a database: what it finds is corrected before any test runs.
       - name: Policies that look something up for every row
         run: node packages/db/src/policy-checks.ts
+      - name: Something about people that the privacy notice does not know of
+        run: node packages/config/scripts/check-privacy.ts
 
       - id: plan
         env:
@@ -484,6 +486,12 @@ jobs:
           path: ${{ env.APK }}
           if-no-files-found: error
           retention-days: 14
+
+      # Libraries add permissions that no file of ours names.
+      - name: What the built app may ask the phone for
+        run: |
+          manifest="$(find apps/mobile/android/app/build/intermediates -path '*merged_manifest*/release/*' -name AndroidManifest.xml -print -quit)"
+          node packages/config/scripts/check-privacy.ts --manifest "${manifest:?no merged manifest}"
 
       # How much the map library adds (ADR 0089, docs/performance.md).
       - name: The app's size

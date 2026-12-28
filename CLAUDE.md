@@ -114,7 +114,8 @@ pnpm test             # unit tests (Vitest)
 pnpm test:coverage    # line and branch coverage, no threshold (nightly; docs/development.md)
 pnpm licenses:check   # dependency licences against packages/config/licenses.json
 pnpm licenses:check --mobile   # stricter check for the mobile bundle
-pnpm check:policies   # policies that look something up for every row (no database; runs before every test command)
+pnpm check:fast       # before every test command, no database: policies that look something up for every row,
+                      # and data about people that the privacy notice does not know of (packages/config/scripts/privacy-notice.ts)
 pnpm commits:check    # DCO sign-off + Conventional Commits for origin/main..HEAD
 ```
 

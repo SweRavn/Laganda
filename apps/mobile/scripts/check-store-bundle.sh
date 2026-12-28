@@ -9,8 +9,6 @@ set -euo pipefail
 
 # https://developer.android.com/google/play/requirements/target-sdk
 MIN_TARGET_SDK=36
-FORBIDDEN=(READ_MEDIA_IMAGES READ_MEDIA_VIDEO SYSTEM_ALERT_WINDOW ACCESS_FINE_LOCATION
-  ACCESS_COARSE_LOCATION READ_CONTACTS QUERY_ALL_PACKAGES com.google.android.gms.permission.AD_ID)
 
 bundle="${1:?the bundle}" intermediates="${2:?the intermediates directory}"
 die() {
@@ -30,10 +28,8 @@ manifest="$(find "$intermediates" -path '*bundle_manifest*/release/*' -name Andr
 target="$(sed -n 's/.*android:targetSdkVersion="\([0-9]*\)".*/\1/p' "$manifest" | head -n 1)"
 [ "${target:-0}" -ge "$MIN_TARGET_SDK" ] || die "targets Android API ${target:-unknown}, Play needs $MIN_TARGET_SDK"
 grep -q 'android:debuggable="true"' "$manifest" && die "the bundle is debuggable"
-for permission in "${FORBIDDEN[@]}"; do
-  grep -Eq "uses-permission[^>]*android:name=\"([a-z.]*\.)?${permission//./\\.}\"" "$manifest" &&
-    die "the bundle asks for $permission"
-done
+node "$(dirname "${BASH_SOURCE[0]}")/../../../packages/config/scripts/check-privacy.ts" --manifest "$manifest" ||
+  die "the bundle asks for more than the privacy notice knows of"
 
 printf 'Bundle checked: target API %s, permissions:\n' "$target"
 grep -Eo '<uses-permission[^>]*' "$manifest" | sed -E 's/.*android:name="([^"]*)".*/  \1/' | sort -u

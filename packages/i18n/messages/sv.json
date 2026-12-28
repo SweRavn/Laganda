@@ -3623,15 +3623,15 @@
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, meddelanden och det du själv lägger in. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
-        "body": "Kameran och bilderna bara när du själv tar eller väljer en bild, till exempel en profilbild, ett kvitto eller en bild till ett inlägg, mikrofonen bara när du spelar in en anteckning, och notiser om du tillåter dem. Fingeravtryck och ansikte kontrolleras av telefonen och lämnar den aldrig. Appen läser inte din position eller dina kontakter."
+        "body": "Kameran och bilderna bara när du själv tar eller väljer en bild, till exempel en profilbild, ett kvitto eller en bild till ett inlägg, mikrofonen bara när du spelar in en anteckning, och notiser om du tillåter dem. Fingeravtryck och ansikte kontrolleras av telefonen och lämnar den aldrig. Kartorna kommer från den här servern och visar bara var platser ligger. Appen läser inte din position eller dina kontakter."
       },
       "recipients": {
         "title": "Vem som får uppgifter",
-        "body": "De i föreningen som behöver dem för sin roll, de förbund föreningen tillhör och de leverantörer servern använder för drift och e-post. Notiser går genom Expo, Google och Apple och innehåller bara den korta text som visas på låsskärmen; du kan stänga av texten."
+        "body": "De i föreningen som behöver dem för sin roll, de förbund föreningen tillhör och de leverantörer servern använder för drift och e-post. När du betalar i {product} får betaltjänsten det som behövs för betalningen. Bokar du en lokal som någon annan äger kan ägarens bokningssystem få veta vilken förening som bokar, när och till vad. Notiser går genom Expo, Google och Apple och innehåller bara den korta text som visas på låsskärmen; du kan stänga av texten."
       },
       "deletion": {
         "title": "Radera ditt konto",
