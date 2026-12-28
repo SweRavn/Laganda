@@ -45,6 +45,7 @@ export {
   sectionRef,
   seesClubContact,
   seesPrivateRenters,
+  workoutRights,
 } from "./authorization.policy.ts";
 export { AuthorizationService } from "./authorization.service.ts";
 export { AuthorizationCache, type ClubRoleNames } from "./authorization-cache.ts";
@@ -66,6 +67,7 @@ export type {
   ProgrammeTemplateResource,
   PublicPostResource,
   ResourceKind,
+  WorkoutResource,
 } from "./policy.ts";
 export {
   FamilyPresenter,
@@ -99,3 +101,10 @@ export {
   tenantContext,
 } from "./request-authorization.ts";
 export { RoleNames, roleNamesOf } from "./role-names.service.ts";
+export {
+  guardiansSeeTraining,
+  TRAINING_AGES,
+  trainingAge,
+  type TrainingRights,
+  trainingRights,
+} from "./training-rights.ts";

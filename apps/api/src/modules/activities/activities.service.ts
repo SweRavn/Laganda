@@ -1454,6 +1454,20 @@ export class ActivitiesService {
     });
   }
 
+  /**
+   * The trainings and matches a person took part in or is expected at, across
+   * their clubs, for "Min träning" (P3.25). Read, never copied; none for a
+   * caller who may not read the person's training.
+   */
+  trainingSessionsInTx(
+    tx: Tx,
+    personId: string,
+    range: { from: string; to: string },
+    activityId: string | null = null,
+  ): Promise<repo.TrainingSessionRow[]> {
+    return repo.trainingSessions(tx, personId, range, activityId);
+  }
+
   // --- Calendar feeds (P1.11) --------------------------------------------------------
 
   /**

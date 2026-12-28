@@ -18,6 +18,7 @@ import {
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
   relationshipSetKey,
+  TRAINING_CONSENT_TEXT_VERSION,
   uuidv7,
   z,
 } from "@laganda/shared";
@@ -60,6 +61,8 @@ let bookingSpaceId = "";
 let bookingRequestId = "";
 let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
+let workoutId: string;
+let disposableWorkoutId: string;
 let publicPostId = "";
 let insidePostId = "";
 let publicPictureId = "";
@@ -226,6 +229,21 @@ beforeAll(async () => {
     [m.clubA.id, publicPostId],
   );
   publicPictureId = pictureRows[0]!.id;
+  // My training (P3.25): two workouts of the adult member.
+  await s.myTraining.giveConsent(actor(m.member.id), {
+    textVersion: TRAINING_CONSENT_TEXT_VERSION,
+  });
+  const addWorkout = async () =>
+    (
+      await s.myTraining.add(actor(m.member.id), {
+        clientId: uuidv7(),
+        form: "run",
+        startedAt: "2026-01-02T07:00:00Z",
+        timeZone: "Europe/Stockholm",
+      })
+    ).id;
+  workoutId = await addWorkout();
+  disposableWorkoutId = await addWorkout();
   // Facility booking (P3.15): a place and a request of the team, withdrawn.
   const { setup } = await s.bookings.updateSetup(m.clubA.ctx, m.locationId, {
     active: true,
@@ -543,6 +561,21 @@ describe("permission matrix", () => {
     "GET /api/v1/events/:eventId/dietary/export": {
       url: () => `/api/v1/events/${m.eventId}/dietary/export`,
       expected: TEAM_MANAGERS(403),
+    },
+    // My training (P3.25): the adult member's own workout. Theirs alone: no
+    // leader, club manager, relative or operator, who all get 404.
+    "GET /api/v1/me/workouts/:workoutId": {
+      url: () => `/api/v1/me/workouts/${workoutId}`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "PATCH /api/v1/me/workouts/:workoutId": {
+      url: () => `/api/v1/me/workouts/${workoutId}`,
+      body: { form: "run", startedAt: "2026-01-02T08:00:00Z", timeZone: "Europe/Stockholm" },
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "DELETE /api/v1/me/workouts/:workoutId": {
+      url: () => `/api/v1/me/workouts/${disposableWorkoutId}`,
+      expected: { ...ALL_NOT_FOUND, member: 204 },
     },
     // Profile pictures (P3.3): club managers and registrars take a member's
     // picture away in the club, a group's leaders (and owners) in their group;

@@ -350,6 +350,10 @@ export const PERMISSIONS = [
   "ops.support.read",
   "ops.support.handle",
   "ops.suspensions.confirm",
+  // A person's own workouts (P3.25, ADR 0082): the person, and a child's
+  // parents and legal guardians. No role holds these.
+  "workout.read",
+  "workout.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

@@ -20,6 +20,7 @@ import {
 import { Body, Controller, Inject, Param, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
+import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import {
   PENDING_DELETION,
   type PendingDeletionLookup,
@@ -61,6 +62,7 @@ export class MeController {
   private readonly roleNames: RoleNames;
   private readonly testServer: TestServerService;
   private readonly erasure: PendingDeletionLookup;
+  private readonly config: ApiConfig;
 
   constructor(
     people: PeopleService,
@@ -74,6 +76,7 @@ export class MeController {
     roleNames: RoleNames,
     testServer: TestServerService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
+    @Inject(API_CONFIG) config: ApiConfig,
   ) {
     this.people = people;
     this.clubs = clubs;
@@ -86,6 +89,7 @@ export class MeController {
     this.roleNames = roleNames;
     this.testServer = testServer;
     this.erasure = erasure;
+    this.config = config;
   }
 
   @Endpoint({
@@ -121,6 +125,7 @@ export class MeController {
         : null,
       operator: actor.isOperator(),
       testServer: this.testServer.mayUse(own.testServer, person.birthDate),
+      myTraining: this.config.FEATURE_MY_TRAINING,
     };
   }
 

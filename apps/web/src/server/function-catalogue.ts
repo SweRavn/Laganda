@@ -26,6 +26,8 @@ export interface FunctionEntry {
   /** Only groups with activities, below others in the tree, that reach others, or collections. */
   kinds?: "teams" | "tree" | "reach" | "collection";
   operator?: true;
+  /** What the server must have switched on for the person (`GET /me`). */
+  mine?: "myTraining";
 }
 
 export const FUNCTIONS = {
@@ -62,6 +64,7 @@ export const FUNCTIONS = {
   myBookings: { href: "/me/bookings" },
   mySizes: { href: "/me/sizes" },
   myDietary: { href: "/me/dietary" },
+  myTraining: { href: "/me/training", mine: "myTraining" },
   myBackgroundChecks: { href: "/me/background-checks" },
   myWaitlists: { href: "/me/waitlists" },
   myLeave: { href: "/me/privacy" },
@@ -598,6 +601,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/family/[personId]": "one child, from the family",
   "/me/family/[personId]/chats": "one child, from the family",
   "/me/family/[personId]/erase": "one child, from the family",
+  "/me/training/[workoutId]": "one workout",
+  "/me/training/new": "from one's training, once it is kept",
   "/me/fees": "only leads on to /me/payments",
   "/me/fees/[clubId]/[invoiceId]": "one invoice",
   "/me/messages/[clubId]/[messageId]": "one message",

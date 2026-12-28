@@ -64,6 +64,7 @@ let detailed = "";
 let measuringSince = "";
 let ids: {
   activity: string;
+  workout: string;
   iknSession: string;
   series: string;
   event: string;
@@ -4159,6 +4160,73 @@ const CASES: Case[] = [
     statements: 4,
     pages: 100,
   },
+  // My training (P3.25): the page's one request (people, workouts, sums and
+  // the clubs' sessions of a month), a workout sent twice, read and changed.
+  {
+    route: "GET /api/v1/me/training",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/training?${trainingMonth()}`,
+    statements: 5,
+    pages: 200,
+  },
+  {
+    route: "PUT /api/v1/me/training/consent",
+    persona: "erik",
+    method: "PUT",
+    url: () => "/api/v1/me/training/consent",
+    body: () => ({ textVersion: 1 }),
+    statements: 5,
+    pages: 100,
+  },
+  {
+    route: "GET /api/v1/me/workouts",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/workouts",
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "POST /api/v1/me/workouts",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/workouts",
+    body: () => ({
+      clientId: uuidv7(),
+      form: "run",
+      startedAt: new Date(Date.now() - 3_600_000).toISOString(),
+      timeZone: "Europe/Stockholm",
+      distanceM: 5000,
+      durationS: 1500,
+      note: "Bra",
+    }),
+    statements: 6,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/me/workouts/{workoutId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/workouts/${ids.workout}`,
+    statements: 4,
+    pages: 40,
+  },
+  {
+    route: "PATCH /api/v1/me/workouts/{workoutId}",
+    persona: "anna",
+    method: "PATCH",
+    url: () => `/api/v1/me/workouts/${ids.workout}`,
+    body: () => ({
+      form: "run",
+      startedAt: new Date(Date.now() - 86_400_000).toISOString(),
+      timeZone: "Europe/Stockholm",
+      distanceM: 5100,
+      note: "Bra",
+    }),
+    statements: 5,
+    pages: 130,
+  },
   // Profile pictures (P3.3): a parent sets their child's picture (the
   // upload link, the "uploaded" call, the state while the worker processes
   // it) and removes it. Repeated calls of "uploaded" take its cheapest path
@@ -4767,7 +4835,16 @@ function dutyPeriod(): string {
   return `from=${day(-14)}&to=${day(42)}`;
 }
 
+/** Five weeks, as the month of "Min träning" at its longest. */
+function trainingMonth(): string {
+  const at = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString();
+  return `from=${at(-21)}&to=${at(14)}`;
+}
+
 const NOT_HERE: Record<string, string> = {
+  "DELETE /api/v1/me/workouts/{workoutId}": "the workout by key, as changing it (measured above)",
+  "DELETE /api/v1/me/training/consent":
+    "once, by the person's index; as long as they have workouts (my-training tests)",
   "POST /api/v1/groups/{groupId}/files":
     "as an upload to a folder, after the group's folder by its index (documents tests)",
   // Public pages in the app (P3.11 part C): decisions about one post or
@@ -6002,6 +6079,11 @@ beforeAll(async () => {
     "UPDATE activities SET starts_at = now() - interval '10 minutes', ends_at = now() + interval '3 hours', meet_at = NULL WHERE id = $1",
     [begun.rows[0]!.id],
   );
+  const workout = await t.query<{ id: string }>(
+    "admin",
+    "SELECT id FROM workouts WHERE person_id = $1 ORDER BY started_at DESC LIMIT 1",
+    [key("anna")],
+  );
   ids = {
     ...rows[0]!,
     iknSession: begun.rows[0]!.id,
@@ -6010,6 +6092,7 @@ beforeAll(async () => {
     ...training.rows[0]!,
     badge: badge.rows[0]!.id,
     picture: picture.rows[0]!.id,
+    workout: workout.rows[0]!.id,
   };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
@@ -6083,6 +6166,17 @@ beforeAll(async () => {
   await addBookings(61, 1800);
   await addPayoutData(100);
   await addPublicPosts(21, 600);
+  // Years of own workouts (P3.25), and everybody else's.
+  await t.query(
+    "admin",
+    `INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s)
+     SELECT p.id, uuidv7(), 'run', now() - make_interval(days => 40 + n), 'Europe/Stockholm', 1800
+     FROM people p, generate_series(1, 20) n
+     UNION ALL
+     SELECT $1, uuidv7(), 'run', now() - make_interval(days => 61 + n), 'Europe/Stockholm', 1800
+     FROM generate_series(1, 600) n`,
+    [key("anna")],
+  );
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
   // clubs', whose history they would fill.
   await t.query(

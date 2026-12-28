@@ -215,6 +215,11 @@ export const apiConfigSchema = z
     MOBILE_STORE_URL_ANDROID: z.url().optional(),
     /** Feature flags for the apps: "name,other=false" (a bare name is on). */
     FEATURE_FLAGS: z.string().default(""),
+    /**
+     * "Min träning" (P3.25, ADR 0082). Not a feature of a club's plan: it
+     * belongs to the person. Off until docs/dpia-my-training.md is approved.
+     */
+    FEATURE_MY_TRAINING: envBoolean(false),
     /** Backups are configured (infra/backup); otherwise GET /ops/backup-status warns. */
     BACKUP_ENABLED: envBoolean(false),
     /** Backup status warnings: database backup older than this many hours. */

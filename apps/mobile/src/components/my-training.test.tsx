@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// "Min träning" in the app (P3.25): the consent first, own workouts, those
+// waiting for the network and the clubs' sessions side by side; a new
+// workout goes to the outbox once; what is typed is read as people write it.
+import { withFallback } from "@laganda/i18n";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import type { ReactNode } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { IntlProvider } from "use-intl";
+
+import MyTrainingScreen from "../app/(app)/my-training/index.tsx";
+import NewWorkoutScreen from "../app/(app)/my-training/new.tsx";
+import { readWorkout, typedWorkout } from "./my-training.tsx";
+
+const ME = "0199a000-0000-7000-8000-000000000001";
+const SESSION = "0199a000-0000-7000-8014-000000000001";
+const mockOutbox = jest.fn<void, [unknown]>();
+const mockPush = jest.fn<void, [string]>();
+const mockChange = jest.fn<void, [unknown]>();
+let mockParams: Record<string, string> = {};
+let mockPending: unknown[] = [];
+let mockTraining: Record<string, unknown> = {};
+jest.mock("expo-router", () => ({
+  router: { push: (to: string) => mockPush(to), back: jest.fn() },
+  useLocalSearchParams: () => mockParams,
+}));
+jest.mock("../state/session.tsx", () => ({ useSession: () => ({ viewingAs: null }) }));
+jest.mock("../api/outbox.ts", () => ({
+  useOutbox: () => mockOutbox,
+  usePendingWrites: () => mockPending,
+  useOutboxFailures: () => ({ data: [] }),
+}));
+jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual<object>("@tanstack/react-query"),
+  useQueryClient: () => ({}),
+}));
+jest.mock("../api/my-training.ts", () => ({
+  useMyTraining: () => ({
+    data: mockTraining,
+    period: { from: "2000-01-01", to: "2100-01-01" },
+    dataUpdatedAt: Date.now(),
+  }),
+  useChangeTraining: () => ({ mutate: mockChange, isPending: false, error: null }),
+}));
+
+const wrap = (children: ReactNode) => (
+  <SafeAreaProvider
+    initialMetrics={{
+      frame: { x: 0, y: 0, width: 390, height: 800 },
+      insets: { top: 0, left: 0, right: 0, bottom: 0 },
+    }}
+  >
+    <IntlProvider locale="sv" timeZone="Europe/Stockholm" messages={withFallback("sv")}>
+      {children}
+    </IntlProvider>
+  </SafeAreaProvider>
+);
+
+const person = (more: object = {}) => ({
+  person: { id: ME, givenName: "Anna", familyName: "Lind", hidden: false },
+  self: true,
+  consentedAt: "2026-12-01T10:00:00Z",
+  canConsent: true,
+  canManage: true,
+  audience: "self",
+  ...more,
+});
+const training = (more: object = {}) => ({
+  people: [person()],
+  personId: ME,
+  workouts: [],
+  more: false,
+  sessions: [],
+  sums: { forms: [], sessions: { count: 0, durationS: 0 } },
+  ...more,
+});
+
+beforeEach(() => {
+  mockParams = {};
+  mockPending = [];
+  mockOutbox.mockClear();
+  mockPush.mockClear();
+  mockChange.mockClear();
+});
+
+describe("Min träning", () => {
+  it("asks for the consent before anything else", () => {
+    mockTraining = training({ people: [person({ consentedAt: null })] });
+    render(wrap(<MyTrainingScreen />));
+    expect(screen.getByText(/Bara du kan se dina pass/)).toBeTruthy();
+    expect(screen.queryByTestId("training-add")).toBeNull();
+    fireEvent.press(screen.getByTestId("training-consent-give"));
+    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 1 });
+  });
+
+  it("tells a child under 13 that a guardian says yes", () => {
+    mockTraining = training({
+      people: [person({ consentedAt: null, canConsent: false, audience: "guardians" })],
+    });
+    render(wrap(<MyTrainingScreen />));
+    expect(screen.queryByTestId("training-consent-give")).toBeNull();
+    expect(screen.getByTestId("training-consent-other")).toHaveTextContent(/vårdnadshavare/);
+  });
+
+  it("shows own workouts, those waiting and the clubs' sessions, counted apart", () => {
+    const workout = {
+      clientId: "c1",
+      form: "run",
+      startedAt: "2026-12-14T06:30:00Z",
+      timeZone: "Europe/Stockholm",
+      distanceM: 5200,
+      durationS: 1690,
+      activityId: null,
+      title: null,
+    };
+    mockTraining = training({
+      workouts: [{ ...workout, id: "w1" }],
+      sessions: [
+        {
+          activityId: SESSION,
+          clubName: "SVK",
+          title: "Träning F2015",
+          startsAt: "2026-12-15T17:00:00Z",
+          endsAt: "2026-12-15T18:30:00Z",
+          allDay: false,
+          place: null,
+          state: "attended",
+        },
+      ],
+      sums: {
+        forms: [{ form: "run", count: 1, durationS: 1690, distanceM: 5200, climbM: 0 }],
+        sessions: { count: 1, durationS: 5400 },
+      },
+    });
+    mockPending = [
+      { kind: "workout", workout: { ...workout, clientId: "c2", form: "gym" } },
+      // Saved already, its answer never came: not twice.
+      { kind: "workout", workout },
+    ];
+    render(wrap(<MyTrainingScreen />));
+    expect(screen.getByTestId("training-workout")).toHaveTextContent(/07:30 · 5,2 km · 28:10/);
+    expect(screen.getAllByTestId("training-waiting")).toHaveLength(1);
+    expect(screen.getByTestId("training-session")).toHaveTextContent(/18:00–19:30 · SVK · Var med/);
+    expect(screen.getByTestId("training-sum-sessions")).toHaveTextContent(/1 gång · 1 h 30 min/);
+    fireEvent.press(screen.getByTestId("training-add-result"));
+    expect(mockPush.mock.calls[0]![0]).toContain(`activityId=${SESSION}`);
+  });
+});
+
+describe("a new workout", () => {
+  it("goes to the outbox once, with what was typed", () => {
+    mockParams = { day: "2026-12-14", time: "07:30", activityId: SESSION, title: "Träning" };
+    render(wrap(<NewWorkoutScreen />));
+    expect(screen.getByTestId("workout-session")).toHaveTextContent(/föreningen ser det inte/);
+    fireEvent.press(screen.getByTestId("workout-form-run"));
+    fireEvent.changeText(screen.getByTestId("field-workout-distance"), "5,2");
+    fireEvent.changeText(screen.getByTestId("field-workout-minutes"), "x");
+    fireEvent.press(screen.getByTestId("workout-save"));
+    expect(mockOutbox).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByTestId("field-workout-minutes"), "28");
+    fireEvent.press(screen.getByTestId("workout-save"));
+    fireEvent.press(screen.getByTestId("workout-save"));
+    expect(mockOutbox).toHaveBeenCalledTimes(1);
+    expect(mockOutbox.mock.calls[0]![0]).toMatchObject({
+      kind: "workout",
+      workout: {
+        form: "run",
+        startedAt: "2026-12-14T06:30:00.000Z",
+        timeZone: "Europe/Stockholm",
+        distanceM: 5200,
+        durationS: 1680,
+        activityId: SESSION,
+      },
+    });
+  });
+
+  it("sends only what the form of training has, and a saved one is read back the same", () => {
+    const start = { day: "2026-12-14", time: "07:30" };
+    const typed = {
+      ...typedWorkout(start, "sv"),
+      distance: "9",
+      climb: "4",
+      pool: "25",
+      lengths: "40",
+      stroke: "mixed",
+    };
+    const read = (form: string) => {
+      const found = readWorkout(form, typed, "Europe/Stockholm");
+      if ("errors" in found) throw new Error(JSON.stringify(found.errors));
+      return found.workout;
+    };
+    expect(read("gym")).toMatchObject({ distanceM: null, climbM: null, measures: {} });
+    expect(read("swim")).toMatchObject({
+      distanceM: 9,
+      climbM: null,
+      measures: { poolLengthM: 25, lengths: 40, stroke: "mixed" },
+    });
+    const run = read("run");
+    expect(run).toMatchObject({ distanceM: 9000, climbM: 4, measures: {} });
+    const again = typedWorkout(start, "sv", { ...run, distanceM: 5250 } as never);
+    expect(again).toMatchObject({ ...start, distance: "5,25", climb: "4" });
+  });
+});

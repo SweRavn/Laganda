@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// "Min träning" (P3.25, ADR 0082) in the app: a week or a month of own
+// workouts and the clubs' sessions, mine or my child's. Cached like the rest
+// (ADR 0040), and the week before is fetched while one looks at this one. A
+// new workout goes to the outbox (outbox.ts) and is in the list at once, so
+// writing it never waits for the network; the same `clientId` is never saved
+// twice. Changing, deleting and the consent need a connection.
+
+import type { ApiClient } from "@laganda/api-client";
+import { trainingPeriod, zonedTime } from "@laganda/shared";
+import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+
+import { PREFETCH_FRESH_MS } from "../state/prefetch.ts";
+import { useSession } from "../state/session.tsx";
+import { data, type Schemas, useScope } from "./queries.ts";
+
+export type MyTraining = Schemas["MyTraining"];
+export type Workout = Schemas["Workout"];
+export type WorkoutDraft = Schemas["UpdateWorkoutRequest"];
+export type TrainingUnit = "week" | "month";
+
+type Scope = readonly [string | null, string | null];
+
+function trainingQuery(
+  api: ApiClient,
+  scope: Scope,
+  period: { from: string; to: string },
+  timeZone: string,
+  /** Null: one's own. */
+  personId: string | null,
+) {
+  const at = (day: string) => zonedTime(day, "00:00", timeZone)!.toISOString();
+  return {
+    queryKey: ["myTraining", personId ?? "me", period.from, period.to, timeZone, ...scope],
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/me/training", {
+          params: {
+            query: {
+              from: at(period.from),
+              to: at(period.to),
+              ...(personId ? { personId } : {}),
+            },
+          },
+        }),
+      ),
+  };
+}
+
+/** The period around a day, and in the background the one before it. */
+export function useMyTraining(
+  unit: TrainingUnit,
+  day: string,
+  timeZone: string,
+  personId: string | null,
+) {
+  const { api } = useSession();
+  const client = useQueryClient();
+  const [viewer, viewing] = useScope();
+  const period = trainingPeriod(unit, day);
+  const query = useQuery(trainingQuery(api, [viewer, viewing], period, timeZone, personId));
+  const loaded = query.isSuccess;
+  useEffect(() => {
+    if (!loaded || !onlineManager.isOnline()) return;
+    const { from } = trainingPeriod(unit, day);
+    const before = new Date(`${from}T00:00:00Z`);
+    before.setUTCDate(before.getUTCDate() - 1);
+    void client.prefetchQuery({
+      ...trainingQuery(
+        api,
+        [viewer, viewing],
+        trainingPeriod(unit, before.toISOString().slice(0, 10)),
+        timeZone,
+        personId,
+      ),
+      staleTime: PREFETCH_FRESH_MS,
+    });
+  }, [api, client, day, loaded, personId, timeZone, unit, viewer, viewing]);
+  return { ...query, period };
+}
+
+/** This week is there when "Min träning" opens, also without coverage. */
+export function usePrefetchTraining(enabled: boolean, timeZone: string, today: string) {
+  const { api } = useSession();
+  const client = useQueryClient();
+  const [viewer, viewing] = useScope();
+  useEffect(() => {
+    if (!enabled || !viewer || !onlineManager.isOnline()) return;
+    void client.prefetchQuery({
+      ...trainingQuery(api, [viewer, viewing], trainingPeriod("week", today), timeZone, null),
+      staleTime: PREFETCH_FRESH_MS,
+    });
+  }, [api, client, enabled, timeZone, today, viewer, viewing]);
+}
+
+/** One workout: from the list it was opened in at once, then from the server. */
+export function useWorkout(workoutId: string) {
+  const { api } = useSession();
+  const client = useQueryClient();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["myTraining", "workout", workoutId, ...scope],
+    queryFn: async () =>
+      data(await api.GET("/api/v1/me/workouts/{workoutId}", { params: { path: { workoutId } } })),
+    placeholderData: () =>
+      client
+        .getQueriesData<Partial<MyTraining>>({ queryKey: ["myTraining"] })
+        .flatMap(([, found]) => found?.workouts ?? [])
+        .find((w) => w.id === workoutId),
+  });
+}
+
+/** What needs a connection: the consent, and changing or deleting a workout. */
+export function useChangeTraining() {
+  const { api } = useSession();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      change:
+        | { consent: true; personId: string; textVersion: number }
+        | { consent: false; personId: string }
+        | { workoutId: string; workout: WorkoutDraft }
+        | { workoutId: string; workout: null },
+    ) => {
+      if ("consent" in change) {
+        if (change.consent) {
+          await api.PUT("/api/v1/me/training/consent", {
+            body: { personId: change.personId, textVersion: change.textVersion },
+          });
+        } else {
+          await api.DELETE("/api/v1/me/training/consent", {
+            params: { query: { personId: change.personId } },
+          });
+        }
+        return null;
+      }
+      const params = { path: { workoutId: change.workoutId } };
+      if (change.workout === null) {
+        await api.DELETE("/api/v1/me/workouts/{workoutId}", { params });
+        return null;
+      }
+      return data(
+        await api.PATCH("/api/v1/me/workouts/{workoutId}", { params, body: change.workout }),
+      );
+    },
+    onSuccess: (_saved, change) => {
+      const all = { queryKey: ["myTraining"] };
+      // What is gone is not kept on the phone either.
+      return "consent" in change && !change.consent
+        ? client.resetQueries(all)
+        : client.invalidateQueries(all);
+    },
+  });
+}

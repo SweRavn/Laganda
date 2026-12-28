@@ -155,6 +155,8 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "privacy_case.",
       "privacy_assessment.",
       "privacy_breach.",
+      "training.consent.",
+      "workout.",
     ],
   ],
   [

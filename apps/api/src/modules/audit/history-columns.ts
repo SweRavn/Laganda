@@ -901,6 +901,9 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.club_creation_requests": "requests to the platform operators, before a club exists",
   "public.club_setups":
     "how far a new club has come in its guide (ADR 0087): names of steps, no people and no settings",
+  "public.workouts":
+    "a person's own workouts (ADR 0082): no club has them, and the history redacts everything in them",
+  "public.training_consents": "the consent to keep one's own workouts; no club has it",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",

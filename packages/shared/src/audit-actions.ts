@@ -637,6 +637,12 @@ export const AUDIT_ACTIONS = [
   "support.access.groups_read",
   "support.access.roles_read",
   "support.access.members_read",
+  // "Min träning" (P3.25): IDs only, never what was done or how it felt.
+  "training.consent.given",
+  "training.consent.withdrawn",
+  "workout.created",
+  "workout.updated",
+  "workout.deleted",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

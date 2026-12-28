@@ -9,7 +9,7 @@ export {
   UPCOMING_PUBLIC_CONTENT,
 } from "./activities.public.ts";
 export { ACTIVITY_PERSON_REFERENCES } from "./activities.references.ts";
-export { type ActivityRow } from "./activities.repository.ts";
+export { type ActivityRow, type TrainingSessionRow } from "./activities.repository.ts";
 export {
   ActivitiesService,
   type ActivityView,

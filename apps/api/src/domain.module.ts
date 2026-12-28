@@ -47,6 +47,7 @@ import { MeetingsModule } from "./modules/meetings/index.ts";
 import { MembersModule } from "./modules/members/index.ts";
 import { MembershipsModule } from "./modules/memberships/index.ts";
 import { MoneyFlowModule } from "./modules/money-flow/index.ts";
+import { MyTrainingModule } from "./modules/my-training/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
 import { OpsConsoleModule } from "./modules/ops-console/index.ts";
@@ -140,6 +141,7 @@ const MODULES = [
   PlatformMessagesModule,
   TestServerModule,
   SupportModule,
+  MyTrainingModule,
 ];
 
 @Module({ imports: MODULES, exports: MODULES })

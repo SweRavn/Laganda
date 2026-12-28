@@ -826,3 +826,25 @@ export async function loadPaymentScope(
     ? { requestId: row.request_id, personId: row.person_id, payerPersonId: row.payer_person_id }
     : null;
 }
+
+/** Whose workout it is, their birth date and their parents and legal guardians now (P3.25). */
+export async function loadWorkoutScope(
+  tx: Tx,
+  workoutId: string,
+): Promise<{ personId: string; birthDate: string | null; guardianIds: string[] } | null> {
+  const { rows } = await tx.execute<{
+    person_id: string;
+    birth_date: string | null;
+    guardian_ids: string[];
+  }>(sql`
+    SELECT w.person_id, p.birth_date::text AS birth_date, ARRAY(
+      SELECT g.guardian_person_id FROM public.guardianships g
+      WHERE g.ward_person_id = w.person_id AND g.status = 'active' AND g.valid_to IS NULL
+        AND g.kind IN ('parent', 'legal_guardian')) AS guardian_ids
+    FROM public.workouts w JOIN public.people p ON p.id = w.person_id
+    WHERE w.id = ${workoutId}::uuid`);
+  const row = rows[0];
+  return row
+    ? { personId: row.person_id, birthDate: row.birth_date, guardianIds: row.guardian_ids }
+    : null;
+}

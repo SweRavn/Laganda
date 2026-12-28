@@ -35,6 +35,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "complete-profile",
   "update-guardian-rights",
   "set-dietary",
+  "workout-update",
   "set-sizes",
   "carpool-age",
   "carpool-defaults",

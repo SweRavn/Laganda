@@ -62,6 +62,7 @@ beforeAll(async () => {
     people: s.people,
     events: s.events,
     dietary: s.dietary,
+    myTraining: s.myTraining,
     payouts: s.payouts,
     support: s.support,
     privacyCases: s.privacyCases,

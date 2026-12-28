@@ -1075,6 +1075,15 @@ export const DOMAIN_ERRORS = {
   support_case_yours: "conflict",
   /** The club has not given the caller access in this case, or it has ended. */
   support_access_missing: "forbidden",
+  // "Min träning" (P3.25, ADR 0082).
+  /** A workout for somebody who has not said yes to keeping them. */
+  training_consent_required: "conflict",
+  /** The person decides from the consent age, a guardian below it. */
+  training_consent_age: "forbidden",
+  /** The text has changed since it was shown. */
+  training_consent_text: "conflict",
+  /** A result of a session that the person did not take part in. */
+  training_session_unknown: "validation",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

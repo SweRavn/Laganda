@@ -1571,7 +1571,11 @@
     "sponsor_business_children": "Det er barn i gruppen. Alkohol, pengespill, tobakk og lån kan ikke vises der.",
     "sponsor_instalments_sum": "Delene blir til sammen ikke hele beløpet.",
     "sponsor_limit": "Det er allerede så mange som det er plass til.",
-    "sponsor_agreement_invoiced": "En del av avtalen er allerede fakturert. Gruppen kan ikke endres, og beløpet kan ikke bli lavere enn det som er fakturert."
+    "sponsor_agreement_invoiced": "En del av avtalen er allerede fakturert. Gruppen kan ikke endres, og beløpet kan ikke bli lavere enn det som er fakturert.",
+    "training_consent_required": "Si ja til å lagre treningen først.",
+    "training_consent_age": "Fra 13 år bestemmer man selv om treningen sin. For yngre barn gjør en foresatt det.",
+    "training_consent_text": "Teksten er endret. Les den på nytt og svar igjen.",
+    "training_session_unknown": "Den treningen har du ikke vært med på."
   },
   "memberExport": {
     "columns": {
@@ -3423,6 +3427,9 @@
     },
     "contact_publication": {
       "v1": "{club} kan vise navnet og vervet ditt på klubbens åpne nettside, der alle på internett kan lese det: blant klubbens kontakter og som leder på lagets side. Din egen e-postadresse og ditt eget telefonnummer vises ikke; klubben kan vise en adresse som hører til vervet. Samtykket gjelder bare voksne og så lenge du har vervet. Du kan når som helst trekke det tilbake: da forsvinner navnet fra siden med en gang. Det andre allerede har kopiert, kan klubben ikke ta tilbake."
+    },
+    "my_training": {
+      "v1": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Slikt kan si noe om helsen min. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene."
     }
   },
   "privacyPolicy": {
@@ -3865,7 +3872,9 @@
       "publicAppearances": "Hvor personen vises i innlegg",
       "supportMessages": "Det du har skrevet til support",
       "privacyCases": "Spørsmål om personopplysninger",
-      "postFollows": "Blogger personen følger"
+      "postFollows": "Blogger personen følger",
+      "trainingConsent": "Samtykke til Min trening",
+      "workouts": "Øktene mine"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -11540,6 +11549,10 @@
     "money": {
       "club": "Her ser du hva hver del av klubben hentet inn og kostet i et avsluttet år. Små grupper vises sammen med andre.",
       "settings": "Velg hvem som ser tallene, og hvordan felles kostnader fordeles. Du ser bildet før du bruker en ny måte."
+    },
+    "my-training": {
+      "mine": "Bare du ser øktene dine. For den som er under 18 år ser de foresatte dem også.",
+      "add": "Velg hva du gjorde. Bare dag og klokkeslett må fylles ut."
     }
   },
   "budgets": {
@@ -12801,6 +12814,10 @@
       "clubMoneySettings": {
         "title": "Hvem ser hvor pengene går",
         "words": "økonomi felles kostnader fordele kommentar"
+      },
+      "myTraining": {
+        "title": "Skriv opp treningen min",
+        "words": "økt løping styrke svømming ski gåtur resultat"
       }
     }
   },
@@ -14191,5 +14208,135 @@
     "pick": "Trykk på kartet der stedet er, eller flytt kartet til stedet er i midten og trykk på knappen. Lagre deretter skjemaet.",
     "pickHere": "Sett stedet midt på kartet",
     "pickClear": "Fjern fra kartet"
+  },
+  "myTraining": {
+    "title": "Min trening",
+    "intro": "Dine egne økter og treningene i klubbene dine, på samme sted.",
+    "people": "Hvem sin trening",
+    "forms": {
+      "run": "Løping",
+      "walk": "Gåtur",
+      "ski": "Ski",
+      "gym": "Styrke",
+      "swim": "Svømming"
+    },
+    "otherForm": "Annen trening",
+    "strokes": {
+      "freestyle": "Crawl",
+      "breaststroke": "Bryst",
+      "backstroke": "Rygg",
+      "butterfly": "Butterfly",
+      "mixed": "Blandet"
+    },
+    "feelings": {
+      "very_easy": "Veldig lett",
+      "easy": "Lett",
+      "moderate": "Passe",
+      "hard": "Tungt",
+      "very_hard": "Veldig tungt"
+    },
+    "consent": {
+      "what": "Her skriver du opp dine egne økter: løping, gåturer, ski, styrke og svømming. Ved siden av ser du treningene i klubbene dine.",
+      "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, og hvis du vil hvordan det føltes, pulsen din og et notat.",
+      "who": "Bare du kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
+      "whoChild": "Bare du og foresatte kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
+      "whoWard": "Bare {name} og de foresatte kan se øktene. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
+      "give": "Ja, lagre treningen min",
+      "giveWard": "Ja, lagre treningen",
+      "back": "Hvis du ombestemmer deg, slettes alle øktene.",
+      "guardianDecides": "Du er under 13 år. En av dine foresatte sier ja først, på sin egen side «Min trening».",
+      "personDecides": "{name} bestemmer selv om treningen skal lagres og har ikke sagt ja.",
+      "given": "Nå kan du legge til økter."
+    },
+    "stop": {
+      "title": "Slutt å lagre trening",
+      "body": "Alle øktene slettes med en gang og kan ikke hentes tilbake. Vil du beholde dem, last ned opplysningene først.",
+      "download": "Last ned opplysningene mine",
+      "confirm": "Slett alle øktene",
+      "done": "Alle øktene er slettet og ingenting nytt lagres."
+    },
+    "week": "Uke",
+    "month": "Måned",
+    "period": "Uke eller måned",
+    "weekTitle": "{from} – {to}",
+    "earlier": "Tidligere",
+    "later": "Senere",
+    "now": "Nå",
+    "browse": "Bla i tid",
+    "add": "Legg til økt",
+    "empty": "Ingenting her ennå. Legg til en økt når du har vært i bevegelse.",
+    "emptyWard": "Ingenting her ennå.",
+    "more": "Det finnes flere økter. Velg en uke i stedet for en måned for å se alle.",
+    "sums": {
+      "title": "Til sammen",
+      "workouts": "{count, plural, one {# økt} other {# økter}}",
+      "sessions": "I klubben",
+      "sessionCount": "{count, plural, one {# gang} other {# ganger}}"
+    },
+    "state": {
+      "attended": "Var med",
+      "said_yes": "Svarte ja",
+      "coming": "Planlagt"
+    },
+    "addResult": "Skriv resultat",
+    "resultOf": "Ditt eget resultat fra {title}. Det endrer ikke oppmøtet, og klubben ser det ikke.",
+    "fromSession": "Hører til en trening i klubben",
+    "audience": {
+      "self": "Bare du kan se denne økten.",
+      "ward": "{name} og de foresatte kan se denne økten. Ingen andre.",
+      "guardians": "Du og dine foresatte kan se denne økten. Ingen andre.",
+      "guardiansWithoutNote": "Du og dine foresatte kan se denne økten, men notatet ser bare du. Ingen andre ser noe."
+    },
+    "form": {
+      "title": "Hva gjorde du?",
+      "new": "Ny økt",
+      "edit": "Endre økten",
+      "day": "Dag",
+      "time": "Klokken",
+      "duration": "Varighet",
+      "hours": "timer",
+      "minutes": "minutter",
+      "seconds": "sekunder",
+      "distanceKm": "Distanse i kilometer",
+      "distanceM": "Distanse i meter",
+      "distanceHint": "Regnes ut hvis du skriver basseng og lengder.",
+      "climb": "Høydemeter opp",
+      "pool": "Bassengets lengde i meter",
+      "lengths": "Antall lengder",
+      "stroke": "Svømmeart",
+      "noChoice": "Ikke valgt",
+      "name": "Navn på økten",
+      "feeling": "Hvordan føltes det?",
+      "pulse": "Gjennomsnittspuls",
+      "note": "Notat til deg selv",
+      "more": "Mer om økten",
+      "optional": "Bare dag og klokkeslett trengs. Fyll ut resten hvis du vil.",
+      "save": "Lagre",
+      "saved": "Økten er lagret.",
+      "waiting": "Økten er lagret i telefonen og sendes når du har nett."
+    },
+    "delete": "Slett økten",
+    "deleteBody": "Økten slettes med en gang og kan ikke hentes tilbake.",
+    "deleted": "Økten er slettet.",
+    "facts": {
+      "distance": "Distanse",
+      "duration": "Varighet",
+      "pace": "Tempo",
+      "speed": "Fart",
+      "climb": "Høydemeter",
+      "lengths": "Lengder",
+      "pulse": "Gjennomsnittspuls",
+      "feeling": "Føltes"
+    },
+    "units": {
+      "km": "{value} km",
+      "m": "{value} m",
+      "pace": "{value} /km",
+      "pace100": "{value} /100 m",
+      "speed": "{value} km/t",
+      "hours": "{minutes, plural, =0 {{hours} t} other {{hours} t {minutes} min}}",
+      "minutes": "{minutes} min",
+      "pulse": "{value} slag/min"
+    }
   }
 }

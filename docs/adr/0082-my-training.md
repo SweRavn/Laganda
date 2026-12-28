@@ -2,7 +2,8 @@
 
 **Status:** Accepted (2026-12-24: the maintainer accepted the proposals, and
 decided that everything tracked can be shared with a coach, by the person's own
-choice; points marked _chosen here_ are the design's own). Not built. Builds on
+choice; points marked _chosen here_ are the design's own). Part A built
+2026-12-28 (see "As built"), and switched off: its DPIA is a draft. Builds on
 ADR 0022 (person visibility), ADR 0023 (global tables), ADR 0041 (privacy), ADR
 0047 (children and adults), ADR 0073 (tools) and ADR 0078 (the training
 library). Amended 2026-12-25 (accepted): how a route is shown to others, and
@@ -326,3 +327,24 @@ all the time; taken up again if the trial fails and people miss it. *Another
 company's navigation:* learns where people run. *Opening the route in another
 app by GPX:* exists for one's own routes and is enough for whoever wants a
 watch.
+
+**As built: part A (2026-12-28).** What the decision left open, all
+_chosen here_:
+
+- **What a guardian sees from 13 to 17:** the workouts, not the note, and they
+  change nothing. "Guardian" means a parent or legal guardian; a relative with
+  rights to a child's schedule sees nothing. The child under 13 may write
+  workouts once a guardian has said yes. An unknown birth date counts as an
+  adult's.
+- **The ages 13 and 18 are the decision's own**, the same in every country,
+  and stand once in TypeScript and once in SQL, compared by a test with the
+  country packs. A pack with another age makes that test fail, and the
+  question is asked then.
+- **`GET /me/training` answers with the sums too**, so that the page is one
+  request; there is no `/me/training/summary`.
+- **"Took part"** is the leaders' mark, or a yes where nobody marked. Sessions
+  one leads are not one's own training. Marks are kept for a limited time
+  (`docs/gdpr.md`), so older sessions leave the overview; own workouts do not.
+- **Tables:** `suggestion_id`, `moving_s`, sets and routes come with the parts
+  that use them.
+- **Merging:** in a database trigger, without telling whoever merges.

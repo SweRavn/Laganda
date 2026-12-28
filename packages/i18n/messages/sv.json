@@ -1571,7 +1571,11 @@
     "sponsor_business_children": "Det finns barn i gruppen. Alkohol, spel, tobak och lån kan inte visas där.",
     "sponsor_instalments_sum": "Delarna blir inte tillsammans hela beloppet.",
     "sponsor_limit": "Det finns redan så många som får plats.",
-    "sponsor_agreement_invoiced": "En del av avtalet är redan fakturerad. Grupp kan inte ändras, och beloppet kan inte bli lägre än det som är fakturerat."
+    "sponsor_agreement_invoiced": "En del av avtalet är redan fakturerad. Grupp kan inte ändras, och beloppet kan inte bli lägre än det som är fakturerat.",
+    "training_consent_required": "Säg ja till att spara träningen först.",
+    "training_consent_age": "Från 13 år bestämmer man själv om sin träning. För yngre barn gör en vårdnadshavare det.",
+    "training_consent_text": "Texten har ändrats. Läs den igen och svara på nytt.",
+    "training_session_unknown": "Den träningen har du inte varit med på."
   },
   "memberExport": {
     "columns": {
@@ -3423,6 +3427,9 @@
     },
     "contact_publication": {
       "v1": "{club} får visa ditt namn och ditt uppdrag på klubbens öppna webbsida, där alla på internet kan läsa det: bland klubbens kontakter och som ledare på lagets sida. Din egen e-postadress och ditt eget telefonnummer visas inte; klubben kan visa en adress som hör till uppdraget. Samtycket gäller bara vuxna och så länge du har uppdraget. Du kan när som helst ta tillbaka det: då försvinner namnet från sidan direkt. Det andra redan har kopierat kan klubben inte ta tillbaka."
+    },
+    "my_training": {
+      "v1": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, och det jag själv väljer att skriva om puls, hur det kändes och annat. Sådant kan säga något om min hälsa. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort."
     }
   },
   "privacyPolicy": {
@@ -3865,7 +3872,9 @@
       "publicAppearances": "Var personen syns i inlägg",
       "supportMessages": "Det du skrivit till supporten",
       "privacyCases": "Frågor om personuppgifter",
-      "postFollows": "Bloggar personen följer"
+      "postFollows": "Bloggar personen följer",
+      "trainingConsent": "Samtycke till Min träning",
+      "workouts": "Mina pass"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -11540,6 +11549,10 @@
     "money": {
       "club": "Här ser du vad varje del av föreningen drog in och kostade under ett avslutat år. Små grupper visas tillsammans med andra.",
       "settings": "Välj vem som ser siffrorna och hur gemensamma kostnader fördelas. Du ser bilden innan du använder ett nytt sätt."
+    },
+    "my-training": {
+      "mine": "Bara du ser dina pass. För den som är under 18 år ser vårdnadshavarna dem också.",
+      "add": "Välj vad du gjorde. Bara dag och klockslag måste fyllas i."
     }
   },
   "budgets": {
@@ -12801,6 +12814,10 @@
       "clubMoneySettings": {
         "title": "Vem ser vart pengarna går",
         "words": "ekonomi gemensamma kostnader fördela kommentar"
+      },
+      "myTraining": {
+        "title": "Skriv upp min träning",
+        "words": "pass löpning gym simning skidor promenad resultat"
       }
     }
   },
@@ -14191,5 +14208,135 @@
     "pick": "Tryck på kartan där platsen är, eller flytta kartan så att platsen är i mitten och tryck på knappen. Spara sedan formuläret.",
     "pickHere": "Sätt platsen i kartans mitt",
     "pickClear": "Ta bort från kartan"
+  },
+  "myTraining": {
+    "title": "Min träning",
+    "intro": "Dina egna pass och träningarna i dina föreningar, på samma ställe.",
+    "people": "Vems träning",
+    "forms": {
+      "run": "Löpning",
+      "walk": "Promenad",
+      "ski": "Skidor",
+      "gym": "Gym",
+      "swim": "Simning"
+    },
+    "otherForm": "Annan träning",
+    "strokes": {
+      "freestyle": "Crawl",
+      "breaststroke": "Bröstsim",
+      "backstroke": "Ryggsim",
+      "butterfly": "Fjäril",
+      "mixed": "Blandat"
+    },
+    "feelings": {
+      "very_easy": "Mycket lätt",
+      "easy": "Lätt",
+      "moderate": "Lagom",
+      "hard": "Tungt",
+      "very_hard": "Mycket tungt"
+    },
+    "consent": {
+      "what": "Här skriver du upp dina egna pass: löpning, promenader, skidor, gym och simning. Bredvid ser du träningarna i dina föreningar.",
+      "stored": "Vi sparar det du skriver in: vad du gjorde, när, hur långt och hur länge, och om du vill hur det kändes, din puls och en anteckning.",
+      "who": "Bara du kan se dina pass. Inte tränaren, inte föreningen och inte den som driver servern.",
+      "whoChild": "Bara du och dina vårdnadshavare kan se dina pass. Inte tränaren, inte föreningen och inte den som driver servern.",
+      "whoWard": "Bara {name} och vårdnadshavarna kan se passen. Inte tränaren, inte föreningen och inte den som driver servern.",
+      "give": "Ja, spara min träning",
+      "giveWard": "Ja, spara träningen",
+      "back": "Ångrar du dig tas alla pass bort.",
+      "guardianDecides": "Du är under 13 år. En av dina vårdnadshavare säger ja först, på sin egen sida ”Min träning”.",
+      "personDecides": "{name} bestämmer själv om träningen ska sparas och har inte sagt ja.",
+      "given": "Nu kan du lägga till pass."
+    },
+    "stop": {
+      "title": "Sluta spara träning",
+      "body": "Alla pass tas bort direkt och kan inte hämtas tillbaka. Vill du ha kvar dem, ladda ner uppgifterna först.",
+      "download": "Ladda ner mina uppgifter",
+      "confirm": "Ta bort alla pass",
+      "done": "Alla pass är borttagna och inget nytt sparas."
+    },
+    "week": "Vecka",
+    "month": "Månad",
+    "period": "Vecka eller månad",
+    "weekTitle": "{from} – {to}",
+    "earlier": "Tidigare",
+    "later": "Senare",
+    "now": "Nu",
+    "browse": "Bläddra i tiden",
+    "add": "Lägg till pass",
+    "empty": "Inget här ännu. Lägg till ett pass när du har rört på dig.",
+    "emptyWard": "Inget här ännu.",
+    "more": "Fler pass finns. Välj en vecka i stället för en månad för att se alla.",
+    "sums": {
+      "title": "Tillsammans",
+      "workouts": "{count, plural, one {# pass} other {# pass}}",
+      "sessions": "I föreningen",
+      "sessionCount": "{count, plural, one {# gång} other {# gånger}}"
+    },
+    "state": {
+      "attended": "Var med",
+      "said_yes": "Svarade ja",
+      "coming": "Planerad"
+    },
+    "addResult": "Skriv resultat",
+    "resultOf": "Ditt eget resultat från {title}. Det ändrar inte närvaron och föreningen ser det inte.",
+    "fromSession": "Hör till en träning i föreningen",
+    "audience": {
+      "self": "Bara du kan se det här passet.",
+      "ward": "{name} och vårdnadshavarna kan se det här passet. Ingen annan.",
+      "guardians": "Du och dina vårdnadshavare kan se det här passet. Ingen annan.",
+      "guardiansWithoutNote": "Du och dina vårdnadshavare kan se det här passet, men anteckningen ser bara du. Ingen annan ser något."
+    },
+    "form": {
+      "title": "Vad gjorde du?",
+      "new": "Nytt pass",
+      "edit": "Ändra passet",
+      "day": "Dag",
+      "time": "Klockan",
+      "duration": "Tid",
+      "hours": "timmar",
+      "minutes": "minuter",
+      "seconds": "sekunder",
+      "distanceKm": "Sträcka i kilometer",
+      "distanceM": "Sträcka i meter",
+      "distanceHint": "Räknas ut om du skriver bassäng och längder.",
+      "climb": "Höjdmeter uppåt",
+      "pool": "Bassängens längd i meter",
+      "lengths": "Antal längder",
+      "stroke": "Simsätt",
+      "noChoice": "Inget valt",
+      "name": "Namn på passet",
+      "feeling": "Hur kändes det?",
+      "pulse": "Puls i snitt",
+      "note": "Anteckning till dig själv",
+      "more": "Mer om passet",
+      "optional": "Bara dag och klockslag behövs. Fyll i resten om du vill.",
+      "save": "Spara",
+      "saved": "Passet är sparat.",
+      "waiting": "Passet är sparat i telefonen och skickas när du har nät."
+    },
+    "delete": "Ta bort passet",
+    "deleteBody": "Passet tas bort direkt och kan inte hämtas tillbaka.",
+    "deleted": "Passet är borttaget.",
+    "facts": {
+      "distance": "Sträcka",
+      "duration": "Tid",
+      "pace": "Tempo",
+      "speed": "Fart",
+      "climb": "Höjdmeter",
+      "lengths": "Längder",
+      "pulse": "Puls i snitt",
+      "feeling": "Kändes"
+    },
+    "units": {
+      "km": "{value} km",
+      "m": "{value} m",
+      "pace": "{value} /km",
+      "pace100": "{value} /100 m",
+      "speed": "{value} km/h",
+      "hours": "{minutes, plural, =0 {{hours} h} other {{hours} h {minutes} min}}",
+      "minutes": "{minutes} min",
+      "pulse": "{value} slag/min"
+    }
   }
 }

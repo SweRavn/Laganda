@@ -238,6 +238,7 @@ import {
   MySignatureRequestListSchema,
   MySizesSchema,
   MyTaskPageSchema,
+  MyTrainingSchema,
   MyWaitlistsSchema,
   MyWardsSchema,
   NoticeAttachmentListSchema,
@@ -365,6 +366,7 @@ import {
   type Work,
   type WorkList,
   WorkListSchema,
+  WorkoutSchema,
   type z,
 } from "@laganda/shared";
 import { cookies, headers } from "next/headers";
@@ -1877,6 +1879,14 @@ export const getClubSizes = cache(
   },
 );
 // Dietary choices and allergies (P3.4): mine; a group's or a food-serving event's list.
+/** "Min träning" (P3.25): mine, or my child's, in a range of instants. */
+export const getMyTraining = cache((from: string, to: string, personId: string | null) => {
+  const query = new URLSearchParams({ from, to, ...(personId ? { personId } : {}) });
+  return required(`/api/v1/me/training?${query}`, MyTrainingSchema);
+});
+export const getWorkout = cache((workoutId: string) =>
+  required(`/api/v1/me/workouts/${requireId(workoutId)}`, WorkoutSchema),
+);
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
 // Payments (P3.6): mine and my wards', one request with its receipt, the
 // club's payments for its treasurers and an event's paid column.

@@ -68,6 +68,8 @@ const onBehalf = Actor.onBehalfOf(parentSet, ward, {
   principalPersonId: parentSet.personId,
   mfa: false,
 })!;
+/** The child, logged in as themselves. */
+const childSelf = as({ personId: ward });
 const otherClubManager = as({
   ...member(otherClub),
   roles: [{ clubId: otherClub, role: "club_manager" }],
@@ -425,6 +427,31 @@ const caseR = (overrides: Partial<Extract<Resource, { kind: "privacy_case" }>> =
   handlers: [privacyContact.personId],
   ...overrides,
 });
+
+/** A workout (P3.25): of the ward, whose parent is `parent`, or of somebody named. */
+const workoutR = (
+  age: number | null,
+  overrides: Partial<Extract<Resource, { kind: "workout" }>> = {},
+): Resource => ({
+  kind: "workout",
+  workoutId: uuidv7(),
+  personId: ward,
+  age,
+  guardianIds: [parent.personId],
+  ...overrides,
+});
+/** Nobody at a club or at the installation, whatever they hold. */
+const NOBODY_ELSES_WORKOUT: Case[] = (
+  [
+    ["club manager", () => manager],
+    ["head coach", () => coach],
+    ["registrar", () => registrar],
+    ["platform operator", () => operatorWithoutGrant],
+    ["a relative who may act for the child", () => relativeActing],
+    ["team mate", () => teammate],
+    ["outsider", () => outsider],
+  ] as const
+).map(([name, actor]) => ({ name, actor: actor(), resource: workoutR(10), allowed: false }));
 
 /** The training library (P3.13): leaders read and write it, nobody else in the club. */
 const TRAINING_LIBRARY_USERS: Case[] = [
@@ -3060,6 +3087,42 @@ const CASES: Record<Permission, Case[]> = {
   "ops.support.handle": [
     { name: "volunteer", actor: supportVolunteer, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "workout.read": [
+    { name: "the child", actor: childSelf, resource: workoutR(10), allowed: true },
+    { name: "a parent of a child", actor: parent, resource: workoutR(10), allowed: true },
+    {
+      name: "a parent, acting for the child",
+      actor: onBehalf,
+      resource: workoutR(10),
+      allowed: true,
+    },
+    { name: "a parent of a teenager", actor: parent, resource: workoutR(17), allowed: true },
+    { name: "a parent of a grown child", actor: parent, resource: workoutR(18), allowed: false },
+    { name: "a parent, no age known", actor: parent, resource: workoutR(null), allowed: false },
+    {
+      name: "a parent acting for the child, their own workout",
+      actor: onBehalf,
+      resource: workoutR(40, { personId: parent.personId, guardianIds: [] }),
+      allowed: false,
+    },
+    ...NOBODY_ELSES_WORKOUT,
+  ],
+  "workout.manage": [
+    { name: "the person", actor: childSelf, resource: workoutR(15), allowed: true },
+    {
+      name: "a parent below the consent age",
+      actor: parent,
+      resource: workoutR(12),
+      allowed: true,
+    },
+    {
+      name: "a parent from the consent age",
+      actor: parent,
+      resource: workoutR(13),
+      allowed: false,
+    },
+    ...NOBODY_ELSES_WORKOUT,
   ],
   "ops.suspensions.confirm": [
     { name: "operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },

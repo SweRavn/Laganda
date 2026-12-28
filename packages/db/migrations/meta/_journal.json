@@ -1002,6 +1002,13 @@
       "when": 1804068000000,
       "tag": "0182_money_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1804500000000,
+      "tag": "0187_my_training",
+      "breakpoints": true
     }
   ]
 }

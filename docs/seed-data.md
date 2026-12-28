@@ -576,6 +576,12 @@ schedule (Ola left two years ago).
   Elsa's; Oskar's are his to change, Anna may only delete them),
   `/groups/<svk-f2017>/dietary` as Erik (the counts and the list) and the
   cup's "Kost" as Erik (the kitchen list).
+- **Own workouts** (P3.25, `apps/api/src/seed/steps/my-training.ts`, only
+  with `ENCRYPTION_MASTER_KEYS`): Anna has said yes to "Min träning" and has
+  five workouts of the last two weeks, Oskar (14, decides himself) three, and
+  Sara has said yes for Alva. Seen with `FEATURE_MY_TRAINING=true`: try
+  `/me/training` as Anna (her own, and Oskar's without his note) and as Erik
+  (the page before saying yes).
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):
   Anna, Erik, Sara and Karin have a common picture (abstract images in
   `docs/demodata/pictures/`), written only when the seed has object

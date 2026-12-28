@@ -34,6 +34,7 @@ import {
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
 import type { DietaryService } from "../../dietary/index.ts";
 import type { EventsService } from "../../events/index.ts";
+import type { MyTrainingService } from "../../my-training/index.ts";
 import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
@@ -94,6 +95,8 @@ export interface CollectDeps {
   events: EventsService;
   /** Dietary needs (P3.4): decrypted for the person's own file only. */
   dietary: DietaryService;
+  /** Own workouts (P3.25): decrypted, and only what the requester may read of them. */
+  myTraining: MyTrainingService;
   /** The payout account (P3.9): in full in the person's own file only. */
   /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
   payouts: {
@@ -286,6 +289,43 @@ async function dietaryRows(deps: CollectDeps, tx: Tx, subjectId: string): Promis
     : [];
 }
 
+/** Own workouts and their consent (P3.25), as the requester may read them. */
+async function trainingSections(
+  deps: CollectDeps,
+  tx: Tx,
+  subjectId: string,
+  requesterId: string,
+): Promise<ExportSection[]> {
+  const training = await deps.myTraining.exportInTx(tx, subjectId, requesterId);
+  return [
+    {
+      key: "trainingConsent",
+      rows: training
+        ? [{ textVersion: training.textVersion, consentedAt: training.consentedAt.toISOString() }]
+        : [],
+    },
+    {
+      key: "workouts",
+      rows: (training?.workouts ?? []).map((w) => ({
+        id: w.id,
+        form: w.form,
+        startedAt: w.startedAt.toISOString(),
+        timeZone: w.timeZone,
+        durationS: w.durationS,
+        distanceM: w.distanceM,
+        climbM: w.climbM,
+        measures: w.measures,
+        title: w.title,
+        note: w.note,
+        feeling: w.feeling,
+        pulse: w.pulse,
+        activityId: w.activityId,
+        source: w.source,
+      })),
+    },
+  ];
+}
+
 /** The payout account in a club: the number in full only in the person's own file. */
 async function payoutAccountRows(
   deps: CollectDeps,
@@ -310,6 +350,7 @@ async function payoutAccountRows(
 async function platformPart(
   deps: CollectDeps,
   subjectId: string,
+  requesterId: string,
 ): Promise<{ part: PlatformPart; accountId: string | null }> {
   return deps.db.withSystem(JOB, {}, async (tx) => {
     const person = await rows(
@@ -381,6 +422,8 @@ async function platformPart(
       },
       // Dietary needs (P3.4): decrypted for the file, as the person chose them.
       { key: "dietaryNeeds", rows: await dietaryRows(deps, tx, subjectId) },
+      // "Min träning" (P3.25): the workouts of one's own, with what was written.
+      ...(await trainingSections(deps, tx, subjectId, requesterId)),
       // Clothing sizes (P2.11): one row, shared by the person's clubs.
       {
         key: "clothingSizes",
@@ -1241,7 +1284,8 @@ export async function* collectExport(
   part: PlatformPart | ClubPart;
   names: Record<string, { name: string; protected: boolean }>;
 }> {
-  const { part, accountId } = await platformPart(deps, subjectId);
+  const requesterId = authz.context.personId ?? authz.actor.personId;
+  const { part, accountId } = await platformPart(deps, subjectId, requesterId);
   part.sections.push(await platformHistory(deps, part, subjectId, accountId));
   yield { part, names: await namesOf(deps, authz, null, personIdsIn(part.sections)) };
   for (const clubId of await clubsOf(deps, authz, subjectId)) {

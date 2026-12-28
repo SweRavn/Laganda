@@ -85,6 +85,8 @@ export const MeResponseSchema = z
     operator: z.boolean().optional(),
     /** May switch the app to the test server (S.4, ADR 0086): the app shows the row in its settings. */
     testServer: z.boolean().optional(),
+    /** "Min träning" is on at this installation (P3.25): show the way to it. */
+    myTraining: z.boolean().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

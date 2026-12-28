@@ -161,6 +161,9 @@ export default function SignedInLayout() {
           options={{ title: t("documents.title") }}
         />
         <Stack.Screen name="people/[personId]" options={{ title: t("person.title") }} />
+        <Stack.Screen name="my-training/index" options={{ title: t("myTraining.title") }} />
+        <Stack.Screen name="my-training/new" options={{ title: t("myTraining.form.new") }} />
+        <Stack.Screen name="my-training/[workoutId]" options={{ title: t("myTraining.title") }} />
         <Stack.Screen name="settings/index" options={{ title: t("mobile.settings") }} />
         <Stack.Screen name="settings/sessions" options={{ title: t("sessions.title") }} />
         <Stack.Screen name="settings/calendar" options={{ title: t("calendar.ui.title") }} />

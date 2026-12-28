@@ -21,6 +21,8 @@ export interface RetentionRule {
   /** The worker task that enforces it. */
   task?: string;
   status: "implemented" | "planned";
+  /** The person's own, of no club: the clubs' privacy pages leave it out. */
+  owner?: "person";
 }
 
 export const RETENTION_RULES: readonly RetentionRule[] = [
@@ -267,6 +269,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     key: "privacy_breaches",
     period: { value: 60, unit: "months" },
     task: "privacy:follow_up",
+    status: "implemented",
+  },
+  {
+    // "Min träning" (P3.25, ADR 0082): until the person takes the consent
+    // back, removes a workout or is erased. No club decides about it.
+    key: "workouts",
+    period: "until_erased",
+    owner: "person",
     status: "implemented",
   },
   { key: "restorable_club_profiles", period: { value: 60, unit: "months" }, status: "planned" },

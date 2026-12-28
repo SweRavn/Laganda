@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { MY_PAGES, myPageOf } from "./my-pages.ts";
+import { MY_PAGES, myPageOf, myPagesOf } from "./my-pages.ts";
 
 describe("the pages about oneself", () => {
   it("exist", () => {
@@ -14,7 +14,16 @@ describe("the pages about oneself", () => {
     expect(missing).toEqual([]);
   });
 
+  it("have one's training only where the server has it switched on", () => {
+    const keys = (me: { myTraining?: boolean }) =>
+      myPagesOf(me).flatMap((g) => g.pages.map(([key]) => key));
+    expect(keys({ myTraining: true })).toContain("training");
+    expect(keys({ myTraining: false })).not.toContain("training");
+    expect(keys({})).not.toContain("training");
+  });
+
   it.each([
+    ["/me/training/0199a000", "training"],
     ["/me/profile", "profile"],
     ["/me/family/0199a000/chats", "family"],
     ["/me/notifications/settings", "notifications"],

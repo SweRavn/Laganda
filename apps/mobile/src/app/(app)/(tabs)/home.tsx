@@ -12,8 +12,9 @@ import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useLocale, useTranslations } from "use-intl";
+import { useLocale, useTimeZone, useTranslations } from "use-intl";
 
+import { usePrefetchTraining } from "../../../api/my-training.ts";
 import {
   useClientInfo,
   useMe,
@@ -28,6 +29,7 @@ import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { HelpLink } from "../../../components/help.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
+import { todayDate } from "../../../components/today.ts";
 import {
   Body,
   EmptyState,
@@ -87,6 +89,8 @@ export default function Home() {
   const info = useClientInfo();
   const inbox = hasFeature(info.data, "notifications.inbox");
   const unread = useUnreadCount(inbox);
+
+  usePrefetchTraining(me.data?.myTraining === true, useTimeZone() ?? "UTC", todayDate());
 
   const refreshing = me.isRefetching || clubs.isRefetching || groups.isRefetching;
   const refresh = () => {
@@ -164,6 +168,10 @@ export default function Home() {
         title={t("mobile.easier.myFamily")}
         testID="more-family"
         links={[
+          // Own workouts (P3.25), only where the server has it switched on.
+          ...(me.data?.myTraining
+            ? [{ label: t("myTraining.title"), href: "/my-training", testID: "open-my-training" }]
+            : []),
           { label: t("payments.title"), href: "/settings/payments", testID: "open-payments" },
           { label: t("family.title"), href: "/settings/family", testID: "open-family" },
           // Applications, waiting lists and hand-overs (P3.2, #17).

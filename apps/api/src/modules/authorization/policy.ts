@@ -266,6 +266,19 @@ export interface PrivacyCaseResource {
   handlers: readonly string[];
 }
 
+/**
+ * A person's own workout (:workoutId; P3.25, ADR 0082): whose, how old they
+ * are and who their parents and legal guardians are now. It has no club.
+ */
+export interface WorkoutResource {
+  kind: "workout";
+  workoutId: string;
+  personId: string;
+  /** Null: no birth date is known. */
+  age: number | null;
+  guardianIds: readonly string[];
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -288,6 +301,7 @@ export interface Resources {
   booking_request: BookingRequestResource;
   public_post: PublicPostResource;
   privacy_case: PrivacyCaseResource;
+  workout: WorkoutResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

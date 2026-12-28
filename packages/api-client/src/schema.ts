@@ -13321,6 +13321,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/training": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My (or my child's) workouts and the clubs' sessions of a week or month */
+    get: operations["MyTraining_overview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/training/consent": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Say yes to keeping workouts, for myself or my child below the consent age */
+    put: operations["MyTraining_giveConsent"];
+    post?: never;
+    /** Take the consent back: every workout is deleted */
+    delete: operations["MyTraining_withdraw"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/trusted-people": {
     parameters: {
       query?: never;
@@ -13521,6 +13556,52 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/workouts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My (or my child's) workouts, newest first */
+    get: operations["MyTraining_list"];
+    put?: never;
+    /** Add a workout by hand (the same clientId again: the workout already saved) */
+    post: operations["MyTraining_add"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/workouts/{workoutId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One workout
+     * @description Requires permission `workout.read` on the workout. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["MyTraining_get"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a workout
+     * @description Requires permission `workout.manage` on the workout. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["MyTraining_remove"];
+    options?: never;
+    head?: never;
+    /**
+     * Change a workout (what is left out is removed)
+     * @description Requires permission `workout.manage` on the workout. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["MyTraining_update"];
     trace?: never;
   };
   "/api/v1/meta/client": {
@@ -28065,6 +28146,7 @@ export interface components {
       } | null;
       operator?: boolean;
       testServer?: boolean;
+      myTraining?: boolean;
     };
     Preferences: {
       /** @enum {string|null} */
@@ -28541,6 +28623,8 @@ export interface components {
           | "ops.support.read"
           | "ops.support.handle"
           | "ops.suspensions.confirm"
+          | "workout.read"
+          | "workout.manage"
         )[];
       }[];
     };
@@ -29557,6 +29641,86 @@ export interface components {
       meeting: components["schemas"]["MeetingRef"] & (Record<string, never> | null);
       about: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
     };
+    MyTraining: {
+      people: components["schemas"]["TrainingPerson"][];
+      /** Format: uuid */
+      personId: string;
+      workouts: components["schemas"]["Workout"][];
+      more: boolean;
+      sessions: components["schemas"]["TrainingSession"][];
+      sums: components["schemas"]["TrainingSums"];
+    };
+    TrainingPerson: {
+      person: components["schemas"]["PersonSummary"];
+      self: boolean;
+      /** Format: date-time */
+      consentedAt: string | null;
+      canConsent: boolean;
+      canManage: boolean;
+      audience: string;
+    };
+    Workout: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      personId: string;
+      /** Format: uuid */
+      clientId: string;
+      form: string;
+      /** Format: date-time */
+      startedAt: string;
+      timeZone: string;
+      durationS: number | null;
+      distanceM: number | null;
+      climbM: number | null;
+      measures: {
+        [key: string]: unknown;
+      };
+      title: string | null;
+      note: string | null;
+      feeling: string | null;
+      pulse: number | null;
+      /** Format: uuid */
+      activityId: string | null;
+      source: string;
+      audience: string;
+      canManage: boolean;
+    };
+    TrainingSession: {
+      /** Format: uuid */
+      activityId: string;
+      /** Format: uuid */
+      clubId: string;
+      clubName: string;
+      kind: string;
+      kindLabel: string | null;
+      title: string;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      allDay: boolean;
+      place: string | null;
+      state: string;
+    };
+    TrainingSums: {
+      forms: {
+        form: string;
+        count: number;
+        durationS: number;
+        distanceM: number;
+        climbM: number;
+      }[];
+      sessions: {
+        count: number;
+        durationS: number;
+      };
+    };
+    GiveTrainingConsentRequest: {
+      /** Format: uuid */
+      personId?: string;
+      textVersion: number;
+    };
     TrustedPeople: {
       canLink: boolean;
       people: components["schemas"]["GuardianEntry"][];
@@ -29706,6 +29870,76 @@ export interface components {
       ward: components["schemas"]["PersonSummary"];
       guardians: components["schemas"]["GuardianEntry"][];
       invitations: components["schemas"]["PendingGuardianInvitation"][];
+    };
+    WorkoutPage: {
+      items: components["schemas"]["Workout"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    AddWorkoutRequest: {
+      /** @enum {string} */
+      form: "run" | "walk" | "ski" | "gym" | "swim";
+      /** Format: date-time */
+      startedAt: string;
+      timeZone: string;
+      /** @default null */
+      durationS: number | null;
+      /** @default null */
+      distanceM: number | null;
+      /** @default null */
+      climbM: number | null;
+      /** @default {} */
+      measures: {
+        [key: string]: unknown;
+      };
+      /** @default null */
+      title: string | null;
+      /** @default null */
+      note: string | null;
+      /**
+       * @default null
+       * @enum {string|null}
+       */
+      feeling: "very_easy" | "easy" | "moderate" | "hard" | "very_hard" | null;
+      /** @default null */
+      pulse: number | null;
+      /** Format: uuid */
+      clientId: string;
+      /** Format: uuid */
+      personId?: string;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      activityId: string | null;
+    };
+    UpdateWorkoutRequest: {
+      /** @enum {string} */
+      form: "run" | "walk" | "ski" | "gym" | "swim";
+      /** Format: date-time */
+      startedAt: string;
+      timeZone: string;
+      /** @default null */
+      durationS: number | null;
+      /** @default null */
+      distanceM: number | null;
+      /** @default null */
+      climbM: number | null;
+      /** @default {} */
+      measures: {
+        [key: string]: unknown;
+      };
+      /** @default null */
+      title: string | null;
+      /** @default null */
+      note: string | null;
+      /**
+       * @default null
+       * @enum {string|null}
+       */
+      feeling: "very_easy" | "easy" | "moderate" | "hard" | "very_hard" | null;
+      /** @default null */
+      pulse: number | null;
     };
     ClientInfoResponse: {
       /** @example 1 */
@@ -95215,6 +95449,207 @@ export interface operations {
       };
     };
   };
+  MyTraining_overview: {
+    parameters: {
+      query: {
+        personId?: string;
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyTraining"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_giveConsent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GiveTrainingConsentRequest"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_withdraw: {
+    parameters: {
+      query?: {
+        personId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Family_trustedPeople: {
     parameters: {
       query?: never;
@@ -96368,6 +96803,374 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GuardianshipCreated"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_list: {
+    parameters: {
+      query?: {
+        personId?: string;
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkoutPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_add: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddWorkoutRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Workout"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Workout"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MyTraining_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateWorkoutRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Workout"];
         };
       };
       /** @description Invalid request */

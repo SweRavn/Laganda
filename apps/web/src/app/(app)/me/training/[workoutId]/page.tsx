@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// One workout (P3.25): what was done, who can see it in plain words, and
+// changing or deleting it.
+import { localDate, localTime } from "@laganda/shared";
+import { formatDateTime, personLabel } from "@laganda/ui";
+import { BackLink, foldClass, openerClass, RowLink } from "@laganda/ui/links";
+
+import {
+  ActionForm,
+  buttonClass,
+  secondaryButtonClass,
+} from "../../../../../components/action-form.tsx";
+import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { getMe, getMyWards, getWorkout } from "../../../../../server/data.ts";
+
+type Props = {
+  params: Promise<{ workoutId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata() {
+  return { title: (await trainingLabels()).t("myTraining.title") };
+}
+
+export default async function WorkoutPage({ params, searchParams }: Props) {
+  const [{ workoutId }, query, { t, locale, formName, facts }, me] = await Promise.all([
+    params,
+    searchParams,
+    trainingLabels(),
+    getMe(),
+  ]);
+  const workout = await getWorkout(workoutId);
+  const mine = workout.personId === me.personId;
+  const ward = mine
+    ? null
+    : (await getMyWards()).wards.find((w) => w.person.id === workout.personId)?.person;
+  const name = ward ? personLabel(ward) : "";
+  const started = new Date(workout.startedAt);
+  const day = localDate(started, workout.timeZone);
+  const home = `/me/training?${mine ? "" : `person=${workout.personId}&`}day=${day}`;
+  const { stroke } = workout.measures;
+  const rows = [
+    ...facts(workout),
+    ...(typeof stroke === "string"
+      ? [
+          {
+            label: t("myTraining.form.stroke"),
+            value: t(`myTraining.strokes.${stroke as "freestyle"}`),
+          },
+        ]
+      : []),
+    ...(workout.feeling
+      ? [
+          {
+            label: t("myTraining.facts.feeling"),
+            value: t(`myTraining.feelings.${workout.feeling as "easy"}`),
+          },
+        ]
+      : []),
+  ];
+  return (
+    <div className="max-w-2xl space-y-6">
+      <div className="space-y-1">
+        <BackLink href={home}>{t("myTraining.title")}</BackLink>
+        <PageHeading helpTopic="my-training.mine">
+          {workout.title ?? formName(workout.form)}
+        </PageHeading>
+        <p className="text-sm text-muted first-letter:uppercase">
+          {[
+            ...(name ? [name] : []),
+            ...(workout.title ? [formName(workout.form)] : []),
+            formatDateTime(started, { locale, timeZone: workout.timeZone, dateStyle: "full" }),
+            formatDateTime(started, { locale, timeZone: workout.timeZone, timeStyle: "short" }),
+          ].join(" · ")}
+        </p>
+      </div>
+      {query.saved ? <Notice>{t("myTraining.form.saved")}</Notice> : null}
+      <FormError code={query.error} />
+      {rows.length > 0 ? (
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="workout-facts">
+          {rows.map((f) => (
+            <div key={f.label} className="rounded-lg border border-border bg-raised p-3">
+              <dt className="text-sm text-muted">{f.label}</dt>
+              <dd className="font-semibold">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {workout.note ? (
+        <p className="max-w-prose whitespace-pre-wrap" data-testid="workout-note-text">
+          {workout.note}
+        </p>
+      ) : null}
+      {workout.activityId ? (
+        <ul>
+          <li>
+            <RowLink href={`/activities/${workout.activityId}`} data-testid="workout-activity">
+              {t("myTraining.fromSession")}
+            </RowLink>
+          </li>
+        </ul>
+      ) : null}
+      <p className="text-sm text-muted" data-testid="workout-audience">
+        {name
+          ? t("myTraining.audience.ward", { name })
+          : workout.audience === "self"
+            ? t("myTraining.audience.self")
+            : workout.audience === "guardians"
+              ? t("myTraining.audience.guardians")
+              : t("myTraining.audience.guardiansWithoutNote")}
+      </p>
+      {workout.canManage ? (
+        <>
+          <details>
+            <summary className={openerClass} data-testid="workout-edit">
+              {t("myTraining.form.edit")}
+            </summary>
+            <ActionForm action="workout-update" className="mt-3 space-y-4" guard>
+              <input type="hidden" name="workoutId" value={workout.id} />
+              <WorkoutFields
+                form={workout.form}
+                timeZone={workout.timeZone}
+                day={day}
+                time={localTime(started, workout.timeZone)}
+                workout={workout}
+              />
+              <button type="submit" className={buttonClass} data-testid="workout-save">
+                {t("myTraining.form.save")}
+              </button>
+            </ActionForm>
+          </details>
+          <details>
+            <summary className={foldClass} data-testid="workout-delete-open">
+              {t("myTraining.delete")}
+            </summary>
+            <ActionForm action="workout-delete" className="mt-3 space-y-3">
+              <input type="hidden" name="workoutId" value={workout.id} />
+              <input type="hidden" name="next" value={home} />
+              <p className="text-sm">{t("myTraining.deleteBody")}</p>
+              <button
+                type="submit"
+                className={secondaryButtonClass}
+                data-testid="workout-delete-confirm"
+              >
+                {t("myTraining.delete")}
+              </button>
+            </ActionForm>
+          </details>
+        </>
+      ) : null}
+    </div>
+  );
+}

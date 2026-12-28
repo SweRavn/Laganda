@@ -49,6 +49,7 @@ export const CLUB_OF_PAGE: Readonly<Record<string, Rule>> = {
 export const CHOSEN: Readonly<Record<string, string>> = {
   "/clubs/find/[id]": "a club the viewer is not a member of yet",
   "/me/family/[id]": "a child, who may be in several clubs",
+  "/me/training/[id]": "the person's own workout, of no club",
   "/ops/applet-reviews/[id]": "for the operator, about all clubs",
   "/ops/billing/clubs/[id]": "for the operator, who is not in the club",
   "/ops/clubs/[id]": "for the operator, who is not in the club",

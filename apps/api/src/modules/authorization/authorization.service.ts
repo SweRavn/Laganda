@@ -33,6 +33,7 @@ import {
   policyFor,
   sectionRef,
   seesCalledUp,
+  workoutRights,
 } from "./authorization.policy.ts";
 import { permits } from "./authorization.policy.ts";
 import {
@@ -59,6 +60,7 @@ import {
   loadPublicPostScope,
   loadRelationshipSet,
   loadSuspensionScope,
+  loadWorkoutScope,
 } from "./authorization.repository.ts";
 import type { AuthorizationCache } from "./authorization-cache.ts";
 import type {
@@ -85,9 +87,11 @@ import type {
   Resource,
   ResourceKind,
   SuspensionResource,
+  WorkoutResource,
 } from "./policy.ts";
 import { Actor, type GroupRef, type RelationshipSet } from "./relationship-set.ts";
 import { type RequestAuthorization, tenantContext } from "./request-authorization.ts";
+import { trainingAge } from "./training-rights.ts";
 
 /** A group's ancestors from its scope (none when the actor cannot see it). */
 const leadingRef = (scope: GroupScopeRow | null) => ({
@@ -293,6 +297,10 @@ export class AuthorizationService {
     }
     // Whether there is a case at all is told to nobody else (P3.31).
     if (resource.kind === "privacy_case") return "not-found";
+    // Nor whether there is a workout, except to those who may read it (P3.25).
+    if (resource.kind === "workout") {
+      return workoutRights(actor, resource).read ? "forbidden" : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -348,7 +356,26 @@ export class AuthorizationService {
         return this.publicPostResource(authorization, request);
       case "privacy_case":
         return this.privacyCaseResource(request);
+      case "workout":
+        return this.workoutResource(request);
     }
+  }
+
+  /** A person's own workout (P3.25): whose it is and who their guardians are. */
+  private workoutResource(request: FastifyRequest): Promise<WorkoutResource> {
+    const workoutId = param(request, "workoutId");
+    if (!workoutId || !isUuid(workoutId)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:workouts", {}, async (tx) => {
+      const scope = await loadWorkoutScope(tx, workoutId);
+      if (!scope) throw new ProblemError("not-found");
+      return {
+        kind: "workout" as const,
+        workoutId,
+        personId: scope.personId,
+        age: trainingAge(scope.birthDate),
+        guardianIds: scope.guardianIds,
+      };
+    });
   }
 
   /** A question about personal data within :clubId (P3.31): who asked and who gets it. */

@@ -128,6 +128,8 @@ export const HELP_TOPICS = {
   "members.register": { page: "member-register", section: null },
   "money.club": { page: "where-the-money-goes", section: null },
   "money.settings": { page: "where-the-money-goes", section: "settings" },
+  "my-training.add": { page: "my-training", section: "add" },
+  "my-training.mine": { page: "my-training", section: "mine" },
   "notifications.inbox": { page: "news-and-notifications", section: "inbox" },
   "notifications.settings": { page: "news-and-notifications", section: "settings" },
   "ops.applets": { page: "keep-it-running", section: "automations" },

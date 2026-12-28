@@ -13,7 +13,8 @@
     "./masks": "./src/public-pages/masks.ts",
     "./place-check": "./src/domain/place-check.ts",
     "./person-display": "./src/person-display.ts",
-    "./product-name": "./src/product-name.ts"
+    "./product-name": "./src/product-name.ts",
+    "./training-forms": "./src/domain/training-forms.ts"
   },
   "scripts": {
     "lint": "eslint .",

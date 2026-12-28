@@ -116,9 +116,11 @@ const PROJECTS: Suite[] = [
   { name: "sizes", testMatch: /sizes\.spec\.ts/, dependencies: ["call-ups"] },
   // Dietary needs (P3.4): records Elsa's allergy, reads F2017's counts.
   { name: "dietary", testMatch: /dietary\.spec\.ts/, dependencies: ["sizes"] },
+  // Own workouts (P3.25): Erik says yes, adds a run and stops again.
+  { name: "my-training", testMatch: /my-training\.spec\.ts/, dependencies: ["dietary"] },
   // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
   // reopening signed by Mikael, FIL's year closed and adopted.
-  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["dietary"] },
+  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["my-training"] },
   // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
   { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
   // Member fees (P3.7): Anna pays Elsa's training fee; Sara adds a fee, sends its

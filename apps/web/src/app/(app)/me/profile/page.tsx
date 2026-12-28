@@ -22,7 +22,7 @@ import { CarpoolDefaults } from "../../../../components/carpool-defaults.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { InProgress } from "../../../../components/joining-panels.tsx";
-import { MY_PAGES } from "../../../../components/my-pages.ts";
+import { myPagesOf } from "../../../../components/my-pages.ts";
 import { NameFields, NameForm } from "../../../../components/name-form.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
@@ -296,14 +296,14 @@ export default async function ProfilePage({ searchParams }: Props) {
 
 /** The rest about oneself: the same as in the user menu, which needs JavaScript. */
 async function MyPages() {
-  const t = await getTranslations();
+  const [t, me] = await Promise.all([getTranslations(), getMe()]);
   return (
     <nav
       aria-label={t("account.pages")}
       className="grid gap-4 rounded-lg border border-border bg-raised p-4 sm:grid-cols-2"
       data-testid="my-pages"
     >
-      {MY_PAGES.map((group) => (
+      {myPagesOf(me).map((group) => (
         <section key={group.title}>
           <h2 className="mb-1 font-semibold">{t(group.title)}</h2>
           <ul>

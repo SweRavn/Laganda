@@ -128,7 +128,7 @@ export class ClubPrivacyController {
           decision: decision ? ref(decision) : null,
         };
       }),
-      retention: RETENTION_RULES.map((rule) => ({
+      retention: RETENTION_RULES.filter((rule) => rule.owner !== "person").map((rule) => ({
         key: rule.key,
         period:
           rule.period !== "until_erased" && rule.setting

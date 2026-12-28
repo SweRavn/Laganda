@@ -26,7 +26,7 @@ import { ActionForm } from "./action-form.tsx";
 import { ADMINISTRATION_PERMISSIONS } from "./administration.ts";
 import { HeaderPicture, PrintedClub } from "./club-header.tsx";
 import { FunctionSearch } from "./function-search/box.tsx";
-import { MY_PAGES, myPageOf } from "./my-pages.ts";
+import { myPageOf, myPagesOf } from "./my-pages.ts";
 import { entryOf, MENU_SECTIONS, partsFor, sectionOf } from "./sections.ts";
 import { wardEntries } from "./ward-labels.ts";
 
@@ -173,7 +173,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       key: "me",
       label: t("userMenu.profile"),
       current: myPage !== undefined,
-      items: MY_PAGES.map((group) =>
+      items: myPagesOf(me).map((group) =>
         group.pages.map(([key, path, label]) => ({
           label: t(label),
           href: `/me/${path}`,

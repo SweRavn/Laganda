@@ -36,6 +36,7 @@ import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
 import { moneyFlowDemoStep } from "./steps/money-flow.ts";
+import { myTrainingDemoStep } from "./steps/my-training.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
 import { operatorConsoleDemoStep } from "./steps/operator-console.ts";
 import { paymentsDemoStep } from "./steps/payments.ts";
@@ -104,6 +105,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
     // Dietary choices and allergies (P3.4).
     dietaryDemoStep,
     dutiesDemoStep,
+    // Own workouts (P3.25).
+    myTrainingDemoStep,
   ],
   // Claims paid out and shifts bought out (P3.9), after the fees, desks and duties.
   payoutsDemoStep,

@@ -47,6 +47,7 @@ import {
   MembersService,
 } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
+import { MyTrainingService } from "./modules/my-training/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
@@ -125,6 +126,8 @@ export interface CoreServices {
   events: EventsService;
   /** Dietary needs (P3.4): sealed with the global key. */
   dietary: DietaryService;
+  /** "Min träning" (P3.25): on here, whatever the installation has chosen. */
+  myTraining: MyTrainingService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
   checks: BackgroundChecksService;
@@ -383,6 +386,7 @@ export function createCoreServices(
     attendance,
     events,
     dietary: new DietaryService(db, { encryption, accounts, memberships, events }),
+    myTraining: new MyTrainingService(db, { encryption, activities, switchedOn: true }),
     chat: new ChatService(db, {
       publisher: new RealtimePublisher(new RealtimeBus(undefined)),
       clubs,

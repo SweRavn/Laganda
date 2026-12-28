@@ -30,8 +30,23 @@ import {
   type ProgrammeResource,
   type ResourceKind,
   type Resources,
+  type WorkoutResource,
 } from "./policy.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";
+import { type TrainingRights, trainingRights } from "./training-rights.ts";
+
+/**
+ * What the caller may do with a workout (P3.25). Whoever is logged in counts,
+ * also when they act for a child: a guardian reads as a guardian.
+ */
+export const workoutRights = (actor: Actor, workout: WorkoutResource): TrainingRights => {
+  const other = actor.onBehalfOf !== null && actor.onBehalfOf !== workout.personId;
+  return trainingRights({
+    self: !other && actor.principalPersonId === workout.personId,
+    guardian: !other && workout.guardianIds.includes(actor.principalPersonId),
+    age: workout.age,
+  });
+};
 
 /**
  * How much of a person's profile the actor sees (field filtering in the
@@ -1987,6 +2002,17 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.support.read", "platform"),
   operatorPolicy("ops.support.handle", "platform"),
   operatorPolicy("ops.suspensions.confirm", "platform"),
+  // A person's own workouts (P3.25): no role and no operator, ever.
+  definePolicy(
+    "workout.read",
+    "workout",
+    ({ actor, resource }) => workoutRights(actor, resource).read,
+  ),
+  definePolicy(
+    "workout.manage",
+    "workout",
+    ({ actor, resource }) => workoutRights(actor, resource).manage,
+  ),
 ];
 
 const byPermission = new Map<Permission, Policy>(POLICIES.map((p) => [p.permission, p]));

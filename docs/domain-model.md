@@ -1123,6 +1123,20 @@ managers and registrars get the notice `membership.left`.
   with the counts per choice and MFA-gated, audited CSV exports; no
   club-wide list. Deleted a year after the last club membership and on
   erasure.
+- **Own workouts, "Min träning"** (P3.25 part A, ADR 0082; migration 0187):
+  `workouts` (global, a person's own: `form` from `TRAINING_FORMS`, start with
+  time zone, duration, distance, climb, `measures` of that form only; name,
+  note, feeling and pulse as one encrypted value; `client_id`, so that the same
+  workout sent twice is one; `activity_id` when it is one's own result of a
+  club's session) and `training_consents` (one per person). Reached only
+  through `app.training_people()`: the person, and a child's parents and legal
+  guardians, who write below 13, read below 18, and get no note from 13. No
+  club role and no operator capability reaches them. The clubs' sessions
+  beside them are read where they are (`app.training_sessions()`): marked
+  present, or answered yes where nobody marked; never led ones. Attendance is
+  never changed. Merging duplicates moves both in the database
+  (`move_training_at_merge`), since whoever merges may not know that they are
+  there; taking the consent back and erasure delete them.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its

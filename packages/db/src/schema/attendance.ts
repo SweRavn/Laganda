@@ -138,5 +138,9 @@ export const attendanceRecords = pgTable(
     // A member's attendance over a period (group summaries).
     index("attendance_records_person_idx").on(t.clubId, t.personId, t.activityId),
     index("attendance_records_recorder_idx").on(t.recordedByPersonId),
+    // Sessions somebody came to as a guest ("Min träning", P3.25).
+    index("attendance_records_guest_idx")
+      .on(t.personId, t.activityId)
+      .where(sql`${t.guest}`),
   ],
 );

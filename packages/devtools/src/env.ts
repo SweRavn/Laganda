@@ -46,6 +46,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "The clubs' public pages; off unless set (docs/dpia-public-pages.md)",
       },
       {
+        key: "FEATURE_MY_TRAINING",
+        value: "true",
+        comment: "A person's own workouts; off unless set (docs/dpia-my-training.md)",
+      },
+      {
         key: "INVITATION_TOKEN_KEY",
         value: () => hex(32),
         comment: "Derives the tokens of email invitations (API and worker, ADR 0032)",

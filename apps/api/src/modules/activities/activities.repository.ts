@@ -1019,3 +1019,55 @@ export async function callUpNewSessions(
     WHERE si.series_id = ${seriesId} AND s.invitees_only
     ON CONFLICT (activity_id, person_id) DO NOTHING`);
 }
+
+/** A training or match a person took part in or is expected at (P3.25). */
+export interface TrainingSessionRow {
+  activityId: string;
+  clubId: string;
+  clubName: string;
+  kind: string;
+  kindLabel: string | null;
+  title: string;
+  startsAt: Date;
+  endsAt: Date;
+  allDay: boolean;
+  place: string | null;
+  state: string;
+}
+
+/** app.training_sessions(): empty for whoever may not read the person's training. */
+export async function trainingSessions(
+  tx: Tx,
+  personId: string,
+  range: { from: string; to: string },
+  activityId: string | null,
+): Promise<TrainingSessionRow[]> {
+  const { rows } = await tx.execute<{
+    activity_id: string;
+    club_id: string;
+    club_name: string;
+    kind: string;
+    kind_label: string | null;
+    title: string;
+    starts_at: Date | string;
+    ends_at: Date | string;
+    all_day: boolean;
+    place: string | null;
+    state: string;
+  }>(sql`
+    SELECT * FROM app.training_sessions(${personId}::uuid, ${range.from}::timestamptz,
+      ${range.to}::timestamptz, ${activityId}::uuid)`);
+  return rows.map((r) => ({
+    activityId: r.activity_id,
+    clubId: r.club_id,
+    clubName: r.club_name,
+    kind: r.kind,
+    kindLabel: r.kind_label,
+    title: r.title,
+    startsAt: new Date(r.starts_at),
+    endsAt: new Date(r.ends_at),
+    allDay: r.all_day,
+    place: r.place,
+    state: r.state,
+  }));
+}

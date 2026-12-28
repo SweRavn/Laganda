@@ -15,6 +15,7 @@ export const MY_PAGES: readonly {
       ["family", "family", "family.title"],
       ["sizes", "sizes", "sizes.title"],
       ["dietary", "dietary", "dietary.title"],
+      ["training", "training", "myTraining.title"],
       ["payments", "payments", "payments.title"],
       ["roles", "roles", "rolesAdmin.myRoles"],
       ["background-checks", "background-checks", "account.backgroundChecks"],
@@ -37,6 +38,15 @@ export const MY_PAGES: readonly {
     ],
   },
 ];
+
+/** The pages this person has: "Min träning" only where the server has it switched on. */
+export const myPagesOf = (me: { myTraining?: boolean | undefined }): typeof MY_PAGES =>
+  me.myTraining
+    ? MY_PAGES
+    : MY_PAGES.map((group) => ({
+        ...group,
+        pages: group.pages.filter(([key]) => key !== "training"),
+      }));
 
 /** The page an address belongs to, also pages below it (/me/family/<id>); undefined: none of them. */
 export const myPageOf = (pathname: string): string | undefined =>
