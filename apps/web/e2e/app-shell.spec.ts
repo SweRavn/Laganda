@@ -362,7 +362,7 @@ test("keyboard: the submenu about oneself", async ({ browser }) => {
   await expect(entry).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("ArrowRight");
   const sub = page.getByRole("menu", { name: "Min profil" });
-  await expect(sub.getByRole("menuitem")).toHaveCount(13);
+  await expect(sub.getByRole("menuitem")).toHaveCount(14);
   await expect(sub.getByRole("menuitem").first()).toBeFocused();
   await expect(sub.locator("[aria-current]")).toHaveText("Namn, bild och kontakt");
   const results = await new AxeBuilder({ page }).include("[role=menu]").analyze();
@@ -399,7 +399,7 @@ test("on a phone the submenu unfolds inside the screen", async ({ browser }) => 
   await entry.click();
   await expect(entry).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("group", { name: "Min profil" }).getByRole("menuitem")).toHaveCount(
-    13,
+    14,
   );
   const menu = (await page.getByRole("menu").boundingBox())!;
   expect(menu.x).toBeGreaterThanOrEqual(0);

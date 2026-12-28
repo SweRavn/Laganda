@@ -49,7 +49,7 @@ test("pages show their heading and forms without JavaScript", async ({ page }) =
   // The user menu needs JavaScript: "Min profil" links to all of it.
   await page.goto("/me");
   expect(new URL(page.url()).pathname).toBe("/me/profile");
-  await expect(page.getByTestId("my-pages").getByRole("link")).toHaveCount(12);
+  await expect(page.getByTestId("my-pages").getByRole("link")).toHaveCount(13);
   // An activity of the group, reached by its link.
   await page.goto(`/groups/${GROUPS.svkF2017}`);
   const item = await firstUpcoming(page.getByTestId("group-calendar").getByTestId("agenda-item"));
