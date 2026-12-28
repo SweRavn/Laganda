@@ -17,6 +17,7 @@ import { type ApiClient, ApiError } from "@laganda/api-client";
 import type {
   Post,
   PostList,
+  PostReach,
   PublicMask,
   PublicPostKind,
   PublicRecognisable,
@@ -52,6 +53,12 @@ export interface UnsentPost {
   id: string;
   kind: Exclude<PublicPostKind, "news">;
   activityId: string | null;
+  /**
+   * Who is to read it (P3.29, ADR 0094). Left out: as the server has it, and
+   * for everyone where it has none: a match report, and what was written
+   * before the app could choose.
+   */
+  reach?: PostReach | undefined;
   title: string;
   /** As it is written: people are `@Name`. */
   text: string;
@@ -120,11 +127,13 @@ class LostPicture extends Error {}
 
 /** What the server would refuse again. */
 const isFinal = (error: unknown): error is ApiError =>
-  error instanceof ApiError && [400, 403, 404, 409].includes(error.status);
+  error instanceof ApiError && [400, 402, 403, 404, 409].includes(error.status);
 /** Why the post stays on the phone, or null: try again later. */
 const refusalOf = (error: unknown): string | null => {
   if (error instanceof LostPicture) return "picture_upload_failed";
   if (!isFinal(error)) return null;
+  // For the website, where the club does not have it: the writer chooses again.
+  if (error.status === 402) return "entitlement-required";
   const detail = error.problem?.detail;
   return detail && /^[a-z0-9_]+$/.test(detail) ? detail : "failed";
 };
@@ -211,6 +220,7 @@ async function sendPost(api: ApiClient, vars: Vars, post: UnsentPost): Promise<P
       body: post.body,
       activityId: post.activityId,
       announcementId: null,
+      ...(post.reach ? { reach: post.reach } : {}),
     },
   });
   for (const picture of post.pictures) await sendPicture(api, post.id, picture);
@@ -257,6 +267,7 @@ export async function sendPosts(client: QueryClient, api: ApiClient, vars: Vars)
       updatePosts(client, vars, (l) => ({ unsent: l.unsent.filter((p) => p.id !== post.id) }));
       for (const picture of post.pictures) dropPicture(picture.id);
       void client.invalidateQueries({ queryKey: groupPostsKey(personId, groupId) });
+      void client.invalidateQueries({ queryKey: ["blog"] });
     } catch (error) {
       const refused = refusalOf(error);
       if (refused === null) throw error;

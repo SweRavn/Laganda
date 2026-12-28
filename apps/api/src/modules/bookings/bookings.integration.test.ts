@@ -177,15 +177,16 @@ describe("setting up a place", () => {
     expect(setup.spaces.map((x) => x.name)).toEqual(SETUP.spaces.map((x) => x.name));
     expect(setup.hours.weekly).toHaveLength(7);
     expect(await auditActionsOf(h.t, setup.placeId!)).toEqual(["booking_place.enabled"]);
-    // The activity does not hold its time: the calendar says so.
+    // The activity has its time: what is planned is booked when the place is turned on.
     const calendar = await api(
       member.id,
       "GET",
       `/clubs/${club.id}/booking-places/${setup.placeId}/calendar?from=${weekday(1, 5)}&to=${weekday(1, 5)}`,
     );
-    expect(calendar.json<BookingCalendar>().unbooked).toEqual([
-      expect.objectContaining({ activityId: null, startsAt: `${weekday(1, 5)}T16:00:00.000Z` }),
-    ]);
+    expect(calendar.json<BookingCalendar>()).toMatchObject({
+      items: [{ status: "confirmed", startsAt: `${weekday(1, 5)}T16:00:00.000Z` }],
+      unbooked: [],
+    });
   });
 
   it("changes names and order freely, and leaves unchanged hours alone", async () => {

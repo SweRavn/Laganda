@@ -361,7 +361,14 @@ schedule (Ola left two years ago).
   föreningar" in the library.
 - Club documents: statutes (stadgar), last annual meeting minutes, a board
   meeting with agenda.
-- Two sponsor banners for SVK.
+- **Sponsors** (P3.12, `apps/api/src/seed/steps/sponsors.ts`; fictional names,
+  logos drawn for the demo in `docs/demodata/pictures/sponsor-*`): SVK has
+  Strandvikens Bygg (main sponsor of the volleyball section, 20,000 kr in two
+  parts, one invoiced by Sara and one due, a logo for each background), Bageri
+  Hamnen (F2017 and the public page), Lyckosjuan Spel (gambling: only on the
+  club's page, for adults) and Kustens Cykel (ended: shown nowhere). IKN has
+  Ängssport, which gives goods. Log in as Anna for the register, as Erik for
+  F2017's page, and as Oskar (14) to see none.
 - **Notifications** (P1.7, ADR 0039, `apps/api/src/seed/steps/notifications.ts`):
   the seed has no worker, so it writes the inboxes directly (system
   context) with the params the worker would store, and marks its own domain
@@ -686,16 +693,19 @@ schedule (Ola left two years ago).
   blog Erik tells, with two pictures, about the trip to the cup, for the whole
   section Volleyboll ungdom: read it as Mikael or Anna. Johan's own post
   in Herr senior is for that team only (the players of F2017 have no accounts
-  to write with), so not even Anna reads it. The match report above is the one
-  that is on the public page.
-- **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
+  to write with), so not even Anna reads it. "Vi städade stranden" was written
+  for the section and has gone on to the public page
+  (`/c/strandvikens-vk/news/f2017-stadade-stranden`); it and the match report
+  above are read in the blog too.
+- **Facility booking** (P3.15, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on
-  Sundays, and members may rent. F2017 and Herr senior have their training
-  times confirmed for ten weeks. F2017 asks for the hall on ten Sundays, two
+  Sundays, and members may rent. F2017's training series has Halva A and Herr
+  senior's the whole hall: their coming sessions and the home matches booked
+  their place when the hall was turned on. F2017 asks for the hall on ten Sundays, two
   of which the floor is cleaned; Anna asks for Bana 3 for a children's party.
   Try `/clubs/<svk>/facilities` as Mats (requests and settings), as Erik
-  (book for F2017) and as Mikael (only "Uthyrd" for private renters). IKN and FIL do not book places.
+  (book for F2017; choose a part of the hall in "Ny aktivitet") and as Mikael (only "Uthyrd" for private renters). IKN and FIL do not book places.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

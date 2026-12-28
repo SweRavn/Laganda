@@ -9,6 +9,7 @@ describe("appRoute", () => {
     // Also of attendance.absent and attendance.arrived (P3.33 A5): their subject is the activity.
     expect(appRoute(`/activities/${id}?from=push`)).toBe(`/activities/${id}`);
     expect(appRoute(`/events/${id}`)).toBe(`/events/${id}`);
+    expect(appRoute(`/posts/${id}`)).toBe(`/posts/${id}`);
     expect(appRoute("/me/family")).toBe("/settings/family");
     expect(appRoute("/me/sizes")).toBe("/settings/sizes");
     expect(appRoute(`/clubs/${id}/documents/${id}`)).toBe("/documents");

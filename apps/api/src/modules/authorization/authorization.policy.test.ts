@@ -2177,6 +2177,19 @@ const CASES: Record<Permission, Case[]> = {
     { name: "registrar", actor: registrar, resource: clubR, allowed: false },
     { name: "parent", actor: parent, resource: clubR, allowed: false },
   ],
+  "club.sponsors.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "parent", actor: parent, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.sponsors.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "group.fees.read": [
     { name: "coach given the fee view", actor: feeCoach, resource: teamR, allowed: true },
     { name: "head coach (in the template)", actor: coach, resource: teamR, allowed: true },
@@ -2708,6 +2721,14 @@ const CASES: Record<Permission, Case[]> = {
   ],
   "post.read": [
     { name: "a reader", actor: teammate, resource: readTeamOnlyR, allowed: true },
+    {
+      name: "somebody in the club, for everyone",
+      actor: teammate,
+      resource: { ...teamPostR, readable: true } satisfies Resource,
+      allowed: true,
+    },
+    // Anybody reads it on the public page; the blog inside the club is for those in it.
+    { name: "of another club, for everyone", actor: teammate, resource: newsPostR, allowed: false },
     { name: "the writer", actor: actorOf(writerSet), resource: teamOnlyR, allowed: true },
     { name: "the team's coach", actor: coach, resource: teamOnlyR, allowed: true },
     { name: "club manager, reported", actor: manager, resource: reportedTeamOnlyR, allowed: true },

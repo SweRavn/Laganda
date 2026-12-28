@@ -73,6 +73,15 @@ export async function ChangeReach({ post }: { post: Post }) {
       <input type="hidden" name="postId" value={post.id} />
       <SeenPost post={post} />
       <p className="max-w-prose text-sm">{t("changeText")}</p>
+      {post.reach === "public" ? (
+        <p className="max-w-prose text-sm" data-testid="reach-from-site">
+          {t("changeFromSite")}
+        </p>
+      ) : post.can.reaches.includes("public") ? (
+        <p className="max-w-prose text-sm" data-testid="reach-to-site">
+          {t("changeToSite")}
+        </p>
+      ) : null}
       <ReachField
         choices={post.can.reaches.map((reach) => ({ reach, submit: "publish" }))}
         chosen={post.reach}

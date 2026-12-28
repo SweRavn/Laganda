@@ -6,7 +6,7 @@ guides: leader 25
 permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, träning, match, träningsserie, upprepa, inställd, avboka, ändra tid
-related: take-attendance, answer-activity, choose-training-plan
+related: take-attendance, answer-activity, choose-training-plan, book-facility
 updated: 2026-12-28
 ---
 
@@ -23,6 +23,8 @@ En aktivitet behöver bara fyra saker: vad det är, dag, tid och plats.
 I appen finns ”Ny aktivitet” överst på gruppens sida.
 
 Är det en match kommer också fält för motståndare och hemma eller borta. Resten finns under ”Fler val”: titel, samling, svar, anteckningar och vilka som kallas.
+
+Kan platsen bokas står det direkt om tiden är ledig, och den bokas när du sparar. Är den upptagen kan du spara ändå.
 
 ## Upprepa varje vecka {#series}
 

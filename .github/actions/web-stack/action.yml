@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: The stack the web is tested on
+description: The local services with the demo data, the API, the worker and Playwright's Chromium (ci.yml)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+
+    - name: Enable Corepack (pnpm version from package.json)
+      shell: bash
+      run: corepack enable
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+
+    - name: Start services (without ClamAV)
+      shell: bash
+      run: pnpm dev:services
+
+    - name: Do not wait for the disk (see the integration job)
+      shell: bash
+      run: >-
+        docker compose --project-name laganda exec -T postgres psql -U postgres
+        -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"
+
+    - name: Seed scenarios (load with 10 clubs, then the demo the end-to-end tests run on)
+      shell: bash
+      run: |
+        pnpm db:reset --scenario load --size 10
+        pnpm db:reset
+
+    - name: Start the API and the worker (DEV_AUTH on, as in development)
+      env:
+        # Served by e2e/password-breach.spec.ts; the real one is never asked.
+        PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
+      shell: bash
+      run: |
+        echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
+        set -a; . ./.env.local
+        # Every test logs in as the same few people, faster than anybody reads.
+        # The limits have tests of their own (rate-limits.integration.test.ts).
+        RATE_LIMIT_ACCOUNT_MAX=6000 RATE_LIMIT_IP_BACKSTOP=60000; set +a
+        pnpm --filter @laganda/api build
+        pnpm --filter @laganda/worker build
+        (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+        # Outbox handlers: cache invalidation after membership changes, emails (Mailpit).
+        (cd apps/worker && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/worker.log" 2>&1 &)
+        for url in http://127.0.0.1:4000/health/ready; do
+          timeout 120 sh -c "until curl -sf -o /dev/null $url; do sleep 2; done"
+        done
+
+    - name: Install Playwright's Chromium
+      shell: bash
+      run: pnpm --filter @laganda/web exec playwright install --with-deps chromium

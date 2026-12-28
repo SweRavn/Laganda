@@ -5,6 +5,7 @@
 // time zone, and the car pool's default return time.
 
 import { defaultResponseMode, firstKind, localDate, localTime, zonedTime } from "@laganda/shared";
+import type { BookablePlaces } from "@laganda/shared/place-check";
 
 export const KINDS = ["training", "match", "meeting", "other"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -64,6 +65,8 @@ export interface ActivityValues {
   meetPlace: string;
   /** A club place, or "" for the free text. */
   locationId: string;
+  /** A part of a bookable place (P3.15), or "" for all of it. */
+  spaceId: string;
   locationText: string;
   opponent: string;
   homeAway: "" | (typeof HOME_AWAY_VALUES)[number];
@@ -111,6 +114,7 @@ export function newActivityValues(
     meetTime: "",
     meetPlace: "",
     locationId: "",
+    spaceId: "",
     locationText: "",
     opponent: "",
     homeAway: "",
@@ -137,6 +141,7 @@ export interface ActivityLike {
   meetAt: string | null;
   meetPlace: string | null;
   location: { id: string } | null;
+  spaceId?: string | null;
   locationText: string | null;
   opponent: string | null;
   homeAway: string | null;
@@ -173,6 +178,7 @@ export function activityValuesOf(
     meetTime: a.meetAt ? localTime(new Date(a.meetAt), timeZone) : "",
     meetPlace: a.meetPlace ?? "",
     locationId: a.location?.id ?? "",
+    spaceId: a.spaceId ?? "",
     locationText: a.locationText ?? "",
     opponent: a.opponent ?? "",
     homeAway: oneOf(["", ...HOME_AWAY_VALUES] as const, a.homeAway ?? "", ""),
@@ -201,6 +207,9 @@ export function activityBody(
   timeZone: string,
   titles: Record<Kind, string>,
   clear: boolean,
+  /** The places that can be booked, once known, and what the activity had. */
+  bookable: BookablePlaces = {},
+  before?: Pick<ActivityValues, "locationId" | "spaceId">,
 ): { body: Body } | { fields: Record<string, string> } {
   const fields: Record<string, string> = {};
   const at = (date: string, time: string) =>
@@ -229,6 +238,11 @@ export function activityBody(
   const nullable = (name: string, value: unknown): Body =>
     value !== null && value !== "" ? { [name]: value } : clear ? { [name]: null } : {};
   const kindLabel = v.kind === "other" ? v.kindLabel : "";
+  // The part of the place is sent when it is chosen; left out, the server
+  // keeps what it was, or asks for all of the place.
+  const same = v.locationId === before?.locationId && v.spaceId === before.spaceId;
+  const space: Body =
+    same || !(v.spaceId || bookable[v.locationId]) ? {} : { spaceId: v.spaceId || null };
   return {
     body: {
       // The base kind and the name of the profile's own come from the profile.
@@ -246,7 +260,7 @@ export function activityBody(
       ...nullable("meetAt", meetAt),
       ...text("meetPlace", v.meetPlace),
       ...(v.locationId
-        ? { locationId: v.locationId, ...(clear ? { locationText: null } : {}) }
+        ? { locationId: v.locationId, ...space, ...(clear ? { locationText: null } : {}) }
         : { ...text("locationText", v.locationText), ...(clear ? { locationId: null } : {}) }),
       ...text("opponent", v.opponent),
       ...nullable("homeAway", v.homeAway),

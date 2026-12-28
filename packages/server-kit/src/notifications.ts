@@ -310,6 +310,9 @@ export function noticeLink(input: NoticeInput): string {
     // Member fees (P3.7): the invoice in "Avgifter och betalningar".
     case "fee_invoice":
       return input.clubId && id ? `/me/fees/${input.clubId}/${id}` : "/me/fees";
+    // Sponsors (P3.12): the sponsor's page, where the agreement is renewed.
+    case "sponsor":
+      return input.clubId && id ? `/clubs/${input.clubId}/sponsors/${id}` : "/";
     // Facility booking (P3.15): the request's page, for both sides.
     case "booking_request":
       return id ? `/booking-requests/${id}` : "/";

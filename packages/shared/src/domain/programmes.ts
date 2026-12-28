@@ -11,6 +11,7 @@ import { RESPONSE_MODES } from "./attendance.ts";
 import { TRANSPORT_MODES } from "./carpool.ts";
 import { DUTY_SHIFT_MAX_NEEDED } from "./duties.ts";
 import { EVENT_AUDIENCES, EventQuestionsSchema, WAITLIST_MODES } from "./events.ts";
+import { SeriesPlaceBookingSchema } from "./place-bookings.ts";
 
 /** A template holds at most this many items (activities and shifts). */
 export const PROGRAMME_TEMPLATE_ITEMS_MAX = 300;
@@ -102,6 +103,8 @@ export const ProgrammeItemInputSchema = z
     notes: z.string().trim().max(2000).nullable().default(null),
     locationId: z.uuid().nullable().default(null),
     locationText: z.string().trim().max(200).nullable().default(null),
+    /** The space of a bookable place (P3.15); null: all of it. */
+    spaceId: z.uuid().nullable().default(null),
     meetMinutesBefore: z.number().int().min(0).max(600).nullable().default(null),
     meetPlace: z.string().trim().max(200).nullable().default(null),
     transportMode: z.enum(TRANSPORT_MODES).nullable().default(null),
@@ -309,6 +312,8 @@ export const ProgrammeCreatedSchema = z
     programme: ProgrammeSummarySchema,
     activities: z.number().int(),
     dutyShifts: z.number().int(),
+    /** How many of the activities have their bookable place (P3.15); null: none is at one. */
+    placeBooking: SeriesPlaceBookingSchema.nullable().optional(),
   })
   .openapi("ProgrammeCreated");
 
@@ -340,6 +345,8 @@ export const ProgrammeDetailSchema = ProgrammeSummarySchema.extend({
   canManage: z.boolean(),
   /** Nothing is answered, registered, assigned or offered yet: it may be removed. */
   untouched: z.boolean(),
+  /** For organisers: how many coming activities have their bookable place (P3.15). */
+  placeBooking: SeriesPlaceBookingSchema.nullable().optional(),
 }).openapi("ProgrammeDetail");
 export type ProgrammeDetail = z.infer<typeof ProgrammeDetailSchema>;
 

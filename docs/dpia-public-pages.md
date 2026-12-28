@@ -6,7 +6,8 @@ shown); updated before part B (posts and pictures) and part C (the app) are
 turned on.
 
 **Status: approved by the maintainer:** part A (section 9) and part B (section
-11) on 2026-12-25, part C (section 12) on 2026-12-28.
+11) on 2026-12-25, part C (section 12) and posts that go on to the page
+(section 13) on 2026-12-28.
 The hosted service still keeps the feature off (`FEATURE_PUBLIC_PAGES` is
 `false` unless set) until the other points in section 7 are done.
 
@@ -120,7 +121,7 @@ approved this without conditions (section 9).
 
 **Updates required before:** posts and pictures (part B: who is in a picture,
 hidden faces, reports, ageing), writing in the app (part C), addresses of the
-clubs' own (P3.11b), sponsors (P3.12).
+clubs' own (P3.11b), sponsors (P3.12: companies, and private donors who agreed; no counting).
 
 ## 8. As built (part A, 2026-12-24)
 
@@ -253,3 +254,30 @@ and "Här syns du" are in the app, also for those between 13 and 15.
 | Date | 2026-12-28 |
 | Covers | Part C as on `main` (`4e64fdc`): writing posts in the app |
 | Conditions | None beyond points 2 to 4 in section 7 |
+
+## 13. Posts written for some in the club that go on to the public page (P3.29)
+
+**Status: approved by the maintainer on 2026-12-28.** The hosted service keeps
+the feature off until the points in section 7 are done.
+
+**What is new.** A post, with its pictures, can be written for a group, a section
+or the club and later be put on the public page, and be taken back in. The page
+shows nothing it did not show before (section 11). New is that a text and
+pictures may have been made for a few people who know each other, and that those
+in them were at ease with that.
+
+**Risks and measures.** Numbers continue from section 11.
+
+| # | Risk | L | S | Measures |
+|---|---|---|---|---|
+| R17 | A name or a picture that was fine for the team is shown to everyone | M | H | Going out is the whole check of section 11, made anew for everyone: names and pictures only with a yes to that, "Även andra" needs a new look, a protected person never. A yes given for fewer readers does not count. Those shown and the guardians get the notice of section 11. |
+| R18 | A child's text for the team is put on the internet without the child wanting it | L | M | What somebody under age, or of unknown age, wrote for some in the club can be put out by nobody else, not even an adult. What they write for the page from the start is always read by an adult first, as in section 11. The child and the guardians can take it away with one tap ("Här syns du"). The writer is not named on the page. |
+| R19 | A post taken back in is still found | M | M | Its address, pictures and place in the search engines' list are gone at once, also from the page's cache. Copies that others have made remain, as in R15; the page says so before one chooses. |
+| R20 | The names and pictures of children are shown for longer than the club chose | L | M | The months count from when the post was first published, also inside the club. |
+
+**Judgement.** The residual risk is that of section 11 (J4 and J5).
+
+| | |
+|---|---|
+| Section 13 approved by | The maintainer, as operator of the hosted service |
+| Date | 2026-12-28 |

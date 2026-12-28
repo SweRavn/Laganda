@@ -6,6 +6,7 @@
 //   transparency kept; a header's middle, four times as wide as high. The
 //   upload is deleted either way. A ready one replaces the earlier one
 //   unless a newer one is already shown.
+//   A sponsor's logo (P3.12) is resized as the club's, and belongs to the sponsor.
 //   A post's picture takes its own way (public-posts.ts).
 // - public_pages:delete_objects (outbox: pictures were deleted): their files.
 // - public_pages:cleanup (hourly): such uploads never completed are marked failed;
@@ -13,7 +14,15 @@
 // The handler also removes the marks of deleted activities and events.
 // IDs only in logs.
 
-import { audit, type Database, inClub, outbox, type OutboxHandler, sql } from "@laganda/db";
+import {
+  audit,
+  type Database,
+  inClub,
+  outbox,
+  type OutboxHandler,
+  sql,
+  type Tx,
+} from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
 import {
@@ -175,7 +184,7 @@ export async function processPublicPicture(
   if (row.purpose === "post") {
     return processPostPicture({ db, storage, scanner }, { clubId, pictureId });
   }
-  const purpose = row.purpose === "header" ? "header" : "logo";
+  const purpose = row.purpose === "header" || row.purpose === "sponsor" ? row.purpose : "logo";
   const uploadKey = pictureUploadKey(pictureId);
   const data = await storage.getObject(uploadKey, { maxBytes: row.size });
   let outcome: "ready" | "infected" | "failed" = "failed";
@@ -201,6 +210,7 @@ export async function processPublicPicture(
     "public_pages:process_picture",
     { clubId },
     async (tx): Promise<LogoOutcome> => {
+      if (purpose === "sponsor") return sponsorLogo(tx, { clubId, pictureId }, outcome, measured);
       // The picture is the club's look (ADR 0092); the row is there since the upload began.
       const { rows: looks } = await tx.execute<{ id: string }>(sql`
         INSERT INTO public.club_looks AS l (club_id) VALUES (${clubId}::uuid)
@@ -264,6 +274,58 @@ export async function processPublicPicture(
   return result;
 }
 
+/**
+ * A sponsor's logo (P3.12), one for each background: the newest that is
+ * ready is shown, and those before it go. A sponsor may be gone meanwhile.
+ */
+async function sponsorLogo(
+  tx: Tx,
+  { clubId, pictureId }: { clubId: string; pictureId: string },
+  outcome: "ready" | "infected" | "failed",
+  measured: { width: number; height: number },
+): Promise<LogoOutcome> {
+  const { rows } = await tx.execute<{ sponsor_id: string; background: string }>(sql`
+    SELECT sponsor_id, background FROM public.public_pictures
+    WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid AND status = 'processing'
+    FOR UPDATE`);
+  const logo = rows[0];
+  if (!logo) return "stale";
+  await tx.execute(sql`
+    SELECT 1 FROM public.sponsors
+    WHERE club_id = ${clubId}::uuid AND id = ${logo.sponsor_id}::uuid FOR UPDATE`);
+  if (outcome !== "ready") {
+    await tx.execute(sql`
+      UPDATE public.public_pictures SET status = 'failed'
+      WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid`);
+    return outcome;
+  }
+  await tx.execute(sql`
+    UPDATE public.public_pictures
+    SET status = 'ready', width = ${measured.width}, height = ${measured.height}
+    WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid`);
+  // All but the newest (IDs are UUIDv7): also this one, if a later one was faster.
+  const { rows: earlier } = await tx.execute<{ id: string }>(sql`
+    DELETE FROM public.public_pictures p
+    WHERE p.club_id = ${clubId}::uuid AND p.sponsor_id = ${logo.sponsor_id}::uuid
+      AND p.background = ${logo.background} AND p.status = 'ready'
+      AND EXISTS (SELECT 1 FROM public.public_pictures n
+        WHERE n.club_id = p.club_id AND n.sponsor_id = p.sponsor_id
+          AND n.background = p.background AND n.status = 'ready' AND n.id > p.id)
+    RETURNING p.id`);
+  const gone = earlier.map((e) => e.id);
+  if (gone.length > 0)
+    await outbox.publish(tx, "public_pictures.deleted", { clubId, pictureIds: gone });
+  if (gone.includes(pictureId)) return "stale";
+  await audit.record(tx, {
+    action: "sponsor.logo_changed",
+    resourceType: "sponsor",
+    resourceId: logo.sponsor_id,
+    changedFields: [logo.background],
+  });
+  await outbox.publish(tx, "club.public_site.changed", { clubId });
+  return "ready";
+}
+
 const ProcessPayload = z.object({ clubId: z.uuid(), pictureId: z.uuid() });
 
 export function processPublicPictureTask(deps: Deps): Task {
@@ -312,7 +374,7 @@ export async function cleanupPublicPictures(
   const { rows } = await db.withSystem("public_pages:cleanup", {}, (tx) =>
     tx.execute<{ id: string; club_id: string; status: string }>(sql`
       SELECT id, club_id, status FROM public.public_pictures
-      WHERE purpose IN ('logo', 'header') AND status <> 'ready'
+      WHERE purpose IN ('logo', 'header', 'sponsor') AND status <> 'ready'
         AND (status = 'uploading' AND created_at < now() - ${ABANDONED_AFTER}::interval
           OR status = 'failed' AND created_at < now() - ${FAILED_KEPT}::interval)
       ORDER BY created_at LIMIT ${CLEANUP_BATCH}`),

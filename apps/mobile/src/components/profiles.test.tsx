@@ -52,6 +52,10 @@ const mockWilma = {
   picture: null,
 };
 let mockSource = "above";
+jest.mock("../api/bookings.ts", () => ({
+  useBookingPlaces: () => ({}),
+  useBookingCheck: () => ({}),
+}));
 jest.mock("../api/queries.ts", () => ({
   useGroup: () => ({
     data: {
@@ -164,6 +168,7 @@ it("the form offers the profile's kinds and asks for its details", () => {
   const submit = jest.fn<undefined, [Record<string, unknown>, string[]]>();
   show(
     <ActivityForm
+      clubId={CLUB}
       initial={newActivityValues(new Date("2026-11-26T10:00:00Z"), "Europe/Stockholm", titles)}
       timeZone="Europe/Stockholm"
       locations={[]}

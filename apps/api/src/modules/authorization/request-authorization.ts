@@ -5,6 +5,7 @@
 // was checked against, and per-request memos.
 
 import type { ActorContext, TenantContext } from "@laganda/db";
+import type { Permission } from "@laganda/shared";
 import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
@@ -46,6 +47,18 @@ export function tenantContext(
     clubId,
     ...(options.viewerPrivileged ? { viewerPrivileged: true } : {}),
   };
+}
+
+/**
+ * What the caller holds in a club, for a service that must ask while it
+ * writes. Nothing when they act for a child.
+ */
+export function holdsIn(
+  authorization: RequestAuthorization,
+  clubId: string,
+): (permission: Permission) => boolean {
+  const { actor } = authorization;
+  return (permission) => !actor.onBehalfOf && actor.holds(permission, clubId);
 }
 
 /** The checked resource of the expected kind (set by the guard for permission endpoints). */

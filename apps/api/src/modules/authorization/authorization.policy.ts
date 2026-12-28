@@ -1540,6 +1540,21 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) => !actor.onBehalfOf && actor.holds("club.fees.manage", resource.clubId),
   ),
+  // P3.12: the register of sponsors, with amounts; the treasurer invoices.
+  definePolicy(
+    "club.sponsors.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.sponsors.read", resource.clubId) ||
+        actor.holds("club.sponsors.manage", resource.clubId)),
+  ),
+  definePolicy(
+    "club.sponsors.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.sponsors.manage", resource.clubId),
+  ),
   definePolicy(
     "group.fees.read",
     "group",

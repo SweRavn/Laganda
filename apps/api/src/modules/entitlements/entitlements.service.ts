@@ -73,6 +73,15 @@ export class EntitlementsService {
     return this.enabled[feature] && (await this.snapshot(clubId)).features[feature];
   }
 
+  /**
+   * For a service in the middle of a transaction, which must not open
+   * another: what the request's guard has just read, or `true` when nothing
+   * is known (a job asks `has` before its transaction).
+   */
+  known(clubId: string, feature: EntitlementFeature): boolean {
+    return this.enabled[feature] && (this.cache.peek(clubId)?.features[feature] ?? true);
+  }
+
   /** The limit's value, null for unlimited. */
   async limit(clubId: string, key: EntitlementLimit): Promise<number | null> {
     return (await this.snapshot(clubId)).limits[key];

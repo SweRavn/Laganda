@@ -515,18 +515,22 @@ export function LinkButton({
   onPress,
   testID,
   color,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
   testID?: string;
   /** Where the club's colour is not used (banners that keep theirs). */
   color?: string;
+  /** What tells it from others with the same label. */
+  accessibilityLabel?: string;
 }) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      {...(accessibilityLabel ? { accessibilityLabel } : {})}
       hitSlop={12}
       testID={testID}
       style={{ minHeight: theme.touch, justifyContent: "center" }}

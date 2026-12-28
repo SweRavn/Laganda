@@ -5,6 +5,9 @@
 // is asked to answer. Invalid input gives null; the API validates again.
 
 import type { RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
+import { placeChoice } from "@laganda/shared/place-check";
+
+const isUuid = (value: string) => /^[0-9a-f-]{36}$/.test(value);
 
 type Get = (name: string) => string;
 
@@ -29,12 +32,15 @@ export function slotsFrom(get: Get): SeriesSlot[] | null {
     const duration = int(get(`duration.${n}`) || "90", 15, 720);
     if (!isTime(startTime) || duration === null || weekday < 1 || weekday > 7) return null;
     // This weekday's own place (P2.7d); none: the series' place.
-    const place = get(`slotLocation.${n}`);
+    // `<place>:<space>`: a part of a bookable place (P3.15).
+    const { locationId, spaceId } = placeChoice(get(`slotLocation.${n}`));
     slots.push({
       weekday,
       startTime,
       durationMinutes: duration,
-      ...(/^[0-9a-f-]{36}$/.test(place) ? { locationId: place } : {}),
+      ...(isUuid(locationId)
+        ? { locationId, spaceId: spaceId !== null && isUuid(spaceId) ? spaceId : null }
+        : {}),
     });
   }
   return slots;

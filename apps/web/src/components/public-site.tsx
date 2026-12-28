@@ -12,7 +12,9 @@ import type {
   PublicGroup,
   PublicGroupSummary,
   PublicSite,
+  PublicSponsor,
 } from "@laganda/shared";
+import { sponsorLogoSize } from "@laganda/shared";
 import { formatDateTime, formatDay } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -550,9 +552,57 @@ const BLOCKS: Record<BlockKey, true> = {
   events: true,
   documents: true,
   contacts: true,
+  sponsors: true,
 };
 export const shownBlocks = (blocks: PublicSite["blocks"]): PublicSite["blocks"] =>
   blocks.filter((block) => Object.hasOwn(BLOCKS, block.key));
+
+/** The club's sponsors (P3.12): files of our own and plain links, nothing that counts or moves. */
+function PublicSponsors({
+  sponsors,
+  links,
+}: {
+  sponsors: readonly PublicSponsor[];
+  links: PublicLinks;
+}) {
+  const mark = ({ name, level, logo }: PublicSponsor) => {
+    if (!logo) return <span className="font-semibold break-words">{name}</span>;
+    const size = sponsorLogoSize(level, logo);
+    const small = Math.round(logo.width * Math.min(1, 128 / Math.max(logo.width, logo.height)));
+    const file = (px: number) => links(`media/${logo.id}/${px}`);
+    return (
+      <img
+        src={file(512)}
+        srcSet={`${file(128)} ${small}w, ${file(512)} ${logo.width}w`}
+        sizes={`${size.width}px`}
+        {...size}
+        alt={name}
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
+      />
+    );
+  };
+  return (
+    <ul className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      {sponsors.map((s, i) => (
+        <li key={i} className="flex min-w-0" data-testid="public-sponsor">
+          {s.website ? (
+            <a
+              href={s.website}
+              rel="sponsored noopener noreferrer"
+              className="inline-block py-1 text-accent underline"
+            >
+              {mark(s)}
+            </a>
+          ) : (
+            mark(s)
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** The home page's blocks in the club's order. */
 export async function PublicHome({ site, links }: { site: PublicSite; links: PublicLinks }) {
@@ -639,6 +689,8 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
                 </ul>
                 {more("documents")}
               </>
+            ) : block.key === "sponsors" ? (
+              <PublicSponsors sponsors={block.sponsors} links={links} />
             ) : (
               <PublicContacts site={site} contacts={block.contacts} scope="club" />
             )}

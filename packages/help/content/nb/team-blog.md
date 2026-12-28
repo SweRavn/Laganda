@@ -38,7 +38,17 @@ Et innlegg for flere enn laget må kanskje leses av noen med ansvar først. Da s
 
 Åpne innlegget, velg «Endre, velg hvem som leser, eller fjern» og deretter «Endre hvem som kan lese». Færre lesere gjelder med en gang. Flere kan lese når bildene er kontrollert for dem.
 
-Et publisert innlegg kan ikke flyttes til eller fra nettsiden.
+Velger du «Alle, på nettsiden», blir alt kontrollert en gang til. Navn og bilder vises der bare for dem som har sagt ja til det. Har en ung person skrevet innlegget for laget, seksjonen eller klubben, kan ingen andre legge det ut på nettsiden. Til det er klart, leses innlegget av de samme som før.
+
+Du kan også ta et innlegg tilbake fra nettsiden: velg færre lesere. Det forsvinner derfra med en gang, med bildene sine. Søkemotorer og andre kan ha kopier.
+
+## I appen {#app}
+
+1. Åpne laget og velg «Blogg». Bloggen for hele klubben finnes på klubbens side.
+2. Velg «Skriv et innlegg». Skriv, legg til bilder og velg hvem som skal kunne lese.
+3. Velg «Publiser» eller «Send til godkjenning».
+
+Du trenger ikke være på nett for å lese det som allerede er vist, eller for å skrive. Innlegget sendes når du er på nett. For å endre hvem som leser et publisert innlegg, må du være på nett.
 
 ## Bilder {#pictures}
 

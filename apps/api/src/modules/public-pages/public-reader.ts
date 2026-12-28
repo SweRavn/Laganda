@@ -21,6 +21,7 @@ import {
   type PublicPostSummary,
   type PublicSite,
   type PublicSiteBlock,
+  type PublicSponsorList,
   type PublicSquad,
   themeColours,
   withNames,
@@ -105,11 +106,12 @@ export class PublicReader {
       ...(keys.has("documents") ? { documents: scope } : {}),
       ...(keys.has("contacts") ? { contacts: scope } : {}),
       ...(keys.has("news") ? { posts: scope } : {}),
+      ...(keys.has("sponsors") ? { sponsors: scope } : {}),
     };
     const content = await readContent(
       tx,
       wanted as Record<
-        "groups" | "events" | "documents" | "contacts" | "posts",
+        "groups" | "events" | "documents" | "contacts" | "posts" | "sponsors",
         PublicContentScope
       >,
     ).then((c) => ({
@@ -118,6 +120,7 @@ export class PublicReader {
       documents: (c.documents ?? []).map((d) => ({ ...d, publishedAt: iso(d.publishedAt) })),
       contacts: (c.contacts ?? []).map((k) => this.contactOf(k)),
       posts: (c.posts ?? []).map(postOfRow),
+      sponsors: c.sponsors ?? [],
     }));
     const blocks = shown.flatMap((b): PublicSiteBlock[] => {
       switch (b.key) {
@@ -141,6 +144,10 @@ export class PublicReader {
             : [];
         case "news":
           return content.posts.length > 0 ? [{ key: "news", posts: content.posts }] : [];
+        case "sponsors":
+          return content.sponsors.length > 0
+            ? [{ key: "sponsors", sponsors: content.sponsors }]
+            : [];
       }
     });
     const { adjusted: _adjusted, ...colours } = themeColours(site.primaryColour, site.accentColour);
@@ -310,6 +317,13 @@ export class PublicReader {
     });
     const items = events.slice(0, page.limit).map(eventOf);
     return { items, nextCursor: events.length > page.limit ? items.at(-1)!.id : null };
+  }
+
+  async sponsors(tx: Tx, site: PublicSiteRow): Promise<PublicSponsorList> {
+    const { sponsors } = await readContent(tx, {
+      sponsors: { clubId: site.clubId, groupSlug: null, limit: 0 },
+    });
+    return { items: sponsors };
   }
 
   async contacts(tx: Tx, site: PublicSiteRow): Promise<PublicContactList> {

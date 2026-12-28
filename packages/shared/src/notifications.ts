@@ -289,6 +289,9 @@ export const NOTIFICATION_TYPES = {
   // a claim decided (to the claimant). Fixed texts, never an amount or name.
   "expense.submitted": { category: "carpool" },
   "expense.decided": { category: "carpool" },
+  // Sponsors (P3.12): an agreement ends soon; to those who manage sponsors.
+  // The sponsor's name and the day, never an amount.
+  "sponsor.ending": { category: "club_admin" },
   // Facility booking (P3.15, ADR 0079): a request to decide and a reminder of
   // it, the answer, and a time taken away; to a group's leader or to the
   // person renting (always by e-mail). Place and time, never a name.

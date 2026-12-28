@@ -32,6 +32,7 @@ Siden fylles med det som allerede finnes i {product}. Under «Innhold» velger d
 - **Dokumenter** vises bare om de er for «Alle (offentlig, også uten innlogging)».
 - **Nyheter** er det du og lagene skriver. [Slik skriver du for nettsiden](help:write-for-website).
 - **Kontakter** legger du inn selv. Bruk klubbens adresse, ikke noens private.
+- **Sponsorer** vises sist, hvis avtalen sier det. [Slik legger du inn sponsorer](help:sponsors).
 
 Under «Lagenes sider» velger du hva lagene får vise. Deretter bestemmer hvert lag selv.
 

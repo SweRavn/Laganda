@@ -8,7 +8,7 @@
 import { activityKindName } from "@laganda/i18n";
 import { isUuid, localDate, showsTogether } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
-import { openerClass, quietButtonClass } from "@laganda/ui/links";
+import { LinkButton, openerClass, quietButtonClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -20,6 +20,7 @@ import {
 import { Agenda, agendaItemOf } from "../../../../components/agenda.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { SeriesPlaceStatus } from "../../../../components/place-booking.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { SeriesFields } from "../../../../components/series-fields.tsx";
 import { GroupBackLinks, PageHeader, seriesParts } from "../../../../components/thing-header.tsx";
@@ -55,8 +56,11 @@ export default async function SeriesPage({ params, searchParams }: Props) {
       : null;
   const splitDate =
     split?.seriesId === series.id ? localDate(new Date(split.startsAt), zone) : null;
+  // The edit form is fetched when it is asked for (docs/performance.md).
+  const editing = series.canManage && query.edit === "1";
+  const withFields = editing || splitDate !== null;
   const [locations, calendar] = await Promise.all([
-    series.canManage ? getLocations(series.clubId, true) : Promise.resolve([]),
+    withFields ? getLocations(series.clubId, true) : Promise.resolve([]),
     series.groups[0]
       ? getGroupCalendar(
           series.groups[0].id,
@@ -79,7 +83,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
   });
   const removable = series.skipDates.filter((d) => d >= today);
   // The kinds of the groups' activity profiles (P3.23), for the forms.
-  const profiles = series.canManage
+  const profiles = withFields
     ? await Promise.all(series.groups.map((g) => getGroupProfile(g.id).catch(() => null)))
     : [];
   const kinds = profiles
@@ -97,6 +101,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
     skipPublicHolidays: series.skipPublicHolidays,
     locationId: series.location?.id ?? null,
     locationText: series.locationText,
+    spaceId: series.spaceId ?? null,
     notes: series.notes,
     leaderNotes: series.leaderNotes ?? null,
     responseMode: series.responseMode ?? null,
@@ -149,7 +154,22 @@ export default async function SeriesPage({ params, searchParams }: Props) {
         {series.location || series.locationText ? (
           <>
             <dt className="text-muted">{t("activities.where")}</dt>
-            <dd>{series.location?.name ?? series.locationText}</dd>
+            <dd>
+              {[series.location?.name ?? series.locationText, series.placeBooking?.spaceName]
+                .filter(Boolean)
+                .join(" · ")}
+            </dd>
+          </>
+        ) : null}
+        {series.placeBooking ? (
+          <>
+            <dt className="text-muted">{t("placeBooking.status")}</dt>
+            <dd>
+              <SeriesPlaceStatus
+                booking={series.placeBooking}
+                requestsHref={series.groups[0] ? `/groups/${series.groups[0].id}/bookings` : null}
+              />
+            </dd>
           </>
         ) : null}
         <dt className="text-muted">{t("series.sessions")}</dt>
@@ -256,6 +276,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
             <input type="hidden" name="seriesId" value={series.id} />
             <input type="hidden" name="activityId" value={split.id} />
             <SeriesFields
+              clubId={series.clubId}
               timeZone={zone}
               locations={locations}
               values={values}
@@ -267,11 +288,15 @@ export default async function SeriesPage({ params, searchParams }: Props) {
             </button>
           </ActionForm>
         </section>
-      ) : series.canManage ? (
-        <details className="rounded-lg border border-border p-3">
-          <summary className={openerClass} data-testid="series-edit">
+      ) : editing ? (
+        <section
+          id="edit"
+          aria-labelledby="series-edit"
+          className="scroll-mt-4 rounded-lg border border-border p-3"
+        >
+          <h2 id="series-edit" className="text-lg font-semibold">
             {t("series.edit")}
-          </summary>
+          </h2>
           <ActionForm
             action="update-series"
             guard
@@ -292,17 +317,27 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               <span className="text-xs text-muted">{t("series.fromHint")}</span>
             </label>
             <SeriesFields
+              clubId={series.clubId}
               timeZone={zone}
               locations={locations}
               values={values}
               profile={{ kinds, shows: showsTogether(profiles) }}
               withStart={false}
             />
-            <button type="submit" className={buttonClass} data-testid="series-save">
-              {t("series.save")}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className={buttonClass} data-testid="series-save">
+                {t("series.save")}
+              </button>
+              <LinkButton href={`/activity-series/${series.id}`}>
+                {t("activities.editCancel")}
+              </LinkButton>
+            </div>
           </ActionForm>
-        </details>
+        </section>
+      ) : series.canManage ? (
+        <LinkButton href={`/activity-series/${series.id}?edit=1#edit`} data-testid="series-edit">
+          {t("series.edit")}
+        </LinkButton>
       ) : null}
     </div>
   );

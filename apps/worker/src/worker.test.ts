@@ -31,6 +31,7 @@ describe("worker", () => {
       "audit:stream",
       "joining:retention",
       "bookings:retention",
+      "sponsors:daily",
       "attendance:retention",
       "privacy:cases",
       "privacy:follow_up",

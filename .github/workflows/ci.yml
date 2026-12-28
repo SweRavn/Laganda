@@ -7,6 +7,11 @@ on:
   pull_request:
   # A branch that must be tried before main (a new Zitadel, ...).
   workflow_dispatch:
+    inputs:
+      everything:
+        description: Run every job, also those whose result from an earlier commit still holds
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +21,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Which of the long jobs this commit needs (packages/config/scripts/ci-plan.ts;
+  # docs/development.md, "When a check fails"): one that passed on a commit
+  # with the same files, as far as it depends on them, is not run again.
+  plan:
+    name: What to run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      integration: ${{ steps.plan.outputs.integration }}
+      browser: ${{ steps.plan.outputs.browser }}
+      production: ${{ steps.plan.outputs.production }}
+      backup: ${{ steps.plan.outputs.backup }}
+      mobile: ${{ steps.plan.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # To compare with the commits that have a result.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVERYTHING: ${{ inputs.everything }}
+        run: node packages/config/scripts/plan-ci.ts
+
   checks:
     name: Lint, typecheck, test, licences
     runs-on: ubuntu-24.04
@@ -93,18 +131,14 @@ jobs:
   # the browser tests ran out of its 90 minutes on 2026-12-25.
   integration:
     name: Integration tests (${{ matrix.name }})
+    needs: plan
+    if: needs.plan.outputs.integration != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: billing off
-            billing: "false"
-            command: pnpm test:integration # the API, the worker and the packages
-          - name: billing on
-            billing: "true"
-            command: pnpm --filter @laganda/api test:integration
+        include: ${{ fromJSON(needs.plan.outputs.integration) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,67 +173,38 @@ jobs:
         if: failure()
         run: docker compose --project-name laganda logs --no-color --tail 300
 
-  services:
-    name: Local services and end-to-end tests
+  # The browser tests in four parts, each on services and a database of its own
+  # (apps/web/playwright.config.ts): a part that fails is run again alone.
+  browser:
+    name: Browser tests (part ${{ matrix.part }})
+    needs: plan
+    if: needs.plan.outputs.browser != '[]'
     runs-on: ubuntu-24.04
-    # The browser tests, the production build and Lighthouse: 35 to 60 minutes,
-    # depending on the runner.
-    timeout-minutes: 80
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.browser) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-
-      - name: Enable Corepack (pnpm version from package.json)
-        run: corepack enable
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Start services (without ClamAV)
-        run: pnpm dev:services
-
-      - name: Do not wait for the disk (see the integration job)
-        run: >-
-          docker compose --project-name laganda exec -T postgres psql -U postgres
-          -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"
+      - uses: ./.github/actions/web-stack
 
       - name: Smoke test
+        if: matrix.part == 1
         run: pnpm dev:smoke
 
-      - name: Seed scenarios (load with 10 clubs, then the demo the end-to-end tests run on)
+      - name: Start the web app
         run: |
-          pnpm db:reset --scenario load --size 10
-          pnpm db:reset
-
-      - name: Start the API, the worker and the web app (DEV_AUTH on, as in development)
-        env:
-          # Served by e2e/password-breach.spec.ts; the real one is never asked.
-          PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
-        run: |
-          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
-          set -a; . ./.env.local
-          # Every test logs in as the same few people, faster than anybody reads.
-          # The limits have tests of their own (rate-limits.integration.test.ts).
-          RATE_LIMIT_ACCOUNT_MAX=6000 RATE_LIMIT_IP_BACKSTOP=60000; set +a
-          pnpm --filter @laganda/api build
-          pnpm --filter @laganda/worker build
-          (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
-          # Outbox handlers: cache invalidation after membership changes, emails (Mailpit).
-          (cd apps/worker && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/worker.log" 2>&1 &)
+          set -a; . ./.env.local; set +a
           (cd apps/web && NEXT_TELEMETRY_DISABLED=1 nohup pnpm exec next dev --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &)
-          for url in http://127.0.0.1:4000/health/ready http://127.0.0.1:3000/login; do
-            timeout 120 sh -c "until curl -sf -o /dev/null $url; do sleep 2; done"
-          done
-
-      - name: Install Playwright's Chromium
-        run: pnpm --filter @laganda/web exec playwright install --with-deps chromium
+          timeout 120 sh -c "until curl -sf -o /dev/null http://127.0.0.1:3000/login; do sleep 2; done"
 
       - name: End-to-end tests (Playwright; real Zitadel login and DEV_AUTH)
         env:
+          E2E_PART: ${{ matrix.part }}
           PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
         run: |
           set -a; . ./.env.local; set +a
@@ -208,14 +213,51 @@ jobs:
           ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" pnpm dev:idp-sync
           ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" pnpm --filter @laganda/web test:e2e
 
+      - name: Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.part }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
+      # What the page showed when a browser test failed (demo data only).
+      - name: The pages of failed browser tests
+        if: failure()
+        run: find apps/web/test-results -name error-context.md -exec cat {} + 2>/dev/null || true
+
+      - name: Doctor
+        if: always()
+        run: pnpm dev:doctor || true
+
+      - name: Service and app logs
+        if: failure()
+        run: |
+          docker compose --project-name laganda logs --no-color --tail 300
+          tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log" "$RUNNER_TEMP/web.log" || true
+
+  production:
+    name: Production build, budgets and Lighthouse
+    needs: plan
+    if: needs.plan.outputs.production == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/web-stack
+
       # The production build (ADR 0027): strict CSP and Trusted Types, the
       # initial-JavaScript budget and Lighthouse. Signed-in pages are reached
       # with a short-lived test session (the API keeps DEV_AUTH; the web app
       # has none in production).
-      - name: Production build of the web app (replaces next dev)
+      - name: Production build of the web app
         run: |
           set -a; . ./.env.local; set +a
-          pkill -f "next dev" || true
           cd apps/web
           NODE_ENV=production DEV_AUTH=false pnpm build
           (NODE_ENV=production DEV_AUTH=false nohup pnpm exec next start --port 3000 > "$RUNNER_TEMP/web-prod.log" 2>&1 &)
@@ -246,6 +288,12 @@ jobs:
           pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000001)" \
             $SVK/members $SVK/roles $SVK/roles/holders $SVK/settings $SVK/fees/invoices $SVK/accounting/accounts \
             /search
+          # The heaviest pages of the everyday: a training series and one of its sessions, for a leader.
+          SERIES=/activity-series/0199a000-0000-7000-8014-000000000001
+          SESSION="$(docker compose --project-name laganda exec -T postgres psql -U postgres -d laganda -Atc \
+            "SELECT id FROM activities WHERE series_id = '${SERIES##*/}' AND starts_at > now() ORDER BY starts_at LIMIT 1")"
+          pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" \
+            "$SERIES" "/activities/${SESSION:?no coming session}"
 
       - name: Lighthouse CI (LCP, TBT, CLS, script size, accessibility)
         working-directory: apps/web
@@ -257,7 +305,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: production-report
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
@@ -277,7 +325,7 @@ jobs:
         if: failure()
         run: |
           docker compose --project-name laganda logs --no-color --tail 300
-          tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log" "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/web-prod.log" || true
+          tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log" "$RUNNER_TEMP/web-prod.log" || true
 
   # Backups (P0.11, docs/operations/backup-restore.md): PostgreSQL with
   # pgBackRest and the backup sidecar against Garage; full backup, writes,
@@ -285,6 +333,8 @@ jobs:
   # pnpm ops:verify-backup (infra/backup/ci-drill.sh).
   backup:
     name: Backup, restore and verification drill
+    needs: plan
+    if: needs.plan.outputs.backup == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -331,6 +381,8 @@ jobs:
   # flows and the cold-start measurement. iOS: workflow mobile-ios.yml (manual).
   mobile:
     name: Mobile app (Android build, Maestro)
+    needs: plan
+    if: needs.plan.outputs.mobile == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:

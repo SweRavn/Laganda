@@ -29,7 +29,7 @@ The club's own news is written under “Administration” and “News and posts�
 
 ## Write in the app {#app}
 
-1. Open the match and choose “Match report”. It is there from the start of the match until seven days after it. You write an ordinary post on the team's page, under “Match reports and posts”.
+1. Open the match and choose “Match report”. It is there from the start of the match until seven days after it. You write an ordinary post on the team's page, under “Blog”. Choose “Everyone, on the website” there.
 2. Write a few words. The title of a match report is filled in already, and the result comes along by itself if the team shows its results.
 3. Take a photo or choose one from the phone, if you like. Answer who can be recognised and describe the picture.
 4. Choose “Publish” or “Send for approval”.

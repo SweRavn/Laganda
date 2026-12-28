@@ -70,6 +70,8 @@ export default async function PostPage({ params, searchParams }: Props) {
     post.group && post.can.edit ? ((await getGroupMembers(post.group.id, 200))?.items ?? []) : [];
   // Who reads it is chosen with the text until it is out; then in a place of its own.
   const inside = post.reach !== "public";
+  // What somebody says yes to: the wider reach that waits, else the one it has.
+  const forSite = (post.wantedReach ?? post.reach) === "public";
   const chooses = post.can.edit && post.status !== "published" && post.kind !== "match_report";
   const mine = !chooses
     ? null
@@ -83,7 +85,11 @@ export default async function PostPage({ params, searchParams }: Props) {
   const id = <input type="hidden" name="postId" value={post.id} />;
   const status = post.pending ? post.pending.status : post.status;
   const others = post.pictures.filter(
-    (p) => p.status === "ready" && p.recognisable === "others" && p.visibility === "held",
+    (p) =>
+      p.status === "ready" &&
+      p.recognisable === "others" &&
+      // For more readers also those that are shown to fewer already.
+      (p.visibility === "held" || (post.wantedReach !== null && p.visibility === "shown")),
   );
   return (
     <div className="max-w-3xl space-y-6">
@@ -172,7 +178,7 @@ export default async function PostPage({ params, searchParams }: Props) {
             {t("publicPosts.review.title")}
           </h2>
           <p className="text-sm">
-            {t(inside ? "publicPosts.review.textInside" : "publicPosts.review.text")}
+            {t(forSite ? "publicPosts.review.text" : "publicPosts.review.textInside")}
           </p>
           <ActionForm action="public-post-approve" className="space-y-3">
             {id}

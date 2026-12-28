@@ -11,30 +11,18 @@ export function TitleFromKind({ titles }: { titles: Record<string, string> }) {
   useEffect(() => {
     const form = marker.current?.closest("form");
     if (!form) return;
-    const kind = form.elements.namedItem("kind") as HTMLSelectElement | null;
-    const label = form.elements.namedItem("kindLabel") as HTMLInputElement | null;
-    const title = form.elements.namedItem("title") as HTMLInputElement | null;
-    if (!kind || !title) return;
-    const nameOf = () =>
-      kind.value === "other" && label?.value.trim()
-        ? label.value.trim()
-        : (titles[kind.value] ?? "");
-    // The title is the kind's own until the person changes it.
-    let auto = title.value === "" || Object.values(titles).includes(title.value);
-    if (auto && title.value === "") title.value = nameOf();
-    const follow = () => {
-      if (auto) title.value = nameOf();
-    };
-    const typed = () => {
-      auto = title.value === "" || title.value === nameOf();
-    };
-    kind.addEventListener("change", follow);
-    label?.addEventListener("input", follow);
-    title.addEventListener("input", typed);
+    let current = true;
+    let stop: (() => void) | undefined;
+    void import("./title-follows.ts").then(
+      (m) => {
+        if (current) stop = m.titleFollows(form, titles);
+      },
+      // The action uses the kind's name when the title is left empty.
+      () => undefined,
+    );
     return () => {
-      kind.removeEventListener("change", follow);
-      label?.removeEventListener("input", follow);
-      title.removeEventListener("input", typed);
+      current = false;
+      stop?.();
     };
   }, [titles]);
   return <span ref={marker} hidden />;

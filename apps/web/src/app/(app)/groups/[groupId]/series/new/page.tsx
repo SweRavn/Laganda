@@ -111,6 +111,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
           <ActionForm action="create-series" guard className="space-y-4" testId="new-series-form">
             <input type="hidden" name="groupId" value={group.id} />
             <SeriesFields
+              clubId={club.id}
               timeZone={club.timeZone}
               locations={locations}
               values={values}
@@ -125,6 +126,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
         <form method="get" className="space-y-4" data-testid="series-preview-form">
           <input type="hidden" name="preview" value="1" />
           <SeriesFields
+            clubId={club.id}
             timeZone={club.timeZone}
             locations={locations}
             values={values}

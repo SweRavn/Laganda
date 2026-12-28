@@ -9,9 +9,9 @@ import { mayBePublished, missingYes, type PublicationConsent, publicName } from 
 import { UpdateGroupPublicPageSchema, UpdatePublicSiteSchema } from "./schemas.ts";
 
 describe("the registry", () => {
-  it("everything is off until chosen, except the club's own text, teams and contacts", () => {
+  it("everything is off until chosen, except the club's own text, teams, contacts and sponsors", () => {
     const shown = Object.entries(PUBLIC_ITEMS).filter(([, item]) => item.default);
-    expect(shown.map(([key]) => key).sort()).toEqual(["about", "contacts", "groups"]);
+    expect(shown.map(([key]) => key).sort()).toEqual(["about", "contacts", "groups", "sponsors"]);
     expect(shown.every(([, item]) => item.level === "club")).toBe(true);
     for (const { markPermission } of Object.values(PUBLIC_ITEMS)) {
       if (markPermission) expect(PERMISSIONS).toContain(markPermission);

@@ -6,15 +6,18 @@ import { Link, router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { useBookingPlaces } from "../../../../api/bookings.ts";
 import { useClub, useClubGroups } from "../../../../api/queries.ts";
 import { useAdminEntries } from "../../../../components/admin-entries.ts";
 import { BillingNotice } from "../../../../components/banners.tsx";
+import { ClubBlogEntry } from "../../../../components/blog.tsx";
 import { ClubMark } from "../../../../components/club-mark.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { DateTime } from "../../../../components/date-time.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
+import { SponsorRow } from "../../../../components/sponsor-row.tsx";
 import {
   Body,
   EmptyState,
@@ -39,6 +42,8 @@ function Club({ clubId }: { clubId: string }) {
   const club = useClub(clubId);
   const groups = useClubGroups(clubId);
   const admin = useAdminEntries(clubId);
+  // P3.15: "Lokaler" opens at once, where there is a place to book.
+  const places = useBookingPlaces(clubId).data;
   if (!club.data) {
     if (club.isError)
       return (
@@ -77,6 +82,24 @@ function Club({ clubId }: { clubId: string }) {
               <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>{e.label}</Body>
             </Row>
           ))}
+        </Section>
+      ) : null}
+      <ClubBlogEntry clubId={clubId} />
+      {places && places.items.length > 0 ? (
+        <Section>
+          <Row
+            last
+            onPress={() => router.push(`/facilities/${clubId}`)}
+            accessibilityLabel={t("facilities.title")}
+            testID="club-facilities"
+          >
+            <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>
+              {t("facilities.title")}
+            </Body>
+            {places.waiting ? (
+              <Muted>{t("facilities.requestsWaiting", { count: places.waiting })}</Muted>
+            ) : null}
+          </Row>
         </Section>
       ) : null}
       <Section title={t("club.managers")}>
@@ -127,6 +150,7 @@ function Club({ clubId }: { clubId: string }) {
           </Link>
         </Row>
       </Section>
+      <SponsorRow clubId={clubId} />
     </Screen>
   );
 }

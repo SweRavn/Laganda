@@ -8,7 +8,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./data-list": "./src/data-list.tsx",
-    "./dismiss-tooltips": "./src/dismiss-tooltips.tsx",
     "./frame.css": "./src/frame.css",
     "./links": "./src/links.tsx",
     "./links.css": "./src/links.css",

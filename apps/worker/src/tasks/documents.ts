@@ -279,7 +279,7 @@ const RECEIPTS = "documents:unattached_receipts";
 /** An offline app records the entry or claim within this long of its upload. */
 const UNATTACHED_AFTER = "48 hours";
 
-/** Deletes receipts nothing refers to, in the desks' and the claims' folders only. */
+/** Deletes files nothing refers to, in the desks', the claims' and the sponsors' folders only. */
 export async function cleanupUnattachedReceipts(db: Database): Promise<number> {
   const { rows: clubs } = await db.withSystem(RECEIPTS, {}, (tx) =>
     tx.execute<{ id: string }>(sql`SELECT id FROM public.clubs ORDER BY id`),
@@ -295,6 +295,9 @@ export async function cleanupUnattachedReceipts(db: Database): Promise<number> {
           UNION
           SELECT receipt_folder_id FROM public.expense_settings
           WHERE club_id = ${clubId}::uuid AND receipt_folder_id IS NOT NULL
+          UNION
+          SELECT document_folder_id FROM public.sponsor_settings
+          WHERE club_id = ${clubId}::uuid AND document_folder_id IS NOT NULL
         ) f
         JOIN public.documents d ON d.folder_id = f.id
         WHERE d.deleted_at IS NULL AND d.created_at < now() - ${UNATTACHED_AFTER}::interval
@@ -302,6 +305,9 @@ export async function cleanupUnattachedReceipts(db: Database): Promise<number> {
             SELECT 1 FROM public.cash_desk_entry_receipts r WHERE r.document_id = d.id)
           AND NOT EXISTS (
             SELECT 1 FROM public.expense_claim_receipts x WHERE x.document_id = d.id)
+          AND NOT EXISTS (
+            SELECT 1 FROM public.sponsor_agreements s
+            WHERE s.club_id = d.club_id AND s.document_id = d.id)
           AND NOT EXISTS (
             SELECT 1 FROM public.accounting_voucher_attachments a WHERE a.document_id = d.id)
         ORDER BY d.id LIMIT 1000
@@ -315,6 +321,9 @@ export async function cleanupUnattachedReceipts(db: Database): Promise<number> {
             SELECT 1 FROM public.cash_desk_entry_receipts r WHERE r.document_id = d.id)
           AND NOT EXISTS (
             SELECT 1 FROM public.expense_claim_receipts x WHERE x.document_id = d.id)
+          AND NOT EXISTS (
+            SELECT 1 FROM public.sponsor_agreements s
+            WHERE s.club_id = d.club_id AND s.document_id = d.id)
         RETURNING d.id`);
       if (gone.length === 0) return 0;
       await audit.recordMany(

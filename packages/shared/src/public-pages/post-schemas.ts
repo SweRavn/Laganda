@@ -389,23 +389,22 @@ export const PostsQuerySchema = z.object({
 });
 export type PostsQuery = z.infer<typeof PostsQuerySchema>;
 
-/** Who reads a post inside the club. */
-const insideReach = z.enum(["group", "section", "club"]);
-const ReadPictureSchema = z
-  .object({
-    id: z.uuid(),
-    alt: z.string(),
-    width: z.number().int(),
-    height: z.number().int(),
-    /** A short-lived link, given only to somebody who may read the post. */
-    url: z.url(),
-  })
-  .openapi("ReadPostPicture");
+// Without a name of its own: named, "no picture" in a list's row would be allowed everywhere.
+const ReadPictureSchema = z.object({
+  id: z.uuid(),
+  alt: z.string(),
+  width: z.number().int(),
+  height: z.number().int(),
+  /** A short-lived link, given only to somebody who may read the post. */
+  url: z.url(),
+});
 const readPost = {
   id: z.uuid(),
   clubId: z.uuid(),
   group: z.object({ id: z.uuid(), name: z.string() }).nullable(),
-  reach: insideReach,
+  kind: z.enum(PUBLIC_POST_KINDS),
+  /** Who reads it; `public`: also everyone on the internet. */
+  reach: z.enum(POST_REACHES),
   section: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   title: z.string(),
   /** Null: not visible to the caller, or erased. */

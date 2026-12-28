@@ -9,6 +9,7 @@ import {
   matchScore,
   mentionLabels,
   personLabel,
+  type PostReach,
   PUBLIC_POST_BODY_MAX,
   PUBLIC_POST_PICTURES_MAX,
   PUBLIC_POST_TITLE_MAX,
@@ -20,6 +21,7 @@ import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { useHasBlog } from "../../../api/group-blog.ts";
 import { documentsMatch, useMatchReading } from "../../../api/matches.ts";
 import {
   type NewPost,
@@ -32,6 +34,7 @@ import {
 } from "../../../api/public-posts.ts";
 import {
   useActivity,
+  useGroup,
   useGroupMembers,
   useMyPermissions,
   useWithoutPhotoConsent,
@@ -46,6 +49,7 @@ import {
   type PicturePeople,
   useKeptPicture,
 } from "../../../components/post-picture.tsx";
+import { ReachChoice } from "../../../components/post-reach.tsx";
 import { postHref } from "../../../components/post-status.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { holds } from "../../../components/roles.ts";
@@ -111,6 +115,8 @@ function PostEdit({
   const stored = usePost(postId, known).data;
   const activity = useActivity(activityId ?? "", activityId !== null).data;
   const members = useGroupMembers(groupId);
+  const group = useGroup(groupId);
+  const hasBlog = useHasBlog();
   const permissions = useMyPermissions(activity?.clubId ?? stored?.clubId ?? "").data;
   // The score, and who was there: only for those who document the match.
   const documents = activity !== undefined && documentsMatch(permissions, activity);
@@ -176,6 +182,19 @@ function PostEdit({
     title: draft?.title ?? start.title ?? "",
     text: draft?.text ?? start.text ?? "",
   };
+  // Who is to read it (P3.29): chosen until it is out, then on its own screen.
+  // A match report is for everyone, and an older server has no choice.
+  const list = posts.data?.pages[0];
+  const reaches = list?.reaches ?? [];
+  const chooses = hasBlog && kind === "blog" && stored?.status !== "published";
+  const reach: PostReach | undefined = !chooses
+    ? undefined
+    : // Its own group is what everybody who writes may choose.
+      (draft?.reach ??
+      stored?.reach ??
+      (reaches.length === 0 || reaches.some((r) => r.reach === "group")
+        ? "group"
+        : reaches[0]!.reach));
   const missing = asked ? missingIn(post) : [];
   const total =
     match.events.length > 0 ? matchScore(match.events, matchClock(match.events)).total : null;
@@ -222,6 +241,7 @@ function PostEdit({
       ...(text ? readableText(t, text.body, roster).labels : []),
     ];
     local.send(start, {
+      ...(reach ? { reach } : {}),
       title: post.title.trim(),
       text: post.text,
       body: fromEditable(post.text.trim(), [...new Map(labels.map((l) => [l.id, l])).values()]),
@@ -241,9 +261,15 @@ function PostEdit({
       },
     ]);
 
-  // Written on the web for some in the club (P3.29): it stays theirs, with its own rules.
-  const inside = stored?.reach !== undefined && stored.reach !== "public";
-  const approval = (inside ? stored.can.submit : posts.data?.pages[0]?.submit) !== "publish";
+  const readBy = reach ?? stored?.reach ?? "public";
+  const inside = readBy !== "public";
+  const submit = reach
+    ? (reaches.find((r) => r.reach === reach)?.submit ??
+      (stored?.reach === reach ? stored.can.submit : null))
+    : inside
+      ? stored?.can.submit
+      : list?.submit;
+  const approval = submit !== "publish";
   const title = t(`publicSite.kinds.${kind}`);
   if (draft?.ready) {
     // It is on its way: nothing to write in until it is sent, or taken back.
@@ -355,6 +381,14 @@ function PostEdit({
             </View>
           ) : null}
         </Section>
+        {reach ? (
+          <ReachChoice
+            choices={reaches}
+            chosen={reach}
+            names={{ group: group.data?.name ?? null, section: list?.section?.name ?? null }}
+            onChange={(value) => local.write(start, { reach: value })}
+          />
+        ) : null}
         <View style={{ gap: theme.space(2) }}>
           <Muted>
             {t(

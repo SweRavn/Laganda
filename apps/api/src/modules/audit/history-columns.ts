@@ -391,6 +391,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       meet_place: "name_only",
       location_id: ref("location_id", "location"),
       location_text: text("location_text"),
+      space_id: "name_only",
       notes: "name_only",
       leader_notes: "name_only",
       opponent: text("opponent"),
@@ -479,6 +480,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       leader_notes: "name_only",
       location_id: ref("location_id", "location"),
       location_text: text("location_text"),
+      space_id: "name_only",
       slots: "name_only",
       starts_on: date("starts_on"),
       ends_on: date("ends_on"),
@@ -1182,6 +1184,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.public_picture_people": "who is in a picture (IDs only): in the post (public_picture.*)",
   "public.public_reports":
     "what visitors reported, with their own words: in the post while it is open (public_post.reported, public_picture.reported)",
+  // Sponsors (P3.12): no members in them.
+  "public.sponsors": "the club's sponsors, among them private donors: on their pages (sponsor.*)",
+  "public.sponsor_settings":
+    "the names of the sponsors' levels and where the agreements' files are (no personal data): on the sponsors' page (sponsor.levels_changed)",
+  "public.sponsor_agreements":
+    "agreements with sponsors: on the sponsor's page, changes in the audit log (sponsor_agreement.*)",
+  "public.sponsor_instalments":
+    "what is to be invoiced to a sponsor: with the agreement (sponsor_agreement.changed, .instalment_handled)",
   // The training library (P3.13, ADR 0078).
   "public.training_items":
     "the club's exercises and session plans (texts, the author's ID): on their pages (training_item.*)",

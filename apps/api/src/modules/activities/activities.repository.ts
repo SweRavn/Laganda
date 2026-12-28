@@ -380,6 +380,8 @@ export async function locationConflicts(
     FROM public.activities a
     JOIN public.activities b ON b.club_id = a.club_id AND b.location_id = a.location_id
       AND b.id > a.id AND b.starts_at < a.ends_at AND b.ends_at > a.starts_at
+      -- Two spaces of a bookable place (P3.15): the bookings say whether they collide.
+      AND (a.space_id IS NULL OR b.space_id IS NULL OR a.space_id = b.space_id)
       AND b.status = 'scheduled'
     WHERE a.club_id = ${clubId} AND a.location_id = ${locationId} AND a.status = 'scheduled'
       AND a.starts_at >= ${range.from} AND a.starts_at < ${range.to}
@@ -430,10 +432,12 @@ export async function updateSeries(
 }
 
 export async function seriesGroupIds(tx: Tx, seriesId: string): Promise<string[]> {
+  // In the order they were given: the first is the group the series was made for.
   const rows = await tx
     .select({ groupId: activitySeriesGroups.groupId })
     .from(activitySeriesGroups)
-    .where(eq(activitySeriesGroups.seriesId, seriesId));
+    .where(eq(activitySeriesGroups.seriesId, seriesId))
+    .orderBy(asc(activitySeriesGroups.id));
   return rows.map((r) => r.groupId);
 }
 
@@ -476,6 +480,7 @@ export async function updateSessions(
     leaderNotes: string | null;
     locationId: string | null;
     locationText: string | null;
+    spaceId: string | null;
     responseMode: string;
     respondBy: Date | null;
     requestLead: RequestLead | null;
@@ -490,7 +495,7 @@ export async function updateSessions(
       starts_at = v.starts_at, ends_at = v.ends_at, kind = v.kind, kind_label = v.kind_label,
       profile_kind = v.profile_kind, title = v.title,
       notes = v.notes, leader_notes = v.leader_notes, location_id = v.location_id,
-      location_text = v.location_text, response_mode = v.response_mode, respond_by = v.respond_by,
+      location_text = v.location_text, space_id = v.space_id, response_mode = v.response_mode, respond_by = v.respond_by,
       request_lead = v.request_lead, request_at = v.request_at, transport_mode = v.transport_mode,
       sequence = a.sequence + CASE WHEN v.bump THEN 1 ELSE 0 END,
       changed_at = CASE WHEN v.bump THEN now() ELSE a.changed_at END
@@ -507,6 +512,7 @@ export async function updateSessions(
         leader_notes: r.leaderNotes,
         location_id: r.locationId,
         location_text: r.locationText,
+        space_id: r.spaceId,
         response_mode: r.responseMode,
         respond_by: r.respondBy?.toISOString() ?? null,
         request_lead: r.requestLead,
@@ -516,7 +522,8 @@ export async function updateSessions(
       })),
     )}::jsonb) AS v(id uuid, starts_at timestamptz, ends_at timestamptz, kind text, kind_label text,
       profile_kind text, title text,
-      notes text, leader_notes text, location_id uuid, location_text text, response_mode text,
+      notes text, leader_notes text, location_id uuid, location_text text, space_id uuid,
+      response_mode text,
       respond_by timestamptz, request_lead jsonb, request_at timestamptz, transport_mode text,
       bump boolean)
     WHERE a.id = v.id`);
@@ -784,15 +791,18 @@ export async function activitiesAtLocations(
   clubId: string,
   locationIds: readonly string[],
   range: { from: Date; to: Date },
-): Promise<{ id: string; locationId: string; startsAt: Date; endsAt: Date }[]> {
+): Promise<
+  { id: string; locationId: string; spaceId: string | null; startsAt: Date; endsAt: Date }[]
+> {
   if (locationIds.length === 0) return [];
   const { rows } = await tx.execute<{
     id: string;
     location_id: string;
+    space_id: string | null;
     starts_at: string;
     ends_at: string;
   }>(sql`
-    SELECT id, location_id, starts_at, ends_at FROM public.activities
+    SELECT id, location_id, space_id, starts_at, ends_at FROM public.activities
     WHERE club_id = ${clubId} AND location_id = ANY (${uuidArray(locationIds)}::uuid[])
       AND starts_at < ${range.to.toISOString()}::timestamptz
       AND starts_at >= ${new Date(range.from.getTime() - 86_400_000).toISOString()}::timestamptz
@@ -801,9 +811,67 @@ export async function activitiesAtLocations(
   return rows.map((r) => ({
     id: r.id,
     locationId: r.location_id,
+    spaceId: r.space_id,
     startsAt: new Date(r.starts_at),
     endsAt: new Date(r.ends_at),
   }));
+}
+
+/** The coming activities of a series or a programme that are at a place, as a statement. */
+export const comingPlaces = (
+  of: { seriesId: string } | { programmeId: string },
+  now: Date,
+): SQL => sql`
+  SELECT id, location_id, space_id, starts_at, ends_at FROM public.activities
+  WHERE ${"seriesId" in of ? sql`series_id = ${of.seriesId}` : sql`programme_id = ${of.programmeId}`}
+    AND status = 'scheduled' AND location_id IS NOT NULL
+    AND starts_at > ${now.toISOString()}::timestamptz`;
+
+/** The group each activity was made for: the first of a joint one. */
+export async function firstGroups(tx: Tx, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const { rows } = await tx.execute<{ activity_id: string; group_id: string }>(sql`
+    SELECT DISTINCT ON (activity_id) activity_id, group_id FROM public.activity_groups
+    WHERE activity_id = ANY (${uuidArray(ids)}::uuid[]) ORDER BY activity_id, id`);
+  return new Map(rows.map((r) => [r.activity_id, r.group_id]));
+}
+
+/** A series' scheduled sessions that have not begun, by ID. */
+export async function comingSessionIds(tx: Tx, seriesId: string, now: Date): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT id FROM public.activities WHERE series_id = ${seriesId} AND status = 'scheduled'
+      AND starts_at > ${now.toISOString()}::timestamptz`);
+  return rows.map((r) => r.id);
+}
+
+/** Scheduled activities at a place that begin in the range, with the group each is for. */
+export async function comingAtLocation(
+  tx: Tx,
+  clubId: string,
+  locationId: string,
+  range: { from: Date; to: Date },
+): Promise<{ activity: ActivityRow; groupId: string }[]> {
+  const rows = await tx
+    .select()
+    .from(activities)
+    .where(
+      and(
+        eq(activities.clubId, clubId),
+        eq(activities.locationId, locationId),
+        eq(activities.status, "scheduled"),
+        sql`${activities.startsAt} > ${range.from.toISOString()}::timestamptz`,
+        sql`${activities.startsAt} < ${range.to.toISOString()}::timestamptz`,
+      ),
+    )
+    .orderBy(asc(activities.startsAt), asc(activities.id));
+  const groups_ = await firstGroups(
+    tx,
+    rows.map((r) => r.id),
+  );
+  return rows.flatMap((activity) => {
+    const groupId = groups_.get(activity.id);
+    return groupId ? [{ activity, groupId }] : [];
+  });
 }
 
 /** A programme's activities, by start (optionally of a range), from (programme_id, starts_at). */

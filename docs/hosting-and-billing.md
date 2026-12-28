@@ -50,6 +50,9 @@ Billing must be easy to ignore. It is built in two layers (ADR 0013, ADR 0031):
    |---|---|
    | `chat`, `calendar_feeds`, `streaming`, `documents`, `finance`, `sponsors` | `members_max`, `storage_gb`, `streaming_hours` (null: unlimited) |
 
+   - `sponsors` (P3.12): without it no sponsor is shown anywhere and the
+     register answers with a problem; nothing is deleted, and all of it is back
+     when the feature is. With billing on, a plan must name the feature.
    - With billing disabled (`FlagsEntitlements`), every feature enabled by its
      `FEATURE_*` flag is granted, with no limits.
    - With billing enabled (`PlanEntitlements`), entitlements come from the

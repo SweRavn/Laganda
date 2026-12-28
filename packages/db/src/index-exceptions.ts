@@ -26,6 +26,10 @@ const GROUP_NEVER_USED =
 export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.expense_claims(club_id, cost_centre_id)": PARENT_STAYS,
   "public.cash_desk_entries(club_id, project_id)": PARENT_STAYS,
+  // Spaces of a bookable place (P3.15) are archived.
+  "public.activities(club_id, space_id)": PARENT_STAYS,
+  "public.activity_series(club_id, space_id)": PARENT_STAYS,
+  "public.programme_template_items(club_id, space_id)": PARENT_STAYS,
   // People: merged, within the club or in a small table.
   "public.attendance_records(person_id)":
     "the busiest table to write to; row-level security shows it only within a club, where attendance_records_person_idx (club_id, person_id, activity_id) finds the person",
@@ -123,6 +127,7 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.guardianships(recorded_by_club_id)": PARENT_STAYS,
   "public.invitations(club_role_id)": PARENT_STAYS,
   "public.shared_training_items(publisher_club_id)": PARENT_STAYS,
+  "public.sponsor_settings(club_id, document_folder_id)": PARENT_STAYS,
 
   // Parents that are deleted, seldom.
   "public.background_checks(superseded_by_id)": SMALL,

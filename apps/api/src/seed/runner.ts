@@ -50,6 +50,7 @@ import { publicPagesDemoStep } from "./steps/public-pages.ts";
 import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
+import { sponsorsDemoStep } from "./steps/sponsors.ts";
 import { supportDemoStep } from "./steps/support.ts";
 import { trainingLibraryDemoStep } from "./steps/training-library.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
@@ -121,6 +122,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   matchesDemoStep,
   // Public club pages (P3.11): after the matches, whose results IKN shows.
   publicPagesDemoStep,
+  // Sponsors (P3.12): after the public pages, which show them.
+  sponsorsDemoStep,
   // Facility booking (P3.15): SVK's sports hall.
   bookingsDemoStep,
   // Profile pictures (P3.3): a few adults.

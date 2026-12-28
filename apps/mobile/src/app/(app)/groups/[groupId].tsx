@@ -34,6 +34,7 @@ import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
+import { useBookingPlaces } from "../../../api/bookings.ts";
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import { useGroupFiles } from "../../../api/group-files.ts";
@@ -54,6 +55,7 @@ import {
   useRoster,
 } from "../../../api/queries.ts";
 import { AnnouncementRow } from "../../../components/announcements.tsx";
+import { GroupBlogEntry } from "../../../components/blog.tsx";
 import { CarpoolQuickButton } from "../../../components/carpool.tsx";
 import { CashDeskSummarySection } from "../../../components/cash-desks.tsx";
 import { ChatRow } from "../../../components/chat-parts.tsx";
@@ -66,6 +68,7 @@ import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { holds } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
+import { SponsorRow } from "../../../components/sponsor-row.tsx";
 import {
   Body,
   Button,
@@ -133,6 +136,10 @@ function Group({ groupId }: { groupId: string }) {
   const localPosts = useLocalPosts(groupId).posts;
   // The kind "Ny aktivitet" begins with, so that the form opens at once.
   useActivityDefaults(groupId, calendar.data?.canManage === true);
+  // P3.15: the places its activities can book, for the form and "Bokningar av lokaler".
+  const bookable =
+    (useBookingPlaces(group.data?.clubId, calendar.data?.canManage === true).data?.items ?? [])
+      .length > 0;
   const entries: RosterEntry[] = roster.data?.pages.flatMap((page) => page.items) ?? [];
   const showsProtected =
     entries.some((e) => e.person.protected) || (group.data?.owners ?? []).some((p) => p.protected);
@@ -246,6 +253,14 @@ function Group({ groupId }: { groupId: string }) {
           label: t("waitlist.tab"),
           href: `/waitlist/${groupId}`,
           testID: "group-waitlist",
+        }
+      : null,
+    // P3.15: what the group has asked for at the club's places.
+    canManage && bookable
+      ? {
+          label: t("facilities.groupTitle"),
+          href: `/group-bookings/${groupId}`,
+          testID: "group-bookings",
         }
       : null,
     canManage && has("duties")
@@ -522,6 +537,7 @@ function Group({ groupId }: { groupId: string }) {
           </Row>
         </Section>
       ) : null}
+      <GroupBlogEntry groupId={groupId} />
       {/* The cash desk's summary for the families, when shared (P3.9). */}
       {clubId && group.data && group.data.canReadCashDesk !== true ? (
         <CashDeskSummarySection clubId={clubId} groupId={groupId} />
@@ -630,6 +646,7 @@ function Group({ groupId }: { groupId: string }) {
           ) : null}
         </>
       )}
+      <SponsorRow clubId={clubId} groupId={groupId} />
     </Screen>
   );
 }

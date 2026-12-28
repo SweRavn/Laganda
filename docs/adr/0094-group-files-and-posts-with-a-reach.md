@@ -1,8 +1,9 @@
 # 0094 — A group's files, and posts with a reach
 
 **Status:** Accepted (P3.29; the maintainer approved the prompt's recommended
-answers). Parts A and B are built; C (the step to the public page) and D (the
-app) are not. The points marked _chosen here_ are the design's own. Extends
+answers). Built, parts A to D; how the step to the public page and the app
+work is in the amendment at the end. The points marked _chosen here_ are the
+design's own. Extends
 ADR 0049 (documents) and ADR 0077 (public pages); builds on ADR 0022
 (protected identity), ADR 0041 (consents) and ADR 0069 (sections).
 
@@ -80,9 +81,9 @@ team, then the section, perhaps everybody.
 10. **An older app never widens anything.** The writing endpoints of P3.11 take
     `reach`; without it a new post is `public`, as before, and an existing one
     keeps its reach. The reach of a published post is changed only by 8 and 9.
-11. In part B a post does not move to or from `public` once it is published
-    (`post_reach_public`). Part C removes that refusal and adds the public
-    posts to the lists inside the club; the model is ready for it.
+11. A post moves to `public` and back like between the other reaches, and the
+    lists inside the club have the public posts too (part C; see the
+    amendment).
 
 ## Writing and approving
 
@@ -153,3 +154,56 @@ two copies would be corrected and removed separately). An audience of ADR 0049
 on each post (four fixed choices are easier to understand and to check than a
 list of groups, and "public" there has other rules). Only a condition in the
 queries (one forgotten condition is a leak; the policy is the net below).
+
+## Amendment: parts C and D (2026-12-28)
+
+**Out to the public page.**
+
+- `PUT /posts/:postId/reach` with `public` asks for the check of ADR 0077 for
+  everyone: the consents to names and pictures are asked again, "Även andra"
+  in a picture needs a new look, a protected person is never shown, and what
+  somebody under age has written waits for an adult. A look at a picture that
+  was made for fewer readers is forgotten. The post stays with its readers
+  until then, and an approver says yes to the _wanted_ reach.
+- What somebody under age (or of unknown age) wrote for a group, a section or
+  the club is put out by nobody else (`post_young_writer`), neither published
+  nor as a draft (_chosen here_): they wrote for people they know. Whoever wants
+  it on the website writes for it from the start, and an adult reads it first.
+- It needs the `public_pages` entitlement and that the team's page shows posts
+  (`public_item_not_allowed`). `can.reaches` and `PostList.reaches` offer
+  `public` only then; in the club's queue, which does not read each team's
+  settings, a team's post does not offer it. The other reaches need neither.
+- `published_at` stays the first publication (_chosen here_). The club's months
+  for children are counted from it, so an old post that goes out may have lost
+  its children's names and pictures already: the careful side.
+
+**Back in.** The row stops being `public` in the transaction that narrows it,
+and `club.public_site.changed` empties the public page's cache with it. Every
+function of the public page asks for the reach, so the address, the pictures
+and the search engines' list stop at once. The address (`slug`) is kept but
+answers nobody, and is the same if the post goes out again (_chosen here_):
+links that people have shared work again, and no other post can take them.
+
+**Read inside.** A public post is read in the blog by those in the club, also
+when the club's public page is off (migration 0174). Its pictures are those the
+public page would show, by that rule (`app.public_post_pictures`), so that
+nobody sees more inside than somebody said yes to. An archived group's are not
+in the lists. The row-level policy is unchanged. Match reports are still
+`public` only, and are in the blog as such. Whoever follows a group is told of
+its public posts too.
+
+**In the app.**
+
+- Reading is cache first: the lists and the newest posts are fetched before
+  they are opened. The server says at each visit whom a post is for; when it
+  answers "not found" the app shows that instead of its copy, and forgets the
+  copy. Pictures from the blog are kept in memory only.
+- A post is written without a network as in P3.11 part C, with the reach
+  chosen; the app begins with the group (_chosen here_). It sends no reach to a
+  server without the feature `posts.reach`. A draft from an older app gets the
+  choice when it is opened; one that was already on its way is for everyone, as
+  its writer was told.
+- Changing who reads a published post needs a network: it is about the text and
+  the pictures the screen shows, whose revisions go with it.
+- The club's own posts, the choice of who may write and the club's setting for
+  approval are made on the web.

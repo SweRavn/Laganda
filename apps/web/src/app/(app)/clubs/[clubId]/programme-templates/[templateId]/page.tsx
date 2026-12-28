@@ -16,6 +16,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { placeOptions } from "../../../../../../components/place-fields.tsx";
 import {
   getClub,
   getClubGroups,
@@ -62,7 +63,12 @@ export default async function TemplatePage({ params, searchParams }: Props) {
   ]);
   const here = `/clubs/${club.id}/programme-templates/${template.id}`;
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
-  const placeName = new Map(locations.map((l) => [l.id, l.name]));
+  const places = await placeOptions(clubId, locations);
+  // The parts of a bookable place by `<place>:<space>` (P3.15).
+  const placeName = new Map([
+    ...places.map((p) => [p.value, p.label] as const),
+    ...locations.map((l) => [l.id, l.name] as const),
+  ]);
   const slotLabel = new Map(template.slots.map((s) => [s.key, s.label]));
   const items = JSON.stringify(asInput(template.items));
   const days = Array.from({ length: template.dayCount }, (_, n) => n);
@@ -282,9 +288,9 @@ export default async function TemplatePage({ params, searchParams }: Props) {
               <span className="font-medium">{t("programmes.place")}</span>
               <select name="locationId" className={inputClass}>
                 <option value="">—</option>
-                {locations.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
+                {places.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
                   </option>
                 ))}
               </select>
@@ -563,7 +569,7 @@ async function Item({
 }) {
   const t = await getTranslations();
   const place = item.locationId
-    ? (placeName.get(item.locationId) ?? "")
+    ? (placeName.get(`${item.locationId}:${item.spaceId}`) ?? placeName.get(item.locationId) ?? "")
     : (item.locationText ?? "");
   return (
     <span className="flex flex-wrap gap-x-2">

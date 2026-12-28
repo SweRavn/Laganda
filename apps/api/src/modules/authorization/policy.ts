@@ -245,7 +245,7 @@ export interface PublicPostResource {
   reach: PostReach;
   /** The section it is, or could be, for. */
   section: GroupRef | null;
-  /** The caller is one of those it is for now (app.may_read_post); false with the reach public. */
+  /** The caller is one of those it is for now (app.post_access); one for everyone: is in the club. */
   readable: boolean;
   /** Somebody has reported it, and nobody has looked yet. */
   reported: boolean;

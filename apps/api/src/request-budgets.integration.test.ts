@@ -407,7 +407,8 @@ const resetWaitingPost = (status: "draft" | "waiting") => async () => {
 const resetShownPost = async () => {
   await t.query(
     "admin",
-    "UPDATE public_posts SET status = 'published', pending = NULL, waiting_reason = NULL WHERE id = $1",
+    `UPDATE public_posts SET status = 'published', pending = NULL, waiting_reason = NULL,
+       reach = 'public', wanted_reach = NULL WHERE id = $1`,
     [publicPost.id],
   );
   await t.query(
@@ -1008,6 +1009,25 @@ const CASES: Case[] = [
     statements: 6,
     pages: 60,
   },
+  // Sponsors (P3.12): shown on pages everyone opens.
+  {
+    // Measured 33→35 pages.
+    route: "GET /api/v1/clubs/{clubId}/sponsors/shown",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/sponsors/shown?groupId=${key("svk-f2017")}`,
+    statements: 1,
+    pages: 50,
+  },
+  {
+    // Measured 28→30 pages.
+    route: "GET /api/v1/clubs/{clubId}/sponsors",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/sponsors`,
+    statements: 3,
+    pages: 45,
+  },
   // Activity profiles (P3.23, ADR 0073).
   {
     route: "GET /api/v1/clubs/{clubId}/activity-profiles",
@@ -1556,6 +1576,16 @@ const CASES: Case[] = [
     pages: 45,
     reset: resetPublicPage,
   },
+  {
+    // Measured 37→35 pages.
+    route: "GET /api/v1/public/clubs/{slug}/sponsors",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/sponsors",
+    statements: 2,
+    pages: 50,
+    reset: resetPublicPage,
+  },
   // Posts and pictures (part B): a club with twenty and then 600 of them.
   {
     // Measured 113→284 pages.
@@ -1640,6 +1670,32 @@ const CASES: Case[] = [
     url: () => `/api/v1/posts/${DEMO_POST_IDS.trip}`,
     statements: 6,
     pages: 175,
+  },
+  {
+    // Each time somebody opens the group's blog.
+    route: "POST /api/v1/groups/{groupId}/posts/seen",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/posts/seen`,
+    statements: 3,
+    pages: 60,
+  },
+  {
+    // From the club to the website: a new check of the text and the picture is asked for.
+    // Measured 500→332 pages: the locks, the audit and the event of an approval, and who may.
+    route: "PUT /api/v1/posts/{postId}/reach",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/posts/${publicPost.id}/reach`,
+    body: () => ({ reach: "public" }),
+    reset: async () => {
+      await resetShownPost();
+      await t.query("admin", "UPDATE public_posts SET reach = 'club' WHERE id = $1", [
+        publicPost.id,
+      ]);
+    },
+    statements: 15,
+    pages: 510,
   },
   {
     // Measured 128→195 pages.
@@ -1868,6 +1924,43 @@ const CASES: Case[] = [
     },
   },
   {
+    // An activity at a place that is booked (part C): saved and asked for.
+    route: "POST /api/v1/groups/{groupId}/activities",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/activities`,
+    body: () => ({
+      kind: "training",
+      title: "budget",
+      startsAt: `${bookingDay(20)}T08:00:00Z`,
+      endsAt: `${bookingDay(20)}T09:00:00Z`,
+      locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
+    }),
+    // Measured 382→428 pages.
+    statements: 19,
+    pages: 560,
+    reset: () => forgetBudgetActivities(),
+  },
+  ...[60, 6].map((dates): Case => ({
+    // A series books its place in the same number of statements however long it is.
+    route: "POST /api/v1/groups/{groupId}/activity-series",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/activity-series`,
+    body: () => ({
+      title: "budget",
+      locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
+      rule: { freq: "daily", interval: 1, startTime: "08:00", durationMinutes: 60 },
+      startsOn: bookingDay(20),
+      endsOn: bookingDay(20 + dates - 1),
+    }),
+    // Measured 20500→22800 (60 dates of the whole hall: 60 activities, 60
+    // bookings and 360 taken units with their history) pages.
+    statements: 26,
+    pages: 27000,
+    reset: () => forgetBudgetActivities(),
+  })),
+  {
     route: "GET /api/v1/clubs/{clubId}/booking-requests",
     persona: "mats",
     method: "GET",
@@ -1895,7 +1988,7 @@ const CASES: Case[] = [
     pages: 120,
   },
   {
-    // Ten times, two of them taken.
+    // Ten times, two of them taken, each looked up once.
     route: "GET /api/v1/booking-requests/{bookingRequestId}",
     persona: "mats",
     method: "GET",
@@ -2778,7 +2871,8 @@ const CASES: Case[] = [
     url: () => `/api/v1/activities/${ids.activity}`,
     // P2.10: one statement for my and my wards' revoked call-ups.
     // P3.23: the profile's details about the activity in one statement.
-    statements: 9,
+    // P3.15 part C: whether its place is booked, in one statement.
+    statements: 10,
     // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
     // chain (authorization) reads two more groups (was 150).
     pages: 220,
@@ -4641,6 +4735,10 @@ const NOT_HERE: Record<string, string> = {
   // picture by its key, each with audit, history and outbox; what the app
   // does often (writing, sending, publishing) is measured above.
   "POST /api/v1/public-posts/{postId}/return": "the post by key, as an approval without publishing",
+  // The blog in the app (P3.29 part D): seldom, and by keys.
+  "PUT /api/v1/groups/{groupId}/posts/notices": "as marking its posts as seen (measured above)",
+  "POST /api/v1/posts/{postId}/reports":
+    "as reading the post (measured above), and one report with its audit (inside-posts tests)",
   "POST /api/v1/public-posts/{postId}/withdraw":
     "the post by key, its pictures and mentions by their index (public-pages tests)",
   "DELETE /api/v1/public-posts/{postId}/pictures/{pictureId}": "the picture by key",
@@ -4743,9 +4841,11 @@ const NOT_HERE: Record<string, string> = {
   // The app's everyday actions (P2.7g): writes the web makes too, covered by
   // the activities, announcements, chat and car-pool tests; each reads its
   // resource by key, checks its policy and writes with audit and outbox.
-  "POST /api/v1/groups/{groupId}/activities":
-    "a rare write: the group's policy, one insert per group, the call-up's invitees",
   "PATCH /api/v1/activities/{activityId}": "a rare write by key (activities tests)",
+  "POST /api/v1/bookings/{bookingId}/cancellation":
+    "a rare write by key: its request, the place's lock, one booking (bookings tests)",
+  "POST /api/v1/booking-requests/{bookingRequestId}/cancellation":
+    "as cancelling one time: the coming ones of the request in one statement",
   "POST /api/v1/activities/{activityId}/cancel": "as changing it",
   "POST /api/v1/activities/{activityId}/restore": "as changing it",
   "PUT /api/v1/me/carpool-settings": "one account row by key",
@@ -4912,6 +5012,8 @@ async function measure(c: Case): Promise<StatementCost> {
     // eslint-disable-next-line no-console -- BUDGET_DEBUG only
     console.log(`### ${c.route}\n${await costDetails(t)}`);
   }
+  // Which statement it was, for a budget that is exceeded now and then only.
+  if (cost.pages > c.pages) dear.set(c, await costDetails(t));
   await c.reset?.();
   return cost;
 }
@@ -5547,6 +5649,7 @@ const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ??
 // By case: a route may have several (a list with and without a filter).
 const before = new Map<(typeof CASES)[number], StatementCost>();
 const after = new Map<(typeof CASES)[number], StatementCost>();
+const dear = new Map<Case, string>();
 
 /**
  * The audit events of the training cases. SVK's audit log is measured too: it
@@ -5570,6 +5673,21 @@ const forgetPlanChanges = async () => {
     [measuringSince],
   );
 };
+
+/** What the activities of the booking cases left. */
+async function forgetBudgetActivities(): Promise<void> {
+  await t.query(
+    "admin",
+    `WITH a AS (SELECT id FROM activities WHERE title = 'budget')
+     DELETE FROM booking_requests WHERE id IN
+       (SELECT request_id FROM bookings WHERE activity_id IN (SELECT id FROM a))`,
+  );
+  await t.query("admin", "DELETE FROM activities WHERE title = 'budget'");
+  await t.query("admin", "DELETE FROM activity_series WHERE title = 'budget'");
+  // Their dead rows stand among F2017's sessions, which other cases measure.
+  await t.query("admin", "VACUUM activities, activity_series, schedule_entries");
+  await forgetBookingHistory();
+}
 
 /** The history of the booking cases' writes: SVK's own history is measured too. */
 const forgetBookingHistory = () =>
@@ -6042,7 +6160,7 @@ describe("request budgets", () => {
     (_route, c) => {
       const small = before.get(c)!;
       const large = after.get(c)!;
-      const summary = `${c.route}: ${small.statements}→${large.statements} statements, ${small.pages}→${large.pages} pages`;
+      const summary = `${c.route}: ${small.statements}→${large.statements} statements, ${small.pages}→${large.pages} pages${dear.has(c) ? `\n${dear.get(c)}\n` : ""}`;
       expect(large.statements, summary).toBeLessThanOrEqual(c.statements);
       expect(large.statements, summary).toBe(small.statements);
       expect(large.pages, summary).toBeLessThanOrEqual(c.pages);

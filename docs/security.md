@@ -558,6 +558,10 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   and "what is in the way" say "Uthyrd" to everyone else. Notes are read by
   the renter and those who decide. Notices and events carry IDs, place and
   time.
+- **What is in the way of an activity**, and its request, is told only to those
+  who manage the activity; others learn that the place is or is not
+  confirmed. Its hooks write in the caller's transaction, in the caller's
+  club, under the same row-level security.
 - Only adults rent, for themselves.
 
 ### Data protection

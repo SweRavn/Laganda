@@ -91,6 +91,7 @@ export {
 } from "./relationship-set.ts";
 export {
   CurrentAuthorization,
+  holdsIn,
   operatorActor,
   operatorTenant,
   type RequestAuthorization,

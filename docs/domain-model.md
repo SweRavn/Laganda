@@ -2034,9 +2034,9 @@ and duties (`background_check_required`); duty shifts carry
 (60 and 14 days) and `background_check.follow_up` (weekly, counts only)
 from the API's daily job `background_checks:reminders`.
 
-### Facility booking (P3.15 part A, ADR 0079)
+### Facility booking (P3.15 parts A and C, ADR 0079)
 
-Migrations 0109 and 0110, module `bookings`. `locations` stays the register
+Migrations 0109, 0110 and 0179, module `bookings`. `locations` stays the register
 of places; one becomes bookable when it gets a `booking_places` row.
 
 - `booking_places`: a location's units (1–24), slots of 15 or 30 minutes, how
@@ -2061,9 +2061,34 @@ A group's request is confirmed at once where the place allows it and the
 space is free; otherwise it waits, also when it collides. Whoever decides
 approves all, approves the free times, or declines with a reason. The API
 job `bookings:due` expires requests whose first time has come, and reminds
-those who decide after three days and the day before. `series_id`,
-`programme_id` and `activity_id` are for activities that book their place
-(part C), and are not written yet.
+those who decide after three days and the day before.
+
+**An activity books its place.** `activities`, `activity_series` (and each of
+its weekly slots) and `programme_template_items` have `space_id` beside
+`location_id`; null means the whole place, which is also what an older app
+asks for. `bookings.activity_id` says whose time it is. In the transaction
+that saves an activity, the bookings module (through `ActivityHooks`; the
+activities module knows nothing of bookings) makes one request per group,
+space and outcome:
+
+- Free, and the group books directly (or the caller decides): confirmed.
+  Otherwise a request waits, also when something else has the time or the
+  place's rules would refuse it. Saving never fails because of the place.
+- A changed time keeps the confirmed one until the new one is confirmed.
+  Cancelling, deleting or moving to another place frees it at once.
+- `activities:extend_series` books the sessions it adds; those that must be
+  answered join the series' waiting request. "This and following" moves the
+  bookings with the sessions to the new series.
+- A waiting request for activities loses its passed times one by one; other
+  requests expire as a whole with their first time.
+- Turning booking on for a place books its coming activities, the earliest
+  first; those that collide wait.
+
+Responses say what became of it: `placeBooking` on an activity's detail
+(`confirmed`, `waiting`, `taken` with what is in the way, `declined`,
+`unbooked`; those who do not manage it only learn `confirmed` or
+`unconfirmed`), and counted on a series and a programme for those who manage
+them. "Mitt schema", lists and calendar feeds say nothing about it.
 
 Endpoints: `GET|PUT /clubs/:clubId/locations/:locationId/booking-setup`
 (a PUT without `confirm` previews), `GET /clubs/:clubId/booking-places`,
@@ -2120,7 +2145,9 @@ each role the permissions listed here.
 | `group.public_posts.publish` | group | the team's posts, published at once, and those that wait: holders of the group permission (coaches, team managers) and owners, not on behalf of someone |
 | `group.public_posts.write` | group | writing for the team: those who publish, those who keep its matches' score (a match report), and its members from the own-account age where the team lets them (`memberPosts`); never on behalf of someone |
 | `public_post.read` / `.write` / `.approve` / `.withdraw` | post | (for a post inside the club, "those who publish" are those of its reach: P3.29) read: those who publish, its writer and the writer's full guardians; write: those who publish and its writer; approve: those who publish (the service refuses one's own, and a child as the approver); withdraw: as read. Never on behalf of someone |
-| `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
+| `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`; a public one, whoever is in the club), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
+| `club.sponsors.read` | club | the register of sponsors with agreements, amounts and files (P3.12): holders of it or of `club.sponsors.manage`, not on behalf of someone; the logos that are shown need only `club.read` |
+| `club.sponsors.manage` | club | sponsors, agreements and logos: holders of the permission, not on behalf of someone; what is invoiced is marked with `club.fees.manage` |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
@@ -2292,6 +2319,8 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
   recognised (`nobody`, `picked`, `others`), hidden parts (`masks`), the
   alternative text, `visibility` (`held` with a reason, `shown`, `hidden` by a
   report, `removed`) and a `version` that changes when it is made again.
+- Sponsors' logos are `public_pictures` too (P3.12, "Sponsors" below); the
+  sponsors are always the last block of the club's page.
 - `clubs.public_squads` (`none`, `adults`, `all`), `public_post_approval`,
   `public_children_months`; `match_records.result`.
 - `public_posts` (migration 0117): a match report, a blog post or the club's
@@ -2331,19 +2360,59 @@ Migration 0167. The same `public_posts`, with who reads them:
   who write and approve reach posts they are not readers of. Nothing that
   answers readers uses it.
 - The functions of the public page (`app.public_*`) read `reach = 'public'`
-  only; a post inside the club has no `slug`, and does not change the cached
-  public page.
-- `app.post_pictures`: the pictures shown now in posts inside the club, with
+  only. A post that has been taken back in keeps its `slug`, which answers
+  nobody, and gets the same address if it goes out again. Going in or out
+  publishes `club.public_site.changed`, which empties the public page's cache.
+- A public post is in the lists too, for those in the club (migration 0174);
+  an archived group's is not.
+- `app.post_pictures`: the pictures shown now to readers in the club, with
   links that work for 15 minutes. For the group anybody may be in them; for
-  more, everyone recognisable has said yes and nobody is protected.
+  more, everyone recognisable has said yes and nobody is protected; in a public
+  post those the public page shows (`app.public_post_pictures`).
 - `post_follows`: when a person last looked at a group's posts, and whether
   they asked for notices. `clubs.approve_inside_posts`: posts for a section or
   the club are read by one of its leaders first.
-- Events `public_post.inside` (published inside the club); notices
+- Events `public_post.inside` (published, for those who follow the group); notices
   `post.waiting`, `.reported`, `.published`, `.new`, `.by_child`.
 - Endpoints: `GET /groups/:groupId/posts` (`/new`, `/seen`, `/notices`,
   `/settings`), `GET /clubs/:clubId/posts`, `GET /posts/:postId`, `PUT
   /posts/:postId/reach`, `POST /posts/:postId/reports`; writing is P3.11's.
+
+### Sponsors (P3.12)
+
+Migration 0176, module `sponsors`. Tenant RLS, history, `updated_at`. No people
+in any of the tables but private donors, who are never linked to a person.
+
+- `sponsors`: a company or a private donor, its line of business
+  (`SPONSOR_BUSINESSES`), an https address, a note, `donor_agreed_at` (a donor
+  without it is never shown), `archived_at`.
+- `sponsor_settings`: the club's own names for the three levels, and its hidden
+  folder with the agreements' files (documents without an audience, reached
+  only through the agreement).
+- `sponsor_agreements`: for the club or for a group and those below it; dates,
+  level (`main`, `partner`, `supporter`), an amount or goods and services in
+  words, what the club promised, `placements` (`public_page`, `app_club`,
+  `app_group`) and `status` (`draft`, `active`, `ended`: ended before its time).
+- `sponsor_instalments`: a day and an amount; together the agreement's amount.
+  `handled_on`: invoiced by hand, said by someone with `club.fees.manage`; such
+  a part cannot be changed. Laganda does not invoice companies yet (ADR 0081).
+- A logo is a row of `public_pictures` with `purpose = 'sponsor'`, one for a
+  light and an optional one for a dark background, made by the worker as the
+  club's logo is.
+
+What is shown is computed when asked for, by `app.sponsors_shown()`: active
+agreements between their dates, in the club's time zone, of sponsors that are
+not archived. No job ends an agreement. The server decides who is shown it:
+`GET /clubs/:clubId/sponsors/shown` is empty for a person below the adult age
+of the club's country, without a birth date, or acting for a child. Alcohol,
+gambling, tobacco and loans are never shown on the public page nor for a group
+that has children, or has one below it: refused when an agreement is written,
+and left out when it is read. Nothing is counted: no views, no taps.
+
+`sponsors:daily` in the worker tells those who manage sponsors 60 days before
+an agreement ends (once, and not when a later one is there), and deletes private
+donors 24 months after their last agreement. Without the entitlement `sponsors`
+nothing is shown and nothing is deleted.
 
 ### Programmes and templates (P2.9, ADR 0054)
 
