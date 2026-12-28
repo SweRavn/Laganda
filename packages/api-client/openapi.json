@@ -50321,6 +50321,177 @@
           "nextCursor"
         ]
       },
+      "MyExercises": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyExercise"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "items"
+        ]
+      },
+      "MyExercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fromLibrary": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "object",
+            "properties": {
+              "workoutId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "sets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ExerciseSet"
+                }
+              }
+            },
+            "required": [
+              "workoutId",
+              "startedAt",
+              "sets"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fromLibrary",
+          "last"
+        ]
+      },
+      "ExerciseSet": {
+        "type": "object",
+        "properties": {
+          "reps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 1000,
+            "default": null
+          },
+          "weightG": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 1000000,
+            "default": null
+          },
+          "seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 86400,
+            "default": null
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExerciseProgress": {
+        "type": "object",
+        "properties": {
+          "exercise": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "fromLibrary": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "fromLibrary"
+            ]
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "workoutId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseSet"
+                  }
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "workoutId",
+                "startedAt",
+                "sets",
+                "id"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "exercise",
+          "personId",
+          "items",
+          "nextCursor"
+        ]
+      },
       "ExpenseClaimCreated": {
         "type": "object",
         "properties": {
@@ -52952,6 +53123,12 @@
           },
           "canManage": {
             "type": "boolean"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExercise"
+            }
           }
         },
         "required": [
@@ -52973,6 +53150,39 @@
           "source",
           "audience",
           "canManage"
+        ]
+      },
+      "WorkoutExercise": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fromLibrary": {
+            "type": "boolean"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSet"
+            }
+          }
+        },
+        "required": [
+          "exerciseId",
+          "name",
+          "fromLibrary",
+          "sets"
         ]
       },
       "TrainingSession": {
@@ -53732,6 +53942,13 @@
             "maximum": 250,
             "default": null
           },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExerciseInput"
+            },
+            "maxItems": 30
+          },
           "clientId": {
             "type": "string",
             "format": "uuid"
@@ -53754,6 +53971,46 @@
           "startedAt",
           "timeZone",
           "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "WorkoutExerciseInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "library": {
+            "type": "object",
+            "properties": {
+              "clubId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "itemId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "clubId",
+              "itemId"
+            ],
+            "additionalProperties": false
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSet"
+            },
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "name",
+          "sets"
         ],
         "additionalProperties": false
       },
@@ -53849,6 +54106,13 @@
             "minimum": 25,
             "maximum": 250,
             "default": null
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExerciseInput"
+            },
+            "maxItems": 30
           }
         },
         "required": [
@@ -148389,6 +148653,209 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MyEvents"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/exercises": {
+      "get": {
+        "operationId": "MyTraining_exercises",
+        "summary": "The exercises I (or my child) have done at the gym, with the last time",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "personId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyExercises"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/exercises/{exerciseId}/progress": {
+      "get": {
+        "operationId": "MyTraining_progress",
+        "summary": "The times one exercise was done, newest first",
+        "tags": [
+          "my-training"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "exerciseId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "personId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseProgress"
                 }
               }
             }

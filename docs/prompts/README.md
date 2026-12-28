@@ -121,7 +121,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.13 Training plan library](P3.13-training-library.md) (parts A–D) | P3.1 |
 | [P3.14 User documentation and help in the apps](P3.14-user-help.md) (parts A–E) | the frame: —; the texts: the screens they describe |
 | [P3.15 Integration plugins and facility booking](P3.15-facility-booking.md) (parts A–F) | P3.7; part F: P3.11 |
-| [P3.25 My training](P3.25-my-training.md) (parts A–F) | P3.9–P3.15 |
+| [P3.25 My training](P3.25-my-training.md) (parts A–F; A and C built) | P3.9–P3.15 |
 | [P3.26 The operator console and the care of the database](P3.26-operator-console.md) (parts A–F) | part A: —; B–E: P3.16, P3.17; part F: D.1 |
 | [P3.27 Service providers: travel first](P3.27-service-providers.md) (parts A–D) | the first clubs running, P2.5, P3.26 part B; part C: D.1 |
 | [P3.28 A text editor for all formatted texts](P3.28-text-editor.md) (parts A–D) | part A: P3.13; B: P3.11; C: P2.4, P3.18; D: B and the first app build |

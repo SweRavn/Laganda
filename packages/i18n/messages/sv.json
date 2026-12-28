@@ -3451,7 +3451,8 @@
       "v1": "{club} får visa ditt namn och ditt uppdrag på klubbens öppna webbsida, där alla på internet kan läsa det: bland klubbens kontakter och som ledare på lagets sida. Din egen e-postadress och ditt eget telefonnummer visas inte; klubben kan visa en adress som hör till uppdraget. Samtycket gäller bara vuxna och så länge du har uppdraget. Du kan när som helst ta tillbaka det: då försvinner namnet från sidan direkt. Det andra redan har kopierat kan klubben inte ta tillbaka."
     },
     "my_training": {
-      "v1": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, och det jag själv väljer att skriva om puls, hur det kändes och annat. Sådant kan säga något om min hälsa. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen eller anteckningen. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort."
+      "v1": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, och det jag själv väljer att skriva om puls, hur det kändes och annat. Sådant kan säga något om min hälsa. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen eller anteckningen. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort.",
+      "v2": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Allt detta kan säga något om min hälsa, även övningar och vikter. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort."
     }
   },
   "privacyPolicy": {
@@ -11656,7 +11657,8 @@
     },
     "my-training": {
       "mine": "Bara du ser dina pass. För den som är under 18 år ser vårdnadshavarna dem också.",
-      "add": "Välj vad du gjorde. Bara dag och klockslag måste fyllas i."
+      "add": "Välj vad du gjorde. Bara dag och klockslag måste fyllas i.",
+      "gym": "Skriv eller välj en övning, så ser du vad du gjorde förra gången. Fyll i gånger, kilo eller sekunder för varje set."
     }
   },
   "budgets": {
@@ -14341,7 +14343,7 @@
     },
     "consent": {
       "what": "Här skriver du upp dina egna pass: löpning, promenader, skidor, gym och simning. Bredvid ser du träningarna i dina föreningar.",
-      "stored": "Vi sparar det du skriver in: vad du gjorde, när, hur långt och hur länge, och om du vill hur det kändes, din puls och en anteckning.",
+      "stored": "Vi sparar det du skriver in: vad du gjorde, när, hur långt och hur länge, övningar och vikter på gymmet, och om du vill hur det kändes, din puls och en anteckning.",
       "who": "Bara du kan se dina pass. Inte tränaren, inte föreningen och inte den som driver servern.",
       "whoChild": "Bara du och dina vårdnadshavare kan se dina pass. Inte tränaren, inte föreningen och inte den som driver servern.",
       "whoWard": "Bara {name} och vårdnadshavarna kan se passen. Inte tränaren, inte föreningen och inte den som driver servern.",
@@ -14389,7 +14391,7 @@
       "self": "Bara du kan se det här passet.",
       "ward": "{name} och vårdnadshavarna kan se det här passet. Ingen annan.",
       "guardians": "Du och dina vårdnadshavare kan se det här passet. Ingen annan.",
-      "guardiansLimited": "Du och dina vårdnadshavare kan se det här passet. Hur det kändes, pulsen och anteckningen ser bara du. Ingen annan ser något."
+      "guardiansLimited": "Du och dina vårdnadshavare kan se det här passet. Hur det kändes, pulsen, anteckningen och namn på övningar som du har skrivit själv ser bara du. Ingen annan ser något."
     },
     "form": {
       "title": "Vad gjorde du?",
@@ -14441,6 +14443,46 @@
       "hours": "{minutes, plural, =0 {{hours} h} other {{hours} h {minutes} min}}",
       "minutes": "{minutes} min",
       "pulse": "{value} slag/min"
+    },
+    "exercises": {
+      "title": "Övningar",
+      "mine": "Mina övningar",
+      "progress": "Övning",
+      "hint": "Skriv vad övningen heter eller välj en du gjort förut. Fyll i det du räknar: gånger, vikt eller tid.",
+      "name": "Övning",
+      "set": "Set {set}",
+      "reps": "Gånger",
+      "weight": "Kilo",
+      "seconds": "Sekunder",
+      "add": "Lägg till övning",
+      "addSet": "Lägg till set",
+      "remove": "Ta bort övningen",
+      "removeSet": "Ta bort set {set}",
+      "last": "Förra gången, {day}: {sets}",
+      "noSets": "Inga set",
+      "hidden": "Egen övning",
+      "empty": "Här samlas övningarna du skriver upp när du tränar på gym.",
+      "bars": {
+        "weightG": "Stapeln visar tyngsta setet varje gång.",
+        "reps": "Stapeln visar flest gånger i ett set.",
+        "seconds": "Stapeln visar längsta setet varje gång."
+      },
+      "units": {
+        "weight": "{value} kg",
+        "reps": "{count, plural, one {# gång} other {# gånger}}",
+        "seconds": "{count} s",
+        "clock": "{clock} min",
+        "sets": "{count} set om {set}"
+      },
+      "done": "Klart set",
+      "changeSet": "Ändra setet",
+      "increase": "Mer: {field}",
+      "decrease": "Mindre: {field}",
+      "nameHint": "Sök bland övningarna eller skriv en egen.",
+      "addNamed": "Lägg till ”{name}”",
+      "fromLibrary": "Träningsbanken i {club}",
+      "restored": "Det här är passet du höll på med. Det är inte sparat än.",
+      "startOver": "Släng det och börja om"
     }
   }
 }

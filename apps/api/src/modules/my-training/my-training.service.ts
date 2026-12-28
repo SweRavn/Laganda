@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Min träning" (P3.25 part A, ADR 0082): a person's own workouts, and the
+// "Min träning" (P3.25 parts A and C, ADR 0082): a person's own workouts, and the
 // clubs' sessions they took part in beside them. The person decides from the
 // consent age; below it a parent or legal guardian does. Nobody at a club or
 // at the installation reads anything here, and nothing here changes a club's
 // attendance or statistics. What says how it felt is sealed with the global
 // key and never logged; events and history hold IDs only.
+// An exercise at the gym is its name, sealed too and found again by a keyed
+// hash of it. A name from a club's training library is copied, so that the
+// history reads the same when the person has left or the exercise is gone; a
+// name the person wrote is as private as the note.
 
 import { type ActorContext, audit, type Database, type Tx } from "@laganda/db";
 import {
   type AddWorkoutData,
   type AddWorkoutInput,
   AddWorkoutSchema,
+  exerciseNameKey,
+  type ExerciseSet,
   FEELINGS,
+  hasExercises,
   TRAINING_CONSENT_TEXT_VERSION,
   TRAINING_WORKOUTS_MAX,
   type TrainingSums,
@@ -42,10 +49,37 @@ interface SealedPart {
   pulse: number | null;
 }
 
-export interface WorkoutView extends Omit<repo.WorkoutRow, "sealed">, SealedPart {
+export interface ExerciseView {
+  /** Null, as the name, for whoever may not know what the person calls it. */
+  exerciseId: string | null;
+  name: string | null;
+  fromLibrary: boolean;
+  sets: ExerciseSet[];
+}
+
+export interface WorkoutView extends Omit<repo.WorkoutRow, "sealed" | "exercises">, SealedPart {
+  exercises?: ExerciseView[];
   audience: WorkoutAudience;
   canManage: boolean;
 }
+
+/** An exercise one has done, and one of the times. */
+export interface ExerciseTimeView {
+  id: string;
+  workoutId: string;
+  startedAt: Date;
+  sets: ExerciseSet[];
+}
+export interface MyExerciseView {
+  id: string;
+  name: string;
+  fromLibrary: boolean;
+  last: ExerciseTimeView;
+}
+
+/** The titles of the exercises picked in a training library, as the caller may read them there. */
+export type LibraryTitles = ReadonlyMap<string, string>;
+const NO_TITLES: LibraryTitles = new Map();
 
 export interface SubjectView {
   personId: string;
@@ -66,6 +100,10 @@ export interface TrainingView {
 
 /** The seal names its row: a merge of duplicate people moves the row and keeps it readable. */
 const aadOf = (id: string) => `workouts:${id}`;
+const exerciseAadOf = (id: string) => `workout_exercises:${id}`;
+
+/** Exercises one person is shown; nobody has so many. */
+const EXERCISES_MAX = 500;
 
 const EMPTY: SealedPart = { title: null, note: null, feeling: null, pulse: null };
 
@@ -76,6 +114,13 @@ function distanceOf(data: UpdateWorkoutData | AddWorkoutData): number | null {
     ? poolLengthM * lengths
     : data.distanceM;
 }
+
+const timeOf = ({ id, workoutId, startedAt, sets }: repo.ExerciseTimeRow): ExerciseTimeView => ({
+  id,
+  workoutId,
+  startedAt,
+  sets,
+});
 
 export class MyTrainingService {
   private readonly db: Database;
@@ -188,7 +233,11 @@ export class MyTrainingService {
   }
 
   /** Adds a workout; the same `clientId` again answers with the one that is there. */
-  add(context: ActorContext, input: AddWorkoutInput): Promise<WorkoutView> {
+  add(
+    context: ActorContext,
+    input: AddWorkoutInput,
+    titles: LibraryTitles = NO_TITLES,
+  ): Promise<WorkoutView> {
     return this.db.withActor(context, async (tx) => {
       const data = parseInput(AddWorkoutSchema, input);
       const subject = this.pick(context, await this.people(tx, context), data.personId);
@@ -205,7 +254,22 @@ export class MyTrainingService {
         distanceM,
         ...values,
       });
-      if (created) await this.record(tx, "workout.created", "workout", id);
+      if (created) {
+        await this.record(tx, "workout.created", "workout", id);
+        if (hasExercises(data.form)) {
+          created.exercises = await this.exerciseRows(
+            tx,
+            subject.personId,
+            data.exercises ?? [],
+            titles,
+          );
+          await repo.insertExercises(
+            tx,
+            { id, personId: subject.personId, startedAt: data.startedAt },
+            created.exercises,
+          );
+        }
+      }
       const row = created ?? (await repo.findByClientId(tx, subject.personId, data.clientId));
       if (!row) throw new DomainError("not_found");
       return (await this.open(tx, [row], subject))[0]!;
@@ -230,6 +294,7 @@ export class MyTrainingService {
     workoutId: string,
     input: UpdateWorkoutInput,
     access: { rights: TrainingRights; age: number | null },
+    titles: LibraryTitles = NO_TITLES,
   ): Promise<WorkoutView> {
     return this.db.withActor(context, async (tx) => {
       const data = parseInput(UpdateWorkoutSchema, input);
@@ -239,6 +304,21 @@ export class MyTrainingService {
       });
       if (!row) throw new DomainError("not_found");
       await this.record(tx, "workout.updated", "workout", workoutId);
+      if (!hasExercises(data.form)) {
+        await repo.deleteExercises(tx, workoutId);
+      } else if (data.exercises) {
+        // Before the old ones go: they may be what says that a name is from the library.
+        row.exercises = await this.exerciseRows(tx, row.personId, data.exercises, titles);
+        await repo.deleteExercises(tx, workoutId);
+        await repo.insertExercises(
+          tx,
+          { id: workoutId, personId: row.personId, startedAt: data.startedAt },
+          row.exercises,
+        );
+      } else {
+        await repo.moveExercises(tx, workoutId, data.startedAt);
+        row.exercises = (await repo.findWorkout(tx, workoutId))?.exercises ?? [];
+      }
       return (await this.open(tx, [row], this.accessOf(access)))[0]!;
     });
   }
@@ -247,6 +327,64 @@ export class MyTrainingService {
     return this.db.withActor(context, async (tx) => {
       if (!(await repo.deleteWorkout(tx, workoutId))) throw new DomainError("not_found");
       await this.record(tx, "workout.deleted", "workout", workoutId);
+    });
+  }
+
+  /** Every exercise the person has done, with the last time. */
+  exercises(
+    context: ActorContext,
+    personId: string | undefined,
+  ): Promise<{ personId: string; items: MyExerciseView[] }> {
+    return this.db.withActor(context, async (tx) => {
+      const subject = this.pick(context, await this.people(tx, context), personId);
+      const rows = await repo.exercisesOf(tx, subject.personId, {
+        onlyLibrary: !subject.rights.personal,
+        limit: EXERCISES_MAX,
+      });
+      const items: MyExerciseView[] = [];
+      for (const row of rows) {
+        items.push({
+          id: row.exerciseKey,
+          name: await this.exerciseName(tx, row),
+          fromLibrary: row.fromLibrary,
+          last: timeOf(row),
+        });
+      }
+      return { personId: subject.personId, items };
+    });
+  }
+
+  /** The times one exercise was done, newest first. */
+  progress(
+    context: ActorContext,
+    exerciseId: string,
+    query: { personId?: string | undefined; cursor?: string | undefined; limit: number },
+  ): Promise<{
+    personId: string;
+    exercise: Omit<MyExerciseView, "last">;
+    items: ExerciseTimeView[];
+    nextCursor: string | null;
+  }> {
+    return this.db.withActor(context, async (tx) => {
+      const subject = this.pick(context, await this.people(tx, context), query.personId);
+      const rows = await repo.exerciseTimes(tx, subject.personId, exerciseId, {
+        onlyLibrary: !subject.rights.personal,
+        cursor: query.cursor ?? null,
+        limit: query.limit + 1,
+      });
+      const [first] = rows;
+      if (!first) throw new DomainError("not_found");
+      const page = rows.slice(0, query.limit);
+      return {
+        personId: subject.personId,
+        exercise: {
+          id: exerciseId,
+          name: await this.exerciseName(tx, first),
+          fromLibrary: first.fromLibrary,
+        },
+        items: page.map(timeOf),
+        nextCursor: rows.length > query.limit ? page.at(-1)!.id : null,
+      };
     });
   }
 
@@ -267,7 +405,7 @@ export class MyTrainingService {
     const workouts: WorkoutView[] = [];
     let cursor: string | null = null;
     do {
-      const rows: repo.WorkoutRow[] = await repo.workoutPage(tx, personId, cursor, 500);
+      const rows: repo.WorkoutRow[] = await repo.workoutPage(tx, personId, cursor, 500, true);
       workouts.push(...(await this.open(tx, rows, subject)));
       cursor = rows.length === 500 ? rows.at(-1)!.id : null;
     } while (cursor);
@@ -360,13 +498,84 @@ export class MyTrainingService {
     };
   }
 
+  /** The exercises as they are kept: named, sealed and with the key they are found by. */
+  private async exerciseRows(
+    tx: Tx,
+    personId: string,
+    exercises: NonNullable<UpdateWorkoutData["exercises"]>,
+    titles: LibraryTitles,
+  ): Promise<repo.ExerciseRow[]> {
+    if (exercises.length === 0) return [];
+    const named = exercises.map(({ name, library, sets }) => {
+      const title = library ? titles.get(library.itemId) : undefined;
+      return { name: title ?? name, title, sets, key: this.exerciseKey(personId, title ?? name) };
+    });
+    // Chosen again among one's own: still the library's word, wherever one is a member now.
+    const known = await repo.knownFromLibrary(
+      tx,
+      personId,
+      named.map((e) => e.key),
+    );
+    const ids = named.map(() => uuidv7());
+    const sealed = await this.encryption.encryptMany(
+      tx,
+      null,
+      named.map((e, i) => ({ plaintext: e.name, aad: exerciseAadOf(ids[i]!) })),
+    );
+    return named.map((e, i) => ({
+      id: ids[i]!,
+      exerciseKey: e.key,
+      fromLibrary: e.title !== undefined || known.has(e.key),
+      sealedName: sealed[i]!,
+      sets: e.sets,
+    }));
+  }
+
+  /**
+   * The same for the same person's same name: somebody who reads the database
+   * must not find others by writing a name of their own. Written as a UUID (v8).
+   */
+  private exerciseKey(personId: string, name: string): string {
+    const hash = Buffer.from(
+      this.encryption.blindIndex("workout_exercise", `${personId}:${exerciseNameKey(name)}`),
+      "base64url",
+    );
+    hash[6] = (hash[6]! & 0x0f) | 0x80;
+    hash[8] = (hash[8]! & 0x3f) | 0x80;
+    return hash
+      .toString("hex", 0, 16)
+      .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+  }
+
+  private exerciseName(tx: Tx, row: repo.ExerciseRow): Promise<string> {
+    return this.encryption.decrypt(tx, row.sealedName, exerciseAadOf(row.id));
+  }
+
+  private async exerciseViews(
+    tx: Tx,
+    rows: readonly repo.ExerciseRow[],
+    personal: boolean,
+  ): Promise<ExerciseView[]> {
+    const views: ExerciseView[] = [];
+    for (const row of rows) {
+      const shown = personal || row.fromLibrary;
+      views.push({
+        exerciseId: shown ? row.exerciseKey : null,
+        name: shown ? await this.exerciseName(tx, row) : null,
+        fromLibrary: row.fromLibrary,
+        sets: row.sets,
+      });
+    }
+    return views;
+  }
+
   private async open(
     tx: Tx,
     rows: readonly repo.WorkoutRow[],
     access: { rights: TrainingRights; audience: WorkoutAudience },
   ): Promise<WorkoutView[]> {
     const views: WorkoutView[] = [];
-    for (const { sealed, ...row } of rows) {
+    for (const { sealed, exercises, ...row } of rows) {
       const part = sealed ? await this.unseal(tx, row.id, sealed) : EMPTY;
       views.push({
         ...row,
@@ -375,6 +584,9 @@ export class MyTrainingService {
         ...(access.rights.personal ? {} : { note: null, feeling: null, pulse: null }),
         audience: access.audience,
         canManage: access.rights.manage,
+        ...(exercises
+          ? { exercises: await this.exerciseViews(tx, exercises, access.rights.personal) }
+          : {}),
       });
     }
     return views;

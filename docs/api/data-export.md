@@ -61,7 +61,7 @@ with two entries:
 | `supportMessages` | What the subject wrote to Laganda's support for the club (P3.26 part D): the case's subject, the text and when (decrypted for this file only). The support's answers and notes are not included |
 | `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
 | `trainingConsent` | The consent to "Min träning" (P3.25): when, and which text |
-| `workouts` | The person's own workouts (P3.25): form, when, measures, title, note, how it felt, pulse, the club's session it belongs to (decrypted for this file only). A guardian's file of a child from 13 has no notes; without the right to read the workouts the section is empty |
+| `workouts` | The person's own workouts (P3.25): form, when, measures, title, note, how it felt, pulse, the club's session it belongs to, at the gym the exercises with their sets, weights in grams (decrypted for this file only). A guardian's file of a child from 13 has no notes and no names of exercises the child wrote; without the right to read the workouts the section is empty |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
 | `guardianships` | Family links where the subject is the guardian or the child: kind, rights, status, period, the decision at the adult age |

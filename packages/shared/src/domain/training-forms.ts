@@ -5,8 +5,17 @@
 // WORKOUT_MEASURES (my-training.ts) and its name in the catalogues; no table
 // changes. Plain values and arithmetic only: the browser imports this file.
 
+export * from "./training-exercises.ts";
+
 /** What can be entered for a workout, in the order the form asks for it. */
-export const TRAINING_MEASURES = ["distance", "duration", "climb", "pool", "stroke"] as const;
+export const TRAINING_MEASURES = [
+  "exercises",
+  "distance",
+  "duration",
+  "climb",
+  "pool",
+  "stroke",
+] as const;
 export type TrainingMeasure = (typeof TRAINING_MEASURES)[number];
 
 /** What is worked out from distance and time: min/km, km/h or min/100 m. */
@@ -23,8 +32,7 @@ export const TRAINING_FORMS = {
   run: { measures: ["distance", "duration", "climb"], figure: "pace", gps: true },
   walk: { measures: ["distance", "duration", "climb"], figure: "pace", gps: true },
   ski: { measures: ["distance", "duration", "climb"], figure: "speed", gps: true },
-  // Exercises with sets, repetitions and weight come in part C.
-  gym: { measures: ["duration"], figure: null, gps: false },
+  gym: { measures: ["exercises", "duration"], figure: null, gps: false },
   swim: { measures: ["pool", "distance", "duration", "stroke"], figure: "pace_100", gps: false },
 } as const satisfies Record<string, TrainingForm>;
 
@@ -122,6 +130,10 @@ function distanceFact(form: string, metres: number, locale: string): TrainingFac
     ? { label: "distance", unit: "m", value: number(metres, locale) }
     : { label: "distance", unit: "km", value: number(metres / 1000, locale, 2) };
 }
+
+/** Whether workouts of this form have exercises with sets (part C). */
+export const hasExercises = (form: string): boolean =>
+  trainingForm(form)?.measures.includes("exercises") ?? false;
 
 /** What a workout's row and page say, in order. Only what there is. */
 export function trainingFacts(

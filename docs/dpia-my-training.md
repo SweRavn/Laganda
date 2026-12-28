@@ -127,3 +127,41 @@ decide.
    controller of this data, in a new version.
 2. A lawyer has read this document, the consent text and that version, and
    said whether a data protection officer is needed.
+
+## 11. Proposal, not approved: part C, exercises and sets
+
+**Status: a proposal of 2026-12-28 for the maintainer to decide**, but for the
+consent text, which is decided (below). The approval
+in section 9 covers part A only and is not changed by this section. Part C is
+built and stays off with the rest (`FEATURE_MY_TRAINING`).
+
+**What is new.** For a workout at the gym: which exercises, and for each set how
+many times, with what weight on the bar and for how long. "Weight" in section
+2's "not collected" is the person's body weight, which is still not asked for.
+Purpose, legal basis, recipients and how long it is kept are those of part A.
+
+**What sets mean for the person.** Weights and times over months show strength,
+and also injury, illness and pregnancy, when they fall or stop. A name that the
+person writes can say it outright ("rehab after the operation"). They are
+therefore treated as data that can concern health, on the same explicit consent.
+
+| Risk | Measures |
+|---|---|
+| R1 | As in part A: no club, leader or operator reads them. That an exercise comes from a club's library is not told to the club, and gives it no access. |
+| R2 | Names are sealed. The numbers are not, as distance and time are not. The key that finds the same exercise again is a hash that cannot be made without the server's secret; it is made of the person too, so that the same name of two people looks different. Somebody who reads the database without the secret can see that one person did the same exercise twice, but not which. |
+| R3 | From 13 a guardian sees the sets, but of the names only those from a training library. |
+| R6 | No records, no estimated maximum, no goals, no comparison with others. The page of an exercise shows what was done each time. |
+| R8 | A merge moves the exercises with their workout, and undoing it moves them back. The same exercise of the two is then listed twice. |
+
+New on the phone: a session that goes on is kept in the account's encrypted
+store until it is saved, thrown away, the consent is taken back or the person
+logs out.
+
+**The consent text. Decided 2026-12-28: version 2**, before anybody had agreed to
+version 1. It names exercises, sets and weights beside time and distance, says
+that they too can say something about health, and that guardians do not see the
+names of exercises that the child wrote from the age of 13. Version 1 stays in
+the catalogue as history, and the API takes a consent to version 2 only.
+
+**Before it is turned on, beside section 10:** this section is approved, or
+changed. The lawyer (section 10, point 2) reads version 2.

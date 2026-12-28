@@ -346,6 +346,13 @@ function Overview({
         </Section>
       ))}
       {data.more ? <Muted>{t("myTraining.more")}</Muted> : null}
+      <LinkButton
+        label={t("myTraining.exercises.mine")}
+        onPress={() =>
+          router.push(`/my-training/exercises${person.self ? "" : `?personId=${person.person.id}`}`)
+        }
+        testID="training-exercises"
+      />
       {person.canConsent ? (
         <View style={{ gap: theme.space(2) }}>
           <Muted>{t("myTraining.stop.body")}</Muted>

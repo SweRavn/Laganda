@@ -602,6 +602,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/family/[personId]/chats": "one child, from the family",
   "/me/family/[personId]/erase": "one child, from the family",
   "/me/training/[workoutId]": "one workout",
+  "/me/training/exercises": "from one's training",
+  "/me/training/exercises/[exerciseId]": "one exercise over time",
   "/me/training/new": "from one's training, once it is kept",
   "/me/fees": "only leads on to /me/payments",
   "/me/fees/[clubId]/[invoiceId]": "one invoice",

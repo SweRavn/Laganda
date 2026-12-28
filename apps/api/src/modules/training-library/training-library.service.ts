@@ -126,6 +126,16 @@ export class TrainingLibraryService {
     });
   }
 
+  /** What the club's exercises are called, for one's own workouts (P3.25); by ID, those one may read. */
+  exerciseTitles(
+    context: TenantContext,
+    itemIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>> {
+    return this.db.withTenant(context, (tx) =>
+      repo.exerciseTitles(tx, context.clubId, actorPersonId(context), itemIds),
+    );
+  }
+
   get(context: TrainingContext, itemId: string): Promise<TrainingItemView> {
     return this.db.withTenant(context.tenant, (tx) => this.viewInTx(tx, context, itemId));
   }

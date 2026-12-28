@@ -18,6 +18,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { inputClass } from "./action-form.tsx";
+import { ExerciseSection } from "./exercises.tsx";
 
 /** Names and figures of workouts in the reader's language. */
 export async function trainingLabels() {
@@ -58,12 +59,15 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 /** The fields of one workout. `workout`: what is there, when it is changed. */
 export async function WorkoutFields({
   form,
+  personId,
   timeZone,
   day,
   time,
   workout,
 }: {
   form: string;
+  /** Whose workout it is. */
+  personId: string;
   timeZone: string;
   day: string;
   time: string;
@@ -111,6 +115,7 @@ export async function WorkoutFields({
           />
         </Field>
       </div>
+      {measures.has("exercises") ? <ExerciseSection {...{ personId, timeZone, workout }} /> : null}
       {measures.has("pool") ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("myTraining.form.pool")}>

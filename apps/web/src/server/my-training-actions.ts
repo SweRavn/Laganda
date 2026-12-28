@@ -3,7 +3,16 @@
 // written by hand. The API checks everything again.
 
 import { isUuid, zonedTime } from "@laganda/shared";
-import { trainingForm, typedDuration, typedNumber } from "@laganda/shared/training-forms";
+import {
+  EXERCISE_NAME_MAX,
+  EXERCISE_SETS_MAX,
+  type ExerciseSet,
+  SET_MAX,
+  trainingForm,
+  typedDuration,
+  typedNumber,
+  WORKOUT_EXERCISES_MAX,
+} from "@laganda/shared/training-forms";
 
 import type { FormAction, InvalidForm } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -20,6 +29,57 @@ const personId = (form: FormData) => {
   const id = text(form, "personId");
   return isUuid(id) ? { personId: id } : {};
 };
+
+/** The numbers of a list's rows in the form (`ex.<n>.name`), as they stand there. */
+const rowsIn = (form: FormData, prefix: string): string[] => [
+  ...new Set(
+    [...form.keys()]
+      .filter((name) => name.startsWith(prefix))
+      .map((name) => name.slice(prefix.length).split(".")[0]!),
+  ),
+];
+
+/** The exercises with their sets (part C). Empty rows are not there; sets without a name are wrong. */
+function exercisesOf(form: FormData, wrong: Record<string, string>) {
+  const exercises: Record<string, unknown>[] = [];
+  for (const n of rowsIn(form, "ex.")) {
+    const sets: ExerciseSet[] = [];
+    for (const m of rowsIn(form, `ex.${n}.set.`)) {
+      const typed = (field: string, max: number, times = 1): number | null => {
+        const name = `ex.${n}.set.${m}.${field}`;
+        if (text(form, name) === "") return null;
+        const value = typedNumber(text(form, name));
+        const whole = value === null ? NaN : Math.round(value * times);
+        // Nothing of it, such as 0 kg for one's own weight, is not a measure.
+        if (whole === 0) return null;
+        if (!(whole >= 1 && whole <= max) || (times === 1 && whole !== value)) {
+          wrong[name] = "invalid";
+          return null;
+        }
+        return whole;
+      };
+      const set = {
+        reps: typed("reps", SET_MAX.reps),
+        weightG: typed("weight", SET_MAX.weightG, 1000),
+        seconds: typed("seconds", SET_MAX.seconds),
+      };
+      if (set.reps !== null || set.weightG !== null || set.seconds !== null) sets.push(set);
+    }
+    const name = text(form, `ex.${n}.name`);
+    if (name === "") {
+      if (sets.length > 0) wrong[`ex.${n}.name`] = "required";
+      continue;
+    }
+    if (name.length > EXERCISE_NAME_MAX) wrong[`ex.${n}.name`] = "too_long";
+    const [clubId = "", itemId = ""] = text(form, `ex.${n}.library`).split(":");
+    exercises.push({
+      name,
+      ...(isUuid(clubId) && isUuid(itemId) ? { library: { clubId, itemId } } : {}),
+      sets: sets.slice(0, EXERCISE_SETS_MAX),
+    });
+  }
+  return exercises.slice(0, WORKOUT_EXERCISES_MAX);
+}
 
 /** The workout as the form says it, or what is wrong, per field. */
 export function workoutOf(form: FormData): Record<string, unknown> | InvalidForm {
@@ -71,6 +131,7 @@ export function workoutOf(form: FormData): Record<string, unknown> | InvalidForm
     note: text(form, "note") || null,
     feeling: text(form, "feeling") || null,
     pulse: whole("pulse"),
+    ...(has.has("exercises") ? { exercises: exercisesOf(form, wrong) } : {}),
   };
   return Object.keys(wrong).length > 0 ? { invalid: "invalid_input", fields: wrong } : body;
 }

@@ -1030,6 +1030,13 @@
       "when": 1805450400000,
       "tag": "0198_places_of_my_clubs_at_once",
       "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1805623200000,
+      "tag": "0200_workout_exercises",
+      "breakpoints": true
     }
   ]
 }

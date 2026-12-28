@@ -38,6 +38,44 @@ test("a person says yes, writes down a run and stops again", async ({ page }) =>
   await expect(page.getByTestId("training-consent-give")).toBeVisible();
 });
 
+test("a person writes down sets at the gym beside last time, and sees them over time", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.anna, { returnTo: "/me/training/new?form=gym" });
+  const exercise = page.getByTestId("exercise").first();
+  await exercise.getByTestId("exercise-name").fill("knäböj");
+  await expect(exercise.getByTestId("exercise-last")).toContainText("3 set om 5 × 60 kg");
+  await exercise.getByTestId("set-reps").first().fill("5");
+  await exercise.getByTestId("set-weight").first().fill("62,5");
+  await exercise.getByTestId("set-add").click();
+  await exercise.getByTestId("set-remove").last().click();
+  await page.getByTestId("exercise-add").click();
+  await page.getByTestId("exercise-name").last().fill("Rodd");
+  await page.getByTestId("exercise").last().getByTestId("set-reps").fill("10");
+  await page.getByTestId("workout-save").click();
+  await expect(page.getByTestId("notice")).toContainText("sparat");
+
+  await page.goto("/me/training");
+  await page.getByTestId("training-exercises").click();
+  const list = page.getByTestId("exercises");
+  await expect(list).toContainText("Rodd");
+  await list.getByRole("link", { name: "knäböj" }).click();
+  const times = page.getByTestId("exercise-time");
+  await expect(times.first()).toContainText("5 × 62,5 kg");
+  expect(await times.count()).toBeGreaterThan(3);
+
+  await times.first().getByRole("link").click();
+  await expect(page.getByTestId("workout-exercises")).toContainText("10 gånger");
+  await page.getByTestId("workout-edit").click();
+  await expect(page.getByTestId("exercise-name").first()).toHaveValue("knäböj");
+  await page.getByTestId("exercise-remove").nth(1).click();
+  await page.getByTestId("workout-save").click();
+  await expect(page.getByTestId("workout-exercises")).not.toContainText("Rodd");
+  await page.getByTestId("workout-delete-open").click();
+  await page.getByTestId("workout-delete-confirm").click();
+  await expect(page.getByTestId("notice")).toContainText("borttaget");
+});
+
 test("a parent reads a teenager's workouts, without the note, and changes nothing", async ({
   page,
 }) => {

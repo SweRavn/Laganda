@@ -1137,6 +1137,14 @@ managers and registrars get the notice `membership.left`.
   never changed. Merging duplicates moves both in the database
   (`move_training_at_merge`), since whoever merges may not know that they are
   there; taking the consent back and erasure delete them.
+  `workout_exercises` (part C, migration 0200) are a gym workout's exercises in
+  order, each with its sets (times, whole grams, seconds) in one value. An
+  exercise is its name: sealed, and found again by `exercise_key`, a keyed hash
+  of the person and the name without case and extra spaces, so that a name picked from a
+  club's training library (`from_library`, copied, no reference) and the same
+  name written by hand are one exercise. A guardian of a child from 13 gets no
+  name that the child wrote. `person_id` and `started_at` repeat the workout's
+  for the index of "last time"; the foreign key moves them with a merge.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its

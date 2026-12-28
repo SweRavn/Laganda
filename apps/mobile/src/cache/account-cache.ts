@@ -181,3 +181,21 @@ export const keptWrites = (): unknown[] =>
     .filter((k) => k.startsWith(WRITE))
     .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown)
     .filter((write) => write !== null);
+
+// --- A workout at the gym that is not saved yet (P3.25 part C) -----------------------------
+
+/** An hour of sets: kept while the phone is in a pocket and the app is closed by it. */
+const WORKOUT = "workout-draft:";
+
+export function keepWorkoutDraft(key: string, draft: unknown): void {
+  open?.mmkv.set(WORKOUT + key, JSON.stringify(draft));
+}
+export const keptWorkoutDraft = (key: string): unknown =>
+  JSON.parse(open?.mmkv.getString(WORKOUT + key) ?? "null") as unknown;
+export const dropWorkoutDraft = (key: string): void => {
+  open?.mmkv.remove(WORKOUT + key);
+};
+/** What is not to be kept any more is not on the phone either. */
+export const dropWorkoutDrafts = (): void => {
+  for (const k of open?.mmkv.getAllKeys() ?? []) if (k.startsWith(WORKOUT)) open?.mmkv.remove(k);
+};

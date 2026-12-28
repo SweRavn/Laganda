@@ -7,11 +7,12 @@ import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform
 import { ActivitiesModule, ActivitiesService } from "../activities/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { PeopleModule } from "../people/index.ts";
+import { TrainingLibraryModule } from "../training-library/index.ts";
 import { MyTrainingController } from "./my-training.controller.ts";
 import { MyTrainingService } from "./my-training.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, PeopleModule, ActivitiesModule],
+  imports: [AuthorizationModule, PeopleModule, ActivitiesModule, TrainingLibraryModule],
   controllers: [MyTrainingController],
   providers: [
     {

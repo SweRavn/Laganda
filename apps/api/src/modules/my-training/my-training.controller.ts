@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Min träning" (P3.25 part A, ADR 0082): the overview, the consent and one's
-// own workouts. Every address answers 404 while FEATURE_MY_TRAINING is off.
+// "Min träning" (P3.25 parts A and C, ADR 0082): the overview, the consent, one's
+// own workouts and the exercises in them. Every address answers 404 while FEATURE_MY_TRAINING is off.
 import {
   type AddWorkoutInput,
   AddWorkoutSchema,
+  ExerciseParamsSchema,
+  type ExerciseProgress,
+  ExerciseProgressSchema,
   type GiveTrainingConsentInput,
   GiveTrainingConsentSchema,
+  type MyExercises,
+  MyExercisesSchema,
   type MyTraining,
   MyTrainingSchema,
   type TrainingQuery,
@@ -23,34 +28,50 @@ import {
   WorkoutSchema,
   z,
 } from "@laganda/shared";
-import { Body, Controller, Query } from "@nestjs/common";
+import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
+  permits,
   PersonPresenter,
   type RequestAuthorization,
   resourceOf,
+  tenantContext,
   workoutRights,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { MyTrainingService, type WorkoutView } from "./my-training.service.ts";
+import { TrainingLibraryService } from "../training-library/index.ts";
+import {
+  type ExerciseTimeView,
+  type LibraryTitles,
+  MyTrainingService,
+  type WorkoutView,
+} from "./my-training.service.ts";
 
 const TAGS = ["my-training"];
 
 const toWorkout = (w: WorkoutView): Workout => ({ ...w, startedAt: w.startedAt.toISOString() });
+const toTime = (e: ExerciseTimeView) => ({ ...e, startedAt: e.startedAt.toISOString() });
 
 @Controller("me")
 export class MyTrainingController {
   private readonly service: MyTrainingService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly library: TrainingLibraryService;
 
-  constructor(training: MyTrainingService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    training: MyTrainingService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+    library: TrainingLibraryService,
+  ) {
     this.service = training;
     this.people = people;
     this.presenter = presenter;
+    this.library = library;
   }
 
   @Endpoint({
@@ -174,7 +195,8 @@ export class MyTrainingController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: AddWorkoutInput,
   ): Promise<Workout> {
-    return toWorkout(await this.training.add(authz.context, body));
+    const { training } = this;
+    return toWorkout(await training.add(authz.context, body, await this.titlesOf(authz, body)));
   }
 
   @Endpoint({
@@ -209,11 +231,15 @@ export class MyTrainingController {
   ): Promise<Workout> {
     const workout = resourceOf(authz, "workout");
     const rights = workoutRights(authz.actor, workout);
+    const { training } = this;
     return toWorkout(
-      await this.training.update(authz.context, workout.workoutId, body, {
-        rights,
-        age: workout.age,
-      }),
+      await training.update(
+        authz.context,
+        workout.workoutId,
+        body,
+        { rights, age: workout.age },
+        await this.titlesOf(authz, body),
+      ),
     );
   }
 
@@ -230,6 +256,69 @@ export class MyTrainingController {
   async remove(@CurrentAuthorization() authz: RequestAuthorization): Promise<null> {
     await this.training.remove(authz.context, resourceOf(authz, "workout").workoutId);
     return null;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "exercises",
+    summary: "The exercises I (or my child) have done at the gym, with the last time",
+    tags: TAGS,
+    access: { authenticated: true },
+    request: { query: TrainingSubjectQuerySchema },
+    response: MyExercisesSchema,
+  })
+  async exercises(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: TrainingSubjectQuery,
+  ): Promise<MyExercises> {
+    const { personId, items } = await this.training.exercises(authz.context, query.personId);
+    return {
+      personId,
+      items: items.map(({ last, ...e }) => {
+        const { id: _, ...time } = toTime(last);
+        return { ...e, last: time };
+      }),
+    };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "exercises/:exerciseId/progress",
+    summary: "The times one exercise was done, newest first",
+    tags: TAGS,
+    access: { authenticated: true },
+    request: { params: ExerciseParamsSchema, query: WorkoutListQuerySchema },
+    response: ExerciseProgressSchema,
+  })
+  async progress(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ExerciseParamsSchema>,
+    @Query() query: WorkoutListQuery,
+  ): Promise<ExerciseProgress> {
+    const view = await this.training.progress(authz.context, params.exerciseId, query);
+    return { ...view, items: view.items.map(toTime) };
+  }
+
+  /**
+   * What the exercises picked in a training library are called there, club by
+   * club, where the caller may read it. The rest keep the name that was sent.
+   */
+  private async titlesOf(
+    authz: RequestAuthorization,
+    body: Pick<UpdateWorkoutInput, "exercises">,
+  ): Promise<LibraryTitles> {
+    const picked = new Map<string, string[]>();
+    for (const { library } of body.exercises ?? []) {
+      if (!library) continue;
+      picked.set(library.clubId, [...(picked.get(library.clubId) ?? []), library.itemId]);
+    }
+    const titles = new Map<string, string>();
+    for (const [clubId, itemIds] of picked) {
+      if (!permits(authz.actor, "club.training_library.read", { kind: "club", clubId })) continue;
+      const found = await this.library.exerciseTitles(tenantContext(authz, clubId), itemIds);
+      for (const [itemId, title] of found) titles.set(itemId, title);
+    }
+    return titles;
   }
 
   /** The service while the tool is on; else its addresses do not exist. */

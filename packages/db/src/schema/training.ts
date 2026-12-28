@@ -7,7 +7,19 @@
 // everything about a workout.
 
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { activities } from "./activities.ts";
 import { id, timestamps, tz } from "./columns.ts";
@@ -64,9 +76,44 @@ export const workouts = pgTable(
   },
   (t) => [
     unique("workouts_client_unique").on(t.personId, t.clientId),
+    unique("workouts_id_person_unique").on(t.id, t.personId),
     index("workouts_person_idx").on(t.personId, t.startedAt.desc(), t.id),
     index("workouts_activity_idx")
       .on(t.activityId)
       .where(sql`${t.activityId} IS NOT NULL`),
+  ],
+);
+
+/** A workout's exercises with their sets (part C); reached as the workouts are. */
+export const workoutExercises = pgTable(
+  "workout_exercises",
+  {
+    id: id(),
+    workoutId: uuid().notNull(),
+    /** The workout's (the foreign key), for the index of "last time". */
+    personId: uuid().notNull(),
+    startedAt: timestamp(tz).notNull(),
+    sortOrder: smallint().notNull(),
+    /** A keyed hash of the person and the name: their same name is the same exercise. */
+    exerciseKey: uuid().notNull(),
+    fromLibrary: boolean().notNull(),
+    /** AAD `workout_exercises:<id>`. */
+    sealedName: text().notNull(),
+    sets: jsonb()
+      .$type<{ reps: number | null; weightG: number | null; seconds: number | null }[]>()
+      .notNull()
+      .default([]),
+    ...timestamps,
+  },
+  (t) => [
+    unique("workout_exercises_workout_unique").on(t.workoutId, t.personId, t.sortOrder),
+    index("workout_exercises_last_idx").on(t.personId, t.exerciseKey, t.startedAt.desc(), t.id),
+    foreignKey({
+      name: "workout_exercises_workout_fk",
+      columns: [t.workoutId, t.personId],
+      foreignColumns: [workouts.id, workouts.personId],
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
   ],
 );

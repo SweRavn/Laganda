@@ -350,3 +350,36 @@ _chosen here_:
 - **Tables:** `suggestion_id`, `moving_s`, sets and routes come with the parts
   that use them.
 - **Merging:** in a database trigger, without telling whoever merges.
+
+## As built: part C (2026-12-28, migration 0200)
+
+- **One table**, `workout_exercises`: an exercise of a workout with its sets in
+  one value. The sets are always read and written together, so a table of sets
+  would only add rows, history and statements.
+- **An exercise is its name.** `exercise_key` is a keyed hash of the person
+  and the name (without case and extra spaces), so that nobody who reads the
+  database finds others by writing a name of their own. Merging two people
+  therefore lists an exercise both have done twice. "Last time" and the progress start from the
+  person's index on it. The same name is the same exercise, whether it was
+  written or picked in the training library of one club or another.
+- **From the library the name is copied**, without a reference: the history
+  reads the same when the person has left the club or the exercise is
+  archived, and nothing is looked up across clubs. The API reads the title
+  itself, in that club's own transaction, only where the person has
+  `club.training_library.read` (leaders, not members). A name it may not read
+  is kept as the person's own and nothing is refused, so a workout written
+  without a connection is never lost to a changed role.
+- **A name that the person wrote is treated as the note** (decision 6): it can
+  say something about health ("rehab, left knee"). It is sealed, and a guardian
+  of a child from 13 sees "own exercise" with the sets, and nothing of it in
+  the list of exercises or its progress. Names from the library are shown.
+- **The consent text is version 2** (decided 2026-12-28, before anybody had
+  agreed to version 1): it names exercises, sets and weights.
+- **No records, estimated maximum or verdicts** (decision 10): the progress is
+  each time with its sets and a bar for the top set, in the text's grey.
+- **In the app** the next set is filled in from the last one, so that most sets
+  are one tap. The session is kept in the account's encrypted store until it is
+  saved; saving goes through the outbox as in part A. Searching the training
+  library and changing a saved workout need a connection.
+- `exercises` left out of a change leaves them as they are, so an older app
+  does not remove what it does not know.

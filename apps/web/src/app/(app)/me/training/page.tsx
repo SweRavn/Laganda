@@ -20,6 +20,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
+import { exercisesHref } from "../../../../components/exercises.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { trainingLabels } from "../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -323,6 +324,12 @@ function Overview({
           {t("myTraining.later")}
         </LinkButton>
       </nav>
+      <LinkButton
+        href={exercisesHref(person.self ? null : person.person.id)}
+        data-testid="training-exercises"
+      >
+        {t("myTraining.exercises.mine")}
+      </LinkButton>
       {person.canConsent ? (
         <details className="max-w-prose">
           <summary className={foldClass} data-testid="training-stop-open">

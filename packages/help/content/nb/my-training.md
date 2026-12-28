@@ -3,8 +3,8 @@ id: my-training
 title: Skriv opp din egen trening
 summary: Øktene dine og klubbens treninger på samme sted, som bare du ser.
 guides: member 44
-screens: /me/training, /me/training/new, /me/training/[workoutId]
-keywords: økt, løping, gåtur, ski, styrke, svømming, treningsdagbok, resultat
+screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
+keywords: økt, løping, gåtur, ski, styrke, svømming, treningsdagbok, resultat, øvelse, sett, vekt
 related: answer-activity, family
 updated: 2026-12-28
 ---
@@ -28,12 +28,22 @@ Velg «Uke» eller «Måned» og bla med «Tidligere» og «Senere».
 
 Var det en trening i klubben? Velg «Skriv resultat» ved den. Det endrer ikke oppmøtet, og klubben ser det ikke.
 
+## Tren styrke {#gym}
+
+Legg til en økt og velg «Styrke». Skriv hva øvelsen heter, eller velg en du har gjort før. Da ser du hva du gjorde forrige gang.
+
+Fyll inn ganger, kilo eller sekunder for hvert sett. I appen kan du gjøre det mens du trener. Velg «Sett ferdig» når et sett er gjort, og «Lagre» når du er ferdig med økten.
+
+Under «Mine øvelser» ser du hver øvelse over tid.
+
+Leder du en gruppe i en klubb? Da kan du også velge øvelser fra klubbens treningsbank.
+
 ## Hvem ser det? {#who}
 
 Bare du. Ikke treneren, ikke klubben og ikke den som drifter serveren.
 
 - **Under 13 år:** en foresatt sier ja og kan legge til og endre økter.
-- **13 til 17 år:** du bestemmer selv. De foresatte kan se øktene, men ikke endre dem, og de ser ikke hvordan det føltes, pulsen eller notatet.
+- **13 til 17 år:** du bestemmer selv. De foresatte kan se øktene, men ikke endre dem, og de ser ikke hvordan det føltes, pulsen, notatet eller navn på øvelser du har skrevet selv.
 - **Fra 18 år:** ingen andre enn du.
 
 ## Slutt {#stop}

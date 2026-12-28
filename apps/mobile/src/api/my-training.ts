@@ -8,9 +8,16 @@
 
 import type { ApiClient } from "@laganda/api-client";
 import { trainingPeriod, zonedTime } from "@laganda/shared";
-import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  onlineManager,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { dropWorkoutDrafts } from "../cache/account-cache.ts";
 import { PREFETCH_FRESH_MS } from "../state/prefetch.ts";
 import { useSession } from "../state/session.tsx";
 import { data, type Schemas, useScope } from "./queries.ts";
@@ -48,6 +55,48 @@ function trainingQuery(
   };
 }
 
+function exercisesQuery(api: ApiClient, scope: Scope, personId: string | null) {
+  return {
+    queryKey: ["myTraining", "exercises", personId ?? "me", ...scope],
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/me/exercises", {
+          params: { query: personId ? { personId } : {} },
+        }),
+      ),
+  };
+}
+
+/** What one has done at the gym, with the last time (part C). Null: one's own. */
+export function useMyExercises(personId: string | null) {
+  const { api } = useSession();
+  return useQuery(exercisesQuery(api, useScope(), personId));
+}
+
+/** The times one exercise was done, newest first. */
+export function useExerciseProgress(exerciseId: string, personId: string | null) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useInfiniteQuery({
+    queryKey: ["myTraining", "progress", exerciseId, personId ?? "me", ...scope],
+    queryFn: async ({ pageParam }) =>
+      data(
+        await api.GET("/api/v1/me/exercises/{exerciseId}/progress", {
+          params: {
+            path: { exerciseId },
+            query: {
+              limit: 30,
+              ...(personId ? { personId } : {}),
+              ...(pageParam ? { cursor: pageParam } : {}),
+            },
+          },
+        }),
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  });
+}
+
 /** The period around a day, and in the background the one before it. */
 export function useMyTraining(
   unit: TrainingUnit,
@@ -80,7 +129,7 @@ export function useMyTraining(
   return { ...query, period };
 }
 
-/** This week is there when "Min träning" opens, also without coverage. */
+/** This week and one's exercises are there when "Min träning" opens, also without coverage. */
 export function usePrefetchTraining(enabled: boolean, timeZone: string, today: string) {
   const { api } = useSession();
   const client = useQueryClient();
@@ -89,6 +138,11 @@ export function usePrefetchTraining(enabled: boolean, timeZone: string, today: s
     if (!enabled || !viewer || !onlineManager.isOnline()) return;
     void client.prefetchQuery({
       ...trainingQuery(api, [viewer, viewing], trainingPeriod("week", today), timeZone, null),
+      staleTime: PREFETCH_FRESH_MS,
+    });
+    // The gym is where there is no coverage: "last time" is there already.
+    void client.prefetchQuery({
+      ...exercisesQuery(api, [viewer, viewing], null),
       staleTime: PREFETCH_FRESH_MS,
     });
   }, [api, client, enabled, timeZone, today, viewer, viewing]);
@@ -147,9 +201,11 @@ export function useChangeTraining() {
     onSuccess: (_saved, change) => {
       const all = { queryKey: ["myTraining"] };
       // What is gone is not kept on the phone either.
-      return "consent" in change && !change.consent
-        ? client.resetQueries(all)
-        : client.invalidateQueries(all);
+      if ("consent" in change && !change.consent) {
+        dropWorkoutDrafts();
+        return client.resetQueries(all);
+      }
+      return client.invalidateQueries(all);
     },
   });
 }

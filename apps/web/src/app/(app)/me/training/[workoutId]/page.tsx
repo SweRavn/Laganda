@@ -10,6 +10,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { WorkoutExercises } from "../../../../../components/exercises.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -88,6 +89,9 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
           ))}
         </dl>
       ) : null}
+      {workout.exercises?.length ? (
+        <WorkoutExercises exercises={workout.exercises} person={mine ? null : workout.personId} />
+      ) : null}
       {workout.note ? (
         <p className="max-w-prose whitespace-pre-wrap" data-testid="workout-note-text">
           {workout.note}
@@ -121,6 +125,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
               <input type="hidden" name="workoutId" value={workout.id} />
               <WorkoutFields
                 form={workout.form}
+                personId={workout.personId}
                 timeZone={workout.timeZone}
                 day={day}
                 time={localTime(started, workout.timeZone)}
