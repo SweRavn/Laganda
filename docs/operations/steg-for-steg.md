@@ -115,6 +115,9 @@ Guide: [google-play.md](google-play.md).
       certifikatet och adressen byggs in i appen, och en app som byggts utan dem
       kan bara uppdateras genom butiken
       ([production.md, "Updating the mobile app"](production.md#updating-the-mobile-app)).
+- [ ] Låt en jurist söka på namnet och märket i varumärkesregistren innan appen
+      släpps: appens identitet i butiken går inte att byta efteråt
+      ([S.5](../prompts/S.5-trademark.md)).
 - [ ] Bestäm ikonen före det första bygget: en ny ikon kräver en ny version i
       butiken.
 - [ ] Bygg med **Android store bundle** på GitHub och ladda upp filen till
