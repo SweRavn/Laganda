@@ -29,9 +29,17 @@ const RULES: [RegExp, readonly Job[]][] = [
   [/^docs\/demodata\//, ALL],
   [/^(docs|experiments)\//, []],
   [/^[^/]+\.md$/, []],
-  [/^\.github\/workflows\/(?!ci\.yml$)/, []],
-  // This decides what runs: a mistake in it must not hide itself.
-  [/^packages\/config\/scripts\/(ci-plan|plan-ci)\.ts$/, ALL],
+  [/^\.github\/workflows\/(?!ci\.yml)/, []],
+  // The jobs of ci.yml that differ (workflowChanges); what is around them counts for all.
+  [/^\.github\/workflows\/ci\.yml#(plan|checks)$/, []],
+  [/^\.github\/workflows\/ci\.yml#integration$/, INTEGRATION],
+  [/^\.github\/workflows\/ci\.yml#browser$/, BROWSER],
+  [/^\.github\/workflows\/ci\.yml#production$/, ["production"]],
+  [/^\.github\/workflows\/ci\.yml#backup$/, ["backup"]],
+  [/^\.github\/workflows\/ci\.yml#mobile$/, ["mobile"]],
+  [/^\.github\/actions\/web-stack\//, WEB],
+  // Decides what runs, not how; its test is in the first job.
+  [/^packages\/config\/scripts\/(ci-plan|plan-ci)\.ts$/, []],
   [/\.integration\.test\.ts$/, INTEGRATION],
   // Unit tests, which the first job runs.
   [/\.test\.tsx?$/, []],
@@ -48,6 +56,30 @@ const RULES: [RegExp, readonly Job[]][] = [
 
 export function jobsFor(path: string): readonly Job[] {
   return RULES.find(([pattern]) => pattern.test(path))?.[1] ?? ALL;
+}
+
+export const WORKFLOW = ".github/workflows/ci.yml";
+
+/** The jobs of ci.yml that differ between two versions, as `<file>#<job>`; `#` is what is around them. */
+export function workflowChanges(before: string, after: string): string[] {
+  const parts = (text: string) => {
+    const found = new Map<string, string>();
+    let job = "";
+    let inJobs = false;
+    for (const line of text.split("\n")) {
+      if (/^\s*(#|$)/.test(line)) continue;
+      if (/^\S/.test(line)) {
+        inJobs = line === "jobs:";
+        job = "";
+      } else if (inJobs) job = /^ {2}([\w-]+):$/.exec(line)?.[1] ?? job;
+      found.set(job, `${found.get(job) ?? ""}${line}\n`);
+    }
+    return found;
+  };
+  const [old, now] = [parts(before), parts(after)];
+  return [...new Set([...old.keys(), ...now.keys()])]
+    .filter((job) => old.get(job) !== now.get(job))
+    .map((job) => `${WORKFLOW}#${job}`);
 }
 
 /** A commit CI has run on: what passed there, and what differs from the commit to be checked. */

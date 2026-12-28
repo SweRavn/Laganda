@@ -7,7 +7,15 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
-import { type Earlier, type Job, JOBS, outputs, plan } from "./ci-plan.ts";
+import {
+  type Earlier,
+  type Job,
+  JOBS,
+  outputs,
+  plan,
+  WORKFLOW,
+  workflowChanges,
+} from "./ci-plan.ts";
 
 const { GITHUB_REPOSITORY, GITHUB_TOKEN, GITHUB_API_URL, EVERYTHING } = process.env;
 /** Runners and what they fetch change; a result is not used for longer. */
@@ -36,7 +44,12 @@ function changedSince(sha: string): string[] | null {
     // Without renames, so that a moved file counts where it was too.
     return git("diff", "--name-only", "--no-renames", "-z", sha, "HEAD")
       .split("\0")
-      .filter(Boolean);
+      .filter(Boolean)
+      .flatMap((path) =>
+        path === WORKFLOW
+          ? workflowChanges(git("show", `${sha}:${path}`), git("show", `HEAD:${path}`))
+          : [path],
+      );
   } catch {
     return null;
   }

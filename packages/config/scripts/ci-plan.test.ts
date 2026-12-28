@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { type Job, JOBS, jobsFor, outputs, plan } from "./ci-plan.ts";
+import { type Job, JOBS, jobsFor, outputs, plan, workflowChanges } from "./ci-plan.ts";
 
 const ALL = Object.keys(JOBS) as Job[];
 const everyName = Object.values(JOBS);
@@ -25,12 +25,13 @@ describe("what a file counts for", () => {
   it("counts for every job unless a rule says otherwise", () => {
     for (const path of [
       ".github/workflows/ci.yml",
+      ".github/workflows/ci.yml#",
+      ".github/workflows/ci.yml#a-new-job",
       "docs/demodata/clubs.yaml",
       "packages/db/migrations/0001_init.sql",
       "packages/help/texts/sv/start.md",
       "apps/api/src/main.ts",
       "pnpm-lock.yaml",
-      "packages/config/scripts/ci-plan.ts",
       "something/new",
     ]) {
       expect(jobsFor(path), path).toEqual(ALL);
@@ -75,6 +76,21 @@ describe("ci.yml", () => {
     new URL("../../../.github/workflows/ci.yml", import.meta.url),
     "utf8",
   );
+
+  it("counts a change in one job for that job", () => {
+    const changed = workflowChanges(
+      workflow,
+      workflow.replace("            apps/web/.lighthouseci/\n", ""),
+    );
+    expect(changed).toEqual([".github/workflows/ci.yml#production"]);
+    expect(changed.flatMap(jobsFor)).toEqual(["production"]);
+  });
+
+  it("counts a change around the jobs for all, and a comment for none", () => {
+    const around = workflow.replace("cancel-in-progress: true", "cancel-in-progress: false");
+    expect(workflowChanges(workflow, around)).toEqual([".github/workflows/ci.yml#"]);
+    expect(workflowChanges(workflow, `# More\n${workflow}`)).toEqual([]);
+  });
 
   it("has the jobs under the names the plan looks for", () => {
     for (const name of [
