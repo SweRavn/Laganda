@@ -39,7 +39,13 @@ export default async function PublicNewsPage({ params, searchParams }: Props) {
     <>
       <PublicPageTitle site={site}>{t("publicSite.pages.news")}</PublicPageTitle>
       {posts.items.length > 0 ? (
-        <PublicPostCards posts={posts.items} links={links} site={site} card={lookOf(site).card} />
+        <PublicPostCards
+          posts={posts.items}
+          links={links}
+          site={site}
+          card={lookOf(site).card}
+          onTop
+        />
       ) : (
         <p>{t("publicSite.nothingYet")}</p>
       )}
