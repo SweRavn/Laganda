@@ -74,6 +74,8 @@
 - Public club pages (P3.11): [`dpia-public-pages.md`](dpia-public-pages.md)
   (children's names read by everyone; ADR 0077). A draft: the maintainer must
   approve its judgement before the hosted service turns the feature on.
+- Live video and recordings (P4.1): [`dpia-video.md`](dpia-video.md) (moving
+  pictures of children; ADR 0090). A draft, written before anything is built.
 
 ## Legal bases (typical, club can adjust)
 
