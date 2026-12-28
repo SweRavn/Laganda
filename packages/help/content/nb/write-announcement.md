@@ -1,0 +1,37 @@
+---
+id: write-announcement
+title: Send en kunngjøring
+summary: Skriv til hele klubben eller til en gruppe, nå eller senere.
+guides: leader 55, administrator 57, board 55
+permissions: group.announcements.send, club.announcements.send
+screens: /clubs/[clubId]/announcements, /clubs/[clubId]/announcements/new, /groups/[groupId]/announcements
+keywords: utsending, nyhetsbrev, e-post til alle, informasjon, planlegge, årsmøte
+related: news-and-notifications, chat, write-for-website
+updated: 2026-12-28
+---
+
+En kunngjøring passer når mange skal vite det samme. Vil du snakke med laget, bruker du [chatten](help:chat).
+
+## Skriv og send {#send}
+
+1. Velg «Ny kunngjøring» blant klubbens eller gruppens kunngjøringer.
+2. Skriv overskrift og tekst.
+3. Velg hvem den skal nå, under «Vises for». Foreldre ser det barna deres ser.
+4. Velg om den også skal sendes som push og e-post.
+5. Velg «Send nå».
+
+![Skjemaet for en kunngjøring. Her velger du hvem den er for.](shot:announcement)
+
+> Pushvarselet viser bare hvem kunngjøringen er fra, aldri overskriften eller teksten.
+
+## Viktige kunngjøringer {#important}
+
+Kryss av i ruten som begynner med «Viktig», for eksempel for innkalling til årsmøte. Da får alle en e-post, også de som har slått av kunngjøringer. Bruk det sjelden.
+
+## Send senere {#later}
+
+Fyll ut dag og tid og velg «Planlegg». Er du ikke ferdig, velger du «Lagre utkast».
+
+## Hvis det ble feil {#wrong}
+
+Åpne kunngjøringen og endre den, eller trekk den tilbake. En e-post som allerede er sendt, kan ingen ta tilbake.

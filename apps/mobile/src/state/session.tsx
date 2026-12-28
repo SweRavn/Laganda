@@ -421,6 +421,8 @@ function QueryLayer({
           // An invitation's lookup has its secret in the key (P3.2): never stored.
           shouldDehydrateQuery: (query) =>
             query.state.status === "success" &&
+            // Kept by itself, for every account (cache/help.ts).
+            query.queryKey[0] !== "help" &&
             !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation"),
         },
       }}

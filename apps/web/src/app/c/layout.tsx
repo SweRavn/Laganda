@@ -5,6 +5,13 @@ import "./public.css";
 
 import type { ReactNode } from "react";
 
+import { StyledBy } from "../../components/styled-by.tsx";
+
 export default function PublicStyles({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      <StyledBy sheet="public" />
+      {children}
+    </>
+  );
 }

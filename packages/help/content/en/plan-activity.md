@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: new activity, practice, match, training series, repeat, cancelled, change time
 related: take-attendance, answer-activity, choose-training-plan
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 An activity needs only four things: what it is, the day, the time and the place.
@@ -17,6 +17,8 @@ An activity needs only four things: what it is, the day, the time and the place.
 1. Open the group's activities and choose “New activity”.
 2. Choose the kind. The kind the group added last is already chosen, otherwise training.
 3. Fill in the day, the time and the place, and choose “Create activity”.
+
+![The form for a new activity. The other choices have a frame at the bottom.](shot:new-activity)
 
 In the app, “New activity” is at the top of the group's page.
 

@@ -7,7 +7,7 @@ permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
 screens: /clubs/[clubId]/payouts, /clubs/[clubId]/payouts/new, /clubs/[clubId]/payouts/[batchId], /clubs/[clubId]/payouts/[batchId]/payments, /clubs/[clubId]/expenses
 keywords: payout, payment file, pain.001, bank file, approval, internet bank
 related: claim-expense
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 A claim passes two pairs of hands: one approves it, and someone pays it out. Nobody can do either with their own claim.
@@ -49,3 +49,13 @@ Choose “Show the list to pay from”. It has the account, amount and message f
 When the bank has paid, choose the day and “Mark as paid”. The members then see that the money is paid out. If the club keeps its books in {product}, the payout is entered at the same time.
 
 Did the money go another way, for example in cash? Open “Already paid another way” beside the claim.
+
+## Swish: when the answer is late {#unclear}
+
+If the club pays out with Swish, the payment service sometimes takes long to answer. The payout is then under “Needs a look”.
+
+1. Choose “Ask the payment service again”.
+2. If there is no answer, look in the club’s Swish or in the bank account.
+3. Choose “The money has been paid out” or “The payout was not made”.
+
+> Do not guess. If you answer that it did not go through, the claim can be paid out again, and the person may get the money twice.

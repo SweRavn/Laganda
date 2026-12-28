@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, trening, kamp, treningsserie, gjenta, avlyst, endre tid
 related: take-attendance, answer-activity, choose-training-plan
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 En aktivitet trenger bare fire ting: hva det er, dag, tid og sted.
@@ -17,6 +17,8 @@ En aktivitet trenger bare fire ting: hva det er, dag, tid og sted.
 1. Åpne gruppens aktiviteter og velg «Ny aktivitet».
 2. Velg type. Den typen gruppen la til sist, er allerede valgt, ellers trening.
 3. Fyll inn dag, tid og sted, og velg «Opprett aktiviteten».
+
+![Skjemaet for en ny aktivitet. Resten av valgene er innrammet nederst.](shot:new-activity)
 
 I appen finner du «Ny aktivitet» øverst på gruppens side.
 

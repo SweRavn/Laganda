@@ -19,6 +19,7 @@
   "dependencies": {
     "@formatjs/intl-pluralrules": "6.3.15",
     "@laganda/api-client": "workspace:*",
+    "@laganda/help": "workspace:*",
     "@laganda/i18n": "workspace:*",
     "@laganda/shared": "workspace:*",
     "@react-native-community/datetimepicker": "9.1.0",

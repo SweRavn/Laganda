@@ -8,6 +8,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
+import { styleHashes } from "./server/page-sheets.ts";
 import {
   isPublicFormPath,
   isPublicPagePath,
@@ -66,6 +67,7 @@ const formActions = (): string[] => {
 function publicPage(request: NextRequest): NextResponse {
   const csp = contentSecurityPolicy({
     nonce: newNonce(),
+    styles: styleHashes(),
     development: process.env.NODE_ENV === "development",
     formActions: [],
     publicPage: true,
@@ -95,6 +97,7 @@ export function proxy(request: NextRequest): NextResponse {
     return new NextResponse(null, { status: 503, headers: { "cache-control": "no-store" } });
   const csp = contentSecurityPolicy({
     nonce: newNonce(),
+    styles: styleHashes(),
     development: process.env.NODE_ENV === "development",
     formActions: [...formActions(), ...checkoutOrigins()],
     connectSources: realtimeOrigins(),

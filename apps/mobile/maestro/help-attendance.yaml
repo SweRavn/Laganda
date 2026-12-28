@@ -1,0 +1,26 @@
+# Pictures of the app for the help pages (P3.14 part D): what "Närvaro" looks
+# like for Erik, and the help that the "?" opens. Taken by hand on an emulator
+# (`maestro test`, docs/development.md, "Mobile app"); no workflow runs it yet,
+# and it has never been run: check it before relying on it. The pictures are
+# PNG, and nothing converts or compares them.
+appId: ${APP_ID}
+name: Help pictures of attendance
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- tapOn:
+    id: "open-attendance"
+- extendedWaitUntil:
+    visible:
+      id: "attendance-list-screen"
+    timeout: 20000
+- takeScreenshot: help-attendance-list
+- tapOn:
+    id: "open-help"
+- extendedWaitUntil:
+    visible:
+      id: "help-text"
+    timeout: 10000
+- takeScreenshot: help-question-mark

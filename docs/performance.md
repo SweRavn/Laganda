@@ -663,6 +663,27 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     (`packages/ui/src/frame.css`), which made the first paint about 35 ms
     earlier (group page, medians of six: 1.52 to 1.48 s, locally). A preload
     header for the style sheet gave no more than the noise and was not built.
+    The sheet in the page (2026-12): a built page carries its style sheet
+    (`experimental.inlineCss`), so the first paint waits for one answer and
+    not two. First paint of Home and of a group page, medians locally, over
+    HTTP/2 with 4× CPU slowdown:
+
+    | Network | Visit | Home: linked | in the page | Group: linked | in the page |
+    |---|---|---|---|---|---|
+    | 1.6 Mbit/s, 150 ms | first | 1.08 s | 0.89 s | 1.10 s | 1.06 s |
+    | 1.6 Mbit/s, 150 ms | return | 0.74 s | 0.55 s | 0.77 s | 0.74 s |
+    | 0.4 Mbit/s, 400 ms | first | 2.59 s | 1.80 s | 2.59 s | 2.33 s |
+    | 0.4 Mbit/s, 400 ms | return | 1.71 s | 1.00 s | 1.71 s | 1.50 s |
+
+    The price is the sheet, about 13 KB, in every page instead of once. Next.js
+    also repeats it in the page's data and would link to it again after each
+    form; `scripts/move-sheets.ts` takes that out after the build, and
+    `<StyledBy>` in a part's layout writes the sheet into the head. The Content
+    Security Policy names the sheets by their checksum
+    (`apps/web/src/server/page-sheets.ts`), and `check-bundle.ts` fails if a
+    page's sheet is not among them: the browser would refuse it. A club's
+    colours are a link of their own before the sheet, so their rules win by
+    being more specific, not by coming last.
     Figtree (2026-12): preloading the typeface made every page's first paint
     about 0.1 s later in CI (home 1.35 to 1.48 s, a club's public page 1.36 to
     1.58 s). It is no longer preloaded: the text is drawn at once in the

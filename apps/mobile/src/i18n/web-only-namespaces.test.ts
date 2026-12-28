@@ -26,7 +26,9 @@ describe("web-only message namespaces", () => {
   });
 
   it("are not used by the app", () => {
-    const used = sources(SRC).flatMap((file) => {
+    // help-screens.ts names help topics (`helpTopics.account.language`), not messages.
+    const files = sources(SRC).filter((file) => file !== join(SRC, "help-screens.ts"));
+    const used = files.flatMap((file) => {
       const text = readFileSync(file, "utf8");
       return webOnly
         .filter((namespace) =>

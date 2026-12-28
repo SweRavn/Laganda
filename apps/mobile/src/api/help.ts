@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The help's pages and index, as JSON from the web's address (P3.14). What
+// the phone has is shown at once and fetched again after a day. No token, no
+// person and no search word is sent: the pages are public files.
+
+import { helpIndexJson, helpPageJson } from "@laganda/help";
+import { HelpIndexSchema, HelpPageSchema } from "@laganda/help/schemas";
+import type { Locale } from "@laganda/i18n";
+import type { z } from "@laganda/shared";
+import NetInfo, { NetInfoStateType } from "@react-native-community/netinfo";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+
+import { keepHelp, readKeptHelp } from "../cache/help.ts";
+import { useCurrentClub } from "../state/club.tsx";
+import { webUrl } from "../web-url.ts";
+import { useMyPermissions } from "./queries.ts";
+
+export const HELP_FRESH_MS = 24 * 60 * 60_000;
+
+/** Not on this server: it is older than the app, or the page has another name. */
+export class NoSuchHelp extends Error {
+  override name = "NoSuchHelp";
+}
+
+function helpQuery<T>(locale: Locale, name: string, address: string, schema: z.ZodType<T>) {
+  const key = `${locale}/${name}`;
+  const known = () => {
+    const kept = readKeptHelp(key);
+    const parsed = kept && schema.safeParse(kept.content);
+    return parsed?.success ? { at: kept!.at, data: parsed.data } : null;
+  };
+  return {
+    queryKey: ["help", locale, name] as const,
+    queryFn: async (): Promise<T> => {
+      const response = await fetch(webUrl(address), { headers: { accept: "application/json" } });
+      if (response.status === 404) throw new NoSuchHelp(key);
+      if (!response.ok) throw new Error(`help ${response.status}`);
+      const content: unknown = await response.json();
+      const data = schema.parse(content);
+      // As it came: a newer app may understand more of it.
+      keepHelp(key, { at: Date.now(), content });
+      return data;
+    },
+    initialData: () => known()?.data,
+    initialDataUpdatedAt: () => known()?.at,
+    staleTime: HELP_FRESH_MS,
+    retry: (count: number, error: unknown) => !(error instanceof NoSuchHelp) && count < 2,
+  };
+}
+
+export const helpIndexQuery = (locale: Locale) =>
+  helpQuery(locale, "index", helpIndexJson(locale), HelpIndexSchema);
+
+export const helpPageQuery = (locale: Locale, page: string) =>
+  helpQuery(locale, page, helpPageJson(locale, page), HelpPageSchema);
+
+/**
+ * On Wi-Fi: the pages of the reader's own guides, one at a time, those the
+ * phone lacks or whose text has changed. The guides are chosen on the phone.
+ */
+export function useKeepHelp(locale: Locale): void {
+  const client = useQueryClient();
+  const { club } = useCurrentClub();
+  const permissions = useMyPermissions(club?.club.id ?? "").data;
+  useEffect(() => {
+    if (!permissions) return;
+    let stopped = false;
+    void (async () => {
+      if ((await NetInfo.fetch()).type !== NetInfoStateType.wifi) return;
+      const index = await client.fetchQuery(helpIndexQuery(locale));
+      const held = new Set([
+        ...permissions.permissions,
+        ...permissions.groups.flatMap((g) => g.permissions),
+      ]);
+      const wanted = new Set(
+        index.guides
+          .filter((g) => g.permissions.length === 0 || g.permissions.some((p) => held.has(p)))
+          .flatMap((g) => g.pages),
+      );
+      for (const { id, updated } of index.pages) {
+        if (stopped) return;
+        if (!wanted.has(id)) continue;
+        const query = helpPageQuery(locale, id);
+        if (query.initialData()?.updated === updated) continue;
+        await client.fetchQuery({ ...query, staleTime: 0 });
+      }
+      // Without coverage or on an older server: another time.
+    })().catch(() => undefined);
+    return () => {
+      stopped = true;
+    };
+  }, [client, locale, permissions]);
+}

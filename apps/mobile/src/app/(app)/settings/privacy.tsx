@@ -15,6 +15,7 @@ import { useTranslations } from "use-intl";
 
 import { useChangeConsent, useClientInfo, useMe, useMyConsents } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { helpHref } from "../../../components/help.tsx";
 import { AskAboutMyData } from "../../../components/privacy-questions.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { ProtectionToggle } from "../../../components/protection-toggle.tsx";
@@ -48,7 +49,7 @@ export default function PrivacyScreen() {
         <ProtectionToggle personId={personId} testID="my-protection" />
         <LinkButton
           label={t("protection.help")}
-          onPress={() => void Linking.openURL(webUrl("/help/protected-identity"))}
+          onPress={() => router.push(helpHref("protected-identity"))}
         />
       </Section>
       {hasFeature(info.data, "privacy.consents") ? <Consents meId={personId} /> : null}

@@ -24,8 +24,22 @@ const plain = (text: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-/** Endings dropped from the asked word, so that "påminnelser" finds "påminnelse". */
-const ENDINGS = ["erna", "arna", "orna", "ene", "ane", "ar", "er", "or", "en", "et", "na", "s"];
+/** Endings dropped from the asked word, so that "påminnelser" finds "påminnelse" and "faktura" finds "fakturor". */
+const ENDINGS = [
+  "erna",
+  "arna",
+  "orna",
+  "ene",
+  "ane",
+  "ar",
+  "er",
+  "or",
+  "en",
+  "et",
+  "na",
+  "a",
+  "s",
+];
 
 const forms = (word: string): string[] => {
   const ending = ENDINGS.find((e) => word.endsWith(e) && word.length - e.length >= 4);

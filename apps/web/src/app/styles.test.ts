@@ -43,6 +43,15 @@ describe("style sheets", () => {
         .map((f) => relative(app, f));
       expect(sheets, part).toEqual([part === "c" ? "c/public.css" : "globals.css"]);
     }
+    // The built page carries that sheet: <StyledBy> says which one.
+    for (const part of parts) {
+      const layouts = [...reached([join(app, part, "layout.tsx")])].map(read);
+      const named = layouts.flatMap((t) => [...t.matchAll(/<StyledBy sheet="(\w+)"/g)]);
+      expect(
+        named.map((m) => m[1]),
+        part,
+      ).toEqual([part === "c" ? "public" : "globals"]);
+    }
     // Next.js sends these along with every page, with the sheets they import.
     for (const root of ["layout", "not-found", "forbidden", "unauthorized"]) {
       const sheets = [...reached([join(app, `${root}.tsx`)])].filter((f) => f.endsWith(".css"));

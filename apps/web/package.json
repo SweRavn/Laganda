@@ -7,13 +7,14 @@
   "type": "module",
   "scripts": {
     "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --port ${WEB_PORT:-3000}",
-    "build": "NEXT_TELEMETRY_DISABLED=1 next build --webpack",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build --webpack && node scripts/move-sheets.ts",
     "start": "next start --port ${WEB_PORT:-3000}",
     "lint": "eslint .",
     "licenses:generate": "node ../../packages/config/scripts/write-licenses.ts src/licenses.json @laganda/web @laganda/api @laganda/worker",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "help:screenshots": "HELP_SCREENSHOTS=1 playwright test",
     "bundle:check": "node scripts/check-bundle.ts",
     "lighthouse": "node scripts/lighthouse.ts"
   },

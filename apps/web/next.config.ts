@@ -9,6 +9,24 @@ import { SECURITY_HEADERS } from "./src/server/security-headers.ts";
 // environment comes from the deployment.
 loadEnvFiles();
 
+/**
+ * With `inlineCss`, Next.js 16.4 writes the sheet's own addresses (typefaces,
+ * icons) without `/_next`, and they answer 404. This puts it back, and stops
+ * the build when there is nothing left to correct.
+ */
+function correctSheetAddresses(rules: unknown): number {
+  if (Array.isArray(rules)) return rules.reduce((n: number, r) => n + correctSheetAddresses(r), 0);
+  if (typeof rules !== "object" || rules === null) return 0;
+  const rule = rules as Record<string, unknown>;
+  let corrected = ["rules", "oneOf", "use"].reduce((n, k) => n + correctSheetAddresses(rule[k]), 0);
+  const options = rule.options as { publicPath?: unknown } | undefined;
+  if (/mini-css-extract-plugin/.test(String(rule.loader)) && options?.publicPath === "/") {
+    options.publicPath = "/_next/";
+    corrected += 1;
+  }
+  return corrected;
+}
+
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -25,15 +43,26 @@ const config: NextConfig = {
   typedRoutes: false,
   // Do not write an AGENTS.md into the app directory.
   agentRules: false,
+  // The style sheet inside the document: the first paint waits for it
+  // (docs/performance.md; allowed by its checksum, src/server/page-sheets.ts).
   // forbidden() for API 403s (the forbidden page).
   // @laganda/ui is imported from its parts: from the index, every page loads
   // the menu and the club switcher again.
-  experimental: { authInterrupts: true, optimizePackageImports: ["@laganda/ui"] },
+  experimental: { inlineCss: true, authInterrupts: true, optimizePackageImports: ["@laganda/ui"] },
   // A help page and the index as JSON beside the page itself (P3.14): one
   // address cannot be both a page and a file, so the files have a route of their own.
+  webpack(webpackConfig: { module: { rules: unknown } }, { dev, isServer }) {
+    if (correctSheetAddresses(webpackConfig.module.rules) === 0 && !dev && !isServer)
+      throw new Error("inlineCss: no address to correct; is correctSheetAddresses still needed?");
+    return webpackConfig;
+  },
   rewrites() {
     return Promise.resolve([
       { source: "/help/:locale/:file.json", destination: "/help-files/:locale/:file" },
+      {
+        source: "/help/:locale/pictures/:file.webp",
+        destination: "/help-files/:locale/pictures/:file",
+      },
     ]);
   },
   headers() {

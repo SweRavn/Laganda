@@ -6,7 +6,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { axe } from "./helpers.ts";
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
 
 const accessible = async (page: Page) => {
   const { violations } = await axe(page);
@@ -77,6 +77,22 @@ test("the pages are JSON too, for the app", async ({ request }) => {
   expect((await request.get("/help/sv/nowhere.json")).status()).toBe(404);
 });
 
+test("a page shows its picture in its own language, public like the page", async ({ page }) => {
+  await page.goto("/help/nb/create-club");
+  const picture = page.getByTestId("help-page").locator("img");
+  await picture.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(picture).toHaveAttribute("src", "/help/nb/pictures/create-club.webp");
+  const file = await page.request.get("/help/nb/pictures/create-club.webp");
+  expect(file.headers()["content-type"]).toBe("image/webp");
+  expect(file.headers()["set-cookie"]).toBeUndefined();
+  for (const path of ["sv/pictures/nowhere.webp", "xx/pictures/create-club.webp"]) {
+    expect((await page.request.get(`/help/${path}`)).status(), path).toBe(404);
+  }
+});
+
 test("the search works on the device: what is typed is sent nowhere", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => asked.push(r.url()));
@@ -123,14 +139,6 @@ test("Erik, a leader: '?' on the page, 'Read more', and his own guide first", as
   await expect(page.locator("body")).not.toContainText(PERSONAS.erik.name);
   await page.goto("/help/sv");
   await expect(page.getByTestId("help-own-guides")).toContainText("För dig som är ledare");
-});
-
-test("a page whose text is not written yet has no '?'", async ({ page }) => {
-  await loginAs(page, PERSONAS.erik);
-  await page.goto(`/groups/${GROUPS.iknF2015}`);
-  await expect(page.getByTestId("group-name")).toBeVisible();
-  // Until part E writes groups.home; remove this test then.
-  await expect(page.getByTestId("help-button")).toHaveCount(0);
 });
 
 test("without JavaScript the pages, the guides and the '?' work", async ({ browser }) => {
