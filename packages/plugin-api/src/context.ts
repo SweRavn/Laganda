@@ -67,6 +67,12 @@ export interface PluginContext {
   log: PluginLogger;
   http: PluginHttp;
   state: PluginState;
+  /**
+   * As `state`, encrypted (1.6.0): tokens the plugin has obtained. Emptied
+   * when the club changes its settings or secrets. Never put a credential in
+   * `state`, a cursor or the log.
+   */
+  secretState: PluginState;
 }
 
 /** Thrown by the restricted HTTP client for an undeclared host or a non-HTTPS URL. */
@@ -79,7 +85,7 @@ export class PluginNetworkError extends Error {
   }
 }
 
-/** An HTTP client that only reaches the declared hosts over HTTPS. */
+/** An HTTP client that only reaches the declared hosts over HTTPS (an integration's include the club's own). */
 export function restrictedHttp(
   network: readonly string[],
   send: (url: string, init: PluginHttpRequest) => Promise<PluginHttpResponse>,

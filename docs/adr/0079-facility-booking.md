@@ -1,7 +1,8 @@
 # 0079 — Facility booking: places made of units, requests that are decided, slots that never overlap
 
-**Status:** Accepted (2026-12-24, P3.15; parts A, the booking core, and C,
-activities that book their place, built). The points
+**Status:** Accepted (2026-12-24, P3.15; parts A, the booking core, C,
+activities that book their place, and D, places in somebody else's system,
+built). The points
 marked _chosen here_ were confirmed the same day. Builds on ADR
 0034 (places and activities), ADR 0054 (programmes), ADR 0065 and ADR 0081
 (invoices) and the integration plugins (ADR 0051, amendment of the same day).
@@ -126,6 +127,35 @@ clubs do not own a hall: the municipality does, in a system of its own.
 - After a no or a cancelled time the activity stays, without its place; a
   changed time or place asks again.
 - Without the feature, activities at the place behave as before booking.
+
+**Added when part D was built.**
+
+- **Chosen per place.** `booking_places.connection_id` says whose system
+  decides, and each space is paired with one of the owner's
+  (`booking_spaces.external_ref`; a space there is one space here). There is no
+  `source` column: the connection says it. A space without a pair cannot be
+  asked for.
+- **Nobody in the club decides there,** not even those who decide otherwise,
+  and nothing is booked at once. Members do not rent and times are not
+  blocked at such a place: the owner's system is where that is done.
+- **What the owner says is busy** is a booking with the status `external`,
+  without a request. It is replaced and deleted freely. Their system may say
+  twice that a floor is busy, which the exclusion constraint does not allow:
+  the first has the unit, the next goes on where it ended, and the club's own
+  confirmed times come before both.
+- **Only what the owner's system has said yes to can be displaced.** What was
+  booked before the place was connected is unknown there: it stays, is
+  counted on the place's settings page, and is for people to agree about.
+  A booking that the owner's system has forgotten stays as well.
+- **Never two at once, whoever says so.** If the owner confirms a time while
+  the club already has another there, the new one is declined here and
+  cancelled there.
+- **An activity that moves** keeps its earlier time until the owner has said yes to
+  the new one, as elsewhere; the earlier one is then cancelled there.
+- **A late yes counts,** also after a no, as long as the time is to come and
+  the activity has not arranged something else.
+- **Turned back to the club,** the owner's coming busy times go and the club's
+  own bookings stay.
 
 **Alternatives considered.**
 

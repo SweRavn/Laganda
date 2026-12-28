@@ -68,6 +68,10 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "who got, read and confirmed an operators' message (P3.26 part C): written once per person, IDs and times only",
   "public.club_plugin_secrets":
     "a plugin's encrypted secrets per club (P2.7): only that one was set or changed matters, which the audit log records by name",
+  "public.plugin_secret_state":
+    "a plugin's encrypted memory per club, tokens and the webhook's secret (P3.15): rewritten when a token is renewed; nothing in it may be read, and history would keep what has been replaced",
+  "public.integration_runs":
+    "a log of the runs of a club's connections (P3.15): codes and counts only, deleted after 90 days; connecting, pausing and stopping are audited",
 };
 
 export function isHistoryExcluded(qualifiedName: string): boolean {

@@ -52,7 +52,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
    in the crontab is measured, and one that costs more than the default says
    why. One grows with a whole table, at night: `guardianships:flag_adult_wards`
    ([#57](https://github.com/SweRavn/Laganda/issues/57))
-   (every open guardianship and its ward's birth date).
+   (every open guardianship and its ward's birth date). The API's own
+   `integrations:sync`, every minute, has its budget in
+   `integrations.integration.test.ts`: one statement and ten pages when nothing
+   is due, with two connections or two thousand.
 
 ## Budgets
 

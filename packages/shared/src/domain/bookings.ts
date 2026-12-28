@@ -59,7 +59,16 @@ export const BOOKING_REQUEST_STATUSES = [
 ] as const;
 export type BookingRequestStatus = (typeof BOOKING_REQUEST_STATUSES)[number];
 
-export const BOOKING_STATUSES = ["requested", "confirmed", "declined", "cancelled"] as const;
+export const BOOKING_STATUSES = [
+  "requested",
+  "confirmed",
+  "declined",
+  "cancelled",
+  /** Whoever owns the place in another system took the time back (P3.15 part D). */
+  "displaced",
+  /** Not the club's: busy according to that system. Only in the place's calendar. */
+  "external",
+] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 const clock = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, "HH:MM");
@@ -433,6 +442,8 @@ export const BookingRequestSchema = z
       }),
     ),
     canDecide: z.boolean(),
+    /** Nobody in the club decides: whoever owns the place does, in their own system. */
+    decidedElsewhere: z.boolean().optional(),
     /** Withdraw the request, or cancel all its coming times. */
     canCancel: z.boolean(),
   })

@@ -504,6 +504,15 @@ export const AUDIT_ACTIONS = [
   "booking_request.cancelled",
   "booking.cancelled",
   "booking.cancelled_late",
+  // Integrations (P3.15 part D, ADR 0051): a club's connection to a system
+  // outside, and what its owner did with the club's times.
+  "integration.connected",
+  "integration.paused",
+  "integration.resumed",
+  "integration.stopped",
+  "integration.disconnected",
+  "booking_place.source_changed",
+  "booking.displaced",
   "match_format.created",
   "match_format.changed",
   "match_formation.created",

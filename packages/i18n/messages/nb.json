@@ -1455,6 +1455,14 @@
     "booking_request_decided": "Forespørselen er allerede besvart. Last siden på nytt.",
     "booking_ended": "Det er ikke noe igjen å avbestille.",
     "booking_space_in_use": "Flaten har kommende tider, så delene kan ikke endres. Legg til en ny flate i stedet.",
+    "booking_decided_elsewhere": "Den som eier stedet, bestemmer over det i sitt eget bookingsystem.",
+    "booking_space_unpaired": "Flaten finnes ikke i eierens bookingsystem. Velg en annen flate.",
+    "booking_source_invalid": "Velg blant flatene i listen, og hver flate bare én gang.",
+    "plugin_not_integration": "Tillegget kobler seg ikke til noe annet system.",
+    "integration_off": "Tillegget er ikke tilkoblet.",
+    "integration_paused": "Tilkoblingen er satt på pause. Fortsett den først.",
+    "integration_credentials": "Systemet godtok ikke opplysningene. Kontroller adressen og nøkkelen.",
+    "integration_unavailable": "Systemet svarte ikke som det skal. Kontroller adressen, og prøv igjen om en stund.",
     "claim_date_invalid": "Kjøpsdatoen kan ikke være i fremtiden.",
     "claim_category_invalid": "Velg en av klubbens kategorier.",
     "claim_receipt_invalid": "Kvitteringen kan ikke brukes. Last den opp på nytt.",
@@ -3116,6 +3124,10 @@
       "cancelled": {
         "title": "Avbestilt: {place}",
         "body": "{when}{count, plural, one {} other { og # tider totalt}}. {club}"
+      },
+      "displaced": {
+        "title": "Tiden er ikke lenger deres: {place}",
+        "body": "{when}{count, plural, one {} other { og # tider totalt}}. Den som eier stedet, har tatt tilbake tiden. {club}"
       }
     },
     "rental": {
@@ -3126,6 +3138,12 @@
       "cancelled": {
         "title": "Avbestilt: {place}",
         "body": "{when}{count, plural, one {} other { og # tider totalt}}. {club}"
+      }
+    },
+    "integration": {
+      "stopped": {
+        "title": "Tilkoblingen til et annet system er stoppet",
+        "body": "Ingenting hentes eller sendes før noen kobler til igjen. Se Tillegg i {club}."
       }
     },
     "public_post": {
@@ -4236,6 +4254,7 @@
       "expenses": "utlegg",
       "fees": "kontingenter",
       "grants": "tilskudd",
+      "integrations": "tilkoblinger til andre systemer",
       "guardianships": "foresatte",
       "invitations": "invitasjoner",
       "joining": "medlemssøknader",
@@ -4544,6 +4563,13 @@
       "booking_request_cancelled": "{actor} avbestilte et lokale",
       "booking_cancelled": "{actor} avbestilte en tid i et lokale",
       "booking_cancelled_late": "{actor} avbestilte en tid i et lokale etter fristen for gratis avbestilling",
+      "integration_connected": "{actor} koblet klubben til et annet system",
+      "integration_paused": "{actor} satte tilkoblingen til et annet system på pause",
+      "integration_resumed": "{actor} fortsatte tilkoblingen til et annet system",
+      "integration_stopped": "Tilkoblingen til et annet system ble stoppet",
+      "integration_disconnected": "{actor} koblet fra et annet system",
+      "booking_place_source_changed": "{actor} endret hvem som bestemmer over bookingen av et sted",
+      "booking_displaced": "Den som eier et sted, tok tilbake en booket tid",
       "expense_claim_paid": "{actor} betalte ut et utlegg",
       "expense_payout_account_changed": "{actor} endret en konto for utbetalinger",
       "expense_payout_account_deleted": "{actor} slettet en konto for utbetalinger",
@@ -6968,16 +6994,70 @@
       "clubRoles": "Roller i klubben",
       "groupRoles": "Funksjoner i grupper",
       "payerPhone": "Betalerens mobilnummer (bare ved betaling)",
-      "payeeIdentity": "Mottakerens mobilnummer og fødselsnummer (bare ved utbetalingen)"
+      "payeeIdentity": "Mottakerens mobilnummer og fødselsnummer (bare ved utbetalingen)",
+      "bookingParty": "Klubbens navn og organisasjonsnummer og gruppens navn (når det bes om en tid)",
+      "bookingPurpose": "Hva en tid er til, for eksempel trening"
     },
     "capabilities": {
       "grant-reporting": "Tilskuddsrapportering",
       "background-checks": "Politiattest",
       "payments": "Betalinger",
       "news-source": "Nyhetskilde",
-      "payouts": "Utbetalinger"
+      "payouts": "Utbetalinger",
+      "booking-system": "Bookingsystem for lokaler"
     },
-    "secretFile": "eller velg en fil"
+    "secretFile": "eller velg en fil",
+    "connection": {
+      "title": "Tilkobling",
+      "statuses": {
+        "off": "Ikke tilkoblet",
+        "active": "Tilkoblet",
+        "paused": "På pause",
+        "stopped": "Stoppet"
+      },
+      "reasons": {
+        "credentials": "Systemet godtar ikke lenger opplysningene. Kontroller dem ovenfor, lagre og koble til igjen.",
+        "failures": "Systemet har ikke svart som det skal på lenge. Koble til igjen når det virker.",
+        "settings": "Opplysningene er endret. Koble til igjen for å bruke dem.",
+        "plugin": "Tillegget ble slått av. Koble til igjen for å bruke det."
+      },
+      "stoppedHint": "Ingenting hentes eller sendes i mellomtiden.",
+      "lastSync": "Sist oppdatert {when}",
+      "never": "Er ikke oppdatert ennå.",
+      "next": "Oppdateres igjen {when}, eller tidligere hvis systemet sier fra.",
+      "soon": "Oppdateres innen ett minutt.",
+      "nextOnly": "Oppdateres igjen {when}.",
+      "failing": "Det har ikke gått å oppdatere siden {when}. {what} Et nytt forsøk gjøres av seg selv.",
+      "errors": {
+        "credentials": "Systemet godtok ikke opplysningene.",
+        "rate_limited": "Systemet ba oss vente.",
+        "unavailable": "Systemet svarte ikke.",
+        "bad_answer": "Systemet svarte noe som ikke var til å forstå."
+      },
+      "before": "Dette sendes når dere er tilkoblet",
+      "beforeTimes": "Tiden og flaten som noen ber om eller avbestiller",
+      "to": "Til: {hosts}. Ingen medlemmers navn og ingen meldinger sendes.",
+      "fetched": "Hvilke tider som er opptatt, hentes derfra minst hvert {minutes}. minutt. Hvem som har dem, hentes ikke.",
+      "needsSaving": "Fyll ut opplysningene, slå på tillegget og lagre før dere kobler til.",
+      "connect": "Koble til",
+      "reconnect": "Koble til igjen",
+      "pause": "Sett på pause",
+      "resume": "Fortsett",
+      "sync": "Oppdater nå",
+      "disconnect": "Koble fra",
+      "disconnectConfirm": "De lagrede opplysningene fjernes herfra, og stedene som systemet bestemmer over, kan ikke bookes før noen slår dem på igjen. Klubbens bookinger blir værende, men systemet får ikke vite om noen avbestilles.",
+      "done": {
+        "connected": "Tilkoblet. Velg deretter hvilke steder systemet bestemmer over, i stedets innstillinger for booking.",
+        "paused": "Tilkoblingen er satt på pause.",
+        "resumed": "Tilkoblingen fortsetter.",
+        "synced": "Oppdateres innen ett minutt.",
+        "disconnected": "Frakoblet. De lagrede opplysningene er fjernet."
+      },
+      "runs": "De siste gangene",
+      "runOk": "{when}: {received, plural, one {# endring hentet} other {# endringer hentet}}, {sent} sendt",
+      "runFailed": "{when}: {what}",
+      "toPlaces": "Til lokalene"
+    }
   },
   "grants": {
     "title": "Tilskudd",
@@ -11020,6 +11100,7 @@
     "bookAt": "Book {space} klokken {time}",
     "nothingBooked": "Ingenting booket.",
     "rented": "Utleid",
+    "external": "Opptatt",
     "blocked": "Sperret tid",
     "waitingTitle": "Venter på svar",
     "unbookedTitle": "Aktiviteter uten booking",
@@ -11068,6 +11149,7 @@
     "answered": "Svaret er sendt.",
     "cancelledNotice": "Tiden er avbestilt.",
     "decide": "Svar",
+    "decidedElsewhere": "Den som eier stedet, svarer i sitt eget bookingsystem. Svaret vises her, og du får et varsel.",
     "approve": "Godkjenn",
     "approveAll": "Godkjenn alle tider",
     "approveFree": "Godkjenn de ledige ({count})",
@@ -11097,7 +11179,8 @@
       "declined": "Avslått",
       "expired": "Ikke svar i tide",
       "cancelled": "Avbestilt",
-      "confirmed": "Booket"
+      "confirmed": "Booket",
+      "displaced": "Tatt tilbake av eieren"
     },
     "setup": {
       "title": "Booking av {place}",
@@ -11146,6 +11229,21 @@
       "effectActivities": "{count, plural, one {# kommende aktivitet er planlagt} other {# kommende aktiviteter er planlagt}} på stedet uten booket tid. De bookes når du lagrer. Hvis to av dem kolliderer, venter den ene på svar under Forespørsler.",
       "effectSpaces": "{count, plural, one {# flate} other {# flater}} med {times, plural, one {# kommende tid} other {# kommende tider}} kan ikke lenger bookes. Tidene som allerede er booket, gjelder fortsatt."
     },
+    "source": {
+      "title": "Hvem bestemmer over bookingene?",
+      "intro": "Hvis noen andre eier stedet, kan bookingsystemet deres bestemme. Da ber klubbens grupper om tider her, og svaret kommer fra eieren.",
+      "club": "Klubben",
+      "stopped": "{name} (tilkoblingen er stoppet)",
+      "paused": "{name} (tilkoblingen er satt på pause)",
+      "which": "Hvilken flate er hvilken?",
+      "whichHint": "Velg hva hver flate heter i eierens system. En flate som ikke finnes der, kan man ikke be om.",
+      "notThere": "Finnes ikke der",
+      "unknown": "{count, plural, one {# kommende tid er booket} other {# kommende tider er booket}} her uten at eierens system vet om det. Bli enig med eieren om dem.",
+      "leave": "Hvis dere bytter til klubben, fjernes eierens opptatte tider herfra. Deres egne bookinger blir værende.",
+      "save": "Lagre hvem som bestemmer",
+      "saved": "Lagret. Eierens tider vises i løpet av noen minutter.",
+      "savedClub": "Lagret. Klubben bestemmer over stedet."
+    },
     "purposeLabel": "Formål",
     "message": "Melding"
   },
@@ -11158,6 +11256,7 @@
     "waiting": "Forespørselen om {space} venter på svar.",
     "taken": "Noe annet har tiden. Forespørselen om {space} venter på svar.",
     "declined": "Forespørselen om {space} er avslått. Velg en annen tid eller en annen del av stedet.",
+    "displaced": "Den som eier stedet, har tatt tilbake tiden for {space}. Velg en annen tid eller et annet sted.",
     "unbooked": "Ingen tid er booket på stedet.",
     "kept": "{space} {when} er booket til den nye tiden er bekreftet.",
     "showRequest": "Vis forespørselen",

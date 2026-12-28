@@ -363,11 +363,12 @@ describe("the endpoints", () => {
     expect(res.statusCode).toBe(200);
     // The bundled plugins: LOK (Sweden), samordnet rapportering (Norway),
     // the two countries' background checks (P2.8), Swish (P3.6) and, outside
-    // production, the fake payment provider (P3.6); the news sources of RF
+    // production, the fake booking system and payment provider (P3.6); the news sources of RF
     // and NIF (P3.19).
     const installed = res.json<InstalledPluginList>();
-    expect(installed.pluginApi).toBe("1.5.0");
+    expect(installed.pluginApi).toBe("1.6.0");
     expect(installed.items.map((p) => [p.id, p.regions])).toEqual([
+      ["dev.laganda.fake-booking", ["SE", "NO"]],
       ["dev.laganda.fake-payments", ["SE", "NO"]],
       ["no.nif.news", ["NO"]],
       ["no.nif.politiattest", ["NO"]],
@@ -384,8 +385,9 @@ describe("the endpoints", () => {
     const res = await api(club.manager.id, "GET", `/clubs/${club.id}/plugins`);
     expect(res.statusCode).toBe(200);
     // A Swedish club sees LOK, off until it turns it on, the extract, on by
-    // default (P2.8), and outside production the fake payment provider (P3.6).
+    // default (P2.8), and outside production the fake systems (P3.6, P3.15).
     expect(res.json<ClubPluginList>().items.map((p) => [p.id, p.enabled])).toEqual([
+      ["dev.laganda.fake-booking", false],
       ["dev.laganda.fake-payments", false],
       ["se.rf.lok", false],
       ["se.rf.registerutdrag", true],

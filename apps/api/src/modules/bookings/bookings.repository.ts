@@ -39,9 +39,14 @@ export interface PlaceRow extends PlaceSettings {
   timeZone: string;
   country: string;
   /** Those that can be booked, in order. */
-  spaces: BookingSpace[];
+  spaces: PlaceSpace[];
   hours: BookingHours;
+  /** The connection whose system decides about the place (part D); null: the club does. */
+  connectionId: string | null;
 }
+
+/** `externalRef`: which space of the outside system it is (part D). */
+export type PlaceSpace = BookingSpace & { externalRef: string | null };
 
 type PlaceDb = {
   id: string;
@@ -60,7 +65,8 @@ type PlaceDb = {
   direct_for: string;
   direct_weekdays: number[];
   members_may_rent: boolean;
-  spaces: BookingSpace[];
+  connection_id: string | null;
+  spaces: PlaceSpace[];
   weekly: BookingHours["weekly"];
   dates: BookingHours["dates"];
 };
@@ -84,6 +90,7 @@ const toPlace = (r: PlaceDb): PlaceRow => ({
   membersMayRent: r.members_may_rent,
   spaces: r.spaces,
   hours: { weekly: r.weekly, dates: r.dates },
+  connectionId: r.connection_id,
 });
 
 /** Places with their spaces and hours, one statement. */
@@ -92,9 +99,9 @@ export async function places(tx: Tx, clubId: string, where: SQL): Promise<PlaceR
     SELECT p.id, p.location_id, l.name, p.active, l.archived_at IS NOT NULL AS archived,
       c.time_zone, c.country, p.unit_count, p.slot_minutes, p.max_days_ahead, p.min_hours_before,
       p.buffer_minutes, p.free_cancel_days, p.direct_for, to_jsonb(p.direct_weekdays) AS direct_weekdays,
-      p.members_may_rent,
-      coalesce((SELECT jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'units', s.units)
-          ORDER BY s.sort_order, s.id)
+      p.members_may_rent, p.connection_id,
+      coalesce((SELECT jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'units', s.units,
+          'externalRef', s.external_ref) ORDER BY s.sort_order, s.id)
         FROM public.booking_spaces s WHERE s.place_id = p.id AND s.archived_at IS NULL), '[]') AS spaces,
       coalesce((SELECT jsonb_agg(jsonb_build_object('weekday', h.weekday,
           'opens', left(h.opens::text, 5), 'closes', left(h.closes::text, 5)) ORDER BY h.weekday)
@@ -301,7 +308,8 @@ export async function waitingCount(tx: Tx, clubId: string): Promise<number> {
 
 export interface CalendarRow {
   id: string;
-  requestId: string;
+  /** Null: not the club's (part D). */
+  requestId: string | null;
   activityId: string | null;
   space: BookingSpace;
   startsAt: Date;
@@ -314,7 +322,8 @@ export interface CalendarRow {
 }
 
 type TakenByDb = {
-  renter_kind: BookingRenterKind;
+  /** `external`: no request, an outside system says so (part D). */
+  renter_kind: BookingRenterKind | "external";
   group_id: string | null;
   group_name: string | null;
 };
@@ -324,16 +333,23 @@ const takenBy = (r: TakenByDb): BookingTakenBy => ({
   groupName: r.group_name,
 });
 
-/** A place's bookings in a range, by bookings_place_idx (a booking lasts at most a week). */
+/**
+ * A place's bookings in a range, by bookings_place_idx (a booking lasts at
+ * most a week), and what an outside system says is busy (part D, by
+ * bookings_external_idx), apart from what the club's own already covers.
+ */
 export async function calendar(
   tx: Tx,
   placeId: string,
   range: { from: Date; to: Date },
 ): Promise<CalendarRow[]> {
+  const within = sql`b.starts_at < ${range.to.toISOString()}::timestamptz
+    AND b.starts_at > ${range.from.toISOString()}::timestamptz - interval '7 days'
+    AND b.ends_at > ${range.from.toISOString()}::timestamptz`;
   const { rows } = await tx.execute<
     TakenByDb & {
       id: string;
-      request_id: string;
+      request_id: string | null;
       activity_id: string | null;
       space: BookingSpace;
       starts_at: string;
@@ -344,18 +360,21 @@ export async function calendar(
       renter_person_id: string | null;
     }
   >(sql`
-    SELECT b.id, b.request_id, b.activity_id, b.starts_at, b.ends_at, b.status,
+    SELECT b.id, b.request_id, b.activity_id, b.starts_at, b.ends_at,
+      CASE WHEN b.status = 'external' THEN 'confirmed' ELSE b.status END AS status,
       jsonb_build_object('id', s.id, 'name', s.name, 'units', s.units) AS space,
-      r.purpose, r.renter_kind, r.group_id, g.name AS group_name, r.requested_by_person_id,
-      r.renter_person_id
-    FROM public.bookings b
-    JOIN public.booking_requests r ON r.id = b.request_id
+      coalesce(r.purpose, 'other') AS purpose, coalesce(r.renter_kind, 'external') AS renter_kind,
+      r.group_id, g.name AS group_name, r.requested_by_person_id, r.renter_person_id
+    FROM (
+      SELECT * FROM public.bookings b
+      WHERE b.place_id = ${placeId} AND b.status IN ('requested', 'confirmed') AND ${within}
+      UNION ALL
+      SELECT * FROM public.bookings b
+      WHERE b.place_id = ${placeId} AND b.status = 'external' AND ${within}
+        AND EXISTS (SELECT 1 FROM public.booking_occupancies o WHERE o.booking_id = b.id)) b
+    LEFT JOIN public.booking_requests r ON r.id = b.request_id
     JOIN public.booking_spaces s ON s.id = b.space_id
     LEFT JOIN public.groups g ON g.id = r.group_id
-    WHERE b.place_id = ${placeId} AND b.status IN ('requested', 'confirmed')
-      AND b.starts_at < ${range.to.toISOString()}::timestamptz
-      AND b.starts_at > ${range.from.toISOString()}::timestamptz - interval '7 days'
-      AND b.ends_at > ${range.from.toISOString()}::timestamptz
     ORDER BY b.starts_at, s.sort_order, b.id`);
   return rows.map((r) => ({
     id: r.id,
@@ -415,8 +434,8 @@ export async function collisions(tx: Tx, wanted: readonly WantedTime[]): Promise
       space_name: string;
     }
   >(sql`
-    SELECT t.n, b.activity_id, b.starts_at, b.ends_at, s.name AS space_name, r.renter_kind, r.group_id,
-      g.name AS group_name
+    SELECT t.n, b.activity_id, b.starts_at, b.ends_at, s.name AS space_name,
+      coalesce(r.renter_kind, 'external') AS renter_kind, r.group_id, g.name AS group_name
     FROM jsonb_to_recordset(${JSON.stringify(
       wanted.map((w, n) => ({
         n,
@@ -440,7 +459,7 @@ export async function collisions(tx: Tx, wanted: readonly WantedTime[]): Promise
         ORDER BY o.ends_at LIMIT ${COLLISIONS_SHOWN}) taken
       LIMIT ${COLLISIONS_SHOWN}) o
     JOIN public.bookings b ON b.id = o.booking_id
-    JOIN public.booking_requests r ON r.id = b.request_id
+    LEFT JOIN public.booking_requests r ON r.id = b.request_id
     JOIN public.booking_spaces s ON s.id = b.space_id
     LEFT JOIN public.groups g ON g.id = r.group_id
     ORDER BY t.n, b.starts_at, b.id`);
@@ -676,6 +695,8 @@ export interface LockedRequest {
   requestedByPersonId: string | null;
   status: BookingRequestStatus;
   firstStartsAt: Date;
+  /** The outside system that decides about the place (part D). */
+  connectionId: string | null;
 }
 
 /**
@@ -697,8 +718,11 @@ export async function lockRequest(
     requested_by_person_id: string | null;
     status: BookingRequestStatus;
     first_starts_at: string;
+    connection_id: string | null;
   }>(sql`
-    SELECT id, place_id, space_id, renter_kind, requested_by_person_id, status, first_starts_at
+    SELECT id, place_id, space_id, renter_kind, requested_by_person_id, status, first_starts_at,
+      (SELECT p.connection_id FROM public.booking_places p WHERE p.id = booking_requests.place_id)
+        AS connection_id
     FROM public.booking_requests WHERE club_id = ${clubId} AND ${
       options.withKept
         ? sql`id = ANY (ARRAY(
@@ -717,6 +741,7 @@ export async function lockRequest(
         requestedByPersonId: r.requested_by_person_id,
         status: r.status,
         firstStartsAt: new Date(r.first_starts_at),
+        connectionId: r.connection_id,
       }
     : null;
 }
@@ -761,6 +786,8 @@ export interface NewRequest {
   purpose: BookingPurpose;
   note: string | null;
   requestedByPersonId: string | null;
+  /** Whoever owns the place decides, in another system: nobody here is reminded. */
+  elsewhere: boolean;
   bookings: readonly { id: string; startsAt: Date; endsAt: Date; activityId: string | null }[];
 }
 
@@ -771,11 +798,12 @@ export async function insertRequest(tx: Tx, r: NewRequest): Promise<void> {
   await tx.execute(sql`
     INSERT INTO public.booking_requests (id, club_id, place_id, space_id, renter_kind, group_id,
       renter_person_id, series_id, programme_id, purpose, note, first_starts_at, last_ends_at,
-      requested_by_person_id)
+      requested_by_person_id, waiting_reminded_at, soon_reminded_at)
     VALUES (${r.id}, ${r.clubId}, ${r.placeId}, ${r.spaceId}, ${r.renterKind}, ${r.groupId},
       ${r.renterPersonId}, ${r.seriesId}, ${r.programmeId}, ${r.purpose}, ${r.note},
       ${new Date(Math.min(...starts)).toISOString()}::timestamptz,
-      ${new Date(Math.max(...ends)).toISOString()}::timestamptz, ${r.requestedByPersonId})`);
+      ${new Date(Math.max(...ends)).toISOString()}::timestamptz, ${r.requestedByPersonId},
+      CASE WHEN ${r.elsewhere} THEN now() END, CASE WHEN ${r.elsewhere} THEN now() END)`);
   await tx.execute(sql`
     INSERT INTO public.bookings (id, club_id, request_id, place_id, space_id, activity_id, starts_at, ends_at)
     SELECT x.id, ${r.clubId}, ${r.id}, ${r.placeId}, ${r.spaceId}, x."activityId", x."startsAt", x."endsAt"
@@ -837,6 +865,8 @@ export interface LiveBooking {
   endsAt: Date;
   status: "requested" | "confirmed";
   freeCancelDays: number;
+  /** The outside system that decides about the place (part D). */
+  connectionId: string | null;
 }
 
 /** A request that waits and that more times of the same series can join. */
@@ -916,9 +946,11 @@ export async function liveBookings(tx: Tx, activityIds: readonly string[]): Prom
     ends_at: string;
     status: "requested" | "confirmed";
     free_cancel_days: number;
+    connection_id: string | null;
   }>(sql`
     SELECT b.id, b.activity_id, b.request_id, b.place_id, b.space_id, s.name AS space_name,
-      to_jsonb(s.units) AS units, b.starts_at, b.ends_at, b.status, p.free_cancel_days
+      to_jsonb(s.units) AS units, b.starts_at, b.ends_at, b.status, p.free_cancel_days,
+      p.connection_id
     FROM public.bookings b JOIN public.booking_spaces s ON s.id = b.space_id
     JOIN public.booking_places p ON p.id = b.place_id
     WHERE b.activity_id = ANY (${array(activityIds)}::uuid[])
@@ -935,6 +967,7 @@ export async function liveBookings(tx: Tx, activityIds: readonly string[]): Prom
     endsAt: new Date(r.ends_at),
     status: r.status,
     freeCancelDays: r.free_cancel_days,
+    connectionId: r.connection_id,
   }));
 }
 
@@ -986,6 +1019,8 @@ export interface ActivityRequest {
   confirmed: boolean;
   /** Confirmed by someone who decides, not by the place's rules. */
   decided: boolean;
+  /** Whoever owns the place decides, in another system: nobody here is reminded. */
+  elsewhere: boolean;
   /** Who is told, when it is not the caller who asks (a job, a place turned on). */
   requestedBy: string | null;
   bookings: readonly { id: string; activityId: string; startsAt: Date; endsAt: Date }[];
@@ -1013,7 +1048,8 @@ export async function insertActivityRequests(
     await tx.execute(sql`
       INSERT INTO public.booking_requests (id, club_id, place_id, space_id, renter_kind, group_id,
         series_id, programme_id, purpose, status, first_starts_at, last_ends_at,
-        requested_by_person_id, decided_at, decided_by_person_id, waiting_reminded_at)
+        requested_by_person_id, decided_at, decided_by_person_id, waiting_reminded_at,
+        soon_reminded_at)
       SELECT x.id, ${clubId}, x."placeId", x."spaceId", 'group', x."groupId", x."seriesId",
         x."programmeId", x.purpose, CASE WHEN x.confirmed THEN 'approved' ELSE 'requested' END,
         x.first, x.last, ${
@@ -1021,10 +1057,10 @@ export async function insertActivityRequests(
         },
         CASE WHEN x.confirmed THEN now() END,
         CASE WHEN x.decided THEN app.current_person_id() END,
-        CASE WHEN ${quiet} THEN now() END
+        CASE WHEN ${quiet} OR x.elsewhere THEN now() END, CASE WHEN x.elsewhere THEN now() END
       FROM jsonb_to_recordset(${JSON.stringify(fresh)}::jsonb)
         AS x(id uuid, "placeId" uuid, "spaceId" uuid, "groupId" uuid, "seriesId" uuid,
-          "programmeId" uuid, purpose text, confirmed boolean, decided boolean, "requestedBy" uuid,
+          "programmeId" uuid, purpose text, confirmed boolean, decided boolean, elsewhere boolean, "requestedBy" uuid,
           first timestamptz, last timestamptz)`);
   }
   const times = requests.flatMap((r) =>
@@ -1093,7 +1129,7 @@ export async function placeOfActivity(
         'endsAt', b.ends_at, 'here', b.place_id = p.id, 'collisions', CASE WHEN b.status = 'requested'
           THEN coalesce((
             SELECT jsonb_agg(jsonb_build_object('startsAt', x.starts_at, 'endsAt', x.ends_at,
-              'spaceName', xs.name, 'takenBy', jsonb_build_object('kind', xr.renter_kind,
+              'spaceName', xs.name, 'takenBy', jsonb_build_object('kind', coalesce(xr.renter_kind, 'external'),
                 'groupId', xr.group_id, 'groupName', xg.name)) ORDER BY x.starts_at, x.id)
             FROM (SELECT DISTINCT o.booking_id FROM unnest(s.units) AS u(unit) CROSS JOIN LATERAL (
               SELECT o.booking_id, o.starts_at FROM public.booking_occupancies o
@@ -1102,7 +1138,7 @@ export async function placeOfActivity(
               WHERE o.starts_at < b.ends_at) o
             JOIN public.bookings x ON x.id = o.booking_id
             JOIN public.booking_spaces xs ON xs.id = x.space_id
-            JOIN public.booking_requests xr ON xr.id = x.request_id
+            LEFT JOIN public.booking_requests xr ON xr.id = x.request_id
             LEFT JOIN public.groups xg ON xg.id = xr.group_id
             WHERE x.activity_id IS DISTINCT FROM b.activity_id), '[]')
           ELSE '[]' END) ORDER BY b.id DESC)
@@ -1208,6 +1244,14 @@ export async function dueRequests(
       OR (waiting_reminded_at IS NULL AND created_at <= ${at} - make_interval(days => ${reminderDays})))
     ORDER BY first_starts_at, id LIMIT ${limit}`);
   return rows.map((r) => ({ id: r.id, clubId: r.club_id }));
+}
+
+/** The request's times that are booked (a place in an outside system answers one by one, part D). */
+export async function confirmedTimes(tx: Tx, id: string): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM public.bookings
+    WHERE request_id = ${id} AND status = 'confirmed'`);
+  return rows[0]!.n;
 }
 
 /** What is due for a locked request, now. */

@@ -302,6 +302,11 @@ export const NOTIFICATION_TYPES = {
   "booking.waiting": { category: "club_admin", immediate: true },
   "booking.answered": { category: "leader" },
   "booking.cancelled": { category: "leader" },
+  // The owner of the place took back a booked time, in another system (part
+  // D): the activity may be without its hall. And a connection to such a
+  // system that has stopped, once, to those who manage it. Fixed text.
+  "booking.displaced": { category: "leader", immediate: true },
+  "integration.stopped": { category: "club_admin", immediate: true },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
   // Shared training content (P3.13, ADR 0078): an operator hid what the club

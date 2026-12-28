@@ -11,7 +11,7 @@ const instant = z.iso.datetime({ offset: true });
  * or only that it is let or blocked. Never a person's name.
  */
 export const BookingTakenBySchema = z.object({
-  /** group, person, none; clients treat a kind they do not know as let. */
+  /** group, person, none, external (another system says so, P3.15 part D); clients treat a kind they do not know as let. */
   kind: z.string(),
   groupId: z.uuid().nullable(),
   groupName: z.string().nullable(),
@@ -39,6 +39,8 @@ export const PLACE_BOOKING_STATUSES = [
   "taken",
   /** The request was declined. */
   "declined",
+  /** It was booked, and whoever owns the place took the time back (P3.15 part D). */
+  "displaced",
   /** Nothing is booked or asked for. */
   "unbooked",
   "unconfirmed",

@@ -41,6 +41,7 @@
     "@laganda/db": "workspace:*",
     "@laganda/i18n": "workspace:*",
     "@laganda/plugin-api": "workspace:*",
+    "@laganda/plugin-fake-booking": "workspace:*",
     "@laganda/plugin-fake-payments": "workspace:*",
     "@laganda/plugin-no-background-check": "workspace:*",
     "@laganda/plugin-no-lam": "workspace:*",

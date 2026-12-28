@@ -19,6 +19,7 @@ import {
   CheckResultSchema,
   CheckTypeSchema,
   type Plugin,
+  type PluginState,
   PresentedOutcomeSchema,
   RequestStateSchema,
   RequirementSchema,
@@ -95,6 +96,13 @@ export interface OverviewEntry {
   request: repo.OverviewRow["request"];
 }
 
+/** Reading a plugin's declarations remembers nothing. */
+const NOTHING: PluginState = {
+  get: () => Promise.resolve(null),
+  set: () => Promise.resolve(),
+  delete: () => Promise.resolve(),
+};
+
 export class BackgroundChecksService {
   private readonly db: Database;
   private readonly registry: PluginRegistry;
@@ -138,11 +146,8 @@ export class BackgroundChecksService {
             http: {
               request: () => Promise.reject(new Error("declarations make no requests")),
             },
-            state: {
-              get: () => Promise.resolve(null),
-              set: () => Promise.resolve(),
-              delete: () => Promise.resolve(),
-            },
+            state: NOTHING,
+            secretState: NOTHING,
           };
           return {
             pluginId: p.manifest.id,

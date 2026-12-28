@@ -56,6 +56,7 @@ import {
   BookingRequestPageSchema,
   BookingRequestSchema,
   BookingSetupSchema,
+  BookingSourceSchema,
   BreachPageSchema,
   BreachSchema,
   type BreachState,
@@ -179,6 +180,7 @@ import {
   HistoryPageSchema,
   IncomeStatementSchema,
   InstalledPluginListSchema,
+  IntegrationConnectionSchema,
   InvitationListSchema,
   type InvitationLookup,
   InvitationLookupSchema,
@@ -1339,6 +1341,14 @@ export const getOpsPlugins = cache(() =>
 /** The club's plugins (club.plugins.manage with a second factor). */
 export const getClubPlugins = cache((clubId: string, locale: string) =>
   localizedGet(`/api/v1/clubs/${requireId(clubId)}/plugins`, ClubPluginListSchema, locale),
+);
+/** The state of an add-on's connection to a system outside (P3.15 part D). */
+export const getPluginConnection = cache((clubId: string, pluginId: string, locale: string) =>
+  localizedGet(
+    `/api/v1/clubs/${requireId(clubId)}/plugins/${encodeURIComponent(pluginId)}/connection`,
+    IntegrationConnectionSchema,
+    locale,
+  ),
 );
 /** The enabled grant schemes with their periods; error codes as above. */
 export const getGrantSchemes = cache((clubId: string, locale: string) =>
@@ -2740,6 +2750,17 @@ export const getBookingSetup = cache((clubId: string, locationId: string) =>
     `/api/v1/clubs/${requireId(clubId)}/locations/${requireId(locationId)}/booking-setup`,
     BookingSetupSchema,
   ),
+);
+/** Who decides about a place's bookings (part D); null before it can be booked at all. */
+export const getBookingSource = cache(
+  async (clubId: string, locationId: string, locale: string) => {
+    const { page } = await localizedGet(
+      `/api/v1/clubs/${requireId(clubId)}/locations/${requireId(locationId)}/booking-source`,
+      BookingSourceSchema,
+      locale,
+    );
+    return page;
+  },
 );
 export const getClubBookingRequests = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/booking-requests${query}`, BookingRequestPageSchema),

@@ -319,12 +319,13 @@ news archive, read from the JSON state the page embeds) and
 `plugins/no-nif-news` (`no.nif.news`, Norges idrettsforbund's news listing,
 read from its server-rendered markup), bundled with the API.
 
-## Amendment (accepted 2026-12-24 for P3.15, plugin API 1.3.0): integrations
+## Amendment (accepted 2026-12-24 for P3.15, plugin API 1.6.0): integrations
 
-**Status:** accepted, not built; "no real municipality's system yet" is decided. So far
+**Status:** accepted, and built in P3.15 part D; what differs from the text is in "As built"
+below. "No real municipality's system yet" is decided. So far
 a plugin answers when it is asked. An integration also **keeps something in
 step** with a system outside: a municipality's booking system first, the
-federations' registers later. The contract grows without breaking 1.0–1.2
+federations' registers later. The contract grows without breaking older
 plugins.
 
 1. **A connection per club.** `integration_connections` (club, plugin,
@@ -377,6 +378,42 @@ plugins.
    `state` or the log. Plugins remain reviewed code run in process; the
    transport for others' code is still
    [#23](https://github.com/SweRavn/ClubAdmin/issues/23).
+
+**As built (P3.15 part D, 2026-12-28).** The contract was planned as 1.3.0;
+payouts and answers about payments took 1.3.0–1.5.0 first, so integrations
+are **1.6.0**. Nothing older changes: `integration` in the manifest,
+`ctx.secretState`, the data fields and the capability are additions.
+
+- **The booking is its own queue.** There is no `integration_operations`
+  (point 5): a second table would have to be kept in step with the booking it
+  is about. `bookings.external_state` says what the other system knows
+  (`null` nothing, `asked` it may have been told, `held` it has it, `ended` it
+  is done with it), written in the caller's transaction, and the booking's ID
+  is the idempotency key.
+- **The job runs every minute,** not every five, and reads what is due by an
+  index (one statement when nothing is). A request is then sent within a
+  minute, and a webhook has something to hasten.
+- **After ten failures the connection is `stopped`,** a state of its own;
+  `paused` is what a person chooses. Refused credentials stop it at once. Either is
+  told once, and it is connected again by hand. New settings or secrets, and
+  turning the add-on off, stop it too: nothing goes to a new address with an
+  old answer in mind.
+- **`bookingParty` has no contact email.** The least that identifies the club
+  is its name, organisation number and the group's name. Whoever needs an
+  address finds the club's own.
+- **Disconnecting** also turns the add-on off and the places it decided about,
+  because nobody is left to say when they are free. The other system is not
+  told of anything after that; the page says so.
+- **Webhooks** follow the Standard Webhooks signature (HMAC-SHA256 over ID,
+  time and body, five minutes' tolerance). The host makes the address and the
+  secret and hands them to the plugin's `subscribe` when the club connects;
+  nobody is shown them. A valid one moves the next run to now, at most one
+  run a minute and never past a wait after a failure.
+- **No redirects at all** are followed for an integration, only port 443 is
+  used, and a failure is only ever `unavailable`: whether a name leads inside
+  is nothing to tell whoever wrote it.
+- **No assessment of the protection of personal data** is asked for
+  (ADR 0091): nothing about a person is sent or kept.
 
 ## Amendment (P3.9, plugin API 1.3.0, 2026-12-24)
 

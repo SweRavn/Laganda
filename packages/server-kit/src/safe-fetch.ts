@@ -73,6 +73,8 @@ export interface SafeFetchOptions {
   defaultPortOnly?: boolean;
   /** Hostnames allowed to resolve to private addresses: development fixtures only; refused when NODE_ENV=production. */
   privateHosts?: readonly string[];
+  /** Aborts the request (its caller has given up); the same as its time being up. */
+  signal?: AbortSignal;
   /** Tests: a DNS lookup to use instead of node:dns. */
   lookup?: (hostname: string) => Promise<{ address: string; family: 4 | 6 }[]>;
   /** Tests: a CA to trust. */
@@ -431,6 +433,9 @@ export async function safeFetch(
     );
   });
   deadline.catch(() => undefined);
+  const abort = () => controller.abort();
+  if (options.signal?.aborted) abort();
+  options.signal?.addEventListener("abort", abort, { once: true });
 
   const run = async (): Promise<SafeFetchResponse> => {
     let current: string | URL = url;
@@ -493,6 +498,7 @@ export async function safeFetch(
     throw toSafeFetchError(error, signal);
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener("abort", abort);
     controller.abort();
   }
 }

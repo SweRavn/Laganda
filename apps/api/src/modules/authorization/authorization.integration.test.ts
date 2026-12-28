@@ -1170,6 +1170,35 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { enabled: true },
     },
+    // An add-on's connection to a system outside (P3.15 part D): a second factor.
+    "GET /api/v1/clubs/:clubId/plugins/:pluginId/connection": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/plugins/:pluginId/connection": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "DELETE /api/v1/clubs/:clubId/plugins/:pluginId/connection": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/plugins/:pluginId/connection/pause": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection/pause`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/plugins/:pluginId/connection/resume": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection/resume`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/plugins/:pluginId/connection/sync": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection/sync`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
     "GET /api/v1/clubs/:clubId/background-checks/types": {
       url: () => `/api/v1/clubs/${m.clubA.id}/background-checks/types`,
       expected: ADMINS(200),
@@ -3021,6 +3050,16 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, manager: 400 },
       body: {},
     },
+    // Whose system decides about a place (part D).
+    "GET /api/v1/clubs/:clubId/locations/:locationId/booking-source": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-source`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/locations/:locationId/booking-source": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-source`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: {},
+    },
     "GET /api/v1/clubs/:clubId/booking-places": {
       url: () => `/api/v1/clubs/${m.clubA.id}/booking-places`,
       expected: INSIDERS,
@@ -4810,6 +4849,8 @@ describe("tenant isolation", () => {
       `/api/v1/groups/${m.team.id}/works`,
       `/api/v1/activities/${m.activityId}/works`,
       `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-source`,
+      `/api/v1/clubs/${m.clubA.id}/plugins/se.test.matrix/connection`,
       `/api/v1/clubs/${m.clubA.id}/booking-places`,
       `/api/v1/clubs/${m.clubA.id}/booking-places/${bookingPlaceId}/calendar?from=2030-05-01&to=2030-05-07`,
       `/api/v1/clubs/${m.clubA.id}/booking-requests`,

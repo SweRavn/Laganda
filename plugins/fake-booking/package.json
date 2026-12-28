@@ -1,0 +1,27 @@
+{
+  "name": "@laganda/plugin-fake-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A booking system for development, tests and the demo (P3.15): a small system of somebody else's, in memory; never installed in production",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@laganda/plugin-api": "workspace:*",
+    "@laganda/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@laganda/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

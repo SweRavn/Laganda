@@ -29,3 +29,5 @@ Brukes et sted ikke lenger, velger du «Arkiver». Gamle aktiviteter beholder de
 ## Slå på et tillegg {#add-ons}
 
 Under «Tillegg» finner du det som er spesielt for landet deres, for eksempel [tilskuddsrapporter](help:grant-reports). Åpne «Opplysninger tillegget får» før du slår det på. Der står det også om noe sendes til andre.
+
+Et tillegg som kobler seg til et annet system, har en del som heter «Tilkobling». Fyll ut opplysningene, slå på tillegget og lagre. Velg deretter «Koble til». Der ser du hvordan det går, og der kan du sette på pause eller koble fra.

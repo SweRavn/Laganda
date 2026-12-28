@@ -23,11 +23,12 @@ import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./act
 import { dayGrid, minutesOnDay } from "./booking-grid.ts";
 import { FormError } from "./form-error.tsx";
 
-/** The group's name, or that a time is let or blocked. */
+const TAKEN: Record<string, "blocked" | "external"> = { none: "blocked", external: "external" };
+/** The group's name, or that a time is let or blocked, or taken in the owner's system. */
 export const takenByKey = (takenBy: BookingTakenBy): { name: string } | { key: MessageKey } =>
   takenBy.groupName !== null
     ? { name: takenBy.groupName }
-    : { key: takenBy.kind === "none" ? "facilities.blocked" : "facilities.rented" };
+    : { key: `facilities.${TAKEN[takenBy.kind] ?? "rented"}` };
 
 type Item = BookingCalendar["items"][number];
 
@@ -73,7 +74,9 @@ async function TakenItem({
       <p className="text-xs">
         {timeSpan(item, locale, timeZone)}
         {withSpace ? ` · ${item.space.name}` : ""}
-        {item.purpose === "private" ? "" : ` · ${t(enumKey("facilities.purposes", item.purpose))}`}
+        {item.purpose === "private" || item.takenBy.kind === "external"
+          ? ""
+          : ` · ${t(enumKey("facilities.purposes", item.purpose))}`}
       </p>
     </div>
   );

@@ -23,6 +23,7 @@ import { FeeRunsService } from "./modules/fees/index.ts";
 import { GrantsService } from "./modules/grants/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
+import { IntegrationsService } from "./modules/integrations/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
 import { MyTrainingService } from "./modules/my-training/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
@@ -87,6 +88,7 @@ const importJobs =
         events: app.get(EventsService),
         activities: app.get(ActivitiesService),
         bookings: app.get(BookingsService),
+        integrations: app.get(IntegrationsService),
         grants: app.get(GrantsService),
         checks: app.get(BackgroundChecksService),
         payments: app.get(PaymentsService),

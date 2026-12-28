@@ -8,7 +8,7 @@
 import { z } from "@laganda/shared";
 
 /** The version of this contract; a plugin states the range it needs (`pluginApi`). */
-export const PLUGIN_API_VERSION = "1.5.0";
+export const PLUGIN_API_VERSION = "1.6.0";
 
 /**
  * 1.1.0 (P3.6): `payments`, the `payerPhone` data field and client certificates.
@@ -17,6 +17,9 @@ export const PLUGIN_API_VERSION = "1.5.0";
  * 1.4.0: `unknown` as an answer about a payment or refund, and `reference`
  *   (the provider's ID known before the call).
  * 1.5.0: the same two for payouts.
+ * 1.6.0 (P3.15): `booking-system`, the `integration` section (the club's own
+ *   host, how often to sync, webhooks), `ctx.secretState` and the data fields
+ *   `bookingParty` and `bookingPurpose`.
  */
 export const CAPABILITIES = [
   "grant-reporting",
@@ -24,6 +27,7 @@ export const CAPABILITIES = [
   "payments",
   "news-source",
   "payouts",
+  "booking-system",
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
@@ -50,6 +54,10 @@ export const DATA_FIELDS = [
   "payerPhone",
   /** A payee's mobile and personal identity number for one payout (1.3.0); never stored. */
   "payeeIdentity",
+  /** The club's name and organisation number and the group's name (1.6.0). Never a person. */
+  "bookingParty",
+  /** The kind of activity a booked time is for (1.6.0). */
+  "bookingPurpose",
 ] as const;
 export type DataField = (typeof DATA_FIELDS)[number];
 
@@ -122,6 +130,30 @@ export const ManifestSchema = z
     network: z
       .array(z.string().regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$/))
       .default([]),
+    /** Keeps something in step with a system outside (1.6.0). */
+    integration: z
+      .object({
+        /**
+         * The system runs under a name of each customer's own: the club writes
+         * it in `setting`, and it must end in one of `suffixes`.
+         */
+        hostSetting: z
+          .object({
+            setting: z.string().regex(/^[a-z][a-zA-Z0-9]{0,39}$/),
+            suffixes: z
+              .array(z.string().regex(/^(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/))
+              .min(1)
+              .max(10),
+          })
+          .strict()
+          .optional(),
+        /** Minutes between two syncs. */
+        syncMinutes: z.number().int().min(15).max(1440).default(15),
+        /** The system can tell when something has changed (`subscribe`). */
+        webhooks: z.boolean().default(false),
+      })
+      .strict()
+      .optional(),
     /** Every label and reason code, per locale (the same keys in each). */
     texts: z.object({
       sv: z.record(textKey, z.string().min(1).max(500)),

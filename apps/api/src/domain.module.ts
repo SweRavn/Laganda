@@ -39,6 +39,7 @@ import { GrantsModule } from "./modules/grants/index.ts";
 import { GroupsModule } from "./modules/groups/index.ts";
 import { GuardianshipsModule } from "./modules/guardianships/index.ts";
 import { HostingModule } from "./modules/hosting/index.ts";
+import { IntegrationsModule } from "./modules/integrations/index.ts";
 import { JoiningModule } from "./modules/joining/index.ts";
 import { LoginEventsModule } from "./modules/login-events/index.ts";
 import { MapsModule } from "./modules/maps/index.ts";
@@ -107,6 +108,7 @@ const MODULES = [
   CarpoolsModule,
   ExpensesModule,
   BookingsModule,
+  IntegrationsModule,
   DutiesModule,
   DutyBuyoutsModule,
   PluginsModule,

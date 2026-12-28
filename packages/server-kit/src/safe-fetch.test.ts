@@ -499,6 +499,18 @@ describe("safeFetch", () => {
     expect(Date.now() - started).toBeLessThan(3000);
   });
 
+  it("stops when its caller gives up", async () => {
+    const started = Date.now();
+    const signal = AbortSignal.timeout(100);
+    expect(
+      await codeOf(safeFetch(at("feeds.test", "/slow"), { ...opts(), timeoutMs: 20_000, signal })),
+    ).toBe("timeout");
+    expect(await codeOf(safeFetch(at("feeds.test", "/feed"), { ...opts(), signal }))).toBe(
+      "timeout",
+    );
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
   it("refuses http://, other schemes, credentials and invalid URLs", async () => {
     expect(await codeOf(safeFetch(`http://feeds.test:${port}/feed`, opts()))).toBe("not_https");
     expect(await codeOf(safeFetch("file:///etc/passwd", opts()))).toBe("not_https");

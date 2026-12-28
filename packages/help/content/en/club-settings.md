@@ -29,3 +29,5 @@ If a place is no longer used, choose “Archive”. Old activities keep it. If t
 ## Turn on an add-on {#add-ons}
 
 Under “Add-ons” you find what is special for your country, for example [grant reports](help:grant-reports). Open “Data the add-on gets” before you turn it on. It also says whether anything is sent to someone else.
+
+An add-on that connects to another system has a part called “Connection”. Fill in the details, turn the add-on on and save. Then choose “Connect”. There you see how it is doing, and there you can pause or disconnect.

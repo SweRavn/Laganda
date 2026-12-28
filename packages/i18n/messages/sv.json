@@ -1455,6 +1455,14 @@
     "booking_request_decided": "Förfrågan är redan besvarad. Ladda om sidan.",
     "booking_ended": "Det finns inget kvar att avboka.",
     "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället.",
+    "booking_decided_elsewhere": "Den som äger platsen bestämmer över den i sitt eget bokningssystem.",
+    "booking_space_unpaired": "Ytan finns inte i ägarens bokningssystem. Välj en annan yta.",
+    "booking_source_invalid": "Välj bland ytorna i listan, och varje yta bara en gång.",
+    "plugin_not_integration": "Tillägget ansluter inte till något annat system.",
+    "integration_off": "Tillägget är inte anslutet.",
+    "integration_paused": "Anslutningen är pausad. Fortsätt den först.",
+    "integration_credentials": "Systemet godtog inte uppgifterna. Kontrollera adressen och nyckeln.",
+    "integration_unavailable": "Systemet svarade inte som det ska. Kontrollera adressen och försök igen om en stund.",
     "claim_date_invalid": "Inköpsdatumet kan inte ligga i framtiden.",
     "claim_category_invalid": "Välj en av föreningens kategorier.",
     "claim_receipt_invalid": "Kvittot kan inte användas. Ladda upp det igen.",
@@ -3116,6 +3124,10 @@
       "cancelled": {
         "title": "Avbokat: {place}",
         "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
+      },
+      "displaced": {
+        "title": "Tiden är inte längre er: {place}",
+        "body": "{when}{count, plural, one {} other { och # tider totalt}}. Den som äger platsen har tagit tillbaka tiden. {club}"
       }
     },
     "rental": {
@@ -3126,6 +3138,12 @@
       "cancelled": {
         "title": "Avbokat: {place}",
         "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
+      }
+    },
+    "integration": {
+      "stopped": {
+        "title": "Anslutningen till ett annat system har stoppats",
+        "body": "Inget hämtas eller skickas förrän någon ansluter igen. Se Tillägg i {club}."
       }
     },
     "public_post": {
@@ -4236,6 +4254,7 @@
       "expenses": "utlägg",
       "fees": "avgifter",
       "grants": "bidrag",
+      "integrations": "anslutningar till andra system",
       "guardianships": "vårdnadshavare",
       "invitations": "inbjudningar",
       "joining": "medlemsansökningar",
@@ -4544,6 +4563,13 @@
       "booking_request_cancelled": "{actor} avbokade en lokal",
       "booking_cancelled": "{actor} avbokade en tid i en lokal",
       "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning",
+      "integration_connected": "{actor} anslöt föreningen till ett annat system",
+      "integration_paused": "{actor} pausade anslutningen till ett annat system",
+      "integration_resumed": "{actor} fortsatte anslutningen till ett annat system",
+      "integration_stopped": "Anslutningen till ett annat system stoppades",
+      "integration_disconnected": "{actor} kopplade från ett annat system",
+      "booking_place_source_changed": "{actor} ändrade vem som bestämmer över bokningarna av en plats",
+      "booking_displaced": "Den som äger en plats tog tillbaka en bokad tid",
       "expense_claim_paid": "{actor} betalade ut ett utlägg",
       "expense_payout_account_changed": "{actor} ändrade ett konto för utbetalningar",
       "expense_payout_account_deleted": "{actor} tog bort ett konto för utbetalningar",
@@ -6968,16 +6994,70 @@
       "clubRoles": "Roller i föreningen",
       "groupRoles": "Funktioner i grupper",
       "payerPhone": "Betalarens mobilnummer (bara vid betalningen)",
-      "payeeIdentity": "Mottagarens mobilnummer och personnummer (bara vid utbetalningen)"
+      "payeeIdentity": "Mottagarens mobilnummer och personnummer (bara vid utbetalningen)",
+      "bookingParty": "Föreningens namn och organisationsnummer och gruppens namn (när en tid bes om)",
+      "bookingPurpose": "Vad en tid är till för, till exempel träning"
     },
     "capabilities": {
       "grant-reporting": "Bidragsrapportering",
       "background-checks": "Utdrag ur belastningsregistret",
       "payments": "Betalningar",
       "news-source": "Nyhetskälla",
-      "payouts": "Utbetalningar"
+      "payouts": "Utbetalningar",
+      "booking-system": "Bokningssystem för lokaler"
     },
-    "secretFile": "eller välj en fil"
+    "secretFile": "eller välj en fil",
+    "connection": {
+      "title": "Anslutning",
+      "statuses": {
+        "off": "Inte ansluten",
+        "active": "Ansluten",
+        "paused": "Pausad",
+        "stopped": "Stoppad"
+      },
+      "reasons": {
+        "credentials": "Systemet godtar inte längre uppgifterna. Kontrollera dem ovanför, spara och anslut igen.",
+        "failures": "Systemet har inte svarat som det ska på länge. Anslut igen när det fungerar.",
+        "settings": "Uppgifterna har ändrats. Anslut igen för att använda dem.",
+        "plugin": "Tillägget stängdes av. Anslut igen för att använda det."
+      },
+      "stoppedHint": "Inget hämtas eller skickas under tiden.",
+      "lastSync": "Senast uppdaterad {when}",
+      "never": "Har inte uppdaterats än.",
+      "next": "Uppdateras igen {when}, eller tidigare om systemet säger till.",
+      "soon": "Uppdateras inom en minut.",
+      "nextOnly": "Uppdateras igen {when}.",
+      "failing": "Det har inte gått att uppdatera sedan {when}. {what} Ett nytt försök görs av sig självt.",
+      "errors": {
+        "credentials": "Systemet godtog inte uppgifterna.",
+        "rate_limited": "Systemet bad oss vänta.",
+        "unavailable": "Systemet svarade inte.",
+        "bad_answer": "Systemet svarade något som inte gick att förstå."
+      },
+      "before": "Det här skickas när ni är anslutna",
+      "beforeTimes": "Tiden och ytan som någon ber om eller avbokar",
+      "to": "Till: {hosts}. Inga medlemmars namn och inga meddelanden skickas.",
+      "fetched": "Vilka tider som är upptagna hämtas därifrån minst var {minutes}:e minut. Vem som har dem hämtas inte.",
+      "needsSaving": "Fyll i uppgifterna, sätt på tillägget och spara innan ni ansluter.",
+      "connect": "Anslut",
+      "reconnect": "Anslut igen",
+      "pause": "Pausa",
+      "resume": "Fortsätt",
+      "sync": "Uppdatera nu",
+      "disconnect": "Koppla från",
+      "disconnectConfirm": "De sparade uppgifterna tas bort härifrån, och platserna som systemet bestämmer över går inte att boka förrän någon slår på dem igen. Föreningens bokningar finns kvar, men systemet får inte veta om någon avbokas.",
+      "done": {
+        "connected": "Anslutet. Välj sedan vilka platser som systemet bestämmer över, i platsens inställningar för bokning.",
+        "paused": "Anslutningen är pausad.",
+        "resumed": "Anslutningen fortsätter.",
+        "synced": "Uppdateras inom en minut.",
+        "disconnected": "Frånkopplat. De sparade uppgifterna är borttagna."
+      },
+      "runs": "Senaste gångerna",
+      "runOk": "{when}: {received, plural, one {# ändring hämtad} other {# ändringar hämtade}}, {sent} skickade",
+      "runFailed": "{when}: {what}",
+      "toPlaces": "Till lokalerna"
+    }
   },
   "grants": {
     "title": "Bidrag",
@@ -11020,6 +11100,7 @@
     "bookAt": "Boka {space} klockan {time}",
     "nothingBooked": "Inget bokat.",
     "rented": "Uthyrt",
+    "external": "Upptaget",
     "blocked": "Spärrad tid",
     "waitingTitle": "Väntar på svar",
     "unbookedTitle": "Aktiviteter utan bokning",
@@ -11068,6 +11149,7 @@
     "answered": "Svaret är skickat.",
     "cancelledNotice": "Tiden är avbokad.",
     "decide": "Svara",
+    "decidedElsewhere": "Den som äger platsen svarar i sitt eget bokningssystem. Svaret visas här, och du får en notis.",
     "approve": "Godkänn",
     "approveAll": "Godkänn alla tider",
     "approveFree": "Godkänn de lediga ({count})",
@@ -11097,7 +11179,8 @@
       "declined": "Avslagen",
       "expired": "Inget svar i tid",
       "cancelled": "Avbokad",
-      "confirmed": "Bokad"
+      "confirmed": "Bokad",
+      "displaced": "Tillbakatagen av ägaren"
     },
     "setup": {
       "title": "Bokning av {place}",
@@ -11146,6 +11229,21 @@
       "effectActivities": "{count, plural, one {# kommande aktivitet är planerad} other {# kommande aktiviteter är planerade}} på platsen utan bokad tid. De bokas när du sparar. Krockar två av dem väntar den ena på svar under Förfrågningar.",
       "effectSpaces": "{count, plural, one {# yta} other {# ytor}} med {times, plural, one {# kommande tid} other {# kommande tider}} går inte längre att boka. Tiderna som redan är bokade gäller fortfarande."
     },
+    "source": {
+      "title": "Vem bestämmer över bokningarna?",
+      "intro": "Äger någon annan platsen kan deras bokningssystem bestämma. Då ber föreningens grupper om tider här, och svaret kommer från ägaren.",
+      "club": "Föreningen",
+      "stopped": "{name} (anslutningen är stoppad)",
+      "paused": "{name} (anslutningen är pausad)",
+      "which": "Vilken yta är vilken?",
+      "whichHint": "Välj vad varje yta heter i ägarens system. En yta som inte finns där går inte att be om.",
+      "notThere": "Finns inte där",
+      "unknown": "{count, plural, one {# kommande tid är bokad} other {# kommande tider är bokade}} här utan att ägarens system känner till det. Kom överens med ägaren om dem.",
+      "leave": "Byter ni till föreningen tas ägarens upptagna tider bort härifrån. Era egna bokningar finns kvar.",
+      "save": "Spara vem som bestämmer",
+      "saved": "Sparat. Ägarens tider visas inom några minuter.",
+      "savedClub": "Sparat. Föreningen bestämmer över platsen."
+    },
     "purposeLabel": "Ändamål",
     "message": "Meddelande"
   },
@@ -11158,6 +11256,7 @@
     "waiting": "Förfrågan om {space} väntar på svar.",
     "taken": "Något annat har tiden. Förfrågan om {space} väntar på svar.",
     "declined": "Förfrågan om {space} är avslagen. Välj en annan tid eller en annan del av platsen.",
+    "displaced": "Den som äger platsen har tagit tillbaka tiden för {space}. Välj en annan tid eller en annan plats.",
     "unbooked": "Ingen tid är bokad på platsen.",
     "kept": "{space} {when} är bokad tills den nya tiden är bekräftad.",
     "showRequest": "Visa förfrågan",

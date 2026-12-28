@@ -29,3 +29,5 @@ Används en plats inte längre väljer du ”Arkivera”. Gamla aktiviteter beh�
 ## Slå på ett tillägg {#add-ons}
 
 Under ”Tillägg” finns det som är särskilt för ert land, till exempel [bidragsrapporter](help:grant-reports). Öppna ”Uppgifter som tillägget får” innan du slår på det. Där står också om något skickas till någon annan.
+
+Ett tillägg som ansluter till ett annat system har en del som heter ”Anslutning”. Fyll i uppgifterna, sätt på tillägget och spara. Välj sedan ”Anslut”. Där ser du hur det går, och där kan du pausa eller koppla från.

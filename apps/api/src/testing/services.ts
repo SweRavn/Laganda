@@ -31,10 +31,12 @@ export function createCoreServices(
     invitationTokenKey?: string;
     storage?: ObjectStorage | null;
     obligations?: Parameters<typeof createServices>[1]["obligations"];
+    integrationSend?: Parameters<typeof createServices>[1]["integrationSend"];
   } = {},
 ): CoreServices {
   return createServices(db, {
     ...(options.obligations ? { obligations: options.obligations } : {}),
+    ...(options.integrationSend ? { integrationSend: options.integrationSend } : {}),
     ...(options.storage ? { storage: options.storage } : {}),
     encryption: options.encryption ?? testEncryption(),
     ...(options.defaultCountry ? { defaultCountry: options.defaultCountry } : {}),

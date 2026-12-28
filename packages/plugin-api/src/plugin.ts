@@ -3,8 +3,10 @@
 // takes and returns JSON and is asynchronous, so the same plugin can later
 // run out of process behind HTTP (ADR 0051 decision 2).
 
+import type { BookingSystem } from "./booking-systems.ts";
 import type { BackgroundChecks } from "./checks.ts";
 import type { GrantReporting } from "./grants.ts";
+import { integrationProblems } from "./integrations.ts";
 import { type Manifest, type ManifestInput, ManifestSchema } from "./manifest.ts";
 import { newsSourceProblems, type NewsSources } from "./news.ts";
 import type { Payments } from "./payments.ts";
@@ -19,6 +21,8 @@ export interface Plugin {
   newsSources?: NewsSources;
   /** 1.3.0 (P3.9): paying people from the club's account. */
   payouts?: Payouts;
+  /** 1.6.0 (P3.15): places in somebody else's booking system. */
+  bookingSystem?: BookingSystem;
 }
 
 /** Declares a plugin; the manifest is parsed here, so defaults are filled and mistakes found at start. */
@@ -29,6 +33,7 @@ export function definePlugin(plugin: {
   payments?: Payments;
   newsSources?: NewsSources;
   payouts?: Payouts;
+  bookingSystem?: BookingSystem;
 }): Plugin {
   return { ...plugin, manifest: ManifestSchema.parse(plugin.manifest) };
 }
@@ -58,5 +63,17 @@ export function capabilityProblems(plugin: Plugin): string[] {
   if (plugin.newsSources) {
     problems.push(...newsSourceProblems(plugin.newsSources.sources, plugin.manifest.network));
   }
+  if (declared.has("booking-system") !== Boolean(plugin.bookingSystem)) {
+    problems.push("booking-system is declared but not implemented, or the other way round");
+  }
+  const { integration } = plugin.manifest;
+  if (Boolean(integration) !== declared.has("booking-system")) {
+    problems.push("an integration needs the integration section, and nothing else has one");
+  }
+  const { subscribe, unsubscribe } = plugin.bookingSystem ?? {};
+  if ((integration?.webhooks ?? false) !== Boolean(subscribe && unsubscribe)) {
+    problems.push("webhooks need subscribe() and unsubscribe(), and these need webhooks");
+  }
+  problems.push(...integrationProblems(plugin.manifest));
   return problems;
 }

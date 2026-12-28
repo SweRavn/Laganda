@@ -1455,6 +1455,14 @@
     "booking_request_decided": "The request has already been answered. Reload the page.",
     "booking_ended": "There is nothing left to cancel.",
     "booking_space_in_use": "The space has coming times, so its parts cannot change. Add a new space instead.",
+    "booking_decided_elsewhere": "Whoever owns the place decides about it in their own booking system.",
+    "booking_space_unpaired": "The space is not in the owner’s booking system. Choose another space.",
+    "booking_source_invalid": "Choose among the spaces in the list, and each of them only once.",
+    "plugin_not_integration": "The add-on does not connect to another system.",
+    "integration_off": "The add-on is not connected.",
+    "integration_paused": "The connection is paused. Resume it first.",
+    "integration_credentials": "The system did not accept the details. Check the address and the key.",
+    "integration_unavailable": "The system did not answer as it should. Check the address and try again in a while.",
     "claim_date_invalid": "The purchase date cannot be in the future.",
     "claim_category_invalid": "Choose one of the club's categories.",
     "claim_receipt_invalid": "The receipt cannot be used. Upload it again.",
@@ -3116,6 +3124,10 @@
       "cancelled": {
         "title": "Cancelled: {place}",
         "body": "{when}{count, plural, one {} other {, # times in all}}. {club}"
+      },
+      "displaced": {
+        "title": "The time is no longer yours: {place}",
+        "body": "{when}{count, plural, one {} other {, # times in all}}. Whoever owns the place has taken the time back. {club}"
       }
     },
     "rental": {
@@ -3126,6 +3138,12 @@
       "cancelled": {
         "title": "Cancelled: {place}",
         "body": "{when}{count, plural, one {} other {, # times in all}}. {club}"
+      }
+    },
+    "integration": {
+      "stopped": {
+        "title": "The connection to another system has stopped",
+        "body": "Nothing is fetched or sent until somebody connects again. See Add-ons in {club}."
       }
     },
     "public_post": {
@@ -4236,6 +4254,7 @@
       "expenses": "expenses",
       "fees": "fees",
       "grants": "grants",
+      "integrations": "connections to other systems",
       "guardianships": "guardians",
       "invitations": "invitations",
       "joining": "membership applications",
@@ -4544,6 +4563,13 @@
       "booking_request_cancelled": "{actor} cancelled a booking of a place",
       "booking_cancelled": "{actor} cancelled a time at a place",
       "booking_cancelled_late": "{actor} cancelled a time at a place after free cancellation had ended",
+      "integration_connected": "{actor} connected the club to another system",
+      "integration_paused": "{actor} paused the connection to another system",
+      "integration_resumed": "{actor} resumed the connection to another system",
+      "integration_stopped": "The connection to another system was stopped",
+      "integration_disconnected": "{actor} disconnected another system",
+      "booking_place_source_changed": "{actor} changed who decides about the bookings of a place",
+      "booking_displaced": "Whoever owns a place took back a booked time",
       "expense_claim_paid": "{actor} paid a claim",
       "expense_payout_account_changed": "{actor} changed a payout account",
       "expense_payout_account_deleted": "{actor} deleted a payout account",
@@ -6968,16 +6994,70 @@
       "clubRoles": "Roles in the club",
       "groupRoles": "Functions in groups",
       "payerPhone": "The payer's mobile number (only when paying)",
-      "payeeIdentity": "The payee's mobile number and personal identity number (only for the payout)"
+      "payeeIdentity": "The payee's mobile number and personal identity number (only for the payout)",
+      "bookingParty": "The club’s name and organisation number and the group’s name (when a time is asked for)",
+      "bookingPurpose": "What a time is for, for example training"
     },
     "capabilities": {
       "grant-reporting": "Grant reporting",
       "background-checks": "Background checks",
       "payments": "Payments",
       "news-source": "News source",
-      "payouts": "Payouts"
+      "payouts": "Payouts",
+      "booking-system": "Booking system for facilities"
     },
-    "secretFile": "or choose a file"
+    "secretFile": "or choose a file",
+    "connection": {
+      "title": "Connection",
+      "statuses": {
+        "off": "Not connected",
+        "active": "Connected",
+        "paused": "Paused",
+        "stopped": "Stopped"
+      },
+      "reasons": {
+        "credentials": "The system no longer accepts the details. Check them above, save and connect again.",
+        "failures": "The system has not answered as it should for a long time. Connect again when it works.",
+        "settings": "The details have changed. Connect again to use them.",
+        "plugin": "The add-on was turned off. Connect again to use it."
+      },
+      "stoppedHint": "Nothing is fetched or sent meanwhile.",
+      "lastSync": "Last updated {when}",
+      "never": "Not updated yet.",
+      "next": "Updated again {when}, or sooner if the system says so.",
+      "soon": "Updated within a minute.",
+      "nextOnly": "Updated again {when}.",
+      "failing": "It has not been possible to update since {when}. {what} It is tried again by itself.",
+      "errors": {
+        "credentials": "The system did not accept the details.",
+        "rate_limited": "The system asked us to wait.",
+        "unavailable": "The system did not answer.",
+        "bad_answer": "The system answered something that could not be understood."
+      },
+      "before": "This is sent when you are connected",
+      "beforeTimes": "The time and the space that somebody asks for or cancels",
+      "to": "To: {hosts}. No members’ names and no messages are sent.",
+      "fetched": "Which times are taken is fetched from there at least every {minutes} minutes. Who has them is not fetched.",
+      "needsSaving": "Fill in the details, turn the add-on on and save before you connect.",
+      "connect": "Connect",
+      "reconnect": "Connect again",
+      "pause": "Pause",
+      "resume": "Resume",
+      "sync": "Update now",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "The saved details are removed from here, and the places that the system decides about cannot be booked until somebody turns them on again. The club’s bookings stay, but the system is not told if one is cancelled.",
+      "done": {
+        "connected": "Connected. Then choose which places the system decides about, in the place’s settings for booking.",
+        "paused": "The connection is paused.",
+        "resumed": "The connection goes on.",
+        "synced": "Updated within a minute.",
+        "disconnected": "Disconnected. The saved details are removed."
+      },
+      "runs": "The latest times",
+      "runOk": "{when}: {received, plural, one {# change fetched} other {# changes fetched}}, {sent} sent",
+      "runFailed": "{when}: {what}",
+      "toPlaces": "To the facilities"
+    }
   },
   "grants": {
     "title": "Grants",
@@ -11020,6 +11100,7 @@
     "bookAt": "Book {space} at {time}",
     "nothingBooked": "Nothing booked.",
     "rented": "Let",
+    "external": "Taken",
     "blocked": "Blocked time",
     "waitingTitle": "Waiting for an answer",
     "unbookedTitle": "Activities without a booking",
@@ -11068,6 +11149,7 @@
     "answered": "The answer is sent.",
     "cancelledNotice": "The time is cancelled.",
     "decide": "Answer",
+    "decidedElsewhere": "Whoever owns the place answers in their own booking system. The answer is shown here, and you get a notification.",
     "approve": "Approve",
     "approveAll": "Approve every time",
     "approveFree": "Approve the free ones ({count})",
@@ -11097,7 +11179,8 @@
       "declined": "Declined",
       "expired": "No answer in time",
       "cancelled": "Cancelled",
-      "confirmed": "Booked"
+      "confirmed": "Booked",
+      "displaced": "Taken back by the owner"
     },
     "setup": {
       "title": "Booking of {place}",
@@ -11146,6 +11229,21 @@
       "effectActivities": "{count, plural, one {# coming activity is planned} other {# coming activities are planned}} at the place without a booked time. They are booked when you save. If two of them collide, one waits for an answer under Requests.",
       "effectSpaces": "{count, plural, one {# space} other {# spaces}} with {times, plural, one {# coming time} other {# coming times}} can no longer be booked. The times already booked still apply."
     },
+    "source": {
+      "title": "Who decides about the bookings?",
+      "intro": "If somebody else owns the place, their booking system can decide. The club’s groups then ask for times here, and the owner answers.",
+      "club": "The club",
+      "stopped": "{name} (the connection has stopped)",
+      "paused": "{name} (the connection is paused)",
+      "which": "Which space is which?",
+      "whichHint": "Choose what each space is called in the owner’s system. A space that is not there cannot be asked for.",
+      "notThere": "Not there",
+      "unknown": "{count, plural, one {# coming time is booked} other {# coming times are booked}} here without the owner’s system knowing. Agree on them with the owner.",
+      "leave": "If you change to the club, the owner’s taken times are removed from here. Your own bookings stay.",
+      "save": "Save who decides",
+      "saved": "Saved. The owner’s times are shown within a few minutes.",
+      "savedClub": "Saved. The club decides about the place."
+    },
     "purposeLabel": "Purpose",
     "message": "Message"
   },
@@ -11158,6 +11256,7 @@
     "waiting": "The request for {space} is waiting for an answer.",
     "taken": "Something else has the time. The request for {space} is waiting for an answer.",
     "declined": "The request for {space} was declined. Choose another time or another part of the place.",
+    "displaced": "Whoever owns the place has taken back the time for {space}. Choose another time or another place.",
     "unbooked": "No time is booked at the place.",
     "kept": "{space} {when} stays booked until the new time is confirmed.",
     "showRequest": "Show the request",

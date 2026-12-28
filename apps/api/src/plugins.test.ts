@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { bundledPlugins } from "./plugins.ts";
+import { bundledPlugins, localSystems } from "./plugins.ts";
 
 describe("bundled plugins", () => {
   it.each(bundledPlugins(false).map((p) => [p.manifest.id, p] as const))(
@@ -16,4 +16,10 @@ describe("bundled plugins", () => {
       }
     },
   );
+
+  it("are only real ones in production, and nothing is played in the process", () => {
+    expect(bundledPlugins(true).filter((p) => /fake/.test(p.manifest.id))).toEqual([]);
+    expect(localSystems(true)).toEqual([]);
+    expect(bundledPlugins(false).filter((p) => /fake/.test(p.manifest.id))).toHaveLength(2);
+  });
 });

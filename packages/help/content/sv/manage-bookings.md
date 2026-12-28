@@ -5,7 +5,7 @@ summary: Gör en plats bokningsbar, svara på förfrågningar och spärra tider.
 guides: administrator 50
 permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
-keywords: hall, plan, vaktmästare, godkänna, avslå, spärra, öppettider, uthyrning
+keywords: hall, plan, vaktmästare, godkänna, avslå, spärra, öppettider, uthyrning, kommun, bokningssystem
 related: book-facility
 updated: 2026-12-28
 ---
@@ -50,6 +50,14 @@ Svara innan tiden börjar. Annars går förfrågan ut.
 ## Spärra en tid {#block}
 
 Ska det städas? Fyll i tiden under ”Boka en tid”, välj ”Ingen: spärra tiden” och sedan ”Spärra tiden”.
+
+## Någon annan äger platsen {#owner}
+
+Kommunen eller någon annan kan ha ett eget bokningssystem för platsen. Finns det ett tillägg för systemet ansluter ni det först under [”Tillägg”](help:club-settings#add-ons). Sedan väljer du systemet på platsens sida, under ”Vem bestämmer över bokningarna?”, och vad varje yta heter där.
+
+Kalendern visar när ägaren säger att platsen är upptagen, men inte vem som har den. Grupperna ber om tider som vanligt och ägaren svarar. Ni kan inte godkänna, spärra eller hyra ut tider där själva.
+
+Tar ägaren tillbaka en tid får den som bad om den en notis. Aktiviteten finns kvar utan plats.
 
 ## Aktiviteter utan bokad tid {#unbooked}
 

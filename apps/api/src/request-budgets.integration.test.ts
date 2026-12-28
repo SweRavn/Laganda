@@ -1918,6 +1918,26 @@ const CASES: Case[] = [
     pages: 40,
   },
   {
+    // Whose system decides about a place (part D), with its spaces paired.
+    route: "GET /api/v1/clubs/{clubId}/locations/{locationId}/booking-source",
+    persona: "goran",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/locations/${DEMO_ACTIVITY_IDS.norrbackaHall}/booking-source`,
+    statements: 6,
+    pages: 60,
+  },
+  {
+    // A connection to an outside system and its last runs.
+    route: "GET /api/v1/clubs/{clubId}/plugins/{pluginId}/connection",
+    persona: "goran",
+    method: "GET",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/plugins/dev.laganda.fake-booking/connection`,
+    statements: 6,
+    pages: 60,
+  },
+  {
     // A month of the hall.
     route: "GET /api/v1/clubs/{clubId}/booking-places/{placeId}/calendar",
     persona: "mats",

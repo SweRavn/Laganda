@@ -239,6 +239,14 @@ export const DOMAIN_EVENTS = {
     // A daily series over its horizon (part C).
     bookingIds: z.array(id).min(1).max(1000),
   }),
+  /** The owner of a place in another system took back confirmed times (P3.15 part D): the leader. */
+  "booking.displaced": z.object({
+    clubId: id,
+    requestId: id,
+    bookingIds: z.array(id).min(1).max(1000),
+  }),
+  /** A club's connection to a system outside has stopped (P3.15 part D): those who manage plugins, once. */
+  "integration.stopped": z.object({ clubId: id, connectionId: id }),
   /** Claims were paid (P3.9), by hand or in a batch: their claimants are told. */
   "expense_claim.paid": z.object({ clubId: id, claimIds: z.array(id).min(1).max(1000) }),
   /**
