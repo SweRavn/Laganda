@@ -34,6 +34,7 @@ import { ExpensesService, PayoutsService } from "./modules/expenses/index.ts";
 import { FEE_OBLIGATIONS, FeesService } from "./modules/fees/index.ts";
 import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
+import { IntegrationsService } from "./modules/integrations/index.ts";
 import {
   InvitationsService,
   JoinRequestsService,
@@ -51,7 +52,12 @@ import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
 import { PersonMergeService } from "./modules/person-merge/index.ts";
-import { PluginRegistry, PluginsService } from "./modules/plugins/index.ts";
+import {
+  integrationSend,
+  PluginRegistry,
+  PluginsService,
+  type Send,
+} from "./modules/plugins/index.ts";
 import {
   ClubPrivacyService,
   ConsentsService,
@@ -83,7 +89,7 @@ import {
   TrainingSharingService,
 } from "./modules/training-library/index.ts";
 import type { FieldEncryption } from "./platform/crypto/field-encryption.ts";
-import { BUNDLED_PLUGINS, bundledPlugins } from "./plugins.ts";
+import { BUNDLED_PLUGINS, bundledPlugins, localSystems } from "./plugins.ts";
 
 export interface CoreServices {
   encryption: FieldEncryption;
@@ -142,6 +148,8 @@ export interface CoreServices {
   carpools: CarpoolsService;
   expenses: ExpensesService;
   bookings: BookingsService;
+  integrations: IntegrationsService;
+  plugins: PluginsService;
   sponsors: SponsorsService;
   /** Payout accounts and paying claims (P3.9). */
   payouts: PayoutsService;
@@ -184,6 +192,8 @@ export function createCoreServices(
     obligations?: readonly OutstandingObligationsProvider[];
     /** Days before a scheduled erasure runs (ERASURE_GRACE_DAYS, P1.8b). */
     erasureGraceDays?: number;
+    /** What integrations' requests go through (P3.15 part D); default: the fakes, in this process. */
+    integrationSend?: Send;
   },
 ): CoreServices {
   const { encryption } = options;
@@ -284,7 +294,17 @@ export function createCoreServices(
   const accounting = new AccountingService(db);
   // Money (P3.6–P3.9): every bundled plugin, the fake payments too.
   const registry = new PluginRegistry(bundledPlugins(false));
-  const plugins = new PluginsService(db, { registry, clubs, encryption });
+  const plugins = new PluginsService(db, {
+    registry,
+    clubs,
+    encryption,
+    integrationSend: options.integrationSend ?? integrationSend({ local: localSystems(false) }),
+  });
+  const integrations = new IntegrationsService(db, {
+    plugins,
+    entitlements: { has: () => Promise.resolve(true) },
+    publicApiUrl: "https://api.laganda.localhost",
+  });
   const payments = new PaymentsService(db, {
     plugins,
     registry,
@@ -317,7 +337,10 @@ export function createCoreServices(
       clubs,
       people,
       entitlements: { has: () => Promise.resolve(true), known: () => true },
+      integrations,
     }),
+    integrations,
+    plugins,
     sponsors: new SponsorsService(db, {
       documents,
       entitlements: { has: () => Promise.resolve(true) },

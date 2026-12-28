@@ -219,6 +219,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // A place in another system (P3.15 part D): when it was busy, and the
+    // log of the runs that fetched it. No people, but nothing to keep.
+    key: "integration_data",
+    period: { value: 90, unit: "days" },
+    task: "bookings:retention",
+    status: "implemented",
+  },
+  {
     // Public club pages (P3.11 part B, ADR 0077): what visitors reported;
     // pictures that are held back and posts that never came out; names and
     // pictures of children in posts.

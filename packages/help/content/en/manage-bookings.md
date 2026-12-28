@@ -51,6 +51,14 @@ Answer before the time starts. Otherwise the request expires.
 
 Is it time for cleaning? Fill in the time under “Book a time”, choose “Nobody: block the time” and then “Block the time”.
 
+## Somebody else owns the place {#owner}
+
+The municipality or somebody else may have a booking system of their own for the place. If there is an add-on for the system, connect it first under [“Add-ons”](help:club-settings#add-ons). Then choose the system on the place's page, under “Who decides about the bookings?”, and what each space is called there.
+
+The calendar shows when the owner says that the place is taken, but not who has it. The groups ask for times as usual, and the owner answers. You cannot approve, block or rent out times there yourselves.
+
+If the owner takes back a time, whoever asked for it gets a notification. The activity stays without a place.
+
 ## Activities without a booked time {#unbooked}
 
 An activity books its place when it is saved. If the group gets a no, or someone cancels the time, the activity stays without a place. You then see it under “Activities without a booking”, below the calendar. Ask the group to choose another time or space.

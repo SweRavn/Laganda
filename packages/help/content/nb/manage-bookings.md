@@ -5,7 +5,7 @@ summary: Gjør et sted mulig å booke, svar på forespørsler og sperr tider.
 guides: administrator 50
 permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
-keywords: hall, bane, vaktmester, godkjenne, avslå, sperre, åpningstider, utleie
+keywords: hall, bane, vaktmester, godkjenne, avslå, sperre, åpningstider, utleie, kommune, bookingsystem
 related: book-facility
 updated: 2026-12-28
 ---
@@ -50,6 +50,14 @@ Svar før tiden begynner. Ellers går forespørselen ut.
 ## Sperr en tid {#block}
 
 Skal det vaskes? Fyll ut tiden under «Book en tid», velg «Ingen: sperr tiden» og deretter «Sperr tiden».
+
+## Noen andre eier stedet {#owner}
+
+Kommunen eller noen andre kan ha et eget bookingsystem for stedet. Finnes det et tillegg for systemet, kobler dere det til først under [«Tillegg»](help:club-settings#add-ons). Deretter velger du systemet på stedets side, under «Hvem bestemmer over bookingene?», og hva hver flate heter der.
+
+Kalenderen viser når eieren sier at stedet er opptatt, men ikke hvem som har det. Gruppene ber om tider som vanlig, og eieren svarer. Dere kan ikke godkjenne, sperre eller leie ut tider der selv.
+
+Tar eieren tilbake en tid, får den som ba om den, et varsel. Aktiviteten blir stående uten sted.
 
 ## Aktiviteter uten booket tid {#unbooked}
 

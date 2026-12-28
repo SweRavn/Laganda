@@ -937,6 +937,22 @@ export const DOMAIN_ERRORS = {
   booking_ended: "conflict",
   /** The units of a space with coming times cannot change: add a new space. */
   booking_space_in_use: "conflict",
+  // Integrations (P3.15 part D, ADR 0051)
+  /** Whoever owns the place decides, in their own system. */
+  booking_decided_elsewhere: "conflict",
+  /** The space is not paired with one in the owner's system. */
+  booking_space_unpaired: "conflict",
+  /** Not a connected booking system of the club's, or not one of its spaces. */
+  booking_source_invalid: "validation",
+  /** The plugin does not keep anything in step with a system outside. */
+  plugin_not_integration: "validation",
+  /** Connect it first. */
+  integration_off: "conflict",
+  integration_paused: "conflict",
+  /** The outside system refuses the credentials. */
+  integration_credentials: "conflict",
+  /** It does not answer, or not with something that can be used. */
+  integration_unavailable: "unavailable",
   /** With the sheet music the caller does not see there would be too much. */
   repertoire_documents_full: "conflict",
   // The training library (P3.13)

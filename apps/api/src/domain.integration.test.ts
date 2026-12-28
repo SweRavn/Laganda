@@ -335,6 +335,16 @@ describe("tenant isolation of club-owned tables", () => {
       await tx.execute(sql`
         INSERT INTO plugin_state (club_id, plugin_id, key, value)
         VALUES (${a.id}, 'se.test.fixture', 'k', '1'::jsonb)`);
+      // A connection to an outside system (P3.15 part D), a run of it and what it remembers.
+      await tx.execute(sql`
+        WITH i AS (INSERT INTO integration_connections (club_id, plugin_id, status)
+          VALUES (${a.id}, 'se.test.fixture', 'active') RETURNING id)
+        INSERT INTO integration_runs (club_id, connection_id, started_at, ended_at, outcome, complete,
+          received, sent)
+        SELECT ${a.id}, id, now(), now(), 'ok', true, 0, 0 FROM i`);
+      await tx.execute(sql`
+        INSERT INTO plugin_secret_state (club_id, plugin_id, key, value)
+        VALUES (${a.id}, 'se.test.fixture', 'token', 'ciphertext')`);
       await tx.execute(sql`
         INSERT INTO grant_reports (club_id, plugin_id, scheme_key, period_key, period_from, period_to)
         VALUES (${a.id}, 'se.test.fixture', 'lok', '2030-1', '2030-01-01', '2030-06-30')`);

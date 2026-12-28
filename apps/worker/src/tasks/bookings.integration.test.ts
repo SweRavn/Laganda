@@ -199,6 +199,60 @@ describe("notices", () => {
   });
 });
 
+describe("a place in another system (P3.15 part D)", () => {
+  const connection = uuidv7();
+  beforeAll(async () => {
+    await admin(
+      "INSERT INTO club_plugins (club_id, plugin_id, enabled) VALUES ($1, 'test.connection', true)",
+      [ids.club],
+    );
+    await admin(
+      `INSERT INTO integration_connections (id, club_id, plugin_id, status, stop_reason)
+       VALUES ($1, $2, 'test.connection', 'stopped', 'failures')`,
+      [connection, ids.club],
+    );
+  });
+
+  it("tells the leader of times taken back, and those who manage it of a stop, once", async () => {
+    const { id, booking } = await request({
+      renter: "group",
+      by: ids.leader,
+      status: "approved",
+      months: 1,
+    });
+    await tell("booking.displaced", { requestId: id, bookingIds: [booking] });
+    await tell("integration.stopped", { connectionId: connection });
+    const told = await notices();
+    expect(told.map((n) => [n.who, n.type, n.category])).toEqual([
+      [ids.leader, "booking.displaced", "leader"],
+      [ids.manager, "integration.stopped", "club_admin"],
+    ]);
+    expect(told[0]!.params).toMatchObject({ place: "Hallen · Plan A", count: 1 });
+  });
+
+  it("keeps when it was busy, and the log of the runs, for 90 days", async () => {
+    for (const days of [89, 91]) {
+      await admin(
+        `INSERT INTO bookings (club_id, place_id, space_id, starts_at, ends_at, status, external_ref)
+         SELECT $1, $2, $3, at, at + interval '1 hour', 'external', $4::int::text
+         FROM (SELECT now() - make_interval(days => $4) AS at) x`,
+        [ids.club, ids.place, ids.space, days],
+      );
+      await admin(
+        `INSERT INTO integration_runs (club_id, connection_id, started_at, ended_at, outcome,
+           complete, received, sent)
+         SELECT $1, $2, at, at, 'ok', true, 0, 0
+         FROM (SELECT now() - make_interval(days => $3) AS at) x`,
+        [ids.club, connection, days],
+      );
+    }
+    expect(await deleteOldBookings(t.db)).toMatchObject({ external: 1, runs: 1 });
+    expect(await admin("SELECT external_ref FROM bookings WHERE status = 'external'", [])).toEqual([
+      { external_ref: "89" },
+    ]);
+  });
+});
+
 describe("bookings:retention", () => {
   it("keeps groups' bookings, rentals for 24 months and what came to nothing for 12", async () => {
     const group = { renter: "group", by: ids.leader } as const;
@@ -217,7 +271,12 @@ describe("bookings:retention", () => {
       await request({ ...person, status: "declined", months: -13, decided: true }),
       await request({ ...person, status: "approved", months: -25 }),
     ];
-    expect(await deleteOldBookings(t.db)).toEqual({ requests: 4, rentals: 1 });
+    expect(await deleteOldBookings(t.db)).toEqual({
+      requests: 4,
+      rentals: 1,
+      external: 0,
+      runs: 0,
+    });
     const left = await admin<{ id: string }>("SELECT id FROM booking_requests", []);
     expect(left.map((r) => r.id).sort()).toEqual(kept.map((r) => r.id).sort());
     const times = await admin<{ id: string }>(

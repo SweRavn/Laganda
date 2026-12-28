@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The conformance suite every plugin runs (P2.7 tests, item 1; payments in
-// 1.1.0, P3.6; news sources in 1.2.0, P3.19): the manifest
+// 1.1.0, P3.6; news sources in 1.2.0, P3.19; booking systems in 1.6.0, P3.15): the manifest
 // is valid and its texts complete in sv, en and nb for every label and every
 // reason code the plugin returns; outputs are valid; the same input gives the
 // same output; the plugin reads only the data it declares and calls only the
@@ -9,6 +9,17 @@
 
 import { z } from "@laganda/shared";
 
+import {
+  BookingAnswerSchema,
+  BookingCancelSchema,
+  type BookingRequestInput,
+  type BookingSyncInput,
+  type BookingSyncPage,
+  BookingSyncPageSchema,
+  type BookingSystem,
+  DoneSchema,
+  RemoteSpacesSchema,
+} from "../booking-systems.ts";
 import {
   type CheckResult,
   CheckTypeSchema,
@@ -20,6 +31,7 @@ import {
   type StartRequestInput,
 } from "../checks.ts";
 import {
+  type LogValue,
   memoryState,
   type PluginClub,
   type PluginContext,
@@ -47,6 +59,12 @@ import {
   SnapshotSchema,
 } from "../grants.ts";
 import { callPlugin, pluginProblems } from "../host.ts";
+import {
+  integrationAnswer,
+  integrationAnswerSchema,
+  type IntegrationErrorCode,
+  integrationHosts,
+} from "../integrations.ts";
 import { NewsFetchOutputSchema, newsItemsProblems } from "../news.ts";
 import { PaymentStateSchema, RefundStateSchema, type StartPaymentInput } from "../payments.ts";
 import { PayoutStateSchema, type StartPayoutInput } from "../payouts.ts";
@@ -75,6 +93,11 @@ export interface ConformanceSamples {
    * `allowEmpty`; every item must pass the host's checks (`newsItemsProblems`).
    */
   news?: { sources?: string[]; allowEmpty?: boolean };
+  /**
+   * Times to ask a booking system for (1.6.0): each is asked for twice (it
+   * must be booked once) and then cancelled twice.
+   */
+  bookings?: { requests: BookingRequestInput[] };
   /** A call slower than this is a problem (default 2 s). */
   timeoutMs?: number;
 }
@@ -135,23 +158,27 @@ export async function checkConformance(
   const timeoutMs = samples.timeoutMs ?? 2_000;
   const refused = new Set<string>();
   const redacted = new Set<string>();
+  const logged: Record<string, LogValue>[] = [];
+  const state = memoryState();
+  const secretState = memoryState();
   const ctx: PluginContext = {
     club: samples.club ?? DEFAULT_CLUB,
     config: samples.config ?? {},
     secrets: samples.secrets ?? {},
     now: () => samples.now ?? new Date("2026-11-18T12:00:00Z"),
     log: safeLogger(
-      () => undefined,
+      (_level, _event, fields) => logged.push(fields),
       (_event, field) => redacted.add(field),
     ),
     http: restrictedHttp(
-      manifest.network,
+      integrationHosts(manifest, samples.config ?? {}),
       samples.http ??
         (() =>
           Promise.resolve({ status: 503, headers: {}, body: "" } satisfies PluginHttpResponse)),
       (host) => refused.add(host),
     ),
-    state: memoryState(),
+    state,
+    secretState,
   };
   const texts = new Set(Object.keys(manifest.texts.sv));
   const used = new Set<string>();
@@ -164,6 +191,8 @@ export async function checkConformance(
     run: () => Promise<unknown>,
     schema: z.ZodType<T>,
     deterministic = true,
+    /** Its names are the outside system's, not text keys. */
+    foreign = false,
   ) => {
     const first = await callPlugin(run, schema, timeoutMs);
     if (!first.ok) {
@@ -174,7 +203,7 @@ export async function checkConformance(
     if (second.ok && JSON.stringify(second.value) !== JSON.stringify(first.value)) {
       problems.push(`${label}: not deterministic`);
     }
-    textKeysIn(first.value, used);
+    if (!foreign) textKeysIn(first.value, used);
     return first.value;
   };
 
@@ -493,11 +522,186 @@ export async function checkConformance(
     }
   }
 
+  if (plugin.bookingSystem) {
+    const cursors = await checkBookingSystem(plugin.bookingSystem, ctx, samples, {
+      problems,
+      call,
+      timeoutMs,
+    });
+    // Tokens and secrets stay where they are encrypted.
+    const secretValues = [
+      ...Object.values(ctx.secrets),
+      ...stringsIn([...secretState.entries.values()]),
+    ].filter((v) => v.length >= 8);
+    const plain = JSON.stringify([[...state.entries], cursors, logged]);
+    if (secretValues.some((v) => plain.includes(JSON.stringify(v).slice(1, -1)))) {
+      problems.push("a secret or a token is in the state, a cursor or the log");
+    }
+  }
+
   for (const key of used) if (!texts.has(key)) problems.push(`text ${key} is missing`);
   for (const field of reads) problems.push(`reads undeclared data: ${field}`);
   for (const host of refused) problems.push(`calls an undeclared host: ${host}`);
   for (const field of redacted) problems.push(`logs personal data or free text in ${field}`);
   return problems;
+}
+
+/** Every text in a value. */
+function stringsIn(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (value === null || typeof value !== "object") return [];
+  return Object.values(value).flatMap(stringsIn);
+}
+
+/** The most pages one listing may take in the suite. */
+const PAGES = 50;
+
+/** A booking system (1.6.0): repeatable syncs, one booking per key, and honest failures. */
+async function checkBookingSystem(
+  system: BookingSystem,
+  ctx: PluginContext,
+  samples: ConformanceSamples,
+  suite: {
+    problems: string[];
+    call: <T>(
+      label: string,
+      run: () => Promise<unknown>,
+      schema: z.ZodType<T>,
+      deterministic?: boolean,
+      foreign?: boolean,
+    ) => Promise<T | null>;
+    timeoutMs: number;
+  },
+): Promise<string[]> {
+  const { problems, call } = suite;
+  const cursors: string[] = [];
+  await call("check", () => system.check(ctx), DoneSchema);
+  const spaces =
+    (await call("spaces", () => system.spaces(ctx), RemoteSpacesSchema, true, true)) ?? [];
+  if (new Set(spaces.map((s) => s.ref)).size !== spaces.length) {
+    problems.push("spaces: a space is listed twice");
+  }
+  const refs = new Set(spaces.map((s) => s.ref));
+  const now = ctx.now().getTime();
+  const input: Omit<BookingSyncInput, "cursor"> = {
+    spaces: [...refs],
+    from: new Date(now).toISOString(),
+    to: new Date(now + 90 * 86_400_000).toISOString(),
+  };
+  /** Pages from a cursor to the end; `settled`: nothing changes, so each page is read twice. */
+  const read = async (label: string, from: string | null, settled = false) => {
+    const changes: BookingSyncPage["changes"] = [];
+    let cursor = from;
+    for (let n = 0; n < PAGES; n += 1) {
+      const at = cursor;
+      const page = await call(
+        `${label}[${n}]`,
+        () => system.sync(ctx, { ...input, cursor: at }),
+        BookingSyncPageSchema,
+        settled,
+      );
+      if (!page) return null;
+      if (page.expired) problems.push(`${label}[${n}]: its own cursor has expired`);
+      cursors.push(page.cursor);
+      changes.push(...page.changes);
+      for (const c of page.changes) {
+        if (c.kind === "busy" && c.spaces.some((s) => !refs.has(s))) {
+          problems.push(`${label}[${n}]: busy in a space that was not asked for`);
+        }
+      }
+      if (!page.more) return { changes, cursor: page.cursor };
+      if (page.cursor === cursor) {
+        problems.push(`${label}[${n}]: the cursor does not move`);
+        return null;
+      }
+      cursor = page.cursor;
+    }
+    problems.push(`${label}: more than ${PAGES} pages`);
+    return null;
+  };
+  const all = await read("sync", null, true);
+  const again = await read("sync again", null);
+  const busy = (changes: BookingSyncPage["changes"]) =>
+    JSON.stringify(
+      changes.filter((c) => c.kind === "busy").sort((a, b) => (a.ref < b.ref ? -1 : 1)),
+    );
+  if (all && again && busy(all.changes) !== busy(again.changes)) {
+    problems.push("sync: listing everything twice gives different times");
+  }
+
+  const requests = samples.bookings?.requests ?? [];
+  if (!requests.length) problems.push("booking-system: no sample request given");
+  for (const [i, request] of requests.entries()) {
+    const ask = () =>
+      call(`request[${i}]`, () => system.request(ctx, request), BookingAnswerSchema, false);
+    const first = await ask();
+    const second = await ask();
+    if (!first || !second) continue;
+    if (first.ref !== second.ref) problems.push(`request[${i}]: the same key booked twice`);
+    const news = all ? await read(`sync after request[${i}]`, all.cursor) : null;
+    const booked = new Set(
+      (news?.changes ?? []).flatMap((c) =>
+        c.kind === "answer" && c.key === request.key ? [c.ref] : [],
+      ),
+    );
+    if (booked.size > 1) problems.push(`request[${i}]: one key has several bookings`);
+    const cancel = (ref: string | null) =>
+      call(
+        `cancel[${i}]`,
+        () => system.cancel(ctx, { key: request.key, ref }),
+        BookingCancelSchema,
+        false,
+      );
+    // Without the reference, as when the answer to the request was lost.
+    await cancel(null);
+    await cancel(first.ref);
+  }
+  const never = await call(
+    "cancel.never",
+    () => system.cancel(ctx, { key: "0199a000-0000-7000-8001-0000000000fe", ref: null }),
+    BookingCancelSchema,
+  );
+  if (never && never.status !== "unknown") {
+    problems.push("cancel: something never asked for is not unknown");
+  }
+
+  // A system that refuses, asks to wait, fails, or answers with something else.
+  const failures: [number, string, IntegrationErrorCode][] = [
+    [401, "{}", "credentials"],
+    [429, "{}", "rate_limited"],
+    [500, "", "unavailable"],
+    [200, "<html>", "bad_answer"],
+  ];
+  for (const [status, body, expected] of failures) {
+    const failing: PluginContext = {
+      ...ctx,
+      http: { request: () => Promise.resolve({ status, headers: {}, body }) },
+      state: memoryState(),
+      secretState: memoryState(),
+    };
+    const calls: [string, () => Promise<unknown>][] = [
+      ["check", () => system.check(failing)],
+      ["sync", () => system.sync(failing, { ...input, cursor: null })],
+      ...(requests[0]
+        ? [
+            ["request", () => system.request(failing, requests[0]!)] as [
+              string,
+              () => Promise<unknown>,
+            ],
+          ]
+        : []),
+    ];
+    for (const [label, run] of calls) {
+      const answer = await callPlugin(
+        () => integrationAnswer(run),
+        integrationAnswerSchema(z.unknown()),
+        suite.timeoutMs,
+      );
+      const got = !answer.ok ? answer.error : answer.value.ok ? "an answer" : answer.value.error;
+      if (got !== expected) problems.push(`${label}: ${status} gives ${got}, not ${expected}`);
+    }
+  }
+  return cursors;
 }
 
 export { DEFAULT_CLUB };
@@ -519,5 +723,6 @@ export function testContext(
       over.http ?? (() => Promise.resolve({ status: 503, headers: {}, body: "" })),
     ),
     state: memoryState(),
+    secretState: memoryState(),
   };
 }

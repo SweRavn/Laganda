@@ -2035,9 +2035,9 @@ and duties (`background_check_required`); duty shifts carry
 (60 and 14 days) and `background_check.follow_up` (weekly, counts only)
 from the API's daily job `background_checks:reminders`.
 
-### Facility booking (P3.15 parts A and C, ADR 0079)
+### Facility booking (P3.15 parts A, C and D, ADR 0079)
 
-Migrations 0109, 0110 and 0179, module `bookings`. `locations` stays the register
+Migrations 0109, 0110, 0179 and 0189, module `bookings`. `locations` stays the register
 of places; one becomes bookable when it gets a `booking_places` row.
 
 - `booking_places`: a location's units (1–24), slots of 15 or 30 minutes, how
@@ -2063,6 +2063,32 @@ space is free; otherwise it waits, also when it collides. Whoever decides
 approves all, approves the free times, or declines with a reason. The API
 job `bookings:due` expires requests whose first time has come, and reminds
 those who decide after three days and the day before.
+
+**A place in somebody else's system** (part D). `booking_places.connection_id`
+is the connection whose system decides, `booking_spaces.external_ref` which of
+its spaces is meant. Its busy times are `bookings` with the status `external`:
+no request, no person, no text. The club's own have `external_ref` and
+`external_state` (`asked`, `held`, `ended`: what that system knows of them),
+and become `displaced` when the owner takes the time back.
+
+- `integration_connections`: one per club and plugin. `active`, `paused` (by a
+  person) or `stopped` (by the host: `credentials`, `failures`, `settings`,
+  `plugin`), the outside system's spaces, a hash of the webhook's token, and
+  how far the job has come (cursor, next run, failures; without history).
+- `integration_runs`: the runs that did something or failed: codes and
+  counts, for 90 days.
+- `plugin_secret_state`: what a plugin remembers and nobody reads, and the
+  webhook's secret; encrypted, without history.
+
+Module `integrations` keeps the connections and their runs, and knows nothing
+of bookings: `BookingSources` registers itself for the capability
+`booking-system`. The API job `integrations:sync` runs what is due. Events:
+`booking.displaced` (to whoever asked) and `integration.stopped` (to those who
+manage add-ons, once). Endpoints: `GET`, `POST`, `DELETE
+/clubs/:clubId/plugins/:pluginId/connection` with `/pause`, `/resume` and
+`/sync` (`club.plugins.manage`, MFA), `GET`, `PUT
+/clubs/:clubId/locations/:locationId/booking-source`
+(`club.facilities.manage`) and the public `POST /integrations/hooks/:token`.
 
 **An activity books its place.** `activities`, `activity_series` (and each of
 its weekly slots) and `programme_template_items` have `space_id` beside

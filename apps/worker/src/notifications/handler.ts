@@ -257,6 +257,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking_request.waiting",
       "booking_request.answered",
       "booking.cancelled",
+      // A place in another system (P3.15 part D): taken back, and a stop.
+      "booking.displaced",
+      "integration.stopped",
       // Sponsors (P3.12): an agreement ends soon.
       "sponsor_agreement.ending",
       // Where the money goes (D.2): the members see it in 30 days.
@@ -1685,6 +1688,56 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 params: { ...request.params, ...(reminder ? { kind: reminder } : {}) },
                 dedupeKey: `booking:${requestId}:${reminder ?? "requested"}:${r.person_id}`,
               })),
+          );
+          return;
+        }
+        // The owner of the place took back booked times in their own system
+        // (P3.15 part D): whoever asked for them. A request for the whole
+        // hall may have lost one time of ten, so the count is of the lost.
+        case "booking.displaced": {
+          const { clubId, requestId, bookingIds } = DOMAIN_EVENTS["booking.displaced"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const request = await bookingRequestFacts(tx, requestId, bookingIds);
+          const recipient = request?.renter ?? request?.requestedBy;
+          if (!request || !recipient) return;
+          await notify(tx, [
+            {
+              recipientPersonId: recipient,
+              clubId,
+              type: "booking.displaced",
+              subjectType: "booking_request",
+              subjectId: requestId,
+              about: [],
+              params: { ...request.params, count: bookingIds.length },
+              dedupeKey: `booking:${requestId}:displaced:${event.idempotencyKey}`,
+            },
+          ]);
+          return;
+        }
+        // A connection has stopped: those who can connect it again, once for
+        // each stop. Why is on the page it leads to.
+        case "integration.stopped": {
+          const { clubId, connectionId } = DOMAIN_EVENTS["integration.stopped"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.plugins.manage"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "integration.stopped" as const,
+              subjectType: "integration_connection",
+              subjectId: connectionId,
+              about: [],
+              params: {},
+              dedupeKey: `${event.idempotencyKey}:${r.person_id}`,
+            })),
           );
           return;
         }

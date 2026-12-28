@@ -14,6 +14,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { connects, PluginConnection } from "../../../../../components/plugin-connection.tsx";
 import { optionName, pluginName, settingName } from "../../../../../components/plugins.ts";
 import { getClub, getClubPlugins, getMyClubs } from "../../../../../server/data.ts";
 import { FILE_AS_TEXT } from "../../../../../server/file-fields.ts";
@@ -41,6 +42,7 @@ export default async function PluginsPage({ params, searchParams }: Props) {
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   if (!permissions.includes("club.plugins.manage")) forbidden();
+  const done = typeof query.connection === "string" ? CONNECTION_DONE[query.connection] : undefined;
   return (
     <div className="space-y-6" data-testid="plugins-page">
       <div className="space-y-1">
@@ -49,10 +51,11 @@ export default async function PluginsPage({ params, searchParams }: Props) {
       </div>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("plugins.saved")}</Notice> : null}
+      {done ? <Notice>{t(`plugins.connection.done.${done}`)}</Notice> : null}
       {plugins.error ? <FormError code={plugins.error} /> : null}
       {plugins.page && plugins.page.items.length === 0 ? <p>{t("plugins.none")}</p> : null}
       {plugins.page?.items.map((p) => (
-        <PluginCard key={p.id} plugin={p} clubId={club.id} />
+        <PluginCard key={p.id} plugin={p} clubId={club.id} timeZone={club.timeZone} />
       ))}
       {permissions.includes("club.grants.read") ? (
         <LinkButton href={`/clubs/${club.id}/grants`}>{t("grants.title")}</LinkButton>
@@ -61,7 +64,27 @@ export default async function PluginsPage({ params, searchParams }: Props) {
   );
 }
 
-async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: string }) {
+/** What was done with a connection (`do` of the form), for its notice. */
+const CONNECTION_DONE: Record<
+  string,
+  "connected" | "paused" | "resumed" | "synced" | "disconnected"
+> = {
+  connect: "connected",
+  pause: "paused",
+  resume: "resumed",
+  sync: "synced",
+  disconnect: "disconnected",
+};
+
+async function PluginCard({
+  plugin,
+  clubId,
+  timeZone,
+}: {
+  plugin: ClubPlugin;
+  clubId: string;
+  timeZone: string;
+}) {
   const t = await getTranslations();
   const label = (key: string) => settingName(plugin.texts, key, t);
   return (
@@ -202,6 +225,9 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
           {t("plugins.save")}
         </button>
       </ActionForm>
+      {connects(plugin) ? (
+        <PluginConnection plugin={plugin} clubId={clubId} timeZone={timeZone} />
+      ) : null}
     </section>
   );
 }

@@ -6,6 +6,7 @@
 // only to those who may see it (ADR 0079 decision 11); the calendar never
 // names a person.
 
+import { negotiateLocale } from "@laganda/i18n";
 import {
   type BookingCalendar,
   type BookingCalendarQuery,
@@ -32,6 +33,8 @@ import {
   type BookingSetupResult,
   BookingSetupResultSchema,
   BookingSetupSchema,
+  type BookingSource,
+  BookingSourceSchema,
   CancelBookingSchema,
   ClubParamsSchema,
   type CreateBookingRequestInput,
@@ -46,9 +49,12 @@ import {
   type PersonSummary,
   type UpdateBookingSetupInput,
   UpdateBookingSetupSchema,
+  type UpdateBookingSourceInput,
+  UpdateBookingSourceSchema,
   z,
 } from "@laganda/shared";
-import { Body, Controller, Param, Query } from "@nestjs/common";
+import { Body, Controller, Param, Query, Req } from "@nestjs/common";
+import type { FastifyRequest } from "fastify";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
@@ -87,9 +93,10 @@ const toPlace = (p: PlaceRow): BookingPlace => ({
   name: p.name,
   unitCount: p.unitCount,
   slotMinutes: p.slotMinutes,
-  membersMayRent: p.membersMayRent,
+  // Nobody rents a place that somebody else decides about (part D).
+  membersMayRent: p.membersMayRent && p.connectionId === null,
   freeCancelDays: p.freeCancelDays,
-  spaces: p.spaces,
+  spaces: p.spaces.map(({ id, name, units }) => ({ id, name, units })),
 });
 
 @Controller()
@@ -188,7 +195,7 @@ export class BookingsController {
 
   private async toRequest(
     authz: RequestAuthorization,
-    { request, bookings }: RequestDetail,
+    { place, request, bookings }: RequestDetail,
     renterSide: boolean,
   ): Promise<BookingRequest> {
     const { decide } = this.access(authz, request.clubId);
@@ -210,7 +217,12 @@ export class BookingsController {
       note: mayCancel ? request.note : null,
       reason: mayCancel ? request.reason : null,
       bookings: rows,
-      canDecide: decide && request.status === "requested" && request.firstStartsAt > now,
+      canDecide:
+        decide &&
+        place.connectionId === null &&
+        request.status === "requested" &&
+        request.firstStartsAt > now,
+      ...(place.connectionId === null ? {} : { decidedElsewhere: true }),
       canCancel: rows.some((b) => b.canCancel),
     };
   }
@@ -250,6 +262,52 @@ export class BookingsController {
     @Body() body: UpdateBookingSetupInput,
   ): Promise<BookingSetupResult> {
     return this.bookings.updateSetup(tenantContext(authz, params.clubId), params.locationId, body);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/locations/:locationId/booking-source",
+    summary: "Whether a place is in a connected booking system, and which of its spaces is which",
+    tags: TAGS,
+    access: { permission: "club.facilities.manage", resource: "club" },
+    request: { params: LocationParamsSchema },
+    response: BookingSourceSchema,
+  })
+  @RequiresEntitlement("facility_booking")
+  source(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; locationId: string },
+    @Req() request: FastifyRequest,
+  ): Promise<BookingSource> {
+    return this.bookings.source(
+      tenantContext(authz, params.clubId),
+      params.locationId,
+      negotiateLocale(request.headers["accept-language"]),
+    );
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "clubs/:clubId/locations/:locationId/booking-source",
+    summary: "Let a connected booking system decide about a place, or the club again",
+    tags: TAGS,
+    access: { permission: "club.facilities.manage", resource: "club" },
+    request: { params: LocationParamsSchema, body: UpdateBookingSourceSchema },
+    response: BookingSourceSchema,
+  })
+  @RequiresEntitlement("facility_booking")
+  setSource(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; locationId: string },
+    @Body() body: UpdateBookingSourceInput,
+    @Req() request: FastifyRequest,
+  ): Promise<BookingSource> {
+    return this.bookings.setSource(
+      tenantContext(authz, params.clubId),
+      params.locationId,
+      body,
+      negotiateLocale(request.headers["accept-language"]),
+    );
   }
 
   // --- Places and the calendar --------------------------------------------------------

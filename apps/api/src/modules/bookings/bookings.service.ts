@@ -14,8 +14,10 @@
 //   the caller may see and whether they decide.
 //
 // Activities book their place in activity-places.ts (part C), in the same
-// tables and with the same locks. Parts B, D, E and F attach here: customers are a renter kind and prices a step of `createInTx`
-// and `decide` (B, E); a place owned by another system decides elsewhere (D).
+// tables and with the same locks. A place in somebody else's booking system
+// (part D, booking-sources.ts) decides there: here one only asks. Parts B, E
+// and F attach here: customers are a renter kind and prices a step of
+// `createInTx` and `decide`.
 
 import { ageOn, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
@@ -42,6 +44,7 @@ import {
   bookingRuleProblem,
   type BookingSetup,
   type BookingSetupResult,
+  type BookingSource,
   type BookingSuggestion,
   type BookingTime,
   bookingTimes,
@@ -59,6 +62,7 @@ import {
   suggestBookingTimes,
   type UpdateBookingSetupInput,
   UpdateBookingSetupSchema,
+  type UpdateBookingSourceInput,
   uuidv7,
   zonedTime,
 } from "@laganda/shared";
@@ -67,6 +71,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ActivitiesService } from "../activities/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
+import type { IntegrationsService } from "../integrations/index.ts";
 import type { PeopleService } from "../people/index.ts";
 import {
   ActivityPlaces,
@@ -74,6 +79,7 @@ import {
   type BookingEntitlements,
   type Candidate,
 } from "./activity-places.ts";
+import { BookingSources } from "./booking-sources.ts";
 import * as repo from "./bookings.repository.ts";
 
 export type {
@@ -146,15 +152,20 @@ export class BookingsService {
     entitlements: BookingEntitlements;
     clubs: Pick<ClubsService, "getClubInTx">;
     people: Pick<PeopleService, "birthDatesInTx">;
+    integrations: IntegrationsService;
   };
   private readonly now: () => Date;
   private readonly activityPlaces: ActivityPlaces;
+  private readonly sources: BookingSources;
 
   constructor(db: Database, deps: BookingsService["deps"], options: { now?: () => Date } = {}) {
     this.db = db;
     this.deps = deps;
     this.now = options.now ?? (() => new Date());
-    this.activityPlaces = new ActivityPlaces(deps.entitlements, this.now);
+    this.activityPlaces = new ActivityPlaces(deps.entitlements, this.now, (tx, ids) =>
+      deps.integrations.wakeInTx(tx, ids),
+    );
+    this.sources = new BookingSources(deps.integrations, this.activityPlaces, this.now);
     deps.activities.hooks.register(this.activityPlaces);
   }
 
@@ -185,9 +196,11 @@ export class BookingsService {
       directFor: s.directFor,
       directWeekdays: s.directWeekdays,
       membersMayRent: s.membersMayRent,
-      spaces: (place?.spaces ?? []).map((space) => ({
-        ...space,
-        upcoming: upcoming?.get(space.id) ?? 0,
+      spaces: (place?.spaces ?? []).map(({ id, name, units }) => ({
+        id,
+        name,
+        units,
+        upcoming: upcoming?.get(id) ?? 0,
       })),
       hours: place?.hours ?? NO_HOURS,
     };
@@ -288,6 +301,12 @@ export class BookingsService {
             : [],
         ),
       );
+      if (
+        current?.connectionId &&
+        kept.some((s) => unitsOf(known.get(s.id)!.units).join() !== s.units.join())
+      ) {
+        await this.sources.spacesChangedInTx(tx, clubId, placeId);
+      }
       await repo.replaceHours(tx, clubId, placeId, hours);
       await audit.record(tx, {
         action: current ? "booking_place.changed" : "booking_place.enabled",
@@ -304,6 +323,26 @@ export class BookingsService {
         });
       }
       return { saved: true, effects, setup: await this.setupInTx(tx, clubId, locationId) };
+    });
+  }
+
+  // --- A place in somebody else's system (part D) ---------------------------------------
+
+  source(context: TenantContext, locationId: string, locale: string): Promise<BookingSource> {
+    return this.db.withTenant(context, (tx) =>
+      this.sources.sourceInTx(tx, context.clubId, locationId, locale),
+    );
+  }
+
+  setSource(
+    context: TenantContext,
+    locationId: string,
+    input: UpdateBookingSourceInput,
+    locale: string,
+  ): Promise<BookingSource> {
+    return this.write(context, async (tx) => {
+      await this.sources.setSourceInTx(tx, context, locationId, input);
+      return this.sources.sourceInTx(tx, context.clubId, locationId, locale);
     });
   }
 
@@ -395,6 +434,7 @@ export class BookingsService {
       ]);
       const taken = await this.collide(tx, place.id, space.units, times, buffer, own);
       const problem =
+        this.elsewhereProblem(place, data.renter, data.spaceId) ??
         this.ruleProblem(place, times, access) ??
         (data.renter === "person" && !place.membersMayRent && !access.decide
           ? "booking_rent_off"
@@ -421,6 +461,7 @@ export class BookingsService {
         problem,
         direct:
           problem === null &&
+          place.connectionId === null &&
           data.renter !== "person" &&
           (access.decide || (data.renter === "group" && this.isDirect(place, times))),
         times: times.map((t, i) => ({ ...t, collisions: taken.get(i) ?? [] })),
@@ -506,7 +547,10 @@ export class BookingsService {
   ): Promise<{ id: string; status: BookingRequestStatus }> {
     const { renter, times } = input;
     const { clubId } = context;
-    const problem = this.ruleProblem(place, times, access);
+    const elsewhere = place.connectionId !== null;
+    const problem =
+      this.elsewhereProblem(place, renter.kind, input.spaceId) ??
+      this.ruleProblem(place, times, access);
     if (problem) throw new DomainError(problem);
     if (renter.kind === "none" && !access.decide) throw new DomainError("booking_not_allowed");
     if (renter.kind === "group" && !(await repo.groupInUse(tx, clubId, renter.groupId))) {
@@ -536,6 +580,7 @@ export class BookingsService {
       purpose: input.purpose,
       note: input.note,
       requestedByPersonId: context.personId ?? null,
+      elsewhere,
       bookings,
     });
     await audit.record(tx, {
@@ -543,6 +588,11 @@ export class BookingsService {
       resourceType: "booking_request",
       resourceId: id,
     });
+    if (place.connectionId !== null) {
+      // Whoever owns the place decides: it is sent there after this.
+      await this.deps.integrations.wakeInTx(tx, [place.connectionId]);
+      return { id, status: "requested" };
+    }
     // Someone who decides does not answer their own rental in passing.
     const direct =
       renter.kind !== "person" &&
@@ -655,6 +705,9 @@ export class BookingsService {
       const request = await repo.lockRequest(tx, clubId, id, { withKept: true });
       if (!request) throw new DomainError("not_found");
       if (request.status !== "requested") throw new DomainError("booking_request_decided");
+      if (request.connectionId !== null) {
+        throw new DomainError("booking_decided_elsewhere");
+      }
       let status: BookingRequestStatus = "declined";
       if (decision !== "decline") {
         // The first time has passed: the job expires the request.
@@ -716,7 +769,7 @@ export class BookingsService {
       const request = await repo.lockRequest(tx, clubId, id);
       if (!request) throw new DomainError("not_found");
       const now = this.now();
-      const { bookings } = await this.detailInTx(tx, clubId, id);
+      const { bookings, place } = await this.detailInTx(tx, clubId, id);
       const live = bookings.filter(
         (b) =>
           (b.status === "requested" || b.status === "confirmed") &&
@@ -729,6 +782,7 @@ export class BookingsService {
         late: b.status === "confirmed" && !options.decide && now > b.freeUntil,
       }));
       await repo.cancelBookings(tx, cancelled, by);
+      if (place.connectionId) await this.deps.integrations.wakeInTx(tx, [place.connectionId]);
       const status = await repo.settle(tx, id);
       if (status === "cancelled") {
         await audit.record(tx, {
@@ -787,9 +841,11 @@ export class BookingsService {
         return;
       }
       await repo.declineRest(tx, id);
-      await repo.setStatus(tx, id, "expired");
+      // An outside system answers time by time (part D): some may be booked.
+      const status = (await repo.confirmedTimes(tx, id)) > 0 ? "partly_approved" : "expired";
+      await repo.setStatus(tx, id, status);
       await audit.record(tx, {
-        action: "booking_request.expired",
+        action: `booking_request.${status}`,
         resourceType: "booking_request",
         resourceId: id,
       });
@@ -828,6 +884,20 @@ export class BookingsService {
       if (error instanceof BookingWhenError) throw new DomainError(error.code);
       throw error;
     }
+  }
+
+  /** At a place in somebody else's system the club's groups ask, and nobody else. */
+  private elsewhereProblem(
+    place: repo.PlaceRow,
+    renter: BookingRenterKind,
+    spaceId: string,
+  ): "booking_rent_off" | "booking_decided_elsewhere" | "booking_space_unpaired" | null {
+    if (place.connectionId === null) return null;
+    if (renter === "person") return "booking_rent_off";
+    if (renter === "none") return "booking_decided_elsewhere";
+    return place.spaces.find((s) => s.id === spaceId)?.externalRef
+      ? null
+      : "booking_space_unpaired";
   }
 
   /** The place's rules; whoever decides is only kept from the past. */

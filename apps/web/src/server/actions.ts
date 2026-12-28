@@ -4036,6 +4036,30 @@ const GRANT_ACTIONS: Record<string, FormAction> = {
     },
     done: saved,
   },
+  // An add-on's connection to a system outside (P3.15 part D): `do` says what.
+  "club-plugin-connection": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const pluginId = text(form, "pluginId");
+      if (!clubId || !/^[a-z]{2,}(\.[a-z0-9-]+)+$/.test(pluginId)) return null;
+      const connection = `/api/v1/clubs/${clubId}/plugins/${pluginId}/connection`;
+      switch (text(form, "do")) {
+        case "connect":
+          return { path: connection, method: "POST", body: {} };
+        case "pause":
+          return { path: `${connection}/pause`, method: "POST", body: {} };
+        case "resume":
+          return { path: `${connection}/resume`, method: "POST", body: {} };
+        case "sync":
+          return { path: `${connection}/sync`, method: "POST", body: {} };
+        case "disconnect":
+          return { path: connection, method: "DELETE" };
+        default:
+          return null;
+      }
+    },
+    done: (form) => withParam(back(form), "connection", text(form, "do")),
+  },
   "grant-report-lock": {
     call: (form) => {
       const clubId = id(form, "clubId");

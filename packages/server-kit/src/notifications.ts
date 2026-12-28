@@ -319,6 +319,9 @@ export function noticeLink(input: NoticeInput): string {
     // Facility booking (P3.15): the request's page, for both sides.
     case "booking_request":
       return id ? `/booking-requests/${id}` : "/";
+    // A connection that has stopped (P3.15 part D): where it is connected again.
+    case "integration_connection":
+      return input.clubId ? `/clubs/${input.clubId}/plugins` : "/";
     // Public club pages (P3.11): the post, for its writer and those who
     // publish; "Här syns du".
     case "public_post":

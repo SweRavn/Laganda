@@ -125,6 +125,54 @@ export async function stateDelete(tx: Tx, pluginId: string, key: string): Promis
     WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId} AND key = ${key}`);
 }
 
+// --- Secret state (plugin API 1.6.0): ciphertexts only ---------------------------
+
+export async function secretStateGet(
+  tx: Tx,
+  pluginId: string,
+  key: string,
+): Promise<string | null> {
+  const { rows } = await tx.execute<{ value: string }>(sql`
+    SELECT value FROM public.plugin_secret_state
+    WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId} AND key = ${key}`);
+  return rows[0]?.value ?? null;
+}
+
+export async function secretStateSet(
+  tx: Tx,
+  pluginId: string,
+  key: string,
+  ciphertext: string,
+): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.plugin_secret_state (club_id, plugin_id, key, value)
+    VALUES (app.current_club_id(), ${pluginId}, ${key}, ${ciphertext})
+    ON CONFLICT (club_id, plugin_id, key) DO UPDATE SET value = excluded.value`);
+}
+
+/** One key, or all there is. */
+export async function secretStateDelete(tx: Tx, pluginId: string, key?: string): Promise<void> {
+  await tx.execute(sql`
+    DELETE FROM public.plugin_secret_state
+    WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId}
+      AND ${key === undefined ? sql`true` : sql`key = ${key}`}`);
+}
+
+/** What the plugin has stored and the club has written, when it is disconnected. */
+export async function forget(tx: Tx, pluginId: string): Promise<string[]> {
+  await secretStateDelete(tx, pluginId);
+  await tx.execute(sql`
+    DELETE FROM public.plugin_state
+    WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId}`);
+  const { rows } = await tx.execute<{ name: string }>(sql`
+    DELETE FROM public.club_plugin_secrets
+    WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId} RETURNING name`);
+  await tx.execute(sql`
+    UPDATE public.club_plugins SET enabled = false
+    WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId} AND enabled`);
+  return rows.map((r) => r.name).sort();
+}
+
 /** Every club that is not archived (a background job, no club context). */
 export async function activeClubIds(tx: Tx): Promise<string[]> {
   const { rows } = await tx.execute<{ id: string }>(sql`

@@ -48,6 +48,11 @@ export default async function BookingRequestPage({ params, searchParams }: Props
   const who = takenByKey(request.takenBy);
   const notice = Object.entries(NOTICES).find(([k]) => k === query.saved)?.[1];
   const waiting = request.bookings.filter((b) => b.status === "requested");
+  // The owner of the place has taken back every time that was booked (part D).
+  const takenBack =
+    request.status !== "requested" &&
+    request.confirmed === 0 &&
+    request.bookings.some((b) => b.status === "displaced");
   const free = waiting.filter((b) => b.collisions.length === 0);
   const live = request.bookings.filter((b) => b.canCancel);
   const now = Date.now();
@@ -94,7 +99,7 @@ export default async function BookingRequestPage({ params, searchParams }: Props
         </PageHeading>
         <p className="flex flex-wrap items-center gap-3 text-sm">
           <strong data-testid="booking-status">
-            {t(enumKey("facilities.statuses", request.status))}
+            {t(enumKey("facilities.statuses", takenBack ? "displaced" : request.status))}
           </strong>
           {request.times > 1 && request.status !== "requested" ? (
             <span>
@@ -182,6 +187,12 @@ export default async function BookingRequestPage({ params, searchParams }: Props
           );
         })}
       </ul>
+
+      {request.decidedElsewhere && request.status === "requested" ? (
+        <p className="text-sm" data-testid="booking-decided-elsewhere">
+          {t("facilities.decidedElsewhere")}
+        </p>
+      ) : null}
 
       {request.canDecide && request.status === "requested" ? (
         <section aria-labelledby="decide-title" className="space-y-3">

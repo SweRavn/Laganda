@@ -1022,6 +1022,9 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.booking_requests":
     "who asked for a space and the answer, with a note only the two sides read: on the request's page (booking_request.*)",
   "public.bookings": "the times of a request: on the request's page (booking.*, booking_request.*)",
+  // Integrations (P3.15 part D): the state on the plugins page.
+  "public.integration_connections":
+    "a club's connection to a system outside, the webhook's token redacted: on the plugins page (integration.*)",
   // Paying claims (P3.9): the account is the person's own, and nobody else
   // sees its history; batches are shown on their page, every change in the
   // audit log (expense.payout_*).

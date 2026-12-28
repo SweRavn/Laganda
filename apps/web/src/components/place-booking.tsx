@@ -16,7 +16,7 @@ export async function ActivityPlaceStatus({ activity }: { activity: Activity }) 
   const { timeZone, canManage } = activity;
   const space = place.spaceName ?? activity.location?.name ?? "";
   const confirmed = place.status === "confirmed";
-  const detail = (["waiting", "taken", "declined", "unbooked"] as const).find(
+  const detail = (["waiting", "taken", "declined", "displaced", "unbooked"] as const).find(
     (s) => s === place.status,
   );
   return (

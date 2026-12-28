@@ -564,6 +564,29 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   club, under the same row-level security.
 - Only adults rent, for themselves.
 
+### Integrations (P3.15 part D, ADR 0051)
+- **A club administrator writes a host name, so the server could be sent
+  somewhere.** The name must end with a suffix the plugin declares (never a
+  public one), is only a name (no port, path or address), and every request
+  goes through the hardened fetcher above, with no redirects at all. Tests
+  cover names that lead to loopback, private, link-local and CGNAT
+  addresses, mixed answers and a name that moves inside between two runs. The
+  administrator learns only that the system did not answer.
+- **Credentials** are encrypted with the club's key, as are the tokens a
+  plugin gets for them. No endpoint returns them, and history, the audit log,
+  events, errors and logs do not have them (tests search all of these). They are
+  deleted when the club disconnects.
+- **A webhook** proves itself with a signature over its ID, time and body, is
+  refused after five minutes, does nothing the second time, and is always
+  answered 204, so it tells nothing about whether a club or a connection
+  exists. It only hastens the next run; what it says is not read. Limits: 300
+  a minute per address, 64 KB, and at most one run a minute.
+- **What comes in is not trusted:** at most 500 changes a page, checked against
+  a schema without a field for names or texts. It never deletes or changes a
+  booking of the club's; a time the owner takes back is marked and told.
+- Connecting, syncing and disconnecting: 10 a minute per person.
+- The fake system is not among the plugins in production (test).
+
 ### Data protection
 - TLS 1.3 to everyone who can (Caddy; 1.2 for older clients), with
   quantum-safe key exchange (X25519MLKEM768) where the client supports it, and

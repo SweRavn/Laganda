@@ -70,6 +70,11 @@ function Request({ requestId }: { requestId: string }) {
     );
   }
   const waiting = r.bookings.filter((b) => b.status === "requested");
+  // The owner of the place has taken back every time that was booked.
+  const takenBack =
+    r.status !== "requested" &&
+    r.confirmed === 0 &&
+    r.bookings.some((b) => b.status === "displaced");
   const free = waiting.filter((b) => b.collisions.length === 0);
   const live = r.bookings.filter((b) => b.canCancel);
   const busy = decide.isPending || cancel.isPending;
@@ -112,7 +117,7 @@ function Request({ requestId }: { requestId: string }) {
         <Row>
           <Body style={{ fontWeight: "600" }}>{`${r.place.name} · ${r.space.name}`}</Body>
           <Body testID={`booking-status-${r.status}`}>
-            {t(enumKey("facilities.statuses", r.status))}
+            {t(enumKey("facilities.statuses", takenBack ? "displaced" : r.status))}
           </Body>
           {r.times > 1 && r.status !== "requested" ? (
             <Muted>{t("facilities.timesBooked", { confirmed: r.confirmed, count: r.times })}</Muted>
@@ -142,6 +147,11 @@ function Request({ requestId }: { requestId: string }) {
           <Row>
             <Muted>{t("facilities.reason")}</Muted>
             <Body>{r.reason}</Body>
+          </Row>
+        ) : null}
+        {r.decidedElsewhere && r.status === "requested" ? (
+          <Row>
+            <Muted testID="booking-decided-elsewhere">{t("facilities.decidedElsewhere")}</Muted>
           </Row>
         ) : null}
         <Row last>

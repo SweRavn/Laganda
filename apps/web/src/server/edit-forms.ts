@@ -57,6 +57,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "duty-group-settings",
   "duty-quota",
   "booking-setup",
+  "booking-source",
   "programme-template-details",
   "programme-template-event",
   "programme-template-slots",

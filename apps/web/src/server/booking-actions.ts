@@ -126,6 +126,33 @@ export const BOOKING_ACTIONS: Record<string, FormAction> = {
       return `${setupPath(form)}?draft=1&affected=${effects?.activities ?? 0}-${spaces.length}-${times}&units=${count(form, "unitCount")}`;
     },
   },
+  // Whose system decides about the place, and which of its spaces is which
+  // there (part D): `system`, and `ref.<system>.<space>` for each system.
+  "booking-source": {
+    call(form) {
+      const clubId = id(form, "clubId");
+      const locationId = id(form, "locationId");
+      if (!clubId || !locationId) return null;
+      const connectionId = id(form, "system");
+      const spaces = connectionId
+        ? all(form, "spaceId")
+            .filter(isUuid)
+            .map((space) => ({
+              id: space,
+              externalRef: text(form, `ref.${connectionId}.${space}`) || null,
+            }))
+        : [];
+      if (connectionId && spaces.every((s) => s.externalRef === null)) {
+        return { invalid: "booking_source_invalid" };
+      }
+      return {
+        path: `/api/v1/clubs/${clubId}/locations/${locationId}/booking-source`,
+        method: "PUT",
+        body: { connectionId, spaces },
+      };
+    },
+    done: (form) => `${setupPath(form)}?saved=${id(form, "system") ? "source" : "club"}`,
+  },
   // For a group, for oneself, or a blocked time (`who`), after the check.
   "booking-request": {
     call(form) {

@@ -13,10 +13,16 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { collisionsOf } from "../../../../../../../components/booking-grid.ts";
+import { BookingSourceForm } from "../../../../../../../components/booking-source.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { RowList } from "../../../../../../../components/row-list.tsx";
-import { formDraft, getBookingSetup, getClub } from "../../../../../../../server/data.ts";
+import {
+  formDraft,
+  getBookingSetup,
+  getBookingSource,
+  getClub,
+} from "../../../../../../../server/data.ts";
 import type { FormDraft } from "../../../../../../../server/form-drafts.ts";
 
 type Props = {
@@ -129,6 +135,8 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
     getBookingSetup(clubId, locationId),
     formDraft("booking-setup", query),
   ]);
+  // Whose system decides (part D): only a place that has been set up has spaces to pair.
+  const source = setup.placeId ? await getBookingSource(clubId, locationId, locale) : null;
   const wantedUnits = Number(draft?.get("unitCount")?.[0] ?? query.units ?? setup.unitCount);
   const unitCount =
     Number.isInteger(wantedUnits) && wantedUnits >= 1 && wantedUnits <= BOOKING_LIMITS.units
@@ -277,7 +285,17 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
         </PageHeading>
         <p className="text-sm text-muted">{t("facilities.setup.intro")}</p>
       </div>
-      {query.saved ? <Notice>{t("facilities.setup.saved")}</Notice> : null}
+      {query.saved ? (
+        <Notice>
+          {t(
+            query.saved === "source"
+              ? "facilities.source.saved"
+              : query.saved === "club"
+                ? "facilities.source.savedClub"
+                : "facilities.setup.saved",
+          )}
+        </Notice>
+      ) : null}
       <FormError code={query.error} />
 
       <form method="get" action={path} className="flex flex-wrap items-end gap-3">
@@ -424,31 +442,34 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
             {number("bufferMinutes", t("facilities.setup.bufferMinutes"), 0, 240)}
             {number("freeCancelDays", t("facilities.setup.freeCancelDays"), 0, 365)}
           </div>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="direct" defaultChecked={values.direct} />
-            {t("facilities.setup.direct")}
-          </label>
-          <fieldset className="pl-6">
-            <legend className="text-sm">{t("facilities.setup.directDays")}</legend>
-            <div className="flex flex-wrap gap-3">
-              {WEEKDAYS.map((w) => (
-                <label key={w} className="flex items-center gap-1 text-sm">
-                  <input
-                    type="checkbox"
-                    name="directWeekday"
-                    value={w}
-                    defaultChecked={values.directWeekdays.includes(w)}
-                    aria-label={weekday(w, "long")}
-                  />
-                  {weekday(w, "short")}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="membersMayRent" defaultChecked={values.membersMayRent} />
-            {t("facilities.setup.membersMayRent")}
-          </label>
+          {/* Somebody else decides (part D): kept as they are, for when the club does again. */}
+          <div hidden={Boolean(source?.connectionId)} className="space-y-4">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="direct" defaultChecked={values.direct} />
+              {t("facilities.setup.direct")}
+            </label>
+            <fieldset className="pl-6">
+              <legend className="text-sm">{t("facilities.setup.directDays")}</legend>
+              <div className="flex flex-wrap gap-3">
+                {WEEKDAYS.map((w) => (
+                  <label key={w} className="flex items-center gap-1 text-sm">
+                    <input
+                      type="checkbox"
+                      name="directWeekday"
+                      value={w}
+                      defaultChecked={values.directWeekdays.includes(w)}
+                      aria-label={weekday(w, "long")}
+                    />
+                    {weekday(w, "short")}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="membersMayRent" defaultChecked={values.membersMayRent} />
+              {t("facilities.setup.membersMayRent")}
+            </label>
+          </div>
         </fieldset>
 
         {affected ? (
@@ -471,6 +492,9 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
           {affected ? t("facilities.setup.saveAnyway") : t("facilities.setup.save")}
         </button>
       </ActionForm>
+      {source ? (
+        <BookingSourceForm source={source} clubId={club.id} locationId={locationId} />
+      ) : null}
     </div>
   );
 }

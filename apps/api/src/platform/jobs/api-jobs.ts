@@ -26,6 +26,7 @@ import type { EventsService } from "../../modules/events/index.ts";
 import type { PayoutsService } from "../../modules/expenses/index.ts";
 import type { FeeRunsService } from "../../modules/fees/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
+import type { IntegrationsService } from "../../modules/integrations/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
 import type { PaymentsService } from "../../modules/payments/index.ts";
 import {
@@ -90,6 +91,16 @@ export function bookingTasks(bookings: BookingsService): TaskList {
       for (const due of await bookings.dueRequests(BOOKING_REQUESTS_PER_RUN)) {
         await bookings.handleDue(due.clubId, due.id);
       }
+    },
+  };
+}
+
+export function integrationTasks(integrations: IntegrationsService): TaskList {
+  return {
+    // Integrations (P3.15 part D, ADR 0051): the clubs' connections to
+    // systems outside that are due, a few at a time. The plugins live here.
+    "integrations:sync": async () => {
+      await integrations.syncDue();
     },
   };
 }
@@ -210,7 +221,8 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
  * Every minute: an offer is answered by its time to the minute; pending
  * payments and refunds are asked about (P3.6), as are claims paid out
  * through a plugin (P3.9); automations' runs whose
- * wait has passed (P3.18; the worker wakes it for new runs). Every 15
+ * wait has passed (P3.18; the worker wakes it for new runs), and the
+ * connections to systems outside that are due (P3.15 part D). Every 15
  * minutes: watched sources that are due (P3.19). Every six hours: the
  * automations' seasons and grant deadlines (P3.10). Every ten minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
@@ -221,6 +233,7 @@ export const API_CRONTAB = [
   "* * * * * payments:refresh ?max=1",
   "* * * * * expenses:payouts ?max=1",
   "* * * * * automations:run ?max=1",
+  "* * * * * integrations:sync ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
   "*/15 * * * * watches:fetch ?max=1",
   "*/15 * * * * bookings:due ?max=1",
@@ -248,6 +261,7 @@ export function startApiJobs(options: {
   events: EventsService;
   activities: ActivitiesService;
   bookings: BookingsService;
+  integrations: IntegrationsService;
   grants: GrantsService;
   checks: BackgroundChecksService;
   payments: PaymentsService;
@@ -271,6 +285,7 @@ export function startApiJobs(options: {
       ...eventTasks(options.events),
       ...activityTasks(options.activities),
       ...bookingTasks(options.bookings),
+      ...integrationTasks(options.integrations),
       ...grantTasks(options.grants),
       ...backgroundCheckTasks(options.checks),
       ...paymentTasks(options.payments),

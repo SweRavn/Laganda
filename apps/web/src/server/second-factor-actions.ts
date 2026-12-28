@@ -29,6 +29,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "cash-desk-share",
   "cash-desk-transfer",
   "cash-desk-update",
+  "club-plugin-connection",
   "club-plugin-save",
   "confirm-import",
   "confirm-suspension",

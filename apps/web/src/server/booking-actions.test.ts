@@ -4,6 +4,7 @@ import {
   CreateGroupBookingRequestSchema,
   DecideBookingRequestSchema,
   UpdateBookingSetupSchema,
+  UpdateBookingSourceSchema,
 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
@@ -185,5 +186,66 @@ describe("answering and cancelling", () => {
 
   it("is among the form actions", () => {
     for (const name of Object.keys(BOOKING_ACTIONS)) expect(FORM_ACTIONS).toHaveProperty(name);
+  });
+});
+
+describe("whose system decides about a place", () => {
+  const place = { clubId: CLUB, locationId: PLACE };
+  const path = `/api/v1/clubs/${CLUB}/locations/${PLACE}/booking-source`;
+
+  it("sends the chosen system with its own pairs only", () => {
+    const sent = call("booking-source", {
+      ...place,
+      system: GROUP,
+      spaceId: [SPACE, BOOKING],
+      [`ref.${GROUP}.${SPACE}`]: "hall",
+      [`ref.${GROUP}.${BOOKING}`]: "",
+      [`ref.${REQUEST}.${SPACE}`]: "another system's",
+    });
+    expect([sent.method, sent.path]).toEqual(["PUT", path]);
+    expect(UpdateBookingSourceSchema.parse(sent.body)).toEqual({
+      connectionId: GROUP,
+      spaces: [
+        { id: SPACE, externalRef: "hall" },
+        { id: BOOKING, externalRef: null },
+      ],
+    });
+  });
+
+  it("is the club without a system", () => {
+    expect(call("booking-source", { ...place, system: "", spaceId: SPACE }).body).toEqual({
+      connectionId: null,
+      spaces: [],
+    });
+  });
+
+  it("needs a space that is paired", () => {
+    expect(call("booking-source", { ...place, system: GROUP, spaceId: SPACE })).toEqual({
+      invalid: "booking_source_invalid",
+    });
+  });
+});
+
+describe("an add-on's connection", () => {
+  const plugin = "dev.laganda.fake-booking";
+  const asked = (name: string, pluginId = plugin) =>
+    FORM_ACTIONS["club-plugin-connection"]!.call(
+      form({ clubId: CLUB, pluginId, do: name }),
+    ) as ApiCall | null;
+  const path = `/api/v1/clubs/${CLUB}/plugins/${plugin}/connection`;
+
+  it.each([
+    ["connect", "POST", path],
+    ["pause", "POST", `${path}/pause`],
+    ["resume", "POST", `${path}/resume`],
+    ["sync", "POST", `${path}/sync`],
+    ["disconnect", "DELETE", path],
+  ])("%s", (name, method, url) => {
+    expect(asked(name)).toMatchObject({ method, path: url });
+  });
+
+  it("refuses anything else", () => {
+    expect(asked("delete")).toBeNull();
+    expect(asked("connect", "../../me")).toBeNull();
   });
 });

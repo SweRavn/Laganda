@@ -23,6 +23,7 @@ import {
   type BookingCollision,
   type BookingPurpose,
   bookingRuleProblem,
+  type BookingSpace,
   type EntitlementFeature,
   freeCancellationUntil,
   isoWeekday,
@@ -133,10 +134,17 @@ interface Asking extends Candidate {
 export class ActivityPlaces implements ActivityHook {
   private readonly entitlements: BookingEntitlements;
   private readonly now: () => Date;
+  /** Tells the connections of places in outside systems that something waits (part D). */
+  private readonly wake: (tx: Tx, connectionIds: readonly string[]) => Promise<void>;
 
-  constructor(entitlements: BookingEntitlements, now: () => Date) {
+  constructor(
+    entitlements: BookingEntitlements,
+    now: () => Date,
+    wake: ActivityPlaces["wake"] = () => Promise.resolve(),
+  ) {
     this.entitlements = entitlements;
     this.now = now;
+    this.wake = wake;
   }
 
   async beforeJob(clubId: string): Promise<void> {
@@ -219,14 +227,16 @@ export class ActivityPlaces implements ActivityHook {
     // What was never booked is of no interest once the activity has begun.
     if (activity.startsAt <= now) return null;
     const asked = place.bookings.find((b) => b.status === "requested");
-    const latest = asked ?? place.bookings.find((b) => b.status === "declined" && here(b));
+    const latest =
+      asked ??
+      place.bookings.find((b) => (b.status === "declined" || b.status === "displaced") && here(b));
     const { clubId } = activity;
     if (!latest && !(place.open && this.entitlements.known(clubId, FEATURE))) return null;
     return {
       status: !latest
         ? "unbooked"
         : !asked
-          ? "declined"
+          ? latest.status
           : asked.collisions.length > 0
             ? "taken"
             : "waiting",
@@ -298,7 +308,7 @@ export class ActivityPlaces implements ActivityHook {
     const result = new Map<string, ActivityPlaceBooking>();
     const released: repo.LiveBooking[] = [];
     const asking: Asking[] = [];
-    const wholes = new Map<string, repo.PlaceRow["spaces"][number]>();
+    const wholes = new Map<string, BookingSpace>();
     for (const activity of activities) {
       const booked = live.get(activity.id) ?? [];
       const confirmed = booked.find((b) => b.status === "confirmed") ?? null;
@@ -322,7 +332,7 @@ export class ActivityPlaces implements ActivityHook {
         result.set(activity.id, state("confirmed", confirmed));
         continue;
       }
-      let space =
+      let space: (BookingSpace & { externalRef?: string | null }) | undefined =
         activity.spaceId === null
           ? (place.spaces.find((s) => s.units.length >= place.unitCount) ?? wholes.get(place.id))
           : place.spaces.find((s) => s.id === activity.spaceId);
@@ -333,6 +343,8 @@ export class ActivityPlaces implements ActivityHook {
         place.open &&
         entitled &&
         (activity.spaceId === null || space !== undefined) &&
+        // A place in an outside system: only what is paired with a space there.
+        (place.connectionId === null || Boolean(space && paired(space))) &&
         activity.endsAt.getTime() - activity.startsAt.getTime() <= LONGEST_MS;
       if (!takes && !repeats) {
         released.push(...booked);
@@ -371,7 +383,11 @@ export class ActivityPlaces implements ActivityHook {
     const accepted = bookable(
       asking,
       blockers,
-      (i) => asking[i]!.asked === null && (options.adopt || this.direct(asking[i]!, decides, now)),
+      (i) =>
+        asking[i]!.asked === null &&
+        // Whoever owns the place decides, in their own system (part D).
+        asking[i]!.place.connectionId === null &&
+        (options.adopt || this.direct(asking[i]!, decides, now)),
     );
     for (const i of accepted) {
       const { confirmed } = asking[i]!;
@@ -448,6 +464,7 @@ export class ActivityPlaces implements ActivityHook {
         now > freeCancellationUntil(b.startsAt, b.freeCancelDays),
     }));
     await repo.cancelBookings(tx, rows, null);
+    await this.wake(tx, connectionsOf(bookings));
     const statuses = await repo.settleMany(tx, [...new Set(rows.map((r) => r.requestId))]);
     await audit.recordMany(tx, [
       ...[...statuses].flatMap(([id, status]) =>
@@ -523,6 +540,7 @@ export class ActivityPlaces implements ActivityHook {
           purpose,
           confirmed,
           decided: confirmed && options.decides,
+          elsewhere: a.place.connectionId !== null,
           requestedBy: activity.createdByPersonId,
           bookings: [],
         };
@@ -552,7 +570,8 @@ export class ActivityPlaces implements ActivityHook {
         ).map((action) => ({ action, resourceType: "booking_request" as const, resourceId: r.id })),
       ),
     );
-    const waiting = options.adopt ? [] : fresh.filter((r) => !r.confirmed);
+    await this.wake(tx, connectionsOf(asking.filter((a) => !a.asked).map((a) => a.place)));
+    const waiting = options.adopt ? [] : fresh.filter((r) => !r.confirmed && !r.elsewhere);
     if (waiting.length > 0) {
       await outbox.publishMany(
         tx,
@@ -563,6 +582,11 @@ export class ActivityPlaces implements ActivityHook {
     return requestOf;
   }
 }
+
+const connectionsOf = (rows: readonly { connectionId: string | null }[]) =>
+  rows.flatMap((r) => (r.connectionId === null ? [] : [r.connectionId]));
+
+const paired = (space: { externalRef?: string | null }) => Boolean(space.externalRef);
 
 const state = (status: "confirmed", b: repo.LiveBooking): ActivityPlaceBooking => ({
   status,

@@ -31,7 +31,8 @@ import {
 export function useTakenBy() {
   const t = useTranslations("facilities");
   return (takenBy: { kind: string; groupName: string | null }): string =>
-    takenBy.groupName ?? t(takenBy.kind === "none" ? "blocked" : "rented");
+    takenBy.groupName ??
+    t(takenBy.kind === "none" ? "blocked" : takenBy.kind === "external" ? "external" : "rented");
 }
 
 /** "tis 12 jan. 2027 18:00–19:30" in the place's time zone. */
@@ -59,7 +60,7 @@ export function ActivityPlaceStatus({
   const space = place.spaceName ?? a.location?.name ?? "";
   const confirmed = place.status === "confirmed";
   // A status of a newer server says only that it is not confirmed.
-  const detail = (["waiting", "taken", "declined", "unbooked"] as const).find(
+  const detail = (["waiting", "taken", "declined", "displaced", "unbooked"] as const).find(
     (s) => s === place.status,
   );
   return (

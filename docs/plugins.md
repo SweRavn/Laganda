@@ -32,6 +32,27 @@ Groups with adapted activities (parasport) are marked as such on the group
 (`adapted`). Grant plugins count their members as "with a disability" where
 the rules say so; Laganda never stores health data about a person.
 
+## Booking systems
+
+Belongs the hall to somebody else, a municipality for example, with a booking
+system of its own? A **booking-system** plugin (plugin API 1.6.0, P3.15 part
+D) connects the club to it. No real system is supported yet; the installation
+bundles only a fake one, outside production.
+
+1. On **Tillägg**, turn the add-on on, fill in the club's address in the
+   system and its key, and save. The page shows what will be sent and where.
+2. Choose **Anslut**. The system is asked at once; if it refuses the key,
+   nothing is turned on.
+3. On the place's page **Bokning av platsen**, choose the system under "Vem
+   bestämmer över bokningarna?" and which space is which there.
+
+From then on the calendar shows when the system says that the place is taken
+(never by whom). The club's groups ask for times as usual, and the answer comes
+from the owner. If the owner takes back a time, whoever asked for it is told. The
+club can pause, update now and disconnect. A connection that fails is tried
+again at longer and longer intervals; after ten failures, or as soon as the
+key is refused, it stops and those who manage add-ons are told once.
+
 ## Background checks
 
 The background-check plugin of the club's country is **on by default**
@@ -125,7 +146,7 @@ logged.
 Start from one of the bundled plugins (`plugins/se-lok`, `plugins/no-lam`,
 `plugins/se-background-check`, `plugins/no-background-check`).
 A plugin is a TypeScript package under `plugins/` that exports
-`definePlugin({ manifest, grantReporting?, backgroundChecks?, payments?, newsSources? })`, keeps its
+`definePlugin({ manifest, grantReporting?, backgroundChecks?, payments?, newsSources?, bookingSystem? })`, keeps its
 texts in Swedish, English and Norwegian in the manifest, and passes the
 conformance suite (`checkConformance` from `@laganda/plugin-api/testing`)
 in its tests. Results name people and sessions by ID with reason codes; the
@@ -136,3 +157,23 @@ or `plugins/no-nif-news`) declares its `sources` statically, fetches with
 `ctx.http` only, uses the helpers `plainText`, `clip` and `zonedDateTime` of
 the contract, and tests against a page recorded once under `src/recorded/`
 (never fetched from tests).
+
+An **integration** (start from `plugins/fake-booking`) also declares
+`integration` in its manifest: how often it is run (`syncMinutes`, 15 at the
+least), whether the other side can tell of changes (`webhooks`), and, if every
+customer has an address of their own, the setting that holds it with the
+suffixes it may have (`hostSetting`; a public suffix is refused). Then:
+
+- Everything goes through `ctx.http`: no redirects, only port 443, only
+  public addresses, eight seconds and 1 MiB. Throw `IntegrationError` with
+  `credentials`, `rate_limited`, `unavailable` or `bad_answer`; `jsonAnswer`
+  does it for an ordinary JSON answer.
+- Tokens go in **`ctx.secretState`** (encrypted, emptied when the settings
+  change), never in `ctx.state` or the log.
+- `sync` returns pages of at most 500 changes and a cursor. The same cursor
+  must give the same answer, and `expired` when it is no longer known.
+- `request` and `cancel` get the host's key. The same key twice is one booking.
+- What comes in is not trusted: names and texts from the other side are to be
+  left out, and the host has no field for them.
+
+`checkConformance` tries all of this when it gets a `bookings` sample.

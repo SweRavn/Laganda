@@ -706,7 +706,14 @@ schedule (Ola left two years ago).
   their place when the hall was turned on. F2017 asks for the hall on ten Sundays, two
   of which the floor is cleaned; Anna asks for Bana 3 for a children's party.
   Try `/clubs/<svk>/facilities` as Mats (requests and settings), as Erik
-  (book for F2017; choose a part of the hall in "Ny aktivitet") and as Mikael (only "Uthyrd" for private renters). IKN and FIL do not book places.
+  (book for F2017; choose a part of the hall in "Ny aktivitet") and as Mikael
+  (only "Uthyrd" for private renters). IKN's Norrbackahallen belongs to
+  somebody else: the fake booking system decides about it (part D), where the
+  school has court 1 on weekday afternoons. The club's coming times there are
+  booked, one waits and one was taken back. Try `/clubs/<ikn>/plugins` and the
+  hall's settings as Göran. The fake system lives in the API's memory: after a
+  restart it knows nothing of the club's times, which stay as they were. FIL
+  does not book places.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

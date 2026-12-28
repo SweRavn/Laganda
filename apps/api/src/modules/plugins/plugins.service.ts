@@ -17,6 +17,8 @@ import {
   callPlugin,
   type CheckType,
   CheckTypeSchema,
+  clubHost,
+  integrationHosts,
   type JsonValue,
   NewsFetchOutputSchema,
   type NewsItem,
@@ -25,8 +27,8 @@ import {
   PLUGIN_API_VERSION,
   type PluginCallResult,
   type PluginContext,
-  type PluginHttpRequest,
   type PluginHttpResponse,
+  type PluginState,
   type Requirement,
   RequirementSchema,
   restrictedHttp,
@@ -48,18 +50,13 @@ import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts"
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { parseInput } from "../../platform/domain/run.ts";
 import type { ClubsService } from "../clubs/index.ts";
+import { integrationSend } from "./integration-http.ts";
+import type { HostHttpRequest, Send } from "./plugin-requests.ts";
 import type { PluginRegistry } from "./plugins.registry.ts";
 import * as repo from "./plugins.repository.ts";
 
-/** A request as the host sends it: a client certificate resolved from the club's secrets (mTLS). */
-export type HostHttpRequest = Omit<PluginHttpRequest, "clientCertificate"> & {
-  tls?: { cert: string; key: string; ca?: string };
-  /** Aborted when the call into the plugin has ended (its timeout included). */
-  signal?: AbortSignal;
-};
-type Send = (url: string, init: HostHttpRequest) => Promise<PluginHttpResponse>;
-
-const SEND_TIMEOUT_MS = 8_000;
+/** Everything a plugin sends is over well before its call (10 s). */
+export const SEND_TIMEOUT_MS = 8_000;
 
 /** The request never left this server: the connection was not made. */
 export class RequestNotSentError extends Error {
@@ -150,6 +147,18 @@ const fetchSend: Send = async (url, init) => {
 
 const secretAad = (clubId: string, pluginId: string, name: string) =>
   `club_plugin_secrets:${clubId}:${pluginId}:${name}`;
+const secretStateAad = (clubId: string, pluginId: string, key: string) =>
+  `plugin_secret_state:${clubId}:${pluginId}:${key}`;
+/** Keys in the secret state that are the host's own: a plugin that asks for one gets an error. */
+const HOST_KEY = "host:";
+/** A stored secret state is at most this much JSON. */
+const SECRET_STATE_MAX = 64 * 1024;
+
+/** The club saved a plugin's settings: what depends on them follows, in the same transaction. */
+export type SettingsListener = (
+  tx: Tx,
+  change: { clubId: string; pluginId: string; enabled: boolean },
+) => Promise<void>;
 
 const LOCALES = ["sv", "en", "nb"] as const;
 const textsIn = (plugin: Plugin, locale: string) =>
@@ -177,6 +186,13 @@ export interface InstalledNewsSource {
   source: NewsSourceInfo;
 }
 
+/** What a news source remembers: nothing. */
+const NO_STATE: PluginState = {
+  get: () => Promise.resolve(null),
+  set: () => Promise.reject(new Error("a news source keeps no state")),
+  delete: () => Promise.resolve(),
+};
+
 /** The club ID of the neutral context: news sources belong to no club. */
 const NO_CLUB = "00000000-0000-0000-0000-000000000000";
 
@@ -191,7 +207,11 @@ export function installedPlugin(plugin: Plugin): InstalledPlugin {
     capabilities: [...m.capabilities],
     regions: [...m.regions],
     data: [...m.data],
-    network: [...m.network],
+    // A club's own host too, wherever the plugin lets it be (integrations).
+    network: [
+      ...m.network,
+      ...(m.integration?.hostSetting?.suffixes.map((suffix) => `*${suffix}`) ?? []),
+    ],
   };
 }
 
@@ -205,6 +225,8 @@ export class PluginsService {
   private readonly encryption: FieldEncryption;
   private readonly logger: Logger | undefined;
   private readonly send: Send;
+  private readonly integrationSend: Send;
+  private readonly listeners: SettingsListener[] = [];
   private readonly now: () => Date;
   private readonly timeoutMs: number | undefined;
 
@@ -216,6 +238,8 @@ export class PluginsService {
       encryption: FieldEncryption;
       logger?: Logger;
       send?: Send;
+      /** What integrations send with (1.6.0): the hardened fetcher unless a test says otherwise. */
+      integrationSend?: Send;
       now?: () => Date;
       timeoutMs?: number;
     },
@@ -226,6 +250,7 @@ export class PluginsService {
     this.encryption = deps.encryption;
     this.logger = deps.logger;
     this.send = deps.send ?? fetchSend;
+    this.integrationSend = deps.integrationSend ?? integrationSend();
     this.now = deps.now ?? (() => new Date());
     this.timeoutMs = deps.timeoutMs;
   }
@@ -326,6 +351,13 @@ export class PluginsService {
       Object.fromEntries(Object.entries(data.config).filter(([, v]) => v !== null)),
     );
     if (!config.ok) throw new DomainError("plugin_config_invalid");
+    // The club's own host is a name under one of the plugin's suffixes, nothing else (1.6.0).
+    const own = plugin.manifest.integration?.hostSetting;
+    if (own) {
+      const host = clubHost(plugin.manifest, config.values);
+      if (host === null) throw new DomainError("plugin_config_invalid");
+      config.values[own.setting] = host;
+    }
     await this.db.withTenant(context, async (tx) => {
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       if (!servesCountry(plugin, club.country)) throw new DomainError("plugin_wrong_country");
@@ -348,7 +380,17 @@ export class PluginsService {
         }
       }
       const configChanged = JSON.stringify(before?.config ?? {}) !== JSON.stringify(config.values);
-      if ((before?.enabled ?? false) !== data.enabled) {
+      const enabledChanged = (before?.enabled ?? false) !== data.enabled;
+      if (configChanged || changedSecrets.length > 0) {
+        // Tokens belong to the credentials and the host they were got with.
+        await repo.secretStateDelete(tx, pluginId);
+      }
+      if (enabledChanged || configChanged || changedSecrets.length > 0) {
+        for (const listener of this.listeners) {
+          await listener(tx, { clubId: context.clubId, pluginId, enabled: data.enabled });
+        }
+      }
+      if (enabledChanged) {
         await audit.record(tx, {
           action: data.enabled ? "plugin.enabled" : "plugin.disabled",
           resourceType: "club",
@@ -369,6 +411,118 @@ export class PluginsService {
         });
       }
     });
+  }
+
+  /** Follows the club's changes of a plugin's settings, in their transaction. */
+  onSettings(listener: SettingsListener): void {
+    this.listeners.push(listener);
+  }
+
+  /** The plugin as installed, if it is and serves the club's country. */
+  async installedForClubInTx(tx: Tx, clubId: string, pluginId: string): Promise<Plugin | null> {
+    const plugin = this.registry.get(pluginId);
+    if (!plugin) return null;
+    const club = await this.clubs.getClubInTx(tx, clubId);
+    return servesCountry(plugin, club.country) ? plugin : null;
+  }
+
+  /** What an installed plugin calls itself, in a language of the reader's. */
+  pluginName(pluginId: string, locale: string): string {
+    const plugin = this.registry.get(pluginId);
+    return (plugin && textsIn(plugin, locale)["plugin.name"]) || pluginId;
+  }
+
+  /** The club's settings of the plugin (never its secrets). */
+  async configInTx(tx: Tx, pluginId: string): Promise<repo.ClubPluginRow["config"]> {
+    return (await repo.clubPlugin(tx, pluginId))?.config ?? {};
+  }
+
+  /** Whether the club has the plugin turned on. */
+  async enabledInTx(tx: Tx, pluginId: string): Promise<boolean> {
+    return (await repo.clubPlugin(tx, pluginId))?.enabled ?? false;
+  }
+
+  /**
+   * An integration is disconnected: the club's secrets for it, what the
+   * plugin has remembered, and the webhook's secret are deleted and the
+   * plugin is turned off. Its settings stay (they are not secret).
+   */
+  async forgetInTx(tx: Tx, clubId: string, pluginId: string): Promise<void> {
+    const names = await repo.forget(tx, pluginId);
+    await audit.record(tx, {
+      action: "plugin.disabled",
+      resourceType: "club",
+      resourceId: clubId,
+      changedFields: [pluginId, ...names.map((name) => `secret:${name}`)],
+    });
+  }
+
+  /** A secret of the host's own for a plugin (a webhook's), out of the plugin's reach. */
+  async hostSecretInTx(
+    tx: Tx,
+    clubId: string,
+    pluginId: string,
+    name: string,
+  ): Promise<string | null> {
+    const key = `${HOST_KEY}${name}`;
+    const value = await repo.secretStateGet(tx, pluginId, key);
+    return value === null
+      ? null
+      : this.encryption.decrypt(tx, value, secretStateAad(clubId, pluginId, key));
+  }
+
+  async setHostSecretInTx(
+    tx: Tx,
+    clubId: string,
+    pluginId: string,
+    name: string,
+    value: string,
+  ): Promise<void> {
+    const key = `${HOST_KEY}${name}`;
+    const aad = secretStateAad(clubId, pluginId, key);
+    await repo.secretStateSet(
+      tx,
+      pluginId,
+      key,
+      await this.encryption.encrypt(tx, clubId, value, aad),
+    );
+  }
+
+  /** `ctx.secretState` (1.6.0): as the state, encrypted with the club's key. */
+  private secretState(context: PluginCaller, pluginId: string): PluginState {
+    const { clubId } = context;
+    const own = (key: string) => {
+      if (key.startsWith(HOST_KEY)) throw new Error("reserved key");
+      return secretStateAad(clubId, pluginId, key);
+    };
+    return {
+      get: async (key) => {
+        const aad = own(key);
+        return this.inClub(context, async (tx) => {
+          const value = await repo.secretStateGet(tx, pluginId, key);
+          return value === null
+            ? null
+            : (JSON.parse(await this.encryption.decrypt(tx, value, aad)) as JsonValue);
+        });
+      },
+      set: async (key, value) => {
+        const aad = own(key);
+        const json = JSON.stringify(value);
+        if (json.length > SECRET_STATE_MAX) throw new Error("too large");
+        await this.inClub(context, async (tx) =>
+          repo.secretStateSet(
+            tx,
+            pluginId,
+            key,
+            await this.encryption.encrypt(tx, clubId, json, aad),
+          ),
+        );
+      },
+      delete: async (key) => {
+        own(key);
+        await this.inClub(context, (tx) => repo.secretStateDelete(tx, pluginId, key));
+      },
+    };
   }
 
   /** A caller's transaction in the club: a person's, or a background job's. */
@@ -428,6 +582,10 @@ export class PluginsService {
       delete: (key: string) => this.inClub(context, (tx) => repo.stateDelete(tx, pluginId, key)),
     };
     const refused: string[] = [];
+    // An integration calls a host the club has written (1.6.0): only ever
+    // through the hardened fetcher, and without client certificates.
+    const integration = plugin.manifest.integration !== undefined;
+    const sender = integration ? this.integrationSend : this.send;
     const ended = new AbortController();
     let mayHaveLeft = 0;
     const send: Send = async (url, init) => {
@@ -435,7 +593,7 @@ export class PluginsService {
       const changes = (init.method ?? "GET") !== "GET";
       if (changes) mayHaveLeft += 1;
       try {
-        return await this.send(url, { ...init, signal: ended.signal });
+        return await sender(url, { ...init, signal: ended.signal });
       } catch (error) {
         if (changes && error instanceof RequestNotSentError) mayHaveLeft -= 1;
         throw error;
@@ -455,10 +613,11 @@ export class PluginsService {
         this.logger?.[level]({ pluginId, clubId: context.clubId, event, ...fields }, "plugin log"),
       ),
       http: restrictedHttp(
-        plugin.manifest.network,
+        integrationHosts(plugin.manifest, settings.config),
         (url, init) => {
           const { clientCertificate, ...rest } = init;
           if (!clientCertificate) return send(url, rest);
+          if (integration) return Promise.reject(new Error("an integration has no certificates"));
           // mTLS (plugin API 1.1.0): the PEM certificate and key from the club's secrets.
           const cert = settings.secrets[clientCertificate.certSecret];
           const key = settings.secrets[clientCertificate.keySecret];
@@ -471,6 +630,7 @@ export class PluginsService {
         (host) => refused.push(host),
       ),
       state,
+      secretState: this.secretState(context, pluginId),
     };
     const called = await callPlugin(() => call(plugin, ctx), schema, this.timeoutMs);
     // A plugin that goes on after its timeout can send nothing more.
@@ -596,11 +756,8 @@ export class PluginsService {
         },
         (host) => refused.push(host),
       ),
-      state: {
-        get: () => Promise.resolve(null),
-        set: () => Promise.reject(new Error("a news source keeps no state")),
-        delete: () => Promise.resolve(),
-      },
+      state: NO_STATE,
+      secretState: NO_STATE,
     };
     const result = await callPlugin(
       () => news.fetch(ctx, { source: sourceKey }),

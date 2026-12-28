@@ -24,8 +24,9 @@ import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts"
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { BUNDLED_PLUGINS } from "../../plugins.ts";
 import type { ClubsService } from "../clubs/index.ts";
+import type { HostHttpRequest } from "./plugin-requests.ts";
 import { PluginRegistry } from "./plugins.registry.ts";
-import { clubScoped, type HostHttpRequest, PluginsService } from "./plugins.service.ts";
+import { clubScoped, PluginsService } from "./plugins.service.ts";
 
 const HOST = "news.example.org";
 
