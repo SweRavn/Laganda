@@ -6,6 +6,7 @@
 import { HOME_AWAY } from "../domain/activities.ts";
 import { CONSENT_PURPOSES, GENDER_CATEGORIES, GROUP_KINDS } from "../domain/core.ts";
 import { PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "../domain/pictures.ts";
+import { SPONSOR_LEVELS } from "../domain/sponsors.ts";
 import { HEADER_PATTERNS } from "../look/patterns.ts";
 import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
 import { z } from "../zod.ts";
@@ -152,6 +153,25 @@ export const PublicSiteDocumentSchema = z
   .object({ id: z.uuid(), name: z.string(), publishedAt: z.iso.datetime().nullable() })
   .strict();
 
+/** A sponsor of the club (P3.12): a name, a logo and a link, never a person of the club. */
+export const PublicSponsorSchema = z
+  .object({
+    name: z.string(),
+    website: z.string().nullable(),
+    level: z.enum(SPONSOR_LEVELS),
+    logo: PublicLogoSchema.nullable(),
+    /** For a dark background; without one the logo stands on white. */
+    darkLogo: PublicLogoSchema.nullable(),
+  })
+  .strict()
+  .openapi("PublicSponsor");
+export type PublicSponsor = z.infer<typeof PublicSponsorSchema>;
+export const PublicSponsorListSchema = z
+  .object({ items: z.array(PublicSponsorSchema) })
+  .strict()
+  .openapi("PublicSponsorList");
+export type PublicSponsorList = z.infer<typeof PublicSponsorListSchema>;
+
 export const PublicSiteBlockSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("about"), text: z.string() }).strict(),
   z.object({ key: z.literal("groups"), groups: z.array(PublicGroupSummarySchema) }).strict(),
@@ -160,6 +180,7 @@ export const PublicSiteBlockSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("documents"), documents: z.array(PublicSiteDocumentSchema) }).strict(),
   z.object({ key: z.literal("contacts"), contacts: z.array(PublicContactSchema) }).strict(),
   z.object({ key: z.literal("news"), posts: z.array(PublicPostSummarySchema) }).strict(),
+  z.object({ key: z.literal("sponsors"), sponsors: z.array(PublicSponsorSchema) }).strict(),
 ]);
 export type PublicSiteBlock = z.infer<typeof PublicSiteBlockSchema>;
 

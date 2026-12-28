@@ -94,6 +94,7 @@ import {
 import { sharedContentReportsRetentionTask } from "./shared-content.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
+import { sponsorsDailyTask } from "./sponsors.ts";
 import { supportCasesRetentionTask } from "./support-cases.ts";
 import { testServerRetentionTask } from "./test-server.ts";
 import {
@@ -204,6 +205,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
     "bookings:retention": bookingRetentionTask(deps.db),
+    "sponsors:daily": sponsorsDailyTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
@@ -409,7 +411,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * matches 180 days old (P3.22) daily at 03:26 UTC; decided reports of
  * shared content after 12 months (P3.13) daily at 03:29 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
- * their time (P3.15) daily at 04:57 UTC; receipts uploaded but
+ * their time (P3.15) daily at 04:57 UTC; sponsors' agreements that end soon
+ * and private donors past their time (P3.12) daily at 06:27 UTC; receipts uploaded but
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
  * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
@@ -427,6 +430,7 @@ export const crontab = [
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",
+  "27 6 * * * sponsors:daily ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
   "37 6 * * * privacy:cases ?fill=2d",
   "43 * * * * privacy:follow_up ?max=1",

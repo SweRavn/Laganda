@@ -140,6 +140,16 @@ export const FUNCTIONS = {
   clubSetup: { href: "/clubs/[clubId]/setup", any: ["club.setup.manage"] },
   clubSettings: { href: "/clubs/[clubId]/settings", any: ["club.settings.update"] },
   clubLook: { href: "/clubs/[clubId]/look", any: ["club.look.manage"] },
+  clubSponsors: {
+    href: "/clubs/[clubId]/sponsors",
+    any: ["club.sponsors.read"],
+    feature: "sponsors",
+  },
+  clubSponsorInvoicing: {
+    href: "/clubs/[clubId]/sponsors/invoicing",
+    any: ["club.sponsors.read"],
+    feature: "sponsors",
+  },
   clubProfiles: {
     href: "/clubs/[clubId]/activity-profiles",
     any: ["club.activity_profiles.manage"],
@@ -552,6 +562,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/programmes/[programmeId]": "one programme",
   "/clubs/[clubId]/programmes/[programmeId]/copy": "one programme",
   "/clubs/[clubId]/roles/[roleId]": "one role",
+  "/clubs/[clubId]/sponsors/[sponsorId]": "one sponsor",
+  "/clubs/[clubId]/sponsors/[sponsorId]/agreement": "one agreement, from its sponsor",
   "/clubs/[clubId]/safeguarding/[reportId]": "one case",
   "/clubs/[clubId]/data-protection/[caseId]": "one question",
   "/clubs/[clubId]/data-protection/assessments/[function]": "the assessments of one function",

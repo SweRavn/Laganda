@@ -2177,6 +2177,19 @@ const CASES: Record<Permission, Case[]> = {
     { name: "registrar", actor: registrar, resource: clubR, allowed: false },
     { name: "parent", actor: parent, resource: clubR, allowed: false },
   ],
+  "club.sponsors.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "parent", actor: parent, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.sponsors.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "group.fees.read": [
     { name: "coach given the fee view", actor: feeCoach, resource: teamR, allowed: true },
     { name: "head coach (in the template)", actor: coach, resource: teamR, allowed: true },

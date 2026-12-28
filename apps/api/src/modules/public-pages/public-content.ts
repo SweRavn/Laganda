@@ -33,6 +33,7 @@ import {
   SQUAD_PUBLIC_CONTENT,
 } from "../groups/index.ts";
 import { RESULTS_MARK_SOURCE, RESULTS_PUBLIC_CONTENT } from "../matches/index.ts";
+import { SPONSORS_PUBLIC_CONTENT } from "../sponsors/index.ts";
 
 export interface PublicContactRow {
   label: string | null;
@@ -141,6 +142,7 @@ export const PUBLIC_CONTENT = {
   documents: DOCUMENTS_PUBLIC_CONTENT,
   contacts: CONTACTS_PUBLIC_CONTENT,
   posts: POSTS_PUBLIC_CONTENT,
+  sponsors: SPONSORS_PUBLIC_CONTENT,
 } as const;
 type Contents = typeof PUBLIC_CONTENT;
 export type PublicContentName = keyof Contents;

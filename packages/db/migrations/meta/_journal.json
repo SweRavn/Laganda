@@ -974,6 +974,13 @@
       "when": 1803117600000,
       "tag": "0171_club_look_header",
       "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1803549600000,
+      "tag": "0176_sponsors",
+      "breakpoints": true
     }
   ]
 }

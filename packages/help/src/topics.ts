@@ -179,6 +179,8 @@ export const HELP_TOPICS = {
   "sizes.club": { page: "clothing-sizes", section: "club" },
   "sizes.group": { page: "clothing-sizes", section: "team" },
   "sizes.mine": { page: "clothing-sizes", section: "mine" },
+  "sponsors.invoicing": { page: "sponsors", section: "invoice" },
+  "sponsors.register": { page: "sponsors", section: null },
   "tasks.mine": { page: "my-tasks", section: null },
   "training.item": { page: "write-training-sessions", section: "share" },
   "training.library": { page: "write-training-sessions", section: null },

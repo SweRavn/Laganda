@@ -44,6 +44,8 @@ export async function apiFetch(
     forwardedFor?: string | null;
     /** The browser's solved challenge, or "unavailable" without JavaScript (S.1). */
     challenge?: { solution: string } | "unavailable" | null;
+    /** Gives up on an answer the page can do without. */
+    signal?: AbortSignal;
   } = {},
 ): Promise<Response> {
   return fetch(apiUrl(path), {
@@ -66,5 +68,6 @@ export async function apiFetch(
     body: init.body ?? null,
     cache: "no-store",
     redirect: "manual",
+    ...(init.signal ? { signal: init.signal } : {}),
   });
 }

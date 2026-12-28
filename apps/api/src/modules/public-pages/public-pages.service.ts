@@ -21,6 +21,7 @@ import {
   type PublicPostsQuery,
   type PublicReportReceipt,
   type PublicSite,
+  type PublicSponsorList,
   type PublicSquad,
   z,
 } from "@laganda/shared";
@@ -66,13 +67,9 @@ export class PublicPagesService {
     this.deps = deps;
   }
 
-  /** One page's answer: cached, or made in one anonymous transaction. */
-  private async page<T>(
-    slug: string,
-    page: string | null,
-    make: (tx: Tx, site: PublicSiteRow) => Promise<T | null>,
-  ): Promise<T> {
-    const clubId = await this.deps.cache.club(slug, () =>
+  /** The club of an address, cached; null: there is no page. */
+  private club(slug: string): Promise<string | null> {
+    return this.deps.cache.club(slug, () =>
       this.db.withActor({ actorKind: "anonymous" }, async (tx) => {
         const { rows } = await tx.execute<{ club: string | null }>(
           sql`SELECT app.public_club(${slug}) AS club`,
@@ -80,6 +77,15 @@ export class PublicPagesService {
         return rows[0]?.club ?? null;
       }),
     );
+  }
+
+  /** One page's answer: cached, or made in one anonymous transaction. */
+  private async page<T>(
+    slug: string,
+    page: string | null,
+    make: (tx: Tx, site: PublicSiteRow) => Promise<T | null>,
+  ): Promise<T> {
+    const clubId = await this.club(slug);
     if (!clubId || !(await this.deps.entitlements.has(clubId, "public_pages"))) {
       throw new DomainError("not_found");
     }
@@ -94,8 +100,32 @@ export class PublicPagesService {
     return value;
   }
 
-  site(slug: string): Promise<PublicSite> {
-    return this.page(slug, "site", (tx, site) => this.deps.reader.site(tx, site));
+  async site(slug: string): Promise<PublicSite> {
+    const site = await this.page(slug, "site", (tx, row) => this.deps.reader.site(tx, row));
+    return this.withSponsors(() => this.club(slug), site);
+  }
+
+  /** Without the `sponsors` feature there are none; asked for each time, not kept with the page. */
+  private async withSponsors(
+    club: () => Promise<string | null>,
+    site: PublicSite,
+  ): Promise<PublicSite> {
+    if (!site.blocks.some((b) => b.key === "sponsors") || (await this.hasSponsors(club))) {
+      return site;
+    }
+    return { ...site, blocks: site.blocks.filter((b) => b.key !== "sponsors") };
+  }
+
+  private async hasSponsors(club: () => Promise<string | null>): Promise<boolean> {
+    const clubId = await club();
+    return clubId !== null && (await this.deps.entitlements.has(clubId, "sponsors"));
+  }
+
+  async sponsors(slug: string): Promise<PublicSponsorList> {
+    const list = await this.page(slug, "sponsors", (tx, site) =>
+      this.deps.reader.sponsors(tx, site),
+    );
+    return (await this.hasSponsors(() => this.club(slug))) ? list : { items: [] };
   }
 
   groups(slug: string): Promise<PublicGroupList> {
@@ -217,10 +247,11 @@ export class PublicPagesService {
   }
 
   /** The home page as it would be, also while it is off: the same code in the club's own context. */
-  preview(context: TenantContext): Promise<PublicSite | null> {
-    return this.db.withTenant(context, async (tx) => {
+  async preview(context: TenantContext): Promise<PublicSite | null> {
+    const preview = await this.db.withTenant(context, async (tx) => {
       const site = await siteOfClub(tx, context.clubId);
       return site && this.deps.reader.site(tx, site);
     });
+    return preview && this.withSponsors(() => Promise.resolve(context.clubId), preview);
   }
 }

@@ -2121,6 +2121,8 @@ each role the permissions listed here.
 | `group.public_posts.write` | group | writing for the team: those who publish, those who keep its matches' score (a match report), and its members from the own-account age where the team lets them (`memberPosts`); never on behalf of someone |
 | `public_post.read` / `.write` / `.approve` / `.withdraw` | post | (for a post inside the club, "those who publish" are those of its reach: P3.29) read: those who publish, its writer and the writer's full guardians; write: those who publish and its writer; approve: those who publish (the service refuses one's own, and a child as the approver); withdraw: as read. Never on behalf of someone |
 | `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
+| `club.sponsors.read` | club | the register of sponsors with agreements, amounts and files (P3.12): holders of it or of `club.sponsors.manage`, not on behalf of someone; the logos that are shown need only `club.read` |
+| `club.sponsors.manage` | club | sponsors, agreements and logos: holders of the permission, not on behalf of someone; what is invoiced is marked with `club.fees.manage` |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
@@ -2292,6 +2294,8 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
   recognised (`nobody`, `picked`, `others`), hidden parts (`masks`), the
   alternative text, `visibility` (`held` with a reason, `shown`, `hidden` by a
   report, `removed`) and a `version` that changes when it is made again.
+- Sponsors' logos are `public_pictures` too (P3.12, "Sponsors" below); the
+  sponsors are always the last block of the club's page.
 - `clubs.public_squads` (`none`, `adults`, `all`), `public_post_approval`,
   `public_children_months`; `match_records.result`.
 - `public_posts` (migration 0117): a match report, a blog post or the club's
@@ -2344,6 +2348,42 @@ Migration 0167. The same `public_posts`, with who reads them:
 - Endpoints: `GET /groups/:groupId/posts` (`/new`, `/seen`, `/notices`,
   `/settings`), `GET /clubs/:clubId/posts`, `GET /posts/:postId`, `PUT
   /posts/:postId/reach`, `POST /posts/:postId/reports`; writing is P3.11's.
+
+### Sponsors (P3.12)
+
+Migration 0176, module `sponsors`. Tenant RLS, history, `updated_at`. No people
+in any of the tables but private donors, who are never linked to a person.
+
+- `sponsors`: a company or a private donor, its line of business
+  (`SPONSOR_BUSINESSES`), an https address, a note, `donor_agreed_at` (a donor
+  without it is never shown), `archived_at`.
+- `sponsor_settings`: the club's own names for the three levels, and its hidden
+  folder with the agreements' files (documents without an audience, reached
+  only through the agreement).
+- `sponsor_agreements`: for the club or for a group and those below it; dates,
+  level (`main`, `partner`, `supporter`), an amount or goods and services in
+  words, what the club promised, `placements` (`public_page`, `app_club`,
+  `app_group`) and `status` (`draft`, `active`, `ended`: ended before its time).
+- `sponsor_instalments`: a day and an amount; together the agreement's amount.
+  `handled_on`: invoiced by hand, said by someone with `club.fees.manage`; such
+  a part cannot be changed. Laganda does not invoice companies yet (ADR 0081).
+- A logo is a row of `public_pictures` with `purpose = 'sponsor'`, one for a
+  light and an optional one for a dark background, made by the worker as the
+  club's logo is.
+
+What is shown is computed when asked for, by `app.sponsors_shown()`: active
+agreements between their dates, in the club's time zone, of sponsors that are
+not archived. No job ends an agreement. The server decides who is shown it:
+`GET /clubs/:clubId/sponsors/shown` is empty for a person below the adult age
+of the club's country, without a birth date, or acting for a child. Alcohol,
+gambling, tobacco and loans are never shown on the public page nor for a group
+that has children, or has one below it: refused when an agreement is written,
+and left out when it is read. Nothing is counted: no views, no taps.
+
+`sponsors:daily` in the worker tells those who manage sponsors 60 days before
+an agreement ends (once, and not when a later one is there), and deletes private
+donors 24 months after their last agreement. Without the entitlement `sponsors`
+nothing is shown and nothing is deleted.
 
 ### Programmes and templates (P2.9, ADR 0054)
 
