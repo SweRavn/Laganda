@@ -88,14 +88,14 @@ export const privacyDemoStep: DemoStep = {
     await s.consents.publishText(actorIn("sara", "svk", "-1y"), {
       purpose: "photo_publication",
       texts: {
-        sv: "Sörbyns VK får publicera bilder där du (eller ditt barn) syns, på vkweb.se, i föreningens Instagram och i matchprogrammet. Namn skrivs aldrig ut. Du kan när som helst ta tillbaka samtycket.",
+        sv: "Strandvikens VK får publicera bilder där du (eller ditt barn) syns, på strandvikens-vk.test, i föreningens Instagram och i matchprogrammet. Namn skrivs aldrig ut. Du kan när som helst ta tillbaka samtycket.",
       },
     });
     await s.consents.publishText(actorIn("sara", "svk", "-1mo"), {
       purpose: "photo_publication",
       texts: {
-        sv: "Sörbyns VK får publicera bilder där du (eller ditt barn) syns, på vkweb.se, i föreningens Instagram, Facebook och i matchprogrammet. Namn skrivs aldrig ut. Du kan när som helst ta tillbaka samtycket.",
-        en: "Sörbyns VK may publish photos in which you (or your child) appear, on vkweb.se, in the club's Instagram and Facebook and in the match programme. Names are never printed. You can withdraw this consent at any time.",
+        sv: "Strandvikens VK får publicera bilder där du (eller ditt barn) syns, på strandvikens-vk.test, i föreningens Instagram, Facebook och i matchprogrammet. Namn skrivs aldrig ut. Du kan när som helst ta tillbaka samtycket.",
+        en: "Strandvikens VK may publish photos in which you (or your child) appear, on strandvikens-vk.test, in the club's Instagram and Facebook and in the match programme. Names are never printed. You can withdraw this consent at any time.",
       },
     });
     // The consents of the core step were given for SVK's first version; dates as published.

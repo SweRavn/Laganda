@@ -4,13 +4,16 @@
 // (with a second factor); registrars see the list.
 
 import { enumKey } from "@laganda/i18n";
-import { PersonName } from "@laganda/ui";
-import { EmptyState } from "@laganda/ui";
+import { EmptyState, personLabel, PersonName } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
+import {
+  ActionForm,
+  buttonClass,
+  secondaryButtonClass,
+} from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubDuplicates, getMyClubs } from "../../../../../server/data.ts";
@@ -37,7 +40,11 @@ export default async function ClubDuplicatesPage({ params, searchParams }: Props
     <div className="space-y-6" data-testid="club-duplicates">
       <PageHeading helpTopic="members.duplicates">{t("family.clubDuplicates.title")}</PageHeading>
       <FormError code={query.error} />
-      {query.merged ? <Notice>{t("family.notices.merged")}</Notice> : null}
+      {query.undone ? (
+        <Notice>{t("family.notices.undone")}</Notice>
+      ) : query.merged ? (
+        <Notice>{t("family.notices.merged")}</Notice>
+      ) : null}
       <p className="text-sm text-muted">{t("family.clubDuplicates.intro")}</p>
       {page.items.length === 0 ? (
         <EmptyState title={t("family.clubDuplicates.none")} headingLevel={2} />
@@ -73,6 +80,36 @@ export default async function ClubDuplicatesPage({ params, searchParams }: Props
           ))}
         </ul>
       )}
+      {canMerge && page.merges.length > 0 ? (
+        <section aria-labelledby="club-merges" className="space-y-3">
+          <h2 id="club-merges" className="text-lg font-semibold">
+            {t("family.clubDuplicates.merges")}
+          </h2>
+          <ul className="divide-y divide-border">
+            {page.merges.map((merge) => (
+              <li key={merge.mergeId} className="py-3">
+                <ActionForm
+                  action="undo-merge"
+                  className="flex flex-wrap items-center gap-3"
+                  testId="club-undo-merge"
+                >
+                  <input type="hidden" name="clubId" value={club.id} />
+                  <input type="hidden" name="mergeId" value={merge.mergeId} />
+                  <span className="text-sm">
+                    {t("family.duplicates.merged", {
+                      name: personLabel(merge.kept),
+                      date: new Date(merge.undoUntil),
+                    })}
+                  </span>
+                  <button type="submit" className={secondaryButtonClass} data-testid="club-undo">
+                    {t("family.duplicates.undo")}
+                  </button>
+                </ActionForm>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {page.nextCursor ? (
         <LinkButton href={`/clubs/${club.id}/duplicates?cursor=${page.nextCursor}`}>
           {t("common.loadMore")}

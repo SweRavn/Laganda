@@ -6,7 +6,7 @@
 import { personLabel } from "@laganda/shared";
 import { onlineManager, useIsRestoring } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import {
   useAccountDeletion,
@@ -16,6 +16,7 @@ import {
   useMyWards,
 } from "../api/queries.ts";
 import { useServerReachable } from "../api/server-status.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
 import { UpdateNotice } from "./gates.tsx";

@@ -11,7 +11,7 @@ import { clubRoleName, enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { Linking, Switch, View } from "react-native";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { useAccountDeletion, useDeletionPreview } from "../../../api/queries.ts";
 import { useOnline } from "../../../components/banners.tsx";
@@ -26,6 +26,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import { webUrl } from "../../../web-url.ts";
 

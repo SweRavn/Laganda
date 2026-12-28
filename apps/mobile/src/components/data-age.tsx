@@ -2,9 +2,9 @@
 // "Saved at 14:05" under data shown from the cache that is older than a few
 // minutes (offline, or before the background refresh finished).
 
-import { useFormatter } from "use-intl";
 import { useTranslations } from "use-intl";
 
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { Muted } from "./ui.tsx";
 
 /** Data older than this is labelled with its age. */

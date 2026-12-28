@@ -43,7 +43,7 @@ export default async function HelpTextPage(props: Props) {
       <article className="space-y-6" data-testid="help-page" data-help-page={page.id}>
         <header className="space-y-2">
           <p className="text-sm print:hidden">
-            <BackLink href={helpHome(locale)}>← {t("help.back")}</BackLink>
+            <BackLink href={helpHome(locale)}>{t("help.back")}</BackLink>
           </p>
           <h1 className="flex items-center gap-2 text-3xl font-semibold">
             {page.id === PROTECTED_IDENTITY ? (

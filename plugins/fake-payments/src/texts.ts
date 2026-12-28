@@ -4,6 +4,7 @@
 type Texts = Record<string, string>;
 
 const sv: Texts = {
+  "plugin.name": "Testbetalningar (ingen riktig betalning)",
   "fake.declined": "Betalningen nekades (testnummer som slutar på 13).",
   "fake.cancelled": "Betalningen avbröts.",
   "fake.unknown": "Okänd testbetalning.",
@@ -13,6 +14,7 @@ const sv: Texts = {
 };
 
 const en: Texts = {
+  "plugin.name": "Test payments (no real money)",
   "fake.declined": "The payment was declined (a test number ending in 13).",
   "fake.cancelled": "The payment was cancelled.",
   "fake.unknown": "Unknown test payment.",
@@ -22,6 +24,7 @@ const en: Texts = {
 };
 
 const nb: Texts = {
+  "plugin.name": "Testbetalinger (ingen ekte betaling)",
   "fake.declined": "Betalingen ble avvist (testnummer som slutter på 13).",
   "fake.cancelled": "Betalingen ble avbrutt.",
   "fake.unknown": "Ukjent testbetaling.",

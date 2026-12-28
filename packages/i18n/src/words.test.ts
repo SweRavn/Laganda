@@ -22,6 +22,8 @@ const NOT_USED = {
     [/attest/i, "godkänna"],
     [/skyddade personuppgifter/i, "skyddad identitet"],
     [/registeransvarig/i, "medlemsansvarig"],
+    [/^verksamhet$/i, "verksamhetsprofil"],
+    [/lägg till gäst\b/i, "gästspelare"],
   ],
   nb: [
     [/kanal/i, "chat"],
@@ -38,6 +40,11 @@ const NOT_USED = {
     [/\boppslag(?!stavle)/i, "kunngjøring"],
     [/(beskyttede|skjermede) personopplysninger/i, "beskyttet identitet"],
     [/registeransvarlig/i, "medlemsansvarlig"],
+    // The fee of an event is an "avgift"; the club's own fees are not.
+    [/^avgift(er|en|ene)?$|«avgift|\bavgifter og betalinger\b/i, "kontingent"],
+    [/\bkost(en)?\b(?! og )|kostopplysning/i, "kosthold"],
+    [/\bkall(e|er|es)? inn\b/i, "innkall"],
+    [/legg til gjest\b/i, "gjestespiller"],
   ],
   en: [
     [/channel/i, "chat"],
@@ -47,6 +54,10 @@ const NOT_USED = {
     [/\bqueues?\b/i, "waiting list"],
     [/\battest/i, "approve"],
     [/\bpractices?\b/i, "training"],
+    [/car-?pooling\b|\bcarpool/i, "car pool"],
+    [/\bplug-?ins?\b/i, "add-on"],
+    [/\blocations?\b/i, "place"],
+    [/\badd a guest$/i, "guest player"],
   ],
 } as const;
 type Locale = keyof typeof NOT_USED;
@@ -106,8 +117,8 @@ describe.each(LOCALES)("words in %s", (locale) => {
       readFileSync(new URL(file, folder), "utf8")
         .split("\n")
         .map((line, i) => [`${file}:${i + 1}`, line.replace(/\{#[^}]*\}/g, "")] as const)
-        // Search words, and permissions by their names in the code.
-        .filter(([, line]) => !/^(keywords|permissions):/.test(line)),
+        // Search words, and pages, screens and permissions by their names in the code.
+        .filter(([, line]) => !/^(id|keywords|permissions|screens):/.test(line)),
     );
     expect(lines.length).toBeGreaterThan(100);
     expect(found(locale, lines)).toEqual([]);

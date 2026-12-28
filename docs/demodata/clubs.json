@@ -107,7 +107,11 @@
       "joinPolicy": "open",
       "foundedBy": "karin",
       "foundedAt": "-4y",
-      "actor": "karin"
+      "actor": "karin",
+      "contact": {
+        "email": "kansli@ik-norrbacka.test",
+        "organizationNumber": "802000-0017"
+      }
     },
     {
       "key": "fil",

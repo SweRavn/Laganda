@@ -10,7 +10,7 @@ related: ask-support
 updated: 2026-12-28
 ---
 
-Siden finnes bare hvis den som drifter serveren, tar betalt. Den handler om hva klubben betaler, ikke om medlemmenes avgifter.
+Siden finnes bare hvis den som drifter serveren, tar betalt. Den handler om hva klubben betaler, ikke om medlemmenes kontingenter.
 
 ## Velg eller bytt {#choose}
 

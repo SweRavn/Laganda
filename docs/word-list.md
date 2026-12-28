@@ -24,7 +24,14 @@ in a message, a help page or an automation that comes with the product.
 | Saying yes to an expense or a trip | godkänna | godkjenne | approve | sv: attestera; nb: attestere; en: attest |
 | A person whose details are secret | skyddad identitet | beskyttet identitet | protected identity | sv: skyddade personuppgifter; nb: beskyttede or skjermede personopplysninger |
 | What a team does between matches | träning | trening | training | en: practice |
-| Asking people to come to an activity | kallelse | innkalling | call-up | |
+| Asking people to come to an activity | kallelse; kalla | innkalling; innkall | call-up; call up | nb: kall inn |
+| Somebody from another group who is in the group for longer (the built-in role) | gästspelare | gjestespiller | guest player | |
+| What a club or group does, and the words and tools it gets for it | idrott och verksamhet; verksamhetsprofil | idrett og virksomhet; aktivitetsprofil | sport and activities; activity profile | sv: only "Verksamhet" |
+| What members pay the club | avgift | kontingent (treningsavgift for that kind) | fee | nb: avgift alone |
+| What somebody eats and does not eat | kost och allergier | kosthold og allergier | diet and allergies | nb: kost |
+| Travelling together | samåkning | samkjøring | car pool | en: car pooling, carpool |
+| What a club turns on for its country | tillägg | tillegg | add-on | en: plugin |
+| Where something happens | plats | sted | place | en: location |
 | Getting into the product | logga in | logge inn | log in | en: sign in |
 | What the club pays for the product | abonnemang | abonnement | subscription | sv, nb: plan |
 
@@ -50,6 +57,11 @@ These look alike but differ, and keep a word each:
   signs up for.
 - **inbjudan / kallelse** (invitation, call-up): into the club, and to an
   activity or a meeting.
+- **gästspelare / gäst** (guest player, guest): in the group for longer, and
+  somebody who came to one training.
+- **avanmäl / avboka** (nb: meld av / avbestill): what one has signed up for
+  (an event, a duty shift), and what one has booked (a seat, a hall).
+- **kontingent / avgift** (nb only): what members pay, and the fee of an event.
 - **anslag / notis**: what somebody wrote for many to read, and the product
   saying that something happened.
 - **mejl / e-post(adress)**: the message, and the address it goes to.
@@ -57,7 +69,10 @@ These look alike but differ, and keep a word each:
 ## Dates and times
 One style each, in the web and the app, in the reader's language:
 `dateStyle: "medium"` ("27 dec. 2026"), `"full"` where the weekday matters, and
-`timeStyle: "short"`. `packages/ui/src/date-time.tsx` and
+`timeStyle: "short"`. The clock has 24 hours in every language, English too
+(`hourCycle: "h23"`; "15:30", never "3:30 PM"). Norwegian and Swedish weekdays
+and months are written in lower case inside a sentence; only the first letter
+of a heading or a line is a capital. `packages/ui/src/date-time.tsx` and
 `apps/mobile/src/components/date-time.tsx` write them; the time zone is
 named only when its clock differs from the reader's. `date-style.test.ts` in
 both apps stops other styles.

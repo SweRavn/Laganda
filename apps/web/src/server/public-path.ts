@@ -5,6 +5,9 @@
 /** Set by the proxy only: the page is a public one, a club's or the shared training content's. */
 export const PUBLIC_PAGE_HEADER = "x-laganda-public-page";
 
+/** Set by the proxy: the requested path and query, for the server components. */
+export const PATH_HEADER = "x-laganda-path";
+
 export const isPublicPagePath = (pathname: string): boolean =>
   pathname === "/c" || pathname.startsWith("/c/") || isPublicTrainingPath(pathname);
 

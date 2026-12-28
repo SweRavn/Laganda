@@ -8,7 +8,7 @@ import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useConfirmCarpoolSeat, useMyCarpools, useMyClubs } from "../../../api/queries.ts";
 import { DataAge } from "../../../components/data-age.tsx";
@@ -24,6 +24,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 
 export default function MyCarpools() {

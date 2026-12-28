@@ -6,7 +6,7 @@
 // opened since from the schedule; marks waiting on the phone count as made.
 
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useUnsentAttendance } from "../../../api/attendance-outbox.ts";
 import {
@@ -20,6 +20,7 @@ import { isLeaderFunction, waitingSessions } from "../../../components/attendanc
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { Body, EmptyState, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 
 export default function AttendanceListScreen() {
   const t = useTranslations();

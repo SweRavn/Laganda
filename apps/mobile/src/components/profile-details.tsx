@@ -10,8 +10,9 @@ import {
   type ProfileFieldValues,
   typedFieldValue,
 } from "@laganda/shared";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { Choice, DateTimeField, TextField } from "./form.tsx";
 
 /** What is typed or chosen, by the field's key; "" for nothing. */

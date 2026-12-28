@@ -1,6 +1,6 @@
 ---
 id: call-up
-title: Kall inn bare noen til en kamp
+title: Innkall bare noen til en kamp
 summary: Velg hvem som skal være med, legg til noen fra en annen gruppe eller fjern noen.
 guides: leader 27
 permissions: group.activities.manage
@@ -10,12 +10,12 @@ related: plan-activity, answer-activity, take-attendance
 updated: 2026-12-28
 ---
 
-Til å begynne med gjelder en aktivitet hele gruppen. Til en kamp vil du kanskje bare kalle inn noen.
+Til å begynne med gjelder en aktivitet hele gruppen. Til en kamp vil du kanskje bare innkalle noen.
 
 ## Velg hvem som skal være med {#choose}
 
 1. Åpne aktiviteten, trykk på «Mer» og velg «Innkalling».
-2. Velg «Bare de jeg kaller inn».
+2. Velg «Bare de jeg innkaller».
 3. Kryss av for spillerne og velg «Lagre innkallingen».
 
 Bare de som er kalt inn, har aktiviteten i timeplanen sin og kan svare. Lederne er med som vanlig.

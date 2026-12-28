@@ -3,7 +3,7 @@
 // that Alva's call-up to the practice match was taken back, with the
 // reason; Erik sees the guests, the revocation and calls up one more
 // player from Minivolley; the Tuesday series has its own call-up with Elsa
-// left out of next week's session; "Lägg till gäst" picks the guest role.
+// left out of next week's session; "Lägg till gästspelare" picks the guest role.
 
 import { expect, test } from "@playwright/test";
 

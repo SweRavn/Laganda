@@ -10,7 +10,7 @@ related: take-attendance, club-settings
 updated: 2026-12-28
 ---
 
-The report is built on the attendance the leaders have taken. An administrator first turns on the grant under “Plugins”.
+The report is built on the attendance the leaders have taken. An administrator first turns on the grant under “Add-ons”.
 
 ## Go through the report {#check}
 

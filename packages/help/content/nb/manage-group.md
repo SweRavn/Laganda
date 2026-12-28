@@ -16,7 +16,7 @@ updated: 2026-12-28
 2. Søk etter personen, som må være medlem i klubben.
 3. Velg rolle og så «Legg til».
 
-Trener noen fra en annen gruppe med dere? Velg «Legg til gjest». En gjest kan svare og være med, men tar ingen plass.
+Trener noen fra en annen gruppe med dere? Velg «Legg til gjestespiller». En gjestespiller kan svare og være med, men tar ingen plass.
 
 ## Bytt rolle eller avslutt {#change}
 

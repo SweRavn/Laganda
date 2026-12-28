@@ -21,6 +21,6 @@ Bare gruppens ledere og arrangører av arrangementer med mat ser det, aldri lagk
 
 ## For ledere: hva skal vi lage? {#kitchen}
 
-Åpne gruppens spillere og velg «Kost». Under «Oppsummering» står det hvor mange det er av hver. Under «Per person» står det hvem det gjelder.
+Åpne gruppens spillere og velg «Kosthold». Under «Oppsummering» står det hvor mange det er av hver. Under «Per person» står det hvem det gjelder.
 
 Listen til kjøkkenet henter du med «Last ned som CSV». Det krever totrinnsbekreftelse og vises i loggen. Slett filen etterpå.

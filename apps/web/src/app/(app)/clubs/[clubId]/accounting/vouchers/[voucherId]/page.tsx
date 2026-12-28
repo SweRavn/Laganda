@@ -14,6 +14,7 @@ import {
   formatDay,
   formatMinor,
   objectLabel,
+  voucherSource,
 } from "../../../../../../../components/accounting.tsx";
 import {
   ActionForm,
@@ -234,7 +235,9 @@ export default async function VoucherPage({ params, searchParams }: Props) {
             {formatDateTime(voucher.postedAt, { locale, timeZone: club.timeZone })}
           </>
         ) : null}
-        {voucher.source ? ` · ${t("accounting.voucher.source", { source: voucher.source })}` : null}
+        {voucher.source
+          ? ` · ${t("accounting.voucher.source", { source: voucherSource(t, voucher.source) })}`
+          : null}
         {voucher.source?.startsWith("cash_desk") ? (
           <>
             {" · "}

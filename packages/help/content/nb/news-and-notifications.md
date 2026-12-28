@@ -25,4 +25,4 @@ Under «Varsler» finner du alt som har skjedd, også om du har slått av e-post
 
 ![De ferdige valgene for hvor mye du vil få vite.](shot:notice-levels)
 
-Noe sendes alltid på e-post: avgifter og kvitteringer, sikkerheten til kontoen din, viktige kunngjøringer og tilbud om plass fra en venteliste.
+Noe sendes alltid på e-post: kontingenter og kvitteringer, sikkerheten til kontoen din, viktige kunngjøringer og tilbud om plass fra en venteliste.

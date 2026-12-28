@@ -4,8 +4,9 @@
 // that moment (P3.33), as on the web.
 
 import { type TextStyle } from "react-native";
-import { useFormatter, useTimeZone } from "use-intl";
+import { useTimeZone } from "use-intl";
 
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { Text } from "./text.tsx";
 

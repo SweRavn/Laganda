@@ -14,7 +14,7 @@ import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import {
   type Carpool,
@@ -29,6 +29,7 @@ import {
   useQuickCarpool,
   useUpdateCarpoolOffer,
 } from "../api/queries.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { defaultReturnTime, timeOnDay } from "./activity-logic.ts";
 import {

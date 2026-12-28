@@ -39,6 +39,7 @@ function timeOf(facts: LetterFacts): (date: Date | null) => string {
   const format = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
+    hourCycle: "h23",
     timeZone: facts.club.timeZone,
   });
   return (date) => (date ? format.format(date) : facts.rules.documents.missing);

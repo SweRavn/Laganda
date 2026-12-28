@@ -6,7 +6,7 @@
 // can see about oneself and one's wards, removed with one tap.
 import { type ConsentStatus, isPublicationPurpose, personLabel } from "@laganda/shared";
 import { Linking, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useAppearances, useRemoveAppearance } from "../api/public-posts.ts";
 import {
@@ -15,6 +15,7 @@ import {
   useConfirmConsent,
   useMyConsents,
 } from "../api/queries.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { hasFeature } from "../state/client-info.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";

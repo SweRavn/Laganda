@@ -265,6 +265,12 @@ const DuplicateSideSchema = z.object({
 
 export const DUPLICATE_REASONS = ["name_and_birth_date", "personal_identity_number"] as const;
 
+const UndoableMergeSchema = z.object({
+  mergeId: z.uuid(),
+  kept: PersonSummarySchema,
+  undoUntil: z.iso.datetime(),
+});
+
 export const FamilyDuplicatesSchema = z
   .object({
     pairs: z.array(
@@ -277,9 +283,7 @@ export const FamilyDuplicatesSchema = z
       }),
     ),
     /** The caller's merges that can still be undone. */
-    merges: z.array(
-      z.object({ mergeId: z.uuid(), kept: PersonSummarySchema, undoUntil: z.iso.datetime() }),
-    ),
+    merges: z.array(UndoableMergeSchema),
   })
   .openapi("FamilyDuplicates");
 export type FamilyDuplicates = z.infer<typeof FamilyDuplicatesSchema>;
@@ -294,6 +298,8 @@ export const ClubDuplicatesSchema = z
         reason: z.enum(DUPLICATE_REASONS),
       }),
     ),
+    /** The caller's merges in the club that can still be undone (the first page only). */
+    merges: z.array(UndoableMergeSchema),
     nextCursor: z.string().nullable(),
   })
   .openapi("ClubDuplicates");

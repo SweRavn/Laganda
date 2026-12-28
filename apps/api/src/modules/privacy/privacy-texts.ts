@@ -97,7 +97,10 @@ export function renderPolicy(
     .join(", ");
   const params: Record<string, string> = {
     club: values.club,
+    // A club may not have filled these in: the sentence then leaves them out.
+    hasNumber: values.organizationNumber ? "yes" : "no",
     organizationNumber: values.organizationNumber,
+    hasContact: values.contact ? "yes" : "no",
     contact: values.contact,
     formerMemberMonths: String(values.formerMemberMonths),
     attendanceMonths: String(values.attendanceMonths),

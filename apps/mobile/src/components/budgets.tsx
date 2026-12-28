@@ -4,7 +4,7 @@
 
 import { scaleMonths } from "@laganda/shared";
 import { View } from "react-native";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import type {
   BudgetFollowUp,
@@ -13,6 +13,7 @@ import type {
   GroupBudgetLines,
   LineChange,
 } from "../api/budgets.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { categoryLabel } from "./cash-desks.tsx";
 import { Body, Muted, Row, Section } from "./ui.tsx";

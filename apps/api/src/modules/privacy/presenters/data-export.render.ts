@@ -78,6 +78,7 @@ function formatValue(ctx: HtmlContext, key: string, value: unknown): string {
       new Intl.DateTimeFormat(ctx.locale, {
         dateStyle: "medium",
         timeStyle: "short",
+        hourCycle: "h23",
         timeZone: ctx.timeZone,
       }).format(new Date(value)),
     );

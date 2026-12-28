@@ -620,6 +620,7 @@ export class CalendarService {
         timeZone: o.timeZone,
         hour: "2-digit",
         minute: "2-digit",
+        hourCycle: "h23",
       }).format(d);
     const when = (d: Date) =>
       new Intl.DateTimeFormat(locale, {
@@ -629,6 +630,7 @@ export class CalendarService {
         month: "long",
         hour: "2-digit",
         minute: "2-digit",
+        hourCycle: "h23",
       }).format(d);
     const t = (key: string, values: Record<string, string> = {}) =>
       message(locale, `calendar.feed.${key}`, values);

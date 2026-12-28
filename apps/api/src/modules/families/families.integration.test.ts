@@ -663,6 +663,55 @@ describe("duplicates", () => {
     expect(second).toMatchObject({ nextCursor: null });
     expect(second.items).toHaveLength(1);
   });
+
+  it("offers the administrator who merged two members to undo it, on that club's page only", async () => {
+    const club = await buildClub(s);
+    const other = await buildClub(s);
+    const kept = await buildPerson(s, { familyName: "Ångrad", birthDate: "2001-02-03" });
+    const duplicate = await buildPerson(s, {
+      familyName: "Ångrad",
+      birthDate: "2001-02-03",
+      email: null,
+    });
+    await s.memberships.addMember(club.ctx, kept.id);
+    await s.memberships.addMember(club.ctx, duplicate.id);
+    await s.memberships.addMember(other.ctx, kept.id);
+    type Page = { items: unknown[]; merges: { mergeId: string; kept: { id: string } }[] };
+    const read = async (personId: string, clubId: string) =>
+      (await api(personId, "GET", `/clubs/${clubId}/duplicates`)).json<Page>();
+    expect(await read(club.manager.id, club.id)).toMatchObject({ merges: [] });
+
+    const merged = await api(
+      club.manager.id,
+      "POST",
+      `/people/${kept.id}/merge?clubId=${club.id}`,
+      { mfa: true, body: { duplicatePersonId: duplicate.id } },
+    );
+    expect(merged.statusCode).toBe(201);
+    const { mergeId } = merged.json<{ mergeId: string }>();
+    const page = await read(club.manager.id, club.id);
+    expect(page.items).toEqual([]);
+    expect(page.merges).toEqual([
+      expect.objectContaining({
+        mergeId,
+        kept: expect.objectContaining({ id: kept.id }) as unknown,
+      }),
+    ]);
+    // Another club of the same member learns nothing of it.
+    expect(await read(other.manager.id, other.id)).toMatchObject({ merges: [] });
+
+    const undone = await api(
+      club.manager.id,
+      "POST",
+      `/people/merges/${mergeId}/undo?clubId=${club.id}`,
+      { mfa: true },
+    );
+    expect(undone.statusCode).toBe(200);
+    expect(await read(club.manager.id, club.id)).toMatchObject({
+      items: [expect.anything()],
+      merges: [],
+    });
+  });
 });
 
 describe("own login and the adult age", () => {

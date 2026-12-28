@@ -32,7 +32,7 @@ import {
 } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
@@ -77,6 +77,7 @@ import {
   Section,
 } from "../../../components/ui.tsx";
 import { WriteToLeaders } from "../../../components/write-to-leaders.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 

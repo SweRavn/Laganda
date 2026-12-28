@@ -17,7 +17,7 @@ import {
 import { Stack } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { messageId } from "../../../../api/chat-ids.ts";
 import { type OutboxWrite, useOutbox, usePendingWrites } from "../../../../api/outbox.ts";
@@ -49,6 +49,7 @@ import {
   Screen,
   Section,
 } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import { useSession } from "../../../../state/session.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";

@@ -12,7 +12,7 @@ import { personLabel } from "@laganda/shared";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Switch, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type EventQuestion, useEvent, useRegistration } from "../../../api/queries.ts";
 import { useOnline } from "../../../components/banners.tsx";
@@ -24,6 +24,7 @@ import { PersonName } from "../../../components/person-name.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Text, TextInput } from "../../../components/text.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 

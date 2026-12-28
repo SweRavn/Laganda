@@ -428,6 +428,7 @@ export function ChatRoom(props: Props) {
       timeZone: props.timeZone,
       dateStyle: "medium",
       timeStyle: "short",
+      hourCycle: "h23",
     }).format(new Date(iso));
 
   const older = async () => {

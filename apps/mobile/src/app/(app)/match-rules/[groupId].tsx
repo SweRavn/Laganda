@@ -15,7 +15,7 @@ import {
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useRuleNote, useSetTeamForms, useTeamForms } from "../../../api/match-rules.ts";
 import { useGroup } from "../../../api/queries.ts";
@@ -40,6 +40,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 

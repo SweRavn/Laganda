@@ -101,7 +101,9 @@ export async function Agenda({
     <ol className="space-y-5" data-testid={testId}>
       {days.map((day) => (
         <li key={day.key}>
-          <h3 className="mb-2 text-sm font-semibold capitalize text-muted">{day.label}</h3>
+          <h3 className="mb-2 text-sm font-semibold text-muted first-letter:uppercase">
+            {day.label}
+          </h3>
           <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
             {day.items.map((item) => {
               const cancelled = item.status === "cancelled";

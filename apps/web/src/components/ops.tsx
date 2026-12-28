@@ -207,6 +207,7 @@ export async function opsFormats() {
   const time = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
+    hourCycle: "h23",
     timeZone,
   });
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone });

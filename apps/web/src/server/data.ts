@@ -363,12 +363,11 @@ import { SESSION_COOKIE } from "./cookies.ts";
 import { type FormDraft, loadFormDraft } from "./form-drafts.ts";
 import { isHelpPath } from "./help-path.ts";
 import { problemCode } from "./problem-code.ts";
+import { PATH_HEADER } from "./public-path.ts";
 import { freshSession, loadSession, type Session } from "./sessions.ts";
 import { isValkeyUnavailable, UNAVAILABLE_PATH } from "./valkey.ts";
 
 /** Set by the proxy (src/proxy.ts): the requested path and query, for returnTo and the current club. */
-export const PATH_HEADER = "x-laganda-path";
-
 export const currentPath = cache(
   async (): Promise<string> => (await headers()).get(PATH_HEADER) ?? "/",
 );
@@ -420,14 +419,30 @@ export class ApiResponseError extends Error {
   }
 }
 
+interface GetOptions {
+  nullOn?: readonly number[];
+  /**
+   * The API writes texts in the answer (Accept-Language): ask for the page's
+   * language. Never for what `resolveLocale` itself reads (me, clubs).
+   */
+  inLanguage?: true;
+}
+
+/** The page's language. Loaded when asked for: its rules (i18n/request.ts) read this file. */
+const pageLanguage = async () => {
+  const { getLocale } = await import("next-intl/server");
+  return { "accept-language": await getLocale() };
+};
+
 async function apiGet<S extends z.ZodType>(
   path: string,
   schema: S,
-  options: { nullOn?: readonly number[] } = {},
+  options: GetOptions = {},
 ): Promise<z.infer<S> | null> {
   const session = await requireSession();
   const res = await apiFetch(path, session.record, {
     onBehalfOf: session.record.viewingAs ?? null,
+    ...(options.inLanguage ? { headers: await pageLanguage() } : {}),
   });
   if (res.ok) return schema.parse(await res.json());
   if (options.nullOn?.includes(res.status)) return null;
@@ -437,8 +452,12 @@ async function apiGet<S extends z.ZodType>(
   throw new ApiResponseError(res.status, res.headers.get("x-request-id"));
 }
 
-async function required<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>> {
-  return (await apiGet(path, schema)) as z.infer<S>;
+async function required<S extends z.ZodType>(
+  path: string,
+  schema: S,
+  options: Pick<GetOptions, "inLanguage"> = {},
+): Promise<z.infer<S>> {
+  return (await apiGet(path, schema, options)) as z.infer<S>;
 }
 
 /** Route parameters that are not IDs cannot exist. */
@@ -468,7 +487,9 @@ export const getNotifications = cache((cursor: string | null, unread: boolean) =
   const query = new URLSearchParams();
   if (cursor && isUuid(cursor)) query.set("cursor", cursor);
   if (unread) query.set("unread", "true");
-  return required(`/api/v1/me/notifications?${query}`, NotificationListSchema);
+  return required(`/api/v1/me/notifications?${query}`, NotificationListSchema, {
+    inLanguage: true,
+  });
 });
 export const getNotificationSettings = cache(() =>
   required("/api/v1/me/notification-settings", NotificationSettingsResponseSchema),
@@ -522,7 +543,9 @@ export const getChatMessages = cache((clubId: string, chatId: string, cursor: st
   );
 });
 // Privacy (P1.8a).
-export const getMyConsents = cache(() => required("/api/v1/me/consents", MyConsentsSchema));
+export const getMyConsents = cache(() =>
+  required("/api/v1/me/consents", MyConsentsSchema, { inLanguage: true }),
+);
 // "Download my data" and erasure (P1.8b): always the logged-in person's own.
 export const getDataExports = cache(() =>
   required("/api/v1/me/data-exports?limit=20", DataExportsPageSchema),
@@ -541,7 +564,7 @@ export const getPersonConsents = cache((personId: string, clubId: string) =>
   apiGet(
     `/api/v1/people/${requireId(personId)}/consents?clubId=${requireId(clubId)}`,
     PersonConsentsSchema,
-    { nullOn: [403, 404] },
+    { nullOn: [403, 404], inLanguage: true },
   ),
 );
 export const getGroupConsents = cache((groupId: string, purpose: string | null) =>
@@ -552,12 +575,13 @@ export const getGroupConsents = cache((groupId: string, purpose: string | null) 
   ),
 );
 export const getClubPrivacy = cache((clubId: string) =>
-  required(`/api/v1/clubs/${requireId(clubId)}/privacy`, ClubPrivacySchema),
+  required(`/api/v1/clubs/${requireId(clubId)}/privacy`, ClubPrivacySchema, { inLanguage: true }),
 );
 export const getPrivacyPolicy = cache((clubId: string, version: number | null) =>
   required(
     `/api/v1/clubs/${requireId(clubId)}/privacy-policy${version ? `?version=${version}` : ""}`,
     PrivacyPolicySchema,
+    { inLanguage: true },
   ),
 );
 export const getSettingDecisions = cache((clubId: string) =>
@@ -567,6 +591,7 @@ export const getConsentTexts = cache((clubId: string, purpose: string) =>
   required(
     `/api/v1/clubs/${requireId(clubId)}/consent-texts?purpose=${encodeURIComponent(purpose)}`,
     ConsentTextVersionsSchema,
+    { inLanguage: true },
   ),
 );
 export const getAssignments = cache((clubId: string, personId: string | null) =>
@@ -788,7 +813,7 @@ export const getClubRolesIfAllowed = cache((clubId: string) =>
   apiGet(`/api/v1/clubs/${requireId(clubId)}/roles`, RoleListSchema, { nullOn: [403] }),
 );
 export const getPermissionCatalogue = cache(() =>
-  required("/api/v1/permissions", PermissionCatalogueSchema),
+  required("/api/v1/permissions", PermissionCatalogueSchema, { inLanguage: true }),
 );
 export const getMyPermissions = cache((clubId: string) =>
   required(`/api/v1/me/permissions?clubId=${requireId(clubId)}`, MyPermissionsSchema),
@@ -2038,6 +2063,7 @@ export const getBackgroundCheckOverview = cache(
     return required(
       `/api/v1/clubs/${requireId(clubId)}/background-checks/overview?${query}`,
       BackgroundCheckOverviewSchema,
+      { inLanguage: true },
     );
   },
 );
@@ -2045,10 +2071,13 @@ export const getBackgroundCheckRequirements = cache((clubId: string) =>
   apiGet(
     `/api/v1/clubs/${requireId(clubId)}/background-checks/requirements`,
     BackgroundCheckRequirementsSchema,
+    { inLanguage: true },
   ),
 );
 export const getMyBackgroundChecks = cache((clubId: string) =>
-  apiGet(`/api/v1/me/background-checks?clubId=${requireId(clubId)}`, MyBackgroundChecksSchema),
+  apiGet(`/api/v1/me/background-checks?clubId=${requireId(clubId)}`, MyBackgroundChecksSchema, {
+    inLanguage: true,
+  }),
 );
 /** My car-pool defaults (P2.7f): what "Skapa samåkning" offers. */
 export const getMyCarpoolSettings = cache(() =>

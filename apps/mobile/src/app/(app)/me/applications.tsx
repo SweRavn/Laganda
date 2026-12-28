@@ -6,7 +6,7 @@ import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type JoiningAction, useJoiningAction, useMyJoining } from "../../../api/joining.ts";
 import { DataAge } from "../../../components/data-age.tsx";
@@ -24,6 +24,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 
 export default function Applications() {
@@ -89,7 +90,7 @@ export default function Applications() {
       </ActionError>
       {nothing ? <EmptyState title={t("mobile.joining.nothing")} /> : null}
       {incoming.length + outgoing.length > 0 ? (
-        <Section title={t("managers.title")} testID="handovers">
+        <Section title={t("club.managers")} testID="handovers">
           {incoming.map((h, index) => (
             <Row
               key={h.id}

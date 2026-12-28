@@ -1,6 +1,6 @@
 ---
 id: payment-reminders
-title: Påminnelser og vilkår for avgifter
+title: Påminnelser og vilkår for kontingenter
 summary: Still inn kontoen og hva som skjer når noen ikke betaler.
 guides: treasurer 33, start 32
 permissions: club.fees.manage
@@ -19,7 +19,7 @@ updated: 2026-12-28
 3. Velg hvor mange dager etter forfallsdagen en påminnelse sendes, for eksempel 10 og 25.
 4. Velg om lederne får se hvem som har betalt. De ser aldri beløp.
 
-![Innstillingene for avgifter.](shot:fee-settings)
+![Innstillingene for kontingenter.](shot:fee-settings)
 
 Dere kan også sende en vennlig påminnelse noen dager før forfallsdagen.
 

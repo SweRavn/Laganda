@@ -5,6 +5,7 @@
 
 import { CHALLENGE_SOLUTION_HEADER, challengeOf } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
+import { getLocale } from "next-intl/server";
 
 import { type ApiCall, FORM_ACTIONS } from "../../../server/actions.ts";
 import { apiFetch } from "../../../server/api.ts";
@@ -165,6 +166,9 @@ export async function POST(
   // posts again with the solution; a plain form has a small budget instead.
   const solution = enhanced ? request.headers.get(CHALLENGE_SOLUTION_HEADER) : null;
   const challenge = solution ? { solution } : enhanced ? null : ("unavailable" as const);
+  const language: Record<string, string> = action.inLanguage
+    ? { "accept-language": await getLocale() }
+    : {};
   let res: Response | null = null;
   let body: unknown = null;
   let failedAt: string | null = null;
@@ -176,9 +180,11 @@ export async function POST(
     failedAt = one.failedAt?.(body) ?? null;
     res = await apiFetch(path, session.record, {
       method: one.method,
-      ...(sent !== undefined
-        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(sent) }
-        : {}),
+      headers: {
+        ...language,
+        ...(sent !== undefined ? { "content-type": "application/json" } : {}),
+      },
+      ...(sent !== undefined ? { body: JSON.stringify(sent) } : {}),
       forwardedFor: request.headers.get("x-forwarded-for"),
       challenge,
     });

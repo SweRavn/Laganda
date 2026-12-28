@@ -2381,6 +2381,7 @@ const PRIVACY_ACTIONS: Record<string, FormAction> = {
   },
   // "Download my data" and erasure (P1.8b).
   "request-export": {
+    inLanguage: true,
     call: (form) => {
       const personId = id(form, "personId");
       return {
@@ -4338,6 +4339,7 @@ const PROGRAMME_ACTIONS: Record<string, FormAction> = {
 
 const BACKGROUND_CHECK_ACTIONS: Record<string, FormAction> = {
   "background-check-record": {
+    inLanguage: true,
     call: (form) => {
       const clubId = id(form, "clubId");
       const personId = id(form, "personId");

@@ -8,7 +8,7 @@ import { CLOTHING_GARMENTS, GARMENT_SIZES, personLabel, SHOE_SIZES } from "@laga
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type MySizes, useMySizes, useSaveSizes } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
@@ -21,6 +21,7 @@ import {
 } from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { Body, Button, Loading, Muted, Screen, Section } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 
 type Item = MySizes["items"][number];

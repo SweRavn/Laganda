@@ -14,7 +14,7 @@
 // inside their own transaction with one query (`personFacts`).
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
-import { type Locale, roleDisplayName } from "@laganda/i18n";
+import { type Locale, localeOf, roleDisplayName, translate } from "@laganda/i18n";
 import {
   CheckResultSchema,
   CheckTypeSchema,
@@ -77,6 +77,14 @@ export function isoWeek(date: string): string {
 const LOCALES = ["sv", "en", "nb"] as const;
 const textsIn = (plugin: Plugin, locale: string) =>
   plugin.manifest.texts[(LOCALES as readonly string[]).includes(locale) ? (locale as "sv") : "en"];
+
+/** A check type's name; a neutral word when its plugin is gone, never the key. */
+const typeNameIn = (plugin: Plugin | undefined, locale: string, key: string | undefined) =>
+  (plugin && key ? textsIn(plugin, locale)[key] : undefined) ??
+  translate(localeOf(locale) ?? "en", "backgroundChecks.unknownType");
+/** What a requirement rests on; empty when the plugin does not say. */
+const basisIn = (plugin: Plugin | undefined, locale: string, key: string | undefined) =>
+  (plugin && key ? textsIn(plugin, locale)[key] : undefined) ?? "";
 
 export interface OverviewEntry {
   personId: string;
@@ -379,7 +387,6 @@ export class BackgroundChecksService {
       const facts = await repo.clubFacts(tx, context.clubId);
       const plugin = pluginForCountry(catalogue, facts.country);
       const installed = plugin ? this.registry.get(plugin.pluginId) : undefined;
-      const text = (key: string) => (installed ? (textsIn(installed, locale)[key] ?? key) : key);
       const [roles, dutyTypes] = await Promise.all([
         repo.rolesWithCategories(tx, context.clubId),
         repo.dutyTypes(tx, context.clubId),
@@ -391,7 +398,7 @@ export class BackgroundChecksService {
         types: (plugin?.types ?? []).map((t) => ({
           pluginId: plugin!.pluginId,
           key: t.key,
-          name: text(t.name),
+          name: typeNameIn(installed, locale, t.name),
           initiator: t.initiator,
           maxAgeDaysWhenPresented: t.maxAgeDaysWhenPresented,
           recheckMonths: t.recheckMonths,
@@ -402,7 +409,7 @@ export class BackgroundChecksService {
           category: r.category,
           checkType: r.checkType,
           level: r.level,
-          basis: text(r.basis),
+          basis: basisIn(installed, locale, r.basis),
         })),
         clubRequirements: facts.clubRequirements,
         roles,
@@ -531,7 +538,9 @@ export class BackgroundChecksService {
             location: "body",
             path: "issuedOn",
             code: "background_check_not_verified",
-            message: textsIn(plugin, locale)[value.reason] ?? value.reason,
+            message:
+              textsIn(plugin, locale)[value.reason] ??
+              translate(localeOf(locale) ?? "en", "problem.validation"),
           },
         ],
       });
@@ -711,7 +720,6 @@ export class BackgroundChecksService {
       const c = coverage(rules, categories, f.records, today);
       const plugin = rules.pluginId ? this.registry.get(rules.pluginId) : undefined;
       const declared = catalogue.find((p) => p.pluginId === rules.pluginId);
-      const text = (key: string) => (plugin ? (textsIn(plugin, locale)[key] ?? key) : key);
       const roles = new Map(
         (await repo.rolesWithCategories(tx, context.clubId)).map((r) => [r.id, r]),
       );
@@ -723,13 +731,17 @@ export class BackgroundChecksService {
         .filter((r) => categories.includes(r.category))
         .map((r) => ({
           category: r.category,
-          checkTypeName: text(
-            declared?.types.find((t) => t.key === r.checkType)?.name ?? r.checkType,
+          checkTypeName: typeNameIn(
+            plugin,
+            locale,
+            declared?.types.find((t) => t.key === r.checkType)?.name,
           ),
-          basis: text(
+          basis: basisIn(
+            plugin,
+            locale,
             declared?.requirements.find(
               (x) => x.category === r.category && x.checkType === r.checkType,
-            )?.basis ?? "",
+            )?.basis,
           ),
           because: f.needs.filter((n) => n.category === r.category).map((n) => roleName(n.roleId)),
         }));
@@ -756,16 +768,18 @@ export class BackgroundChecksService {
         expiresOn: c.status === "valid" ? c.expiresOn : null,
         records: f.records.map((r) => ({ ...r, validUntil: expiresOn(r, ruleFor(r)) })),
         howTo: (declared?.types ?? []).map((t) => ({
-          name: text(t.name),
+          name: typeNameIn(plugin, locale, t.name),
           initiator: t.initiator,
           maxAgeDaysWhenPresented: t.maxAgeDaysWhenPresented,
           minAge: t.minAge,
         })),
         typeName: (r: { pluginId: string; checkType: string }) =>
-          text(
+          typeNameIn(
+            this.registry.get(r.pluginId),
+            locale,
             catalogue
               .find((p) => p.pluginId === r.pluginId)
-              ?.types.find((t) => t.key === r.checkType)?.name ?? r.checkType,
+              ?.types.find((t) => t.key === r.checkType)?.name,
           ),
       };
     });
@@ -774,9 +788,8 @@ export class BackgroundChecksService {
   /** A record's type name in a language. */
   async typeName(pluginId: string, checkType: string, locale: string): Promise<string> {
     const declared = (await this.catalogue()).find((p) => p.pluginId === pluginId);
-    const plugin = this.registry.get(pluginId);
-    const key = declared?.types.find((t) => t.key === checkType)?.name ?? checkType;
-    return plugin ? (textsIn(plugin, locale)[key] ?? key) : key;
+    const key = declared?.types.find((t) => t.key === checkType)?.name;
+    return typeNameIn(this.registry.get(pluginId), locale, key);
   }
 }
 

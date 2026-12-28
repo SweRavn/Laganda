@@ -6,7 +6,7 @@
 import { router, Stack } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import {
   useAnnouncement,
@@ -20,6 +20,7 @@ import { Markdown } from "../../../../components/markdown.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { Body, Button, Loading, Muted, Screen } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
 

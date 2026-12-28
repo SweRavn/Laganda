@@ -8,7 +8,7 @@ import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { usePrefetchExpenses } from "../../../api/expenses.ts";
 import {
@@ -31,6 +31,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 
 export default function MyTasks() {

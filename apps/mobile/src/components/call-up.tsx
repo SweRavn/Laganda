@@ -8,9 +8,10 @@
 import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type Schemas, useInvitees, useSetInvitee } from "../api/queries.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { FormError, formErrorsOf, useOnline } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";

@@ -18,6 +18,6 @@ Det händer till exempel när en förälder har lagt till sitt barn och förenin
 
 Allt som hör till personerna samlas på den som står först. En föreningsadministratör gör det, med tvåstegsverifiering.
 
-> Är du osäker, fråga personen först. På föreningens sida finns ingen knapp för att ångra.
+> Är du osäker, fråga personen först. Blev det fel kan den som slog ihop välja ”Ångra” på samma sida i 30 dagar.
 
-En förälder kan också göra det för sitt eget barn, på sidan ”Familj”. Där går det att ångra i 30 dagar.
+En förälder kan också göra det för sitt eget barn, på sidan ”Familj”. Också där går det att ångra i 30 dagar.

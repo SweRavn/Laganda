@@ -20,6 +20,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { dimensionTexts } from "../../../../../components/plugins.ts";
 import {
   currentPath,
   getClub,
@@ -86,7 +87,7 @@ export default async function GrantsPage({ params, searchParams }: Props) {
       {schemes.error ? <FormError code={schemes.error} /> : null}
       {schemes.page && schemes.page.unavailable.length > 0 ? (
         <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">
-          {t("grants.unavailable", { plugins: schemes.page.unavailable.join(", ") })}
+          {t("grants.unavailable", { count: schemes.page.unavailable.length })}
         </p>
       ) : null}
       {schemes.page && schemes.page.items.length === 0 ? (
@@ -206,7 +207,11 @@ async function Report({
     requireSession(),
     currentPath(),
   ]);
-  const text = (code: string) => report.texts[code] ?? code;
+  const text = (code: string) => report.texts[code] ?? t("grants.otherCode");
+  const about = (dimensions: Record<string, string>) => {
+    const texts = dimensionTexts(dimensions, t);
+    return texts.length > 0 ? ` (${texts.join(", ")})` : "";
+  };
   const protectedLabel = t("protected.tooltip");
   const when = (iso: string) =>
     formatDateTime(iso, { locale, timeZone: "UTC", dateStyle: "medium", timeStyle: "short" });
@@ -266,12 +271,8 @@ async function Report({
               {report.totals.map((total, i) => (
                 <tr key={i} className="border-b border-border">
                   <td className="py-1 pr-4">
-                    {text(total.measure)}
-                    {Object.entries(total.dimensions).length > 0
-                      ? ` (${Object.entries(total.dimensions)
-                          .map(([k, v]) => `${text(k)}: ${text(v)}`)
-                          .join(", ")})`
-                      : ""}
+                    {report.texts[total.measure] ?? t("grants.otherTotal")}
+                    {about(total.dimensions)}
                   </td>
                   <td className="py-1 text-right tabular-nums">{total.value}</td>
                 </tr>

@@ -16,7 +16,7 @@ updated: 2026-12-28
 2. Search for the person, who has to be a member of the club.
 3. Choose a role and then “Add”.
 
-Does someone from another group train with you? Choose “Add a guest”. A guest can answer and take part but does not take a place.
+Does someone from another group train with you? Choose “Add a guest player”. A guest player can answer and take part but does not take a place.
 
 ## Change role or end {#change}
 

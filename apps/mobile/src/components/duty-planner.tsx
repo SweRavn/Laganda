@@ -9,7 +9,7 @@ import { enumKey } from "@laganda/i18n";
 import { localDate, localTime, personLabel, zonedTime } from "@laganda/shared";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import {
   type DutyChange,
@@ -20,6 +20,7 @@ import {
   useDutyTypes,
 } from "../api/group-admin.ts";
 import { useClub, useGroupMembers } from "../api/queries.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { DataAge } from "./data-age.tsx";
 import { GroupBuyouts } from "./duty-buyouts.tsx";

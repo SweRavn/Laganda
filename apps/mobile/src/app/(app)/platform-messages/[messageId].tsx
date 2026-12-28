@@ -5,7 +5,7 @@
 import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { Linking } from "react-native";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { useAnswerPlatformMessage, usePlatformMessage } from "../../../api/platform-messages.ts";
 import { DataAge } from "../../../components/data-age.tsx";
@@ -23,6 +23,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { webUrl } from "../../../web-url.ts";
 import NotFound from "../../+not-found.tsx";
 

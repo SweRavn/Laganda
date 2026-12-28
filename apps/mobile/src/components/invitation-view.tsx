@@ -6,10 +6,11 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type InvitationSecret, useAcceptInvitation, useInvitationLookup } from "../api/joining.ts";
 import { appConfig } from "../config.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
 import { FormError, formErrorsOf, useOnline } from "./form.tsx";

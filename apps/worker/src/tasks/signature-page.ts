@@ -42,6 +42,7 @@ export function renderSignaturePage(locale: Locale, page: SignaturePageInput): P
       timeZone: page.timeZone,
       dateStyle: "long",
       timeStyle: "medium",
+      hourCycle: "h23",
     }).format(d);
   pdf.fontSize(18).text(label(locale, "title"));
   pdf.moveDown(0.5).fontSize(11).text(page.clubName);

@@ -48,6 +48,15 @@ export function defaultYear<Y extends Pick<FiscalYear, "status" | "startsOn">>(
   return sorted.find((y) => y.status === "open") ?? sorted[0] ?? null;
 }
 
+/** What made a voucher ("fee_invoice_run"), in words; "another function" for one added later. */
+export function voucherSource(
+  t: { (key: never): string; has(key: never): boolean },
+  source: string,
+): string {
+  const key = `accounting.voucher.sources.${source.replaceAll(".", "_")}`;
+  return t((t.has(key as never) ? key : "accounting.voucher.sources.other") as never);
+}
+
 /** Account, cost centre and project: what each answers (the chart's and the objects' pages). */
 export async function DimensionsExplained() {
   const t = await getTranslations("accounting.dimensions");

@@ -22,7 +22,7 @@ En aktivitet trenger bare fire ting: hva det er, dag, tid og sted.
 
 I appen finner du «Ny aktivitet» øverst på gruppens side.
 
-Er det en kamp, kommer også felt for motstander og hjemme eller borte. Resten finnes under «Flere valg»: tittel, oppmøte, svar, notater og hvem som kalles inn.
+Er det en kamp, kommer også felt for motstander og hjemme eller borte. Resten finnes under «Flere valg»: tittel, oppmøte, svar, notater og hvem som innkalles.
 
 ## Gjenta hver uke {#series}
 

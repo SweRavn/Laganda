@@ -60,10 +60,28 @@ export function recordHref(
   return link && href ? href(link.id, clubId) : null;
 }
 
-/** A message that may not exist (an enum value added later): the raw value instead. */
-function label(t: T, key: string, fallback: string): string {
-  return t.has(key) ? t(key) : fallback;
+/**
+ * A message that may not exist (a kind, column or value a newer API adds):
+ * a neutral word instead, never the key.
+ */
+function label(t: T, key: string, fallback: "otherRecord" | "otherField" | "otherValue"): string {
+  return key && t.has(key) ? t(key) : t(`history.${fallback}`);
 }
+
+/** What the audited record is called. */
+export const resourceName = (t: T, resource: string) =>
+  label(t, `history.resources.${resource}`, "otherRecord");
+
+/** What a job works with ("events:expire_offers" → events); null for one without a name. */
+export function jobName(t: T, job: string | undefined): string | null {
+  const key = `history.jobs.${/^[a-z_-]+/.exec(job ?? "")?.[0].replaceAll("-", "_")}`;
+  return t.has(key) ? t(key) : null;
+}
+
+/** The names of the changed columns; those without one as one neutral word. */
+export const fieldNames = (t: T, fields: readonly { labelKey: string | null }[]) => [
+  ...new Set(fields.map((f) => label(t, f.labelKey ?? "", "otherField"))),
+];
 
 export function whenIn(f: HistoryFormat, value: string): string {
   return formatDateTime(value, {
@@ -120,7 +138,7 @@ function ValueText({ value, f }: { value: HistoryValue | null; f: HistoryFormat 
     case "datetime":
       return <span>{whenIn(f, value.value)}</span>;
     case "enum":
-      return <span>{label(f.t, `${value.enumKey}.${value.value}`, value.value)}</span>;
+      return <span>{label(f.t, `${value.enumKey}.${value.value}`, "otherValue")}</span>;
     case "ref":
       return <RefText value={value.ref} f={f} />;
     case "list":
@@ -158,15 +176,11 @@ export function ActorText({
         return <span>{f.t("history.actorErased")}</span>;
       case "operator":
         return <span>{f.t("history.actorOperator")}</span>;
-      default:
+      default: {
         // "system", and kinds a newer API adds (ADR 0029).
-        return (
-          <span>
-            {"job" in a && a.job
-              ? f.t("history.actorJob", { job: a.job })
-              : f.t("history.actorSystem")}
-          </span>
-        );
+        const job = jobName(f.t, "job" in a ? a.job : undefined);
+        return <span>{job ? f.t("history.actorJob", { job }) : f.t("history.actorSystem")}</span>;
+      }
     }
   };
   if (!onBehalfOf) return one(actor);
@@ -178,7 +192,7 @@ export function ActorText({
 }
 
 function ChangeRow({ change, f }: { change: HistoryChange; f: HistoryFormat }) {
-  const name = label(f.t, change.labelKey, change.column);
+  const name = label(f.t, change.labelKey, "otherField");
   return (
     <li data-column={change.column}>
       <span className="text-muted">{name}:</span>{" "}
@@ -197,7 +211,7 @@ function ChangeRow({ change, f }: { change: HistoryChange; f: HistoryFormat }) {
 
 function Entry({ item, f, links }: { item: HistoryItem; f: HistoryFormat; links: boolean }) {
   const href = links ? recordHref(item.link, f.clubId) : null;
-  const resource = label(f.t, `history.resources.${item.resource}`, item.resource);
+  const resource = resourceName(f.t, item.resource);
   return (
     <li className="space-y-1" data-testid="history-entry" data-resource={item.resource}>
       <div>

@@ -6,12 +6,13 @@
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useMyEvents } from "../../../api/queries.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { Body, EmptyState, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 
 export default function EventsScreen() {
   const t = useTranslations();

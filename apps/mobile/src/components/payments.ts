@@ -3,9 +3,10 @@
 // locale in the request's currency, and a request's state in words.
 
 import { enumKey } from "@laganda/i18n";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import type { PaymentRequest } from "../api/queries.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 
 /** Amounts in minor units of a currency, formatted for the locale. */
 export function useMoney() {
