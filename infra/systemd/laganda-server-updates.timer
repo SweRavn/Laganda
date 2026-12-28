@@ -1,0 +1,11 @@
+# Installed by scripts/server-updates.sh, which fills in @...@.
+[Unit]
+Description=Laganda: updates of the server, looked for every @EVERY@
+
+[Timer]
+OnActiveSec=10s
+OnBootSec=2min
+OnUnitInactiveSec=@EVERY@
+
+[Install]
+WantedBy=timers.target

@@ -210,7 +210,7 @@ export async function createNotices(
         });
       }
     }
-    const mode = info.mandatoryEmail ? "always" : category.email;
+    const mode = info.mandatoryEmail ? "always" : info.neverEmail ? "never" : category.email;
     const emails =
       options.channels.email &&
       recipient.has_email &&

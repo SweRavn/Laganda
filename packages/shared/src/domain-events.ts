@@ -285,6 +285,8 @@ export const DOMAIN_EVENTS = {
   "platform.message.changed": z.object({ messageId: id }),
   /** An operator sent a message to the clubs: the worker sends it club by club. */
   "platform.message.sent": z.object({ messageId: id }),
+  /** The host reported how an update of the server went (P3.26 part E; written by ops.host_report). */
+  "platform.server.updated": z.object({ updateId: id }),
   /** A support case has something new for the other side (P3.26 part D); `ref`: what it is, for one notice each. */
   "support.case.changed": z.object({
     clubId: id,

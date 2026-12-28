@@ -385,7 +385,10 @@ export type EnumNamespace =
   | "ops.capabilities"
   | "ops.capabilityHelp"
   | "ops.operators.done"
-  | "ops.testUsers.done";
+  | "ops.testUsers.done"
+  | "serverUpdates.states"
+  | "serverUpdates.steps"
+  | "serverUpdates.refusals";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

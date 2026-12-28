@@ -3,10 +3,10 @@ id: keep-it-running
 title: Så håller du driften igång
 summary: Misslyckade jobb, säkerhetskopior, automatiseringar som krånglar och en databas som blir långsam.
 guides: operator 30
-screens: /ops/jobs, /ops/applets, /ops/backups, /ops/database, /ops/hosting
+screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
 keywords: jobb, fel, backup, databas, automatisering, långsamt
 related: operator-console
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 Du behöver ”Drift” för det här.
@@ -22,6 +22,20 @@ Mejl, påminnelser och städning sköts av jobb i bakgrunden. Varje jobb försö
 Mejl och notiser som inte kom iväg den senaste veckan står på samma sida. De skickas om med ”Skicka igen”.
 
 Under ”Schemalagda jobb” ser du när varje jobb kördes. Står det ”Har inte körts i tid” på många rader står bakgrundsjobben förmodligen stilla.
+
+## Uppdatera servern {#updates}
+
+Under ”Uppdateringar” ser du vilken version servern och testservern kör. Samma sak finns i appen under ”Inställningar” och ”Serverns uppdateringar”.
+
+Testservern uppdaterar sig själv. En ny version blir klar att använda här när testservern har kört den i en vecka.
+
+1. Läs vad som är nytt i versionen.
+2. Välj versionens knapp och sedan ”Uppdatera nu”. Du behöver ha loggat in nyss med tvåstegsverifiering.
+3. Vänta. Servern tar en säkerhetskopia och är sedan borta en kort stund.
+
+Går det inte kommer den förra versionen tillbaka av sig själv. Du får en notis i appen hur det än går.
+
+> Välj en brådskande uppdatering bara när versionen rättar ett säkerhetsfel som inte kan vänta. Skriv vilket fel det är.
 
 ## Automatiseringar som krånglar {#automations}
 

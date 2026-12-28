@@ -345,6 +345,9 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId && id ? `/clubs/${input.clubId}/support/${id}` : "/";
     case "ops_support_case":
       return id ? `/ops/support/${id}` : "/ops/support";
+    // An update of the server (P3.26 part E).
+    case "server_update":
+      return "/ops/updates";
     // From the operators to the clubs (P3.26 part C).
     case "platform_message":
       return id ? `/me/platform-messages/${id}` : "/";

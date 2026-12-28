@@ -7,6 +7,7 @@
 import { statfs } from "node:fs/promises";
 
 import { type Database, refreshConsoleNumbers, sql } from "@laganda/db";
+import { SERVER_UPDATES_RETENTION_MONTHS } from "@laganda/shared";
 import { parseCrontab, type Task, type WorkerEvents } from "graphile-worker";
 
 export interface DatabaseMetricsSnapshot {
@@ -96,6 +97,14 @@ export function consoleNumbersTask(db: Database, auditRetentionMonths: number): 
         DELETE FROM ops.operator_actions
         WHERE created_at < now() - make_interval(months => ${auditRetentionMonths})`),
     );
+    // Updates of the server (part E): versions and times, no personal data.
+    for (const table of [sql`ops.requests`, sql`ops.server_updates`]) {
+      await db.withSystem("ops:console_numbers", {}, (tx) =>
+        tx.execute(sql`
+          DELETE FROM ${table}
+          WHERE created_at < now() - make_interval(months => ${SERVER_UPDATES_RETENTION_MONTHS})`),
+      );
+    }
     helpers.logger.info("the console's numbers are counted", { clubs });
   };
 }

@@ -83,6 +83,8 @@ export const MeResponseSchema = z
     pendingDeletion: z.object({ scheduledFor: z.iso.datetime() }).nullable().optional(),
     /** Runs this installation: the app shows the way to the operator console (P3.26). */
     operator: z.boolean().optional(),
+    /** What an operator may do: the app shows the updates of the server with `maintenance` (P3.26). */
+    operatorCapabilities: z.array(z.string()).optional(),
     /** May switch the app to the test server (S.4, ADR 0086): the app shows the row in its settings. */
     testServer: z.boolean().optional(),
     /** "Min träning" is on at this installation (P3.25): show the way to it. */

@@ -21,7 +21,8 @@ Usage: scripts/deploy.sh <tag> | main [options]
   -h, --help     this text
 
 Refuses with local changes in the checkout, and refuses to skip a version
-that docs/releases/required-stops.txt marks as a required stop.
+that docs/releases/required-stops.txt marks as a required stop. Exit status 75:
+another install, deploy or refresh is running.
 EOF
 }
 
@@ -84,7 +85,10 @@ done
 [ -z "$commit_arg" ] || [ "$target" = main ] || die "--commit goes with main"
 cd "$ROOT"
 
-take_lock || die "another install, deploy or refresh is running (.local/deploy.lock)"
+take_lock || {
+  warn "another install, deploy or refresh is running (.local/deploy.lock)"
+  exit 75
+}
 previous_version="$(env_get LAGANDA_VERSION)"
 [ -n "$previous_version" ] || die "LAGANDA_VERSION is not set in .env: install first"
 # The version that runs, not what is checked out: a run that was cut off may

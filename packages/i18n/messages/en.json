@@ -1543,6 +1543,11 @@
     "platform_message_other_operator": "Another operator must approve the message.",
     "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out.",
     "test_user_not_added": "The right could not be given. Either nobody logs in with the address, or the person's birth date is missing or shows that they are under 18, or the person has the right already. For privacy reasons you are not told which.",
+    "server_updates_silent": "Updates are not handled from the app right now: the service on the server is not turned on, or has not been heard from for a while.",
+    "server_updates_on_hold": "Updates are paused on the server.",
+    "server_update_not_offered": "The server cannot be updated to this version. It is not newer than the one running, or has no valid signature.",
+    "server_update_not_tested": "The version has not run for a week on the test server yet.",
+    "server_update_under_way": "Another update is already under way.",
     "absence_notices_off": "The club has not chosen to tell parents.",
     "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended.",
     "support_cases_too_many": "The club already has 20 open cases. Close one first.",
@@ -3191,6 +3196,16 @@
       }
     },
     "platform": {
+      "server": {
+        "updated": {
+          "title": "{kind, select, test {The test server has been updated} other {The server has been updated}}",
+          "body": "It now runs {number}."
+        },
+        "update_failed": {
+          "title": "{kind, select, test {The test server could not be updated} other {The server could not be updated}}",
+          "body": "{status, select, rolled_back {The update to {number} did not work. The previous version is back.} other {The update to {number} did not work. Have a look at the server.}}"
+        }
+      },
       "message": {
         "security": {
           "title": "Important about security in {product}",
@@ -4633,6 +4648,7 @@
       "platform_test_user_added": "{actor} gave somebody the right to the test server",
       "platform_test_user_refused": "{actor} tried to give somebody the right to the test server",
       "platform_test_user_ended": "{actor} took back somebody’s right to the test server",
+      "platform_update_requested": "{actor} asked for an update of the server",
       "attendance_guardians_told": "{actor} told parents about the attendance",
       "support_case_created": "{actor} wrote to the support",
       "support_case_answered": "{actor} answered in a support case",
@@ -11514,6 +11530,7 @@
       "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
       "operators": "Who runs the service and what each may do. Give nobody more than they need.",
       "testUsers": "Only adults who test for you. Give the right to nobody you have not talked to.",
+      "updates": "Which version the servers run. A version is ready to use once the test server has run it for a week.",
       "log": "Everything operators have done and why. The log cannot be changed.",
       "messages": "Write to those who manage the clubs. You see how many have read it, never who.",
       "message": "Everything that is sent goes to real people. Read the preview before you send.",
@@ -12831,6 +12848,10 @@
         "title": "Log someone out everywhere",
         "words": "operator lost phone password"
       },
+      "opsUpdates": {
+        "title": "The server’s version and updates",
+        "words": "operator maintenance update release test server"
+      },
       "opsJobs": {
         "title": "Jobs that have failed",
         "words": "operator scheduled emails"
@@ -13061,6 +13082,7 @@
         "sessions": "Log someone out",
         "billing": "Subscriptions and invoices",
         "jobs": "Jobs",
+        "updates": "Updates",
         "backups": "Backups",
         "database": "Database",
         "plugins": "Add-ons",
@@ -13581,6 +13603,69 @@
       "compromised": "The person is logged out everywhere.",
       "confirm": "Confirm the suspension",
       "done": "The suspension is confirmed."
+    }
+  },
+  "serverUpdates": {
+    "title": "Updates of the server",
+    "server": "The server",
+    "testServer": "The test server",
+    "runs": "Runs {version}",
+    "updated": "Updated {when}",
+    "followsMain": "This is the test server. It updates itself.",
+    "noTestServer": "The server does not know of a test server. Then there are only urgent updates.",
+    "noAnswer": "The test server is not answering right now.",
+    "lastRan": "It last ran {version}.",
+    "notAsked": "Updates cannot be made from here right now. The service on the server is not turned on, or has not been heard from for a while.",
+    "onHold": "Updates are paused on the server.",
+    "last": {
+      "rolled_back": "The update to {version} on {when} did not work. The previous version is running.",
+      "failed": "The update to {version} on {when} did not work."
+    },
+    "newer": "Newer versions",
+    "none": "There is no newer version. When one is released it is shown here.",
+    "released": "Released {when}",
+    "migrations": "{count, plural, =0 {The database does not change.} one {# change to the database.} other {# changes to the database.}}",
+    "large": "The database changes a lot. The server may be away for a longer while.",
+    "status": {
+      "ready": "Tested for a week and ready to use.",
+      "testing": "Being tested on the test server. Ready {when} at the earliest.",
+      "untested": "The test server does not run it yet.",
+      "unsigned": "Has no valid signature and cannot be used."
+    },
+    "choose": "Update to {version}",
+    "chooseUrgent": "Urgent: update to {version} now",
+    "urgentHelp": "The version has not been tested for a week. Take it only if it fixes a security problem that cannot wait, and write which.",
+    "change": "The server goes from {from} to {to}. It is away for a short while.",
+    "reason": "Why",
+    "reasonHelp": "Kept for those of you who run the server.",
+    "ordinary": "Ordinary update",
+    "start": "Update now",
+    "request": "Update to {version}",
+    "away": "The server is not answering right now. That is expected while it restarts.",
+    "states": {
+      "waiting": "Waiting for the server.",
+      "running": "Updating.",
+      "ok": "Done.",
+      "rolled_back": "It did not work. The previous version is back.",
+      "failed": "It did not work. Have a look at the server.",
+      "refused": "The server said no.",
+      "expired": "The server never fetched it. Try again."
+    },
+    "steps": {
+      "checking": "Checking the version.",
+      "images": "Fetching the version.",
+      "backup": "Making a backup.",
+      "migrating": "Changing the database.",
+      "starting": "Restarting."
+    },
+    "refusals": {
+      "unknown_release": "The version does not exist.",
+      "not_newer": "It is not newer than the one that runs.",
+      "no_images": "It has not been built yet.",
+      "unsigned": "The signature is not right.",
+      "not_tested": "It has not run for a week on the test server.",
+      "on_hold": "Updates are paused.",
+      "too_many": "There have already been three attempts in the last 24 hours."
     }
   },
   "platformMessage": {

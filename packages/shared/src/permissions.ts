@@ -354,6 +354,9 @@ export const PERMISSIONS = [
   // parents and legal guardians. No role holds these.
   "workout.read",
   "workout.manage",
+  // Updates of the server (P3.26 part E): seeing them, and asking for one.
+  "ops.maintenance.read",
+  "ops.maintenance.run",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

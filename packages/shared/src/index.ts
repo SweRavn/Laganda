@@ -94,6 +94,7 @@ export * from "./ops/backup-status.ts";
 export * from "./ops/console.ts";
 export * from "./ops/note.ts";
 export * from "./ops/platform-messages.ts";
+export * from "./ops/server-updates.ts";
 export * from "./ops/support.ts";
 export * from "./ops/test-users.ts";
 export * from "./permissions.ts";

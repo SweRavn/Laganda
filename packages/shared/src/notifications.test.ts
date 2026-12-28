@@ -36,7 +36,8 @@ const silent = (level: (typeof NOTICE_LEVELS)[number]) =>
   NOTIFICATION_TYPE_NAMES.filter((type) => {
     const info = notificationTypeInfo(type);
     const choice = levelChoice(level, info.category);
-    return choice.email === "never" && !choice.push && !info.mandatoryEmail;
+    const email = info.mandatoryEmail || (choice.email !== "never" && !info.neverEmail);
+    return !email && !choice.push && !info.mandatoryPush;
   });
 
 /** The categories there were when the levels came: this list never changes. */
@@ -72,9 +73,11 @@ describe("every notice has its place", () => {
   // A new type in one of these categories is not told at "the important": when
   // somebody has to do something about it, it belongs in another category.
   it("what 'the important' leaves out waits for nobody", () => {
-    expect(silent("everything")).toEqual([]);
+    // That an update of the server went well is in the app, for whoever looks.
+    expect(silent("everything")).toEqual(["platform.server.updated"]);
     expect(silent("important")).toEqual([
       "platform.message.news",
+      "platform.server.updated",
       "chat.message",
       "automation.message",
     ]);

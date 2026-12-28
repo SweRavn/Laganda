@@ -47916,6 +47916,12 @@
           "operator": {
             "type": "boolean"
           },
+          "operatorCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "testServer": {
             "type": "boolean"
           },
@@ -49074,7 +49080,9 @@
                       "ops.support.handle",
                       "ops.suspensions.confirm",
                       "workout.read",
-                      "workout.manage"
+                      "workout.manage",
+                      "ops.maintenance.read",
+                      "ops.maintenance.run"
                     ]
                   }
                 }
@@ -54030,6 +54038,58 @@
           "commit"
         ]
       },
+      "TestServerStatus": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "rolled_back",
+                  "failed"
+                ]
+              },
+              "finishedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "version",
+              "result",
+              "finishedAt"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "commit",
+          "updatedAt",
+          "last"
+        ]
+      },
       "VersionResponse": {
         "type": "object",
         "properties": {
@@ -56675,6 +56735,321 @@
           "items",
           "pluginApi"
         ]
+      },
+      "ServerUpdates": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "object",
+            "properties": {
+              "answers": {
+                "type": "boolean"
+              },
+              "onHold": {
+                "type": "boolean"
+              },
+              "reportedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "answers",
+              "onHold",
+              "reportedAt"
+            ]
+          },
+          "server": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "followsMain": {
+                "type": "boolean"
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "last": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "rolled_back",
+                      "failed"
+                    ]
+                  },
+                  "finishedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "result",
+                  "finishedAt",
+                  "detail"
+                ]
+              }
+            },
+            "required": [
+              "version",
+              "followsMain",
+              "updatedAt",
+              "last"
+            ]
+          },
+          "testServer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "answers": {
+                "type": "boolean"
+              },
+              "checkedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "last": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "rolled_back",
+                      "failed"
+                    ]
+                  },
+                  "finishedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "version",
+                  "result",
+                  "finishedAt"
+                ]
+              }
+            },
+            "required": [
+              "answers",
+              "checkedAt",
+              "version",
+              "updatedAt",
+              "last"
+            ]
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServerRelease"
+            }
+          },
+          "request": {
+            "$ref": "#/components/schemas/ServerUpdateRequest"
+          }
+        },
+        "required": [
+          "host",
+          "server",
+          "testServer",
+          "releases",
+          "request"
+        ]
+      },
+      "ServerRelease": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "releasedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "migrations": {
+            "type": "integer"
+          },
+          "large": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "testing",
+              "unsigned"
+            ]
+          },
+          "readyFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "version",
+          "releasedAt",
+          "notes",
+          "migrations",
+          "large",
+          "status",
+          "readyFrom"
+        ]
+      },
+      "ServerUpdateRequest": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "running",
+              "ok",
+              "rolled_back",
+              "failed",
+              "refused",
+              "expired"
+            ]
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "checking",
+              "images",
+              "backup",
+              "migrating",
+              "starting",
+              null
+            ]
+          },
+          "refusal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unknown_release",
+              "not_newer",
+              "no_images",
+              "unsigned",
+              "not_tested",
+              "on_hold",
+              "too_many",
+              null
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "urgent",
+          "state",
+          "step",
+          "refusal",
+          "createdAt",
+          "finishedAt"
+        ]
+      },
+      "RequestServerUpdate": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^v[0-9]{1,5}\\.[0-9]{1,5}\\.[0-9]{1,5}$"
+          },
+          "urgent": {
+            "type": "boolean",
+            "default": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ],
+        "additionalProperties": false
       },
       "OpsEndSessions": {
         "type": "object",
@@ -154876,6 +155251,47 @@
         }
       }
     },
+    "/api/v1/meta/test-server": {
+      "get": {
+        "operationId": "ServerUpdates_testServer",
+        "summary": "What a test server runs; 404 on any other server",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestServerStatus"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/meta/version": {
       "get": {
         "operationId": "Meta_version",
@@ -159886,6 +160302,180 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InstalledPluginList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/server-updates": {
+      "get": {
+        "operationId": "ServerUpdates_read",
+        "summary": "What this server and the test server run, and the releases that are newer",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerUpdates"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "ServerUpdates_request",
+        "summary": "Ask the host to update this server to a release",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.maintenance.run` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestServerUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerUpdateRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }

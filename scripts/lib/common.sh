@@ -9,6 +9,8 @@ ROOT="${LAGANDA_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 ENV_FILE="${LAGANDA_ENV_FILE:-$ROOT/.env}"
 DEPLOY_LOG="${LAGANDA_DEPLOY_LOG:-$ROOT/deployments.log}"
 DEFAULT_IMAGE_PREFIX="ghcr.io/sweravn/laganda"
+# Whose main, checks and signatures count (scripts/server-updates.sh).
+REPOSITORY="${LAGANDA_REPOSITORY:-SweRavn/Laganda}"
 TARGETS=(api worker web tools)
 # shellcheck disable=SC2034 # used by the scripts that source this file
 APPS=(api worker web)
@@ -284,7 +286,8 @@ images_present() {
 
 # Verifies the signature of IMAGE@DIGEST (keyless, made by CI's images workflow
 # on main or a release tag) when cosign is installed. LAGANDA_VERIFY=false
-# skips it; =true requires it.
+# skips it; =true requires it. LAGANDA_SIGNER_COMMIT: also the commit that the
+# workflow ran on.
 verify_signature() {
   local ref="$1" identity
   [ "${LAGANDA_VERIFY:-auto}" != false ] || return 0
@@ -295,7 +298,19 @@ verify_signature() {
   fi
   identity="${LAGANDA_SIGNER_IDENTITY:-^https://github\.com/SweRavn/Laganda/\.github/workflows/images\.yml@refs/(heads/main|tags/v[0-9].*)$}"
   cosign verify --certificate-identity-regexp "$identity" \
+    ${LAGANDA_SIGNER_COMMIT:+--certificate-github-workflow-sha "$LAGANDA_SIGNER_COMMIT"} \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
+}
+
+# Are the images of VERSION in the registry, and signed as LAGANDA_SIGNER_* say?
+# Downloads nothing. 1: missing, 2: a signature does not verify.
+images_signed() {
+  local target name digest
+  for target in "${TARGETS[@]}"; do
+    name="$(image_ref "$target" "$1")"
+    digest="$(remote_digest "$name")" && [[ "$digest" = sha256:* ]] || return 1
+    (LAGANDA_VERIFY=true verify_signature "${name%:*}@$digest") 2>/dev/null || return 2
+  done
 }
 
 # The digest a tag has in the registry; fails when there is no such tag.

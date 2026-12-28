@@ -2230,6 +2230,7 @@ each role the permissions listed here.
 | `ops.sessions.end` | platform | capability `clubs`, with MFA and a recent login: ending a person's sessions by login address |
 | `ops.jobs.read`, `ops.jobs.manage` | platform | capability `maintenance`, with MFA: jobs by task and cause, the automations' numbers; running failed jobs and messages again, dropping jobs |
 | `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
+| `ops.maintenance.read`, `ops.maintenance.run` | platform | capability `maintenance`, with MFA (asking for an update: a recent login): what this server and the test server run, the releases that are newer, asking the host for one (P3.26 part E) |
 | `ops.messages.read`, `ops.messages.send` | platform | capability `messages`, with MFA (sending and approving: a recent login): messages to the clubs, with counts and the clubs that have not confirmed, never people (P3.26 part C) |
 | `club.support.manage` | club | whoever holds it in a club role (managers from the start): cases with the support, giving its handler access (with MFA) and taking it back (P3.26 part D) |
 | `ops.support.read`, `ops.support.manage` | platform | capability `support`, with MFA: cases and notes, never who in the club wrote; a club's four pages only with its access, for the one who handles the case (P3.26 part D) |

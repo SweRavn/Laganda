@@ -3915,6 +3915,17 @@ const CASES: Case[] = [
     statements: 1,
     pages: 20,
   },
+  // Updates of the server (P3.26 part E): asked again every few seconds while
+  // one is under way.
+  {
+    route: "GET /api/v1/ops/server-updates",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/server-updates",
+    mfa: true,
+    statements: 3,
+    pages: 15,
+  },
   // Who may switch the app to the test server (S.4).
   {
     route: "GET /api/v1/ops/test-users",
@@ -4874,6 +4885,8 @@ const NOT_HERE: Record<string, string> = {
   "DELETE /api/v1/me/workouts/{workoutId}": "the workout by key, as changing it (measured above)",
   "DELETE /api/v1/me/training/consent":
     "once, by the person's index; as long as they have workouts (my-training tests)",
+  "POST /api/v1/ops/server-updates":
+    "an operator's press, a few times a month: the view (measured above) and one row (server-updates tests)",
   "POST /api/v1/groups/{groupId}/files":
     "as an upload to a folder, after the group's folder by its index (documents tests)",
   // Public pages in the app (P3.11 part C): decisions about one post or

@@ -525,6 +525,7 @@ export const FUNCTIONS = {
   opsRequests: { href: "/ops/creation-requests", operator: true },
   opsSessions: { href: "/ops/sessions", operator: true },
   opsJobs: { href: "/ops/jobs", operator: true },
+  opsUpdates: { href: "/ops/updates", operator: true },
   opsBackups: { href: "/ops/backups", operator: true },
   opsDatabase: { href: "/ops/database", operator: true },
   opsAppletUse: { href: "/ops/applets", operator: true },

@@ -387,6 +387,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.suspensions.confirm": builtIn,
   "workout.read": builtIn,
   "workout.manage": builtIn,
+  // Updates of the server (P3.26 part E).
+  "ops.maintenance.read": builtIn,
+  "ops.maintenance.run": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */

@@ -1139,6 +1139,16 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { reason: "Matrix check" },
     },
+    // Updates of the server (P3.26 part E).
+    "GET /api/v1/ops/server-updates": {
+      url: () => "/api/v1/ops/server-updates",
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/server-updates": {
+      url: () => "/api/v1/ops/server-updates",
+      expected: ALL_FORBIDDEN,
+      body: { version: "v1.2.3", reason: "Matrix check" },
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,

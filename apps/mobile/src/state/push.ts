@@ -57,6 +57,8 @@ export function appRoute(link: string): string {
   // A message from the operators (P3.26 part C).
   const platform = /^\/me\/platform-messages\/([0-9a-f-]{36})$/.exec(path);
   if (platform) return `/platform-messages/${platform[1]}`;
+  // An update of the server, for its operators (P3.26 part E).
+  if (path === "/ops/updates") return "/server-updates";
   // Public pages (P3.11): the post, and "Här syns du" in the privacy settings.
   if (/^\/public-posts\/[0-9a-f-]{36}$/.test(path)) return path;
   // A post inside the club (P3.29).

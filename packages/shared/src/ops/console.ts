@@ -46,6 +46,8 @@ export const OPERATOR_PERMISSIONS = {
   "ops.jobs.read": "maintenance",
   "ops.jobs.manage": "maintenance",
   "ops.database.read": "maintenance",
+  "ops.maintenance.read": "maintenance",
+  "ops.maintenance.run": "maintenance",
   "ops.plugins.manage": "maintenance",
   "ops.applets.review": "maintenance",
   "ops.shared_content.review": "maintenance",

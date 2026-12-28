@@ -23,16 +23,17 @@ The order to do things in, as a checklist in Swedish:
 2. [Installing on one machine](#installing-on-one-machine)
 3. [Updating: fetch, back up, migrate, switch](#updating-fetch-back-up-migrate-switch)
 4. [Automatic security updates](#automatic-security-updates)
-5. [Testing from a real phone](#testing-from-a-real-phone)
-6. [Testers in the app](#testers-in-the-app)
-7. [App updates: JavaScript or native](#app-updates-javascript-or-native)
-8. [Updating the mobile app](#updating-the-mobile-app)
-9. [Securing the server](#securing-the-server)
-10. [The operator console](#the-operator-console)
-11. [Monitoring and backups](#monitoring-and-backups)
-12. [How Laganda scales](#how-laganda-scales)
-13. [Growing to several machines](#growing-to-several-machines)
-14. [Load testing](#load-testing)
+5. [Updating from the app](#updating-from-the-app)
+6. [Testing from a real phone](#testing-from-a-real-phone)
+7. [Testers in the app](#testers-in-the-app)
+8. [App updates: JavaScript or native](#app-updates-javascript-or-native)
+9. [Updating the mobile app](#updating-the-mobile-app)
+10. [Securing the server](#securing-the-server)
+11. [The operator console](#the-operator-console)
+12. [Monitoring and backups](#monitoring-and-backups)
+13. [How Laganda scales](#how-laganda-scales)
+14. [Growing to several machines](#growing-to-several-machines)
+15. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -258,7 +259,7 @@ backups' credentials.
 | Names | `laganda.eu`, `api.`, `auth.`, `s3.laganda.eu` | `test.laganda.eu`, `api.test.`, `auth.test.`, `s3.test.laganda.eu` |
 | Size | 4 vCPU / 8 GB | 2 vCPU / 4 GB is enough (`--no-clamav`: uploads fail their scan) |
 | Data | real members | the demo's clubs and made-up people |
-| Version | release tags | `scripts/deploy.sh main`, or the tag that production gets next |
+| Version | release tags | `main`, [by itself](#updating-from-the-app) or with `scripts/deploy.sh main` |
 | App | from Google Play | the preview app (below) |
 
 ```sh
@@ -419,8 +420,9 @@ out of the web. That is why it happens early in the morning.
 **The test server goes first**: Monday 08:20 UTC, and production Wednesday
 04:50 UTC, with app images that are at least two days old. If something is
 wrong on the test server, run `scripts/auto-updates.sh hold` in production.
-Let the test server run the same release as production for this: `main` has
-no rebuilt app images, and gets them with `scripts/deploy.sh main`.
+The app images are tried there only if the test server runs the same release as
+production: `main` has no rebuilt ones. A test server that follows `main` by
+itself tries the services' images, and gets new app images with each commit.
 
 **Know when it stops working.** `--ping-url` is the address of a check at an
 outside service that expects a call every week and writes to you when it gets
@@ -461,6 +463,82 @@ Rules for those who write migrations (`docs/architecture.md`,
 statements with `-- expand-contract: <reason>`; create indexes on large
 tables `CONCURRENTLY` in their own migration; keep data backfills in
 batches in the worker, not in a migration.
+
+## Updating from the app
+Off until you turn it on, once on each server
+([ADR 0084](../adr/0084-operator-console.md), "Built in part E"). Then the test
+server follows `main` by itself, and production is updated with a button in the
+app (Settings → "Updates of the server") or at `/ops/updates`. Both need `cosign`
+("Securing the server", point 4), `curl` and `jq` (`sudo apt-get install jq`).
+Nothing opens a port, and there is no password or key to keep.
+
+**1. The test server.** Update by hand one last time, so that it has the
+function, and turn it on:
+
+```sh
+cd /opt/laganda
+scripts/deploy.sh main --no-backup
+sudo scripts/server-updates.sh on
+scripts/server-updates.sh status
+```
+Every five minutes it looks at the newest commit of `main`. When all its checks
+on GitHub are green and its images are signed, it copies the databases to
+`.local/dumps` (the three newest are kept; with `BACKUP_ENABLED=true` it makes
+an ordinary backup instead) and runs `deploy.sh`. A version that does not start
+is replaced by the one before and not tried again. `status` says which;
+`release` lets it try again.
+
+**2. Make a release.** Production only takes release tags, and there is none
+until you make one. Choose a commit of `main` that the test server has run for a
+while: the week is counted from when it, or a later commit, first ran there. The
+tag's message becomes the text the operators read, so write what is new:
+
+```sh
+git fetch origin
+git tag -a v0.9.0 <commit> -m "What is new, in a few lines"
+git push origin v0.9.0
+```
+GitHub builds and signs the images (the workflow "Images", about half an hour).
+Until there is a release, the view says that there is no newer version. A
+release that other releases must not jump over: "Required stops" above.
+
+**3. Production.** Update by hand once, to a release that has the function, and
+turn it on with the test server's API address:
+
+```sh
+cd /opt/laganda
+scripts/deploy.sh v0.9.0
+sudo scripts/server-updates.sh on --test-server https://<the test server's API>
+scripts/server-updates.sh status
+```
+The week starts counting now, on production's own clock. Updating this way always
+makes a backup first, so `BACKUP_ENABLED=true` is needed.
+
+**From then on:** open the view, read what is new, press "Update to v0.9.1" and
+"Update now". You need a login from the last minutes with two-step verification.
+The app shows each step and waits while the server restarts. A new version that
+does not start is replaced by the one before.
+
+| The view says | Meaning | Do |
+|---|---|---|
+| Ready to use | Signed, and a week on the test server | Update when it suits |
+| Being tested | The week is not over | Wait. Only a security problem that cannot wait: "Urgent: update to …", and write which |
+| The test server does not run it yet | It has another version, or was silent for a day | Look at the test server |
+| Has no valid signature | The build is not done, or it is not ours | Look at the workflow "Images" on GitHub |
+| Updates cannot be made from here | The service is off, or has stopped | `status` and `journalctl -u laganda-server-updates` |
+
+Everybody with `maintenance` gets a notice in the app about each outcome, on both
+servers, also when somebody updates by hand; one that failed is pushed as well.
+
+| Command | What it does |
+|---|---|
+| `sudo scripts/server-updates.sh off` | Turns it off. Update with `deploy.sh` as before |
+| `scripts/server-updates.sh hold` | Nothing is updated, the weekly security updates included |
+| `scripts/server-updates.sh release` | Goes on, and tries again what failed |
+
+The week and the hold are the host's own files in `.local`: `test-server-seen`,
+`hold-updates`. The small apps' server has a script of its own:
+[its README](../../experiments/tournament/README.md#updating-by-itself).
 
 ## Testing from a real phone
 
@@ -859,7 +937,7 @@ service"). It also works without billing, then without those pages.
 | `clubs` | clubs, new clubs, club types, confirming an administrator's suspension, inviting a manager, more time, suspending and reopening, logging someone out |
 | `billing` | plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
 | `messages` | messages to the clubs |
-| `maintenance` | jobs, backups, the database, plugins, automations, watched sources, suspicious networks |
+| `maintenance` | jobs, updates of the server, backups, the database, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
 
 `scripts/install.sh` makes the first operator, with every capability. The

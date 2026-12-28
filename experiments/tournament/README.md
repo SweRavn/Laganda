@@ -143,6 +143,7 @@ data in `./data`), then open http://localhost:8080/turnering. Test:
 
 3. Update: `git pull && docker compose up -d --build`. Data stays in the
    `tournament_data` volume (back it up with the server if it matters).
+   Or let it [update by itself](#updating-by-itself).
 
 If Laganda's Caddy already holds ports 80 and 443 on the same server, start
 only the app (`docker compose up -d --build tournament`), connect it to that
@@ -156,3 +157,23 @@ turnering.example.se {
 	}
 }
 ```
+
+### Updating by itself
+
+Once, on the server, in the checkout's top directory with the branch `main`
+checked out (it needs `jq`: `sudo apt-get install jq`):
+
+```
+git pull
+sudo experiments/tournament/server/auto-update.sh on
+experiments/tournament/server/auto-update.sh status
+```
+
+Every ten minutes it looks at `main`. When something under `experiments/` has
+changed and all of that commit's checks on GitHub are green, it fetches it, builds
+and starts it. If the server does not answer within a minute, the commit before
+is started again, and the new one is not tried again. The data stays in its
+volume: a version that would move it is not started. The server is away for some
+seconds, so run `auto-update.sh hold` before a tournament and `release` after.
+`off` turns it off. Nobody is told how it went: see `status`, or
+`journalctl -u laganda-tournament-update`.

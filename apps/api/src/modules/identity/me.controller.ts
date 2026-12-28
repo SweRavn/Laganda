@@ -8,6 +8,7 @@ import {
   MyGroupsSchema,
   type MyWards,
   MyWardsSchema,
+  OPERATOR_CAPABILITIES,
   type Preferences,
   PreferencesSchema,
   SecurityResponseSchema,
@@ -124,6 +125,7 @@ export class MeController {
         ? { scheduledFor: pendingDeletion.scheduledFor.toISOString() }
         : null,
       operator: actor.isOperator(),
+      operatorCapabilities: OPERATOR_CAPABILITIES.filter((c) => actor.hasCapability(c)),
       testServer: this.testServer.mayUse(own.testServer, person.birthDate),
       myTraining: this.config.FEATURE_MY_TRAINING,
     };

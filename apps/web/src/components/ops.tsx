@@ -53,6 +53,7 @@ export const OPS_NAVIGATION: readonly {
     capability: "maintenance",
     links: [
       { key: "jobs", href: "/ops/jobs" },
+      { key: "updates", href: "/ops/updates" },
       { key: "backups", href: "/ops/backups" },
       { key: "database", href: "/ops/database" },
       { key: "plugins", href: "/ops/plugins" },

@@ -2013,6 +2013,9 @@ export const POLICIES: readonly Policy[] = [
     "workout",
     ({ actor, resource }) => workoutRights(actor, resource).manage,
   ),
+  // Updates of the server (P3.26 part E).
+  operatorPolicy("ops.maintenance.read", "platform"),
+  operatorPolicy("ops.maintenance.run", "platform"),
 ];
 
 const byPermission = new Map<Permission, Policy>(POLICIES.map((p) => [p.permission, p]));

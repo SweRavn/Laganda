@@ -8,12 +8,15 @@
 --   laganda_operator   audited operator tooling; must identify itself as an operator
 --   laganda_retention  retention and erasure jobs; may delete or scrub history and audit rows
 --   laganda_updates    the app's update server (apps/updates); reads the served updates only
+--   laganda_host       the host's update service (scripts/server-updates.sh); three functions,
+--                      no table. Logs in inside the database's container only: it has no
+--                      password, and every login over the network asks for one
 
 DO $roles$
 DECLARE
   role_name text;
 BEGIN
-  FOREACH role_name IN ARRAY ARRAY['laganda_owner', 'laganda_app', 'laganda_operator', 'laganda_retention', 'laganda_updates'] LOOP
+  FOREACH role_name IN ARRAY ARRAY['laganda_owner', 'laganda_app', 'laganda_operator', 'laganda_retention', 'laganda_updates', 'laganda_host'] LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
       EXECUTE format('CREATE ROLE %I NOLOGIN', role_name);
     END IF;
@@ -30,3 +33,6 @@ $roles$;
 ALTER ROLE laganda_app SET idle_in_transaction_session_timeout = '60s';
 ALTER ROLE laganda_operator SET idle_in_transaction_session_timeout = '60s';
 ALTER ROLE laganda_updates SET idle_in_transaction_session_timeout = '60s';
+
+ALTER ROLE laganda_host LOGIN PASSWORD NULL CONNECTION LIMIT 5;
+ALTER ROLE laganda_host SET statement_timeout = '10s';

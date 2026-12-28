@@ -3,10 +3,10 @@ id: keep-it-running
 title: Slik holder du driften i gang
 summary: Mislykkede jobber, sikkerhetskopier, automatiseringer som lager trøbbel, og en database som blir treg.
 guides: operator 30
-screens: /ops/jobs, /ops/applets, /ops/backups, /ops/database, /ops/hosting
+screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
 keywords: jobber, feil, sikkerhetskopi, database, automatisering, tregt
 related: operator-console
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 Du trenger «Drift» for dette.
@@ -22,6 +22,20 @@ E-poster, påminnelser og opprydding gjøres av jobber i bakgrunnen. Hver jobb p
 E-poster og varsler som ikke ble sendt den siste uken, står på samme side. De sendes på nytt med «Send på nytt».
 
 Under «Planlagte jobber» ser du når hver jobb kjørte. Står det «Har ikke kjørt i tide» på mange linjer, står bakgrunnsjobbene trolig stille.
+
+## Oppdater serveren {#updates}
+
+Under «Oppdateringer» ser du hvilken versjon serveren og testserveren kjører. Det samme finnes i appen under «Innstillinger» og «Oppdateringer av serveren».
+
+Testserveren oppdaterer seg selv. En ny versjon er klar til bruk her når testserveren har kjørt den i en uke.
+
+1. Les hva som er nytt i versjonen.
+2. Velg versjonens knapp og så «Oppdater nå». Du må ha logget inn nylig med totrinnsverifisering.
+3. Vent. Serveren tar en sikkerhetskopi og er så borte en kort stund.
+
+Går det ikke, kommer den forrige versjonen tilbake av seg selv. Du får et varsel i appen uansett hvordan det går.
+
+> Velg en hasteoppdatering bare når versjonen retter en sikkerhetsfeil som ikke kan vente. Skriv hvilken feil det er.
 
 ## Automatiseringer som lager trøbbel {#automations}
 
