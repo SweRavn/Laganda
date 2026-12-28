@@ -203,6 +203,8 @@ export const ANDROID_PERMISSIONS: Record<string, Said> = {
   "android.permission.ACCESS_NETWORK_STATE": TECHNICAL,
   "android.permission.ACCESS_WIFI_STATE": "whether there is a network, never which one",
   "android.permission.CAMERA": ["phone"],
+  "android.permission.DETECT_SCREEN_CAPTURE":
+    "the library that hides screens needs it to start; the app does nothing when a screenshot is taken",
   "android.permission.INTERNET": TECHNICAL,
   "android.permission.MODIFY_AUDIO_SETTINGS": TECHNICAL,
   "android.permission.POST_NOTIFICATIONS": ["phone"],

@@ -32,16 +32,22 @@ const updates = {
 };
 
 describe("what the app may ask the phone for", () => {
-  it("is never to read the phone's pictures or to notice screenshots", () => {
+  it("is never to read the phone's pictures", () => {
     for (const APP_VARIANT of ["development", "preview", "production"]) {
       expect(config({ APP_VARIANT }).android?.blockedPermissions).toEqual(
         expect.arrayContaining([
           "android.permission.READ_EXTERNAL_STORAGE",
           "android.permission.READ_MEDIA_IMAGES",
-          "android.permission.DETECT_SCREEN_CAPTURE",
         ]),
       );
     }
+  });
+
+  // expo-screen-capture listens from the start: without it the app does not open (Android 14).
+  it("keeps what the library that hides screens needs", () => {
+    expect(config({ APP_VARIANT: "production" }).android?.blockedPermissions).not.toContain(
+      "android.permission.DETECT_SCREEN_CAPTURE",
+    );
   });
 });
 
