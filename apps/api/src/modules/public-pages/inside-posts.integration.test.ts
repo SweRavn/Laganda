@@ -381,6 +381,7 @@ describe("the public page", () => {
 
   it("a request that does not say a reach never moves a post there", async () => {
     const x = await setting();
+    await subscribeToFeatures(t, [x.club.id], ["public_pages"]);
     const id = await posted(x, "group");
     const again = await write(x, x.coach, { title: "Nya tider" }, id);
     expect(again.reach).toBe("group");
@@ -438,6 +439,7 @@ describe("writing and changing who reads", () => {
 
   it("the public page's switches decide only over the public page", async () => {
     const x = await setting();
+    await subscribeToFeatures(t, [x.club.id], ["public_pages"]);
     const url = `/groups/${x.team.id}/public-posts/${uuidv7()}`;
     await refused(409, "public_item_not_allowed", x.coach, "PUT", url, {
       ...{ ...BLOG, reach: "public" },
