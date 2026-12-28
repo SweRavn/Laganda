@@ -125,7 +125,7 @@ describe("a help page", () => {
     mockParams = { page: "take-attendance" };
     served["/help/sv/take-attendance.json"] = page("take-attendance", "Så tar du närvaro");
     await show(<HelpPageScreen />);
-    expect(screen.getByText("Så tar du närvaro")).toBeTruthy();
+    expect(await screen.findByText("Så tar du närvaro")).toBeTruthy();
     expect(screen.getByText("• Föra och rätta närvaro")).toBeTruthy();
     expect(screen.queryByText("Från framtiden")).toBeNull();
     fireEvent.press(screen.getByText("Läs om chatten"));
@@ -142,14 +142,14 @@ describe("a help page", () => {
     onlineManager.setOnline(false);
     mockParams = { page: "kept" };
     await show(<HelpPageScreen />);
-    expect(screen.getByText("Sparad sida")).toBeTruthy();
+    expect(await screen.findByText("Sparad sida")).toBeTruthy();
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("says when the server has no such page", async () => {
     mockParams = { page: "nowhere" };
     await show(<HelpPageScreen />);
-    expect(screen.getByTestId("help-missing")).toBeTruthy();
+    expect(await screen.findByTestId("help-missing")).toBeTruthy();
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 });
@@ -158,7 +158,7 @@ describe("all the help", () => {
   it("has the reader's own guides first and searches on the phone", async () => {
     served["/help/sv/index.json"] = INDEX;
     await show(<HelpScreen />);
-    expect(screen.getByText("För dig")).toBeTruthy();
+    expect(await screen.findByText("För dig")).toBeTruthy();
     // The first guide is open.
     expect(screen.getByText("Så tar du närvaro")).toBeTruthy();
     expect(screen.queryByText("Skicka fakturor")).toBeNull();
