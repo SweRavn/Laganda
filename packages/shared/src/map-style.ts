@@ -1,9 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // How our map looks (P3.30, ADR 0089): a small style of our own over the
 // layers of the Protomaps basemap file (its "version 4"), in the product's
-// colours, light and dark. No symbols and no font files to fetch: the labels
-// are drawn in the page's own typeface.
-import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
+// colours, light and dark. The web and the app draw the same map from it; on
+// the web in the page's own typeface, in the app from glyph files of our own.
+// No symbols to fetch.
+import type {
+  ExpressionSpecification,
+  LayerSpecification,
+  StyleSpecification,
+} from "@maplibre/maplibre-gl-style-spec";
+
+/** On every map, always visible, as a link: the data's licence asks for it. */
+export const MAP_SOURCE = {
+  text: "© OpenStreetMap contributors",
+  url: "https://www.openstreetmap.org/copyright",
+} as const;
+/** A few blocks around the place. */
+export const PLACE_ZOOM = 15;
+/** Never closer: the file ends at 15, and what is in it can be enlarged so far. */
+export const MAX_ZOOM = 19;
+/** Whether the map's area (west, south, east, north) has the point (latitude, longitude). */
+export const mapCovers = (
+  [west, south, east, north]: readonly [number, number, number, number],
+  [latitude, longitude]: readonly [number, number],
+): boolean => longitude >= west && longitude <= east && latitude >= south && latitude <= north;
 
 const LIGHT = {
   ground: "#f3f0f7",
@@ -45,7 +65,6 @@ const DARK: Colours = {
   halo: "#131017",
 };
 
-const FONT = ["Figtree Latin", "Figtree Arial"];
 const kind = (...kinds: string[]): ExpressionSpecification => [
   "in",
   ["get", "kind"],
@@ -57,7 +76,7 @@ const width = (...stops: number[]): ExpressionSpecification =>
 const AREA: ExpressionSpecification = ["==", ["geometry-type"], "Polygon"];
 const LINE: ExpressionSpecification = ["==", ["geometry-type"], "LineString"];
 
-function layers(c: Colours, language: string): LayerSpecification[] {
+function layers(c: Colours, language: string, font: string[]): LayerSpecification[] {
   // Norwegian is written "no" in OpenStreetMap; a place without a name in the
   // reader's language has the one that is used there.
   const name: ExpressionSpecification = [
@@ -68,7 +87,7 @@ function layers(c: Colours, language: string): LayerSpecification[] {
   const from = { source: "map" } as const;
   const label = (size: number, extra: object = {}) => ({
     "text-field": name,
-    "text-font": FONT,
+    "text-font": font,
     "text-size": size,
     ...extra,
   });
@@ -251,17 +270,34 @@ function layers(c: Colours, language: string): LayerSpecification[] {
 }
 
 export function mapStyle(options: {
-  /** `laganda-map:///maps/files/….pmtiles/{z}/{x}/{y}` */
-  tiles: string;
-  bounds: [number, number, number, number];
-  maxZoom: number;
+  /**
+   * The file: a template that the page's own protocol answers (the web), or
+   * the file itself, which the app's library reads.
+   */
+  source:
+    { tiles: string; bounds: [number, number, number, number]; maxZoom: number } | { url: string };
+  /** The typeface's names: the page's own, or the glyph files'. */
+  font: string[];
+  /** Where the glyph files are, with {fontstack} and {range}; the web needs none. */
+  glyphs?: string;
   dark: boolean;
   language: string;
 }): StyleSpecification {
-  const { tiles, bounds, maxZoom, dark, language } = options;
+  const { source, font, glyphs, dark, language } = options;
   return {
     version: 8,
-    sources: { map: { type: "vector", tiles: [tiles], bounds, maxzoom: maxZoom } },
-    layers: layers(dark ? DARK : LIGHT, language),
+    ...(glyphs ? { glyphs } : {}),
+    sources: {
+      map:
+        "url" in source
+          ? { type: "vector", url: source.url }
+          : {
+              type: "vector",
+              tiles: [source.tiles],
+              bounds: source.bounds,
+              maxzoom: source.maxZoom,
+            },
+    },
+    layers: layers(dark ? DARK : LIGHT, language, font),
   };
 }

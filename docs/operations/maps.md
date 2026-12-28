@@ -56,6 +56,10 @@ is not published and answers only for the bucket `S3_BUCKET_MAPS`
   cookies, no access log. Another object storage than Garage needs a bucket
   that the proxy, and only the proxy, may read.
 
+The app reads the same path on the API's host. MapLibre in the app cannot use
+the phone's typefaces, so the API also serves the map's letters
+(`/api/v1/maps/glyphs/…`). They are part of the API and need nothing from you.
+
 `GET /api/v1/maps/current` says which file is served. The API and the web app
 keep the answer for about a minute, so a new file is used within two.
 
@@ -78,6 +82,15 @@ makes a small map (0.2 MB) around the demo clubs' places. **Its streets, houses
 and lake do not exist.** It is made by `packages/ops/src/maps/invented.ts`, has
 nothing from OpenStreetMap and never replaces a real map. It is generated each
 time and not in the repository.
+
+The letters of the app's map are made from the app's typeface with
+`pnpm dev:map-glyphs`, needed only when the font file changes. A test fails when
+they differ.
+
+To see the map in the app on an emulator: `pnpm ops:maps invented`, then an
+activity at one of the demo clubs' halls and "Visa karta" (Maestro:
+`apps/mobile/maestro/48-place-map.yaml`). An app built before the map says that
+it could not be shown; build it again.
 
 ## The licence
 The data is OpenStreetMap's, under the Open Database License. Every map shows

@@ -247,3 +247,12 @@ changed font file is native code: it gives a new runtime version.
   cached schedule: no new request, and any server.
 - An activity answered in the shortened list stays there until all are shown
   again, so that nothing moves under the finger; the number goes down at once.
+
+**Amendment (2026-12-28): the first large native library since the start**
+(P3.30 part C, ADR 0089). MapLibre draws the map of a place.
+- It is in the native fingerprint, so the build has a new runtime version and
+  updates from then on reach only apps that have it. Nobody has to remember it.
+- The screen still asks for the library's native part before it runs the
+  library's code, which would otherwise stop the app, and says in a sentence
+  that the map could not be shown.
+- Its code runs when a map is asked for, never at the start.

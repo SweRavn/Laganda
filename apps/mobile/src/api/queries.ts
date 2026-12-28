@@ -323,6 +323,18 @@ export function useClientInfo() {
   });
 }
 
+/**
+ * The map file as it is now (P3.30, ADR 0089): asked for when a map is opened,
+ * at once also without coverage, and then the last answer counts.
+ */
+export const currentMapQuery = (api: ApiClient) => ({
+  queryKey: ["meta", "map"],
+  queryFn: async () => data(await api.GET("/api/v1/maps/current")),
+  staleTime: 60 * 60 * 1000,
+  networkMode: "always" as const,
+  retry: false,
+});
+
 export function useSource() {
   const { api } = useSession();
   return useQuery({

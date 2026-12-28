@@ -5,7 +5,7 @@
 // (map/open-map.ts). The address, the directions and the link to
 // OpenStreetMap are the page's own and stay beside it. No map file, a place
 // outside what it covers, or no JavaScript: no button.
-import type { CurrentMap } from "@laganda/shared";
+import { mapCovers } from "@laganda/shared/map-style";
 import { secondaryButtonClass } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
@@ -22,11 +22,6 @@ const point = (p: Position | undefined): Point | undefined =>
   p && p.latitude !== null && p.longitude !== null
     ? [Number(p.latitude.toFixed(5)), Number(p.longitude.toFixed(5))]
     : undefined;
-
-const covers = (
-  [west, south, east, north]: NonNullable<CurrentMap["map"]>["bounds"],
-  [lat, lng]: Point,
-) => lng >= west && lng <= east && lat >= south && lat <= north;
 
 export async function PlaceMap({
   name,
@@ -45,7 +40,7 @@ export async function PlaceMap({
   const map = current?.map;
   if (!map) return null;
   const here = [point(place), pick ? point(near) : undefined].find(
-    (p) => p && covers(map.bounds, p),
+    (p) => p && mapCovers(map.bounds, p),
   );
   if (!pick && !here) return null;
   return (

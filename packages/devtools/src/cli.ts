@@ -35,6 +35,7 @@ import {
   syncPersonas,
   syncTestLogins,
 } from "./idp-sync.ts";
+import { writeMapGlyphs } from "./map-glyphs.ts";
 import { ensureOperatorLogin, grantOperator } from "./operator.ts";
 import { caddyRootCertFile } from "./paths.ts";
 import { run } from "./process.ts";
@@ -58,6 +59,7 @@ const USAGE = `Usage: pnpm dev[:command]
   auth-configure apply infra/zitadel/ to Zitadel (also run by services); --print only prints the results
   idp-sync       create the demo personas as Zitadel users (password demo-password-123; development
                  and demo installations only)
+  map-glyphs     write the letters of the app's map again from its typeface (ADR 0089)
 
 Installations (scripts/install.sh runs these in the tools image, with ZITADEL_URL and ZITADEL_PAT):
   garage-setup   Garage's layout, the application's access key and the files bucket (GARAGE_ADMIN_URL)
@@ -552,6 +554,9 @@ async function main(argv: string[]): Promise<number> {
       return (await authConfigure(flag("--print"))) ? 0 : 1;
     case "idp-sync":
       return (await idpSync()) ? 0 : 1;
+    case "map-glyphs":
+      writeMapGlyphs();
+      return 0;
     case "test-logins":
       return (await testLogins()) ? 0 : 1;
     case "garage-setup":
