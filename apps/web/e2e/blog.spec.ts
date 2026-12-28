@@ -56,6 +56,8 @@ test("a file straight on the team, and a post for the team only", async ({ page,
 
   await page.getByText("Ta bort inlägget").click();
   await page.getByRole("button", { name: "Ta bort", exact: true }).click();
+  // Gone once the answer is here; leaving before that would stop the request.
+  await expect(page.getByTestId("post-withdraw-open")).toHaveCount(0);
   await page.goto(`${group}/blog`);
   await expect(page.getByText(title)).toHaveCount(0);
 });
