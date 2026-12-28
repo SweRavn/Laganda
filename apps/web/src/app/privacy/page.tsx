@@ -19,6 +19,7 @@ const SECTIONS = [
   "recipients",
   "deletion",
   "children",
+  "film",
   "public",
   "contact",
 ] as const;

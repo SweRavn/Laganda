@@ -51,7 +51,10 @@ const inUse = (club: ClubToSearch, feature: FunctionEntry["feature"]): boolean =
   !feature ||
   (feature === "billing" ? club.billing : (club.features?.[feature] ?? club.features === null));
 
-/** Where a function can be done, of these clubs and their groups; null: it is the person's own. */
+/**
+ * Where a function can be done, of these clubs and their groups; null: it is
+ * the person's own; none: not at all.
+ */
 export function placesOf(
   entry: FunctionEntry,
   clubs: readonly ClubToSearch[],
@@ -77,6 +80,10 @@ export function placesOf(
     return clubs
       .filter((club) => inUse(club, entry.feature) && may(club.permissions))
       .map((club) => ({ id: club.id, clubId: club.id, name: club.name }));
+  }
+  // The person's own, about something that not every club has.
+  if (entry.feature && !entry.operator && !clubs.some((club) => inUse(club, entry.feature))) {
+    return [];
   }
   return null;
 }

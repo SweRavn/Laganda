@@ -2203,6 +2203,14 @@ each role the permissions listed here.
 | `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`; a public one, whoever is in the club), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
 | `club.sponsors.read` | club | the register of sponsors with agreements, amounts and files (P3.12): holders of it or of `club.sponsors.manage`, not on behalf of someone; the logos that are shown need only `club.read` |
 | `club.sponsors.manage` | club | sponsors, agreements and logos: holders of the permission, not on behalf of someone; what is invoiced is marked with `club.fees.manage` |
+| `club.film.configure` | club | film for the teams' own learning in the club (P4.1): holders of `club.settings.update`, not on behalf of someone |
+| `club.film_requests.handle` | club | requests to take a film away, and reported films: holders of `club.settings.update` (requests from outside) or `club.safeguarding.handle` (reports too), with a second factor, not on behalf of someone |
+| `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |
+| `group.film.make` | filming | making a film of a training or a match: by the group's choice (leaders, those chosen, adults, everyone), never more than the club allows |
+| `activity.films.read` | filming | that there are films, and one's own: those who took part, the leaders, and those who may film. Guardians and guests never |
+| `activity.film_agreement.ask` | filming | asking the other club about a match: the leaders |
+| `film.watch` | filming | those who took part and the leaders, as it is now; a reported film also whoever has `club.safeguarding.handle`, with a second factor and an audit event |
+| `film.send` / `film.take_down` / `film.keep` | filming | send: whoever made it; take down: whoever made it, the leaders, holders of `club.settings.update`, and `club.safeguarding.handle` for a reported one; keep (after looking, or longer): the leaders |
 | `club.money_flow.read` | club | where the money goes (D.2): every member and whoever reads or manages the club's budget, children's own accounts included; what the answer holds follows the club's choice |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
@@ -2471,6 +2479,53 @@ and left out when it is read. Nothing is counted: no views, no taps.
 an agreement ends (once, and not when a later one is there), and deletes private
 donors 24 months after their last agreement. Without the entitlement `sponsors`
 nothing is shown and nothing is deleted.
+
+### Film for the team's own learning (P4.1 part A, ADR 0090)
+
+Migration 0191, module `films`. Tenant RLS and history on every table; all of
+it is off without `FEATURE_FILM`, the club's switch and the group's.
+
+- `video_settings`: a row without a group is the club's (the switch, how far
+  its groups may go, how long films are kept at most); a group's own is null
+  where it follows the nearest group above it, then the club.
+  `under_age_reason`: why a group with someone under the learning age of the
+  country pack films anyway. `video_makers`: those the leaders chose.
+- `film_objections`: "Ska inte filmas", a person in a club. No reason, never in
+  a history view, and an audit event without a club.
+- `film_agreements`: the question about a match to a team in Laganda or by a
+  link (only the key's hash is kept), and the answer (a name typed on the
+  link's page is sealed). A trigger on `activities` deletes it when the opponent
+  changes and clears the answer when the match moves to another day.
+- `films`: who made it, for which activity, how long it is kept, and what the
+  worker found. `purpose` is `learning` for good: a trigger refuses a change,
+  so that a film for learning never becomes one to show others.
+  `film_clearances`: a leader has looked, and this person is not in the film.
+- `film_removal_requests`: from the sign's page or a member's report; sealed.
+  While a request with the key of the other club's link waits, the match's films
+  are hidden.
+
+**One rule for who and whether.** `app.film_facts(club, activity)` answers with
+IDs what the check needs, and `filmStanding` in `packages/shared` decides: may
+it be filmed, what is missing, and for whom a film waits. Protected identity
+and an ordinary no come out of the database as one list, `refusing`, so nothing
+after it can tell them apart. Nothing about hiding is stored: a no said, an
+attendance changed or an answer taken back counts at the next request. Of the
+other team only two answers leave its club (`app.film_other_team`): somebody
+"ska inte filmas"; and, only when nobody does, somebody is under the age.
+
+**The file.** The phone sends it in parts of 8 MiB straight to the bucket
+`S3_BUCKET_FILMS` with signed addresses, and asks which parts are missing when
+it goes on. `films:process` in the worker looks inside it, removes place, time,
+phone, every other description and the sound (unless chosen) with ffmpeg,
+without encoding it again, makes the still and deletes the original. Without
+ffmpeg, or if anything is left, the film is never shown. Watching: `GET
+/films/:filmId/watch` gives an address that works for five minutes.
+
+`films:daily` deletes what is too old or taken down, and the bucket's own rules
+delete what is older still. `films:metrics` counts what should be gone.
+Events: `film.received`, `.ready`, `.turned_on`, `.requested`,
+`.taken_down`, `film.agreement.asked`, `.answered`. A new film is a notice to the
+leaders at once, and to those who took part when it is shown; never a name in it.
 
 ### Where the money goes (D.2, ADR 0083)
 

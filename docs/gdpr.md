@@ -88,7 +88,7 @@
 | LOK-stöd and grant reporting | Legal obligation / legitimate interest (grant rules) |
 | Background-check status | Legal obligation / legitimate interest; Art. 10 data → only metadata stored |
 | Publication of photos and videos | Consent (guardian consent for children below consent age) |
-| Film for a team's own learning, and matches shown to relatives (P4.1, not built) | Legitimate interest, balanced in writing by the club after hearing the players; an objection needs no reason and always wins. Consent where one or two are in the picture. Ages: ADR 0090 decision 14 |
+| Film for a team's own learning, and matches shown to relatives (P4.1; film for learning is built, matches for relatives are not) | Legitimate interest, balanced in writing by the club after hearing the players; an objection needs no reason and always wins. Consent where one or two are in the picture. Ages: ADR 0090 decision 14 |
 | Newsletters to non-members | Consent |
 | Clothing sizes and jersey numbers (P2.11) | Legitimate interest (kit for the club's activities); shown only to the person, their guardians, the team's leaders and the club's kit manager |
 | Playing time and line-ups in matches (P3.22, ADR 0072) | Legitimate interest (the coach plans substitutions and gives everyone time to play); shown only to the team's coaches, never in notices, feeds or chat; a person's own export has their own minutes; the event log names a match's own rows, not people, and erasure empties the link. That a player left the pitch is kept, never why, except a red card. A club can turn it off |
@@ -207,6 +207,10 @@ what). The club's privacy notice says so.
 | Answers and attendance (P1.5; retention: `attendance`) | The club's `attendance_retention_months` after the activity ended: at least 12 (the default), at most 120, a club setting (no page sets it yet; the club settings page will); a club that reports grants from its attendance sets it as long as the grant rules require (worker `attendance:retention`, [#18](https://github.com/SweRavn/Laganda/issues/18)). Record history keeps the deleted rows for its own period |
 | Playing time and line-ups (P3.22; retention: `attendance`) | As attendance, by the same job: the minutes, the line-up events and the link to the person are deleted; the match's format, clock and score, which name nobody, stay |
 | Notes at matches (P3.22) | 180 days after the match, then the note and its recording are deleted (worker `matches:notes_retention`, daily); at once when the author deletes it. No record history. An upload that never arrives is given up after 14 days |
+| Film for the team's own learning (P4.1 part A, ADR 0090: `films`; retention: `films`) | The days the club chose, at most 90, counted from the day it was filmed; then the row and the files are deleted (worker `films:daily`). A leader can keep one film longer, with a date at most 366 days after it was sent and never past what the other club agreed to. After its last day nobody can watch it, also before the file is deleted. Known gap: with one or two in the picture each has to consent, which cannot be done before part C, so such a training or match cannot be filmed. Taken down: gone from the storage within 24 hours. The phone's original, with place and sound, is deleted from the storage as soon as the film is ready; a film that never arrives is given up after 8 days. The bucket is outside the backups, so a deleted film does not come back; the storage deletes what is older than the longest time by itself. `laganda_films_overdue` raises an alarm if a film is left |
+| What the other club answered about filming a match (P4.1: `film_agreements`; retention: `film_agreements`) | 90 days after the match, and not while a film of it is left (`films:daily`); at once when the match gets another opponent, and the answer when it moves to another day. The name and role somebody without an account typed on the link's page are sealed with field-level encryption; of the link only a hash is kept |
+| Requests to take a film away (P4.1: `film_removal_requests`; retention: `film_requests`) | 90 days after the club closed them (`films:daily`). What was written and where to answer are sealed |
+| "Ska inte filmas" (P4.1: `film_objections`) | Until it is taken back, the person leaves their last club and is purged, or is erased. In the last two cases the films they are in are deleted first, unless a leader has said that they are not in them (`privacy.delete_films_of_refusing`). No reason is asked for or kept. Never shown in a history view, so that nobody learns who said no |
 | Event registrations (P1.6; retention: `event_registrations`) | As answers and attendance: the club's `attendance_retention_months` after the event ended (`attendance:retention`) |
 | Answers to sensitive sign-up questions (health, allergies, medication; P1.6; retention: `sensitive_event_answers`) | 30 days after the event ended, then deleted (`app.purge_expired_event_data`); sealed with field-level encryption until then, shown only to organisers, the participant and guardians with `see_medical`, never in emails, logs or calendars |
 | Accounting records: the service's invoices, credit notes, their lines and payments, the invoice PDFs (retention: `accounting_records`; `billing:retention`, yearly, billing on only) | 7 years after the end of the invoice's calendar year (Bokföringslagen); billing contact fields (invoice email, reference) are cleared when no records remain |
@@ -292,8 +296,15 @@ restore, through the anonymisation ledger); retention in the table above.
   first names only; names and coming times are alternatives; never indexed.
 - Safe communication rules (see `domain-model.md`).
 - Photos of children that are published require explicit consent per child.
-- Film (P4.1, not built): nothing is filmed while somebody in either squad has
-  said no, or is protected; ages and audiences are in ADR 0090.
+- Film for the team's own learning (P4.1 part A): nothing is filmed while
+  somebody in either squad has said no, or is protected, and nobody is told
+  which. The app never says who it is, or that there is a person: "The match
+  cannot be filmed". The leaders alone see names of those who said no, and an
+  unnamed line for a person whose name they may not see. A person who may not
+  film and one who is hidden get the same answers. From the country's learning
+  age (Sweden and Norway 13); younger teams only with a reason in writing.
+  Seen by those who took part and the team's leaders, never by guardians,
+  guests or the club's administrators.
 - Profile pictures (ADR 0061): below the consent age only a guardian who
   acts for the child sets or removes the child's picture. A club can show
   children's pictures only to the child, their family, the register's

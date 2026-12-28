@@ -29,3 +29,24 @@ describe.each([
     expect(blocked).toBeLessThan(rules.indexOf("\thandle {"));
   });
 });
+
+describe.each(["Caddyfile.dev", "Caddyfile.prod"])("the log of %s", (file) => {
+  const text = readFileSync(join(dockerDir, "caddy", file), "utf8");
+  const [, pattern = "", to = ""] = /request>uri regexp "([^"]+)" "([^"]+)"/.exec(text) ?? [];
+  const logged = (uri: string) => uri.replace(new RegExp(pattern), to);
+
+  it("leaves out the page somebody came from, whose address can hold a key (P4.1)", () => {
+    expect(text).toContain("request>headers>Referer delete");
+  });
+
+  it("never holds what makes an address to a film or a file work (P4.1)", () => {
+    const films = "/laganda-films/films/1.mp4?";
+    expect(logged(`${films}X-Amz-Algorithm=a&X-Amz-Signature=secret`)).toBe(`${films}X-Amz--`);
+    expect(logged(`${films}partNumber=1&X-Amz-Signature=secret`)).not.toContain("secret");
+    expect(logged("/film-answer/secret/send")).toBe("/film-answer/-");
+    expect(logged("/film-answer/secret/remove")).toBe("/film-answer/-");
+    expect(logged("/api/v1/public/film-agreements/secret")).not.toContain("secret");
+    expect(logged("/maps/files/14/3.pbf")).toBe("/maps/files/-");
+    expect(logged("/api/v1/me?x=1")).toBe("/api/v1/me?x=1");
+  });
+});

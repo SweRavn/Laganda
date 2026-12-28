@@ -134,12 +134,13 @@ built since is under "Status"):
 | P3.28 | A text editor for all formatted texts | Part A built ([ADR 0088](adr/0088-text-editor.md)) | Parts B–D: announcements and posts; documents, minutes, public page and letters; writing in the app |
 | P3.29 | A group's files, and its blog | Built, parts A–D | The club's own posts are written on the web only |
 | P3.30 | Maps from our own server | Built ([ADR 0089](adr/0089-our-own-maps.md)) | Fetching the file on the servers; the app's map: a new build in the stores, tried on a real phone, and iOS in P4.2; the map around the coming week's places kept on the phone |
-| P3.31 | The club's data protection contact | Built ([ADR 0091](adr/0091-data-protection-contact.md)) | Video and positions join the registry of assessments when they are built (P4.1); a lawyer's answer on whether the hosted service needs an officer |
+| P3.31 | The club's data protection contact | Built ([ADR 0091](adr/0091-data-protection-contact.md)) | Live video and positions join the registry of assessments when they are built (film for learning has, P4.1 part A); a lawyer's answer on whether the hosted service needs an officer |
 | P3.32 | The club's own look | Built | emails with a layout are a decision of their own (ADR 0092, decision 18); the old columns of the public page are dropped later ([#62](https://github.com/SweRavn/Laganda/issues/62)) |
 | P3.33 | Easier to use: the web | Designed from [the usability study](usability-study.md) | Part A built (faults, writing to the leaders, one word for chat and club), the header and menu of part B (one row and a bar with four places on a phone) part D (short forms, "Done" in attendance, also in the app), E (one word per thing, the club's own role names) and F (the treasurer's sums, administration, three levels of notifications, a card per child, error pages) | "Waiting for you" and the chat's child-safety line of part B, and part C: after the test with five people |
 | P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) and its two limits (half-marked activities stay in the list, attendance opens by the phone's clock) are built, and so are the top of the schedule (part B), C (activity and group) and D (More and settings); to be tried on a phone. Unpaid fees at the top of the app and E (joining for a child) remain, after the test with five people |
 | P3.35 | Association work | Built (ADR 0093, "As built") | To be tried on a phone. Later: board members from club roles, voting in meetings, minutes in the app's group page |
 | P3.36 | Invoicing in practice | Planned | All of it: payments from the bank's file (A), a single invoice (B) |
+| P4.1 | Film for learning (part A) | Built, off (`FEATURE_FILM`, [ADR 0090](adr/0090-live-video-and-recordings.md)) | A lawyer's reading, young people asked, tried on real phones; then the trial for live (part B) and parts C to E |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -354,8 +355,8 @@ distribution of volunteer duties by quota and unavailability, and a
 register of people's qualifications (training, licences) for duties and
 leaders (ADR 0050) · **live video and recordings** ([P4.1](prompts/P4.1-live-video.md),
 [ADR 0090](adr/0090-live-video-and-recordings.md), decided 2026-12-26 and
-2026-12-28, [DPIA](dpia-video.md) approved: first film for the team's own
-learning, made with the phone and kept 90 days; then a broadcast
+2026-12-28, [DPIA](dpia-video.md) approved: film for the team's own
+learning, made with the phone and kept 90 days, is built (part A); then a broadcast
 started from a chat channel, e.g. a match sent to everyone in a group,
 including supporters such as a grandparent who is in the group to watch its
 matches; recordings of these kept 14 days) · filming a match as a

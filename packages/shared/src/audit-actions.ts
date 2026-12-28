@@ -640,6 +640,22 @@ export const AUDIT_ACTIONS = [
   "platform.test_user.ended",
   // An update of the server asked for in the console (P3.26 part E).
   "platform.update.requested",
+  // Film for the team's own learning (P4.1): IDs only. An objection is the
+  // person's own event, in no club's log.
+  "club.film_settings.changed",
+  "group.film_settings.changed",
+  "film_objection.made",
+  "film_objection.withdrawn",
+  "film_agreement.asked",
+  "film_agreement.answered",
+  "film.sent",
+  "film.taken_down",
+  "film.cleared",
+  "film.kept_longer",
+  "film.viewed_by_officer",
+  "film.reported",
+  "film_request.received",
+  "film_request.closed",
   // Support cases (P3.26 part D). The club reads what was opened with its
   // access, each time, and which of the operators opened it.
   "support.case.created",

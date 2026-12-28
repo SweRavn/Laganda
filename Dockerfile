@@ -143,6 +143,16 @@ CMD ["node", "--enable-source-maps", "--import", "./dist/instrumentation.js", ".
 FROM runtime AS worker
 LABEL org.opencontainers.image.title="Laganda worker" \
       org.opencontainers.image.description="Background jobs (Graphile Worker)"
+# ffmpeg, from the distribution: takes away what a phone writes into a film
+# (P4.1). A program of its own that the worker starts (docs/licensing.md), with
+# a limit to its memory (prlimit, in the base image's util-linux).
+RUN apt-get -o APT::Update::Error-Mode=any update -q && \
+    apt-get install -y -q --no-install-recommends ffmpeg && \
+    ffmpeg -version > /dev/null && ffprobe -version > /dev/null && \
+    prlimit --version > /dev/null && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/*
+# Films being looked at: a volume here belongs to the user the worker runs as.
+RUN mkdir -p /var/lib/laganda/films && chown node:node /var/lib/laganda/films
 COPY --from=deps-worker /app /app
 COPY --from=build-server /app/apps/worker/dist /app/apps/worker/dist
 USER node

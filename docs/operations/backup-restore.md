@@ -18,7 +18,7 @@ Self-hosters get the same tooling with configurable targets.
 | Data | Method |
 |---|---|
 | PostgreSQL (app + Zitadel databases) | **pgBackRest**: weekly full, daily differential, continuous WAL archive. Encrypted (AES-256) and compressed before upload. |
-| Object storage (documents, images) | Scheduled replication (rclone) to an object-locked bucket at a second provider; not the files the application deletes within days (exports, import files, unprocessed uploads) |
+| Object storage (documents, images) | Scheduled replication (rclone) to an object-locked bucket at a second provider; not the files the application deletes within days (exports, import files, unprocessed uploads), nor the films (P4.1: a bucket of their own, never copied, so that a film somebody had taken away does not come back) |
 | Configuration | Infrastructure as code in a private ops repo; secrets in SOPS-encrypted files |
 | Encryption keys | Master keys stored in two separate places (secret store + offline sealed copy held by two people) |
 | Audit events | In the database backups, and written by the worker every other minute, IDs only, to an object-locked bucket at the backup provider ([Audit stream](#audit-stream)) |

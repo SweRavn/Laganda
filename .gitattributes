@@ -7,6 +7,7 @@
 *.jpg binary
 *.ico binary
 *.woff2 binary
+*.mp4 binary
 # SIE files keep their bytes: PC8 and CRLF, as other programs write them.
 *.se binary
 

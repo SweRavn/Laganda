@@ -609,6 +609,47 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - Connecting, syncing and disconnecting: 10 a minute per person.
 - The fake system is not among the plugins in production (test).
 
+### Film for the team's own learning (P4.1, ADR 0090)
+- **Off in three steps**: the service (`FEATURE_FILM`, false), the club, the
+  group. Without the first every route answers 404.
+- **A protected identity and an ordinary no look the same**: one list from the
+  database, and a test that compares the answers, their codes and the number of
+  statements for every role. Everybody but the leaders reads only that it
+  cannot be filmed. A leader reads the names of those who have said no as the
+  presenter gives them: without a name for somebody they may not see.
+- **Who may watch is worked out at every request**; nothing about a film is kept
+  in a cache between people. Guardians, guests, owners and club managers do
+  not watch. The one exception is a film somebody has reported: whoever handles
+  safeguarding opens it, with a second factor and an audit event.
+- **The film never passes the API or the web server.** Signed addresses: one
+  hour for a part of exactly its size, five minutes for watching. They are
+  never logged, by the apps (`telemetry-scrub.ts`) nor the reverse proxy
+  (`infra/docker/caddy`). Whoever has one can use it until then; that is why
+  it is short.
+- **What the phone says about a film is not believed.** The worker scans it,
+  reads it with ffprobe, refuses other formats, longer or larger ones, and
+  writes a new file with the picture (and the sound, if chosen) only. ffmpeg
+  gets local file names only, no network protocols, a time limit, one thread and
+  a limit to its memory (`prlimit`), and a file that says it holds more pictures
+  than ten minutes can is refused before a program opens it. A film that stops
+  the programs, or the worker, three times is refused.
+- **The other club's link** has 256 random bits, of which only the hash is kept;
+  it answers until the match has ended, and a new one ends the old. Afterwards
+  it can still ask for the match's films to be taken away, which hides them at
+  once. The page names the asking team and the match, nobody else. The proxy
+  logs neither the key nor the `Referer` header, which could hold it.
+- **The page behind the sign's QR code** is public and says only what the club
+  has turned on. Its form for asking to have a film taken away is limited per
+  address, by a challenge where there is one, and by how many can wait. Those
+  that wait are counted for what they are about, so that a flood of requests
+  that name no match stops neither a report nor one with the other club's link.
+- **On the phone** a film is in the app's cache directory: not among the
+  pictures, not in the phone's backup, deleted when it is received, after a
+  week and at logout. While a film is shown, Android and iOS keep it out of
+  screenshots and recordings; on the web nothing can. Somebody can always
+  film the screen: the reminder and the DPIA say so.
+- The bucket is private, encrypted as the other files are, and not backed up.
+
 ### Data protection
 - TLS 1.3 to everyone who can (Caddy; 1.2 for older clients), with
   quantum-safe key exchange (X25519MLKEM768) where the client supports it, and

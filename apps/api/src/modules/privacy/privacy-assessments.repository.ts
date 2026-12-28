@@ -8,6 +8,14 @@ import type {
   AssessmentState,
 } from "@laganda/shared";
 
+/** Film for the teams' own learning (P4.1) is on in the club. */
+export async function filmLearningOn(tx: Tx, clubId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ is_on: boolean }>(
+    sql`SELECT app.film_learning_on(${clubId}::uuid) AS is_on`,
+  );
+  return rows[0]!.is_on;
+}
+
 export interface AssessmentRow {
   id: string;
   function: AssessedFunction;

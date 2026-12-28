@@ -103,6 +103,11 @@ export const baseConfigShape = {
     `FEATURE_${Uppercase<(typeof ENTITLEMENT_FEATURES)[number]>}`,
     ReturnType<typeof envBoolean>
   >),
+  /**
+   * Film for the team's own learning (P4.1, ADR 0090): off for the whole
+   * service until whoever runs it has done section 9 of docs/dpia-video.md.
+   */
+  FEATURE_FILM: envBoolean(false),
   USER_SIGNUP: z.enum(["open", "invite_only"]).default("open"),
   CLUB_CREATION: z.enum(["open", "approval", "operators_only"]).optional(),
   /** Derives the tokens of email invitations (api and worker; at least 32 characters, ADR 0032). */

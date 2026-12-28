@@ -29,6 +29,7 @@ import { RoleNames } from "./role-names.service.ts";
       useFactory: (db: OptionalDatabase, cache: AuthorizationCache, config: ApiConfig) =>
         new AuthorizationService(requireDatabase(db), cache, {
           clubCreation: clubCreationMode(config),
+          films: config.FEATURE_FILM,
         }),
     },
     {

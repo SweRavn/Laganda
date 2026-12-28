@@ -1593,7 +1593,17 @@
     "cost_month_outside": "The cost did not apply in that month.",
     "cost_entry_has_months": "Later months are already entered. Set a last month instead.",
     "cost_currency_used": "Something is already entered in the present currency, so it cannot be changed.",
-    "cost_given_work": "Only work can be done without pay."
+    "cost_given_work": "Only work can be done without pay.",
+    "film_not_allowed": "It cannot be filmed.",
+    "film_too_late": "The time for it is over.",
+    "film_limit": "There are already 20 films from here.",
+    "film_hours_full": "The club’s room for film is full. Take a film down first.",
+    "film_upload_incomplete": "The whole film has not arrived.",
+    "film_keep_date": "Choose a day within a year.",
+    "film_keep_agreed": "The other club has said yes to fewer days.",
+    "film_maker_not_in_group": "Everybody you choose needs to be in the group.",
+    "film_requests_full": "The club has received many of these. Try again later.",
+    "film_look_again": "There are more people to look for than when you opened the page. Watch the film again."
   },
   "memberExport": {
     "columns": {
@@ -3352,6 +3362,28 @@
           "body": "{limitReached, select, true {The limit of {limitMonths} months has been reached.} other {At what it costs today, the limit of {limitMonths} months is reached in {limitMonth}.}} Open the page to see what it costs."
         }
       }
+    },
+    "film": {
+      "new": {
+        "title": "{kind, select, match {New film from the match} other {New film from the training}}",
+        "body": "Open it in {club}."
+      },
+      "question": {
+        "title": "Another team wants to film its match against you",
+        "body": "Answer yes or no. {club}"
+      },
+      "answered": {
+        "title": "The opponents have answered about film",
+        "body": "See whether the match may be filmed. {club}"
+      },
+      "request": {
+        "title": "Somebody has written about a film",
+        "body": "Look at it as soon as you can. {club}"
+      },
+      "turned_on": {
+        "title": "{group} starts filming to learn",
+        "body": "Do you or your child not want to be filmed? Say so here, without saying why. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3639,6 +3671,52 @@
         "title": "The club's public website",
         "body": "If the club has turned on its public website, anyone on the internet can read it. Teams, times, results and events are shown without the names of people, on the basis of the club's legitimate interest. Your name is shown only if you have said yes, and a picture in which somebody in the club can be recognised only if everybody who can be recognised has said yes. For a child, those who must agree at the child's age have to say yes, and a guardian can always take it back. Only the first name of children is shown. Nobody with a protected identity is ever shown. Who wrote a post and who is in a picture is kept in the club but not shown on the page. Children's names and pictures in posts are removed after a time the club chooses, normally 12 months. Under Where you are shown you can see where you appear and remove it, and if you take back your yes, the information disappears from the page at once. Search engines and others who have already saved a copy may still have it. Anyone can report a picture on the page without logging in. The page sets no cookies and does not track visitors."
       }
+    },
+    "v5": {
+      "controller": {
+        "title": "Who is responsible",
+        "body": "{club}{hasNumber, select, yes { (organisation number {organizationNumber})} other {}} is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
+      },
+      "data": {
+        "title": "What we keep",
+        "body": "Names, birth dates, the contact details you choose to share with the club, memberships, teams and groups, roles, answers to activities and attendance, registrations to events, and the consents you give."
+      },
+      "purposes": {
+        "title": "Why",
+        "body": "To run the club: membership, teams, activities, communication, annual reports and grant reports. Most of it is needed for your membership; what is optional is based on your consent."
+      },
+      "consents": {
+        "title": "Consents",
+        "body": "The club asks for these consents: {purposes}. You give or withdraw each one separately, at any time, in {product}. Children under the consent age are represented by their guardians."
+      },
+      "retention": {
+        "title": "How long",
+        "body": "After you leave the club we keep your contact details for {formerMemberMonths} months, then only your member number, your membership dates and type, your groups and roles remain. Answers and attendance are kept for {attendanceMonths} months after the activity. The audit log is kept for {auditMonths} months and the change history for {historyMonths} months. People without a login and without any connection to a club are deleted after {orphanMonths} months."
+      },
+      "recipients": {
+        "title": "Who receives data",
+        "body": "The sports federations the club belongs to, as their rules require, and {product}'s suppliers of hosting, email and push notifications. Data is not sold."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You may see the data the club holds about you, correct it, download it, have it deleted when it is no longer needed, object to processing and withdraw your consents. You may complain to the data protection authority."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "{hasContact, select, yes {Questions about privacy: {contact}.} other {Ask the club your questions about privacy here in {product}.}}"
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "If the club uses chat, we keep messages, who is in each chat and why, read markers and reactions. Messages are kept as long as the chat exists; a deleted message is hidden but kept, and earlier versions of edited messages are kept. No adult can be alone with a child in a chat: the child's parents are added automatically and can always see which chats their child is in. Someone who reports something in a chat is unknown to the person reported. The club's safeguarding officers receive reports and read a reported chat only when two of them agree, and every read is logged. Messages older than three years are shown only to those in the chat and, on a report, to the safeguarding officers."
+      },
+      "public_page": {
+        "title": "The club's public website",
+        "body": "If the club has turned on its public website, anyone on the internet can read it. Teams, times, results and events are shown without the names of people, on the basis of the club's legitimate interest. Your name is shown only if you have said yes, and a picture in which somebody in the club can be recognised only if everybody who can be recognised has said yes. For a child, those who must agree at the child's age have to say yes, and a guardian can always take it back. Only the first name of children is shown. Nobody with a protected identity is ever shown. Who wrote a post and who is in a picture is kept in the club but not shown on the page. Children's names and pictures in posts are removed after a time the club chooses, normally 12 months. Under Where you are shown you can see where you appear and remove it, and if you take back your yes, the information disappears from the page at once. Search engines and others who have already saved a copy may still have it. Anyone can report a picture on the page without logging in. The page sets no cookies and does not track visitors."
+      },
+      "film": {
+        "title": "Film for the teams’ own learning",
+        "body": "If the club has turned film on, a team can film situations at trainings and matches to learn from them. This rests on the club’s legitimate interest. Only those who took part and the team’s leaders see the films, after logging in. The place, the phone and other details are removed from the film, and the sound unless it was chosen. The films are deleted after 90 days at most; a single film can be kept longer, for a year at most. They are not in the backups. You or your child can say no at any time without saying why. What you take part in is then not filmed, and films you are already in are hidden at once. Nobody with a protected identity is ever filmed. A match is filmed only if the other club has said yes."
+      }
     }
   },
   "publicPrivacy": {
@@ -3655,7 +3733,7 @@
       },
       "phone": {
         "title": "What the app may use on your phone",
-        "body": "The camera and pictures only when you take or choose a picture yourself, such as a profile picture, a receipt or a picture for a post, the microphone only when you record a note, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The maps come from this server and only show where places are. The app does not read your position or your contacts."
+        "body": "The camera and pictures only when you take or choose a picture yourself, such as a profile picture, a receipt or a picture for a post, or film with the team, the microphone only when you record a note or have chosen to include the sound in a film, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The maps come from this server and only show where places are. The app does not read your position or your contacts."
       },
       "recipients": {
         "title": "Who receives data",
@@ -3668,6 +3746,10 @@
       "children": {
         "title": "Children",
         "body": "Guardians manage the data of children and can see, correct and delete it."
+      },
+      "film": {
+        "title": "Film",
+        "body": "If the club has turned it on, a team can film situations at trainings and matches to learn from them. Only those who took part and the team's leaders see the film. If somebody has reported a film, those who work with safeguarding in the club can also see it. The place and the phone's details are removed, and so is the sound unless somebody chose to include it. The film is deleted after 90 days at most, unless a leader keeps it longer, for a year at most. You can say no to film for yourself or your child without saying why, and ask for a film to be taken down even if you have no account."
       },
       "public": {
         "title": "The clubs' public websites",
@@ -3924,7 +4006,9 @@
       "privacyCases": "Questions about personal data",
       "postFollows": "Blogs the person follows",
       "trainingConsent": "Consent to My training",
-      "workouts": "My workouts"
+      "workouts": "My workouts",
+      "films": "Films you made",
+      "filmObjections": "Not to be filmed"
     },
     "fields": {
       "givenName": "Given name",
@@ -4306,7 +4390,8 @@
       "support_cases": "support",
       "training": "drills and sessions",
       "waitlists": "waiting lists",
-      "watches": "watches"
+      "watches": "watches",
+      "films": "films"
     },
     "sources": {
       "self": "the person",
@@ -4716,7 +4801,21 @@
       "sponsor_agreement_file_removed": "{actor} removed a signed agreement with a sponsor",
       "money_flow_settings_changed": "{actor} changed how Where the money goes is shown",
       "money_flow_shares_changed": "{actor} changed the shares of shared costs",
-      "money_flow_announced": "The day the members see where the money goes was set"
+      "money_flow_announced": "The day the members see where the money goes was set",
+      "club_film_settings_changed": "{actor} changed the club’s film settings",
+      "group_film_settings_changed": "{actor} changed a group’s film settings",
+      "film_objection_made": "{actor} said no to being filmed",
+      "film_objection_withdrawn": "{actor} took back a no to being filmed",
+      "film_agreement_asked": "{actor} asked another club whether a match may be filmed",
+      "film_agreement_answered": "A question about filming a match was answered",
+      "film_sent": "{actor} sent a film",
+      "film_taken_down": "{actor} took a film down",
+      "film_cleared": "{actor} looked at a film and showed it to the team",
+      "film_kept_longer": "{actor} decided how long a film is kept",
+      "film_viewed_by_officer": "{actor} opened a reported film",
+      "film_reported": "A film was reported",
+      "film_request_received": "Somebody asked for a film to be taken down",
+      "film_request_closed": "{actor} closed a request about a film"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -11795,6 +11894,12 @@
     "my-training": {
       "mine": "Only you see your workouts. For somebody under 18 the guardians see them too.",
       "add": "Choose what you did. Only the day and the time have to be filled in."
+    },
+    "film": {
+      "activity": "Films from the training or the match. Only those who took part and the leaders see them, and they are deleted by themselves.",
+      "group": "Turn film on for the group, choose who may film and answer other teams.",
+      "club": "Whether the teams may film, how far they may go and how long the films are kept.",
+      "mine": "Say that you or your child are not to be filmed. You do not need to say why."
     }
   },
   "budgets": {
@@ -13068,6 +13173,26 @@
       "myTraining": {
         "title": "Write down my training",
         "words": "workout running gym swimming skiing walking result"
+      },
+      "clubFilm": {
+        "title": "Let the teams film to learn",
+        "words": "film filming video camera recording match training"
+      },
+      "clubFilmRequests": {
+        "title": "Requests to take films down",
+        "words": "film remove delete report video"
+      },
+      "clubFilmSign": {
+        "title": "Print a sign about film",
+        "words": "sign QR code poster film print"
+      },
+      "groupFilm": {
+        "title": "Who may film in the group",
+        "words": "film filming video camera learn opponent question"
+      },
+      "myFilm": {
+        "title": "Say no to being filmed",
+        "words": "film video objection no not filmed child"
       }
     }
   },
@@ -13998,12 +14123,14 @@
       "functions": {
         "public_page": "The club’s page for everyone on the internet",
         "public_squads": "Names of adult players on the internet",
-        "public_squads_children": "Names of children on the internet"
+        "public_squads_children": "Names of children on the internet",
+        "film_learning": "Film for the teams’ own learning"
       },
       "about": {
         "public_page": "The page shows teams, times and the contacts who said yes. Everyone can read it, search engines too.",
         "public_squads": "Adults who said yes are named in their team. The data can be copied and stay online.",
-        "public_squads_children": "Children are shown by first name in their team when the guardian has said yes. A first name, a team and a town can be enough to find a child."
+        "public_squads_children": "Children are shown by first name in their team when the guardian has said yes. A first name, a team and a town can be enough to find a child.",
+        "film_learning": "The teams film trainings and matches. Those who took part and the leaders see the films. Children can be in them, also children from other clubs."
       },
       "status": {
         "asked": "Turned on without an assessment",
@@ -14654,6 +14781,307 @@
       "hours": "{minutes, plural, =0 {{hours} h} other {{hours} h {minutes} min}}",
       "minutes": "{minutes} min",
       "pulse": "{value} beats/min"
+    }
+  },
+  "film": {
+    "title": "Film",
+    "intro": "The films are there for the team to learn from. Only those who took part and the team’s leaders see them.",
+    "childNote": "A child without a login sees the film together with the leader.",
+    "cannot": "{kind, select, match {The match cannot be filmed.} other {The training cannot be filmed.}}",
+    "can": "{kind, select, match {The match can be filmed, in the app on the phone.} other {The training can be filmed, in the app on the phone.}}",
+    "closed": "{kind, select, match {The match can be filmed from an hour before it starts, and films can be sent for a week afterwards.} other {The training can be filmed from an hour before it starts, and films can be sent for a week afterwards.}}",
+    "none": "There are no films here yet.",
+    "films": "Films",
+    "madeBy": "Filmed by {name}",
+    "mine": "Your film",
+    "name": "Film {number}",
+    "length": "Length {length}",
+    "keepUntil": "Deleted after {date}",
+    "withSound": "With sound",
+    "state": {
+      "uploading": "Being sent from the phone",
+      "processing": "Being prepared. The team sees it in a while.",
+      "hidden": "The team does not see the film now. A leader needs to look at it.",
+      "refused": "The film could not be used. Film again with the phone’s own camera."
+    },
+    "watch": "Watch",
+    "opening": "Opening the film…",
+    "watchFailed": "The film could not be opened. Try again.",
+    "tryAgain": "Try again",
+    "cannotPlay": "This browser cannot play the film. Open it in the app instead.",
+    "before": {
+      "title": "Before you watch",
+      "text": "The film is only for the team. Do not record it, take pictures of it or pass it on.",
+      "ok": "I understand, show the film"
+    },
+    "takeDown": {
+      "open": "Take the film down",
+      "text": "The film disappears for everybody at once and is deleted within a day. It cannot be undone.",
+      "confirm": "Yes, take the film down"
+    },
+    "report": {
+      "open": "Report the film",
+      "text": "The report goes to those in the club who look after safety. They can watch the film. The team’s leaders are not told that you reported it.",
+      "about": "What is wrong?",
+      "send": "Send the report"
+    },
+    "look": {
+      "title": "Look at the film before the team sees it",
+      "names": "Not to be filmed: {names}",
+      "unnamed": "{count, plural, one {# person is not to be filmed} other {# people are not to be filmed}}",
+      "other": "The other club has not said yes to the match being filmed. The film is not shown until they have.",
+      "text": "Is any of them in the film? Then take it down. If none of them is, the team can see it.",
+      "confirm": "I have looked. None of them is in the film.",
+      "keep": "Show the film to the team",
+      "underAge": "{count, plural, one {# person is under {age}} other {# people are under {age}}}",
+      "reason": "Somebody in the other team is under {age}. The film is shown when the group has written why you film anyway.",
+      "removalAsked": "Somebody has asked the club to take away film from here. The film is not shown to the team while the club looks into it."
+    },
+    "longer": {
+      "open": "Keep the film until another day",
+      "text": "Films are deleted by themselves. A film the team learns a lot from can be kept longer, for a year at most.",
+      "date": "Keep until",
+      "save": "Save the day"
+    },
+    "check": {
+      "title": "What is missing before you may film",
+      "off": "Film is not turned on for the group.",
+      "age": "Somebody is under {age}. The group needs to write why you film anyway.",
+      "people": "{count, plural, one {# person taking part is not to be filmed} other {# people taking part are not to be filmed}}",
+      "peopleHint": "Do not ask why, and do not tell the team who it is.",
+      "opponent": "The other club has not said yes.",
+      "not_allowed": "You may not film in the group.",
+      "toSettings": "Open the group’s film settings",
+      "closed": "It is not the time to film and send films now.",
+      "few": "Only one or two take part. Then each of them has to agree to be filmed, and that cannot be done in {product} yet."
+    },
+    "ask": {
+      "title": "Ask the opponents",
+      "text": "A match may be filmed only when the other club has said yes. They answer for themselves and their players. No answer is a no.",
+      "search": "Is the team in {product}? Search for the club’s name.",
+      "searchLabel": "The other club",
+      "searchButton": "Search",
+      "noHits": "No club was found. Send a link instead.",
+      "askTeam": "Ask {team}",
+      "link": "Make a link to send",
+      "linkHint": "For a team that does not use {product}. The link opens a page where they answer yes or no, without logging in.",
+      "linkReady": "Send this text to the other club",
+      "linkOnce": "The link is shown only now. Make a new one if it is lost: the old one then stops working.",
+      "message": "Hello! {team} would like to film the match against you on {date} so that the team can learn. Only those who took part and the team’s leaders see the film, for {days, plural, one {# day} other {# days}} at most. Answer yes or no here: {link}",
+      "state": {
+        "asked": "The question is asked. They have not said yes yet.",
+        "yes": "The other club has said yes.",
+        "no": "The other club has said no."
+      },
+      "askedTeam": "The question went to {team} in {club}.",
+      "askedLink": "The question goes with a link.",
+      "answeredBy": "Answered: {name}, {role}, {date}",
+      "again": "Ask again, or another team"
+    },
+    "own": {
+      "title": "Not to be filmed",
+      "intro": "Some teams film trainings and matches to learn from them. Only those who took part and the team’s leaders see the films. You can say no.",
+      "noReason": "You do not need to say why, and nobody gets a message about it. What you take part in is then not filmed, and films you are already in are hidden at once. The team’s leaders can see your name, so that they can go through the films.",
+      "none": "None of the clubs films for its teams’ own learning.",
+      "me": "You",
+      "may": "May be filmed",
+      "not": "Not to be filmed",
+      "cannotChange": "You cannot change this yourself.",
+      "link": "Do you or your child not want to be filmed?",
+      "linkText": "Say so here. You do not need to say why.",
+      "saved": "Saved."
+    },
+    "group": {
+      "title": "Film for the team’s own learning",
+      "row": "Who may film, and questions from other teams",
+      "intro": "The team films a situation at a training or a match and watches it afterwards. Only those who took part and the team’s leaders see the film.",
+      "on": "On",
+      "off": "Off",
+      "inherit": "As the group above",
+      "now": "{on, select, true {Film is on in the group.} other {Film is off in the group.}}",
+      "told": "When you turn film on, the members and the children’s guardians get a notification about it, and that they can say no.",
+      "who": {
+        "title": "Who may film?",
+        "furthest": "The club has decided how far the groups may go: {who}."
+      },
+      "chosen": {
+        "title": "Those you have chosen",
+        "hint": "Tick those who may film, and save.",
+        "save": "Save who may film"
+      },
+      "days": {
+        "title": "How long are the films kept?",
+        "label": "Number of days, {max} at most",
+        "hint": "Empty: as the club has decided.",
+        "save": "Save the number of days"
+      },
+      "age": {
+        "title": "Children under {age}",
+        "source": "{name}: {title}, {date}",
+        "why": "Why do you film anyway?",
+        "hint": "There are children under {age} in the group. Write why film is good for them, and that you have talked with the children and their parents. Without this the group cannot film.",
+        "save": "Save why",
+        "other": "Somebody in the other team is under {age}. Write why film is good for both teams, and how you have thought about the children. Without this you cannot film the match."
+      },
+      "clubOff": "The club has not turned film on."
+    },
+    "who": {
+      "leaders": "Only the leaders",
+      "chosen": "The leaders and those you choose",
+      "adults": "The leaders and all adults in the group",
+      "everyone": "Everybody in the group, children too"
+    },
+    "questions": {
+      "title": "Other teams that want to film",
+      "none": "Nobody has asked.",
+      "text": "{team} in {club} wants to film the match against you on {date}. Only their players and leaders see the film, for {days, plural, one {# day} other {# days}} at most.",
+      "answerFor": "You answer for the team and your players. Do ask them first.",
+      "refusing": "There is somebody in your team who is not to be filmed. The match is not filmed if they take part, even if you answer yes. Whoever asks is not told why.",
+      "yes": "Yes, they may film",
+      "no": "No"
+    },
+    "club": {
+      "title": "Film for the teams’ own learning",
+      "short": "Film",
+      "intro": "The teams film situations at trainings and matches and watch them afterwards. Only those who took part and the team’s leaders see the films. Parents, other teams and you who run the club do not.",
+      "onTitle": "{on, select, true {The teams may film} other {The teams may not film}}",
+      "onText": "Each group chooses for itself whether to use it. No group starts filming because the club says yes.",
+      "offText": "If you turn it off, no films are shown any more. They are deleted when their time is up.",
+      "turnOn": "Let the teams film",
+      "turnOff": "Turn film off in the club",
+      "who": {
+        "title": "How far may the groups go?",
+        "hint": "Each group chooses who may film, but no more than this."
+      },
+      "days": {
+        "title": "How long are the films kept at most?",
+        "hint": "Empty: 90 days. A group can choose a shorter time."
+      },
+      "hours": "{limit, select, none {There are {used} hours of film now.} other {There are {used} hours of film now, of the {limit} there is room for.}}",
+      "backups": "The films are not in the backups. A film that is gone cannot be brought back.",
+      "adviceTitle": "Children under {age}",
+      "toRequests": "Requests to take films down",
+      "toSign": "Sign to print",
+      "signHint": "A sign for the pitch or the hall, with a QR code to the club’s information about film."
+    },
+    "sign": {
+      "title": "We sometimes film here",
+      "heading": "Sign about film",
+      "text": "{club} sometimes films trainings and matches so that the teams can learn. Only those who took part and the team’s leaders see the films. Do you not want to be filmed? Tell a leader.",
+      "scan": "Read more, or ask us to take a film down",
+      "print": "Print",
+      "printHint": "Print the page on A4 paper.",
+      "qr": "QR code to {url}"
+    },
+    "requests": {
+      "title": "Requests to take films down",
+      "intro": "Those who want a film taken down and have no account write here. Reports from members are seen only by those who look after safety.",
+      "none": "Nobody has written.",
+      "kind": {
+        "removal": "Wants a film taken down",
+        "report": "Reported film"
+      },
+      "about": "What they wrote",
+      "contact": "Answer to",
+      "received": "Received {date}",
+      "look": "See the film",
+      "close": "What did you do?",
+      "closeHint": "Answer them first. When you choose, what they wrote and their contact details are deleted.",
+      "more": "Show more",
+      "outcome": {
+        "taken_down": "The film is taken down",
+        "kept": "The film stays",
+        "not_found": "We found no such film"
+      }
+    },
+    "info": {
+      "title": "Film in {club}",
+      "intro": "{club} sometimes films trainings and matches so that the teams can learn.",
+      "who": {
+        "title": "Who sees the films?",
+        "text": "Only those who took part in the training or the match, and the team’s leaders. They log in to watch. The films are never put on the internet."
+      },
+      "long": {
+        "title": "How long are they kept?",
+        "text": "For {days, plural, one {# day} other {# days}} at most. A single film can be kept longer, for a year at most. The place and the phone are removed from the film, and the sound unless it was chosen."
+      },
+      "no": {
+        "title": "Do you not want to be filmed?",
+        "text": "If you are in the club, you say so in {product}, without saying why. Otherwise tell a leader. Another team is filmed only if its club has said yes."
+      },
+      "right": {
+        "title": "Why may the club film?",
+        "text": "It rests on the club’s legitimate interest in the teams learning. You can always say no, be told what there is about you, and complain to the data protection authority."
+      },
+      "contact": "Questions about personal data: {email}",
+      "remove": {
+        "title": "Ask for a film to be taken down",
+        "text": "Write which match or training it is about. The club answers you.",
+        "about": "Which match or training?",
+        "aboutHint": "For example the teams and the day. You do not need to write why.",
+        "contact": "Email or phone",
+        "contactHint": "The club answers there. It is deleted when the matter is closed.",
+        "send": "Send",
+        "sent": "Thank you. The club has received it. The number is {reference}.",
+        "many": "There have been too many at once. Try again in a while.",
+        "invalid": "Fill in both fields.",
+        "failed": "It could not be sent. Try again."
+      }
+    },
+    "answer": {
+      "title": "May the match be filmed?",
+      "question": "{team} in {club} would like to film the match {opponent, select, none {} other {against {opponent} }}on {date} so that the team can learn.",
+      "who": "Only their players who took part and their leaders see the film, after logging in. It is deleted after {days, plural, one {# day} other {# days}} at most.",
+      "for": "You answer for the team and your players. If somebody on your side is not to be filmed, answer no. You do not need to say why.",
+      "name": "Your name",
+      "role": "What you do in the team or the club",
+      "roleHint": "For example coach.",
+      "kept": "The name and what you do are shown to their leaders and kept for 90 days after the match at most.",
+      "yes": "Yes, the match may be filmed",
+      "no": "No",
+      "answered": "{answer, select, yes {You have answered yes: the match may be filmed.} other {You have answered no: the match is not filmed.}}",
+      "change": "You can change the answer until the match has ended.",
+      "closed": "The match has ended. It is no longer possible to answer.",
+      "gone": "The link no longer works",
+      "goneText": "The match may have ended, or the team may have made a new link. Ask those who sent it.",
+      "failed": "The answer could not be saved. Try again.",
+      "invalid": "Write your name and what you do.",
+      "remove": {
+        "text": "The films of the match are hidden at once. The club looks at them and answers you. You do not have to say why.",
+        "about": "Do you want to write something? (optional)",
+        "invalid": "Write an email address or a phone number."
+      }
+    },
+    "app": {
+      "film": "Film",
+      "before": {
+        "title": "Before you film",
+        "who": "Everybody who took part and the team’s leaders see the film.",
+        "rooms": "Never film in a changing room or near one.",
+        "game": "Film the game, not one child.",
+        "length": "A film is 10 minutes at most. Film a situation, not the whole match."
+      },
+      "sound": "Include the sound",
+      "soundHint": "Without sound nobody hears what anybody says. That is usually best.",
+      "start": "Open the camera",
+      "noCamera": "Let the app use the camera in the phone’s settings.",
+      "tooLong": "The film is longer than 10 minutes and cannot be sent.",
+      "failed": "The film could not be saved. Try again.",
+      "waiting": {
+        "title": "Films on this phone",
+        "wifi": "Waiting for Wi-Fi",
+        "network": "Waiting for a network",
+        "sending": "Being sent: {percent}%",
+        "refused": "Could not be sent: {why}",
+        "mobile": "Send with mobile data",
+        "mobileHint": "The film is {size} MB.",
+        "delete": "Delete from the phone",
+        "hint": "The film is only in the app, not among the phone’s pictures. It is deleted here when it has been sent, or after 7 days."
+      },
+      "webFor": "There are more choices on the web.",
+      "share": "Send a link",
+      "tooBig": "The film is too big to send. Film for a shorter time, or choose a lower quality in the camera.",
+      "openSettings": "Open the settings"
     }
   }
 }

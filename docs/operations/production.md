@@ -200,6 +200,16 @@ invitation still exists, and can be revoked and made again. A person who makes
 an invitation is told on the page when the installation does not send to the
 address at all (a test server, or no `SMTP_URL`), and gets the link to pass on.
 
+**Film for the teams' own learning** (P4.1, ADR 0090) is off. Before
+`FEATURE_FILM=true`: section 9 of [the DPIA](../dpia-video.md) is done, the
+bucket `S3_BUCKET_FILMS` exists (`scripts/install.sh` makes it: run it once more on an older installation; private and with
+the rules that delete what is too old), and the worker's volume `film-work` has
+room for 2 GB. ffmpeg is in the worker's image. The films are not in the
+backups: do not add the bucket to them, or a deleted film comes back. Reckon
+with 200 to 400 MB for ten minutes of film, 4 to 8 GB for a team that keeps 20.
+The clubs then find the switch under Administration; each does its assessment
+first.
+
 **Your own name** (ADR 0071): `PRODUCT_NAME` in `.env` replaces "Laganda" in
 the web, emails, notifications, calendars and the English login pages. The
 Swedish and Norwegian login pages take it when the login image is built
@@ -672,6 +682,9 @@ the update server's URL and signing certificate. The **JavaScript layer**
 is the bundle that runs on top: every screen, the logic, the API client,
 the texts and the images it imports.
 
+`expo-video` (P4.1) plays the teams' films. It came after the first builds, so
+the app needs a new native build before anyone can watch a film in it.
+
 `react-native-webview` is in the native layer although no screen uses it yet:
 the text editor (ADR 0088, P3.28 part D) will run in it, and with the native
 code already in the first store build it can reach everyone as an update over
@@ -1125,6 +1138,12 @@ the console is back: nothing is lost.
   missing. Nothing else is needed: the next run, within ten minutes, goes on.
 - **Email**: `LagandaMailFailing`: see "Email" above, and run
   `scripts/test-mail.sh`.
+- **Films** (with `FEATURE_FILM`): `LagandaFilmsNotDeleted` means that a film
+  somebody has taken down, or that is too old, is still in the storage: look at
+  the worker's job `films:daily` in the console the same day, since a promise is
+  being broken. `LagandaFilmsWaiting`: films nobody can see yet after two hours;
+  ffmpeg, the virus scan or the storage does not answer the worker, or its
+  disk is full: the job `films:process` in the console says which.
 - **Payments without an answer** are the club's: whoever manages its payments
   gets a notice after 30 minutes and can settle the payment under
   *Payments* after looking in the club's Swish. If several clubs ask at once,

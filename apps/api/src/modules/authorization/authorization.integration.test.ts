@@ -65,6 +65,8 @@ let workoutId: string;
 let disposableWorkoutId: string;
 let publicPostId = "";
 let insidePostId = "";
+/** A film the coach sent from team T's match (P4.1). */
+let filmId = "";
 let publicPictureId = "";
 /** What the member has asked about their data (P3.31). */
 let privacyCaseId = "";
@@ -149,6 +151,7 @@ beforeAll(async () => {
       S3_REGION: "garage",
       S3_ACCESS_KEY_ID: "GKtest",
       S3_SECRET_ACCESS_KEY: "test-secret",
+      FEATURE_FILM: "true",
       // The matrix and the benchmark send many requests from one address.
       ...NO_RATE_LIMITS,
     },
@@ -184,8 +187,26 @@ beforeAll(async () => {
       "public_pages",
       "facility_booking",
       "sponsors",
+      "streaming",
     ],
   );
+  // Film for the team's own learning (P4.1): on in the club and in team T,
+  // and one from its match. The leaders alone film.
+  await t.query(
+    "admin",
+    `INSERT INTO public.video_settings (club_id, group_id, learning_on, who_may_film)
+     VALUES ($1, NULL, true, NULL), ($1, $2, true, 'leaders')`,
+    [m.clubA.id, m.team.id],
+  );
+  const { rows: filmRows } = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO public.films (id, club_id, activity_id, made_by_person_id, content_type, size,
+       seconds, state, codec, keep_until)
+     VALUES (uuidv7(), $1, $2, $3, 'video/mp4', 1000, 5, 'ready', 'h264', current_date + 90)
+     RETURNING id`,
+    [m.clubA.id, m.activityId, m.coach.id],
+  );
+  filmId = filmRows[0]!.id;
   // Public club pages (P3.11 part B): what the coach has published.
   await t.query(
     "admin",
@@ -345,6 +366,8 @@ describe("permission matrix", () => {
   >;
   // Club insiders without the permission: 403; outsiders and the operator (no grant): 404.
   const CLUB_FORBIDDEN = { ...ALL_FORBIDDEN, outsider: 404, operator: 404 };
+  /** A film (P4.1): only those who took part know that it is there. */
+  const FILM_HIDDEN = { ...ALL_NOT_FOUND, member: 403 };
   /**
    * A club document for the whole club (P2.4): members, leaders and the
    * guardians whose link receives messages (not the relative's).
@@ -3309,6 +3332,100 @@ describe("permission matrix", () => {
     "DELETE /api/v1/clubs/:clubId/look/header": {
       url: () => `/api/v1/clubs/${m.clubA.id}/look/header`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    // Film for the team's own learning (P4.1): the club's switch for its
+    // managers, the group's for those who lead it (not the owner), the films
+    // for those who took part and the leaders; guardians never. The film waits
+    // (a child is in the team), so whoever took part gets 404 for it, as
+    // everybody does who is not in its audience.
+    "GET /api/v1/clubs/:clubId/film-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/film-settings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/film-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/film-settings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { keepDays: 60 },
+    },
+    // With a second factor, which these tokens do not have.
+    "GET /api/v1/clubs/:clubId/film-requests": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/film-requests`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/film-requests/:requestId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/film-requests/${SOME_ID}/close`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "kept" },
+    },
+    "GET /api/v1/groups/:groupId/film-settings": {
+      url: () => `/api/v1/groups/${m.team.id}/film-settings`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "PUT /api/v1/groups/:groupId/film-settings": {
+      url: () => `/api/v1/groups/${m.team.id}/film-settings`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      body: { keepDays: 30 },
+    },
+    "GET /api/v1/groups/:groupId/film-agreements": {
+      url: () => `/api/v1/groups/${m.team.id}/film-agreements`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "PUT /api/v1/groups/:groupId/film-agreements/:agreementId": {
+      url: () => `/api/v1/groups/${m.team.id}/film-agreements/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404 },
+      body: { answer: "yes" },
+    },
+    "GET /api/v1/activities/:activityId/films": {
+      url: () => `/api/v1/activities/${m.activityId}/films`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200, member: 200 },
+    },
+    "POST /api/v1/activities/:activityId/films": {
+      url: () => `/api/v1/activities/${m.activityId}/films`,
+      expected: { ...CLUB_FORBIDDEN, coach: 409 },
+      body: {
+        id: "01900000-0000-7000-8000-000000000001",
+        contentType: "video/mp4",
+        size: 1000,
+        seconds: 5,
+        sound: false,
+      },
+    },
+    "PUT /api/v1/activities/:activityId/film-agreement": {
+      url: () => `/api/v1/activities/${m.activityId}/film-agreement`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      body: { team: null },
+    },
+    "GET /api/v1/activities/:activityId/film-opponents": {
+      url: () => `/api/v1/activities/${m.activityId}/film-opponents?q=Matrix`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "POST /api/v1/films/:filmId/complete": {
+      url: () => `/api/v1/films/${filmId}/complete`,
+      expected: { ...FILM_HIDDEN, coach: 204 },
+    },
+    "GET /api/v1/films/:filmId/watch": {
+      url: () => `/api/v1/films/${filmId}/watch`,
+      expected: { ...FILM_HIDDEN, coach: 200, member: 404 },
+    },
+    "POST /api/v1/films/:filmId/report": {
+      url: () => `/api/v1/films/${filmId}/report`,
+      expected: { ...FILM_HIDDEN, coach: 204, member: 204 },
+      body: { about: "Matrix" },
+    },
+    "PUT /api/v1/films/:filmId/keep-until": {
+      url: () => `/api/v1/films/${filmId}/keep-until`,
+      expected: { ...FILM_HIDDEN, coach: 400 },
+      body: { keepUntil: "2020-01-01" },
+    },
+    "POST /api/v1/films/:filmId/keep": {
+      url: () => `/api/v1/films/${filmId}/keep`,
+      // Not what the page showed: the leader looks again.
+      expected: { ...FILM_HIDDEN, coach: 409 },
+      body: { notInPicture: true, seen: "mark" },
+    },
+    "POST /api/v1/films/:filmId/take-down": {
+      url: () => `/api/v1/films/${filmId}/take-down`,
+      expected: { ...FILM_HIDDEN, coach: 204, manager: 204 },
     },
     // Sponsors (P3.12): the register for those who manage the club or its
     // finances; the shown ones for any member, and the service leaves out children.

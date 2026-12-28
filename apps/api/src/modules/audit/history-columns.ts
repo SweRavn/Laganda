@@ -1200,6 +1200,21 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "agreements with sponsors: on the sponsor's page, changes in the audit log (sponsor_agreement.*)",
   "public.sponsor_instalments":
     "what is to be invoiced to a sponsor: with the agreement (sponsor_agreement.changed, .instalment_handled)",
+  // Film for the team's own learning (P4.1, ADR 0090). A no is never shown to
+  // the club, not even that somebody changed it.
+  "public.video_settings":
+    "who may film and for how long films are kept: on the settings pages (club.film_settings.changed, group.film_settings.changed)",
+  "public.video_makers":
+    "those chosen to film (IDs only): on the group's settings page (group.film_settings.changed)",
+  "public.film_objections":
+    "who shall not be filmed: only the person and their guardians see it (film_objection.*)",
+  "public.film_agreements":
+    "another club's answer: with the match's films while they are there (film_agreement.*)",
+  "public.films": "films (IDs, length, state): at the activity while they are kept (film.*)",
+  "public.film_clearances":
+    "who a leader has said is not in a film (IDs only): in the audit log without names (film.cleared)",
+  "public.film_removal_requests":
+    "somebody wants a film away, sealed: on the requests' page while it is open (film_request.*, film.reported)",
   // The training library (P3.13, ADR 0078).
   "public.training_items":
     "the club's exercises and session plans (texts, the author's ID): on their pages (training_item.*)",

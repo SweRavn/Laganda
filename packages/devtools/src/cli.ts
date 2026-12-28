@@ -191,6 +191,10 @@ function installationEnv(): Map<string, string> {
 const mapsBucket = (env: ReadonlyMap<string, string>) =>
   env.get("S3_BUCKET_MAPS") ?? "laganda-maps";
 
+/** The films' bucket (P4.1): private, and never copied to the backups. */
+const filmsBucket = (env: ReadonlyMap<string, string>) =>
+  env.get("S3_BUCKET_FILMS") ?? "laganda-films";
+
 /** Garage for an installation (scripts/install.sh): layout, the application's key, the files bucket. */
 async function garageSetup(): Promise<boolean> {
   const env = installationEnv();
@@ -205,6 +209,7 @@ async function garageSetup(): Promise<boolean> {
     buckets: [
       requireEnv(env, "S3_BUCKET_FILES"),
       mapsBucket(env),
+      filmsBucket(env),
       ...(updatesKey ? [updatesBucket] : []),
     ],
     publicBuckets: [mapsBucket(env)],
@@ -424,7 +429,7 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
       adminToken: requireEnv(env, "GARAGE_ADMIN_TOKEN"),
       accessKeyId: requireEnv(env, "S3_ACCESS_KEY_ID"),
       secretAccessKey: requireEnv(env, "S3_SECRET_ACCESS_KEY"),
-      buckets: [requireEnv(env, "S3_BUCKET_FILES"), mapsBucket(env)],
+      buckets: [requireEnv(env, "S3_BUCKET_FILES"), mapsBucket(env), filmsBucket(env)],
       publicBuckets: [mapsBucket(env)],
       keys: [
         {

@@ -133,6 +133,20 @@ export const NO: CountryPack = {
     },
   },
   childPictures: "unavailable",
+  // NIF's advice (docs/dpia-video.md, section 3).
+  film: {
+    learningAge: 13,
+    advice: {
+      sv: "Norges idrettsforbund vill att film av barn till hjälp för träningen bara ses av spelarna och deras tränare, att den bestäms tillsammans med spelarna och att den raderas efteråt.",
+      en: "The Norwegian confederation of sports wants film of children for coaching to be seen only by the players and their coaches, decided together with the players, and deleted afterwards.",
+      nb: "Norges idrettsforbund vil at film av barn til hjelp for treningen bare ses av spillerne og trenerne deres, at den bestemmes sammen med spillerne, og at den slettes etterpå.",
+    },
+    source: {
+      name: "Norges idrettsforbund",
+      title: "Idrettsstyrets vedtak om strømming, og utvalgets rapport",
+      date: "2023-11-13",
+    },
+  },
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },
   normalizeOrganizationNumber: normalizeOrganisasjonsnummer,

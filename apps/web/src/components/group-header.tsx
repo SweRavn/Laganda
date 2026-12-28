@@ -23,6 +23,7 @@ import {
   getGroup,
   getGroupBlogGlance,
   getGroupCalendarIfAllowed,
+  getGroupFilmSettings,
   getGroupPosts,
 } from "../server/data.ts";
 import { historyItem, type Parts, pathBelow, SubPageHeader } from "./thing-header.tsx";
@@ -76,11 +77,19 @@ const TAB_OF: Record<string, string> = {
   profile: "settings",
   automations: "settings",
   "public-page": "settings",
+  film: "settings",
   "public-posts": "activities",
   move: "settings",
   archive: "settings",
   history: "settings",
 };
+
+/** Film in the group (P4.1), for its leaders; null: off for the service or the club, or not theirs. */
+async function filmSettingsOf(group: GroupDetail) {
+  if ((await getEntitlements(group.clubId))?.features.streaming !== true) return null;
+  const settings = await getGroupFilmSettings(group.id);
+  return settings?.clubOn ? settings : null;
+}
 
 /** The parts of a group for the viewer, with their pages. */
 const groupParts = cache(async (groupId: string): Promise<Part[]> => {
@@ -88,7 +97,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   const now = new Date();
   const mayHavePage = PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) && !group.archived;
-  const [t, calendar, entitlements, blog] = await Promise.all([
+  const [t, calendar, entitlements, blog, film] = await Promise.all([
     getTranslations(),
     // What the viewer may do with the activities is said with the calendar: a minute of it.
     noActivities
@@ -100,6 +109,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ),
     mayHavePage ? getEntitlements(group.clubId) : null,
     group.kind === "collection" ? null : getGroupBlogGlance(group.id),
+    noActivities || group.archived ? null : filmSettingsOf(group),
   ]);
   const onSite = entitlements?.features.public_pages === true;
   const posts = onSite ? await getGroupPosts(group.id, "limit=1") : null;
@@ -296,6 +306,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ...when(group.canManageAutomations && !group.archived, () =>
           row("automations", t("automations.title"), t("group.rows.automations")),
         ),
+        ...when(film, () => row("film", t("film.group.title"), t("film.group.row"))),
         ...when(onSite && group.canManagePublicPage, () =>
           row("public-page", t("publicSiteAdmin.team.link"), t("group.rows.publicPage")),
         ),

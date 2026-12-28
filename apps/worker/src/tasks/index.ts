@@ -2,6 +2,8 @@
 // Task handlers. Payloads contain IDs only, never personal data, because job
 // rows are stored in the database and may appear in logs.
 
+import { tmpdir } from "node:os";
+
 import { type Database, type LedgerSettings, outbox, type OutboxHandler, sql } from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { PaymentProvider } from "@laganda/server-kit/payments";
@@ -55,6 +57,12 @@ import {
 } from "./documents.ts";
 import { expensesRetentionTask } from "./expenses.ts";
 import { feesDailyTask, feesRetentionTask, feesRunsTask, renderFeePdfTask } from "./fees.ts";
+import {
+  deleteFilmObjectsTask,
+  filmMetricsTask,
+  filmsDailyTask,
+  processFilmTask,
+} from "./films.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
@@ -118,6 +126,9 @@ export interface TaskDependencies {
   storage?: ObjectStorage | null;
   /** The audit stream's object-locked bucket (S.1 part C); null when not configured. */
   auditStreamStorage?: ObjectStorage | null;
+  /** S3_BUCKET_FILMS (P4.1), and FILM_WORK_DIR; null without storage. */
+  filmStorage?: ObjectStorage | null;
+  filmWorkDir?: string;
   /** ClamAV (P2.2): uploaded files are scanned; null outside production when not configured. */
   scanner?: VirusScanner | null;
   /** DEFAULT_COUNTRY: age rules for wards without clubs (P1.3). */
@@ -260,6 +271,16 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "matches:delete_note_audio": deleteNoteAudioTask(deps.storage ?? null),
     "matches:notes_retention": matchNotesRetentionTask(deps.db),
+    // Film for the team's own learning (P4.1).
+    "films:process": processFilmTask({
+      db: deps.db,
+      storage: deps.filmStorage ?? null,
+      scanner: deps.scanner ?? null,
+      workDir: deps.filmWorkDir ?? tmpdir(),
+    }),
+    "films:delete_objects": deleteFilmObjectsTask(deps.filmStorage ?? null),
+    "films:daily": filmsDailyTask(deps.db),
+    "films:metrics": filmMetricsTask(deps.db),
     "pictures:process": pictureProcessTask({
       db: deps.db,
       storage: deps.storage ?? null,
@@ -410,7 +431,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * and team cash desks past the country pack's period, with the notice 90
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
- * matches 180 days old (P3.22) daily at 03:26 UTC; decided reports of
+ * matches 180 days old (P3.22) daily at 03:26 UTC; films past their time
+ * (P4.1) daily at 03:14 UTC; decided reports of
  * shared content after 12 months (P3.13) daily at 03:29 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
  * their time (P3.15) daily at 04:57 UTC; sponsors' agreements that end soon
@@ -471,6 +493,8 @@ export const crontab = [
   "52 2 * * * public_pages:retention ?max=1",
   "29 3 * * * training:reports_retention ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
+  "14 3 * * * films:daily ?fill=2d",
+  "*/15 * * * * films:metrics ?max=1",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "33 3 * * * documents:unattached_receipts ?fill=2d",
   "21 5 * * * expenses:retention ?fill=2d",

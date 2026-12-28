@@ -11,6 +11,7 @@ import { createMMKV, deleteMMKV, type MMKV } from "react-native-mmkv";
 
 import type { SecureStorage } from "../auth/tokens.ts";
 import { named, ON_TEST_SERVER, type Server, serverState } from "../server.ts";
+import { wipeFilms } from "./films.ts";
 import { wipeSheetMusic } from "./sheet-music.ts";
 import { wipeTrainingPictures } from "./training-pictures.ts";
 
@@ -65,7 +66,7 @@ export async function openAccountCache(
   };
 }
 
-/** Deletes an account's cache and its key, its sheet music and its training pictures. */
+/** Deletes an account's cache and its key, its sheet music, training pictures and unsent films. */
 export async function wipeAccountCache(personId: string, secure: SecureStorage): Promise<void> {
   if (open?.personId === personId) {
     open.mmkv.clearAll();
@@ -74,6 +75,7 @@ export async function wipeAccountCache(personId: string, secure: SecureStorage):
   deleteMMKV(instanceId(personId));
   wipeSheetMusic(personId);
   wipeTrainingPictures(personId);
+  wipeFilms(personId);
   await secure.delete(cacheKeyName(personId));
 }
 

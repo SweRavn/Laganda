@@ -35,6 +35,7 @@ import { DEMO_ACTIVITY_IDS } from "./seed/steps/activities.ts";
 import { DEMO_BOOKING_IDS } from "./seed/steps/bookings.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
+import { DEMO_FILM_IDS } from "./seed/steps/films.ts";
 import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
 import { DEMO_POST_IDS } from "./seed/steps/public-pages.ts";
 import { DEMO_CONCERT_ID } from "./seed/steps/repertoire.ts";
@@ -130,6 +131,8 @@ let ids: {
 /** What Johan has asked about his data (P3.31), answered by Mikael. */
 let privacyCaseId = "";
 let privacyBreachId = "";
+/** The training of F2017 that Erik has sent a film from (P4.1). */
+let filmedActivityId = "";
 
 interface Case {
   /** "GET /api/v1/me/schedule" as the app writes it (path parameters in braces). */
@@ -1062,6 +1065,96 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/sponsors`,
     statements: 3,
     pages: 45,
+  },
+  // Film for the team's own learning (P4.1): from the activity's own rows. Most
+  // of it is app.film_facts: for everybody who takes part (20 people here)
+  // whether they are there, their age, their no and their protection, each by
+  // its index. It grows with the team, not with the club.
+  {
+    route: "GET /api/v1/activities/{activityId}/films",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/activities/${filmedActivityId}/films`,
+    statements: 4,
+    // Measured 253→381.
+    pages: 400,
+  },
+  {
+    route: "GET /api/v1/films/{filmId}/watch",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/films/${DEMO_FILM_IDS.f2017}/watch`,
+    statements: 3,
+    // Measured 199→345.
+    pages: 365,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/film-settings",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/film-settings`,
+    statements: 5,
+    // Measured 19→19.
+    pages: 25,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/film-settings",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/film-settings`,
+    statements: 2,
+    // Measured 77→129.
+    pages: 140,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/film-agreements",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/film-agreements`,
+    statements: 3,
+    // Measured 122→194.
+    pages: 210,
+  },
+  {
+    route: "GET /api/v1/me/film-objections/{personId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/me/film-objections/${key("maja")}`,
+    statements: 2,
+    // Measured 28→55.
+    pages: 65,
+  },
+  {
+    route: "PUT /api/v1/me/film-objections/{personId}",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/me/film-objections/${key("maja")}`,
+    body: () => ({ clubId: key("svk"), objected: true }),
+    statements: 6,
+    // Measured 110→174.
+    pages: 190,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM film_objections WHERE person_id = $1", [key("maja")]);
+    },
+  },
+  {
+    route: "GET /api/v1/public/clubs/{slug}/filming",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/filming",
+    statements: 1,
+    // Measured 9→5.
+    pages: 12,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/film-requests",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/film-requests`,
+    statements: 1,
+    // Measured 0→1.
+    pages: 5,
+    mfa: true,
   },
   // Activity profiles (P3.23, ADR 0073).
   {
@@ -4943,6 +5036,21 @@ const NOT_HERE: Record<string, string> = {
     "once, by the person's index; as long as they have workouts (my-training tests)",
   "POST /api/v1/ops/server-updates":
     "an operator's press, a few times a month: the view (measured above) and one row (server-updates tests)",
+  // Film for the team's own learning (P4.1): seldom, and most ask the storage
+  // between two transactions (films tests). What they decide from is
+  // measured above: the activity's films.
+  "POST /api/v1/activities/{activityId}/films":
+    "the facts as the list reads them, one film with its audit, then the storage",
+  "POST /api/v1/films/{filmId}/complete": "the film by key, the storage, its state and an event",
+  "POST /api/v1/films/{filmId}/take-down": "the film by key, its state, audit and an event",
+  "POST /api/v1/films/{filmId}/keep": "the facts as the list reads them, and the clearances",
+  "POST /api/v1/films/{filmId}/report": "as opening the film, and one request with its audit",
+  "PUT /api/v1/activities/{activityId}/film-agreement":
+    "the facts as the list reads them, and one question with its audit",
+  "GET /api/v1/activities/{activityId}/film-opponents":
+    "as finding a club (measured above), when a leader asks the other team",
+  "PUT /api/v1/groups/{groupId}/film-agreements/{agreementId}":
+    "one answer by its key, with its audit (films tests)",
   "POST /api/v1/groups/{groupId}/files":
     "as an upload to a folder, after the group's folder by its index (documents tests)",
   // Public pages in the app (P3.11 part C): decisions about one post or
@@ -6240,8 +6348,15 @@ beforeAll(async () => {
     S3_REGION: "garage",
     S3_ACCESS_KEY_ID: "GKtest",
     S3_SECRET_ACCESS_KEY: "test-secret",
+    FEATURE_FILM: "true",
     ...NO_RATE_LIMITS,
   });
+  const { rows: filmed } = await t.query<{ id: string }>(
+    "admin",
+    "SELECT activity_id AS id FROM films WHERE id = $1",
+    [DEMO_FILM_IDS.f2017],
+  );
+  filmedActivityId = filmed[0]!.id;
   await addWatchData(1, 150, 60);
   // Before IKN's books: its budget follows the modules.
   await addClubBudgets();
@@ -6301,6 +6416,23 @@ beforeAll(async () => {
      SELECT b.club_id, b.id, m.person_id, current_date
      FROM b JOIN club_memberships m ON m.club_id = b.club_id AND m.status = 'active'
      ON CONFLICT DO NOTHING`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // Films (P4.1): one of every load club's activities, a no from every
+  // seventh member and a team that films in every club.
+  await t.query(
+    "admin",
+    `WITH s AS (INSERT INTO video_settings (club_id, learning_on)
+       SELECT id, true FROM clubs WHERE NOT id = ANY ($1::uuid[])),
+     o AS (INSERT INTO film_objections (club_id, person_id)
+       SELECT club_id, person_id FROM (SELECT DISTINCT ON (club_id, person_id) club_id, person_id
+         FROM club_memberships WHERE status = 'active' AND NOT club_id = ANY ($1::uuid[])) m
+       WHERE hashtext(person_id::text) % 7 = 0),
+     r AS (INSERT INTO film_removal_requests (club_id, kind)
+       SELECT id, 'removal' FROM clubs, generate_series(1, 20) WHERE NOT id = ANY ($1::uuid[]))
+     INSERT INTO films (id, club_id, activity_id, content_type, size, seconds, state, codec, keep_until)
+     SELECT uuidv7(), club_id, id, 'video/mp4', 1000, 60, 'ready', 'h264', current_date + 90
+     FROM activities WHERE NOT club_id = ANY ($1::uuid[])`,
     [data.clubs.map((c) => c.id)],
   );
   // The training library (P3.13): fifty exercises in every load club

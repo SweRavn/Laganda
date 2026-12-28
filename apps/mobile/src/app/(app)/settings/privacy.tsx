@@ -54,6 +54,13 @@ export default function PrivacyScreen() {
       </Section>
       {hasFeature(info.data, "privacy.consents") ? <Consents meId={personId} /> : null}
       <PublicPresence meId={personId} />
+      {hasFeature(info.data, "films") ? (
+        <Section title={t("film.own.title")}>
+          <Row last onPress={() => router.push("/settings/film")} testID="open-film-own">
+            <Body>{t("film.own.link")}</Body>
+          </Row>
+        </Section>
+      ) : null}
       <Section title={t("protection.accessLog")}>
         <Muted>{t("protection.accessLogIntro")}</Muted>
         <LinkButton

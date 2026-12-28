@@ -145,6 +145,8 @@ async function main(command: string | undefined, argv: string[]): Promise<number
         db,
         storage,
         services: createCoreServices(db, {
+          storage,
+          filmsBucket: process.env.S3_BUCKET_FILMS,
           encryption: FieldEncryption.fromConfig(process.env),
           // Guardian invitations derive their link from it; emails only go out with the same key.
           invitationTokenKey:

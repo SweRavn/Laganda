@@ -362,6 +362,12 @@ schedule (Ola left two years ago).
   föreningar" in the library.
 - Club documents: statutes (stadgar), last annual meeting minutes, a board
   meeting with agenda.
+- **Film for the team's own learning** (P4.1, `apps/api/src/seed/steps/films.ts`;
+  the film in `docs/demodata/films/` is a drawn ball on a pitch, without people):
+  SVK has it on. F2017 films its trainings with a written reason why, though
+  the children are young, and has one film from a training; an adult team has
+  one too. Log in as Erik for the films, as Anna for the club's settings, the
+  sign and the requests. Shown only with `FEATURE_FILM=true`.
 - **Sponsors** (P3.12, `apps/api/src/seed/steps/sponsors.ts`; fictional names,
   logos drawn for the demo in `docs/demodata/pictures/sponsor-*`): SVK has
   Strandvikens Bygg (main sponsor of the volleyball section, 20,000 kr in two

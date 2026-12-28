@@ -32,6 +32,7 @@ import { documentsDemoStep } from "./steps/documents.ts";
 import { dutiesDemoStep } from "./steps/duties.ts";
 import { eventsDemoStep } from "./steps/events.ts";
 import { feesDemoStep } from "./steps/fees.ts";
+import { filmsDemoStep } from "./steps/films.ts";
 import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
@@ -126,6 +127,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   associationDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
+  // Film for the team's own learning (P4.1): after attendance and protection.
+  filmsDemoStep,
   // Public club pages (P3.11): after the matches, whose results IKN shows.
   publicPagesDemoStep,
   // Sponsors (P3.12): after the public pages, which show them.

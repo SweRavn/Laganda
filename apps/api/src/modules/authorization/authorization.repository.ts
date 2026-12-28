@@ -6,6 +6,7 @@
 
 import { sql, type Tx } from "@laganda/db";
 import type {
+  FilmFactsRow,
   GroupFunction,
   GroupKind,
   MembershipStatus,
@@ -805,6 +806,29 @@ export async function loadPublicPostScope(
         reported: row.reported,
       }
     : null;
+}
+
+/** An activity's or a film's facts for the caller (P4.1): app.film_scope. */
+export interface FilmScopeRow {
+  clubId: string;
+  activityId: string;
+  calledUp: string[];
+  facts: FilmFactsRow | null;
+  birthDate: string | null;
+  /** The activity's groups the caller is in now, guests left out. */
+  memberOf: string[];
+  film: { id: string; mine: boolean; reported: boolean } | null;
+}
+export async function loadFilmScope(
+  tx: Tx,
+  ids: { activityId: string } | { filmId: string },
+): Promise<FilmScopeRow | null> {
+  const activityId = "activityId" in ids ? ids.activityId : null;
+  const filmId = "filmId" in ids ? ids.filmId : null;
+  const { rows } = await tx.execute<{ scope: FilmScopeRow | null }>(
+    sql`SELECT app.film_scope(${activityId}::uuid, ${filmId}::uuid) AS scope`,
+  );
+  return rows[0]?.scope ?? null;
 }
 
 /** A payment's request and people (P3.6), or null when it is not in the club. */

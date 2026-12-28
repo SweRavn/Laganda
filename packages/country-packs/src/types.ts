@@ -120,6 +120,8 @@ export interface CountryPack {
   /** Questions about personal data (P3.31, ADR 0091). */
   dataProtection: DataProtectionRules;
   childPictures: ChildPictures;
+  /** Film for the team's own learning (P4.1, ADR 0090 decision 14). */
+  film: FilmRules;
   /**
    * Clothing sizes (P2.11, ADR 0058): the months the question "are the sizes
    * still right?" is asked (season starts), and until which age.
@@ -176,6 +178,19 @@ export interface CountryPack {
   budgets: BudgetRules;
   /** Paying people: account kinds and payment files (P3.9); none: by hand without accounts. */
   payouts?: PayoutRules;
+}
+
+/** Ages are counted from the youngest in the picture. */
+export interface FilmRules {
+  /**
+   * Film for the team's own learning is made from this age; below it the
+   * group gives a written reason.
+   */
+  learningAge: number;
+  /** What the country's sports confederation advises about filming children. */
+  advice: { sv: string; en: string; nb: string };
+  /** Where the advice is from: who wrote it, its title and its date. */
+  source: { name: string; title: string; date: string };
 }
 
 export interface DataProtectionRules {

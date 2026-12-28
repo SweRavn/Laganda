@@ -287,6 +287,29 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     owner: "person",
     status: "implemented",
   },
+  {
+    // Film for the team's own learning (P4.1 part A, ADR 0090): the club's own
+    // number of days, at most these; a leader can keep one film longer, with a
+    // date at most a year ahead.
+    key: "films",
+    period: { value: 90, unit: "days" },
+    task: "films:daily",
+    status: "implemented",
+  },
+  {
+    // What the other club answered, after the match and once no film is left.
+    key: "film_agreements",
+    period: { value: 90, unit: "days" },
+    task: "films:daily",
+    status: "implemented",
+  },
+  {
+    // Requests to take a film away, after they are closed.
+    key: "film_requests",
+    period: { value: 90, unit: "days" },
+    task: "films:daily",
+    status: "implemented",
+  },
   { key: "restorable_club_profiles", period: { value: 60, unit: "months" }, status: "planned" },
 ];
 

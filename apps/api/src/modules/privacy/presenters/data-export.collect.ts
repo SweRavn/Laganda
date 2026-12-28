@@ -1042,6 +1042,23 @@ async function clubPart(
           WHERE l.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
           ORDER BY l.created_at`),
       },
+      // Film for the team's own learning (P4.1): the films they made (never
+      // the films themselves, which others are in), and their own no.
+      {
+        key: "films",
+        rows: await of(sql`
+          SELECT f.id, f.activity_id, a.title AS activity_title, a.starts_at, f.seconds,
+            f.has_sound, f.keep_until::text, f.created_at
+          FROM public.films f JOIN public.activities a ON a.id = f.activity_id
+          WHERE f.club_id = ${clubId} AND f.made_by_person_id = ${subjectId}
+            AND f.state <> 'taken_down' ORDER BY f.created_at`),
+      },
+      {
+        key: "filmObjections",
+        rows: await of(sql`
+          SELECT created_at FROM public.film_objections
+          WHERE club_id = ${clubId} AND person_id = ${subjectId}`),
+      },
       // The club's public page (P3.11 part B): what they wrote, and the posts
       // and pictures they are in. A mention stays a token: only their own.
       {

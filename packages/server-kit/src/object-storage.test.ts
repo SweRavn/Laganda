@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { FILM_LIMITS } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {
   contentDisposition,
+  FILM_EXPIRY_RULES,
   ObjectStorage,
   objectStorageConfig,
   objectStorageConfigIssues,
@@ -69,6 +71,42 @@ describe("object storage", () => {
     expect(new URL(url).searchParams.get("X-Amz-Signature")).toBe(
       "aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404",
     );
+  });
+});
+
+describe("a film's parts (P4.1)", () => {
+  const storage = new ObjectStorage({
+    endpoint: "http://garage:3900",
+    publicEndpoint: "https://s3.example.test",
+    region: "garage",
+    bucket: "laganda-films",
+    accessKeyId: "GKexample",
+    secretAccessKey: "secret",
+  });
+
+  it("signs an address for one part of exactly its size, on the public endpoint", () => {
+    const url = new URL(
+      storage.presignPart("uploads/c/f", {
+        uploadId: "u/1+2",
+        partNumber: 3,
+        size: 8_388_608,
+        expiresSeconds: 3600,
+      }),
+    );
+    expect(url.origin + url.pathname).toBe("https://s3.example.test/laganda-films/uploads/c/f");
+    expect(url.searchParams.get("partNumber")).toBe("3");
+    expect(url.searchParams.get("uploadId")).toBe("u/1+2");
+    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;host");
+    expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
+  });
+
+  it("keeps no film longer than a year and a bit, whatever the jobs do", () => {
+    expect(FILM_EXPIRY_RULES.map((r) => r.prefix)).toEqual(["uploads/", "films/", "stills/"]);
+    for (const rule of FILM_EXPIRY_RULES) {
+      expect(rule.days).toBeLessThanOrEqual(FILM_LIMITS.keepLongerDays + 14);
+    }
+    // The phone gives up after this many days; the storage a day later.
+    expect(FILM_EXPIRY_RULES[0].abortDays).toBe(FILM_LIMITS.sendDays + 1);
   });
 });
 

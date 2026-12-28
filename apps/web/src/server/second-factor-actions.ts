@@ -42,6 +42,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "decide-content-report",
   "delete-role",
   "expense-paid",
+  "film-request-close",
   "governing-adopt",
   "governing-sign",
   "ops-applet-pause",

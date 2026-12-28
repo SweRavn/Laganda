@@ -40,6 +40,9 @@ export const appSettings = {
   /** This installation in the matches' logs (P3.22): which phone keeps the clock. */
   matchDevice: () => settings.getString("match-device") ?? null,
   setMatchDevice: (id: string) => settings.set("match-device", id),
+  /** The day somebody was last told not to record or pass on the team's films (P4.1). */
+  filmTold: () => settings.getString("film-told") ?? null,
+  setFilmTold: (day: string) => settings.set("film-told", day),
   /** Forgets everything about a person (logout). */
   forget: (personId: string) => {
     settings.remove(`last-club.${personId}`);

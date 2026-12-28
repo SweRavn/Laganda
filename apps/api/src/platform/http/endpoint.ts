@@ -41,7 +41,8 @@ export type EndpointResource =
   | "booking_request"
   | "public_post"
   | "privacy_case"
-  | "workout";
+  | "workout"
+  | "filming";
 
 /** Metadata of @RequireMfa() (identity module). */
 export const REQUIRE_MFA = "laganda:require-mfa";

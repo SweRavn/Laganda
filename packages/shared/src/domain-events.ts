@@ -502,6 +502,21 @@ export const DOMAIN_EVENTS = {
   /** The hosting organisation's logo was uploaded: checked and drawn again by the worker; removed images go. */
   "hosting.logo.uploaded": z.object({ logoId: id }),
   "hosting.logo.deleted": z.object({ logoId: id }),
+  /** A film is received whole (P4.1): the worker looks at it before anyone can watch. */
+  "film.uploaded": z.object({ clubId: id, filmId: id }),
+  /** It can be watched: those who took part are told, never by whom or of whom. */
+  "film.ready": z.object({ clubId: id, filmId: id }),
+  /** Taken down: its files go within the day, and then its row. */
+  "film.taken_down": z.object({ clubId: id, filmId: id }),
+  /** A film's row is gone, however (written by a trigger): its files and its upload go too. */
+  "film.deleted": z.object({ clubId: id, filmId: id, uploadId: z.string().max(1024).optional() }),
+  /** A group films from now on: its members, and the children's guardians, may say no. */
+  "film.turned_on": z.object({ clubId: id, groupId: id }),
+  /** Another club asks a team (`clubId`, `groupId`: the asked one) to agree to a film. */
+  "film.agreement.asked": z.object({ clubId: id, groupId: id, agreementId: id }),
+  "film.agreement.answered": z.object({ clubId: id, agreementId: id }),
+  /** Somebody wants a film away, or reported one: to those who handle it. */
+  "film.requested": z.object({ clubId: id, requestId: id }),
   /** A note's recording is uploaded (P3.22): the worker scans it before anyone can listen. */
   "match.note.uploaded": z.object({ clubId: id, noteId: id }),
   /** A note with a recording is gone, however (written by a trigger): the recording goes too. */

@@ -3,7 +3,14 @@
 // actor's relationships and the resource scope its loader read. Every policy
 // has allow and deny tests (authorization.policy.test.ts).
 
-import type { GroupKind, Permission, PostReach } from "@laganda/shared";
+import type {
+  FilmFactsRow,
+  FilmMakers,
+  FilmStanding,
+  GroupKind,
+  Permission,
+  PostReach,
+} from "@laganda/shared";
 
 import type { PersonGroupRow, PersonInClubRow } from "./authorization.repository.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";
@@ -279,7 +286,35 @@ export interface WorkoutResource {
   guardianIds: readonly string[];
 }
 
+/**
+ * An activity and what may be filmed there (P4.1), by :activityId, or by
+ * :filmId with the film: IDs, and who the caller is in it now. `standing` says
+ * who "ska inte filmas", for the service: never to a client but through it.
+ */
+export interface FilmingResource {
+  kind: "filming";
+  clubId: string;
+  activityId: string;
+  groups: readonly GroupRef[];
+  calledUp: readonly string[];
+  facts: FilmFactsRow;
+  standing: FilmStanding;
+  learningAge: number;
+  /** Took part, and is a member of one of the groups now: never a guest. */
+  tookPart: boolean;
+  /** For each group what decides whether the caller may film there. */
+  maker: readonly {
+    groupId: string;
+    whoMayFilm: FilmMakers;
+    chosen: boolean;
+    adult: boolean;
+    member: boolean;
+  }[];
+  film: { id: string; mine: boolean; reported: boolean } | null;
+}
+
 export interface Resources {
+  filming: FilmingResource;
   platform: PlatformResource;
   club: ClubResource;
   group: GroupResource;

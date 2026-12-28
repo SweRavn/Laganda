@@ -42,6 +42,7 @@ export type {
   CountryPack,
   DataProtectionRules,
   DutyRules,
+  FilmRules,
   LocaleDefaults,
   MeetingKind,
   MemberImportRules,

@@ -89,6 +89,29 @@ groups:
           summary: "An account deletion does not finish ({{ $labels.outcome }})"
           runbook: docs/operations/production.md
 
+      # Films (P4.1) are deleted when their time is over, or within a day when
+      # taken down. The nightly job films:daily has stopped, or fails. Looked at
+      # by a job of its own, so that it is told also when that one never runs.
+      - alert: LagandaFilmsNotDeleted
+        expr: max(laganda_films_overdue) > 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} films should have been deleted and are not (job films:daily)"
+          runbook: docs/operations/production.md
+
+      # A film nobody can see yet after two hours: ffmpeg, ClamAV or the
+      # storage does not answer the worker, or its disk is full.
+      - alert: LagandaFilmsWaiting
+        expr: max(laganda_films_waiting) > 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} films wait to be looked at (job films:process)"
+          runbook: docs/operations/production.md
+
       # Each failed email is tried again for hours, so one that cannot be sent
       # is several failures in an hour. A refused recipient is that address's
       # problem, not the installation's, and only in the worker's log.

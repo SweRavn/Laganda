@@ -37,6 +37,7 @@ import { DUTY_PERSON_REFERENCES } from "../duties/index.ts";
 import { EVENT_PERSON_REFERENCES } from "../events/index.ts";
 import { EXPENSE_PERSON_REFERENCES } from "../expenses/index.ts";
 import { FEES_PERSON_REFERENCES } from "../fees/index.ts";
+import { FILM_PERSON_REFERENCES } from "../films/index.ts";
 import { GROUP_PERSON_REFERENCES } from "../groups/index.ts";
 import { GUARDIANSHIP_PERSON_REFERENCES } from "../guardianships/index.ts";
 import { MATCH_PERSON_REFERENCES } from "../matches/index.ts";
@@ -98,6 +99,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...FEES_PERSON_REFERENCES,
   ...CASH_DESK_PERSON_REFERENCES,
   ...BUDGET_PERSON_REFERENCES,
+  ...FILM_PERSON_REFERENCES,
   ...MATCH_PERSON_REFERENCES,
   ...BADGES_PERSON_REFERENCES,
   ...TRAINING_PERSON_REFERENCES,

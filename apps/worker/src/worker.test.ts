@@ -69,6 +69,8 @@ describe("worker", () => {
       "public_pages:retention",
       "training:reports_retention",
       "matches:notes_retention",
+      "films:daily",
+      "films:metrics",
       "documents:deletion_dates",
       "documents:unattached_receipts",
       "expenses:retention",

@@ -27,6 +27,8 @@ export const HELP_EXCLUSIONS: Record<string, string> = {
   "/[...unknown]": "an address that is no page: the 404",
   "/unsubscribe": "public: opened from an email, one button",
   "/answer/[token]": "public: opened from a calendar, one question",
+  "/film-answer/[key]": "public: another club's question about a film (P4.1), one question",
+  "/filming/[slug]": "public: where the sign's QR code leads (P4.1), is an explanation itself",
   "/join": "public: one field, for people who have no account yet",
   "/join/[token]": "public: opened from an invitation, for people who have no account yet",
   "/guardian-invitations/[token]":

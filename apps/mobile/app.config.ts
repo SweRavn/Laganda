@@ -23,7 +23,7 @@ const FONTS = [
   { file: "ExtraBold", weight: 800 },
 ].map(({ file, ...font }) => ({ path: `./assets/fonts/Figtree-${file}.ttf`, ...font }));
 
-const MICROPHONE = "Record a note at a match.";
+const MICROPHONE = "Record a note at a match, or the sound of a film if you choose it.";
 
 export type AppVariant = "development" | "preview" | "production";
 
@@ -272,7 +272,7 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
           photosPermission:
             "Choose a picture from your photos: for your profile, a receipt or a post.",
           cameraPermission:
-            "Take a picture with the camera: for your profile, a receipt or a post.",
+            "Use the camera: a picture for your profile, a receipt or a post, or a film for your team.",
           // Never asked for by the pictures; `false` would take the permission
           // from the notes below on Android.
           microphonePermission: MICROPHONE,
@@ -281,6 +281,8 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       // Spoken notes at a match (P3.22): asked for at the first one, and
       // nothing is recorded or played in the background.
       ["expo-audio", { microphonePermission: MICROPHONE, enableBackgroundPlayback: false }],
+      // The team's films (P4.1): watched in the app only, never beside another app.
+      ["expo-video", { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
       // Our own map (P3.30, ADR 0089). Without its options: no location service.
       "@maplibre/maplibre-react-native",
       // Development builds trust Caddy's local CA (never preview or production).

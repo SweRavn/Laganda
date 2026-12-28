@@ -323,6 +323,16 @@ export function noticeLink(input: NoticeInput): string {
     // Sponsors (P3.12): the sponsor's page, where the agreement is renewed.
     case "sponsor":
       return input.clubId && id ? `/clubs/${input.clubId}/sponsors/${id}` : "/";
+    // Film for the team's own learning (P4.1): the activity's films, the
+    // team's questions from other clubs, the club's requests, one's own no.
+    case "activity_films":
+      return id ? `/activities/${id}/films` : "/schedule";
+    case "group_film":
+      return id ? `/groups/${id}/film` : "/";
+    case "film_requests":
+      return input.clubId ? `/clubs/${input.clubId}/film/requests` : "/";
+    case "my_film_objections":
+      return "/me/film";
     // Where the money goes (D.2): the page the members will see.
     case "money_flow":
       return input.clubId ? `/clubs/${input.clubId}/money` : "/";

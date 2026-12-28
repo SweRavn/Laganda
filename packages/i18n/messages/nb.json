@@ -1593,7 +1593,17 @@
     "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
     "cost_entry_has_months": "Senere måneder er allerede skrevet inn. Velg en siste måned i stedet.",
     "cost_currency_used": "Noe er allerede skrevet inn i valutaen som gjelder nå, så den kan ikke byttes.",
-    "cost_given_work": "Bare arbeid kan gjøres uten betaling."
+    "cost_given_work": "Bare arbeid kan gjøres uten betaling.",
+    "film_not_allowed": "Det kan ikke filmes.",
+    "film_too_late": "Tiden for det er ute.",
+    "film_limit": "Det er allerede 20 filmer herfra.",
+    "film_hours_full": "Klubbens plass til film er full. Fjern en film først.",
+    "film_upload_incomplete": "Hele filmen har ikke kommet fram.",
+    "film_keep_date": "Velg en dag innen ett år.",
+    "film_keep_agreed": "Den andre klubben har sagt ja til færre dager.",
+    "film_maker_not_in_group": "Alle du velger, må være med i gruppen.",
+    "film_requests_full": "Klubben har fått mange slike. Prøv igjen senere.",
+    "film_look_again": "Det er flere å se etter enn da du åpnet siden. Se på filmen igjen."
   },
   "memberExport": {
     "columns": {
@@ -3352,6 +3362,28 @@
           "body": "{limitReached, select, true {Grensen på {limitMonths} måneder er nådd.} other {Med dagens kostnader nås grensen på {limitMonths} måneder i {limitMonth}.}} Åpne siden for å se hva som koster."
         }
       }
+    },
+    "film": {
+      "new": {
+        "title": "{kind, select, match {Ny film fra kampen} other {Ny film fra treningen}}",
+        "body": "Åpne den i {club}."
+      },
+      "question": {
+        "title": "Et annet lag vil filme kampen mot dere",
+        "body": "Svar ja eller nei. {club}"
+      },
+      "answered": {
+        "title": "Motstanderne har svart om film",
+        "body": "Se om kampen kan filmes. {club}"
+      },
+      "request": {
+        "title": "Noen har skrevet om en film",
+        "body": "Se på det så snart du kan. {club}"
+      },
+      "turned_on": {
+        "title": "{group} begynner å filme for å lære",
+        "body": "Vil ikke du eller barnet ditt være med på film? Si fra her, uten å si hvorfor. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3639,6 +3671,52 @@
         "title": "Klubbens åpne nettside",
         "body": "Hvis klubben har slått på den åpne nettsiden sin, kan alle på internett lese den. Lag, tider, resultater og arrangementer vises uten navn på personer og bygger på klubbens berettigede interesse. Navnet ditt vises bare hvis du har sagt ja, og et bilde der noen i klubben kan kjennes igjen, vises bare hvis alle som kan kjennes igjen, har sagt ja. For et barn kreves ja fra dem som skal godkjenne det i barnets alder, og en foresatt kan alltid trekke det tilbake. Av barn vises bare fornavnet. Den som har beskyttet identitet, vises aldri. Hvem som skrev et innlegg, og hvem som er på et bilde, lagres i klubben, men vises ikke på siden. Barns navn og bilder i innlegg fjernes etter en tid klubben velger, normalt 12 måneder. Under Her vises du ser du hvor du vises og kan fjerne det, og trekker du ja-et tilbake, forsvinner opplysningen fra siden med en gang. Søkemotorer og andre som allerede har lagret en kopi, kan fortsatt ha den. Alle kan melde fra om et bilde på siden uten å logge inn. Siden setter ingen informasjonskapsler og sporer ikke besøkende."
       }
+    },
+    "v5": {
+      "controller": {
+        "title": "Hvem som er ansvarlig",
+        "body": "{club}{hasNumber, select, yes { (organisasjonsnummer {organizationNumber})} other {}} er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+      },
+      "data": {
+        "title": "Hva vi lagrer",
+        "body": "Navn, fødselsdatoer, kontaktopplysningene du velger å dele med klubben, medlemskap, lag og grupper, verv, svar på aktiviteter og oppmøte, påmeldinger til arrangementer og samtykkene du gir."
+      },
+      "purposes": {
+        "title": "Hvorfor",
+        "body": "For å drive klubben: medlemskap, lag, aktiviteter, kommunikasjon, årsrapporter og tilskuddsrapporter. Det meste trengs for medlemskapet ditt; det som er frivillig, bygger på samtykket ditt."
+      },
+      "consents": {
+        "title": "Samtykker",
+        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i {product}. Barn under samtykkealderen representeres av foresatte."
+      },
+      "retention": {
+        "title": "Hvor lenge",
+        "body": "Når du har forlatt klubben, lagrer vi kontaktopplysningene dine i {formerMemberMonths} måneder; deretter er bare medlemsnummer, medlemsdatoer og medlemstype, grupper og verv igjen. Svar og oppmøte lagres i {attendanceMonths} måneder etter aktiviteten. Revisjonsloggen lagres i {auditMonths} måneder og endringshistorikken i {historyMonths} måneder. Personer uten pålogging og uten tilknytning til noen klubb slettes etter {orphanMonths} måneder."
+      },
+      "recipients": {
+        "title": "Hvem som mottar opplysninger",
+        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og leverandørene av drift, e-post og push-varsler som {product} bruker. Opplysninger selges aldri."
+      },
+      "rights": {
+        "title": "Dine rettigheter",
+        "body": "Du kan se hvilke opplysninger klubben har om deg, rette dem, laste dem ned, få dem slettet når de ikke lenger trengs, protestere mot behandlingen og trekke tilbake samtykkene dine. Du kan klage til Datatilsynet."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "{hasContact, select, yes {Spørsmål om personvern: {contact}.} other {Spørsmål om personvern stiller du til klubben her i {product}.}}"
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "Hvis klubben bruker chat, lagres meldinger, hvem som er med i hver chat og hvorfor, lesemerker og reaksjoner. Meldinger lagres så lenge chatten finnes; en slettet melding skjules men lagres, og tidligere versjoner av redigerte meldinger lagres. Ingen voksen kan være alene med et barn i en chat: barnets foreldre legges til automatisk og kan alltid se hvilke chatter barnet er med i. Den som melder noe i en chat er ukjent for den som meldes. Klubbens trygghetsansvarlige mottar meldinger og leser en meldt chat bare når to av dem er enige, og hver lesing logges. Meldinger eldre enn tre år vises bare for dem som er med i chatten og, ved en melding, for de trygghetsansvarlige."
+      },
+      "public_page": {
+        "title": "Klubbens åpne nettside",
+        "body": "Hvis klubben har slått på den åpne nettsiden sin, kan alle på internett lese den. Lag, tider, resultater og arrangementer vises uten navn på personer og bygger på klubbens berettigede interesse. Navnet ditt vises bare hvis du har sagt ja, og et bilde der noen i klubben kan kjennes igjen, vises bare hvis alle som kan kjennes igjen, har sagt ja. For et barn kreves ja fra dem som skal godkjenne det i barnets alder, og en foresatt kan alltid trekke det tilbake. Av barn vises bare fornavnet. Den som har beskyttet identitet, vises aldri. Hvem som skrev et innlegg, og hvem som er på et bilde, lagres i klubben, men vises ikke på siden. Barns navn og bilder i innlegg fjernes etter en tid klubben velger, normalt 12 måneder. Under Her vises du ser du hvor du vises og kan fjerne det, og trekker du ja-et tilbake, forsvinner opplysningen fra siden med en gang. Søkemotorer og andre som allerede har lagret en kopi, kan fortsatt ha den. Alle kan melde fra om et bilde på siden uten å logge inn. Siden setter ingen informasjonskapsler og sporer ikke besøkende."
+      },
+      "film": {
+        "title": "Film for lagenes egen læring",
+        "body": "Hvis klubben har slått på film, kan et lag filme situasjoner på treninger og kamper for å lære. Det bygger på klubbens berettigede interesse. Bare de som var med, og lagets ledere ser filmene, etter å ha logget inn. Sted, telefon og andre opplysninger fjernes fra filmen, og lyden hvis den ikke er valgt. Filmene slettes etter høyst 90 dager; en enkelt film kan tas vare på lenger, i høyst ett år. De er ikke i sikkerhetskopiene. Du eller barnet ditt kan når som helst si nei uten å si hvorfor. Da filmes ikke det dere er med på, og filmer dere allerede er med i, skjules med en gang. Den som har beskyttet identitet, filmes aldri. En kamp filmes bare hvis den andre klubben har sagt ja."
+      }
     }
   },
   "publicPrivacy": {
@@ -3655,7 +3733,7 @@
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
-        "body": "Kameraet og bildene bare når du selv tar eller velger et bilde, for eksempel et profilbilde, en kvittering eller et bilde til et innlegg, mikrofonen bare når du tar opp et notat, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Kartene kommer fra denne serveren og viser bare hvor steder ligger. Appen leser ikke posisjonen din eller kontaktene dine."
+        "body": "Kameraet og bildene bare når du selv tar eller velger et bilde, for eksempel et profilbilde, en kvittering eller et bilde til et innlegg, eller filmer med laget, mikrofonen bare når du tar opp et notat eller har valgt å ha med lyden i en film, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Kartene kommer fra denne serveren og viser bare hvor steder ligger. Appen leser ikke posisjonen din eller kontaktene dine."
       },
       "recipients": {
         "title": "Hvem som får opplysninger",
@@ -3668,6 +3746,10 @@
       "children": {
         "title": "Barn",
         "body": "Foresatte håndterer opplysningene om barn og kan se, rette og slette dem."
+      },
+      "film": {
+        "title": "Film",
+        "body": "Hvis klubben har slått det på, kan et lag filme situasjoner på treninger og kamper for å lære av dem. Bare de som var med, og lagets ledere ser filmen. Har noen meldt fra om en film, kan de som arbeider med trygghet i klubben, også se den. Stedet og opplysningene om telefonen fjernes, og lyden også hvis ingen har valgt å ha den med. Filmen slettes etter høyst 90 dager, hvis ikke en leder tar vare på den lenger, høyst ett år. Du kan si nei til film for deg eller barnet ditt uten å si hvorfor, og be om at en film fjernes også om du ikke har noen konto."
       },
       "public": {
         "title": "Klubbenes åpne nettsider",
@@ -3924,7 +4006,9 @@
       "privacyCases": "Spørsmål om personopplysninger",
       "postFollows": "Blogger personen følger",
       "trainingConsent": "Samtykke til Min trening",
-      "workouts": "Øktene mine"
+      "workouts": "Øktene mine",
+      "films": "Filmer du har laget",
+      "filmObjections": "Skal ikke filmes"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -4306,7 +4390,8 @@
       "support_cases": "support",
       "training": "øvelser og økter",
       "waitlists": "ventelister",
-      "watches": "overvåkinger"
+      "watches": "overvåkinger",
+      "films": "filmer"
     },
     "sources": {
       "self": "personen selv",
@@ -4716,7 +4801,21 @@
       "sponsor_agreement_file_removed": "{actor} fjernet en signert sponsoravtale",
       "money_flow_settings_changed": "{actor} endret hvordan Hvor pengene går vises",
       "money_flow_shares_changed": "{actor} endret andelene av felles kostnader",
-      "money_flow_announced": "Dagen da medlemmene ser hvor pengene går, ble satt"
+      "money_flow_announced": "Dagen da medlemmene ser hvor pengene går, ble satt",
+      "club_film_settings_changed": "{actor} endret klubbens innstillinger for film",
+      "group_film_settings_changed": "{actor} endret en gruppes innstillinger for film",
+      "film_objection_made": "{actor} sa nei til å bli filmet",
+      "film_objection_withdrawn": "{actor} trakk tilbake et nei til å bli filmet",
+      "film_agreement_asked": "{actor} spurte en annen klubb om en kamp kan filmes",
+      "film_agreement_answered": "Et spørsmål om å filme en kamp ble besvart",
+      "film_sent": "{actor} sendte en film",
+      "film_taken_down": "{actor} fjernet en film",
+      "film_cleared": "{actor} så på en film og viste den for laget",
+      "film_kept_longer": "{actor} bestemte hvor lenge en film tas vare på",
+      "film_viewed_by_officer": "{actor} åpnet en meldt film",
+      "film_reported": "En film ble meldt",
+      "film_request_received": "Noen ba om å få fjernet en film",
+      "film_request_closed": "{actor} avsluttet en henvendelse om en film"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -11795,6 +11894,12 @@
     "my-training": {
       "mine": "Bare du ser øktene dine. For den som er under 18 år ser de foresatte dem også.",
       "add": "Velg hva du gjorde. Bare dag og klokkeslett må fylles ut."
+    },
+    "film": {
+      "activity": "Filmer fra treningen eller kampen. Bare de som var med, og lederne ser dem, og de slettes av seg selv.",
+      "group": "Slå på film for gruppen, velg hvem som kan filme, og svar andre lag.",
+      "club": "Om lagene kan filme, hvor langt de kan gå, og hvor lenge filmene finnes.",
+      "mine": "Si at du eller barnet ditt ikke skal filmes. Du trenger ikke å si hvorfor."
     }
   },
   "budgets": {
@@ -13068,6 +13173,26 @@
       "myTraining": {
         "title": "Skriv opp treningen min",
         "words": "økt løping styrke svømming ski gåtur resultat"
+      },
+      "clubFilm": {
+        "title": "La lagene filme for å lære",
+        "words": "film filme video kamera opptak kamp trening"
+      },
+      "clubFilmRequests": {
+        "title": "Ønsker om å fjerne film",
+        "words": "film fjerne slette melding video"
+      },
+      "clubFilmSign": {
+        "title": "Skrive ut et skilt om film",
+        "words": "skilt QR-kode plakat film utskrift"
+      },
+      "groupFilm": {
+        "title": "Hvem som kan filme i gruppen",
+        "words": "film filme video kamera lære motstander spørsmål"
+      },
+      "myFilm": {
+        "title": "Si nei til å være med på film",
+        "words": "film video ikke filmes innvending nei barn"
       }
     }
   },
@@ -13998,12 +14123,14 @@
       "functions": {
         "public_page": "Klubbens side for alle på internett",
         "public_squads": "Navn på voksne spillere på internett",
-        "public_squads_children": "Navn på barn på internett"
+        "public_squads_children": "Navn på barn på internett",
+        "film_learning": "Film for lagenes egen læring"
       },
       "about": {
         "public_page": "Siden viser lag, tider og de kontaktene som har sagt ja. Alle kan lese den, også søkemotorer.",
         "public_squads": "Voksne som har sagt ja, vises med navn i laget sitt. Opplysningene kan kopieres og bli liggende.",
-        "public_squads_children": "Barn vises med fornavn i laget sitt når den foresatte har sagt ja. Et fornavn, et lag og et sted kan være nok til å finne et barn."
+        "public_squads_children": "Barn vises med fornavn i laget sitt når den foresatte har sagt ja. Et fornavn, et lag og et sted kan være nok til å finne et barn.",
+        "film_learning": "Lagene filmer treninger og kamper. De som var med, og lederne ser filmene. Barn kan være med på dem, også barn fra andre klubber."
       },
       "status": {
         "asked": "Slått på uten vurdering",
@@ -14654,6 +14781,307 @@
       "hours": "{minutes, plural, =0 {{hours} t} other {{hours} t {minutes} min}}",
       "minutes": "{minutes} min",
       "pulse": "{value} slag/min"
+    }
+  },
+  "film": {
+    "title": "Film",
+    "intro": "Filmene er til for at laget skal lære. Bare de som var med, og lagets ledere ser dem.",
+    "childNote": "Et barn uten egen innlogging ser filmen sammen med lederen.",
+    "cannot": "{kind, select, match {Kampen kan ikke filmes.} other {Treningen kan ikke filmes.}}",
+    "can": "{kind, select, match {Kampen kan filmes, i appen på telefonen.} other {Treningen kan filmes, i appen på telefonen.}}",
+    "closed": "{kind, select, match {Kampen kan filmes fra en time før den starter, og filmer kan sendes i en uke etterpå.} other {Treningen kan filmes fra en time før den starter, og filmer kan sendes i en uke etterpå.}}",
+    "none": "Det er ingen filmer her ennå.",
+    "films": "Filmer",
+    "madeBy": "Filmet av {name}",
+    "mine": "Din film",
+    "name": "Film {number}",
+    "length": "Lengde {length}",
+    "keepUntil": "Slettes etter {date}",
+    "withSound": "Med lyd",
+    "state": {
+      "uploading": "Sendes fra telefonen",
+      "processing": "Gjøres klar. Laget ser den om en stund.",
+      "hidden": "Laget ser ikke filmen nå. En leder må se på den.",
+      "refused": "Filmen kunne ikke brukes. Film igjen med telefonens vanlige kamera."
+    },
+    "watch": "Se",
+    "opening": "Åpner filmen …",
+    "watchFailed": "Filmen kunne ikke åpnes. Prøv igjen.",
+    "tryAgain": "Prøv igjen",
+    "cannotPlay": "Denne nettleseren kan ikke spille av filmen. Åpne den i appen i stedet.",
+    "before": {
+      "title": "Før du ser",
+      "text": "Filmen er bare for laget. Ikke ta opp, ta bilder av eller send den videre.",
+      "ok": "Jeg forstår, vis filmen"
+    },
+    "takeDown": {
+      "open": "Fjern filmen",
+      "text": "Filmen forsvinner med en gang for alle og slettes innen et døgn. Det kan ikke angres.",
+      "confirm": "Ja, fjern filmen"
+    },
+    "report": {
+      "open": "Meld fra om filmen",
+      "text": "Meldingen går til dem i klubben som tar seg av trygghet. De kan se filmen. Lagets ledere får ikke vite at du har meldt fra.",
+      "about": "Hva er galt?",
+      "send": "Send meldingen"
+    },
+    "look": {
+      "title": "Se filmen før laget ser den",
+      "names": "Skal ikke filmes: {names}",
+      "unnamed": "{count, plural, one {# person skal ikke filmes} other {# personer skal ikke filmes}}",
+      "other": "Den andre klubben har ikke sagt ja til at kampen filmes. Filmen vises ikke før de har gjort det.",
+      "text": "Er noen av dem med i filmen? Da fjerner du den. Er ingen av dem med, kan laget få se den.",
+      "confirm": "Jeg har sett. Ingen av dem er med i filmen.",
+      "keep": "Vis filmen for laget",
+      "underAge": "{count, plural, one {# person er under {age} år} other {# personer er under {age} år}}",
+      "reason": "Noen på det andre laget er under {age} år. Filmen vises når gruppen har skrevet hvorfor dere filmer likevel.",
+      "removalAsked": "Noen har bedt klubben fjerne film herfra. Filmen vises ikke for laget mens klubben ser på det."
+    },
+    "longer": {
+      "open": "Ta vare på filmen til en annen dag",
+      "text": "Filmer slettes av seg selv. En film laget lærer mye av, kan tas vare på lenger, i høyst ett år.",
+      "date": "Ta vare på til og med",
+      "save": "Lagre dagen"
+    },
+    "check": {
+      "title": "Dette mangler før dere kan filme",
+      "off": "Film er ikke slått på for gruppen.",
+      "age": "Noen er under {age} år. Gruppen må skrive hvorfor dere filmer likevel.",
+      "people": "{count, plural, one {# person som er med, skal ikke filmes} other {# personer som er med, skal ikke filmes}}",
+      "peopleHint": "Ikke spør hvorfor, og ikke fortell laget hvem det er.",
+      "opponent": "Den andre klubben har ikke sagt ja.",
+      "not_allowed": "Du kan ikke filme i gruppen.",
+      "toSettings": "Åpne gruppens innstillinger for film",
+      "closed": "Det er ikke tid for å filme og sende film nå.",
+      "few": "Bare en eller to er med. Da må hver av dem si ja til å bli filmet, og det kan ikke gjøres i {product} ennå."
+    },
+    "ask": {
+      "title": "Spør motstanderne",
+      "text": "En kamp kan filmes først når den andre klubben har sagt ja. De svarer for seg selv og spillerne sine. Ikke noe svar er et nei.",
+      "search": "Er laget i {product}? Søk på klubbens navn.",
+      "searchLabel": "Den andre klubben",
+      "searchButton": "Søk",
+      "noHits": "Ingen klubb ble funnet. Send en lenke i stedet.",
+      "askTeam": "Spør {team}",
+      "link": "Lag en lenke å sende",
+      "linkHint": "For et lag som ikke bruker {product}. Lenken åpner en side der de svarer ja eller nei, uten å logge inn.",
+      "linkReady": "Send denne teksten til den andre klubben",
+      "linkOnce": "Lenken vises bare nå. Lag en ny hvis den blir borte: da slutter den gamle å gjelde.",
+      "message": "Hei! {team} vil filme kampen mot dere {date} for at laget skal lære. Bare de som var med, og lagets ledere ser filmen, i høyst {days, plural, one {# dag} other {# dager}}. Svar ja eller nei her: {link}",
+      "state": {
+        "asked": "Spørsmålet er stilt. De har ikke sagt ja ennå.",
+        "yes": "Den andre klubben har sagt ja.",
+        "no": "Den andre klubben har sagt nei."
+      },
+      "askedTeam": "Spørsmålet gikk til {team} i {club}.",
+      "askedLink": "Spørsmålet går med en lenke.",
+      "answeredBy": "Svarte: {name}, {role}, {date}",
+      "again": "Spør igjen, eller et annet lag"
+    },
+    "own": {
+      "title": "Skal ikke filmes",
+      "intro": "Noen lag filmer treninger og kamper for å lære. Bare de som var med, og lagets ledere ser filmene. Du kan si nei.",
+      "noReason": "Du trenger ikke å si hvorfor, og ingen får beskjed om det. Da filmes ikke det du er med på, og filmer du allerede er med i, skjules med en gang. Lagets ledere kan se navnet ditt, så de kan gå gjennom filmene.",
+      "none": "Ingen av klubbene filmer for lagenes egen læring.",
+      "me": "Du",
+      "may": "Kan filmes",
+      "not": "Skal ikke filmes",
+      "cannotChange": "Dette kan du ikke endre selv.",
+      "link": "Vil ikke du eller barnet ditt være med på film?",
+      "linkText": "Si fra her. Du trenger ikke å si hvorfor.",
+      "saved": "Lagret."
+    },
+    "group": {
+      "title": "Film for lagets egen læring",
+      "row": "Hvem som kan filme, og spørsmål fra andre lag",
+      "intro": "Laget filmer en situasjon på en trening eller en kamp og ser på den etterpå. Bare de som var med, og lagets ledere ser filmen.",
+      "on": "På",
+      "off": "Av",
+      "inherit": "Som gruppen over",
+      "now": "{on, select, true {Film er på i gruppen.} other {Film er av i gruppen.}}",
+      "told": "Når du slår på film, får medlemmene og barnas foresatte et varsel om det, og om at de kan si nei.",
+      "who": {
+        "title": "Hvem kan filme?",
+        "furthest": "Klubben har bestemt hvor langt gruppene kan gå: {who}."
+      },
+      "chosen": {
+        "title": "De dere har valgt",
+        "hint": "Merk dem som kan filme, og lagre.",
+        "save": "Lagre hvem som kan filme"
+      },
+      "days": {
+        "title": "Hvor lenge tas filmene vare på?",
+        "label": "Antall dager, høyst {max}",
+        "hint": "Tomt: som klubben har bestemt.",
+        "save": "Lagre antall dager"
+      },
+      "age": {
+        "title": "Barn under {age} år",
+        "source": "{name}: {title}, {date}",
+        "why": "Hvorfor filmer dere likevel?",
+        "hint": "Det er barn under {age} år i gruppen. Skriv hvorfor film er bra for dem, og at dere har snakket med barna og foreldrene deres. Uten dette kan gruppen ikke filme.",
+        "save": "Lagre hvorfor",
+        "other": "Noen på det andre laget er under {age} år. Skriv hvorfor film er bra for begge lagene, og hvordan dere har tenkt rundt barna. Uten dette kan dere ikke filme kampen."
+      },
+      "clubOff": "Klubben har ikke slått på film."
+    },
+    "who": {
+      "leaders": "Bare lederne",
+      "chosen": "Lederne og de dere velger",
+      "adults": "Lederne og alle voksne i gruppen",
+      "everyone": "Alle i gruppen, også barna"
+    },
+    "questions": {
+      "title": "Andre lag som vil filme",
+      "none": "Ingen har spurt.",
+      "text": "{team} i {club} vil filme kampen mot dere {date}. Bare deres spillere og ledere ser filmen, i høyst {days, plural, one {# dag} other {# dager}}.",
+      "answerFor": "Du svarer for laget og spillerne deres. Spør dem gjerne først.",
+      "refusing": "I laget deres er det noen som ikke skal filmes. Kampen filmes ikke hvis vedkommende er med, også om du svarer ja. Den som spør, får ikke vite hvorfor.",
+      "yes": "Ja, de kan filme",
+      "no": "Nei"
+    },
+    "club": {
+      "title": "Film for lagenes egen læring",
+      "short": "Film",
+      "intro": "Lagene filmer situasjoner på treninger og kamper og ser på dem etterpå. Bare de som var med, og lagets ledere ser filmene. Foreldre, andre lag og dere som driver klubben, gjør det ikke.",
+      "onTitle": "{on, select, true {Lagene kan filme} other {Lagene kan ikke filme}}",
+      "onText": "Hver gruppe velger selv om den vil bruke det. Ingen gruppe begynner å filme av at klubben sier ja.",
+      "offText": "Slår dere det av, vises ingen filmer lenger. De slettes når tiden deres er ute.",
+      "turnOn": "La lagene filme",
+      "turnOff": "Slå av film i klubben",
+      "who": {
+        "title": "Hvor langt kan gruppene gå?",
+        "hint": "Hver gruppe velger hvem som kan filme, men ikke flere enn dette."
+      },
+      "days": {
+        "title": "Hvor lenge tas filmene høyst vare på?",
+        "hint": "Tomt: 90 dager. En gruppe kan velge kortere tid."
+      },
+      "hours": "{limit, select, none {Nå finnes det {used} timer film.} other {Nå finnes det {used} timer film, av {limit} som det er plass til.}}",
+      "backups": "Filmene er ikke i sikkerhetskopiene. En film som er borte, kan ikke hentes tilbake.",
+      "adviceTitle": "Barn under {age} år",
+      "toRequests": "Ønsker om å fjerne film",
+      "toSign": "Skilt til å skrive ut",
+      "signHint": "Et skilt til banen eller hallen, med en QR-kode til klubbens informasjon om film."
+    },
+    "sign": {
+      "title": "Her filmer vi av og til",
+      "heading": "Skilt om film",
+      "text": "{club} filmer av og til treninger og kamper for at lagene skal lære. Bare de som var med, og lagets ledere ser filmene. Vil du ikke være med på film? Si fra til en leder.",
+      "scan": "Les mer, eller be oss fjerne en film",
+      "print": "Skriv ut",
+      "printHint": "Skriv ut siden på et A4-ark.",
+      "qr": "QR-kode til {url}"
+    },
+    "requests": {
+      "title": "Ønsker om å fjerne film",
+      "intro": "De som vil få fjernet en film og ikke har noen konto, skriver hit. Meldinger fra medlemmer ser bare de som tar seg av trygghet.",
+      "none": "Ingen har skrevet.",
+      "kind": {
+        "removal": "Vil få fjernet en film",
+        "report": "Meldt film"
+      },
+      "about": "Dette skrev de",
+      "contact": "Svar til",
+      "received": "Kom {date}",
+      "look": "Se filmen",
+      "close": "Hva gjorde dere?",
+      "closeHint": "Svar dem først. Når du velger, slettes det de skrev, og kontaktopplysningene deres.",
+      "more": "Vis flere",
+      "outcome": {
+        "taken_down": "Filmen er fjernet",
+        "kept": "Filmen blir værende",
+        "not_found": "Vi fant ingen slik film"
+      }
+    },
+    "info": {
+      "title": "Film i {club}",
+      "intro": "{club} filmer av og til treninger og kamper for at lagene skal lære.",
+      "who": {
+        "title": "Hvem ser filmene?",
+        "text": "Bare de som var med på treningen eller kampen, og lagets ledere. De logger inn for å se. Filmene legges aldri ut på internett."
+      },
+      "long": {
+        "title": "Hvor lenge finnes de?",
+        "text": "I høyst {days, plural, one {# dag} other {# dager}}. En enkelt film kan tas vare på lenger, i høyst ett år. Sted og telefon fjernes fra filmen, og lyden hvis den ikke er valgt."
+      },
+      "no": {
+        "title": "Vil du ikke være med?",
+        "text": "Er du med i klubben, sier du fra i {product}, uten å si hvorfor. Ellers sier du fra til en leder. Et annet lag filmes bare hvis klubben deres har sagt ja."
+      },
+      "right": {
+        "title": "Hvorfor kan klubben filme?",
+        "text": "Det bygger på klubbens berettigede interesse av at lagene lærer. Du kan alltid si nei, få vite hva som finnes om deg, og klage til datatilsynsmyndigheten."
+      },
+      "contact": "Spørsmål om personopplysninger: {email}",
+      "remove": {
+        "title": "Be om at en film fjernes",
+        "text": "Skriv hvilken kamp eller trening det gjelder. Klubben svarer deg.",
+        "about": "Hvilken kamp eller trening?",
+        "aboutHint": "For eksempel lagene og dagen. Du trenger ikke å skrive hvorfor.",
+        "contact": "E-post eller telefon",
+        "contactHint": "Klubben svarer dit. Det slettes når saken er ferdig.",
+        "send": "Send",
+        "sent": "Takk. Klubben har fått det. Nummeret er {reference}.",
+        "many": "Det har kommet for mange på en gang. Prøv igjen om en stund.",
+        "invalid": "Fyll ut begge feltene.",
+        "failed": "Det kunne ikke sendes. Prøv igjen."
+      }
+    },
+    "answer": {
+      "title": "Kan kampen filmes?",
+      "question": "{team} i {club} vil filme kampen {opponent, select, none {} other {mot {opponent} }}{date} for at laget skal lære.",
+      "who": "Bare spillerne deres som var med, og lederne deres ser filmen, etter å ha logget inn. Den slettes etter høyst {days, plural, one {# dag} other {# dager}}.",
+      "for": "Du svarer for laget og spillerne deres. Er det noen hos dere som ikke skal filmes, svarer du nei. Du trenger ikke å si hvorfor.",
+      "name": "Navnet ditt",
+      "role": "Oppgaven din i laget eller klubben",
+      "roleHint": "For eksempel trener.",
+      "kept": "Navnet og oppgaven vises for lederne deres og tas vare på i høyst 90 dager etter kampen.",
+      "yes": "Ja, kampen kan filmes",
+      "no": "Nei",
+      "answered": "{answer, select, yes {Dere har svart ja: kampen kan filmes.} other {Dere har svart nei: kampen filmes ikke.}}",
+      "change": "Du kan endre svaret til kampen er slutt.",
+      "closed": "Kampen er slutt. Det er ikke lenger mulig å svare.",
+      "gone": "Lenken gjelder ikke lenger",
+      "goneText": "Kampen kan være slutt, eller laget kan ha laget en ny lenke. Spør dem som sendte den.",
+      "failed": "Svaret kunne ikke lagres. Prøv igjen.",
+      "invalid": "Skriv navnet ditt og hva du gjør.",
+      "remove": {
+        "text": "Filmene fra kampen skjules med en gang. Klubben ser på dem og svarer deg. Du trenger ikke si hvorfor.",
+        "about": "Vil du skrive noe? (valgfritt)",
+        "invalid": "Skriv en e-postadresse eller et telefonnummer."
+      }
+    },
+    "app": {
+      "film": "Film nå",
+      "before": {
+        "title": "Før du filmer",
+        "who": "Alle som var med, og lagets ledere ser filmen.",
+        "rooms": "Film aldri i en garderobe eller i nærheten av en.",
+        "game": "Film spillet, ikke ett enkelt barn.",
+        "length": "En film er høyst 10 minutter. Film en situasjon, ikke hele kampen."
+      },
+      "sound": "Ta med lyden",
+      "soundHint": "Uten lyd hører ingen hva noen sier. Det er som regel best.",
+      "start": "Åpne kameraet",
+      "noCamera": "Gi appen tilgang til kameraet i telefonens innstillinger.",
+      "tooLong": "Filmen er lengre enn 10 minutter og kan ikke sendes.",
+      "failed": "Filmen kunne ikke lagres. Prøv igjen.",
+      "waiting": {
+        "title": "Filmer på denne telefonen",
+        "wifi": "Venter på wifi",
+        "network": "Venter på nettet",
+        "sending": "Sendes: {percent} %",
+        "refused": "Kunne ikke sendes: {why}",
+        "mobile": "Send med mobildata",
+        "mobileHint": "Filmen er {size} MB.",
+        "delete": "Slett fra telefonen",
+        "hint": "Filmen ligger bare i appen, ikke blant telefonens bilder. Den slettes her når den er sendt, eller etter 7 dager."
+      },
+      "webFor": "Flere valg finnes på nettet.",
+      "share": "Send en lenke",
+      "tooBig": "Filmen er for stor til å sendes. Film kortere, eller velg lavere kvalitet i kameraet.",
+      "openSettings": "Åpne innstillingene"
     }
   }
 }

@@ -4,7 +4,7 @@
 // (src/seed) and integration tests (testing/services.ts).
 
 import type { Database } from "@laganda/db";
-import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { ObjectStorage } from "@laganda/server-kit/object-storage";
 import { inAppSignatureProvider } from "@laganda/server-kit/signatures";
 import { DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES } from "@laganda/shared";
 
@@ -32,6 +32,7 @@ import { DutyBuyoutsService } from "./modules/duty-buyouts/index.ts";
 import { EventsService } from "./modules/events/index.ts";
 import { ExpensesService, PayoutsService } from "./modules/expenses/index.ts";
 import { FEE_OBLIGATIONS, FeesService } from "./modules/fees/index.ts";
+import { FilmsService } from "./modules/films/index.ts";
 import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
@@ -144,6 +145,8 @@ export interface CoreServices {
   governing: GoverningService;
   matches: MatchesService;
   matchNotes: MatchNotesService;
+  /** Film for the team's own learning (P4.1): on here whatever FEATURE_FILM says. */
+  films: FilmsService;
   meetings: MeetingsService;
   /** Bookkeeping (P3.5): no exchange-rate fetching here (rates are given). */
   accounting: AccountingService;
@@ -191,6 +194,8 @@ export function createCoreServices(
     tokenKey?: string | undefined;
     webUrl?: string;
     storage?: ObjectStorage | null;
+    /** S3_BUCKET_FILMS (P4.1). */
+    filmsBucket?: string | undefined;
     /** What members owe their clubs (P1.8a; tests register a fake). */
     obligations?: readonly OutstandingObligationsProvider[];
     /** Days before a scheduled erasure runs (ERASURE_GRACE_DAYS, P1.8b). */
@@ -328,7 +333,7 @@ export function createCoreServices(
     payments,
   });
   dutyBuyouts.registerWithPayments();
-  const privacyAssessments = new PrivacyAssessmentsService(db, { clubs });
+  const privacyAssessments = new PrivacyAssessmentsService(db, { clubs, film: true });
   return {
     checks,
     encryption,
@@ -404,6 +409,19 @@ export function createCoreServices(
       matches,
       roles: clubRoles,
       storage: options.storage ?? null,
+    }),
+    films: new FilmsService(db, {
+      enabled: true,
+      storage: options.storage
+        ? new ObjectStorage({
+            ...options.storage.config,
+            bucket: options.filmsBucket ?? "laganda-films",
+          })
+        : null,
+      entitlements: { has: () => Promise.resolve(true), limit: () => Promise.resolve(null) },
+      assessments: privacyAssessments,
+      encryption,
+      webUrl: options.webUrl ?? "https://laganda.localhost",
     }),
     activities,
     attendance,
