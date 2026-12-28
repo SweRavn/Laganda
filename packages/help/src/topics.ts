@@ -147,6 +147,7 @@ export const HELP_TOPICS = {
   "ops.support": { page: "answer-support", section: null },
   "ops.suspensions": { page: "answer-support", section: "suspension" },
   "ops.testUsers": { page: "test-server", section: null },
+  "ops.updates": { page: "keep-it-running", section: "updates" },
   "payments.club": { page: "club-payments", section: null },
   "payments.mine": { page: "pay-fees", section: null },
   "payouts.batch": { page: "pay-out-claims", section: "file" },

@@ -1987,6 +1987,9 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.support.read", "platform"),
   operatorPolicy("ops.support.handle", "platform"),
   operatorPolicy("ops.suspensions.confirm", "platform"),
+  // Updates of the server (P3.26 part E).
+  operatorPolicy("ops.maintenance.read", "platform"),
+  operatorPolicy("ops.maintenance.run", "platform"),
 ];
 
 const byPermission = new Map<Permission, Policy>(POLICIES.map((p) => [p.permission, p]));

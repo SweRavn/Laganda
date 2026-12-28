@@ -260,6 +260,19 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
     },
     done: () => "/ops/operators?ended=1",
   },
+  // An update of the server (part E).
+  "ops-update-server": {
+    call: (form) => ({
+      path: "/api/v1/ops/server-updates",
+      method: "POST",
+      body: {
+        version: text(form, "version"),
+        urgent: text(form, "urgent") === "yes",
+        reason: reason(form),
+      },
+    }),
+    done: () => "/ops/updates",
+  },
   // Who may switch the app to the test server (S.4).
   "ops-test-user-add": {
     call: (form) => ({

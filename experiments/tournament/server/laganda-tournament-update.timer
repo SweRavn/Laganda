@@ -1,0 +1,11 @@
+# Installed by auto-update.sh, which fills in @...@.
+[Unit]
+Description=Laganda, the small apps: updates, looked for every ten minutes
+
+[Timer]
+OnActiveSec=10s
+OnBootSec=2min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

@@ -4,7 +4,8 @@
 // (the storage could not be reached), to run again or drop at /ops/jobs. What
 // runs is written by the worker when it starts. A security message (part C)
 // went out two days ago; every club has confirmed it but one (FIL). Karin may
-// switch the app to the test server (S.4).
+// switch the app to the test server (S.4). The server was updated twelve days
+// ago, and one release waits: another is still being tested (part E).
 
 import { refreshConsoleNumbers, sql, type Tx } from "@laganda/db";
 import type { PlatformMessageTexts } from "@laganda/shared";
@@ -68,6 +69,22 @@ async function sentSecurityMessage(tx: Tx, operator: string, unconfirmed: string
     WHERE m.id = ${message}`);
 }
 
+/** As the service on the host reports it (scripts/server-updates.sh). */
+const SERVER_UPDATES = `
+  INSERT INTO ops.server_updates (server, finished_at, from_version, version, result, detail) VALUES
+    ('this', now() - interval '12 days', 'v0.9.0', 'v0.9.1', 'ok', NULL),
+    ('test', now() - interval '1 day', NULL, 'sha-4be1c0d2a977', 'ok', NULL);
+  INSERT INTO ops.host_state (reported_at, on_hold, version, test_checked_at, test_answers,
+    test_version, test_updated_at, releases)
+  VALUES (now(), false, 'v0.9.1', now(), true, 'sha-4be1c0d2a977', now() - interval '1 day',
+    jsonb_build_array(
+      jsonb_build_object('version', 'v0.9.3', 'releasedAt', now() - interval '2 days',
+        'notes', 'Snabbare närvaro i appen.', 'migrations', 1, 'large', false, 'signed', true,
+        'testedSince', now() - interval '3 days'),
+      jsonb_build_object('version', 'v0.9.2', 'releasedAt', now() - interval '6 days',
+        'notes', E'Avgifter kan delas upp på flera månader.\\n\\nLedare ser vem som saknar storlekar.',
+        'migrations', 12, 'large', true, 'signed', true, 'testedSince', now() - interval '9 days')))`;
+
 export const operatorConsoleDemoStep: DemoStep = {
   name: "operator console",
   async run(env, _data, core) {
@@ -85,6 +102,7 @@ export const operatorConsoleDemoStep: DemoStep = {
        VALUES ('${tester}', 'Karin, lagvyn', 'Provar nästa version åt oss', '${operator}',
          now() - interval '3 days')`,
     );
+    await env.admin(SERVER_UPDATES);
     await refreshConsoleNumbers(env.db);
     // Two statements: the second sees the job the first has added.
     await env.admin(

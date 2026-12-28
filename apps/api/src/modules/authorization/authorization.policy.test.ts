@@ -3071,6 +3071,17 @@ const CASES: Record<Permission, Case[]> = {
     { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
   ],
+  // Updates of the server (P3.26 part E).
+  "ops.maintenance.read": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.maintenance.run": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
   "ops.operators.read": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },

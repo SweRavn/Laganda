@@ -64,6 +64,7 @@ import { ProtectionModule } from "./modules/protection/index.ts";
 import { PublicPagesModule } from "./modules/public-pages/index.ts";
 import { RepertoireModule } from "./modules/repertoire/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
+import { ServerUpdatesModule } from "./modules/server-updates/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
 import { SponsorsModule } from "./modules/sponsors/index.ts";
 import { SupportModule } from "./modules/support/index.ts";
@@ -139,6 +140,7 @@ const MODULES = [
   OpsConsoleModule,
   PlatformMessagesModule,
   TestServerModule,
+  ServerUpdatesModule,
   SupportModule,
 ];
 

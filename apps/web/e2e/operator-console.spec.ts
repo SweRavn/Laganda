@@ -57,11 +57,22 @@ test("the club reads the explanation in its log, never the internal reason", asy
   await expect(log).not.toContainText("Kassören ringde");
 });
 
+// Asking for one is tested in the API: here the seeded host soon counts as silent.
+test("the servers' versions and the newer releases are shown", async ({ page }) => {
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/updates", mfa: true });
+  const updates = page.getByTestId("ops-updates");
+  await expect(updates).toContainText("Kör sha-4be1c0d2a977");
+  await expect(updates.getByTestId("ops-release")).toHaveCount(2);
+  await expect(updates.getByTestId("ops-release").last()).toContainText(
+    "Testad i en vecka och klar att använda.",
+  );
+});
+
 test("a volunteer has support only and reaches no other page", async ({ page }) => {
   await loginAs(page, PERSONAS.volunteer, { returnTo: "/ops", mfa: true });
   await expect(page.getByTestId("ops-overview")).toContainText("Du har support.");
   await expect(page.getByTestId("ops-nav").getByRole("link")).toHaveText(["Läget nu", "Support"]);
-  for (const path of ["clubs", "jobs", "database", "operators", "sessions"]) {
+  for (const path of ["clubs", "jobs", "updates", "database", "operators", "sessions"]) {
     await page.goto(`/ops/${path}`);
     await expect(page.getByTestId("forbidden"), path).toBeVisible();
   }

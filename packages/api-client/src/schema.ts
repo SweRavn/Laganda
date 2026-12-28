@@ -13608,6 +13608,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/meta/test-server": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What a test server runs; 404 on any other server */
+    get: operations["ServerUpdates_testServer"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/meta/version": {
     parameters: {
       query?: never;
@@ -14488,6 +14505,30 @@ export interface paths {
     get: operations["Plugins_installed"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/server-updates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What this server and the test server run, and the releases that are newer
+     * @description Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["ServerUpdates_read"];
+    put?: never;
+    /**
+     * Ask the host to update this server to a release
+     * @description Requires permission `ops.maintenance.run` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["ServerUpdates_request"];
     delete?: never;
     options?: never;
     head?: never;
@@ -28082,6 +28123,7 @@ export interface components {
         scheduledFor: string;
       } | null;
       operator?: boolean;
+      operatorCapabilities?: string[];
       testServer?: boolean;
     };
     Preferences: {
@@ -28559,6 +28601,8 @@ export interface components {
           | "ops.support.read"
           | "ops.support.handle"
           | "ops.suspensions.confirm"
+          | "ops.maintenance.read"
+          | "ops.maintenance.run"
         )[];
       }[];
     };
@@ -29772,6 +29816,19 @@ export interface components {
       license: "AGPL-3.0-only";
       commit: string;
     };
+    TestServerStatus: {
+      version: string;
+      commit: string;
+      /** Format: date-time */
+      updatedAt: string | null;
+      last: {
+        version: string;
+        /** @enum {string} */
+        result: "ok" | "rolled_back" | "failed";
+        /** Format: date-time */
+        finishedAt: string;
+      } | null;
+    };
     VersionResponse: {
       /** @example 0.0.0 */
       version: string;
@@ -30448,6 +30505,87 @@ export interface components {
     InstalledPluginList: {
       items: components["schemas"]["InstalledPlugin"][];
       pluginApi: string;
+    };
+    ServerUpdates: {
+      host: {
+        answers: boolean;
+        onHold: boolean;
+        /** Format: date-time */
+        reportedAt: string | null;
+      };
+      server: {
+        version: string;
+        followsMain: boolean;
+        /** Format: date-time */
+        updatedAt: string | null;
+        last: {
+          version: string;
+          /** @enum {string} */
+          result: "ok" | "rolled_back" | "failed";
+          /** Format: date-time */
+          finishedAt: string;
+          detail: string | null;
+        } | null;
+      };
+      testServer: {
+        answers: boolean;
+        /** Format: date-time */
+        checkedAt: string;
+        version: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        last: {
+          version: string;
+          /** @enum {string} */
+          result: "ok" | "rolled_back" | "failed";
+          /** Format: date-time */
+          finishedAt: string;
+        } | null;
+      } | null;
+      releases: components["schemas"]["ServerRelease"][];
+      request: components["schemas"]["ServerUpdateRequest"];
+    };
+    ServerRelease: {
+      version: string;
+      /** Format: date-time */
+      releasedAt: string;
+      notes: string;
+      migrations: number;
+      large: boolean;
+      /** @enum {string} */
+      status: "ready" | "testing" | "unsigned";
+      /** Format: date-time */
+      readyFrom: string | null;
+    };
+    ServerUpdateRequest: {
+      /** Format: uuid */
+      id: string;
+      version: string;
+      urgent: boolean;
+      /** @enum {string} */
+      state: "waiting" | "running" | "ok" | "rolled_back" | "failed" | "refused" | "expired";
+      /** @enum {string|null} */
+      step: "checking" | "images" | "backup" | "migrating" | "starting" | null;
+      /** @enum {string|null} */
+      refusal:
+        | "unknown_release"
+        | "not_newer"
+        | "no_images"
+        | "unsigned"
+        | "not_tested"
+        | "on_hold"
+        | "too_many"
+        | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      finishedAt: string | null;
+    } | null;
+    RequestServerUpdate: {
+      version: string;
+      /** @default false */
+      urgent: boolean;
+      reason: string;
     };
     OpsEndSessions: {
       email: string;
@@ -96658,6 +96796,44 @@ export interface operations {
       };
     };
   };
+  ServerUpdates_testServer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestServerStatus"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Meta_version: {
     parameters: {
       query?: never;
@@ -100411,6 +100587,149 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InstalledPluginList"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ServerUpdates_read: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServerUpdates"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ServerUpdates_request: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestServerUpdate"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServerUpdateRequest"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Not logged in */

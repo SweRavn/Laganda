@@ -1535,6 +1535,11 @@
     "platform_message_other_operator": "En annen operatør må godkjenne meldingen.",
     "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort.",
     "test_user_not_added": "Det gikk ikke å gi rettigheten. Enten logger ingen inn med adressen, eller så mangler personens fødselsdato eller viser at hen er under 18, eller så har personen rettigheten allerede. Av personvernhensyn får du ikke vite hvilket.",
+    "server_updates_silent": "Oppdateringene styres ikke fra appen akkurat nå: tjenesten på serveren er ikke slått på, eller har ikke gitt lyd fra seg på en stund.",
+    "server_updates_on_hold": "Oppdateringene er satt på pause på serveren.",
+    "server_update_not_offered": "Det går ikke an å oppdatere til versjonen. Den er ikke nyere enn den som kjører, eller mangler gyldig signatur.",
+    "server_update_not_tested": "Versjonen har ikke kjørt en uke på testserveren ennå.",
+    "server_update_under_way": "En annen oppdatering er allerede i gang.",
     "absence_notices_off": "Klubben har ikke valgt å si fra til foreldre.",
     "absence_notices_closed": "Foreldre kan få vite det fra aktiviteten starter til et døgn etter at den er slutt.",
     "support_cases_too_many": "Klubben har allerede 20 åpne saker. Avslutt en først.",
@@ -3165,6 +3170,16 @@
       }
     },
     "platform": {
+      "server": {
+        "updated": {
+          "title": "{kind, select, test {Testserveren er oppdatert} other {Serveren er oppdatert}}",
+          "body": "Den kjører nå {number}."
+        },
+        "update_failed": {
+          "title": "{kind, select, test {Testserveren kunne ikke oppdateres} other {Serveren kunne ikke oppdateres}}",
+          "body": "{status, select, rolled_back {Oppdateringen til {number} gikk ikke. Den forrige versjonen er tilbake.} other {Oppdateringen til {number} gikk ikke. Se til serveren.}}"
+        }
+      },
       "message": {
         "security": {
           "title": "Viktig om sikkerheten i {product}",
@@ -4594,6 +4609,7 @@
       "platform_test_user_added": "{actor} ga noen rett til testserveren",
       "platform_test_user_refused": "{actor} prøvde å gi noen rett til testserveren",
       "platform_test_user_ended": "{actor} tok tilbake noens rett til testserveren",
+      "platform_update_requested": "{actor} ba om en oppdatering av serveren",
       "attendance_guardians_told": "{actor} fortalte foreldre om oppmøtet",
       "support_case_created": "{actor} skrev til support",
       "support_case_answered": "{actor} svarte i en supportsak",
@@ -11401,6 +11417,7 @@
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
       "testUsers": "Bare voksne som tester for dere. Ikke gi rettigheten til andre enn dem dere har snakket med.",
+      "updates": "Hvilken versjon serverne kjører. En versjon er klar til bruk når testserveren har kjørt den i en uke.",
       "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres.",
       "messages": "Skriv til klubbenes administratorer. Du ser hvor mange som har lest, aldri hvem.",
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender.",
@@ -12714,6 +12731,10 @@
         "title": "Logg ut noen overalt",
         "words": "operatør mistet telefon passord"
       },
+      "opsUpdates": {
+        "title": "Serverens versjon og oppdateringer",
+        "words": "operatør drift oppdatere utgivelse testserver"
+      },
       "opsJobs": {
         "title": "Jobber som har feilet",
         "words": "operatør drift planlagte e-post"
@@ -12940,6 +12961,7 @@
         "sessions": "Logg ut noen",
         "billing": "Abonnementer og fakturaer",
         "jobs": "Jobber",
+        "updates": "Oppdateringer",
         "backups": "Sikkerhetskopier",
         "database": "Databasen",
         "plugins": "Tillegg",
@@ -13460,6 +13482,69 @@
       "compromised": "Personen logges ut overalt.",
       "confirm": "Bekreft suspensjonen",
       "done": "Suspensjonen er bekreftet."
+    }
+  },
+  "serverUpdates": {
+    "title": "Oppdateringer av serveren",
+    "server": "Serveren",
+    "testServer": "Testserveren",
+    "runs": "Kjører {version}",
+    "updated": "Oppdatert {when}",
+    "followsMain": "Dette er testserveren. Den oppdaterer seg selv.",
+    "noTestServer": "Serveren kjenner ikke til noen testserver. Da finnes bare hasteoppdateringer.",
+    "noAnswer": "Testserveren svarer ikke akkurat nå.",
+    "lastRan": "Sist kjørte den {version}.",
+    "notAsked": "Oppdateringer kan ikke gjøres herfra akkurat nå. Tjenesten på serveren er ikke slått på, eller har ikke gitt lyd fra seg på en stund.",
+    "onHold": "Oppdateringene er satt på pause på serveren.",
+    "last": {
+      "rolled_back": "Oppdateringen til {version} {when} gikk ikke. Den forrige versjonen kjører.",
+      "failed": "Oppdateringen til {version} {when} gikk ikke."
+    },
+    "newer": "Nyere versjoner",
+    "none": "Det finnes ingen nyere versjon. Når en slippes, vises den her.",
+    "released": "Sluppet {when}",
+    "migrations": "{count, plural, =0 {Databasen endres ikke.} one {# endring av databasen.} other {# endringer av databasen.}}",
+    "large": "Databasen endres mye. Serveren kan være borte en lengre stund.",
+    "status": {
+      "ready": "Testet i en uke og klar til bruk.",
+      "testing": "Testes på testserveren. Klar tidligst {when}.",
+      "untested": "Testserveren kjører den ikke ennå.",
+      "unsigned": "Mangler gyldig signatur og kan ikke brukes."
+    },
+    "choose": "Oppdater til {version}",
+    "chooseUrgent": "Haster: oppdater til {version} nå",
+    "urgentHelp": "Versjonen er ikke testet i en uke. Ta den bare hvis den retter en sikkerhetsfeil som ikke kan vente, og skriv hvilken.",
+    "change": "Serveren går fra {from} til {to}. Den er borte en kort stund.",
+    "reason": "Hvorfor",
+    "reasonHelp": "Lagres for dere som driver serveren.",
+    "ordinary": "Vanlig oppdatering",
+    "start": "Oppdater nå",
+    "request": "Oppdatering til {version}",
+    "away": "Serveren svarer ikke akkurat nå. Det er ventet mens den starter på nytt.",
+    "states": {
+      "waiting": "Venter på serveren.",
+      "running": "Oppdaterer.",
+      "ok": "Ferdig.",
+      "rolled_back": "Det gikk ikke. Den forrige versjonen er tilbake.",
+      "failed": "Det gikk ikke. Se til serveren.",
+      "refused": "Serveren sa nei.",
+      "expired": "Serveren hentet den aldri. Prøv igjen."
+    },
+    "steps": {
+      "checking": "Kontrollerer versjonen.",
+      "images": "Henter versjonen.",
+      "backup": "Sikkerhetskopierer.",
+      "migrating": "Endrer databasen.",
+      "starting": "Starter på nytt."
+    },
+    "refusals": {
+      "unknown_release": "Versjonen finnes ikke.",
+      "not_newer": "Den er ikke nyere enn den som kjører.",
+      "no_images": "Den er ikke ferdig bygget ennå.",
+      "unsigned": "Signaturen stemmer ikke.",
+      "not_tested": "Den har ikke kjørt en uke på testserveren.",
+      "on_hold": "Oppdateringene er satt på pause.",
+      "too_many": "Det er allerede gjort tre forsøk det siste døgnet."
     }
   },
   "platformMessage": {

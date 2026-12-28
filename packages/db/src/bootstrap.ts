@@ -73,6 +73,18 @@ export async function bootstrapDatabase(client: pg.Client, database: string): Pr
       END IF;
     END
     $grants$`);
+  // The host's update service (P3.26 part E), likewise: three functions.
+  await client.query(`GRANT CONNECT ON DATABASE ${db} TO laganda_host`);
+  await client.query(`
+    DO $grants$
+    BEGIN
+      IF to_regprocedure('ops.host_request()') IS NOT NULL THEN
+        GRANT USAGE ON SCHEMA ops TO laganda_host;
+        GRANT EXECUTE ON FUNCTION ops.host_request(), ops.host_progress(uuid, text, text, text),
+          ops.host_report(jsonb) TO laganda_host;
+      END IF;
+    END
+    $grants$`);
 }
 
 export async function bootstrap(options: BootstrapOptions): Promise<void> {

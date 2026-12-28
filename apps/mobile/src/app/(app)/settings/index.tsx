@@ -17,6 +17,7 @@ import { PicturePicker } from "../../../components/picture-picker.tsx";
 import { ServerChoice } from "../../../components/test-server.tsx";
 import { TextInput } from "../../../components/text.tsx";
 import { Body, Button, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { ON_TEST_SERVER } from "../../../server.ts";
 import { hasFeature } from "../../../state/client-info.ts";
 import { useSession } from "../../../state/session.tsx";
 import { DENSITIES, useDensity, useTheme } from "../../../theme.ts";
@@ -326,6 +327,15 @@ export default function Settings() {
           <Body>{t("mobile.about")}</Body>
         </Row>
       </Section>
+
+      {/* For the operators who look after the server (P3.26 part E). */}
+      {!ON_TEST_SERVER && (me.data?.operatorCapabilities ?? []).includes("maintenance") ? (
+        <Section title={t("ops.title")}>
+          <Row last onPress={() => router.push("/server-updates")} testID="open-server-updates">
+            <Body>{t("serverUpdates.title")}</Body>
+          </Row>
+        </Section>
+      ) : null}
 
       <ServerChoice />
 

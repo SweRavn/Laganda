@@ -1535,6 +1535,11 @@
     "platform_message_other_operator": "En annan operatör måste godkänna meddelandet.",
     "platform_message_unfinished": "Texten har kvar något från mallen inom hakparenteser. Skriv klart eller ta bort det.",
     "test_user_not_added": "Det gick inte att ge rätten. Antingen loggar ingen in med adressen, eller så saknas personens födelsedatum eller visar att hen är under 18, eller så har personen rätten redan. Av integritetsskäl får du inte veta vilket.",
+    "server_updates_silent": "Uppdateringarna sköts inte från appen just nu: tjänsten på servern är inte påslagen, eller har inte hört av sig på ett tag.",
+    "server_updates_on_hold": "Uppdateringarna är pausade på servern.",
+    "server_update_not_offered": "Versionen går inte att uppdatera till. Den är inte nyare än den som körs, eller saknar giltig signatur.",
+    "server_update_not_tested": "Versionen har inte körts en vecka på testservern än.",
+    "server_update_under_way": "En annan uppdatering pågår redan.",
     "absence_notices_off": "Föreningen har inte valt att berätta för föräldrar.",
     "absence_notices_closed": "Föräldrar kan få veta det från att aktiviteten börjar till ett dygn efter att den slutat.",
     "support_cases_too_many": "Föreningen har redan 20 öppna ärenden. Avsluta något först.",
@@ -3165,6 +3170,16 @@
       }
     },
     "platform": {
+      "server": {
+        "updated": {
+          "title": "{kind, select, test {Testservern har uppdaterats} other {Servern har uppdaterats}}",
+          "body": "Den kör nu {number}."
+        },
+        "update_failed": {
+          "title": "{kind, select, test {Testservern kunde inte uppdateras} other {Servern kunde inte uppdateras}}",
+          "body": "{status, select, rolled_back {Uppdateringen till {number} gick inte. Den förra versionen är tillbaka.} other {Uppdateringen till {number} gick inte. Titta till servern.}}"
+        }
+      },
       "message": {
         "security": {
           "title": "Viktigt om säkerheten i {product}",
@@ -4594,6 +4609,7 @@
       "platform_test_user_added": "{actor} gav någon rätt till testservern",
       "platform_test_user_refused": "{actor} försökte ge någon rätt till testservern",
       "platform_test_user_ended": "{actor} tog tillbaka någons rätt till testservern",
+      "platform_update_requested": "{actor} begärde en uppdatering av servern",
       "attendance_guardians_told": "{actor} berättade för föräldrar om närvaron",
       "support_case_created": "{actor} skrev till supporten",
       "support_case_answered": "{actor} svarade i ett supportärende",
@@ -11401,6 +11417,7 @@
       "hosting": "Namnet, länken och logotypen visas längst ner på alla sidor. Tomma fält visas inte.",
       "operators": "Vilka som sköter driften och vad var och en får göra. Ge ingen mer än hen behöver.",
       "testUsers": "Bara vuxna som testar åt er. Ge inte rätten till fler än ni har pratat med.",
+      "updates": "Vilken version servrarna kör. En version blir klar att använda när testservern har kört den i en vecka.",
       "log": "Allt operatörer har gjort och varför. Loggen går inte att ändra.",
       "messages": "Skriv till föreningarnas administratörer. Du ser hur många som har läst, aldrig vilka.",
       "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar.",
@@ -12714,6 +12731,10 @@
         "title": "Logga ut någon överallt",
         "words": "operatör tappad telefon lösenord"
       },
+      "opsUpdates": {
+        "title": "Serverns version och uppdateringar",
+        "words": "operatör drift uppdatera release testserver"
+      },
       "opsJobs": {
         "title": "Jobb som har misslyckats",
         "words": "operatör drift schemalagda mejl"
@@ -12940,6 +12961,7 @@
         "sessions": "Logga ut någon",
         "billing": "Abonnemang och fakturor",
         "jobs": "Jobb",
+        "updates": "Uppdateringar",
         "backups": "Säkerhetskopior",
         "database": "Databasen",
         "plugins": "Tillägg",
@@ -13460,6 +13482,69 @@
       "compromised": "Personen loggas ut överallt.",
       "confirm": "Bekräfta avstängningen",
       "done": "Avstängningen är bekräftad."
+    }
+  },
+  "serverUpdates": {
+    "title": "Serverns uppdateringar",
+    "server": "Servern",
+    "testServer": "Testservern",
+    "runs": "Kör {version}",
+    "updated": "Uppdaterad {when}",
+    "followsMain": "Det här är testservern. Den uppdaterar sig själv.",
+    "noTestServer": "Servern vet inte om någon testserver. Då finns bara brådskande uppdateringar.",
+    "noAnswer": "Testservern svarar inte just nu.",
+    "lastRan": "Senast körde den {version}.",
+    "notAsked": "Uppdateringar går inte att göra härifrån just nu. Tjänsten på servern är inte påslagen, eller har inte hört av sig på ett tag.",
+    "onHold": "Uppdateringarna är pausade på servern.",
+    "last": {
+      "rolled_back": "Uppdateringen till {version} {when} gick inte. Den förra versionen körs.",
+      "failed": "Uppdateringen till {version} {when} gick inte."
+    },
+    "newer": "Nyare versioner",
+    "none": "Det finns ingen nyare version. När en släpps visas den här.",
+    "released": "Släppt {when}",
+    "migrations": "{count, plural, =0 {Databasen ändras inte.} one {# ändring av databasen.} other {# ändringar av databasen.}}",
+    "large": "Databasen ändras mycket. Servern kan vara borta en längre stund.",
+    "status": {
+      "ready": "Testad i en vecka och klar att använda.",
+      "testing": "Testas på testservern. Klar tidigast {when}.",
+      "untested": "Testservern kör den inte än.",
+      "unsigned": "Saknar giltig signatur och går inte att använda."
+    },
+    "choose": "Uppdatera till {version}",
+    "chooseUrgent": "Brådskande: uppdatera till {version} nu",
+    "urgentHelp": "Versionen har inte testats i en vecka. Ta den bara om den rättar ett säkerhetsfel som inte kan vänta, och skriv vilket.",
+    "change": "Servern går från {from} till {to}. Den är borta en kort stund.",
+    "reason": "Varför",
+    "reasonHelp": "Sparas för er som driver servern.",
+    "ordinary": "Vanlig uppdatering",
+    "start": "Uppdatera nu",
+    "request": "Uppdatering till {version}",
+    "away": "Servern svarar inte just nu. Det är väntat medan den startar om.",
+    "states": {
+      "waiting": "Väntar på servern.",
+      "running": "Uppdaterar.",
+      "ok": "Klart.",
+      "rolled_back": "Det gick inte. Den förra versionen är tillbaka.",
+      "failed": "Det gick inte. Titta till servern.",
+      "refused": "Servern sa nej.",
+      "expired": "Servern hämtade den aldrig. Försök igen."
+    },
+    "steps": {
+      "checking": "Kontrollerar versionen.",
+      "images": "Hämtar versionen.",
+      "backup": "Säkerhetskopierar.",
+      "migrating": "Ändrar databasen.",
+      "starting": "Startar om."
+    },
+    "refusals": {
+      "unknown_release": "Versionen finns inte.",
+      "not_newer": "Den är inte nyare än den som körs.",
+      "no_images": "Den är inte färdigbyggd än.",
+      "unsigned": "Signaturen stämmer inte.",
+      "not_tested": "Den har inte körts en vecka på testservern.",
+      "on_hold": "Uppdateringarna är pausade.",
+      "too_many": "Det har redan gjorts tre försök det senaste dygnet."
     }
   },
   "platformMessage": {

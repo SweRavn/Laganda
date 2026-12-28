@@ -280,6 +280,27 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - `LagandaOperatorsChanged` fires on any change of who operates
   (`docs/operations/incident.md`).
 
+### Updates of the server (P3.26 part E, ADR 0084)
+- The web controls no server: the API writes a wish (a release's version and
+  whether it is urgent), and a service on the host fetches it. Nothing listens
+  on a new port, no container gets Docker's socket, and there is no new secret.
+- The host checks everything again and takes only a release tag on `main` that
+  is newer than what runs, with images signed for that tag and commit, after a week
+  on the test server or marked urgent with a reason; three a day at most.
+  `scripts/test-server-updates.sh` tries what a taken-over console could send:
+  commands, options, unsigned, older, unknown and foreign releases.
+- Asking needs `ops.maintenance.run`, a second factor and a login from the last
+  minutes. Who and why are audited, and without them the host sees no request.
+- `laganda_host` has three functions and no table, and no password: it cannot
+  log in over the network.
+- What the test server and GitHub answer is data: read with a limit on size and
+  time, each value checked against its form, and never run or trusted alone. At most
+  twelve outcomes a day from the test server become notices.
+- `GET /api/v1/meta/test-server` tells anybody which version a test server runs
+  and how its last update went, without why. Every other server answers 404.
+- The copies of the test server's databases (`.local/dumps`, three, readable by
+  the owner only) hold the testers' addresses. They stay on that machine.
+
 ### The app against the test server (S.4, ADR 0086)
 - **The right** (`ops.test_users.manage`) is given by login address, with a
   reason and a recent login. An address without an account, a child, an unknown
@@ -294,7 +315,8 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - **One server per run.** Changing starts the app's JavaScript again. Before
   that nobody gets a token any more, and a refresh on its way is stored first.
   The one exception is `state/production-check.ts`: `GET /me` with production's
-  login, to production.
+  login, to production. The other way, the operators' screen for updates asks the
+  test server for its version, without a login or anything about who asks.
 - **Notices and links** belong to production. On the test server the app
   registers no push address, never looks up a link, and opens both only after
   going back.

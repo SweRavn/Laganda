@@ -322,6 +322,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "club.manager.invitation_accepted",
       // A case with the support (P3.26 part D): something new for the other side.
       "support.case.changed",
+      "platform.server.updated",
       "club.privacy_policy.published",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
@@ -2161,6 +2162,36 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: {},
               dedupeKey: `support.case:${ref}`,
+            })),
+          );
+          return;
+        }
+        case "platform.server.updated": {
+          // An update of the server (P3.26 part E): to the operators who look
+          // after it. A version and how it went; no person is in it.
+          const { updateId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          const { rows } = await tx.execute<{
+            person_id: string;
+            server: string;
+            version: string;
+            result: string;
+          }>(sql`
+            SELECT o.person_id, u.server, u.version, u.result FROM ops.server_updates u
+            CROSS JOIN public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE u.id = ${updateId}::uuid AND o.valid_to IS NULL AND k.valid_to IS NULL
+              AND k.capability = 'maintenance'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: r.result === "ok" ? "platform.server.updated" : "platform.server.update_failed",
+              subjectType: "server_update",
+              subjectId: updateId,
+              about: [],
+              params: { kind: r.server, number: r.version, status: r.result },
+              dedupeKey: `platform.server.updated:${updateId}`,
             })),
           );
           return;

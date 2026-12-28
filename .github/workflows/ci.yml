@@ -105,6 +105,10 @@ jobs:
             exit 1
           }
 
+      # Real git repositories and fakes of docker, cosign and GitHub (P3.26 part E).
+      - name: The servers' own updates (scripts/test-server-updates.sh)
+        run: bash scripts/test-server-updates.sh
+
       - name: The About pages' licence lists are up to date
         run: |
           for app in mobile web; do

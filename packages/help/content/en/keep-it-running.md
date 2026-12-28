@@ -3,10 +3,10 @@ id: keep-it-running
 title: How to keep the service running
 summary: Failed jobs, backups, automations that misbehave, and a database that gets slow.
 guides: operator 30
-screens: /ops/jobs, /ops/applets, /ops/backups, /ops/database, /ops/hosting
+screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
 keywords: jobs, errors, backup, database, automation, slow
 related: operator-console
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 You need “Maintenance” for this.
@@ -22,6 +22,20 @@ Emails, reminders and cleaning are done by jobs in the background. Each job trie
 Emails and push notifications that were not sent in the last week are on the same page. “Send again” sends them once more.
 
 Under “Scheduled jobs” you see when each job ran. If many lines say “Has not run on time”, the background jobs have probably stopped.
+
+## Update the server {#updates}
+
+Under “Updates” you see which version the server and the test server run. The same is in the app under “Settings” and “Updates of the server”.
+
+The test server updates itself. A new version is ready to use here once the test server has run it for a week.
+
+1. Read what is new in the version.
+2. Choose the version's button and then “Update now”. You need to have logged in recently with two-step verification.
+3. Wait. The server makes a backup and is then away for a short while.
+
+If it does not work, the previous version comes back by itself. You get a notification in the app either way.
+
+> Choose an urgent update only when the version fixes a security problem that cannot wait. Write which problem it is.
 
 ## Automations that misbehave {#automations}
 

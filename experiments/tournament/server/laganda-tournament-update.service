@@ -1,0 +1,14 @@
+# Installed by auto-update.sh, which fills in @...@.
+[Unit]
+Description=Laganda, the small apps: updates (auto-update.sh)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=/usr/bin/env bash @DIR@/auto-update.sh run
+TimeoutStartSec=30min
+Nice=10

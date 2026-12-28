@@ -94,6 +94,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "privacy-questions/index": "data-protection.ask",
   "programmes/[clubId]/[programmeId]": "programmes.plan",
   "public-posts/[postId]": "public-site.posts",
+  "server-updates": "ops.updates",
   "settings/calendar": "calendar.subscribe",
   "settings/carpool": "carpools.mine",
   "settings/delete-account": "privacy.delete",

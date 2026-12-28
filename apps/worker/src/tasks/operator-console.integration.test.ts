@@ -99,6 +99,28 @@ describe("the console's numbers", () => {
     const { rows } = await t.query("admin", "SELECT action FROM ops.operator_actions");
     expect(rows).toEqual([{ action: "job.retried" }]);
   });
+
+  it("deletes the updates of the server after a year", async () => {
+    await t.query(
+      "admin",
+      `INSERT INTO ops.server_updates (server, finished_at, version, result, created_at)
+       SELECT 'this', at, 'v1.0.0', 'ok', at
+       FROM unnest(ARRAY[now() - interval '13 months', now() - interval '11 months']) at`,
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO ops.requests (version, state, finished_at, created_at)
+       VALUES ('v1.0.0', 'ok', now(), now() - interval '13 months')`,
+    );
+    const helpers = { logger: { info: () => undefined } } as unknown as JobHelpers;
+    await consoleNumbersTask(t.db, 24)({}, helpers);
+    const { rows } = await t.query<{ updates: number; requests: number }>(
+      "admin",
+      `SELECT (SELECT count(*)::int FROM ops.server_updates) AS updates,
+         (SELECT count(*)::int FROM ops.requests) AS requests`,
+    );
+    expect(rows).toEqual([{ updates: 1, requests: 0 }]);
+  });
 });
 
 describe("the scheduled jobs", () => {

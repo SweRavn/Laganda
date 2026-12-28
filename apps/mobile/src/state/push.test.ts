@@ -20,6 +20,7 @@ describe("appRoute", () => {
     // Automations (P3.18): a message from the club and the club's automations.
     expect(appRoute(`/me/messages/${id}/${id}`)).toBe(`/messages/${id}/${id}`);
     expect(appRoute(`/me/privacy/questions/${id}/${id}`)).toBe(`/privacy-questions/${id}/${id}`);
+    expect(appRoute("/ops/updates")).toBe("/server-updates");
     expect(appRoute(`/me/platform-messages/${id}`)).toBe(`/platform-messages/${id}`);
     expect(appRoute(`/clubs/${id}/automations/${id}`)).toBe(`/clubs/${id}/automations/${id}`);
     expect(appRoute(`/clubs/${id}/automations`)).toBe(`/clubs/${id}/automations`);

@@ -1009,6 +1009,13 @@
       "when": 1805191200000,
       "tag": "0195_own_memberships_at_once",
       "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1805277600000,
+      "tag": "0196_server_updates",
+      "breakpoints": true
     }
   ]
 }

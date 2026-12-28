@@ -159,6 +159,8 @@ export interface NotificationTypeInfo {
   immediate?: true;
   /** Pushed whatever the settings say (still not during quiet hours). */
   mandatoryPush?: true;
+  /** Never emailed: a notice in the app is enough. */
+  neverEmail?: true;
   /** About something that has started: held over the night it is still news. */
   afterStart?: true;
 }
@@ -262,6 +264,14 @@ export const NOTIFICATION_TYPES = {
   // Support cases (P3.26 part D): that something is new, never what.
   "support.case.answered": { category: "club_admin", immediate: true },
   "support.case.received": { category: "club_admin", immediate: true },
+  // An update of the server (P3.26 part E), to the operators who look after
+  // it: a version and how it went. One that failed is pushed.
+  "platform.server.updated": { category: "club_admin", neverEmail: true },
+  "platform.server.update_failed": {
+    category: "club_admin",
+    neverEmail: true,
+    mandatoryPush: true,
+  },
   "club.privacy_policy.updated": { category: "membership" },
   // Child safety in chat (P2.1 part B): to the safeguarding officers at once
   // (a report, a request to read that needs a second officer), and to the

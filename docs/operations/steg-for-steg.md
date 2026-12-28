@@ -43,6 +43,9 @@ Guide: [production.md, "The test server"](production.md#4-the-test-server).
       ([production.md, "Securing the server"](production.md#securing-the-server),
       punkt 4) och kör `sudo scripts/auto-updates.sh on`. Testservern
       uppdateras på måndagar, den skarpa på onsdagar.
+- [ ] Låt testservern följa `main` själv: `sudo apt-get install jq` och
+      `sudo scripts/server-updates.sh on`
+      ([production.md, "Updating from the app"](production.md#updating-from-the-app)).
 - [ ] Sätt `OPERATOR_PRIVACY_EMAIL` till den som svarar om dataskydd hos er:
       adressen visas för föreningar som ni berättar om en incident för.
 - [ ] Spara `.env` i lösenordshanteraren.
@@ -73,6 +76,10 @@ Checklista: [second-factor.md](second-factor.md).
       hos en tjänst utanför servern som säger till om de slutar fungera:
       `sudo scripts/auto-updates.sh on --ping-url <adress>`
       ([production.md](production.md#automatic-security-updates)).
+- [ ] Slå på uppdateringar från appen när den första versionen är släppt:
+      `sudo scripts/server-updates.sh on --test-server https://<testserverns API>`.
+      Så gör du en version:
+      [production.md, "Updating from the app"](production.md#updating-from-the-app).
 - [ ] Installera med `--observability`, så att säkerhetslarmen fungerar, och
       koppla larmen till något du ser på telefonen.
 - [ ] Slå på Renovate, Dependabot och skyddet av `main` på GitHub

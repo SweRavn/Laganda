@@ -2,7 +2,8 @@
 
 **Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A–D
 of P3.26 (the database, point 9; the console's ground, points 1–4 and 8;
-messages to the clubs, point 7; support, point 3) are built, the rest is not. Builds on ADR 0025
+messages to the clubs, point 7; support, point 3) and the server's updates of
+part E (point 5) are built, the rest is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -216,6 +217,67 @@ attacker can find: one login that reaches everything.
   it, and is confirmed with a recent login and both texts. Before, any
   operator could confirm through the club's own endpoint, without either;
   that is closed.
+
+**Built in part E, and decided there.** The server's updates; the app's
+(point 6) keep their scripts. The view is in the app
+(Settings → "Updates of the server") and at `/ops/updates`, for operators with
+`maintenance`. Commands: `docs/operations/production.md`, "Updating from the app".
+
+- **The test server follows `main` by itself.** `scripts/server-updates.sh`
+  (systemd, every five minutes, only with `TEST_SERVER=true`) takes the newest
+  commit of `main` when every workflow run of its push is green on GitHub, the
+  five workflows that every push starts are among them, and its images are
+  signed by the images workflow for that very commit. It copies the databases
+  first (three copies are kept) and runs `deploy.sh`. No answer, a refusal or a
+  missing run is "later", never "green". A version that fails is not tried
+  again; the next commit is.
+- **Production updates only when an operator asks.** The API writes a row in
+  `ops.requests`: one action, a release's version (`vX.Y.Z`, checked by the
+  database too) and whether it is urgent. It cannot say how it went. One request
+  can be open at a time, so two presses are one update; one that nobody has
+  fetched within an hour is over. Who asked and why are in the audit log and in
+  the operators' list; the host is not shown a request without them.
+- **The host believes nothing.** The script checks again: the form of the
+  version, that the tag exists and is a part of `main`, that it is newer than what
+  runs, that the images are signed by the images workflow *for that tag and
+  commit* (so another release's or `main`'s images under that name do not pass),
+  the week on the test server or the urgent mark, the hold, and three updates a
+  day at most. Then it runs `deploy.sh`, which verifies what it pulls once more.
+  Somebody who has taken over the console can install a genuine, newer release
+  too early, and nothing else. `scripts/test-server-updates.sh` tries the rest.
+- **The host's way into the database** is the role `laganda_host`: three
+  functions (fetch the request, say how it goes, report the state) and no table.
+  It has no password, so it can log in only inside the database's container,
+  through Docker, where whoever is already has everything.
+- **How production knows of the week.** The test server says at
+  `/api/v1/meta/test-server`, to anybody, which commit it runs. It is not asked
+  *since when*: production asks every quarter of an hour and writes down the
+  answer with its own clock. A release has had its week when every answer for
+  seven days was its commit or a later one of `main` that contains it, without a
+  day of silence. No secret is needed, because there is little to gain by lying:
+  a test server somebody else controls can make a release look tested after a
+  week of lies, but it must still be signed, newer and asked for by an operator.
+  Alternatives: a shared secret or a signature from the test server (one more
+  key to keep, and it proves only that the liar has it); a mark on GitHub made
+  by the test server (it would need write access there); trusting the server's
+  own "since" (then one lie is enough).
+- **"It or a later commit"**, because the test server moves on with `main` many
+  times a week and would otherwise never run one commit for seven days. What a
+  release contains has been run for a week; that exact combination may have run
+  for less. Whoever wants that too holds the test server at the release
+  (`server-updates.sh hold`).
+- **An urgent security fix** skips the week, and only the week. The operator
+  writes which fault; the host cannot judge the reason, only that there is one.
+- **Notices instead of email:** one for each outcome, in the app, to operators
+  with `maintenance`, from the lines of `deployments.log`, so an update by hand is
+  told as well. One that failed is pushed. Never by email. The small apps'
+  server has no accounts and no secret, so it can tell nobody: its log is on it.
+- **The small apps' server** (`experiments/tournament/server/auto-update.sh`)
+  does the same as the test server in a smaller way: only when something under
+  `experiments/` has changed, back to the commit before when it does not answer,
+  and never a version that would move the data's volumes.
+- **One at a time:** the lock is the one that `deploy.sh`, `refresh.sh` and
+  `install.sh` share, and `hold` stops the weekly updates too.
 
 **Consequences.** More surface to protect: the `ops.*` permissions get a
 matrix test of their own, per capability. The host's service is new code with

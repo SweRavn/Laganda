@@ -38,6 +38,8 @@ const test =
     : null;
 
 export const HAS_TEST_SERVER = test !== null;
+/** To ask it what it runs, without a login (api/server-updates.ts); nothing else goes there from production. */
+export const testServerUrl = test?.apiUrl ?? null;
 
 /** Names by server; `production` keeps the names the app has always had. */
 export function named(name: string, server: Server = SERVER): string {

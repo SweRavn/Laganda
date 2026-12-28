@@ -1065,6 +1065,15 @@ export const DOMAIN_ERRORS = {
   // Who may switch the app to the test server (S.4).
   /** One answer whatever the cause: no login, not known to be an adult, or on the list already. */
   test_user_not_added: "conflict",
+  // Updates of the server (P3.26 part E).
+  /** The service on the host is not turned on, or has not been heard for a while. */
+  server_updates_silent: "conflict",
+  server_updates_on_hold: "conflict",
+  /** Not newer than what runs, not signed, or unknown. */
+  server_update_not_offered: "conflict",
+  /** Has not run a week on the test server, and is not an urgent security fix. */
+  server_update_not_tested: "conflict",
+  server_update_under_way: "conflict",
   // Support cases (P3.26 part D).
   support_cases_too_many: "conflict",
   support_case_closed: "conflict",

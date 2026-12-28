@@ -321,6 +321,7 @@ import {
   SeriesPreviewResultSchema,
   SeriesSchema,
   SeriesTrainingPlansSchema,
+  ServerUpdatesSchema,
   SessionListSchema,
   SharedContentReportListSchema,
   SharedContentReportSchema,
@@ -2893,6 +2894,9 @@ export const findOpsMessageClubs = cache((q: string) =>
     OpsMessageClubListSchema,
     { nullOn: [403] },
   ),
+);
+export const getOpsServerUpdates = cache(() =>
+  apiGet("/api/v1/ops/server-updates", ServerUpdatesSchema, { nullOn: [403] }),
 );
 export const getOpsOperators = cache(() =>
   apiGet("/api/v1/ops/operators", OperatorListSchema, { nullOn: [403] }),

@@ -350,6 +350,9 @@ export const PERMISSIONS = [
   "ops.support.read",
   "ops.support.handle",
   "ops.suspensions.confirm",
+  // Updates of the server (P3.26 part E): seeing them, and asking for one.
+  "ops.maintenance.read",
+  "ops.maintenance.run",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
