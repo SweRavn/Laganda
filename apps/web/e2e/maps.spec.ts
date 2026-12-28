@@ -64,6 +64,21 @@ test("an activity's place has the map too", async ({ page }) => {
   await expect(place).toContainText("Ingång B, hall 2");
 });
 
+test("a tap before the page's scripts have come is not lost", async ({ page }) => {
+  await loginAs(page, PERSONAS.anna, { returnTo: PLACES });
+  await expect(hall(page)).toBeVisible();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "commit" });
+  await hall(page).getByRole("button", { name: "Visa karta" }).click();
+  release();
+  await expect(drawn(page)).toBeVisible();
+});
+
 test("a new place is set on the map with the keyboard alone, and saved with the form", async ({
   page,
 }) => {
