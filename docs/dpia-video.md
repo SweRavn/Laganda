@@ -1,11 +1,12 @@
 # DPIA: live video and recordings (P4.1)
 
 Data protection impact assessment (GDPR Art. 35) for filming in the clubs' teams
-(ADR 0090). Draft of 2026-12-28, written before anything is built (P4.1 part A).
+(ADR 0090). Written 2026-12-28, before anything is built (P4.1).
 
-**Status: draft, not approved.** Nothing further of P4.1 is built until the
-maintainer has read this and the figures of the technical trial, and no real
-club films before a lawyer has read it (ADR 0090).
+**Status: approved by the maintainer on 2026-12-28, with V1 to V10** (section 11).
+Film for the team's own learning is built first. Showing matches to relatives
+waits for the figures of the technical trial. Neither is turned on for a real
+club before the rest of section 9 is done, a lawyer's reading among it.
 
 **Who it is for.** Each club is the controller of what is filmed in its teams;
 the hosted-service operator is the processor (`gdpr.md`). The operator provides
@@ -42,11 +43,11 @@ systematically over time from many clubs. That is what this function is.
 | Data subjects | Players of all ages; the other team; leaders, referees, spectators and others who happen to be in the picture or are heard; those who film. |
 | Data | Picture and sound; which activity, when, who started it, the audience, whether it is kept and until when; the marks of the match's clock (part D). |
 | May occur | Injuries (health), a protected person, quarrels, what is said beside the pitch. Not asked for. |
-| Recipients | Those with access to the match, or the members of the chat channel, always with an account; never the public. The one who films can make the audience smaller. |
+| Recipients | Film for learning: those who took part in the activity and the group's leaders. Shown to relatives: those with access to the match, or the members of the chat channel. Always with an account; never the public. The one who films can make the audience smaller. |
 | Not stored | Who watched. The number is shown while it is live, then forgotten. Faces are not recognised and nobody is followed by a machine. |
 | Processors | The hosting provider (EU). No video service from outside. |
 | Location | EU/EEA. A person may watch from anywhere. |
-| Retention | Recordings: ADR 0090 says 90 days unless the club chooses otherwise; section 5 proposes 14 for those shown to relatives. A single one may be kept longer, with a date. Taken down: hidden at once, deleted within 24 hours. Never in the ordinary backups. |
+| Retention | Shown to relatives: 14 days. For the team's own learning: 90 days. The club can choose a shorter time. A single one may be kept longer, with a date. Taken down: hidden at once, deleted within 24 hours. Never in the ordinary backups. |
 
 ## 3. What the authorities and confederations say
 
@@ -79,9 +80,9 @@ most common case, a local match with younger children, both authorities lean to 
 
 ## 4. Legal basis
 
-**V1 to V9, and V10 in section 5, are judgements for the maintainer and the
-lawyer.** Several of them are stricter than ADR 0090, which was decided before the
-guidance had been read.
+**V1 to V9, and V10 in section 5, were decided by the maintainer on 2026-12-28.**
+The lawyer has still to read them. Several are stricter than ADR 0090 was from
+the start; it has been changed after them.
 
 - **V1. Two functions, not one.** *Film for the team's own learning* (seen by those
   who play and their coaches, nobody else) and *showing the match to relatives*
@@ -92,15 +93,15 @@ guidance had been read.
   where one or two are in the picture.
 - **V3. Showing to relatives, by age (Sweden):**
 
-  | Youngest in either team | Proposal |
+  | Youngest in either team | Decision |
   |---|---|
   | 18 and over | Allowed. Live, and saved if the club wants. |
   | 16 to 17 | Allowed after the club's balancing. Live; saved is a choice of its own. |
   | 13 to 15 | Off. The club can turn it on with a written reason, live only. |
   | Under 13 | **Not offered for team sports.** We find no legal basis that holds: consent is not free, and the balancing is lost. |
 
-  ADR 0090 (decision 7) lets the club turn it on under 13 against the advice. This
-  is a proposal to change that.
+  ADR 0090 (decision 7) let the club turn it on under 13 against the advice. That
+  no longer applies to team sports shown to relatives.
 - **V4. Norway:** showing team sports to relatives is not offered under 18. The
   authority's own example, a local match at 16, is just what the function is for.
 - **V5. Sports with one or two in the picture:** a consent for each person. Under 13
@@ -127,7 +128,7 @@ streaming rests on consent, and changes with V2.
 | Question | Answer |
 |---|---|
 | Is it needed at all? | Not for the sport. It is worth most to relatives far away and to those who are ill or cannot travel, and for training. Results and the match's timeline already work without pictures, and are the milder way when they are enough. |
-| Why save it? | For those who could not watch then, and for training. Saving raises the risk more than live does, and is therefore a separate choice, with a shorter time than ADR 0090 says for relatives: **14 days (V10)**, since the need to see it passes soon. Film for learning: 90 days. |
+| Why save it? | For those who could not watch then, and for training. Saving raises the risk more than live does, and is therefore a separate choice, with a shorter time for relatives: **14 days**, since the need to see it passes soon. Film for learning: 90 days (**V10**). |
 | Why may parents and children film? | The maintainer decided that each group chooses (2026-12-26). Only the leaders is the default. |
 | Minimisation | The advice when one starts: film the game from the side and from a distance, not one child. No close-ups, no names in the picture, sound can be turned off. |
 | Transparency | It is said in the activity beforehand that it will be filmed, by whom and who can watch, and to the other team. The club gets a ready sign to print for the place, with a QR code to the information. A red mark shows on everybody's activity page while it is live. |
@@ -156,7 +157,8 @@ Likelihood and severity before the measures (L: low, M: medium, H: high).
 
 ## 7. Measures
 
-Those marked **new** go beyond ADR 0090 and P4.1, and are decided with this draft.
+Those marked **new** go beyond what ADR 0090 said from the start. They were decided with
+this document.
 
 | Risk | Measures |
 |---|---|
@@ -193,17 +195,18 @@ consultation (Art. 36) is not required. **If showing to relatives is offered und
 13 after all, that judgement does not hold**, and the lawyer has to answer whether
 the authority must be consulted first.
 
-**A proposal for the order of building:** film for learning first (the clearest
-purpose, the smallest audience, no live server), then adults and those from 16
-live. The figures of the trial may show that the first needs no video server.
+**The order of building (decided):** film for learning first: the clearest
+purpose, the smallest audience, and no video server, since the film is made on
+the phone and sent afterwards. Then the trial, and live for adults and from 16.
 
 ## 9. Before it is turned on
 
 1. The maintainer's decisions V1 to V10, this document approved, and ADR 0090 and
-   the work package changed after them.
+   the work package changed after them. **Done 2026-12-28.**
 2. Asking the federations of the sports concerned what they have decided: RF and NIF
    both leave the details to them.
-3. The figures of the technical trial (P4.1 part A).
+3. The figures of the technical trial (P4.1 part B). Not needed for the film for
+   learning.
 4. A lawyer's reading, with the new consent text in Swedish and Norwegian.
 5. Young people asked: one team of each age that would use it (RF: their own view
    must be heard).
@@ -229,7 +232,7 @@ The function has a switch of its own for the whole service, off until then.
 
 | | |
 |---|---|
-| Approved by | |
-| Date | |
-| Covers | |
-| Conditions | |
+| Approved by | The maintainer, as operator of the hosted service |
+| Date | 2026-12-28 |
+| Covers | The whole document, with V1 to V10 as they are written |
+| Conditions | Not turned on for any real club until points 2 to 6 of section 9 are done (point 3 only for showing to relatives) |

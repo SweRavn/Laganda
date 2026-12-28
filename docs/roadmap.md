@@ -349,10 +349,12 @@ put the schedule in people's calendars with answer links) · automatic fair
 distribution of volunteer duties by quota and unavailability, and a
 register of people's qualifications (training, licences) for duties and
 leaders (ADR 0050) · **live video and recordings** ([P4.1](prompts/P4.1-live-video.md),
-[ADR 0090](adr/0090-live-video-and-recordings.md), decided 2026-12-26: a broadcast
+[ADR 0090](adr/0090-live-video-and-recordings.md), decided 2026-12-26 and
+2026-12-28, [DPIA](dpia-video.md) approved: first film for the team's own
+learning, made with the phone and kept 90 days; then a broadcast
 started from a chat channel, e.g. a match sent to everyone in a group,
 including supporters such as a grandparent who is in the group to watch its
-matches; recordings kept per the club's retention) · filming a match as a
+matches; recordings of these kept 14 days) · filming a match as a
 tool of the match documentation, recorded without a network and placed on the
 match's clock (ADR 0072) · staff time reporting
 and salary data with payroll export · bookkeeping integrations (Fortnox, Visma) · more country
