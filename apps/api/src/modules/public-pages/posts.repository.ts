@@ -402,14 +402,27 @@ export async function setPending(tx: Tx, id: string, pending: PendingText | null
 
 /**
  * Sent in: `approvedBy` is a publisher who sends in somebody else's text and
- * so has read it.
+ * so has read it. Returns the post as it is now: what else is known of it
+ * does not change by this, so it is not read again.
  */
 export async function submit(
   tx: Tx,
   post: PostRow,
   by: { as: PublicSubmittedAs; approvedBy: string | null },
-): Promise<void> {
-  await tx.execute(sql`
+): Promise<PostRow> {
+  const { rows } = await tx.execute<
+    Pick<
+      PostRow,
+      | "status"
+      | "pending"
+      | "waitingReason"
+      | "returnedMessage"
+      | "submittedAt"
+      | "submittedAs"
+      | "revision"
+    > &
+      Record<string, unknown>
+  >(sql`
     UPDATE public.public_posts SET
       status = CASE WHEN status = 'published' THEN status ELSE 'submitted' END,
       pending = CASE WHEN pending IS NULL THEN NULL
@@ -417,7 +430,11 @@ export async function submit(
       waiting_reason = NULL, returned_message = NULL, submitted_at = now(), submitted_as = ${by.as},
       approved_by_person_id = ${by.approvedBy}::uuid,
       approved_at = CASE WHEN ${by.approvedBy}::uuid IS NULL THEN NULL ELSE now() END
-    WHERE id = ${post.id}`);
+    WHERE id = ${post.id}
+    RETURNING status, pending, waiting_reason AS "waitingReason", revision,
+      returned_message AS "returnedMessage", submitted_at AS "submittedAt",
+      submitted_as AS "submittedAs"`);
+  return { ...post, ...rows[0]! };
 }
 
 /** Approved: the worker reads consents once more and publishes it. */
