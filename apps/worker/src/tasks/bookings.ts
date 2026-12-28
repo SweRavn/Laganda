@@ -20,10 +20,13 @@ export async function deleteOldBookings(
   db: Database,
 ): Promise<{ requests: number; rentals: number; external: number; runs: number }> {
   const { rows: clubs } = await db.withSystem(JOB, {}, (tx) =>
-    tx.execute<{ id: string }>(sql`SELECT id FROM public.clubs`),
+    tx.execute<{ id: string; connected: boolean }>(sql`
+      SELECT c.id, EXISTS (SELECT 1 FROM public.integration_connections i
+        WHERE i.club_id = c.id) AS connected
+      FROM public.clubs c`),
   );
   const deleted = { requests: 0, rentals: 0, external: 0, runs: 0 };
-  for (const { id: clubId } of clubs) {
+  for (const { id: clubId, connected } of clubs) {
     await db.withSystem(JOB, { clubId }, async (tx) => {
       // Their times and occupancies go with them (ON DELETE CASCADE).
       const rentals = await tx.execute(sql`
@@ -35,17 +38,24 @@ export async function deleteOldBookings(
         WHERE club_id = ${clubId}
           AND last_ends_at < now() - make_interval(months => ${BOOKING_REQUEST_RETENTION_MONTHS})
           AND (status IN ('declined', 'expired') OR (status = 'cancelled' AND decided_at IS NULL))`);
-      const external = await tx.execute(sql`
-        DELETE FROM public.bookings b USING public.booking_places p
-        WHERE p.club_id = ${clubId} AND b.place_id = p.id AND b.status = 'external'
-          AND b.starts_at < now() - make_interval(days => ${INTEGRATION_RUN_RETENTION_DAYS})`);
-      const runs = await tx.execute(sql`
-        DELETE FROM public.integration_runs WHERE club_id = ${clubId}
-          AND started_at < now() - make_interval(days => ${INTEGRATION_RUN_RETENTION_DAYS})`);
-      deleted.external += external.rowCount ?? 0;
-      deleted.runs += runs.rowCount ?? 0;
       deleted.rentals += rentals.rowCount ?? 0;
       deleted.requests += requests.rowCount ?? 0;
+      // What was fetched goes with its connection: a club without one has none.
+      if (!connected) return;
+      const fetched = await tx.execute<{ external: number; runs: number }>(sql`
+        WITH external AS (
+          DELETE FROM public.bookings b USING public.booking_places p
+          WHERE p.club_id = ${clubId} AND b.place_id = p.id AND b.status = 'external'
+            AND b.starts_at < now() - make_interval(days => ${INTEGRATION_RUN_RETENTION_DAYS})
+          RETURNING 1),
+        runs AS (
+          DELETE FROM public.integration_runs WHERE club_id = ${clubId}
+            AND started_at < now() - make_interval(days => ${INTEGRATION_RUN_RETENTION_DAYS})
+          RETURNING 1)
+        SELECT (SELECT count(*)::int FROM external) AS external,
+          (SELECT count(*)::int FROM runs) AS runs`);
+      deleted.external += fetched.rows[0]!.external;
+      deleted.runs += fetched.rows[0]!.runs;
     });
   }
   return deleted;

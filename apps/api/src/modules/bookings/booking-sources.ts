@@ -160,7 +160,7 @@ export class BookingSources implements IntegrationHandler {
     if (changed) await repo.remindOfWaiting(tx, place.id, data.connectionId === null);
     await bookings.lockPlace(tx, clubId, { id: place.id });
     if (changed) await repo.forgetMissing(tx, place.id);
-    if (place.connectionId !== null) await repo.dropExternal(tx, place.id, this.now());
+    if (place.connectionId !== null) await repo.dropExternal(tx, place.id);
     await repo.setSource(tx, place.id, data.connectionId, wanted);
     await audit.record(tx, {
       action: "booking_place.source_changed",
@@ -183,7 +183,7 @@ export class BookingSources implements IntegrationHandler {
     for (const id of places) await repo.remindOfWaiting(tx, id, true);
     if (places.length > 0) await repo.lockPlaces(tx, places);
     for (const id of places) {
-      await repo.dropExternal(tx, id, this.now());
+      await repo.dropExternal(tx, id);
       await repo.forgetMissing(tx, id);
       await repo.setSource(tx, id, null, [], { active: false });
       await audit.record(tx, {
