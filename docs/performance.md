@@ -649,7 +649,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     or `fetchPriority="low"`, and a phone then fetches it beside the style
     sheet. The club's logo made a public page's first paint 0.06 s later, the
     mark in the header a member page's about 0.02 s. Both are low now, and
-    `check-bundle.ts` fails if a measured page preloads a picture. The margin
+    `check-bundle.ts` fails if a measured page preloads a picture, except one
+    marked `fetchPriority="high"`: the first news picture of a club's public
+    page, whose largest paint went from 2.15 to 1.43 s with the first paint
+    as before (medians of three, locally). The margin
     is still thin on a slow machine in CI
     ([#65](https://github.com/SweRavn/Laganda/issues/65)).
     Style sheets (2026-12): the first paint waits for them, about 15 ms per

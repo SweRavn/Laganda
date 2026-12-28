@@ -73,8 +73,11 @@ export async function initialJavaScript(
     .map((m) => m[1]!)
     .join("\n");
   // React preloads a picture without fetchPriority="low" or loading="lazy"; it then takes the
-  // phone's line from the style sheets that the first paint waits for.
-  const pictures = [...html.matchAll(/<link\b[^>]*\bas="image"[^>]*>/g)].map((m) => m[0]);
+  // phone's line from the style sheets that the first paint waits for. One may, when it is the
+  // largest thing on the page and says so with fetchPriority="high" (PublicPostCards).
+  const preloaded = [...html.matchAll(/<link\b[^>]*\bas="image"[^>]*>/g)].map((m) => m[0]);
+  const chosen = preloaded.find((link) => /\bfetchPriority="high"/i.test(link));
+  const pictures = preloaded.filter((link) => link !== chosen);
   // Fetched ones too, not only those in use: they share the phone's line.
   let styles = 0;
   const sheets = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css)"[^>]*>/g)].map((m) => m[1]!);
