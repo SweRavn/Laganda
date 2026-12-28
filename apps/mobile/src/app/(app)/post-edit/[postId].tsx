@@ -39,7 +39,7 @@ import {
   useMyPermissions,
   useWithoutPhotoConsent,
 } from "../../../api/queries.ts";
-import { TextField, useOnline } from "../../../components/form.tsx";
+import { DraftTextField, useOnline } from "../../../components/form.tsx";
 import { HelpButton } from "../../../components/help.tsx";
 import { Sheet } from "../../../components/match-parts.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
@@ -316,7 +316,7 @@ function PostEdit({
           </View>
         ) : null}
         <View>
-          <TextField
+          <DraftTextField
             label={t("publicPosts.text")}
             hint={t("publicPosts.textHint")}
             value={post.text}
@@ -333,7 +333,7 @@ function PostEdit({
               testID="post-mention"
             />
           ) : null}
-          <TextField
+          <DraftTextField
             label={t("publicPosts.heading")}
             hint={t("publicPosts.headingHint")}
             value={post.title}
