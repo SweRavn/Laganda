@@ -155,4 +155,5 @@ roles that get a new permission, and every club can change its roles.
 
 | Prompt | Depends on |
 |---|---|
+| [D.1 Open costs of Laganda](D.1-open-costs.md) (parts A–C) | part A: P3.26 part B; C: P1.13 |
 | [D.2 Where the money goes in the club](D.2-where-the-money-goes.md) | P3.10 |

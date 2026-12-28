@@ -6,12 +6,48 @@ import { settingsFor } from "./context.ts";
 import { HISTORY_EXCLUSIONS, isHistoryExcluded } from "./history-exclusions.ts";
 import { compareMigrations, type MigrationFile, readMigrationFiles } from "./migrate.ts";
 import { lintMigrations } from "./migration-lint.ts";
+import { perRowCalls, policiesOf, policyProblems, readMigrations } from "./policy-checks.ts";
 import { databaseName, redactUrl, withCredentials, withDatabase } from "./urls.ts";
 
 const file = (name: string, sql: string, checksum = "c"): MigrationFile => ({
   name,
   sql,
   checksum,
+});
+
+describe("policies that look something up for each row", () => {
+  it("are none but those that are listed", () => {
+    expect(policyProblems(policiesOf(readMigrations()))).toEqual([]);
+  });
+
+  it("are found by what they give the function", () => {
+    expect(perRowCalls("app.has_club_relationship(club_id)")).toEqual([
+      "app.has_club_relationship(club_id)",
+    ]);
+    expect(perRowCalls("app.can_see_person(p.id, NULL::uuid) OR app.is_system()")).toHaveLength(1);
+    for (const using of [
+      "person_id = ANY ((SELECT app.self_and_wards())::uuid[])",
+      "(SELECT app.holds_permission(app.current_club_id(), 'club.fees.manage'::text))",
+      "app.setting('app.lookup'::text) = 'x'",
+    ]) {
+      expect(perRowCalls(using), using).toEqual([]);
+    }
+  });
+
+  it("are read as they are after the last migration", () => {
+    const sql = [
+      `CREATE POLICY a ON public.t FOR SELECT USING (app.f(club_id)); -- USING (app.g(x));
+       CREATE POLICY b ON t USING (app.f(club_id));
+       CREATE POLICY c ON public.gone USING (app.f(club_id));`,
+      `ALTER POLICY a ON public.t USING (club_id = ANY ((SELECT app.mine())::uuid[]));
+       DROP TABLE public.gone;`,
+    ].map((text, i) => ({ name: `${i}.sql`, sql: text }));
+    const policies = policiesOf(sql);
+    expect(policies.map((p) => `${p.table}.${p.name}`)).toEqual(["public.t.a", "public.t.b"]);
+    expect(policyProblems(policies, new Set()).map((p) => p.file)).toEqual(["0.sql"]);
+    // An entry that is not needed any more has to go.
+    expect(policyProblems(policies, new Set(["public.t.a", "public.t.b"]))).toHaveLength(1);
+  });
 });
 
 describe("lintMigrations", () => {

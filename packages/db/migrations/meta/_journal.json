@@ -1023,6 +1023,13 @@
       "when": 1805191200000,
       "tag": "0195_own_memberships_at_once",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1805450400000,
+      "tag": "0198_places_of_my_clubs_at_once",
+      "breakpoints": true
     }
   ]
 }

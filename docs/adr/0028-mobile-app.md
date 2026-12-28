@@ -193,6 +193,7 @@ server that this ADR left out is built (`apps/updates`), without EAS.
 - The app in the stores connects to the hosted service only
   ([#12](https://github.com/SweRavn/ClubAdmin/issues/12)). Those who run their
   own server build their own app, with their own key, or without updates.
+  Changed by ADR 0096 (2026-12-28, not built): also to registered servers.
 
 **Amendment (2026-12-26): the app's typeface.** Figtree (OFL-1.1,
 `apps/mobile/assets/fonts`) is built into the app by `expo-font`'s config

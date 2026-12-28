@@ -69,4 +69,8 @@ name: A place on the map
     id: "place-map-toggle"
 - assertNotVisible:
     id: "place-map-source"
-- assertVisible: "Norrbackahallen"
+# The name stands above the button, out of view after the scrolling.
+- scrollUntilVisible:
+    element: "Norrbackahallen"
+    direction: UP
+    timeout: 10000

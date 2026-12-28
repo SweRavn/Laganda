@@ -1,5 +1,8 @@
 # 0086 — The app against the test server: a right given in production, an address built in
 
+> Amended by [ADR 0096](0096-one-app-several-servers.md) (2026-12-28): the store app will
+> also connect to other servers, but only registered ones. Still no field for an address.
+
 **Status:** Accepted (2026-12-25, S.4), built 2026-12-26; what was decided then is
 at the end. The maintainer accepted the proposals, points marked _chosen here_
 among them. Builds on ADR 0028 (the
