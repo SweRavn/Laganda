@@ -15,8 +15,6 @@ services:
     environment:
       TRUST_PROXY: "1"
       RETENTION_DAYS: ${RETENTION_DAYS:-30}
-      # Feedback: all sessions together on the disk, mostly pictures.
-      FEEDBACK_MAX_MB: ${FEEDBACK_MAX_MB:-5000}
     volumes:
       - data:/data
     ports:

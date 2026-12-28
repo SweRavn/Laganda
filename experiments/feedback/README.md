@@ -2,9 +2,9 @@
 
 A small app for feedback between leaders and players during a session, a camp
 or a programme. Every player gets a QR code to a chat of their own with the
-session's leaders, on their phone. Leaders can take a picture of a moment and
-send it with a text. No accounts, and everything is deleted after 10 days;
-the report (a PDF) is what remains.
+session's leaders, on their phone. Text only: it cannot take, send or keep
+pictures (see "Personal data"). No accounts, and everything is deleted after
+10 days; the report (a PDF) is what remains.
 
 Plain JavaScript, no build step, no dependencies. It runs in the same server
 as the tournament ([`../tournament`](../tournament/README.md), "Standalone
@@ -33,12 +33,12 @@ that a server sees.
   is taken out of the address bar, so that sharing the page's address does not
   share it; the leaders' link is copied under "Inställningar".
 - **A player** (`#player=<id>.<key>`, an HMAC of the leaders' key) gets their
-  own name, chat and pictures, and the session's name and date. A player
-  writes text, not pictures, and can delete what was written with the link.
+  own name and chat, and the session's name and date. A player
+  can delete what was written with the link.
   The key stays in the address: a bookmark must open the same chat.
 - **Without a key** nothing is shown, not even that there are players.
 
-The server enforces this for every request, picture and live stream.
+The server enforces this for every request and live stream.
 
 A player's link works on several phones at once, so a parent can scan the same
 code and follow the chat. The start page, the QR codes and the player's page
@@ -61,16 +61,12 @@ the start page is opened after its time.
 Backups of the server's volume live longer than 10 days unless they are
 deleted too: leave out the `feedback` directory, or keep such backups for less.
 
-## Messages and pictures
+## Messages
 
 - A message gets its ID in the browser and waits there (IndexedDB) until the
   server has answered, also over a reload. The server knows an ID it has seen,
   so a message is never stored twice, and one that was deleted does not come
   back. The time shown is when the server got it.
-- A picture is drawn anew in the browser at most 1280 px wide and high, which
-  removes the camera's data such as the place. The server takes JPEG only,
-  walks through its parts (`jpeg.mjs`) and leaves out everything that does not
-  draw the picture. Picture and text are one request: both arrive or neither.
 - Live over server-sent events. A phone that comes back says what it had last
   and gets everything again only if it missed something.
 - "Olästa" counts messages from players not yet opened in that browser.
@@ -78,8 +74,7 @@ deleted too: leave out the `feedback` directory, or keep such backups for less.
 ## The report
 
 `report.js` makes the PDF in the browser without a library: A4 pages drawn one
-at a time on a canvas (so any alphabet and emoji look right), the photographs
-put in as they are, and the text once more, invisible, so that it can be
+at a time on a canvas (so any alphabet and emoji look right), and the text once more, invisible, so that it can be
 searched and copied. Leaders get an overview and every player on a new page
 (with bookmarks), or one player; a player gets their own. Session name and
 date are at the top of every page. The PDF has no structure tags, so a screen
@@ -87,20 +82,25 @@ reader reads its text but knows no headings.
 
 ## Limits
 
-100 players, 3000 messages of 1000 characters and 400 pictures (1.5 MB each,
-150 MB together) per session; 1000 sessions (`FEEDBACK_MAX_SESSIONS`) and
-5000 MB for all of them (`FEEDBACK_MAX_MB`). Per address: 30 new sessions an
+100 players, 3000 messages of 1000 characters per session; 1000 sessions (`FEEDBACK_MAX_SESSIONS`) and
+200 MB for all of them. Per address: 30 new sessions an
 hour, 600 changes and 3000 requests a minute; a whole team may sit behind one
 address.
 
 On the disk (`DATA_DIR/feedback`): one directory per session,
-`<created>-<id>`, with `session.json` and one file per picture. Texts are
+`<created>-<id>`, with `session.json`. Texts are
 written within a second.
 
 ## Personal data
 
-First names or nicknames, chats and pictures, often of children. The start
-page says: write first names, ask before taking a picture, all leaders see all
+First names or nicknames, and chats, often of children. The start
+page says: write first names, all leaders see all
 chats, everything is deleted after 10 days. The logs hold session and player
 IDs only. The report is a file of its own: whoever downloads it is responsible
 for it.
+
+**No pictures** (removed 2026-12-28 by the maintainer). Anyone with a player's
+link can see that player's chat, and nobody has an account: the app cannot know
+whether a child, or a guardian, has said yes to being photographed. The server
+refuses pictures, and at its first start after the update it deletes those that
+were sent before.
