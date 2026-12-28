@@ -103,6 +103,11 @@ name: A match report written without coverage, through a restart
 # Killed in airplane mode: the text and the picture are on the disk already.
 - stopApp
 - launchApp
+# A link opened before the app has started is lost.
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 60000
 - openLink: ${APP_SCHEME}://group-posts/0199a000-0000-7000-8002-000000000005
 - extendedWaitUntil:
     visible:
