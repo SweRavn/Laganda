@@ -7,7 +7,7 @@
 import { buttonClass, secondaryButtonClass } from "@laganda/ui/look";
 import { useEffect, useRef } from "react";
 
-import { SKIPPED } from "./form-values.ts";
+import { DRAFT_PREFIX, SKIPPED } from "./form-values.ts";
 
 export type GuardMessages = {
   question: string;
@@ -17,6 +17,35 @@ export type GuardMessages = {
 };
 
 export type DraftMessages = { found: string; resume: string; discard: string };
+
+export type StoredDraft = { savedAt: number; fields: [string, string][] };
+
+export function readDraft(key: string): StoredDraft | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredDraft;
+    return Array.isArray(parsed.fields) && parsed.fields.length > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeDraft(key: string, form: HTMLFormElement): void {
+  const fields: [string, string][] = [];
+  for (const [name, value] of new FormData(form)) {
+    if (SKIPPED.has(name) || typeof value !== "string") continue;
+    fields.push([name, value]);
+  }
+  try {
+    window.localStorage.setItem(
+      DRAFT_PREFIX + key,
+      JSON.stringify({ savedAt: Date.now(), fields } satisfies StoredDraft),
+    );
+  } catch {
+    // Storage full or blocked: the guard still asks.
+  }
+}
 
 /** Puts a draft's values back into the form's fields (those that still exist). */
 export function fillForm(form: HTMLFormElement, fields: [string, string][]): void {

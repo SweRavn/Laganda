@@ -8,7 +8,7 @@
 import { activityKindName } from "@laganda/i18n";
 import { isUuid, localDate, showsTogether } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
-import { openerClass, quietButtonClass } from "@laganda/ui/links";
+import { LinkButton, openerClass, quietButtonClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -56,8 +56,11 @@ export default async function SeriesPage({ params, searchParams }: Props) {
       : null;
   const splitDate =
     split?.seriesId === series.id ? localDate(new Date(split.startsAt), zone) : null;
+  // The edit form is fetched when it is asked for (docs/performance.md).
+  const editing = series.canManage && query.edit === "1";
+  const withFields = editing || splitDate !== null;
   const [locations, calendar] = await Promise.all([
-    series.canManage ? getLocations(series.clubId, true) : Promise.resolve([]),
+    withFields ? getLocations(series.clubId, true) : Promise.resolve([]),
     series.groups[0]
       ? getGroupCalendar(
           series.groups[0].id,
@@ -80,7 +83,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
   });
   const removable = series.skipDates.filter((d) => d >= today);
   // The kinds of the groups' activity profiles (P3.23), for the forms.
-  const profiles = series.canManage
+  const profiles = withFields
     ? await Promise.all(series.groups.map((g) => getGroupProfile(g.id).catch(() => null)))
     : [];
   const kinds = profiles
@@ -285,11 +288,15 @@ export default async function SeriesPage({ params, searchParams }: Props) {
             </button>
           </ActionForm>
         </section>
-      ) : series.canManage ? (
-        <details className="rounded-lg border border-border p-3">
-          <summary className={openerClass} data-testid="series-edit">
+      ) : editing ? (
+        <section
+          id="edit"
+          aria-labelledby="series-edit"
+          className="scroll-mt-4 rounded-lg border border-border p-3"
+        >
+          <h2 id="series-edit" className="text-lg font-semibold">
             {t("series.edit")}
-          </summary>
+          </h2>
           <ActionForm
             action="update-series"
             guard
@@ -317,11 +324,20 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               profile={{ kinds, shows: showsTogether(profiles) }}
               withStart={false}
             />
-            <button type="submit" className={buttonClass} data-testid="series-save">
-              {t("series.save")}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className={buttonClass} data-testid="series-save">
+                {t("series.save")}
+              </button>
+              <LinkButton href={`/activity-series/${series.id}`}>
+                {t("activities.editCancel")}
+              </LinkButton>
+            </div>
           </ActionForm>
-        </details>
+        </section>
+      ) : series.canManage ? (
+        <LinkButton href={`/activity-series/${series.id}?edit=1#edit`} data-testid="series-edit">
+          {t("series.edit")}
+        </LinkButton>
       ) : null}
     </div>
   );

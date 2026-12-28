@@ -594,7 +594,11 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             {t("activities.manage")}
           </h2>
           {/* P2.9: the activity with its shifts as a template (a usual home match day). */}
-          {activity.groups[0] ? (
+          {activity.groups[0] && query.template !== "1" ? (
+            <LinkButton href={`/activities/${activity.id}?template=1#activity-manage`}>
+              {t("programmes.saveAsTemplate")}
+            </LinkButton>
+          ) : activity.groups[0] ? (
             <ActionForm
               action="programme-template-create"
               className="flex max-w-xl flex-wrap items-end gap-2"

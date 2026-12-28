@@ -719,7 +719,8 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
         },
       };
     },
-    done: (form) => withParam(back(form), "updated", "1"),
+    // The page without its form (`?edit=1`).
+    done: (form) => `/activity-series/${id(form, "seriesId") ?? ""}?updated=1`,
   },
   "split-series": {
     call: (form) => {

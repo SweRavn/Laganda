@@ -1,44 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client";
-// Unexpected errors inside the app frame. Production hides the message; the
-// digest identifies the error in the server logs.
+// Unexpected errors inside the app frame. Every page brings this file along,
+// so what it shows (error-view.tsx) is fetched when there is an error; until
+// then, or if it cannot be fetched, the title alone.
 
-import { secondaryButtonClass } from "@laganda/ui/look";
 import { type ComponentType, lazy, Suspense } from "react";
 
 import { useClientTexts } from "../../components/client-texts.tsx";
+import type { ErrorViewProps } from "../../components/error-view.tsx";
 
-/** Every page brings this file along, so the button is fetched when there is an error; or left out. */
-const CopyButton = lazy<ComponentType<{ text: string; label: string; done: string }>>(() =>
-  import("../../components/copy-button.tsx").then(
-    (m) => ({ default: m.CopyButton }),
-    () => ({ default: () => null }),
+const Title = () => <h1 role="alert">{useClientTexts().errorTitle}</h1>;
+const View = lazy<ComponentType<ErrorViewProps>>(() =>
+  import("../../components/error-view.tsx").then(
+    (m) => ({ default: m.ErrorView }),
+    () => ({ default: Title }),
   ),
 );
 
-export default function ErrorBoundary({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  const texts = useClientTexts();
+export default function ErrorBoundary(props: ErrorViewProps) {
   return (
-    <div role="alert" className="mx-auto max-w-xl space-y-4 py-12 text-center" data-testid="error">
-      <h1 className="text-2xl font-semibold">{texts.errorTitle}</h1>
-      <p className="text-muted">{texts.errorText}</p>
-      {error.digest ? (
-        <p className="font-mono text-sm">
-          {texts.errorReference.replace("{id}", error.digest)}{" "}
-          <Suspense>
-            <CopyButton text={error.digest} label={texts.copyErrorId} done={texts.copied} />
-          </Suspense>
-        </p>
-      ) : null}
-      <button type="button" onClick={reset} className={secondaryButtonClass}>
-        {texts.retry}
-      </button>
-    </div>
+    <Suspense fallback={<Title />}>
+      <View {...props} />
+    </Suspense>
   );
 }
