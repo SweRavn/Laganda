@@ -209,11 +209,13 @@ export async function forgetMissing(tx: Tx, placeId: string): Promise<void> {
     WHERE place_id = ${placeId} AND external_missing_at IS NOT NULL`);
 }
 
-/** The coming busy times of places that are no longer in the outside system. */
-export async function dropExternal(tx: Tx, placeId: string, now: Date): Promise<void> {
+/**
+ * The busy times of a place that is no longer in the outside system, earlier
+ * ones too: only a club with a connection has any (the worker's retention).
+ */
+export async function dropExternal(tx: Tx, placeId: string): Promise<void> {
   await tx.execute(sql`
-    DELETE FROM public.bookings WHERE status = 'external' AND place_id = ${placeId}
-      AND ends_at > ${time(now)}`);
+    DELETE FROM public.bookings WHERE status = 'external' AND place_id = ${placeId}`);
 }
 
 interface UnitTime {
