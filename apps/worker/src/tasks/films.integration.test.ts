@@ -58,12 +58,20 @@ const scanner: VirusScanner = {
 
 const work = mkdtempSync(join(tmpdir(), "films-test-"));
 const PLACE = "+59.3293+018.0686/";
-/** A film as a phone makes one: place, phone and time in it, and sound. */
+/** A film as a phone makes one: place, phone and time in it, and sound. A long one is made fast. */
 function phoneFilm(name: string, args: string[] = [], seconds = 2, codec = ["-c:v", "libx264"]) {
   const path = join(work, name);
   execFileSync("ffmpeg", [
-    ...["-v", "error", "-y", "-f", "lavfi", "-i", `testsrc=size=320x240:rate=10:d=${seconds}`],
-    ...["-f", "lavfi", "-i", `sine=d=${seconds}`, ...codec, "-pix_fmt", "yuv420p"],
+    ...[
+      "-v",
+      "error",
+      "-y",
+      "-f",
+      "lavfi",
+      "-i",
+      `testsrc=size=320x240:rate=${seconds > 60 ? 1 : 10}:d=${seconds}`,
+    ],
+    ...["-f", "lavfi", "-i", `sine=d=${Math.min(seconds, 10)}`, ...codec, "-pix_fmt", "yuv420p"],
     ...["-c:a", "aac", "-metadata", `location=${PLACE}`, "-metadata", `location-eng=${PLACE}`],
     ...["-metadata", "com.apple.quicktime.make=PhoneMaker", "-metadata", "title=Hemma hos oss"],
     ...["-metadata", "creation_time=2026-05-01T10:00:00Z", "-movflags", "+use_metadata_tags"],
@@ -230,7 +238,7 @@ describe("films:process", () => {
     const refused = [
       await film(Buffer.from("#EXTM3U\nfile:///etc/passwd\n")),
       await film(Buffer.concat([good, Buffer.from("EICAR")])),
-      await film(phoneFilm("long.mp4", ["-r", "1"], 620)),
+      await film(phoneFilm("long.mp4", [], 620)),
       await film(phoneFilm("old.mp4", [], 1, ["-c:v", "mpeg4"])),
       await film(good.subarray(0, 2000)),
       await film(good, { size: good.length + 1 }),
