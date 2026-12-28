@@ -1561,8 +1561,8 @@
     "privacy_breaches_full": "There are too many open incidents. Close one first.",
     "documents_too_many": "You can add at most 20 files at a time, at most 100 MB together.",
     "post_reach_published": "The post is published. Change who can read it separately, not together with the text.",
-    "post_reach_public": "A published post cannot be moved to or from the website yet.",
     "post_no_section": "The group does not belong to a section.",
+    "post_young_writer": "Whoever wrote this post is under age and wrote it for some in the club. Only they can put it on the website.",
     "post_reach_pending": "A change of the text is not published yet. Finish that first."
   },
   "memberExport": {
@@ -13748,7 +13748,7 @@
   "posts": {
     "title": "Blog",
     "groupIntro": "What is written here is read only by those the post is for.",
-    "clubIntro": "Posts for the whole club and from your groups.",
+    "clubIntro": "Posts for the whole club, from your groups and from the website.",
     "write": "Write a post",
     "mine": "Drafts and posts to read through",
     "none": "There are no posts here yet.",
@@ -13777,6 +13777,8 @@
       "first": "Somebody who may publish reads it first.",
       "change": "Change who can read it",
       "changeText": "Fewer readers takes effect at once. More can read it once the text and the pictures have been checked for them. That usually takes a minute.",
+      "changeToSite": "On the website anyone can read the post. Names and pictures are shown only of those who have said yes to it. An adult leader first reads what young people write.",
+      "changeFromSite": "The post is gone from the website at once, with its pictures. Search engines and others may still have copies.",
       "confirm": "I want those I have chosen to be able to read the post and see the pictures.",
       "save": "Change",
       "wanted": "More people will be able to read the post: {reach}. Until then the same people as before read it."

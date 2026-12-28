@@ -38,7 +38,17 @@ A post for more than the team may have to be read by somebody responsible first.
 
 Open the post, choose “Change it, choose who reads it or remove it” and then “Change who can read it”. Fewer readers takes effect at once. More can read it once the pictures have been checked for them.
 
-A published post cannot be moved to or from the website.
+If you choose “Everyone, on the website”, everything is checked once more. Names and pictures are shown there only for those who have said yes to it. If somebody young wrote the post for the team, the section or the club, nobody else can put it on the website. Until that is done the same people as before read it.
+
+You can also take a post back from the website: choose fewer readers. It is gone from there at once, with its pictures. Search engines and others may still have copies.
+
+## In the app {#app}
+
+1. Open the team and choose “Blog”. The whole club’s blog is on the club’s page.
+2. Choose “Write a post”. Write, add pictures and choose who should be able to read it.
+3. Choose “Publish” or “Send for approval”.
+
+You do not need to be online to read what has already been shown, or to write. Your post is sent when you are online. To change who reads a published post you need to be online.
 
 ## Pictures {#pictures}
 

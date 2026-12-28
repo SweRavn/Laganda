@@ -2708,6 +2708,14 @@ const CASES: Record<Permission, Case[]> = {
   ],
   "post.read": [
     { name: "a reader", actor: teammate, resource: readTeamOnlyR, allowed: true },
+    {
+      name: "somebody in the club, for everyone",
+      actor: teammate,
+      resource: { ...teamPostR, readable: true } satisfies Resource,
+      allowed: true,
+    },
+    // Anybody reads it on the public page; the blog inside the club is for those in it.
+    { name: "of another club, for everyone", actor: teammate, resource: newsPostR, allowed: false },
     { name: "the writer", actor: actorOf(writerSet), resource: teamOnlyR, allowed: true },
     { name: "the team's coach", actor: coach, resource: teamOnlyR, allowed: true },
     { name: "club manager, reported", actor: manager, resource: reportedTeamOnlyR, allowed: true },

@@ -876,8 +876,8 @@ export const DOMAIN_ERRORS = {
   public_post_changed: "conflict",
   /** Whoever has a post read by others does so in a place of its own (P3.29, ADR 0094). */
   post_reach_published: "conflict",
-  /** To or from everyone on the internet: not yet once it is published. */
-  post_reach_public: "conflict",
+  /** Written for some in the club by somebody under age: only they put it on the website. */
+  post_young_writer: "forbidden",
   /** The team belongs to no section. */
   post_no_section: "conflict",
   /** A change of the text waits: first that, then who reads it. */

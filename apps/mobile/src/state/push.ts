@@ -57,6 +57,8 @@ export function appRoute(link: string): string {
   if (platform) return `/platform-messages/${platform[1]}`;
   // Public pages (P3.11): the post, and "Här syns du" in the privacy settings.
   if (/^\/public-posts\/[0-9a-f-]{36}$/.test(path)) return path;
+  // A post inside the club (P3.29).
+  if (/^\/posts\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/privacy") return "/settings/privacy";
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";

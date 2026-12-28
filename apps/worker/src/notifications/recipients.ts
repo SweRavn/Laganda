@@ -460,13 +460,13 @@ export async function insidePostReaders(
             - make_interval(years => app.adult_age(c.country)), true) AS by_child
       FROM public.public_posts p JOIN public.clubs c ON c.id = p.club_id
       LEFT JOIN public.people a ON a.id = p.author_person_id
-      WHERE p.id = ${postId}::uuid AND p.club_id = ${clubId}::uuid AND p.status = 'published'
-        AND p.reach <> 'public')
+      WHERE p.id = ${postId}::uuid AND p.club_id = ${clubId}::uuid AND p.status = 'published')
     SELECT f.person_id, false AS leader FROM post JOIN public.post_follows f
       ON f.group_id = post.group_id AND f.notify AND f.club_id = ${clubId}::uuid
     WHERE f.person_id IS DISTINCT FROM post.author_person_id
-      AND app.may_read_post(app.post_reader_of(${clubId}::uuid, f.person_id),
-        post.group_id, post.reach, post.section_group_id)
+      -- What is for everyone is read inside the club as what is for the club.
+      AND app.may_read_post(app.post_reader_of(${clubId}::uuid, f.person_id), post.group_id,
+        CASE WHEN post.reach = 'public' THEN 'club' ELSE post.reach END, post.section_group_id)
     UNION ALL
     SELECT l.person_id, true FROM post CROSS JOIN LATERAL (
       ${publishersIn(sql`SELECT post.group_id`)}) l

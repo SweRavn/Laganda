@@ -175,12 +175,15 @@ export class PublicPostsService {
     });
   }
 
-  /** The reach a post has now, for a request that does not say one; null: there is no such post. */
-  reachOf(context: TenantContext, postId: string): Promise<PostReach | null> {
-    return this.atDesk(
-      context,
-      async (tx) => (await repo.findPost(tx, context.clubId, postId))?.reach ?? null,
-    );
+  /**
+   * The reach a post has now, for a request that does not say one, and the
+   * wider one that waits; null: there is no such post.
+   */
+  reachOf(
+    context: TenantContext,
+    postId: string,
+  ): Promise<Pick<repo.PostRow, "reach" | "wantedReach"> | null> {
+    return this.atDesk(context, (tx) => repo.findPost(tx, context.clubId, postId));
   }
 
   /** What the caller may write for everyone in a team now. */
@@ -319,11 +322,13 @@ export class PublicPostsService {
             post.waitingReason !== "match_not_over",
           withdraw: !gone,
           reaches:
-            post.status === "published" && post.reach !== "public" && post.kind !== "news"
-              ? POST_REACHES.filter(
+            post.status === "published"
+              ? this.reachesOf(post.kind).filter(
                   (reach) =>
-                    reach !== "public" &&
                     reach !== post.reach &&
+                    // In the club's list a team's settings are not read: its own page has the choice.
+                    (reach !== "public" ||
+                      (this.showsPosts(writer, post) && (mine || !post.youngInside))) &&
                     (reach !== "section" || post.sectionId !== null) &&
                     (!widensReach(post.reach, reach) ||
                       (pending === null && this.mayWiden(writer, access, post, reach, mine))),
@@ -332,6 +337,17 @@ export class PublicPostsService {
         },
       };
     });
+  }
+
+  /** The reaches a post of a kind may have: a match report is for everyone (ADR 0094, 3). */
+  private reachesOf(kind: PublicPostKind): readonly PostReach[] {
+    if (kind === "blog") return POST_REACHES;
+    return kind === "news" ? ["club", "public"] : ["public"];
+  }
+
+  /** Whether the public page has a place for it: the team's posts are on there. */
+  private showsPosts(writer: Writer, post: { groupId: string | null }): boolean {
+    return post.groupId === null || writer.items.includes("blog");
   }
 
   /** Whoever publishes for the new readers; an adult, for somebody else's post. */
@@ -402,6 +418,9 @@ export class PublicPostsService {
       const writer = await repo.writerFacts(tx, clubId, groupId, me);
       if (post?.status === "published" && post.reach !== reach) {
         throw new DomainError("post_reach_published");
+      }
+      if (reach === "public" && post?.youngInside && post.authorPersonId !== me) {
+        throw new DomainError("post_young_writer");
       }
       const sectionId = writer.section?.id ?? null;
       if (reach !== "public" && reach !== post?.reach) {
@@ -487,7 +506,10 @@ export class PublicPostsService {
   /**
    * Who reads a published post from now on (ADR 0094, decisions 8 and 9):
    * fewer at once, also for its writer alone; more when somebody who may
-   * publish for them says so and the worker has checked it for them.
+   * publish for them says so and the worker has checked it for them. Taken
+   * in from the public page it is gone there at once: every function visitors
+   * read through asks for the reach, and the cached pages go with the event.
+   * Its address stays its own, for the same post put back.
    */
   setReach(
     context: TenantContext,
@@ -501,10 +523,7 @@ export class PublicPostsService {
     return this.atDesk(context, async (tx) => {
       const post = await this.lock(tx, context, postId);
       if (post.status !== "published") throw new DomainError("public_post_changed");
-      if (reach !== post.reach && (reach === "public" || post.reach === "public")) {
-        throw new DomainError("post_reach_public");
-      }
-      if (reach !== post.reach && post.kind !== "blog") throw new DomainError("not_allowed");
+      if (!this.reachesOf(post.kind).includes(reach)) throw new DomainError("not_allowed");
       const { sectionId } = post;
       if (reach === "section" && reach !== post.reach && !sectionId) {
         throw new DomainError("post_no_section");
@@ -519,6 +538,9 @@ export class PublicPostsService {
           return this.view(tx, context, post, access);
         }
         await repo.narrow(tx, postId, { reach, sectionId });
+        if (post.reach === "public") {
+          await outbox.publish(tx, "club.public_site.changed", { clubId });
+        }
         return next();
       }
       if (post.pending) throw new DomainError("post_reach_pending");
@@ -527,7 +549,14 @@ export class PublicPostsService {
       const as = publishes(access, { reach, sectionId });
       if (mine && as === null) throw new DomainError("not_allowed");
       if (!mine) await this.requireApprover(tx, context, post, access, reach);
-      if (post.reach === "group") await repo.forgetReviews(tx, postId);
+      if (reach === "public") {
+        // What somebody young wrote for those they know: only they put it out.
+        if (!mine && post.youngInside) throw new DomainError("post_young_writer");
+        const writer = await repo.writerFacts(tx, clubId, post.groupId, me);
+        if (!this.showsPosts(writer, post)) throw new DomainError("public_item_not_allowed");
+      }
+      // An answer for fewer readers does not count for everyone (decision 8).
+      if (post.reach === "group" || reach === "public") await repo.forgetReviews(tx, postId);
       // Somebody else's: they answer for what they have in front of them.
       if (!mine)
         await this.reviewPictures(tx, post, me, { ...seen, confirmedPictureIds: [] }, true);
@@ -552,7 +581,8 @@ export class PublicPostsService {
       if (!post.waitingReason || post.waitingReason === "match_not_over") {
         throw new DomainError("public_post_not_waiting");
       }
-      await this.reviewPictures(tx, post, me, seen);
+      // For a wider reach they answer for the pictures that are shown already too.
+      await this.reviewPictures(tx, post, me, seen, post.wantedReach !== null);
       await repo.approve(tx, post, me);
       await this.record(tx, "public_post.approved", postId);
       await outbox.publish(tx, "public_post.submitted", { clubId: context.clubId, postId });

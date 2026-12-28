@@ -371,6 +371,16 @@ describe("permission matrix", () => {
     owner: status,
     coach: status,
   });
+  /**
+   * A published post for everyone: the same get `status`; those who read it in
+   * the club's blog (P3.29 part C) know that it is there, and get 403.
+   */
+  const POST_MANAGERS = (status: number) => ({
+    ...POST_READERS(status),
+    registrar: 403,
+    member: 403,
+    parent: 403,
+  });
   /** The team's own post (P3.29): its leaders, not the club's managers; to readers 403. */
   const INSIDE_MANAGERS = (status: number) => ({
     ...POST_READERS(status),
@@ -3269,7 +3279,7 @@ describe("permission matrix", () => {
     },
     "GET /api/v1/public-posts/:postId": {
       url: () => `/api/v1/public-posts/${publicPostId}`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
     },
     // Inside the club (P3.29): whether a post is for the caller is the API's own
     // tests' (inside-posts.integration.test.ts); this one is for the team.
@@ -3315,40 +3325,40 @@ describe("permission matrix", () => {
     },
     "POST /api/v1/public-posts/:postId/submit": {
       url: () => `/api/v1/public-posts/${publicPostId}/submit`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
       body: () => ({ revision: 1, pictures: [{ id: publicPictureId, revision: 1 }] }),
     },
     "POST /api/v1/public-posts/:postId/approve": {
       url: () => `/api/v1/public-posts/${publicPostId}/approve`,
-      expected: { ...POST_READERS(409), coach: 403 },
+      expected: { ...POST_MANAGERS(409), coach: 403 },
       body: { revision: 1 },
     },
     "POST /api/v1/public-posts/:postId/return": {
       url: () => `/api/v1/public-posts/${publicPostId}/return`,
-      expected: { ...POST_READERS(409), coach: 403 },
+      expected: { ...POST_MANAGERS(409), coach: 403 },
       body: { message: "Matrix" },
     },
     "POST /api/v1/public-posts/:postId/reports/handle": {
       url: () => `/api/v1/public-posts/${publicPostId}/reports/handle`,
-      expected: { ...POST_READERS(200), coach: 403 },
+      expected: { ...POST_MANAGERS(200), coach: 403 },
     },
     "PUT /api/v1/public-posts/:postId/pictures/:pictureId": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
       body: { alt: "Matrix", recognisable: "nobody" },
     },
     "POST /api/v1/public-posts/:postId/pictures/:pictureId/uploaded": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}/uploaded`,
-      expected: POST_READERS(202),
+      expected: POST_MANAGERS(202),
     },
     "POST /api/v1/public-posts/:postId/pictures/:pictureId/review": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}/review`,
-      expected: { ...POST_READERS(200), coach: 403 },
+      expected: { ...POST_MANAGERS(200), coach: 403 },
       body: { show: true, revision: 1 },
     },
     "DELETE /api/v1/public-posts/:postId/pictures/:pictureId": {
       url: () => `/api/v1/public-posts/${publicPostId}/pictures/${publicPictureId}`,
-      expected: POST_READERS(200),
+      expected: POST_MANAGERS(200),
     },
     "POST /api/v1/public-posts/:postId/withdraw": {
       url: () => `/api/v1/public-posts/${publicPostId}/withdraw`,

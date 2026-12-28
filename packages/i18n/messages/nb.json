@@ -1561,8 +1561,8 @@
     "privacy_breaches_full": "Det er for mange åpne avvik. Avslutt ett først.",
     "documents_too_many": "Du kan legge ut høyst 20 filer om gangen, til sammen høyst 100 MB.",
     "post_reach_published": "Innlegget er publisert. Endre hvem som kan lese det for seg, ikke sammen med teksten.",
-    "post_reach_public": "Et publisert innlegg kan ikke flyttes til eller fra nettsiden ennå.",
     "post_no_section": "Gruppen hører ikke til noen seksjon.",
+    "post_young_writer": "Den som skrev innlegget, er ikke myndig og skrev det for noen i klubben. Bare skribenten selv kan legge det ut på nettsiden.",
     "post_reach_pending": "En endring av teksten er ikke publisert ennå. Gjør ferdig den først."
   },
   "memberExport": {
@@ -13748,7 +13748,7 @@
   "posts": {
     "title": "Blogg",
     "groupIntro": "Det som skrives her, leses bare av dem innlegget er for.",
-    "clubIntro": "Innlegg for hele klubben og fra gruppene dine.",
+    "clubIntro": "Innlegg for hele klubben, fra gruppene dine og fra nettsiden.",
     "write": "Skriv et innlegg",
     "mine": "Utkast og innlegg å lese gjennom",
     "none": "Her er det ingen innlegg ennå.",
@@ -13777,6 +13777,8 @@
       "first": "Noen som får publisere, leser det først.",
       "change": "Endre hvem som kan lese",
       "changeText": "Færre lesere gjelder med en gang. Flere kan lese når teksten og bildene er kontrollert for dem. Det tar oftest et minutt.",
+      "changeToSite": "På nettsiden kan hvem som helst lese innlegget. Navn og bilder vises bare for dem som har sagt ja til det. Det unge skriver, leser en voksen leder først.",
+      "changeFromSite": "Innlegget forsvinner fra nettsiden med en gang, med bildene sine. Søkemotorer og andre kan fortsatt ha kopier.",
       "confirm": "Jeg vil at de jeg har valgt, skal kunne lese innlegget og se bildene.",
       "save": "Endre",
       "wanted": "Flere skal kunne lese innlegget: {reach}. Til det er klart, leses det av de samme som før."

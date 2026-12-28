@@ -58,6 +58,7 @@ export const DEMO_POST_IDS = {
   reported: "0199a000-0000-7000-8011-000000000005",
   trip: "0199a000-0000-7000-8011-000000000006",
   teamOnly: "0199a000-0000-7000-8011-000000000007",
+  goneOn: "0199a000-0000-7000-8011-000000000008",
 } as const;
 export const DEMO_POST_PICTURE_IDS = {
   report: "0199a000-0000-7000-8011-000000000011",
@@ -87,6 +88,8 @@ interface DemoPost {
   kind: PublicPostKind;
   /** Who reads it; left out: everyone. */
   reach?: PostReach;
+  /** Published for `reach` first, and put on the public page later. */
+  goneOn?: true;
   title: string;
   body: string;
   /** The club's news have their title in the address, a team's posts the team and the day. */
@@ -311,6 +314,11 @@ export const publicPagesDemoStep: DemoStep = {
               slug = CASE WHEN reach = 'public' THEN coalesce(${p.slug ?? null}, (SELECT g.slug FROM public.group_public_settings g
                 WHERE g.group_id = public_posts.group_id) || '-' || ${when.slice(0, 10)}::text) END
             WHERE id = ${p.id}::uuid`);
+          if (p.goneOn) {
+            await tx.execute(sql`
+              UPDATE public.public_posts SET reach = 'public', slug = ${p.slug ?? null}, section_group_id = NULL
+              WHERE id = ${p.id}::uuid`);
+          }
         }
         if (!env.storage) return;
         for (const [position, picture] of pictures.entries()) {
@@ -463,6 +471,20 @@ export const publicPagesDemoStep: DemoStep = {
       title: "Vem har min blå tröja?",
       body: "Den låg i omklädningsrummet i tisdags. Den som har den kan ta med den på torsdag.",
       state: { publishedHoursAgo: 20 },
+    });
+    // Written for the section, and later for everyone.
+    await post({
+      id: DEMO_POST_IDS.goneOn,
+      club: "svk",
+      group: "svk-f2017",
+      author: "erik",
+      kind: "blog",
+      reach: "section",
+      goneOn: true,
+      slug: "f2017-stadade-stranden",
+      title: "Vi städade stranden",
+      body: "Fjorton säckar skräp på två timmar, och korv till alla efteråt. Pengarna går till lägret.\n\nVill din grupp hjälpa till nästa gång? Hör av dig till oss.",
+      state: { publishedHoursAgo: 140 },
     });
     const erik = as("erik", "svk");
     const files = await s.documents.createFolder(

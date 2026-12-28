@@ -9,6 +9,7 @@ import { useTranslations } from "use-intl";
 import { useClub, useClubGroups } from "../../../../api/queries.ts";
 import { useAdminEntries } from "../../../../components/admin-entries.ts";
 import { BillingNotice } from "../../../../components/banners.tsx";
+import { ClubBlogEntry } from "../../../../components/blog.tsx";
 import { ClubMark } from "../../../../components/club-mark.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { DateTime } from "../../../../components/date-time.tsx";
@@ -79,6 +80,7 @@ function Club({ clubId }: { clubId: string }) {
           ))}
         </Section>
       ) : null}
+      <ClubBlogEntry clubId={clubId} />
       <Section title={t("club.managers")}>
         {club.data.managers.length === 0 ? (
           <EmptyState title={t("club.noManagers")} />

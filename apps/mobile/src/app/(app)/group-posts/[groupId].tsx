@@ -35,6 +35,8 @@ function GroupPosts({ groupId }: { groupId: string }) {
   const unsent = new Set(local.posts.map((p) => p.id));
   const sent = posts.data?.pages.flatMap((p) => p.items).filter((p) => !unsent.has(p.id)) ?? [];
   const kinds = posts.data?.pages[0]?.kinds ?? [];
+  // Inside the club one may write also where the public page has no posts (P3.29).
+  const writes = kinds.includes("blog") || (posts.data?.pages[0]?.reaches ?? []).length > 0;
   return (
     <Screen
       testID="group-posts"
@@ -42,7 +44,7 @@ function GroupPosts({ groupId }: { groupId: string }) {
       onRefresh={() => void posts.refetch()}
     >
       {group ? <Muted>{t("publicPosts.groupIntro", { group: group.name })}</Muted> : null}
-      {kinds.includes("blog") ? (
+      {writes ? (
         <Button
           label={t("publicPosts.new.blog")}
           onPress={() =>
@@ -51,7 +53,9 @@ function GroupPosts({ groupId }: { groupId: string }) {
           testID="new-blog"
         />
       ) : null}
-      {posts.data && kinds.length === 0 ? <Muted>{t("publicPosts.nothingOn")}</Muted> : null}
+      {posts.data && !writes && kinds.length === 0 ? (
+        <Muted>{t("publicPosts.nothingOn")}</Muted>
+      ) : null}
       {publishes ? <WaitingPosts scope={{ groupId }} /> : null}
       {local.posts.length > 0 ? (
         <Section title={t("publicPosts.app.onThisPhone")} testID="posts-local">

@@ -14950,7 +14950,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * A published post inside the club, for those it is for
+     * A published post, as those in the club it is for read it
      * @description Requires permission `post.read` on the public_post. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["InsidePosts_one"];
@@ -23786,7 +23786,9 @@ export interface components {
         name: string;
       } | null;
       /** @enum {string} */
-      reach: "group" | "section" | "club";
+      kind: "match_report" | "blog" | "news";
+      /** @enum {string} */
+      reach: "group" | "section" | "club" | "public";
       section: {
         /** Format: uuid */
         id: string;
@@ -23796,17 +23798,16 @@ export interface components {
       author: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       /** Format: date-time */
       publishedAt: string;
-      picture: components["schemas"]["ReadPostPicture"];
+      picture: {
+        /** Format: uuid */
+        id: string;
+        alt: string;
+        width: number;
+        height: number;
+        /** Format: uri */
+        url: string;
+      } | null;
     };
-    ReadPostPicture: {
-      /** Format: uuid */
-      id: string;
-      alt: string;
-      width: number;
-      height: number;
-      /** Format: uri */
-      url: string;
-    } | null;
     ClubPrivacy: {
       /** Format: uuid */
       clubId: string;
@@ -29976,7 +29977,9 @@ export interface components {
         name: string;
       } | null;
       /** @enum {string} */
-      reach: "group" | "section" | "club";
+      kind: "match_report" | "blog" | "news";
+      /** @enum {string} */
+      reach: "group" | "section" | "club" | "public";
       section: {
         /** Format: uuid */
         id: string;
@@ -29988,7 +29991,15 @@ export interface components {
       publishedAt: string;
       body: string;
       mentions: components["schemas"]["PersonSummary"][];
-      pictures: components["schemas"]["ReadPostPicture"][];
+      pictures: {
+        /** Format: uuid */
+        id: string;
+        alt: string;
+        width: number;
+        height: number;
+        /** Format: uri */
+        url: string;
+      }[];
       can: {
         manage: boolean;
       };

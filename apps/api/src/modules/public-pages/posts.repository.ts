@@ -39,6 +39,8 @@ export interface PostRow {
   title: string;
   body: string;
   authorPersonId: string | null;
+  /** Written for some in the club by somebody who is not known to be an adult now. */
+  youngInside: boolean;
   status: PublicPostStatus;
   waitingReason: PublicWaitingReason | null;
   pending: PendingText | null;
@@ -89,10 +91,16 @@ const POSTS = (where: SQL, order: SQL, limit: number) => sql`
     CROSS JOIN LATERAL app.public_group_states(d.club_id, d.group_id) st),
   sections AS MATERIALIZED (
     SELECT d.group_id, app.post_section(d.group_id) AS id
-    FROM (SELECT DISTINCT group_id FROM page WHERE group_id IS NOT NULL) d)
+    FROM (SELECT DISTINCT group_id FROM page WHERE group_id IS NOT NULL) d),
+  writers AS MATERIALIZED (
+    SELECT a.id, a.birth_date <= (now() AT TIME ZONE c.time_zone)::date
+      - make_interval(years => app.adult_age(c.country)) AS adult
+    FROM (SELECT DISTINCT club_id, author_person_id FROM page WHERE reach <> 'public') d
+    JOIN public.clubs c ON c.id = d.club_id JOIN public.people a ON a.id = d.author_person_id)
   SELECT p.id, p.club_id AS "clubId", p.group_id AS "groupId", g.name AS "groupName", p.kind,
     p.reach, p.wanted_reach AS "wantedReach", sg.id AS "sectionId", sg.name AS "sectionName",
     p.activity_id AS "activityId", p.revision, p.title, p.body, p.author_person_id AS "authorPersonId",
+    p.reach <> 'public' AND NOT coalesce(w.adult, false) AS "youngInside",
     p.status, p.waiting_reason AS "waitingReason", p.pending, p.submitted_as AS "submittedAs",
     p.submitted_at AS "submittedAt", p.returned_message AS "returnedMessage",
     p.publish_after AS "publishAfter", p.published_at AS "publishedAt",
@@ -107,6 +115,7 @@ const POSTS = (where: SQL, order: SQL, limit: number) => sql`
   LEFT JOIN public.club_public_sites s ON s.club_id = p.club_id
   LEFT JOIN public.groups g ON g.id = p.group_id
   LEFT JOIN states st ON st.group_id = p.group_id
+  LEFT JOIN writers w ON w.id = p.author_person_id
   LEFT JOIN sections pos ON pos.group_id = p.group_id
   LEFT JOIN public.groups sg ON sg.id = coalesce(p.section_group_id, pos.id)
   ORDER BY ${order}`;

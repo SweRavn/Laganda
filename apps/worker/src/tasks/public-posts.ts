@@ -463,7 +463,9 @@ export function checkPublicPost(
         result.post = "changed";
         await tx.execute(sql`
           UPDATE public.public_posts SET reach = ${reach}, wanted_reach = NULL, waiting_reason = NULL,
-            section_group_id = ${reach === "section" ? post.section_id : null}::uuid
+            section_group_id = ${reach === "section" ? post.section_id : null}::uuid,
+            -- One that has been on the public page before gets its address back.
+            slug = coalesce(slug, ${reach === "public" ? await newSlug(tx, clubId, postId) : null})
           WHERE id = ${postId}::uuid`);
       } else if (post.pending) {
         result.post = "changed";
@@ -490,8 +492,7 @@ export function checkPublicPost(
               waiting_reason = NULL, publish_after = NULL,
               slug = ${reach === "public" ? await newSlug(tx, clubId, postId) : null}
             WHERE id = ${postId}::uuid`);
-          if (reach !== "public")
-            await outbox.publish(tx, "public_post.inside", { clubId, postId });
+          await outbox.publish(tx, "public_post.inside", { clubId, postId });
         }
       }
       if (result.post === "published" || result.post === "changed") {
@@ -682,8 +683,7 @@ async function retainClub(tx: Tx, clubId: string): Promise<Omit<RetentionResult,
         AND p.status = 'published' AND k.recognisable = 'picked'),
     posts AS MATERIALIZED (SELECT ARRAY(SELECT DISTINCT post_id FROM shown) AS ids),
     allowed AS MATERIALIZED (
-      SELECT picture_id FROM app.public_post_pictures(${club}, (SELECT ids FROM posts))
-      UNION ALL SELECT picture_id FROM app.post_pictures(${club}, (SELECT ids FROM posts)))
+      SELECT picture_id FROM app.post_pictures(${club}, (SELECT ids FROM posts)))
     UPDATE public.public_pictures k SET visibility = 'held', held_reason = 'consent_missing', held_at = now()
     FROM shown WHERE k.id = shown.id AND k.id NOT IN (SELECT picture_id FROM allowed)
     RETURNING k.id, k.post_id`);

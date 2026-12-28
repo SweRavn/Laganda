@@ -32453,12 +32453,21 @@
               "name"
             ]
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "match_report",
+              "blog",
+              "news"
+            ]
+          },
           "reach": {
             "type": "string",
             "enum": [
               "group",
               "section",
-              "club"
+              "club",
+              "public"
             ]
           },
           "section": {
@@ -32501,51 +32510,49 @@
             "format": "date-time"
           },
           "picture": {
-            "$ref": "#/components/schemas/ReadPostPicture"
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "alt": {
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "alt",
+              "width",
+              "height",
+              "url"
+            ]
           }
         },
         "required": [
           "id",
           "clubId",
           "group",
+          "kind",
           "reach",
           "section",
           "title",
           "author",
           "publishedAt",
           "picture"
-        ]
-      },
-      "ReadPostPicture": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "alt": {
-            "type": "string"
-          },
-          "width": {
-            "type": "integer"
-          },
-          "height": {
-            "type": "integer"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          }
-        },
-        "required": [
-          "id",
-          "alt",
-          "width",
-          "height",
-          "url"
         ]
       },
       "ClubPrivacy": {
@@ -55894,12 +55901,21 @@
               "name"
             ]
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "match_report",
+              "blog",
+              "news"
+            ]
+          },
           "reach": {
             "type": "string",
             "enum": [
               "group",
               "section",
-              "club"
+              "club",
+              "public"
             ]
           },
           "section": {
@@ -55953,7 +55969,33 @@
           "pictures": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ReadPostPicture"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "alt",
+                "width",
+                "height",
+                "url"
+              ]
             }
           },
           "can": {
@@ -55972,6 +56014,7 @@
           "id",
           "clubId",
           "group",
+          "kind",
           "reach",
           "section",
           "title",
@@ -157845,7 +157888,7 @@
     "/api/v1/posts/{postId}": {
       "get": {
         "operationId": "InsidePosts_one",
-        "summary": "A published post inside the club, for those it is for",
+        "summary": "A published post, as those in the club it is for read it",
         "tags": [
           "posts"
         ],

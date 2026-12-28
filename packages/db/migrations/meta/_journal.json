@@ -974,6 +974,13 @@
       "when": 1803117600000,
       "tag": "0171_club_look_header",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1803376800000,
+      "tag": "0174_public_posts_inside",
+      "breakpoints": true
     }
   ]
 }

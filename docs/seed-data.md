@@ -686,8 +686,10 @@ schedule (Ola left two years ago).
   blog Erik tells, with two pictures, about the trip to the cup, for the whole
   section Volleyboll ungdom: read it as Mikael or Anna. Johan's own post
   in Herr senior is for that team only (the players of F2017 have no accounts
-  to write with), so not even Anna reads it. The match report above is the one
-  that is on the public page.
+  to write with), so not even Anna reads it. "Vi städade stranden" was written
+  for the section and has gone on to the public page
+  (`/c/strandvikens-vk/news/f2017-stadade-stranden`); it and the match report
+  above are read in the blog too.
 - **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on

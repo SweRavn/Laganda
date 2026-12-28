@@ -138,10 +138,8 @@ export class PublicPostsController {
     reach: PostReach | undefined,
   ): Promise<void> {
     if (reach === undefined && !(await this.entitlements.has(clubId, "public_pages"))) {
-      return this.needsFeature(
-        clubId,
-        await this.posts.reachOf(tenantContext(authz, clubId), postId),
-      );
+      const now = await this.posts.reachOf(tenantContext(authz, clubId), postId);
+      return this.needsFeature(clubId, now?.reach ?? null);
     }
     return this.needsFeature(clubId, reach ?? null);
   }
@@ -169,6 +167,9 @@ export class PublicPostsController {
         const person = shown.get(id);
         return person ? [person] : [];
       });
+    const outside =
+      views.some((v) => v.can.reaches.includes("public")) &&
+      (await this.entitlements.has(clubId, "public_pages"));
     return views.map(({ post, pictures, mentionedIds, reports, can }) => ({
       id: post.id,
       clubId: post.clubId,
@@ -214,7 +215,7 @@ export class PublicPostsController {
         hid: r.hid,
         createdAt: iso(r.createdAt)!,
       })),
-      can,
+      can: { ...can, reaches: can.reaches.filter((reach) => reach !== "public" || outside) },
     }));
   }
 
@@ -252,7 +253,7 @@ export class PublicPostsController {
     access: PostAccess,
     query: PublicPostQueueQuery,
   ): Promise<PostList> {
-    const { items, ...page } = await this.posts.list(
+    const { items, reaches, ...page } = await this.posts.list(
       tenantContext(authz, clubId),
       groupId,
       access,
@@ -262,7 +263,12 @@ export class PublicPostsController {
         limit: query.limit,
       },
     );
-    return { items: await this.toPosts(authz, clubId, items), ...page };
+    const outside = await this.entitlements.has(clubId, "public_pages");
+    return {
+      items: await this.toPosts(authz, clubId, items),
+      reaches: reaches.filter(({ reach }) => reach !== "public" || outside),
+      ...page,
+    };
   }
 
   @Endpoint({
@@ -401,7 +407,9 @@ export class PublicPostsController {
     @Body() body: ApprovePostInput,
   ): Promise<Post> {
     const { context, postId, access, reach } = this.post(authz);
-    await this.needsFeature(context.clubId, reach);
+    // What they say yes to: the wider reach that waits, else the one it has.
+    const now = reach === "public" ? null : await this.posts.reachOf(context, postId);
+    await this.needsFeature(context.clubId, now?.wantedReach ?? reach);
     return this.toPost(authz, await this.posts.approve(context, postId, body, access));
   }
 
@@ -468,6 +476,8 @@ export class PublicPostsController {
     @Body() body: PutPostReachInput,
   ): Promise<Post> {
     const { context, postId, access } = this.post(authz);
+    // Out needs the public pages; in, and anywhere inside, needs nothing.
+    await this.needsFeature(context.clubId, body.reach);
     return this.toPost(authz, await this.posts.setReach(context, postId, body, access));
   }
 

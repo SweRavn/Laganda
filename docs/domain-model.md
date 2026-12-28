@@ -2120,7 +2120,7 @@ each role the permissions listed here.
 | `group.public_posts.publish` | group | the team's posts, published at once, and those that wait: holders of the group permission (coaches, team managers) and owners, not on behalf of someone |
 | `group.public_posts.write` | group | writing for the team: those who publish, those who keep its matches' score (a match report), and its members from the own-account age where the team lets them (`memberPosts`); never on behalf of someone |
 | `public_post.read` / `.write` / `.approve` / `.withdraw` | post | (for a post inside the club, "those who publish" are those of its reach: P3.29) read: those who publish, its writer and the writer's full guardians; write: those who publish and its writer; approve: those who publish (the service refuses one's own, and a child as the approver); withdraw: as read. Never on behalf of someone |
-| `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
+| `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`; a public one, whoever is in the club), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
@@ -2331,15 +2331,19 @@ Migration 0167. The same `public_posts`, with who reads them:
   who write and approve reach posts they are not readers of. Nothing that
   answers readers uses it.
 - The functions of the public page (`app.public_*`) read `reach = 'public'`
-  only; a post inside the club has no `slug`, and does not change the cached
-  public page.
-- `app.post_pictures`: the pictures shown now in posts inside the club, with
+  only. A post that has been taken back in keeps its `slug`, which answers
+  nobody, and gets the same address if it goes out again. Going in or out
+  publishes `club.public_site.changed`, which empties the public page's cache.
+- A public post is in the lists too, for those in the club (migration 0174);
+  an archived group's is not.
+- `app.post_pictures`: the pictures shown now to readers in the club, with
   links that work for 15 minutes. For the group anybody may be in them; for
-  more, everyone recognisable has said yes and nobody is protected.
+  more, everyone recognisable has said yes and nobody is protected; in a public
+  post those the public page shows (`app.public_post_pictures`).
 - `post_follows`: when a person last looked at a group's posts, and whether
   they asked for notices. `clubs.approve_inside_posts`: posts for a section or
   the club are read by one of its leaders first.
-- Events `public_post.inside` (published inside the club); notices
+- Events `public_post.inside` (published, for those who follow the group); notices
   `post.waiting`, `.reported`, `.published`, `.new`, `.by_child`.
 - Endpoints: `GET /groups/:groupId/posts` (`/new`, `/seen`, `/notices`,
   `/settings`), `GET /clubs/:clubId/posts`, `GET /posts/:postId`, `PUT

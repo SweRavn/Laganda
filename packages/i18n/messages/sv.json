@@ -1561,8 +1561,8 @@
     "privacy_breaches_full": "Det finns för många öppna incidenter. Avsluta någon först.",
     "documents_too_many": "Du kan lägga upp högst 20 filer på en gång, tillsammans högst 100 MB.",
     "post_reach_published": "Inlägget är publicerat. Ändra vem som kan läsa det för sig, inte tillsammans med texten.",
-    "post_reach_public": "Ett publicerat inlägg går inte att flytta till eller från webbplatsen ännu.",
     "post_no_section": "Gruppen hör inte till någon sektion.",
+    "post_young_writer": "Den som skrev inlägget är inte myndig och skrev det för några i föreningen. Bara skribenten själv kan lägga ut det på webbplatsen.",
     "post_reach_pending": "En ändring av texten är inte publicerad ännu. Gör klart den först."
   },
   "memberExport": {
@@ -13748,7 +13748,7 @@
   "posts": {
     "title": "Blogg",
     "groupIntro": "Det som skrivs här läses bara av dem som inlägget är för.",
-    "clubIntro": "Inlägg för hela föreningen och från dina grupper.",
+    "clubIntro": "Inlägg för hela föreningen, från dina grupper och från webbplatsen.",
     "write": "Skriv ett inlägg",
     "mine": "Utkast och inlägg att läsa igenom",
     "none": "Här finns inga inlägg ännu.",
@@ -13777,6 +13777,8 @@
       "first": "Någon som får publicera läser det först.",
       "change": "Ändra vem som kan läsa",
       "changeText": "Färre läsare gäller genast. Fler kan läsa när texten och bilderna har kontrollerats för dem. Det tar oftast någon minut.",
+      "changeToSite": "På webbplatsen kan vem som helst läsa inlägget. Namn och bilder visas bara för dem som har sagt ja till det. Det unga skriver läser en vuxen ledare först.",
+      "changeFromSite": "Inlägget försvinner från webbplatsen genast, med sina bilder. Sökmotorer och andra kan ha kvar kopior.",
       "confirm": "Jag vill att de jag har valt ska kunna läsa inlägget och se bilderna.",
       "save": "Ändra",
       "wanted": "Inlägget ska kunna läsas av fler: {reach}. Tills det är klart läses det av samma som förut."
