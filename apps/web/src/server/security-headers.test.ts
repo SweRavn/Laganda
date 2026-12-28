@@ -30,6 +30,18 @@ describe("content security policy", () => {
     }
   });
 
+  it("allows this build's style sheets in the page by their checksum", () => {
+    const styles = ["'sha256-abc='"];
+    const options = { nonce, styles, formActions: [] };
+    expect(
+      directives(contentSecurityPolicy({ ...options, development: false })).get("style-src"),
+    ).toEqual(["'self'", `'nonce-${nonce}'`, "'sha256-abc='"]);
+    // A checksum would turn 'unsafe-inline' off, which `next dev` needs.
+    expect(
+      directives(contentSecurityPolicy({ ...options, development: true })).get("style-src"),
+    ).toEqual(["'self'", "'unsafe-inline'"]);
+  });
+
   it("forbids framing, plugins and base changes; enforces Trusted Types", () => {
     expect(production.get("frame-ancestors")).toEqual(["'none'"]);
     expect(production.get("object-src")).toEqual(["'none'"]);

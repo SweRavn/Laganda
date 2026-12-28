@@ -627,7 +627,8 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 ### Application hardening
 - Strict Content Security Policy with a fresh nonce per request (the web
   app's proxy, `apps/web/src/server/security-headers.ts`): scripts and styles
-  only with the nonce (`'strict-dynamic'`), no `unsafe-inline` or
+  only with the nonce (`'strict-dynamic'`) or, for the build's own style
+  sheets, with their SHA-256 checksum, no `unsafe-inline` or
   `unsafe-eval`, Trusted Types for DOM script sinks, `frame-ancestors 'none'`
   (except for explicit embeds, later), `object-src 'none'`, `base-uri 'none'`,
   `form-action` limited to the site and the identity provider. Also

@@ -8,6 +8,8 @@
 
 export interface CspOptions {
   nonce: string;
+  /** Checksums of this build's style sheets, which the pages carry (page-sheets.ts). */
+  styles?: readonly string[];
   /**
    * `next dev` only: eval and inline styles for React's error overlay and hot
    * reloading. Production never has them (tested against the production build).
@@ -31,6 +33,7 @@ export interface CspOptions {
 
 export function contentSecurityPolicy({
   nonce,
+  styles = [],
   development,
   formActions,
   connectSources = [],
@@ -49,7 +52,10 @@ export function contentSecurityPolicy({
       ...(development ? ["'unsafe-eval'"] : []),
     ],
     // `next dev` injects its error overlay's styles without a nonce.
-    "style-src": ["'self'", ...(development ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`])],
+    "style-src": [
+      "'self'",
+      ...(development ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`, ...styles]),
+    ],
     "img-src": ["'self'", "data:", "blob:", ...imageSources],
     "media-src": ["'self'", ...mediaSources],
     "font-src": ["'self'"],

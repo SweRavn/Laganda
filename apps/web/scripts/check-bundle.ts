@@ -10,6 +10,7 @@
 //
 //   node apps/web/scripts/check-bundle.ts <baseUrl> "<cookie header>" <path>...
 
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -36,10 +37,18 @@ export async function initialJavaScript(
   baseUrl: string,
   cookie: string,
   path: string,
-): Promise<{ files: Map<string, number>; inline: number; pictures: string[]; styles: number }> {
+): Promise<{
+  files: Map<string, number>;
+  inline: number;
+  pictures: string[];
+  styles: number;
+  refused: number;
+}> {
+  let policy = ""; // Of the page, which is fetched first.
   const get = async (url: string) => {
     const res = await fetch(new URL(url, baseUrl), { headers: { cookie }, redirect: "manual" });
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    policy ||= res.headers.get("content-security-policy") ?? "";
     return res.text();
   };
   const html = await get(path);
@@ -64,7 +73,17 @@ export async function initialJavaScript(
   let styles = 0;
   const sheets = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css)"[^>]*>/g)].map((m) => m[1]!);
   for (const href of new Set(sheets)) styles += compressed(await get(href));
-  return { files, inline: compressed(inline), pictures, styles };
+  // The build puts the page's own sheet in the document. The browser refuses it, and shows a page
+  // without any look, unless the policy has its checksum.
+  let refused = 0;
+  for (const [, sheet = ""] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
+    styles += compressed(sheet);
+    const sum = createHash("sha256").update(sheet).digest("base64");
+    if (!policy.includes(`'sha256-${sum}'`)) refused += 1;
+    // Its typefaces and icons: next.config.ts corrects their addresses.
+    if (/url\(["']?(?!["']?(?:\/_next\/|data:))/.test(sheet)) refused += 1;
+  }
+  return { files, inline: compressed(inline), pictures, styles, refused };
 }
 
 /**
@@ -93,7 +112,11 @@ if (import.meta.main) {
     failed = true;
   }
   for (const path of paths) {
-    const { files, inline, pictures, styles } = await initialJavaScript(baseUrl, cookie, path);
+    const { files, inline, pictures, styles, refused } = await initialJavaScript(
+      baseUrl,
+      cookie,
+      path,
+    );
     const total = [...files.values()].reduce((a, b) => a + b, 0) + inline;
     const budget = budgetFor(path);
     const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
@@ -107,6 +130,12 @@ if (import.meta.main) {
     const styleBudget = styleBudgetFor(path);
     console.log(`  ${kb(styles).padStart(9)}  style sheets, of ${kb(styleBudget)}`);
     if (styles > styleBudget) failed = true;
+    if (styles === 0 || refused > 0) {
+      console.error(
+        `${path}: the browser gets no style sheet, refuses the one in the page, or cannot find its typefaces.`,
+      );
+      failed = true;
+    }
     for (const picture of pictures) {
       console.error(`${path}: a picture is preloaded before the style sheet: ${picture}`);
       failed = true;
