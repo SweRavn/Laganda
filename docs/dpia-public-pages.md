@@ -5,10 +5,10 @@ Data protection impact assessment (GDPR Art. 35) for the clubs' public pages
 shown); updated before part B (posts and pictures) and part C (the app) are
 turned on.
 
-**Status: approved by the maintainer on 2026-12-25 for part A** (section 9).
+**Status: approved by the maintainer:** part A (section 9) and part B (section
+11) on 2026-12-25, part C (section 12) on 2026-12-28.
 The hosted service still keeps the feature off (`FEATURE_PUBLIC_PAGES` is
-`false` unless set) until the other points in section 7 are done. What parts B
-and C add to this document is approved before those parts are turned on there.
+`false` unless set) until the other points in section 7 are done.
 
 **Who it is for.** Each club is the controller of what its page shows; the
 hosted-service operator is the processor (`gdpr.md`). The operator provides
@@ -110,7 +110,7 @@ approved this without conditions (section 9).
 
 **Before the hosted service turns the feature on:**
 
-1. The maintainer's approval of this document (done for part A, section 9).
+1. The maintainer's approval of this document (done for parts A, B and C).
 2. A lawyer's reading of the consent texts, in Swedish and Norwegian.
 3. For Norwegian clubs: a check of the age used (18, the stricter of NIF's
    figures).
@@ -219,8 +219,8 @@ are in "Download my data"; erasure and merging cover them.
 
 ## 12. Part C: writing in the app
 
-**Status: awaits the maintainer's approval.** The hosted service keeps the
-feature off until points 2 to 4 in section 7 are done.
+**Status: approved by the maintainer on 2026-12-28.** The hosted service keeps
+the feature off until points 2 to 4 in section 7 are done.
 
 **What is new.** Nothing new is collected or shown: the app writes the same posts
 through the same check as the web (section 11). New is that a text and its
@@ -244,3 +244,10 @@ and "Här syns du" are in the app, also for those between 13 and 15.
   apart, with the text, and each is taken back with one tap.
 
 **Judgement.** The residual risk is that of section 11.
+
+| | |
+|---|---|
+| Part C approved by | The maintainer, as operator of the hosted service |
+| Date | 2026-12-28 |
+| Covers | Part C as on `main` (`4e64fdc`): writing posts in the app |
+| Conditions | None beyond points 2 to 4 in section 7 |
