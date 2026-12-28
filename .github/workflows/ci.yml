@@ -48,6 +48,10 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # Seconds, without a database: what it finds is corrected before any test runs.
+      - name: Policies that look something up for every row
+        run: node packages/db/src/policy-checks.ts
+
       - id: plan
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -56,6 +60,7 @@ jobs:
 
   checks:
     name: Lint, typecheck, test, licences
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

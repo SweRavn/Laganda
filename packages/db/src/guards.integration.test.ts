@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { findGuardViolations } from "./guards.ts";
 import { migrate, MigrationChecksumError } from "./migrate.ts";
+import { policyProblems } from "./policy-checks.ts";
 import { createTestDatabase, type TestDatabase } from "./testing/index.ts";
 
 let t: TestDatabase;
@@ -28,6 +29,16 @@ async function violations() {
 describe("CI guards", () => {
   it("pass on the migrated database", async () => {
     expect(await violations()).toEqual([]);
+  });
+
+  it("find no policy in the database that the check of the migrations missed", async () => {
+    const { rows: policies } = await t.query<{ table: string; name: string; using: string }>(
+      "admin",
+      `SELECT schemaname || '.' || tablename AS table, policyname AS name, coalesce(qual, '') AS using
+       FROM pg_policies`,
+    );
+    expect(policies.length).toBeGreaterThan(700);
+    expect(policyProblems(policies.map((p) => ({ ...p, file: "" })))).toEqual([]);
   });
 
   it("report tables without RLS, history or updated_at trigger", async () => {

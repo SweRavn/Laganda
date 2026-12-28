@@ -107,6 +107,19 @@ placeholder page served by Caddy.
   again after changing `infra/zitadel/`. The Zitadel console is at
   https://auth.laganda.localhost/ui/console (admin in `.env.local`).
 
+## Before the tests
+
+`pnpm check:policies` reads the migrations, without a database, and stops at a
+row-level security policy that looks something up for every row
+(`packages/db/src/policy-checks.ts` says how to ask once instead). It takes
+less than a second and runs first: before `pnpm lint`, `pnpm test`,
+`pnpm test:integration` and `pnpm test:e2e`, when a single integration test
+file is run, and in CI's first job, which every other job waits for. It finds
+the pattern, not the cost: how many pages a request reads depends on the plan
+PostgreSQL chooses, so whoever changes a policy also runs the request budgets
+before pushing (`npx vitest run --config vitest.integration.config.ts --mode
+timed src/request-budgets.integration.test.ts` in `apps/api`).
+
 ## When a check fails
 
 CI does not run again what has already passed. Its first job, "What to run",
