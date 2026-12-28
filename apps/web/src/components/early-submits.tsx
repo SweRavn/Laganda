@@ -19,8 +19,14 @@ const START_MS = 5000;
 /** The longest a send is held, also when the page never finishes loading. */
 const HOLD_MS = 15_000;
 
-/** `form.dataset.ready` is set by EnhancedForm; `lagandaHeld` is taken over there. */
-const SCRIPT = `(function () {
+/**
+ * `form.dataset.ready` is set by EnhancedForm; `lagandaHeld` is taken over
+ * there. Empty in the browser's copy of this file, which never writes it.
+ */
+const SCRIPT =
+  typeof window !== "undefined"
+    ? ""
+    : `(function () {
   var held = (window.lagandaHeld = new Map());
   var late = false;
   function post(form) {

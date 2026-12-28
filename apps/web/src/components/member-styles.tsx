@@ -6,13 +6,6 @@ import "../app/globals.css";
 
 import type { ReactNode } from "react";
 
-import { StyledBy } from "./styled-by.tsx";
-
 export function MemberStyles({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <StyledBy sheet="globals" />
-      {children}
-    </>
-  );
+  return children;
 }

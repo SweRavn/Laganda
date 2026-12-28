@@ -5,20 +5,15 @@
 // page's data for the browser, as everything a server component writes is.
 
 import { useServerInsertedHTML } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
-export function PageSheet({ name, href }: { name: string; href: string }) {
+export function PageSheet({ name }: { name: string }) {
   const written = useRef(false);
   useServerInsertedHTML(() => {
-    const css = (globalThis as { lagandaSheets?: Record<string, { css: string }> }).lagandaSheets;
-    if (written.current || !css?.[name]) return null;
+    const css = (globalThis as { lagandaSheets?: Record<string, string> }).lagandaSheets?.[name];
+    if (written.current || !css) return null;
     written.current = true;
-    return <style data-sheet={name} dangerouslySetInnerHTML={{ __html: css[name].css }} />;
+    return <style dangerouslySetInnerHTML={{ __html: css }} />;
   });
-  // From a page with the other sheet without a new document (a form that
-  // leads on): then the browser fetches this one.
-  const [missing] = useState(
-    () => typeof document !== "undefined" && !document.querySelector(`[data-sheet="${name}"]`),
-  );
-  return missing ? <link rel="stylesheet" href={href} precedence="next" /> : null;
+  return null;
 }

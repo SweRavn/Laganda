@@ -13,11 +13,13 @@ import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
+import { PageSheet } from "../components/page-sheet.tsx";
 import { colourPair, lookClass, lookHref } from "../server/club-look.ts";
 import { isTestServer } from "../server/config.ts";
 import { getPageLook } from "../server/context.ts";
 import { currentPath, getMe, getSession } from "../server/data.ts";
 import { isHelpPath } from "../server/help-path.ts";
+import { builtSheets, sheetOf } from "../server/page-sheets.ts";
 import { isPublicPage } from "../server/public-pages.ts";
 
 export async function generateMetadata() {
@@ -48,6 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     isPublicPage(),
     getPageLook(),
   ]);
+  builtSheets();
   const colours = look && !isProductLook(look) ? colourPair(look) : null;
   // The request's own policy, from proxy.ts.
   const nonce = /'nonce-([^']+)'/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
@@ -66,6 +69,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       {/* The club's colours (ADR 0092). In the head, so nothing is painted before they are there. */}
       {colours ? <link rel="stylesheet" href={lookHref(colours)} precedence="club" /> : null}
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
+        <PageSheet name={sheetOf(await currentPath())} />
         {/* A public page has no form that posts (ADR 0077). */}
         {publicPage ? null : <EarlySubmits nonce={nonce} />}
         {publicPage ? null : <DismissTooltips />}
