@@ -3492,6 +3492,48 @@
         "title": "Klubbens åpne nettside",
         "body": "Hvis klubben har slått på den åpne nettsiden sin, kan alle på internett lese den. En person vises der bare med eget samtykke, et barn bare hvis også en foresatt har sagt ja, og av barn vises bare fornavnet. Den som har skjermet identitet, vises aldri. Trekker du samtykket tilbake, forsvinner opplysningen fra siden med en gang. Siden setter ingen informasjonskapsler og sporer ikke besøkende."
       }
+    },
+    "v4": {
+      "controller": {
+        "title": "Hvem som er ansvarlig",
+        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+      },
+      "data": {
+        "title": "Hva vi lagrer",
+        "body": "Navn, fødselsdatoer, kontaktopplysningene du velger å dele med klubben, medlemskap, lag og grupper, verv, svar på aktiviteter og oppmøte, påmeldinger til arrangementer og samtykkene du gir."
+      },
+      "purposes": {
+        "title": "Hvorfor",
+        "body": "For å drive klubben: medlemskap, lag, aktiviteter, kommunikasjon, årsrapporter og tilskuddsrapporter. Det meste trengs for medlemskapet ditt; det som er frivillig, bygger på samtykket ditt."
+      },
+      "consents": {
+        "title": "Samtykker",
+        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i {product}. Barn under samtykkealderen representeres av foresatte."
+      },
+      "retention": {
+        "title": "Hvor lenge",
+        "body": "Når du har forlatt klubben, lagrer vi kontaktopplysningene dine i {formerMemberMonths} måneder; deretter er bare medlemsnummer, medlemsdatoer og medlemstype, grupper og verv igjen. Svar og oppmøte lagres i {attendanceMonths} måneder etter aktiviteten. Revisjonsloggen lagres i {auditMonths} måneder og endringshistorikken i {historyMonths} måneder. Personer uten pålogging og uten tilknytning til noen klubb slettes etter {orphanMonths} måneder."
+      },
+      "recipients": {
+        "title": "Hvem som mottar opplysninger",
+        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og leverandørene av drift, e-post og push-varsler som {product} bruker. Opplysninger selges aldri."
+      },
+      "rights": {
+        "title": "Dine rettigheter",
+        "body": "Du kan se hvilke opplysninger klubben har om deg, rette dem, laste dem ned, få dem slettet når de ikke lenger trengs, protestere mot behandlingen og trekke tilbake samtykkene dine. Du kan klage til Datatilsynet."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Spørsmål om personvern: {contact}."
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "Hvis klubben bruker chat, lagres meldinger, hvem som er med i hver chat og hvorfor, lesemerker og reaksjoner. Meldinger lagres så lenge chatten finnes; en slettet melding skjules men lagres, og tidligere versjoner av redigerte meldinger lagres. Ingen voksen kan være alene med et barn i en chat: barnets foreldre legges til automatisk og kan alltid se hvilke chatter barnet er med i. Den som melder noe i en chat er ukjent for den som meldes. Klubbens trygghetsansvarlige mottar meldinger og leser en meldt chat bare når to av dem er enige, og hver lesing logges. Meldinger eldre enn tre år vises bare for dem som er med i chatten og, ved en melding, for de trygghetsansvarlige."
+      },
+      "public_page": {
+        "title": "Klubbens åpne nettside",
+        "body": "Hvis klubben har slått på den åpne nettsiden sin, kan alle på internett lese den. Lag, tider, resultater og arrangementer vises uten navn på personer og bygger på klubbens berettigede interesse. Navnet ditt vises bare hvis du har sagt ja, og et bilde der noen i klubben kan kjennes igjen, vises bare hvis alle som kan kjennes igjen, har sagt ja. For et barn kreves ja fra dem som skal godkjenne det i barnets alder, og en foresatt kan alltid trekke det tilbake. Av barn vises bare fornavnet. Den som har beskyttet identitet, vises aldri. Hvem som skrev et innlegg, og hvem som er på et bilde, lagres i klubben, men vises ikke på siden. Barns navn og bilder i innlegg fjernes etter en tid klubben velger, normalt 12 måneder. Under Her vises du ser du hvor du vises og kan fjerne det, og trekker du ja-et tilbake, forsvinner opplysningen fra siden med en gang. Søkemotorer og andre som allerede har lagret en kopi, kan fortsatt ha den. Alle kan melde fra om et bilde på siden uten å logge inn. Siden setter ingen informasjonskapsler og sporer ikke besøkende."
+      }
     }
   },
   "publicPrivacy": {
@@ -3508,7 +3550,7 @@
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
-        "body": "Kameraet og bildene bare når du velger et profilbilde, mikrofonen bare når du tar opp et notat, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Appen leser ikke posisjonen din eller kontaktene dine."
+        "body": "Kameraet og bildene bare når du selv tar eller velger et bilde, for eksempel et profilbilde, en kvittering eller et bilde til et innlegg, mikrofonen bare når du tar opp et notat, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Appen leser ikke posisjonen din eller kontaktene dine."
       },
       "recipients": {
         "title": "Hvem som får opplysninger",
@@ -3521,6 +3563,10 @@
       "children": {
         "title": "Barn",
         "body": "Foresatte håndterer opplysningene om barn og kan se, rette og slette dem."
+      },
+      "public": {
+        "title": "Klubbenes åpne nettsider",
+        "body": "En klubb kan ha en åpen nettside som alle på internett kan lese. Klubben har ansvaret for innholdet, og den som driver serveren, lagrer det på vegne av klubben. Navn og bilder av personer i klubben vises bare med samtykke, av barn bare fornavnet, og den som har beskyttet identitet, vises aldri. Den som trekker samtykket tilbake, forsvinner fra siden med en gang, men søkemotorer og andre kan ha lagret kopier. Alle kan melde fra om et bilde på siden uten konto. Sidene setter ingen informasjonskapsler og sporer ikke besøkende."
       },
       "contact": {
         "title": "Kontakt",

@@ -114,7 +114,9 @@ approved this without conditions (section 9).
 2. A lawyer's reading of the consent texts, in Swedish and Norwegian.
 3. For Norwegian clubs: a check of the age used (18, the stricter of NIF's
    figures).
-4. The privacy notice of the service mentions the public pages.
+4. The privacy notice of the service mentions the public pages (done 2026-12-28:
+   `/privacy`, and version 4 of the clubs' template; the lawyer reads them with
+   the consent texts).
 
 **Updates required before:** posts and pictures (part B: who is in a picture,
 hidden faces, reports, ageing), writing in the app (part C), addresses of the
