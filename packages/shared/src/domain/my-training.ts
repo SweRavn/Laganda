@@ -110,7 +110,7 @@ export type UpdateWorkoutData = z.output<typeof UpdateWorkoutSchema>;
  * Who can see a workout, for the sentence beside it: the person alone, or a
  * child's guardians too, from the consent age without the note.
  */
-export const WORKOUT_AUDIENCES = ["self", "guardians", "guardians_without_note"] as const;
+export const WORKOUT_AUDIENCES = ["self", "guardians", "guardians_limited"] as const;
 export type WorkoutAudience = (typeof WORKOUT_AUDIENCES)[number];
 
 export const WorkoutSchema = z

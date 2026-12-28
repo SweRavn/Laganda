@@ -18130,6 +18130,7 @@ export interface components {
             groupName: string | null;
           };
         }[];
+        missingThere?: boolean;
         canCancel: boolean;
         /** Format: date-time */
         freeUntil: string;

@@ -1130,7 +1130,7 @@ managers and registrars get the notice `membership.left`.
   workout sent twice is one; `activity_id` when it is one's own result of a
   club's session) and `training_consents` (one per person). Reached only
   through `app.training_people()`: the person, and a child's parents and legal
-  guardians, who write below 13, read below 18, and get no note from 13. No
+  guardians, who write below 13, read below 18, and from 13 without feeling, pulse and note. No
   club role and no operator capability reaches them. The clubs' sessions
   beside them are read where they are (`app.training_sessions()`): marked
   present, or answered yes where nobody marked; never led ones. Attendance is
@@ -2083,7 +2083,9 @@ is the connection whose system decides, `booking_spaces.external_ref` which of
 its spaces is meant. Its busy times are `bookings` with the status `external`:
 no request, no person, no text. The club's own have `external_ref` and
 `external_state` (`asked`, `held`, `ended`: what that system knows of them),
-and become `displaced` when the owner takes the time back.
+and become `displaced` when the owner takes the time back. One that a whole
+listing no longer mentions stays booked with `external_missing_at`, and whoever
+asked is told to check with the owner (`booking.missing`).
 
 - `integration_connections`: one per club and plugin. `active`, `paused` (by a
   person) or `stopped` (by the host: `credentials`, `failures`, `settings`,

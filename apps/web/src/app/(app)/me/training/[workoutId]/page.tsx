@@ -109,7 +109,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
             ? t("myTraining.audience.self")
             : workout.audience === "guardians"
               ? t("myTraining.audience.guardians")
-              : t("myTraining.audience.guardiansWithoutNote")}
+              : t("myTraining.audience.guardiansLimited")}
       </p>
       {workout.canManage ? (
         <>

@@ -3,7 +3,8 @@
 **Status:** Accepted (2026-12-24: the maintainer accepted the proposals, and
 decided that everything tracked can be shared with a coach, by the person's own
 choice; points marked _chosen here_ are the design's own). Part A built
-2026-12-28 (see "As built"), and switched off: its DPIA is a draft. Builds on
+2026-12-28 (see "As built"), and switched off: its DPIA is approved,
+with conditions left (its section 10). Builds on
 ADR 0022 (person visibility), ADR 0023 (global tables), ADR 0041 (privacy), ADR
 0047 (children and adults), ADR 0073 (tools) and ADR 0078 (the training
 library). Amended 2026-12-25 (accepted): how a route is shown to others, and
@@ -331,8 +332,9 @@ watch.
 **As built: part A (2026-12-28).** What the decision left open, all
 _chosen here_:
 
-- **What a guardian sees from 13 to 17:** the workouts, not the note, and they
-  change nothing. "Guardian" means a parent or legal guardian; a relative with
+- **What a guardian sees from 13 to 17:** the workouts, but not how they felt, the
+  pulse or the note (the maintainer's decision, 2026-12-28), and they change
+  nothing. "Guardian" means a parent or legal guardian; a relative with
   rights to a child's schedule sees nothing. The child under 13 may write
   workouts once a guardian has said yes. An unknown birth date counts as an
   adult's.

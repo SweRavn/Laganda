@@ -3128,6 +3128,10 @@
       "displaced": {
         "title": "The time is no longer yours: {place}",
         "body": "{when}{count, plural, one {} other {, # times in all}}. Whoever owns the place has taken the time back. {club}"
+      },
+      "missing": {
+        "title": "Check the booking: {place}",
+        "body": "{when}{count, plural, one {} other {, # times in all}}. The time is no longer in the booking system of whoever owns the place. Ask them whether it still stands. {club}"
       }
     },
     "rental": {
@@ -3447,7 +3451,7 @@
       "v1": "{club} may show your name and your function on the club's public website, where anyone on the internet can read it: among the club's contacts and as a leader on the team's page. Your own email address and phone number are not shown; the club can show an address that belongs to the function. The consent applies to adults only and for as long as you have the function. You can withdraw it at any time: the name then disappears from the page at once. The club cannot take back what others have already copied."
     },
     "my_training": {
-      "v1": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, and what I choose to write about pulse, how it felt and other things. This can say something about my health. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted."
+      "v1": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, and what I choose to write about pulse, how it felt and other things. This can say something about my health. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse or the note. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted."
     }
   },
   "privacyPolicy": {
@@ -11245,7 +11249,8 @@
       "savedClub": "Saved. The club decides about the place."
     },
     "purposeLabel": "Purpose",
-    "message": "Message"
+    "message": "Message",
+    "missingThere": "The time is no longer in the booking system of whoever owns the place. Ask them whether it still stands."
   },
   "placeBooking": {
     "wholePlace": "{place} (all of it)",
@@ -14384,7 +14389,7 @@
       "self": "Only you can see this workout.",
       "ward": "{name} and the guardians can see this workout. Nobody else.",
       "guardians": "You and your guardians can see this workout. Nobody else.",
-      "guardiansWithoutNote": "You and your guardians can see this workout, but only you see the note. Nobody else sees anything."
+      "guardiansLimited": "You and your guardians can see this workout. Only you see how it felt, the pulse and the note. Nobody else sees anything."
     },
     "form": {
       "title": "What did you do?",

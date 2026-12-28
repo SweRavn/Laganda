@@ -1,8 +1,9 @@
 # DPIA: my training (P3.25)
 
-**Status: draft of 2026-12-28, not approved.** Nobody has approved this
-assessment. `FEATURE_MY_TRAINING` stays `false` on every server that has not
-approved its own version, the hosted service included.
+**Status: approved by the maintainer on 2026-12-28 for the hosted service**
+(section 9). `FEATURE_MY_TRAINING` stays `false` until the conditions in
+section 10 are met. Whoever runs a server of their own approves their own
+version.
 
 Data protection impact assessment (GDPR Art. 35) for "Min träning" (ADR
 0082). It covers **part A** as built: workouts written by hand, beside the
@@ -45,7 +46,7 @@ and the row says which version was agreed to.
 | Age | Who consents | What a guardian does |
 |---|---|---|
 | Under 13 | A parent or legal guardian (Art. 8; Swedish act 2018:218, chapter 2, section 4) | Reads, adds, changes, takes the consent back. The child may also write, once a guardian has said yes |
-| 13–17 | The person | Reads the workouts **without the note**; changes nothing |
+| 13–17 | The person | Reads the workouts **without how they felt, the pulse and the note**; changes nothing |
 | 18 and over | The person | Nothing: access ends on the birthday |
 
 Taking the consent back is as easy as giving it: on the same page, with a
@@ -56,7 +57,7 @@ link to the export first. It deletes every workout at once.
 | Question | Answer |
 |---|---|
 | Why store pulse and feeling at all? | Part of what a training diary is. Voluntary, folded away in the form, never needed, sealed. |
-| Why may guardians read a teenager's workouts? | Parents are responsible until 18, and seeing how much a child trains protects against overtraining. Against it: a teenager's private life (CRC Art. 16). The note is therefore the teenager's own, and the page says before anything is written that guardians can see the rest. **To be decided at the approval** (section 9). |
+| Why may guardians read a teenager's workouts? | Parents are responsible until 18, and seeing how much a child trains protects against overtraining. Against it: a teenager's private life (CRC Art. 16). How it felt, the pulse and the note are therefore the teenager's own: what says something about health stays with them. The page says before anything is written that guardians can see the rest. |
 | Why no reading by the coach? | Not needed for the purpose. Sharing by the person's own choice is part D, with its own assessment. |
 | Minimisation | Only day and time are required. No figures that judge (ADR 0082, decision 10). |
 | Transparency | The first page says in plain words what is kept and who sees it; every workout says who can see it; a help page in each language. |
@@ -83,7 +84,7 @@ Likelihood and severity before the measures (L: low, M: medium, H: high).
 |---|---|
 | R1 | No permission, role or console capability opens a workout; row-level security lets only the person and a child's guardians in; a test walks every address as leader, club manager, relative, other member and operator. A workout never changes attendance or statistics, and the club is not told that the tool is used. |
 | R2 | Name, note, feeling and pulse are encrypted at field level; nothing of a workout is in logs, notices or the record history (which says only that a row changed); encrypted disks and backups. |
-| R3 | The note is hidden from guardians from 13; the page says who sees what before the first workout. |
+| R3 | Feeling, pulse and note are hidden from guardians from 13; the page says who sees what before the first workout. |
 | R4 | The same as R1 and R2; no position in part A. |
 | R5 | Off until the person says yes; no reminder and no sign to anyone that somebody has not; sharing does not exist in part A. |
 | R6 | No calories, weight, goals set by others, rankings or comparisons. |
@@ -105,19 +106,24 @@ decide.
 - **E, friends:** contact between children, comments and reports.
 - **F, routes:** the line others see, pictures of people.
 
-## 9. Open questions for the approval
+## 9. Decision
 
-1. May guardians read the workouts of a child aged 13–17, and is the note the
-   right thing to hide?
-2. Should a guardian be able to stop the tool for a child aged 13–17?
-3. The terms and the privacy notice must say that the operator is the
-   controller of this data. Both need a new version before the tool is on.
-4. Who reviews the draft: a lawyer, and a data protection officer if there is
-   one?
+| Question | Decided |
+|---|---|
+| May guardians read the workouts of a child aged 13–17? | Yes: what, when, how far and how long. How it felt, the pulse and the note are the teenager's own. |
+| May a guardian stop the tool for a child aged 13–17? | No. From 13 the person decides, as for the consent itself. |
+| How long are the clubs' sessions shown? | As long as the attendance exists, as the club has set: 12 months after the session unless it has chosen longer. No copy is kept for this page; one's own workouts stay. |
 
 | | |
 |---|---|
-| Controller | |
-| Reviewed by | |
-| Decision and date | |
-| Next review | |
+| Controller | Whoever runs the server |
+| Decision and date | Approved with the measures above, 2026-12-28, by the maintainer |
+| Reviewed by | A lawyer: remains (section 10) |
+| Next review | Before part B, D, E or F, or at the latest 2027-12-28 |
+
+## 10. Before it is turned on
+
+1. The terms and the privacy notice say that whoever runs the server is the
+   controller of this data, in a new version.
+2. A lawyer has read this document, the consent text and that version, and
+   said whether a data protection officer is needed.

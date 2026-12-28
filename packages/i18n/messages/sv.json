@@ -3128,6 +3128,10 @@
       "displaced": {
         "title": "Tiden är inte längre er: {place}",
         "body": "{when}{count, plural, one {} other { och # tider totalt}}. Den som äger platsen har tagit tillbaka tiden. {club}"
+      },
+      "missing": {
+        "title": "Kontrollera bokningen: {place}",
+        "body": "{when}{count, plural, one {} other { och # tider totalt}}. Tiden finns inte längre i bokningssystemet hos den som äger platsen. Fråga dem om den gäller. {club}"
       }
     },
     "rental": {
@@ -3447,7 +3451,7 @@
       "v1": "{club} får visa ditt namn och ditt uppdrag på klubbens öppna webbsida, där alla på internet kan läsa det: bland klubbens kontakter och som ledare på lagets sida. Din egen e-postadress och ditt eget telefonnummer visas inte; klubben kan visa en adress som hör till uppdraget. Samtycket gäller bara vuxna och så länge du har uppdraget. Du kan när som helst ta tillbaka det: då försvinner namnet från sidan direkt. Det andra redan har kopierat kan klubben inte ta tillbaka."
     },
     "my_training": {
-      "v1": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, och det jag själv väljer att skriva om puls, hur det kändes och annat. Sådant kan säga något om min hälsa. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort."
+      "v1": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, och det jag själv väljer att skriva om puls, hur det kändes och annat. Sådant kan säga något om min hälsa. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen eller anteckningen. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort."
     }
   },
   "privacyPolicy": {
@@ -11245,7 +11249,8 @@
       "savedClub": "Sparat. Föreningen bestämmer över platsen."
     },
     "purposeLabel": "Ändamål",
-    "message": "Meddelande"
+    "message": "Meddelande",
+    "missingThere": "Tiden finns inte längre i bokningssystemet hos den som äger platsen. Fråga dem om den gäller."
   },
   "placeBooking": {
     "wholePlace": "{place} (hela)",
@@ -14384,7 +14389,7 @@
       "self": "Bara du kan se det här passet.",
       "ward": "{name} och vårdnadshavarna kan se det här passet. Ingen annan.",
       "guardians": "Du och dina vårdnadshavare kan se det här passet. Ingen annan.",
-      "guardiansWithoutNote": "Du och dina vårdnadshavare kan se det här passet, men anteckningen ser bara du. Ingen annan ser något."
+      "guardiansLimited": "Du och dina vårdnadshavare kan se det här passet. Hur det kändes, pulsen och anteckningen ser bara du. Ingen annan ser något."
     },
     "form": {
       "title": "Vad gjorde du?",

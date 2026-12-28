@@ -19,11 +19,11 @@ export interface TrainingRights {
   manage: boolean;
   /** Say yes to the tool, or take it back, which deletes everything. */
   consent: boolean;
-  /** Read the note one writes for oneself. */
-  note: boolean;
+  /** Read how it felt, the pulse and the note one writes for oneself. */
+  personal: boolean;
 }
 
-const NOTHING: TrainingRights = { read: false, manage: false, consent: false, note: false };
+const NOTHING: TrainingRights = { read: false, manage: false, consent: false, personal: false };
 
 /** The age for these rules; without a birth date the person is an adult. */
 export const trainingAge = (birthDate: string | null, now: Date = new Date()): number | null =>
@@ -39,7 +39,7 @@ export function trainingRights(viewer: {
   age: number | null;
 }): TrainingRights {
   const decides = viewer.age === null || viewer.age >= TRAINING_AGES.consent;
-  if (viewer.self) return { read: true, manage: true, consent: decides, note: true };
+  if (viewer.self) return { read: true, manage: true, consent: decides, personal: true };
   if (!viewer.guardian || !guardiansSeeTraining(viewer.age)) return NOTHING;
-  return { read: true, manage: !decides, consent: !decides, note: !decides };
+  return { read: true, manage: !decides, consent: !decides, personal: !decides };
 }

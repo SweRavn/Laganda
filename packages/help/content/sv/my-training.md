@@ -33,7 +33,7 @@ Var det en träning i föreningen? Välj ”Skriv resultat” vid den. Det ändr
 Bara du. Inte tränaren, inte föreningen och inte den som driver servern.
 
 - **Under 13 år:** en vårdnadshavare säger ja och kan lägga till och ändra pass.
-- **13 till 17 år:** du bestämmer själv. Dina vårdnadshavare kan se passen men inte ändra dem, och de ser inte det du skriver i anteckningen.
+- **13 till 17 år:** du bestämmer själv. Dina vårdnadshavare kan se passen men inte ändra dem, och de ser inte hur det kändes, pulsen eller anteckningen.
 - **Från 18 år:** ingen annan än du.
 
 ## Sluta {#stop}

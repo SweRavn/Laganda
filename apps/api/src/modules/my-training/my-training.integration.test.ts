@@ -390,7 +390,7 @@ describe("children", () => {
     expect(people.map((p) => p.person.id)).toEqual([x.relative.id]);
   });
 
-  it("from 13: they decide, and a guardian reads without the note", async () => {
+  it("from 13: they decide, and a guardian reads what was done, not how it felt", async () => {
     const x = await family();
     const parent = await api(x.parent.id, "PUT", "/me/training/consent", {
       textVersion: 1,
@@ -401,12 +401,14 @@ describe("children", () => {
 
     await consent(x.teen.id);
     const workout = await add(x.teen.id);
-    expect(workout).toMatchObject({ note: NOTE, audience: "guardians_without_note" });
+    expect(workout).toMatchObject({ note: NOTE, audience: "guardians_limited" });
 
     const read = await api(x.parent.id, "GET", `/me/workouts/${workout.id}`);
     expect(read.statusCode).toBe(200);
     expect(read.json<Workout>()).toMatchObject({
       note: null,
+      feeling: null,
+      pulse: null,
       title: "Morgonrunda",
       canManage: false,
     });

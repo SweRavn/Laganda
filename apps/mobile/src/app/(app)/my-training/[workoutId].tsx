@@ -117,7 +117,7 @@ function WorkoutPage({ workoutId }: { workoutId: string }) {
             ? t("myTraining.audience.self")
             : workout.audience === "guardians"
               ? t("myTraining.audience.guardians")
-              : t("myTraining.audience.guardiansWithoutNote")}
+              : t("myTraining.audience.guardiansLimited")}
       </Muted>
       {workout.canManage && editing ? (
         <EditWorkout

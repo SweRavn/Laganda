@@ -33,7 +33,7 @@ Was it training at the club? Choose “Add result” beside it. It does not chan
 Only you. Not the coach, not the club and not whoever runs the server.
 
 - **Under 13:** a guardian says yes and can add and change workouts.
-- **13 to 17:** you decide yourself. Your guardians can see the workouts but not change them, and they do not see what you write in the note.
+- **13 to 17:** you decide yourself. Your guardians can see the workouts but not change them, and they do not see how it felt, the pulse or the note.
 - **From 18:** nobody but you.
 
 ## Stop {#stop}

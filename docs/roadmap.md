@@ -128,7 +128,7 @@ built since is under "Status"):
 | P3.22 | Match documentation and playing time | Built | – |
 | P3.23 | Activity profiles: sport, music, scouting | Built | – |
 | P3.24 | Volleyball at every level, rule cards | Built | – |
-| P3.25 | My training | Part A built (workouts by hand, the clubs' sessions), switched off | The maintainer approves the DPIA (`dpia-my-training.md`, a draft); parts B–F |
+| P3.25 | My training | Part A built (workouts by hand, the clubs' sessions), switched off | The DPIA is approved (2026-12-28); terms and privacy notice in a new version and a lawyer's reading before it is turned on (`dpia-my-training.md`, 10); parts B–F |
 | P3.26 | Operator console and the care of the database | Parts A–D built ([ADR 0084](adr/0084-operator-console.md)) | Parts E–F |
 | P3.27 | Service providers | Designed ([ADR 0085](adr/0085-service-providers.md)) | All of it, after the first clubs have run for some months; the size of the fee and who sends the invoices are open until part C |
 | P3.28 | A text editor for all formatted texts | Part A built ([ADR 0088](adr/0088-text-editor.md)) | Parts B–D: announcements and posts; documents, minutes, public page and letters; writing in the app |

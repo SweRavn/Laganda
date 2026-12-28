@@ -318,9 +318,9 @@ export class MyTrainingService {
       rights: access.rights,
       audience: !guardiansSeeTraining(access.age)
         ? "self"
-        : trainingRights({ self: false, guardian: true, age: access.age }).note
+        : trainingRights({ self: false, guardian: true, age: access.age }).personal
           ? "guardians"
-          : "guardians_without_note",
+          : "guardians_limited",
     };
   }
 
@@ -371,7 +371,8 @@ export class MyTrainingService {
       views.push({
         ...row,
         ...part,
-        note: access.rights.note ? part.note : null,
+        // From 13 the guardians get what was done, not how it felt.
+        ...(access.rights.personal ? {} : { note: null, feeling: null, pulse: null }),
         audience: access.audience,
         canManage: access.rights.manage,
       });

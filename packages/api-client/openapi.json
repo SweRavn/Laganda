@@ -7813,6 +7813,9 @@
                     ]
                   }
                 },
+                "missingThere": {
+                  "type": "boolean"
+                },
                 "canCancel": {
                   "type": "boolean"
                 },

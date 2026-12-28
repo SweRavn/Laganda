@@ -33,7 +33,7 @@ Var det en trening i klubben? Velg «Skriv resultat» ved den. Det endrer ikke o
 Bare du. Ikke treneren, ikke klubben og ikke den som drifter serveren.
 
 - **Under 13 år:** en foresatt sier ja og kan legge til og endre økter.
-- **13 til 17 år:** du bestemmer selv. De foresatte kan se øktene, men ikke endre dem, og de ser ikke det du skriver i notatet.
+- **13 til 17 år:** du bestemmer selv. De foresatte kan se øktene, men ikke endre dem, og de ser ikke hvordan det føltes, pulsen eller notatet.
 - **Fra 18 år:** ingen andre enn du.
 
 ## Slutt {#stop}
