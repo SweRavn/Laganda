@@ -18,7 +18,7 @@ import { useTranslations } from "use-intl";
 import { keptPicture } from "../cache/account-cache.ts";
 import { useTheme } from "../theme.ts";
 import { FaceBoxes } from "./face-boxes.tsx";
-import { Choice, Field, TextField } from "./form.tsx";
+import { Choice, DraftTextField, Field } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
 import { CrossedCamera } from "./protected-badge.tsx";
 import { Button } from "./ui.tsx";
@@ -160,7 +160,7 @@ export function PictureAnswers({
           })}
         </View>
       ) : null}
-      <TextField
+      <DraftTextField
         label={t("pictures.alt")}
         hint={t("pictures.altHint")}
         value={value.alt}
