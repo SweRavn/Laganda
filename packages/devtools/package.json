@@ -8,6 +8,7 @@
   "exports": {
     "./compose": "./src/compose.ts",
     "./env": "./src/env.ts",
+    "./garage": "./src/garage.ts",
     "./https": "./src/https.ts",
     "./paths": "./src/paths.ts",
     "./process": "./src/process.ts",

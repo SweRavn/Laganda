@@ -41,10 +41,12 @@ import { GuardianshipsModule } from "./modules/guardianships/index.ts";
 import { HostingModule } from "./modules/hosting/index.ts";
 import { JoiningModule } from "./modules/joining/index.ts";
 import { LoginEventsModule } from "./modules/login-events/index.ts";
+import { MapsModule } from "./modules/maps/index.ts";
 import { MatchesModule } from "./modules/matches/index.ts";
 import { MeetingsModule } from "./modules/meetings/index.ts";
 import { MembersModule } from "./modules/members/index.ts";
 import { MembershipsModule } from "./modules/memberships/index.ts";
+import { MoneyFlowModule } from "./modules/money-flow/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
 import { OpsConsoleModule } from "./modules/ops-console/index.ts";
@@ -111,6 +113,7 @@ const MODULES = [
   BackgroundChecksModule,
   ProgrammesModule,
   SponsorsModule,
+  MoneyFlowModule,
   SizesModule,
   DietaryModule,
   AccountingModule,
@@ -118,6 +121,7 @@ const MODULES = [
   FeesModule,
   CashDesksModule,
   BudgetsModule,
+  MapsModule,
   MatchesModule,
   ActivityProfilesModule,
   RepertoireModule,

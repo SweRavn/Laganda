@@ -323,6 +323,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.budget.manage": role("club", "finance", true),
   "group.budget.read": derived("group.cash_desk.read"),
   "group.budget.manage": derived("group.cash_desk.manage"),
+  // Where the money goes (D.2): every member, a child's own account too; the page
+  // itself says when the club has limited it to the board.
+  "club.money_flow.read": builtIn,
   "club.public_pages.manage": role("club", "club"),
   "group.public_page.manage": role("group", "groups"),
   "club.public_marks.set": derived("group.public_page.manage"),

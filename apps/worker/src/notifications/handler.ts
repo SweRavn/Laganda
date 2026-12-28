@@ -259,6 +259,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking.cancelled",
       // Sponsors (P3.12): an agreement ends soon.
       "sponsor_agreement.ending",
+      // Where the money goes (D.2): the members see it in 30 days.
+      "money_flow.announced",
       // Shared training content that an operator hid or shows again (P3.13).
       "shared_content.hidden",
       "shared_content.restored",
@@ -1724,6 +1726,31 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 date: `${agreement.ends_on}T12:00:00Z`,
               },
               dedupeKey: `sponsor:${agreementId}:ending:${agreement.ends_on}:${r.person_id}`,
+            })),
+          );
+          return;
+        }
+        // Where the money goes (D.2): the board sees the page 30 days before
+        // the members do; to those who read the club's budget, once.
+        case "money_flow.announced": {
+          const { clubId } = DOMAIN_EVENTS["money_flow.announced"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string; visible_from: string }>(sql`
+            SELECT h.person_id, s.visible_from::text FROM public.money_flow_settings s
+            CROSS JOIN (${clubHolders(clubId, "club.budget.read")}) h
+            WHERE s.club_id = ${clubId} AND s.audience = 'members'
+              AND s.visible_from >= current_date`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "money_flow.opening" as const,
+              subjectType: "money_flow",
+              subjectId: clubId,
+              about: [],
+              params: { date: `${r.visible_from}T12:00:00Z` },
+              dedupeKey: `money_flow:${clubId}:opening:${r.person_id}`,
             })),
           );
           return;

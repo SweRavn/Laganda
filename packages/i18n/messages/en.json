@@ -2003,7 +2003,7 @@
     "when": "When",
     "meet": "Meet",
     "where": "Where",
-    "map": "Show on map",
+    "map": "Open in OpenStreetMap",
     "opponent": "Opponent",
     "competition": "League or tournament",
     "notes": "Information",
@@ -3291,6 +3291,12 @@
       "ending": {
         "title": "A sponsor’s agreement ends soon",
         "body": "{kind, select, private {The agreement with a private donor} other {The agreement with {title}}} runs until {date}. {club}"
+      }
+    },
+    "money_flow": {
+      "opening": {
+        "title": "The members will soon see where the money goes",
+        "body": "From {date} they see what each part of the club brought in and cost. You can see the page now. {club}"
       }
     }
   },
@@ -4635,7 +4641,10 @@
       "sponsor_agreement_instalment_handled": "{actor} marked a part of a sponsor’s agreement as invoiced",
       "sponsor_agreement_instalment_reopened": "{actor} took back that a part of a sponsor’s agreement was invoiced",
       "sponsor_agreement_file_added": "{actor} uploaded a signed agreement with a sponsor",
-      "sponsor_agreement_file_removed": "{actor} removed a signed agreement with a sponsor"
+      "sponsor_agreement_file_removed": "{actor} removed a signed agreement with a sponsor",
+      "money_flow_settings_changed": "{actor} changed how Where the money goes is shown",
+      "money_flow_shares_changed": "{actor} changed the shares of shared costs",
+      "money_flow_announced": "The day the members see where the money goes was set"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -11286,6 +11295,9 @@
       "parts": "Divide the group into smaller parts, for example for training.",
       "sections": "A section leads its teams. A collection reaches several at once."
     },
+    "places": {
+      "map": "Tap the map where the place is and save. Everyone who sees an activity there can then open the map."
+    },
     "protection": {
       "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
       "members": "These members have protected identity. Other members do not see them, and nobody may spread where they are.",
@@ -11524,6 +11536,10 @@
     "sponsors": {
       "register": "Who supports the club, what you have agreed on and where the logos are shown. Children never see them when logged in.",
       "invoicing": "What sponsors are to pay, by date. Mark what you have invoiced."
+    },
+    "money": {
+      "club": "Here you see what each part of the club brought in and cost in a finished year. Small groups are shown together with others.",
+      "settings": "Choose who sees the figures and how shared costs are divided. You see the picture before you use a new way."
     }
   },
   "budgets": {
@@ -12777,6 +12793,14 @@
       "clubSponsorInvoicing": {
         "title": "Sponsors to invoice",
         "words": "sponsorship invoice amount instalment"
+      },
+      "clubMoney": {
+        "title": "Where the money goes",
+        "words": "economy income costs teams sections"
+      },
+      "clubMoneySettings": {
+        "title": "Who sees where the money goes",
+        "words": "economy shared costs divide comment"
       }
     }
   },
@@ -14058,5 +14082,114 @@
       "mark": "Invoiced",
       "undo": "Undo"
     }
+  },
+  "moneyFlow": {
+    "title": "Where the money goes",
+    "intro": "What each part of the club brought in and cost in a finished year.",
+    "hint": "What each part of the club brought in and cost",
+    "unavailable": "This page is not part of the club’s subscription.",
+    "limited": "The club has chosen not to show these figures to its members.",
+    "notYet": "The figures are not shown to the members yet.",
+    "noYear": "There is no finished year to show yet.",
+    "nothing": "No money is recorded for this year.",
+    "tooSmall": "The club is so small that the figures would say something about individual people. That is why they are not shown.",
+    "and": "and",
+    "years": "Years",
+    "club": "Shared by the club",
+    "rest": "{name}, other",
+    "combined": "Several groups are shown here together.",
+    "whyCombined": "Some groups are shown together with others, so that the figures say nothing about an individual person.",
+    "income": "Brought in",
+    "cost": "Cost",
+    "difference": "Difference",
+    "part": "Part of the club",
+    "whole": "The whole club",
+    "more": "Brought in {amount} more than it cost",
+    "less": "Cost {amount} more than it brought in",
+    "even": "Brought in as much as it cost",
+    "summaryMore": "Brought in more than they cost: {names}.",
+    "summaryLess": "Cost more than they brought in: {names}.",
+    "table": "Show as a table",
+    "comment": "The board’s comment",
+    "aboutTitle": "About the figures",
+    "shared": {
+      "none": "The shared costs are not divided. They are shown by themselves.",
+      "members": "The shared costs are divided by how many active members each part had.",
+      "hours": "The shared costs are divided by how many hours of activities each part had.",
+      "shares": "The shared costs are divided by shares the club has decided."
+    },
+    "undividedNow": "These are the figures without the shared costs divided.",
+    "notDivided": "The shared costs could not be divided for this year. They are shown by themselves.",
+    "showUndivided": "Show without dividing",
+    "showDivided": "Show with the costs divided",
+    "fromBooks": "The figures come from the books of a closed fiscal year.",
+    "fromModules": "The figures cover {sources}. Other money is not included.",
+    "sources": {
+      "fees_membership": "membership fees",
+      "fees_training": "training fees",
+      "fees_other": "other fees",
+      "event_fees": "registration fees for events",
+      "cash_desk_income": "the team cash desks’ income",
+      "cash_desk_costs": "the team cash desks’ costs",
+      "claims": "approved expenses",
+      "buyouts": "shifts bought out"
+    },
+    "cash": "Fees count when they are paid.",
+    "accrual": "Fees count when they are invoiced.",
+    "board": {
+      "members": "Every member sees this page.",
+      "from": "The members see this page from {date}. The board can change who sees it.",
+      "waiting": "The members do not see the figures yet. Those who read the budget get a notification 30 days before the members do.",
+      "board": "Only those who read the club’s budget see the figures.",
+      "settings": "Settings for this page"
+    },
+    "settings": {
+      "title": "Settings for Where the money goes",
+      "audience": "Who sees the figures?",
+      "audiences": {
+        "members": "Every member",
+        "board": "Only those who read the budget"
+      },
+      "audienceHelp": "If only those who read the budget see the figures, the members’ page says:",
+      "sharing": "How are shared costs divided?",
+      "sharingHelp": "Choose a way to see what the picture becomes. Nothing changes for the members until you use it.",
+      "sharings": {
+        "none": "Not at all",
+        "members": "Active members",
+        "hours": "Hours of activities",
+        "shares": "Your own shares"
+      },
+      "inUse": "This way is used now.",
+      "trying": "This is what the picture becomes. It is not saved.",
+      "use": "Use this way",
+      "shares": "Shares",
+      "sharesHelp": "Write a whole number for each group that takes part. A group with 2 gets twice as much as one with 1. Empty means the group takes no part.",
+      "try": "Show the picture",
+      "comment": "Comment on the figures",
+      "commentHelp": "It is shown beside the figures. You may want to say why the money is spread the way it is.",
+      "save": "Save",
+      "saved": "Saved."
+    }
+  },
+  "map": {
+    "show": "Show map",
+    "hide": "Hide the map",
+    "set": "Set on a map",
+    "failed": "The map could not be shown. The address and the directions still apply.",
+    "label": "Map of {name}",
+    "labelNew": "Map of the place",
+    "marked": "{name} is marked: {position}.",
+    "notMarked": "The place is not on the map yet.",
+    "keys": "With a keyboard: go to the map, move it with the arrow keys and zoom with + and −.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "back": "Back to the place",
+    "twoFingers": "Move the map with two fingers",
+    "ctrlScroll": "Zoom with Ctrl and the mouse wheel",
+    "cmdScroll": "Zoom with ⌘ and the mouse wheel",
+    "position": "latitude {latitude}, longitude {longitude}",
+    "pick": "Tap the map where the place is, or move the map until the place is in the middle and press the button. Then save the form.",
+    "pickHere": "Set the place in the middle of the map",
+    "pickClear": "Remove from the map"
   }
 }

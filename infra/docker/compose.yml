@@ -276,6 +276,8 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:-laganda.localhost}
       AUTH_DOMAIN: ${AUTH_DOMAIN:-auth.laganda.localhost}
+      # The map file (P3.30).
+      MAPS_BUCKET: ${S3_BUCKET_MAPS:-laganda-maps}
     volumes:
       - caddy-data:/data
       - caddy-config:/config

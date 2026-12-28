@@ -47,6 +47,10 @@ export const storageOrigins = (): string[] =>
     }
   });
 
+/** The pages with a map (P3.30): an activity's, and the club's places. */
+export const hasMap = (path: string): boolean =>
+  /^\/(?:activities\/[^/]+|clubs\/[^/]+\/locations)$/.test(path);
+
 const formActions = (): string[] => {
   const issuer = process.env.AUTH_ISSUER;
   try {
@@ -103,6 +107,7 @@ export function proxy(request: NextRequest): NextResponse {
     connectSources: realtimeOrigins(),
     imageSources: storageOrigins(),
     mediaSources: storageOrigins(),
+    map: hasMap(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("content-security-policy", csp);

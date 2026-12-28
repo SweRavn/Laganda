@@ -1,6 +1,7 @@
 # D.2 — Where the money goes in the club
 
-> Designed 2026-12-24 (ADR 0083, accepted). Not started; after P3.10.
+> Designed 2026-12-24 (ADR 0083, accepted). Built 2026-12-28: API, web, app
+> and help.
 
 ## Context
 Read first: `CLAUDE.md`, `MANIFESTO.md`, **ADR 0083**, ADR 0076, ADR 0069,
@@ -46,16 +47,16 @@ way shared costs were divided, the sources covered, the board's comment. The
 bars have a table for screen readers. Settings on the web.
 
 ## Acceptance criteria
-- [ ] Totals equal the budget's follow-up for the same period, with and without
+- [x] Totals equal the budget's follow-up for the same period, with and without
       books
-- [ ] The parts add up to the club, also with shared costs divided (whole
+- [x] The parts add up to the club, also with shared costs divided (whole
       minor units, the rest to the largest part)
-- [ ] A group under five members cannot be worked out by subtraction, over
+- [x] A group under five members cannot be worked out by subtraction, over
       years either
-- [ ] Limited: no figure in the answer to a member, only the sentence
-- [ ] No names and no pay or reimbursement line in a member's answer
-- [ ] Children's own accounts see the same page as other members
-- [ ] Allow and deny tests, matrix, tenant isolation, request budget, sv, en,
+- [x] Limited: no figure in the answer to a member, only the sentence
+- [x] No names and no pay or reimbursement line in a member's answer
+- [x] Children's own accounts see the same page as other members
+- [x] Allow and deny tests, matrix, tenant isolation, request budget, sv, en,
       nb, a help page
 
 ## Out of scope

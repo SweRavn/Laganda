@@ -207,6 +207,9 @@ import {
   MemberImportSchema,
   MeResponseSchema,
   MessageAutomationsSchema,
+  MoneyFlowSchema,
+  MoneyFlowSettingsSchema,
+  type MoneyFlowSharing,
   MoneySummarySchema,
   MyBackgroundChecksSchema,
   MyCarpoolListSchema,
@@ -695,6 +698,42 @@ export const getClubProfileViews = cache((clubId: string, query: string) =>
 export const getClubLook = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/look`, ClubLookSettingsSchema),
 );
+
+// Where the money goes (D.2); null: not in the club's plan.
+export const getMoneyFlow = (
+  clubId: string,
+  { year, undivided }: { year: string | null; undivided: boolean },
+) => {
+  const query = new URLSearchParams({
+    ...(year && /^\d{4}-\d{2}-\d{2}$/.test(year) ? { year } : {}),
+    ...(undivided ? { undivided: "true" } : {}),
+  }).toString();
+  return apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/money-flow${query ? `?${query}` : ""}`,
+    MoneyFlowSchema,
+    { nullOn: [402] },
+  );
+};
+export const getMoneyFlowSettings = (clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/money-flow/settings`, MoneyFlowSettingsSchema, {
+    nullOn: [402],
+  });
+/** Another way of dividing the shared costs, with the shares typed for it; nothing is saved. */
+export const getMoneyFlowPreview = (
+  clubId: string,
+  {
+    sharing,
+    shares,
+  }: { sharing: MoneyFlowSharing; shares: readonly (readonly [string, number])[] | null },
+) => {
+  const query = new URLSearchParams({
+    sharing,
+    ...(shares ? { shares: shares.map((s) => s.join(":")).join(",") } : {}),
+  }).toString();
+  return apiGet(`/api/v1/clubs/${requireId(clubId)}/money-flow/preview?${query}`, MoneyFlowSchema, {
+    nullOn: [402],
+  });
+};
 
 // Sponsors (P3.12).
 const sponsorQuery = (filter: Record<string, string>, cursor: string | null) =>

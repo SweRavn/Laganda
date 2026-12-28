@@ -61,6 +61,7 @@ import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
+import { announceMoneyFlowTask } from "./money-flow.ts";
 import { consoleNumbersTask } from "./operator-console.ts";
 import { paymentsRetentionTask, renderReceiptTask } from "./payments.ts";
 import {
@@ -206,6 +207,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "joining:retention": joiningRetentionTask(deps.db),
     "bookings:retention": bookingRetentionTask(deps.db),
     "sponsors:daily": sponsorsDailyTask(deps.db),
+    "money_flow:announce": announceMoneyFlowTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
@@ -412,7 +414,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * shared content after 12 months (P3.13) daily at 03:29 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
  * their time (P3.15) daily at 04:57 UTC; sponsors' agreements that end soon
- * and private donors past their time (P3.12) daily at 06:27 UTC; receipts uploaded but
+ * and private donors past their time (P3.12) daily at 06:27 UTC; the boards
+ * whose members see where the money goes in 30 days (D.2) daily at 06:47 UTC; receipts uploaded but
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
  * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
@@ -431,6 +434,7 @@ export const crontab = [
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",
   "27 6 * * * sponsors:daily ?fill=2d",
+  "47 6 * * * money_flow:announce ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
   "37 6 * * * privacy:cases ?fill=2d",
   "43 * * * * privacy:follow_up ?max=1",

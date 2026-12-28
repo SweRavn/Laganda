@@ -16,9 +16,12 @@ export const CASH_DESK_OUTCOMES: OutcomeProvider = {
       cost: boolean;
       month: string;
       amount: string;
+      claims: string;
     }>(sql`
       SELECT d.group_id, coalesce(o.kind, e.kind) = 'cost' AS cost,
-        date_trunc('month', e.entry_date)::date::text AS month, sum(e.amount_minor)::text AS amount
+        date_trunc('month', e.entry_date)::date::text AS month, sum(e.amount_minor)::text AS amount,
+        coalesce(sum(e.amount_minor) FILTER (WHERE coalesce(o.claim_id, e.claim_id) IS NOT NULL), 0)::text
+          AS claims
       FROM public.cash_desks d
       JOIN public.cash_desk_entries e ON e.club_id = d.club_id AND e.desk_id = d.id
         AND e.entry_date BETWEEN ${q.from}::date AND ${q.to}::date
@@ -33,6 +36,7 @@ export const CASH_DESK_OUTCOMES: OutcomeProvider = {
       month: r.month,
       // Entries are signed by the desk's balance: a cost is negative there.
       amountMinor: r.cost ? -Number(r.amount) : Number(r.amount),
+      ...(r.cost ? { personalMinor: 0 - Number(r.claims) } : {}),
     }));
   },
 };

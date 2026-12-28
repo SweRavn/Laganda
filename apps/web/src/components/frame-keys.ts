@@ -38,3 +38,21 @@ const onKey = (event: KeyboardEvent) => {
 export function dismissTooltips(): void {
   document.addEventListener("keydown", onKey);
 }
+
+/**
+ * A button with `data-map` opens a map (place-map.tsx), whose code is fetched
+ * then. One listener for the document, so that the button needs no client
+ * component on the pages that have it.
+ */
+export function openMaps(): void {
+  document.addEventListener("click", onMapButton);
+}
+
+const onMapButton = ({ target }: MouseEvent) => {
+  const button = (target as Element).closest?.<HTMLButtonElement>("[data-map]");
+  if (button)
+    import("./map/open-map.ts").then(
+      (m) => m.toggleMap(button),
+      () => (button.textContent = button.dataset.failed!),
+    );
+};

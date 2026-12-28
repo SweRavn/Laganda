@@ -492,6 +492,8 @@ export const DOMAIN_EVENTS = {
   "match.note.deleted": z.object({ clubId: id, noteId: id }),
   /** Papers of a budget were asked for (P3.10): the worker renders their PDFs. */
   "budget.papers.requested": z.object({ clubId: id, paperIds: z.array(id).min(1).max(10) }),
+  /** The members see where the money goes in 30 days (D.2): to those who read the club's budget. */
+  "money_flow.announced": z.object({ clubId: id }),
   /**
    * What a club's public page shows was changed (P3.11, ADR 0077): the page's
    * cached answers are dropped.

@@ -641,7 +641,11 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   inline styles, no Trusted Types); the production build is checked in CI
   (ADR 0027). Signed-in pages allow one Trusted Types policy beside Next.js'
   own, `ProseMirrorClipboard`: the text editor reads pasted HTML in an inert
-  document and takes only what its schema has (ADR 0088). No analytics or third-party scripts; URLs carry IDs only, never
+  document and takes only what its schema has (ADR 0088). The pages with a
+  map (an activity, the club's places) allow one more, `map`: it starts the
+  map's worker from our own host and makes no HTML (ADR 0089). Nothing else
+  is wider there, since the map comes from the page's own host: it is read
+  without cookies, and the proxy logs nothing of it. No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
 - The help (`/help/...`, P3.14) is public and the same for everyone: the
   server reads no session or other cookie there and sets none (`getSession`

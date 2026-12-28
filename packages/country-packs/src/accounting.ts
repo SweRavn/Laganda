@@ -75,6 +75,12 @@ export interface AccountingRules {
   /** The series a new fiscal year gets. */
   series: readonly { code: string; names: Readonly<Record<string, string>> }[];
   vatCodes: readonly VatCode[];
+  /**
+   * The accounts of pay, fees and allowances to people, by the beginning of
+   * their numbers: costs that are only on these are not shown to the members
+   * by themselves (D.2, ADR 0083 decision 5).
+   */
+  payAccounts: readonly string[];
   charts: readonly ChartTemplate[];
   /** The layouts of the income statement and the balance sheet (P3.5 decision 9). */
   reports: {

@@ -64,6 +64,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 | Web: Largest Contentful Paint, mid-range phone, 4G | < 1.5 s (cached) / < 2.5 s (cold) |
 | Web: Interaction to Next Paint | < 200 ms |
 | Web: initial JS for member pages | < 150 KB compressed |
+| Web: a map, fetched with a tap (P3.30) | its code < 430 KB compressed; a first view of a town, the code included, at most 1 MB |
 | Mobile: cold start to usable schedule | < 2 s; cached data shown immediately |
 | Chat message delivery (online recipient) | < 300 ms |
 | Calendar feed (`.ics`) request, p95 | < 50 ms (served from precomputed schedule, ETag/`304`) |
@@ -661,6 +662,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     all other pages `globals.css`, 13.2 KB), which made their first paint
     0.07–0.1 s earlier. `styles.test.ts` keeps it complete, and
     `check-bundle.ts` fails above 8 KB on a public page and 15 KB on others.
+    The map (P3.30, ADR 0089) is in no page's JavaScript: a tap fetches its
+    409 KB (the library 264, its worker 141), and `check-bundle.ts` fails
+    above 430 KB, or if a measured page loads any of it. A town's first view
+    is another 64 KB on a phone. `maps/current` reads neither the database
+    nor storage for each request (kept for a minute).
     Icons (2026-12): the browser opens every picture in a style sheet as a
     document of its own before the first paint. The frame's seven icons were
     half of a member page's style calculation (19 ms, 11 with one picture, on a

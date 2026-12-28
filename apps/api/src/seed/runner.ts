@@ -35,6 +35,7 @@ import { feesDemoStep } from "./steps/fees.ts";
 import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
+import { moneyFlowDemoStep } from "./steps/money-flow.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
 import { operatorConsoleDemoStep } from "./steps/operator-console.ts";
 import { paymentsDemoStep } from "./steps/payments.ts";
@@ -92,6 +93,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   sectionsDemoStep,
   // Club budgets (P3.10): after the books, the desks and the sections.
   budgetsDemoStep,
+  // Where the money goes (D.2): what the clubs chose for the page.
+  moneyFlowDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,

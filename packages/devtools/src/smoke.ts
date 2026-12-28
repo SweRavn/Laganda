@@ -98,6 +98,21 @@ export async function smoke(): Promise<boolean> {
     }),
   );
 
+  results.push(
+    await check(
+      `Caddy: https://api.${appDomain} keeps the internal addresses to itself`,
+      async () => {
+        const res = await httpsGet(`${httpsBase(`api.${appDomain}`, httpsPort)}/internal/smoke`, {
+          ca,
+        });
+        // From the API it would be a problem document, and without the API 502.
+        if (res.status !== 404 || res.body !== "")
+          throw new Error(`HTTP ${res.status}: /internal/ is not stopped by Caddy`);
+        return "HTTP 404";
+      },
+    ),
+  );
+
   // The chat's real-time connection goes through Caddy on the site's own
   // host to the API (P2.7c); a refused test ticket shows it arrives there.
   // Without the apps running (CI runs this before starting them) it warns.

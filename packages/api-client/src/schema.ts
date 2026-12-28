@@ -7096,6 +7096,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/money-flow": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What each section, team and training group brought in and cost in a finished year: totals only, small groups together; no figures when the club shows them to its board only
+     * @description Requires permission `club.money_flow.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["MoneyFlow_read"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/money-flow/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The figures with another way of dividing the shared costs; nothing is saved
+     * @description Requires permission `club.budget.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["MoneyFlow_preview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/money-flow/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Who sees where the money goes, how shared costs are divided, and the board's comment
+     * @description Requires permission `club.budget.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["MoneyFlow_settings"];
+    /**
+     * Change who sees where the money goes, the way to divide shared costs, or the comment
+     * @description Requires permission `club.budget.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["MoneyFlow_saveSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/open-groups": {
     parameters: {
       query?: never;
@@ -12014,6 +12078,23 @@ export interface paths {
      * @description Requires permission `club.handover.respond` on the handover. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Managers_decline"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/maps/current": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The map file that is served now: its path, date and area; null without a map */
+    get: operations["Maps_current"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -23747,6 +23828,96 @@ export interface components {
         count: number;
       }[];
     };
+    MoneyFlow: {
+      limited: boolean;
+      notYet: boolean;
+      board: {
+        /** @enum {string} */
+        audience: "members" | "board";
+        /** Format: date */
+        visibleFrom: string | null;
+        canManage: boolean;
+      } | null;
+      years: {
+        /** Format: date */
+        startsOn: string;
+        /** Format: date */
+        endsOn: string;
+        name: string;
+      }[];
+      year: {
+        /** Format: date */
+        startsOn: string;
+        /** Format: date */
+        endsOn: string;
+        name: string;
+      } | null;
+      tooSmall: boolean;
+      currency: string | null;
+      /** @enum {string|null} */
+      from: "books" | "modules" | null;
+      /** @enum {string|null} */
+      method: "cash" | "accrual" | null;
+      sources: (
+        | "fees_membership"
+        | "fees_training"
+        | "fees_other"
+        | "event_fees"
+        | "cash_desk_income"
+        | "cash_desk_costs"
+        | "claims"
+        | "buyouts"
+      )[];
+      /** @enum {string} */
+      sharing: "none" | "members" | "hours" | "shares";
+      divided: boolean;
+      totals: {
+        incomeMinor: number;
+        costMinor: number;
+      };
+      parts: components["schemas"]["MoneyFlowPart"][];
+      comment: string | null;
+    };
+    MoneyFlowPart: {
+      /** Format: uuid */
+      groupId: string | null;
+      /** Format: uuid */
+      parentId: string | null;
+      name: string;
+      rest: boolean;
+      combined: boolean;
+      incomeMinor: number;
+      costMinor: number;
+    };
+    MoneyFlowSettings: {
+      /** @enum {string} */
+      audience: "members" | "board";
+      /** @enum {string} */
+      sharing: "none" | "members" | "hours" | "shares";
+      comment: string | null;
+      /** Format: date */
+      visibleFrom: string | null;
+      groups: {
+        /** Format: uuid */
+        id: string;
+        /** Format: uuid */
+        parentId: string | null;
+        name: string;
+        share: number | null;
+      }[];
+    };
+    PutMoneyFlowSettings: {
+      /** @enum {string} */
+      audience?: "members" | "board";
+      /** @enum {string} */
+      sharing?: "none" | "members" | "hours" | "shares";
+      comment?: string | null;
+      shares?: {
+        /** Format: uuid */
+        groupId: string;
+        share: number;
+      }[];
+    };
     OpenGroups: {
       items: {
         /** Format: uuid */
@@ -27868,6 +28039,16 @@ export interface components {
        */
       acceptableFrom: string | null;
     };
+    CurrentMap: {
+      map: {
+        /** Format: date */
+        date: string;
+        countries: string[];
+        bounds: [number, number, number, number];
+        maxZoom: number;
+        path: string;
+      } | null;
+    };
     Me: {
       /** Format: uuid */
       personId: string;
@@ -28310,6 +28491,7 @@ export interface components {
           | "club.budget.manage"
           | "group.budget.read"
           | "group.budget.manage"
+          | "club.money_flow.read"
           | "club.public_pages.manage"
           | "group.public_page.manage"
           | "club.public_marks.set"
@@ -65796,6 +65978,321 @@ export interface operations {
       };
     };
   };
+  MoneyFlow_read: {
+    parameters: {
+      query?: {
+        year?: string;
+        undivided?: "true" | "false";
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MoneyFlow"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MoneyFlow_preview: {
+    parameters: {
+      query: {
+        year?: string;
+        sharing: "none" | "members" | "hours" | "shares";
+        shares?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MoneyFlow"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MoneyFlow_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MoneyFlowSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  MoneyFlow_saveSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutMoneyFlowSettings"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MoneyFlowSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Waitlists_openGroups: {
     parameters: {
       query?: never;
@@ -89185,6 +89682,44 @@ export interface operations {
         };
         content: {
           "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Maps_current: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CurrentMap"];
         };
       };
       /** @description Too many requests */

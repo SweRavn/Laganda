@@ -130,6 +130,8 @@ export const NO_ACCOUNTING: AccountingRules = {
     { code: "K", names: { nb: "Kasse", en: "Cash desk" } },
     { code: "Y", names: { nb: "Årsavslutning", en: "Year-end closing" } },
   ],
+  // 50-59: pay and employer's contributions; mileage allowance; referees.
+  payAccounts: ["50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "7100", "7430"],
   vatCodes: [
     {
       code: "no.out25",

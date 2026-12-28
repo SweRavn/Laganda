@@ -12,6 +12,7 @@ import { APP_UPDATES_USAGE, appUpdates } from "./app-updates/cli.ts";
 import { formatDatabaseReport, reportOptions } from "./database-report.ts";
 import { compose } from "./docker.ts";
 import { loadOpsEnv, required } from "./env.ts";
+import { maps, MAPS_USAGE } from "./maps/cli.ts";
 import { checkObjectLock, LOCKED_BUCKETS, objectLockExitCode } from "./object-lock.ts";
 import { replayLedger, restoreInPlace } from "./restore.ts";
 import { contactList, verifyVault } from "./vault.ts";
@@ -37,6 +38,7 @@ const USAGE = `Usage: pnpm ops:<command> [options]
   backup full|diff|incr|monthly|files|vault
                     run a backup now in the backup sidecar
 ${APP_UPDATES_USAGE}
+${MAPS_USAGE}
   database-report [--days <days>] [--unused-since <date>] [--top <n>] [--no-plans]
                     the dearest statements with their plans, indexes nobody has used and
                     large tables read from end to end, from the nightly statistics
@@ -167,6 +169,8 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     case "app-updates":
       return appUpdates(env, args);
+    case "maps":
+      return maps(env, args);
     case undefined:
     case "help":
     case "--help":

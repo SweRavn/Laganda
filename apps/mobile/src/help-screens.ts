@@ -44,6 +44,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "clubs/[clubId]/join-requests": "members.applications",
   "clubs/[clubId]/managers": "club.managers",
   "clubs/[clubId]/members": "members.register",
+  "clubs/[clubId]/money": "money.club",
   "clubs/[clubId]/public-posts": "public-site.posts",
   "clubs/[clubId]/roles/[roleId]": "roles.edit",
   "clubs/[clubId]/roles/index": "roles.club",

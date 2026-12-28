@@ -2855,6 +2855,25 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { adoptingBody: "board" },
     },
+    // Where the money goes (D.2): everyone in the club; the figures wait for
+    // the day the members first see them. The choices are the budget's.
+    "GET /api/v1/clubs/:clubId/money-flow": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/money-flow`,
+      expected: INSIDERS,
+    },
+    "GET /api/v1/clubs/:clubId/money-flow/settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/money-flow/settings`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PUT /api/v1/clubs/:clubId/money-flow/settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/money-flow/settings`,
+      expected: CLUB_FORBIDDEN,
+      body: { sharing: "members" },
+    },
+    "GET /api/v1/clubs/:clubId/money-flow/preview": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/money-flow/preview?sharing=members`,
+      expected: CLUB_FORBIDDEN,
+    },
     "GET /api/v1/groups/:groupId/budget": {
       url: () => `/api/v1/groups/${m.team.id}/budget`,
       expected: { ...CLUB_FORBIDDEN, coach: 200 },
@@ -4856,6 +4875,8 @@ describe("reads", () => {
       // Following the club's fees (P3.7).
       "club.fees.read",
       "club.activity_profiles.read",
+      // Where the money goes (D.2): everyone in the club.
+      "club.money_flow.read",
       "club.bookings.read",
       "club.bookings.rent",
       "club.background_checks.manage",
@@ -4874,6 +4895,8 @@ describe("reads", () => {
       "club.privacy.cases.ask",
       "club.documents.read",
       "club.activity_profiles.read",
+      // Where the money goes (D.2): everyone in the club.
+      "club.money_flow.read",
       "club.bookings.rent",
     ]);
     expect(member?.club).toMatchObject({ defaultLocale: "sv-SE", timeZone: "Europe/Stockholm" });

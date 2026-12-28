@@ -19,14 +19,8 @@ const START_MS = 5000;
 /** The longest a send is held, also when the page never finishes loading. */
 const HOLD_MS = 15_000;
 
-/**
- * `form.dataset.ready` is set by EnhancedForm; `lagandaHeld` is taken over
- * there. Empty in the browser's copy of this file, which never writes it.
- */
-const SCRIPT =
-  typeof window !== "undefined"
-    ? ""
-    : `(function () {
+/** `form.dataset.ready` is set by EnhancedForm; `lagandaHeld` is taken over there. */
+const SCRIPT = `(function () {
   var held = (window.lagandaHeld = new Map());
   var late = false;
   function post(form) {
@@ -60,7 +54,7 @@ const SCRIPT =
   addEventListener("load", function () { setTimeout(giveUp, ${START_MS}); });
 })();`;
 
-export function EarlySubmits({ nonce }: { nonce: string | undefined }) {
+function WrittenByTheServer({ nonce }: { nonce: string | undefined }) {
   const written = useRef(false);
   useServerInsertedHTML(() => {
     // Asked again for every part of the page that is sent.
@@ -70,3 +64,6 @@ export function EarlySubmits({ nonce }: { nonce: string | undefined }) {
   });
   return null;
 }
+/** Nothing in the browser: its code would only make every page larger. */
+export const EarlySubmits: typeof WrittenByTheServer =
+  typeof window === "undefined" ? WrittenByTheServer : () => null;

@@ -2003,7 +2003,7 @@
     "when": "När",
     "meet": "Samling",
     "where": "Var",
-    "map": "Visa på karta",
+    "map": "Öppna i OpenStreetMap",
     "opponent": "Motståndare",
     "competition": "Serie eller turnering",
     "notes": "Information",
@@ -3291,6 +3291,12 @@
       "ending": {
         "title": "Ett sponsoravtal tar snart slut",
         "body": "{kind, select, private {Avtalet med en privat givare} other {Avtalet med {title}}} gäller till och med {date}. {club}"
+      }
+    },
+    "money_flow": {
+      "opening": {
+        "title": "Medlemmarna får snart se vart pengarna går",
+        "body": "Från och med {date} ser de vad varje del av föreningen drog in och kostade. Du ser sidan redan nu. {club}"
       }
     }
   },
@@ -4635,7 +4641,10 @@
       "sponsor_agreement_instalment_handled": "{actor} markerade en del av ett sponsoravtal som fakturerad",
       "sponsor_agreement_instalment_reopened": "{actor} tog tillbaka att en del av ett sponsoravtal var fakturerad",
       "sponsor_agreement_file_added": "{actor} laddade upp ett undertecknat sponsoravtal",
-      "sponsor_agreement_file_removed": "{actor} tog bort ett undertecknat sponsoravtal"
+      "sponsor_agreement_file_removed": "{actor} tog bort ett undertecknat sponsoravtal",
+      "money_flow_settings_changed": "{actor} ändrade hur Vart pengarna går visas",
+      "money_flow_shares_changed": "{actor} ändrade andelarna av gemensamma kostnader",
+      "money_flow_announced": "Dagen då medlemmarna ser vart pengarna går bestämdes"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"
@@ -11286,6 +11295,9 @@
       "parts": "Dela gruppen i mindre delar, till exempel för ett träningspass.",
       "sections": "En sektion leder sina lag. En samling når flera lag på en gång."
     },
+    "places": {
+      "map": "Tryck på kartan där platsen är och spara. Alla som ser en aktivitet där kan sedan öppna kartan."
+    },
     "protection": {
       "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
       "members": "De här medlemmarna har skyddad identitet. Andra medlemmar ser dem inte, och ingen får sprida var de är.",
@@ -11524,6 +11536,10 @@
     "sponsors": {
       "register": "Vilka som stödjer föreningen, vad ni har avtalat och var logotyperna syns. Barn ser dem aldrig när de är inloggade.",
       "invoicing": "Det som sponsorer ska betala, i datumordning. Markera det du har fakturerat."
+    },
+    "money": {
+      "club": "Här ser du vad varje del av föreningen drog in och kostade under ett avslutat år. Små grupper visas tillsammans med andra.",
+      "settings": "Välj vem som ser siffrorna och hur gemensamma kostnader fördelas. Du ser bilden innan du använder ett nytt sätt."
     }
   },
   "budgets": {
@@ -12777,6 +12793,14 @@
       "clubSponsorInvoicing": {
         "title": "Sponsorer att fakturera",
         "words": "sponsring faktura belopp delbetalning"
+      },
+      "clubMoney": {
+        "title": "Vart pengarna går",
+        "words": "ekonomi intäkter kostnader lag sektion"
+      },
+      "clubMoneySettings": {
+        "title": "Vem ser vart pengarna går",
+        "words": "ekonomi gemensamma kostnader fördela kommentar"
       }
     }
   },
@@ -14058,5 +14082,114 @@
       "mark": "Fakturerat",
       "undo": "Ångra"
     }
+  },
+  "moneyFlow": {
+    "title": "Vart pengarna går",
+    "intro": "Vad varje del av föreningen drog in och kostade under ett avslutat år.",
+    "hint": "Vad varje del av föreningen drog in och kostade",
+    "unavailable": "Sidan ingår inte i föreningens abonnemang.",
+    "limited": "Föreningen har valt att inte visa de här siffrorna för medlemmarna.",
+    "notYet": "Siffrorna visas inte för medlemmarna än.",
+    "noYear": "Det finns inget avslutat år att visa än.",
+    "nothing": "Det finns inga pengar antecknade för det här året.",
+    "tooSmall": "Föreningen är så liten att siffrorna skulle säga något om enskilda personer. Därför visas de inte.",
+    "and": "och",
+    "years": "År",
+    "club": "Gemensamt för föreningen",
+    "rest": "{name}, övrigt",
+    "combined": "Flera grupper visas här tillsammans.",
+    "whyCombined": "Några grupper visas tillsammans med andra, så att siffrorna inte säger något om en enskild person.",
+    "income": "Drog in",
+    "cost": "Kostade",
+    "difference": "Skillnad",
+    "part": "Del av föreningen",
+    "whole": "Hela föreningen",
+    "more": "Drog in {amount} mer än det kostade",
+    "less": "Kostade {amount} mer än det drog in",
+    "even": "Drog in lika mycket som det kostade",
+    "summaryMore": "Drog in mer än de kostade: {names}.",
+    "summaryLess": "Kostade mer än de drog in: {names}.",
+    "table": "Visa som tabell",
+    "comment": "Styrelsens kommentar",
+    "aboutTitle": "Om siffrorna",
+    "shared": {
+      "none": "De gemensamma kostnaderna är inte fördelade. De visas för sig.",
+      "members": "De gemensamma kostnaderna är fördelade efter hur många aktiva medlemmar varje del hade.",
+      "hours": "De gemensamma kostnaderna är fördelade efter hur många timmar aktiviteter varje del hade.",
+      "shares": "De gemensamma kostnaderna är fördelade efter andelar som föreningen har bestämt."
+    },
+    "undividedNow": "Här visas siffrorna utan att de gemensamma kostnaderna är fördelade.",
+    "notDivided": "De gemensamma kostnaderna gick inte att fördela för det här året. De visas för sig.",
+    "showUndivided": "Visa utan fördelning",
+    "showDivided": "Visa med fördelning",
+    "fromBooks": "Siffrorna kommer från bokföringen för ett avslutat räkenskapsår.",
+    "fromModules": "Siffrorna täcker {sources}. Andra pengar är inte med.",
+    "sources": {
+      "fees_membership": "medlemsavgifter",
+      "fees_training": "träningsavgifter",
+      "fees_other": "andra avgifter",
+      "event_fees": "anmälningsavgifter till evenemang",
+      "cash_desk_income": "lagkassornas inkomster",
+      "cash_desk_costs": "lagkassornas kostnader",
+      "claims": "godkända utlägg",
+      "buyouts": "utköpta pass"
+    },
+    "cash": "Avgifter räknas när de är betalda.",
+    "accrual": "Avgifter räknas när de är fakturerade.",
+    "board": {
+      "members": "Alla medlemmar ser sidan.",
+      "from": "Medlemmarna ser sidan från och med {date}. Styrelsen kan ändra vem som ser den.",
+      "waiting": "Medlemmarna ser inte siffrorna än. De som läser budgeten får en notis 30 dagar innan medlemmarna gör det.",
+      "board": "Bara de som läser föreningens budget ser siffrorna.",
+      "settings": "Inställningar för sidan"
+    },
+    "settings": {
+      "title": "Inställningar för Vart pengarna går",
+      "audience": "Vem ser siffrorna?",
+      "audiences": {
+        "members": "Alla medlemmar",
+        "board": "Bara de som läser budgeten"
+      },
+      "audienceHelp": "Om bara de som läser budgeten ser siffrorna står det så här på medlemmarnas sida:",
+      "sharing": "Hur fördelas gemensamma kostnader?",
+      "sharingHelp": "Välj ett sätt för att se hur bilden blir. Inget ändras för medlemmarna förrän du använder det.",
+      "sharings": {
+        "none": "Inte alls",
+        "members": "Aktiva medlemmar",
+        "hours": "Aktiviteternas timmar",
+        "shares": "Egna andelar"
+      },
+      "inUse": "Det här sättet används nu.",
+      "trying": "Så här blir bilden. Den är inte sparad.",
+      "use": "Använd det här sättet",
+      "shares": "Andelar",
+      "sharesHelp": "Skriv ett heltal för varje grupp som ska vara med. En grupp med 2 får dubbelt så mycket som en med 1. Tomt betyder att gruppen inte är med.",
+      "try": "Visa bilden",
+      "comment": "Kommentar till siffrorna",
+      "commentHelp": "Den visas bredvid siffrorna. Berätta gärna varför pengarna är fördelade som de är.",
+      "save": "Spara",
+      "saved": "Sparat."
+    }
+  },
+  "map": {
+    "show": "Visa karta",
+    "hide": "Dölj kartan",
+    "set": "Sätt ut på karta",
+    "failed": "Kartan kunde inte visas. Adressen och vägbeskrivningen gäller ändå.",
+    "label": "Karta över {name}",
+    "labelNew": "Karta över platsen",
+    "marked": "{name} är utmärkt: {position}.",
+    "notMarked": "Platsen är inte utsatt på kartan än.",
+    "keys": "Med tangentbord: gå till kartan, flytta med piltangenterna och zooma med + och −.",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "back": "Tillbaka till platsen",
+    "twoFingers": "Flytta kartan med två fingrar",
+    "ctrlScroll": "Zooma med Ctrl och mushjulet",
+    "cmdScroll": "Zooma med ⌘ och mushjulet",
+    "position": "latitud {latitude}, longitud {longitude}",
+    "pick": "Tryck på kartan där platsen är, eller flytta kartan så att platsen är i mitten och tryck på knappen. Spara sedan formuläret.",
+    "pickHere": "Sätt platsen i kartans mitt",
+    "pickClear": "Ta bort från kartan"
   }
 }

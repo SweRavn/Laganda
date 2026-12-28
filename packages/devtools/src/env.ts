@@ -205,6 +205,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "S3_PUBLIC_ENDPOINT", value: "https://s3.${APP_DOMAIN}" },
       { key: "S3_REGION", value: "garage" },
       { key: "S3_BUCKET_FILES", value: "laganda-files" },
+      { key: "S3_BUCKET_MAPS", value: "laganda-maps" },
       { key: "S3_BUCKET_BACKUPS", value: "laganda-backups" },
       { key: "S3_ACCESS_KEY_ID", value: () => `GK${hex(12)}` },
       { key: "S3_SECRET_ACCESS_KEY", value: () => hex(32) },

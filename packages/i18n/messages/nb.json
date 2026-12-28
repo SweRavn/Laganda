@@ -2003,7 +2003,7 @@
     "when": "Når",
     "meet": "Oppmøte",
     "where": "Hvor",
-    "map": "Vis på kart",
+    "map": "Åpne i OpenStreetMap",
     "opponent": "Motstander",
     "competition": "Serie eller turnering",
     "notes": "Informasjon",
@@ -3291,6 +3291,12 @@
       "ending": {
         "title": "En sponsoravtale går snart ut",
         "body": "{kind, select, private {Avtalen med en privat giver} other {Avtalen med {title}}} gjelder til og med {date}. {club}"
+      }
+    },
+    "money_flow": {
+      "opening": {
+        "title": "Medlemmene får snart se hvor pengene går",
+        "body": "Fra og med {date} ser de hva hver del av klubben hentet inn og kostet. Du ser siden allerede nå. {club}"
       }
     }
   },
@@ -4635,7 +4641,10 @@
       "sponsor_agreement_instalment_handled": "{actor} merket en del av en sponsoravtale som fakturert",
       "sponsor_agreement_instalment_reopened": "{actor} tok tilbake at en del av en sponsoravtale var fakturert",
       "sponsor_agreement_file_added": "{actor} lastet opp en signert sponsoravtale",
-      "sponsor_agreement_file_removed": "{actor} fjernet en signert sponsoravtale"
+      "sponsor_agreement_file_removed": "{actor} fjernet en signert sponsoravtale",
+      "money_flow_settings_changed": "{actor} endret hvordan Hvor pengene går vises",
+      "money_flow_shares_changed": "{actor} endret andelene av felles kostnader",
+      "money_flow_announced": "Dagen da medlemmene ser hvor pengene går, ble satt"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -11286,6 +11295,9 @@
       "parts": "Del gruppen i mindre deler, for eksempel til en trening.",
       "sections": "En seksjon leder lagene sine. En samling når flere lag på en gang."
     },
+    "places": {
+      "map": "Trykk på kartet der stedet er, og lagre. Alle som ser en aktivitet der, kan så åpne kartet."
+    },
     "protection": {
       "badge": "Det overstrøkne kameraet viser hvem som har beskyttet identitet. Ikke fotografer personen, og ikke fortell andre hvor personen er.",
       "members": "Disse medlemmene har beskyttet identitet. Andre medlemmer ser dem ikke, og ingen får spre hvor de er.",
@@ -11524,6 +11536,10 @@
     "sponsors": {
       "register": "Hvem som støtter klubben, hva dere har avtalt og hvor logoene vises. Barn ser dem aldri når de er innlogget.",
       "invoicing": "Det sponsorene skal betale, etter dato. Merk det du har fakturert."
+    },
+    "money": {
+      "club": "Her ser du hva hver del av klubben hentet inn og kostet i et avsluttet år. Små grupper vises sammen med andre.",
+      "settings": "Velg hvem som ser tallene, og hvordan felles kostnader fordeles. Du ser bildet før du bruker en ny måte."
     }
   },
   "budgets": {
@@ -12777,6 +12793,14 @@
       "clubSponsorInvoicing": {
         "title": "Sponsorer å fakturere",
         "words": "sponsing faktura beløp avdrag"
+      },
+      "clubMoney": {
+        "title": "Hvor pengene går",
+        "words": "økonomi inntekter kostnader lag seksjon"
+      },
+      "clubMoneySettings": {
+        "title": "Hvem ser hvor pengene går",
+        "words": "økonomi felles kostnader fordele kommentar"
       }
     }
   },
@@ -14058,5 +14082,114 @@
       "mark": "Fakturert",
       "undo": "Angre"
     }
+  },
+  "moneyFlow": {
+    "title": "Hvor pengene går",
+    "intro": "Hva hver del av klubben hentet inn og kostet i et avsluttet år.",
+    "hint": "Hva hver del av klubben hentet inn og kostet",
+    "unavailable": "Siden er ikke en del av klubbens abonnement.",
+    "limited": "Klubben har valgt å ikke vise disse tallene til medlemmene.",
+    "notYet": "Tallene vises ikke for medlemmene ennå.",
+    "noYear": "Det finnes ikke noe avsluttet år å vise ennå.",
+    "nothing": "Det er ikke registrert penger for dette året.",
+    "tooSmall": "Klubben er så liten at tallene ville sagt noe om enkeltpersoner. Derfor vises de ikke.",
+    "and": "og",
+    "years": "År",
+    "club": "Felles for klubben",
+    "rest": "{name}, øvrig",
+    "combined": "Flere grupper vises her samlet.",
+    "whyCombined": "Noen grupper vises sammen med andre, slik at tallene ikke sier noe om en enkeltperson.",
+    "income": "Hentet inn",
+    "cost": "Kostet",
+    "difference": "Forskjell",
+    "part": "Del av klubben",
+    "whole": "Hele klubben",
+    "more": "Hentet inn {amount} mer enn det kostet",
+    "less": "Kostet {amount} mer enn det hentet inn",
+    "even": "Hentet inn like mye som det kostet",
+    "summaryMore": "Hentet inn mer enn de kostet: {names}.",
+    "summaryLess": "Kostet mer enn de hentet inn: {names}.",
+    "table": "Vis som tabell",
+    "comment": "Styrets kommentar",
+    "aboutTitle": "Om tallene",
+    "shared": {
+      "none": "De felles kostnadene er ikke fordelt. De vises for seg.",
+      "members": "De felles kostnadene er fordelt etter hvor mange aktive medlemmer hver del hadde.",
+      "hours": "De felles kostnadene er fordelt etter hvor mange timer aktiviteter hver del hadde.",
+      "shares": "De felles kostnadene er fordelt etter andeler klubben har bestemt."
+    },
+    "undividedNow": "Her vises tallene uten at de felles kostnadene er fordelt.",
+    "notDivided": "De felles kostnadene kunne ikke fordeles for dette året. De vises for seg.",
+    "showUndivided": "Vis uten fordeling",
+    "showDivided": "Vis med fordeling",
+    "fromBooks": "Tallene kommer fra regnskapet for et avsluttet regnskapsår.",
+    "fromModules": "Tallene dekker {sources}. Andre penger er ikke med.",
+    "sources": {
+      "fees_membership": "medlemskontingent",
+      "fees_training": "treningsavgifter",
+      "fees_other": "andre kontingenter",
+      "event_fees": "påmeldingsavgifter til arrangementer",
+      "cash_desk_income": "lagkassenes inntekter",
+      "cash_desk_costs": "lagkassenes kostnader",
+      "claims": "godkjente utlegg",
+      "buyouts": "utkjøpte vakter"
+    },
+    "cash": "Kontingent regnes når den er betalt.",
+    "accrual": "Kontingent regnes når den er fakturert.",
+    "board": {
+      "members": "Alle medlemmer ser siden.",
+      "from": "Medlemmene ser siden fra og med {date}. Styret kan endre hvem som ser den.",
+      "waiting": "Medlemmene ser ikke tallene ennå. De som leser budsjettet, får et varsel 30 dager før medlemmene gjør det.",
+      "board": "Bare de som leser klubbens budsjett, ser tallene.",
+      "settings": "Innstillinger for siden"
+    },
+    "settings": {
+      "title": "Innstillinger for Hvor pengene går",
+      "audience": "Hvem ser tallene?",
+      "audiences": {
+        "members": "Alle medlemmer",
+        "board": "Bare de som leser budsjettet"
+      },
+      "audienceHelp": "Hvis bare de som leser budsjettet, ser tallene, står det dette på medlemmenes side:",
+      "sharing": "Hvordan fordeles felles kostnader?",
+      "sharingHelp": "Velg en måte for å se hvordan bildet blir. Ingenting endres for medlemmene før du bruker den.",
+      "sharings": {
+        "none": "Ikke i det hele tatt",
+        "members": "Aktive medlemmer",
+        "hours": "Aktivitetenes timer",
+        "shares": "Egne andeler"
+      },
+      "inUse": "Denne måten brukes nå.",
+      "trying": "Slik blir bildet. Det er ikke lagret.",
+      "use": "Bruk denne måten",
+      "shares": "Andeler",
+      "sharesHelp": "Skriv et heltall for hver gruppe som skal være med. En gruppe med 2 får dobbelt så mye som en med 1. Tomt betyr at gruppen ikke er med.",
+      "try": "Vis bildet",
+      "comment": "Kommentar til tallene",
+      "commentHelp": "Den vises ved siden av tallene. Fortell gjerne hvorfor pengene er fordelt som de er.",
+      "save": "Lagre",
+      "saved": "Lagret."
+    }
+  },
+  "map": {
+    "show": "Vis kart",
+    "hide": "Skjul kartet",
+    "set": "Sett på kartet",
+    "failed": "Kartet kunne ikke vises. Adressen og veibeskrivelsen gjelder likevel.",
+    "label": "Kart over {name}",
+    "labelNew": "Kart over stedet",
+    "marked": "{name} er merket av: {position}.",
+    "notMarked": "Stedet er ikke satt på kartet ennå.",
+    "keys": "Med tastatur: gå til kartet, flytt med piltastene og zoom med + og −.",
+    "zoomIn": "Zoom inn",
+    "zoomOut": "Zoom ut",
+    "back": "Tilbake til stedet",
+    "twoFingers": "Flytt kartet med to fingre",
+    "ctrlScroll": "Zoom med Ctrl og musehjulet",
+    "cmdScroll": "Zoom med ⌘ og musehjulet",
+    "position": "breddegrad {latitude}, lengdegrad {longitude}",
+    "pick": "Trykk på kartet der stedet er, eller flytt kartet til stedet er i midten og trykk på knappen. Lagre deretter skjemaet.",
+    "pickHere": "Sett stedet midt på kartet",
+    "pickClear": "Fjern fra kartet"
   }
 }

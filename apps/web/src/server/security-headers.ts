@@ -29,6 +29,8 @@ export interface CspOptions {
   publicForm?: boolean;
   /** A public page with a form or a live search of its own (P3.13): both to this site only. */
   publicForms?: boolean;
+  /** A page with a map (P3.30): the map library's own policy for its worker. */
+  map?: boolean;
 }
 
 export function contentSecurityPolicy({
@@ -42,6 +44,7 @@ export function contentSecurityPolicy({
   publicPage = false,
   publicForm = false,
   publicForms = false,
+  map = false,
 }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -82,12 +85,16 @@ export function contentSecurityPolicy({
     // DOM script sinks (innerHTML, script.src, eval) only through these
     // policies: Next.js and its bundler's chunk loader, and, on signed-in
     // pages, the text editor (ADR 0088), which reads pasted rich text in a
-    // document of its own that runs no scripts and fetches nothing.
+    // document of its own that runs no scripts and fetches nothing. On pages
+    // with a map (ADR 0089) also the map's, which starts a worker from this
+    // host and never makes HTML (components/map/draw-map.ts). The map needs
+    // nothing else: its file and its code are on this host.
     directives["require-trusted-types-for"] = ["'script'"];
     directives["trusted-types"] = [
       "nextjs",
       "nextjs#bundler",
       ...(publicPage ? [] : ["ProseMirrorClipboard"]),
+      ...(map && !publicPage ? ["map"] : []),
       "'allow-duplicates'",
     ];
   }

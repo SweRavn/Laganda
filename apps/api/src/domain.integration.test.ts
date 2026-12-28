@@ -427,6 +427,11 @@ describe("tenant isolation of club-owned tables", () => {
           content)
         SELECT ${a.id}, bv.id, 'proposal', dv.document_id, dv.id, '{}'
         FROM bv, (SELECT id, document_id FROM document_versions WHERE club_id = ${a.id} LIMIT 1) dv`);
+      // Where the money goes (D.2): the club's choices and a group's share.
+      await tx.execute(sql`
+        INSERT INTO money_flow_settings (club_id, sharing) VALUES (${a.id}, 'shares')`);
+      await tx.execute(sql`
+        INSERT INTO money_flow_shares (club_id, group_id, share) VALUES (${a.id}, ${group.id}, 2)`);
       // Payments (P3.6): a paid request for the member with its attempt, a
       // refund and the receipt series.
       await tx.execute(sql`

@@ -612,6 +612,36 @@ const CASES: Case[] = [
     statements: 13,
     pages: 140,
   },
+  // Where the money goes (D.2): the year's outcome per group, the shared costs
+  // and how many people are behind each part, for a member.
+  {
+    route: "GET /api/v1/clubs/{clubId}/money-flow",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/money-flow`,
+    // settings, years, the tree, the budget and its outcome, the active members and
+    // what is behind each part: 15 statements, 43→50 pages.
+    statements: 15,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/money-flow (no books)",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/money-flow`,
+    // each module's sums instead of the books': 14 statements, 29→38 pages.
+    statements: 14,
+    pages: 80,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/money-flow/preview",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/money-flow/preview?sharing=hours`,
+    // as the page, and the activities' hours per group: 16 statements, 45→52 pages.
+    statements: 16,
+    pages: 100,
+  },
   {
     route: "GET /api/v1/groups/{groupId}/budget",
     persona: "peter",
@@ -2930,6 +2960,15 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => "/api/v1/meta/source",
+    statements: 0,
+    pages: 0,
+  },
+  // The map file that is served (P3.30): from object storage, kept a minute.
+  {
+    route: "GET /api/v1/maps/current",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/maps/current",
     statements: 0,
     pages: 0,
   },
@@ -5392,6 +5431,10 @@ async function addClubBudgets(): Promise<void> {
     "GET",
     `${url}/budgets`,
   );
+  // IKN has been here for years, so it has finished ones to show (D.2).
+  await t.query("admin", "UPDATE clubs SET created_at = now() - interval '3 years' WHERE id = $1", [
+    key("ikn"),
+  ]);
   const thisYear = seeded.find((b) => b.startsOn === `${year}-01-01`)!;
   const revision = await asPersona<{ id: string }>(
     "sara",

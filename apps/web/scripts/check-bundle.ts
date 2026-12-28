@@ -31,6 +31,12 @@ export const PUBLIC_STYLE_BUDGET_BYTES = 8 * 1024;
 export const styleBudgetFor = (path: string): number =>
   path.startsWith("/c/") ? PUBLIC_STYLE_BUDGET_BYTES : STYLE_BUDGET_BYTES;
 
+/**
+ * The map (P3.30, ADR 0089): everything that is fetched when one is opened,
+ * the library, its worker and our own, before the map's own pieces.
+ */
+export const MAP_BUDGET_BYTES = 430 * 1024;
+
 const compressed = (text: string) => gzipSync(Buffer.from(text), { level: 6 }).length;
 
 export async function initialJavaScript(
@@ -101,6 +107,19 @@ export function chunksWithSchemas(directory: string): string[] {
     .filter((f) => readFileSync(join(directory, f), "utf8").includes("ZodError"));
 }
 
+/** The build's files with the map's code in them, by their size as served. */
+export function mapFiles(directory: string): Map<string, number> {
+  if (!existsSync(directory)) return new Map();
+  return new Map(
+    readdirSync(directory, { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.m?js$/.test(f))
+      .map((f) => [f, readFileSync(join(directory, f), "utf8")] as const)
+      // The library's class names, the worker's sources, the file's format, and our own.
+      .filter(([, code]) => /maplibregl|registerWorkerSource|PMTiles|place-map-canvas/.test(code))
+      .map(([f, code]) => [f, compressed(code)]),
+  );
+}
+
 if (import.meta.main) {
   const [baseUrl, cookie, ...paths] = process.argv.slice(2);
   if (!baseUrl || cookie === undefined || paths.length === 0) {
@@ -112,6 +131,15 @@ if (import.meta.main) {
     console.error(
       `Zod is in the browser's code (${schemas.join(", ")}): import from an entry of its own, as @laganda/shared/person-display (docs/performance.md).`,
     );
+    failed = true;
+  }
+  const map = mapFiles(join(import.meta.dirname, "../.next/static"));
+  const mapBytes = [...map.values()].reduce((a, b) => a + b, 0);
+  console.log(
+    `The map: ${(mapBytes / 1024).toFixed(1)} KB (${map.size} files) of ${MAP_BUDGET_BYTES / 1024} KB`,
+  );
+  if (mapBytes > MAP_BUDGET_BYTES || (existsSync(".next") && map.size === 0)) {
+    console.error("The map is over its budget, or its files are not found (docs/performance.md).");
     failed = true;
   }
   for (const path of paths) {
@@ -137,6 +165,10 @@ if (import.meta.main) {
       console.error(
         `${path}: the browser gets no style sheet, refuses the one in the page, or cannot find its typefaces.`,
       );
+      failed = true;
+    }
+    if ([...files.keys()].some((f) => map.has(f.replace("/_next/static/", "")))) {
+      console.error(`${path}: the map's code is in the page. It is fetched when a map is opened.`);
       failed = true;
     }
     for (const picture of pictures) {

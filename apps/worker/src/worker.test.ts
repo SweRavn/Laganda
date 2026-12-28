@@ -32,6 +32,7 @@ describe("worker", () => {
       "joining:retention",
       "bookings:retention",
       "sponsors:daily",
+      "money_flow:announce",
       "attendance:retention",
       "privacy:cases",
       "privacy:follow_up",

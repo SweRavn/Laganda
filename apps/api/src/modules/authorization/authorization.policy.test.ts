@@ -2629,6 +2629,15 @@ const CASES: Record<Permission, Case[]> = {
     { name: "team manager", actor: teamManager, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  "club.money_flow.read": [
+    { name: "member", actor: plainMember, resource: clubR, allowed: true },
+    { name: "a child's own account", actor: memberChild, resource: clubR, allowed: true },
+    { name: "parent", actor: parent, resource: clubR, allowed: true },
+    { name: "parent for the child", actor: onBehalf, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "outsider", actor: outsider, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "group.budget.read": [
     { name: "head coach (reads the desk)", actor: coach, resource: teamR, allowed: true },
     { name: "team manager", actor: teamManager, resource: teamR, allowed: true },
