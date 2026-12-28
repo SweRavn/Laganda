@@ -495,6 +495,12 @@ export const DOMAIN_EVENTS = {
   /** The members see where the money goes in 30 days (D.2): to those who read the club's budget. */
   "money_flow.announced": z.object({ clubId: id }),
   /**
+   * The money for running the installation has come down to a level the
+   * operators chose (D.1): to those with `billing`. How many months is read
+   * when they are told.
+   */
+  "ops.costs.low": z.object({ warning: z.enum(["first", "second"]) }),
+  /**
    * What a club's public page shows was changed (P3.11, ADR 0077): the page's
    * cached answers are dropped.
    */

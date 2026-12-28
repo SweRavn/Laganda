@@ -1,6 +1,7 @@
 # 0099 — Open costs: the operator writes them, a buffer decides when clubs pay
 
-**Status:** Accepted 2026-12-28 (direction; the points under "Open" remain)
+**Status:** Accepted 2026-12-28 (direction; the points under "Open" remain).
+Part A (the account) is built.
 
 **Context.** The manifesto says that everybody can see what the service costs
 and how the cost is shared. The direction was decided on 2026-12-24 (roadmap,
@@ -55,6 +56,36 @@ time to move if the service should ever stop.
    operator has turned it on.
 10. **Nobody's name.** The page and the account hold no person, and no club: what
     clubs paid is a sum, shown when at least five clubs are in it.
+
+**Built in part A, and decided there.**
+
+- *What repeats is one row,* its first month. The months after are expected
+  without being written, until somebody confirms or corrects one of them
+  (`PUT /ops/costs/entries/{id}/months/{month}`, an endpoint more than the
+  prompt lists: the same twice changes nothing). A correction holds for its
+  month, or for the ones after too.
+- *Everything is counted in one place,*
+  `packages/shared/src/ops/open-costs.ts`, by the API and the worker alike.
+  The balance is what was paid in and what clubs paid, less every cost through
+  the present month, the expected ones too: a bill that has not come yet never
+  makes the money look better. The mean is of months that are over and wholly
+  confirmed; the present month never counts. Before there are three, the
+  dearer of this month and the next is used. The mean is rounded up and the
+  months down. Without a known cost there is no margin, not a zero.
+- *What clubs have paid* is summed every night, per month and without VAT (the
+  VAT is not the service's), by the month a payment was recorded, less what is
+  given back by credit notes. A month that is over is not summed again.
+  Operators with `billing` already see each invoice, so the rule of five clubs
+  (point 10) is the public page's.
+- *One currency* for the account, chosen before anything is written. Payments
+  in another are named, not counted.
+- *No reason is asked for,* unlike the console's other actions: a bill is its
+  own, and no club is touched. The audit log and the operators' record say what
+  was changed, never an amount or the note; the history leaves the note out.
+  Who wrote an entry is there, not in the account.
+- *The warnings* are part of the nightly count of the console's numbers. When
+  the margin has passed both levels since the night before, one notice is
+  sent, not two. The notice says the months and never an amount.
 
 **Costs and the manifesto.** Two small tables and one cached public page:
 no measurable cost to run. It makes the service more transparent, and a club

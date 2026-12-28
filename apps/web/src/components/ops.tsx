@@ -46,7 +46,10 @@ export const OPS_NAVIGATION: readonly {
   {
     key: "billing",
     capability: "billing",
-    links: [{ key: "billing", href: "/ops/billing", billing: true }],
+    links: [
+      { key: "billing", href: "/ops/billing", billing: true },
+      { key: "costs", href: "/ops/costs" },
+    ],
   },
   {
     key: "maintenance",

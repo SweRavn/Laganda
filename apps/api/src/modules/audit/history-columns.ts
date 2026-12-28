@@ -913,6 +913,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.test_server_users":
     "who may switch the app to the test server (S.4); operators only, never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
+  "ops.cost_entries": "what running the installation costs (operators, D.1); no club is in it",
+  "ops.cost_settings": "the operators' warnings for the installation's money (D.1)",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",
   "public.push_devices": "device tokens of an account; never shown to clubs",

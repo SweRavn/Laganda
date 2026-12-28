@@ -13,7 +13,10 @@ export interface OperatorActionRecord {
   action: AuditAction;
   resourceType: string;
   resourceId?: string | null;
-  /** For the operators only. Missing only from two endpoints older than the console. */
+  /**
+   * For the operators only. Missing only from two endpoints older than the
+   * console, and from the bookkeeping of the installation's own costs (D.1).
+   */
   reason: string | null | undefined;
   /** For the club's managers: everything that touches a club has one. */
   explanation?: string | undefined;

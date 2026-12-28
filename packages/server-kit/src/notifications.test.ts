@@ -42,6 +42,26 @@ describe("push tokens", () => {
 });
 
 describe("notice texts", () => {
+  it("say how long the money for running the installation lasts (D.1)", () => {
+    const low = (params: object) =>
+      renderNotice("sv", {
+        type: "ops.costs.low",
+        clubId: null,
+        clubName: null,
+        subjectType: "ops_costs",
+        subjectId: null,
+        params: { monthsLeft: 9, limitMonths: 6, limitMonth: "2027-06", ...params },
+      });
+    expect(low({ limitReached: false })).toEqual({
+      title: "Pengarna till driften räcker i 9 månader",
+      body: "Med dagens kostnader nås gränsen på 6 månader i juni 2027. Öppna sidan för att se vad som kostar.",
+      link: "/ops/costs",
+    });
+    const reached = low({ monthsLeft: 0, limitMonth: null, limitReached: true });
+    expect(reached.title).toBe("Pengarna till driften räcker i mindre än en månad");
+    expect(reached.body).toMatch(/^Gränsen på 6 månader är nådd\./);
+  });
+
   it("render from the type and params in the locale, with the link", () => {
     const input = {
       type: "activity.cancelled",

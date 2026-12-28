@@ -55,6 +55,7 @@ export {
 export * as tables from "./infra/tables.ts";
 export { dataKeyStore, type StoredDataKey } from "./keys.ts";
 export type { MigrationStatus } from "./migrate.ts";
+export { openCosts } from "./open-costs.ts";
 export { type OperatorActionRecord, operatorActions } from "./operator-actions.ts";
 export { type OperatorInvitationWait, operatorInvitationWait } from "./operator-invitations.ts";
 export { type DatabaseReport, storedDatabaseReport } from "./operator-report.ts";

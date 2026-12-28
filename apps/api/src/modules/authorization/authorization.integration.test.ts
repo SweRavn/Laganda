@@ -859,6 +859,32 @@ describe("permission matrix", () => {
       url: () => "/api/v1/ops/hosting/logo",
       expected: ALL_FORBIDDEN,
     },
+    // What running the installation costs (operators with `billing`, D.1).
+    "GET /api/v1/ops/costs": { url: () => "/api/v1/ops/costs", expected: ALL_FORBIDDEN },
+    "POST /api/v1/ops/costs/entries": {
+      url: () => "/api/v1/ops/costs/entries",
+      expected: ALL_FORBIDDEN,
+      body: { flow: "cost", month: "2027-01", kind: "servers", amountMinor: 100 },
+    },
+    "PATCH /api/v1/ops/costs/entries/:entryId": {
+      url: () => `/api/v1/ops/costs/entries/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+      body: { confirmed: true },
+    },
+    "PUT /api/v1/ops/costs/entries/:entryId/months/:month": {
+      url: () => `/api/v1/ops/costs/entries/${SOME_ID}/months/2027-01`,
+      expected: ALL_FORBIDDEN,
+      body: { amountMinor: 100, confirmed: true },
+    },
+    "DELETE /api/v1/ops/costs/entries/:entryId": {
+      url: () => `/api/v1/ops/costs/entries/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "PUT /api/v1/ops/costs/settings": {
+      url: () => "/api/v1/ops/costs/settings",
+      expected: ALL_FORBIDDEN,
+      body: { warnFirstMonths: 9, warnSecondMonths: 7, limitMonths: 6, currency: "SEK" },
+    },
     // The operator console (P3.26): a second factor is missing here; which
     // capability opens what is in ops-console.integration.test.ts.
     "GET /api/v1/ops/overview": {

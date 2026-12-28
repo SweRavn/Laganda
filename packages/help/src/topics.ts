@@ -134,6 +134,7 @@ export const HELP_TOPICS = {
   "ops.backups": { page: "keep-it-running", section: "backups" },
   "ops.club": { page: "help-a-club", section: "manager" },
   "ops.clubs": { page: "help-a-club", section: null },
+  "ops.costs": { page: "open-costs", section: null },
   "ops.database": { page: "keep-it-running", section: "database" },
   "ops.hosting": { page: "keep-it-running", section: "hosting" },
   "ops.jobs": { page: "keep-it-running", section: null },

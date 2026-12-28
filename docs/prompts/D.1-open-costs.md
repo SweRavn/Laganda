@@ -1,6 +1,7 @@
 # D.1 — Open costs of Laganda
 
-> Designed 2026-12-28 (ADR 0099). Together with P3.26 part F.
+> Designed 2026-12-28 (ADR 0099). Together with P3.26 part F. Part A is built;
+> what it decided is in the ADR.
 
 ## Context
 Read first: `CLAUDE.md`, `MANIFESTO.md`, **ADR 0099**, ADR 0045, ADR 0084,
@@ -28,7 +29,9 @@ clubs begin to pay, and everybody can see the same figures.
   money lasts.
 
 ## Data model
-Operator-owned (`ops`), no club, no person except who wrote it; history on.
+Operator-owned (`ops`), no club, no person; history on (it says who wrote what).
+Part A made `cost_entries` and `cost_settings` with what it needs, and
+`cost_income` and `cost_status`, which the worker counts every night.
 - `ops.cost_entries` (`month date`, `flow` `contribution | cost`, `kind`,
   `amount_minor`, `currency`, `state` `expected | confirmed`, `given boolean`
   for work, `note` never published, `repeats_from` for what repeats).
@@ -58,14 +61,14 @@ data.
   managers, the figures on the invoice. After A, before the first invoice.
 
 ## Acceptance criteria
-- [ ] The margin agrees with a table of cases: a buffer only, costs only
+- [x] The margin agrees with a table of cases: a buffer only, costs only
   expected, a corrected month, given work, a month without entries.
 - [ ] Without the capability every endpoint answers 403; the public one shows
   only published months and never a note.
 - [ ] With `BILLING_ENABLED=true` and no start date, or one ahead, no invoice
   is made and no club is limited.
 - [ ] The start cannot be set nearer than the notice period.
-- [ ] Each warning is sent once, and again only if the margin has been above
+- [x] Each warning is sent once, and again only if the margin has been above
   it in between.
 - [ ] The word list, the help and the texts in sv, en and nb never call the
   buffer a guarantee.

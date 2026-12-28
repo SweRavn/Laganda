@@ -1571,7 +1571,12 @@
     "sponsor_business_children": "Det er barn i gruppen. Alkohol, pengespill, tobakk og lån kan ikke vises der.",
     "sponsor_instalments_sum": "Delene blir til sammen ikke hele beløpet.",
     "sponsor_limit": "Det er allerede så mange som det er plass til.",
-    "sponsor_agreement_invoiced": "En del av avtalen er allerede fakturert. Gruppen kan ikke endres, og beløpet kan ikke bli lavere enn det som er fakturert."
+    "sponsor_agreement_invoiced": "En del av avtalen er allerede fakturert. Gruppen kan ikke endres, og beløpet kan ikke bli lavere enn det som er fakturert.",
+    "cost_month_ahead": "Måneden ligger for langt fram. En kostnad kan skrives inn høyst ett år på forhånd, og penger først når de er satt inn.",
+    "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
+    "cost_entry_has_months": "Senere måneder er allerede skrevet inn. Velg en siste måned i stedet.",
+    "cost_currency_used": "Noe er allerede skrevet inn i valutaen som gjelder nå, så den kan ikke byttes.",
+    "cost_given_work": "Bare arbeid kan gjøres uten betaling."
   },
   "memberExport": {
     "columns": {
@@ -3298,6 +3303,14 @@
         "title": "Medlemmene får snart se hvor pengene går",
         "body": "Fra og med {date} ser de hva hver del av klubben hentet inn og kostet. Du ser siden allerede nå. {club}"
       }
+    },
+    "ops": {
+      "costs": {
+        "low": {
+          "title": "Pengene til driften rekker i {monthsLeft, plural, =0 {mindre enn en måned} one {# måned} other {# måneder}}",
+          "body": "{limitReached, select, true {Grensen på {limitMonths} måneder er nådd.} other {Med dagens kostnader nås grensen på {limitMonths} måneder i {limitMonth}.}} Åpne siden for å se hva som koster."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -4606,6 +4619,10 @@
       "support_access_groups_read": "{actor} åpnet klubbens grupper med tilgangen deres",
       "support_access_roles_read": "{actor} åpnet klubbens roller med tilgangen deres",
       "support_access_members_read": "{actor} åpnet medlemslisten med tilgangen deres",
+      "open_costs_entry_added": "{actor} skrev inn en kostnad eller et innskudd for driften",
+      "open_costs_entry_changed": "{actor} endret en kostnad eller et innskudd for driften",
+      "open_costs_entry_removed": "{actor} fjernet en kostnad eller et innskudd for driften",
+      "open_costs_settings_changed": "{actor} endret varslene om driftens kostnader",
       "privacy_case_asked": "Et spørsmål om personopplysninger kom inn",
       "privacy_case_asked_again": "Den som spurte om personopplysninger skrev igjen",
       "privacy_case_opened": "{actor} åpnet et spørsmål om personopplysninger",
@@ -7068,7 +7085,9 @@
     "pictures_full": "For mange bilder. En øvelse kan ha høyst åtte.",
     "emails_too_many": "For mange adresser",
     "accounting_code": "Skriv en kode: A–Z, sifre, bindestrek og understrek, høyst 20 tegn.",
-    "account_number": "Skriv bare sifre, høyst ti."
+    "account_number": "Skriv bare sifre, høyst ti.",
+    "cost_warnings_order": "Første varsel må ha flest måneder, så det andre, og grensen færrest.",
+    "cost_given_work": "Bare arbeid kan gjøres uten betaling."
   },
   "administration": {
     "nav": "Administrasjon",
@@ -9246,6 +9265,107 @@
     "removed": "Logoen er fjernet.",
     "hostedBy": "Drives av"
   },
+  "openCosts": {
+    "title": "Kostnader for driften",
+    "intro": "Skriv inn hva driften koster og hva som er satt inn. Da ser du hvor lenge pengene rekker. Bare operatører med fakturering ser siden.",
+    "standing": {
+      "title": "Så lenge rekker pengene",
+      "months": "Omtrent {months, plural, one {# måned} other {# måneder}}",
+      "out": "Pengene er brukt opp etter det som er skrevet her.",
+      "unknown": "Det går ikke an å regne ut ennå. Skriv inn hva driften koster, så vises det her.",
+      "limitReached": "Grensen på {limit, plural, one {# måned} other {# måneder}} er nådd.",
+      "limitAhead": "Med dagens kostnader nås grensen på {limit, plural, one {# måned} other {# måneder}} i {month}.",
+      "balance": "Igjen i slutten av {month}",
+      "monthCost": "En måned koster",
+      "withGiven": "Hvis alt arbeid var betalt, ville en måned kostet {amount}.",
+      "account": "Sammenlign summen med kontoen. {product} holder ingen penger og ser ikke kontoen. Tallene er et anslag, ikke et løfte.",
+      "otherCurrencies": "Klubber har også betalt i {currencies}. Det regnes ikke med her."
+    },
+    "basis": {
+      "confirmed": "Gjennomsnittet av de tre siste månedene som er klare.",
+      "expected": "Så mye som ventes. Når tre måneder er klare, brukes gjennomsnittet av dem.",
+      "earlier": "Regnet ut fra tidligere måneder. Ingenting er skrevet inn for denne måneden eller framover."
+    },
+    "kinds": {
+      "company": "Innskudd fra den som driver tjenesten",
+      "gift": "Gave",
+      "servers": "Servere",
+      "storage": "Lagring og sikkerhetskopier",
+      "messages": "E-post, SMS og varsler",
+      "maps": "Kart",
+      "film": "Film",
+      "domains": "Nettadresser",
+      "fees": "Gebyrer og forsikring",
+      "work": "Arbeid",
+      "other": "Annet"
+    },
+    "add": {
+      "cost": "Legg til en kostnad",
+      "paidIn": "Legg til penger som er satt inn",
+      "submit": "Legg til"
+    },
+    "kind": "Hva det gjelder",
+    "from": "Hvor pengene kommer fra",
+    "month": "Måned",
+    "amount": "Beløp i {currency}",
+    "amountHelp": "Skriv beløpet uten mva. hvis den trekkes fra i regnskapet.",
+    "note": "Eget notat",
+    "noteHelp": "For eksempel hvem som sendte fakturaen. Bare operatører ser det.",
+    "repeats": "Kommer hver måned",
+    "repeatsHelp": "Samme beløp ventes så hver måned til du endrer eller avslutter det.",
+    "confirmed": "Fakturaen har kommet og beløpet stemmer",
+    "given": "Arbeidet gjøres uten betaling",
+    "givenHelp": "Bare for arbeid. Da vises hva det er verdt, men ingenting trekkes fra pengene.",
+    "monthly": {
+      "title": "Hver måned",
+      "amount": "{amount} i måneden",
+      "until": "til og med {month}",
+      "change": "Velg siste måned",
+      "last": "Siste måned",
+      "noEnd": "Inntil videre"
+    },
+    "months": {
+      "title": "Måned for måned",
+      "none": "Ingenting er skrevet inn.",
+      "ahead": "kommende",
+      "income": "Klubbene har betalt, uten mva.",
+      "cost": "Kostnader",
+      "left": "Igjen",
+      "complete": "Klar",
+      "waiting": "Noe venter på faktura",
+      "older": "Eldre måneder",
+      "latest": "Til de siste månedene",
+      "changeMonth": "Endre i {month}"
+    },
+    "item": {
+      "expected": "Ventes",
+      "given": "Uten betaling, verdt {amount}",
+      "confirm": "Stemmer",
+      "confirmOf": "{what} i {month}: beløpet stemmer",
+      "change": "Endre",
+      "changesLater": "Regn med dette beløpet også i månedene etter",
+      "save": "Lagre",
+      "remove": "Fjern",
+      "removeSeries": "Fjern kostnaden for alle måneder",
+      "reset": "Tilbake til det som var ventet"
+    },
+    "settings": {
+      "title": "Varsler og grense",
+      "intro": "Du får et varsel når pengene rekker så lenge. Grensen er tiden klubbene trenger for å rekke å flytte hvis tjenesten skulle legges ned.",
+      "first": "Første varsel, måneder igjen",
+      "second": "Andre varsel, måneder igjen",
+      "limit": "Grensen, måneder igjen",
+      "currency": "Valuta",
+      "currencyHelp": "Tre bokstaver, for eksempel NOK. Kan bare endres før noe er skrevet inn.",
+      "save": "Lagre"
+    },
+    "done": {
+      "added": "Lagt til.",
+      "saved": "Lagret.",
+      "ended": "Den siste måneden er endret.",
+      "removed": "Fjernet."
+    }
+  },
   "matches": {
     "title": "Kampdokumentasjon",
     "open": "Kampdokumentasjon",
@@ -11398,6 +11518,7 @@
       "applets": "Hvor mange klubber som har hver automatisering, og hvor ofte den mislykkes.",
       "backups": "Når alt sist ble sikkerhetskopiert, og om det lot seg gjenopprette.",
       "database": "Hva som koster mest i databasen. Spørringene vises uten verdier.",
+      "costs": "Hva driften koster og hvor lenge pengene rekker. Bekreft hver kostnad når fakturaen har kommet.",
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
       "testUsers": "Bare voksne som tester for dere. Ikke gi rettigheten til andre enn dem dere har snakket med.",
@@ -12666,6 +12787,10 @@
         "title": "Hvem som driver tjenesten: logo og tekst nederst på siden",
         "words": "operatør drift vert organisasjon"
       },
+      "opsCosts": {
+        "title": "Hva driften koster og hvor lenge pengene rekker",
+        "words": "operatør kostnader økonomi buffer servere utgifter"
+      },
       "opsPlugins": {
         "title": "Installerte tillegg",
         "words": "operatør drift plugin"
@@ -12939,6 +13064,7 @@
         "clubTypes": "Klubbtyper",
         "sessions": "Logg ut noen",
         "billing": "Abonnementer og fakturaer",
+        "costs": "Kostnader for driften",
         "jobs": "Jobber",
         "backups": "Sikkerhetskopier",
         "database": "Databasen",
@@ -12986,6 +13112,7 @@
       "status_old": "Tallene er gamle: bakgrunnsjobbene ser ut til å stå stille",
       "invoices_overdue": "{count, plural, one {# forfalt faktura} other {# forfalte fakturaer}}",
       "payments_failed": "{count, plural, one {# kortbetaling} other {# kortbetalinger}} har mislyktes",
+      "costs_margin": "Pengene til driften rekker i {count, plural, =0 {mindre enn en måned} one {# måned} other {# måneder}}",
       "messages_to_approve": "{count, plural, one {# melding} other {# meldinger}} til medlemmene å godkjenne",
       "messages_unconfirmed": "{count, plural, one {# klubb} other {# klubber}} har ikke bekreftet en sikkerhetsmelding",
       "support_cases": "{count, plural, one {# supportsak} other {# supportsaker}} venter på svar",
@@ -13007,6 +13134,7 @@
       "status_old": "bakgrunnsjobbene",
       "invoices_overdue": "fakturaer",
       "payments_failed": "kortbetalinger",
+      "costs_margin": "pengene til driften",
       "messages_to_approve": "meldinger å godkjenne",
       "messages_unconfirmed": "bekreftelser fra klubbene",
       "support_cases": "supportsaker",
@@ -13251,7 +13379,7 @@
     "capabilityHelp": {
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
       "clubs": "Godkjenne nye klubber, stenge og åpne, invitere en klubbadministrator, logge ut noen.",
-      "billing": "Abonnementer, fakturaer og betalinger.",
+      "billing": "Abonnementer, fakturaer, betalinger og hva driften koster.",
       "messages": "Skrive til klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",
       "operators": "Utnevne andre operatører og se hva alle har gjort."

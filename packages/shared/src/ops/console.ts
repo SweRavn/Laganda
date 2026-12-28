@@ -42,6 +42,7 @@ export const OPERATOR_PERMISSIONS = {
   "billing.invoices.read": "billing",
   "billing.invoices.list": "billing",
   "billing.invoices.manage": "billing",
+  "ops.costs.manage": "billing",
   "ops.backup.read": "maintenance",
   "ops.jobs.read": "maintenance",
   "ops.jobs.manage": "maintenance",
@@ -93,6 +94,8 @@ export const OPS_ISSUES = [
   "status_old",
   "invoices_overdue",
   "payments_failed",
+  /** The money lasts no longer than the first warning (D.1); `count`: whole months left. */
+  "costs_margin",
   "messages_to_approve",
   "messages_unconfirmed",
   "support_cases",

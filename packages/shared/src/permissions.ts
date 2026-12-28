@@ -236,6 +236,8 @@ export const PERMISSIONS = [
   "ops.anti_abuse.manage",
   // The hosting organisation at the bottom of every web page (operators).
   "ops.hosting.manage",
+  // What running the installation costs, and how long the money lasts (D.1).
+  "ops.costs.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
   // chair, vice chair and auditors read); the families' summary of a desk

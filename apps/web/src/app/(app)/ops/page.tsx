@@ -29,6 +29,7 @@ const ISSUE_PAGES: Record<OpsIssue, string> = {
   disk: "/ops/database",
   invoices_overdue: "/ops/billing?status=past_due",
   payments_failed: "/ops/billing",
+  costs_margin: "/ops/costs",
   messages_to_approve: "/ops/messages",
   messages_unconfirmed: "/ops/messages",
   support_cases: "/ops/support",

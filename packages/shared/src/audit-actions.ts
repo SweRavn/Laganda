@@ -426,6 +426,11 @@ export const AUDIT_ACTIONS = [
   "hosting_organization.updated",
   "hosting_logo.added",
   "hosting_logo.removed",
+  // What running the installation costs (D.1, ADR 0099): never an amount or a note.
+  "open_costs.entry.added",
+  "open_costs.entry.changed",
+  "open_costs.entry.removed",
+  "open_costs.settings.changed",
   // Match documentation (P3.22, ADR 0072).
   "match.documented",
   "match.setup_changed",

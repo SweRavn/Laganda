@@ -90,6 +90,7 @@ export * from "./notifications.ts";
 export * from "./ops/backup-status.ts";
 export * from "./ops/console.ts";
 export * from "./ops/note.ts";
+export * from "./ops/open-costs.ts";
 export * from "./ops/platform-messages.ts";
 export * from "./ops/support.ts";
 export * from "./ops/test-users.ts";
