@@ -11,6 +11,7 @@ exports[`query plans (10k rows) > guardians of person 1`] = `
 exports[`query plans (10k rows) > members of group 1`] = `
 [
   "Sort",
+  "Result",
   "Index Scan group_memberships group_memberships_group_idx",
 ]
 `;
@@ -18,6 +19,7 @@ exports[`query plans (10k rows) > members of group 1`] = `
 exports[`query plans (10k rows) > my clubs (by person, across clubs) 1`] = `
 [
   "Sort",
+  "Result",
   "Index Scan club_memberships club_memberships_person_active_idx",
 ]
 `;
@@ -25,6 +27,7 @@ exports[`query plans (10k rows) > my clubs (by person, across clubs) 1`] = `
 exports[`query plans (10k rows) > my groups (by person, across clubs) 1`] = `
 [
   "Sort",
+  "Result",
   "Index Scan group_memberships group_memberships_person_idx",
 ]
 `;
@@ -40,6 +43,7 @@ exports[`query plans (10k rows) > relationship set (one statement, by person) 1`
   "Result",
   "Result",
   "Aggregate",
+  "Result",
   "Index Scan club_memberships club_memberships_person_active_idx",
   "Aggregate",
   "Sort",
@@ -51,8 +55,10 @@ exports[`query plans (10k rows) > relationship set (one statement, by person) 1`
   "Bitmap Index Scan club_role_assignments_person_idx",
   "Bitmap Heap Scan group_memberships",
   "Result",
+  "Result",
   "Bitmap Index Scan group_memberships_person_idx",
   "Aggregate",
+  "Result",
   "Sort",
   "Index Scan group_memberships group_memberships_person_idx",
   "Aggregate",
@@ -61,6 +67,7 @@ exports[`query plans (10k rows) > relationship set (one statement, by person) 1`
   "Result",
   "Bitmap Index Scan club_role_assignments_person_idx",
   "Bitmap Heap Scan group_memberships",
+  "Result",
   "Result",
   "Bitmap Index Scan group_memberships_person_idx",
   "Aggregate",
@@ -72,10 +79,12 @@ exports[`query plans (10k rows) > relationship set (one statement, by person) 1`
   "Aggregate",
   "Index Scan guardianships guardianships_ward_idx",
   "Aggregate",
+  "Result",
   "Nested Loop",
   "CTE Scan",
   "Index Scan club_memberships club_memberships_person_active_idx",
   "Aggregate",
+  "Result",
   "Nested Loop",
   "CTE Scan",
   "Index Scan group_memberships group_memberships_person_idx",
@@ -85,6 +94,7 @@ exports[`query plans (10k rows) > relationship set (one statement, by person) 1`
   "Result",
   "Bitmap Index Scan club_role_assignments_person_idx",
   "Bitmap Heap Scan group_memberships",
+  "Result",
   "Result",
   "Bitmap Index Scan group_memberships_person_idx",
 ]
@@ -96,6 +106,7 @@ exports[`query plans (10k rows) > roster page (app.visible_group_members) 1`] = 
   "Limit",
   "Result",
   "Aggregate",
+  "Result",
   "Sort",
   "Index Scan group_memberships group_memberships_group_idx",
   "Aggregate",
@@ -108,11 +119,13 @@ exports[`query plans (10k rows) > roster page (app.visible_group_members) 1`] = 
   "Subquery Scan",
   "Nested Loop",
   "Result",
+  "Result",
   "Nested Loop",
   "Index Scan group_memberships group_memberships_group_idx",
   "Index Scan people people_pkey",
   "Index Scan club_profiles club_profiles_person_idx",
   "Unique",
+  "Result",
   "Sort",
   "Index Scan group_memberships group_memberships_group_idx",
 ]
