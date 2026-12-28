@@ -67,7 +67,8 @@ export async function smoke(): Promise<boolean> {
         sql,
       ]);
       const [roles, migrations] = out.split(",").map(Number);
-      if (roles !== Object.keys(ROLES).length || !migrations)
+      // Those with a password, and laganda_host, which has none (roles.sql).
+      if (roles !== Object.keys(ROLES).length + 1 || !migrations)
         throw new Error(`roles ${roles}, migrations ${migrations}: run pnpm dev:services`);
       return `${migrations} migration(s) applied`;
     }),

@@ -213,9 +213,13 @@ export const ANDROID_PERMISSIONS: Record<string, Said> = {
   "android.permission.USE_FINGERPRINT": ["phone"],
   "android.permission.VIBRATE": TECHNICAL,
   "android.permission.WAKE_LOCK": TECHNICAL,
+  // Android 9 and older: the camera needs it to save the picture that is taken.
+  "android.permission.WRITE_EXTERNAL_STORAGE": ["phone"],
   "com.google.android.c2dm.permission.RECEIVE": ["recipients"],
   "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE": TECHNICAL,
 };
+/** Only the development app: React Native's error window. The other variants block it. */
+const DEVELOPMENT = "android.permission.SYSTEM_ALERT_WINDOW";
 /** The number on the app's icon, a permission per maker of phones; and the app's own. */
 const HARMLESS =
   /(^|\.)(launcher|home|badge|badger)\.permission\.|DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$/;
@@ -296,10 +300,11 @@ export function noticeProblems(
 }
 
 /** The permissions in a built app's manifest that nobody has thought about. */
-export function manifestProblems(manifest: string): string[] {
+export function manifestProblems(manifest: string, development = false): string[] {
   const asked = matches(manifest, /<uses-permission(?:-sdk-23)?\b[^>]*?android:name="([^"]+)"/g);
   if (asked.length === 0) return ["the manifest asks for nothing at all: is it the right file?"];
   return asked
+    .filter((name) => !development || name !== DEVELOPMENT)
     .filter((name) => !Object.hasOwn(ANDROID_PERMISSIONS, name) && !HARMLESS.test(name))
     .map(
       (name) => `the built app asks for ${name}: ${HOW}, or take it away with blockedPermissions`,

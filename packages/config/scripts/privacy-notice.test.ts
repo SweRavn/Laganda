@@ -76,5 +76,9 @@ describe("what the built app asks for", () => {
       ),
     ).toHaveLength(1);
     expect(manifestProblems("<manifest/>")).toHaveLength(1);
+    // React Native's error window belongs to the development app only.
+    const window = asks("android.permission.SYSTEM_ALERT_WINDOW");
+    expect(manifestProblems(window)).toHaveLength(1);
+    expect(manifestProblems(window, true)).toEqual([]);
   });
 });

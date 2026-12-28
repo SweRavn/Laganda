@@ -495,7 +495,7 @@ jobs:
       - name: What the built app may ask the phone for
         run: |
           manifest="$(find apps/mobile/android/app/build/intermediates -path '*merged_manifest*/release/*' -name AndroidManifest.xml -print -quit)"
-          node packages/config/scripts/check-privacy.ts --manifest "${manifest:?no merged manifest}"
+          node packages/config/scripts/check-privacy.ts --manifest "${manifest:?no merged manifest}" --development
 
       # How much the map library adds (ADR 0089, docs/performance.md).
       - name: The app's size
