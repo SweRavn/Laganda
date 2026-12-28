@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./challenge-solver": "./src/domain/challenge-solver.ts",
+    "./map-style": "./src/map-style.ts",
     "./markdown": "./src/markdown.ts",
     "./markdown-write": "./src/markdown-write.ts",
     "./masks": "./src/public-pages/masks.ts",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@laganda/config": "workspace:*",
+    "@maplibre/maplibre-gl-style-spec": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

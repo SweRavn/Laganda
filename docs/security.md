@@ -645,7 +645,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   map (an activity, the club's places) allow one more, `map`: it starts the
   map's worker from our own host and makes no HTML (ADR 0089). Nothing else
   is wider there, since the map comes from the page's own host: it is read
-  without cookies, and the proxy logs nothing of it. No analytics or third-party scripts; URLs carry IDs only, never
+  without cookies, and the proxy logs nothing of it. The app's map reads the
+  same file from the API's host in the same way, with the library's own style
+  server, log and location permissions turned off. No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
 - The help (`/help/...`, P3.14) is public and the same for everyone: the
   server reads no session or other cookie there and sets none (`getSession`

@@ -2,7 +2,7 @@
 import { ObjectStorageError } from "@laganda/server-kit/object-storage";
 import { describe, expect, it, vi } from "vitest";
 
-import { MapsService } from "./maps.service.ts";
+import { glyphFile, isCurrentGlyphs, MapsService } from "./maps.service.ts";
 
 const document = {
   file: "map-20261227-0123456789ab.pmtiles",
@@ -28,6 +28,9 @@ describe("the map that is served", () => {
         countries: ["SE", "NO"],
         bounds: [4, 55, 31, 71],
         maxZoom: 15,
+        glyphs: expect.stringMatching(
+          /^\/api\/v1\/maps\/glyphs\/[0-9a-f]{12}\/\{fontstack\}\/\{range\}\.pbf$/,
+        ) as string,
       },
     });
   });
@@ -59,5 +62,25 @@ describe("the map that is served", () => {
     ["a file name that leads elsewhere", { getObject: stored({ ...document, file: "../secret" }) }],
   ])("is null with %s", async (_, storage) => {
     expect(await new MapsService(storage).current()).toEqual({ map: null });
+  });
+});
+
+describe("the letters of the app's map", () => {
+  it("has the ranges that Swedish, Norwegian and Sami names need", () => {
+    for (const range of ["0-255", "256-511", "8192-8447"])
+      expect(glyphFile(range).length).toBeGreaterThan(1000);
+  });
+
+  it("answers a range without letters with a whole file that has none", () => {
+    // fontstack { name: "Figtree", range: "1024-1279" }
+    expect(glyphFile("1024-1279").toString("latin1")).toBe(
+      "\x0a\x14\x0a\x07Figtree\x12\x091024-1279",
+    );
+  });
+
+  it("knows its own address", async () => {
+    const { map } = await new MapsService({ getObject: stored(document) }).current();
+    expect(isCurrentGlyphs(map!.glyphs!.split("/")[5]!)).toBe(true);
+    expect(isCurrentGlyphs("000000000000")).toBe(false);
   });
 });

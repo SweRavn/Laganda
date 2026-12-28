@@ -32,6 +32,7 @@ Gå till kartan med tabb-tangenten. Flytta den med piltangenterna och zooma med 
 ## Jag ser ingen karta {#no-map}
 
 - På telefonen flyttar du kartan med två fingrar, så att sidan går att rulla med ett.
+- I appen finns knappen på en aktivitet och ett evenemang. Står det att kartan inte kunde visas saknas nätet eller serverns karta, eller så är appen för gammal. Uppdatera appen och försök igen.
 - Finns inte knappen är platsen inte utsatt, eller så saknar servern en karta. Länken till OpenStreetMap finns ändå.
 - Kartan täcker bara de länder som servern har hämtat.
 

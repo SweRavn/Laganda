@@ -31,6 +31,28 @@ const updates = {
   EXPO_UPDATES_CERTIFICATE: "./certificate.pem",
 };
 
+describe("the map (ADR 0089)", () => {
+  it("never asks where the phone is, in any variant", () => {
+    for (const APP_VARIANT of ["development", "preview", "production"]) {
+      const { android, ios } = config({ APP_VARIANT });
+      expect(android?.blockedPermissions).toEqual(
+        expect.arrayContaining([
+          "android.permission.ACCESS_COARSE_LOCATION",
+          "android.permission.ACCESS_FINE_LOCATION",
+        ]),
+      );
+      expect(Object.keys(ios?.infoPlist ?? {}).join()).not.toContain("Location");
+    }
+  });
+
+  it("has no style server of the library's own, and no location service", () => {
+    const { ios, plugins } = config({ APP_VARIANT: "production" });
+    expect(ios?.infoPlist?.MLNTileServerBaseURL).toBe("file:///dev/null");
+    // As a name alone: with options it could bring Google's location service.
+    expect(plugins).toContain("@maplibre/maplibre-react-native");
+  });
+});
+
 describe("app updates in the app's configuration", () => {
   it("are off without a server", () => {
     expect(config({ APP_VARIANT: "production" }).updates).toMatchObject({ enabled: false });

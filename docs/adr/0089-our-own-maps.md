@@ -1,7 +1,7 @@
 # 0089 — Our own maps
 
 **Status:** Accepted (the maintainer's decision of 2026-12-26; P3.30: built for
-the web 2026-12-28, the app is not begun). Widens ADR 0082, decision 9, from "My training" to every map. Builds
+the web and the app 2026-12-28; the app is not yet tried on a real phone). Widens ADR 0082, decision 9, from "My training" to every map. Builds
 on ADR 0027 (web budgets), 0028 (the app) and 0034 (places).
 
 **Context.** Places are shown with a link to OpenStreetMap: no map of our own,
@@ -75,7 +75,8 @@ measured:* a real cheap phone, and a phone's graphics (the browser of the trial
 drew with the processor alone). To measure: open a place's map on such a phone
 with the browser's remote debugging, tab Performance.
 
-*The app* was only read about, not tried: see "The app" below.
+*The app* was read about before it was built: see "The app, before it was
+built" below.
 
 **How it is built** (part A and B; `docs/operations/maps.md`).
 
@@ -90,7 +91,7 @@ with the browser's remote debugging, tab Performance.
     stays until the renewal after, so an open map goes on.
 12. **The style is our own,** about 20 layers in the product's colours, light
     and dark. MapLibre draws labels in the page's typeface when no font files
-    are named, so there are no fonts and no symbols to serve.
+    are named, so the web has no fonts and no symbols to fetch.
 13. **The button is the server's** and the map plain DOM: the page's shared
     listener fetches the code at the first tap. MapLibre's sheet is not used;
     the few rules it needs are ours and come with it.
@@ -99,7 +100,60 @@ with the browser's remote debugging, tab Performance.
 15. **For development and CI** a small map of streets that do not exist is
     generated. The real file is never in the repository.
 
-**The app (part C, read 2026-12-28, nothing built).** MapLibre React Native
+**How the app does it** (part C, built 2026-12-28).
+
+16. **The same map, by range from our server.** The style is one file for both
+    (`packages/shared/src/map-style.ts`). The app reads the map file on the
+    API's host, through the same rule in Caddy: no cookie, no login and no log.
+    The map is asked for with a button; the library's code is run then and not
+    when the app starts.
+17. **The library calls nobody else.** Read in the source of both native parts:
+    it has no telemetry. Its own style server (`demotiles.maplibre.org`) is
+    asked in two cases. An address that begins with `maplibre://` is the first,
+    and we have none. The other is iOS, which fetches a style of its own when a
+    map is made, before it gets ours: `MLNTileServerBaseURL` in the app's
+    Info.plist points that at `file:///dev/null`. CI looks at every name the
+    emulator looks up while the flows run, and fails on another map server. On
+    iOS this is read and not seen: P4.2.
+18. **No position.** The library's manifest asks for the phone's location; the
+    build takes both permissions out, and `check-store-bundle.sh` refuses a
+    bundle that has them. There is no "where am I".
+19. **Nothing is logged.** The library writes the number of a piece of the map
+    in the phone's log when it cannot be read. Its log is off.
+20. **Our own letters.** `pnpm dev:map-glyphs` makes glyph files from the app's
+    Figtree with a small program of ours, without a new dependency: 163 KB for
+    all the characters that the typeface has, of which a Swedish town needs one
+    file of 80 KB (49 KB where the proxy compresses it), once per phone. They are a module of the
+    API, and `GET /maps/glyphs/<version>/<font>/<range>.pbf` sends them with an
+    address that changes with the content. A range that Figtree lacks is an
+    empty file, not a 404: the library waits with a whole piece of the map until
+    every range in its names has been answered. The Northern Sami letter "ŧ" is
+    not in Figtree and is drawn as "t". The web needs none of this.
+21. **"Drawn" is looked for.** The library says that it has finished also when
+    the file could not be read. The app asks it what is on the map, and counts
+    the map as drawn when something of the file is. If nothing is in 20
+    seconds, the sentence "Kartan kunde inte visas" takes the map's place.
+22. **Without the library's native part** the app asks first, and never loads the
+    library's code: it would stop the app. The library is part of the native
+    fingerprint, so the build has a new runtime version by itself, and updates
+    for it do not reach the apps from before (ADR 0028).
+23. **Two fingers move the map,** one scrolls the page. The plus, minus and back
+    buttons do the same without the gesture. A screen reader meets a picture
+    with the place's name, the buttons and the link; the position is in the
+    text below.
+24. **Kept on the phone:** what has been looked at, in the library's own cache
+    (at most 50 MB), so a place can be seen again without a network. It says
+    which areas somebody has looked at, never who, and is not in a backup. It
+    stays when one logs out. *Not built:* fetching the map around the coming
+    week's places in advance, which needs a part of the server that cuts files.
+
+*The app's size.* JavaScript: 9.37 to 9.50 MiB of the 20 it may be. The native
+code is 10.8 MB for arm64 (3.8 MB compressed) and 11.2 MB for the emulator's
+processor (3.8). What the whole app grows by is shown in CI's summary
+(`apps/mobile/scripts/measure-app-size.sh`), and with two files, the build from
+before the library and the one after, as a difference. iOS is *not measured*.
+
+**The app, before it was built (read 2026-12-28).** MapLibre React Native
 11.5.2 (MIT) uses MapLibre Native 13.6.1 on Android and 6.31.0 on iOS
 (BSD-2-Clause) and works with our Expo and React Native.
 
@@ -122,15 +176,6 @@ with the browser's remote debugging, tab Performance.
   build the app with and without the library and compare.
 - *It is native:* a new build in both stores, and updates over the air stop
   reaching the old one.
-- *The smallest trial in CI:* one job in a branch, not on `main`, with the
-  emulator step that `ci.yml` has for Maestro. An empty Expo app with the
-  library and one screen; the invented file from `pnpm ops:maps invented` on a
-  small web server that answers ranges and notes them; first the map by
-  `pmtiles://http://10.0.2.2:…`, then the same file copied to the app's folder
-  and opened with `pmtiles://file://…`, with the server stopped. It passes if
-  the server saw ranges, no other host was asked, and the pixel in the middle
-  of both screenshots is the hall's colour. How long the job takes is *not
-  measured*. iOS would need the same on a macOS machine.
 
 **Consequences.** One more file to renew, a few times a year, and 6 GB of
 storage for it, 12 GB from the first renewal. The app gets a

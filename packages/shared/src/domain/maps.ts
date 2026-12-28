@@ -37,7 +37,20 @@ export const CurrentMapSchema = z
     map: MapInfoSchema.extend({
       /** The file's path on this host, read with range requests and without cookies. */
       path: z.string(),
+      /**
+       * Where the letters of the map are, with {fontstack} and {range}, for a
+       * client that cannot draw them in a typeface of its own (the app).
+       */
+      glyphs: z.string().optional(),
     }).nullable(),
   })
   .openapi("CurrentMap");
 export type CurrentMap = z.infer<typeof CurrentMapSchema>;
+
+/** One glyph file: 256 characters, from a multiple of 256. */
+export const MapGlyphsParamsSchema = z.object({
+  version: z.string().regex(/^[0-9a-f]{12}$/),
+  font: z.string().max(40),
+  file: z.string().regex(/^\d{1,5}-\d{1,5}\.pbf$/),
+});
+export type MapGlyphsParams = z.infer<typeof MapGlyphsParamsSchema>;

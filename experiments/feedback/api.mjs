@@ -5,9 +5,9 @@
 // player's link only that player, and without a key there is nothing to see.
 // Everything is deleted exactly LIFE_DAYS after the session was made.
 //
-// On the disk a session is a directory, `<created>-<id>`, with session.json
-// and one file per picture. The time is in the name so that a session is
-// removed in time also if its file can not be read.
+// On the disk a session is a directory, `<created>-<id>`, with session.json.
+// The time is in the name so that a session is removed in time also if its
+// file can not be read.
 import {
   mkdirSync,
   readdirSync,
@@ -17,7 +17,6 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -31,11 +30,9 @@ import {
   parseObject,
   problem,
   readBytes,
-  SECURITY_HEADERS,
   send,
   token,
 } from "../tournament/server/http.mjs";
-import { cleanJpeg } from "./jpeg.mjs";
 
 export const LIFE_DAYS = 10;
 const LIFE_MS = LIFE_DAYS * 86400_000;
@@ -43,16 +40,10 @@ const LIFE_MS = LIFE_DAYS * 86400_000;
 const env = process.env;
 export const LIMITS = {
   sessions: Number(env.FEEDBACK_MAX_SESSIONS ?? 1000),
-  /** All sessions together, on the disk. */
-  totalBytes: Number(env.FEEDBACK_MAX_MB ?? 5000) * 1e6,
   /** All sessions' texts together: these are also kept in memory. */
   textBytes: 200e6,
-  sessionBytes: 150e6,
   players: 100,
   messages: 3000,
-  pictures: 400,
-  pictureBytes: 1.5e6,
-  pictureSide: 1280,
   nameLength: 60,
   textLength: 1000,
   streams: 400,
@@ -81,7 +72,7 @@ function line(v, max = LIMITS.nameLength) {
   const s = v.replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
   return s && s.length <= max ? s : null;
 }
-/** A message's text ("" is allowed: a picture may stand alone), or null. */
+/** A message's text, or null. */
 function text(v) {
   if (typeof v !== "string") return null;
   const s = v
@@ -89,7 +80,7 @@ function text(v) {
     .replace(INVISIBLE, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return s.length <= LIMITS.textLength ? s : null;
+  return s && s.length <= LIMITS.textLength ? s : null;
 }
 function date(v) {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
@@ -114,9 +105,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
 
   // --- storage ----------------------------------------------------------------
 
-  const pictureFile = (s, player, message) => join(s.dir, `${player}.${message}.jpg`);
   const messagesOf = (s) => [...s.players.values()].flatMap((p) => p.messages);
-  const pictureBytes = (s) => messagesOf(s).reduce((sum, m) => sum + (m.picture?.bytes ?? 0), 0);
   const remove = (path) => rmSync(path, { recursive: true, force: true });
 
   function load(dir, created, id) {
@@ -135,11 +124,14 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       clients: new Set(),
       dirty: false,
     };
-    // Pictures whose message was never written, or is deleted (the server stopped in between).
-    const known = new Set(["session.json"]);
-    for (const p of s.players.values())
-      for (const m of p.messages) if (m.picture) known.add(`${p.id}.${m.id}.jpg`);
-    for (const file of readdirSync(dir)) if (!known.has(file)) remove(join(dir, file));
+    // Until 2026-12-28 leaders could send pictures. What is left of them goes
+    // at the first start after that: the files, and what the messages say of
+    // them (a message that was only a picture goes too).
+    for (const p of s.players.values()) {
+      if (p.messages.some((m) => m.picture)) s.dirty = true;
+      p.messages = p.messages.flatMap(({ picture, ...m }) => (picture && !m.text ? [] : [m]));
+    }
+    for (const file of readdirSync(dir)) if (file !== "session.json") remove(join(dir, file));
     sessions.set(id, s);
   }
 
@@ -325,13 +317,9 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
   }
 
   const textBytes = () => [...sessions.values()].reduce((sum, s) => sum + s.jsonBytes, 0);
-  const allBytes = () =>
-    [...sessions.values()].reduce((sum, s) => sum + s.jsonBytes + pictureBytes(s), 0);
-
   /**
-   * A new message: one line of JSON ({ text, name }) and, from a leader, the
-   * picture's bytes after it, so that both arrive or neither. The browser made
-   * the ID, so a message sent again after a lost answer is not stored twice.
+   * A new message, { text, name }. The browser made the ID, so a message sent
+   * again after a lost answer is not stored twice.
    */
   async function addMessage(req, res, s, who, playerId, id) {
     const known = () => {
@@ -342,38 +330,19 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       if (!p || p.gone.includes(id)) return (problem(res, 410, "Deleted"), true);
       return false;
     };
-    const body = await readBytes(req, max.pictureBytes + 16 * 1024);
+    const body = await readBytes(req, 16 * 1024);
     // Things may have happened while the body was on its way.
     if (!find(s.id)) return problem(res, 404, "Not found");
     if (known()) return;
 
-    const cut = body.indexOf(0x0a);
-    const head = parseObject(cut < 0 ? body : body.subarray(0, cut));
-    const raw = cut < 0 ? null : body.subarray(cut + 1);
-    const words = text(head.text ?? "");
+    const head = parseObject(body);
+    const words = text(head.text);
     const leader = who.role === "leader";
     const name = leader ? line(head.name) : undefined;
-    if (words === null || (leader && !name) || (!raw && !words))
-      return problem(res, 400, "Bad message");
-    if (raw && !leader) return problem(res, 403, "Only leaders send pictures");
-    if (raw && raw.length > max.pictureBytes) return problem(res, 413, "Too large a picture");
-    const picture = raw && cleanJpeg(raw, max.pictureSide);
-    if (raw && !picture) return problem(res, 400, "Not a picture this app takes");
-
-    const all = messagesOf(s);
-    const size = picture ? picture.data.length : 0;
-    if (all.length >= max.messages || textBytes() >= max.textBytes)
+    if (!words || (leader && !name)) return problem(res, 400, "Bad message");
+    if (messagesOf(s).length >= max.messages || textBytes() >= max.textBytes)
       return problem(res, 507, "Full");
-    if (
-      picture &&
-      (all.filter((m) => m.picture).length >= max.pictures ||
-        pictureBytes(s) + size > max.sessionBytes ||
-        allBytes() + size > max.totalBytes)
-    )
-      return problem(res, 507, "Full of pictures");
 
-    // The picture first: a message on the disk always has its picture.
-    if (picture) writeFileSync(pictureFile(s, playerId, id), picture.data);
     const message = {
       id,
       n: ++s.n,
@@ -381,7 +350,6 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       by: who.role,
       ...(leader ? { name } : {}),
       text: words,
-      ...(picture ? { picture: { w: picture.width, h: picture.height, bytes: size } } : {}),
     };
     s.players.get(playerId).messages.push(message);
     changed(s, playerId, () => ({ type: "message", player: playerId, message }));
@@ -395,7 +363,6 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       return problem(res, 403, "Only your own messages");
     player.messages = player.messages.filter((x) => x !== m);
     player.gone = [...player.gone, id].slice(-500);
-    if (m.picture) remove(pictureFile(s, player.id, id));
     changed(s, player.id, () => ({ type: "message-gone", player: player.id, id }));
     return send(res, 204, "");
   }
@@ -463,11 +430,6 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
         return addMessage(req, res, s, who, playerId, messageId);
       if (route === "DELETE players id messages id")
         return deleteMessage(res, s, who, player, messageId);
-      if (route === "GET players id pictures id") {
-        const m = player.messages.find((x) => x.id === messageId);
-        if (!m?.picture) return problem(res, 404, "No such picture");
-        return send(res, 200, await readFile(pictureFile(s, playerId, messageId)), "image/jpeg");
-      }
       if (!leader) return problem(res, 403, "Leaders only");
       if (route === "PATCH players id") {
         const name = line(parseObject(await readBytes(req, 4096)).name);
@@ -477,7 +439,6 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
         return send(res, 204, "");
       }
       if (route === "DELETE players id") {
-        for (const m of player.messages) if (m.picture) remove(pictureFile(s, playerId, m.id));
         changed(s, playerId, () => ({ type: "player-gone", id: playerId }));
         s.players.delete(playerId);
         for (const c of s.clients) if (c.who.player === playerId) c.res.end();
@@ -528,13 +489,6 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
   };
   const startHtml = page("start.html");
   const sessionHtml = page("session.html");
-  // Pictures are fetched with the key in a header and shown from the page's memory (blob:).
-  const sessionHeaders = {
-    "content-security-policy": SECURITY_HEADERS["content-security-policy"].replace(
-      "img-src 'self' data:",
-      "img-src 'self' data: blob:",
-    ),
-  };
 
   return {
     owns: (path) =>
@@ -550,7 +504,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       if (Object.hasOwn(assets, path)) return send(res, 200, assets[path].body, assets[path].type);
       // The same page when there is no such session: it says so itself.
       const id = path.slice("/feedback/".length);
-      if (ID.test(id)) return send(res, find(id) ? 200 : 404, sessionHtml, html, sessionHeaders);
+      if (ID.test(id)) return send(res, find(id) ? 200 : 404, sessionHtml, html);
       return problem(res, 404, "Not found");
     },
     /** What the timers do, at once (for the tests). */

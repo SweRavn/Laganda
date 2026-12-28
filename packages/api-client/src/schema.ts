@@ -12101,6 +12101,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/maps/glyphs/{version}/{font}/{file}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The letters of the app's map, 256 characters at a time (MapLibre's glyph files) */
+    get: operations["Maps_glyphs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me": {
     parameters: {
       query?: never;
@@ -28128,6 +28145,7 @@ export interface components {
         bounds: [number, number, number, number];
         maxZoom: number;
         path: string;
+        glyphs?: string;
       } | null;
     };
     Me: {
@@ -89954,6 +89972,57 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CurrentMap"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Maps_glyphs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        version: string;
+        font: string;
+        file: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/x-protobuf": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Too many requests */

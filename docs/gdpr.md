@@ -74,8 +74,11 @@
 - My training (P3.25): [`dpia-my-training.md`](dpia-my-training.md)
   (**draft, not approved**; the operator is the controller).
 - Public club pages (P3.11): [`dpia-public-pages.md`](dpia-public-pages.md)
-  (children's names read by everyone; ADR 0077). A draft: the maintainer must
-  approve its judgement before the hosted service turns the feature on.
+  (children's names read by everyone; ADR 0077). Approved by the
+  maintainer, part by part (dates in the document).
+- Live video and recordings (P4.1): [`dpia-video.md`](dpia-video.md) (moving
+  pictures of children; ADR 0090). Approved by the maintainer 2026-12-28, before
+  anything is built; a lawyer has still to read it.
 
 ## Legal bases (typical, club can adjust)
 
@@ -84,7 +87,8 @@
 | Membership register, activities, attendance | Contract (membership) / legitimate interest |
 | LOK-stöd and grant reporting | Legal obligation / legitimate interest (grant rules) |
 | Background-check status | Legal obligation / legitimate interest; Art. 10 data → only metadata stored |
-| Photos/video publication, streaming | Consent (guardian consent for children below consent age) |
+| Publication of photos and videos | Consent (guardian consent for children below consent age) |
+| Film for a team's own learning, and matches shown to relatives (P4.1, not built) | Legitimate interest, balanced in writing by the club after hearing the players; an objection needs no reason and always wins. Consent where one or two are in the picture. Ages: ADR 0090 decision 14 |
 | Newsletters to non-members | Consent |
 | Clothing sizes and jersey numbers (P2.11) | Legitimate interest (kit for the club's activities); shown only to the person, their guardians, the team's leaders and the club's kit manager |
 | Playing time and line-ups in matches (P3.22, ADR 0072) | Legitimate interest (the coach plans substitutions and gives everyone time to play); shown only to the team's coaches, never in notices, feeds or chat; a person's own export has their own minutes; the event log names a match's own rows, not people, and erasure empties the link. That a player left the pitch is kept, never why, except a red card. A club can turn it off |
@@ -286,8 +290,9 @@ restore, through the anonymisation ledger); retention in the table above.
   (default no), the team turns it on and each child's consent is complete;
   first names only; names and coming times are alternatives; never indexed.
 - Safe communication rules (see `domain-model.md`).
-- Streaming and photos of children require explicit consent per child; the
-  stream UI shows which participants lack consent.
+- Photos of children that are published require explicit consent per child.
+- Film (P4.1, not built): nothing is filmed while somebody in either squad has
+  said no, or is protected; ages and audiences are in ADR 0090.
 - Profile pictures (ADR 0061): below the consent age only a guardian who
   acts for the child sets or removes the child's picture. A club can show
   children's pictures only to the child, their family, the register's

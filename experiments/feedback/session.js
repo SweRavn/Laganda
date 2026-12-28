@@ -10,7 +10,6 @@
   const wide = matchMedia("(min-width: 800px)");
   const NAME_LENGTH = 60; // as the server (api.mjs)
   const TEXT_LENGTH = 1000;
-  const PICTURE_SIDE = 1280;
   const PARENTS =
     "Länken fungerar på flera telefoner, så en förälder kan skanna samma kod och följa samtalet.";
 
@@ -163,137 +162,8 @@
     Store.setReadMarks(F.id, marks);
   }
 
-  // --- pictures --------------------------------------------------------------------------------
-
-  /** "<player>/<message>" -> a promise of a blob: URL. The newest are kept in memory only. */
-  const photos = new Map();
-  const photoKey = (player, id) => player + "/" + id;
-  function keepPhoto(key, url) {
-    photos.set(key, url);
-    for (const old of photos.keys()) {
-      if (photos.size <= 60) break;
-      if (!old.startsWith(shown.player + "/")) dropPhoto(old);
-    }
-    return url;
-  }
-  function dropPhoto(key) {
-    photos.get(key)?.then(URL.revokeObjectURL, () => {});
-    photos.delete(key);
-  }
-  function photo(player, id) {
-    const key = photoKey(player, id);
-    if (photos.has(key)) return photos.get(key);
-    const url = F.picture(player, id).then((blob) => URL.createObjectURL(blob));
-    url.catch(() => photos.delete(key));
-    return keepPhoto(key, url);
-  }
-  // Fetched when they come into view: a long chat should not cost a phone all its pictures.
-  const inView = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) if (e.isIntersecting) loadPhoto(e.target);
-    },
-    { rootMargin: "300px" },
-  );
-  function loadPhoto(img) {
-    photo(img.dataset.player, img.dataset.message).then(
-      (url) => {
-        img.src = url;
-        inView.unobserve(img);
-      },
-      () => {}, // tried again when the connection is back
-    );
-  }
-  const reloadPhotos = () => {
-    for (const img of document.querySelectorAll("img[data-message]:not([src])")) {
-      inView.unobserve(img);
-      inView.observe(img);
-    }
-  };
-
-  /**
-   * A picked picture as a JPEG of at most 1280 px. Drawing it anew also
-   * removes what the camera wrote in the file, such as the place it was taken.
-   */
-  async function smallJpeg(file) {
-    let source;
-    let url;
-    try {
-      source = await createImageBitmap(file);
-    } catch {
-      // Some browsers can show a kind of picture that they do not decode this way.
-      url = URL.createObjectURL(file);
-      source = new Image();
-      source.src = url;
-      await source.decode();
-    }
-    const from = {
-      w: source.naturalWidth ?? source.width,
-      h: source.naturalHeight ?? source.height,
-    };
-    const scale = Math.min(1, PICTURE_SIDE / Math.max(from.w, from.h));
-    const canvas = h("canvas", {
-      width: Math.max(1, Math.round(from.w * scale)),
-      height: Math.max(1, Math.round(from.h * scale)),
-    });
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff"; // JPEG has no transparency
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-    source.close?.();
-    if (url) URL.revokeObjectURL(url);
-    let blob;
-    for (const quality of [0.82, 0.7, 0.5]) {
-      blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", quality));
-      if (blob && blob.size <= 700_000) break;
-    }
-    const size = { w: canvas.width, h: canvas.height };
-    canvas.width = canvas.height = 0;
-    if (!blob || blob.size > 1_400_000) throw new Error("too large");
-    return { bytes: await blob.arrayBuffer(), ...size, url: URL.createObjectURL(blob) };
-  }
-
-  /** Player ID -> { text, picture: { bytes, w, h, url } }: what is written but not sent. */
+  /** Player ID -> what is written but not sent. */
   const drafts = new Map();
-  const draftOf = (player) => {
-    if (!drafts.has(player)) drafts.set(player, { text: "", picture: null });
-    return drafts.get(player);
-  };
-
-  // Two fields for the whole visit, outside everything that is redrawn: what
-  // the phone's camera or picture chooser gives back must have somewhere to
-  // arrive. The picture goes to the player whose chat the button was in.
-  let pictureFor;
-  const pictureField = (camera) =>
-    h("input", {
-      type: "file",
-      accept: "image/*",
-      capture: camera ? "environment" : null,
-      hidden: true,
-      onchange: async (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = "";
-        const player = pictureFor;
-        if (!file || !F.players.has(player)) return;
-        composerNote("Gör i ordning bilden …");
-        try {
-          const picture = await smallJpeg(file);
-          const draft = draftOf(player);
-          if (draft.picture) URL.revokeObjectURL(draft.picture.url);
-          draft.picture = picture;
-          composerNote("");
-        } catch {
-          composerNote("Bilden gick inte att använda. Prova en annan bild.", true);
-        }
-        if (shown.player === player) drawDraft();
-      },
-    });
-  const cameraField = pictureField(true);
-  const albumField = pictureField(false);
-  document.body.append(cameraField, albumField);
-  const pick = (field) => () => {
-    pictureFor = shown.player;
-    field.click();
-  };
 
   // --- the chat -------------------------------------------------------------------------------------
 
@@ -322,7 +192,7 @@
     rows: 1,
     maxlength: TEXT_LENGTH,
     oninput: () => {
-      if (shown.player) draftOf(shown.player).text = field.value;
+      if (shown.player) drafts.set(shown.player, field.value);
       grow();
     },
     onkeydown: (e) => {
@@ -334,14 +204,7 @@
     },
   });
   const fieldLabel = h("span", { class: "sr" });
-  const draftBox = h("div", { class: "draft", hidden: true });
   const note = h("p", { id: "composer-note", role: "status" });
-  const pictureButtons = h(
-    "div",
-    { class: "pictures" },
-    h("button", { type: "button", onclick: pick(cameraField) }, "Ta bild"),
-    h("button", { type: "button", onclick: pick(albumField) }, "Välj bild"),
-  );
   const composer = h(
     "form",
     {
@@ -351,7 +214,6 @@
         submit();
       },
     },
-    draftBox,
     note,
     nameLabel,
     h(
@@ -360,7 +222,6 @@
       h("label", {}, fieldLabel, field),
       h("button", { class: "primary" }, "Skicka"),
     ),
-    pictureButtons,
   );
 
   function composerNote(text, warn) {
@@ -372,38 +233,15 @@
     field.style.height = field.scrollHeight + 2 + "px";
   }
   function drawDraft() {
-    const draft = draftOf(shown.player);
-    field.value = draft.text;
-    draftBox.hidden = !draft.picture;
-    draftBox.replaceChildren(
-      ...(draft.picture
-        ? [
-            h("img", { src: draft.picture.url, alt: "Bilden som ska skickas" }),
-            h(
-              "button",
-              {
-                type: "button",
-                onclick: () => {
-                  URL.revokeObjectURL(draft.picture.url);
-                  draft.picture = null;
-                  drawDraft();
-                  field.focus();
-                },
-              },
-              "Ta bort bilden",
-            ),
-          ]
-        : []),
-    );
+    field.value = drafts.get(shown.player) ?? "";
     grow();
   }
 
   function submit() {
     const player = shown.player;
     if (!F.players.has(player)) return;
-    const draft = draftOf(player);
     const text = field.value.trim();
-    if (!text && !draft.picture) return field.focus();
+    if (!text) return field.focus();
     if (leader() && !Store.leaderName() && !nameField.value.trim()) {
       composerNote("Skriv ditt namn först, så att spelaren vet vem som skriver.", true);
       return nameField.focus();
@@ -411,17 +249,7 @@
     if (leader() && !nameLabel.hidden) setLeaderName(nameField.value.trim());
     composerNote("");
     drafts.delete(player);
-    if (draft.picture) URL.revokeObjectURL(draft.picture.url);
-    F.send({
-      player,
-      text,
-      name: leader() ? leaderName : undefined,
-      picture: draft.picture && {
-        bytes: draft.picture.bytes,
-        w: draft.picture.w,
-        h: draft.picture.h,
-      },
-    });
+    F.send({ player, text, name: leader() ? leaderName : undefined });
     drawDraft();
     toEnd();
   }
@@ -471,39 +299,6 @@
     else go({ view: "chats" }, true);
   };
 
-  /** The size on the screen, known before the picture has come: at most half the screen high. */
-  const photoStyle = ({ w, h: height }) =>
-    `aspect-ratio: ${w} / ${height}; width: min(${w}px, ${((52 * w) / height).toFixed(2)}vh)`;
-
-  function photoButton(p, m) {
-    const img = h("img", {
-      style: photoStyle(m.picture),
-      alt: m.text ? "Bild till texten" : "Bild",
-      "data-player": p.id,
-      "data-message": m.id,
-      decoding: "async",
-    });
-    inView.observe(img);
-    return h(
-      "button",
-      {
-        type: "button",
-        class: "photo",
-        "aria-label": "Visa bilden stor",
-        onclick: async () => {
-          const url = await photo(p.id, m.id).catch(() => null);
-          if (!url) return tell("Bilden gick inte att hämta. Försök igen när du har täckning.");
-          const box = dialog(
-            "photo",
-            h("img", { src: url, alt: m.text || "Bild" }),
-            h("button", { type: "button", onclick: () => box.close() }, "Stäng"),
-          );
-        },
-      },
-      img,
-    );
-  }
-
   function messageItem(p, m) {
     const mine = m.by === F.role;
     const mayDelete = leader() || m.by === "player";
@@ -521,8 +316,9 @@
               {
                 type: "button",
                 onclick: async () => {
-                  const what = m.picture ? "Bilden och texten tas" : "Meddelandet tas";
-                  if (await ask(`${what} bort för alla. Det går inte att ångra.`, "Ta bort")) {
+                  if (
+                    await ask("Meddelandet tas bort för alla. Det går inte att ångra.", "Ta bort")
+                  ) {
                     await attempt(() => F.request("DELETE", `/players/${p.id}/messages/${m.id}`));
                     log.focus({ preventScroll: true });
                   }
@@ -532,24 +328,12 @@
             )
           : null,
       ),
-      m.picture ? photoButton(p, m) : null,
-      m.text ? h("p", {}, m.text) : null,
+      h("p", {}, m.text),
     );
   }
 
   /** A message that is not on the server yet, and says so. */
   function waitingItem(m) {
-    const key = photoKey(m.player, m.id);
-    let img = null;
-    if (m.picture) {
-      if (!photos.has(key))
-        keepPhoto(
-          key,
-          Promise.resolve(URL.createObjectURL(new Blob([m.picture.bytes], { type: "image/jpeg" }))),
-        );
-      img = h("img", { alt: "Bild", style: photoStyle(m.picture) });
-      photos.get(key).then((url) => (img.src = url));
-    }
     const state = m.error
       ? "Inte skickat. " + m.error
       : F.status === "online"
@@ -558,8 +342,7 @@
     return h(
       "li",
       { class: "msg mine" },
-      img ? h("div", { class: "photo" }, img) : null,
-      m.text ? h("p", {}, m.text) : null,
+      h("p", {}, m.text),
       h("div", { class: "state" + (m.error ? " warn" : "") }, state),
       m.error
         ? h(
@@ -577,7 +360,7 @@
       "li",
       { class: "intro muted" },
       leader()
-        ? "Alla ledare i passet ser samtalet. Spelarens länk fungerar på flera telefoner, så en förälder kan följa det. Fråga om lov innan du tar en bild."
+        ? "Alla ledare i passet ser samtalet. Spelarens länk fungerar på flera telefoner, så en förälder kan följa det."
         : PARENTS,
     );
   }
@@ -617,7 +400,6 @@
     chatHead.hidden = !leader();
     chatName.textContent = p.name;
     previousButton.disabled = nextButton.disabled = F.players.size < 2;
-    pictureButtons.hidden = !leader();
     nameLabel.hidden = !leader() || Boolean(leaderName);
     fieldLabel.textContent = leader() ? `Skriv till ${p.name}` : "Skriv till ledarna";
     field.placeholder = fieldLabel.textContent;
@@ -700,7 +482,6 @@
                   { class: "last muted" },
                   last
                     ? (last.by === "leader" ? last.name + ": " : "") +
-                        (last.picture ? "Bild. " : "") +
                         last.text.replace(/\s+/g, " ").slice(0, 80)
                     : "Inget skrivet än",
                 ),
@@ -899,7 +680,7 @@
       "section",
       { class: "box" },
       h("h2", {}, "Radera passet"),
-      h("p", {}, "Alla samtal och bilder raderas för alla, med en gång."),
+      h("p", {}, "Alla samtal raderas för alla, med en gång."),
       h(
         "button",
         {
@@ -908,7 +689,7 @@
           onclick: async () => {
             if (
               await ask(
-                "Hela passet raderas, med alla samtal och bilder. Det går inte att ångra. Har du laddat ner rapporten?",
+                "Hela passet raderas, med alla samtal. Det går inte att ångra. Har du laddat ner rapporten?",
                 "Radera passet",
               )
             )
@@ -961,7 +742,7 @@
                 onclick: async () => {
                   if (
                     await ask(
-                      `${p.name} tas bort, med hela samtalet och alla bilder i det. Det går inte att ångra.`,
+                      `${p.name} tas bort, med hela samtalet. Det går inte att ångra.`,
                       "Ta bort",
                     )
                   )
@@ -994,28 +775,10 @@
           day: weekdayYear(m.at),
           time: clock(m.at),
           text: m.text,
-          picture: m.picture && {
-            w: m.picture.w,
-            h: m.picture.h,
-            key: { player: p.id, message: m.id },
-          },
         })),
       })),
     };
   }
-  /** A picture for the report: some patience with bad coverage, but never a report without it. */
-  async function reportPicture({ player, message }) {
-    for (let i = 0; ; i++) {
-      try {
-        return await F.picture(player, message);
-      } catch (e) {
-        if (e.status === 404 || e.status === 410) return null;
-        if (i === 3) throw e;
-        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
-      }
-    }
-  }
-
   function openReport() {
     let stopped = false;
     const body = h("div", { class: "fields" });
@@ -1039,7 +802,6 @@
       body.replaceChildren(text, bar, close("Avbryt"));
       try {
         const blob = await globalThis.FeedbackReport.create(reportOf(player), {
-          getPicture: reportPicture,
           stopped: () => stopped,
           progress: (done, all) => {
             bar.max = all;
@@ -1108,7 +870,7 @@
     );
     body.replaceChildren(
       h("label", {}, "Vilka ska vara med?", choice),
-      h("p", { class: "muted" }, "Rapporten är en PDF med alla meddelanden och bilder."),
+      h("p", { class: "muted" }, "Rapporten är en PDF med alla meddelanden."),
       h(
         "button",
         { type: "button", class: "primary", onclick: () => make(choice.value || undefined) },
@@ -1176,7 +938,6 @@
 
   function drawEnd() {
     // Nothing of the session stays on the screen or in memory.
-    for (const key of [...photos.keys()]) dropPhoto(key);
     drafts.clear();
     document.body.className = "";
     document.title = "Laganda Feedback";
@@ -1236,12 +997,10 @@
   }
 
   F.onchange = (e) => {
-    if (e.type === "message-gone") dropPhoto(photoKey(e.player, e.id));
     if (e.type === "message" && e.message.by !== F.role) {
       const p = F.players.get(e.player);
       say(`Nytt meddelande från ${e.message.by === "leader" ? e.message.name : p.name}`);
     }
-    if (e.type === "init" || e.type === "same") reloadPhotos();
     draw();
   };
   wide.addEventListener("change", () => F.session && draw());

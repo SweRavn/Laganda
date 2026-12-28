@@ -1009,6 +1009,13 @@
       "when": 1804500000000,
       "tag": "0187_my_training",
       "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1805191200000,
+      "tag": "0195_own_memberships_at_once",
+      "breakpoints": true
     }
   ]
 }
