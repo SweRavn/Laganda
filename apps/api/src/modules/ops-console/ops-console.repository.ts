@@ -429,10 +429,13 @@ export async function actions(
     reason: string | null;
     explanation: string | null;
   }>(sql`
+    -- The operators once, not again for every action: they are few.
+    WITH operators AS MATERIALIZED (
+      SELECT DISTINCT ON (person_id) person_id, label FROM public.platform_operators
+      ORDER BY person_id, valid_from DESC)
     SELECT a.id, a.action, a.club_id, a.created_at::text AS at, a.reason, a.explanation,
-      (SELECT o.label FROM public.platform_operators o WHERE o.person_id = a.operator_person_id
-       ORDER BY o.valid_from DESC LIMIT 1) AS operator
-    FROM ops.operator_actions a
+      o.label AS operator
+    FROM ops.operator_actions a LEFT JOIN operators o ON o.person_id = a.operator_person_id
     WHERE true
       ${filter.clubId ? sql`AND a.club_id = ${filter.clubId}::uuid` : sql``}
       ${filter.cursor ? sql`AND a.id < ${filter.cursor}::uuid` : sql``}
