@@ -218,6 +218,9 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       // over other apps is for React Native's development menu.
       blockedPermissions: [
         "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        // The library that hides screens can also tell of screenshots: we never ask it to.
+        "android.permission.DETECT_SCREEN_CAPTURE",
         // The map library's: our map never asks where the phone is (ADR 0089).
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",

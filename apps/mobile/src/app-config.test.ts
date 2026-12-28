@@ -31,6 +31,20 @@ const updates = {
   EXPO_UPDATES_CERTIFICATE: "./certificate.pem",
 };
 
+describe("what the app may ask the phone for", () => {
+  it("is never to read the phone's pictures or to notice screenshots", () => {
+    for (const APP_VARIANT of ["development", "preview", "production"]) {
+      expect(config({ APP_VARIANT }).android?.blockedPermissions).toEqual(
+        expect.arrayContaining([
+          "android.permission.READ_EXTERNAL_STORAGE",
+          "android.permission.READ_MEDIA_IMAGES",
+          "android.permission.DETECT_SCREEN_CAPTURE",
+        ]),
+      );
+    }
+  });
+});
+
 describe("the map (ADR 0089)", () => {
   it("never asks where the phone is, in any variant", () => {
     for (const APP_VARIANT of ["development", "preview", "production"]) {
