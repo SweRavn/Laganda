@@ -192,10 +192,6 @@ jobs:
 
       - uses: ./.github/actions/web-stack
 
-      - name: Smoke test
-        if: matrix.part == 1
-        run: pnpm dev:smoke
-
       - name: Start the web app
         run: |
           set -a; . ./.env.local; set +a

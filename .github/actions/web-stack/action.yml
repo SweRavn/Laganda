@@ -19,6 +19,11 @@ runs:
       shell: bash
       run: pnpm dev:services
 
+    # Before the API runs: with it, the check of the realtime address asks the web app.
+    - name: Smoke test
+      shell: bash
+      run: pnpm dev:smoke
+
     - name: Do not wait for the disk (see the integration job)
       shell: bash
       run: >-

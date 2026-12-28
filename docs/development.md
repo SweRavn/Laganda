@@ -114,7 +114,7 @@ on a commit where every file it depends on was the same is left out, whether
 that commit was on `main` or on another branch. The job's summary says which
 commit each result comes from. Which files a job depends on is in
 `packages/config/scripts/ci-plan.ts`; a file that no rule names counts for
-every job. Lint, types, unit tests and licences always run.
+every job, and a change in `ci.yml` for the jobs it is in. Lint, types, unit tests and licences always run.
 
 | Changed                              | Long jobs that run                                   |
 | ------------------------------------ | ---------------------------------------------------- |
