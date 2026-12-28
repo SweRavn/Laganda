@@ -18,14 +18,18 @@ const toggleMap = (target: Element | null) => {
     );
 };
 const onClick = (event: MouseEvent) => toggleMap(event.target as Element);
+// Once for each document: React runs effects twice in development, and a
+// second look would close the map that the first one opened.
+let looked = false;
 
 export function FrameLater({ timeZone }: { timeZone: boolean }) {
   useEffect(() => {
     document.addEventListener("click", onClick);
     // Pressed before the page could listen: it has the focus, without a mark for the keyboard.
     const pressed = document.activeElement;
-    if (pressed?.matches("[data-map]:not(:focus-visible, [aria-expanded=true])"))
+    if (!looked && pressed?.matches("[data-map]:not(:focus-visible, [aria-expanded=true])"))
       toggleMap(pressed);
+    looked = true;
     return () => document.removeEventListener("click", onClick);
   }, []);
   useEffect(() => {
