@@ -5012,6 +5012,8 @@ async function measure(c: Case): Promise<StatementCost> {
     // eslint-disable-next-line no-console -- BUDGET_DEBUG only
     console.log(`### ${c.route}\n${await costDetails(t)}`);
   }
+  // Which statement it was, for a budget that is exceeded now and then only.
+  if (cost.pages > c.pages) dear.set(c, await costDetails(t));
   await c.reset?.();
   return cost;
 }
@@ -5647,6 +5649,7 @@ const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ??
 // By case: a route may have several (a list with and without a filter).
 const before = new Map<(typeof CASES)[number], StatementCost>();
 const after = new Map<(typeof CASES)[number], StatementCost>();
+const dear = new Map<Case, string>();
 
 /**
  * The audit events of the training cases. SVK's audit log is measured too: it
@@ -6157,7 +6160,7 @@ describe("request budgets", () => {
     (_route, c) => {
       const small = before.get(c)!;
       const large = after.get(c)!;
-      const summary = `${c.route}: ${small.statements}→${large.statements} statements, ${small.pages}→${large.pages} pages`;
+      const summary = `${c.route}: ${small.statements}→${large.statements} statements, ${small.pages}→${large.pages} pages${dear.has(c) ? `\n${dear.get(c)}\n` : ""}`;
       expect(large.statements, summary).toBeLessThanOrEqual(c.statements);
       expect(large.statements, summary).toBe(small.statements);
       expect(large.pages, summary).toBeLessThanOrEqual(c.pages);
