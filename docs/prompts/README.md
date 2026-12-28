@@ -149,6 +149,7 @@ roles that get a new permission, and every club can change its roles.
 | [S.2 Before the first production server](S.2-before-the-first-server.md) | S.1, P3.16 |
 | [S.3 Laganda against the NCSC's recommendations](S.3-ncsc-recommendations.md) | S.2 |
 | [S.4 The app against the test server](S.4-app-against-the-test-server.md) | S.2, P3.17 |
+| [S.5 Laganda as a registered trademark](S.5-trademark.md) | P3.21, P3.32 |
 
 ## Fas D — Democratic club governance
 

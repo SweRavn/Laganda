@@ -87,7 +87,7 @@ decision is as much about what is *not* renamed as what is.
    and finished prompts; they work through GitHub's redirect for as long as
    no new repository is given the old name.
 8. **Trademark.** Registering the name (PRV, EUIPO) is the maintainer's
-   task, outside the code.
+   task, outside the code (work package S.5).
 
 **Consequences.**
 
