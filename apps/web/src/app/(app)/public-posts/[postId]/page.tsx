@@ -33,9 +33,16 @@ import {
   rosterOf,
   type RosterPerson,
 } from "../../../../components/post-editor.tsx";
+import { ChangeReach, readByText } from "../../../../components/post-reach.tsx";
 import { RefreshWhile } from "../../../../components/refresh-while.tsx";
 import { SeenPost } from "../../../../components/seen-post.tsx";
-import { getGroupMembers, getPost, requireSession } from "../../../../server/data.ts";
+import {
+  getClubPosts,
+  getGroupMembers,
+  getGroupPosts,
+  getPost,
+  requireSession,
+} from "../../../../server/data.ts";
 import { siteUrl } from "../../../../server/http.ts";
 import { toEditable } from "../../../../server/post-mentions.ts";
 
@@ -52,6 +59,7 @@ const sectionClass = "space-y-4 rounded-lg border border-border bg-raised p-4";
 const awaitsWorker = (post: Post) =>
   post.status === "submitted" ||
   post.pending?.status === "submitted" ||
+  (post.wantedReach !== null && post.waitingReason === null) ||
   post.pictures.some((p) => p.status === "processing");
 
 export default async function PostPage({ params, searchParams }: Props) {
@@ -60,10 +68,18 @@ export default async function PostPage({ params, searchParams }: Props) {
   const text = post.pending ?? post;
   const members =
     post.group && post.can.edit ? ((await getGroupMembers(post.group.id, 200))?.items ?? []) : [];
+  // Who reads it is chosen with the text until it is out; then in a place of its own.
+  const inside = post.reach !== "public";
+  const chooses = post.can.edit && post.status !== "published" && post.kind !== "match_report";
+  const mine = !chooses
+    ? null
+    : post.group
+      ? await getGroupPosts(post.group.id, "limit=1")
+      : await getClubPosts(post.clubId, "limit=1");
+  const names = { group: post.group?.name ?? null, section: post.section?.name ?? null };
+  const readBy = await readByText(post.reach, names);
   const roster = rosterOf(members, [...post.mentions, ...post.pictures.flatMap((p) => p.people)]);
-  const list = post.group
-    ? `/groups/${post.group.id}/public-posts`
-    : `/clubs/${post.clubId}/public-posts`;
+  const list = `${post.group ? `/groups/${post.group.id}` : `/clubs/${post.clubId}`}/${inside ? "blog" : "public-posts"}`;
   const id = <input type="hidden" name="postId" value={post.id} />;
   const status = post.pending ? post.pending.status : post.status;
   const others = post.pictures.filter(
@@ -75,7 +91,9 @@ export default async function PostPage({ params, searchParams }: Props) {
       <div className="space-y-2">
         <p className="text-sm">
           <BackLink href={list}>
-            {[post.group?.name, t("publicPosts.title")].filter(Boolean).join(" · ")}
+            {[post.group?.name, t(inside ? "posts.title" : "publicPosts.title")]
+              .filter(Boolean)
+              .join(" · ")}
           </BackLink>
         </p>
         <PageHeading helpTopic="public-site.posts">{text.title}</PageHeading>
@@ -84,6 +102,7 @@ export default async function PostPage({ params, searchParams }: Props) {
             t(enumKey("publicSite.kinds", post.kind)),
             t(enumKey("publicPosts.statuses", status)),
             ...(post.author ? [t("publicPosts.by", { name: personLabel(post.author) })] : []),
+            ...(inside ? [readBy] : []),
           ].join(" · ")}
         </p>
         {post.waitingReason ? (
@@ -96,13 +115,22 @@ export default async function PostPage({ params, searchParams }: Props) {
             {t("publicPosts.returned", { message: post.returnedMessage })}
           </p>
         ) : null}
-        {post.pending ? <p className="text-sm">{t("publicPosts.pending")}</p> : null}
+        {post.wantedReach ? (
+          <p className="rounded-md bg-notice px-3 py-2 text-notice-fg" data-testid="post-wanted">
+            {t("posts.reach.wanted", { reach: await readByText(post.wantedReach, names) })}
+          </p>
+        ) : null}
+        {post.pending ? (
+          <p className="text-sm">
+            {t(inside ? "publicPosts.pendingInside" : "publicPosts.pending")}
+          </p>
+        ) : null}
         {post.path ? (
           <p>
             <LinkButton href={post.path} data-testid="post-public-link">
-              {t("publicPosts.seeOnSite")}
+              {t(inside ? "publicPosts.seeInside" : "publicPosts.seeOnSite")}
             </LinkButton>{" "}
-            <Copy text={siteUrl(post.path)} what={t("forms.link")} />
+            {inside ? null : <Copy text={siteUrl(post.path)} what={t("forms.link")} />}
           </p>
         ) : null}
         <FormError code={query.error} />
@@ -138,12 +166,14 @@ export default async function PostPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      {post.can.approve && status === "waiting" ? (
+      {post.can.approve && (status === "waiting" || post.wantedReach) ? (
         <section aria-labelledby="post-review" className={sectionClass} data-testid="post-review">
           <h2 id="post-review" className="text-lg font-semibold">
             {t("publicPosts.review.title")}
           </h2>
-          <p className="text-sm">{t("publicPosts.review.text")}</p>
+          <p className="text-sm">
+            {t(inside ? "publicPosts.review.textInside" : "publicPosts.review.text")}
+          </p>
           <ActionForm action="public-post-approve" className="space-y-3">
             {id}
             <SeenPost post={post} />
@@ -198,8 +228,18 @@ export default async function PostPage({ params, searchParams }: Props) {
             // A published post is sent in again with its change.
             send={post.can.submit}
             pictures={post.pictures}
+            reach={mine && { choices: mine.reaches, chosen: post.reach, ...names }}
           />
         </section>
+      ) : null}
+
+      {post.can.reaches.length > 0 ? (
+        <details className={sectionClass}>
+          <summary className={openerClass} data-testid="reach-open">
+            {t("posts.reach.change")}
+          </summary>
+          <ChangeReach post={post} />
+        </details>
       ) : null}
 
       {post.can.withdraw && post.status !== "withdrawn" ? (
@@ -207,7 +247,9 @@ export default async function PostPage({ params, searchParams }: Props) {
           <summary className={openerClass} data-testid="post-withdraw-open">
             {t("publicPosts.withdraw.title")}
           </summary>
-          <p className="text-sm">{t("publicPosts.withdraw.text")}</p>
+          <p className="text-sm">
+            {t(inside ? "publicPosts.withdraw.textInside" : "publicPosts.withdraw.text")}
+          </p>
           <ActionForm action="public-post-withdraw">
             {id}
             <button type="submit" className={secondaryButtonClass} data-testid="post-withdraw">

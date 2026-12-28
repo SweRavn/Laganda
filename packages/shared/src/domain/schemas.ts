@@ -171,6 +171,8 @@ export const UpdateClubSettingsSchema = z
     /** Public club pages (P3.11): whose squads teams may show, who approves posts, how long children are named. */
     publicSquads: z.enum(PUBLIC_SQUADS),
     publicPostApproval: z.enum(PUBLIC_POST_APPROVAL),
+    /** Posts for the section or the club are read by one of its leaders first (ADR 0094). */
+    approveInsidePosts: z.boolean(),
     publicChildrenMonths: z.number().int().min(1).max(36),
     /** Days after an activity during which its leaders record attendance (P1.5). */
     attendanceLockDays: z.number().int().min(1).max(365),

@@ -58,6 +58,8 @@ export type {
 
 /** At most this many file IDs per `documents.deleted` event. */
 const DELETED_BATCH = 1000;
+/** Folders shown with a group's own files. */
+const GROUP_FOLDERS = 200;
 
 export interface FolderContent {
   folder: repo.FolderRow;
@@ -97,6 +99,22 @@ function noticesFolderName(locale: string): string {
   if (locale.startsWith("nb") || locale.startsWith("no")) return "Innkallinger";
   if (locale.startsWith("en")) return "Notices";
   return "Kallelser";
+}
+
+/** The name of the folder made for a group's first file (ADR 0094). */
+function groupFolderName(locale: string): string {
+  return locale.startsWith("en") ? "Files" : "Filer";
+}
+
+/** What a group's files tab shows: its own folder, and the other folders. */
+export interface GroupFiles {
+  /** Null: nothing has been put there yet, or the caller is not one of its readers. */
+  folder: repo.FolderRow | null;
+  subfolders: repo.FolderRow[];
+  documents: repo.DocumentRow[];
+  nextCursor: string | null;
+  folders: repo.FolderRow[];
+  foldersNextCursor: string | null;
 }
 
 export interface UploadStarted {
@@ -308,6 +326,113 @@ export class DocumentsService {
       });
       await this.publishDeleted(tx, context.clubId, documentIds);
     });
+  }
+
+  // --- A group's own files (ADR 0094) -------------------------------------------
+
+  groupFiles(
+    context: TenantContext,
+    groupId: string,
+    input: { manage: boolean; cursor?: string | undefined; limit: number },
+  ): Promise<GroupFiles> {
+    const personId = actorPersonId(context);
+    const { clubId } = context;
+    return this.db.withTenant(context, async (tx) => {
+      const own = await repo.groupOwnFolder(tx, clubId, groupId);
+      const folder =
+        own && (input.manage || (await repo.audienceIncludes(tx, own.audienceId, personId)))
+          ? own
+          : null;
+      const documents = folder
+        ? await repo.folderDocuments(tx, {
+            folderId: folder.id,
+            personId,
+            all: input.manage,
+            inFolderAudience: true,
+            cursor: input.cursor ?? null,
+            limit: input.limit + 1,
+          })
+        : [];
+      const subfolders = folder
+        ? await repo.subfolders(tx, {
+            folderId: folder.id,
+            personId,
+            all: input.manage,
+            inFolderAudience: true,
+            limit: DOCUMENT_FOLDER_MAX_CHILDREN,
+          })
+        : [];
+      const roots = await repo.rootFolders(tx, {
+        clubId,
+        groupId,
+        personId,
+        all: input.manage,
+        cursor: null,
+        limit: GROUP_FOLDERS + 1,
+      });
+      const items = documents.slice(0, input.limit);
+      const folders = roots.slice(0, GROUP_FOLDERS);
+      return {
+        folder,
+        subfolders,
+        documents: items,
+        nextCursor: documents.length > input.limit ? items.at(-1)!.id : null,
+        folders: folders.filter((f) => f.id !== folder?.id),
+        foldersNextCursor: roots.length > GROUP_FOLDERS ? folders.at(-1)!.id : null,
+      };
+    });
+  }
+
+  /** A file put on the group: in its own folder, made when there is none. */
+  async startGroupUpload(
+    context: TenantContext,
+    groupId: string,
+    input: StartUploadInput,
+  ): Promise<UploadStarted> {
+    const personId = actorPersonId(context);
+    const { clubId } = context;
+    const { storage, contentType } = this.checkUpload(input);
+    const limit = await this.clubLimitBytes(clubId);
+    return this.db.withTenant(context, async (tx) => {
+      // One upload at a time in a club: two first files make one folder.
+      await repo.lockClubStorage(tx, clubId);
+      const found = await repo.groupOwnFolder(tx, clubId, groupId);
+      // Not deleted meanwhile: its files would go with it.
+      const own = found && (await repo.lockFolder(tx, found.id));
+      const folderId = own?.id ?? (await this.newGroupFolder(tx, clubId, groupId, personId));
+      return this.newFile(tx, storage, clubId, {
+        folderId,
+        groupId,
+        input,
+        contentType,
+        personId,
+        limit,
+      });
+    });
+  }
+
+  private async newGroupFolder(
+    tx: Tx,
+    clubId: string,
+    groupId: string,
+    createdBy: string,
+  ): Promise<string> {
+    const base = groupFolderName(await repo.clubLocale(tx, clubId));
+    const audienceId = await this.newAudience(tx, clubId, [{ kind: "group", groupId }]);
+    // A folder with the name may be there for others: it keeps its name.
+    for (let n = 1; n <= 20; n++) {
+      const name = n === 1 ? base : `${base} ${n}`;
+      const row = { clubId, groupId, parentId: null, name, audienceId, createdBy };
+      const id = await repo.insertFolder(tx, row);
+      if (!id) continue;
+      await audit.record(tx, {
+        action: "document.folder.created",
+        resourceType: "document_folder",
+        resourceId: id,
+      });
+      return id;
+    }
+    throw new DomainError("folder_name_taken");
   }
 
   // --- Uploads ----------------------------------------------------------------

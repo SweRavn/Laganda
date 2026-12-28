@@ -5,7 +5,7 @@
 // Below the heading: the tabs of the club's part the page belongs to
 // (sections.ts, ADR 0055 rule 12), also where the heading shares its row
 // with buttons (links.css: a row of their own, last).
-import { hasHelp, type HelpTopicId } from "@laganda/help";
+import type { HelpTopic } from "@laganda/help";
 import { Tabs } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ComponentPropsWithoutRef } from "react";
@@ -21,25 +21,18 @@ export async function PageHeading({
   children,
   ...rest
 }: ComponentPropsWithoutRef<"h1"> & {
-  helpTopic: HelpTopicId;
+  helpTopic: HelpTopic;
   /** Without the tabs: where the part is not in use yet. */
   tabs?: boolean;
 }) {
-  const heading = (
-    <h1 className={`min-w-0 ${className}`} {...rest}>
-      {children}
-    </h1>
-  );
   return (
     <>
-      {hasHelp(helpTopic) ? (
-        <div className="flex items-center gap-1">
-          {heading}
-          <HelpButton topic={helpTopic} />
-        </div>
-      ) : (
-        heading
-      )}
+      <div className="flex items-center gap-1">
+        <h1 className={`min-w-0 ${className}`} {...rest}>
+          {children}
+        </h1>
+        <HelpButton topic={helpTopic} />
+      </div>
       {tabs ? await sectionTabs() : null}
     </>
   );

@@ -29,15 +29,20 @@ export default async function GroupPostsPage({ params, searchParams }: Props) {
     getGroupPosts(groupId, after),
   ]);
   if (!posts || !waiting) forbidden();
+  // A post can be for the group, also where the website shows none (P3.29).
+  const kinds = [
+    ...posts.kinds,
+    ...(posts.reaches.length > 0 && !posts.kinds.includes("blog") ? (["blog"] as const) : []),
+  ];
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
         <PageHeading helpTopic="public-site.posts">{t("title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("groupIntro", { group: group.name })}</p>
       </div>
-      {posts.kinds.length > 0 ? (
+      {kinds.length > 0 ? (
         <ul className="flex flex-wrap gap-3">
-          {posts.kinds.map((kind) => (
+          {kinds.map((kind) => (
             <li key={kind}>
               <LinkButton
                 href={`/groups/${groupId}/public-posts/new?kind=${kind}`}

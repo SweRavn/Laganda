@@ -287,6 +287,24 @@ export const FolderContentSchema = z
   .openapi("FolderContent");
 export type FolderContent = z.infer<typeof FolderContentSchema>;
 
+/** A group's files tab (ADR 0094): what was put on the group itself, and its folders. */
+export const GroupFilesSchema = z
+  .object({
+    /** The folder the files are in; null: none yet, or the caller does not read it. */
+    folder: FolderSummarySchema.nullable(),
+    subfolders: z.array(FolderSummarySchema),
+    documents: z.array(DocumentSummarySchema),
+    /** The next page of documents (by name). */
+    nextCursor: z.uuid().nullable(),
+    /** The group's other folders at the top the caller reads, by name. */
+    folders: z.array(FolderSummarySchema),
+    /** More folders: `GET /clubs/:clubId/groups/:groupId/folders` goes on from here. */
+    foldersNextCursor: z.uuid().nullable(),
+    canManage: z.boolean(),
+  })
+  .openapi("GroupFiles");
+export type GroupFiles = z.infer<typeof GroupFilesSchema>;
+
 export const DocumentDetailSchema = z
   .object({
     document: DocumentSummarySchema,

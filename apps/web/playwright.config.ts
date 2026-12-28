@@ -293,5 +293,7 @@ export default defineConfig({
             testMatch: /data-protection\.spec\.ts/,
             dependencies: ["privacy"],
           },
+          // A file on the team and a post for the team only (P3.29): takes the post away again.
+          { name: "blog", testMatch: /blog\.spec\.ts/, dependencies: ["data-protection"] },
         ],
 });

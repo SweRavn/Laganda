@@ -4503,6 +4503,20 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "updated", "1"),
   },
+  /** Whether posts for the section or the club are read by a leader first (one tap). */
+  "update-club-post-settings": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const on = text(form, "approveInsidePosts");
+      if (!clubId || (on !== "true" && on !== "false")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/settings`,
+        method: "PATCH",
+        body: { approveInsidePosts: on === "true" },
+      };
+    },
+    done: (form) => withParam(back(form), "updated", "1"),
+  },
   /** Whether members and parents can write to all the leaders of a group at once (one tap). */
   "update-club-chat-settings": {
     call: (form) => {

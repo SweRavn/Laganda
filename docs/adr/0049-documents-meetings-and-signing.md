@@ -376,3 +376,8 @@ minutes and signing.
 - **Keys on agenda items** (`budget`, `annual_report`): from the country
   packs' templates to the agenda, so that a paper finds its item whatever
   the club calls it (`paperItemsInTx`, `attachPapersInTx`).
+
+## Amendment (P3.29, ADR 0094, 2026-12-28)
+- **A file is put on the group.** Its folder is the oldest at the top whose
+  audience is the group alone; the first file makes it. Folders remain for
+  what only some read.

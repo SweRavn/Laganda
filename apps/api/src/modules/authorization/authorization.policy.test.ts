@@ -21,7 +21,7 @@ import {
   relationships,
 } from "../../testing/authorization.ts";
 import { policyFor, policyGaps, profileAccess, registerAccess } from "./authorization.policy.ts";
-import type { Resource } from "./policy.ts";
+import type { PublicPostResource, Resource } from "./policy.ts";
 import { Actor } from "./relationship-set.ts";
 
 const club = uuidv7();
@@ -146,12 +146,29 @@ const writerSet = relationships({
   groups: [{ clubId: club, groupId: team, function: "member" }],
 });
 const formerWriterSet = relationships({ ...member() });
-const teamPostR: Resource = {
+const teamPostR: PublicPostResource = {
   kind: "public_post",
   clubId: club,
   postId: uuidv7(),
   group: { clubId: club, groupId: team, ancestorIds: [section] },
   authorPersonId: writerSet.personId,
+  reach: "public",
+  section: null,
+  readable: false,
+  reported: false,
+};
+// Inside the club (P3.29): for the team, for its section, for the club.
+const sectionLeaderSet = relationships({
+  ...member(),
+  groups: [{ clubId: club, groupId: section, function: "head_coach" }],
+});
+const teamOnlyR: Resource = { ...teamPostR, reach: "group" };
+const readTeamOnlyR: Resource = { ...teamOnlyR, readable: true };
+const reportedTeamOnlyR: Resource = { ...teamOnlyR, reported: true };
+const sectionPostR: Resource = {
+  ...teamPostR,
+  reach: "section",
+  section: { clubId: club, groupId: section, ancestorIds: [] },
 };
 const wardsPostR: Resource = { ...teamPostR, authorPersonId: ward };
 const formerWritersPostR: Resource = { ...teamPostR, authorPersonId: formerWriterSet.personId };
@@ -2689,7 +2706,36 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
   ],
+  "post.read": [
+    { name: "a reader", actor: teammate, resource: readTeamOnlyR, allowed: true },
+    { name: "the writer", actor: actorOf(writerSet), resource: teamOnlyR, allowed: true },
+    { name: "the team's coach", actor: coach, resource: teamOnlyR, allowed: true },
+    { name: "club manager, reported", actor: manager, resource: reportedTeamOnlyR, allowed: true },
+    { name: "club manager, the team's own", actor: manager, resource: teamOnlyR, allowed: false },
+    { name: "club manager, the section's", actor: manager, resource: sectionPostR, allowed: true },
+    {
+      name: "the section's leader, the section's",
+      actor: actorOf(sectionLeaderSet),
+      resource: sectionPostR,
+      allowed: true,
+    },
+    {
+      name: "the section's leader, the team's own",
+      actor: actorOf(sectionLeaderSet),
+      resource: teamOnlyR,
+      allowed: false,
+    },
+    { name: "somebody it is not for", actor: teammate, resource: teamOnlyR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamOnlyR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: reportedTeamOnlyR,
+      allowed: false,
+    },
+  ],
   "public_post.write": [
+    { name: "club manager, the team's own", actor: manager, resource: teamOnlyR, allowed: false },
     { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: true },
     { name: "the team's coach", actor: coach, resource: teamPostR, allowed: true },
     {
@@ -2703,6 +2749,8 @@ const CASES: Record<Permission, Case[]> = {
     { name: "coach of another team", actor: otherTeamCoach, resource: teamPostR, allowed: false },
   ],
   "public_post.approve": [
+    { name: "club manager, the team's own", actor: manager, resource: teamOnlyR, allowed: false },
+    { name: "club manager, reported", actor: manager, resource: reportedTeamOnlyR, allowed: true },
     { name: "the team's coach", actor: coach, resource: teamPostR, allowed: true },
     { name: "club manager, the club's news", actor: manager, resource: newsPostR, allowed: true },
     { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: false },
@@ -2722,6 +2770,7 @@ const CASES: Record<Permission, Case[]> = {
     },
   ],
   "public_post.withdraw": [
+    { name: "a reader", actor: teammate, resource: readTeamOnlyR, allowed: false },
     { name: "the writer", actor: actorOf(writerSet), resource: teamPostR, allowed: true },
     {
       name: "a writer who has left the team",

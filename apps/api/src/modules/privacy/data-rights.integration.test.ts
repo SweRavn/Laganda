@@ -283,6 +283,12 @@ describe("download my data", () => {
               WHERE title = 'Om Vera' RETURNING id)
         INSERT INTO public_picture_people (club_id, picture_id, person_id)
         SELECT ${club.id}, id, ${vera.id} FROM k`);
+      // One inside the club (P3.29), and the blog of a group that Vera follows.
+      await tx.execute(sql`UPDATE public_posts SET reach = 'club' WHERE title = 'Om Vera'`);
+      await tx.execute(sql`
+        INSERT INTO post_follows (club_id, person_id, group_id, notify)
+        SELECT club_id, person_id, group_id, true FROM group_memberships
+        WHERE club_id = ${club.id} AND person_id = ${vera.id} LIMIT 1`);
       // Facility booking (P3.15): what Vera rents, and what the manager does.
       await tx.execute(sql`
         WITH l AS (INSERT INTO locations (club_id, name) VALUES (${club.id}, 'Hallen') RETURNING id),
@@ -467,10 +473,11 @@ describe("download my data", () => {
     expect(own.publicAppearances).toHaveLength(2);
     expect(own.publicAppearances).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ kind: "mention", title: "Om Vera" }),
+        expect.objectContaining({ kind: "mention", title: "Om Vera", reach: "club" }),
         expect.objectContaining({ kind: "picture", title: "Om Vera", alt: "Vera skjuter" }),
       ]),
     );
+    expect(own.postFollows).toEqual([expect.objectContaining({ notify: true })]);
     expect(own.bookingRequests).toEqual([
       expect.objectContaining({
         placeName: "Hallen",

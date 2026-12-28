@@ -110,6 +110,11 @@ export const MENU_SECTIONS: readonly Section[] = [
     ],
   },
   {
+    key: "club-blog",
+    label: "posts.title",
+    parts: [{ key: "club-blog", path: "/blog", label: "posts.title", show: ["club.read"] }],
+  },
+  {
     key: "club-documents",
     label: "nav.clubDocuments",
     parts: [

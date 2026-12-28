@@ -67,7 +67,7 @@ export async function Appearances({
                     a.group ?? a.club.name,
                     a.path && a.publishedAt
                       ? formatDateTime(a.publishedAt, { locale, timeZone, dateStyle: "medium" })
-                      : t("notShown"),
+                      : t(a.reach !== "public" && a.publishedAt ? "notForYou" : "notShown"),
                   ].join(" · ")}
                 </p>
               </div>

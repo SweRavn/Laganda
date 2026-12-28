@@ -11,5 +11,12 @@ export const PUBLIC_PAGES_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.public_posts", column: "approved_by_person_id", clubScoped: true },
   { table: "public.public_post_mentions", column: "person_id", clubScoped: true },
   { table: "public.public_picture_people", column: "person_id", clubScoped: true },
+  {
+    table: "public.post_follows",
+    column: "person_id",
+    clubScoped: true,
+    // Bookmarks: where the kept person has their own of the group, the duplicate's stay behind.
+    open: { where: "true", key: ["group_id"], end: null, restore: [] },
+  },
   { table: "public.public_reports", column: "handled_by_person_id", clubScoped: true },
 ];

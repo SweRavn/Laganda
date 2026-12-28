@@ -102,7 +102,7 @@ const usable = (clubs: ClubToSearch[]) =>
 
 describe("what a person is shown", () => {
   it("is nothing they may not do", () => {
-    expect(usable([club()])).toEqual(["clubHome", "clubGroups", "clubPrivacy"]);
+    expect(usable([club()])).toEqual(["clubHome", "clubGroups", "clubPrivacy", "clubBlog"]);
     expect(usable([])).toEqual([]);
   });
 

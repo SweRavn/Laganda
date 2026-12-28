@@ -15,7 +15,7 @@ export async function namedPeople(
   clubId: string,
   post: { groupId: string | null; authorPersonId: string | null },
   text: string,
-): Promise<NamedPerson[]> {
+): Promise<(NamedPerson & { protected: boolean })[]> {
   const words = possibleNames(text);
   if (words.length === 0) return [];
   const { rows } = await tx.execute<{
@@ -25,6 +25,7 @@ export async function namedPeople(
     in_team: boolean;
     child: boolean;
     may_be_shown: boolean;
+    protected: boolean;
   }>(sql`
     WITH words AS MATERIALIZED (SELECT ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(words)}::jsonb)) AS list),
     team AS MATERIALIZED (
@@ -32,13 +33,14 @@ export async function namedPeople(
       WHERE m.club_id = ${clubId}::uuid AND m.group_id = ${post.groupId}::uuid AND m.valid_to IS NULL),
     found AS MATERIALIZED (
       SELECT p.id, p.given_name, p.family_name, p.birth_date,
+        p.protected_identity OR cp.protected_identity_club AS protected,
         EXISTS (SELECT 1 FROM team t WHERE t.person_id = p.id) AS in_team,
         string_to_array(lower(p.given_name), ' ') && w.list AS given,
         string_to_array(lower(p.family_name), ' ') && w.list AS family
       FROM public.club_profiles cp JOIN public.people p ON p.id = cp.person_id, words w
       WHERE cp.club_id = ${clubId}::uuid AND p.merged_into_person_id IS NULL
         AND p.anonymized_at IS NULL)
-    SELECT f.id AS person_id, f.given_name, f.family_name, f.in_team,
+    SELECT f.id AS person_id, f.given_name, f.family_name, f.in_team, f.protected,
       coalesce(f.birth_date > (now() AT TIME ZONE c.time_zone)::date
         - make_interval(years => app.adult_age(c.country)), true) AS child,
       a.person_id IS NOT NULL AS may_be_shown
@@ -57,6 +59,7 @@ export async function namedPeople(
         inTeam: r.in_team,
         child: r.child,
         mayBeShown: r.may_be_shown,
+        protected: r.protected,
       }))
   );
 }

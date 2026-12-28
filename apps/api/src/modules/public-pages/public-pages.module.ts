@@ -13,6 +13,8 @@ import { PeopleModule } from "../people/index.ts";
 import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
 import { ClubRolesModule, ClubRolesService } from "../roles/index.ts";
 import { AppearancesService } from "./appearances.service.ts";
+import { InsidePostsController } from "./inside-posts.controller.ts";
+import { InsidePostsService } from "./inside-posts.service.ts";
 import { PublicPostsController } from "./posts.controller.ts";
 import { PublicPostsService } from "./posts.service.ts";
 import { PublicPagesCache } from "./public-pages.cache.ts";
@@ -32,7 +34,12 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
     ClubRolesModule,
     PrivacyModule,
   ],
-  controllers: [PublicPagesController, PublicSiteSettingsController, PublicPostsController],
+  controllers: [
+    PublicPagesController,
+    PublicSiteSettingsController,
+    PublicPostsController,
+    InsidePostsController,
+  ],
   providers: [
     {
       provide: PublicPagesService,
@@ -75,6 +82,12 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
         documents: DocumentsService,
         storage: OptionalObjectStorage,
       ) => new PublicPostsService(requireDatabase(db), { documents, storage }),
+    },
+    {
+      provide: InsidePostsService,
+      inject: [DATABASE, OBJECT_STORAGE],
+      useFactory: (db: OptionalDatabase, storage: OptionalObjectStorage) =>
+        new InsidePostsService(requireDatabase(db), { storage }),
     },
     {
       provide: AppearancesService,

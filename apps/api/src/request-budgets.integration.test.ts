@@ -370,6 +370,27 @@ async function addPublicPosts(from: number, to: number): Promise<void> {
       to,
     ],
   );
+  // As many for the team, the section and the club (P3.29). From the start
+  // enough to fill a page of each: a full page is compared with a full page.
+  const PAGES = 63;
+  await t.query(
+    "admin",
+    `WITH p AS (
+       INSERT INTO public_posts (id, club_id, group_id, kind, title, body, author_person_id,
+         status, submitted_as, submitted_at, published_at, reach, section_group_id)
+       SELECT uuidv7(), $1, $2, 'blog', 'Budget ' || n, 'Budget', $3, 'published', 'group', now(),
+         now() - interval '9 days' - n * interval '1 hour',
+         (ARRAY['group', 'section', 'club'])[1 + n % 3],
+         CASE WHEN n % 3 = 1 THEN (SELECT parent_group_id FROM groups WHERE id = $2) END
+       FROM generate_series($4::int, $5::int) n RETURNING id),
+     i AS (
+       INSERT INTO public_pictures (id, club_id, purpose, post_id, content_type, size, status,
+         width, height, visibility, recognisable, alt)
+       SELECT uuidv7(), $1, 'post', p.id, 'image/jpeg', 1000, 'ready', 1600, 900, 'shown',
+         'picked', 'Budget' FROM p RETURNING id)
+     INSERT INTO public_picture_people (club_id, picture_id, person_id) SELECT $1, i.id, $6 FROM i`,
+    [club, team, key("erik"), from === 1 ? 1 : PAGES + 1, Math.max(to, PAGES), key("elsa")],
+  );
   await history(true);
 }
 
@@ -1570,6 +1591,55 @@ const CASES: Case[] = [
     reset: resetShownPost,
     statements: 2,
     pages: 155,
+  },
+  // The group's files and the blog inside the club (P3.29, ADR 0094).
+  {
+    // Measured 33→66 pages.
+    route: "GET /api/v1/groups/{groupId}/files",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/files`,
+    statements: 6,
+    pages: 90,
+  },
+  {
+    // Measured 610 pages at 600 posts: a page of posts from each reach, every row asked
+    // by the row's policy, and their first pictures with today's consents. It
+    // follows the page's length and the indexes' depth, not how many there are.
+    route: "GET /api/v1/groups/{groupId}/posts",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/posts`,
+    statements: 7,
+    pages: 830,
+  },
+  {
+    // Read with every page of a group, for its tab.
+    // Measured 168 pages at 600 posts.
+    route: "GET /api/v1/groups/{groupId}/posts/new",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/posts/new`,
+    statements: 3,
+    pages: 230,
+  },
+  {
+    // Measured 577 pages at 600 posts, for the same reasons.
+    route: "GET /api/v1/clubs/{clubId}/posts",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/posts`,
+    statements: 3,
+    pages: 780,
+  },
+  {
+    // Measured 78→129 pages.
+    route: "GET /api/v1/posts/{postId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/posts/${DEMO_POST_IDS.trip}`,
+    statements: 6,
+    pages: 175,
   },
   {
     // Measured 128→195 pages.
@@ -4565,6 +4635,8 @@ function dutyPeriod(): string {
 }
 
 const NOT_HERE: Record<string, string> = {
+  "POST /api/v1/groups/{groupId}/files":
+    "as an upload to a folder, after the group's folder by its index (documents tests)",
   // Public pages in the app (P3.11 part C): decisions about one post or
   // picture by its key, each with audit, history and outbox; what the app
   // does often (writing, sending, publishing) is measured above.

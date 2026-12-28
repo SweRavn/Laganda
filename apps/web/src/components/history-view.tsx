@@ -3,7 +3,7 @@
 // when opened, so the detail pages make no history call. The cursor and
 // the page's own query parameters stay in the URL ("Show older" is a link).
 
-import type { HelpTopicId } from "@laganda/help";
+import type { HelpTopic } from "@laganda/help";
 import { BackLink, LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
@@ -28,7 +28,7 @@ export async function HistoryView({
   timeZone,
   links = false,
 }: {
-  helpTopic: HelpTopicId;
+  helpTopic: HelpTopic;
   title: string;
   /** Where neither the breadcrumbs nor the header above lead back. */
   back?: { href: string; label: string };

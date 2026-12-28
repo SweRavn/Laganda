@@ -185,6 +185,7 @@ export const FUNCTIONS = {
   },
   clubWatches: { href: "/clubs/[clubId]/watches", any: ["club.watches.read"] },
   clubWatchSources: { href: "/clubs/[clubId]/watches/sources", any: ["club.watches.manage"] },
+  clubBlog: { href: "/clubs/[clubId]/blog", any: ["club.read"] },
   clubPublicSite: {
     href: "/clubs/[clubId]/public-site",
     any: ["club.public_pages.manage"],
@@ -478,6 +479,7 @@ export const FUNCTIONS = {
     tool: "repertoire",
   },
   groupBadges: { href: "/groups/[groupId]/badges", any: ["group.badges.award"], tool: "badges" },
+  groupBlog: { href: "/groups/[groupId]/blog", any: ["group.read"] },
   groupPublicPage: {
     href: "/groups/[groupId]/public-page",
     any: ["group.public_page.manage"],

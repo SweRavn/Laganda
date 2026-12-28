@@ -54,6 +54,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "reports of shared content (P3.13): a stranger's words and email address, which must leave nothing behind (the address when the answer is sent, the report 12 months after the decision); decisions are audited",
   "public.document_views":
     "when a person last looked at a club's or group's documents (P2.2): a bookmark rewritten on every visit, IDs and times only",
+  "public.post_follows":
+    "when a person last looked at a group's posts and whether they want to be told (P3.29): a bookmark rewritten on every visit, IDs, times and a yes or no",
   "public.member_import_rows":
     "staging rows of a member import (the file's values), deleted seven days after the import ends; the people created from them have history",
   "public.fee_run_drafts":

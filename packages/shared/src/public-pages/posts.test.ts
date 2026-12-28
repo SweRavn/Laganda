@@ -16,6 +16,7 @@ import {
   PUBLIC_HELD_REASONS,
   publishAfter,
   typedNames,
+  widensReach,
   withNames,
 } from "./posts.ts";
 
@@ -126,6 +127,61 @@ describe("what a picture needs (decision 14)", () => {
     expect(shown).not.toContain("protected");
     expect(shown).not.toContain("consent_missing");
     expect(heldReasonShown("protected")).toBe(heldReasonShown("consent_missing"));
+  });
+});
+
+describe("who reads it (P3.29, ADR 0094)", () => {
+  const post: PostFacts = {
+    submittedAs: "writer",
+    minorAuthor: false,
+    clubApproves: true,
+    approved: false,
+    nameInText: false,
+    matchNotOver: false,
+  };
+  it.each<[string, Partial<PostFacts>, string]>([
+    ["a young member, for the group", { reach: "group", minorAuthor: true }, "publish"],
+    ["a young member, for the section", { reach: "section", minorAuthor: true }, "minor_author"],
+    ["a coach, for the club", { reach: "club", submittedAs: "group" }, "publish"],
+    [
+      "a coach, for the section, where it is read first",
+      { reach: "section", submittedAs: "group", approveInside: true },
+      "needs_approval",
+    ],
+    [
+      "a leader of the section there",
+      { reach: "section", submittedAs: "section", approveInside: true },
+      "publish",
+    ],
+    // The public page's own switch does not decide inside, and the other way round.
+    ["everyone, as before", { reach: "public", submittedAs: "group" }, "club_approves"],
+    ["left out: everyone", { submittedAs: "group" }, "club_approves"],
+  ])("%s", (_who, change, expected) => {
+    const verdict = postVerdict({ ...post, ...change });
+    expect(verdict.result === "publish" ? "publish" : verdict.reason).toBe(expected);
+  });
+
+  it("a picture for the group shows anybody; for more it needs a yes", () => {
+    const facts: PictureFacts = {
+      ready: true,
+      recognisable: "picked",
+      picked: [{ protected: true, mayBeShown: false, child: true }],
+      childPictures: "unavailable",
+      reviewed: false,
+      needsApproval: false,
+    };
+    expect(pictureVerdict({ ...facts, reach: "group" })).toEqual({ result: "show" });
+    for (const reach of ["section", "club", "public"] as const) {
+      expect(pictureVerdict({ ...facts, reach })).toEqual({ result: "hold", reason: "protected" });
+    }
+    expect(pictureVerdict({ ...facts, ready: false, reach: "group" }).result).toBe("hold");
+  });
+
+  it("widens in one order", () => {
+    expect(widensReach("group", "section")).toBe(true);
+    expect(widensReach("club", "public")).toBe(true);
+    expect(widensReach("club", "group")).toBe(false);
+    expect(widensReach("club", "club")).toBe(false);
   });
 });
 

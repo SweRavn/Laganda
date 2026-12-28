@@ -6,7 +6,7 @@
 // assembles the minutes into a governing document. Presenters and assignees
 // come from the PersonPresenter (ADR 0022); the pickers list the meeting's
 // group (a board meeting) or the club's adult members (the annual meeting).
-import type { HelpTopicId } from "@laganda/help";
+import type { HelpTopic } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { type Agenda, type PersonSummary, TASK_ASSIGNMENT_STATUSES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
@@ -30,7 +30,7 @@ export async function MeetingAgenda({
   startsAt,
   query,
 }: {
-  helpTopic: HelpTopicId;
+  helpTopic: HelpTopic;
   agenda: Agenda;
   clubId: string;
   /** Who may present or be responsible (empty: the editor keeps who is set). */

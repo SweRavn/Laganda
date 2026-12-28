@@ -168,6 +168,13 @@ export const CLUB_SETTINGS = {
     default: "team",
     decidedBy: "manager",
   },
+  // Posts inside the club (P3.29, ADR 0094).
+  approve_inside_posts: {
+    field: "approveInsidePosts",
+    type: "boolean",
+    default: false,
+    decidedBy: "manager",
+  },
   public_children_months: {
     field: "publicChildrenMonths",
     type: "integer",

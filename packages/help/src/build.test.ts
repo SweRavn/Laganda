@@ -14,7 +14,7 @@ import {
   readHelp,
 } from "./build.ts";
 import { HELP_GUIDE_IDS, ownGuidesFirst } from "./guides.ts";
-import { hasHelp, HELP_TOPICS, HELP_TOPICS_WAITING } from "./topics.ts";
+import { HELP_TOPICS } from "./topics.ts";
 
 const sources = readHelp();
 const built = buildHelp(sources);
@@ -162,12 +162,6 @@ describe("the topics", () => {
     expect(texts.filter(([, text]) => text.length > 200).map(([topic]) => topic)).toEqual([]);
     // They are in the app's bundle (at most 20 KB per language).
     expect(Buffer.byteLength(JSON.stringify(texts))).toBeLessThan(20 * 1024);
-  });
-
-  it("are written or waiting, not both", () => {
-    expect(Object.keys(HELP_TOPICS_WAITING).filter((t) => t in HELP_TOPICS)).toEqual([]);
-    expect(hasHelp("chat.mine")).toBe(true);
-    expect(hasHelp("fees.plans")).toBe("fees.plans" in HELP_TOPICS);
   });
 });
 

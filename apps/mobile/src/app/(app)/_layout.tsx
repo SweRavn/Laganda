@@ -151,6 +151,7 @@ export default function SignedInLayout() {
           options={{ title: t("announcements.title") }}
         />
         <Stack.Screen name="documents/index" options={{ title: t("documents.mine") }} />
+        <Stack.Screen name="group-files/[groupId]" options={{ title: t("documents.groupTitle") }} />
         <Stack.Screen
           name="documents/[clubId]/[folderId]"
           options={{ title: t("documents.title") }}
