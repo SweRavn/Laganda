@@ -101,7 +101,7 @@ function noticesFolderName(locale: string): string {
   return "Kallelser";
 }
 
-/** The name of the folder made for a group's first file (ADR 0094). */
+/** The name of the folder made for a group's first file (ADR 0094); repo.groupOwnFolder knows it. */
 function groupFolderName(locale: string): string {
   return locale.startsWith("en") ? "Files" : "Filer";
 }

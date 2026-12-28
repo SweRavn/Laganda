@@ -378,6 +378,6 @@ minutes and signing.
   the club calls it (`paperItemsInTx`, `attachPapersInTx`).
 
 ## Amendment (P3.29, ADR 0094, 2026-12-28)
-- **A file is put on the group.** Its folder is the oldest at the top whose
-  audience is the group alone; the first file makes it. Folders remain for
+- **A file is put on the group.** Its folder is the oldest at the top named
+  "Filer" (or "Files") whose audience is the group alone; the first file makes it. Folders remain for
   what only some read.
