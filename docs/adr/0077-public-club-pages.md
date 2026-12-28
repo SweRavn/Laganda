@@ -476,3 +476,14 @@ and let children's teams show results and reports without squads.
 - _No children's squads at all:_ the safest. The maintainer decided that the
   club chooses; the default is none.
 - _A general site builder:_ a different product, and pages nobody updates.
+
+## Amendment (P3.29, ADR 0094, 2026-12-28)
+
+- A post has a _reach_: `public` is the widest, and everything above is about
+  it. A post for a group, its section or the club uses the same table, pictures,
+  approval and reports, with the rules of ADR 0094. The functions `app.public_*`
+  read only `public`, whoever asks.
+- The switches of the public page (`items`, `public_post_approval`,
+  `public_children_months`) decide only over what is public. `member_posts`
+  holds for both.
+- "Här syns du" also lists posts inside the club.

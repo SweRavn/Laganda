@@ -6,6 +6,8 @@ import { formatDateTime, personLabel } from "@laganda/ui";
 import { RowLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
+import { readByText } from "./post-reach.tsx";
+
 export async function PostRows({
   posts,
   group,
@@ -18,6 +20,23 @@ export async function PostRows({
 }) {
   const [t, locale, timeZone] = await Promise.all([getTranslations(), getLocale(), getTimeZone()]);
   const when = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
+  // Who reads it, where that is not everybody (P3.29).
+  const readBy = new Map(
+    await Promise.all(
+      posts.map(
+        async (p) =>
+          [
+            p.id,
+            p.reach === "public"
+              ? null
+              : await readByText(p.reach, {
+                  group: p.group?.name ?? null,
+                  section: p.section?.name ?? null,
+                }),
+          ] as const,
+      ),
+    ),
+  );
   return (
     <ul
       className="divide-y divide-border rounded-lg border border-border bg-raised px-4"
@@ -35,9 +54,12 @@ export async function PostRows({
                 ...(group && post.group ? [post.group.name] : []),
                 t(enumKey("publicSite.kinds", post.kind)),
                 t(enumKey("publicPosts.statuses", status)),
+                readBy.get(post.id),
                 ...(post.publishedAt ? [when(post.publishedAt)] : []),
                 ...(post.author ? [personLabel(post.author)] : []),
-              ].join(" · ")}
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
             {post.reports.length > 0 ? (
               <p className="text-sm font-medium">

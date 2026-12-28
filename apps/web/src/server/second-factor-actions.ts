@@ -132,6 +132,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "update-club-group-settings",
   "update-club-match-settings",
   "update-club-picture-settings",
+  "update-club-post-settings",
   "update-club-settings",
   "update-import-mapping",
   "update-import-row",

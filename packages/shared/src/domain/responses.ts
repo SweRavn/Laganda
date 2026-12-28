@@ -102,6 +102,8 @@ export const ClubDetailSchema = ClubSchema.extend({
   chatSettings: z.object({ writeToLeaders: z.boolean() }).optional(),
   /** Attendance (P3.33): "Done" tells the parents of a child who did not come. */
   attendanceSettings: z.object({ absenceNotices: z.boolean() }).optional(),
+  /** Posts inside the club (P3.29): those for a section or the club are read by a leader first. */
+  postSettings: z.object({ approveInsidePosts: z.boolean() }).optional(),
   /** Match documentation (P3.22): which tools the club uses. */
   matchSettings: z
     .object({ matchPlayingTime: z.boolean(), matchNotes: z.boolean(), matchScore: z.boolean() })

@@ -25,6 +25,7 @@ import {
   getMyClubs,
   getMyWards,
   getPost,
+  getReadPost,
   getSeries,
   getSession,
   lookupGuardianInvitation,
@@ -74,6 +75,7 @@ const readers = {
   event: getEvent,
   bookingRequest: getBookingRequest,
   publicPost: getPost,
+  post: getReadPost,
 };
 
 /**

@@ -61,6 +61,7 @@ vi.mock("./data.ts", () => {
     getEvent: thing,
     getBookingRequest: thing,
     getPost: thing,
+    getReadPost: thing,
   };
 });
 
@@ -193,10 +194,12 @@ describe("clubOfPage", () => {
     event: () => Promise.reject(new Error("404")),
     bookingRequest: read("bookingRequest"),
     publicPost: read("publicPost"),
+    post: read("post"),
   };
   it.each([
     [`/groups/${THING}/edit?x=1`, "group"],
     [`/activity-series/${THING}`, "series"],
+    [`/posts/${THING}`, "post"],
     [`/me/fees/${OTHER_CLUB}/${THING}`, OTHER_CLUB],
     [`/people/${THING}?clubId=${OTHER_CLUB}`, OTHER_CLUB],
     [`/people/${THING}`, null],

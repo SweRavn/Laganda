@@ -467,6 +467,8 @@ export const AUDIT_ACTIONS = [
   "public_post.reported",
   "public_post.reports_handled",
   "public_post.mention_removed",
+  "public_post.reach_changed",
+  "public_post.member_posts_changed",
   "public_picture.added",
   "public_picture.held",
   "public_picture.reviewed",

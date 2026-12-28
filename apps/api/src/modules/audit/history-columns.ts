@@ -690,6 +690,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       match_notes: "name_only",
       public_squads: "name_only",
       public_post_approval: "name_only",
+      approve_inside_posts: "name_only",
       public_children_months: num("public_children_months"),
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),

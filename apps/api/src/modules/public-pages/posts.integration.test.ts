@@ -314,7 +314,10 @@ describe("writing", () => {
     await refused(403, "not_allowed", player, "PUT", url, BLOG);
     await ok(x.coach, "PATCH", `/groups/${x.team.id}/public-page`, { memberPosts: true });
     const mine = await write(x, player);
-    expect(mine.can).toEqual({ edit: true, submit: "approval", approve: false, withdraw: true });
+    expect(mine.can).toEqual({
+      ...{ edit: true, submit: "approval", approve: false, withdraw: true },
+      reaches: [],
+    });
     await ok(x.coach, "PATCH", `/groups/${x.team.id}/public-page`, { items: ["match_reports"] });
     await refused(409, "public_item_not_allowed", x.coach, "PUT", url, BLOG);
     const list = await ok<PostList>(x.coach, "GET", `/groups/${x.team.id}/public-posts`);

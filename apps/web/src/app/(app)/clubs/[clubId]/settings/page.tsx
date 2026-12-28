@@ -19,6 +19,7 @@ import {
   ClubChatSettings,
   ClubMatchSettings,
   ClubPictureSettings,
+  ClubPostSettings,
 } from "../../../../../components/club-switches.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -236,6 +237,7 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
       <ClubMatchSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubPictureSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubChatSettings club={club} back={`/clubs/${club.id}/settings`} />
+      <ClubPostSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubAttendanceSettings club={club} back={`/clubs/${club.id}/settings`} />
     </div>
   );

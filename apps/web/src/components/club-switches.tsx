@@ -120,6 +120,38 @@ export async function ClubChatSettings({ club, back }: Props) {
   );
 }
 
+/** P3.29 (ADR 0094): posts for the section or the club are read by one of their leaders first. */
+export async function ClubPostSettings({ club, back }: Props) {
+  if (!club.postSettings) return null;
+  const t = await getTranslations("posts.club");
+  return (
+    <section className="space-y-3" data-testid="club-post-settings">
+      <h2 className="text-lg font-semibold">{t("settingTitle")}</h2>
+      <p className="text-sm text-muted">{t("settingIntro")}</p>
+      <ActionForm action="update-club-post-settings" className="flex flex-wrap gap-2">
+        <input type="hidden" name="clubId" value={club.id} />
+        <input type="hidden" name="back" value={back} />
+        {([true, false] as const).map((value) => {
+          const on = club.postSettings?.approveInsidePosts === value;
+          return (
+            <button
+              key={String(value)}
+              type="submit"
+              name="approveInsidePosts"
+              value={String(value)}
+              aria-pressed={on}
+              className={on ? buttonClass : secondaryButtonClass}
+              data-testid={`approve-inside-posts-${value ? "on" : "off"}`}
+            >
+              {t(value ? "on" : "off")}
+            </button>
+          );
+        })}
+      </ActionForm>
+    </section>
+  );
+}
+
 /** P3.3 (ADR 0061): who sees children's profile pictures. */
 export async function ClubPictureSettings({ club, back }: Props) {
   if (!club.pictureSettings) return null;

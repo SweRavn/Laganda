@@ -331,6 +331,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   // Keeping the score, or being in a team that lets its members write.
   "group.public_posts.write": builtIn,
   "public_post.read": builtIn,
+  "post.read": builtIn,
   "public_post.write": builtIn,
   "public_post.approve": derived("group.public_posts.publish"),
   "public_post.withdraw": builtIn,

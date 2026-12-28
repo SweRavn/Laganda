@@ -61,6 +61,7 @@ let bookingRequestId = "";
 let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
 let publicPostId = "";
+let insidePostId = "";
 let publicPictureId = "";
 /** What the member has asked about their data (P3.31). */
 let privacyCaseId = "";
@@ -205,6 +206,16 @@ beforeAll(async () => {
     [m.clubA.id, m.team.id, m.coach.id],
   );
   publicPostId = postRows[0]!.id;
+  // The team's own, which only the team reads (P3.29).
+  const { rows: insideRows } = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO public.public_posts (id, club_id, group_id, kind, title, body, author_person_id,
+       status, published_at, reach)
+     VALUES (uuidv7(), $1, $2, 'blog', 'Matrix', 'Matrix', $3, 'published', now(), 'group')
+     RETURNING id`,
+    [m.clubA.id, m.team.id, m.coach.id],
+  );
+  insidePostId = insideRows[0]!.id;
   const { rows: pictureRows } = await t.query<{ id: string }>(
     "admin",
     `INSERT INTO public.public_pictures (id, club_id, purpose, post_id, content_type, size, status,
@@ -359,6 +370,18 @@ describe("permission matrix", () => {
     manager: status,
     owner: status,
     coach: status,
+  });
+  /** The team's own post (P3.29): its leaders, not the club's managers; to readers 403. */
+  const INSIDE_MANAGERS = (status: number) => ({
+    ...POST_READERS(status),
+    manager: 404,
+    member: 403,
+    parent: 403,
+  });
+  const INSIDE_READERS = (status: number) => ({
+    ...INSIDE_MANAGERS(status),
+    member: status,
+    parent: status,
   });
   /** Managers and registrars 200; others who see the activity 403, everyone else 404 (P1.9). */
   const ACTIVITY_READERS_FORBIDDEN = {
@@ -1817,6 +1840,16 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, manager: 201, owner: 409, coach: 409 },
       body: { name: "Matrix team folder" },
     },
+    // The group's own files (P3.29): refused by its type before anything is written.
+    "GET /api/v1/groups/:groupId/files": {
+      url: () => `/api/v1/groups/${m.team.id}/files`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/groups/:groupId/files": {
+      url: () => `/api/v1/groups/${m.team.id}/files`,
+      expected: TEAM_MANAGERS(415),
+      body: { fileName: "matrix.exe", size: 10 },
+    },
     "GET /api/v1/clubs/:clubId/folders/:folderId": {
       url: () => `/api/v1/clubs/${m.clubA.id}/folders/${m.folderId}`,
       expected: FOLDER_READERS,
@@ -3224,6 +3257,48 @@ describe("permission matrix", () => {
     "GET /api/v1/public-posts/:postId": {
       url: () => `/api/v1/public-posts/${publicPostId}`,
       expected: POST_READERS(200),
+    },
+    // Inside the club (P3.29): whether a post is for the caller is the API's own
+    // tests' (inside-posts.integration.test.ts); this one is for the team.
+    "PUT /api/v1/posts/:postId/reach": {
+      url: () => `/api/v1/posts/${insidePostId}/reach`,
+      expected: INSIDE_MANAGERS(200),
+      body: { reach: "group", revision: 1, pictures: [] },
+    },
+    "GET /api/v1/posts/:postId": {
+      url: () => `/api/v1/posts/${insidePostId}`,
+      expected: INSIDE_READERS(200),
+    },
+    "POST /api/v1/posts/:postId/reports": {
+      url: () => `/api/v1/posts/${insidePostId}/reports`,
+      expected: INSIDE_READERS(200),
+      body: { reason: "other" },
+    },
+    "GET /api/v1/clubs/:clubId/posts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/posts`,
+      expected: INSIDERS,
+    },
+    "GET /api/v1/groups/:groupId/posts": {
+      url: () => `/api/v1/groups/${m.team.id}/posts`,
+      expected: INSIDERS,
+    },
+    "GET /api/v1/groups/:groupId/posts/new": {
+      url: () => `/api/v1/groups/${m.team.id}/posts/new`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/groups/:groupId/posts/seen": {
+      url: () => `/api/v1/groups/${m.team.id}/posts/seen`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/groups/:groupId/posts/notices": {
+      url: () => `/api/v1/groups/${m.team.id}/posts/notices`,
+      expected: INSIDERS,
+      body: { notify: false },
+    },
+    "PUT /api/v1/groups/:groupId/posts/settings": {
+      url: () => `/api/v1/groups/${m.team.id}/posts/settings`,
+      expected: TEAM_MANAGERS(200),
+      body: { memberPosts: false },
     },
     "POST /api/v1/public-posts/:postId/submit": {
       url: () => `/api/v1/public-posts/${publicPostId}/submit`,

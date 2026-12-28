@@ -1004,7 +1004,7 @@ async function clubPart(
       {
         key: "publicPosts",
         rows: await of(sql`
-          SELECT p.id, g.name AS group_name, p.kind, p.title, p.body, p.pending, p.status,
+          SELECT p.id, g.name AS group_name, p.kind, p.reach, p.title, p.body, p.pending, p.status,
             p.returned_message, p.submitted_at, p.published_at, p.created_at
           FROM public.public_posts p LEFT JOIN public.groups g ON g.id = p.group_id
           WHERE p.club_id = ${clubId} AND p.author_person_id = ${subjectId}
@@ -1013,7 +1013,7 @@ async function clubPart(
       {
         key: "publicAppearances",
         rows: await of(sql`
-          SELECT x.id, x.kind, p.title, g.name AS group_name, p.status, p.published_at, x.alt, x.visibility
+          SELECT x.id, x.kind, p.reach, p.title, g.name AS group_name, p.status, p.published_at, x.alt, x.visibility
           FROM (
             SELECT m.id, 'mention' AS kind, m.post_id, NULL AS alt, NULL AS visibility
             FROM public.public_post_mentions m
@@ -1026,6 +1026,15 @@ async function clubPart(
           JOIN public.public_posts p ON p.id = x.post_id
           LEFT JOIN public.groups g ON g.id = p.group_id
           ORDER BY x.id`),
+      },
+      // Which groups' posts they follow (P3.29).
+      {
+        key: "postFollows",
+        rows: await of(sql`
+          SELECT g.name AS group_name, f.last_seen_at, f.notify, f.created_at
+          FROM public.post_follows f JOIN public.groups g ON g.id = f.group_id
+          WHERE f.club_id = ${clubId} AND f.person_id = ${subjectId}
+          ORDER BY f.created_at`),
       },
       // Facility booking (P3.15): what they rent for themselves, and what they
       // asked for on behalf of a group.

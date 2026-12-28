@@ -93,6 +93,9 @@ export const HELP_TOPICS = {
   "training.share": { page: "share-training-sessions", section: "share" },
   "training.shared": { page: "share-training-sessions", section: "use" },
   "training.write": { page: "write-training-sessions", section: "exercise" },
+  // Files and the blog inside the club (P3.29).
+  "documents.group": { page: "group-files", section: null },
+  "posts.write": { page: "team-blog", section: null },
 } as const satisfies Record<string, { page: string; section: string | null }>;
 
 /** The sets the remaining texts are written in (P3.14 part E). */
@@ -145,7 +148,6 @@ export const HELP_TOPICS_WAITING = {
   "club.settings": "E6",
   "dietary.kitchen": "E2",
   "dietary.mine": "E1",
-  "documents.group": "E2",
   "documents.manage": "E5",
   "documents.read": "E1",
   "documents.storage": "E5",

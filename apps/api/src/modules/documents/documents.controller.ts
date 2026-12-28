@@ -26,7 +26,10 @@ import {
   FolderPageSchema,
   FolderParamsSchema,
   type FolderSummary,
+  type GroupFiles,
+  GroupFilesSchema,
   GroupFoldersParamsSchema,
+  GroupParamsSchema,
   type MyDocumentPage,
   MyDocumentPageSchema,
   type MyDocumentsQuery,
@@ -335,6 +338,68 @@ export class DocumentsController {
       query.confirm,
     );
     return null;
+  }
+
+  // --- A group's files, without a folder first (ADR 0094) --------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/files",
+    summary: "What a group's files tab shows: the files put on the group, and its folders",
+    tags: TAGS,
+    access: { permission: "group.documents.read", resource: "group" },
+    request: { params: GroupParamsSchema, query: PageQuerySchema },
+    response: GroupFilesSchema,
+  })
+  @RequiresEntitlement("documents")
+  async groupFiles(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: PageQuery,
+  ): Promise<GroupFiles> {
+    const group = resourceOf(authz, "group");
+    const manage = permits(authz.actor, "group.documents.manage", group);
+    const files = await this.documents.groupFiles(
+      tenantContext(authz, group.clubId),
+      group.groupId,
+      { manage, cursor: query.cursor, limit: query.limit },
+    );
+    const uploaders = await this.uploaders(
+      authz,
+      group.clubId,
+      files.documents.flatMap((d) => [d.current, d.latest]),
+    );
+    return {
+      ...files,
+      folder: files.folder && toFolder(files.folder),
+      subfolders: files.subfolders.map(toFolder),
+      documents: files.documents.map((d) => toDocument(d, uploaders)),
+      folders: files.folders.map(toFolder),
+      canManage: manage,
+    };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "groups/:groupId/files",
+    summary: "Put a file on the group (its folder is made when needed): PUT it, then confirm",
+    tags: TAGS,
+    access: { permission: "group.documents.manage", resource: "group" },
+    request: { params: GroupParamsSchema, body: StartUploadSchema },
+    response: UploadStartedSchema,
+    status: 201,
+  })
+  @RequiresEntitlement("documents")
+  async startGroupUpload(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: StartUploadInput,
+  ): Promise<UploadStarted> {
+    const group = resourceOf(authz, "group");
+    const started = await this.documents.startGroupUpload(
+      tenantContext(authz, group.clubId),
+      group.groupId,
+      body,
+    );
+    return { ...started, uploadExpiresAt: iso(started.uploadExpiresAt) };
   }
 
   // --- Files ------------------------------------------------------------------

@@ -3,8 +3,9 @@
 // here (session and CSRF checked, at most 25 MB) with its target: a folder
 // (a new file), a file (a new version), an activity's or event's notice, or
 // a voucher's receipt or a work's sheet music (P3.5, P3.23: a new file in the
-// chosen folder, then attached to the voucher or the work). A group's file
-// goes into the chosen folder, or into the group's first one, made here.
+// chosen folder, then attached to the voucher or the work). A group's files,
+// one or several, go into the chosen folder or onto the group itself (ADR
+// 0094: the API makes its folder).
 // The server starts the upload in the API, puts the file to the pre-signed
 // link and tells the API it is uploaded; the worker then scans it. The
 // browser never talks to the storage, so the pages work without client
@@ -31,6 +32,69 @@ const codeOf = (body: unknown, status: number): string => {
 
 const withParam = (path: string, key: string, value: string) =>
   `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
+
+/** Files sent at once to a group's page: the web server holds them while it sends them on. */
+const FILES_MAX = 20;
+const FILES_MAX_BYTES = 100 * 1024 * 1024;
+
+type Session = Parameters<typeof apiFetch>[1];
+
+/** One file to the storage and told of: the document's ID, or the code of what went wrong. */
+async function sendFile(
+  path: string,
+  clubId: string,
+  file: File,
+  options: { name: string; notify: boolean; session: Session; forwardedFor: string | null },
+): Promise<{ documentId: string } | { code: string }> {
+  const { name, notify, session, forwardedFor } = options;
+  if (file.size === 0) return { code: "invalid_input" };
+  if (file.size > DOCUMENT_MAX_BYTES) return { code: "document_too_large" };
+  const contentType = documentContentType(file.name);
+  if (!contentType) return { code: "document_type_not_allowed" };
+  const started = await apiFetch(path, session, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      fileName: file.name.slice(0, 200),
+      size: file.size,
+      ...(name ? { name } : {}),
+      ...(notify ? { notify: true } : {}),
+    }),
+    forwardedFor,
+  });
+  const body = (await started.json().catch(() => null)) as {
+    documentId?: unknown;
+    versionId?: unknown;
+    uploadUrl?: unknown;
+  } | null;
+  const { documentId, versionId, uploadUrl } = body ?? {};
+  if (
+    !started.ok ||
+    typeof documentId !== "string" ||
+    typeof versionId !== "string" ||
+    typeof uploadUrl !== "string"
+  ) {
+    return { code: codeOf(body, started.status) };
+  }
+  // The storage unreachable is a failed upload, never an error page.
+  const put = await fetch(uploadUrl, {
+    method: "PUT",
+    // fetch sends the buffer's length as content-length (signed in the link).
+    headers: { "content-type": contentType },
+    body: Buffer.from(await file.arrayBuffer()),
+  }).catch(() => null);
+  await put?.body?.cancel();
+  if (!put?.ok) return { code: "document_upload_failed" };
+  const uploaded = await apiFetch(
+    `/api/v1/clubs/${clubId}/documents/${documentId}/versions/${versionId}/uploaded`,
+    session,
+    { method: "POST", forwardedFor },
+  );
+  if (!uploaded.ok) {
+    return { code: codeOf(await uploaded.json().catch(() => null), uploaded.status) };
+  }
+  return { documentId };
+}
 
 /** Where the upload starts in the API, per target. */
 function startPath(clubId: string, target: string, targetId: string): string | null {
@@ -87,24 +151,52 @@ export async function POST(
           documentIds: form.getAll("documentId").filter((d) => typeof d === "string" && isUuid(d)),
         }
       : null;
-  // A group's own file (its "Files" page): into the folder chosen there, or into its first one.
+  // A group's own files (its "Files" page): on the group, or into the folder chosen there.
   const group = target === "group" && isUuid(targetId) ? targetId : null;
-  const firstFolder = folderId === "new" ? (work ? groupId : group) : null;
+  const firstFolder = folderId === "new" && work ? groupId : null;
   let path =
     voucherId || work || group
       ? isUuid(folderId)
         ? startPath(clubId, "folder", folderId)
-        : null
+        : group
+          ? `/api/v1/groups/${group}/files`
+          : null
       : isUuid(targetId)
         ? startPath(clubId, target, targetId)
         : null;
-  const file = form.get("file");
-  if ((!path && !firstFolder) || !(file instanceof File) || file.size === 0)
-    return fail("invalid_input");
+  const files = form.getAll("file").filter((f): f is File => f instanceof File && f.name !== "");
+  const [file] = files;
+  if ((!path && !firstFolder) || !file) return fail("invalid_input");
+  const options = {
+    name: formText(form, "name").slice(0, 200),
+    notify: formText(form, "notify") === "true",
+    session: session.record,
+    forwardedFor,
+  };
+  if (group && path) {
+    // One after the other: each takes its place in the club's storage. One that
+    // cannot be sent does not stop the others.
+    const total = files.reduce((sum, f) => sum + f.size, 0);
+    if (files.length > FILES_MAX || total > FILES_MAX_BYTES) return fail("documents_too_many");
+    let sent = 0;
+    let error: string | null = null;
+    for (const one of files) {
+      const result = await sendFile(path, clubId, one, {
+        ...options,
+        name: files.length === 1 ? options.name : "",
+      });
+      if ("code" in result) error ??= result.code;
+      else sent++;
+    }
+    const to = isUuid(folderId) ? `/clubs/${clubId}/folders/${folderId}` : back;
+    const done = sent > 0 ? withParam(to, "uploaded", String(sent)) : to;
+    if (error === null) return redirectTo(done);
+    return redirectTo(withParam(withParam(done, "of", String(files.length)), "error", error));
+  }
+  // Refused before a folder is made for it.
+  if (file.size === 0) return fail("invalid_input");
   if (file.size > DOCUMENT_MAX_BYTES) return fail("document_too_large");
-  const contentType = documentContentType(file.name);
-  if (!contentType) return fail("document_type_not_allowed");
-  const name = formText(form, "name").slice(0, 200);
+  if (!documentContentType(file.name)) return fail("document_type_not_allowed");
   if (firstFolder) {
     // Made with its first file, for the group to read.
     const made = await apiFetch(
@@ -124,46 +216,9 @@ export async function POST(
   }
   if (!path) return fail("invalid_input");
 
-  const started = await apiFetch(path, session.record, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      fileName: file.name.slice(0, 200),
-      size: file.size,
-      ...(name ? { name } : {}),
-      ...(formText(form, "notify") === "true" ? { notify: true } : {}),
-    }),
-    forwardedFor,
-  });
-  const body = (await started.json().catch(() => null)) as {
-    documentId?: unknown;
-    versionId?: unknown;
-    uploadUrl?: unknown;
-  } | null;
-  const { documentId, versionId, uploadUrl } = body ?? {};
-  if (
-    !started.ok ||
-    typeof documentId !== "string" ||
-    typeof versionId !== "string" ||
-    typeof uploadUrl !== "string"
-  ) {
-    return fail(codeOf(body, started.status));
-  }
-  // The storage unreachable is a failed upload, never an error page.
-  const put = await fetch(uploadUrl, {
-    method: "PUT",
-    // fetch sends the buffer's length as content-length (signed in the link).
-    headers: { "content-type": contentType },
-    body: Buffer.from(await file.arrayBuffer()),
-  }).catch(() => null);
-  await put?.body?.cancel();
-  if (!put?.ok) return fail("document_upload_failed");
-  const uploaded = await apiFetch(
-    `/api/v1/clubs/${clubId}/documents/${documentId}/versions/${versionId}/uploaded`,
-    session.record,
-    { method: "POST", forwardedFor },
-  );
-  if (!uploaded.ok) return fail(codeOf(await uploaded.json().catch(() => null), uploaded.status));
+  const result = await sendFile(path, clubId, file, options);
+  if ("code" in result) return fail(result.code);
+  const { documentId } = result;
   if (voucherId) {
     const attached = await apiFetch(
       `/api/v1/clubs/${clubId}/accounting/vouchers/${voucherId}/attachments`,
@@ -190,7 +245,5 @@ export async function POST(
       return fail(codeOf(await attached.json().catch(() => null), attached.status));
     }
   }
-  return redirectTo(
-    withParam(group ? `/clubs/${clubId}/folders/${folderId}` : back, "uploaded", "1"),
-  );
+  return redirectTo(withParam(back, "uploaded", "1"));
 }

@@ -1558,7 +1558,12 @@
     "privacy_breach_closed": "Avviket er avsluttet. Åpne det igjen for å endre noe.",
     "privacy_breach_not_finished": "Bestem først hvor stor risikoen er og hvem som skal få vite det.",
     "privacy_breach_reason_needed": "Skriv hvorfor. Det trengs når dere ikke forteller det, eller forteller det for sent.",
-    "privacy_breaches_full": "Det er for mange åpne avvik. Avslutt ett først."
+    "privacy_breaches_full": "Det er for mange åpne avvik. Avslutt ett først.",
+    "documents_too_many": "Du kan legge ut høyst 20 filer om gangen, til sammen høyst 100 MB.",
+    "post_reach_published": "Innlegget er publisert. Endre hvem som kan lese det for seg, ikke sammen med teksten.",
+    "post_reach_public": "Et publisert innlegg kan ikke flyttes til eller fra nettsiden ennå.",
+    "post_no_section": "Gruppen hører ikke til noen seksjon.",
+    "post_reach_pending": "En endring av teksten er ikke publisert ennå. Gjør ferdig den først."
   },
   "memberExport": {
     "columns": {
@@ -3250,6 +3255,28 @@
         "title": "Et avvik er ikke meldt i tide",
         "body": "Bestem så snart som mulig om myndigheten skal få vite det. {club}"
       }
+    },
+    "post": {
+      "waiting": {
+        "title": "Et innlegg venter på deg",
+        "body": "Les gjennom det før flere kan se det. {club}"
+      },
+      "reported": {
+        "title": "Noen har meldt fra om et innlegg",
+        "body": "Se på det og bestem om det skal bli stående. {club}"
+      },
+      "published": {
+        "title": "Innlegget ditt er publisert",
+        "body": "Nå kan de det er for, lese det. {club}"
+      },
+      "new": {
+        "title": "Nytt innlegg i gruppen din",
+        "body": "Åpne bloggen for å lese det. {club}"
+      },
+      "by_child": {
+        "title": "Noen under 18 år har skrevet i bloggen deres",
+        "body": "Gruppen ser innlegget. Les det gjerne. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3268,7 +3295,7 @@
     "carpool": "Samkjøring",
     "duties": "Dugnad",
     "club": "Fra klubben",
-    "website": "Nettsiden",
+    "website": "Nettsiden og blogger",
     "platform_news": "Nyheter om {product}"
   },
   "notifications": {
@@ -3767,10 +3794,11 @@
       "expensePayouts": "Utbetalinger av utlegg",
       "payoutAccount": "Konto for utbetalinger",
       "trainingItems": "Øvelser og treningsøkter",
-      "publicPosts": "Innlegg på nettsiden",
-      "publicAppearances": "Hvor personen vises på nettsiden",
+      "publicPosts": "Innlegg",
+      "publicAppearances": "Hvor personen vises i innlegg",
       "supportMessages": "Det du har skrevet til support",
-      "privacyCases": "Spørsmål om personopplysninger"
+      "privacyCases": "Spørsmål om personopplysninger",
+      "postFollows": "Blogger personen følger"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -4001,7 +4029,8 @@
       "public_post_approval": "Hvem som godkjenner innlegg",
       "public_children_months": "Måneder barn vises i innlegg",
       "guardian_confirmed_at": "Foresattes ja",
-      "data_protection_officer": "Personvernombud"
+      "data_protection_officer": "Personvernombud",
+      "approve_inside_posts": "Innlegg leses først"
     },
     "resources": {
       "person": "Person",
@@ -4397,19 +4426,19 @@
       "activity_series_training_plans_changed": "{actor} endret treningsplanen for en aktivitetsserie",
       "applet_imported": "{actor} leste inn en applet fra en fil",
       "applet_import_reviewed": "{actor} godkjente en innlest applet",
-      "public_post_submitted": "{actor} sendte inn et innlegg til nettsiden",
-      "public_post_published": "Et innlegg ble publisert på nettsiden",
-      "public_post_approved": "{actor} godkjente et innlegg til nettsiden",
+      "public_post_submitted": "{actor} sendte inn et innlegg",
+      "public_post_published": "Et innlegg ble publisert",
+      "public_post_approved": "{actor} godkjente et innlegg",
       "public_post_returned": "{actor} sendte et innlegg tilbake til den som skrev det",
-      "public_post_withdrawn": "{actor} tok bort et innlegg fra nettsiden",
-      "public_post_reported": "En besøkende meldte fra om et innlegg på nettsiden",
+      "public_post_withdrawn": "{actor} tok bort et innlegg",
+      "public_post_reported": "Noen meldte fra om et innlegg",
       "public_post_reports_handled": "{actor} gikk gjennom en melding om et innlegg",
       "public_post_mention_removed": "{actor} tok et navn ut av et innlegg",
       "public_picture_added": "{actor} la til et bilde i et innlegg",
       "public_picture_held": "Et bilde i et innlegg ble holdt tilbake",
       "public_picture_reviewed": "{actor} godkjente et bilde i et innlegg",
       "public_picture_face_hidden": "{actor} skjulte et ansikt på et bilde",
-      "public_picture_reported": "En besøkende meldte fra om et bilde på nettsiden",
+      "public_picture_reported": "Noen meldte fra om et bilde i et innlegg",
       "public_picture_removed": "{actor} fjernet et bilde fra et innlegg",
       "expense_claim_accounting_changed": "{actor} endret hva et utlegg bokføres på",
       "shared_content_hidden": "{actor} skjulte noe som en klubb deler",
@@ -4463,7 +4492,9 @@
       "privacy_breach_told": "{actor} registrerte hvem som har fått vite om et avvik",
       "privacy_breach_letter_made": "{actor} hentet en tekst om et avvik",
       "privacy_breach_closed": "{actor} avsluttet et avvik med personopplysninger",
-      "privacy_breach_reopened": "{actor} åpnet et avvik med personopplysninger igjen"
+      "privacy_breach_reopened": "{actor} åpnet et avvik med personopplysninger igjen",
+      "public_post_reach_changed": "{actor} endret hvem som kan lese et innlegg",
+      "public_post_member_posts_changed": "{actor} endret hvem som får skrive innlegg i gruppen"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -5634,13 +5665,13 @@
         "example": "For eksempel kan hovedtreneren la andre klubber kopiere en god treningsøkt."
       },
       "club_public_posts_publish": {
-        "name": "Publisere på klubbens nettside",
-        "description": "Kan skrive nyheter og lese og godkjenne det lagene vil vise for alle på internett.",
+        "name": "Publisere innlegg for klubben",
+        "description": "Kan skrive nyheter, og lese og godkjenne det gruppene vil vise hele klubben eller alle på internett. Kan ikke lese det en gruppe skriver bare for seg selv, med mindre noen har meldt fra om det.",
         "example": "For eksempel kan den som har ansvar for klubbens informasjon, skrive en nyhet om årsmøtet."
       },
       "group_public_posts_publish": {
-        "name": "Publisere for laget på nettsiden",
-        "description": "Kan skrive kampreferater og innlegg som alle på internett kan lese, og godkjenne det andre på laget har skrevet.",
+        "name": "Publisere innlegg for gruppen",
+        "description": "Kan skrive kampreferater og innlegg, også slike som alle på internett kan lese, og godkjenne det andre i gruppen har skrevet.",
         "example": "For eksempel kan en trener legge ut et kort referat med et bilde etter kampen."
       },
       "club_support_manage": {
@@ -6050,7 +6081,7 @@
   "documents": {
     "title": "Dokumenter",
     "intro": "Klubbens mapper og filer. Du ser mappene og filene som vises for deg.",
-    "groupIntro": "Gruppens mapper og filer, for eksempel kampoppsett og innkallinger.",
+    "groupIntro": "Filer som alle i gruppen kan lese, for eksempel pakkelister og timeplaner.",
     "mine": "Mine dokumenter",
     "mineIntro": "De nyeste filene fra dine (og barnas) grupper og klubber. Nye filer er merket til du har åpnet gruppens eller klubbens dokumenter.",
     "mineEmpty": "Ingen dokumenter ennå.",
@@ -6117,8 +6148,14 @@
       "help": "Maks {mb} MB. PDF, Office- og OpenDocument-filer, tekst, CSV og bilder.",
       "submit": "Last opp",
       "folder": "Mappe",
-      "open": "Last opp en fil",
-      "newFolder": "Filen legges i en ny mappe som vises for gruppen. Du kan endre det i mappen etterpå."
+      "openMany": "Legg ut filer",
+      "files": "Velg filer eller bilder, eller dra dem hit",
+      "onGroup": "Rett på gruppens side",
+      "groupReads": "Alle i gruppen kan lese filene. En mappe kan vises for andre.",
+      "fromPhone": "Velg filer",
+      "pictures": "Velg bilder",
+      "sending": "Laster opp {number} av {count}",
+      "pictureName": "Bilde {number}"
     },
     "notice": {
       "title": "Dokumenter",
@@ -6146,7 +6183,10 @@
     "openFailed": "Filen kunne ikke åpnes. Prøv igjen.",
     "groupTitle": "Filer",
     "minutes": "Referater",
-    "minutesIntro": "Gruppens referater, mapper og filer."
+    "minutesIntro": "Gruppens referater, mapper og filer.",
+    "noFiles": "Her er det ingen filer ennå.",
+    "uploadedCount": "{count, plural, one {Filen er lastet opp. Den vises} other {# filer er lastet opp. De vises}} når virussøket er ferdig.",
+    "uploadedSome": "{count} av {of} filer er lastet opp. De andre kunne ikke lastes opp."
   },
   "announcements": {
     "title": "Kunngjøringer",
@@ -10987,7 +11027,7 @@
     "public-site": {
       "club": "Her bestemmer du hva alle på internett får se om klubben. Bare den som har sagt ja, vises med navn.",
       "team": "Velg hva laget viser for alle på internett, av det klubben tillater. Et barnelag viser navn eller tider, aldri begge.",
-      "posts": "Alle på internett kan lese det du publiserer. Navn og bilder vises bare for dem som har sagt ja, og det unge skriver, leses alltid av en voksen først."
+      "posts": "For hvert innlegg velger du hvem som kan lese det. På nettsiden vises navn og bilder bare for dem som har sagt ja, og det unge skriver, leses først av en voksen."
     },
     "roles": {
       "club": "En rolle er en samling tillatelser med et navn. Gi rollen til en person, så får personen gjøre det rollen tillater.",
@@ -11072,6 +11112,12 @@
       "ask": "Du kan spørre hvilke opplysninger som finnes, be om retting eller be om at noe slettes. Klubben svarer innen en måned.",
       "assessments": "En kort vurdering før dere viser personopplysninger til mange. Den stopper ingenting: dere bestemmer selv.",
       "incident": "Registrer hva som har skjedd så snart dere vet det. Er det en risiko for noen, skal myndigheten få vite det innen 72 timer."
+    },
+    "documents": {
+      "group": "Alle i gruppen og barnas foresatte kan lese filene her. Den som slutter i gruppen, kan ikke lese dem lenger."
+    },
+    "posts": {
+      "write": "For hvert innlegg velger du hvem som kan lese det: bare gruppen, hele seksjonen eller hele klubben. Den som slutter i gruppen, kan ikke lese lenger."
     }
   },
   "budgets": {
@@ -11374,9 +11420,9 @@
     "message": "Melding"
   },
   "publicPosts": {
-    "title": "Innlegg på nettsiden",
-    "groupIntro": "Kampreferater og innlegg fra {group}. Alle på internett kan lese det som er publisert.",
-    "clubIntro": "Klubbens nyheter og det lagene skriver. Alle på internett kan lese det som er publisert.",
+    "title": "Kampreferater og innlegg",
+    "groupIntro": "Kampreferater og innlegg fra {group}. Ved hvert innlegg inne i klubben står det hvem som kan lese det. Resten er for alle på internett.",
+    "clubIntro": "Klubbens nyheter og det gruppene skriver for flere enn seg selv. Ved hvert innlegg inne i klubben står det hvem som kan lese det. Resten er for alle på internett.",
     "new": {
       "match_report": "Skriv et kampreferat",
       "blog": "Skriv et innlegg",
@@ -11415,7 +11461,7 @@
     "heading": "Overskrift",
     "headingHint": "Ikke skriv barns navn i overskriften.",
     "text": "Tekst",
-    "textHint": "Skriv @ foran navnet på noen i laget. Navnet vises bare hvis personen har sagt ja, ellers står det «en spiller». **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
+    "textHint": "Skriv @ foran navnet på noen i laget. På nettsiden vises navnet bare hvis personen har sagt ja, ellers står det «en spiller». **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
     "textHintClub": "Ikke skriv navn på barn. **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
     "mention": "Nevn noen",
     "removedPerson": "noen",
@@ -11435,7 +11481,7 @@
       "nobody": "Ingen",
       "picked": "Disse i laget:",
       "others": "Andre, for eksempel motstandere eller publikum",
-      "whoHint": "Bildet vises bare når alle som kan kjennes igjen, har sagt ja.",
+      "whoHint": "Bare i gruppens egne innlegg får hvem som helst vises. For andre lesere vises bildet når alle som kan gjenkjennes, har sagt ja.",
       "alt": "Beskriv bildet for dem som ikke ser det",
       "altHint": "Ikke skriv navn.",
       "upload": "Last opp",
@@ -11445,7 +11491,7 @@
       "checking": "Bildet kontrolleres. Det tar som regel noen sekunder.",
       "failed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
       "shown": "Bildet vises når innlegget er publisert.",
-      "hidden": "Bildet er skjult, fordi en besøkende har meldt fra om det.",
+      "hidden": "Bildet er skjult fordi noen har meldt fra om det.",
       "held": {
         "not_ready": "Bildet kontrolleres. Det tar som regel noen sekunder.",
         "cannot_be_shown": "Bildet kan ikke vises som det er. Skjul ansikter eller velg et annet bilde.",
@@ -11466,10 +11512,11 @@
       "confirm": "Jeg vet at de andre på bildet har sagt ja, eller at de ikke kan kjennes igjen: {alt}",
       "message": "Hva må endres?",
       "sendBack": "Send tilbake",
-      "show": "Vis bildet"
+      "show": "Vis bildet",
+      "textInside": "Les teksten og se på bildene før du publiserer."
     },
     "reports": {
-      "title": "Meldt fra av besøkende",
+      "title": "Meldt fra",
       "picture": "Bildet ble skjult med en gang. Vis det igjen eller fjern det ovenfor.",
       "keep": "Innlegget er greit",
       "someoneElse": "En annen som kan publisere avgjør om det skal bli stående, siden du har skrevet det."
@@ -11477,14 +11524,15 @@
     "withdraw": {
       "title": "Fjern innlegget",
       "text": "Innlegget og bildene forsvinner med en gang, og det kan ikke angres. Søkemotorer og andre kan ha kopier.",
-      "button": "Fjern"
+      "button": "Fjern",
+      "textInside": "Innlegget og bildene forsvinner med en gang, og det kan ikke angres."
     },
     "fromAnnouncement": "Vis også på nettsiden",
     "fromAnnouncementHint": "Du kan skrive om teksten før den publiseres.",
     "appearances": {
       "title": "Her vises du",
-      "intro": "Det alle på internett kan se om deg, og om barn du er foresatt for. Det du fjerner, forsvinner med en gang.",
-      "none": "Verken du eller barna dine vises på noen nettside her.",
+      "intro": "Det andre kan se om deg, og om barn du er foresatt for: på nettsider og i innlegg inne i klubben. Fjerner du noe, forsvinner det med en gang.",
+      "none": "Verken du eller barna dine vises på noen nettside eller i noe innlegg.",
       "kinds": {
         "mention": "Navnet i en tekst",
         "picture": "På et bilde",
@@ -11498,7 +11546,8 @@
         "author": "Fjern innlegget"
       },
       "removed": "Fjernet.",
-      "more": "Vis flere"
+      "more": "Vis flere",
+      "notForYou": "I et innlegg for andre enn deg"
     },
     "app": {
       "report": "Kampreferat",
@@ -11529,7 +11578,10 @@
       "guardian": "Foresatt",
       "saidYes": "Har sagt ja",
       "notYet": "Har ikke sagt ja"
-    }
+    },
+    "publishHintInside": "Det du har skrevet, lagres, og de du har valgt, kan lese innlegget i løpet av et minutt.",
+    "pendingInside": "Du ser en endring som ikke er publisert ennå. Andre leser den tidligere teksten.",
+    "seeInside": "Se innlegget slik andre ser det"
   },
   "functionSearch": {
     "label": "Søk etter funksjoner",
@@ -12303,6 +12355,14 @@
       "clubDataProtectionBreaches": {
         "title": "Når noe har gått galt: avvik med personopplysninger",
         "words": "gdpr lekkasje brudd melde 72 timer datatilsynet"
+      },
+      "clubBlog": {
+        "title": "Klubbens blogg",
+        "words": "innlegg historier bilder lese"
+      },
+      "groupBlog": {
+        "title": "En gruppes blogg",
+        "words": "innlegg fortelle bilder laget skrive"
       }
     }
   },
@@ -13357,5 +13417,70 @@
   "checkList": {
     "search": "Søk i listen",
     "none": "Ingenting passer."
+  },
+  "posts": {
+    "title": "Blogg",
+    "groupIntro": "Det som skrives her, leses bare av dem innlegget er for.",
+    "clubIntro": "Innlegg for hele klubben og fra gruppene dine.",
+    "write": "Skriv et innlegg",
+    "mine": "Utkast og innlegg å lese gjennom",
+    "none": "Her er det ingen innlegg ennå.",
+    "older": "Vis eldre",
+    "new": "Nytt",
+    "tabNew": "Blogg, noe nytt",
+    "by": "Skrevet av {name}",
+    "someone": "noen",
+    "manage": "Endre, velg hvem som leser, eller fjern",
+    "readBy": {
+      "group": "For {group}",
+      "section": "For alle i {section}",
+      "club": "For hele klubben",
+      "public": "For alle, på nettsiden"
+    },
+    "reach": {
+      "title": "Hvem skal kunne lese?",
+      "group": "Bare {group}",
+      "groupHint": "Alle i gruppen og barnas foresatte.",
+      "section": "Alle i {section}",
+      "sectionHint": "Alle grupper der, og barnas foresatte.",
+      "club": "Hele klubben",
+      "clubHint": "Alle medlemmer og barnas foresatte.",
+      "public": "Alle, på nettsiden",
+      "publicHint": "Hvem som helst på internett kan lese det.",
+      "first": "Noen som får publisere, leser det først.",
+      "change": "Endre hvem som kan lese",
+      "changeText": "Færre lesere gjelder med en gang. Flere kan lese når teksten og bildene er kontrollert for dem. Det tar oftest et minutt.",
+      "confirm": "Jeg vil at de jeg har valgt, skal kunne lese innlegget og se bildene.",
+      "save": "Endre",
+      "wanted": "Flere skal kunne lese innlegget: {reach}. Til det er klart, leses det av de samme som før."
+    },
+    "settings": {
+      "title": "Hvem får skrive?",
+      "intro": "Lederne får alltid skrive. La også medlemmene skrive hvis dere vil.",
+      "on": "Medlemmene får skrive",
+      "off": "Bare lederne skriver"
+    },
+    "notices": {
+      "title": "Varsler om nye innlegg",
+      "on": "Varsle meg",
+      "off": "Ingen varsler"
+    },
+    "report": {
+      "open": "Meld fra om noe som ikke burde være her",
+      "intro": "De som får publisere, ser meldingen din, men ikke hvem den er fra. Et bilde det meldes fra om, skjules oftest til noen har sett på det.",
+      "about": "Hva gjelder det?",
+      "text": "Innlegget",
+      "picture": "Bildet: {alt}",
+      "reason": "Hvorfor?",
+      "message": "Vil du fortelle mer? Det trengs ikke.",
+      "send": "Send",
+      "sent": "Takk. De som får publisere, ser på det."
+    },
+    "club": {
+      "settingTitle": "Innlegg for flere grupper",
+      "settingIntro": "Skal noen med ansvar for seksjonen eller klubben lese innlegg som er for flere enn gruppen, før de publiseres?",
+      "on": "Ja, les dem først",
+      "off": "Nei, publiser med en gang"
+    }
   }
 }

@@ -3,7 +3,9 @@
 // with people as `@Name`, and who can be recognised in a picture.
 import {
   type PersonSummary,
+  type PostList,
   type PostPicture,
+  type PostReach,
   PUBLIC_PICTURE_ALT_MAX,
   PUBLIC_POST_BODY_MAX,
   PUBLIC_POST_TITLE_MAX,
@@ -17,6 +19,7 @@ import { mentionLabels, toEditable } from "../server/post-mentions.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { EmojiField } from "./emoji-field.tsx";
 import { MentionArea } from "./mention-area.tsx";
+import { ReachField } from "./post-reach.tsx";
 import { SeenPictures } from "./seen-post.tsx";
 
 export interface RosterPerson {
@@ -43,6 +46,7 @@ export async function PostEditor({
   roster,
   send,
   pictures = [],
+  reach = null,
 }: {
   postId: string;
   scope: { groupId: string } | { clubId: string };
@@ -56,6 +60,13 @@ export async function PostEditor({
   send: "publish" | "approval" | "new" | null;
   /** Those on the page: sending in somebody else's post says which were looked at. */
   pictures?: readonly PostPicture[];
+  /** Who will read it, while that is chosen with the text; null: no choice here. */
+  reach?: {
+    choices: PostList["reaches"];
+    chosen: PostReach;
+    group: string | null;
+    section: string | null;
+  } | null;
 }) {
   const t = await getTranslations("publicPosts");
   const inTeam = "groupId" in scope;
@@ -112,6 +123,9 @@ export async function PostEditor({
           />
         </label>
       </EmojiField>
+      {reach && kind !== "match_report" ? (
+        <ReachField choices={reach.choices} chosen={reach.chosen} names={reach} />
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
@@ -133,7 +147,9 @@ export async function PostEditor({
         ) : null}
       </div>
       {send === "publish" || send === "approval" ? (
-        <p className="text-sm text-muted">{t(send === "publish" ? "publishHint" : "sendInHint")}</p>
+        <p className="text-sm text-muted">
+          {t(send === "approval" ? "sendInHint" : reach ? "publishHintInside" : "publishHint")}
+        </p>
       ) : null}
     </ActionForm>
   );

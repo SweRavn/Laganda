@@ -241,7 +241,9 @@ function PostEdit({
       },
     ]);
 
-  const approval = posts.data?.pages[0]?.submit !== "publish";
+  // Written on the web for some in the club (P3.29): it stays theirs, with its own rules.
+  const inside = stored?.reach !== undefined && stored.reach !== "public";
+  const approval = (inside ? stored.can.submit : posts.data?.pages[0]?.submit) !== "publish";
   const title = t(`publicSite.kinds.${kind}`);
   if (draft?.ready) {
     // It is on its way: nothing to write in until it is sent, or taken back.
@@ -354,7 +356,15 @@ function PostEdit({
           ) : null}
         </Section>
         <View style={{ gap: theme.space(2) }}>
-          <Muted>{t(approval ? "publicPosts.sendInHint" : "publicPosts.publishHint")}</Muted>
+          <Muted>
+            {t(
+              approval
+                ? "publicPosts.sendInHint"
+                : inside
+                  ? "publicPosts.publishHintInside"
+                  : "publicPosts.publishHint",
+            )}
+          </Muted>
           {missing.length > 0 ? (
             <Body style={{ color: theme.colors.danger }} testID="post-missing">
               {t("fieldErrors.summary", { count: missing.length })}

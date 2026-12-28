@@ -4,7 +4,7 @@
 // one they have left, and taking them away there.
 
 import { type ActorContext, type Database, sql, type Tx } from "@laganda/db";
-import { z } from "@laganda/shared";
+import { POST_REACHES, z } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { PublicPostsService } from "./posts.service.ts";
@@ -22,6 +22,7 @@ const AppearancesSchema = z.object({
       group: z.string().nullable(),
       title: z.string(),
       publishedAt: z.string().nullable(),
+      reach: z.enum(POST_REACHES),
       path: z.string().nullable(),
     }),
   ),

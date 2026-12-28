@@ -78,6 +78,7 @@ describe("settingsFor", () => {
       "app.actor_kind": "person",
       "app.ip_hash": "h",
       "app.viewer_privileged": "",
+      "app.post_desk": "",
       "app.seed_time": "",
       "app.caused_by": "",
     });

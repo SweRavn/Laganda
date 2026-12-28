@@ -70,6 +70,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "announcements-update",
   "notice-attachments",
   "public-post-save",
+  "post-reach",
   "public-picture-answers",
   "club-look-colours",
   "public-site-about",
@@ -110,6 +111,9 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
 
 /** Actions that sound like a change, and why their button never rests. */
 export const NOT_EDITS: Readonly<Record<string, string>> = {
+  "post-notices": "a switch, saved with one tap",
+  "post-members": "a switch, saved with one tap",
+  "update-club-post-settings": "a switch, saved with one tap",
   "budget-settings": "a switch, saved with one tap",
   "group-profile": "one of a few choices, saved with one tap",
   "public-site-theme": "one of a few choices, saved with one tap",
