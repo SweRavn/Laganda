@@ -260,8 +260,10 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       [
         "expo-image-picker",
         {
-          photosPermission: "Choose a profile picture from your photos.",
-          cameraPermission: "Take a profile picture with the camera.",
+          photosPermission:
+            "Choose a picture from your photos: for your profile, a receipt or a post.",
+          cameraPermission:
+            "Take a picture with the camera: for your profile, a receipt or a post.",
           // Never asked for by the pictures; `false` would take the permission
           // from the notes below on Android.
           microphonePermission: MICROPHONE,

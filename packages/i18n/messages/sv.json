@@ -3492,6 +3492,48 @@
         "title": "Föreningens öppna webbsida",
         "body": "Om föreningen har slagit på sin öppna webbsida kan alla på internet läsa den. En person visas där bara med eget samtycke, ett barn bara om också en vårdnadshavare sagt ja, och av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Tar du tillbaka samtycket försvinner uppgiften från sidan direkt. Sidan sätter inga kakor och spårar inte besökare."
       }
+    },
+    "v4": {
+      "controller": {
+        "title": "Vem som ansvarar",
+        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för föreningens räkning."
+      },
+      "data": {
+        "title": "Vad vi sparar",
+        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med föreningen, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
+      },
+      "purposes": {
+        "title": "Varför",
+        "body": "För att driva föreningen: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
+      },
+      "consents": {
+        "title": "Samtycken",
+        "body": "Föreningen ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
+      },
+      "retention": {
+        "title": "Hur länge",
+        "body": "När du lämnat föreningen sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon förening raderas efter {orphanMonths} månader."
+      },
+      "recipients": {
+        "title": "Vem som får uppgifter",
+        "body": "De förbund föreningen tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
+      },
+      "rights": {
+        "title": "Dina rättigheter",
+        "body": "Du får se vilka uppgifter föreningen har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Frågor om personuppgifter: {contact}."
+      },
+      "chat": {
+        "title": "Chatt",
+        "body": "Om föreningen använder chatten sparas meddelanden, vem som är med i varje chatt och varför, läsmarkeringar och reaktioner. Meddelanden sparas så länge chatten finns; ett meddelande som tas bort döljs men sparas, och tidigare versioner av redigerade meddelanden sparas. Ingen vuxen kan vara ensam med ett barn i en chatt: barnets föräldrar läggs till automatiskt och kan alltid se vilka chattar barnet är med i. Den som anmäler något i en chatt är okänd för den som anmäls. Föreningens trygghetsansvariga tar emot anmälningar och läser en anmäld chatt bara när två av dem är överens, och varje läsning loggas. Meddelanden äldre än tre år visas bara för de som är med i chatten och, vid en anmälan, för de trygghetsansvariga."
+      },
+      "public_page": {
+        "title": "Föreningens öppna webbsida",
+        "body": "Om föreningen har slagit på sin öppna webbsida kan alla på internet läsa den. Lag, tider, resultat och evenemang visas utan namn på personer och bygger på föreningens berättigade intresse. Ditt namn visas bara om du har sagt ja, och en bild där någon i föreningen går att känna igen visas bara om alla som går att känna igen har sagt ja. För ett barn krävs ja från dem som ska godkänna det i barnets ålder, och en vårdnadshavare kan alltid ta tillbaka det. Av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Vem som skrev ett inlägg och vilka som är på en bild sparas i föreningen men visas inte på sidan. Barns namn och bilder i inlägg tas bort efter en tid som föreningen väljer, normalt 12 månader. Under Här syns du ser du var du visas och kan ta bort det, och tar du tillbaka ditt ja försvinner uppgiften från sidan direkt. Sökmotorer och andra som redan har sparat en kopia kan ha den kvar. Alla kan anmäla en bild på sidan, utan att logga in. Sidan sätter inga kakor och spårar inte besökare."
+      }
     }
   },
   "publicPrivacy": {
@@ -3508,7 +3550,7 @@
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
-        "body": "Kameran och bilderna bara när du väljer en profilbild, mikrofonen bara när du spelar in en anteckning, och notiser om du tillåter dem. Fingeravtryck och ansikte kontrolleras av telefonen och lämnar den aldrig. Appen läser inte din position eller dina kontakter."
+        "body": "Kameran och bilderna bara när du själv tar eller väljer en bild, till exempel en profilbild, ett kvitto eller en bild till ett inlägg, mikrofonen bara när du spelar in en anteckning, och notiser om du tillåter dem. Fingeravtryck och ansikte kontrolleras av telefonen och lämnar den aldrig. Appen läser inte din position eller dina kontakter."
       },
       "recipients": {
         "title": "Vem som får uppgifter",
@@ -3521,6 +3563,10 @@
       "children": {
         "title": "Barn",
         "body": "Vårdnadshavare sköter uppgifterna för barn och kan se, rätta och radera dem."
+      },
+      "public": {
+        "title": "Föreningarnas öppna webbsidor",
+        "body": "En förening kan ha en öppen webbsida som alla på internet kan läsa. Föreningen ansvarar för innehållet, och den som driver servern lagrar det för föreningens räkning. Namn och bilder på personer i föreningen visas bara med samtycke, av barn bara förnamnet, och den som har skyddad identitet visas aldrig. Den som tar tillbaka sitt samtycke försvinner från sidan direkt, men sökmotorer och andra kan ha sparat kopior. Alla kan anmäla en bild på sidan, utan konto. Sidorna sätter inga kakor och spårar inte besökare."
       },
       "contact": {
         "title": "Kontakt",

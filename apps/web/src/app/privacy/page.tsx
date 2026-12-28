@@ -12,7 +12,16 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("footer.privacy") };
 }
 
-const SECTIONS = ["who", "data", "phone", "recipients", "deletion", "children", "contact"] as const;
+const SECTIONS = [
+  "who",
+  "data",
+  "phone",
+  "recipients",
+  "deletion",
+  "children",
+  "public",
+  "contact",
+] as const;
 
 export default async function PrivacyPage() {
   const t = await getTranslations();
