@@ -495,6 +495,11 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "support.access.groups_read",
   "support.access.roles_read",
   "support.access.members_read",
+  // What running the installation costs (D.1, ADR 0099): never an amount or a note.
+  "open_costs.entry.added",
+  "open_costs.entry.changed",
+  "open_costs.entry.removed",
+  "open_costs.settings.changed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

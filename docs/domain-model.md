@@ -1539,6 +1539,18 @@ minutes), `job_runs` (every scheduled job with its last run), `app_versions`,
 `club_stats` and `applet_stats` (numbers per club and per automation, counted
 at night; no person IDs).
 
+What running the installation costs (D.1, ADR 0099; capability `billing`; no
+club and no person): `ops.cost_entries` (`month`, `flow` `contribution`/`cost`,
+a closed `kind`, `amount_minor`, `state` `expected`/`confirmed`, `given` for
+work nobody was paid for, `note` for the operators only, never in the history;
+what repeats is its first month with `repeat_minor` and perhaps
+`repeats_until`, and a row with `repeats_from` per month confirmed or
+corrected) and `ops.cost_settings` (one row: two warnings, the limit, the
+currency), both with history. The worker counts at night `ops.cost_income`
+(what clubs have paid per month, without VAT) and `ops.cost_status` (one row:
+the margin, the month of the limit, which warnings are sent). Never deleted by
+retention.
+
 Messages from the operators to the clubs (P3.26 part C): `platform_messages`
 (`kind` `security`/`operations`/`news`, `audience` `managers`/`members`,
 `all_clubs`, `texts` per language, `status` `draft`/`awaiting_approval`/`sending`/
@@ -2238,6 +2250,7 @@ each role the permissions listed here.
 | `ops.operators.read`, `ops.operators.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may do what, what operators have done, appointing, changing and ending |
 | `ops.test_users.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may change the app to the test server (S.4) |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
+| `ops.costs.manage` | platform | capability `billing`, with MFA: what running the installation costs, how long the money lasts and when to warn (D.1); also with billing off |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |

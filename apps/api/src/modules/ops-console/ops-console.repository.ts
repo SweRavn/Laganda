@@ -8,6 +8,7 @@ import { sql, type Tx } from "@laganda/db";
 import type { FailureCause, OperatorCapability } from "@laganda/shared";
 
 import { suspensionsInClub, suspensionsToConfirm } from "../administrators/index.ts";
+import { costsMargin } from "../open-costs/index.ts";
 import { messagesFollowUp, unconfirmedInClub } from "../platform-messages/index.ts";
 import { supportCasesInClub, supportCasesOpen } from "../support/index.ts";
 
@@ -55,7 +56,8 @@ export async function systemStatus(tx: Tx): Promise<SystemStatusRow | null> {
  * the worker has said so), how many clubs have an open invitation from an
  * operator and the suspensions that wait for one (none for operators without
  * `clubs`), the messages to follow up (none without `messages`) and the
- * support cases that wait (none without `support`).
+ * support cases that wait (none without `support`). Last how long the money
+ * for running the installation lasts (null without `billing`, D.1).
  */
 export async function overviewNumbers(
   tx: Tx,
@@ -68,6 +70,8 @@ export async function overviewNumbers(
   supportCases: number;
   suspensions: number;
   status: SystemStatusRow | null;
+  /** In tenths of a month; `margin` null when no cost is known. */
+  costs: { margin: number | null; warn: number } | null;
 }> {
   const { rows } = await tx.execute<{
     at: string | null;
@@ -77,12 +81,14 @@ export async function overviewNumbers(
     support_cases: number;
     suspensions: number;
     status: StatusDb | null;
+    costs: { margin: number | null; warn: number } | null;
   }>(sql`
     SELECT (SELECT first_started_at::text FROM ops.app_versions WHERE version = ${version}) AS at,
       (SELECT count(*)::int FROM ops.clubs_with_operator_invitation()) AS n,
       ${messagesFollowUp.toApprove} AS to_approve, ${messagesFollowUp.unconfirmed} AS unconfirmed,
       ${supportCasesOpen} AS support_cases, ${suspensionsToConfirm} AS suspensions,
-      (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status`);
+      (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status,
+      ${costsMargin} AS costs`);
   const row = rows[0]!;
   return {
     versionStartedAt: date(row.at),
@@ -92,6 +98,7 @@ export async function overviewNumbers(
     supportCases: row.support_cases,
     suspensions: row.suspensions,
     status: statusRow(row.status),
+    costs: row.costs,
   };
 }
 

@@ -328,6 +328,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "support.case.changed",
       "platform.server.updated",
       "club.privacy_policy.published",
+      // The money for running the installation (D.1).
+      "ops.costs.low",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
       "privacy.erasure.blocked",
@@ -2246,6 +2248,44 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { kind: r.server, number: r.version, status: r.result },
               dedupeKey: `platform.server.updated:${updateId}`,
+            })),
+          );
+          return;
+        }
+        case "ops.costs.low": {
+          // To the operators with `billing` (D.1): how many months are left
+          // and when the limit is reached; never an amount.
+          const { rows } = await tx.execute<{
+            person_id: string;
+            months_left: number;
+            limit_months: number;
+            limit_month: string | null;
+            reached: boolean;
+          }>(sql`
+            SELECT DISTINCT o.person_id, (s.margin_tenths / 10)::int AS months_left, c.limit_months,
+              to_char(s.limit_month, 'YYYY-MM') AS limit_month,
+              s.margin_tenths <= c.limit_months * 10 AS reached
+            FROM ops.cost_status s CROSS JOIN ops.cost_settings c
+            CROSS JOIN public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE s.margin_tenths IS NOT NULL AND o.valid_to IS NULL
+              AND k.valid_to IS NULL AND k.capability = 'billing'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "ops.costs.low" as const,
+              subjectType: "ops_costs",
+              subjectId: null,
+              about: [],
+              params: {
+                monthsLeft: r.months_left,
+                limitMonths: r.limit_months,
+                limitMonth: r.limit_month,
+                limitReached: r.reached,
+              },
+              dedupeKey: `ops.costs.low:${event.idempotencyKey}`,
             })),
           );
           return;

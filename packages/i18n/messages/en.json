@@ -1588,7 +1588,12 @@
     "training_consent_required": "Say yes to keeping the training first.",
     "training_consent_age": "From the age of 13 people decide about their own training. For younger children a guardian does.",
     "training_consent_text": "The text has changed. Read it again and answer again.",
-    "training_session_unknown": "You did not take part in that training session."
+    "training_session_unknown": "You did not take part in that training session.",
+    "cost_month_ahead": "The month is too far ahead. A cost can be entered a year in advance at most, and money only once it has been paid in.",
+    "cost_month_outside": "The cost did not apply in that month.",
+    "cost_entry_has_months": "Later months are already entered. Set a last month instead.",
+    "cost_currency_used": "Something is already entered in the present currency, so it cannot be changed.",
+    "cost_given_work": "Only work can be done without pay."
   },
   "memberExport": {
     "columns": {
@@ -3339,6 +3344,14 @@
         "title": "The members will soon see where the money goes",
         "body": "From {date} they see what each part of the club brought in and cost. You can see the page now. {club}"
       }
+    },
+    "ops": {
+      "costs": {
+        "low": {
+          "title": "The money for running the service lasts {monthsLeft, plural, =0 {less than a month} one {# month} other {# months}}",
+          "body": "{limitReached, select, true {The limit of {limitMonths} months has been reached.} other {At what it costs today, the limit of {limitMonths} months is reached in {limitMonth}.}} Open the page to see what it costs."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -4661,6 +4674,10 @@
       "support_access_groups_read": "{actor} opened the club's groups with your access",
       "support_access_roles_read": "{actor} opened the club's roles with your access",
       "support_access_members_read": "{actor} opened the list of members with your access",
+      "open_costs_entry_added": "{actor} entered a cost of running the service or money paid in",
+      "open_costs_entry_changed": "{actor} changed a cost of running the service or money paid in",
+      "open_costs_entry_removed": "{actor} removed a cost of running the service or money paid in",
+      "open_costs_settings_changed": "{actor} changed the warnings about the running costs",
       "privacy_case_asked": "A question about personal data came in",
       "privacy_case_asked_again": "Whoever asked about personal data wrote again",
       "privacy_case_opened": "{actor} opened a question about personal data",
@@ -7177,7 +7194,9 @@
     "pictures_full": "Too many pictures. An exercise can have at most eight.",
     "emails_too_many": "Too many addresses",
     "accounting_code": "Write a code: A–Z, digits, hyphens and underscores, at most 20 characters.",
-    "account_number": "Write digits only, at most ten."
+    "account_number": "Write digits only, at most ten.",
+    "cost_warnings_order": "The first warning must have the most months, then the second, and the limit the fewest.",
+    "cost_given_work": "Only work can be done without pay."
   },
   "administration": {
     "nav": "Administration",
@@ -9355,6 +9374,107 @@
     "removed": "The logo is removed.",
     "hostedBy": "Run by"
   },
+  "openCosts": {
+    "title": "What running it costs",
+    "intro": "Enter what running the service costs and what has been paid in, and you see how long the money lasts. Only operators with billing see this page.",
+    "standing": {
+      "title": "How long the money lasts",
+      "months": "About {months, plural, one {# month} other {# months}}",
+      "out": "The money has run out, going by what is written here.",
+      "unknown": "It cannot be worked out yet. Enter what running the service costs and it is shown here.",
+      "limitReached": "The limit of {limit, plural, one {# month} other {# months}} has been reached.",
+      "limitAhead": "At what it costs today, the limit of {limit, plural, one {# month} other {# months}} is reached in {month}.",
+      "balance": "Left at the end of {month}",
+      "monthCost": "A month costs",
+      "withGiven": "If all work were paid, a month would cost {amount}.",
+      "account": "Compare the sum with the account. {product} holds no money and cannot see the account. The figures are an estimate, not a promise.",
+      "otherCurrencies": "Clubs have also paid in {currencies}. That is not counted here."
+    },
+    "basis": {
+      "confirmed": "The average of the last three months that are complete.",
+      "expected": "What is expected. Once three months are complete, their average is used.",
+      "earlier": "Worked out from earlier months. Nothing is entered for this month or later."
+    },
+    "kinds": {
+      "company": "Paid in by those who run the service",
+      "gift": "Gift",
+      "servers": "Servers",
+      "storage": "Storage and backups",
+      "messages": "Emails, texts and notifications",
+      "maps": "Maps",
+      "film": "Film",
+      "domains": "Web addresses",
+      "fees": "Fees and insurance",
+      "work": "Work",
+      "other": "Other"
+    },
+    "add": {
+      "cost": "Add a cost",
+      "paidIn": "Add money paid in",
+      "submit": "Add"
+    },
+    "kind": "What it is for",
+    "from": "Where the money comes from",
+    "month": "Month",
+    "amount": "Amount in {currency}",
+    "amountHelp": "Enter the amount without VAT if the VAT is deducted in the bookkeeping.",
+    "note": "Note for yourselves",
+    "noteHelp": "For example who sent the invoice. Only operators see it.",
+    "repeats": "Comes every month",
+    "repeatsHelp": "The same amount is then expected every month until you change or end it.",
+    "confirmed": "The invoice has come and the amount is right",
+    "given": "The work is done without pay",
+    "givenHelp": "Only for work. What it is worth is then shown, but nothing is taken from the money.",
+    "monthly": {
+      "title": "Every month",
+      "amount": "{amount} a month",
+      "until": "until the end of {month}",
+      "change": "Set the last month",
+      "last": "Last month",
+      "noEnd": "Until further notice"
+    },
+    "months": {
+      "title": "Month by month",
+      "none": "Nothing is entered.",
+      "ahead": "ahead",
+      "income": "Clubs have paid, without VAT",
+      "cost": "Costs",
+      "left": "Left",
+      "complete": "Complete",
+      "waiting": "Something is waiting for its invoice",
+      "older": "Older months",
+      "latest": "To the latest months",
+      "changeMonth": "Change {month}"
+    },
+    "item": {
+      "expected": "Expected",
+      "given": "Without pay, worth {amount}",
+      "confirm": "That is right",
+      "confirmOf": "{what} in {month}: the amount is right",
+      "change": "Change",
+      "changesLater": "Expect this amount in the months after, too",
+      "save": "Save",
+      "remove": "Remove",
+      "removeSeries": "Remove the cost from every month",
+      "reset": "Back to what was expected"
+    },
+    "settings": {
+      "title": "Warnings and limit",
+      "intro": "You get a notification when the money lasts this long. The limit is the time clubs need to move if the service should ever close.",
+      "first": "First warning, months left",
+      "second": "Second warning, months left",
+      "limit": "The limit, months left",
+      "currency": "Currency",
+      "currencyHelp": "Three letters, for example SEK. Can only be changed before anything is entered.",
+      "save": "Save"
+    },
+    "done": {
+      "added": "Added.",
+      "saved": "Saved.",
+      "ended": "The last month is changed.",
+      "removed": "Removed."
+    }
+  },
   "matches": {
     "title": "Match documentation",
     "open": "Match documentation",
@@ -11527,6 +11647,7 @@
       "applets": "How many clubs have each automation, and how often it fails.",
       "backups": "When everything was last backed up, and whether it could be restored.",
       "database": "What costs most in the database. The statements are shown without values.",
+      "costs": "What running the service costs and how long the money lasts. Confirm each cost when its invoice has come.",
       "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
       "operators": "Who runs the service and what each may do. Give nobody more than they need.",
       "testUsers": "Only adults who test for you. Give the right to nobody you have not talked to.",
@@ -12800,6 +12921,10 @@
         "title": "Who runs the service: logo and text in the footer",
         "words": "operator host organisation"
       },
+      "opsCosts": {
+        "title": "What running the service costs and how long the money lasts",
+        "words": "operator costs money buffer servers expenses"
+      },
       "opsPlugins": {
         "title": "Installed add-ons",
         "words": "operator plugin"
@@ -13081,6 +13206,7 @@
         "clubTypes": "Club types",
         "sessions": "Log someone out",
         "billing": "Subscriptions and invoices",
+        "costs": "What running it costs",
         "jobs": "Jobs",
         "updates": "Updates",
         "backups": "Backups",
@@ -13129,6 +13255,7 @@
       "status_old": "The numbers are old: the background jobs seem to have stopped",
       "invoices_overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
       "payments_failed": "{count, plural, one {# card payment has} other {# card payments have}} failed",
+      "costs_margin": "The money for running the service lasts {count, plural, =0 {less than a month} one {# month} other {# months}}",
       "messages_to_approve": "{count, plural, one {# message} other {# messages}} to the members to approve",
       "messages_unconfirmed": "{count, plural, one {# club has} other {# clubs have}} not confirmed a security message",
       "support_cases": "{count, plural, one {# support case is} other {# support cases are}} waiting for an answer",
@@ -13150,6 +13277,7 @@
       "status_old": "the background jobs",
       "invoices_overdue": "invoices",
       "payments_failed": "card payments",
+      "costs_margin": "the money for running the service",
       "messages_to_approve": "messages to approve",
       "messages_unconfirmed": "confirmations from the clubs",
       "support_cases": "support cases",
@@ -13394,7 +13522,7 @@
     "capabilityHelp": {
       "support": "Help a club that has given access itself.",
       "clubs": "Approve new clubs, suspend and reopen, invite a club administrator, log someone out.",
-      "billing": "Subscriptions, invoices and payments.",
+      "billing": "Subscriptions, invoices, payments and what running the service costs.",
       "messages": "Write to the clubs. You see how many have read it, never who.",
       "maintenance": "Jobs, backups, the database, automations and add-ons.",
       "operators": "Appoint other operators and see what everyone has done."

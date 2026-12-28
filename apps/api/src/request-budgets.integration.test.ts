@@ -50,6 +50,10 @@ const key = (k: string) => {
   return found.id;
 };
 const LOAD_CLUBS = 40;
+/** What the operator has written down (D.1): a cost that repeats, and one that does not. */
+const COST_SERIES_ID = uuidv7();
+const COST_ENTRY_ID = uuidv7();
+const COST_MONTH = new Date().toISOString().slice(0, 7);
 /** The billing-on CI leg (P1.13) measures the billing pages too. */
 const BILLING = ["true", "1"].includes((process.env.BILLING_ENABLED ?? "").toLowerCase());
 
@@ -3032,6 +3036,58 @@ const CASES: Case[] = [
     statements: 5,
     pages: 40,
   },
+  // What running the installation costs (D.1): the account in one statement;
+  // a change also writes the audit event, the record and the margin.
+  {
+    route: "GET /api/v1/ops/costs",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/costs",
+    mfa: true,
+    statements: 1,
+    pages: 15,
+  },
+  {
+    route: "POST /api/v1/ops/costs/entries",
+    persona: "operator",
+    method: "POST",
+    url: () => "/api/v1/ops/costs/entries",
+    body: () => ({ flow: "cost", month: COST_MONTH, kind: "maps", amountMinor: 100 }),
+    mfa: true,
+    statements: 6,
+    pages: 60,
+  },
+  {
+    route: "PATCH /api/v1/ops/costs/entries/{entryId}",
+    persona: "operator",
+    method: "PATCH",
+    url: () => `/api/v1/ops/costs/entries/${COST_ENTRY_ID}`,
+    body: () => ({ confirmed: true }),
+    mfa: true,
+    statements: 7,
+    pages: 60,
+  },
+  {
+    route: "PUT /api/v1/ops/costs/entries/{entryId}/months/{month}",
+    persona: "operator",
+    method: "PUT",
+    url: () => `/api/v1/ops/costs/entries/${COST_SERIES_ID}/months/${COST_MONTH}`,
+    body: () => ({ amountMinor: 100, confirmed: true }),
+    mfa: true,
+    statements: 7,
+    // Half of them are the policies' question whether the operator has `billing`, per statement (62).
+    pages: 65,
+  },
+  {
+    route: "PUT /api/v1/ops/costs/settings",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/costs/settings",
+    body: () => ({ warnFirstMonths: 9, warnSecondMonths: 7, limitMonths: 6, currency: "SEK" }),
+    mfa: true,
+    statements: 6,
+    pages: 60,
+  },
   {
     route: "PATCH /api/v1/people/{personId}/name",
     persona: "anna",
@@ -5934,6 +5990,20 @@ beforeAll(async () => {
         WHERE club_id = ${key("ikn")}::uuid`),
     );
   }
+  // What running the installation costs (D.1): three years of a cost that repeats.
+  await t.query(
+    "admin",
+    `WITH first AS (
+       INSERT INTO ops.cost_entries (id, month, flow, kind, amount_minor, currency, state, repeat_minor)
+       VALUES ($1, date_trunc('month', now()) - interval '35 months', 'cost', 'servers', 10000, 'SEK',
+           'confirmed', 10000),
+         ($2, date_trunc('month', now()), 'cost', 'maps', 10000, 'SEK', 'expected', NULL)
+       RETURNING id, month, repeat_minor)
+     INSERT INTO ops.cost_entries (month, flow, kind, amount_minor, currency, state, repeats_from)
+     SELECT f.month + n * interval '1 month', 'cost', 'servers', 10000, 'SEK', 'confirmed', f.id
+     FROM first f CROSS JOIN generate_series(1, 34) n WHERE f.repeat_minor IS NOT NULL`,
+    [COST_SERIES_ID, COST_ENTRY_ID],
+  );
   await t.query("admin", "ANALYZE");
   const { rows } = await t.query<{
     activity: string;

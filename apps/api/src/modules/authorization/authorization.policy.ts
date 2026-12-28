@@ -1628,6 +1628,8 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.anti_abuse.manage", "platform"),
   // The hosting organisation at the bottom of every web page.
   operatorPolicy("ops.hosting.manage", "platform"),
+  // What running the installation costs (D.1).
+  operatorPolicy("ops.costs.manage", "platform"),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).

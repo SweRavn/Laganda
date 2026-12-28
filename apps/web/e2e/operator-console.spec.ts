@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
-// page, a failed job dropped with a reason, a club made read only and opened
+// page, a failed job dropped with a reason, what the service costs (D.1), a club made read only and opened
 // again, and a volunteer with support only, who sees no club.
 import { expect, test } from "@playwright/test";
 
@@ -25,6 +25,44 @@ test("the first page leads to the failed job, which is dropped with a reason", a
   await job.getByRole("button", { name: "Ta bort" }).click();
   await expect(page.getByTestId("notice")).toHaveText("Jobben är borttagna.");
   await expect(job).toHaveCount(0);
+});
+
+test("what the service costs: a buffer, a cost each month, and how long it lasts", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/costs", mfa: true });
+  const costs = page.getByTestId("ops-costs");
+  await costs.getByText("Lägg till pengar som har satts in").click();
+  const paidIn = page.getByTestId("cost-paid-in");
+  await paidIn.getByLabel("Belopp i SEK").fill("1 200");
+  await paidIn.getByRole("button", { name: "Lägg till" }).click();
+  await expect(page.getByTestId("notice")).toHaveText("Tillagt.");
+  await expect(page.getByTestId("costs-standing")).toContainText("Det går inte att räkna ut än");
+
+  await costs.getByText("Lägg till en kostnad").click();
+  const cost = page.getByTestId("cost-add");
+  await cost.getByLabel("Belopp i SEK").fill("100");
+  await cost.getByLabel("Kommer varje månad").check();
+  await cost.getByRole("button", { name: "Lägg till" }).click();
+  await expect(page.getByTestId("costs-margin")).toHaveText("Ungefär 11 månader");
+
+  // One tap when the bill has come; the form stays where it is.
+  await page.getByRole("button", { name: /^Servrar i .*: beloppet stämmer$/ }).click();
+  await expect(page.getByTestId("notice")).toHaveText("Sparat.");
+  await expect(page.getByRole("button", { name: /beloppet stämmer$/ })).toHaveCount(0);
+
+  // As it was before, for the tests after this one.
+  const month = page.getByTestId(`cost-month-${new Date().toISOString().slice(0, 7)}`);
+  for (const [line, name] of [
+    ["Servrar", "Ta bort kostnaden för alla månader"],
+    ["Insättning", "Ta bort"],
+  ] as const) {
+    const own = month.getByTestId("cost-line").filter({ hasText: line });
+    await own.getByText("Ändra", { exact: true }).click();
+    await own.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByTestId("notice")).toHaveText("Borttaget.");
+  }
+  await expect(page.getByTestId("cost-line")).toHaveCount(0);
 });
 
 test("a club is made read only and opened again; both are in the log", async ({ page }) => {

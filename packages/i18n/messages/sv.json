@@ -1588,7 +1588,12 @@
     "training_consent_required": "Säg ja till att spara träningen först.",
     "training_consent_age": "Från 13 år bestämmer man själv om sin träning. För yngre barn gör en vårdnadshavare det.",
     "training_consent_text": "Texten har ändrats. Läs den igen och svara på nytt.",
-    "training_session_unknown": "Den träningen har du inte varit med på."
+    "training_session_unknown": "Den träningen har du inte varit med på.",
+    "cost_month_ahead": "Månaden ligger för långt fram. En kostnad kan skrivas in högst ett år i förväg, och pengar först när de har satts in.",
+    "cost_month_outside": "Kostnaden gällde inte den månaden.",
+    "cost_entry_has_months": "Senare månader är redan inskrivna. Bestäm en sista månad i stället.",
+    "cost_currency_used": "Något är redan inskrivet i den valuta som gäller nu, så den går inte att byta.",
+    "cost_given_work": "Bara arbete kan göras utan betalning."
   },
   "memberExport": {
     "columns": {
@@ -3339,6 +3344,14 @@
         "title": "Medlemmarna får snart se vart pengarna går",
         "body": "Från och med {date} ser de vad varje del av föreningen drog in och kostade. Du ser sidan redan nu. {club}"
       }
+    },
+    "ops": {
+      "costs": {
+        "low": {
+          "title": "Pengarna till driften räcker i {monthsLeft, plural, =0 {mindre än en månad} one {# månad} other {# månader}}",
+          "body": "{limitReached, select, true {Gränsen på {limitMonths} månader är nådd.} other {Med dagens kostnader nås gränsen på {limitMonths} månader i {limitMonth}.}} Öppna sidan för att se vad som kostar."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -4661,6 +4674,10 @@
       "support_access_groups_read": "{actor} öppnade föreningens grupper med er tillgång",
       "support_access_roles_read": "{actor} öppnade föreningens roller med er tillgång",
       "support_access_members_read": "{actor} öppnade medlemslistan med er tillgång",
+      "open_costs_entry_added": "{actor} skrev in en kostnad eller insättning för driften",
+      "open_costs_entry_changed": "{actor} ändrade en kostnad eller insättning för driften",
+      "open_costs_entry_removed": "{actor} tog bort en kostnad eller insättning för driften",
+      "open_costs_settings_changed": "{actor} ändrade varningarna om driftens kostnader",
       "privacy_case_asked": "En fråga om personuppgifter kom in",
       "privacy_case_asked_again": "Den som frågade om personuppgifter skrev igen",
       "privacy_case_opened": "{actor} öppnade en fråga om personuppgifter",
@@ -7177,7 +7194,9 @@
     "pictures_full": "För många bilder. En övning kan ha högst åtta.",
     "emails_too_many": "För många adresser",
     "accounting_code": "Skriv en kod: A–Z, siffror, bindestreck och understreck, högst 20 tecken.",
-    "account_number": "Skriv bara siffror, högst tio."
+    "account_number": "Skriv bara siffror, högst tio.",
+    "cost_warnings_order": "Första varningen ska ha flest månader, sedan den andra och minst gränsen.",
+    "cost_given_work": "Bara arbete kan göras utan betalning."
   },
   "administration": {
     "nav": "Administration",
@@ -9355,6 +9374,107 @@
     "removed": "Logotypen är borttagen.",
     "hostedBy": "Drivs av"
   },
+  "openCosts": {
+    "title": "Kostnader för driften",
+    "intro": "Skriv in vad driften kostar och vad som har satts in. Då ser du hur länge pengarna räcker. Bara operatörer med fakturering ser sidan.",
+    "standing": {
+      "title": "Så länge räcker pengarna",
+      "months": "Ungefär {months, plural, one {# månad} other {# månader}}",
+      "out": "Pengarna är slut enligt det som är skrivet här.",
+      "unknown": "Det går inte att räkna ut än. Skriv in vad driften kostar, så visas det här.",
+      "limitReached": "Gränsen på {limit, plural, one {# månad} other {# månader}} är nådd.",
+      "limitAhead": "Med dagens kostnader nås gränsen på {limit, plural, one {# månad} other {# månader}} i {month}.",
+      "balance": "Kvar i slutet av {month}",
+      "monthCost": "En månad kostar",
+      "withGiven": "Om allt arbete var betalt skulle en månad kosta {amount}.",
+      "account": "Jämför summan med kontot. {product} håller inga pengar och ser inte kontot. Siffrorna är en uppskattning, inget löfte.",
+      "otherCurrencies": "Föreningar har också betalat i {currencies}. Det räknas inte med här."
+    },
+    "basis": {
+      "confirmed": "Medelvärdet av de tre senaste månaderna som är klara.",
+      "expected": "Så mycket som väntas. När tre månader är klara räknas medelvärdet av dem.",
+      "earlier": "Räknat på tidigare månader. Inget är inskrivet för den här månaden eller framåt."
+    },
+    "kinds": {
+      "company": "Insättning från den som driver tjänsten",
+      "gift": "Gåva",
+      "servers": "Servrar",
+      "storage": "Lagring och säkerhetskopior",
+      "messages": "Mejl, sms och notiser",
+      "maps": "Kartor",
+      "film": "Film",
+      "domains": "Webbadresser",
+      "fees": "Avgifter och försäkring",
+      "work": "Arbete",
+      "other": "Övrigt"
+    },
+    "add": {
+      "cost": "Lägg till en kostnad",
+      "paidIn": "Lägg till pengar som har satts in",
+      "submit": "Lägg till"
+    },
+    "kind": "Vad det gäller",
+    "from": "Varifrån pengarna kommer",
+    "month": "Månad",
+    "amount": "Belopp i {currency}",
+    "amountHelp": "Skriv beloppet utan moms om momsen dras av i bokföringen.",
+    "note": "Egen anteckning",
+    "noteHelp": "Till exempel vem som skickade fakturan. Bara operatörer ser den.",
+    "repeats": "Kommer varje månad",
+    "repeatsHelp": "Samma belopp väntas sedan varje månad tills du ändrar eller avslutar det.",
+    "confirmed": "Fakturan har kommit och beloppet stämmer",
+    "given": "Arbetet görs utan betalning",
+    "givenHelp": "Bara för arbete. Då visas vad det är värt, men inget dras från pengarna.",
+    "monthly": {
+      "title": "Kommer varje månad",
+      "amount": "{amount} i månaden",
+      "until": "till och med {month}",
+      "change": "Bestäm sista månaden",
+      "last": "Sista månaden",
+      "noEnd": "Tills vidare"
+    },
+    "months": {
+      "title": "Månad för månad",
+      "none": "Inget är inskrivet.",
+      "ahead": "kommande",
+      "income": "Föreningarna har betalat, utan moms",
+      "cost": "Kostnader",
+      "left": "Kvar",
+      "complete": "Klar",
+      "waiting": "Något väntar på faktura",
+      "older": "Äldre månader",
+      "latest": "Till de senaste månaderna",
+      "changeMonth": "Ändra i {month}"
+    },
+    "item": {
+      "expected": "Väntas",
+      "given": "Utan betalning, värt {amount}",
+      "confirm": "Stämmer",
+      "confirmOf": "{what} i {month}: beloppet stämmer",
+      "change": "Ändra",
+      "changesLater": "Räkna med det här beloppet även månaderna efter",
+      "save": "Spara",
+      "remove": "Ta bort",
+      "removeSeries": "Ta bort kostnaden för alla månader",
+      "reset": "Tillbaka till det som väntades"
+    },
+    "settings": {
+      "title": "Varningar och gräns",
+      "intro": "Du får en notis när pengarna räcker så här länge. Gränsen är den tid föreningarna behöver för att hinna flytta om tjänsten skulle läggas ner.",
+      "first": "Första varningen, månader kvar",
+      "second": "Andra varningen, månader kvar",
+      "limit": "Gränsen, månader kvar",
+      "currency": "Valuta",
+      "currencyHelp": "Tre bokstäver, till exempel SEK. Går bara att ändra innan något är inskrivet.",
+      "save": "Spara"
+    },
+    "done": {
+      "added": "Tillagt.",
+      "saved": "Sparat.",
+      "ended": "Sista månaden är ändrad.",
+      "removed": "Borttaget."
+    }
+  },
   "matches": {
     "title": "Matchdokumentation",
     "open": "Matchdokumentation",
@@ -11527,6 +11647,7 @@
       "applets": "Hur många föreningar som har varje automatisering, och hur ofta den misslyckas.",
       "backups": "När allt senast säkerhetskopierades, och om det har gått att återställa.",
       "database": "Vad som kostar mest i databasen. Frågorna visas utan värden.",
+      "costs": "Vad driften kostar och hur länge pengarna räcker. Bekräfta varje kostnad när fakturan har kommit.",
       "hosting": "Namnet, länken och logotypen visas längst ner på alla sidor. Tomma fält visas inte.",
       "operators": "Vilka som sköter driften och vad var och en får göra. Ge ingen mer än hen behöver.",
       "testUsers": "Bara vuxna som testar åt er. Ge inte rätten till fler än ni har pratat med.",
@@ -12800,6 +12921,10 @@
         "title": "Vem som driver tjänsten: logotyp och text i sidfoten",
         "words": "operatör drift värd organisation logga"
       },
+      "opsCosts": {
+        "title": "Vad driften kostar och hur länge pengarna räcker",
+        "words": "operatör kostnader ekonomi buffert servrar utgifter"
+      },
       "opsPlugins": {
         "title": "Installerade tillägg",
         "words": "operatör drift plugin"
@@ -13081,6 +13206,7 @@
         "clubTypes": "Föreningstyper",
         "sessions": "Logga ut någon",
         "billing": "Abonnemang och fakturor",
+        "costs": "Kostnader för driften",
         "jobs": "Jobb",
         "updates": "Uppdateringar",
         "backups": "Säkerhetskopior",
@@ -13129,6 +13255,7 @@
       "status_old": "Siffrorna är gamla: bakgrundsjobben verkar stå still",
       "invoices_overdue": "{count, plural, one {# förfallen faktura} other {# förfallna fakturor}}",
       "payments_failed": "{count, plural, one {# kortbetalning} other {# kortbetalningar}} har misslyckats",
+      "costs_margin": "Pengarna till driften räcker i {count, plural, =0 {mindre än en månad} one {# månad} other {# månader}}",
       "messages_to_approve": "{count, plural, one {# meddelande} other {# meddelanden}} till medlemmarna att godkänna",
       "messages_unconfirmed": "{count, plural, one {# förening} other {# föreningar}} har inte bekräftat ett säkerhetsmeddelande",
       "support_cases": "{count, plural, one {# supportärende} other {# supportärenden}} väntar på svar",
@@ -13150,6 +13277,7 @@
       "status_old": "bakgrundsjobben",
       "invoices_overdue": "fakturor",
       "payments_failed": "kortbetalningar",
+      "costs_margin": "pengarna till driften",
       "messages_to_approve": "meddelanden att godkänna",
       "messages_unconfirmed": "bekräftelser från föreningarna",
       "support_cases": "supportärenden",
@@ -13394,7 +13522,7 @@
     "capabilityHelp": {
       "support": "Hjälpa en förening som själv har gett tillgång.",
       "clubs": "Godkänna nya föreningar, stänga av och öppna, bjuda in en föreningsadministratör, logga ut någon.",
-      "billing": "Abonnemang, fakturor och betalningar.",
+      "billing": "Abonnemang, fakturor, betalningar och vad driften kostar.",
       "messages": "Skriva till föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",
       "operators": "Utse andra operatörer och se vad alla har gjort."

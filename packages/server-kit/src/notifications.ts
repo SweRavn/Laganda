@@ -176,6 +176,16 @@ export function formatDay(locale: Locale, iso: unknown, timeZone: unknown): stri
   );
 }
 
+/** A month ("2027-06"), e.g. "juni 2027". */
+export function formatMonth(locale: Locale, month: unknown): string {
+  if (typeof month !== "string" || !/^\d{4}-\d{2}$/.test(month)) return "";
+  return new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
 export function formatWhen(locale: Locale, iso: unknown, timeZone: unknown): string {
   if (typeof iso !== "string" || !iso) return "";
   const zone = typeof timeZone === "string" && timeZone ? timeZone : "Europe/Stockholm";
@@ -348,6 +358,9 @@ export function noticeLink(input: NoticeInput): string {
     // An update of the server (P3.26 part E).
     case "server_update":
       return "/ops/updates";
+    // How long the money for running the installation lasts (D.1).
+    case "ops_costs":
+      return "/ops/costs";
     // From the operators to the clubs (P3.26 part C).
     case "platform_message":
       return id ? `/me/platform-messages/${id}` : "/";
@@ -416,6 +429,11 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     direct: str(p.direct ?? false),
     /** An announcement's sender (P2.3): the group's or the club's name, never its text. */
     from: str(p.from) || (input.clubName ?? productName()),
+    /** The money for running the installation (D.1): whole months left, the limit and when it is reached. */
+    monthsLeft: str(p.monthsLeft ?? ""),
+    limitMonths: str(p.limitMonths ?? ""),
+    limitMonth: formatMonth(locale, p.limitMonth),
+    limitReached: str(p.limitReached ?? false),
   };
   const key = isNotificationType(input.type) ? input.type : "unknown";
   const title =

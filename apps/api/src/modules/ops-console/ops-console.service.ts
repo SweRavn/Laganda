@@ -110,10 +110,8 @@ export class OpsConsoleService {
     };
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
-      const { versionStartedAt, invitedClubs, status, ...waiting } = await repo.overviewNumbers(
-        tx,
-        this.deps.version,
-      );
+      const { versionStartedAt, invitedClubs, status, costs, ...waiting } =
+        await repo.overviewNumbers(tx, this.deps.version);
       if (may("support")) say("support_cases", "decision", waiting.supportCases);
       if (may("messages")) {
         say("messages_to_approve", "decision", waiting.messagesToApprove);
@@ -152,6 +150,14 @@ export class OpsConsoleService {
           say("invoices_overdue", "problem", status.invoicesOverdue ?? 0);
           say("payments_failed", "problem", status.paymentsFailed ?? 0);
         }
+      }
+      // Also with billing off (D.1). Without a known cost there is nothing to say.
+      if (may("billing") && costs && costs.margin !== null) {
+        const low = costs.margin <= costs.warn;
+        if (low) {
+          const count = Math.floor(costs.margin / 10);
+          issues.push({ issue: "costs_margin", kind: "problem", count });
+        } else fine.push("costs_margin");
       }
       if (may("maintenance")) {
         const runs = await repo.jobRuns(tx);

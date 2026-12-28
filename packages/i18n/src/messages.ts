@@ -373,6 +373,8 @@ export type EnumNamespace =
   | "ops.nav.links"
   | "ops.overview"
   | "ops.issues"
+  | "openCosts.kinds"
+  | "openCosts.done"
   | "ops.fine"
   | "ops.accessStates"
   | "ops.club.done"

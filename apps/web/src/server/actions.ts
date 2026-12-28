@@ -78,6 +78,7 @@ import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { HOSTING_ACTIONS } from "./hosting-actions.ts";
 import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
+import { OPEN_COSTS_ACTIONS } from "./open-costs-actions.ts";
 import { clubNote, OPS_ACTIONS } from "./ops-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
@@ -4592,6 +4593,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
   ...HOSTING_ACTIONS,
+  ...OPEN_COSTS_ACTIONS,
   ...OPS_ACTIONS,
   ...SUPPORT_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,

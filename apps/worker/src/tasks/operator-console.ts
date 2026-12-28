@@ -6,7 +6,7 @@
 
 import { statfs } from "node:fs/promises";
 
-import { type Database, refreshConsoleNumbers, sql } from "@laganda/db";
+import { type Database, openCosts, refreshConsoleNumbers, sql } from "@laganda/db";
 import { SERVER_UPDATES_RETENTION_MONTHS } from "@laganda/shared";
 import { parseCrontab, type Task, type WorkerEvents } from "graphile-worker";
 
@@ -88,7 +88,10 @@ export async function writeSystemStatus(
   });
 }
 
-/** Nightly: the numbers per club and applet; the operators' own record as long as the audit log. */
+/**
+ * Nightly: the numbers per club and applet, how long the money lasts (D.1),
+ * and the operators' own record as long as the audit log.
+ */
 export function consoleNumbersTask(db: Database, auditRetentionMonths: number): Task {
   return async (_payload, helpers) => {
     const { clubs } = await refreshConsoleNumbers(db);
@@ -105,6 +108,7 @@ export function consoleNumbersTask(db: Database, auditRetentionMonths: number): 
           WHERE created_at < now() - make_interval(months => ${SERVER_UPDATES_RETENTION_MONTHS})`),
       );
     }
+    await openCosts.nightly(db);
     helpers.logger.info("the console's numbers are counted", { clubs });
   };
 }

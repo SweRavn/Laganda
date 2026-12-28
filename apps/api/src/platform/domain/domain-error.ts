@@ -1065,6 +1065,15 @@ export const DOMAIN_ERRORS = {
   operator_volunteer: "conflict",
   /** Somebody must be able to appoint operators. */
   last_operator: "conflict",
+  // What running the installation costs (D.1).
+  /** Money is paid in this month or before; a cost is written a year ahead at most. */
+  cost_month_ahead: "validation",
+  /** Before the cost began, or after its last month. */
+  cost_month_outside: "validation",
+  /** Its later months are written: end it instead. */
+  cost_entry_has_months: "conflict",
+  /** Something is written in the currency already. */
+  cost_currency_used: "conflict",
   // Messages to the clubs (P3.26 part C).
   /** It has gone out: nothing in it can change. */
   platform_message_sent: "conflict",

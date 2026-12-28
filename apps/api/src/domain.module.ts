@@ -51,6 +51,7 @@ import { MoneyFlowModule } from "./modules/money-flow/index.ts";
 import { MyTrainingModule } from "./modules/my-training/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
+import { OpenCostsModule } from "./modules/open-costs/index.ts";
 import { OpsConsoleModule } from "./modules/ops-console/index.ts";
 import { PasswordCheckModule } from "./modules/password-check/index.ts";
 import { PaymentsModule } from "./modules/payments/index.ts";
@@ -140,6 +141,7 @@ const MODULES = [
   AuditModule,
   BackupsModule,
   HostingModule,
+  OpenCostsModule,
   OpsConsoleModule,
   PlatformMessagesModule,
   TestServerModule,

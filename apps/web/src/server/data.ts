@@ -246,6 +246,7 @@ import {
   NoticeAttachmentListSchema,
   NotificationListSchema,
   NotificationSettingsResponseSchema,
+  OpenCostsSchema,
   OpenGroupsSchema,
   OperatorActionPageSchema,
   OperatorListSchema,
@@ -2156,6 +2157,10 @@ export const getSuspiciousNetworks = cache((cursor: string | null) =>
 /** The hosting organisation as its operators' page edits it; null when not allowed. */
 export const getOpsHosting = cache(() =>
   apiGet("/api/v1/ops/hosting", OpsHostingOrganizationSchema, { nullOn: [403, 404] }),
+);
+/** What running the installation costs (D.1): the year that ends with `to`, or the latest one. */
+export const getOpsCosts = cache((to: string | null) =>
+  apiGet(`/api/v1/ops/costs${to ? `?to=${to}` : ""}`, OpenCostsSchema, { nullOn: [403, 404] }),
 );
 export const getOpsWatchSources = cache((cursor: string | null) =>
   apiGet(

@@ -935,7 +935,7 @@ service"). It also works without billing, then without those pages.
 |---|---|
 | `support` | support cases, and with a club's access four pages of it |
 | `clubs` | clubs, new clubs, club types, confirming an administrator's suspension, inviting a manager, more time, suspending and reopening, logging someone out |
-| `billing` | plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
+| `billing` | what running the installation costs and how long the money lasts; plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
 | `messages` | messages to the clubs |
 | `maintenance` | jobs, updates of the server, backups, the database, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
@@ -950,6 +950,12 @@ The numbers come from the worker: the state every five minutes
 (`ops.system_status`), members, files and automations once a night
 (`ops:console_numbers`). "The numbers are old" means that the worker has
 stopped: `docker compose … logs worker`.
+
+Write what the installation costs, and what has been paid in, under
+"What running it costs" (ADR 0099). The same nightly job counts how many
+months the money lasts and tells those with `billing` at nine months and at
+seven; both are settings. The page holds no money and does not see the
+account: compare the sum with it now and then.
 
 ### Without the console
 

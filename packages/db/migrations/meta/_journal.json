@@ -1037,6 +1037,13 @@
       "when": 1805450400000,
       "tag": "0198_places_of_my_clubs_at_once",
       "breakpoints": true
+    },
+    {
+      "idx": 199,
+      "version": "7",
+      "when": 1805536800000,
+      "tag": "0199_open_costs",
+      "breakpoints": true
     }
   ]
 }
