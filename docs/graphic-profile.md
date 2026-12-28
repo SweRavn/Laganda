@@ -63,6 +63,7 @@ are shown in the device's own typeface.
 | The web, also the clubs' public pages | `apps/web/src/fonts/` |
 | The app | `apps/mobile/assets/fonts/` (static files), `app.config.ts`, `src/components/text.tsx` |
 | The small apps (tournament), with the colours and the mark | `experiments/tournament/look/` |
+| The login pages | `infra/zitadel/login-image/fonts/`, put in place by `patch.mjs` there |
 
 ## Sizes
 | Text | Computer | Phone (narrower than 640 px) |

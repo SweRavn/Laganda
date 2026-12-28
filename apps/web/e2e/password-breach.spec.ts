@@ -10,19 +10,22 @@ import { createServer, type Server } from "node:http";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { AUTH_URL, uniqueEmail, verificationCode, waitForMail } from "./helpers.ts";
+import { requirePasswordChange, uniqueEmail, verificationCode, waitForMail } from "./helpers.ts";
 
 const RANGE_URL = new URL(
   process.env.PASSWORD_BREACH_RANGE_URL ?? "https://api.pwnedpasswords.com",
 );
-const LOGIN = `${AUTH_URL}/ui/v2/login`;
 const REFUSED = "Lösenordet har förekommit i en känd dataläcka. Välj ett annat lösenord.";
+// With the code typed in, every refusal has the same text (it must not tell
+// whether the address has an account), and it names this reason too.
+const NOT_SAVED = /Lösenordet kunde inte sparas\..*förekommit i en känd dataläcka/;
 
 const password = (label: string) => `${label}-1-${randomBytes(6).toString("hex")}`;
 const BREACHED = password("lackt");
 const BREACHED_WHILE_DOWN = password("natavbrott");
 const FIRST = password("starkt");
 const RESET = password("aterstallt");
+const RESET_BY_LINK = password("lank");
 const CHANGED = password("bytt");
 
 const sha1 = (text: string) => createHash("sha1").update(text).digest("hex").toUpperCase();
@@ -116,20 +119,58 @@ test("resetting to a breached password is refused, with another one it works", a
   await page.waitForLoadState("networkidle");
   await page.getByLabel(/^Kod/).fill(verificationCode(await waitForMail(email)));
   await choose(page, BREACHED);
-  await expect(page.getByText(REFUSED)).toBeVisible();
+  await expect(page.getByText(NOT_SAVED)).toBeVisible();
   await choose(page, RESET);
   await expect(page).not.toHaveURL(/\/password\/set/);
 });
 
-test("changing to a breached password is refused, with another one it works", async ({ page }) => {
-  await passwordPage(page);
-  await page.getByLabel(/^Lösenord/).fill(RESET);
-  await submit(page);
-  await expect(page).not.toHaveURL(/\/login\/password/);
+const resetLink = (mail: string) =>
+  /https?:\/\/[^\s"<>]+\/password\/set\?[^\s"<>]+/.exec(mail.replaceAll("&amp;", "&"))?.[0];
 
-  await page.goto(`${LOGIN}/password/change?loginName=${encodeURIComponent(email)}`);
+test("the emailed reset link refuses a breached password by name", async ({ page, browser }) => {
+  await passwordPage(page);
+  const before = resetLink(await waitForMail(email));
+  await page.getByText("Glömt lösenordet?").click();
+  await page.waitForURL("**/password/set**");
+  // Not only a new email: "your password was changed" may arrive in between.
+  let link: string | undefined;
+  await expect
+    .poll(async () => {
+      link = resetLink(await waitForMail(email));
+      return link !== undefined && link !== before;
+    })
+    .toBe(true);
+
+  // Another browser than the one that asked: the password is saved, but the
+  // waiting login is not completed there (it could be somebody else's).
+  const other = await browser.newContext({ ignoreHTTPSErrors: true, locale: "sv-SE" });
+  try {
+    const tab = await other.newPage();
+    await tab.goto(link!);
+    await tab.waitForLoadState("networkidle");
+    await choose(tab, BREACHED);
+    await expect(tab.getByText(REFUSED)).toBeVisible();
+    await choose(tab, RESET_BY_LINK);
+    await tab.waitForURL(
+      (url) => url.hostname === new URL(test.info().project.use.baseURL!).hostname,
+    );
+    // The start page sends a visitor who is not logged in on to /login.
+    await expect(tab).toHaveURL((url) => url.pathname === "/login");
+  } finally {
+    await other.close();
+  }
+});
+
+test("changing to a breached password is refused, with another one it works", async ({ page }) => {
+  // Zitadel's change page works only for someone who must change the password
+  // (an administrator has asked for it).
+  await requirePasswordChange(email, RESET_BY_LINK);
+  await passwordPage(page);
+  await page.getByLabel(/^Lösenord/).fill(RESET_BY_LINK);
+  await submit(page);
+  await page.waitForURL("**/password/change**");
   await page.waitForLoadState("networkidle");
-  await page.getByLabel(/^Nuvarande lösenord/).fill(RESET);
+  await page.getByLabel(/^Nuvarande lösenord/).fill(RESET_BY_LINK);
   await choose(page, BREACHED);
   await expect(page.getByText(REFUSED)).toBeVisible();
   await choose(page, CHANGED);

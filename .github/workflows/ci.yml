@@ -134,7 +134,7 @@ jobs:
       # version oasdiff needs).
       - name: No breaking API changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: pnpm api:breaking "$BASE_SHA"
 
   # The whole API suite twice (P0.12), side by side: self-hosted installations
