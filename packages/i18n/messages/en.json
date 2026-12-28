@@ -11049,6 +11049,7 @@
     "more": "Show more",
     "times": "{count, plural, one {# time} other {# times}}",
     "timesBooked": "{confirmed} of {count} times booked",
+    "timesTaken": "{count, plural, one {# is taken} other {# are taken}}",
     "requestTitle": "Booking of {place}",
     "askedBy": "Asked for it",
     "reason": "Answer",
@@ -11133,11 +11134,43 @@
       "save": "Save",
       "saveAnyway": "Save anyway",
       "effects": "Nothing is saved yet",
-      "effectActivities": "{count, plural, one {# coming activity} other {# coming activities}} at the place have no booked time. They stay, but others can book the time until somebody books it.",
+      "effectActivities": "{count, plural, one {# coming activity is planned} other {# coming activities are planned}} at the place without a booked time. They are booked when you save. If two of them collide, one waits for an answer under Requests.",
       "effectSpaces": "{count, plural, one {# space} other {# spaces}} with {times, plural, one {# coming time} other {# coming times}} can no longer be booked. The times already booked still apply."
     },
     "purposeLabel": "Purpose",
     "message": "Message"
+  },
+  "placeBooking": {
+    "wholePlace": "{place} (all of it)",
+    "spaceOption": "{place} · {space}",
+    "status": "Booking of the place",
+    "confirmed": "Booked: {space}",
+    "unconfirmed": "The place is not confirmed",
+    "waiting": "The request for {space} is waiting for an answer.",
+    "taken": "Something else has the time. The request for {space} is waiting for an answer.",
+    "declined": "The request for {space} was declined. Choose another time or another part of the place.",
+    "unbooked": "No time is booked at the place.",
+    "kept": "{space} {when} stays booked until the new time is confirmed.",
+    "showRequest": "Show the request",
+    "showRequests": "Show the group’s requests",
+    "seriesAll": "{count, plural, one {# coming time is booked.} other {All # coming times are booked.}}",
+    "seriesConfirmed": "{count, plural, one {# time is booked} other {# times are booked}}",
+    "seriesWaiting": "{count, plural, one {# is waiting for an answer} other {# are waiting for an answer}}",
+    "seriesTaken": "{count, plural, one {# is taken and waiting for an answer} other {# are taken and waiting for an answer}}",
+    "seriesUnbooked": "{count, plural, one {# has no booking} other {# have no booking}}",
+    "takenBy": "{when}: {who} ({space})",
+    "app": {
+      "swipe": "Swipe right to approve what nothing is in the way of.",
+      "askOnWeb": "Ask for a time on the web"
+    },
+    "check": {
+      "direct": "Free. The place is booked when you save.",
+      "ask": "Free. A request is sent when you save.",
+      "taken": "Taken. You can still save, and a request is sent.",
+      "someTaken": "{taken} of {count} times are taken. You can still save, and a request is sent for them.",
+      "rules": "The time does not follow the place’s booking rules. You can still save, and a request is sent.",
+      "suggestions": "Nearest free times"
+    }
   },
   "help": {
     "title": "Help",

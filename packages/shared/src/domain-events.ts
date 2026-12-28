@@ -236,7 +236,8 @@ export const DOMAIN_EVENTS = {
   "booking.cancelled": z.object({
     clubId: id,
     requestId: id,
-    bookingIds: z.array(id).min(1).max(60),
+    // A daily series over its horizon (part C).
+    bookingIds: z.array(id).min(1).max(1000),
   }),
   /** Claims were paid (P3.9), by hand or in a batch: their claimants are told. */
   "expense_claim.paid": z.object({ clubId: id, claimIds: z.array(id).min(1).max(1000) }),

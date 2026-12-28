@@ -61,6 +61,7 @@ export interface SourceActivity {
   notes: string | null;
   locationId: string | null;
   locationText: string | null;
+  spaceId: string | null;
   startsAt: Date;
   endsAt: Date;
   meetAt: Date | null;
@@ -150,6 +151,7 @@ export function templateFromSource(
       notes: a.notes,
       locationId: a.locationId,
       locationText: a.locationId ? null : a.locationText,
+      spaceId: a.locationId ? a.spaceId : null,
       meetMinutesBefore: a.meetAt
         ? Math.max(
             0,
@@ -178,6 +180,7 @@ export function templateFromSource(
       notes: s.note,
       locationId: s.locationId,
       locationText: null,
+      spaceId: null,
       meetMinutesBefore: null,
       meetPlace: null,
       transportMode: null,
@@ -242,11 +245,20 @@ export function storedItemsOf(
       dutyTypeId: item.kind === "duty_shift" ? item.dutyTypeId : null,
       needed: item.kind === "duty_shift" ? item.needed : null,
       locationText: item.locationId ? null : item.locationText,
+      spaceId: item.kind === "activity" && item.locationId ? item.spaceId : null,
     };
   });
 }
 
 // --- Laying out ---------------------------------------------------------------------
+
+type Spot = { locationId: string | null; spaceId?: string | null };
+/**
+ * Whether two activities may be in each other's way: at the same place, and
+ * not in two spaces of it (P3.15: the bookings say whether those collide).
+ */
+export const samePlace = (a: Spot, b: Spot): boolean =>
+  a.locationId === b.locationId && (!a.spaceId || !b.spaceId || a.spaceId === b.spaceId);
 
 export interface LaidOutItem {
   /** The template item. */
@@ -264,6 +276,7 @@ export interface LaidOutItem {
   groupIds: string[];
   locationId: string | null;
   locationText: string | null;
+  spaceId: string | null;
   dutyTypeId: string | null;
   needed: number | null;
   source: StoredItem;
@@ -290,7 +303,13 @@ export interface LayoutFacts {
   /** Why a duty type cannot be laid out. */
   dutyRefusals: ReadonlyMap<string, string>;
   /** Scheduled activities at the places in the programme's days. */
-  existing: readonly { id: string; locationId: string; startsAt: Date; endsAt: Date }[];
+  existing: readonly {
+    id: string;
+    locationId: string;
+    spaceId?: string | null;
+    startsAt: Date;
+    endsAt: Date;
+  }[];
 }
 
 const notice = (code: string, at: Partial<ProgrammeNotice> = {}): ProgrammeNotice => ({
@@ -386,6 +405,8 @@ export function layOut(
       groupIds,
       locationId: placeOf(item.locationId),
       locationText: item.locationId ? null : item.locationText,
+      // A space is of its own place: another place is asked for as a whole.
+      spaceId: placeOf(item.locationId) === item.locationId ? item.spaceId : null,
       dutyTypeId: item.dutyTypeId,
       needed: item.needed,
       source: item,
@@ -423,7 +444,7 @@ export function layOut(
   const placed = items.filter((i) => i.kind === "activity" && i.locationId);
   for (const [n, a] of placed.entries()) {
     for (const e of facts.existing) {
-      if (e.locationId === a.locationId && e.startsAt < a.endsAt && e.endsAt > a.startsAt) {
+      if (samePlace(e, a) && e.startsAt < a.endsAt && e.endsAt > a.startsAt) {
         warnings.push(
           notice("location_conflict", {
             itemId: a.itemId,
@@ -434,7 +455,7 @@ export function layOut(
       }
     }
     for (const b of placed.slice(n + 1)) {
-      if (b.locationId === a.locationId && b.startsAt < a.endsAt && b.endsAt > a.startsAt) {
+      if (samePlace(b, a) && b.startsAt < a.endsAt && b.endsAt > a.startsAt) {
         warnings.push(notice("location_conflict", { itemId: b.itemId, locationId: b.locationId }));
       }
     }

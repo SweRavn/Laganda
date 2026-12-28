@@ -35,7 +35,7 @@ import { helpLocaleInPath, isHelpPath } from "./help-path.ts";
 import { invitationInPath, langInPath } from "./invitation-path.ts";
 import { clubChoice, rememberClub } from "./last-club.ts";
 
-/** Set by a small script in the browser (BrowserTimeZone) with its IANA time zone. */
+/** Set by a small script in the browser (frame-keys.ts) with its IANA time zone. */
 export const TIME_ZONE_COOKIE = "ca-tz";
 
 export interface CurrentClub {

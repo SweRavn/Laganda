@@ -156,7 +156,7 @@ test("Erik gives Tuesdays and Thursdays their own halls, then cancels and delete
   await page.getByTestId("series-start-0").fill("17:00");
   await page
     .getByTestId("series-slot-location-0")
-    .selectOption({ label: "Strandvikens sporthall" });
+    .selectOption({ label: "Strandvikens sporthall (hela)" });
   await page.getByTestId("series-weekday-1").selectOption("4");
   await page.getByTestId("series-start-1").fill("17:00");
   await page

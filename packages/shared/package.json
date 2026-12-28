@@ -11,6 +11,7 @@
     "./markdown": "./src/markdown.ts",
     "./markdown-write": "./src/markdown-write.ts",
     "./masks": "./src/public-pages/masks.ts",
+    "./place-check": "./src/domain/place-check.ts",
     "./person-display": "./src/person-display.ts",
     "./product-name": "./src/product-name.ts"
   },

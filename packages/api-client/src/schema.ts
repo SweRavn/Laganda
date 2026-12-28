@@ -16024,6 +16024,32 @@ export interface components {
           hours: number;
         }
       | null;
+    ActivityPlaceBooking: {
+      status: string;
+      spaceName: string | null;
+      /** Format: uuid */
+      requestId: string | null;
+      kept: {
+        /** Format: date-time */
+        startsAt: string;
+        /** Format: date-time */
+        endsAt: string;
+        spaceName: string;
+      } | null;
+      collisions: {
+        /** Format: date-time */
+        startsAt: string;
+        /** Format: date-time */
+        endsAt: string;
+        spaceName: string;
+        takenBy: {
+          kind: string;
+          /** Format: uuid */
+          groupId: string | null;
+          groupName: string | null;
+        };
+      }[];
+    } | null;
     ResponseCounts: {
       attending: number;
       notAttending: number;
@@ -16064,6 +16090,8 @@ export interface components {
         /** Format: uuid */
         locationId?: string | null;
         locationText?: string | null;
+        /** Format: uuid */
+        spaceId?: string | null;
       }[];
       /** Format: date */
       startsOn: string;
@@ -16169,6 +16197,9 @@ export interface components {
       carpoolReturnMinutes?: number | null;
       /** Format: uuid */
       programmeId?: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
+      placeBooking?: components["schemas"]["ActivityPlaceBooking"];
       responseCounts?: components["schemas"]["ResponseCounts"];
     };
     UpdateActivityRequest: {
@@ -16188,6 +16219,8 @@ export interface components {
       /** Format: uuid */
       locationId?: string | null;
       locationText?: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
       /** Format: date-time */
       startsAt?: string;
       /** Format: date-time */
@@ -17292,6 +17325,9 @@ export interface components {
       leaderNotes?: string | null;
       location: components["schemas"]["Location"];
       locationText: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
+      placeBooking?: components["schemas"]["SeriesPlaceBooking"];
       slots: {
         weekday: number;
         startTime: string;
@@ -17299,6 +17335,8 @@ export interface components {
         /** Format: uuid */
         locationId?: string | null;
         locationText?: string | null;
+        /** Format: uuid */
+        spaceId?: string | null;
       }[];
       rule?: components["schemas"]["SeriesRule"];
       rrule?: string;
@@ -17324,6 +17362,14 @@ export interface components {
       canManage: boolean;
       canPlan?: boolean;
     };
+    SeriesPlaceBooking: {
+      status: string;
+      spaceName: string | null;
+      confirmed: number;
+      waiting: number;
+      taken: number;
+      unbooked: number;
+    } | null;
     ActivitySeriesChange: {
       series: components["schemas"]["ActivitySeries"];
       created: number;
@@ -17342,6 +17388,8 @@ export interface components {
       /** Format: uuid */
       locationId?: string | null;
       locationText?: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
       slots?: {
         weekday: number;
         startTime: string;
@@ -17349,6 +17397,8 @@ export interface components {
         /** Format: uuid */
         locationId?: string | null;
         locationText?: string | null;
+        /** Format: uuid */
+        spaceId?: string | null;
       }[];
       rule?: components["schemas"]["SeriesRule"];
       /** Format: date */
@@ -17413,6 +17463,8 @@ export interface components {
       /** Format: uuid */
       locationId?: string | null;
       locationText?: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
       slots?: {
         weekday: number;
         startTime: string;
@@ -17420,6 +17472,8 @@ export interface components {
         /** Format: uuid */
         locationId?: string | null;
         locationText?: string | null;
+        /** Format: uuid */
+        spaceId?: string | null;
       }[];
       rule?: components["schemas"]["SeriesRule"];
       /** Format: date */
@@ -17804,6 +17858,7 @@ export interface components {
       lastEndsAt: string;
       times: number;
       confirmed: number;
+      taken?: number;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -19998,6 +20053,11 @@ export interface components {
        * @enum {string}
        */
       renter: "group" | "person" | "none";
+      dates?: string[];
+      /** Format: uuid */
+      activityId?: string;
+      /** Format: uuid */
+      seriesId?: string;
     };
     BookingPlaceList: {
       timeZone: string;
@@ -20104,6 +20164,7 @@ export interface components {
       lastEndsAt: string;
       times: number;
       confirmed: number;
+      taken?: number;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -24857,6 +24918,11 @@ export interface components {
       locationId: string | null;
       /** @default null */
       locationText: string | null;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      spaceId: string | null;
       /** @default null */
       meetMinutesBefore: number | null;
       /** @default null */
@@ -24936,6 +25002,11 @@ export interface components {
       locationId: string | null;
       /** @default null */
       locationText: string | null;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      spaceId: string | null;
       /** @default null */
       meetMinutesBefore: number | null;
       /** @default null */
@@ -24969,6 +25040,7 @@ export interface components {
       programme: components["schemas"]["ProgrammeSummary"];
       activities: number;
       dutyShifts: number;
+      placeBooking?: components["schemas"]["SeriesPlaceBooking"];
     };
     ProgrammeSummary: {
       /** Format: uuid */
@@ -25068,6 +25140,7 @@ export interface components {
       places: components["schemas"]["ProgrammePlace"][];
       canManage: boolean;
       untouched: boolean;
+      placeBooking?: components["schemas"]["SeriesPlaceBooking"];
     };
     ProgrammePlace: {
       /** Format: uuid */
@@ -26994,6 +27067,8 @@ export interface components {
       /** Format: uuid */
       locationId?: string | null;
       locationText?: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
       /** Format: date-time */
       startsAt: string;
       /** Format: date-time */
@@ -27032,6 +27107,8 @@ export interface components {
       /** Format: uuid */
       locationId?: string | null;
       locationText?: string | null;
+      /** Format: uuid */
+      spaceId?: string | null;
       /** @default [] */
       slots: {
         weekday: number;
@@ -27040,6 +27117,8 @@ export interface components {
         /** Format: uuid */
         locationId?: string | null;
         locationText?: string | null;
+        /** Format: uuid */
+        spaceId?: string | null;
       }[];
       rule?: components["schemas"]["SeriesRule"];
       /** Format: date */
@@ -27084,6 +27163,8 @@ export interface components {
         /** Format: uuid */
         locationId?: string | null;
         locationText?: string | null;
+        /** Format: uuid */
+        spaceId?: string | null;
       }[];
       rule?: components["schemas"]["SeriesRule"];
       /** Format: date */

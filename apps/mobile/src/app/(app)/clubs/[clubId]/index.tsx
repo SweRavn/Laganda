@@ -6,6 +6,7 @@ import { Link, router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { useBookingPlaces } from "../../../../api/bookings.ts";
 import { useClub, useClubGroups } from "../../../../api/queries.ts";
 import { useAdminEntries } from "../../../../components/admin-entries.ts";
 import { BillingNotice } from "../../../../components/banners.tsx";
@@ -42,6 +43,8 @@ function Club({ clubId }: { clubId: string }) {
   const club = useClub(clubId);
   const groups = useClubGroups(clubId);
   const admin = useAdminEntries(clubId);
+  // P3.15: "Lokaler" opens at once, where there is a place to book.
+  const places = useBookingPlaces(clubId).data;
   if (!club.data) {
     if (club.isError)
       return (
@@ -83,6 +86,23 @@ function Club({ clubId }: { clubId: string }) {
         </Section>
       ) : null}
       <ClubBlogEntry clubId={clubId} />
+      {places && places.items.length > 0 ? (
+        <Section>
+          <Row
+            last
+            onPress={() => router.push(`/facilities/${clubId}`)}
+            accessibilityLabel={t("facilities.title")}
+            testID="club-facilities"
+          >
+            <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>
+              {t("facilities.title")}
+            </Body>
+            {places.waiting ? (
+              <Muted>{t("facilities.requestsWaiting", { count: places.waiting })}</Muted>
+            ) : null}
+          </Row>
+        </Section>
+      ) : null}
       <Section title={t("club.managers")}>
         {club.data.managers.length === 0 ? (
           <EmptyState title={t("club.noManagers")} />

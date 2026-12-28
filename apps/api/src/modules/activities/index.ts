@@ -9,6 +9,7 @@ export {
   UPCOMING_PUBLIC_CONTENT,
 } from "./activities.public.ts";
 export { ACTIVITY_PERSON_REFERENCES } from "./activities.references.ts";
+export { type ActivityRow } from "./activities.repository.ts";
 export {
   ActivitiesService,
   type ActivityView,
@@ -16,7 +17,14 @@ export {
   type SeriesView,
 } from "./activities.service.ts";
 export { type ProgrammeActivityValues, type ScheduleRow } from "./activities.service.ts";
-export { type ActivityHook, ActivityHooks, type SeriesSplit } from "./activity-hooks.ts";
+export {
+  type ActivityChange,
+  type ActivityHook,
+  ActivityHooks,
+  type Holds,
+  type PlaceBookings,
+  type SeriesSplit,
+} from "./activity-hooks.ts";
 export { rosterQuery } from "./attendance.repository.ts";
 export { AttendanceService } from "./attendance.service.ts";
 export { answerState } from "./attendance.service.ts";

@@ -4,6 +4,9 @@
 /** Fields that are not the user's (the CSRF token, where to return). */
 export const SKIPPED: ReadonlySet<string> = new Set(["csrf", "back"]);
 
+/** Where a form's draft is kept in this browser (localStorage). */
+export const DRAFT_PREFIX = "laganda.draft.";
+
 const lines = (value: string) => value.replace(/\r\n?/g, "\n");
 /** Whether a field says something else than the server wrote in it. */
 export function isChanged(element: Element): boolean {

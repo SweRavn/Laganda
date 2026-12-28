@@ -95,6 +95,13 @@ describe("short forms (P3.33)", () => {
     expect(bodyOf({ ...place, locationId: "" })).not.toHaveProperty("locationText");
     expect(bodyOf({ ...place, locationId: "other" })).toMatchObject({ locationText: "Skolan" });
     expect(bodyOf({ ...place, locationId: ID })).toMatchObject({ locationId: ID });
+    // A part of a bookable place; the place alone is all of it (P3.15).
+    expect(bodyOf({ ...place, locationId: ID })).not.toHaveProperty("spaceId");
+    expect(bodyOf({ ...place, locationId: ID, placeParts: "1" })).toMatchObject({ spaceId: null });
+    expect(bodyOf({ ...place, locationId: `${ID}:${ID}` })).toMatchObject({
+      locationId: ID,
+      spaceId: ID,
+    });
     // A form with only the field.
     expect(bodyOf({ locationText: "Skolan" })).toMatchObject({ locationText: "Skolan" });
   });

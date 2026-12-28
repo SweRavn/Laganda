@@ -46,6 +46,7 @@ import {
   useOnline,
 } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
+import { chosenPlace, PlaceCheck, placeOf, usePlaceOptions } from "./place-check.tsx";
 import { DetailInputs, detailPatch, type DetailTexts } from "./profile-details.tsx";
 import { Text } from "./text.tsx";
 import { Button, Muted, Section } from "./ui.tsx";
@@ -65,6 +66,8 @@ export function useOwnKinds(kinds: readonly ProfileKind[] = []) {
 }
 
 export function ActivityForm({
+  clubId,
+  activityId,
   initial,
   timeZone,
   locations,
@@ -77,6 +80,9 @@ export function ActivityForm({
   profile,
   details = {},
 }: {
+  clubId: string;
+  /** The activity that is changed: what it has booked is not in its way. */
+  activityId?: string;
   initial: ActivityValues;
   timeZone: string;
   locations: readonly Location[];
@@ -115,6 +121,7 @@ export function ActivityForm({
     form: remote.form,
     fields: errorsByField({ ...remote.fields, ...local }),
   };
+  const { bookable, options: places } = usePlaceOptions(clubId, locations);
   const e = (name: keyof ActivityValues) => errors.fields[name];
   const set = <K extends keyof ActivityValues>(name: K, value: ActivityValues[K]) =>
     setV((old) => ({ ...old, [name]: value }));
@@ -137,7 +144,7 @@ export function ActivityForm({
     }));
 
   const submit = () => {
-    const result = activityBody(v, timeZone, titles, edit === true);
+    const result = activityBody(v, timeZone, titles, edit === true, bookable, initial);
     const more = detailPatch(profile?.fields ?? [], "activity", typed, edit === true);
     if ("fields" in result || "fields" in more) {
       setLocal({
@@ -250,12 +257,9 @@ export function ActivityForm({
       <Choice
         label={t("activities.location")}
         name="activity-location"
-        value={v.locationId}
-        onChange={(id) => set("locationId", id)}
-        options={[
-          ...locations.map((l) => ({ value: l.id, label: l.name })),
-          { value: "", label: t("activities.otherPlace") },
-        ]}
+        value={chosenPlace(places, v)}
+        onChange={(value) => setV((old) => ({ ...old, ...placeOf(value) }))}
+        options={[...places, { value: "", label: t("activities.otherPlace") }]}
         error={e("locationId")}
       />
       {v.locationId === "" ? (
@@ -268,6 +272,16 @@ export function ActivityForm({
           error={e("locationText")}
         />
       ) : null}
+      {v.allDay ? null : (
+        <PlaceCheck
+          clubId={clubId}
+          places={bookable}
+          values={v}
+          timeZone={timeZone}
+          {...(activityId ? { activityId } : {})}
+          onChoose={(chosen) => setV((old) => ({ ...old, ...chosen }))}
+        />
+      )}
       {v.allDay ? null : (
         <DateTimeField
           label={t("activities.meetTime")}

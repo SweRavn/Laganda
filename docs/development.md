@@ -106,6 +106,36 @@ placeholder page served by Caddy.
   again after changing `infra/zitadel/`. The Zitadel console is at
   https://auth.laganda.localhost/ui/console (admin in `.env.local`).
 
+## When a check fails
+
+CI does not run again what has already passed. Its first job, "What to run",
+compares the commit with those of the last seven days: a long job that passed
+on a commit where every file it depends on was the same is left out, whether
+that commit was on `main` or on another branch. The job's summary says which
+commit each result comes from. Which files a job depends on is in
+`packages/config/scripts/ci-plan.ts`; a file that no rule names counts for
+every job, and a change in `ci.yml` for the jobs it is in. Lint, types, unit tests and licences always run.
+
+| Changed                              | Long jobs that run                                   |
+| ------------------------------------ | ---------------------------------------------------- |
+| Documents, unit tests                | none                                                 |
+| An integration test                  | the integration tests                                |
+| A browser test, the web app          | the browser tests, the production build              |
+| A Maestro flow, the app's native code | the mobile job                                      |
+| The app's code                       | the mobile job, the integration tests (request budgets) |
+| The API, a package, the lock file    | all                                                  |
+
+- A long job shows all its failures at once: the browser tests run in four
+  parts (`E2E_PART=1` to `4`), each on a database of its own, and a failed
+  test or Maestro flow does not stop those after it. Read them all, and
+  correct them in one push.
+- A job that failed for a reason outside the commit (a runner that was lost)
+  is run again with "Re-run failed jobs".
+- To run everything: start the workflow by hand with "everything" ticked.
+- Before a push, run what the change touches: `pnpm lint`, `pnpm typecheck`
+  and `pnpm test` (unchanged packages come from the cache), and the
+  integration and browser test files of the changed parts. CI has the rest.
+
 ## End-to-end tests
 
 With services, API and web app running (`pnpm dev`):
@@ -144,7 +174,7 @@ with DEV_AUTH for its token to be accepted.
 
 The tests sign up through the real Zitadel pages (reading the code from
 Mailpit), enrol TOTP through Zitadel's API (hence the token), and log in with
-DEV_AUTH. CI runs them in the services job.
+DEV_AUTH. CI runs them in four parts (above).
 
 ## Help texts
 

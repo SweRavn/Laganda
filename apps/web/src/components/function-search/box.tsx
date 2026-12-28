@@ -2,11 +2,11 @@
 "use client";
 // The search in the top bar: a field on every page, so this file stays
 // small. What answers (panel.tsx, with the matching and the lists) is
-// fetched when the field is first used. "/" and Ctrl/Cmd+K go to the field.
+// fetched when the field is first used, and its keys (keys.ts) after the page.
 // Without JavaScript the form leads to /search. On a phone the field is a
 // button in the top bar until it has the focus (frame.css, .findbox).
 
-import { type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type ComponentType, useEffect, useRef, useState } from "react";
 
 import type { PanelHandle, PanelProps } from "./panel.tsx";
 import { LIST_ID, type SearchTexts } from "./texts.ts";
@@ -21,7 +21,6 @@ export function FunctionSearch({
   texts: SearchTexts;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const root = useRef<HTMLFormElement>(null);
   const handle = useRef<PanelHandle | null>(null);
   const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
   const [query, setQuery] = useState("");
@@ -42,61 +41,34 @@ export function FunctionSearch({
     setOpen(true);
   };
 
+  // What the keys need to know when one is pressed.
+  const now = useRef({ open, query, show });
+  useEffect(() => {
+    now.current = { open, query, show };
+  });
   useEffect(() => {
     const field = input.current!;
     // Written before this code had started.
     if (document.activeElement === field) show();
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      const at = event.target as HTMLElement;
-      const writing = at.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName);
-      const slash = event.key === "/" && !writing && !event.ctrlKey && !event.metaKey;
-      const palette =
-        event.key.toLowerCase() === "k" &&
-        (event.ctrlKey || event.metaKey) &&
-        !event.shiftKey &&
-        !event.altKey;
-      // An open dialog keeps the keyboard.
-      if ((!slash && !palette) || document.querySelector("dialog[open]")) return;
-      event.preventDefault();
-      field.focus();
-      field.select();
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
+    const stop = new AbortController();
+    void import("./keys.ts").then(
+      (m) => {
+        if (stop.signal.aborted) return;
+        m.searchKeys(field, stop.signal, () => ({
+          ...now.current,
+          handle: handle.current,
+          close: () => setOpen(false),
+        }));
+      },
+      () => undefined,
+    );
+    return () => stop.abort();
     // Once, on hydration.
   }, []);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    // Enter may be choosing a word in an input method, not a function.
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      if (open && query) setOpen(false);
-      // Nothing to clear: on a phone the field becomes a button again.
-      else if (!input.current!.value) input.current!.blur();
-      else {
-        input.current!.value = "";
-        setQuery("");
-        setOpen(false);
-      }
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!open) show();
-      else handle.current?.move(event.key === "ArrowDown" ? 1 : -1);
-    } else if (event.key === "Enter" && open && handle.current?.choose()) event.preventDefault();
-  };
 
   const expanded = open && query.trim() !== "";
   return (
     <form
-      ref={root}
       action="/search"
       role="search"
       aria-label={texts.label}
@@ -126,7 +98,6 @@ export function FunctionSearch({
         className="block w-full rounded-md border border-border bg-bg px-3 py-1.5 text-base sm:text-sm"
         onFocus={show}
         onInput={show}
-        onKeyDown={onKeyDown}
       />
       {Panel && expanded ? (
         <Panel

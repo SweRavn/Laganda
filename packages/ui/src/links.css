@@ -37,6 +37,27 @@
   .btn-primary:hover {
     background: color-mix(in srgb, var(--ca-accent) 88%, var(--ca-fg));
   }
+  /* One of a few choices, saved when it is tapped (ADR 0055): 44 px high, the chosen one filled. */
+  .choice {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--ca-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .choice:hover {
+    background: var(--ca-surface);
+  }
+  .choice:disabled {
+    opacity: 0.6;
+  }
+  .choice[aria-pressed="true"] {
+    border-color: var(--ca-accent);
+    background: var(--ca-accent);
+    color: var(--ca-accent-fg);
+    font-weight: 600;
+  }
   .btn-quiet {
     min-height: 2rem;
     padding-inline: 0.5rem;
@@ -283,7 +304,7 @@ li:has(.rowlink)
   z-index: 1;
 }
 
-/* Shown on hover and focus, until Escape is pressed (dismiss-tooltips.tsx). */
+/* Shown on hover and focus, until Escape is pressed (frame-keys.ts). */
 .tooltip-text {
   display: none;
   position: absolute;

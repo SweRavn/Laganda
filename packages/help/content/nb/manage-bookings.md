@@ -7,7 +7,7 @@ permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
 keywords: hall, bane, vaktmester, godkjenne, avslå, sperre, åpningstider, utleie
 related: book-facility
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 Klubben velger selv hvilke steder som skal kunne bookes. Alle andre steder fungerer som før.
@@ -22,7 +22,7 @@ Du trenger tillatelsen «Håndtere bookbare lokaler».
 4. Fyll ut «Åpningstider» og «Dager som avviker».
 5. Gå gjennom «Regler» og velg «Lagre».
 
-Står det «Ingenting er lagret ennå»? Da påvirker endringen noe som allerede er planlagt eller booket. Les hva det er, og velg «Lagre likevel» hvis det er slik du vil ha det.
+Står det «Ingenting er lagret ennå»? Da påvirker endringen noe som allerede er planlagt eller booket. Les hva det er, og velg «Lagre likevel» hvis det er slik du vil ha det. Kommende aktiviteter på stedet bookes da. Kolliderer to av dem, venter den ene på svar.
 
 Fjerner du krysset ved «Stedet kan bookes», kommer det ingen nye forespørsler. Det som allerede er booket, gjelder fortsatt.
 
@@ -41,7 +41,7 @@ Du trenger tillatelsen «Avgjøre bookinger». Du får en melding når noen ber 
 3. Velg «Godkjenn» eller «Godkjenn alle tider». Er noen tider opptatt, kan du godkjenne bare de ledige. Da får resten nei.
 4. Vil du si nei? Skriv hvorfor, og velg «Avslå».
 
-Den som ba om tiden, får svaret ditt.
+Den som ba om tiden, får svaret ditt. I appen åpner du klubben, «Lokaler» og «Forespørsler». Der godkjenner du det som ikke kolliderer, ved å sveipe mot høyre.
 
 > Den samme flaten kan aldri bookes av to samtidig, ikke engang av deg. Avbestill den ene tiden, eller be noen velge en annen flate.
 
@@ -53,4 +53,4 @@ Skal det vaskes? Fyll ut tiden under «Book en tid», velg «Ingen: sperr tiden�
 
 ## Aktiviteter uten booket tid {#unbooked}
 
-En aktivitet booker ikke stedet sitt av seg selv. Under «Aktiviteter uten booking», nedenfor kalenderen, ser du det som er planlagt på stedet, men ikke booket. Be gruppen booke, så ingen andre tar tiden.
+En aktivitet booker stedet sitt når den lagres. Får gruppen nei, eller avbestiller noen tiden, blir aktiviteten stående uten sted. Da ser du den under «Aktiviteter uten booking», nedenfor kalenderen. Be gruppen velge en annen tid eller flate.

@@ -6,7 +6,7 @@ guides: leader 25
 permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: new activity, practice, match, training series, repeat, cancelled, change time
-related: take-attendance, answer-activity, choose-training-plan
+related: take-attendance, answer-activity, choose-training-plan, book-facility
 updated: 2026-12-28
 ---
 
@@ -23,6 +23,8 @@ An activity needs only four things: what it is, the day, the time and the place.
 In the app, “New activity” is at the top of the group's page.
 
 For a match there are also fields for the opponent and for home or away. The rest is under “More choices”: the title, where to meet, answers, notes and who is called up.
+
+If the place can be booked, it says at once whether the time is free, and it is booked when you save. If it is taken, you can still save.
 
 ## Repeat every week {#series}
 

@@ -48,7 +48,8 @@ export function PublicPicture({
       alt={picture.alt}
       width={picture.width}
       height={picture.height}
-      loading={eager ? "eager" : "lazy"}
+      // React preloads it from the page's head when it is not lazy.
+      {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
       decoding="async"
       className={`h-auto max-w-full ${className}`}
       data-testid="public-picture"
@@ -61,23 +62,29 @@ export async function PublicPostCards({
   links,
   site,
   card,
+  onTop = false,
 }: {
   posts: readonly PublicPostSummary[];
   links: PublicLinks;
   site: Pick<PublicSite, "timeZone">;
   /** The theme's card. */
   card: string;
+  /** At the top of the page: the first picture is what the visitor waits for. */
+  onTop?: boolean;
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  // A post without a picture above it is short: the second one's is seen at once too.
+  const first = onTop ? posts.slice(0, 2).findIndex((p) => p.picture) : -1;
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
-      {posts.map((post) => (
+      {posts.map((post, i) => (
         <li key={post.id} className={`space-y-2 ${card}`} data-testid="public-post">
           {post.picture ? (
             <PublicPicture
               picture={post.picture}
               links={links}
               sizes="(min-width: 40rem) 30rem, 100vw"
+              eager={i === first}
               className="aspect-video w-full object-cover"
             />
           ) : null}

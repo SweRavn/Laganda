@@ -33,6 +33,8 @@ export function appRoute(link: string): string {
   const path = link.split("?")[0] ?? "";
   if (/^\/activities\/[0-9a-f-]{36}$/.test(path)) return path;
   if (/^\/events\/[0-9a-f-]{36}$/.test(path)) return path;
+  // A request for a place of the club (P3.15).
+  if (/^\/booking-requests\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/family") return "/settings/family";
   // Clothing sizes (P2.11): the twice-yearly question.
   if (path === "/me/sizes") return "/settings/sizes";

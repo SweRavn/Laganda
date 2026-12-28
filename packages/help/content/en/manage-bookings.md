@@ -7,7 +7,7 @@ permissions: club.bookings.decide, club.facilities.manage
 screens: /clubs/[clubId]/facilities/requests, /clubs/[clubId]/facilities/[locationId]/settings, /booking-requests/[requestId]
 keywords: hall, pitch, caretaker, approve, decline, block, opening hours, renting out
 related: book-facility
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 The club chooses which places can be booked. All other places work as before.
@@ -22,7 +22,7 @@ You need the permission “Manage bookable places”.
 4. Fill in “Opening hours” and “Days that differ”.
 5. Go through “Rules” and choose “Save”.
 
-Does it say “Nothing is saved yet”? Then the change affects something already planned or booked. Read what it is, and choose “Save anyway” if that is what you want.
+Does it say “Nothing is saved yet”? Then the change affects something already planned or booked. Read what it is, and choose “Save anyway” if that is what you want. Coming activities at the place are then booked. If two of them collide, one waits for an answer.
 
 If you untick “The place can be booked”, no new requests come in. What is already booked still stands.
 
@@ -41,7 +41,7 @@ You need the permission “Decide on bookings”. You get a message when someone
 3. Choose “Approve” or “Approve every time”. If some times are taken, you can approve only the free ones. The rest are then declined.
 4. Do you want to say no? Write why and choose “Decline”.
 
-Whoever asked for the time gets your answer.
+Whoever asked for the time gets your answer. In the app, open the club, “Facilities” and “Requests”. There you approve what does not collide by swiping right.
 
 > The same space can never be booked by two at once, not even by you. Cancel one of the times, or ask someone to choose another space.
 
@@ -53,4 +53,4 @@ Is it time for cleaning? Fill in the time under “Book a time”, choose “Nob
 
 ## Activities without a booked time {#unbooked}
 
-An activity does not book its place by itself. Under “Activities without a booking”, below the calendar, you see what is planned at the place but not booked. Ask the group to book, so that nobody else takes the time.
+An activity books its place when it is saved. If the group gets a no, or someone cancels the time, the activity stays without a place. You then see it under “Activities without a booking”, below the calendar. Ask the group to choose another time or space.

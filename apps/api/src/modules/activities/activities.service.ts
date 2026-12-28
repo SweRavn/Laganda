@@ -20,6 +20,7 @@ import {
 import {
   type ActivityDefaults,
   type ActivityKind,
+  type ActivityPlaceBooking,
   CALENDAR_MAX_DAYS,
   type CancelActivityInput,
   CancelActivitySchema,
@@ -37,6 +38,7 @@ import {
   requestAt,
   type ResponseMode,
   SERIES_HORIZON_DAYS,
+  type SeriesPlaceBooking,
   type SeriesPreviewInput,
   SeriesPreviewSchema,
   type SeriesRule,
@@ -61,7 +63,7 @@ import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/ru
 import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import * as repo from "./activities.repository.ts";
-import { ActivityHooks } from "./activity-hooks.ts";
+import { ActivityHooks, type Holds, type PlaceBookings } from "./activity-hooks.ts";
 import * as records from "./attendance.repository.ts";
 import { applyCallUpInTx, callUpCandidatesInTx } from "./call-ups.ts";
 import { expandSeries, type Expansion, localDate, RecurrenceError } from "./recurrence.ts";
@@ -87,6 +89,8 @@ export interface ActivityView {
   fields?: ProfileField[];
   /** Detail only: the tools in use for one of its groups. */
   tools?: string[];
+  /** Detail, and after a change: whether its bookable place is booked (P3.15). */
+  placeBooking?: ActivityPlaceBooking | null;
 }
 
 export interface SeriesView {
@@ -95,7 +99,16 @@ export interface SeriesView {
   location: Location | null;
   timeZone: string;
   sessions: number;
+  /** For those who manage it: how many coming sessions have their place (P3.15). */
+  placeBooking?: SeriesPlaceBooking | null;
 }
+
+/** Saving activities: a fixed ID (the demo seed), and what the caller may do in the club. */
+export interface SaveOptions {
+  id?: string;
+  holds?: Holds | undefined;
+}
+const NOBODY: Holds = () => false;
 
 export interface SeriesChange {
   series: SeriesView;
@@ -142,6 +155,9 @@ const SHOWN_FIELDS = [
   "competition",
 ] as const;
 
+/** Changing one of these is another time or place: what is booked follows (P3.15). */
+const PLACE_FIELDS = ["startsAt", "endsAt", "locationId", "spaceId"] as const;
+
 const sameValue = (a: unknown, b: unknown) =>
   a instanceof Date && b instanceof Date
     ? a.getTime() === b.getTime()
@@ -159,6 +175,7 @@ export interface ProgrammeActivityValues {
   notes: string | null;
   locationId: string | null;
   locationText: string | null;
+  spaceId: string | null;
   startsAt: Date;
   endsAt: Date;
   meetAt: Date | null;
@@ -337,7 +354,7 @@ export class ActivitiesService {
     context: TenantContext,
     groupId: string,
     input: CreateActivityInput,
-    options: { id?: string } = {},
+    options: SaveOptions = {},
   ): Promise<ActivityView> {
     return this.db.withTenant(context, (tx) =>
       this.createActivityInTx(tx, context, groupId, input, options),
@@ -364,13 +381,14 @@ export class ActivitiesService {
     context: TenantContext,
     groupId: string,
     input: CreateActivityInput,
-    options: { id?: string } = {},
+    options: SaveOptions = {},
   ): Promise<ActivityView> {
     const data = parseInput(CreateActivitySchema, input);
     const groupIds = [...new Set([groupId, ...data.groupIds])];
     await this.requireGroups(tx, context.clubId, groupIds);
     const locationId = data.locationId ?? null;
     if (locationId) await this.requireLocation(tx, context.clubId, locationId);
+    await this.hooks.checkSpacesInTx(tx, context.clubId, [data]);
     // One of the profile's own kinds (P3.23): its base kind and its name apply.
     const kind = data.profileKind
       ? await this.profiles.kindInTx(tx, context.clubId, groupIds, data.profileKind)
@@ -396,6 +414,7 @@ export class ActivitiesService {
         competition: data.competition ?? null,
         locationId,
         locationText: locationId ? null : (data.locationText ?? null),
+        spaceId: locationId ? (data.spaceId ?? null) : null,
         startsAt: new Date(data.startsAt),
         endsAt: new Date(data.endsAt),
         allDay: data.allDay,
@@ -440,8 +459,14 @@ export class ActivitiesService {
         actorPersonId(context),
       );
     }
+    const places = await this.hooks.createdInTx(tx, {
+      clubId: context.clubId,
+      activities: [created],
+      groupOf: () => groupId,
+      holds: options.holds ?? NOBODY,
+    });
     await this.publish(tx, context.clubId, created.id, "created");
-    return (await this.views(tx, context.clubId, [created]))[0]!;
+    return this.savedView(tx, context.clubId, created, places);
   }
 
   // --- Programmes (P2.9, ADR 0054) ---------------------------------------------------
@@ -458,6 +483,7 @@ export class ActivitiesService {
     context: TenantContext,
     programmeId: string,
     items: readonly ProgrammeActivityValues[],
+    options: { holds?: Holds | undefined } = {},
   ): Promise<string[]> {
     if (items.length === 0) return [];
     await this.requireGroups(tx, context.clubId, [...new Set(items.flatMap((i) => i.groupIds))]);
@@ -467,6 +493,7 @@ export class ActivitiesService {
       throw new DomainError("not_found");
     }
     if (places.some((l) => l.archivedAt)) throw new DomainError("location_archived");
+    await this.hooks.checkSpacesInTx(tx, context.clubId, items);
     const by = actorPersonId(context);
     const rows = await repo.insertActivities(
       tx,
@@ -483,6 +510,7 @@ export class ActivitiesService {
         homeAway: i.homeAway,
         locationId: i.locationId,
         locationText: i.locationId ? null : i.locationText,
+        spaceId: i.locationId ? i.spaceId : null,
         startsAt: i.startsAt,
         endsAt: i.endsAt,
         meetAt: i.meetAt,
@@ -501,6 +529,13 @@ export class ActivitiesService {
       ),
     );
     await repo.syncScheduleEntries(tx, { activityIds: ids });
+    const groupOf = new Map(items.map((i) => [i.id, i.groupIds[0]!]));
+    await this.hooks.createdInTx(tx, {
+      clubId: context.clubId,
+      activities: rows,
+      groupOf: (id) => groupOf.get(id)!,
+      holds: options.holds ?? NOBODY,
+    });
     await audit.recordMany(
       tx,
       ids.map((id) => ({ action: "activity.created", resourceType: "activity", resourceId: id })),
@@ -520,6 +555,7 @@ export class ActivitiesService {
     ids: readonly string[],
   ): Promise<void> {
     if (ids.length === 0) return;
+    await this.hooks.removedInTx(tx, context.clubId, ids);
     await repo.deleteActivities(tx, ids);
     await audit.recordMany(
       tx,
@@ -535,6 +571,39 @@ export class ActivitiesService {
   /** Puts existing activities in a programme (an event's, P2.9); one statement. */
   async assignProgrammeInTx(tx: Tx, programmeId: string, ids: readonly string[]): Promise<void> {
     await repo.setProgramme(tx, programmeId, ids);
+  }
+
+  /** Refuses a space that is not at its place (a programme's template, P3.15). */
+  checkSpacesInTx(
+    tx: Tx,
+    clubId: string,
+    places: readonly { locationId: string | null; spaceId: string | null }[],
+  ): Promise<void> {
+    return this.hooks.checkSpacesInTx(tx, clubId, places);
+  }
+
+  /** The coming activities of a programme that are at places that are booked (P3.15). */
+  placeBookingsInTx(
+    tx: Tx,
+    clubId: string,
+    of: { programmeId: string },
+  ): Promise<SeriesPlaceBooking | null> {
+    return this.hooks.placesInTx(tx, clubId, repo.comingPlaces(of, this.now()));
+  }
+
+  /** The IDs of a series' sessions that have not begun (a check that leaves them out, P3.15). */
+  comingSessionIdsInTx(tx: Tx, seriesId: string): Promise<string[]> {
+    return repo.comingSessionIds(tx, seriesId, this.now());
+  }
+
+  /** The whole rows of the coming activities at a place, with the group each is for (P3.15). */
+  comingAtLocationInTx(
+    tx: Tx,
+    clubId: string,
+    locationId: string,
+    to: Date,
+  ): Promise<{ activity: repo.ActivityRow; groupId: string }[]> {
+    return repo.comingAtLocation(tx, clubId, locationId, { from: this.now(), to });
   }
 
   /** Scheduled activities at these places overlapping the range (conflict warnings). */
@@ -600,6 +669,7 @@ export class ActivitiesService {
         fields,
         // A match that is there has its tools, also where matches are left out of the menus.
         tools: activity.kind === "match" ? [...new Set([...tools, ...usable])] : tools,
+        placeBooking: await this.hooks.placeInTx(tx, activity),
         revocations:
           revocationsOf.length > 0
             ? await records.revocations(tx, [activity.id], [...revocationsOf])
@@ -621,6 +691,7 @@ export class ActivitiesService {
     context: TenantContext,
     activityId: string,
     input: UpdateActivityInput,
+    options: { holds?: Holds | undefined } = {},
   ): Promise<ActivityView> {
     return this.db.withTenant(context, async (tx) => {
       const data = definedOnly(parseInput(UpdateActivitySchema, input));
@@ -666,6 +737,16 @@ export class ActivitiesService {
         }
         next.locationId = locationId;
         next.locationText = locationId ? null : (data.locationText ?? null);
+        next.spaceId = spaceAfter(current, { ...data, locationId });
+      } else if ("spaceId" in data) {
+        next.spaceId = current.locationId ? (data.spaceId ?? null) : null;
+      }
+      const at = {
+        locationId: "locationId" in next ? (next.locationId ?? null) : current.locationId,
+        spaceId: "spaceId" in next ? (next.spaceId ?? null) : current.spaceId,
+      };
+      if (at.spaceId !== current.spaceId || at.locationId !== current.locationId) {
+        await this.hooks.checkSpacesInTx(tx, context.clubId, [at]);
       }
       const startsAt = next.startsAt ?? current.startsAt;
       const endsAt = next.endsAt ?? current.endsAt;
@@ -698,8 +779,11 @@ export class ActivitiesService {
         resourceId: activityId,
         changedFields: changed,
       });
+      const places = changed.some((key) => (PLACE_FIELDS as readonly string[]).includes(key))
+        ? await this.placesChanged(tx, context.clubId, [activity], options.holds)
+        : null;
       await this.publish(tx, context.clubId, activityId, "updated");
-      return (await this.views(tx, context.clubId, [activity]))[0]!;
+      return this.savedView(tx, context.clubId, activity, places);
     });
   }
 
@@ -789,11 +873,16 @@ export class ActivitiesService {
       resourceType: "activity",
       resourceId: activityId,
     });
+    await this.placesChanged(tx, context.clubId, [activity]);
     await this.publish(tx, context.clubId, activityId, "cancelled");
     return activity;
   }
 
-  restoreActivity(context: TenantContext, activityId: string): Promise<ActivityView> {
+  restoreActivity(
+    context: TenantContext,
+    activityId: string,
+    options: { holds?: Holds | undefined } = {},
+  ): Promise<ActivityView> {
     return this.db.withTenant(context, async (tx) => {
       const current = await repo.lockActivity(tx, activityId);
       if (!current) throw new DomainError("not_found");
@@ -810,8 +899,9 @@ export class ActivitiesService {
         resourceType: "activity",
         resourceId: activityId,
       });
+      const places = await this.placesChanged(tx, context.clubId, [activity], options.holds);
       await this.publish(tx, context.clubId, activityId, "restored");
-      return (await this.views(tx, context.clubId, [activity]))[0]!;
+      return this.savedView(tx, context.clubId, activity, places);
     });
   }
 
@@ -835,6 +925,7 @@ export class ActivitiesService {
           });
         }
       }
+      await this.hooks.removedInTx(tx, context.clubId, [activityId]);
       await repo.deleteActivities(tx, [activityId]);
       await audit.record(tx, {
         action: "activity.deleted",
@@ -867,7 +958,7 @@ export class ActivitiesService {
     context: TenantContext,
     groupId: string,
     input: CreateSeriesInput,
-    options: { id?: string; sessionId?: (date: string) => string } = {},
+    options: SaveOptions & { sessionId?: (date: string) => string } = {},
   ): Promise<SeriesChange> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(CreateSeriesSchema, input);
@@ -876,6 +967,7 @@ export class ActivitiesService {
       const locationId = data.locationId ?? null;
       if (locationId) await this.requireLocation(tx, context.clubId, locationId);
       await this.requireSlotLocations(tx, context.clubId, data.slots);
+      await this.hooks.checkSpacesInTx(tx, context.clubId, [data, ...data.slots]);
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const kind = data.profileKind
         ? await this.profiles.kindInTx(tx, context.clubId, groupIds, data.profileKind)
@@ -894,6 +986,7 @@ export class ActivitiesService {
           leaderNotes: data.leaderNotes ?? null,
           locationId,
           locationText: locationId ? null : (data.locationText ?? null),
+          spaceId: locationId ? (data.spaceId ?? null) : null,
           slots: rule.freq === "weekly" ? data.slots : [],
           rule,
           startsOn: data.startsOn,
@@ -917,6 +1010,12 @@ export class ActivitiesService {
         sessions,
         options.sessionId,
       );
+      await this.hooks.createdInTx(tx, {
+        clubId: context.clubId,
+        activities: created,
+        groupOf: () => groupId,
+        holds: options.holds ?? NOBODY,
+      });
       await audit.record(tx, {
         action: "activity.series.created",
         resourceType: "activity_series",
@@ -936,11 +1035,16 @@ export class ActivitiesService {
     });
   }
 
-  getSeries(context: TenantContext, seriesId: string): Promise<SeriesView> {
+  /** `places`: with how many coming sessions have their place (those who manage it). */
+  getSeries(
+    context: TenantContext,
+    seriesId: string,
+    options: { places?: boolean } = {},
+  ): Promise<SeriesView> {
     return this.db.withTenant(context, async (tx) => {
       const series = await repo.findSeries(tx, seriesId);
       if (!series) throw new DomainError("not_found");
-      return this.seriesView(tx, series);
+      return this.seriesView(tx, series, options);
     });
   }
 
@@ -954,6 +1058,7 @@ export class ActivitiesService {
     context: TenantContext,
     seriesId: string,
     input: UpdateSeriesInput,
+    options: { holds?: Holds | undefined } = {},
   ): Promise<SeriesChange> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(UpdateSeriesSchema, input);
@@ -973,7 +1078,7 @@ export class ActivitiesService {
       }
       const series = await repo.updateSeries(tx, seriesId, values);
       const groupIds = await repo.seriesGroupIds(tx, seriesId);
-      const counts = await this.applyRules(tx, club, series, groupIds, from);
+      const counts = await this.applyRules(tx, club, series, groupIds, from, options);
       await audit.record(tx, {
         action: "activity.series.updated",
         resourceType: "activity_series",
@@ -1025,7 +1130,7 @@ export class ActivitiesService {
     context: TenantContext,
     seriesId: string,
     input: SplitSeriesInput,
-    options: { id?: string } = {},
+    options: SaveOptions = {},
   ): Promise<SeriesChange> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(SplitSeriesSchema, input);
@@ -1047,7 +1152,7 @@ export class ActivitiesService {
       // At the first session there is nothing before it to keep: change the whole series.
       if (day === current.startsOn) {
         const series = await repo.updateSeries(tx, seriesId, values);
-        const counts = await this.applyRules(tx, club, series, groupIds, day);
+        const counts = await this.applyRules(tx, club, series, groupIds, day, options);
         await this.recordSplit(tx, context.clubId, seriesId, seriesId);
         return { series: await this.seriesView(tx, series), ...counts };
       }
@@ -1073,7 +1178,7 @@ export class ActivitiesService {
       );
       // The call-up goes on with the series (P2.10).
       await repo.copySeriesCallUp(tx, seriesId, successor.id);
-      // And what other modules have on it (training plans).
+      // And what other modules have on it (training plans, booking requests).
       await this.hooks.seriesSplitInTx(tx, {
         fromSeriesId: seriesId,
         toSeriesId: successor.id,
@@ -1084,7 +1189,7 @@ export class ActivitiesService {
         later.map((s) => s.id),
         successor.id,
       );
-      const counts = await this.applyRules(tx, club, successor, groupIds, day);
+      const counts = await this.applyRules(tx, club, successor, groupIds, day, options);
       await this.recordSplit(tx, context.clubId, seriesId, successor.id);
       return { series: await this.seriesView(tx, successor), ...counts };
     });
@@ -1135,7 +1240,12 @@ export class ActivitiesService {
    * Brings a removed date back (P1.14): a session cancelled when the date was
    * removed is restored, otherwise the session is made again from the rule.
    */
-  restoreDate(context: TenantContext, seriesId: string, date: string): Promise<SeriesChange> {
+  restoreDate(
+    context: TenantContext,
+    seriesId: string,
+    date: string,
+    options: { holds?: Holds | undefined } = {},
+  ): Promise<SeriesChange> {
     return this.db.withTenant(context, async (tx) => {
       const current = await repo.lockSeries(tx, seriesId);
       if (!current?.skipDates.includes(date)) throw new DomainError("not_found");
@@ -1158,7 +1268,10 @@ export class ActivitiesService {
         });
       }
       const groupIds = await repo.seriesGroupIds(tx, seriesId);
-      const counts = await this.applyRules(tx, club, series, groupIds, date);
+      const counts = await this.applyRules(tx, club, series, groupIds, date, {
+        ...options,
+        restored: kept?.id,
+      });
       if (kept) {
         await repo.syncScheduleEntries(tx, { activityIds: [kept.id] });
         await this.publish(tx, context.clubId, kept.id, "restored");
@@ -1195,7 +1308,8 @@ export class ActivitiesService {
    * its last materialised date, as the system, in its club. Idempotent: the
    * sessions are keyed by their date.
    */
-  extendSeries(clubId: string, seriesId: string): Promise<number> {
+  async extendSeries(clubId: string, seriesId: string): Promise<number> {
+    await this.hooks.beforeJob(clubId);
     return this.db.withSystem("activities:extend_series", { clubId }, async (tx) => {
       const series = await repo.lockSeries(tx, seriesId);
       if (!series) return 0;
@@ -1203,7 +1317,14 @@ export class ActivitiesService {
       const today = localDate(this.now(), club.timeZone);
       const next = addDays(series.materializedUntil, 1);
       const groupIds = await repo.seriesGroupIds(tx, seriesId);
-      const counts = await this.applyRules(tx, club, series, groupIds, next > today ? next : today);
+      const counts = await this.applyRules(
+        tx,
+        club,
+        series,
+        groupIds,
+        next > today ? next : today,
+        { extension: true },
+      );
       return counts.created;
     });
   }
@@ -1503,7 +1624,7 @@ export class ActivitiesService {
       ...(data.title === undefined ? {} : { title: data.title }),
       ...(data.notes === undefined ? {} : { notes: data.notes ?? null }),
       ...(data.leaderNotes === undefined ? {} : { leaderNotes: data.leaderNotes ?? null }),
-      ...(data.slots === undefined ? {} : { slots: data.slots }),
+      ...(data.slots === undefined ? {} : { slots: keepSpaces(current.slots, data.slots) }),
       ...(data.rule === undefined
         ? {}
         : {
@@ -1529,8 +1650,17 @@ export class ActivitiesService {
       }
       values.locationId = locationId;
       values.locationText = locationId ? null : (data.locationText ?? null);
+      values.spaceId = spaceAfter(current, { ...data, locationId });
+    } else if (data.spaceId !== undefined) {
+      values.spaceId = current.locationId ? data.spaceId : null;
     }
     if (data.slots !== undefined) await this.requireSlotLocations(tx, clubId, data.slots);
+    if (data.slots !== undefined || data.spaceId !== undefined) {
+      await this.hooks.checkSpacesInTx(tx, clubId, [
+        { ...current, ...values },
+        ...(values.slots ?? []),
+      ]);
+    }
     return values;
   }
 
@@ -1544,6 +1674,13 @@ export class ActivitiesService {
     series: repo.SeriesRow,
     groupIds: readonly string[],
     from: string,
+    options: {
+      holds?: Holds | undefined;
+      /** The daily job: only sessions that are new. */
+      extension?: boolean;
+      /** A cancelled session that the caller has just restored. */
+      restored?: string | undefined;
+    } = {},
   ): Promise<{ created: number; updated: number; removed: number }> {
     // Sessions exist to the horizon (P1.14); later ones are made by the daily extension.
     const until = this.horizon(
@@ -1558,6 +1695,8 @@ export class ActivitiesService {
     const byDate = new Map(existing.filter((a) => !a.detached).map((a) => [a.occurrenceOn!, a]));
     const updates: Parameters<typeof repo.updateSessions>[1][number][] = [];
     const inserts: typeof wanted = [];
+    // Sessions whose time or place is another now: what is booked follows (P3.15).
+    const moved: repo.ActivityRow[] = [];
     for (const session of wanted) {
       if (detachedDates.has(session.date)) continue;
       const row = byDate.get(session.date);
@@ -1593,6 +1732,16 @@ export class ActivitiesService {
         row.notes !== next.notes ||
         row.locationId !== next.locationId ||
         row.locationText !== next.locationText;
+      const spaced = row.spaceId !== next.spaceId;
+      if (
+        spaced ||
+        row.startsAt.getTime() !== next.startsAt.getTime() ||
+        row.endsAt.getTime() !== next.endsAt.getTime() ||
+        row.locationId !== next.locationId ||
+        row.id === options.restored
+      ) {
+        moved.push({ ...row, ...next });
+      }
       const answers =
         row.responseMode !== next.responseMode ||
         row.respondBy?.getTime() !== next.respondBy?.getTime() ||
@@ -1600,6 +1749,7 @@ export class ActivitiesService {
         JSON.stringify(row.requestLead) !== JSON.stringify(next.requestLead);
       if (
         shown ||
+        spaced ||
         answers ||
         row.leaderNotes !== next.leaderNotes ||
         row.transportMode !== next.transportMode
@@ -1616,6 +1766,7 @@ export class ActivitiesService {
     );
     const removed = dropped.filter((a) => !kept.has(a.id)).map((a) => a.id);
     const cancelled = dropped.filter((a) => kept.has(a.id) && a.status !== "cancelled");
+    await this.hooks.removedInTx(tx, series.clubId, removed);
     await repo.deleteActivities(tx, removed);
     await repo.updateSessions(tx, updates);
     for (const a of cancelled) {
@@ -1630,7 +1781,22 @@ export class ActivitiesService {
       await repo.updateSeries(tx, series.id, { materializedUntil: until });
     }
     await repo.syncScheduleEntries(tx, {
-      activityIds: [...updates.map((u) => u.id), ...cancelled.map((a) => a.id), ...created],
+      activityIds: [
+        ...updates.map((u) => u.id),
+        ...cancelled.map((a) => a.id),
+        ...created.map((a) => a.id),
+      ],
+    });
+    await this.hooks.changedInTx(tx, {
+      clubId: series.clubId,
+      activities: [
+        ...cancelled.map((a) => ({ ...a, status: "cancelled" as const })),
+        ...moved,
+        ...created,
+      ],
+      groupOf: () => groupIds[0]!,
+      holds: options.holds ?? NOBODY,
+      extension: options.extension ?? false,
     });
     for (const a of cancelled) await this.publish(tx, series.clubId, a.id, "cancelled");
     return {
@@ -1640,7 +1806,7 @@ export class ActivitiesService {
     };
   }
 
-  /** Inserts sessions of a series with its groups and calendar entries; returns their IDs. */
+  /** Inserts sessions of a series with its groups and calendar entries. */
   private async insertSessions(
     tx: Tx,
     club: { timeZone: string },
@@ -1648,7 +1814,7 @@ export class ActivitiesService {
     groupIds: readonly string[],
     sessions: readonly { date: string; startsAt: Date; endsAt: Date }[],
     sessionId?: (date: string) => string,
-  ): Promise<string[]> {
+  ): Promise<repo.ActivityRow[]> {
     const rows = await repo.insertActivities(
       tx,
       sessions.map((s) => ({
@@ -1679,7 +1845,42 @@ export class ActivitiesService {
     // The series' call-up (P2.10): new sessions get its list, silently.
     if (series.inviteesOnly) await repo.callUpNewSessions(tx, series.clubId, series.id, ids);
     await repo.syncScheduleEntries(tx, { activityIds: ids });
-    return ids;
+    return rows;
+  }
+
+  /** Tells the hooks that these activities have another time, place or status. */
+  private async placesChanged(
+    tx: Tx,
+    clubId: string,
+    rows: readonly repo.ActivityRow[],
+    holds: Holds = NOBODY,
+  ): Promise<PlaceBookings> {
+    const groupOf = await repo.firstGroups(
+      tx,
+      rows.flatMap((a) => (a.locationId && a.status === "scheduled" ? [a.id] : [])),
+    );
+    return this.hooks.changedInTx(tx, {
+      clubId,
+      activities: rows,
+      groupOf: (id) => groupOf.get(id)!,
+      holds,
+    });
+  }
+
+  /** An activity after a change; `places` null: its place is as it was. */
+  private async savedView(
+    tx: Tx,
+    clubId: string,
+    activity: repo.ActivityRow,
+    places: PlaceBookings | null,
+  ): Promise<ActivityView> {
+    const [view] = await this.views(tx, clubId, [activity]);
+    return {
+      ...view!,
+      placeBooking: places
+        ? (places.get(activity.id) ?? null)
+        : await this.hooks.placeInTx(tx, activity),
+    };
   }
 
   private async recordSplit(
@@ -1771,7 +1972,11 @@ export class ActivitiesService {
     }));
   }
 
-  private async seriesView(tx: Tx, series: repo.SeriesRow): Promise<SeriesView> {
+  private async seriesView(
+    tx: Tx,
+    series: repo.SeriesRow,
+    options: { places?: boolean } = { places: true },
+  ): Promise<SeriesView> {
     const club = await this.clubs.getClubInTx(tx, series.clubId);
     const groupIds = await repo.seriesGroupIds(tx, series.id);
     const groups = await repo.clubGroups(tx, series.clubId, groupIds);
@@ -1784,6 +1989,15 @@ export class ActivitiesService {
       location: location ?? null,
       timeZone: club.timeZone,
       sessions: await repo.countSeriesSessions(tx, series.id),
+      ...(options.places
+        ? {
+            placeBooking: await this.hooks.placesInTx(
+              tx,
+              series.clubId,
+              repo.comingPlaces({ seriesId: series.id }, this.now()),
+            ),
+          }
+        : {}),
     };
   }
 }
@@ -1807,19 +2021,53 @@ function checkedRange(query: { from: string; to: string }): { from: Date; to: Da
 }
 
 /**
+ * The space after a change that names the place (P3.15): the one given; left
+ * out, as an app does that does not know spaces, it stays with its place.
+ */
+function spaceAfter(
+  current: { locationId: string | null; spaceId: string | null },
+  data: { locationId: string | null; spaceId?: string | null | undefined },
+): string | null {
+  if (data.locationId === null) return null;
+  if (data.spaceId !== undefined) return data.spaceId;
+  return data.locationId === current.locationId ? current.spaceId : null;
+}
+
+/** The same for a series' weekdays: a slot that keeps its weekday and place keeps its space. */
+function keepSpaces(current: readonly SeriesSlot[], slots: readonly SeriesSlot[]): SeriesSlot[] {
+  return slots.map((slot) => {
+    if (!slot.locationId || slot.spaceId !== undefined) return slot;
+    const before = current.find(
+      (s) => s.weekday === slot.weekday && s.locationId === slot.locationId,
+    );
+    return before?.spaceId ? { ...slot, spaceId: before.spaceId } : slot;
+  });
+}
+
+/**
  * A session's place (P2.7d): its weekday's own place when the slot has one,
  * else the series'.
  */
 function placeOf(
-  series: { locationId: string | null; locationText: string | null; slots: readonly SeriesSlot[] },
+  series: {
+    locationId: string | null;
+    locationText: string | null;
+    spaceId: string | null;
+    slots: readonly SeriesSlot[];
+  },
   date: string,
-): { locationId: string | null; locationText: string | null } {
+): { locationId: string | null; locationText: string | null; spaceId: string | null } {
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay() || 7;
   const slot = series.slots.find((s) => s.weekday === weekday && (s.locationId || s.locationText));
   if (slot)
     return {
       locationId: slot.locationId ?? null,
       locationText: slot.locationId ? null : (slot.locationText ?? null),
+      spaceId: slot.locationId ? (slot.spaceId ?? null) : null,
     };
-  return { locationId: series.locationId, locationText: series.locationText };
+  return {
+    locationId: series.locationId,
+    locationText: series.locationText,
+    spaceId: series.spaceId,
+  };
 }

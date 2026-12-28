@@ -23,7 +23,12 @@ module.exports = {
   transform(config, projectRoot, filename, data, options) {
     if (CATALOGUE.test(filename)) {
       const catalogue = JSON.parse(data.toString("utf8"));
-      for (const namespace of webOnly) delete catalogue[namespace];
+      for (const namespace of webOnly) {
+        // "facilities.setup": only that part of the namespace.
+        const [name, part] = namespace.split(".");
+        if (part) delete catalogue[name]?.[part];
+        else delete catalogue[name];
+      }
       data = Buffer.from(JSON.stringify(catalogue), "utf8");
     }
     return upstream.transform(config, projectRoot, filename, data, options);

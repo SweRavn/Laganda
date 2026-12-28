@@ -51,6 +51,11 @@ export class EntitlementsCache<T> {
     await subscriber?.quit().catch(() => undefined);
   }
 
+  /** What was read last, without asking the database, also when it is a little old. */
+  peek(clubId: string): T | undefined {
+    return this.entries.get(clubId)?.value;
+  }
+
   get(clubId: string, load: () => Promise<T>): Promise<T> {
     const entry = this.entries.get(clubId);
     if (entry && entry.expiresAt > this.now()) return Promise.resolve(entry.value);

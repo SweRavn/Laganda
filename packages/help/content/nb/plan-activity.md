@@ -6,7 +6,7 @@ guides: leader 25
 permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, trening, kamp, treningsserie, gjenta, avlyst, endre tid
-related: take-attendance, answer-activity, choose-training-plan
+related: take-attendance, answer-activity, choose-training-plan, book-facility
 updated: 2026-12-28
 ---
 
@@ -23,6 +23,8 @@ En aktivitet trenger bare fire ting: hva det er, dag, tid og sted.
 I appen finner du «Ny aktivitet» øverst på gruppens side.
 
 Er det en kamp, kommer også felt for motstander og hjemme eller borte. Resten finnes under «Flere valg»: tittel, oppmøte, svar, notater og hvem som innkalles.
+
+Kan stedet bookes, står det med en gang om tiden er ledig, og den bookes når du lagrer. Er den opptatt, kan du likevel lagre.
 
 ## Gjenta hver uke {#series}
 

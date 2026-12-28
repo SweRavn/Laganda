@@ -99,6 +99,7 @@ function NewActivity({ groupId }: { groupId: string }) {
       />
       <Muted>{group.data.name}</Muted>
       <ActivityForm
+        clubId={group.data.clubId}
         initial={initial}
         timeZone={zone}
         locations={locations.data ?? []}

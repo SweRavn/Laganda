@@ -13,8 +13,8 @@
 // - Who may do what is the controllers' (policies); `BookingAccess` says what
 //   the caller may see and whether they decide.
 //
-// Parts C-F attach here: `createInTx` takes activities, a series and a
-// programme (C); customers are a renter kind and prices a step of `createInTx`
+// Activities book their place in activity-places.ts (part C), in the same
+// tables and with the same locks. Parts B, D, E and F attach here: customers are a renter kind and prices a step of `createInTx`
 // and `decide` (B, E); a place owned by another system decides elsewhere (D).
 
 import { ageOn, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
@@ -68,6 +68,12 @@ import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ActivitiesService } from "../activities/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { PeopleService } from "../people/index.ts";
+import {
+  ActivityPlaces,
+  bookable,
+  type BookingEntitlements,
+  type Candidate,
+} from "./activity-places.ts";
 import * as repo from "./bookings.repository.ts";
 
 export type {
@@ -129,16 +135,27 @@ export interface NewBookingRequest {
 export class BookingsService {
   private readonly db: Database;
   private readonly deps: {
-    activities: Pick<ActivitiesService, "activitiesAtLocationsInTx" | "findLocationsInTx">;
+    activities: Pick<
+      ActivitiesService,
+      | "activitiesAtLocationsInTx"
+      | "comingAtLocationInTx"
+      | "comingSessionIdsInTx"
+      | "findLocationsInTx"
+      | "hooks"
+    >;
+    entitlements: BookingEntitlements;
     clubs: Pick<ClubsService, "getClubInTx">;
     people: Pick<PeopleService, "birthDatesInTx">;
   };
   private readonly now: () => Date;
+  private readonly activityPlaces: ActivityPlaces;
 
   constructor(db: Database, deps: BookingsService["deps"], options: { now?: () => Date } = {}) {
     this.db = db;
     this.deps = deps;
     this.now = options.now ?? (() => new Date());
+    this.activityPlaces = new ActivityPlaces(deps.entitlements, this.now);
+    deps.activities.hooks.register(this.activityPlaces);
   }
 
   // --- Setup ------------------------------------------------------------------------
@@ -179,7 +196,9 @@ export class BookingsService {
   /**
    * Saves a place's setup as a whole. When it affects something that is
    * planned (activities at a place that becomes bookable, spaces with coming
-   * times that go), nothing is saved until it is confirmed. `ids`: the demo
+   * times that go), nothing is saved until it is confirmed. What is planned at
+   * a place that becomes bookable is booked where it fits; what collides
+   * waits for a decision. `ids`: the demo
    * seed's fixed IDs, by space name.
    */
   updateSetup(
@@ -190,7 +209,7 @@ export class BookingsService {
   ): Promise<BookingSetupResult> {
     const { confirm, hours, spaces, ...settings } = parseInput(UpdateBookingSetupSchema, input);
     const { clubId } = context;
-    return this.db.withTenant(context, async (tx) => {
+    return this.write(context, async (tx) => {
       const [location] = await this.deps.activities.findLocationsInTx(tx, [locationId]);
       if (location?.clubId !== clubId) throw new DomainError("not_found");
       if (location.archivedAt && settings.active) throw new DomainError("booking_place_off");
@@ -221,20 +240,18 @@ export class BookingsService {
       const affected = (settings.active ? gone : current?.active ? [...known.values()] : gone)
         .map((s) => ({ id: s.id, name: s.name, upcoming: upcoming.get(s.id) ?? 0 }))
         .filter((s) => s.upcoming > 0);
-      let activities = 0;
+      let planned: Awaited<ReturnType<ActivitiesService["comingAtLocationInTx"]>> = [];
       if (settings.active && !current?.active) {
         const from = this.now();
         const to = new Date(from.getTime() + settings.maxDaysAhead * DAY);
-        const at = await this.deps.activities.activitiesAtLocationsInTx(tx, clubId, [locationId], {
-          from,
-          to,
-        });
+        const at = await this.deps.activities.comingAtLocationInTx(tx, clubId, locationId, to);
         const booked = await repo.bookedActivities(
           tx,
-          at.map((a) => a.id),
+          at.map(({ activity }) => activity.id),
         );
-        activities = at.filter((a) => !booked.has(a.id)).length;
+        planned = at.filter(({ activity }) => activity.startsAt > from && !booked.has(activity.id));
       }
+      const activities = planned.length;
       const effects = { activities, spaces: affected };
       if (!confirm && (activities > 0 || affected.length > 0)) {
         return { saved: false, effects, setup: await this.setupInTx(tx, clubId, locationId) };
@@ -277,6 +294,15 @@ export class BookingsService {
         resourceType: "booking_place",
         resourceId: placeId,
       });
+      const groupOf = new Map(planned.map((p) => [p.activity.id, p.groupId]));
+      if (planned.length > 0) {
+        await this.activityPlaces.adoptInTx(tx, {
+          clubId,
+          activities: planned.map((p) => p.activity),
+          groupOf: (id) => groupOf.get(id)!,
+          holds: () => false,
+        });
+      }
       return { saved: true, effects, setup: await this.setupInTx(tx, clubId, locationId) };
     });
   }
@@ -361,7 +387,13 @@ export class BookingsService {
       const space = place.spaces.find((s) => s.id === data.spaceId)!;
       const times = this.expand(data, place.timeZone);
       const buffer = this.buffer(place, data.renter);
-      const taken = await this.collide(tx, place.id, space.units, times, buffer);
+      const own = new Set([
+        ...(data.activityId ? [data.activityId] : []),
+        ...(data.seriesId
+          ? await this.deps.activities.comingSessionIdsInTx(tx, data.seriesId)
+          : []),
+      ]);
+      const taken = await this.collide(tx, place.id, space.units, times, buffer, own);
       const problem =
         this.ruleProblem(place, times, access) ??
         (data.renter === "person" && !place.membersMayRent && !access.decide
@@ -377,7 +409,7 @@ export class BookingsService {
         suggestions = suggestBookingTimes({
           wanted: { ...data, date: first.date },
           spaces: place.spaces,
-          busy: await repo.busy(tx, place.id, place.unitCount, day),
+          busy: await repo.busy(tx, place.id, place.unitCount, day, [...own]),
           open: openingOn(place.hours, first.date),
           slotMinutes: place.slotMinutes,
           bufferMinutes: buffer,
@@ -592,11 +624,13 @@ export class BookingsService {
       request.units,
       waiting,
       this.buffer(place, request.takenBy.kind as BookingRenterKind),
+      new Set(waiting.flatMap((b) => (b.activityId ? [b.activityId] : []))),
     );
     const collisions = new Map(waiting.map((b, i) => [b.id, taken.get(i) ?? []]));
     return {
       place,
-      request,
+      // Counted from what is in the way, which has just been read.
+      request: { ...request, taken: request.status === "requested" ? taken.size : null },
       bookings: bookings.map((b) => ({
         ...b,
         collisions: collisions.get(b.id) ?? [],
@@ -618,7 +652,7 @@ export class BookingsService {
     const { decision, reason } = parseInput(DecideBookingRequestSchema, input);
     const { clubId } = context;
     return this.write(context, async (tx) => {
-      const request = await repo.lockRequest(tx, clubId, id);
+      const request = await repo.lockRequest(tx, clubId, id, { withKept: true });
       if (!request) throw new DomainError("not_found");
       if (request.status !== "requested") throw new DomainError("booking_request_decided");
       let status: BookingRequestStatus = "declined";
@@ -626,12 +660,27 @@ export class BookingsService {
         // The first time has passed: the job expires the request.
         if (request.firstStartsAt <= this.now()) throw new DomainError("booking_past");
         await repo.lockPlace(tx, clubId, { id: request.placeId });
-        const { place, bookings } = await this.detailInTx(tx, clubId, id);
+        const {
+          place,
+          bookings,
+          request: { units },
+        } = await this.detailInTx(tx, clubId, id);
         const waiting = bookings.filter((b) => b.status === "requested");
-        const free = waiting.filter((b) => b.collisions.length === 0);
+        // The request's own times may be in each other's way: the first ones come first.
+        const candidates: Candidate[] = waiting.map((b) => ({ ...b, placeId: place.id, units }));
+        const fits = bookable(
+          candidates,
+          waiting.map((b) => b.collisions),
+        );
+        const free = waiting.filter((_, i) => fits.has(i));
         if (free.length === 0 || (decision === "approve" && free.length < waiting.length)) {
           throw new DomainError("space_taken");
         }
+        // An activity that has moved lets go of its earlier time only now.
+        await this.activityPlaces.releaseKeptInTx(
+          tx,
+          free.flatMap((b) => (b.activityId ? [b.activityId] : [])),
+        );
         await repo.confirm(
           tx,
           free.map((b) => b.id),
@@ -732,6 +781,11 @@ export class BookingsService {
         });
         return;
       }
+      // Activities go on waiting for their other times (a series, week by week).
+      if ((await repo.declineBegun(tx, id, this.now())) ?? 0) {
+        await repo.settle(tx, id);
+        return;
+      }
       await repo.declineRest(tx, id);
       await repo.setStatus(tx, id, "expired");
       await audit.record(tx, {
@@ -799,25 +853,27 @@ export class BookingsService {
     return renter === "person" ? place.bufferMinutes : 0;
   }
 
-  /** What is in the way, by the index of the time. */
+  /** What is in the way, by the index of the time; `own` activities' bookings give way. */
   private async collide(
     tx: Tx,
     placeId: string,
     units: readonly number[],
     times: readonly { startsAt: Date; endsAt: Date }[],
     bufferMinutes: number,
+    own: ReadonlySet<string> = new Set(),
   ): Promise<Map<number, repo.CollisionRow[]>> {
     const buffer = bufferMinutes * 60_000;
     const found = new Map<number, repo.CollisionRow[]>();
     for (const row of await repo.collisions(
       tx,
-      placeId,
-      units,
       times.map((t) => ({
+        placeId,
+        units,
         startsAt: new Date(t.startsAt.getTime() - buffer),
         endsAt: new Date(t.endsAt.getTime() + buffer),
       })),
     )) {
+      if (row.activityId && own.has(row.activityId)) continue;
       const rows = found.get(row.index) ?? [];
       rows.push(row);
       found.set(row.index, rows);

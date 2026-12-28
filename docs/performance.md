@@ -367,6 +367,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Writing a post, sending it in, approving it (P3.11 B) | 13, 13, 15 | budget 300, 330, 420 |
   | Places that can be booked, a week of a hall's calendar, checking 55 dates (P3.15) | 3, 3, 2 | budget 40, 220, 420 |
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
+  | An activity at a bookable place, and its page (P3.15) | 19, 10 | budget 560 for the first |
+  | A series at a bookable place, 60 dates or 6: the same number of statements (P3.15) | 26 | budget 27000 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
   | The training library: a page, a session with its exercises (P3.13) | 1, 4 | budget 20, 35 |
   | Shared between clubs: a page, a session with its six exercises, copying it, sharing it, no longer sharing it (P3.13 C) | 1, 3, 11, 19, 3 | budget 10, 75, 600, 835, 70 |

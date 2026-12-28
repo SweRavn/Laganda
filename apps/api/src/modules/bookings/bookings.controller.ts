@@ -15,7 +15,6 @@ import {
   type BookingCheckInput,
   BookingCheckInputSchema,
   BookingCheckSchema,
-  type BookingCollision,
   BookingParamsSchema,
   type BookingPlace,
   type BookingPlaceList,
@@ -65,11 +64,11 @@ import {
 } from "../authorization/index.ts";
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
+import { toCollision } from "./activity-places.ts";
 import {
   type BookableGroups,
   type BookingAccess,
   BookingsService,
-  type CollisionRow,
   type PlaceRow,
   type RequestDetail,
   type RequestRow,
@@ -91,13 +90,6 @@ const toPlace = (p: PlaceRow): BookingPlace => ({
   membersMayRent: p.membersMayRent,
   freeCancelDays: p.freeCancelDays,
   spaces: p.spaces,
-});
-
-const toCollision = (c: CollisionRow): BookingCollision => ({
-  startsAt: c.startsAt.toISOString(),
-  endsAt: c.endsAt.toISOString(),
-  spaceName: c.spaceName,
-  takenBy: c.takenBy,
 });
 
 @Controller()
@@ -188,6 +180,7 @@ export class BookingsController {
       lastEndsAt: r.lastEndsAt.toISOString(),
       times: r.times,
       confirmed: r.confirmed,
+      ...(r.taken === null ? {} : { taken: r.taken }),
       createdAt: r.createdAt.toISOString(),
       decidedAt: r.decidedAt?.toISOString() ?? null,
     };

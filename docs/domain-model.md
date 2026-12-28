@@ -2034,9 +2034,9 @@ and duties (`background_check_required`); duty shifts carry
 (60 and 14 days) and `background_check.follow_up` (weekly, counts only)
 from the API's daily job `background_checks:reminders`.
 
-### Facility booking (P3.15 part A, ADR 0079)
+### Facility booking (P3.15 parts A and C, ADR 0079)
 
-Migrations 0109 and 0110, module `bookings`. `locations` stays the register
+Migrations 0109, 0110 and 0179, module `bookings`. `locations` stays the register
 of places; one becomes bookable when it gets a `booking_places` row.
 
 - `booking_places`: a location's units (1–24), slots of 15 or 30 minutes, how
@@ -2061,9 +2061,34 @@ A group's request is confirmed at once where the place allows it and the
 space is free; otherwise it waits, also when it collides. Whoever decides
 approves all, approves the free times, or declines with a reason. The API
 job `bookings:due` expires requests whose first time has come, and reminds
-those who decide after three days and the day before. `series_id`,
-`programme_id` and `activity_id` are for activities that book their place
-(part C), and are not written yet.
+those who decide after three days and the day before.
+
+**An activity books its place.** `activities`, `activity_series` (and each of
+its weekly slots) and `programme_template_items` have `space_id` beside
+`location_id`; null means the whole place, which is also what an older app
+asks for. `bookings.activity_id` says whose time it is. In the transaction
+that saves an activity, the bookings module (through `ActivityHooks`; the
+activities module knows nothing of bookings) makes one request per group,
+space and outcome:
+
+- Free, and the group books directly (or the caller decides): confirmed.
+  Otherwise a request waits, also when something else has the time or the
+  place's rules would refuse it. Saving never fails because of the place.
+- A changed time keeps the confirmed one until the new one is confirmed.
+  Cancelling, deleting or moving to another place frees it at once.
+- `activities:extend_series` books the sessions it adds; those that must be
+  answered join the series' waiting request. "This and following" moves the
+  bookings with the sessions to the new series.
+- A waiting request for activities loses its passed times one by one; other
+  requests expire as a whole with their first time.
+- Turning booking on for a place books its coming activities, the earliest
+  first; those that collide wait.
+
+Responses say what became of it: `placeBooking` on an activity's detail
+(`confirmed`, `waiting`, `taken` with what is in the way, `declined`,
+`unbooked`; those who do not manage it only learn `confirmed` or
+`unconfirmed`), and counted on a series and a programme for those who manage
+them. "Mitt schema", lists and calendar feeds say nothing about it.
 
 Endpoints: `GET|PUT /clubs/:clubId/locations/:locationId/booking-setup`
 (a PUT without `confirm` previews), `GET /clubs/:clubId/booking-places`,

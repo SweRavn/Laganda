@@ -68,13 +68,27 @@ export async function cheapestCost(
   return best!;
 }
 
-/** The last run's statements, the dearest first (BUDGET_DEBUG). */
+/**
+ * The last run's statements, the dearest first, and after them those inside
+ * SQL functions, whose pages are part of the first ones' (BUDGET_DEBUG, and
+ * when a budget is exceeded).
+ */
 export async function costDetails(t: Queryable): Promise<string> {
-  const { rows } = await t.query<{ calls: number; pages: number; query: string }>(
+  const { rows } = await t.query<{
+    calls: number;
+    pages: number;
+    query: string;
+    toplevel: boolean;
+  }>(
     "admin",
-    `SELECT calls::int, (shared_blks_hit + shared_blks_read)::int AS pages,
+    `SELECT calls::int, (shared_blks_hit + shared_blks_read)::int AS pages, toplevel,
        left(regexp_replace(query, '\\s+', ' ', 'g'), 220) AS query
-     FROM pg_stat_statements WHERE ${COUNTED} ORDER BY pages DESC`,
+     FROM pg_stat_statements
+     WHERE (${COUNTED}) OR (NOT toplevel AND shared_blks_hit + shared_blks_read > 0
+       AND dbid = (SELECT oid FROM pg_database WHERE datname = current_database()))
+     ORDER BY toplevel DESC, pages DESC`,
   );
-  return rows.map((r) => `${r.calls}x ${r.pages}p ${r.query}`).join("\n");
+  return rows
+    .map((r) => `${r.toplevel ? "" : "  inside: "}${r.calls}x ${r.pages}p ${r.query}`)
+    .join("\n");
 }

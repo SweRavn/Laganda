@@ -184,10 +184,18 @@ describe("history entries", () => {
   });
 
   it("shows system jobs as automatic with the job's name", async () => {
-    const { items } = await page("sara", `/api/v1/clubs/${svk()}/history?limit=100`);
-    const jobs = items.filter(
-      (i): i is HistoryItem & { actor: { kind: "system" } } => i.actor.kind === "system",
-    );
+    // The newest are the hall's bookings (P3.15), made by people: read on until a job's.
+    const url = `/api/v1/clubs/${svk()}/history?limit=100`;
+    let jobs: HistoryItem[] = [];
+    let cursor: string | null = "";
+    for (let n = 0; n < 20 && jobs.length === 0 && cursor !== null; n += 1) {
+      const read: HistoryPage = await page(
+        "sara",
+        cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url,
+      );
+      jobs = read.items.filter((i) => i.actor.kind === "system");
+      cursor = read.nextCursor;
+    }
     expect(jobs.length).toBeGreaterThan(0);
   });
 

@@ -14,24 +14,17 @@
 
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
-import { isChanged, SKIPPED } from "./form-values.ts";
+import { DRAFT_PREFIX, isChanged } from "./form-values.ts";
 import type * as UnsavedUi from "./unsaved-ui.tsx";
 
 /** What is shown (unsaved-ui.tsx): fetched once something is typed or a draft is there. */
 type Ui = typeof UnsavedUi;
 
-const DRAFT_PREFIX = "laganda.draft.";
-
-type Stored = { savedAt: number; fields: [string, string][] };
-
-function readDraft(key: string): Stored | null {
+function hasDraft(key: string): boolean {
   try {
-    const raw = window.localStorage.getItem(DRAFT_PREFIX + key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Stored;
-    return Array.isArray(parsed.fields) && parsed.fields.length > 0 ? parsed : null;
+    return window.localStorage.getItem(DRAFT_PREFIX + key) !== null;
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -40,22 +33,6 @@ function removeDraft(key: string): void {
     window.localStorage.removeItem(DRAFT_PREFIX + key);
   } catch {
     // Storage blocked: there is nothing to remove.
-  }
-}
-
-function writeDraft(key: string, form: HTMLFormElement): void {
-  const fields: [string, string][] = [];
-  for (const [name, value] of new FormData(form)) {
-    if (SKIPPED.has(name) || typeof value !== "string") continue;
-    fields.push([name, value]);
-  }
-  try {
-    window.localStorage.setItem(
-      DRAFT_PREFIX + key,
-      JSON.stringify({ savedAt: Date.now(), fields } satisfies Stored),
-    );
-  } catch {
-    // Storage full or blocked: the guard still asks.
   }
 }
 
@@ -94,7 +71,7 @@ export function useUnsavedGuard({
   const waiting = useRef<string | (() => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, setPending] = useState<string | null>(null);
-  const [stored, setStored] = useState<Stored | null>(null);
+  const [stored, setStored] = useState<UnsavedUi.StoredDraft | null>(null);
   const [ui, setUi] = useState<Ui | null>(null);
   const loadUi = useCallback(() => {
     // Not fetched (no connection): asked for again when it is to be shown.
@@ -102,10 +79,21 @@ export function useUnsavedGuard({
   }, []);
 
   useEffect(() => {
-    const draft = draftKey ? readDraft(draftKey) : null;
-    setStored(draft);
-    if (draft) loadUi();
-  }, [draftKey, loadUi]);
+    setStored(null);
+    if (!draftKey || !hasDraft(draftKey)) return;
+    let current = true;
+    void import("./unsaved-ui.tsx").then(
+      (m) => {
+        if (!current) return;
+        setUi(m);
+        setStored(m.readDraft(draftKey));
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [draftKey]);
 
   // What was typed before the page's scripts had started counts too.
   useEffect(() => {
@@ -171,7 +159,16 @@ export function useUnsavedGuard({
     const form = formRef.current;
     if (!draftKey || !form) return;
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => writeDraft(draftKey, form), 300);
+    timer.current = setTimeout(
+      () =>
+        void import("./unsaved-ui.tsx").then(
+          // Saved while it was fetched: there is nothing to keep.
+          (m) => dirty.current && m.writeDraft(draftKey, form),
+          // No connection: the guard still asks.
+          () => undefined,
+        ),
+      300,
+    );
   }, [enabled, draftKey, formRef, loadUi]);
 
   /** Our own code loads another page: nothing to ask. */
@@ -215,11 +212,11 @@ export function useUnsavedGuard({
   const leave = useCallback(() => {
     const href = pending;
     if (!href) return;
-    if (draftKey && formRef.current) writeDraft(draftKey, formRef.current);
+    if (draftKey && formRef.current) ui?.writeDraft(draftKey, formRef.current);
     dirty.current = false;
     setPending(null);
     window.location.assign(href);
-  }, [pending, draftKey, formRef]);
+  }, [pending, ui, draftKey, formRef]);
 
   useEffect(() => {
     if (!pending || ui) return;

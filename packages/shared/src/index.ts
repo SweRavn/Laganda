@@ -54,6 +54,7 @@ export * from "./domain/password-check.ts";
 export * from "./domain/payments.ts";
 export * from "./domain/person-label.ts";
 export * from "./domain/pictures.ts";
+export * from "./domain/place-bookings.ts";
 export * from "./domain/plugins.ts";
 export * from "./domain/programmes.ts";
 export * from "./domain/protection.ts";

@@ -14,6 +14,7 @@ import {
   type ActivityPage,
   ActivityPageSchema,
   ActivityParamsSchema,
+  type ActivityPlaceBooking,
   ActivitySchema,
   type CalendarQuery,
   CalendarQuerySchema,
@@ -75,6 +76,7 @@ import {
   canManageGroupActivities,
   CurrentAuthorization,
   type GroupRef,
+  holdsIn,
   permits,
   PersonPresenter,
   type RequestAuthorization,
@@ -130,6 +132,22 @@ const locationAccess = (authz: RequestAuthorization, clubId: string) => {
   };
 };
 
+/** What is asked for, and what is in the way, is between the two sides of the question (ADR 0079). */
+const placeFor = (
+  place: ActivityPlaceBooking | null,
+  canManage: boolean,
+): ActivityPlaceBooking | null => {
+  if (!place || canManage) return place;
+  const confirmed = place.status === "confirmed";
+  return {
+    status: confirmed ? "confirmed" : "unconfirmed",
+    spaceName: confirmed ? place.spaceName : null,
+    requestId: null,
+    kept: null,
+    collisions: [],
+  };
+};
+
 export function toActivityResponse(view: ActivityView, canManage: boolean): Activity {
   const a = view.activity;
   return {
@@ -168,6 +186,10 @@ export function toActivityResponse(view: ActivityView, canManage: boolean): Acti
     transportMode: a.transportMode,
     carpoolReturnMinutes: a.carpoolReturnMinutes,
     programmeId: a.programmeId,
+    spaceId: a.spaceId,
+    ...(view.placeBooking === undefined
+      ? {}
+      : { placeBooking: placeFor(view.placeBooking, canManage) }),
   };
 }
 
@@ -185,6 +207,8 @@ function toSeriesResponse(view: SeriesView, canManage: boolean): Series {
     ...(canManage ? { leaderNotes: s.leaderNotes } : {}),
     location: view.location ? toLocationResponse(view.location) : null,
     locationText: s.locationText,
+    spaceId: s.spaceId,
+    ...(canManage && view.placeBooking !== undefined ? { placeBooking: view.placeBooking } : {}),
     slots: s.slots,
     rule: s.rule,
     rrule: formatRRule(s.rule, s.slots, s.endsOn),
@@ -447,6 +471,7 @@ export class ActivitiesController {
       tenantContext(authz, group.clubId),
       group.groupId,
       body,
+      { holds: holdsIn(authz, group.clubId) },
     );
     return toActivityResponse(view, true);
   }
@@ -548,6 +573,7 @@ export class ActivitiesController {
       tenantContext(authz, clubId),
       params.activityId,
       body,
+      { holds: holdsIn(authz, clubId) },
     );
     return toActivityResponse(view, true);
   }
@@ -611,6 +637,7 @@ export class ActivitiesController {
     const view = await this.activities.restoreActivity(
       tenantContext(authz, clubId),
       params.activityId,
+      { holds: holdsIn(authz, clubId) },
     );
     return toActivityResponse(view, true);
   }
@@ -679,7 +706,9 @@ export class ActivitiesController {
     const group = resourceOf(authz, "group");
     await this.requireManaged(authz, group.clubId, body.groupIds ?? []);
     return toChangeResponse(
-      await this.activities.createSeries(tenantContext(authz, group.clubId), group.groupId, body),
+      await this.activities.createSeries(tenantContext(authz, group.clubId), group.groupId, body, {
+        holds: holdsIn(authz, group.clubId),
+      }),
     );
   }
 
@@ -697,12 +726,14 @@ export class ActivitiesController {
     @Param() params: z.infer<typeof SeriesParamsSchema>,
   ): Promise<Series> {
     const resource = resourceOf(authz, "activity");
+    const manages = this.managesAll(authz, resource.groups);
     const view = await this.activities.getSeries(
       tenantContext(authz, resource.clubId),
       params.seriesId,
+      { places: manages },
     );
     return {
-      ...toSeriesResponse(view, this.managesAll(authz, resource.groups)),
+      ...toSeriesResponse(view, manages),
       canPlan: permits(authz.actor, "activity.training_plans.manage", resource),
     };
   }
@@ -723,7 +754,9 @@ export class ActivitiesController {
   ): Promise<SeriesChangeResult> {
     const { clubId } = resourceOf(authz, "activity");
     return toChangeResponse(
-      await this.activities.updateSeries(tenantContext(authz, clubId), params.seriesId, body),
+      await this.activities.updateSeries(tenantContext(authz, clubId), params.seriesId, body, {
+        holds: holdsIn(authz, clubId),
+      }),
     );
   }
 
@@ -743,7 +776,9 @@ export class ActivitiesController {
   ): Promise<SeriesChangeResult> {
     const { clubId } = resourceOf(authz, "activity");
     return toChangeResponse(
-      await this.activities.splitSeries(tenantContext(authz, clubId), params.seriesId, body),
+      await this.activities.splitSeries(tenantContext(authz, clubId), params.seriesId, body, {
+        holds: holdsIn(authz, clubId),
+      }),
     );
   }
 
@@ -784,7 +819,14 @@ export class ActivitiesController {
   ): Promise<SeriesChangeResult> {
     const { clubId } = resourceOf(authz, "activity");
     return toChangeResponse(
-      await this.activities.restoreDate(tenantContext(authz, clubId), params.seriesId, params.date),
+      await this.activities.restoreDate(
+        tenantContext(authz, clubId),
+        params.seriesId,
+        params.date,
+        {
+          holds: holdsIn(authz, clubId),
+        },
+      ),
     );
   }
 

@@ -17,6 +17,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { SeriesPlaceStatus } from "../../../../../../components/place-booking.tsx";
 import { getClub, getProgramme, getProgrammeTimeline } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -85,6 +86,12 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
       <FormError code={query.error} />
       {typeof query.saved === "string" ? (
         <Notice>{t(enumKey("programmes.saved", query.saved))}</Notice>
+      ) : null}
+      {programme.placeBooking ? (
+        <SeriesPlaceStatus
+          booking={programme.placeBooking}
+          requestsHref={programme.groups[0] ? `/groups/${programme.groups[0].id}/bookings` : null}
+        />
       ) : null}
 
       {programme.days.length > 1 ? (

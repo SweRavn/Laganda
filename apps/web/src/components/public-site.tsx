@@ -141,9 +141,10 @@ export async function PublicFrame({
         ) : null}
         <div className={`hd-item mx-auto flex w-full px-4 py-4 ${look.width} ${look.row}`}>
           {site.logo ? (
-            // The club's name stands beside it. Low: otherwise React preloads it, and it
-            // takes the phone's line from the style sheet that the first paint waits for.
+            // The club's name stands beside it. Lazy: it comes when the page is laid out, and
+            // leaves the phone's line to the style sheet, the font and the first picture.
             <img
+              loading="lazy"
               fetchPriority="low"
               src={logoUrl ?? media(512)}
               {...(logoUrl ? {} : { srcSet: `${media(128)} 128w, ${media(512)} 512w` })}
@@ -617,7 +618,7 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
   return (
     <>
       <h1 className="sr-only">{site.name}</h1>
-      {shownBlocks(site.blocks).map((block) => {
+      {shownBlocks(site.blocks).map((block, i) => {
         if (block.key === "about") {
           return (
             <div key="about" className="max-w-prose text-lg" data-testid="public-about">
@@ -642,6 +643,8 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
                   links={links}
                   site={site}
                   card={lookOf(site).card}
+                  // A short text about the club may stand above.
+                  onTop={i <= 1}
                 />
                 {more("news")}
               </>

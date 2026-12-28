@@ -29,6 +29,7 @@ import {
   useResponseList,
   useResponseSummary,
 } from "../../../api/queries.ts";
+import { ActivityPlaceStatus } from "../../../components/bookings.tsx";
 import { CallUpToggles, RevokedCallUps } from "../../../components/call-up.tsx";
 import { CarpoolSection } from "../../../components/carpool.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
@@ -226,6 +227,7 @@ function Activity({ activityId }: { activityId: string }) {
             <Muted>{t("activities.where")}</Muted>
             <Body style={{ fontWeight: "600" }}>{place}</Body>
             {address ? <Muted>{address}</Muted> : null}
+            {a?.placeBooking ? <ActivityPlaceStatus activity={a} /> : null}
             {a?.location?.directions ? <Body>{a.location.directions}</Body> : null}
             {a?.location?.mapUrl ? (
               <Button

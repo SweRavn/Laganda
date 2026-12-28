@@ -48,12 +48,28 @@ diagnose() {
   echo "::endgroup::"
 }
 
+# A flow that fails does not stop the others: one run shows everything that is
+# broken. After four something larger is wrong, and the rest is left out.
+failed=()
+fail() {
+  failed+=("$1")
+  # The flow may have stopped without coverage.
+  adb shell cmd connectivity airplane-mode disable || true
+  adb logcat -c || true
+  if [ "${#failed[@]}" -ge 4 ]; then finish; fi
+}
+finish() {
+  if [ "${#failed[@]}" -eq 0 ]; then exit 0; fi
+  echo "::error::Failed: ${failed[*]}"
+  exit 1
+}
+
 flows() {
   mkdir -p "$out/$1"
   if ! maestro test --format junit --output "$out/$1.xml" --debug-output "$out/$1" \
     -e APP_ID="$app_id" -e APP_SCHEME="$scheme" "${@:2}"; then
     diagnose "$1"
-    return 1
+    fail "$1"
   fi
 }
 
@@ -61,7 +77,7 @@ flows personas maestro/01-login-and-switch-club.yaml maestro/02-protected-identi
   maestro/03-language.yaml maestro/07-my-schedule.yaml maestro/04-viewing-as.yaml
 
 # The app is logged in (Anna) with a filled cache: measure cold starts.
-scripts/measure-cold-start.sh "$app_id" 5 2000 | tee "$out/cold-start.txt"
+scripts/measure-cold-start.sh "$app_id" 5 2000 | tee "$out/cold-start.txt" || fail cold-start
 
 flows offline maestro/05-offline-and-logout.yaml
 
@@ -155,3 +171,5 @@ adb shell am set-debug-app --persistent com.android.chrome || true
 password="Maestro-$(date +%s)aA1"
 email="$(node scripts/create-e2e-user.mts "$password")"
 flows zitadel -e EMAIL="$email" -e PASSWORD="$password" maestro/06-zitadel-login.yaml
+
+finish
