@@ -13,7 +13,7 @@ import { NOTICE_HORIZON_DAYS, personLabel } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
 import { documentsMatch } from "../../../api/matches.ts";
@@ -40,6 +40,7 @@ import { HelpButton } from "../../../components/help.tsx";
 import { MatchReportButton } from "../../../components/match-report.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
+import { PlaceDetails } from "../../../components/place-map.tsx";
 import { useDetailLines } from "../../../components/profile-details.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { ActivityProgramme } from "../../../components/repertoire.tsx";
@@ -154,11 +155,6 @@ function Activity({ activityId }: { activityId: string }) {
       ? format.dateTime(startsAt, { dateStyle: "full", timeZone: zone })
       : `${format.dateTime(startsAt, { dateStyle: "full", timeStyle: "short", timeZone: zone })}–${format.dateTime(endsAt, { timeStyle: "short", timeZone: zone })}`;
   const details = detailLines(a?.fields ?? []);
-  const address = a?.location
-    ? [a.location.street, [a.location.postalCode, a.location.city].filter(Boolean).join(" ")]
-        .filter(Boolean)
-        .join(", ")
-    : null;
 
   return (
     <Screen
@@ -225,18 +221,16 @@ function Activity({ activityId }: { activityId: string }) {
         {place ? (
           <Row last testID="activity-place">
             <Muted>{t("activities.where")}</Muted>
-            <Body style={{ fontWeight: "600" }}>{place}</Body>
-            {address ? <Muted>{address}</Muted> : null}
-            {a?.placeBooking ? <ActivityPlaceStatus activity={a} /> : null}
-            {a?.location?.directions ? <Body>{a.location.directions}</Body> : null}
-            {a?.location?.mapUrl ? (
-              <Button
-                kind="secondary"
-                label={t("activities.map")}
-                onPress={() => void Linking.openURL(a.location!.mapUrl!)}
-                testID="activity-map"
-              />
-            ) : null}
+            {a?.location ? (
+              <PlaceDetails place={a.location} linkTestID="activity-map">
+                {a.placeBooking ? <ActivityPlaceStatus activity={a} /> : null}
+              </PlaceDetails>
+            ) : (
+              <>
+                <Body style={{ fontWeight: "600" }}>{place}</Body>
+                {a?.placeBooking ? <ActivityPlaceStatus activity={a} /> : null}
+              </>
+            )}
           </Row>
         ) : null}
       </Section>

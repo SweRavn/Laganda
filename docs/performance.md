@@ -667,6 +667,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     above 430 KB, or if a measured page loads any of it. A town's first view
     is another 64 KB on a phone. `maps/current` reads neither the database
     nor storage for each request (kept for a minute).
+    In the app (part C) a button asks for the map too, and the library's code
+    is not run before. It made the bundle 9.50 MiB instead of 9.37. Its letters
+    are one file of 80 KB (49 KB compressed) for a Swedish town, kept by the phone. The
+    size of the whole app and the library's part of it are in the summary of
+    CI's mobile job (`apps/mobile/scripts/measure-app-size.sh`).
     Icons (2026-12): the browser opens every picture in a style sheet as a
     document of its own before the first paint. The frame's seven icons were
     half of a member page's style calculation (19 ms, 11 with one picture, on a

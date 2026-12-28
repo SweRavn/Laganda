@@ -2972,6 +2972,15 @@ const CASES: Case[] = [
     statements: 0,
     pages: 0,
   },
+  // The letters of the app's map: from memory.
+  {
+    route: "GET /api/v1/maps/glyphs/{version}/{font}/{file}",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/maps/glyphs/000000000000/Figtree/0-255.pbf",
+    statements: 0,
+    pages: 0,
+  },
   // The hosting organisation: every web page's footer. Kept in memory for
   // half a minute, so at most one read of its single row. The operators'
   // page reads and saves the same row. Changing a name: the person's row.

@@ -420,6 +420,10 @@ jobs:
       - name: Seed the demo scenario
         run: pnpm db:reset
 
+      # A map of streets that do not exist (P3.30, docs/operations/maps.md).
+      - name: The invented map file
+        run: pnpm ops:maps invented
+
       # The worker too: it invalidates the authorization cache after a change
       # (ADR 0025), so an accepted invitation or a changed role shows at once.
       - name: Start the API and the worker (DEV_AUTH on, as in development)
@@ -476,6 +480,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # How much the map library adds (ADR 0089, docs/performance.md).
+      - name: The app's size
+        run: bash apps/mobile/scripts/measure-app-size.sh "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | MAESTRO_VERSION=2.11.0 bash
@@ -485,7 +493,8 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends dnsmasq-base
           sudo dnsmasq --no-resolv --listen-address=127.0.0.1 --bind-interfaces \
-            --address=/laganda.localhost/127.0.0.1 --server=1.1.1.1 --server=8.8.8.8
+            --address=/laganda.localhost/127.0.0.1 --server=1.1.1.1 --server=8.8.8.8 \
+            --log-queries --log-facility="$RUNNER_TEMP/dns.log"
 
       - name: Enable KVM for the emulator
         run: |
@@ -504,6 +513,16 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 127.0.0.1
           script: docker compose --project-name laganda cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat" && ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" bash apps/mobile/scripts/ci-android-e2e.sh
+
+      # The map library has style and tile servers of others built in (ADR 0089).
+      # The flows have opened a map: none of them was even looked up.
+      - name: The app has asked nobody else for a map
+        run: |
+          sudo grep -q "query\[.*laganda\.localhost" "$RUNNER_TEMP/dns.log"
+          if sudo grep -E "query\[.*(maplibre|mapbox|maptiler|openstreetmap)" "$RUNNER_TEMP/dns.log"; then
+            echo "::error::The app looked up a map server that is not ours"
+            exit 1
+          fi
 
       - name: Cold-start measurement
         if: always()

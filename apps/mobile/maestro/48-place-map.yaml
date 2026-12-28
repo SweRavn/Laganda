@@ -1,0 +1,72 @@
+# A place on our own map (P3.30 part C, ADR 0089): Erik opens an activity at
+# Norrbackahallen and asks for the map (the invented one, `pnpm ops:maps
+# invented`). "place-map-drawn" is there only when the library has drawn
+# something of the file; the text and the link stand beside it.
+appId: ${APP_ID}
+name: A place on the map
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- back
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 20000
+- tapOn:
+    id: "schedule-person-0199a000-0000-7000-8000-000000000006"
+- scrollUntilVisible:
+    element: ".*Innebandyträning.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: ".*Innebandyträning.*"
+- extendedWaitUntil:
+    visible:
+      id: "activity-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "place-map-toggle"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertNotVisible:
+    id: "place-map-source"
+- tapOn:
+    id: "place-map-toggle"
+- extendedWaitUntil:
+    visible:
+      id: "place-map-drawn"
+    timeout: 30000
+- assertVisible:
+    id: "place-map-source"
+- takeScreenshot: place-map
+- tapOn:
+    id: "place-map-in"
+- tapOn:
+    id: "place-map-back"
+- assertVisible:
+    id: "place-map-drawn"
+# In words too, and the link as before.
+- scrollUntilVisible:
+    element:
+      id: "place-map-position"
+    direction: DOWN
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "activity-map"
+    direction: DOWN
+    timeout: 10000
+# The page scrolls with one finger, and the map goes away again.
+- scrollUntilVisible:
+    element:
+      id: "place-map-toggle"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "place-map-toggle"
+- assertNotVisible:
+    id: "place-map-source"
+- assertVisible: "Norrbackahallen"

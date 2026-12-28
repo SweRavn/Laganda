@@ -94,6 +94,7 @@ by the CI check when added.
 | Figtree (the typeface; font files in `apps/web/src/fonts` and `apps/mobile/assets/fonts`, not a package) | OFL-1.1: free to use and bundle with software of any licence, not to be sold by itself; its licence text lies beside the files |
 | maplibre-gl (the map on the web, P3.30; with its own dependencies) | BSD-3-Clause (dependencies ISC, BSD-2-Clause, BSD-3-Clause, MIT) |
 | pmtiles (reads the map file; with fflate) | BSD-3-Clause (fflate MIT) |
+| @maplibre/maplibre-react-native (the map in the app, P3.30; with MapLibre Native, see "The map") | MIT (JavaScript dependencies MIT, ISC, BSD-2-Clause; MapLibre Native BSD-2-Clause) |
 | pnpm, Turborepo | MIT |
 
 ### Separate services (run alongside, not linked)
@@ -200,14 +201,24 @@ our own code. Third-party code keeps its own licence. Therefore:
   put into the file. The map for development is generated and has no such data.
 - **The outlines** of the countries (`packages/country-packs`) are made from
   Natural Earth, which is in the public domain.
-- **The style** (`apps/web/src/components/map/style.ts`) is our own, without
+- **The style** (`packages/shared/src/map-style.ts`) is our own, without
   anything from the styles that Protomaps publishes.
-- **Fonts and symbols:** the labels are drawn in Figtree, which the pages have
-  already. There are no symbols from anybody else.
-- **The app** (not built): MapLibre React Native is MIT and MapLibre Native
-  BSD-2-Clause, both allowed in the app stores. MapLibre Native cannot draw
-  Latin labels in the device's or the app's typeface, so the app needs glyph
-  files, made from Figtree (OFL) and served by us.
+- **Fonts and symbols:** the labels are drawn in Figtree (OFL-1.1): on the web
+  from the page's own font files, in the app from glyph files that
+  `pnpm dev:map-glyphs` makes from the app's (`apps/api/src/modules/maps`).
+  There are no symbols from anybody else.
+- **The app:** MapLibre React Native is MIT. When the app is built it fetches
+  MapLibre Native (BSD-2-Clause), 13.6.1 for Android and 6.31.0 for iOS. No
+  licence check sees that library, since it is not an npm package, so its list
+  (`LICENSES.core.md` in its source) was read by hand on 2026-12-28. Compiled
+  into it are, besides MIT, ISC, BSD and Apache-2.0: Boost and three small
+  libraries (BSL-1.0, the Boost licence, not the Business Source License),
+  FreeType (FTL), HarfBuzz (MIT) and parts of ICU (its own, like MIT; missing
+  in the list, seen in the build files). None is copyleft, and all may be in the app stores.
+  BSL-1.0, FTL and ICU are not on the allow list: they are let through here,
+  for this library alone. A new version of it means reading the list again and
+  changing the version in `packages/config/scripts/write-licenses.ts`, which
+  puts it on the app's About page.
 
 ## What the clubs share (P3.13, ADR 0078)
 
