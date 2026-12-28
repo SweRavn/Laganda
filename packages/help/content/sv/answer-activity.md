@@ -5,7 +5,7 @@ summary: Svara ”Kommer” eller ”Kommer inte” för dig själv eller ditt b
 guides: member 10, young 10
 screens: /, /activities/[activityId]
 keywords: anmäla, avanmäla, kallelse, sjuk, frånvaro, OSA
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 Ledarna planerar efter era svar. Svara därför gärna så snart du vet.
@@ -14,6 +14,8 @@ Ledarna planerar efter era svar. Svara därför gärna så snart du vet.
 
 1. Öppna ”Mitt schema”.
 2. Välj ”Kommer” eller ”Kommer inte” vid aktiviteten.
+
+![En aktivitet i listan. Knapparna för att svara är inramade.](shot:answer)
 
 Svaret syns och sparas direkt. Kan det inte sparas går det tillbaka och du får se det vid knappen. Du kan ändra det tills svarstiden går ut.
 

@@ -34,6 +34,10 @@ const config: NextConfig = {
   rewrites() {
     return Promise.resolve([
       { source: "/help/:locale/:file.json", destination: "/help-files/:locale/:file" },
+      {
+        source: "/help/:locale/pictures/:file.webp",
+        destination: "/help-files/:locale/pictures/:file",
+      },
     ]);
   },
   headers() {

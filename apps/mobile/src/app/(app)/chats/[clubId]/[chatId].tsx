@@ -33,6 +33,7 @@ import { useRealtime } from "../../../../api/realtime.ts";
 import { useChatPersonLabel, useChatTitle } from "../../../../components/chat-parts.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { FormError, formErrorsOf } from "../../../../components/form.tsx";
+import { HelpButton } from "../../../../components/help.tsx";
 import { OutboxBanner } from "../../../../components/outbox-banner.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../../components/role-badge.tsx";
@@ -116,11 +117,14 @@ function Chat({ clubId, chatId }: { clubId: string; chatId: string }) {
         ...(active
           ? {
               headerRight: () => (
-                <LinkButton
-                  label={showInfo ? t("chat.cancel") : t("chat.members")}
-                  onPress={() => setShowInfo((v) => !v)}
-                  testID="chat-info"
-                />
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <LinkButton
+                    label={showInfo ? t("chat.cancel") : t("chat.members")}
+                    onPress={() => setShowInfo((v) => !v)}
+                    testID="chat-info"
+                  />
+                  <HelpButton topic="chat.room" />
+                </View>
               ),
             }
           : {}),

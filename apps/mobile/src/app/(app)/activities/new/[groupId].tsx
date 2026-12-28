@@ -94,7 +94,7 @@ function NewActivity({ groupId }: { groupId: string }) {
       <Stack.Screen
         options={{
           title: t(groupTexts(group.data.profile).newOne),
-          headerRight: () => <HelpButton page="plan-activity" />,
+          headerRight: () => <HelpButton topic="activities.create" />,
         }}
       />
       <Muted>{group.data.name}</Muted>

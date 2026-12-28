@@ -5,7 +5,7 @@ summary: Svar «Kommer» eller «Kommer ikke» for deg selv eller barnet ditt.
 guides: member 10, young 10
 screens: /, /activities/[activityId]
 keywords: melde på, melde av, innkalling, syk, fravær
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 Lederne planlegger etter svarene deres. Svar derfor gjerne så snart du vet.
@@ -14,6 +14,8 @@ Lederne planlegger etter svarene deres. Svar derfor gjerne så snart du vet.
 
 1. Åpne «Min timeplan».
 2. Velg «Kommer» eller «Kommer ikke» ved aktiviteten.
+
+![En aktivitet i listen. Knappene for å svare er innrammet.](shot:answer)
 
 Svaret vises og lagres med en gang. Kan det ikke lagres, går det tilbake, og du ser det ved knappen. Du kan endre det til svarfristen er ute.
 

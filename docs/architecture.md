@@ -488,7 +488,12 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   a "?" beside its heading (`PageHeading helpTopic`), a native popover without
   JavaScript; `HELP_TOPICS` maps topics to page and section, and
   `src/help-topics.test.ts` fails for a page with neither a topic nor a reason in
-  `help-exclusions.ts`. How to write help: [development.md](development.md#help-texts).
+  `help-exclusions.ts`. Screenshots are WebP files in `packages/help/screenshots`,
+  served as `/help/<locale>/pictures/<id>.webp` and taken by Playwright
+  (`e2e/help-screenshots.spec.ts`). The app has the short texts in its bundle
+  and a "?" in each screen's header (`src/help-screens.ts` and its test); pages
+  and the index are fetched as JSON, kept on the phone, and the reader's own
+  guides are fetched ahead on Wi-Fi. How to write help: [development.md](development.md#help-texts).
 
 ## Mobile app (`apps/mobile`, P0.10)
 

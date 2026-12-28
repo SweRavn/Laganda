@@ -274,7 +274,7 @@ function PostEdit({
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen
-        options={{ title, headerRight: () => <HelpButton page="write-for-website" /> }}
+        options={{ title, headerRight: () => <HelpButton topic="public-site.posts" /> }}
       />
       <Screen testID="post-edit">
         {activity && kind === "match_report" ? (

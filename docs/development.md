@@ -181,16 +181,16 @@ To add a page:
    `HELP_TOPICS` (`packages/help/src/topics.ts`) with its page and section, and
    the one or two sentences the "?" opens are the message `helpTopics.<topic>`
    in sv, en and nb. A field gets its own with `<HelpButton topic about>` beside
-   its label.
+   its label. A screen of the app has its topic in
+   `apps/mobile/src/help-screens.ts`, or a reason there; its layout shows the "?".
 4. `pnpm --filter @laganda/help test` and `pnpm --filter @laganda/help build`
    say what is wrong: missing languages, sections, permissions, links, quotes.
    `pnpm --filter @laganda/web exec vitest run src/help-topics.test.ts` checks
    the pages' topics.
 
-`HELP_TOPICS_WAITING` has the topics of pages that were there before the help
-and wait for their text, with the set (E1 to E6) they are written in. They
-show no "?". Whoever writes the text moves the line to `HELP_TOPICS`. A new
-page never goes there.
+`HELP_TOPICS_WAITING` has the topics that still wait for their text; they show
+no "?". Whoever writes the text moves the line to `HELP_TOPICS`. A new page
+never goes there.
 
 The web app builds the pages when it starts or is built (`next.config.ts`
 writes `packages/help/dist/help.json`). While writing, run
@@ -198,8 +198,26 @@ writes `packages/help/dist/help.json`). While writing, run
 shows after a reload. The help is public: write nothing about how abuse is
 found, thresholds or operators' addresses.
 
-`![Alt text](shot:<id>)` is a place for a picture. It is left out until there
-is a screenshot with that ID (P3.14 part D).
+### Pictures
+
+`![Alt text](shot:<id>)` shows `packages/help/screenshots/<locale>/<id>.webp`.
+The pictures are taken by Playwright, never by hand:
+
+1. Declare the picture in `packages/help/src/screenshots.ts`: who is logged in,
+   the page, the part to show and what gets a frame. Only demo people, never the
+   pages of P3.14 decision 11, and preferably forms: lists change with the data.
+2. With the API and the web app running on a fresh demo database
+   (`pnpm db:reset`): `pnpm --filter @laganda/web help:screenshots`. All
+   pictures are taken again in sv, en and nb, but a file is only replaced when
+   the picture looks different. Dates are moved to a fixed week and not compared.
+   Before and after are in `apps/web/test-results/help-screenshots`.
+3. Look at the new files before you commit them. At most 60 KB each.
+
+`pnpm --filter @laganda/help test` checks on every push that every picture used
+is declared and there in all languages. The workflow "Help screenshots" takes
+them again every week and offers those that look different as an artifact. It
+commits nothing. Pictures of the app have no such run yet;
+`apps/mobile/maestro/help-attendance.yaml` is an untested start.
 
 ## A new web page
 

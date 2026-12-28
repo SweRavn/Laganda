@@ -10948,10 +10948,12 @@
     "activities": {
       "answer": "Svar om du eller barnet ditt kommer. Du kan endre svaret til svarfristen er ute.",
       "create": "Hva det er, dag, tid og sted er nok. Resten finnes under Flere valg.",
-      "series": "En serie er samme økt hver dag, uke eller måned. Hver av dem kan endres eller avlyses for seg."
+      "series": "En serie er samme økt hver dag, uke eller måned. Hver av dem kan endres eller avlyses for seg.",
+      "callup": "Velg hvem som skal være med. De får vite det når du sender."
     },
     "attendance": {
-      "take": "Trykk på det som gjelder for hver enkelt. Hvert trykk lagres med en gang. Velg «Alle som svarte Kommer, er her» først, og endre så dem som ikke kom."
+      "take": "Trykk på det som gjelder for hver enkelt. Hvert trykk lagres med en gang. Velg «Alle som svarte Kommer, er her» først, og endre så dem som ikke kom.",
+      "summary": "Andelen teller bare ganger der oppmøtet er ført."
     },
     "bookings": {
       "calendar": "Her ser du når lokalene er opptatt, og du kan be om en tid. En aktivitet booker ikke stedet sitt av seg selv.",
@@ -10977,12 +10979,22 @@
     },
     "groups": {
       "profile": "Velg det gruppen gjør, for eksempel volleyball 4 mot 4 nivå 6. Regler, øvelser og ord følger med.",
-      "assignment": "Trykk på vervet hver enkelt har. Det vises ved siden av navnet, men gir ingen rettigheter i appen."
+      "assignment": "Trykk på vervet hver enkelt har. Det vises ved siden av navnet, men gir ingen rettigheter i appen.",
+      "archive": "Gruppen forsvinner fra listene. Historikken blir værende.",
+      "club": "Klubbens lag, seksjoner og andre grupper.",
+      "create": "Type og navn er nok. Resten kan vente.",
+      "edit": "Navn, bilde, tider og hvordan man blir med.",
+      "home": "Gruppens side: hva som skjer, hvem som er med, og det dere deler.",
+      "members": "Legg til, endre oppgaver og fjern.",
+      "parts": "Del gruppen i mindre deler, for eksempel til en trening.",
+      "sections": "En seksjon leder lagene sine. En samling når flere lag på en gang."
     },
     "protection": {
       "badge": "Det overstrøkne kameraet viser hvem som har beskyttet identitet. Ikke fotografer personen, og ikke fortell andre hvor personen er.",
       "members": "Disse medlemmene har beskyttet identitet. Andre medlemmer ser dem ikke, og ingen får spre hvor de er.",
-      "mine": "Med beskyttet identitet ser andre medlemmer deg ikke. Slå det på hvis du har beskyttede personopplysninger eller en annen god grunn."
+      "mine": "Med beskyttet identitet ser andre medlemmer deg ikke. Slå det på hvis du har beskyttede personopplysninger eller en annen god grunn.",
+      "access-log": "Hvem som har åpnet profilen, og når.",
+      "views": "Hvem som har sett på hvilken profil."
     },
     "public-site": {
       "club": "Her bestemmer du hva alle på internett får se om klubben. Bare den som har sagt ja, vises med navn.",
@@ -10997,7 +11009,9 @@
     },
     "safeguarding": {
       "case": "For å lese chatten ber du om det, og en annen trygghetsansvarlig bekrefter. Hver lesing logges.",
-      "cases": "Her er meldingene fra klubbens chatter. Du ser hvem som meldte og hvorfor, men ikke selve chatten."
+      "cases": "Her er meldingene fra klubbens chatter. Du ser hvem som meldte og hvorfor, men ikke selve chatten.",
+      "background-checks": "Skriv bare at attesten er vist. Lagre aldri selve papiret.",
+      "my-check": "Hva du må vise fram, og hvor lenge det gjelder."
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
@@ -11025,14 +11039,20 @@
       "credits": "Når noen betaler for mye, spares pengene her og trekkes fra på neste faktura.",
       "runs": "Fakturaene beregnes først. De sendes når du har gått gjennom dem.",
       "overview": "Hva som er forfalt, ubetalt og betalt. Trykk på et beløp for å se hvilke fakturaer det er.",
-      "plans": "Hva medlemmene skal betale: hvor mye, hvem det gjelder og for hvilken tid."
+      "plans": "Hva medlemmene skal betale: hvor mye, hvem det gjelder og for hvilken tid.",
+      "group": "Hvem som har betalt. Du ser aldri beløp.",
+      "invoices": "Åpne en faktura for å registrere en betaling eller rette den.",
+      "reminders": "Registrer bankens betalinger først, så ingen får en unødig påminnelse.",
+      "settings": "Kontoen, vilkårene og når påminnelser sendes."
     },
     "duties": {
       "plan": "Her planlegger du gruppens vakter og hvor mange hver spiller skal ta. Du bestemmer også om de kan kjøpes fri, og til hvilken pris."
     },
     "automations": {
       "files": "En fil fra en annen klubb blir et utkast. Ingenting skjer før noen har lest og godkjent den.",
-      "group": "Automatiseringer her gjelder bare denne gruppen og sender i ditt navn."
+      "group": "Automatiseringer her gjelder bare denne gruppen og sender i ditt navn.",
+      "build": "Bestem hva som starter den, hvem den gjelder, og hva den gjør.",
+      "club": "La det som gjentas, ordne seg selv."
     },
     "search": {
       "functions": "Skriv hva du vil gjøre, så kommer du rett dit. Trykk / eller Ctrl+K for å begynne å søke."
@@ -11040,11 +11060,24 @@
     "club": {
       "look": "Velg farger, symbol og logo. Alle medlemmer ser dem på klubbens sider og i appen.",
       "setup": "Åtte korte steg for en ny klubb. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig.",
-      "support": "Skriv når noe ikke fungerer eller er vanskelig å forstå. Support ser ikke klubben deres med mindre dere gir tilgang, og den kan dere ta tilbake når som helst."
+      "support": "Skriv når noe ikke fungerer eller er vanskelig å forstå. Support ser ikke klubben deres med mindre dere gir tilgang, og den kan dere ta tilbake når som helst.",
+      "administration": "Alt som gjelder hele klubben. Du ser det du får ta hånd om.",
+      "administrators": "Det trengs minst to. Her stenger du ute noen ved fare.",
+      "billing": "Hva klubben betaler for tjenesten.",
+      "create": "Du trenger et navn og minst én til som kan være administrator.",
+      "home": "Klubbens forside, med gruppene dine og nyheter.",
+      "locations": "Haller og baner som dere velger for aktiviteter.",
+      "managers": "De som styrer klubben, og hvordan dere bytter.",
+      "plugins": "Les hvilke opplysninger tillegget får, før du slår det på.",
+      "settings": "Kontaktopplysninger og regler for hele klubben."
     },
     "accounting": {
       "accounts": "Kontoplanen er listen over klubbens kontoer. En konto sier hva pengene gikk til, for eksempel halleie eller dommere.",
-      "objects": "Et kostnadssted viser hvem en kostnad gjelder, for eksempel et lag. Et prosjekt viser hvilken satsing den hører til, for eksempel en cup."
+      "objects": "Et kostnadssted viser hvem en kostnad gjelder, for eksempel et lag. Et prosjekt viser hvilken satsing den hører til, for eksempel en cup.",
+      "overview": "Klubbens regnskap, ett regnskapsår om gangen.",
+      "reports": "Velg rapport, år og eventuelt et lag.",
+      "vouchers": "Det som er bokført, endres aldri. Feil rettes med et nytt bilag.",
+      "year": "Lås perioder, avslutt året og skriv inn årsmøtets vedtak."
     },
     "ops": {
       "overview": "Det som venter på en avgjørelse eller har gått galt, og veien dit det ordnes.",
@@ -11072,6 +11105,120 @@
       "ask": "Du kan spørre hvilke opplysninger som finnes, be om retting eller be om at noe slettes. Klubben svarer innen en måned.",
       "assessments": "En kort vurdering før dere viser personopplysninger til mange. Den stopper ingenting: dere bestemmer selv.",
       "incident": "Registrer hva som har skjedd så snart dere vet det. Er det en risiko for noen, skal myndigheten få vite det innen 72 timer."
+    },
+    "account": {
+      "language": "Velg språk og hvordan appen skal se ut for deg.",
+      "profile": "Opplysningene dine er de samme i alle klubbene dine.",
+      "second-factor": "En ekstra sjekk når du logger inn. Den stopper den som har passordet ditt.",
+      "sessions": "Kjenner du ikke igjen en enhet? Logg den ut."
+    },
+    "announcements": {
+      "read": "Nyheter fra klubben og gruppene dine.",
+      "write": "Velg hvem den er for. Barnas foresatte får den også."
+    },
+    "badges": {
+      "award": "Velg merke og hvem som har klart det.",
+      "catalogue": "Klubbens egne merker. Alle ledere kan dele dem ut."
+    },
+    "calendar": {
+      "club": "Alt som skjer i klubben, på én side.",
+      "subscribe": "Få aktivitetene i telefonens egen kalender."
+    },
+    "carpools": {
+      "group": "Hvem som har kjørt, så det blir rettferdig.",
+      "mine": "Turer der du kjører eller har en plass."
+    },
+    "cash-desks": {
+      "club": "Alle lagkasser med saldo. Her flytter du også penger.",
+      "contributions": "Be familiene om samme sum og se hvem som har betalt.",
+      "group": "Lagets penger: hva som har kommet inn og gått ut."
+    },
+    "dietary": {
+      "kitchen": "Antall av hver kost til den som lager maten.",
+      "mine": "Bare de som trenger å vite det, får se det."
+    },
+    "documents": {
+      "manage": "Bestem for hver mappe hvem som ser den.",
+      "read": "Klubbens filer. Du ser det som er til deg.",
+      "storage": "Hvor mye plass filene tar."
+    },
+    "events": {
+      "club": "Leirer, cuper og møter som man melder seg på.",
+      "plan": "Det er et utkast til du publiserer det.",
+      "register": "Velg hvem du melder på, og svar på spørsmålene."
+    },
+    "family": {
+      "adult": "Du er voksen nå og bestemmer selv hvem som ser opplysningene dine.",
+      "mine": "Barna dine, og hvilke voksne som ordner ting for dem."
+    },
+    "governing": {
+      "documents": "Vedtekter, protokoller og retningslinjer. Det som er vedtatt, er låst."
+    },
+    "grants": {
+      "report": "Rapporten bygger på oppmøtet. Du sender filen selv."
+    },
+    "history": {
+      "audit": "Hvem som gjorde hva. Selve opplysningene står aldri her.",
+      "club": "Alle endringer i klubben, siste først.",
+      "record": "Hva som er endret her, når og av hvem."
+    },
+    "joining": {
+      "find": "Finn en klubb og søk om å bli med."
+    },
+    "matches": {
+      "formats": "Spilletid, antall spillere og banens mål.",
+      "playing-time": "Spilletid og mål gjennom sesongen. Bare lederne ser det.",
+      "record": "Still opp laget, start klokken og noter det som skjer.",
+      "rules": "Velg hvilke kampregler laget spiller etter."
+    },
+    "meetings": {
+      "agenda": "Sakslisten blir en protokoll når møtet er over."
+    },
+    "members": {
+      "add": "For den som har levert et skjema. Ellers er det enklere å invitere.",
+      "applications": "De som vil bli medlemmer i klubben.",
+      "duplicates": "Samme person kan ha havnet her to ganger.",
+      "export": "Ta bare med det du trenger. Administratorene får vite det.",
+      "import": "Flytt inn en liste fra et annet system. Ingen legges til før du bekrefter.",
+      "invite": "Lenken vises bare én gang. Kopier den med en gang.",
+      "profile": "Opplysninger, grupper, roller og medlemskap for én person.",
+      "register": "Søk eller filtrer, og åpne en person for å endre."
+    },
+    "notifications": {
+      "inbox": "Det siste som gjelder deg og barna dine.",
+      "settings": "Bestem hva du vil få vite, og hvordan."
+    },
+    "payments": {
+      "club": "Det som er betalt direkte her. Her betaler du også tilbake.",
+      "mine": "Det du skal betale, og det du har betalt, også for barna."
+    },
+    "privacy": {
+      "club": "Klubbens personvernerklæring, bygd på styrets vedtak.",
+      "delete": "Les hva som slettes, og hva som må lagres.",
+      "group-consents": "Hvem i gruppen som kan være med på bilder og lignende.",
+      "leave": "Du slutter i en klubb, men beholder innloggingen.",
+      "mine": "Hva du sier ja til. Du kan ombestemme deg når du vil."
+    },
+    "programmes": {
+      "plan": "En plan for leiren eller sesongen. Den blir aktiviteter i kalenderen."
+    },
+    "repertoire": {
+      "works": "Det dere synger eller spiller. Legg til stykker og lag en rekkefølge."
+    },
+    "sizes": {
+      "club": "Alle størrelser i klubben, til bestillingen.",
+      "group": "Lagets størrelser og draktnumre.",
+      "mine": "Fyll ut størrelsene, så slipper lederen å spørre."
+    },
+    "tasks": {
+      "mine": "Det du har lovet å gjøre, og vaktene dine."
+    },
+    "waitlists": {
+      "manage": "De som venter på en plass. Du velger hvem som får den.",
+      "mine": "Svar i tide når du får en plass."
+    },
+    "watches": {
+      "club": "Nyheter fra forbund og andre. Du sender videre det viktige."
     }
   },
   "budgets": {

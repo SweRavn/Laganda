@@ -7,7 +7,7 @@ permissions: club.expenses.pay, club.expenses.attest, group.expenses.attest
 screens: /clubs/[clubId]/payouts, /clubs/[clubId]/payouts/new, /clubs/[clubId]/payouts/[batchId], /clubs/[clubId]/payouts/[batchId]/payments, /clubs/[clubId]/expenses
 keywords: utbetaling, betalingsfil, pain.001, bankfil, attestering, nettbank
 related: claim-expense
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 Et utlegg går gjennom to par hender: én godkjenner det, og noen betaler det ut. Ingen kan gjøre noe av det med sitt eget utlegg.
@@ -49,3 +49,13 @@ Velg «Vis listen å betale etter». Der står konto, beløp og melding for hver
 Når banken har betalt, velger du dagen og «Marker som betalt». Da ser medlemmene at pengene er utbetalt. Har klubben regnskapet sitt i {product}, bokføres utbetalingen samtidig.
 
 Gikk pengene på en annen måte, for eksempel kontant? Åpne «Allerede betalt på en annen måte» ved utlegget.
+
+## Når svaret drøyer {#unclear}
+
+Betaler klubben ut gjennom en betalingstjeneste, kan den noen ganger bruke lang tid på å svare. Da står utbetalingen under «Må ses på».
+
+1. Velg «Spør betalingstjenesten igjen».
+2. Kommer det ikke noe svar, se hos betalingstjenesten eller på bankkontoen.
+3. Velg «Pengene er utbetalt» eller «Utbetalingen ble ikke gjort».
+
+> Ikke gjett. Svarer du at den ikke ble noe av, kan utlegget betales ut igjen, og personen kan få pengene to ganger.

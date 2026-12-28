@@ -1,0 +1,92 @@
+# The pictures of the help pages (P3.14 part D), every week and when asked
+# for: taken from a fresh demo database in sv, en and nb. The job writes
+# nothing to the repository. Pictures that look different are an artifact to
+# download, with before and after, and named in the job summary; somebody
+# looks at them and commits them (docs/development.md, "Help texts").
+name: Help screenshots
+
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: help-screenshots
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Pictures of the web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack (pnpm version from package.json)
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start services (without ClamAV)
+        run: pnpm dev:services
+
+      - name: A fresh demo database
+        run: pnpm db:reset
+
+      - name: Start the API and the web app (DEV_AUTH on, as in development)
+        run: |
+          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
+          set -a; . ./.env.local; set +a
+          pnpm --filter @laganda/api build
+          (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd apps/web && NEXT_TELEMETRY_DISABLED=1 nohup pnpm exec next dev --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &)
+          for url in http://127.0.0.1:4000/health/ready http://127.0.0.1:3000/login; do
+            timeout 120 sh -c "until curl -sf -o /dev/null $url; do sleep 2; done"
+          done
+
+      - name: Install Playwright's Chromium
+        run: pnpm --filter @laganda/web exec playwright install --with-deps chromium
+
+      - name: Take the pictures
+        run: pnpm --filter @laganda/web help:screenshots
+
+      - name: What has changed
+        run: |
+          changed="$(git status --porcelain -- packages/help/screenshots)"
+          {
+            echo "### Pictures that look different"
+            if [ -n "$changed" ]; then
+              echo '```'; echo "$changed"; echo '```'
+              echo "Download the artifact, look at before and after, and commit the new files."
+            else
+              echo "None."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          # As they lie in the repository, to unpack over it.
+          mkdir -p "$RUNNER_TEMP/pictures"
+          git ls-files --modified --others --exclude-standard -z -- packages/help/screenshots |
+            xargs -0 -r cp --parents -t "$RUNNER_TEMP/pictures"
+          if [ -d apps/web/test-results/help-screenshots ]; then
+            cp -r apps/web/test-results/help-screenshots "$RUNNER_TEMP/pictures/before-and-after"
+          fi
+
+      - name: The changed pictures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: help-screenshots
+          path: ${{ runner.temp }}/pictures/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Logs
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log" || true

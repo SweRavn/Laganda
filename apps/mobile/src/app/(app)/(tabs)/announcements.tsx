@@ -2,7 +2,7 @@
 // "Anslagstavlan" (P2.3, ADR 0053): pinned announcements on top, then the
 // newest of the person's (and their children's) clubs and groups; unread
 // ones marked. Cache first: the cached board shows at once.
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
 import { useMyAnnouncements, useMyPermissions } from "../../../api/queries.ts";
@@ -10,6 +10,7 @@ import { mayAnnounceToClub } from "../../../components/announcement-logic.ts";
 import { AnnouncementRow } from "../../../components/announcements.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { HelpButton } from "../../../components/help.tsx";
 import { Button, EmptyState, Loading, Screen, Section } from "../../../components/ui.tsx";
 import { useCurrentClub } from "../../../state/club.tsx";
 
@@ -42,6 +43,7 @@ export default function MyAnnouncements() {
       onRefresh={() => void board.refetch()}
       testID="announcements-screen"
     >
+      <Stack.Screen options={{ headerRight: () => <HelpButton topic="announcements.read" /> }} />
       <DataAge updatedAt={board.dataUpdatedAt} />
       {maySend ? (
         <Button

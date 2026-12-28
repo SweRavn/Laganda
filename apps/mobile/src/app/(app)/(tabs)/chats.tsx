@@ -39,7 +39,7 @@ export default function MyChats() {
       onRefresh={() => void chats.refetch()}
       testID="chats-screen"
     >
-      <Stack.Screen options={{ headerRight: () => <HelpButton page="chat" /> }} />
+      <Stack.Screen options={{ headerRight: () => <HelpButton topic="chat.mine" /> }} />
       <DataAge updatedAt={chats.dataUpdatedAt} />
       <Section title={t("chat.title")}>
         {items.length === 0 ? (
