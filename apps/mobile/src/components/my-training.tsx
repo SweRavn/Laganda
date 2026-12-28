@@ -24,6 +24,7 @@ import { useLocale, useTranslations } from "use-intl";
 import type { Workout, WorkoutDraft } from "../api/my-training.ts";
 import { useTheme } from "../theme.ts";
 import { Choice, DateTimeField, type FormErrors, mergeErrors, TextField } from "./form.tsx";
+import { GymFields, readExercises, type TypedExercise, typedExercises } from "./gym.tsx";
 import { Body, LinkButton, Muted } from "./ui.tsx";
 
 /** Names and figures of workouts in the reader's language. */
@@ -69,6 +70,8 @@ export interface TypedWorkout {
   feeling: string;
   pulse: string;
   note: string;
+  /** At the gym (part C). */
+  exercises: TypedExercise[];
 }
 
 const text = (value: unknown): string =>
@@ -103,6 +106,7 @@ export function typedWorkout(
     feeling: workout?.feeling ?? "",
     pulse: text(workout?.pulse),
     note: workout?.note ?? "",
+    exercises: typedExercises(workout?.exercises, locale),
   };
 }
 
@@ -134,6 +138,7 @@ export function readWorkout(
   const pool = has.has("pool") ? whole("pool", typed.pool) : null;
   const lengths = has.has("pool") ? whole("lengths", typed.lengths) : null;
   const pulse = whole("pulse", typed.pulse);
+  const exercises = has.has("exercises") ? readExercises(typed.exercises, errors) : null;
   if (Object.keys(errors).length > 0 || !started) return { errors };
   return {
     workout: {
@@ -152,6 +157,7 @@ export function readWorkout(
       note: typed.note.trim() || null,
       feeling: (typed.feeling || null) as WorkoutDraft["feeling"],
       pulse,
+      ...(exercises ? { exercises } : {}),
     },
   };
 }
@@ -172,8 +178,14 @@ export function WorkoutFields({
   onChange,
   errors: found,
   remote,
+  personId,
+  workoutId,
 }: {
   form: string;
+  /** Whose; null for one's own. */
+  personId: string | null;
+  /** The one that is being changed. */
+  workoutId?: string;
   typed: TypedWorkout;
   onChange: (change: Partial<TypedWorkout>) => void;
   errors: Record<string, string>;
@@ -192,7 +204,7 @@ export function WorkoutFields({
     }
   }
   const field = (
-    name: keyof TypedWorkout,
+    name: Exclude<keyof TypedWorkout, "exercises">,
     label: string,
     options: {
       keyboardType?: "number-pad" | "decimal-pad";
@@ -213,6 +225,13 @@ export function WorkoutFields({
   const digits = { keyboardType: "number-pad", maxLength: 6 } as const;
   return (
     <View style={{ gap: theme.space(3) }}>
+      {measures.has("exercises") ? (
+        <GymFields
+          exercises={typed.exercises}
+          onChange={(exercises) => onChange({ exercises })}
+          {...{ personId, workoutId, errors }}
+        />
+      ) : null}
       <Muted>{t("myTraining.form.optional")}</Muted>
       <DateTimeField
         label={t("myTraining.form.day")}

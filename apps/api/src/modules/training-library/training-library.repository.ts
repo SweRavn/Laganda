@@ -96,6 +96,20 @@ export async function listItems(
   return rows.map(toItem);
 }
 
+/** The titles of these exercises, those the caller may read; an archived one keeps its name. */
+export async function exerciseTitles(
+  tx: Tx,
+  clubId: string,
+  me: string,
+  itemIds: readonly string[],
+): Promise<Map<string, string>> {
+  const { rows } = await tx.execute<{ id: string; title: string }>(sql`
+    SELECT i.id, i.title FROM public.training_items i
+    WHERE i.id = ANY (${uuidArray(itemIds)}::uuid[]) AND i.club_id = ${clubId}
+      AND i.kind = 'exercise' AND ${readable(me)}`);
+  return new Map(rows.map((r) => [r.id, r.title]));
+}
+
 /** Why the shared item `s` is hidden; null when it is not. */
 export const hiddenOf = (s: SQL): SQL => sql`CASE WHEN ${s}.status = 'hidden' THEN
   jsonb_build_object('ground', ${s}.hidden_ground, 'reason', ${s}.hidden_reason, 'at', ${s}.hidden_at) END`;

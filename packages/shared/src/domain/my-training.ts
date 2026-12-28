@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Min träning" (P3.25 part A, ADR 0082): what is sent and answered. A workout
+// "Min träning" (P3.25 parts A and C, ADR 0082): what is sent and answered. A workout
 // belongs to a person; nobody at a club reads it.
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
 import {
+  EXERCISE_NAME_MAX,
+  EXERCISE_SETS_MAX,
   FEELINGS,
+  hasExercises,
+  SET_MAX,
   SWIM_STROKES,
   TRAINING_FORM_KEYS,
   TRAINING_RANGE_DAYS,
   type TrainingFormKey,
+  WORKOUT_EXERCISES_MAX,
   WORKOUT_NOTE_MAX,
   WORKOUT_TITLE_MAX,
 } from "./training-forms.ts";
 
 const DAY_MS = 86_400_000;
 
-export const TRAINING_CONSENT_TEXT_VERSION = 1;
+export const TRAINING_CONSENT_TEXT_VERSION = 2;
 
 /** What only one form has (`workouts.measures`). A new form's go here. */
 export const WORKOUT_MEASURES = {
@@ -51,6 +56,44 @@ const TimeZoneSchema = z
 
 const at = z.iso.datetime({ offset: true });
 
+const counted = (max: number) => z.number().int().min(1).max(max).nullable().default(null);
+
+/** One set: at least one of the three. */
+export const ExerciseSetSchema = z
+  .object({
+    reps: counted(SET_MAX.reps),
+    /** Whole grams. */
+    weightG: counted(SET_MAX.weightG),
+    seconds: counted(SET_MAX.seconds),
+  })
+  .strict()
+  .refine((s) => s.reps !== null || s.weightG !== null || s.seconds !== null, {
+    message: "an empty set",
+  })
+  .openapi("ExerciseSet");
+
+/**
+ * An exercise of a workout, known by its name: the same name again is the
+ * same exercise, whoever wrote it first.
+ */
+export const WorkoutExerciseInputSchema = z
+  .object({
+    name: z.string().trim().min(1).max(EXERCISE_NAME_MAX),
+    /**
+     * Where the name comes from, when it was picked in a club's training
+     * library. If the caller may read it there it is that exercise's title;
+     * otherwise the name counts as the person's own, and nothing is refused.
+     */
+    library: z.object({ clubId: z.uuid(), itemId: z.uuid() }).strict().optional(),
+    sets: z.array(ExerciseSetSchema).max(EXERCISE_SETS_MAX),
+  })
+  .strict()
+  .openapi("WorkoutExerciseInput");
+
+export const WorkoutExercisesInputSchema = z
+  .array(WorkoutExerciseInputSchema)
+  .max(WORKOUT_EXERCISES_MAX);
+
 const WorkoutFields = z.object({
   form: z.enum(TRAINING_FORM_KEYS),
   startedAt: at,
@@ -66,6 +109,11 @@ const WorkoutFields = z.object({
   feeling: z.enum(FEELINGS).nullable().default(null),
   /** Average pulse, beats a minute. */
   pulse: z.number().int().min(25).max(250).nullable().default(null),
+  /**
+   * The gym's exercises, in order, instead of those that are there. The only
+   * field that stays as it is when it is left out (an app from before it).
+   */
+  exercises: WorkoutExercisesInputSchema.optional(),
 });
 
 type Fields = z.output<typeof WorkoutFields>;
@@ -74,6 +122,9 @@ function checkFields(value: Fields, ctx: z.RefinementCtx): void {
   const measures = WORKOUT_MEASURES[value.form].safeParse(value.measures);
   if (!measures.success) {
     ctx.addIssue({ code: "custom", path: ["measures"], message: "not measures of this form" });
+  }
+  if (value.exercises?.length && !hasExercises(value.form)) {
+    ctx.addIssue({ code: "custom", path: ["exercises"], message: "not a form with exercises" });
   }
   const started = new Date(value.startedAt).getTime();
   // A day's leeway: a phone's clock, and being on the other side of the date line.
@@ -99,7 +150,7 @@ export const AddWorkoutSchema = WorkoutFields.extend({
 export type AddWorkoutInput = z.input<typeof AddWorkoutSchema>;
 export type AddWorkoutData = z.output<typeof AddWorkoutSchema>;
 
-/** The whole workout as it is to be: what is left out is removed. */
+/** The whole workout as it is to be: what is left out is removed, but for the exercises. */
 export const UpdateWorkoutSchema = WorkoutFields.strict()
   .superRefine(checkFields)
   .openapi("UpdateWorkoutRequest");
@@ -112,6 +163,22 @@ export type UpdateWorkoutData = z.output<typeof UpdateWorkoutSchema>;
  */
 export const WORKOUT_AUDIENCES = ["self", "guardians", "guardians_limited"] as const;
 export type WorkoutAudience = (typeof WORKOUT_AUDIENCES)[number];
+
+export const WorkoutExerciseSchema = z
+  .object({
+    /**
+     * The exercise, the same each time it is done (`/me/exercises/{exerciseId}`).
+     * Null, as the name, for a guardian of a child who decides for themselves,
+     * when the child wrote the name.
+     */
+    exerciseId: z.uuid().nullable(),
+    name: z.string().nullable(),
+    /** The name is from a club's training library, not the person's own words. */
+    fromLibrary: z.boolean(),
+    sets: z.array(ExerciseSetSchema),
+  })
+  .openapi("WorkoutExercise");
+export type WorkoutExercise = z.infer<typeof WorkoutExerciseSchema>;
 
 export const WorkoutSchema = z
   .object({
@@ -138,6 +205,8 @@ export const WorkoutSchema = z
     audience: z.string(),
     /** May change and remove it. */
     canManage: z.boolean(),
+    /** At the gym, and only on the workout itself: lists leave them out. */
+    exercises: z.array(WorkoutExerciseSchema).optional(),
   })
   .openapi("Workout");
 export type Workout = z.infer<typeof WorkoutSchema>;
@@ -245,3 +314,45 @@ export type GiveTrainingConsentInput = z.infer<typeof GiveTrainingConsentSchema>
 
 export const TrainingSubjectQuerySchema = z.object({ personId: z.uuid().optional() });
 export type TrainingSubjectQuery = z.infer<typeof TrainingSubjectQuerySchema>;
+
+// --- Exercises (part C) ----------------------------------------------------------------
+
+/** One time an exercise was done. */
+const ExerciseTimeSchema = z.object({
+  workoutId: z.uuid(),
+  startedAt: at,
+  sets: z.array(ExerciseSetSchema),
+});
+
+export const MyExerciseSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    fromLibrary: z.boolean(),
+    /** "Last time": the latest it was done. */
+    last: ExerciseTimeSchema,
+  })
+  .openapi("MyExercise");
+export type MyExercise = z.infer<typeof MyExerciseSchema>;
+
+export const MyExercisesSchema = z
+  .object({
+    personId: z.uuid(),
+    /** Every exercise the person has done, the latest first. */
+    items: z.array(MyExerciseSchema),
+  })
+  .openapi("MyExercises");
+export type MyExercises = z.infer<typeof MyExercisesSchema>;
+
+export const ExerciseParamsSchema = z.object({ exerciseId: z.uuid() });
+
+export const ExerciseProgressSchema = z
+  .object({
+    exercise: MyExerciseSchema.pick({ id: true, name: true, fromLibrary: true }),
+    personId: z.uuid(),
+    /** The times it was done, newest first. */
+    items: z.array(ExerciseTimeSchema.extend({ id: z.uuid() })),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("ExerciseProgress");
+export type ExerciseProgress = z.infer<typeof ExerciseProgressSchema>;

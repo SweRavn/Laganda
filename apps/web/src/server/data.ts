@@ -129,6 +129,7 @@ import {
   EventDetailSchema,
   EventPageSchema,
   EventPaymentsSchema,
+  ExerciseProgressSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
   FeeCreditPageSchema,
@@ -230,6 +231,7 @@ import {
   MyDocumentPageSchema,
   MyDutiesSchema,
   MyEventsSchema,
+  MyExercisesSchema,
   MyFeesSchema,
   MyGroupPermissionsSchema,
   MyGroupsSchema,
@@ -1937,6 +1939,26 @@ export const getMyTraining = cache((from: string, to: string, personId: string |
 });
 export const getWorkout = cache((workoutId: string) =>
   required(`/api/v1/me/workouts/${requireId(workoutId)}`, WorkoutSchema),
+);
+/** What one has done at the gym (P3.25 part C), one's own or a child's. */
+export const getMyExercises = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/exercises${personId ? `?personId=${requireId(personId)}` : ""}`,
+    MyExercisesSchema,
+  ),
+);
+export const getExerciseProgress = cache(
+  (exerciseId: string, personId: string | null, cursor: string | null) => {
+    const query = new URLSearchParams({
+      limit: "30",
+      ...(personId ? { personId } : {}),
+      ...(cursor ? { cursor } : {}),
+    });
+    return required(
+      `/api/v1/me/exercises/${requireId(exerciseId)}/progress?${query}`,
+      ExerciseProgressSchema,
+    );
+  },
 );
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
 // Payments (P3.6): mine and my wards', one request with its receipt, the

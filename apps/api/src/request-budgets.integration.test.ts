@@ -23,7 +23,12 @@ import {
   type TestDatabase,
 } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
-import { mentionToken, publicSiteVersionKey, uuidv7 } from "@laganda/shared";
+import {
+  mentionToken,
+  publicSiteVersionKey,
+  TRAINING_CONSENT_TEXT_VERSION,
+  uuidv7,
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -70,6 +75,7 @@ let measuringSince = "";
 let ids: {
   activity: string;
   workout: string;
+  gymExercise: string;
   iknSession: string;
   series: string;
   event: string;
@@ -4364,7 +4370,7 @@ const CASES: Case[] = [
     persona: "erik",
     method: "PUT",
     url: () => "/api/v1/me/training/consent",
-    body: () => ({ textVersion: 1 }),
+    body: () => ({ textVersion: TRAINING_CONSENT_TEXT_VERSION }),
     statements: 5,
     pages: 100,
   },
@@ -4415,6 +4421,40 @@ const CASES: Case[] = [
     }),
     statements: 5,
     pages: 130,
+  },
+  // The gym (part C): a session of eight exercises, one's exercises with the
+  // last time, and one exercise's progress.
+  {
+    route: "POST /api/v1/me/workouts",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/workouts",
+    body: () => ({
+      clientId: uuidv7(),
+      form: "gym",
+      startedAt: new Date(Date.now() - 3_600_000).toISOString(),
+      timeZone: "Europe/Stockholm",
+      exercises: gymSession(),
+    }),
+    statements: 6,
+    // Eight rows, each with its history, its foreign key and four indexes (357 with the load data).
+    pages: 400,
+  },
+  {
+    route: "GET /api/v1/me/exercises",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/exercises",
+    statements: 2,
+    pages: 150,
+  },
+  {
+    route: "GET /api/v1/me/exercises/{exerciseId}/progress",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/exercises/${ids.gymExercise}/progress`,
+    statements: 2,
+    pages: 90,
   },
   // Profile pictures (P3.3): a parent sets their child's picture (the
   // upload link, the "uploaded" call, the state while the worker processes
@@ -5029,6 +5069,13 @@ function trainingMonth(): string {
   const at = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString();
   return `from=${at(-21)}&to=${at(14)}`;
 }
+
+/** Eight exercises with four sets each. */
+const gymSession = () =>
+  Array.from({ length: 8 }, (_, i) => ({
+    name: `Budget ${i}`,
+    sets: Array.from({ length: 4 }, () => ({ reps: 5, weightG: 60_000 })),
+  }));
 
 const NOT_HERE: Record<string, string> = {
   "DELETE /api/v1/me/workouts/{workoutId}": "the workout by key, as changing it (measured above)",
@@ -6301,7 +6348,12 @@ beforeAll(async () => {
   );
   const workout = await t.query<{ id: string }>(
     "admin",
-    "SELECT id FROM workouts WHERE person_id = $1 ORDER BY started_at DESC LIMIT 1",
+    "SELECT id FROM workouts WHERE person_id = $1 AND form <> 'gym' ORDER BY started_at DESC LIMIT 1",
+    [key("anna")],
+  );
+  const gymExercise = await t.query<{ id: string }>(
+    "admin",
+    "SELECT exercise_key AS id FROM workout_exercises WHERE person_id = $1 ORDER BY id LIMIT 1",
     [key("anna")],
   );
   ids = {
@@ -6313,6 +6365,7 @@ beforeAll(async () => {
     badge: badge.rows[0]!.id,
     picture: picture.rows[0]!.id,
     workout: workout.rows[0]!.id,
+    gymExercise: gymExercise.rows[0]!.id,
   };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
@@ -6402,6 +6455,20 @@ beforeAll(async () => {
      UNION ALL
      SELECT $1, uuidv7(), 'run', now() - make_interval(days => 61 + n), 'Europe/Stockholm', 1800
      FROM generate_series(1, 600) n`,
+    [key("anna")],
+  );
+  // Each with the exercises that she does (older than those that are read by name).
+  await t.query(
+    "admin",
+    `INSERT INTO workout_exercises (workout_id, person_id, started_at, sort_order, exercise_key,
+       from_library, sealed_name, sets)
+     SELECT w.id, w.person_id, w.started_at, k.n, k.exercise_key, false, 'load',
+       '[{"reps": 5, "weightG": 60000, "seconds": null}]'
+     FROM workouts w, (
+       SELECT exercise_key, row_number() OVER (ORDER BY exercise_key) AS n
+       FROM workout_exercises WHERE person_id = $1 GROUP BY exercise_key) k
+     WHERE w.source = 'manual' AND w.sealed IS NULL AND w.form = 'run'
+       AND w.started_at < now() - interval '41 days'`,
     [key("anna")],
   );
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo

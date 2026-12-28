@@ -115,7 +115,8 @@ federations and young people themselves are asked (the DPIA's section 9).
   longer can be told, would show the films they are in again. Those films, also
   the ones other clubs made of matches against their team, are deleted first
   unless a leader has said that they are not in them.
-- **One or two in the picture** (decision 13) cannot be filmed at all yet: each of
+- **One or two in the picture** (decision 13) cannot be filmed at all yet
+  ([issue 66](https://github.com/SweRavn/Laganda/issues/66)): each of
   them would have to consent, and that is built with part C. Counted among those
   who play, since the leader is who films. It is asked when a film is sent; a
   film of three is not hidden because attendance later says two.

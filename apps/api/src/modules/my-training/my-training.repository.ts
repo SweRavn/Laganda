@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A person's workouts and their consent (P3.25, ADR 0082). Global tables:
 // row-level security lets in the person and a child's parents and legal
-// guardians. Title, note, feeling and pulse are sealed; this file never sees
-// them in plain text.
+// guardians. Title, note, feeling, pulse and the names of exercises are sealed;
+// this file never sees them in plain text.
 import { type SQL, sql, type Tx } from "@laganda/db";
+import { type ExerciseSet, hasExercises, TRAINING_FORM_KEYS } from "@laganda/shared";
 
 export interface TrainingSubject {
   personId: string;
@@ -84,6 +85,17 @@ export interface WorkoutRow {
   sealed: string | null;
   activityId: string | null;
   source: string;
+  /** Read for one workout and the data export, not for lists; null for a form without them. */
+  exercises?: ExerciseRow[] | null;
+}
+
+/** An exercise of a workout, its name sealed (AAD `workout_exercises:<id>`). */
+export interface ExerciseRow {
+  id: string;
+  exerciseKey: string;
+  fromLibrary: boolean;
+  sealedName: string;
+  sets: ExerciseSet[];
 }
 
 type WorkoutDbRow = {
@@ -100,10 +112,19 @@ type WorkoutDbRow = {
   sealed: string | null;
   activity_id: string | null;
   source: string;
+  exercises?: ExerciseRow[] | null;
 };
 
 const COLUMNS = sql`id, person_id, client_id, form, started_at, time_zone, duration_s, distance_m,
   climb_m, measures, sealed, activity_id, source`;
+
+const WITH_EXERCISES = `{${TRAINING_FORM_KEYS.filter(hasExercises).join(",")}}`;
+/** Only for the forms that have them, by the workout's own index. */
+const EXERCISES = sql`CASE WHEN form = ANY (${WITH_EXERCISES}::text[]) THEN (
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'exerciseKey', e.exercise_key,
+    'fromLibrary', e.from_library, 'sealedName', e.sealed_name, 'sets', e.sets)
+    ORDER BY e.sort_order), '[]')
+  FROM public.workout_exercises e WHERE e.workout_id = workouts.id) END AS exercises`;
 
 const toRow = (r: WorkoutDbRow): WorkoutRow => ({
   id: r.id,
@@ -119,11 +140,13 @@ const toRow = (r: WorkoutDbRow): WorkoutRow => ({
   sealed: r.sealed,
   activityId: r.activity_id,
   source: r.source,
+  ...(r.exercises !== undefined ? { exercises: r.exercises } : {}),
 });
 
-async function select(tx: Tx, where: SQL, limit: number): Promise<WorkoutRow[]> {
+/** `whole`: with the exercises. */
+async function select(tx: Tx, where: SQL, limit: number, whole = false): Promise<WorkoutRow[]> {
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
-    SELECT ${COLUMNS} FROM public.workouts WHERE ${where}
+    SELECT ${COLUMNS}${whole ? sql`, ${EXERCISES}` : sql``} FROM public.workouts WHERE ${where}
     ORDER BY started_at DESC, id LIMIT ${limit}`);
   return rows.map(toRow);
 }
@@ -147,8 +170,9 @@ export async function workoutPage(
   personId: string,
   cursor: string | null,
   limit: number,
+  whole = false,
 ): Promise<WorkoutRow[]> {
-  if (!cursor) return select(tx, sql`person_id = ${personId}::uuid`, limit);
+  if (!cursor) return select(tx, sql`person_id = ${personId}::uuid`, limit, whole);
   const { rows } = await tx.execute<{ started_at: string }>(sql`
     SELECT started_at::text AS started_at FROM public.workouts
     WHERE id = ${cursor}::uuid AND person_id = ${personId}::uuid`);
@@ -159,11 +183,12 @@ export async function workoutPage(
     sql`person_id = ${personId}::uuid AND started_at <= ${last}::timestamptz
       AND (started_at < ${last}::timestamptz OR id > ${cursor}::uuid)`,
     limit,
+    whole,
   );
 }
 
 export async function findWorkout(tx: Tx, id: string): Promise<WorkoutRow | null> {
-  return (await select(tx, sql`id = ${id}::uuid`, 1))[0] ?? null;
+  return (await select(tx, sql`id = ${id}::uuid`, 1, true))[0] ?? null;
 }
 
 export async function findByClientId(
@@ -172,10 +197,12 @@ export async function findByClientId(
   clientId: string,
 ): Promise<WorkoutRow | null> {
   const where = sql`person_id = ${personId}::uuid AND client_id = ${clientId}::uuid`;
-  return (await select(tx, where, 1))[0] ?? null;
+  return (await select(tx, where, 1, true))[0] ?? null;
 }
 
-export type NewWorkout = Omit<WorkoutRow, "startedAt" | "source"> & { startedAt: string };
+export type NewWorkout = Omit<WorkoutRow, "startedAt" | "source" | "exercises"> & {
+  startedAt: string;
+};
 
 /** Null when a workout with the client's ID is there already. */
 export async function insertWorkout(tx: Tx, w: NewWorkout): Promise<WorkoutRow | null> {
@@ -240,4 +267,120 @@ export async function sumsBetween(
     distanceM: Number(r.distance_m),
     climbM: Number(r.climb_m),
   }));
+}
+
+// --- Exercises (part C) ----------------------------------------------------------------
+
+/** The workout's exercises, in order. */
+export async function insertExercises(
+  tx: Tx,
+  workout: { id: string; personId: string; startedAt: string },
+  exercises: readonly ExerciseRow[],
+): Promise<void> {
+  if (exercises.length === 0) return;
+  await tx.execute(sql`
+    INSERT INTO public.workout_exercises (id, workout_id, person_id, started_at, sort_order,
+      exercise_key, from_library, sealed_name, sets)
+    SELECT x.id, ${workout.id}::uuid, ${workout.personId}::uuid, ${workout.startedAt}::timestamptz,
+      x.ord, x."exerciseKey", x."fromLibrary", x."sealedName", x.sets
+    FROM jsonb_to_recordset(${JSON.stringify(exercises.map((e, ord) => ({ ...e, ord })))}::jsonb)
+      AS x (id uuid, ord smallint, "exerciseKey" uuid, "fromLibrary" boolean, "sealedName" text,
+        sets jsonb)`);
+}
+
+export async function deleteExercises(tx: Tx, workoutId: string): Promise<void> {
+  await tx.execute(sql`
+    DELETE FROM public.workout_exercises WHERE workout_id = ${workoutId}::uuid`);
+}
+
+/** The workout has got another time: its exercises were done then too. */
+export async function moveExercises(tx: Tx, workoutId: string, startedAt: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.workout_exercises SET started_at = ${startedAt}::timestamptz
+    WHERE workout_id = ${workoutId}::uuid AND started_at <> ${startedAt}::timestamptz`);
+}
+
+/** Of these exercises, those whose name came from a training library last time. */
+export async function knownFromLibrary(
+  tx: Tx,
+  personId: string,
+  keys: readonly string[],
+): Promise<Set<string>> {
+  const { rows } = await tx.execute<{ key: string }>(sql`
+    SELECT k.key FROM unnest(${`{${[...new Set(keys)].join(",")}}`}::uuid[]) AS k (key)
+    CROSS JOIN LATERAL (
+      SELECT e.from_library FROM public.workout_exercises e
+      WHERE e.person_id = ${personId}::uuid AND e.exercise_key = k.key
+      ORDER BY e.started_at DESC, e.id LIMIT 1) l
+    WHERE l.from_library`);
+  return new Set(rows.map((r) => r.key));
+}
+
+/** One time an exercise was done. */
+export interface ExerciseTimeRow extends ExerciseRow {
+  workoutId: string;
+  startedAt: Date;
+}
+type ExerciseTimeDbRow = Omit<ExerciseTimeRow, "startedAt"> & { startedAt: Date | string };
+
+const TIME_COLUMNS = sql`e.id, e.workout_id AS "workoutId", e.started_at AS "startedAt",
+  e.exercise_key AS "exerciseKey", e.from_library AS "fromLibrary",
+  e.sealed_name AS "sealedName", e.sets`;
+const toTime = (r: ExerciseTimeDbRow): ExerciseTimeRow => ({
+  ...r,
+  startedAt: new Date(r.startedAt),
+});
+/** For a guardian who does not get the names that the child wrote. */
+const onlyLibrary = (only: boolean): SQL => (only ? sql`AND e.from_library` : sql``);
+
+/**
+ * Every exercise the person has done with the last time, the latest first.
+ * The index is asked for one exercise after the other, so that the cost is
+ * how many exercises there are, not how often they were done.
+ */
+export async function exercisesOf(
+  tx: Tx,
+  personId: string,
+  options: { onlyLibrary: boolean; limit: number },
+): Promise<ExerciseTimeRow[]> {
+  const { rows } = await tx.execute<ExerciseTimeDbRow & Record<string, unknown>>(sql`
+    WITH RECURSIVE l AS (
+      (SELECT ${TIME_COLUMNS} FROM public.workout_exercises e
+       WHERE e.person_id = ${personId}::uuid
+       ORDER BY e.exercise_key, e.started_at DESC, e.id LIMIT 1)
+      UNION ALL
+      SELECT n.* FROM l CROSS JOIN LATERAL (
+        SELECT ${TIME_COLUMNS} FROM public.workout_exercises e
+        WHERE e.person_id = ${personId}::uuid AND e.exercise_key > l."exerciseKey"
+        ORDER BY e.exercise_key, e.started_at DESC, e.id LIMIT 1) n
+    )
+    SELECT * FROM (SELECT * FROM l LIMIT ${options.limit}) l
+    ${options.onlyLibrary ? sql`WHERE l."fromLibrary"` : sql``}
+    ORDER BY l."startedAt" DESC, l.id`);
+  return rows.map(toTime);
+}
+
+/** The times one exercise was done, newest first; the cursor is the last one's ID. */
+export async function exerciseTimes(
+  tx: Tx,
+  personId: string,
+  exerciseKey: string,
+  options: { onlyLibrary: boolean; cursor: string | null; limit: number },
+): Promise<ExerciseTimeRow[]> {
+  let after = sql``;
+  if (options.cursor) {
+    const { rows } = await tx.execute<{ started_at: string }>(sql`
+      SELECT started_at::text AS started_at FROM public.workout_exercises
+      WHERE id = ${options.cursor}::uuid AND person_id = ${personId}::uuid`);
+    const last = rows[0]?.started_at;
+    if (!last) return [];
+    after = sql`AND e.started_at <= ${last}::timestamptz
+      AND (e.started_at < ${last}::timestamptz OR e.id > ${options.cursor}::uuid)`;
+  }
+  const { rows } = await tx.execute<ExerciseTimeDbRow & Record<string, unknown>>(sql`
+    SELECT ${TIME_COLUMNS} FROM public.workout_exercises e
+    WHERE e.person_id = ${personId}::uuid AND e.exercise_key = ${exerciseKey}::uuid
+      ${onlyLibrary(options.onlyLibrary)} ${after}
+    ORDER BY e.started_at DESC, e.id LIMIT ${options.limit}`);
+  return rows.map(toTime);
 }

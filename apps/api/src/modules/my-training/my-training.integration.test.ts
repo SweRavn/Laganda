@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Min träning" (P3.25 part A, ADR 0082) through the HTTP API. Nobody but the
+// "Min träning" (P3.25 parts A and C, ADR 0082) through the HTTP API. Nobody but the
 // person, and a child's parents and legal guardians, reaches a workout: every
 // address is walked as a leader, a club manager, a relative and an operator.
 // Who consents follows the age; a guardian of somebody from 13 reads without
 // the note. The clubs' sessions are beside the workouts and unchanged by
-// them. Merging, taking the consent back and erasure take everything along.
+// them. The gym's exercises are found again by name, read the same after the
+// club is left, and are nameless to a guardian when the teenager wrote the
+// name. Merging, taking the consent back and erasure take everything along.
 
 import { COUNTRY_PACKS } from "@laganda/country-packs";
 import { sql } from "@laganda/db";
 import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import {
+  type ExerciseProgress,
+  type MyExercises,
   type MyTraining,
   ON_BEHALF_OF_HEADER,
+  TRAINING_CONSENT_TEXT_VERSION,
   uuidv7,
   type Workout,
   type WorkoutPage,
@@ -121,7 +126,7 @@ const run = (more: Record<string, unknown> = {}) => ({
 
 async function consent(by: string, personId?: string) {
   const res = await api(by, "PUT", "/me/training/consent", {
-    textVersion: 1,
+    textVersion: TRAINING_CONSENT_TEXT_VERSION,
     ...(personId ? { personId } : {}),
   });
   expect(res.statusCode, res.body).toBe(204);
@@ -133,7 +138,10 @@ async function add(by: string, more: Record<string, unknown> = {}): Promise<Work
 }
 const overview = async (by: string, personId?: string) =>
   api(by, "GET", `/me/training?${RANGE()}${personId ? `&personId=${personId}` : ""}`);
-const count = async (table: "workouts" | "training_consents", personId: string) =>
+const count = async (
+  table: "workouts" | "training_consents" | "workout_exercises",
+  personId: string,
+) =>
   (
     await t.query<{ n: number }>(
       "admin",
@@ -141,6 +149,44 @@ const count = async (table: "workouts" | "training_consents", personId: string) 
       [personId],
     )
   ).rows[0]!.n;
+
+const OWN_NAME = "Rehab efter operationen";
+const reps = (n: number, kg: number | null = null) => ({
+  reps: n,
+  weightG: kg === null ? null : kg * 1000,
+  seconds: null,
+});
+const gym = (more: Record<string, unknown> = {}) => ({
+  form: "gym",
+  distanceM: null,
+  climbM: null,
+  title: null,
+  exercises: [
+    { name: "Knäböj", sets: [reps(5, 55), reps(5, 55)] },
+    { name: OWN_NAME, sets: [reps(12)] },
+  ],
+  ...more,
+});
+const exercises = async (by: string, personId?: string) =>
+  (
+    await api(by, "GET", `/me/exercises${personId ? `?personId=${personId}` : ""}`)
+  ).json<MyExercises>();
+
+/** An exercise in the club's training library, shown to its leaders. */
+async function libraryExercise(x: { club: BuiltClub; coach: BuiltPerson }, title: string) {
+  const res = await api(x.coach.id, "POST", `/clubs/${x.club.id}/training-items`, {
+    kind: "exercise",
+    title,
+    language: "sv",
+  });
+  expect(res.statusCode, res.body).toBe(201);
+  const { id } = res.json<{ id: string }>();
+  const shown = await api(x.coach.id, "PATCH", `/clubs/${x.club.id}/training-items/${id}`, {
+    status: "club",
+  });
+  expect(shown.statusCode, shown.body).toBeLessThan(300);
+  return id;
+}
 
 interface Family {
   club: BuiltClub;
@@ -229,7 +275,7 @@ describe("one's own workouts", () => {
     const refused = await api(me.id, "POST", "/me/workouts", run());
     expect(refused.statusCode).toBe(409);
     expect(detail(refused)).toBe("training_consent_required");
-    const old = await api(me.id, "PUT", "/me/training/consent", { textVersion: 2 });
+    const old = await api(me.id, "PUT", "/me/training/consent", { textVersion: 1 });
     expect(detail(old)).toBe("training_consent_text");
     expect(await count("training_consents", me.id)).toBe(0);
     await consent(me.id);
@@ -352,11 +398,183 @@ describe("one's own workouts", () => {
     const me = await buildPerson(s);
     await consent(me.id);
     await add(me.id);
-    await add(me.id);
+    await add(me.id, gym());
     expect((await api(me.id, "DELETE", "/me/training/consent")).statusCode).toBe(204);
     expect(await count("workouts", me.id)).toBe(0);
+    expect(await count("workout_exercises", me.id)).toBe(0);
     expect(await count("training_consents", me.id)).toBe(0);
     expect((await overview(me.id)).json<MyTraining>().people[0]!.consentedAt).toBeNull();
+  });
+});
+
+describe("the gym", () => {
+  it("keeps exercises with their sets, and says what one did last time", async () => {
+    const me = await buildPerson(s);
+    await consent(me.id);
+    const before = await add(me.id, gym({ startedAt: at(-7 * DAY) }));
+    expect(before.exercises!.map((e) => [e.name, e.fromLibrary, e.sets])).toEqual([
+      ["Knäböj", false, [reps(5, 55), reps(5, 55)]],
+      [OWN_NAME, false, [reps(12)]],
+    ]);
+    const sent = run(gym({ exercises: [{ name: "  KNÄBÖJ ", sets: [reps(5, 60)] }] }));
+    const now = (await api(me.id, "POST", "/me/workouts", sent)).json<Workout>();
+    // The same name is the same exercise; sent twice it is one workout.
+    expect(now.exercises![0]!.exerciseId).toBe(before.exercises![0]!.exerciseId);
+    expect((await api(me.id, "POST", "/me/workouts", sent)).json<Workout>()).toEqual(now);
+    expect(await count("workout_exercises", me.id)).toBe(3);
+
+    const mine = await exercises(me.id);
+    expect(mine.items.map((e) => [e.name, e.last.workoutId, e.last.sets])).toEqual([
+      ["KNÄBÖJ", now.id, [reps(5, 60)]],
+      [OWN_NAME, before.id, [reps(12)]],
+    ]);
+    const { id } = mine.items[0]!;
+    const url = `/me/exercises/${id}/progress`;
+    const first = (await api(me.id, "GET", `${url}?limit=1`)).json<ExerciseProgress>();
+    expect(first.items.map((e) => e.workoutId)).toEqual([now.id]);
+    const second = (
+      await api(me.id, "GET", `${url}?limit=1&cursor=${first.nextCursor}`)
+    ).json<ExerciseProgress>();
+    expect(second.items.map((e) => e.workoutId)).toEqual([before.id]);
+    expect(second.nextCursor).toBeNull();
+    expect((await api(me.id, "GET", `/me/exercises/${uuidv7()}/progress`)).statusCode).toBe(404);
+
+    // Lists leave them out.
+    const listed = (await overview(me.id)).json<MyTraining>().workouts;
+    expect(listed.map((w) => w.exercises)).toEqual([undefined, undefined]);
+  });
+
+  it("replaces the exercises that are sent, keeps them when none are, and moves them in time", async () => {
+    const me = await buildPerson(s);
+    await consent(me.id);
+    const workout = await add(me.id, gym());
+    const { clientId: _, ...fields } = run(gym({ exercises: undefined, startedAt: at(-3 * DAY) }));
+    const patch = async (body: object) => {
+      const res = await api(me.id, "PATCH", `/me/workouts/${workout.id}`, body);
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json<Workout>();
+    };
+    expect((await patch(fields)).exercises).toEqual(workout.exercises);
+    expect((await exercises(me.id)).items[0]!.last.startedAt).toBe(fields.startedAt);
+    const plank = { name: "Plankan", sets: [{ reps: null, weightG: null, seconds: 45 }] };
+    const changed = await patch({ ...fields, exercises: [plank] });
+    expect(changed.exercises).toMatchObject([plank]);
+    expect((await exercises(me.id)).items.map((e) => e.name)).toEqual(["Plankan"]);
+    await patch({ ...fields, form: "walk" });
+    expect(await count("workout_exercises", me.id)).toBe(0);
+  });
+
+  it("refuses sets that say nothing, and exercises for other forms of training", async () => {
+    const me = await buildPerson(s);
+    await consent(me.id);
+    for (const wrong of [
+      gym({ exercises: [{ name: "Knäböj", sets: [{ reps: null }] }] }),
+      gym({ exercises: [{ name: "Knäböj", sets: [{ reps: 5, weightG: 60.5 }] }] }),
+      gym({ exercises: [{ name: " ", sets: [] }] }),
+      { exercises: [{ name: "Knäböj", sets: [] }] },
+    ]) {
+      const res = await api(me.id, "POST", "/me/workouts", run(wrong));
+      expect(res.statusCode, res.body).toBe(400);
+    }
+    expect(await count("workouts", me.id)).toBe(0);
+  });
+
+  it("takes a name from the library of a club one leads in, and keeps it afterwards", async () => {
+    const x = await family();
+    const itemId = await libraryExercise(x, "Utfall med hopp");
+    const library = { clubId: x.club.id, itemId };
+    await consent(x.coach.id);
+    await consent(x.adult.id);
+    const pick = gym({ exercises: [{ name: "Utfall", library, sets: [reps(8, 20)] }] });
+    const workout = await add(x.coach.id, { ...pick, startedAt: at(-4 * DAY) });
+    expect(workout.exercises).toMatchObject([{ name: "Utfall med hopp", fromLibrary: true }]);
+    // A member does not read the library: nothing is refused, and nothing is told.
+    const members = await add(x.adult.id, pick);
+    expect(members.exercises).toMatchObject([{ name: "Utfall", fromLibrary: false }]);
+
+    // The exercise is archived and the coach leaves: the history reads the same.
+    const gone = await api(x.coach.id, "DELETE", `/clubs/${x.club.id}/training-items/${itemId}`);
+    expect(gone.statusCode, gone.body).toBe(204);
+    await t.query("admin", "DELETE FROM group_memberships WHERE person_id = $1", [x.coach.id]);
+    await t.query("admin", "DELETE FROM training_items WHERE id = $1", [itemId]);
+    const read = await api(x.coach.id, "GET", `/me/workouts/${workout.id}`);
+    expect(read.json<Workout>()).toEqual(workout);
+    // Chosen again among one's own, it is still the library's.
+    const again = await add(
+      x.coach.id,
+      gym({ exercises: [{ name: "Utfall med hopp", sets: [reps(8, 22)] }] }),
+    );
+    expect(again.exercises![0]).toMatchObject({
+      exerciseId: workout.exercises![0]!.exerciseId,
+      fromLibrary: true,
+    });
+  });
+
+  it("does not tell a teenager's guardian what they call an exercise", async () => {
+    const x = await family();
+    const itemId = await libraryExercise(x, "Benböj");
+    await consent(x.teen.id);
+    const workout = await add(x.teen.id, gym());
+    // One whose name came from a library, as when the teenager leads a group.
+    await s.memberships.addToGroup(x.club.ctx, x.groupId, x.teen.id, "head_coach");
+    const benboj = { name: "Benböj", library: { clubId: x.club.id, itemId }, sets: [reps(3, 40)] };
+    const fromLibrary = await add(x.teen.id, gym({ exercises: [benboj] }));
+    expect(fromLibrary.exercises![0]!.fromLibrary).toBe(true);
+
+    const read = await api(x.parent.id, "GET", `/me/workouts/${workout.id}`);
+    expect(read.json<Workout>().exercises).toEqual(
+      workout.exercises!.map((e) => ({ ...e, exerciseId: null, name: null })),
+    );
+    const theirs = await api(x.parent.id, "GET", `/me/exercises?personId=${x.teen.id}`);
+    expect(theirs.json<MyExercises>().items.map((e) => e.name)).toEqual(["Benböj"]);
+    for (const body of [read.body, theirs.body]) expect(body).not.toContain(OWN_NAME);
+    // Nor by guessing: the same words in the parent's own workout give the same ID.
+    await consent(x.parent.id);
+    await add(x.parent.id, gym());
+    const guess = (await exercises(x.parent.id)).items.find((e) => e.name === OWN_NAME)!.id;
+    const progress = (id: string) =>
+      api(x.parent.id, "GET", `/me/exercises/${id}/progress?personId=${x.teen.id}`);
+    expect((await progress(guess)).statusCode).toBe(404);
+    expect((await progress(fromLibrary.exercises![0]!.exerciseId!)).statusCode).toBe(200);
+    // Below 13 the guardian writes them, and reads them.
+    await consent(x.parent.id, x.child.id);
+    await add(x.parent.id, gym({ personId: x.child.id }));
+    expect((await exercises(x.parent.id, x.child.id)).items.map((e) => e.name)).toContain(OWN_NAME);
+  });
+
+  it("has another key for somebody else's same name", async () => {
+    const [one, other] = [await buildPerson(s), await buildPerson(s)];
+    for (const p of [one, other]) {
+      await consent(p.id);
+      await add(p.id, gym());
+    }
+    const ids = async (id: string) => (await exercises(id)).items.map((e) => e.id);
+    const theirs = await ids(other.id);
+    expect(theirs).toHaveLength(2);
+    expect((await ids(one.id)).filter((id) => theirs.includes(id))).toEqual([]);
+  });
+
+  it("keeps the names sealed, out of the history and the audit log", async () => {
+    const me = await buildPerson(s);
+    await consent(me.id);
+    const workout = await add(me.id, gym());
+    const { rows } = await t.query<{ everything: string }>(
+      "admin",
+      `SELECT (SELECT string_agg(e::text, ' ') FROM workout_exercises e WHERE person_id = $1)
+         || (SELECT string_agg(a::text, ' ') FROM audit.events a WHERE resource_id = $2::uuid)
+         AS everything`,
+      [me.id, workout.id],
+    );
+    expect(rows[0]!.everything).not.toMatch(/Rehab|Knäböj/i);
+    const { rows: history } = await t.query<{ row: string }>(
+      "admin",
+      `SELECT h::text AS row FROM history.record_changes h
+       WHERE table_name = 'public.workout_exercises'
+         AND record_id IN (SELECT id FROM workout_exercises WHERE person_id = $1)`,
+      [me.id],
+    );
+    expect(history).toHaveLength(2);
+    for (const { row } of history) expect(row).not.toMatch(/55000|weightG|v1\./);
   });
 });
 
@@ -364,11 +582,13 @@ describe("children", () => {
   it("below 13: a guardian says yes and writes; a relative does not know", async () => {
     const x = await family();
     // The child, with a login of their own, cannot say yes.
-    const own = await api(x.child.id, "PUT", "/me/training/consent", { textVersion: 1 });
+    const own = await api(x.child.id, "PUT", "/me/training/consent", {
+      textVersion: TRAINING_CONSENT_TEXT_VERSION,
+    });
     expect(own.statusCode).toBe(403);
     expect(detail(own)).toBe("training_consent_age");
     const relative = await api(x.relative.id, "PUT", "/me/training/consent", {
-      textVersion: 1,
+      textVersion: TRAINING_CONSENT_TEXT_VERSION,
       personId: x.child.id,
     });
     expect(relative.statusCode).toBe(404);
@@ -393,7 +613,7 @@ describe("children", () => {
   it("from 13: they decide, and a guardian reads what was done, not how it felt", async () => {
     const x = await family();
     const parent = await api(x.parent.id, "PUT", "/me/training/consent", {
-      textVersion: 1,
+      textVersion: TRAINING_CONSENT_TEXT_VERSION,
       personId: x.teen.id,
     });
     expect(parent.statusCode).toBe(403);
@@ -498,6 +718,8 @@ describe("nobody else", () => {
     const workout = await add(x.adult.id);
     await consent(x.teen.id);
     const teens = await add(x.teen.id);
+    const squats = (await add(x.adult.id, gym())).exercises![0]!.exerciseId;
+    await add(x.teen.id, gym());
     const { clientId: _, ...fields } = run();
     const others = {
       leader: x.coach.id,
@@ -513,13 +735,19 @@ describe("nobody else", () => {
       ] as const) {
         const walk: [Method, string, unknown?][] = [
           ["GET", `/me/training?${RANGE()}&personId=${target}`],
-          ["PUT", "/me/training/consent", { textVersion: 1, personId: target }],
+          [
+            "PUT",
+            "/me/training/consent",
+            { textVersion: TRAINING_CONSENT_TEXT_VERSION, personId: target },
+          ],
           ["DELETE", `/me/training/consent?personId=${target}`],
           ["GET", `/me/workouts?personId=${target}`],
           ["POST", "/me/workouts", run({ personId: target })],
           ["GET", `/me/workouts/${workoutId}`],
           ["PATCH", `/me/workouts/${workoutId}`, fields],
           ["DELETE", `/me/workouts/${workoutId}`],
+          ["GET", `/me/exercises?personId=${target}`],
+          ["GET", `/me/exercises/${squats}/progress?personId=${target}`],
         ];
         for (const [method, url, body] of walk) {
           const res = await api(id, method, url, body);
@@ -531,22 +759,24 @@ describe("nobody else", () => {
       const own = (await overview(id)).json<MyTraining>();
       expect(own.workouts, role).toEqual([]);
       expect(own.people.map((p) => p.person.id)).not.toContain(x.adult.id);
+      expect((await api(id, "GET", `/me/exercises/${squats}/progress`)).statusCode).toBe(404);
     }
-    expect(await count("workouts", x.adult.id)).toBe(1);
+    expect(await count("workouts", x.adult.id)).toBe(2);
   });
 
   it("reads a row, also with the database's own tools of the application", async () => {
     const x = await family();
     await consent(x.adult.id);
-    await add(x.adult.id);
+    await add(x.adult.id, gym());
     for (const by of [x.club.ctx, actor(x.coach.id, x.club.id)]) {
       const seen = await t.db.withTenant(by, async (tx) => {
-        const { rows } = await tx.execute<{ w: number; c: number }>(sql`
+        const { rows } = await tx.execute<{ w: number; e: number; c: number }>(sql`
           SELECT (SELECT count(*)::int FROM public.workouts) AS w,
+            (SELECT count(*)::int FROM public.workout_exercises) AS e,
             (SELECT count(*)::int FROM public.training_consents) AS c`);
         return rows[0]!;
       });
-      expect(seen).toEqual({ w: 0, c: 0 });
+      expect(seen).toEqual({ w: 0, e: 0, c: 0 });
     }
   });
 
@@ -559,13 +789,15 @@ describe("nobody else", () => {
       const { clientId: _, ...fields } = run();
       for (const [method, url, body] of [
         ["GET", `/me/training?${RANGE()}`],
-        ["PUT", "/me/training/consent", { textVersion: 1 }],
+        ["PUT", "/me/training/consent", { textVersion: TRAINING_CONSENT_TEXT_VERSION }],
         ["DELETE", "/me/training/consent"],
         ["GET", "/me/workouts"],
         ["POST", "/me/workouts", run()],
         ["GET", `/me/workouts/${id}`],
         ["PATCH", `/me/workouts/${id}`, fields],
         ["DELETE", `/me/workouts/${id}`],
+        ["GET", "/me/exercises"],
+        ["GET", `/me/exercises/${id}/progress`],
       ] as [Method, string, unknown?][]) {
         expect((await api(me.id, method, url, body, options)).statusCode, url).toBe(404);
       }
@@ -675,6 +907,10 @@ describe("merging, export and erasure", () => {
     for (const p of [kept, duplicate]) await s.memberships.addMember(club.ctx, p.id);
     await consent(duplicate.id);
     const workout = await add(duplicate.id);
+    // Both have squatted: their keys are their own, so it is listed twice afterwards.
+    await consent(kept.id);
+    await add(kept.id, gym({ startedAt: at(-2 * DAY) }));
+    await add(duplicate.id, gym({ startedAt: at(-3 * DAY) }));
     // By a club manager, who does not see that there is anything.
     const { rows: accounts } = await t.query<{ n: number }>(
       "admin",
@@ -684,14 +920,22 @@ describe("merging, export and erasure", () => {
     expect(accounts[0]!.n).toBe(2);
     await t.query("admin", "DELETE FROM accounts WHERE person_id = $1", [duplicate.id]);
     const merge = await s.merge.merge(club.ctx, kept.id, duplicate.id);
-    expect(await count("workouts", kept.id)).toBe(1);
+    expect(await count("workouts", kept.id)).toBe(3);
     expect(await count("training_consents", kept.id)).toBe(1);
+    const mine = (await exercises(kept.id)).items;
+    expect(mine.map((e) => e.name).sort()).toEqual([OWN_NAME, OWN_NAME, "Knäböj", "Knäböj"].sort());
+    for (const { id } of mine) {
+      const times = await api(kept.id, "GET", `/me/exercises/${id}/progress`);
+      expect(times.json<ExerciseProgress>().items).toHaveLength(1);
+    }
     expect((await api(kept.id, "GET", `/me/workouts/${workout.id}`)).json<Workout>().note).toBe(
       NOTE,
     );
     await s.merge.undo(club.ctx, merge.id);
-    expect(await count("workouts", kept.id)).toBe(0);
-    expect(await count("workouts", duplicate.id)).toBe(1);
+    expect(await count("workouts", kept.id)).toBe(1);
+    expect(await count("workout_exercises", kept.id)).toBe(2);
+    expect(await count("workouts", duplicate.id)).toBe(2);
+    expect(await count("workout_exercises", duplicate.id)).toBe(2);
     expect(await count("training_consents", duplicate.id)).toBe(1);
   });
 
@@ -699,6 +943,7 @@ describe("merging, export and erasure", () => {
     const x = await family();
     await consent(x.teen.id);
     await add(x.teen.id);
+    await add(x.teen.id, gym({ startedAt: at(-2 * DAY) }));
     const file = (requesterId: string, personId: string) =>
       t.db.withActor(actor(requesterId), (tx) =>
         s.myTraining.exportInTx(tx, personId, requesterId),
@@ -707,24 +952,36 @@ describe("merging, export and erasure", () => {
       form: "run",
       note: NOTE,
     });
+    expect((await file(x.teen.id, x.teen.id))!.workouts[1]!.exercises![1]).toMatchObject({
+      name: OWN_NAME,
+      sets: [reps(12)],
+    });
     const parents = await file(x.parent.id, x.teen.id);
     expect(parents!.workouts[0]).toMatchObject({ form: "run", note: null });
+    expect(parents!.workouts[1]!.exercises![1]).toMatchObject({ name: null, sets: [reps(12)] });
     expect(await file(x.coach.id, x.teen.id)).toBeNull();
   });
 
   it("erasing the person deletes everything, also in the history", async () => {
     const me = await buildPerson(s);
     await consent(me.id);
-    const workout = await add(me.id);
-    const id = workout.id;
+    const { id } = await add(me.id, gym());
+    const { rows: made } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM workout_exercises WHERE person_id = $1",
+      [me.id],
+    );
+    expect(made).toHaveLength(2);
     await t.query("retention", "SELECT privacy.erase_person($1, 'test')", [me.id]);
     expect(await count("workouts", me.id)).toBe(0);
     expect(await count("training_consents", me.id)).toBe(0);
+    expect(await count("workout_exercises", me.id)).toBe(0);
     const { rows } = await t.query<{ n: number }>(
       "admin",
       `SELECT count(*)::int AS n FROM history.record_changes
-       WHERE table_name = 'public.workouts' AND record_id = $1`,
-      [id],
+       WHERE table_name IN ('public.workouts', 'public.workout_exercises')
+         AND record_id = ANY ($1)`,
+      [[id, ...made.map((e) => e.id)]],
     );
     expect(rows[0]!.n).toBe(0);
   });

@@ -106,12 +106,13 @@ export function useTrainingItems(
   enabled: boolean,
   /** Only those of this sport (a shipped profile). */
   profileKey: string | null = null,
+  kind: "exercise" | "session" | null = null,
 ) {
   const { api } = useSession();
   const scope = useScope();
   const q = search.trim();
   return useQuery({
-    queryKey: ["trainingItems", clubId, q.length >= 2 ? q : "", profileKey, ...scope],
+    queryKey: ["trainingItems", clubId, q.length >= 2 ? q : "", profileKey, kind, ...scope],
     queryFn: async () =>
       data(
         await api.GET("/api/v1/clubs/{clubId}/training-items", {
@@ -121,6 +122,7 @@ export function useTrainingItems(
               limit: 20,
               ...(q.length >= 2 ? { q } : {}),
               ...(profileKey ? { profileKey } : {}),
+              ...(kind ? { kind } : {}),
             },
           },
         }),

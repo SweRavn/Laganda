@@ -54,6 +54,47 @@ describe("the forms of Min träning", () => {
     expect(add(pool)).toMatchObject({ body: { distanceM: 5200, measures: {} } });
   });
 
+  it("send the exercises at the gym, without the empty rows", () => {
+    const CLUB = "0199a000-0000-7000-8000-000000000002";
+    const gym = {
+      ...RUN,
+      form: "gym",
+      "ex.0.name": "Knäböj",
+      "ex.0.library": `${CLUB}:${ID}`,
+      "ex.0.set.0.reps": "5",
+      "ex.0.set.0.weight": "62,5",
+      "ex.0.set.0.seconds": "",
+      "ex.0.set.1.reps": "",
+      "ex.0.set.1.weight": "",
+      "ex.3.name": "Plankan",
+      "ex.3.library": "",
+      "ex.3.set.2.seconds": "45",
+      "ex.3.set.2.weight": "0",
+      "ex.4.name": "",
+      "ex.4.set.0.reps": "",
+    };
+    expect(add(gym)).toMatchObject({
+      body: {
+        distanceM: null,
+        exercises: [
+          {
+            name: "Knäböj",
+            library: { clubId: CLUB, itemId: ID },
+            sets: [{ reps: 5, weightG: 62_500, seconds: null }],
+          },
+          { name: "Plankan", sets: [{ reps: null, weightG: null, seconds: 45 }] },
+        ],
+      },
+    });
+    expect(add({ ...gym, "ex.0.set.0.reps": "5,5", "ex.4.set.0.reps": "3" })).toMatchObject({
+      fields: { "ex.0.set.0.reps": "invalid", "ex.4.name": "required" },
+    });
+    // Everything taken out is sent as nothing left, and not left out.
+    expect(add({ ...RUN, form: "gym" })).toMatchObject({ body: { exercises: [] } });
+    const run = add({ ...gym, form: "run" }) as { body: object };
+    expect(run.body).not.toHaveProperty("exercises");
+  });
+
   it("lead only within the site, and nowhere without an ID", () => {
     const action = MY_TRAINING_ACTIONS["workout-add"]!;
     expect(action.done(form({ next: "https://elsewhere.example" }), null)).toBe(

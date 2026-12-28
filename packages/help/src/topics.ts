@@ -133,6 +133,7 @@ export const HELP_TOPICS = {
   "money.club": { page: "where-the-money-goes", section: null },
   "money.settings": { page: "where-the-money-goes", section: "settings" },
   "my-training.add": { page: "my-training", section: "add" },
+  "my-training.gym": { page: "my-training", section: "gym" },
   "my-training.mine": { page: "my-training", section: "mine" },
   "notifications.inbox": { page: "news-and-notifications", section: "inbox" },
   "notifications.settings": { page: "news-and-notifications", section: "settings" },

@@ -3511,7 +3511,8 @@
       "v1": "{club} kan vise navnet og vervet ditt på klubbens åpne nettside, der alle på internett kan lese det: blant klubbens kontakter og som leder på lagets side. Din egen e-postadresse og ditt eget telefonnummer vises ikke; klubben kan vise en adresse som hører til vervet. Samtykket gjelder bare voksne og så lenge du har vervet. Du kan når som helst trekke det tilbake: da forsvinner navnet fra siden med en gang. Det andre allerede har kopiert, kan klubben ikke ta tilbake."
     },
     "my_training": {
-      "v1": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Slikt kan si noe om helsen min. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen eller notatet. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene."
+      "v1": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Slikt kan si noe om helsen min. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen eller notatet. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene.",
+      "v2": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Alt dette kan si noe om helsen min, også øvelser og vekter. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene."
     }
   },
   "privacyPolicy": {
@@ -11893,7 +11894,8 @@
     },
     "my-training": {
       "mine": "Bare du ser øktene dine. For den som er under 18 år ser de foresatte dem også.",
-      "add": "Velg hva du gjorde. Bare dag og klokkeslett må fylles ut."
+      "add": "Velg hva du gjorde. Bare dag og klokkeslett må fylles ut.",
+      "gym": "Skriv eller velg en øvelse, så ser du hva du gjorde forrige gang. Fyll inn ganger, kilo eller sekunder for hvert sett."
     },
     "film": {
       "activity": "Filmer fra treningen eller kampen. Bare de som var med, og lederne ser dem, og de slettes av seg selv.",
@@ -14681,7 +14683,7 @@
     },
     "consent": {
       "what": "Her skriver du opp dine egne økter: løping, gåturer, ski, styrke og svømming. Ved siden av ser du treningene i klubbene dine.",
-      "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, og hvis du vil hvordan det føltes, pulsen din og et notat.",
+      "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, øvelser og vekter når du trener styrke, og hvis du vil hvordan det føltes, pulsen din og et notat.",
       "who": "Bare du kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
       "whoChild": "Bare du og foresatte kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
       "whoWard": "Bare {name} og de foresatte kan se øktene. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
@@ -14729,7 +14731,7 @@
       "self": "Bare du kan se denne økten.",
       "ward": "{name} og de foresatte kan se denne økten. Ingen andre.",
       "guardians": "Du og dine foresatte kan se denne økten. Ingen andre.",
-      "guardiansLimited": "Du og dine foresatte kan se denne økten. Hvordan det føltes, pulsen og notatet ser bare du. Ingen andre ser noe."
+      "guardiansLimited": "Du og dine foresatte kan se denne økten. Hvordan det føltes, pulsen, notatet og navn på øvelser du har skrevet selv, ser bare du. Ingen andre ser noe."
     },
     "form": {
       "title": "Hva gjorde du?",
@@ -14781,6 +14783,46 @@
       "hours": "{minutes, plural, =0 {{hours} t} other {{hours} t {minutes} min}}",
       "minutes": "{minutes} min",
       "pulse": "{value} slag/min"
+    },
+    "exercises": {
+      "title": "Øvelser",
+      "mine": "Mine øvelser",
+      "progress": "Øvelse",
+      "hint": "Skriv hva øvelsen heter, eller velg en du har gjort før. Fyll inn det du teller: ganger, vekt eller tid.",
+      "name": "Øvelse",
+      "set": "Sett {set}",
+      "reps": "Ganger",
+      "weight": "Kilo",
+      "seconds": "Sekunder",
+      "add": "Legg til øvelse",
+      "addSet": "Legg til sett",
+      "remove": "Fjern øvelsen",
+      "removeSet": "Fjern sett {set}",
+      "last": "Forrige gang, {day}: {sets}",
+      "noSets": "Ingen sett",
+      "hidden": "Egen øvelse",
+      "empty": "Her samles øvelsene du skriver opp når du trener styrke.",
+      "bars": {
+        "weightG": "Stolpen viser det tyngste settet hver gang.",
+        "reps": "Stolpen viser flest ganger i ett sett.",
+        "seconds": "Stolpen viser det lengste settet hver gang."
+      },
+      "units": {
+        "weight": "{value} kg",
+        "reps": "{count, plural, one {# gang} other {# ganger}}",
+        "seconds": "{count} s",
+        "clock": "{clock} min",
+        "sets": "{count} sett på {set}"
+      },
+      "done": "Sett ferdig",
+      "changeSet": "Endre settet",
+      "increase": "Mer: {field}",
+      "decrease": "Mindre: {field}",
+      "nameHint": "Søk blant øvelsene, eller skriv din egen.",
+      "addNamed": "Legg til «{name}»",
+      "fromLibrary": "Treningsbanken i {club}",
+      "restored": "Dette er økten du holdt på med. Den er ikke lagret ennå.",
+      "startOver": "Forkast den og begynn på nytt"
     }
   },
   "film": {

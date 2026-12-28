@@ -1051,6 +1051,13 @@
       "when": 1805536800000,
       "tag": "0199_open_costs",
       "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1805623200000,
+      "tag": "0200_workout_exercises",
+      "breakpoints": true
     }
   ]
 }

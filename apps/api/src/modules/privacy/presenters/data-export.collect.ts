@@ -321,6 +321,16 @@ async function trainingSections(
         pulse: w.pulse,
         activityId: w.activityId,
         source: w.source,
+        // At the gym: in the person's own words, and grams.
+        ...(w.exercises
+          ? {
+              exercises: w.exercises.map(({ name, fromLibrary, sets }) => ({
+                name,
+                fromLibrary,
+                sets,
+              })),
+            }
+          : {}),
       })),
     },
   ];

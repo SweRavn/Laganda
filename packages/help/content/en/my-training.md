@@ -3,8 +3,8 @@ id: my-training
 title: Write down your own training
 summary: Your workouts and your club's training in one place, which only you see.
 guides: member 44
-screens: /me/training, /me/training/new, /me/training/[workoutId]
-keywords: workout, running, walking, skiing, gym, swimming, training diary, result
+screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
+keywords: workout, running, walking, skiing, gym, swimming, training diary, result, exercise, set, weight
 related: answer-activity, family
 updated: 2026-12-28
 ---
@@ -28,12 +28,22 @@ Choose “Week” or “Month” and move with “Earlier” and “Later”.
 
 Was it training at the club? Choose “Add result” beside it. It does not change the attendance, and the club does not see it.
 
+## Train at the gym {#gym}
+
+Add a workout and choose “Gym”. Write what the exercise is called or choose one you have done before. You then see what you did last time.
+
+Fill in times, kilos or seconds for each set. In the app you can do it while you train. Choose “Set done” when a set is done, and “Save” when you have finished the workout.
+
+Under “My exercises” you see each exercise over time.
+
+Do you lead a group at a club? Then you can also choose exercises from the club's training library.
+
 ## Who sees it? {#who}
 
 Only you. Not the coach, not the club and not whoever runs the server.
 
 - **Under 13:** a guardian says yes and can add and change workouts.
-- **13 to 17:** you decide yourself. Your guardians can see the workouts but not change them, and they do not see how it felt, the pulse or the note.
+- **13 to 17:** you decide yourself. Your guardians can see the workouts but not change them, and they do not see how it felt, the pulse, the note or the names of exercises you wrote yourself.
 - **From 18:** nobody but you.
 
 ## Stop {#stop}

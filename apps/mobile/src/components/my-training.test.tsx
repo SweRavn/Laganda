@@ -8,8 +8,10 @@ import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
+import ExerciseScreen from "../app/(app)/my-training/exercise/[exerciseId].tsx";
 import MyTrainingScreen from "../app/(app)/my-training/index.tsx";
 import NewWorkoutScreen from "../app/(app)/my-training/new.tsx";
+import { knownExercises, readSet } from "./gym.tsx";
 import { readWorkout, typedWorkout } from "./my-training.tsx";
 
 const ME = "0199a000-0000-7000-8000-000000000001";
@@ -34,7 +36,39 @@ jest.mock("@tanstack/react-query", () => ({
   ...jest.requireActual<object>("@tanstack/react-query"),
   useQueryClient: () => ({}),
 }));
+let mockExercises: unknown[] = [];
+const mockProgress = { items: [] as unknown[] };
+let mockDraft: unknown = null;
+jest.mock("../cache/account-cache.ts", () => ({
+  keptWorkoutDraft: () => mockDraft,
+  keepWorkoutDraft: (_key: string, draft: unknown) => {
+    mockDraft = JSON.parse(JSON.stringify(draft));
+  },
+  dropWorkoutDraft: () => {
+    mockDraft = null;
+  },
+}));
+jest.mock("../api/queries.ts", () => ({
+  useScope: () => ["me", null],
+  useMyClubs: () => ({
+    data: {
+      clubs: [
+        { club: { id: "club-1", name: "SVK" }, permissions: ["club.training_library.read"] },
+        { club: { id: "club-2", name: "Bara medlem" }, permissions: [] },
+      ],
+    },
+  }),
+}));
+jest.mock("../api/training.ts", () => ({
+  useTrainingItems: (clubId: string) => ({
+    data: { items: clubId === "club-1" ? [{ id: "item-1", title: "Utfall" }] : [] },
+  }),
+}));
 jest.mock("../api/my-training.ts", () => ({
+  useMyExercises: () => ({
+    data: { personId: "0199a000-0000-7000-8000-000000000001", items: mockExercises },
+  }),
+  useExerciseProgress: () => ({ data: { pages: [mockProgress] } }),
   useMyTraining: () => ({
     data: mockTraining,
     period: { from: "2000-01-01", to: "2100-01-01" },
@@ -78,6 +112,8 @@ const training = (more: object = {}) => ({
 beforeEach(() => {
   mockParams = {};
   mockPending = [];
+  mockExercises = [];
+  mockDraft = null;
   mockOutbox.mockClear();
   mockPush.mockClear();
   mockChange.mockClear();
@@ -90,7 +126,7 @@ describe("Min träning", () => {
     expect(screen.getByText(/Bara du kan se dina pass/)).toBeTruthy();
     expect(screen.queryByTestId("training-add")).toBeNull();
     fireEvent.press(screen.getByTestId("training-consent-give"));
-    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 1 });
+    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 2 });
   });
 
   it("tells a child under 13 that a guardian says yes", () => {
@@ -199,5 +235,125 @@ describe("a new workout", () => {
     expect(run).toMatchObject({ distanceM: 9000, climbM: 4, measures: {} });
     const again = typedWorkout(start, "sv", { ...run, distanceM: 5250 } as never);
     expect(again).toMatchObject({ ...start, distance: "5,25", climb: "4" });
+  });
+});
+
+const lift = (reps: number, kg: number) => ({ reps, weightG: kg * 1000, seconds: null });
+const squats = (startedAt: string, ...sets: object[]) => ({
+  id: "e1",
+  name: "Knäböj",
+  fromLibrary: false,
+  last: { workoutId: "w1", startedAt, sets },
+});
+const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+
+describe("at the gym", () => {
+  it("fills in the next set from last time, so that a set is one tap", () => {
+    mockExercises = [squats("2026-12-07T06:30:00Z", lift(5, 60), lift(4, 60))];
+    render(wrap(<NewWorkoutScreen />));
+    press("workout-form-gym");
+    press("exercise-known");
+    expect(screen.getByTestId("exercise-last")).toHaveTextContent(/5 × 60 kg, 4 × 60 kg/);
+    expect(screen.getByTestId("field-set-weight").props.value).toBe("60");
+    press("set-weight-more");
+    press("set-done");
+    press("set-done");
+    // Changed with the keys but not marked as done: not lost either.
+    press("set-reps-less");
+    press("workout-save");
+    expect(mockOutbox.mock.calls[0]![0]).toMatchObject({
+      workout: {
+        form: "gym",
+        exercises: [{ name: "Knäböj", sets: [lift(5, 62.5), lift(5, 62.5), lift(4, 62.5)] }],
+      },
+    });
+    expect(mockDraft).toBeNull();
+  });
+
+  it("does not save a set that was only suggested, and changes a done one", () => {
+    mockExercises = [squats("2026-12-07T06:30:00Z", lift(5, 60))];
+    render(wrap(<NewWorkoutScreen />));
+    press("workout-form-gym");
+    press("exercise-known");
+    press("set-done");
+    press("exercise-set");
+    fireEvent.changeText(screen.getByTestId("field-set-reps"), "x");
+    expect(screen.getByTestId("set-done")).toBeDisabled();
+    press("workout-save");
+    expect(mockOutbox).not.toHaveBeenCalled();
+    expect(screen.getByTestId("exercise-error")).toBeTruthy();
+    fireEvent.changeText(screen.getByTestId("field-set-reps"), "7");
+    press("workout-save");
+    expect(mockOutbox.mock.calls[0]![0]).toMatchObject({
+      workout: { exercises: [{ sets: [lift(7, 60)] }] },
+    });
+  });
+
+  it("takes exercises from the library where one reads it, and names of one's own", () => {
+    render(wrap(<NewWorkoutScreen />));
+    press("workout-form-gym");
+    expect(screen.getAllByTestId("exercise-library")).toHaveLength(1);
+    press("exercise-library");
+    press("exercise-add");
+    fireEvent.changeText(screen.getByTestId("field-exercise-name"), " Rodd ");
+    press("exercise-add-named");
+    fireEvent.changeText(screen.getByTestId("field-set-reps"), "10");
+    press("workout-save");
+    expect(mockOutbox.mock.calls[0]![0]).toMatchObject({
+      workout: {
+        exercises: [
+          { name: "Utfall", library: { clubId: "club-1", itemId: "item-1" }, sets: [] },
+          { name: "Rodd", sets: [{ reps: 10, weightG: null, seconds: null }] },
+        ],
+      },
+    });
+  });
+
+  it("is there again when the app was closed before it was saved", () => {
+    const first = render(wrap(<NewWorkoutScreen />));
+    press("workout-form-gym");
+    press("exercise-library");
+    fireEvent.changeText(screen.getByTestId("field-set-reps"), "8");
+    press("set-done");
+    first.unmount();
+    render(wrap(<NewWorkoutScreen />));
+    expect(screen.getByTestId("workout-restored")).toBeTruthy();
+    expect(screen.getByTestId("exercise-set")).toHaveTextContent(/8 gånger/);
+    press("workout-start-over");
+    expect(screen.getByTestId("workout-forms")).toBeTruthy();
+    expect(mockDraft).toBeNull();
+  });
+
+  it("counts what waits for the network as last time", () => {
+    const old = squats("2026-12-07T06:30:00Z", lift(5, 60));
+    const known = knownExercises([old] as never, [
+      {
+        startedAt: "2026-12-09T06:30:00Z",
+        exercises: [{ name: "KNÄBÖJ", sets: [{ reps: 5, weightG: 62_500 }] }],
+      } as never,
+    ]);
+    expect(known.map((k) => k.last.sets)).toEqual([[lift(5, 62.5)]]);
+    expect(readSet({ reps: "12", weight: "0", seconds: "" })).toEqual({
+      reps: 12,
+      weightG: null,
+      seconds: null,
+    });
+    expect(readSet({ reps: "", weight: "", seconds: "" })).toBeNull();
+    expect(readSet({ reps: "5,5", weight: "", seconds: "" })).toBe("invalid");
+  });
+
+  it("shows an exercise over time, every time in words", () => {
+    mockParams = { exerciseId: SESSION };
+    Object.assign(mockProgress, {
+      exercise: { id: SESSION, name: "Knäböj", fromLibrary: false },
+      items: [
+        { id: "t2", workoutId: "w2", startedAt: "2026-12-14T06:30:00Z", sets: [lift(5, 60)] },
+        { id: "t1", workoutId: "w1", startedAt: "2026-12-07T06:30:00Z", sets: [lift(5, 55)] },
+      ],
+    });
+    render(wrap(<ExerciseScreen />));
+    expect(screen.getAllByTestId("exercise-time")[1]).toHaveTextContent(/5 × 55 kg/);
+    fireEvent.press(screen.getAllByTestId("exercise-time")[0]!);
+    expect(mockPush).toHaveBeenCalledWith("/my-training/w2");
   });
 });

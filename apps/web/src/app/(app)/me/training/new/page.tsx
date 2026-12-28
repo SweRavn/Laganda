@@ -72,6 +72,7 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
           {session ? <input type="hidden" name="activityId" value={session.activityId} /> : null}
           <WorkoutFields
             form={form}
+            personId={person.person.id}
             timeZone={timeZone}
             day={day}
             time={localTime(session ? new Date(session.startsAt) : now, timeZone)}

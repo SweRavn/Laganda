@@ -3,7 +3,8 @@
 // A trigger on `people` has moved the rows when these are asked (migration
 // 0187): a club may merge its members, and must neither see that there are
 // workouts nor leave them behind. What stays with the duplicate is what the
-// kept person has too.
+// kept person has too. A workout's exercises (`workout_exercises.person_id`)
+// follow it through their foreign key (ON UPDATE CASCADE, migration 0200).
 import type { PersonReference } from "../../platform/domain/person-references.ts";
 
 const one = { where: "true", end: null, restore: [] } as const;
