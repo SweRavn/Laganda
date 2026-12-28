@@ -1,7 +1,7 @@
 # 0089 — Our own maps
 
-**Status:** Accepted (the maintainer's decision of 2026-12-26; P3.30, not
-built). Widens ADR 0082, decision 9, from "My training" to every map. Builds
+**Status:** Accepted (the maintainer's decision of 2026-12-26; P3.30: built for
+the web 2026-12-28, the app is not begun). Widens ADR 0082, decision 9, from "My training" to every map. Builds
 on ADR 0027 (web budgets), 0028 (the app) and 0034 (places).
 
 **Context.** Places are shown with a link to OpenStreetMap: no map of our own,
@@ -31,8 +31,8 @@ charge per view.
    and the link to OpenStreetMap stay. A server without a map file, a page
    without JavaScript and a phone without a network show those, and a route
    is drawn on an empty background.
-6. **Loaded when it is looked at.** The library is about 270 KB compressed and
-   its worker 144 KB, more than a whole page may have. It is never part of a
+6. **Loaded when it is looked at.** The library is about 264 KB compressed and
+   its worker 141 KB, more than a whole page may have. It is never part of a
    page's initial JavaScript: a map is opened with a tap, or loads when it
    scrolls into view on pages whose purpose is the map.
 7. **No search for addresses** in the first version. A place is put on the map
@@ -40,13 +40,100 @@ charge per view.
 8. **Nothing about who looked at what.** Requests for tiles carry no cookie,
    and the server does not log which tiles an address fetched.
 
-**What must be tried first.** The size of the file for our countries (the
-whole world is about 120 GB, and each level of zoom doubles a file); whether
-the React Native library reads such a file from our server and from the
-phone's own storage, since MapLibre's own offline packs do not work with this
-kind of file.
+**The trial (2026-12-28).** With the published map of 2026-12-27, whose most
+detailed level is 15.
 
-**Consequences.** One more file to renew, a few times a year. The app gets a
+*The file's size* (`pnpm ops:maps fetch --dry-run --max-zoom <n>`; the
+countries' outlines with 25 km outside them):
+
+| Area | zoom 12 | 13 | 14 | 15 |
+|---|---|---|---|---|
+| Sweden | 675 MB | 1.2 GB | 1.9 GB | 3.3 GB |
+| Norway | 542 MB | 1.0 GB | 1.8 GB | 3.2 GB |
+| Both | 1.1 GB | 2.0 GB | 3.4 GB | 5.9 GB |
+
+A town with 30 × 33 km around it is 12.4 MB to zoom 15 (cut out in 7 s, 13 MB
+fetched). *Not measured:* cutting out and uploading all of Sweden and Norway;
+the machine of the trial had no room. `time pnpm ops:maps fetch` on the server
+measures it.
+
+*One view of a town* (that town's file in our own storage, through Caddy and
+Garage on the same machine; the production build, empty browser cache; from the
+tap until the map is drawn, the median of five):
+
+| Browser | Time | Pieces of the map | The library |
+|---|---|---|---|
+| Computer, 1280 px | 1.1 s | 125 KB in 7 requests | 420 KB |
+| Phone's size, 360 px | 1.0 s | 64 KB in 3 requests | 420 KB |
+| The same, processor slowed to a quarter | 1.3 s | 64 KB | 420 KB |
+| The same, and a line of 1.6 Mbit/s with 150 ms | 4.3 s | 64 KB | 420 KB |
+
+So a first view is under 0.6 MB, of the 1 MB it may be, and the next only
+fetches the map. Zooming out once took another 35 KB. The library's part is
+what a cheap phone waits for, on its line more than in its processor. *Not
+measured:* a real cheap phone, and a phone's graphics (the browser of the trial
+drew with the processor alone). To measure: open a place's map on such a phone
+with the browser's remote debugging, tab Performance.
+
+*The app* was only read about, not tried: see "The app" below.
+
+**How it is built** (part A and B; `docs/operations/maps.md`).
+
+9. **Zoom 15.** Zoom 14 is 2.5 GB smaller, but lacks car parks, bus stops,
+   most houses and house numbers, which is what somebody who is on the way to
+   a hall looks for.
+10. **Straight from storage.** Caddy sends the pieces from Garage's web port,
+    on the page's own host, without cookies and without a log. Neither Next.js
+    nor the API is in the way. The bucket holds only the map.
+11. **A small document beside the file** says which one is served, and
+    `GET /maps/current` passes it on. A renewal has a new name, the old file
+    stays until the renewal after, so an open map goes on.
+12. **The style is our own,** about 20 layers in the product's colours, light
+    and dark. MapLibre draws labels in the page's typeface when no font files
+    are named, so there are no fonts and no symbols to serve.
+13. **The button is the server's** and the map plain DOM: the page's shared
+    listener fetches the code at the first tap. MapLibre's sheet is not used;
+    the few rules it needs are ours and come with it.
+14. **The CSP** has one more Trusted Types policy on the two pages with a map,
+    for the worker. No other host is allowed anywhere.
+15. **For development and CI** a small map of streets that do not exist is
+    generated. The real file is never in the repository.
+
+**The app (part C, read 2026-12-28, nothing built).** MapLibre React Native
+11.5.2 (MIT) uses MapLibre Native 13.6.1 on Android and 6.31.0 on iOS
+(BSD-2-Clause) and works with our Expo and React Native.
+
+- *By range from our server:* yes, since Android 11.8 and iOS 6.10, with the
+  address `pmtiles://https://…`. The source asks for the header, the directory
+  and each tile with a range. What has been fetched is kept in the ordinary
+  cache since Android 13.3 and iOS 6.27.
+- *From the phone's own storage:* `pmtiles://file://…` with an absolute path,
+  according to the Android documentation, and the shared source handles file
+  addresses on both. A file in the app's package does not work
+  (`pmtiles://asset://`). MapLibre's offline packs do not take PMTiles, also
+  according to the documentation: the map around the week's places would be a
+  small file that our server cuts out and the app downloads.
+- *Labels:* only Chinese, Japanese and Korean letters are drawn from the
+  phone's typefaces. The app needs glyph files, made from Figtree and served by
+  us, which the web does not.
+- *Size:* the Android library is 10.8 MB for arm64, 3.8 MB compressed, and 0.7
+  MB of Java code compressed. iOS: the framework for all kinds of devices is
+  10 MB as a zip file. What the store's download grows by is *not measured*;
+  build the app with and without the library and compare.
+- *It is native:* a new build in both stores, and updates over the air stop
+  reaching the old one.
+- *The smallest trial in CI:* one job in a branch, not on `main`, with the
+  emulator step that `ci.yml` has for Maestro. An empty Expo app with the
+  library and one screen; the invented file from `pnpm ops:maps invented` on a
+  small web server that answers ranges and notes them; first the map by
+  `pmtiles://http://10.0.2.2:…`, then the same file copied to the app's folder
+  and opened with `pmtiles://file://…`, with the server stopped. It passes if
+  the server saw ranges, no other host was asked, and the pixel in the middle
+  of both screenshots is the hall's colour. How long the job takes is *not
+  measured*. iOS would need the same on a macOS machine.
+
+**Consequences.** One more file to renew, a few times a year, and 6 GB of
+storage for it, 12 GB from the first renewal. The app gets a
 native library, which needs a new build in the stores. Self-hosters fetch the
 file with one command, or run without maps.
 

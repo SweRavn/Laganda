@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import "../i18n/types.ts";
 
-import { DismissTooltips } from "@laganda/ui/dismiss-tooltips";
 import { buttonClass } from "@laganda/ui/links";
 import type { Viewport } from "next";
 import { headers } from "next/headers";
@@ -12,6 +11,7 @@ import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
+import { PageListeners } from "../components/page-listeners.tsx";
 import { PageSheet } from "../components/page-sheet.tsx";
 import { colourPair, isPlainLook, lookClass, lookHref } from "../server/club-look.ts";
 import { isTestServer } from "../server/config.ts";
@@ -71,7 +71,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <PageSheet name={sheetOf(await currentPath())} />
         {/* A public page has no form that posts (ADR 0077). */}
         {publicPage ? null : <EarlySubmits nonce={nonce} />}
-        {publicPage ? null : <DismissTooltips />}
+        {publicPage ? null : <PageListeners />}
         <a
           href="#main"
           className={`${buttonClass} sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50`}

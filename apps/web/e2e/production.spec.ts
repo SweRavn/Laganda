@@ -6,6 +6,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { createTestSession } from "../scripts/test-session.ts";
+import { watchRequests } from "./map-requests.ts";
 import { CLUBS, GROUPS, PERSONAS } from "./personas.ts";
 
 async function signIn(page: Page, personId: string): Promise<void> {
@@ -83,6 +84,24 @@ test("the text editor is fetched when used, and reads what is pasted, under the 
     );
   });
   await expect(field.locator("textarea")).toHaveValue("Hej **alla**");
+  expect(blocked).toEqual([]);
+});
+
+test("a map opens under the strict CSP, from our own host only (P3.30)", async ({ page }) => {
+  const { map } = (await (await page.request.get("/api/v1/maps/current")).json()) as {
+    map: object | null;
+  };
+  test.skip(map === null, "no map file: run pnpm ops:maps invented");
+  const blocked = violations(page);
+  await signIn(page, PERSONAS.anna.id);
+  await page.goto(`/clubs/${CLUBS.svk}/locations`);
+  const requests = watchRequests(page);
+  await page.getByRole("button", { name: "Visa karta" }).first().click();
+  await expect(page.locator("[data-testid=place-map][data-drawn]")).toBeVisible();
+  const { elsewhere, pieces } = await requests();
+  expect(elsewhere).toEqual([]);
+  expect(pieces.length).toBeGreaterThan(1);
+  for (const piece of pieces) expect(piece).toEqual({ status: 206, cookie: false, referer: false });
   expect(blocked).toEqual([]);
 });
 

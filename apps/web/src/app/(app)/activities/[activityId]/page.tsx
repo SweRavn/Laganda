@@ -31,6 +31,7 @@ import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { ActivityPlaceStatus } from "../../../../components/place-booking.tsx";
+import { PlaceMap } from "../../../../components/place-map.tsx";
 import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
@@ -304,6 +305,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                       {t("activities.map")}
                     </TextLink>
                   ) : null}
+                  <PlaceMap name={location.name} place={location} />
                   <ActivityPlaceStatus activity={activity} />
                 </>
               ) : (

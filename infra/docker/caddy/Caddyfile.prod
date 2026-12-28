@@ -10,6 +10,16 @@
 	http_port {$CADDY_HTTP_PORT}
 	https_port {$CADDY_HTTPS_PORT}
 	import /etc/caddy/tls/{$CADDY_TLS}.caddy
+	# Errors are logged with the request: never which piece of the map it was
+	# (P3.30, ADR 0089).
+	log {
+		format filter {
+			wrap json
+			request>headers>Range delete
+			request>uri regexp ^/maps/files/.* /maps/files/-
+			request>headers>If-Range delete
+		}
+	}
 	# Behind a CDN: its address ranges, whose X-Forwarded-For is believed
 	# (docs/operations/production.md, "Overload protection"). Otherwise only
 	# this machine, which is nobody.
@@ -42,6 +52,39 @@
 	}
 }
 
+# Our own map (P3.30, ADR 0089): browsers read pieces of one file (range
+# requests), straight from storage. No cookie goes further than here, Garage
+# is not told who asks, and nothing is logged about it: the piece says where
+# somebody looked. A file never changes (each renewal has a new name).
+(maps) {
+	@map {
+		method GET HEAD
+		path_regexp map ^/maps/files/(map-[0-9]{8}-[0-9a-f]{12}\.pmtiles)$
+	}
+	handle @map {
+		log_skip
+		rewrite * /{re.map.1}
+		reverse_proxy garage:3902 {
+			header_up Host {$MAPS_BUCKET:laganda-maps}
+			header_up -Cookie
+			header_up -Authorization
+			header_up -X-Forwarded-For
+			header_up -User-Agent
+			header_up -Referer
+			header_down -Set-Cookie
+			@found status 200 206
+			handle_response @found {
+				header Cache-Control "public, max-age=31536000, immutable"
+				header X-Content-Type-Options nosniff
+				copy_response
+			}
+		}
+	}
+	handle /maps/files/* {
+		respond 404
+	}
+}
+
 (common) {
 	encode zstd gzip
 	header -Server
@@ -50,6 +93,7 @@
 # The web app; also the backend-for-frontend for browser calls to /api/*.
 {$APP_DOMAIN} {
 	import common
+	import maps
 
 	# Calendar subscriptions (P1.11) go to the API directly. No access log.
 	handle /cal/* {
@@ -79,9 +123,15 @@
 # The API for clients that hold their own tokens (mobile app, integrations).
 {$API_DOMAIN} {
 	import common
-	# Only on the internal port below.
-	respond /internal/* 404
-	import api
+	# Only on the internal port below. In a handle of its own: Caddy runs every
+	# handle before a bare respond, which would never be reached.
+	handle /internal/* {
+		respond 404
+	}
+	import maps
+	handle {
+		import api
+	}
 }
 
 # Zitadel: login, MFA, passkeys.

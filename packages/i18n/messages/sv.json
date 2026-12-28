@@ -2003,7 +2003,7 @@
     "when": "När",
     "meet": "Samling",
     "where": "Var",
-    "map": "Visa på karta",
+    "map": "Öppna i OpenStreetMap",
     "opponent": "Motståndare",
     "competition": "Serie eller turnering",
     "notes": "Information",
@@ -11286,6 +11286,9 @@
       "parts": "Dela gruppen i mindre delar, till exempel för ett träningspass.",
       "sections": "En sektion leder sina lag. En samling når flera lag på en gång."
     },
+    "places": {
+      "map": "Tryck på kartan där platsen är och spara. Alla som ser en aktivitet där kan sedan öppna kartan."
+    },
     "protection": {
       "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
       "members": "De här medlemmarna har skyddad identitet. Andra medlemmar ser dem inte, och ingen får sprida var de är.",
@@ -14058,5 +14061,26 @@
       "mark": "Fakturerat",
       "undo": "Ångra"
     }
+  },
+  "map": {
+    "show": "Visa karta",
+    "hide": "Dölj kartan",
+    "set": "Sätt ut på karta",
+    "failed": "Kartan kunde inte visas. Adressen och vägbeskrivningen gäller ändå.",
+    "label": "Karta över {name}",
+    "labelNew": "Karta över platsen",
+    "marked": "{name} är utmärkt: {position}.",
+    "notMarked": "Platsen är inte utsatt på kartan än.",
+    "keys": "Med tangentbord: gå till kartan, flytta med piltangenterna och zooma med + och −.",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "back": "Tillbaka till platsen",
+    "twoFingers": "Flytta kartan med två fingrar",
+    "ctrlScroll": "Zooma med Ctrl och mushjulet",
+    "cmdScroll": "Zooma med ⌘ och mushjulet",
+    "position": "latitud {latitude}, longitud {longitude}",
+    "pick": "Tryck på kartan där platsen är, eller flytta kartan så att platsen är i mitten och tryck på knappen. Spara sedan formuläret.",
+    "pickHere": "Sätt platsen i kartans mitt",
+    "pickClear": "Ta bort från kartan"
   }
 }

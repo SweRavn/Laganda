@@ -297,5 +297,7 @@ export default defineConfig({
           { name: "blog", testMatch: /blog\.spec\.ts/, dependencies: ["data-protection"] },
           // Sponsors (P3.12): the one Anna adds is ended and archived again.
           { name: "sponsors", testMatch: /sponsors\.spec\.ts/, dependencies: ["blog"] },
+          // The map at a place (P3.30): the place Anna adds is deleted again.
+          { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["sponsors"] },
         ],
 });

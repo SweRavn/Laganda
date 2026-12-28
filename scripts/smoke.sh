@@ -48,6 +48,11 @@ issuer() {
 # What must not be open to the public (Caddyfile.prod, infra/zitadel).
 zitadel_closed() {
   local host path status
+  status="$(public_curl "$(env_get API_DOMAIN)" /internal/smoke -o /dev/null -w '%{http_code} %{size_download}' || true)"
+  [ "$status" = "404 0" ] || {
+    echo "the API's internal addresses are not stopped by Caddy (${status:-no answer})"
+    return 1
+  }
   host="$(env_get AUTH_DOMAIN)"
   for path in /saml/v2/metadata /scim/v2/x/Users /idps/callback /debug/healthz; do
     status="$(public_curl "$host" "$path" -o /dev/null -w '%{http_code}' || true)"

@@ -283,7 +283,7 @@ li:has(.rowlink)
   z-index: 1;
 }
 
-/* Shown on hover and focus, until Escape is pressed (dismiss-tooltips.tsx). */
+/* Shown on hover and focus, until Escape is pressed (page-listeners.tsx). */
 .tooltip-text {
   display: none;
   position: absolute;

@@ -25,6 +25,7 @@ case "$command" in
   idp-sync) exec node packages/devtools/src/cli.ts idp-sync "$@" ;;
   test-logins) exec node packages/devtools/src/cli.ts test-logins "$@" ;;
   app-updates) exec node packages/ops/src/cli.ts app-updates "$@" ;;
+  ops:maps) exec node packages/ops/src/cli.ts maps "$@" ;;
   ops:database-report) exec node packages/ops/src/cli.ts database-report "$@" ;;
   version) echo "${APP_VERSION:-unknown} ${GIT_COMMIT:-unknown}" ;;
   help | --help)
@@ -35,12 +36,13 @@ Laganda tools image. Commands:
   db:status         pending or changed migrations (exit 1 if any)
   seed [options]    the demo scenario (test installations only; NODE_ENV=development)
   auth:configure    apply infra/zitadel to Zitadel (ZITADEL_URL, ZITADEL_PAT); prints KEY=value
-  garage:setup      Garage's layout, the application's key and the files bucket
+  garage:setup      Garage's layout, the application's key and its buckets
   operator          the first operator (OPERATOR_EMAIL; ZITADEL_URL, ZITADEL_PAT)
   test-users ...    who may switch the app to the test server: list, add, end
   idp-sync          the demo personas as Zitadel users (DEMO_INSTALL=true only)
   test-logins       the testers' own logins (TEST_SERVER=true, TEST_LOGINS)
   app-updates ...   updates of the mobile app (scripts/publish-app-update.sh uses it)
+  ops:maps ...      our own map: fetch, status (docs/operations/maps.md)
   ops:database-report  the dearest statements, unused indexes and tables read whole
   version           the image's version and commit
 EOF

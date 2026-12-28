@@ -1027,7 +1027,8 @@ managers and registrars get the notice `membership.left`.
 ### Activities and "My schedule" (P1.4, ADR 0034)
 - `locations` (club-owned): name (unique among the club's unarchived
   locations, case-insensitive), address, optional coordinates (both or
-  neither; the map link is OpenStreetMap), directions,
+  neither; the map link is OpenStreetMap, and since P3.30 the place is shown
+  on our own map, ADR 0089: a hall's position, never a home's), directions,
   `created_by_person_id` (P1.6b: leaders add places and change only their
   own; club managers change any). Archived locations are not offered for
   new activities. A place nobody uses (no activity, series, event, duty

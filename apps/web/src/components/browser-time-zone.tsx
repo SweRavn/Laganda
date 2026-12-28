@@ -10,13 +10,9 @@ const COOKIE = "ca-tz";
 export function BrowserTimeZone() {
   useEffect(() => {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const current = document.cookie
-      .split("; ")
-      .find((c) => c.startsWith(`${COOKIE}=`))
-      ?.slice(COOKIE.length + 1);
-    if (zone && decodeURIComponent(current ?? "") !== zone) {
-      document.cookie = `${COOKIE}=${encodeURIComponent(zone)}; path=/; max-age=31536000; samesite=lax; secure`;
-    }
+    const cookie = `${COOKIE}=${encodeURIComponent(zone)}`;
+    if (zone && !document.cookie.split("; ").includes(cookie))
+      document.cookie = `${cookie}; path=/; max-age=31536000; samesite=lax; secure`;
   }, []);
   return null;
 }

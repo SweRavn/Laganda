@@ -22,6 +22,7 @@ Varje fråga säger vad som händer. Att spara kräver tvåstegsverifiering.
 
 1. Öppna ”Platser” och gå till ”Lägg till plats”.
 2. Skriv namn och adress. En vägbeskrivning hjälper, till exempel vilken ingång det är.
+3. [Sätt ut platsen på kartan](help:place-on-map) om du vill.
 
 Används en plats inte längre väljer du ”Arkivera”. Gamla aktiviteter behåller den. Ska platsen kunna [bokas](help:manage-bookings) ställer du in det under ”Bokning av platsen”.
 

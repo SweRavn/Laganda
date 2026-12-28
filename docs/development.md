@@ -76,6 +76,7 @@ pnpm dev:down          # stop services, keep data
 | Fixture feeds of the demo's watches (P3.19)                       | https://feeds.laganda.localhost/svenska-volleybollforbundet.xml (files in `docs/demodata/feeds`; the API may fetch this host: `WATCH_FETCH_PRIVATE_HOSTS`) |
 | PostgreSQL                                                        | `127.0.0.1:5432`, connection string `DATABASE_ADMIN_URL` in `.env.local`                                                                          |
 | Valkey                                                            | `127.0.0.1:6379`                                                                                                                                  |
+| Map file (P3.30; `pnpm ops:maps invented` makes one, with streets that do not exist) | `https://laganda.localhost/maps/files/…` ([maps.md](operations/maps.md)) |
 | Object storage (S3 API)                                           | `http://127.0.0.1:3900`, buckets `laganda-files`, `laganda-backups` and `laganda-files-replica` (these two with the separate backup key), `laganda-audit-stream` (its own key) |
 
 When the web app is not running, https://laganda.localhost shows a

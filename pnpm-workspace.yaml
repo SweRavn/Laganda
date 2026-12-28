@@ -78,6 +78,9 @@ catalog:
   intl-messageformat: ^10.7.18
   ioredis: ^5.11.0
   jose: ^6.2.12
+  # Our own maps (P3.30, ADR 0089). Exact: MapLibre's sheet and its worker
+  # are taken apart in apps/web/src/components/map.
+  maplibre-gl: 6.23.0
   next: ^16.4.5
   next-intl: ^4.14.0
   nodemailer: ^10.1.4
@@ -86,6 +89,7 @@ catalog:
   openid-client: ^6.8.0
   pg: ^8.20.0
   pino: ^10.0.0
+  pmtiles: 4.5.0
   prettier: ^3.9.0
   react: ^19.2.0
   react-dom: ^19.2.0

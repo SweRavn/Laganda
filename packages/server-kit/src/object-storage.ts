@@ -182,6 +182,8 @@ export const objectStorageConfigShape = {
    */
   S3_REGION: z.string().min(1).optional(),
   S3_BUCKET_FILES: z.string().default("laganda-files"),
+  /** The map file (P3.30): a bucket of its own, whose files anyone may read through the proxy. */
+  S3_BUCKET_MAPS: z.string().default("laganda-maps"),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
 } as const;
@@ -421,6 +423,29 @@ export class ObjectStorage {
     await response.body?.cancel();
     if (response.status === 404) return null;
     throw new ObjectStorageError("get", response.status);
+  }
+
+  /**
+   * `length` bytes from `start`, and the object's whole size; null if it does
+   * not exist (the map file, P3.30, which is far larger than memory).
+   */
+  async readRange(
+    key: string,
+    start: number,
+    length: number,
+  ): Promise<{ bytes: Buffer; size: number } | null> {
+    const url = this.objectUrl(key);
+    const headers = signedHeaders(this.config, "GET", url, undefined, {
+      range: `bytes=${start}-${start + length - 1}`,
+    });
+    const response = await fetch(url, { headers });
+    const size = /\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1];
+    if (response.status !== 206 || !size) {
+      await response.body?.cancel();
+      if (response.status === 404) return null;
+      throw new ObjectStorageError("get range", response.status);
+    }
+    return { bytes: Buffer.from(await response.arrayBuffer()), size: Number(size) };
   }
 
   /** Deletes the object; deleting a missing object succeeds. */

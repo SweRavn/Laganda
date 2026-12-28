@@ -2,7 +2,7 @@
 // The crossed-camera icon for people with protected identity (ADR 0022),
 // with the tooltip "Protected identity — do not photograph, film or share".
 // The tooltip shows on hover and keyboard focus and closes with Escape
-// (WCAG 1.4.13; DismissTooltips, once per page); screen readers get the same
+// (WCAG 1.4.13; PageListeners, once per page); screen readers get the same
 // text as the button's name. Deliberately without a positioning library or
 // code of its own in the browser: it is on every roster. What it looks like is
 // in links.css, so that no row carries the drawing (docs/performance.md).

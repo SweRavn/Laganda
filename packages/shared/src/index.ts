@@ -46,6 +46,7 @@ export * from "./domain/hosting.ts";
 export * from "./domain/imports.ts";
 export * from "./domain/joining.ts";
 export * from "./domain/login-events.ts";
+export * from "./domain/maps.ts";
 export * from "./domain/matches.ts";
 export * from "./domain/meetings.ts";
 export * from "./domain/members.ts";

@@ -13,6 +13,7 @@ function fakeGarage() {
       string,
       {
         id: string;
+        websiteAccess?: boolean;
         keys: { accessKeyId: string; permissions: { read: boolean; write: boolean } }[];
       }
     >(),
@@ -44,6 +45,12 @@ function fakeGarage() {
       case "/v2/CreateBucket": {
         const bucket = { id: `id-${body.globalAlias as string}`, keys: [] };
         state.buckets.set(body.globalAlias as string, bucket);
+        return json(200, bucket);
+      }
+      case "/v2/UpdateBucket": {
+        const bucket = [...state.buckets.values()].find((b) => b.id === url.searchParams.get("id"));
+        if (!bucket) return json(404, {});
+        bucket.websiteAccess = (body.websiteAccess as { enabled: boolean }).enabled;
         return json(200, bucket);
       }
       case "/v2/AllowBucketKey": {
@@ -86,6 +93,14 @@ describe("setupGarage", () => {
     ]);
     expect(state.layoutVersion).toBe(1);
     expect(await setupGarage(setup, fetchImpl)).toEqual([]);
+  });
+
+  it("opens only the public bucket to the reverse proxy (P3.30)", async () => {
+    const { state, fetchImpl } = fakeGarage();
+    const maps = { ...setup, buckets: ["files", "maps"], publicBuckets: ["maps"] };
+    expect(await setupGarage(maps, fetchImpl)).toContain("opened maps to the reverse proxy");
+    expect(state.buckets.get("files")?.websiteAccess).toBeUndefined();
+    expect(await setupGarage(maps, fetchImpl)).toEqual([]);
   });
 
   it("gives further keys only their own grants", async () => {

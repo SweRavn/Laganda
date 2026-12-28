@@ -25,9 +25,11 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@laganda/country-packs": "workspace:*",
     "@laganda/db": "workspace:*",
     "@laganda/devtools": "workspace:*",
     "@laganda/server-kit": "workspace:*",
-    "@laganda/shared": "workspace:*"
+    "@laganda/shared": "workspace:*",
+    "pmtiles": "catalog:"
   }
 }
