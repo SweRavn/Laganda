@@ -18,9 +18,11 @@ team, then the section, perhaps everybody.
 
 1. **A file is put on the group, not in a folder.** `POST
    /groups/:groupId/files` puts it in the group's *own folder*: the oldest
-   folder at the top of the archive whose audience is exactly the group. When
-   there is none it is made, named "Filer" in the club's language, for the
-   group. Nothing is stored about which folder that is (_chosen here_): a flag
+   folder at the top of the archive that is named "Filer" (or "Files") and
+   whose audience is exactly the group. When there is none it is made, with
+   that name in the club's language ("Filer 2" if the name is taken by a
+   folder for others). The group's other folders stay folders with their
+   names. Nothing is stored about which folder that is (_chosen here_): a flag
    could point at a folder whose audience has been widened since, and a file
    put "on the team's page" would then be read by others. Versions, audiences,
    virus scan and storage quota are ADR 0049 as it is; there is no second

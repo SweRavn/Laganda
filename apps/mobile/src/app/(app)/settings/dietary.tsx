@@ -17,7 +17,7 @@ import {
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useMyDietary, useSaveDietary } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
@@ -31,6 +31,7 @@ import {
 } from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { Body, Button, Loading, Muted, Screen, Section } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 
 type Item = NonNullable<ReturnType<typeof useMyDietary>["data"]>["items"][number];

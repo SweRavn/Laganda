@@ -556,7 +556,7 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             const at = (value: string, style: "date" | "time") =>
               new Intl.DateTimeFormat(locale, {
                 dateStyle: "long",
-                ...(style === "time" ? { timeStyle: "short" } : {}),
+                ...(style === "time" ? { timeStyle: "short", hourCycle: "h23" } : {}),
                 timeZone: reg.time_zone,
               }).format(new Date(value));
             const values = {
@@ -812,6 +812,7 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
             expires: new Intl.DateTimeFormat(locale, {
               dateStyle: "long",
               timeStyle: "short",
+              hourCycle: "h23",
             }).format(new Date(pending.pending_email_expires_at!)),
             url: link("/me/profile"),
           },

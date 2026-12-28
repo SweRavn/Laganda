@@ -7,12 +7,12 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
-import { PATH_HEADER } from "./server/data.ts";
 import { styleHashes } from "./server/page-sheets.ts";
 import {
   isPublicFormPath,
   isPublicPagePath,
   isPublicTrainingPath,
+  PATH_HEADER,
   PUBLIC_PAGE_HEADER,
 } from "./server/public-path.ts";
 import { contentSecurityPolicy, newNonce } from "./server/security-headers.ts";

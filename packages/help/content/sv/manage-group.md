@@ -16,7 +16,7 @@ updated: 2026-12-28
 2. Sök efter personen, som behöver vara medlem i föreningen.
 3. Välj roll och sedan ”Lägg till”.
 
-Tränar någon från en annan grupp med er? Välj ”Lägg till gäst”. En gäst kan svara och vara med men tar ingen plats.
+Tränar någon från en annan grupp med er? Välj ”Lägg till gästspelare”. En gästspelare kan svara och vara med men tar ingen plats.
 
 ## Byt roll eller avsluta {#change}
 

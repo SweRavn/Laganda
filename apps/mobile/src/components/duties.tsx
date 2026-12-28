@@ -15,7 +15,7 @@ import { randomUUID } from "expo-crypto";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useBuyOut, useCancelBuyout } from "../api/expenses.ts";
 import {
@@ -27,6 +27,7 @@ import {
   useMyGroups,
   useMyWards,
 } from "../api/queries.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { Choice, FormError, formErrorsOf, useOnline } from "./form.tsx";
 import { useMoney } from "./payments.ts";

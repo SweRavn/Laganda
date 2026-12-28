@@ -24,7 +24,7 @@ Open your successor in the register and choose “Hand over my role as club admi
 
 Use it if an account may have been taken over, or if someone has left the task but is still there.
 
-1. Open “Club administrators” under “Administration”.
+1. Open “Review and suspend club administrators” under “Administration”.
 2. Open “Suspend as administrator” at the person and choose a reason.
 3. Choose “Ask for the suspension”.
 

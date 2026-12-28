@@ -5,9 +5,10 @@
 import { enumKey } from "@laganda/i18n";
 import type { AutomationRun } from "@laganda/shared";
 import { Switch, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import type { AutomationInstallation } from "../api/automations.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { PersonName } from "./person-name.tsx";
 import { Body, Muted, Row } from "./ui.tsx";

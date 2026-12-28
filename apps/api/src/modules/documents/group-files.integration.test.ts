@@ -176,6 +176,19 @@ describe("a group's files", () => {
     expect(await folders(x)).toHaveLength(1);
   });
 
+  it("leave the group's other folders as they are", async () => {
+    const x = await setting();
+    const made = await call(x.coach, "POST", `/clubs/${x.club.id}/groups/${x.team.id}/folders`, {
+      name: "Matchschema",
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    await add(x, "Packlista.pdf");
+    expect((await folders(x)).map((f) => f.name)).toEqual(["Matchschema", "Filer"]);
+    const shown = await files(x, x.coach);
+    expect(shown.folder?.name).toBe("Filer");
+    expect(shown.folders.map((f) => f.name)).toEqual(["Matchschema"]);
+  });
+
   it("never land in a folder that is for others too, or for fewer", async () => {
     const x = await setting();
     const made = await call(x.coach, "POST", `/clubs/${x.club.id}/groups/${x.team.id}/folders`, {

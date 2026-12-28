@@ -5,6 +5,7 @@
 type Texts = Record<string, string>;
 
 const sv: Texts = {
+  "plugin.name": "Swish",
   "config.payeeAlias": "Föreningens Swish-nummer (123…)",
   "config.environment": "Miljö",
   "config.environment.production": "Swish (skarp)",
@@ -52,6 +53,7 @@ const sv: Texts = {
 };
 
 const en: Texts = {
+  "plugin.name": "Swish",
   "config.payeeAlias": "The club's Swish number (123…)",
   "config.environment": "Environment",
   "config.environment.production": "Swish (live)",
@@ -99,6 +101,7 @@ const en: Texts = {
 };
 
 const nb: Texts = {
+  "plugin.name": "Swish",
   "config.payeeAlias": "Klubbens Swish-nummer (123…)",
   "config.environment": "Miljø",
   "config.environment.production": "Swish (produksjon)",

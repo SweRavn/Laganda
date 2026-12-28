@@ -186,7 +186,13 @@ export class ClubGuardiansController {
     const after = query.cursor ? (query.cursor.split(":") as [string, string]) : null;
     const rows = await this.merges.clubDuplicates(context, { after, limit: query.limit + 1 });
     const page = rows.slice(0, query.limit);
-    const ids = [...new Set(page.flatMap((r) => [r.personId, r.duplicatePersonId]))];
+    const merges = after ? [] : await this.merges.clubMerges(context);
+    const ids = [
+      ...new Set([
+        ...page.flatMap((r) => [r.personId, r.duplicatePersonId]),
+        ...merges.map((m) => m.keptPersonId),
+      ]),
+    ];
     const shown = new Map(
       (await this.presenter.present(authz, clubId, await this.people.summaries(context, ids))).map(
         (p) => [p.id, p],
@@ -200,6 +206,10 @@ export class ClubGuardiansController {
         return person && duplicate
           ? [{ person, duplicate, birthDate: r.birthDate, reason: r.reason }]
           : [];
+      }),
+      merges: merges.flatMap((m) => {
+        const kept = shown.get(m.keptPersonId);
+        return kept ? [{ mergeId: m.id, kept, undoUntil: m.undoUntil.toISOString() }] : [];
       }),
       nextCursor:
         rows.length > query.limit && last ? `${last.personId}:${last.duplicatePersonId}` : null,

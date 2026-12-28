@@ -24,7 +24,7 @@ En klubb trenger minst to klubbadministratorer. Tre er bedre.
 
 Bruk det hvis en konto kan være kapret, eller hvis noen har sluttet, men fortsatt har tilgang.
 
-1. Åpne «Klubbadministratorer» under «Administrasjon».
+1. Åpne «Gjennomgå og suspender klubbadministratorer» under «Administrasjon».
 2. Åpne «Suspender som administrator» ved personen og velg en grunn.
 3. Velg «Be om suspensjon».
 

@@ -25,7 +25,7 @@ Under «Grupper» åpner du en særgruppe eller et lag. Gruppene under er regnet
 
 ## Se hva et beløp består av {#details}
 
-Med regnskap velger du en konto for å se bilagene, hvis du får lese regnskapet. Uten regnskap kommer tallene fra avgifter, lagkasser, utlegg og påmeldinger.
+Med regnskap velger du en konto for å se bilagene, hvis du får lese regnskapet. Uten regnskap kommer tallene fra kontingenter, lagkasser, utlegg og påmeldinger.
 
 > En strek betyr at tallet er ukjent. Den betyr ikke null.
 

@@ -8,7 +8,7 @@ import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useClaimable, useClaimMileage, useMyExpenseClaims } from "../../../api/expenses.ts";
 import { usePendingWrites } from "../../../api/outbox.ts";
@@ -35,6 +35,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 
 export default function MyExpensesScreen() {

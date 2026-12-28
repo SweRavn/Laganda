@@ -49,4 +49,6 @@ export interface FormAction {
    * where the names differ (`startsAt` → `startDate`); others keep their name.
    */
   apiFields?: Record<string, string>;
+  /** The API writes texts because of the call (a file, a reason): in the page's language. */
+  inLanguage?: true;
 }

@@ -6,7 +6,7 @@ import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useManagerChange, useManagers } from "../../../../api/admin.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
@@ -25,6 +25,7 @@ import {
   Screen,
   Section,
 } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import { useSession } from "../../../../state/session.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";

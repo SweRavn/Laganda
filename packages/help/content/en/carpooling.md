@@ -9,7 +9,7 @@ related: answer-activity, claim-expense
 updated: 2026-12-28
 ---
 
-Carpooling is on the activity's page, under “Car pool”.
+The car pool is on the activity's page, under “Car pool”.
 
 ## Offer seats {#offer}
 
@@ -31,4 +31,4 @@ Under “My car pools” you find both what you drive and the seats you have boo
 
 ## For leaders: who has driven? {#statistics}
 
-Choose “Car-pool statistics” among the group's activities. There you see who has driven and who has ridden along. You choose whether everyone in the group may see it. If the team goes by bus, choose “Shared travel (bus)” on the activity. Then no carpooling is needed.
+Choose “Car-pool statistics” among the group's activities. There you see who has driven and who has ridden along. You choose whether everyone in the group may see it. If the team goes by bus, choose “Shared travel (bus)” on the activity. Then no car pool is needed.

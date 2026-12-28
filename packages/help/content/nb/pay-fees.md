@@ -1,6 +1,6 @@
 ---
 id: pay-fees
-title: Betal avgifter og finn kvitteringer
+title: Betal kontingenter og finn kvitteringer
 summary: Se hva du skal betale til klubben, og hvordan du gjør det.
 guides: member 40
 screens: /me/payments, /me/payments/[clubId]/[requestId], /me/fees/[clubId]/[invoiceId]
@@ -9,7 +9,7 @@ related: claim-expense
 updated: 2026-12-28
 ---
 
-Åpne «Min profil» og velg «Avgifter og betalinger». Der finner du alt for deg og barna dine.
+Åpne «Min profil» og velg «Kontingenter og betalinger». Der finner du alt for deg og barna dine.
 
 ## Betal en faktura {#invoice}
 
@@ -29,4 +29,4 @@ Har du betalt for mye, kan klubben spare pengene. De trekkes fra på neste faktu
 
 ## Stemmer det ikke? {#wrong}
 
-Snakk med klubbens kasserer. Det gjelder også hvis du har vanskelig for å betale. Klubben kan frita noen for en avgift, og grunnen vises aldri på fakturaen.
+Snakk med klubbens kasserer. Det gjelder også hvis du har vanskelig for å betale. Klubben kan frita noen for en kontingent, og grunnen vises aldri på fakturaen.

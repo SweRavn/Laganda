@@ -24,7 +24,7 @@ En förening behöver minst två föreningsadministratörer. Tre är bättre.
 
 Använd det om ett konto kan ha blivit kapat, eller om någon har slutat men är kvar.
 
-1. Öppna ”Föreningsadministratörer” under ”Administration”.
+1. Öppna ”Granska och stäng av föreningsadministratörer” under ”Administration”.
 2. Öppna ”Stäng av som föreningsadministratör” vid personen och välj ett skäl.
 3. Välj ”Begär avstängning”.
 

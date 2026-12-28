@@ -26,4 +26,4 @@ Velg linjene under «Krediter», skriv en grunn og velg «Lag kreditnota». Velg
 
 ## Noen skal ikke betale {#exempt}
 
-Under «Frita for avgift» slipper personen avgiften ved neste fakturering. Grunnen ser bare den som håndterer avgifter. Krediter også fakturaen hvis den allerede er sendt.
+Under «Frita for kontingent» slipper personen kontingenten ved neste fakturering. Grunnen ser bare den som håndterer kontingenter. Krediter også fakturaen hvis den allerede er sendt.

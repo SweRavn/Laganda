@@ -15,7 +15,7 @@ updated: 2026-12-25
 - Noen har betalt for mye. Når du registrerer betalingen, er «Spar resten som til gode» valgt.
 - Du lager en kreditnota på noe som allerede er betalt, og velger «Spar som til gode».
 
-Under «Til gode» ser du hvem som har penger stående, og hvor de kommer fra. Betaleren ser beløpet sitt under «Avgifter og betalinger».
+Under «Til gode» ser du hvem som har penger stående, og hvor de kommer fra. Betaleren ser beløpet sitt under «Kontingenter og betalinger».
 
 ## Slik brukes det {#used}
 

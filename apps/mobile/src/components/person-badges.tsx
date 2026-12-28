@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A person's badges in a club (P3.23 part C); nothing when there are none or
 // the viewer may not see them.
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { usePersonBadges } from "../api/badges.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { Body, Muted, Row, Section } from "./ui.tsx";
 
 export function PersonBadges({ personId, clubId }: { personId: string; clubId: string }) {

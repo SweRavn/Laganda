@@ -18,6 +18,6 @@ It happens, for example, when a parent has added a child and the club has entere
 
 Everything that belongs to the two is collected on the one listed first. A club administrator does it, with two-step verification.
 
-> If you are unsure, ask the person first. The club's page has no button to undo it.
+> If you are unsure, ask the person first. If it was a mistake, whoever merged them can choose “Undo” on the same page for 30 days.
 
-A parent can also do it for their own child, on the page “Family”. There it can be undone for 30 days.
+A parent can also do it for their own child, on the page “Family”. There too it can be undone for 30 days.

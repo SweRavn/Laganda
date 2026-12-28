@@ -264,6 +264,14 @@ export class PersonMergeService {
     return this.people.clubDuplicates(context, options);
   }
 
+  /** The caller's merges of the club's members that can still be undone. */
+  async clubMerges(context: TenantContext): Promise<PersonMerge[]> {
+    const merges = await runAs(this.db, context, (tx) =>
+      repo.undoableMergesBy(tx, actorPersonId(context)),
+    );
+    return merges.filter((m) => m.movedReferences.some((r) => r.clubId === context.clubId));
+  }
+
   private async authorizeUndo(tx: Tx, context: Context, keptPersonId: string): Promise<void> {
     if (await repo.actorIsFullGuardianOfBoth(tx, keptPersonId, keptPersonId)) return;
     if (

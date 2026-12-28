@@ -18,7 +18,7 @@ import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type ShownNote, useMatchNotes } from "../../../api/match-notes.ts";
 import { type Match, type NewMatchEvent, useMatch } from "../../../api/matches.ts";
@@ -42,6 +42,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 

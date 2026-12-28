@@ -22,6 +22,8 @@ export function formatDateTime(value: Date | string, options: DateTimeFormatOpti
     ...(dateStyle ? { dateStyle } : {}),
     ...(timeStyle ? { timeStyle } : {}),
     ...(!dateStyle && !timeStyle ? { dateStyle: "medium", timeStyle: "short" } : {}),
+    // The clock has 24 hours in every language (English would say "4:30 PM").
+    ...(timeStyle || !dateStyle ? { hourCycle: "h23" } : {}),
   }).format(typeof value === "string" ? new Date(value) : value);
 }
 

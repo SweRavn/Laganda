@@ -14,7 +14,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { pluginName } from "../../../../../components/plugins.ts";
+import { optionName, pluginName, settingName } from "../../../../../components/plugins.ts";
 import { getClub, getClubPlugins, getMyClubs } from "../../../../../server/data.ts";
 import { FILE_AS_TEXT } from "../../../../../server/file-fields.ts";
 
@@ -63,7 +63,7 @@ export default async function PluginsPage({ params, searchParams }: Props) {
 
 async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: string }) {
   const t = await getTranslations();
-  const label = (key: string) => plugin.texts[key] ?? key;
+  const label = (key: string) => settingName(plugin.texts, key, t);
   return (
     <section
       className="space-y-3 rounded-lg border border-border bg-raised p-4"
@@ -72,7 +72,7 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
     >
       <div className="flex flex-wrap items-baseline gap-2">
         <h2 id={`plugin-${plugin.id}-name`} className="text-lg font-semibold">
-          {pluginName(plugin)}
+          {pluginName(plugin, t)}
         </h2>
         <span
           className={`rounded px-2 text-xs ${plugin.enabled ? "bg-accent-soft" : "bg-muted/20"}`}
@@ -80,7 +80,7 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
           {plugin.enabled ? t("plugins.on") : t("plugins.off")}
         </span>
         <span className="text-sm text-muted">
-          {plugin.id} {plugin.version} · {plugin.publisher}
+          {t("plugins.versionFrom", { version: plugin.version, publisher: plugin.publisher })}
         </span>
       </div>
       <p className="text-sm">
@@ -146,9 +146,9 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
               {f.type === "choice" ? (
                 <select name={name} className={inputClass} defaultValue={String(value ?? "")}>
                   {f.required ? null : <option value="">–</option>}
-                  {(f.options ?? []).map((o) => (
+                  {(f.options ?? []).map((o, i) => (
                     <option key={o} value={o}>
-                      {label(o)}
+                      {optionName(plugin.texts, f.label, o, i, t)}
                     </option>
                   ))}
                 </select>

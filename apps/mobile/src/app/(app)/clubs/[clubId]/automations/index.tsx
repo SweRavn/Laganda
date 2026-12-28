@@ -5,7 +5,7 @@
 // applets are on the web.
 import { Stack, useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useAutomations, useSetAutomationEnabled } from "../../../../../api/automations.ts";
 import { AutomationSwitch, useAutomationText } from "../../../../../components/automations.tsx";
@@ -23,6 +23,7 @@ import {
   Screen,
   Section,
 } from "../../../../../components/ui.tsx";
+import { useFormatter } from "../../../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../../../theme.ts";
 import NotFound from "../../../../+not-found.tsx";
 

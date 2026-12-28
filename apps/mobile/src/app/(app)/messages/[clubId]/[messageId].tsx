@@ -4,7 +4,7 @@
 // app's language, whom it is about (the caller's ward, for guardians, if
 // visible) and the attached documents, which open in "Mina dokument".
 import { Stack, useRouter } from "expo-router";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { useAutomationMessage } from "../../../../api/automations.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
@@ -21,6 +21,7 @@ import {
   Screen,
   Section,
 } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import NotFound from "../../../+not-found.tsx";
 
 export default function MessageScreen() {

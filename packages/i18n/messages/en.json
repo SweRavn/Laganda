@@ -47,7 +47,7 @@
     "invitations": "Invitations",
     "schedule": "My schedule",
     "calendar": "Calendar",
-    "locations": "Locations",
+    "locations": "Places",
     "events": "Events",
     "chat": "Chat",
     "documents": "My documents",
@@ -194,7 +194,7 @@
     "nb": "Norsk bokmål"
   },
   "sessions": {
-    "title": "Where you are logged in",
+    "title": "Where I am logged in",
     "current": "This browser",
     "lastSeen": "Last active {time}",
     "revoke": "Log out there",
@@ -270,8 +270,8 @@
     "birthYearRange": "{from}–{to}",
     "capacity": "Places",
     "subgroups": "Groups in {group}",
-    "addGuest": "Add a guest",
-    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group.",
+    "addGuest": "Add a guest player",
+    "guestHint": "A guest player from another group trains here: takes part and answers, but takes no place in the group.",
     "tabs": {
       "activities": "Activities",
       "meetings": "Meetings",
@@ -459,7 +459,7 @@
     "background_check_required": "This duty needs a valid background check, which is missing or has expired. Show a new one to the club's contact.",
     "background_check_own": "You cannot tick off your own check.",
     "background_check_not_verified": "The check could not be accepted. See the reason by the date.",
-    "background_check_off": "The background-check plugin is turned off in the club.",
+    "background_check_off": "The background-check add-on is turned off in the club.",
     "background_check_type_unknown": "That kind of check does not exist in the club's country.",
     "background_check_weaker": "The club can only make the requirements stricter, never milder.",
     "background_check_not_in_club": "The person is not in the club.",
@@ -590,7 +590,7 @@
     "attendanceWaitingIntro": "Sessions of your groups where someone has no attendance yet.",
     "attendanceWaiting": "Waiting for attendance",
     "attendanceNoneWaiting": "No sessions are waiting for attendance.",
-    "addGuest": "Add a guest",
+    "addGuest": "Add a guest player",
     "guestSearch": "Search the members of your other groups",
     "guestNone": "No match.",
     "wholeClub": "The whole club",
@@ -946,7 +946,7 @@
     "clubRole": "you get the role {role} in the club"
   },
   "managers": {
-    "title": "Club administrators",
+    "title": "Change club administrators",
     "since": "since {date}",
     "appoint": "Make club administrator",
     "appointHint": "Choose an active member by their ID (member list comes with the member register).",
@@ -958,7 +958,7 @@
     "pendingHandover": "Waiting for {name} to accept (until {date}).",
     "cancel": "Withdraw the proposal",
     "lastManager": "A club always needs at least one administrator.",
-    "manage": "Manage club administrators",
+    "manage": "Change club administrators",
     "handOverTo": "Hand over my role as club administrator to this person"
   },
   "joinErrors": {
@@ -1031,8 +1031,8 @@
     "import_limit_reached": "The club has started many imports today. Try again tomorrow.",
     "import_upload_failed": "The file could not be uploaded. Try again.",
     "protected_address": "A protected person has no address stored.",
-    "location_name_taken": "There is already a location with that name.",
-    "location_archived": "The location is archived.",
+    "location_name_taken": "There is already a place with that name.",
+    "location_archived": "The place is archived.",
     "invalid_recurrence": "Check the weekdays and dates (one time per weekday).",
     "nonexistent_local_time": "That time does not exist on that day (daylight saving). Choose another time.",
     "series_too_long": "A series can be at most 400 days long.",
@@ -1218,23 +1218,23 @@
     "governing_signed": "The draft is signed and cannot change. A change becomes a new version, signed again.",
     "signers_invalid": "Signers must be members of the club and named once.",
     "already_signed": "You have already signed this version.",
-    "plugin_not_installed": "The plugin is not installed.",
-    "plugin_wrong_country": "The plugin is not for the club's country.",
-    "plugin_config_invalid": "A setting of the plugin is invalid or missing.",
-    "plugin_secret_unknown": "The plugin has no such secret.",
-    "plugin_disabled": "The plugin is turned off in the club.",
-    "plugin_unavailable": "The plugin did not answer. Try again in a while.",
+    "plugin_not_installed": "The add-on is not installed.",
+    "plugin_wrong_country": "The add-on is not for the club's country.",
+    "plugin_config_invalid": "A setting of the add-on is invalid or missing.",
+    "plugin_secret_unknown": "The add-on has no such secret.",
+    "plugin_disabled": "The add-on is turned off in the club.",
+    "plugin_unavailable": "The add-on did not answer. Try again in a while.",
     "grant_period_unknown": "The period does not exist for the grant scheme.",
     "grant_report_locked": "The report is already locked.",
     "grant_report_not_locked": "Lock the report before downloading its files.",
-    "grant_export_empty": "The plugin gave no file in that format.",
+    "grant_export_empty": "The add-on gave no file in that format.",
     "respond_by_after_start": "The answer deadline cannot be after the activity starts.",
     "role_names_required": "Give the role a name in the club's language and in English.",
     "location_in_use": "The place is in use and cannot be deleted – archive it instead.",
     "background_check_required": "This duty needs a valid background check, which is missing or has expired. Show a new one to the club's contact.",
     "background_check_own": "You cannot tick off your own check.",
     "background_check_not_verified": "The check could not be accepted. See the reason by the date.",
-    "background_check_off": "The background-check plugin is turned off in the club.",
+    "background_check_off": "The background-check add-on is turned off in the club.",
     "background_check_type_unknown": "That kind of check does not exist in the club's country.",
     "background_check_weaker": "The club can only make the requirements stricter, never milder.",
     "background_check_not_in_club": "The person is not in the club.",
@@ -1482,7 +1482,7 @@
     "duty_buyout_price_above_cap": "The price is above the club's highest price.",
     "fee_credit_used": "The credit has already been used or refunded.",
     "item_changed": "Someone else has saved since you opened the page. Copy what you have written, reload the page and try again.",
-    "training_item_archived": "It is archived. Choose \"Use again\" before you change it.",
+    "training_item_archived": "It is archived. Choose “Use again” before you change it.",
     "training_parts_invalid": "An exercise has no parts, and a session has no pictures or films.",
     "training_exercise_unknown": "One of the exercises can no longer be used. Reload the page and try again.",
     "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
@@ -1765,7 +1765,8 @@
     "clubDuplicates": {
       "title": "Duplicates",
       "intro": "Members with the same birth date and last name, or the same personal identity number. Club administrators merge them (with two-step verification).",
-      "none": "No duplicates found."
+      "none": "No duplicates found.",
+      "merges": "Merges you can undo"
     }
   },
   "guardianRights": {
@@ -2027,7 +2028,7 @@
     "startTime": "Starts",
     "endTime": "Ends",
     "timeZoneHint": "Times in the club's time zone ({zone}).",
-    "location": "Location",
+    "location": "Place",
     "otherPlace": "Other place (write below)",
     "locationText": "Other place or address",
     "meetTime": "Meeting time",
@@ -2144,18 +2145,18 @@
     "title": "Club calendar",
     "group": "Group",
     "allGroups": "All groups",
-    "allLocations": "All locations",
+    "allLocations": "All places",
     "show": "Show"
   },
   "locations": {
-    "title": "Locations",
+    "title": "Places",
     "name": "Name",
     "latitude": "Latitude (optional)",
     "longitude": "Longitude (optional)",
     "directions": "Directions",
-    "add": "Add location",
-    "added": "The location was added.",
-    "updated": "The location was changed.",
+    "add": "Add place",
+    "added": "The place was added.",
+    "updated": "The place was changed.",
     "edit": "Edit",
     "save": "Save",
     "archive": "Archive",
@@ -3292,7 +3293,7 @@
     "chat": "Chat",
     "documents": "Documents",
     "announcements": "Announcements",
-    "carpool": "Car pooling",
+    "carpool": "Car pools",
     "duties": "Duties",
     "club": "From the club",
     "website": "The website and blogs",
@@ -3409,7 +3410,7 @@
     "v1": {
       "controller": {
         "title": "Who is responsible",
-        "body": "{club} (organisation number {organizationNumber}) is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
+        "body": "{club}{hasNumber, select, yes { (organisation number {organizationNumber})} other {}} is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
       },
       "data": {
         "title": "What we keep",
@@ -3437,13 +3438,13 @@
       },
       "contact": {
         "title": "Contact",
-        "body": "Questions about privacy: {contact}."
+        "body": "{hasContact, select, yes {Questions about privacy: {contact}.} other {Ask the club your questions about privacy here in {product}.}}"
       }
     },
     "v2": {
       "controller": {
         "title": "Who is responsible",
-        "body": "{club} (organisation number {organizationNumber}) is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
+        "body": "{club}{hasNumber, select, yes { (organisation number {organizationNumber})} other {}} is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
       },
       "data": {
         "title": "What we keep",
@@ -3471,7 +3472,7 @@
       },
       "contact": {
         "title": "Contact",
-        "body": "Questions about privacy: {contact}."
+        "body": "{hasContact, select, yes {Questions about privacy: {contact}.} other {Ask the club your questions about privacy here in {product}.}}"
       },
       "chat": {
         "title": "Chat",
@@ -3481,7 +3482,7 @@
     "v3": {
       "controller": {
         "title": "Who is responsible",
-        "body": "{club} (organisation number {organizationNumber}) is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
+        "body": "{club}{hasNumber, select, yes { (organisation number {organizationNumber})} other {}} is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
       },
       "data": {
         "title": "What we keep",
@@ -3509,7 +3510,7 @@
       },
       "contact": {
         "title": "Contact",
-        "body": "Questions about privacy: {contact}."
+        "body": "{hasContact, select, yes {Questions about privacy: {contact}.} other {Ask the club your questions about privacy here in {product}.}}"
       },
       "chat": {
         "title": "Chat",
@@ -3523,7 +3524,7 @@
     "v4": {
       "controller": {
         "title": "Who is responsible",
-        "body": "{club} (organisation number {organizationNumber}) is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
+        "body": "{club}{hasNumber, select, yes { (organisation number {organizationNumber})} other {}} is responsible for the personal data of its members, their guardians and its leaders. {product} processes the data on the club's behalf."
       },
       "data": {
         "title": "What we keep",
@@ -3551,7 +3552,7 @@
       },
       "contact": {
         "title": "Contact",
-        "body": "Questions about privacy: {contact}."
+        "body": "{hasContact, select, yes {Questions about privacy: {contact}.} other {Ask the club your questions about privacy here in {product}.}}"
       },
       "chat": {
         "title": "Chat",
@@ -3577,7 +3578,7 @@
       },
       "phone": {
         "title": "What the app may use on your phone",
-        "body": "The camera and pictures only when you take or choose a picture yourself, such as a profile picture, a receipt or a picture for a post, the microphone only when you record a note, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The app does not read your location or your contacts."
+        "body": "The camera and pictures only when you take or choose a picture yourself, such as a profile picture, a receipt or a picture for a post, the microphone only when you record a note, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The app does not read your place or your contacts."
       },
       "recipients": {
         "title": "Who receives data",
@@ -3727,7 +3728,7 @@
       "blocker": {
         "roles_must_be_removed": "{club}: step down from your roles first.",
         "last_club_manager": "{club}: you are the only club administrator; hand over to someone first.",
-        "outstanding_invoices": "{club}: {count, plural, one {# invoice is} other {# invoices are}} not settled; contact the club's {role}."
+        "outstanding_invoices": "{club}: {count, plural, one {# invoice is} other {# invoices are}} not settled. Contact the club ({role})."
       },
       "manageAssignments": "Step down in {club}",
       "wardsTitle": "Your children without a login",
@@ -4179,6 +4180,70 @@
       "access_lost": "No access",
       "unused": "Unused",
       "erased": "Erased"
+    },
+    "otherRecord": "Record",
+    "otherField": "Another detail",
+    "otherValue": "another value",
+    "jobs": {
+      "accounting": "accounting",
+      "activities": "activities",
+      "administrators": "the club’s administrators",
+      "announcements": "announcements",
+      "attendance": "attendance",
+      "audit": "the audit log",
+      "automations": "automations",
+      "background_checks": "background checks",
+      "billing": "the subscription",
+      "bookings": "bookings",
+      "budgets": "the budget",
+      "calendar": "the calendar",
+      "cash_desks": "cash desks",
+      "chat": "the chat",
+      "clubs": "the board’s decisions",
+      "dietary": "dietary needs",
+      "documents": "documents",
+      "duties": "duties",
+      "events": "events",
+      "expenses": "expenses",
+      "fees": "fees",
+      "grants": "grants",
+      "guardianships": "guardians",
+      "invitations": "invitations",
+      "joining": "membership applications",
+      "matches": "matches",
+      "members": "the member register",
+      "notifications": "notifications",
+      "payments": "payments",
+      "people": "the members’ details",
+      "pictures": "pictures",
+      "privacy": "privacy",
+      "protection": "protected identity",
+      "posts": "posts",
+      "public_pages": "the club’s website",
+      "public_posts": "posts on the website",
+      "seed": "example data",
+      "sizes": "sizes",
+      "support_cases": "support",
+      "training": "drills and sessions",
+      "waitlists": "waiting lists",
+      "watches": "watches"
+    },
+    "sources": {
+      "self": "the person",
+      "guardian": "a guardian",
+      "club_record": "the club, from a form"
+    },
+    "revokedReasons": {
+      "withdrawn": "Withdrawn",
+      "left_club": "Left the club",
+      "superseded": "Replaced by a new consent",
+      "erased": "Erased",
+      "not_applicable": "No longer needed"
+    },
+    "sharedFields": {
+      "phone": "phone",
+      "address": "address",
+      "gender": "gender"
     }
   },
   "audit": {
@@ -4543,7 +4608,8 @@
       "public_post_reach_changed": "{actor} changed who can read a post",
       "public_post_member_posts_changed": "{actor} changed who may write posts in the group"
     },
-    "explanation": "The operators’ explanation: {text}"
+    "explanation": "The operators’ explanation: {text}",
+    "otherVerb": "did something with"
   },
   "groupAdmin": {
     "manageLink": "Members and owners",
@@ -4984,7 +5050,7 @@
     },
     "fieldHints": {
       "invoiceEmail": "An address of the association, not a person's.",
-      "reference": "A role, e.g. \"Treasurer\"."
+      "reference": "A role, e.g. “Treasurer”."
     },
     "saveDetails": "Save details",
     "paymentMethod": "Payment method",
@@ -5467,13 +5533,13 @@
         "example": "For example, can record that the annual meeting adopted the new statutes, so that the retention period they set applies."
       },
       "club_carpools_manage": {
-        "name": "Manage car pooling",
+        "name": "Manage car pools",
         "description": "Can choose the club's starting place for distances and delete the car pools of older activities.",
         "example": "Can, for example, delete last season's car pools."
       },
       "group_expenses_attest": {
         "name": "Approve the group's expenses",
-        "description": "Can approve or reject expense claims of the group, such as mileage for car pooling. Never their own.",
+        "description": "Can approve or reject expense claims of the group, such as mileage for car pools. Never their own.",
         "example": "Can, for example, approve a parent's mileage for the away matches in November."
       },
       "club_expenses_attest": {
@@ -5494,11 +5560,11 @@
       "club_duty_types_manage": {
         "name": "Manage duty types",
         "description": "Can add and change the club's duty types with an instruction, a minimum age and the contact with children the duty means, and the club's duty settings.",
-        "example": "Can, for example, add the duty type \"Score table\" from age 15."
+        "example": "Can, for example, add the duty type “Score table” from age 15."
       },
       "club_plugins_manage": {
-        "name": "Manage plugins",
-        "description": "Can turn on and configure the club's plugins for grants and background checks, and set their credentials.",
+        "name": "Manage add-ons",
+        "description": "Can turn on and configure the club's add-ons for grants and background checks, and set their credentials.",
         "example": "For example, can turn on LOK grants and enter the club's organisation number."
       },
       "club_grants_read": {
@@ -5524,7 +5590,7 @@
       "club_programmes_manage": {
         "name": "Manage the club's programmes and templates",
         "description": "Can make templates for the whole club (which every team can use for its own groups) and lay out, copy and remove programmes in every group.",
-        "example": "Can for example make the template \"Cleaning day\" that each team lays out for itself."
+        "example": "Can for example make the template “Cleaning day” that each team lays out for itself."
       },
       "group_sizes_read": {
         "name": "See the group's sizes and numbers",
@@ -5839,7 +5905,7 @@
     "noBackgroundCheck": "No check"
   },
   "administrators": {
-    "title": "Administrators",
+    "title": "Review and suspend club administrators",
     "intro": "Administrators run the club and decide who may do what. A club needs at least two, so that it is never left without one and nobody alone can take it over. Three are recommended.",
     "rolesLink": "Roles and permissions",
     "appointLink": "Appoint another administrator",
@@ -6434,7 +6500,7 @@
   },
   "tasks": {
     "title": "My tasks",
-    "intro": "Action items from meetings given to you or your children.",
+    "intro": "Action items from meetings and shifts, given to you or your children.",
     "open": "To do",
     "closed": "Done",
     "empty": "No tasks.",
@@ -6545,7 +6611,7 @@
     "clubReturnHint": "When the way home leaves if neither the activity nor the driver says. Empty: 15 minutes.",
     "defaults": {
       "title": "Car pool",
-      "intro": "Your defaults when you drive. With them you get the \"Offer a car pool\" button under the groups' activities.",
+      "intro": "Your defaults when you drive. With them you get the “Offer a car pool” button under the groups' activities.",
       "seats": "Seats",
       "departurePlace": "Departure place",
       "note": "Information for the passengers",
@@ -6804,24 +6870,28 @@
     }
   },
   "plugins": {
-    "title": "Plugins",
-    "intro": "Plugins for the club's country, such as LOK grant reporting. A plugin only gets the data listed under it.",
-    "none": "There are no plugins for the club's country.",
-    "saved": "The plugin has been saved.",
+    "title": "Add-ons",
+    "unnamed": "Add-on from {publisher}",
+    "unnamedSetting": "Setting without a name",
+    "unnamedOption": "Option {number}",
+    "versionFrom": "Version {version} from {publisher}",
+    "intro": "Add-ons for the club's country, such as LOK grant reporting. An add-on only gets the data listed under it.",
+    "none": "There are no add-ons for the club's country.",
+    "saved": "The add-on has been saved.",
     "on": "On",
     "off": "Off",
-    "enable": "Use the plugin in the club",
+    "enable": "Use the add-on in the club",
     "save": "Save",
-    "dataTitle": "Data the plugin gets",
+    "dataTitle": "Data the add-on gets",
     "network": "Contacts: {hosts}",
     "noNetwork": "Contacts no other services.",
     "secretSet": "saved",
     "secretNotSet": "not set",
     "secretKeep": "Leave empty to keep",
     "secretRemove": "Remove the saved value",
-    "opsTitle": "Plugins",
-    "opsIntro": "Installed plugins. Plugin interface version: {version}.",
-    "id": "Plugin",
+    "opsTitle": "Add-ons",
+    "opsIntro": "Installed add-ons. Add-on interface version: {version}.",
+    "id": "Add-on",
     "version": "Version",
     "regions": "Countries",
     "capabilitiesTitle": "Does",
@@ -6854,9 +6924,22 @@
   },
   "grants": {
     "title": "Grants",
-    "intro": "Reports to the grant schemes the club has turned on under Plugins: what counts and why, what is missing and the files to submit.",
-    "none": "No grant schemes are turned on. An administrator turns them on under Plugins.",
-    "unavailable": "The plugin did not answer: {plugins}. Try again in a while.",
+    "otherCode": "Another reason",
+    "otherTotal": "Another total",
+    "dimensions": {
+      "age": "aged {range}",
+      "ageFrom": "aged {from} and over",
+      "sport": "sport: {sport}",
+      "noSport": "no sport given",
+      "sexes": {
+        "female": "women",
+        "male": "men",
+        "unspecified": "sex not given"
+      }
+    },
+    "intro": "Reports to the grant schemes the club has turned on under Add-ons: what counts and why, what is missing and the files to submit.",
+    "none": "No grant schemes are turned on. An administrator turns them on under Add-ons.",
+    "unavailable": "{count, plural, one {An add-on} other {# add-ons}} did not answer. Try again in a while.",
     "schemes": "Grant schemes",
     "current": "Current",
     "deadline": "Deadline {date}",
@@ -6953,12 +7036,12 @@
     "matrix": "Role overview: people and roles",
     "roleList": "Roles",
     "whoCan": "Who can …?",
-    "administrators": "Club administrators",
+    "administrators": "Review and suspend club administrators",
     "club": "The club",
     "settings": "Settings",
     "locations": "Places",
     "duties": "Duties",
-    "plugins": "Plugins",
+    "plugins": "Add-ons",
     "grants": "Grants",
     "billing": "Billing",
     "storage": "Storage",
@@ -7045,9 +7128,10 @@
   },
   "backgroundChecks": {
     "title": "Background checks",
+    "unknownType": "Certificate",
     "nav": "Background checks",
     "intro": "Which leaders need to show a background check, who has a valid one and when it needs renewing. The club never keeps the certificate, a picture or a code, only that it was shown.",
-    "off": "The background-check plugin is turned off in the club: nothing is required and chat and duties are not blocked. Turn it on under Plugins.",
+    "off": "The background-check add-on is turned off in the club: nothing is required and chat and duties are not blocked. Turn it on under Add-ons.",
     "all": "All",
     "empty": "Nobody needs a check at the moment.",
     "validUntil": "Valid until {date}",
@@ -7069,7 +7153,7 @@
     "nothingKept": "No document, picture or code is kept. If the check shows something: record nothing; the role ends without a reason.",
     "recordSubmit": "Tick off",
     "requirements": "Requirements",
-    "noPlugin": "There is no background-check plugin for the club's country.",
+    "noPlugin": "There is no background-check add-on for the club's country.",
     "maxAge": "{name}: at most {days, plural, one {# day} other {# days}} old when shown.",
     "rolesNeeding": "Roles that need a check: {roles}.",
     "noRoles": "No role needs a check yet.",
@@ -7547,7 +7631,7 @@
       "unbalanced": "Not balanced",
       "registeredBy": "Registered by",
       "postedBy": "posted by",
-      "source": "created by {source}",
+      "source": "comes from {source}",
       "receipts": "Receipts",
       "noReceipts": "No receipts attached.",
       "folder": "Save in folder",
@@ -7564,7 +7648,37 @@
       "reversalNotice": "The reversal was created (a draft): post it.",
       "receiptNotice": "The receipt is attached.",
       "noFolder": "Receipts are kept in the file archive: create a folder there first.",
-      "toDocuments": "The file archive"
+      "toDocuments": "The file archive",
+      "sources": {
+        "accounting_closing": "the year-end closing",
+        "accounting_revaluation": "the revaluation of currency accounts",
+        "accounting_vat_settlement": "the VAT settlement",
+        "cash_desk_entry": "an entry in a cash desk",
+        "cash_desk_reversal": "a correction in a cash desk",
+        "cash_desk_transfer": "a transfer to or from a cash desk",
+        "cash_desk_contribution": "a collection for a cash desk",
+        "cash_desk_contribution_refund": "a refund from a collection",
+        "duty_buyout": "a volunteer duty bought out",
+        "duty_buyout_refund": "a refunded buyout of a volunteer duty",
+        "expense_claim": "an expense claim",
+        "expense_claim_payment": "a paid expense claim",
+        "expense_payout_batch": "a payout of expenses",
+        "fee_credit_note": "a credit note",
+        "fee_credit_refund": "a credit that was paid out",
+        "fee_invoice_run": "an invoice run",
+        "fee_invoice_credit": "a credit used on an invoice",
+        "fee_invoice_payment": "a paid invoice",
+        "fee_invoice_refund": "a refunded invoice",
+        "fee_reminder": "a payment reminder",
+        "fee_reminder_fee_waived": "a waived reminder fee",
+        "payment": "a payment",
+        "payment_refund": "a refund",
+        "payment_request": "a payment request",
+        "payment_request_cancel": "a cancelled payment request",
+        "payment_request_change": "a changed payment request",
+        "other": "another function",
+        "accounting_sie_import": "a SIE file"
+      }
     },
     "reports": {
       "title": "Reports",
@@ -7607,7 +7721,7 @@
       "heading": "Fiscal year {year}",
       "explain": {
         "open": "Vouchers can be posted in the open periods.",
-        "closed": "The year is closed: its result is carried to the next year. Under the lock rule \"closing\" it is locked; otherwise it waits for the annual meeting.",
+        "closed": "The year is closed: its result is carried to the next year. Under the lock rule “closing” it is locked; otherwise it waits for the annual meeting.",
         "adopted": "The accounts are adopted and the year is locked. Only a reopening signed by several people opens it again."
       },
       "lockTitle": "Lock periods",
@@ -7697,7 +7811,7 @@
     },
     "sie": {
       "importTitle": "Import a SIE file",
-      "importIntro": "SIE 4 (at most {size} KB) into an open year without vouchers. New accounts are added; first check the file, then tick \"apply\".",
+      "importIntro": "SIE 4 (at most {size} KB) into an open year without vouchers. New accounts are added; first check the file, then tick “apply”.",
       "year": "Into the year",
       "openingBalances": "Opening balances",
       "vouchers": "Vouchers",
@@ -7903,7 +8017,7 @@
     "clubEmpty": "There are no payments.",
     "all": "All",
     "filter": "Show",
-    "person": "For",
+    "person": "Person",
     "startedAt": "Started",
     "voucher": "Voucher",
     "openVoucher": "Show the voucher",
@@ -8577,7 +8691,7 @@
       "toClub": "to the whole club",
       "toGroup": "to {group}",
       "wait": "{days} days {hours} hours {at}",
-      "when": "Only if \"{setting}\" is on",
+      "when": "Only if “{setting}” is on",
       "parameters": "Chosen when installing",
       "source": "Source: {source}",
       "keyword": "Keyword: {keyword}"
@@ -8710,7 +8824,7 @@
     },
     "kinds": {
       "feed": "Feed",
-      "plugin": "Plugin"
+      "plugin": "Add-on"
     },
     "lastFetched": "Last fetched {when}",
     "catalogue": "The federations' sources",
@@ -9921,7 +10035,7 @@
       "kind": "Type",
       "status": "Show",
       "language": "Language",
-      "profile": "Activity",
+      "profile": "Activity profile",
       "tag": "Part of training",
       "age": "Age",
       "players": "Number of participants",
@@ -9965,7 +10079,7 @@
     "fields": {
       "title": "Title",
       "language": "Language",
-      "profile": "Activity",
+      "profile": "Activity profile",
       "anyProfile": "Suits all",
       "purpose": "Purpose",
       "instructions": "How to do it",
@@ -10815,9 +10929,9 @@
     "title": "Facilities",
     "intro": "See when the club’s places are booked, and ask for a time.",
     "none": "The club has no places to book.",
-    "noneManage": "Make a place bookable under Locations.",
+    "noneManage": "Make a place bookable under Places.",
     "off": "Facility booking is not included for the club.",
-    "toLocations": "To Locations",
+    "toLocations": "To Places",
     "place": "Place",
     "places": "Places",
     "requests": "Requests",
@@ -12619,7 +12733,7 @@
         "timeZone": "The time zone is {timeZone}. You change it together with the address and phone numbers under Settings."
       },
       "activity": {
-        "title": "Activity",
+        "title": "Sport and activities",
         "short": "Which sport, or something else",
         "intro": "Choose what most people in the club do. It decides the words, the kinds of activity and which tools the groups get. If it is a sport, choose it here.",
         "several": "Do you have several sports, or something else besides? Make a section for each in a later step and give it a profile of its own.",
@@ -12717,7 +12831,7 @@
         "jobs": "Jobs",
         "backups": "Backups",
         "database": "Database",
-        "plugins": "Plugins",
+        "plugins": "Add-ons",
         "networks": "Suspicious networks",
         "applets": "How they do",
         "reviews": "To review",
@@ -13028,7 +13142,7 @@
       "clubs": "Approve new clubs, suspend and reopen, invite a club administrator, log someone out.",
       "billing": "Subscriptions, invoices and payments.",
       "messages": "Write to the clubs. You see how many have read it, never who.",
-      "maintenance": "Jobs, backups, the database, automations and plugins.",
+      "maintenance": "Jobs, backups, the database, automations and add-ons.",
       "operators": "Appoint other operators and see what everyone has done."
     },
     "log": {

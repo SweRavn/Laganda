@@ -6,7 +6,7 @@ import { enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
 import { Link, router, Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { useClubGroups, useMyClubs, useOpenDirectChat, usePerson } from "../../../api/queries.ts";
 import { Copyable } from "../../../components/copy-button.tsx";
@@ -20,6 +20,7 @@ import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";

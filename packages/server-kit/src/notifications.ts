@@ -185,6 +185,7 @@ export function formatWhen(locale: Locale, iso: unknown, timeZone: unknown): str
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: zone,
   }).format(new Date(iso));
 }

@@ -22,6 +22,33 @@ test("Anna sees Elsa twice, merges and undoes it", async ({ page }) => {
   await expect(page.getByTestId("duplicate-pair")).toHaveCount(1);
 });
 
+test("Anna merges a member who was registered twice, and undoes it on the club's page", async ({
+  page,
+}) => {
+  const duplicates = `/clubs/${CLUBS.svk}/duplicates`;
+  const familyName = `Dubblett${Date.now() % 100_000}`;
+  await loginAs(page, PERSONAS.anna, { returnTo: duplicates, mfa: true });
+  for (const givenName of ["Moa", "Moa Lovisa"]) {
+    await page.goto(`/clubs/${CLUBS.svk}/members/new`);
+    const form = page.getByTestId("add-member-form");
+    await form.locator('[name="givenName"]').fill(givenName);
+    await form.locator('[name="familyName"]').fill(familyName);
+    await form.locator('[name="birthDate"]').fill("1990-05-05");
+    await form.getByTestId("add-member-submit").click();
+    await page.waitForURL((url) => !url.pathname.endsWith("/members/new"));
+  }
+  await page.goto(duplicates);
+  const pair = page.getByTestId("club-duplicate").filter({ hasText: familyName });
+  await pair.getByTestId("club-merge").click();
+  const merged = page.getByTestId("club-undo-merge").filter({ hasText: familyName });
+  await expect(merged).toBeVisible();
+  await expect(pair).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(duplicates));
+  await merged.getByTestId("club-undo").click();
+  await expect(pair).toHaveCount(1);
+  await expect(merged).toHaveCount(0);
+});
+
 /** The page with what one seldom does for a child, from the child's card. */
 async function openWard(page: Page, id: string): Promise<Locator> {
   await page.goto("/me/family");

@@ -9,7 +9,7 @@
 import { enumKey } from "@laganda/i18n";
 import { Stack, useRouter } from "expo-router";
 import { Linking, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useFeeInvoice, useFeeInvoicePdf } from "../../../../api/queries.ts";
 import { useOnline } from "../../../../components/banners.tsx";
@@ -20,6 +20,7 @@ import { useMoney } from "../../../../components/payments.ts";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
 

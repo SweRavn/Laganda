@@ -8,7 +8,7 @@
 
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Pressable, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import {
   type ProgrammeTimeline,
@@ -19,6 +19,7 @@ import { ErrorView } from "../../../../components/error-view.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { Text } from "../../../../components/text.tsx";
 import { Body, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
 

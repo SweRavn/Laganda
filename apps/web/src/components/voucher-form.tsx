@@ -104,7 +104,7 @@ export async function VoucherForm({
     today < year.startsOn ? year.startsOn : today > year.endsOn ? year.endsOn : today;
 
   const line = (i: number) => (
-    <div className="grid gap-2 rounded-md border border-border p-3 sm:grid-cols-6">
+    <div key={i} className="grid gap-2 rounded-md border border-border p-3 sm:grid-cols-6">
       <label className="space-y-1 sm:col-span-2">
         <span className="text-sm">{t("accounting.voucherForm.account")}</span>
         <select

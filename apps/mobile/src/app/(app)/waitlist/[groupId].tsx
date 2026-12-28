@@ -10,7 +10,7 @@ import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import {
   useGroupWaitlist,
@@ -43,6 +43,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 

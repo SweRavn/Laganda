@@ -20961,6 +20961,13 @@ export interface components {
         /** @enum {string} */
         reason: "name_and_birth_date" | "personal_identity_number";
       }[];
+      merges: {
+        /** Format: uuid */
+        mergeId: string;
+        kept: components["schemas"]["PersonSummary"];
+        /** Format: date-time */
+        undoUntil: string;
+      }[];
       nextCursor: string | null;
     };
     DutyShiftCreated: {

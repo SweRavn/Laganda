@@ -18,6 +18,6 @@ Det skjer for eksempel når en forelder har lagt til barnet sitt, og klubben har
 
 Alt som hører til personene, samles på den som står først. En klubbadministrator gjør det, med totrinnsbekreftelse.
 
-> Er du usikker, spør personen først. På klubbens side finnes det ingen knapp for å angre.
+> Er du usikker, spør personen først. Ble det feil, kan den som slo dem sammen, velge «Angre» på samme side i 30 dager.
 
-En forelder kan også gjøre det for sitt eget barn, på siden «Familie». Der kan det angres i 30 dager.
+En forelder kan også gjøre det for sitt eget barn, på siden «Familie». Også der kan det angres i 30 dager.

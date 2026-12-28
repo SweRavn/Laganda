@@ -377,7 +377,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           data-testid="manager-actions"
         >
           <h2 id="person-manager" className="text-lg font-semibold">
-            {t("managers.title")}
+            {t("club.managers")}
           </h2>
           <div className="flex flex-wrap gap-2">
             <ActionForm action="appoint-manager">

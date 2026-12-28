@@ -94,6 +94,40 @@ import {
 } from "./fee-engine.ts";
 import * as repo from "./fees.repository.ts";
 
+/** What a voucher about one invoice is called: accounting data in the club's language. */
+const VOUCHER_TEXT = {
+  payment: { SE: "Betalning av faktura", NO: "Betaling av faktura", other: "Payment of invoice" },
+  refund: {
+    SE: "Återbetalning av faktura",
+    NO: "Tilbakebetaling av faktura",
+    other: "Refund of invoice",
+  },
+  credit: {
+    SE: "Tillgodohavande använt på faktura",
+    NO: "Tilgodehavende brukt på faktura",
+    other: "Credit used on invoice",
+  },
+  creditRefund: {
+    SE: "Utbetalt tillgodohavande från faktura",
+    NO: "Utbetalt tilgodehavende fra faktura",
+    other: "Credit paid out from invoice",
+  },
+  reminder: {
+    SE: "Påminnelseavgift, faktura",
+    NO: "Purregebyr, faktura",
+    other: "Reminder fee, invoice",
+  },
+} as const;
+export function voucherText(
+  country: string,
+  kind: keyof typeof VOUCHER_TEXT,
+  invoiceNumber: number | string,
+): string {
+  const texts = VOUCHER_TEXT[kind];
+  const text = country === "SE" || country === "NO" ? texts[country] : texts.other;
+  return `${text} ${invoiceNumber}`;
+}
+
 /** The voucher series of fees and invoices (P3.5 decision 7). */
 const SERIES = "C";
 /** How long a PDF link works. */
@@ -985,7 +1019,7 @@ export class FeesService {
             sourceId: id,
             seriesCode: SERIES,
             date: data.refundedOn,
-            text: `${credit.invoiceNumber}`,
+            text: voucherText(club.country, "creditRefund", credit.invoiceNumber),
             counterpartPersonId: credit.payerPersonId,
             lines: [
               { role: "payer_credits", amountMinor: credit.remainingMinor },
@@ -1324,7 +1358,11 @@ export class FeesService {
         sourceId: id,
         seriesCode: SERIES,
         date: p.paidOn,
-        text: `${invoice.number}`,
+        text: voucherText(
+          club.country,
+          credit ? "credit" : p.amountMinor > 0 ? "payment" : "refund",
+          invoice.number,
+        ),
         counterpartPersonId: invoice.payerPersonId,
         lines: invoice.voucherId
           ? [
@@ -1618,7 +1656,7 @@ export class FeesService {
             sourceId: r.reminderId!,
             seriesCode: SERIES,
             date: today,
-            text: `${r.invoice.number}`,
+            text: voucherText(club.country, "reminder", r.invoice.number),
             counterpartPersonId: r.invoice.payerPersonId,
             lines: [
               { role: "receivables", amountMinor: r.feeMinor },

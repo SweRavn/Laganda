@@ -4,9 +4,10 @@
 // what can be done with it: open it at the source, mark it read, forward
 // it as the club's announcement draft. Public news, never personal data.
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import type { WatchItem } from "../api/watches.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { Body, Button, Muted, Row } from "./ui.tsx";
 

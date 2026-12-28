@@ -5,6 +5,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { on24Hours } from "../i18n/use-formatter.ts";
+
 const src = join(__dirname, "..");
 
 it("dates and times have one style each", () => {
@@ -18,4 +20,15 @@ it("dates and times have one style each", () => {
         .map(([found]) => `${file}: ${found}`),
     );
   expect(odd).toEqual([]);
+});
+
+it("times come from the formatter with a 24-hour clock", () => {
+  const own = readdirSync(src, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.") && !f.endsWith("use-formatter.ts"))
+    .filter((f) =>
+      /import \{[^}]*useFormatter[^}]*\} from "use-intl"/.test(readFileSync(join(src, f), "utf8")),
+    );
+  expect(own).toEqual([]);
+  expect(on24Hours({ timeStyle: "short" })).toEqual({ timeStyle: "short", hourCycle: "h23" });
+  expect(on24Hours({ dateStyle: "medium" })).toEqual({ dateStyle: "medium" });
 });

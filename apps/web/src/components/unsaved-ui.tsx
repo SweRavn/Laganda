@@ -132,6 +132,7 @@ export function DraftBanner({
           {new Date(savedAt).toLocaleString(document.documentElement.lang || undefined, {
             dateStyle: "medium",
             timeStyle: "short",
+            hourCycle: "h23",
           })}
         </time>
       </span>

@@ -194,7 +194,7 @@
     "nb": "Norsk bokmål"
   },
   "sessions": {
-    "title": "Hvor du er logget inn",
+    "title": "Hvor jeg er logget inn",
     "current": "Denne nettleseren",
     "lastSeen": "Sist aktiv {time}",
     "revoke": "Logg ut der",
@@ -270,8 +270,8 @@
     "birthYearRange": "{from}–{to}",
     "capacity": "Plasser",
     "subgroups": "Grupper i {group}",
-    "addGuest": "Legg til gjest",
-    "guestHint": "En gjest fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen.",
+    "addGuest": "Legg til gjestespiller",
+    "guestHint": "En gjestespiller fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen.",
     "tabs": {
       "activities": "Aktiviteter",
       "meetings": "Møter",
@@ -590,7 +590,7 @@
     "attendanceWaitingIntro": "Økter i gruppene dine der noen mangler oppmøte.",
     "attendanceWaiting": "Venter på oppmøte",
     "attendanceNoneWaiting": "Ingen økter venter på oppmøte.",
-    "addGuest": "Legg til gjest",
+    "addGuest": "Legg til gjestespiller",
     "guestSearch": "Søk blant medlemmer i de andre gruppene dine",
     "guestNone": "Ingen treff.",
     "wholeClub": "Hele klubben",
@@ -946,7 +946,7 @@
     "clubRole": "får du rollen {role} i klubben"
   },
   "managers": {
-    "title": "Klubbadministratorer",
+    "title": "Bytt klubbadministratorer",
     "since": "siden {date}",
     "appoint": "Gjør til klubbadministrator",
     "appointHint": "Velg et aktivt medlem med personens ID (medlemslisten kommer med medlemsregisteret).",
@@ -958,7 +958,7 @@
     "pendingHandover": "Venter på at {name} takker ja (til {date}).",
     "cancel": "Trekk forslaget",
     "lastManager": "En klubb trenger alltid minst én klubbadministrator.",
-    "manage": "Administrer klubbadministratorer",
+    "manage": "Bytt klubbadministratorer",
     "handOverTo": "Overlat rollen min som klubbadministrator til denne personen"
   },
   "joinErrors": {
@@ -1262,8 +1262,8 @@
     "picture_upload_limit": "For mange bilder lastet opp i dag. Prøv igjen i morgen.",
     "picture_upload_not_open": "Opplastingen er ikke lenger åpen. Last opp bildet på nytt.",
     "picture_upload_failed": "Bildet kunne ikke lastes opp. Prøv igjen.",
-    "dietary_consent_required": "Kryss av for samtykke for å lagre kostopplysningene.",
-    "dietary_consent_age": "Fra 13 år fyller man inn sine egne kostopplysninger; for yngre barn gjør en foresatt det.",
+    "dietary_consent_required": "Kryss av for samtykke for å lagre kostholdsopplysningene.",
+    "dietary_consent_age": "Fra 13 år fyller man inn sine egne kostholdsopplysninger; for yngre barn gjør en foresatt det.",
     "event_serves_no_food": "Det serveres ikke mat på dette arrangementet.",
     "account_currency_mismatch": "Kontoen føres i en annen valuta.",
     "account_in_use": "Kontoen er i bruk og kan ikke fjernes.",
@@ -1331,13 +1331,13 @@
     "fee_plan_targets_invalid": "En av gruppene finnes ikke i klubben.",
     "fee_plan_inactive": "Avgiften er ikke aktiv.",
     "fee_period_unknown": "Det finnes ikke noe regnskapsår eller sesong som inneholder datoen.",
-    "fee_runs_open": "Det finnes allerede flere avgiftskjøringer som venter. Send eller fjern en av dem først.",
+    "fee_runs_open": "Det finnes allerede flere kontingentkjøringer som venter. Send eller fjern en av dem først.",
     "fee_run_state": "Kjøringen har endret seg i mellomtiden. Last siden på nytt og se hvordan den ligger an.",
     "fee_run_empty": "Kjøringen har ingen fakturaer å sende.",
-    "fee_run_changed": "Medlemmer eller avgifter er endret siden du så forslaget, så ingenting ble sendt. Se gjennom det nye forslaget og send på nytt.",
+    "fee_run_changed": "Medlemmer eller kontingenter er endret siden du så forslaget, så ingenting ble sendt. Se gjennom det nye forslaget og send på nytt.",
     "fee_run_error": "Noe gikk galt. Det som allerede er sendt, står fast og sendes ikke på nytt.",
     "fee_payer_invalid": "Den som betaler må være en foresatt som kan opptre på vegne av barnet.",
-    "fee_exemption_exists": "Personen er allerede fritatt fra avgiften for den perioden.",
+    "fee_exemption_exists": "Personen er allerede fritatt fra kontingenten for den perioden.",
     "invoice_credited": "Fakturaen er allerede kreditert.",
     "credit_too_large": "Krediteringen er større enn det som gjenstår på linjen.",
     "invoice_line_unknown": "En av linjene finnes ikke på fakturaen.",
@@ -1765,7 +1765,8 @@
     "clubDuplicates": {
       "title": "Duplikater",
       "intro": "Medlemmer med samme fødselsdato og etternavn, eller samme fødselsnummer. Klubbadministratorer slår dem sammen (med totrinnsbekreftelse).",
-      "none": "Ingen duplikater funnet."
+      "none": "Ingen duplikater funnet.",
+      "merges": "Sammenslåinger du kan angre"
     }
   },
   "guardianRights": {
@@ -2281,15 +2282,15 @@
     "link": "Innkalling",
     "whole": "Hele gruppen",
     "wholeHint": "Alle i aktivitetens grupper deltar og kan svare.",
-    "selected": "Bare de jeg kaller inn",
+    "selected": "Bare de jeg innkaller",
     "selectedHint": "Bare de innkalte har aktiviteten i timeplanen sin, kan svare og telles. Lederne er med som vanlig.",
-    "players": "Kall inn",
+    "players": "Innkall",
     "save": "Lagre innkallingen",
     "saved": "Innkallingen ble lagret.",
     "count": "{count, plural, one {# innkalt} other {# innkalte}}",
     "onlyInvited": "Bare innkalte deltar.",
     "readOnly": "Det er de som planlegger aktiviteten som endrer innkallingen.",
-    "noCandidates": "Det finnes ingen medlemmer i gruppen å kalle inn.",
+    "noCandidates": "Det finnes ingen medlemmer i gruppen å innkalle.",
     "closed": "Aktiviteten har allerede vært eller er avlyst.",
     "sentAt": "Innkallingen ble sendt",
     "sentHint": "Den som legges til får beskjed; den som fjernes får en tilbaketrekking med begrunnelsen.",
@@ -2368,7 +2369,7 @@
     "questionSensitive": "Sensitiv (bare arrangørene ser svaret)",
     "questionRemove": "Fjern spørsmålet",
     "sessions": "Aktiviteter",
-    "sessionsHint": "Kamper eller økter som opprettes med arrangementet i gruppene; bare bekreftede deltakere kalles inn.",
+    "sessionsHint": "Kamper eller økter som opprettes med arrangementet i gruppene; bare bekreftede deltakere innkalles.",
     "publishNow": "Publiser med en gang",
     "create": "Opprett arrangement",
     "save": "Lagre",
@@ -3335,7 +3336,7 @@
       },
       "custom": "Velg selv",
       "chosen": "Du har valgt selv hva du får vite. Trykker du på et av de tre valgene ovenfor, erstatter det dine egne valg.",
-      "always": "Noe sendes alltid som e-post, uansett hva du velger: avgifter og kvitteringer, sikkerheten for kontoen din, viktige kunngjøringer og tilbud om plass fra en venteliste. Alt finnes også blant varslene dine."
+      "always": "Noe sendes alltid som e-post, uansett hva du velger: kontingenter og kvitteringer, sikkerheten for kontoen din, viktige kunngjøringer og tilbud om plass fra en venteliste. Alt finnes også blant varslene dine."
     },
     "settings": {
       "title": "Innstillinger for varsler",
@@ -3409,7 +3410,7 @@
     "v1": {
       "controller": {
         "title": "Hvem som er ansvarlig",
-        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+        "body": "{club}{hasNumber, select, yes { (organisasjonsnummer {organizationNumber})} other {}} er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
       },
       "data": {
         "title": "Hva vi lagrer",
@@ -3437,13 +3438,13 @@
       },
       "contact": {
         "title": "Kontakt",
-        "body": "Spørsmål om personvern: {contact}."
+        "body": "{hasContact, select, yes {Spørsmål om personvern: {contact}.} other {Spørsmål om personvern stiller du til klubben her i {product}.}}"
       }
     },
     "v2": {
       "controller": {
         "title": "Hvem som er ansvarlig",
-        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+        "body": "{club}{hasNumber, select, yes { (organisasjonsnummer {organizationNumber})} other {}} er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
       },
       "data": {
         "title": "Hva vi lagrer",
@@ -3471,7 +3472,7 @@
       },
       "contact": {
         "title": "Kontakt",
-        "body": "Spørsmål om personvern: {contact}."
+        "body": "{hasContact, select, yes {Spørsmål om personvern: {contact}.} other {Spørsmål om personvern stiller du til klubben her i {product}.}}"
       },
       "chat": {
         "title": "Chat",
@@ -3481,7 +3482,7 @@
     "v3": {
       "controller": {
         "title": "Hvem som er ansvarlig",
-        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+        "body": "{club}{hasNumber, select, yes { (organisasjonsnummer {organizationNumber})} other {}} er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
       },
       "data": {
         "title": "Hva vi lagrer",
@@ -3509,7 +3510,7 @@
       },
       "contact": {
         "title": "Kontakt",
-        "body": "Spørsmål om personvern: {contact}."
+        "body": "{hasContact, select, yes {Spørsmål om personvern: {contact}.} other {Spørsmål om personvern stiller du til klubben her i {product}.}}"
       },
       "chat": {
         "title": "Chat",
@@ -3523,7 +3524,7 @@
     "v4": {
       "controller": {
         "title": "Hvem som er ansvarlig",
-        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+        "body": "{club}{hasNumber, select, yes { (organisasjonsnummer {organizationNumber})} other {}} er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
       },
       "data": {
         "title": "Hva vi lagrer",
@@ -3551,7 +3552,7 @@
       },
       "contact": {
         "title": "Kontakt",
-        "body": "Spørsmål om personvern: {contact}."
+        "body": "{hasContact, select, yes {Spørsmål om personvern: {contact}.} other {Spørsmål om personvern stiller du til klubben her i {product}.}}"
       },
       "chat": {
         "title": "Chat",
@@ -3727,7 +3728,7 @@
       "blocker": {
         "roles_must_be_removed": "{club}: gå av fra vervene dine først.",
         "last_club_manager": "{club}: du er eneste klubbadministrator; overlat til noen først.",
-        "outstanding_invoices": "{club}: {count, plural, one {# faktura er} other {# fakturaer er}} ikke gjort opp; kontakt klubbens {role}."
+        "outstanding_invoices": "{club}: {count, plural, one {# faktura er} other {# fakturaer er}} ikke gjort opp. Kontakt klubben ({role})."
       },
       "manageAssignments": "Gå av fra verv i {club}",
       "wardsTitle": "Barna dine uten innlogging",
@@ -4131,7 +4132,7 @@
       "activity_invitee_override": "Unntak i seriens innkalling",
       "activity_callup_revocation": "Tilbakekalt innkalling",
       "person_clothing_sizes": "Klesstørrelser",
-      "person_dietary_needs": "Kostopplysninger",
+      "person_dietary_needs": "Kostholdsopplysninger",
       "support_case": "Supportsak",
       "privacy_case": "et spørsmål om personopplysninger",
       "privacy_case_managers": "et spørsmål om personopplysninger",
@@ -4179,6 +4180,70 @@
       "access_lost": "Ingen tilgang",
       "unused": "Ubrukt",
       "erased": "Slettet"
+    },
+    "otherRecord": "Opplysning",
+    "otherField": "En annen opplysning",
+    "otherValue": "annen verdi",
+    "jobs": {
+      "accounting": "regnskapet",
+      "activities": "aktiviteter",
+      "administrators": "klubbens administratorer",
+      "announcements": "kunngjøringer",
+      "attendance": "oppmøte",
+      "audit": "revisjonsloggen",
+      "automations": "automatiseringer",
+      "background_checks": "politiattester",
+      "billing": "abonnementet",
+      "bookings": "bookinger",
+      "budgets": "budsjettet",
+      "calendar": "kalenderen",
+      "cash_desks": "kasser",
+      "chat": "chatten",
+      "clubs": "styrets vedtak",
+      "dietary": "kostholdsopplysninger",
+      "documents": "dokumenter",
+      "duties": "dugnader",
+      "events": "arrangementer",
+      "expenses": "utlegg",
+      "fees": "kontingenter",
+      "grants": "tilskudd",
+      "guardianships": "foresatte",
+      "invitations": "invitasjoner",
+      "joining": "medlemssøknader",
+      "matches": "kamper",
+      "members": "medlemsregisteret",
+      "notifications": "varsler",
+      "payments": "betalinger",
+      "people": "medlemmenes opplysninger",
+      "pictures": "bilder",
+      "privacy": "personvern",
+      "protection": "beskyttet identitet",
+      "posts": "innlegg",
+      "public_pages": "klubbens nettside",
+      "public_posts": "innlegg på nettsiden",
+      "seed": "eksempeldata",
+      "sizes": "størrelser",
+      "support_cases": "support",
+      "training": "øvelser og økter",
+      "waitlists": "ventelister",
+      "watches": "overvåkinger"
+    },
+    "sources": {
+      "self": "personen selv",
+      "guardian": "en foresatt",
+      "club_record": "klubben, etter et skjema"
+    },
+    "revokedReasons": {
+      "withdrawn": "Trukket tilbake",
+      "left_club": "Forlot klubben",
+      "superseded": "Erstattet av et nytt samtykke",
+      "erased": "Slettet",
+      "not_applicable": "Trengs ikke lenger"
+    },
+    "sharedFields": {
+      "phone": "telefon",
+      "address": "adresse",
+      "gender": "kjønn"
     }
   },
   "audit": {
@@ -4337,14 +4402,14 @@
       "payment_refund_failed": "En tilbakebetaling mislyktes",
       "payment_needs_attention": "En betaling måtte ses på av kassereren",
       "payment_settled": "{actor} avgjorde en betaling som betalingstjenesten ikke hadde svart om",
-      "fee_exemption_granted": "{actor} fritok en person fra en avgift",
+      "fee_exemption_granted": "{actor} fritok en person fra en kontingent",
       "invoice_run_sent": "{actor} sendte fakturaer",
-      "fee_run_queued": "{actor} startet en avgiftskjøring",
-      "fee_run_previewed": "Et forslag til avgiftskjøring ble klart",
-      "fee_run_confirmed": "{actor} godkjente en avgiftskjøring",
-      "fee_run_failed": "En avgiftskjøring stoppet",
-      "fee_run_cancelled": "{actor} fjernet en avgiftskjøring som ikke var sendt",
-      "fee_exported": "{actor} eksporterte avgifter til en CSV-fil",
+      "fee_run_queued": "{actor} startet en kontingentkjøring",
+      "fee_run_previewed": "Et forslag til kontingentkjøring ble klart",
+      "fee_run_confirmed": "{actor} godkjente en kontingentkjøring",
+      "fee_run_failed": "En kontingentkjøring stoppet",
+      "fee_run_cancelled": "{actor} fjernet en kontingentkjøring som ikke var sendt",
+      "fee_exported": "{actor} eksporterte kontingenter til en CSV-fil",
       "invoice_issued": "{actor} utstedte en faktura",
       "invoice_paid": "En faktura ble betalt",
       "invoice_payment_registered": "{actor} registrerte en betaling av en faktura",
@@ -4543,7 +4608,8 @@
       "public_post_reach_changed": "{actor} endret hvem som kan lese et innlegg",
       "public_post_member_posts_changed": "{actor} endret hvem som får skrive innlegg i gruppen"
     },
-    "explanation": "Driftens forklaring: {text}"
+    "explanation": "Driftens forklaring: {text}",
+    "otherVerb": "gjorde noe med"
   },
   "groupAdmin": {
     "manageLink": "Medlemmer og eiere",
@@ -4749,9 +4815,9 @@
       "openInCalendar": "Åpne i kalenderen",
       "webcal": "Apple Kalender og Outlook",
       "https": "Google Kalender og andre",
-      "helpApple": "iPhone, iPad og Mac: “Åpne i kalenderen” abonnerer direkte.",
-      "helpGoogle": "Google Kalender: på en datamaskin, “Andre kalendere” → “Fra nettadresse”, lim inn https-lenken. Google oppdaterer bare med noen timers mellomrom.",
-      "helpOutlook": "Outlook: “Legg til kalender” → “Abonner fra nettet”, lim inn lenken.",
+      "helpApple": "iPhone, iPad og Mac: «Åpne i kalenderen» abonnerer direkte.",
+      "helpGoogle": "Google Kalender: på en datamaskin, «Andre kalendere» → «Fra nettadresse», lim inn https-lenken. Google oppdaterer bare med noen timers mellomrom.",
+      "helpOutlook": "Outlook: «Legg til kalender» → «Abonner fra nettet», lim inn lenken.",
       "helpAndroid": "Android: bruk Google Kalender som over, eller en app som ICSx⁵ eller DAVx⁵ med lenken.",
       "empty": "Ingen abonnementer ennå.",
       "lastFetched": "Sist hentet {date}",
@@ -4984,7 +5050,7 @@
     },
     "fieldHints": {
       "invoiceEmail": "En adresse som tilhører klubben, ikke en person.",
-      "reference": "En rolle, f.eks. \"Kasserer\"."
+      "reference": "En rolle, f.eks. «Kasserer»."
     },
     "saveDetails": "Lagre opplysningene",
     "paymentMethod": "Betalingsmåte",
@@ -5449,7 +5515,7 @@
       "club_announcements_send": {
         "name": "Sende kunngjøringer til klubben",
         "description": "Kan skrive kunngjøringer til hele klubben, til grupper eller til roller, velge om de vises på oppslagstavlen, sendes med push og e-post, og planlegge, endre og trekke dem tilbake.",
-        "example": "Kan for eksempel kalle inn alle medlemmer til årsmøtet som en viktig kunngjøring med e-post."
+        "example": "Kan for eksempel innkalle alle medlemmer til årsmøtet som en viktig kunngjøring med e-post."
       },
       "group_announcements_send": {
         "name": "Sende kunngjøringer til gruppen",
@@ -5494,7 +5560,7 @@
       "club_duty_types_manage": {
         "name": "Administrere vakttyper",
         "description": "Kan legge til og endre klubbens vakttyper med instruks, laveste alder og hvilken kontakt med barn vakten innebærer, og klubbens innstillinger for dugnad.",
-        "example": "Kan for eksempel legge til vakttypen \"Sekretariat\" fra 15 år."
+        "example": "Kan for eksempel legge til vakttypen «Sekretariat» fra 15 år."
       },
       "club_plugins_manage": {
         "name": "Administrere tillegg",
@@ -5598,7 +5664,7 @@
       },
       "club_fees_manage": {
         "name": "Administrere kontingenter",
-        "description": "Kan sette opp avgifter, lage fakturaer, registrere betalinger og kreditere (kreditering og endrede avgifter med totrinnsbekreftelse).",
+        "description": "Kan sette opp kontingenter, lage fakturaer, registrere betalinger og kreditere (kreditering og endrede kontingenter med totrinnsbekreftelse).",
         "example": "Kan for eksempel sende vårens treningsavgifter og registrere en bankbetaling."
       },
       "group_fees_read": {
@@ -5839,7 +5905,7 @@
     "noBackgroundCheck": "Ingen attest"
   },
   "administrators": {
-    "title": "Administratorer",
+    "title": "Gjennomgå og suspender klubbadministratorer",
     "intro": "Administratorer driver klubben og bestemmer hvem som får gjøre hva. En klubb trenger minst to, slik at den aldri står uten og ingen alene kan ta den over. Tre anbefales.",
     "rolesLink": "Roller og tillatelser",
     "appointLink": "Utnevn en administrator til",
@@ -6434,7 +6500,7 @@
   },
   "tasks": {
     "title": "Mine oppgaver",
-    "intro": "Oppfølgingspunkter fra møter som du eller barna dine har fått.",
+    "intro": "Oppfølgingspunkter fra møter og vakter som du eller barna dine har fått.",
     "open": "Å gjøre",
     "closed": "Ferdige",
     "empty": "Ingen oppgaver.",
@@ -6545,7 +6611,7 @@
     "clubReturnHint": "Når hjemreisen går hvis verken aktiviteten eller sjåføren har angitt noe. Tom: 15 minutter.",
     "defaults": {
       "title": "Samkjøring",
-      "intro": "Dine forvalg når du kjører. Med dem får du knappen \"Opprett samkjøring\" under gruppenes aktiviteter.",
+      "intro": "Dine forvalg når du kjører. Med dem får du knappen «Opprett samkjøring» under gruppenes aktiviteter.",
       "seats": "Antall plasser",
       "departurePlace": "Avreisested",
       "note": "Informasjon til passasjerene",
@@ -6774,7 +6840,7 @@
       "shift": "{title}, {amount}",
       "untilDays": "{days, plural, =0 {En vakt kan kjøpes fri helt til den begynner.} one {En vakt kan kjøpes fri til og med dagen før.} other {En vakt kan kjøpes fri til og med # dager før.}}",
       "confirm": "Kjøp fri og gå til betalingen",
-      "done": "Frikjøpet er lagret. Betal det under Avgifter og betalinger.",
+      "done": "Frikjøpet er lagret. Betal det under Kontingenter og betalinger.",
       "cancelledNotice": "Frikjøpet er angret.",
       "default": "Vanlig pris for å kjøpe fri en vakt",
       "cap": "Høyeste pris",
@@ -6805,6 +6871,10 @@
   },
   "plugins": {
     "title": "Tillegg",
+    "unnamed": "Tillegg fra {publisher}",
+    "unnamedSetting": "Innstilling uten navn",
+    "unnamedOption": "Alternativ {number}",
+    "versionFrom": "Versjon {version} fra {publisher}",
     "intro": "Tillegg for klubbens land, for eksempel samordnet rapportering. Et tillegg får bare opplysningene som vises under det.",
     "none": "Det finnes ingen tillegg for klubbens land.",
     "saved": "Tillegget er lagret.",
@@ -6854,9 +6924,22 @@
   },
   "grants": {
     "title": "Tilskudd",
+    "otherCode": "Annen grunn",
+    "otherTotal": "Annen sum",
+    "dimensions": {
+      "age": "{range} år",
+      "ageFrom": "{from} år og eldre",
+      "sport": "gren: {sport}",
+      "noSport": "ingen idrett oppgitt",
+      "sexes": {
+        "female": "kvinner",
+        "male": "menn",
+        "unspecified": "kjønn ikke oppgitt"
+      }
+    },
     "intro": "Rapporter til tilskuddsordninger klubben har slått på under Tillegg: hva som teller og hvorfor, hva som mangler og filene som skal sendes inn.",
     "none": "Ingen tilskuddsordninger er slått på. En administrator slår dem på under Tillegg.",
-    "unavailable": "Tillegget svarte ikke: {plugins}. Prøv igjen om litt.",
+    "unavailable": "{count, plural, one {Et tillegg} other {# tillegg}} svarte ikke. Prøv igjen om en stund.",
     "schemes": "Tilskuddsordninger",
     "current": "Pågår",
     "deadline": "Frist {date}",
@@ -6953,7 +7036,7 @@
     "matrix": "Rolleoversikt: personer og roller",
     "roleList": "Roller",
     "whoCan": "Hvem kan …?",
-    "administrators": "Klubbadministratorer",
+    "administrators": "Gjennomgå og suspender klubbadministratorer",
     "club": "Klubben",
     "settings": "Innstillinger",
     "locations": "Steder",
@@ -7045,6 +7128,7 @@
   },
   "backgroundChecks": {
     "title": "Politiattester",
+    "unknownType": "Attest",
     "nav": "Politiattester",
     "intro": "Hvilke ledere som må vise politiattest, hvem som har en gyldig og når den må fornyes. Klubben lagrer aldri attesten, et bilde eller en kode, bare at den er vist.",
     "off": "Tillegget for politiattest er slått av i klubben: ingen krav gjelder, og chat og vakter sperres ikke. Slå det på under Tillegg.",
@@ -7295,12 +7379,12 @@
   "dietary": {
     "title": "Kosthold og allergier",
     "intro": "Kostvalg og allergier for deg og barna dine, slik at den som lager mat på cuper, leirer og turer vet det. Opplysningene vises bare for lagets ledere og for arrangørene av et arrangement som serverer mat – aldri for lagkamerater. De slettes et år etter at det siste medlemskapet er avsluttet.",
-    "saved": "Kostopplysningene er lagret.",
-    "withdrawn": "Samtykket er trukket tilbake og kostopplysningene slettet.",
-    "none": "Ingen kostopplysninger lagret.",
+    "saved": "Kostholdsopplysningene er lagret.",
+    "withdrawn": "Samtykket er trukket tilbake og kostholdsopplysningene slettet.",
+    "none": "Ingen kostholdsopplysninger lagret.",
     "noChoices": "Ingen særskilte kostvalg.",
     "consentedAt": "Samtykke gitt {date}",
-    "cannotEdit": "Fra 13 år oppgir personen kostopplysningene selv, med egen konto.",
+    "cannotEdit": "Fra 13 år oppgir personen kostholdsopplysningene selv, med egen konto.",
     "withdraw": "Slett opplysningene",
     "preferences": "Kostvalg",
     "allergies": "Intoleranser og allergier",
@@ -7308,13 +7392,13 @@
     "severe": "Alvorlig",
     "note": "Merknad (valgfri)",
     "noteHint": "For eksempel «Adrenalinpenn i sekken». Høyst 300 tegn.",
-    "consent": "Jeg samtykker til at kostopplysningene lagres og vises for lagets ledere og for arrangører av arrangementer med mat, for å planlegge måltider. Samtykket kan trekkes tilbake når som helst.",
+    "consent": "Jeg samtykker til at kostholdsopplysningene lagres og vises for lagets ledere og for arrangører av arrangementer med mat, for å planlegge måltider. Samtykket kan trekkes tilbake når som helst.",
     "save": "Lagre",
     "severeChoice": "{choice} (alvorlig)",
-    "summary": "{withNeeds} av {participants} deltakere har kostopplysninger.",
+    "summary": "{withNeeds} av {participants} deltakere har kostholdsopplysninger.",
     "counts": "Oppsummering",
     "severeCount": "({count} alvorlig)",
-    "noneRecorded": "Ingen deltakere har oppgitt kostopplysninger.",
+    "noneRecorded": "Ingen deltakere har oppgitt kostholdsopplysninger.",
     "people": "Per person",
     "hidden": "{count, plural, one {# person med skjermet identitet} other {# personer med skjermet identitet}} telles med, men vises ikke med navn.",
     "export": "Last ned som CSV",
@@ -7323,9 +7407,9 @@
     "groupIntro": "Gruppens deltakere med kostvalg og allergier. Vises bare for lederne.",
     "eventTitle": "Kosthold og allergier",
     "eventIntro": "Kostvalg og allergier for alle med plass på arrangementet, for den som planlegger maten.",
-    "link": "Kost",
-    "eventMine": "Kostopplysninger arrangørene ser: {needs}.",
-    "eventMineNone": "Ingen kostopplysninger lagret.",
+    "link": "Kosthold",
+    "eventMine": "Kostholdsopplysninger arrangørene ser: {needs}.",
+    "eventMineNone": "Ingen kostholdsopplysninger lagret.",
     "change": "Endre",
     "servesFood": "Serverer mat",
     "servesFoodHint": "Arrangørene ser da kostvalg og allergier for alle med plass.",
@@ -7547,7 +7631,7 @@
       "unbalanced": "Ikke i balanse",
       "registeredBy": "Registrert av",
       "postedBy": "bokført av",
-      "source": "opprettet av {source}",
+      "source": "kommer fra {source}",
       "receipts": "Vedlegg",
       "noReceipts": "Ingen vedlegg.",
       "folder": "Lagre i mappe",
@@ -7564,7 +7648,37 @@
       "reversalNotice": "Reverseringen er opprettet (et utkast): bokfør den.",
       "receiptNotice": "Vedlegget er lagt ved.",
       "noFolder": "Vedlegg lagres i dokumentarkivet: opprett en mappe der først.",
-      "toDocuments": "Dokumentarkivet"
+      "toDocuments": "Dokumentarkivet",
+      "sources": {
+        "accounting_closing": "årsavslutningen",
+        "accounting_revaluation": "omregningen av valutakontoer",
+        "accounting_vat_settlement": "merverdiavgiftsoppgjøret",
+        "cash_desk_entry": "en postering i en kasse",
+        "cash_desk_reversal": "en rettelse i en kasse",
+        "cash_desk_transfer": "en overføring til eller fra en kasse",
+        "cash_desk_contribution": "en innsamling til en kasse",
+        "cash_desk_contribution_refund": "en tilbakebetaling fra en innsamling",
+        "duty_buyout": "et frikjøp av dugnad",
+        "duty_buyout_refund": "et tilbakebetalt frikjøp av dugnad",
+        "expense_claim": "et utlegg",
+        "expense_claim_payment": "et utbetalt utlegg",
+        "expense_payout_batch": "en utbetaling av utlegg",
+        "fee_credit_note": "en kreditnota",
+        "fee_credit_refund": "et utbetalt tilgodehavende",
+        "fee_invoice_run": "en fakturering",
+        "fee_invoice_credit": "et tilgodehavende som ble brukt på en faktura",
+        "fee_invoice_payment": "en betalt faktura",
+        "fee_invoice_refund": "en tilbakebetalt faktura",
+        "fee_reminder": "en betalingspåminnelse",
+        "fee_reminder_fee_waived": "et strøket purregebyr",
+        "payment": "en betaling",
+        "payment_refund": "en tilbakebetaling",
+        "payment_request": "et betalingskrav",
+        "payment_request_cancel": "et tilbakekalt betalingskrav",
+        "payment_request_change": "et endret betalingskrav",
+        "other": "en annen funksjon",
+        "accounting_sie_import": "en SIE-fil"
+      }
     },
     "reports": {
       "title": "Rapporter",
@@ -7607,7 +7721,7 @@
       "heading": "Regnskapsår {year}",
       "explain": {
         "open": "Bilag kan bokføres i de åpne periodene.",
-        "closed": "Året er avsluttet: resultatet føres over til neste år. Med låseregelen \"avslutning\" er året låst; ellers venter det på årsmøtet.",
+        "closed": "Året er avsluttet: resultatet føres over til neste år. Med låseregelen «avslutning» er året låst; ellers venter det på årsmøtet.",
         "adopted": "Regnskapet er fastsatt og året er låst. Bare en gjenåpning som flere signerer, åpner det igjen."
       },
       "lockTitle": "Lås perioder",
@@ -7697,7 +7811,7 @@
     },
     "sie": {
       "importTitle": "Importer en SIE-fil",
-      "importIntro": "SIE 4 (høyst {size} kB) til et åpent år uten bilag. Nye kontoer legges til; kontroller filen først og kryss så av for \"gjennomfør\".",
+      "importIntro": "SIE 4 (høyst {size} kB) til et åpent år uten bilag. Nye kontoer legges til; kontroller filen først og kryss så av for «gjennomfør».",
       "year": "Til året",
       "openingBalances": "Inngående balanser",
       "vouchers": "Bilag",
@@ -7719,10 +7833,10 @@
     "postingRoles": {
       "cash": "kontanter",
       "bank": "betalinger i banken",
-      "receivables": "fakturerte avgifter som ikke er betalt",
+      "receivables": "fakturerte kontingenter som ikke er betalt",
       "payables": "gjeld til leverandører",
       "member_payables": "utlegg som skal betales tilbake",
-      "prepaid_income": "avgifter betalt på forskudd",
+      "prepaid_income": "kontingenter betalt på forskudd",
       "output_vat_25": "mva på salg, 25 %",
       "output_vat_15": "mva på salg, 15 %",
       "output_vat_12": "mva på salg, 12 %",
@@ -7833,7 +7947,7 @@
     }
   },
   "payments": {
-    "title": "Avgifter og betalinger",
+    "title": "Kontingenter og betalinger",
     "intro": "Fakturaer for medlems- og treningsavgifter, avgifter for arrangementer og kvitteringer for det som er betalt, for deg og barna dine.",
     "empty": "Du har ingen avgifter eller betalinger.",
     "openSection": "Å betale",
@@ -7882,7 +7996,7 @@
     "paidBy": "Betalt av",
     "reference": "Referanse",
     "refundedAmount": "Tilbakebetalt: {amount}",
-    "backToList": "Tilbake til Avgifter og betalinger",
+    "backToList": "Tilbake til Kontingenter og betalinger",
     "eventFee": "Avgift: {amount}",
     "eventPaid": "Betalt",
     "eventPending": "Betaling pågår",
@@ -7903,7 +8017,7 @@
     "clubEmpty": "Det finnes ingen betalinger.",
     "all": "Alle",
     "filter": "Vis",
-    "person": "Gjelder",
+    "person": "Person",
     "startedAt": "Startet",
     "voucher": "Bilag",
     "openVoucher": "Vis bilaget",
@@ -8035,7 +8149,7 @@
     "tabs": {
       "overview": "Oversikt",
       "invoices": "Fakturaer",
-      "plans": "Avgifter",
+      "plans": "Kontingenter",
       "runs": "Fakturering",
       "reminders": "Purringer",
       "settings": "Innstillinger",
@@ -8074,7 +8188,7 @@
     },
     "groupings": {
       "per_payer": "Én faktura per betaler",
-      "per_payer_and_kind": "Én faktura per betaler og avgiftstype",
+      "per_payer_and_kind": "Én faktura per betaler og kontingenttype",
       "per_person": "Én faktura per person"
     },
     "discounts": {
@@ -8092,7 +8206,7 @@
       "paid": "Betalt",
       "open": "Ubetalt",
       "overdue": "Forfalt",
-      "none": "Ingen avgift"
+      "none": "Ingen kontingent"
     },
     "referenceKinds": {
       "ocr": "Fakturaene får OCR-nummer.",
@@ -8117,7 +8231,7 @@
     "backToInvoices": "Tilbake til Fakturaer",
     "line": {
       "person": "Gjelder",
-      "description": "Avgift",
+      "description": "Kontingent",
       "amount": "Beløp",
       "discount": "{base} med {kinds} {discount}",
       "credited": "Kreditert {amount}"
@@ -8147,21 +8261,21 @@
     "creditReason": "Begrunnelse",
     "creditSubmit": "Lag kreditnota",
     "creditedNotice": "Kreditnotaen er laget.",
-    "exemptTitle": "Frita for avgift",
-    "exemptLine": "Avgift",
-    "exemptReason": "Begrunnelse (vises bare for den som håndterer avgifter)",
+    "exemptTitle": "Frita for kontingent",
+    "exemptLine": "Kontingent",
+    "exemptReason": "Begrunnelse (vises bare for den som håndterer kontingenter)",
     "exemptSubmit": "Frita",
     "exempted": "Fritaket er lagret. Det gjelder fra neste fakturering.",
-    "plansTitle": "Avgifter",
-    "plansEmpty": "Klubben har ingen avgifter ennå.",
-    "planCreated": "Avgiften er laget.",
-    "planSaved": "Avgiften er lagret.",
+    "plansTitle": "Kontingenter",
+    "plansEmpty": "Klubben har ingen kontingenter ennå.",
+    "planCreated": "Kontingenten er laget.",
+    "planSaved": "Kontingenten er lagret.",
     "planName": "Navn",
     "planActive": "I bruk",
-    "planInvoiced": "Det finnes fakturaer for avgiften: endringer krever totrinnsbekreftelse og gjelder nye fakturaer.",
+    "planInvoiced": "Det finnes fakturaer for kontingenten: endringer krever totrinnsbekreftelse og gjelder nye fakturaer.",
     "save": "Lagre",
-    "newPlan": "Ny avgift",
-    "createPlan": "Lag avgift",
+    "newPlan": "Ny kontingent",
+    "createPlan": "Lag kontingent",
     "appliesTo": "Gjelder",
     "groups": "Grupper",
     "periodLabel": "Periode",
@@ -8176,13 +8290,13 @@
     "siblingDiscount": "{percent} % søskenmoderasjon",
     "familyCap": "høyst {amount} per familie",
     "exemptions": "Fritak",
-    "exemptionsHint": "En person som ikke skal betale en avgift, for eksempel av økonomiske grunner. Begrunnelsen vises bare for den som håndterer avgifter og aldri på fakturaen.",
+    "exemptionsHint": "En person som ikke skal betale en kontingent, for eksempel av økonomiske grunner. Begrunnelsen vises bare for den som håndterer kontingenter og aldri på fakturaen.",
     "exemptionsEmpty": "Ingen er fritatt.",
     "removeExemption": "Fjern",
     "runsTitle": "Fakturering",
-    "runNoPlans": "Lag en avgift først.",
+    "runNoPlans": "Lag en kontingent først.",
     "runName": "Navn på utsendelsen",
-    "runPlans": "Avgifter",
+    "runPlans": "Kontingenter",
     "runOnDate": "Perioder som omfatter dagen",
     "grouping": "Fakturaer",
     "runAlready": "{count, plural, one {# linje er} other {# linjer er}} allerede fakturert.",
@@ -8201,12 +8315,12 @@
     "remindersMore": "Flere fakturaer venter: send igjen for resten.",
     "remindersSend": "Send purringer",
     "remindersSent": "Purringene er sendt.",
-    "settingsTitle": "Innstillinger for avgifter",
+    "settingsTitle": "Innstillinger for kontingenter",
     "settingsSaved": "Innstillingene er lagret.",
     "notAvailable": "Klubbens land har ingen regler for fakturaer ennå.",
     "bankAccount": "Konto fakturaene betales til",
     "bankNumber": "Kontonummer",
-    "terms": "Vilkår for avgiftene",
+    "terms": "Vilkår for kontingentene",
     "reminderFeeLabel": "Purregebyr ({currency})",
     "reminderFeeHint": "Valgfritt, høyst {max}. Kreves bare hvis vilkårene nevner det.",
     "reminderFeeNone": "Klubbens land tillater ikke purregebyr.",
@@ -8214,14 +8328,14 @@
     "reminderDaysHint": "For eksempel 14, 28. Tomt: landets standard.",
     "dueNoticeDays": "Vennlig påminnelse før forfallsdato (dager)",
     "dueNoticeHint": "Tomt: ingen påminnelse før forfallsdato.",
-    "leaderView": "Ledere ser om spillernes avgifter er betalt (uten beløp)",
-    "groupLink": "Avgifter",
-    "groupTitle": "Betalte avgifter",
-    "groupOff": "Klubben viser ikke avgifter for ledere.",
-    "groupCounts": "Betalt: {paid} · ubetalt: {open} · forfalt: {overdue} · uten avgift: {none}",
-    "payerTitle": "Hvem betaler avgiftene",
+    "leaderView": "Ledere ser om spillernes kontingenter er betalt (uten beløp)",
+    "groupLink": "Kontingenter",
+    "groupTitle": "Betalte kontingenter",
+    "groupOff": "Klubben viser ikke kontingenter for ledere.",
+    "groupCounts": "Betalt: {paid} · ubetalt: {open} · forfalt: {overdue} · uten kontingent: {none}",
+    "payerTitle": "Hvem betaler kontingentene",
     "payerIs": "Fakturaene går til",
-    "payerNone": "Ingen kan betale barnets avgifter ennå.",
+    "payerNone": "Ingen kan betale barnets kontingenter ennå.",
     "payerChoose": "Endre betaler",
     "referenceLabel": "Referanse",
     "credits": {
@@ -9921,7 +10035,7 @@
       "kind": "Type",
       "status": "Vis",
       "language": "Språk",
-      "profile": "Aktivitet",
+      "profile": "Aktivitetsprofil",
       "tag": "Del av treningen",
       "age": "Alder",
       "players": "Antall deltakere",
@@ -9965,7 +10079,7 @@
     "fields": {
       "title": "Tittel",
       "language": "Språk",
-      "profile": "Aktivitet",
+      "profile": "Aktivitetsprofil",
       "anyProfile": "Passer for alle",
       "purpose": "Formål",
       "instructions": "Slik gjør dere",
@@ -11242,7 +11356,7 @@
       "group": "Lagets penger: hva som har kommet inn og gått ut."
     },
     "dietary": {
-      "kitchen": "Antall av hver kost til den som lager maten.",
+      "kitchen": "Antall av hvert kosthold til den som lager maten.",
       "mine": "Bare de som trenger å vite det, får se det."
     },
     "documents": {
@@ -11368,8 +11482,8 @@
       "board": "styret"
     },
     "methods": {
-      "cash": "Når avgifter betales",
-      "accrual": "Når avgifter faktureres"
+      "cash": "Når kontingenter betales",
+      "accrual": "Når kontingenter faktureres"
     },
     "income": "Inntekter",
     "cost": "Kostnader",
@@ -11414,8 +11528,8 @@
     "meetingDecision": "Møtets vedtak",
     "followUp": "Budsjett og resultat",
     "fromBooks": "Resultatet kommer fra regnskapet. Velg en konto for å se bilagene.",
-    "fromModulesCash": "Resultatet kommer fra avgifter, lagkasser, utlegg og påmeldinger, når pengene er betalt. En strek betyr at {product} ikke kjenner resultatet.",
-    "fromModulesAccrual": "Resultatet kommer fra avgifter, lagkasser, utlegg og påmeldinger; avgifter regnes når de faktureres. En strek betyr at {product} ikke kjenner resultatet.",
+    "fromModulesCash": "Resultatet kommer fra kontingenter, lagkasser, utlegg og påmeldinger, når pengene er betalt. En strek betyr at {product} ikke kjenner resultatet.",
+    "fromModulesAccrual": "Resultatet kommer fra kontingenter, lagkasser, utlegg og påmeldinger; kontingenter regnes når de faktureres. En strek betyr at {product} ikke kjenner resultatet.",
     "plannedThrough": "Planlagt hittil: til og med {date}.",
     "unassigned": "Uten kategori",
     "groups": "Grupper",
@@ -11448,7 +11562,7 @@
       "endsOn": "Til og med",
       "periodHelp": "Hele kalendermåneder, høyst atten. La stå tomt for regnskapsåret eller sesongen.",
       "byCategory": "Budsjetter på kategorier i stedet for kontoer",
-      "method": "Når regnes avgiftene?",
+      "method": "Når regnes kontingentene?",
       "submit": "Opprett utkast"
     },
     "settings": {
@@ -12619,7 +12733,7 @@
         "timeZone": "Tidssonen er {timeZone}. Den endrer dere sammen med adresse og telefon under Innstillinger."
       },
       "activity": {
-        "title": "Virksomhet",
+        "title": "Idrett og virksomhet",
         "short": "Hvilken idrett, eller noe annet",
         "intro": "Velg det de fleste i klubben driver med. Det styrer ordene, slagene av aktiviteter og hvilke verktøy gruppene får. Er det en idrett, velger dere den her.",
         "several": "Har dere flere idretter eller noe annet ved siden av? Lag en seksjon for hver i et senere steg, og gi den en egen profil.",

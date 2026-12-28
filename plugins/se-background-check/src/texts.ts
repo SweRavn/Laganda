@@ -4,6 +4,7 @@
 type Texts = Record<string, string>;
 
 const sv: Texts = {
+  "plugin.name": "Registerutdrag",
   "se.bc.extract": "Begränsat registerutdrag (arbete med barn, annan verksamhet)",
   "se.bc.basis.rf":
     "RF:s stadgar 5.8: registerutdrag för alla från 15 år med direkt och regelbunden kontakt med barn (sedan 1 januari 2020)",
@@ -14,6 +15,7 @@ const sv: Texts = {
 };
 
 const en: Texts = {
+  "plugin.name": "Background checks (Sweden)",
   "se.bc.extract": "Limited criminal record extract (work with children, other activities)",
   "se.bc.basis.rf":
     "RF's statutes 5.8: an extract for everyone from 15 with direct and regular contact with children (since 1 January 2020)",
@@ -24,6 +26,7 @@ const en: Texts = {
 };
 
 const nb: Texts = {
+  "plugin.name": "Politiattest (Sverige)",
   "se.bc.extract": "Begrenset utdrag fra belastningsregisteret (arbeid med barn, annen virksomhet)",
   "se.bc.basis.rf":
     "RFs vedtekter 5.8: utdrag for alle fra 15 år med direkte og regelmessig kontakt med barn (siden 1. januar 2020)",

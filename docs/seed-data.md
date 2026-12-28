@@ -127,7 +127,8 @@ SVK has contact details (P1.6b, `contact` in `docs/demodata/clubs.json`):
 `kansli@strandvikens-vk.test`, Idrottsvägen 4, 451 50 Strandviken, the
 synthetic organisation number 802000-0009 and two phone numbers ("Kansli",
 "Kiosken i sporthallen"). Henrik sees Viktor's place in F2017's queue
-(number 2) on his start page.
+(number 2) on his start page. IKN has an email address and the synthetic
+organisation number 802000-0017, so that its privacy policy names both.
 
 ### Groups
 

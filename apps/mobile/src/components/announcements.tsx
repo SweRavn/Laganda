@@ -4,8 +4,9 @@
 import { markdownToPlain, shorten } from "@laganda/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { Text } from "./text.tsx";
 import { Muted, Row } from "./ui.tsx";

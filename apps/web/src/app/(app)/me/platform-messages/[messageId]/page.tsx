@@ -41,6 +41,7 @@ export default async function PlatformMessagePage({ params, searchParams }: Prop
   const format = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
+    hourCycle: "h23",
     timeZone,
   });
   const time = (iso: string) => format.format(new Date(iso));

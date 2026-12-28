@@ -6,11 +6,12 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { type InvitationSecret, useAcceptInvitation, useInvitationLookup } from "../api/joining.ts";
 import { useMe } from "../api/queries.ts";
 import { appConfig } from "../config.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useSession } from "../state/session.tsx";
 import { ClubLookProvider, useTheme } from "../theme.ts";
 import { ClubMark, type Look } from "./club-mark.tsx";

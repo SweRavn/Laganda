@@ -6,13 +6,14 @@
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { useLocalSearchParams } from "expo-router";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useGoverningDocument } from "../../../../api/queries.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
 import { Heading, Loading, Muted, Screen, Section } from "../../../../components/ui.tsx";
+import { useFormatter } from "../../../../i18n/use-formatter.ts";
 
 export default function GoverningDocumentScreen() {
   const t = useTranslations();

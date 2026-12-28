@@ -1653,8 +1653,8 @@ Club-owned tables (tenant RLS, record history; migration 0042):
   `infected` | `failed`), uploaded by and at, `scanned_at`,
   `object_deleted_at`. The club's storage use is the sum of the stored
   versions' sizes.
-- A group's own files (P3.29, ADR 0094) are in its oldest top folder whose
-  audience is the group alone, made with the first file. `GET|POST
+- A group's own files (P3.29, ADR 0094) are in its oldest top folder
+  named "Filer" or "Files" whose audience is the group alone, made with the first file. `GET|POST
   /groups/:groupId/files` reads and fills it without the caller knowing it.
 
 Reading follows the audience (or managing); managing is

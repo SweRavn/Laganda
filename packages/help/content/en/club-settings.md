@@ -5,7 +5,7 @@ summary: Change contact details, add places and turn on add-ons.
 guides: administrator 5, start 12
 permissions: club.settings.update, club.locations.manage, club.plugins.manage
 screens: /clubs/[clubId]/administration, /clubs/[clubId]/settings, /clubs/[clubId]/locations, /clubs/[clubId]/plugins
-keywords: address, phone, organisation number, hall, pitch, map, plugin
+keywords: address, phone, organisation number, hall, pitch, map, add-on
 related: start-club, club-look, find-functions
 updated: 2026-12-28
 ---
@@ -20,11 +20,11 @@ Each question says what will happen. Saving needs two-step verification.
 
 ## Add a place {#locations}
 
-1. Open “Places” and go to “Add location”.
+1. Open “Places” and go to “Add place”.
 2. Enter a name and an address. Directions help, for example which entrance it is.
 
 If a place is no longer used, choose “Archive”. Old activities keep it. If the place is to be [booked](help:manage-bookings), you set that up under “Booking of the place”.
 
 ## Turn on an add-on {#add-ons}
 
-Under “Plugins” you find what is special for your country, for example [grant reports](help:grant-reports). Open “Data the plugin gets” before you turn it on. It also says whether anything is sent to someone else.
+Under “Add-ons” you find what is special for your country, for example [grant reports](help:grant-reports). Open “Data the add-on gets” before you turn it on. It also says whether anything is sent to someone else.

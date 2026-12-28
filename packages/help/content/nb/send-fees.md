@@ -10,19 +10,19 @@ related: member-credits
 updated: 2026-12-27
 ---
 
-## Legg til avgiften {#fee}
+## Legg til kontingenten {#fee}
 
-1. Åpne «Avgifter» og velg fanen «Avgifter».
-2. Under «Ny avgift» skriver du navn og beløp.
+1. Åpne «Kontingenter» og velg fanen «Kontingenter».
+2. Under «Ny kontingent» skriver du navn og beløp.
 3. Kryss av for hvem den gjelder: medlemstyper, grupper eller begge deler. Har klubben mange grupper, kan du søke i listen.
-4. Velg «Lag avgift».
+4. Velg «Lag kontingent».
 
 Avdrag, antall dager å betale, søskenmoderasjon og familietak ligger under «Flere valg».
 
 ## Beregn et forslag {#proposal}
 
-1. Åpne «Avgifter» og velg «Fakturering».
-2. Skriv et navn og kryss av for avgiftene.
+1. Åpne «Kontingenter» og velg «Fakturering».
+2. Skriv et navn og kryss av for kontingentene.
 3. Velg «Beregn forslag».
 
 Ingenting sendes ennå. Med mange medlemmer tar det litt tid. Du kan forlate siden, forslaget ligger der i sju dager.
@@ -31,7 +31,7 @@ Ingenting sendes ennå. Med mange medlemmer tar det litt tid. Du kan forlate sid
 
 Du ser hver faktura med betaler, linjer, rabatter og sum. Under «Ingen kan betale for» står barn som mangler foresatt her. De får ingen faktura.
 
-Velg «Send» når alt stemmer. Har medlemmer eller avgifter endret seg siden forslaget ble laget, sendes ingenting. Da beregnes et nytt forslag som du går gjennom.
+Velg «Send» når alt stemmer. Har medlemmer eller kontingenter endret seg siden forslaget ble laget, sendes ingenting. Da beregnes et nytt forslag som du går gjennom.
 
 ## Hvis det stopper halvveis {#resume}
 
@@ -39,7 +39,7 @@ Velg «Fortsett der det stoppet». Den som allerede har fått en faktura, får i
 
 ## Se hvem som ikke har betalt {#unpaid}
 
-1. Åpne «Avgifter» og trykk på «Forfalt» eller «Ubetalt». Du ser hvem det er og hva hver enkelt har igjen å betale.
+1. Åpne «Kontingenter» og trykk på «Forfalt» eller «Ubetalt». Du ser hvem det er og hva hver enkelt har igjen å betale.
 2. Velg «Send purringer». Du ser hvem som får en purring før noe sendes.
 
 Ikke alle forfalte fakturaer får en purring med en gang. Det kommer an på hvor mange dager klubben venter.

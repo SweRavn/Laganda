@@ -7,7 +7,7 @@
 import { enumKey } from "@laganda/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import {
   type CashDeskContribution,
@@ -15,6 +15,7 @@ import {
   type CashDeskEntry,
   useCashDeskSummary,
 } from "../api/cash-desks.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useGroupTexts } from "./group-texts.ts";
 import { PersonName } from "./person-name.tsx";
 import { Body, Muted, Row, Section } from "./ui.tsx";

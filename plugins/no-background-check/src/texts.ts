@@ -4,6 +4,7 @@
 type Texts = Record<string, string>;
 
 const nb: Texts = {
+  "plugin.name": "Politiattest",
   "no.bc.attest": "Politiattest for barneomsorg (politiregisterloven § 39)",
   "no.bc.basis.nif":
     "Idrettsstyrets vedtak (sak 185, 2017) og politiregisterforskriften § 34-1: merknadsfri politiattest for oppgaver med tillit eller ansvar overfor mindreårige",
@@ -13,6 +14,7 @@ const nb: Texts = {
 };
 
 const sv: Texts = {
+  "plugin.name": "Politiattest (Norge)",
   "no.bc.attest": "Politiattest för barnomsorg (politiregisterloven § 39)",
   "no.bc.basis.nif":
     "Idrettsstyrets beslut (ärende 185, 2017) och politiregisterforskriften § 34-1: politiattest utan anmärkning för uppdrag med förtroende eller ansvar för minderåriga",
@@ -22,6 +24,7 @@ const sv: Texts = {
 };
 
 const en: Texts = {
+  "plugin.name": "Police certificates (Norway)",
   "no.bc.attest": "Police certificate for child care (Police Records Act § 39)",
   "no.bc.basis.nif":
     "The NIF board's decision (case 185, 2017) and the Police Records Regulations § 34-1: a certificate without remarks for tasks of trust or responsibility towards minors",

@@ -6,9 +6,10 @@ import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import type { MyQuestion, QuestionMessage } from "../api/privacy-questions.ts";
+import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { Body, Muted, Row, Section } from "./ui.tsx";
 

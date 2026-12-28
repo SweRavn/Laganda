@@ -15,7 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { useRunningMatch } from "../../../api/matches.ts";
 import {
@@ -46,6 +46,7 @@ import {
   Section,
 } from "../../../components/ui.tsx";
 import { BUILD_VARIANT } from "../../../config.ts";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { usePrefetch } from "../../../state/prefetch.ts";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";

@@ -17,10 +17,12 @@ import {
 } from "../../../../../components/history-filters.tsx";
 import {
   ActorText,
+  fieldNames,
   HistoryError,
   type HistoryFormat,
   recordHref,
   RefText,
+  resourceName,
   translator,
   whenIn,
 } from "../../../../../components/history-list.tsx";
@@ -44,13 +46,12 @@ function fill(pattern: string, parts: Record<string, ReactNode>): ReactNode[] {
 function Sentence({ item, f }: { item: AuditItem; f: HistoryFormat }) {
   const actor = <ActorText actor={item.actor} onBehalfOf={item.onBehalfOf} f={f} />;
   const key = auditSentenceKey(item.action);
-  const resourceKey = `history.resources.${item.resourceType}`;
-  const resource = f.t.has(resourceKey) ? f.t(resourceKey) : item.resourceType;
+  const resource = resourceName(f.t, item.resourceType);
   if ("own" in key && f.t.has(`audit.actions.${key.own}`)) {
     return <>{fill(String(f.t.raw(`audit.actions.${key.own}`)), { actor })}</>;
   }
   const verbKey = `audit.verbs.${"verb" in key ? key.verb : auditVerbOf(item.action)}`;
-  const verb = f.t.has(verbKey) ? f.t(verbKey) : item.action;
+  const verb = f.t.has(verbKey) ? f.t(verbKey) : f.t("audit.otherVerb");
   return <>{fill(String(f.t.raw("audit.sentence")), { actor, verb, resource })}</>;
 }
 
@@ -128,11 +129,7 @@ export default async function AuditPage({ params, searchParams }: Props) {
                       {t(`audit.categories.${item.category}`)}
                     </div>
                   </td>
-                  <td className="py-2 pr-4">
-                    {item.changedFields
-                      .map((c) => (c.labelKey && t.has(c.labelKey) ? t(c.labelKey) : c.name))
-                      .join(", ")}
-                  </td>
+                  <td className="py-2 pr-4">{fieldNames(t, item.changedFields).join(", ")}</td>
                 </tr>
               );
             })}

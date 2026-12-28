@@ -11,7 +11,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Fragment, type ReactNode, useRef } from "react";
 import { Linking, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFormatter, useLocale, useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
 import { helpPageQuery, NoSuchHelp } from "../../../api/help.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
@@ -27,6 +27,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
 import { webUrl } from "../../../web-url.ts";
 

@@ -21398,6 +21398,30 @@
               ]
             }
           },
+          "merges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mergeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kept": {
+                  "$ref": "#/components/schemas/PersonSummary"
+                },
+                "undoUntil": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "mergeId",
+                "kept",
+                "undoUntil"
+              ]
+            }
+          },
           "nextCursor": {
             "type": [
               "string",
@@ -21407,6 +21431,7 @@
         },
         "required": [
           "items",
+          "merges",
           "nextCursor"
         ]
       },

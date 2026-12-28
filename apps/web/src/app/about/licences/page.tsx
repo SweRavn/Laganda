@@ -17,7 +17,7 @@ export default async function LicencesPage() {
     <OpenPage>
       <div className="max-w-2xl space-y-4">
         <p className="text-sm">
-          <BackLink href="/about">← {t("aboutPage.back")}</BackLink>
+          <BackLink href="/about">{t("aboutPage.back")}</BackLink>
         </p>
         <h1 className="text-2xl font-semibold">{t("aboutPage.thirdParty")}</h1>
         <p>{t("aboutPage.thirdPartyText")}</p>
