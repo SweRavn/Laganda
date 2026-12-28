@@ -678,7 +678,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     The price is the sheet, about 13 KB, in every page instead of once. Next.js
     also repeats it in the page's data and would link to it again after each
     form; `scripts/move-sheets.ts` takes that out after the build, and
-    `<StyledBy>` in a part's layout writes the sheet into the head. The Content
+    the root layout writes the sheet into the head. The Content
     Security Policy names the sheets by their checksum
     (`apps/web/src/server/page-sheets.ts`), and `check-bundle.ts` fails if a
     page's sheet is not among them: the browser would refuse it. A club's

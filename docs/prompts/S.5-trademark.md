@@ -62,9 +62,9 @@ public repository: it goes in the maintainer's private notes.
    the time within which a registered mark must be in use.
 
 ## Decisions for the maintainer
-1. **Who owns the trademark?** The maintainer, a company or an association.
-   It can be transferred later, for a fee. Belongs with D.5 (how the project is
-   governed). *Recommended:* the one that will run the hosted service.
+1. **Who owns the trademark?** *Decided 2026-12-28:* the maintainer's company,
+   which is the applicant in every country. It can be transferred later, for a
+   fee, if D.5 (how the project is governed) leads there.
 2. **When?** *Recommended:* part A now, part B before the app is published in
    the stores, part C within the priority period.
 3. **Which classes?** After part A.
@@ -84,7 +84,7 @@ A running cost, shown among Laganda's open costs (D.1): the renewals.
 ## Acceptance criteria
 - [ ] The registers are searched and a lawyer has judged the result, before the
       app is in the stores
-- [ ] The owner of the trademark is decided
+- [x] The owner of the trademark is decided (the maintainer's company)
 - [ ] Applications filed in Sweden, the EU and Norway, with priority
 - [ ] `TRADEMARK.md` says what others may do, and does not limit the AGPL
 - [ ] Renewals and deadlines are in the operator's calendar
