@@ -171,6 +171,7 @@ pnpm ops:replay-ledger                    # erase everyone in the deletion ledge
 pnpm ops:verify-vault --identity <file>   # read the write-only copy back and restore it (ADR 0074)
 pnpm ops:contact-list --identity <file>   # the club managers' contact details from the vault, printed (ADR 0084)
 pnpm ops:object-lock                      # is the backup bucket immutable?
+pnpm ops:maps fetch|invented|status       # our own map file (docs/operations/maps.md)
 pnpm ops:database-report                  # dearest statements, unused indexes, full reads (docs/operations/production.md)
 bash infra/backup/ci-drill.sh             # the CI backup drill against the local services
 ```

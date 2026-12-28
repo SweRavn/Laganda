@@ -154,6 +154,10 @@ back_to_previous() {
       compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy ||
         warn "Caddy did not start again"
     fi
+    if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/garage; then
+      compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 garage ||
+        warn "Garage did not start again"
+    fi
     compose up --detach --no-deps --wait --wait-timeout 300 zitadel ||
       warn "Zitadel did not start again with the settings of $previous_version"
   fi
@@ -243,6 +247,14 @@ if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/caddy; then
   compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy || {
     back_to_previous
     fail "Caddy did not start with the configuration of $version; $previous_version keeps running"
+  }
+fi
+# Garage reads its file when it starts too (P3.30: the map's port).
+if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/garage; then
+  say "Restarting Garage with its new configuration"
+  compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 garage || {
+    back_to_previous
+    fail "Garage did not start with the configuration of $version; $previous_version keeps running"
   }
 fi
 # Zitadel starts again only if its settings in compose.yml changed.

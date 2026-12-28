@@ -22,6 +22,7 @@ Each question says what will happen. Saving needs two-step verification.
 
 1. Open “Places” and go to “Add place”.
 2. Enter a name and an address. Directions help, for example which entrance it is.
+3. [Set the place on the map](help:place-on-map) if you like.
 
 If a place is no longer used, choose “Archive”. Old activities keep it. If the place is to be [booked](help:manage-bookings), you set that up under “Booking of the place”.
 

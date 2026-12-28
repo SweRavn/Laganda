@@ -17,6 +17,11 @@ export interface GarageSetup {
   accessKeyId: string;
   secretAccessKey: string;
   buckets: readonly string[];
+  /**
+   * Those of them that Garage's web port serves without a signature (the map
+   * file, P3.30). Only the reverse proxy reaches that port.
+   */
+  publicBuckets?: readonly string[];
   /** Further keys with their own grants (backup credentials, separate from the application's). */
   keys?: readonly GarageKey[];
   /** Capacity assigned to the single dev node, in bytes. */
@@ -62,6 +67,7 @@ interface ClusterLayout {
 }
 interface BucketInfo {
   id: string;
+  websiteAccess?: boolean;
   keys: { accessKeyId: string; permissions: { read: boolean; write: boolean } }[];
 }
 
@@ -127,6 +133,16 @@ export async function setupGarage(setup: GarageSetup, fetchImpl: Fetch = fetch):
       info = await client.call<BucketInfo>("CreateBucket", { body: { globalAlias: bucket } });
       expect(info, `CreateBucket ${bucket}`);
       changes.push(`created bucket ${bucket}`);
+    }
+    if (setup.publicBuckets?.includes(bucket) && !info.data.websiteAccess) {
+      expect(
+        await client.call("UpdateBucket", {
+          query: { id: info.data.id },
+          body: { websiteAccess: { enabled: true, indexDocument: "index.html" } },
+        }),
+        `UpdateBucket ${bucket}`,
+      );
+      changes.push(`opened ${bucket} to the reverse proxy`);
     }
     for (const k of keys) {
       const grant = k.grants.find((g) => g.bucket === bucket);

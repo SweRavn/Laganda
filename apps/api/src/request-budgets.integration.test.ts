@@ -2963,6 +2963,15 @@ const CASES: Case[] = [
     statements: 0,
     pages: 0,
   },
+  // The map file that is served (P3.30): from object storage, kept a minute.
+  {
+    route: "GET /api/v1/maps/current",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/maps/current",
+    statements: 0,
+    pages: 0,
+  },
   // The hosting organisation: every web page's footer. Kept in memory for
   // half a minute, so at most one read of its single row. The operators'
   // page reads and saves the same row. Changing a name: the person's row.

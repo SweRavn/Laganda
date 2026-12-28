@@ -22,6 +22,7 @@ Hvert spørsmål sier hva som skjer. Å lagre krever totrinnsbekreftelse.
 
 1. Åpne «Steder» og gå til «Legg til sted».
 2. Skriv navn og adresse. En veibeskrivelse hjelper, for eksempel hvilken inngang det er.
+3. [Sett stedet på kartet](help:place-on-map) hvis du vil.
 
 Brukes et sted ikke lenger, velger du «Arkiver». Gamle aktiviteter beholder det. Skal stedet kunne [bookes](help:manage-bookings), stiller du det inn under «Booking av stedet».
 

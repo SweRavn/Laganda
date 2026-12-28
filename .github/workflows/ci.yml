@@ -283,7 +283,7 @@ jobs:
           SVK=/clubs/0199a000-0000-7000-8001-000000000001
           pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000001)" \
             $SVK/members $SVK/roles $SVK/roles/holders $SVK/settings $SVK/fees/invoices $SVK/accounting/accounts \
-            /search
+            $SVK/locations /search
           # The heaviest pages of the everyday: a training series and one of its sessions, for a leader.
           SERIES=/activity-series/0199a000-0000-7000-8014-000000000001
           SESSION="$(docker compose --project-name laganda exec -T postgres psql -U postgres -d laganda -Atc \

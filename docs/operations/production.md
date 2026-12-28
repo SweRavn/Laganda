@@ -46,7 +46,7 @@ The order to do things in, as a checklist in Swedish:
 | `valkey` | Sessions, permission cache, rate limits, WebSocket fan-out (no persistence) | short-lived |
 | `zitadel` | Identity provider: login, MFA, passkeys | in PostgreSQL |
 | `zitadel-login` | Zitadel's login pages (login UI v2, our image with Swedish texts; Caddy serves it at `https://auth.…/ui/v2/login`) | none |
-| `garage` | S3 object storage: documents, pictures, exports | **files** |
+| `garage` | S3 object storage: documents, pictures, exports, and the [map file](maps.md) | **files** |
 | `backup` | Scheduled backups to another provider's bucket, deletion ledger | — |
 | `clamav` | Virus scanning of uploads (the worker requires it in production); up to 3 GB of memory while it loads new signatures | signatures |
 | `updates` | Updates of the mobile app, only when turned on ([below](#updating-the-mobile-app)) | none |
@@ -1106,6 +1106,11 @@ does the rest within minutes. With none, look at the disk's load.
 `LagandaTransactionIdsAging` is the same fault left for much longer: act the
 same day, because PostgreSQL refuses writes in the end. The first alert covers
 Laganda's own database, the second every database on the server.
+
+### The map
+Places are shown on a map of our own once `ops:maps fetch` has fetched it
+([maps.md](maps.md)): 6 GB for Sweden and Norway, twice that after the first
+renewal. Renew it a few times a year.
 
 ### The database's statistics
 Every night at 00:09 UTC the worker stores what each statement, index and

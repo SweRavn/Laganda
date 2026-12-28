@@ -7,7 +7,7 @@
 import { useServerInsertedHTML } from "next/navigation";
 import { useRef } from "react";
 
-export function PageSheet({ name }: { name: string }) {
+function WrittenByTheServer({ name }: { name: string }) {
   const written = useRef(false);
   useServerInsertedHTML(() => {
     const css = (globalThis as { lagandaSheets?: Record<string, string> }).lagandaSheets?.[name];
@@ -17,3 +17,6 @@ export function PageSheet({ name }: { name: string }) {
   });
   return null;
 }
+/** Nothing in the browser: its code would only make every page larger. */
+export const PageSheet: typeof WrittenByTheServer =
+  typeof window === "undefined" ? WrittenByTheServer : () => null;

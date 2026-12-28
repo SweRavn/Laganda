@@ -449,6 +449,45 @@ describe("activities and calendars", () => {
     expect(detail(long)).toBe("range_too_long");
   });
 
+  it("sets a place's position, writes who changed it, and keeps it from other clubs (P3.30)", async () => {
+    const { club } = await team();
+    const other = await buildClub(s);
+    const places = `/clubs/${club.id}/locations`;
+    const added = await api(club.manager.id, "POST", places, { body: { name: "Strandvallen" } });
+    const { id, mapUrl } = added.json<{ id: string; mapUrl: string | null }>();
+    expect(mapUrl).toBeNull();
+
+    const position = { latitude: 58.3541, longitude: 11.9341 };
+    const set = await api(club.manager.id, "PATCH", `${places}/${id}`, { body: position });
+    expect(set.json()).toMatchObject(position);
+
+    const { rows } = await t.query<{ actor_person_id: string; changed_fields: string[] }>(
+      "admin",
+      `SELECT actor_person_id, changed_fields FROM audit.events
+       WHERE action = 'location.updated' AND resource_id = $1`,
+      [id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.actor_person_id).toBe(club.manager.id);
+    expect([...rows[0]!.changed_fields].sort()).toEqual(["latitude", "longitude"]);
+
+    // Another club's administrator neither reads nor moves it, also not
+    // through the address of the own club.
+    const moved = { body: { latitude: 1, longitude: 1 } };
+    expect((await api(other.manager.id, "GET", places)).statusCode).toBe(404);
+    for (const url of [`${places}/${id}`, `/clubs/${other.id}/locations/${id}`])
+      expect((await api(other.manager.id, "PATCH", url, moved)).statusCode).toBe(404);
+    const list = await api(club.manager.id, "GET", places);
+    expect(list.json<{ items: { id: string }[] }>().items).toContainEqual(
+      expect.objectContaining({ id, ...position }),
+    );
+
+    const cleared = await api(club.manager.id, "PATCH", `${places}/${id}`, {
+      body: { latitude: null, longitude: null },
+    });
+    expect(cleared.json()).toMatchObject({ latitude: null, longitude: null, mapUrl: null });
+  });
+
   it("finds double bookings, and a renamed location shows in calendars at once", async () => {
     const { club, groupId, coach } = await team();
     const hall = await api(club.manager.id, "POST", `/clubs/${club.id}/locations`, {

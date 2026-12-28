@@ -152,6 +152,7 @@ export const HELP_TOPICS = {
   "payouts.batch": { page: "pay-out-claims", section: "file" },
   "payouts.club": { page: "pay-out-claims", section: null },
   "payouts.new": { page: "pay-out-claims", section: "new" },
+  "places.map": { page: "place-on-map", section: "set" },
   "posts.write": { page: "team-blog", section: null },
   "privacy.club": { page: "club-privacy", section: null },
   "privacy.delete": { page: "leave-or-delete", section: "delete" },

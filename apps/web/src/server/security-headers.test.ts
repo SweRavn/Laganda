@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
+import { hasMap } from "../proxy.ts";
 import { contentSecurityPolicy, newNonce, SECURITY_HEADERS } from "./security-headers.ts";
 
 const directives = (policy: string) =>
@@ -28,6 +29,33 @@ describe("content security policy", () => {
       expect(values).not.toContain("'unsafe-inline'");
       expect(values).not.toContain("'unsafe-eval'");
     }
+  });
+
+  it("allows the map's policy only on the pages with a map, and no other host there (P3.30)", () => {
+    const options = { nonce, development: false, formActions: [] };
+    const map = directives(contentSecurityPolicy({ ...options, map: true }));
+    const without = directives(contentSecurityPolicy(options));
+    expect(map.get("trusted-types")).toEqual([
+      "nextjs",
+      "nextjs#bundler",
+      "ProseMirrorClipboard",
+      "map",
+      "'allow-duplicates'",
+    ]);
+    expect(without.get("trusted-types")).not.toContain("map");
+    map.delete("trusted-types");
+    without.delete("trusted-types");
+    expect(map).toEqual(without);
+    expect(map.get("connect-src")).toEqual(["'self'"]);
+    expect(map.get("worker-src")).toEqual(["'self'"]);
+    const publicPage = contentSecurityPolicy({ ...options, map: true, publicPage: true });
+    expect(directives(publicPage).get("trusted-types")).not.toContain("map");
+
+    const id = "0199a000-0000-7000-8001-000000000001";
+    for (const path of [`/activities/${id}`, `/clubs/${id}/locations`])
+      expect(hasMap(path), path).toBe(true);
+    for (const path of ["/", `/activities/${id}/edit`, `/clubs/${id}`, "/c/strandvikens-vk"])
+      expect(hasMap(path), path).toBe(false);
   });
 
   it("allows this build's style sheets in the page by their checksum", () => {

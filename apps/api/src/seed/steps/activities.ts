@@ -78,7 +78,13 @@ export const activitiesDemoStep: DemoStep = {
     );
     await s.activities.createLocation(
       anna,
-      { name: "Strandvikens skola, gymnastiksalen", street: "Skolgatan 1", city: "Strandviken" },
+      {
+        name: "Strandvikens skola, gymnastiksalen",
+        street: "Skolgatan 1",
+        city: "Strandviken",
+        latitude: 58.3512,
+        longitude: 11.9352,
+      },
       { id: DEMO_ACTIVITY_IDS.strandvikenSchool },
     );
     // F2017: two days with different times, until further notice (P1.14), the group
@@ -211,7 +217,13 @@ export const activitiesDemoStep: DemoStep = {
     // A place a leader added (P1.6b, ADR 0034): Erik, coach of F2017.
     await s.activities.createLocation(
       as("erik", "svk"),
-      { name: "Strandviksskolans gymnastiksal", street: "Skolgatan 3", city: "Strandviken" },
+      {
+        name: "Strandviksskolans gymnastiksal",
+        street: "Skolgatan 3",
+        city: "Strandviken",
+        latitude: 58.3514,
+        longitude: 11.936,
+      },
       { id: DEMO_ACTIVITY_IDS.strandvikenGym },
     );
 
@@ -234,6 +246,8 @@ export const activitiesDemoStep: DemoStep = {
         name: "Norrbackahallen",
         street: "Hallvägen 7",
         city: "Norrbacka",
+        latitude: 63.1806,
+        longitude: 14.6312,
         directions: "Plan 2, hall A",
       },
       { id: DEMO_ACTIVITY_IDS.norrbackaHall },

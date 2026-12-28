@@ -92,6 +92,8 @@ by the CI check when added.
 | import-in-the-middle | Apache-2.0 |
 | Vitest, Playwright | MIT, Apache-2.0 |
 | Figtree (the typeface; font files in `apps/web/src/fonts` and `apps/mobile/assets/fonts`, not a package) | OFL-1.1: free to use and bundle with software of any licence, not to be sold by itself; its licence text lies beside the files |
+| maplibre-gl (the map on the web, P3.30; with its own dependencies) | BSD-3-Clause (dependencies ISC, BSD-2-Clause, BSD-3-Clause, MIT) |
+| pmtiles (reads the map file; with fflate) | BSD-3-Clause (fflate MIT) |
 | pnpm, Turborepo | MIT |
 
 ### Separate services (run alongside, not linked)
@@ -115,6 +117,9 @@ by the CI check when added.
 | OpenTelemetry Collector, Prometheus, Alertmanager | Apache-2.0 | The `observability` and `log-shipping` compose profiles (`infra/docker/observability`) |
 | Grafana, Loki, Tempo | AGPL-3.0 | |
 | GlitchTip (error tracking) | MIT | Preferred for self-hosting. Sentry *server* is FSL (not open source); Sentry *SDKs* are MIT and work with GlitchTip |
+
+The operators' map tool runs `pmtiles` (go-pmtiles, BSD-3-Clause) as a program
+of its own, fetched when it is needed (P3.30).
 
 ### Development and CI tools (not distributed)
 
@@ -185,6 +190,24 @@ our own code. Third-party code keeps its own licence. Therefore:
 - **The Riksbank's SWEA API** is open; its rates are fetched at run time
   and cached, not redistributed in the repository (tests use recorded
   responses, never the network).
+
+## The map (P3.30, ADR 0089)
+
+- **The data** is OpenStreetMap's, under the Open Database License (ODbL),
+  made into a file by Protomaps. It is data in the service, not in this
+  repository, so the allow list does not apply. Every map shows
+  "© OpenStreetMap contributors" with a link. What clubs have entered is never
+  put into the file. The map for development is generated and has no such data.
+- **The outlines** of the countries (`packages/country-packs`) are made from
+  Natural Earth, which is in the public domain.
+- **The style** (`apps/web/src/components/map/style.ts`) is our own, without
+  anything from the styles that Protomaps publishes.
+- **Fonts and symbols:** the labels are drawn in Figtree, which the pages have
+  already. There are no symbols from anybody else.
+- **The app** (not built): MapLibre React Native is MIT and MapLibre Native
+  BSD-2-Clause, both allowed in the app stores. MapLibre Native cannot draw
+  Latin labels in the device's or the app's typeface, so the app needs glyph
+  files, made from Figtree (OFL) and served by us.
 
 ## What the clubs share (P3.13, ADR 0078)
 

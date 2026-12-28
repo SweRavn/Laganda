@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What every page's footer says about the installation: who hosts it and
-// where its source code is. The same for everyone, so the server keeps it:
-// a page view costs no request to the API. After half a minute the kept
+// What is the same for the whole installation: who hosts it and where its
+// source code is (every page's footer), and its map file. The server keeps
+// it: a page view costs no request to the API. After half a minute the kept
 // answer is still used while a new one is read, so no page ever waits for
 // it except the very first. Null while the API has never answered: the page
 // still renders.
 import {
+  type CurrentMap,
+  CurrentMapSchema,
   type HostingOrganization,
   HostingOrganizationSchema,
   type SourceResponse,
@@ -70,15 +72,22 @@ async function publicMeta<S extends z.ZodType>(
 
 // One for the process: pages and form actions are separate bundles.
 const holder = globalThis as {
-  __lagandaInstallation?: { hosting: Kept<HostingOrganization>; source: Kept<SourceResponse> };
+  __lagandaInstallation?: {
+    hosting: Kept<HostingOrganization>;
+    source: Kept<SourceResponse>;
+    map: Kept<CurrentMap>;
+  };
 };
 const installation = () =>
   (holder.__lagandaInstallation ??= {
     hosting: keep(() => publicMeta("/api/v1/meta/hosting", HostingOrganizationSchema)),
     source: keep(() => publicMeta("/api/v1/meta/source", SourceResponseSchema)),
+    map: keep(() => publicMeta("/api/v1/maps/current", CurrentMapSchema)),
   });
 
 export const getHosting = (): Promise<HostingOrganization | null> => installation().hosting.get();
 export const getSource = (): Promise<SourceResponse | null> => installation().source.get();
+/** The map file that is served now (P3.30), read only by pages with a place. */
+export const getCurrentMap = (): Promise<CurrentMap | null> => installation().map.get();
 /** After the operators changed it here. */
 export const forgetHosting = (): void => installation().hosting.clear();

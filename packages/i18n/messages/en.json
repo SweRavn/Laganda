@@ -2003,7 +2003,7 @@
     "when": "When",
     "meet": "Meet",
     "where": "Where",
-    "map": "Show on map",
+    "map": "Open in OpenStreetMap",
     "opponent": "Opponent",
     "competition": "League or tournament",
     "notes": "Information",
@@ -11295,6 +11295,9 @@
       "parts": "Divide the group into smaller parts, for example for training.",
       "sections": "A section leads its teams. A collection reaches several at once."
     },
+    "places": {
+      "map": "Tap the map where the place is and save. Everyone who sees an activity there can then open the map."
+    },
     "protection": {
       "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
       "members": "These members have protected identity. Other members do not see them, and nobody may spread where they are.",
@@ -14167,5 +14170,26 @@
       "save": "Save",
       "saved": "Saved."
     }
+  },
+  "map": {
+    "show": "Show map",
+    "hide": "Hide the map",
+    "set": "Set on a map",
+    "failed": "The map could not be shown. The address and the directions still apply.",
+    "label": "Map of {name}",
+    "labelNew": "Map of the place",
+    "marked": "{name} is marked: {position}.",
+    "notMarked": "The place is not on the map yet.",
+    "keys": "With a keyboard: go to the map, move it with the arrow keys and zoom with + and −.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "back": "Back to the place",
+    "twoFingers": "Move the map with two fingers",
+    "ctrlScroll": "Zoom with Ctrl and the mouse wheel",
+    "cmdScroll": "Zoom with ⌘ and the mouse wheel",
+    "position": "latitude {latitude}, longitude {longitude}",
+    "pick": "Tap the map where the place is, or move the map until the place is in the middle and press the button. Then save the form.",
+    "pickHere": "Set the place in the middle of the map",
+    "pickClear": "Remove from the map"
   }
 }

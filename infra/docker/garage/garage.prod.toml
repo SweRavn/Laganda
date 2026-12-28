@@ -23,5 +23,13 @@ api_bind_addr = "0.0.0.0:3900"
 # names are not served.
 root_domain = ".s3.invalid"
 
+# The map file's bucket, for the reverse proxy alone (P3.30, ADR 0089): the
+# port is not published, and only a bucket opened for it answers here
+# (garage:setup opens the map's).
+[s3_web]
+bind_addr = "0.0.0.0:3902"
+root_domain = ".web.invalid"
+index = "index.html"
+
 [admin]
 api_bind_addr = "0.0.0.0:3903"

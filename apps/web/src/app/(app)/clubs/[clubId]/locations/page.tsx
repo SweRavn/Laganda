@@ -16,7 +16,9 @@ import {
 import { weekRange } from "../../../../../components/agenda.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { HelpButton } from "../../../../../components/help-button.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { PlaceMap, type Position } from "../../../../../components/place-map.tsx";
 import {
   getCarpoolSettings,
   getClub,
@@ -44,7 +46,14 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("locations.title") };
 }
 
-async function LocationFields({ values = {} }: { values?: LocationValues }) {
+async function LocationFields({
+  values = {},
+  near,
+}: {
+  values?: LocationValues;
+  /** Another of the club's places, where the map begins for one without a position. */
+  near: Position | undefined;
+}) {
   const t = await getTranslations();
   const field = (
     name: keyof LocationValues,
@@ -73,6 +82,14 @@ async function LocationFields({ values = {} }: { values?: LocationValues }) {
       {field("latitude", t("locations.latitude"), { inputMode: "decimal" })}
       {field("longitude", t("locations.longitude"), { inputMode: "decimal" })}
       <div className="sm:col-span-2">
+        <PlaceMap
+          {...(values.name ? { name: values.name } : {})}
+          place={{ latitude: values.latitude ?? null, longitude: values.longitude ?? null }}
+          pick
+          near={near}
+        />
+      </div>
+      <div className="sm:col-span-2">
         {field("directions", t("locations.directions"), { maxLength: 500 })}
       </div>
       {field("distanceKm", t("locations.distance"), { inputMode: "decimal" })}
@@ -90,6 +107,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
     getLocations(club.id, true),
     getCarpoolSettings(club.id),
   ]);
+  const near = locations.find((l) => l.latitude !== null && !l.archived);
   const { from, to } = weekRange(0, 8);
   const conflicts = manages
     ? await Promise.all(
@@ -177,6 +195,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
                 {t("activities.map")}
               </TextLink>
             ) : null}
+            <PlaceMap name={l.name} place={l} />
             {/* Facility booking (P3.15): how the place is booked. */}
             {permissions.includes("club.facilities.manage") && !l.archived ? (
               <p className="mt-1 text-sm">
@@ -197,7 +216,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
                   <ActionForm action="update-location" className="mt-2 space-y-3">
                     <input type="hidden" name="clubId" value={club.id} />
                     <input type="hidden" name="locationId" value={l.id} />
-                    <LocationFields values={l} />
+                    <LocationFields values={l} near={near} />
                     <button type="submit" className={buttonClass}>
                       {t("locations.save")}
                     </button>
@@ -248,12 +267,15 @@ export default async function LocationsPage({ params, searchParams }: Props) {
       </ul>
 
       <section aria-labelledby="new-location" className="space-y-2">
-        <h2 id="new-location" className="text-lg font-semibold">
-          {t("locations.add")}
-        </h2>
+        <div className="flex items-center gap-1">
+          <h2 id="new-location" className="text-lg font-semibold">
+            {t("locations.add")}
+          </h2>
+          <HelpButton topic="places.map" about={t("map.set")} />
+        </div>
         <ActionForm action="create-location" className="space-y-3" testId="new-location-form">
           <input type="hidden" name="clubId" value={club.id} />
-          <LocationFields />
+          <LocationFields near={near} />
           <button type="submit" className={buttonClass} data-testid="location-create">
             {t("locations.add")}
           </button>

@@ -41,11 +41,15 @@ export const programmesDemoStep: DemoStep = {
       name: "Strandvikshallen A",
       street: "Hamnvägen 2",
       city: "Strandviken",
+      latitude: 58.3467,
+      longitude: 11.942,
     });
     const hallB = await s.activities.createLocation(anna, {
       name: "Strandvikshallen B",
       street: "Hamnvägen 2",
       city: "Strandviken",
+      latitude: 58.3467,
+      longitude: 11.942,
       directions: "Ingång från parkeringen, hall B till vänster.",
     });
     const { cupId, sessions } = await env.db.withTenant(anna, async (tx) => {

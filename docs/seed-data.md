@@ -237,7 +237,8 @@ schedule (Ola left two years ago).
 
 - **Activities** (P1.4, `apps/api/src/seed/steps/activities.ts`, through the
   activities service): locations Strandvikens sporthall and the school's gym
-  (SVK), Norrbacka IP and Norrbackahallen (IKN), Fjordvik kunstgress (FIL);
+  (SVK), Norrbacka IP and Norrbackahallen (IKN), Fjordvik kunstgress (FIL), with
+  positions for the map (P3.30; Kalmarvallen, an away ground, has none);
   "Strandviksskolans gymnastiksal" added by Erik, a leader (P1.6b): Erik may
   change it, Johan may use but not change it, Anna (club manager) changes
   any place.

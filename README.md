@@ -276,6 +276,7 @@ checklist in Swedish,
 | [docs/operations/steg-for-steg.md](docs/operations/steg-for-steg.md) | Checklist in Swedish for setting up the servers |
 | [docs/operations/second-factor.md](docs/operations/second-factor.md) | Two-factor authentication: testing the apps, lost phones |
 | [docs/operations/google-play.md](docs/operations/google-play.md) | Publishing the Android app |
+| [docs/operations/maps.md](docs/operations/maps.md) | The map file: fetching it, renewing it, how it is served |
 | [docs/operations/backup-restore.md](docs/operations/backup-restore.md) | Backup, restore and disaster recovery |
 | [docs/performance.md](docs/performance.md) | Performance budgets and design rules |
 | [docs/gdpr.md](docs/gdpr.md) | Privacy and data protection |

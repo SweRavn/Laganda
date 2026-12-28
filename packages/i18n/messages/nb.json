@@ -2003,7 +2003,7 @@
     "when": "Når",
     "meet": "Oppmøte",
     "where": "Hvor",
-    "map": "Vis på kart",
+    "map": "Åpne i OpenStreetMap",
     "opponent": "Motstander",
     "competition": "Serie eller turnering",
     "notes": "Informasjon",
@@ -11295,6 +11295,9 @@
       "parts": "Del gruppen i mindre deler, for eksempel til en trening.",
       "sections": "En seksjon leder lagene sine. En samling når flere lag på en gang."
     },
+    "places": {
+      "map": "Trykk på kartet der stedet er, og lagre. Alle som ser en aktivitet der, kan så åpne kartet."
+    },
     "protection": {
       "badge": "Det overstrøkne kameraet viser hvem som har beskyttet identitet. Ikke fotografer personen, og ikke fortell andre hvor personen er.",
       "members": "Disse medlemmene har beskyttet identitet. Andre medlemmer ser dem ikke, og ingen får spre hvor de er.",
@@ -14167,5 +14170,26 @@
       "save": "Lagre",
       "saved": "Lagret."
     }
+  },
+  "map": {
+    "show": "Vis kart",
+    "hide": "Skjul kartet",
+    "set": "Sett på kartet",
+    "failed": "Kartet kunne ikke vises. Adressen og veibeskrivelsen gjelder likevel.",
+    "label": "Kart over {name}",
+    "labelNew": "Kart over stedet",
+    "marked": "{name} er merket av: {position}.",
+    "notMarked": "Stedet er ikke satt på kartet ennå.",
+    "keys": "Med tastatur: gå til kartet, flytt med piltastene og zoom med + og −.",
+    "zoomIn": "Zoom inn",
+    "zoomOut": "Zoom ut",
+    "back": "Tilbake til stedet",
+    "twoFingers": "Flytt kartet med to fingre",
+    "ctrlScroll": "Zoom med Ctrl og musehjulet",
+    "cmdScroll": "Zoom med ⌘ og musehjulet",
+    "position": "breddegrad {latitude}, lengdegrad {longitude}",
+    "pick": "Trykk på kartet der stedet er, eller flytt kartet til stedet er i midten og trykk på knappen. Lagre deretter skjemaet.",
+    "pickHere": "Sett stedet midt på kartet",
+    "pickClear": "Fjern fra kartet"
   }
 }
