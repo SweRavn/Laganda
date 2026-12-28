@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./report.js";
 
-const { wrap, pictureSize, layout, writer, PAGE } = globalThis.FeedbackReport;
+const { wrap, layout, writer, PAGE } = globalThis.FeedbackReport;
 const measure = (str, size) => str.length * size * 0.5;
 
 const message = (over = {}) => ({
@@ -59,21 +59,12 @@ test("text is broken into lines, and nothing of it is lost", () => {
     );
 });
 
-test("pictures are large but never blown up", () => {
-  assert.deepEqual(pictureSize({ w: 1280, h: 960 }), { w: 290, h: 217.5 });
-  assert.equal(pictureSize({ w: 960, h: 1280 }).h, 340);
-  assert.deepEqual(pictureSize({ w: 100, h: 100 }), { w: 75, h: 75 });
-});
-
 test("everything lies on the page, every player starts a new one", () => {
   const words = Array.from({ length: 160 }, (_, i) => "ord" + i).join(" ");
   const messages = Array.from({ length: 60 }, (_, i) =>
     message({
       text: i % 7 === 0 ? words : i % 5 === 0 ? "\n".repeat(80) + "slut" : "Kort text " + i,
       day: "dag " + Math.floor(i / 9),
-      ...(i % 4 === 0
-        ? { picture: { w: i % 8 ? 1280 : 700, h: i % 8 ? 700 : 1280, key: { message: i } } }
-        : {}),
     }),
   );
   const many = Array.from({ length: 60 }, (_, i) => ({ player: "Spelare " + i, messages: [] }));
@@ -91,12 +82,7 @@ test("everything lies on the page, every player starts a new one", () => {
       const bottom = op.y + (op.h ?? 0);
       assert.ok(bottom <= (op.str?.startsWith("Sida ") || op.y === 818 ? 818 : 793));
     }
-    // No text runs through a picture.
-    for (const p of page.ops.filter((o) => o.type === "picture"))
-      for (const t of page.ops.filter((o) => o.type === "text" && o.y > p.y + 5 && o.y < p.y + p.h))
-        assert.ok(t.x >= p.x + p.w);
   }
-  assert.equal(pages.flatMap((p) => p.ops).filter((o) => o.type === "picture").length, 15);
   const all = pages.flatMap(texts).join(" ");
   assert.equal(all.match(/ord159/g).length, 9);
   assert.equal(all.match(/slut/g).length, 10);
@@ -130,7 +116,6 @@ test("the PDF's table of contents points at its objects", () => {
   for (const p of pages)
     file.page({
       image,
-      pictures: [{ ...image, x: 0, y: 0, w: 10, h: 10, gray: true }],
       texts: p.ops.filter((o) => o.type === "text"),
     });
   const parts = file.end(starts);

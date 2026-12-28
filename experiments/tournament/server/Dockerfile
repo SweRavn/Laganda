@@ -11,7 +11,7 @@ COPY tournament/server/server.mjs tournament/server/http.mjs ./tournament/server
 COPY tournament/server/online.js tournament/server/start.js ./tournament/server/
 COPY tournament/server/start.html tournament/server/apps.html ./tournament/server/
 COPY tournament/look/ ./tournament/look/
-COPY feedback/api.mjs feedback/jpeg.mjs ./feedback/
+COPY feedback/api.mjs ./feedback/
 COPY feedback/store.js feedback/online.js feedback/start.js feedback/session.js feedback/report.js ./feedback/
 COPY feedback/start.html feedback/session.html feedback/style.css ./feedback/
 RUN mkdir /data && chown node:node /data

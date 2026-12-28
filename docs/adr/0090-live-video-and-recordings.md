@@ -1,7 +1,7 @@
 # 0090 — Live video and recordings
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-26; P4.1, not
-built). Builds on ADR 0072 (match documentation, decision 9), 0022 (protected
+**Status:** Accepted (the maintainer's decisions of 2026-12-26, changed by
+those of 2026-12-28 below; P4.1, not built). Builds on ADR 0072 (match documentation, decision 9), 0022 (protected
 identity), 0025 (authorization), 0047 (chat and children) and 0061 (pictures).
 
 **Context.** A grandparent wants to see the match, and a coach wants to look at
@@ -15,8 +15,8 @@ matter have said what they think:
   the organiser needs a legal basis. Consent given under social pressure is not
   valid, and guardians should always be asked for children under 13. In the
   balance of interests, the age, who can watch, and whether the film is also
-  saved weigh heavily. *(Known to us from extracts; the whole text must be read
-  before the DPIA is written.)*
+  saved weigh heavily. *(Read in full on 2026-12-28, with the Norwegian
+  authority's guidance: see `docs/dpia-video.md`.)*
 
 **Decision.**
 
@@ -66,9 +66,41 @@ matter have said what they think:
     the limit `streaming_hours` exist. It pays for what it costs, no more
     (D.1). A self-hosted server without the video server has no such function.
 
-**Open until the DPIA is done:** the legal basis per age group; whether a
-recording needs a separate answer from a live stream; what applies to the
-other team's players. A lawyer reads the DPIA before the first real club films.
+**Changed 2026-12-28.** The maintainer approved the DPIA
+([`dpia-video.md`](../dpia-video.md), V1 to V10, where the reasons are). Where the
+two differ, these apply instead of decisions 2, 6, 7, 8 and 9:
+
+11. **Two functions with a switch each.** *Film for the team's own learning* is
+    seen only by those who took part in the activity and the group's leaders.
+    *Showing the match to relatives* is what decisions 1 to 5 describe. The
+    audience of the first can never be widened to the second's.
+12. **The first is built first**, without a video server: the film is made with
+    the phone and sent afterwards, straight to the file storage. It is still
+    true that film never passes through the API or the web server.
+13. **No consent as the basis in team sports.** The club balances its interest
+    in writing after hearing the players; an objection needs no reason and always
+    wins. Where one or two are in the picture, each gives their consent, and a no
+    means that this match is played without a camera. The consent text for
+    `streaming`, version 1, is not used for either.
+14. **Ages, counted from the youngest in either team.** Learning: from 13; under
+    13 off, turned on with a written reason. Relatives in Sweden: 18 and over
+    allowed, 16 and 17 after the club's balancing with saving as a choice of its
+    own, 13 to 15 off, turned on with a written reason and live only, under 13
+    not offered in team sports. Relatives in Norway: team sports not under 18.
+    The ages belong to the country pack.
+15. **One "Ska inte filmas" in either squad** means that nothing is filmed while
+    that person takes part. Those who are not leaders see only "Matchen kan inte
+    filmas", the same words whatever the cause.
+16. **The other club says yes before the match**, for itself and its players. No
+    answer: no film. This replaces the word of the person who starts.
+17. **Only cameras operated on the spot**, never fixed, remote or automatic ones.
+18. **Kept 14 days for relatives, 90 for learning.** The club can shorten both.
+19. **Live is about 30 seconds late, and sound is off** unless the one who films
+    turns it on, for both functions. Who watches is reminded, before the film
+    starts, not to record it or pass it on. The club gets a sign to print.
+
+**Still open:** a lawyer reads the DPIA before the first real club films; the
+federations and young people themselves are asked (the DPIA's section 9).
 
 **Consequences.** One more server to run, watch and update. The app gets native
 libraries, which need a new build in the stores. Someone can always film the
