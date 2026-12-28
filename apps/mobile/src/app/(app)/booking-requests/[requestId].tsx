@@ -202,6 +202,9 @@ function Request({ requestId }: { requestId: string }) {
             <Row key={b.id} last={index === r.bookings.length - 1} testID={`booking-time-${b.id}`}>
               <Body style={{ fontWeight: "600" }}>{span}</Body>
               <Muted>{t(enumKey("facilities.statuses", b.status))}</Muted>
+              {b.missingThere ? (
+                <Body testID="booking-missing">{t("facilities.missingThere")}</Body>
+              ) : null}
               {b.collisions.length > 0 ? (
                 <Body>
                   {b.collisions

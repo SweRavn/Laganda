@@ -259,6 +259,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking.cancelled",
       // A place in another system (P3.15 part D): taken back, and a stop.
       "booking.displaced",
+      "booking.missing",
       "integration.stopped",
       // Sponsors (P3.12): an agreement ends soon.
       "sponsor_agreement.ending",
@@ -1692,12 +1693,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           return;
         }
         // The owner of the place took back booked times in their own system
-        // (P3.15 part D): whoever asked for them. A request for the whole
+        // (P3.15 part D), or it no longer lists them: whoever asked for them. A request for the whole
         // hall may have lost one time of ten, so the count is of the lost.
-        case "booking.displaced": {
-          const { clubId, requestId, bookingIds } = DOMAIN_EVENTS["booking.displaced"].parse(
-            event.payload,
-          );
+        case "booking.displaced":
+        case "booking.missing": {
+          const { type } = event;
+          const { clubId, requestId, bookingIds } = DOMAIN_EVENTS[type].parse(event.payload);
           await useClub(tx, clubId);
           const request = await bookingRequestFacts(tx, requestId, bookingIds);
           const recipient = request?.renter ?? request?.requestedBy;
@@ -1706,12 +1707,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             {
               recipientPersonId: recipient,
               clubId,
-              type: "booking.displaced",
+              type,
               subjectType: "booking_request",
               subjectId: requestId,
               about: [],
               params: { ...request.params, count: bookingIds.length },
-              dedupeKey: `booking:${requestId}:displaced:${event.idempotencyKey}`,
+              dedupeKey: `${type}:${requestId}:${event.idempotencyKey}`,
             },
           ]);
           return;

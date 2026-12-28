@@ -306,6 +306,8 @@ export const NOTIFICATION_TYPES = {
   // D): the activity may be without its hall. And a connection to such a
   // system that has stopped, once, to those who manage it. Fixed text.
   "booking.displaced": { category: "leader", immediate: true },
+  // It no longer lists a booked time: to be checked with the owner.
+  "booking.missing": { category: "leader", immediate: true },
   "integration.stopped": { category: "club_admin", immediate: true },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },

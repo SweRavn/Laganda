@@ -120,6 +120,8 @@ ALTER TABLE public.bookings
   ADD COLUMN external_ref text,
   ADD COLUMN external_state text,
   ADD COLUMN external_seen_at timestamptz,
+  -- A booking of the club's that the outside system no longer lists.
+  ADD COLUMN external_missing_at timestamptz,
   DROP CONSTRAINT bookings_status,
   ADD CONSTRAINT bookings_status CHECK (
     status IN ('requested', 'confirmed', 'declined', 'cancelled', 'displaced', 'external')) NOT VALID,

@@ -146,7 +146,9 @@ clubs do not own a hall: the municipality does, in a system of its own.
 - **Only what the owner's system has said yes to can be displaced.** What was
   booked before the place was connected is unknown there: it stays, is
   counted on the place's settings page, and is for people to agree about.
-  A booking that the owner's system has forgotten stays as well.
+  A booking that the owner's system has forgotten stays as well, but whoever
+  asked for it is told once to check with the owner, and the request says so:
+  otherwise a team may come to a hall that somebody else has.
 - **Never two at once, whoever says so.** If the owner confirms a time while
   the club already has another there, the new one is declined here and
   cancelled there.

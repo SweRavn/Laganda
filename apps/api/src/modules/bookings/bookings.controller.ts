@@ -211,6 +211,7 @@ export class BookingsController {
       canCancel:
         mayCancel && b.startsAt > now && (b.status === "requested" || b.status === "confirmed"),
       freeUntil: b.freeUntil.toISOString(),
+      ...(b.missingThere ? { missingThere: true } : {}),
     }));
     return {
       ...this.toSummary(request, persons(request)),

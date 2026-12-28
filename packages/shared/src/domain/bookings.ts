@@ -436,6 +436,8 @@ export const BookingRequestSchema = z
         status: z.string(),
         /** What is in the way, while the request waits. */
         collisions: z.array(BookingCollisionSchema),
+        /** The owner's booking system no longer lists it (P3.15 part D): to be checked with them. */
+        missingThere: z.boolean().optional(),
         canCancel: z.boolean(),
         /** Cancelling is free until then. */
         freeUntil: instant,

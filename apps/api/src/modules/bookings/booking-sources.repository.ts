@@ -165,6 +165,50 @@ export async function sweepExternal(
   return rows.map(toSpan);
 }
 
+/** The club's own bookings that the outside system has just said it has. */
+export async function seenThere(
+  tx: Tx,
+  placeIds: readonly string[],
+  said: { refs: readonly string[]; ids: readonly string[] },
+  now: Date,
+): Promise<void> {
+  if (said.refs.length + said.ids.length === 0) return;
+  await tx.execute(sql`
+    UPDATE public.bookings SET external_seen_at = ${time(now)}, external_missing_at = NULL
+    WHERE place_id = ANY (${array(placeIds)}::uuid[]) AND status = 'confirmed'
+      AND external_state = 'held' AND (id = ANY (${array(said.ids)}::uuid[]) OR external_ref IN (
+        SELECT jsonb_array_elements_text(${JSON.stringify(said.refs)}::jsonb)))`);
+}
+
+/**
+ * After everything has been listed: the club's coming times that the outside
+ * system once said yes to and no longer mentions, those not found before.
+ */
+export async function findMissing(
+  tx: Tx,
+  placeIds: readonly string[],
+  since: Date,
+  window: { from: Date; to: Date },
+): Promise<{ id: string; requestId: string }[]> {
+  const { rows } = await tx.execute<{ id: string; request_id: string }>(sql`
+    UPDATE public.bookings b SET external_missing_at = now()
+    FROM public.booking_spaces s
+    WHERE s.id = b.space_id AND s.external_ref IS NOT NULL
+      AND b.place_id = ANY (${array(placeIds)}::uuid[]) AND b.status = 'confirmed'
+      AND b.external_state = 'held' AND b.external_missing_at IS NULL
+      AND b.starts_at > ${time(window.from)} AND b.starts_at < ${time(window.to)}
+      AND (b.external_seen_at IS NULL OR b.external_seen_at < ${time(since)})
+    RETURNING b.id, b.request_id`);
+  return rows.map((r) => ({ id: r.id, requestId: r.request_id }));
+}
+
+/** Another system decides, or none: what the earlier one had forgotten says nothing now. */
+export async function forgetMissing(tx: Tx, placeId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.bookings SET external_missing_at = NULL
+    WHERE place_id = ${placeId} AND external_missing_at IS NOT NULL`);
+}
+
 /** The coming busy times of places that are no longer in the outside system. */
 export async function dropExternal(tx: Tx, placeId: string, now: Date): Promise<void> {
   await tx.execute(sql`

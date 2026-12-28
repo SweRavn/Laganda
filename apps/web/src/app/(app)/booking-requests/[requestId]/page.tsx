@@ -137,6 +137,11 @@ export default async function BookingRequestPage({ params, searchParams }: Props
                   {when}
                 </span>
                 <span className="text-muted">{t(enumKey("facilities.statuses", b.status))}</span>
+                {b.missingThere ? (
+                  <span className="w-full" data-testid="booking-missing">
+                    {t("facilities.missingThere")}
+                  </span>
+                ) : null}
                 {b.canCancel && request.bookings.length > 1 ? (
                   <details className="ml-auto">
                     <summary

@@ -6,7 +6,8 @@
 //
 // - `sync` returns what has changed since a cursor, a page at a time: when
 //   the spaces are busy, and what became of what the club asked for. No
-//   cursor: everything in the window. The same cursor may come again and the
+//   cursor: everything in the window, the club's own bookings too, or the
+//   host asks people to check those that are left out. The same cursor may come again and the
 //   answer may be applied twice.
 // - `request` and `cancel` carry the host's key (the booking's ID). The same
 //   key books once, however often it is asked for: when an answer was lost

@@ -752,6 +752,8 @@ export interface BookingRow {
   startsAt: Date;
   endsAt: Date;
   status: BookingStatus;
+  /** The outside system that decides about the place no longer lists it. */
+  missingThere: boolean;
 }
 
 export async function bookingsOf(tx: Tx, requestId: string): Promise<BookingRow[]> {
@@ -761,8 +763,11 @@ export async function bookingsOf(tx: Tx, requestId: string): Promise<BookingRow[
     starts_at: string;
     ends_at: string;
     status: BookingStatus;
+    missing: boolean;
   }>(sql`
-    SELECT id, activity_id, starts_at, ends_at, status FROM public.bookings
+    SELECT id, activity_id, starts_at, ends_at, status,
+      (status = 'confirmed' AND external_missing_at IS NOT NULL) AS missing
+    FROM public.bookings
     WHERE request_id = ${requestId} ORDER BY starts_at, id`);
   return rows.map((r) => ({
     id: r.id,
@@ -770,6 +775,7 @@ export async function bookingsOf(tx: Tx, requestId: string): Promise<BookingRow[
     startsAt: new Date(r.starts_at),
     endsAt: new Date(r.ends_at),
     status: r.status,
+    missingThere: r.missing,
   }));
 }
 

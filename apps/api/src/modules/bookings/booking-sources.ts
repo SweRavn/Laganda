@@ -9,6 +9,8 @@
 //   without a person or a text. They are replaced and deleted freely; the
 //   club's own bookings never are: one that the owner takes back becomes
 //   `displaced`, keeps its row, and its leader is told.
+// - One that the outside system no longer lists stays booked, and whoever
+//   asked for it is told once to check with the owner.
 // - What the club has at the place without the outside system knowing of it
 //   (booked before it was connected) is left alone and counted.
 // - The booking is its own queue (`external_state`): written in the caller's
@@ -157,6 +159,7 @@ export class BookingSources implements IntegrationHandler {
       await this.integrations.startOverInTx(tx, id);
     if (changed) await repo.remindOfWaiting(tx, place.id, data.connectionId === null);
     await bookings.lockPlace(tx, clubId, { id: place.id });
+    if (changed) await repo.forgetMissing(tx, place.id);
     if (place.connectionId !== null) await repo.dropExternal(tx, place.id, this.now());
     await repo.setSource(tx, place.id, data.connectionId, wanted);
     await audit.record(tx, {
@@ -181,6 +184,7 @@ export class BookingSources implements IntegrationHandler {
     if (places.length > 0) await repo.lockPlaces(tx, places);
     for (const id of places) {
       await repo.dropExternal(tx, id, this.now());
+      await repo.forgetMissing(tx, id);
       await repo.setSource(tx, id, null, [], { active: false });
       await audit.record(tx, {
         action: "booking_place.source_changed",
@@ -228,10 +232,11 @@ export class BookingSources implements IntegrationHandler {
     const placeIds = places.map((p) => p.id);
     const from = new Date(now.getTime() - DAY);
     const ahead = Math.min(Math.max(...places.map((p) => p.maxDaysAhead)) + 1, DAYS_AHEAD);
+    const to = new Date(now.getTime() + ahead * DAY);
     const window = {
       spaces: [...spaceOf.keys()],
       from: from.toISOString(),
-      to: new Date(now.getTime() + ahead * DAY).toISOString(),
+      to: to.toISOString(),
     };
     const listing = ({ fullStartedAt, fullAt }: IntegrationRun["progress"]) =>
       fullStartedAt !== null && (fullAt === null || fullAt < fullStartedAt);
@@ -270,7 +275,7 @@ export class BookingSources implements IntegrationHandler {
           spaceOf,
           changes: page.changes,
           since: progress.fullStartedAt,
-          sweep: complete ? from : null,
+          sweep: complete ? { from, to } : null,
         });
         await run.save(tx, progress);
       });
@@ -294,7 +299,7 @@ export class BookingSources implements IntegrationHandler {
       /** An answer given at once, newer than the busy times: what is in its way waits for the next fetch. */
       immediate?: boolean;
       /** The listing is complete: what it did not mention from here on is free. */
-      sweep: Date | null;
+      sweep: { from: Date; to: Date } | null;
     },
   ): Promise<number> {
     const { placeIds } = page;
@@ -325,7 +330,7 @@ export class BookingSources implements IntegrationHandler {
     const spans =
       refs.length > 0 ? await repo.replaceExternal(tx, clubId, placeIds, refs, foreign, now) : [];
     if (page.sweep && page.since) {
-      spans.push(...(await repo.sweepExternal(tx, placeIds, page.since, page.sweep)));
+      spans.push(...(await repo.sweepExternal(tx, placeIds, page.since, page.sweep.from)));
     }
     let changes = spans.length;
 
@@ -399,10 +404,24 @@ export class BookingSources implements IntegrationHandler {
       confirmed.push(b);
       spans.push(b);
     }
-    changes += displaced.size + refused.length + confirmed.length;
+    await repo.seenThere(
+      tx,
+      placeIds,
+      {
+        refs: [...latest].flatMap(([ref, b]) => (b === null ? [] : [ref])),
+        ids: [...answers.values()].flatMap((a) => (a.status === "confirmed" ? [a.key] : [])),
+      },
+      now,
+    );
+    const missing =
+      page.sweep && page.since
+        ? await repo.findMissing(tx, placeIds, page.since, { from: now, to: page.sweep.to })
+        : [];
+    changes += displaced.size + refused.length + confirmed.length + missing.length;
     await repo.rebuildOccupancies(tx, clubId, spans);
     await this.tellInTx(tx, clubId, {
       displaced: [...displaced.values()],
+      missing,
       answered: [...refused, ...confirmed],
     });
     return changes;
@@ -412,7 +431,11 @@ export class BookingSources implements IntegrationHandler {
   private async tellInTx(
     tx: Tx,
     clubId: string,
-    what: { displaced: readonly repo.OwnBooking[]; answered: readonly repo.OwnBooking[] },
+    what: {
+      displaced: readonly repo.OwnBooking[];
+      missing: readonly { id: string; requestId: string }[];
+      answered: readonly repo.OwnBooking[];
+    },
   ): Promise<void> {
     const byRequest = new Map<string, string[]>();
     for (const b of what.displaced) {
@@ -425,6 +448,13 @@ export class BookingSources implements IntegrationHandler {
     }
     for (const [requestId, bookingIds] of byRequest) {
       await outbox.publish(tx, "booking.displaced", { clubId, requestId, bookingIds });
+    }
+    const missing = new Map<string, string[]>();
+    for (const b of what.missing) {
+      missing.set(b.requestId, [...(missing.get(b.requestId) ?? []), b.id]);
+    }
+    for (const [requestId, bookingIds] of missing) {
+      await outbox.publish(tx, "booking.missing", { clubId, requestId, bookingIds });
     }
     const requestIds = [...what.displaced, ...what.answered].map((b) => b.requestId);
     for (const { id, status } of await repo.settleAnswered(tx, [...new Set(requestIds)])) {

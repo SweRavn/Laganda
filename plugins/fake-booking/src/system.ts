@@ -133,6 +133,12 @@ export class FakeBookingSystem {
     this.change(this.entries.get(this.byKey.get(key)!)!, { status });
   }
 
+  /** Loses a booking without a word about it. */
+  forget(key: string): void {
+    this.entries.delete(this.byKey.get(key)!);
+    this.byKey.delete(key);
+  }
+
   /** What was asked for with a key. */
   booking(key: string): Readonly<Entry> | undefined {
     return this.entries.get(this.byKey.get(key) ?? "");

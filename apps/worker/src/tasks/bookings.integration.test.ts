@@ -213,7 +213,7 @@ describe("a place in another system (P3.15 part D)", () => {
     );
   });
 
-  it("tells the leader of times taken back, and those who manage it of a stop, once", async () => {
+  it("tells the leader of times taken back or lost, and those who manage it of a stop, once", async () => {
     const { id, booking } = await request({
       renter: "group",
       by: ids.leader,
@@ -221,10 +221,12 @@ describe("a place in another system (P3.15 part D)", () => {
       months: 1,
     });
     await tell("booking.displaced", { requestId: id, bookingIds: [booking] });
+    await tell("booking.missing", { requestId: id, bookingIds: [booking] });
     await tell("integration.stopped", { connectionId: connection });
     const told = await notices();
     expect(told.map((n) => [n.who, n.type, n.category])).toEqual([
       [ids.leader, "booking.displaced", "leader"],
+      [ids.leader, "booking.missing", "leader"],
       [ids.manager, "integration.stopped", "club_admin"],
     ]);
     expect(told[0]!.params).toMatchObject({ place: "Hallen · Plan A", count: 1 });

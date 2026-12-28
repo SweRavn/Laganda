@@ -550,6 +550,38 @@ describe("a time the owner takes back", () => {
     expect(await statusOf(requestId)).toEqual(["approved", "confirmed"]);
   });
 
+  it("stays when the other system has lost it, and whoever asked is told once", async () => {
+    const { requestId, bookingId } = await confirmed();
+    const listEverything = async () => {
+      await t.query(
+        "admin",
+        "UPDATE integration_connections SET full_at = now() - interval '2 days', full_started_at = now() - interval '3 days' WHERE id = $1",
+        [connectionId],
+      );
+      await runNow();
+    };
+    const missing = async () =>
+      (await s.bookings.getRequest(club.ctx, requestId)).bookings.map((b) => b.missingThere);
+    await listEverything();
+    expect(await missing()).toEqual([false]);
+
+    system.forget(bookingId);
+    // Only a whole listing can show that something is gone.
+    await runNow();
+    expect(await missing()).toEqual([false]);
+    await listEverything();
+    await listEverything();
+    expect(await missing()).toEqual([true]);
+    expect(await statusOf(requestId)).toEqual(["approved", "confirmed"]);
+    expect(await events("booking.missing")).toEqual([
+      { clubId: club.id, requestId, bookingIds: [bookingId] },
+    ]);
+
+    // Under the club's own rule again, it says nothing any more.
+    await s.bookings.setSource(club.ctx, locationId, { connectionId: null }, "sv");
+    expect(await missing()).toEqual([false]);
+  });
+
   it("never touches what the other system was not told of, nor books over it", async () => {
     // Booked before the place was connected.
     await s.bookings.setSource(club.ctx, locationId, { connectionId: null }, "sv");
