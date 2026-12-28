@@ -100,15 +100,30 @@ describe("the proxy and the public pages", () => {
 describe("the colours' stylesheet", () => {
   it("holds computed colours, and nothing for another address", () => {
     const colours = { primary: "#0b4f9c", accent: "#ffd200" };
-    expect(themeHref(colours)).toBe("/public-theme/0b4f9c-ffd200.css");
+    expect(themeHref({ colours })).toBe("/public-theme/0b4f9c-ffd200.css");
     const css = themeStylesheet("0b4f9c-ffd200.css")!;
-    expect(css.startsWith(`.${themeClass(colours)}{`)).toBe(true);
+    expect(css.startsWith(`.${themeClass({ colours })}{`)).toBe(true);
     expect(css).toContain("--pp-primary:#0b4f9c");
     // The yellow is made darker, to be seen on white.
     expect(css).not.toContain("--pp-line:#ffd200");
     for (const bad of ["red.css", "0b4f9c-ffd200.css;x", "0B4F9C-FFD200.css", "0b4f9c.css", ""]) {
       expect(themeStylesheet(bad), bad).toBeNull();
     }
+  });
+
+  it("has the header's rules when the club has something behind its text", () => {
+    const site = {
+      colours: { primary: "#0b4f9c", accent: "#ffd200" },
+      theme: "bold" as const,
+      header: { pattern: "waves" as const, picture: null },
+    };
+    expect(themeHref(site)).toBe("/public-theme/0b4f9c-ffd200-bold-waves.css");
+    const css = themeStylesheet("0b4f9c-ffd200-bold-waves.css")!;
+    expect(css.startsWith(`.${themeClass(site)}{`)).toBe(true);
+    expect(css).toContain(".hd-bold-waves::before{");
+    // Without anything behind it, the page is as it was.
+    expect(themeHref({ ...site, header: null })).toBe("/public-theme/0b4f9c-ffd200.css");
+    expect(themeStylesheet("0b4f9c-ffd200.css")).not.toContain("hd-");
   });
 });
 

@@ -119,10 +119,12 @@ export class ClubsService {
     return this.db.withActor(context, (tx) => repo.findClubsWithLooks(tx, clubIds));
   }
 
-  async getClubWithLook(context: TenantContext): Promise<ClubWithLook> {
-    const [club] = await this.db.withTenant(context, (tx) =>
-      repo.findClubsWithLooks(tx, [context.clubId]),
-    );
+  getClubWithLook(context: TenantContext): Promise<ClubWithLook> {
+    return this.db.withTenant(context, (tx) => this.getClubWithLookInTx(tx, context.clubId));
+  }
+
+  async getClubWithLookInTx(tx: Tx, clubId: string): Promise<ClubWithLook> {
+    const [club] = await repo.findClubsWithLooks(tx, [clubId]);
     if (!club) throw new DomainError("not_found");
     return club;
   }

@@ -4,10 +4,12 @@
 // its hash.
 import { getTranslations } from "next-intl/server";
 
+import { ClubHeader } from "../../../components/club-header.tsx";
 import { FormError } from "../../../components/form-error.tsx";
 import { InvitationChallenge } from "../../../components/invitation-challenge.tsx";
 import { InvitationText } from "../../../components/invitation-text.tsx";
 import { JoinActions } from "../../../components/join-actions.tsx";
+import { getPageLook } from "../../../server/context.ts";
 import { lookupInvitation } from "../../../server/data.ts";
 
 export const dynamic = "force-dynamic";
@@ -28,33 +30,36 @@ export default async function JoinPage({ params, searchParams }: Props) {
   const invitation = answer?.state === "found" ? answer.invitation : null;
   const here = `/join/${encodeURIComponent(token)}`;
   return (
-    <main id="main" className="mx-auto w-full max-w-lg flex-1 space-y-4 px-4 py-8">
-      {answer?.state === "challenge" ? (
-        <>
-          <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
-          <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />
-        </>
-      ) : invitation === null ? (
-        <>
-          <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
-          <p role="alert" data-testid="invitation-invalid">
-            {t("joinLanding.invalid")}
-          </p>
-        </>
-      ) : (
-        <>
-          <InvitationText invitation={invitation} />
-          <FormError code={query.error} />
-          {invitation.acceptableFrom ? null : (
-            <JoinActions
-              clubLocale={invitation.clubLocale}
-              clubName={invitation.clubName}
-              here={here}
-              secret={{ token }}
-            />
-          )}
-        </>
-      )}
-    </main>
+    <>
+      {invitation ? <ClubHeader look={await getPageLook()} club={invitation.clubName} /> : null}
+      <main id="main" className="mx-auto w-full max-w-lg flex-1 space-y-4 px-4 py-8">
+        {answer?.state === "challenge" ? (
+          <>
+            <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
+            <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />
+          </>
+        ) : invitation === null ? (
+          <>
+            <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
+            <p role="alert" data-testid="invitation-invalid">
+              {t("joinLanding.invalid")}
+            </p>
+          </>
+        ) : (
+          <>
+            <InvitationText invitation={invitation} />
+            <FormError code={query.error} />
+            {invitation.acceptableFrom ? null : (
+              <JoinActions
+                clubLocale={invitation.clubLocale}
+                clubName={invitation.clubName}
+                here={here}
+                secret={{ token }}
+              />
+            )}
+          </>
+        )}
+      </main>
+    </>
   );
 }

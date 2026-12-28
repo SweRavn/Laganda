@@ -2,18 +2,22 @@
 // The club's own look in the app (P3.32, ADR 0092): the theme follows the
 // chosen club's look from what is kept on the phone, text can be read in both
 // modes whatever the club chose, and what warns keeps its colours.
+import type { HEADER_PATTERNS } from "@laganda/shared";
 import {
   contrast,
+  HEADER_STYLES,
   LOOK_BACKGROUNDS,
   LOOK_TEXT,
   LOOK_VARIANTS,
   type LookBase,
+  mixColours,
   PRODUCT_LOOK,
 } from "@laganda/shared";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
-import { clubColours, themeFor, ThemeProvider, useTheme } from "../theme.ts";
+import { clubColours, clubHeader, themeFor, ThemeProvider, useTheme } from "../theme.ts";
+import { ClubHeaderBackground } from "./club-header.tsx";
 import { ClubMark, type Look } from "./club-mark.tsx";
 import { Banner } from "./ui.tsx";
 
@@ -113,6 +117,57 @@ describe("the theme with a club's look", () => {
     // "Same colours in all clubs", or no club.
     screen.rerender(app(null));
     expect(screen.getByTestId("accent").props.children).toBe(PRODUCT_LOOK.light.accent);
+  });
+});
+
+describe("the club's header", () => {
+  const hidden = { includeHiddenElements: true };
+  const PICTURE = { ...LOGO, id: "0199a000-0000-7000-8011-000000000022" };
+
+  it("has a title that can be read in every style, on a pattern and on any picture", () => {
+    const problems: string[] = [];
+    for (const club of pairs()) {
+      for (const headerStyle of HEADER_STYLES) {
+        for (const over of [{}, { headerPattern: "waves" as const }, { headerPicture: PICTURE }]) {
+          const own = { ...club, headerStyle, ...over };
+          for (const mode of ["light", "dark"] as const) {
+            const { header } = themeFor(mode, null, "compact", clubColours(own), clubHeader(own));
+            const behind = header.club?.picture
+              ? ["#000000", "#ffffff"].map((s) => mixColours(s, header.bg, header.club!.picture))
+              : [header.bg, header.club?.pattern ?? header.bg];
+            for (const b of behind)
+              if (contrast(header.fg, b) < 4.5)
+                problems.push(`${own.primaryColour} ${headerStyle} ${mode}: ${header.fg} on ${b}`);
+          }
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("is the surface with its text without one, also from an older server", () => {
+    const { header, colors } = themeFor("light", null);
+    expect(header).toEqual({ bg: colors.surface, fg: colors.fg, whiteText: false, club: null });
+    expect(themeFor("dark", null).header.whiteText).toBe(true);
+    expect(clubHeader(look({ primaryColour: "#0b4f9c" }))).toBeNull();
+    expect(clubHeader(look({ primaryColour: "teal", headerStyle: "bold" }))).toBeNull();
+  });
+
+  it("draws the pattern, or the picture that is kept on the phone", () => {
+    const app = (club: Look) => (
+      <ThemeProvider preference="light" look={club}>
+        <ClubHeaderBackground picture={club.headerPicture} />
+      </ThemeProvider>
+    );
+    render(app(look({ headerStyle: "bold", headerPattern: "waves" })));
+    expect(screen.getByTestId("header-pattern-waves", hidden)).toBeTruthy();
+    screen.rerender(app(look({ headerPicture: PICTURE })));
+    expect(screen.getByTestId(`club-header-picture-${PICTURE.id}`, hidden)).toBeTruthy();
+    screen.rerender(app(look({ headerPattern: "rockets" as (typeof HEADER_PATTERNS)[number] })));
+    expect(screen.queryByTestId("header-pattern-rockets", hidden)).toBeNull();
+    expect(screen.getByTestId("club-header", hidden)).toBeTruthy();
+    screen.rerender(app(look()));
+    expect(screen.queryByTestId("club-header", hidden)).toBeNull();
   });
 });
 

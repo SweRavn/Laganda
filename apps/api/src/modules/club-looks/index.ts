@@ -3,7 +3,7 @@ export { ClubLooksModule } from "./club-looks.module.ts";
 export { parseLook, type RawClubLook } from "./club-looks.repository.ts";
 export {
   ClubLooksService,
+  knownPattern,
   LOGO_UPLOAD_SECONDS,
   LOGO_UPLOADS_PER_DAY,
-  lookBase,
 } from "./club-looks.service.ts";

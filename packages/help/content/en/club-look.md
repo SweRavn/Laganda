@@ -1,15 +1,15 @@
 ---
 id: club-look
 title: Give the pages the club's colours and logo
-summary: Choose colours, a symbol and a logo, and see the result before anyone else does.
+summary: Choose colours, a header, a symbol and a logo, and see the result before anyone else does.
 guides: administrator 63, start 42, member 90
 screens: /clubs/[clubId]/look, /me/preferences
-keywords: colour, color, colours, logo, emblem, symbol, look, theme, dark mode, same colours
+keywords: header, pattern, background, colour, color, colours, logo, emblem, symbol, look, theme, dark mode, same colours
 related: public-website, start-club
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
-The club's colours are shown on the club's pages, in the app and on the public website. A new club gets a symbol and a colour after what you do, for example music or sport.
+The club's colours are shown on the club's pages, in the app, on the public website, in invitations and on printed pages. A new club gets a symbol and a colour after what you do, for example music or sport.
 
 ## Choose colours {#colours}
 
@@ -32,9 +32,20 @@ Under “Symbol” you change the picture on the mark. It applies as soon as you
 
 Under “Logo” you upload the club's own. It is shown beside the club's name. Anyone can see the picture when the website is on, so do not use a picture of a person.
 
+## Header {#header}
+
+Under “Header” you choose how the top of the pages and of the app looks. Each choice applies as soon as you press it.
+
+- **Style:** “Clean” has the page's own background. “Bold” fills the header with your colour. “Classic” has a double line.
+- **Behind the text:** nothing, a pattern in your colours or a picture of your own.
+
+{product} chooses light or dark text itself, and how much of the picture is seen, so that everything can be read.
+
+The picture becomes a low strip from the middle of the original. Choose a picture where nobody can be recognised, such as the pitch or the hall. If anyone can be recognised, consent is needed, and a consent can be taken back. Anyone can see the picture when the website is on.
+
 ## Remove our own look {#reset}
 
-Choose “Use the look from {product}” at the bottom and then “Remove our look”. The colours, logo and symbol you have chosen are removed.
+Choose “Use the look from {product}” at the bottom and then “Remove our look”. The colours, header, logo and symbol you have chosen are removed.
 
 ## I want the same colours everywhere {#own}
 

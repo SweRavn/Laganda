@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The public club pages' jobs (P3.11, ADR 0077):
-// - public_pages:process_picture (outbox: a logo was uploaded): checks its
-//   size, first bytes and viruses, then writes WebP images with a longest
-//   side of 128 and 512 px, transparency kept and metadata dropped. The
-//   upload is deleted either way. A ready logo replaces the earlier one
+// - public_pages:process_picture (outbox: a logo or a header's picture was
+//   uploaded): checks its size, first bytes and viruses, then writes WebP
+//   images, metadata dropped: a logo with a longest side of 128 and 512 px,
+//   transparency kept; a header's middle, four times as wide as high. The
+//   upload is deleted either way. A ready one replaces the earlier one
 //   unless a newer one is already shown.
 //   A post's picture takes its own way (public-posts.ts).
 // - public_pages:delete_objects (outbox: pictures were deleted): their files.
-// - public_pages:cleanup (hourly): logo uploads never completed are marked failed;
+// - public_pages:cleanup (hourly): such uploads never completed are marked failed;
 //   failed ones go after a week.
 // The handler also removes the marks of deleted activities and events.
 // IDs only in logs.
@@ -17,6 +18,8 @@ import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
 import {
   DOMAIN_EVENTS,
+  HEADER_PICTURE_RATIO,
+  HEADER_PICTURE_SIZES,
   pictureUploadKey,
   PUBLIC_LOGO_SIZES,
   PUBLIC_POST_PICTURE_SIZES,
@@ -34,6 +37,8 @@ import { addCheck, processPostPicture } from "./public-posts.ts";
 /** Against decompression bombs. */
 const MAX_INPUT_PIXELS = 50_000_000;
 const WEBP_QUALITY = 88;
+/** A header lies behind text, partly covered: it need not be sharp, and it must be small. */
+const HEADER_QUALITY = 60;
 const LARGEST = Math.max(...PUBLIC_LOGO_SIZES) as PublicLogoSize;
 
 export function publicPagesHandler(): OutboxHandler {
@@ -115,6 +120,28 @@ export async function renderLogo(
   return { ...measured, images };
 }
 
+/**
+ * The images of a header's picture: a strip from its middle, so what is
+ * outside it is not kept. What nobody sees of the strip is small.
+ */
+export async function renderHeader(
+  data: Buffer,
+): Promise<{ width: number; height: number; images: Map<number, Buffer> }> {
+  const source = sharp(data, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" }).rotate();
+  const images = new Map<number, Buffer>();
+  for (const width of HEADER_PICTURE_SIZES) {
+    const image = await source
+      .clone()
+      .resize(width, width / HEADER_PICTURE_RATIO, { fit: "cover", position: "centre" })
+      .toColourspace("srgb")
+      .webp({ quality: HEADER_QUALITY })
+      .toBuffer();
+    images.set(width, image);
+  }
+  const width = Math.max(...HEADER_PICTURE_SIZES);
+  return { width, height: width / HEADER_PICTURE_RATIO, images };
+}
+
 async function deleteImages(storage: ObjectStorage, pictureId: string): Promise<void> {
   for (const size of [...PUBLIC_LOGO_SIZES, ...PUBLIC_POST_PICTURE_SIZES])
     await storage.deleteObject(publicPictureKey(pictureId, size));
@@ -128,7 +155,7 @@ interface Deps {
   scanner: VirusScanner | null;
 }
 
-/** Processes one uploaded picture: a logo is shown at once, a post's is judged. */
+/** Processes one uploaded picture: a logo or a header's is shown at once, a post's is judged. */
 export async function processPublicPicture(
   { db, storage, scanner }: Deps,
   { clubId, pictureId }: { clubId: string; pictureId: string },
@@ -148,6 +175,7 @@ export async function processPublicPicture(
   if (row.purpose === "post") {
     return processPostPicture({ db, storage, scanner }, { clubId, pictureId });
   }
+  const purpose = row.purpose === "header" ? "header" : "logo";
   const uploadKey = pictureUploadKey(pictureId);
   const data = await storage.getObject(uploadKey, { maxBytes: row.size });
   let outcome: "ready" | "infected" | "failed" = "failed";
@@ -156,12 +184,14 @@ export async function processPublicPicture(
     const verdict = scanner ? (await scanner.scan(data)).result : "clean";
     if (verdict === "infected") outcome = "infected";
     else if (verdict === "clean") {
-      const logo = await renderLogo(data).catch(() => null);
-      if (logo) {
-        for (const [size, image] of logo.images) {
+      const made = await (purpose === "header" ? renderHeader(data) : renderLogo(data)).catch(
+        () => null,
+      );
+      if (made) {
+        for (const [size, image] of made.images) {
           await storage.putObject(publicPictureKey(pictureId, size), image, "image/webp");
         }
-        measured = logo;
+        measured = made;
         outcome = "ready";
       }
     }
@@ -171,7 +201,7 @@ export async function processPublicPicture(
     "public_pages:process_picture",
     { clubId },
     async (tx): Promise<LogoOutcome> => {
-      // The logo is the club's look (ADR 0092); the row is there since the upload began.
+      // The picture is the club's look (ADR 0092); the row is there since the upload began.
       const { rows: looks } = await tx.execute<{ id: string }>(sql`
         INSERT INTO public.club_looks AS l (club_id) VALUES (${clubId}::uuid)
         ON CONFLICT (club_id) DO UPDATE SET club_id = l.club_id RETURNING id`);
@@ -190,7 +220,7 @@ export async function processPublicPicture(
       // IDs are UUIDv7: a later upload has a greater one.
       const { rows: newer } = await tx.execute(sql`
         SELECT 1 FROM public.public_pictures
-        WHERE club_id = ${clubId}::uuid AND purpose = 'logo' AND status = 'ready'
+        WHERE club_id = ${clubId}::uuid AND purpose = ${purpose} AND status = 'ready'
           AND id > ${pictureId}::uuid`);
       if (newer.length > 0) {
         await tx.execute(sql`
@@ -202,19 +232,23 @@ export async function processPublicPicture(
         UPDATE public.public_pictures
         SET status = 'ready', width = ${measured.width}, height = ${measured.height}
         WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid`);
-      await tx.execute(sql`
-        UPDATE public.club_looks SET logo_picture_id = ${pictureId}::uuid
-        WHERE id = ${looks[0].id}::uuid`);
+      await tx.execute(
+        purpose === "header"
+          ? sql`UPDATE public.club_looks SET header_picture_id = ${pictureId}::uuid,
+              header_pattern = NULL WHERE id = ${looks[0].id}::uuid`
+          : sql`UPDATE public.club_looks SET logo_picture_id = ${pictureId}::uuid
+              WHERE id = ${looks[0].id}::uuid`,
+      );
       const { rows: earlier } = await tx.execute<{ id: string }>(sql`
         DELETE FROM public.public_pictures
-        WHERE club_id = ${clubId}::uuid AND purpose = 'logo' AND status = 'ready'
+        WHERE club_id = ${clubId}::uuid AND purpose = ${purpose} AND status = 'ready'
           AND id <> ${pictureId}::uuid
         RETURNING id`);
       await audit.record(tx, {
         action: "club.look.changed",
         resourceType: "club",
         resourceId: clubId,
-        changedFields: ["logo"],
+        changedFields: [purpose === "header" ? "headerPicture" : "logo"],
       });
       if (earlier.length > 0) {
         await outbox.publish(tx, "public_pictures.deleted", {
@@ -278,7 +312,7 @@ export async function cleanupPublicPictures(
   const { rows } = await db.withSystem("public_pages:cleanup", {}, (tx) =>
     tx.execute<{ id: string; club_id: string; status: string }>(sql`
       SELECT id, club_id, status FROM public.public_pictures
-      WHERE purpose = 'logo' AND status <> 'ready'
+      WHERE purpose IN ('logo', 'header') AND status <> 'ready'
         AND (status = 'uploading' AND created_at < now() - ${ABANDONED_AFTER}::interval
           OR status = 'failed' AND created_at < now() - ${FAILED_KEPT}::interval)
       ORDER BY created_at LIMIT ${CLEANUP_BATCH}`),

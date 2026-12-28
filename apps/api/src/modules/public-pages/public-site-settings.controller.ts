@@ -211,8 +211,9 @@ export class PublicSiteSettingsController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { pictureId: string },
   ): Promise<Record<string, never>> {
-    await this.looks.completeLogoUpload(
+    await this.looks.completeUpload(
       tenantContext(authz, resourceOf(authz, "club").clubId),
+      "logo",
       params.pictureId,
     );
     return {};
@@ -231,7 +232,7 @@ export class PublicSiteSettingsController {
   async removeLogo(
     @CurrentAuthorization() authz: RequestAuthorization,
   ): Promise<Record<string, never>> {
-    await this.looks.removeLogo(tenantContext(authz, resourceOf(authz, "club").clubId));
+    await this.looks.removePicture(tenantContext(authz, resourceOf(authz, "club").clubId), "logo");
     return {};
   }
 

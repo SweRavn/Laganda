@@ -3,16 +3,17 @@
 // the app (P3.32, ADR 0092): drawn with the same tokens and classes as the
 // pages, in a style sheet of the same kind. A picture, so it is inert.
 
-import { isProductLook, type LookBase } from "@laganda/shared";
+import type { ClubLook, LookBase } from "@laganda/shared";
 import { BrandMark } from "@laganda/ui";
 import { buttonClass, secondaryButtonClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { colourPair, lookClass, lookHref } from "../server/club-look.ts";
+import { colourPair, headerClass, isPlainLook, lookClass, lookHref } from "../server/club-look.ts";
+import { HeaderPicture } from "./club-header.tsx";
 
 interface PreviewProps {
-  look: LookBase;
+  look: ClubLook;
   logo: string | null;
   club: string;
 }
@@ -47,21 +48,22 @@ function Theme({
 
 export async function LookPreview({ look, logo, club }: PreviewProps) {
   const t = await getTranslations();
-  const line = isProductLook(look) ? "border-b" : "border-b-4";
+  const line = `${isPlainLook(look) ? "border-b" : "border-b-4"} ${headerClass(look)}`;
   const name = (
     <>
       {logo ? <img src={logo} alt="" className="size-6 shrink-0 object-contain" /> : null}
-      <span className="truncate font-semibold">{club}</span>
+      <span className="hd-name truncate font-semibold">{club}</span>
     </>
   );
   const page = (
     <>
       <div className={`space-y-2 border-club-line bg-surface px-3 pt-2 ${line}`}>
-        <p className="flex min-w-0 items-center gap-2 text-sm">
+        <HeaderPicture look={look} />
+        <p className="hd-item flex min-w-0 items-center gap-2 text-sm">
           <BrandMark look={look} className="size-6" />
           {name}
         </p>
-        <p className="flex gap-4 text-sm">
+        <p className="hd-item flex gap-4 text-sm">
           <span className="border-b-2 border-accent pb-1 font-semibold">{t("nav.club")}</span>
           <span className="pb-1 text-muted">{t("nav.groups")}</span>
         </p>
@@ -88,7 +90,7 @@ export async function LookPreview({ look, logo, club }: PreviewProps) {
   );
   return (
     <div className="space-y-4" data-testid="look-preview">
-      {isProductLook(look) ? null : (
+      {isPlainLook(look) ? null : (
         <link rel="stylesheet" href={lookHref(colourPair(look))} precedence="club" />
       )}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -101,16 +103,17 @@ export async function LookPreview({ look, logo, club }: PreviewProps) {
       </div>
       <Theme theme="light" look={look} label={t("clubLook.preview.app")} testId="look-app">
         <div className="mx-auto max-w-64 border-x border-border">
-          <div
-            className={`flex items-center gap-2 border-club-line bg-raised px-3 py-2 text-sm ${line}`}
-          >
-            {/* As the app's tabs: the logo, else the mark. */}
-            {logo ? (
-              <img src={logo} alt="" className="size-6 shrink-0 object-contain" />
-            ) : (
-              <BrandMark look={look} className="size-6" />
-            )}
-            <span className="truncate font-semibold">{t("schedule.title")}</span>
+          <div className={`border-club-line bg-raised px-3 py-2 text-sm ${line}`}>
+            <HeaderPicture look={look} />
+            <p className="hd-item flex items-center gap-2">
+              {/* As the app's tabs: the logo, else the mark. */}
+              {logo ? (
+                <img src={logo} alt="" className="size-6 shrink-0 object-contain" />
+              ) : (
+                <BrandMark look={look} className="size-6" />
+              )}
+              <span className="truncate font-semibold">{t("schedule.title")}</span>
+            </p>
           </div>
           <div className="space-y-2 bg-surface p-3 text-sm">
             <p className="rounded-md bg-raised p-2">{t("clubLook.preview.heading")}</p>

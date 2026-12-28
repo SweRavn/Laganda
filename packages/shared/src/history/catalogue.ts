@@ -345,6 +345,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   // The club's own look (P3.32).
   "club.look.changed",
   "club.look.logo_added",
+  "club.look.header_added",
   "club.look.removed",
   // Public club pages (P3.11).
   "public_site.turned_on",

@@ -8,10 +8,12 @@ import {
   DEFAULT_PRIMARY_COLOUR,
   HOME_AWAY,
   lookAccent,
+  lookBaseOf,
   lookPrimary,
   PUBLIC_POST_KINDS,
   PUBLIC_THEMES,
   type PublicMarkItem,
+  type PublicSite,
   z,
 } from "@laganda/shared";
 
@@ -21,7 +23,7 @@ import type {
   PublicMarkSource,
 } from "../../platform/domain/public-content.ts";
 import { TRAINING_TIMES_PUBLIC_CONTENT, UPCOMING_PUBLIC_CONTENT } from "../activities/index.ts";
-import { lookBase, parseLook, type RawClubLook } from "../club-looks/index.ts";
+import { knownPattern, parseLook, type RawClubLook } from "../club-looks/index.ts";
 import { DOCUMENTS_PUBLIC_CONTENT } from "../documents/index.ts";
 import { EVENTS_MARK_SOURCE, EVENTS_PUBLIC_CONTENT } from "../events/index.ts";
 import {
@@ -192,7 +194,7 @@ export const PublicSiteRowSchema = z
     logo: z.object({ id: z.uuid(), width: z.number(), height: z.number() }).strict().nullable(),
   })
   .strict();
-export type PublicSiteRow = z.infer<typeof PublicSiteRowSchema>;
+export type PublicSiteRow = z.infer<typeof PublicSiteRowSchema> & Pick<PublicSite, "header">;
 
 /**
  * The page's colours are the club's look (ADR 0092): its own, else its
@@ -203,7 +205,7 @@ export function publicColours(
   look: RawClubLook,
   stored: string | null,
 ): { primaryColour: string; accentColour: string | null } {
-  const base = lookBase(look);
+  const base = lookBaseOf(look);
   return base.primaryColour === null && stored === DEFAULT_PRIMARY_COLOUR
     ? { primaryColour: DEFAULT_PRIMARY_COLOUR, accentColour: null }
     : { primaryColour: lookPrimary(base), accentColour: lookAccent(base) };
@@ -214,7 +216,14 @@ function siteOf(value: unknown): PublicSiteRow | null {
   const { look, ...site } = value as Record<string, unknown>;
   const row = PublicSiteRowSchema.parse(site);
   const raw = parseLook(look);
-  return { ...row, ...publicColours(raw, row.primaryColour), logo: raw.logo };
+  const pattern = knownPattern(raw.headerPattern);
+  return {
+    ...row,
+    ...publicColours(raw, row.primaryColour),
+    theme: raw.headerStyle ?? "clear",
+    logo: raw.logo,
+    header: pattern || raw.headerPicture ? { pattern, picture: raw.headerPicture } : null,
+  };
 }
 
 /** The page of an address: null when there is none, it is off or the club is closed. */

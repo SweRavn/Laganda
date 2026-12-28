@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
 import { useMe, useMyChats } from "../../../api/queries.ts";
+import { ClubHeaderBackground } from "../../../components/club-header.tsx";
 import { ClubMark } from "../../../components/club-mark.tsx";
 import { BoardIcon, ChatIcon, MoreIcon, ScheduleIcon } from "../../../components/tab-icons.tsx";
 import { useCurrentClub } from "../../../state/club.tsx";
@@ -41,15 +42,18 @@ export default function TabsLayout() {
       backBehavior="history"
       screenOptions={{
         headerStyle: {
-          backgroundColor: theme.colors.surface,
+          backgroundColor: theme.header.bg,
           ...(theme.clubLine ? { borderBottomColor: theme.clubLine, borderBottomWidth: 3 } : {}),
         },
+        ...(theme.header.club
+          ? { headerBackground: () => <ClubHeaderBackground picture={look?.headerPicture} /> }
+          : {}),
         headerLeft: () => (
           <View style={{ paddingLeft: theme.layout.screen }}>
             <ClubMark look={look} />
           </View>
         ),
-        headerTintColor: theme.colors.fg,
+        headerTintColor: theme.header.fg,
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,

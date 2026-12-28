@@ -2090,7 +2090,7 @@ each role the permissions listed here.
 | `club.read` | club | insiders |
 | `club.settings.update` | club | club managers, with MFA |
 | `club.setup.manage` | club | whoever may change the club's settings, without MFA: the guide for new clubs remembers which steps are done, nothing else (ADR 0087) |
-| `club.look.manage` | club | whoever may change the club's settings, without MFA: the club's colours, variant and logo (ADR 0092) |
+| `club.look.manage` | club | whoever may change the club's settings, without MFA: the club's colours, variant, header and logo (ADR 0092) |
 | `club.roles.manage` | club | club managers, with MFA |
 | `club.privacy.cases.manage` | club | data protection contacts; the club managers and the chair open the page too, with MFA. Which cases they get: "Questions about personal data" |
 | `club.privacy.cases.ask` | club | members, people with a role, employees, and guardians of a member; never on behalf of somebody |
@@ -2266,7 +2266,9 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
 - `club_looks` (migration 0147, P3.32, ADR 0092): the club's own look on its
   pages for members, in the app and here: `variant` (null: the one that follows
   from the club's activity profile), `primary_colour`, `accent_colour` (null:
-  the variant's) and `logo_picture_id`. No row: nothing chosen. Read through
+  the variant's), `logo_picture_id`, `header_style` (null: `clear`) and what is
+  behind the header's text, `header_pattern` or `header_picture_id`, never both
+  (migration 0171). No row: nothing chosen. Read through
   `app.club_look(club)` in the statement that reads the clubs. The columns with
   the same names in `club_public_sites` are written alongside by triggers for
   servers of the version before; a later migration drops them.
@@ -2281,7 +2283,8 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
   somebody has said something else than the item's default.
 - `public_contacts`: a role or a label, for the club or a group, with a
   function's email and telephone. Who holds the role is looked up when read.
-- `public_pictures`: the club's logo, and the pictures of posts: who can be
+- `public_pictures`: the club's logo, its header's picture (only one in which
+  nobody can be recognised) and the pictures of posts: who can be
   recognised (`nobody`, `picked`, `others`), hidden parts (`masks`), the
   alternative text, `visibility` (`held` with a reason, `shown`, `hidden` by a
   report, `removed`) and a `version` that changes when it is made again.

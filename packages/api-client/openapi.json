@@ -8568,6 +8568,54 @@
               "small",
               "large"
             ]
+          },
+          "headerStyle": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "bold",
+              "classic"
+            ]
+          },
+          "headerPattern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "stripes",
+              "waves",
+              "dots",
+              "peaks",
+              "checks",
+              "diamonds",
+              null
+            ]
+          },
+          "headerPicture": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "small": {
+                "type": "string",
+                "format": "uri"
+              },
+              "large": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "small",
+              "large"
+            ]
           }
         },
         "required": [
@@ -28740,6 +28788,19 @@
               "failed",
               null
             ]
+          },
+          "headerUpload": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "uploading",
+              "processing",
+              "failed",
+              null
+            ],
+            "default": null
           }
         },
         "required": [
@@ -28788,6 +28849,29 @@
               "null"
             ],
             "pattern": "^#[0-9a-f]{6}$"
+          },
+          "headerStyle": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "bold",
+              "classic"
+            ]
+          },
+          "headerPattern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "stripes",
+              "waves",
+              "dots",
+              "peaks",
+              "checks",
+              "diamonds",
+              null
+            ]
           }
         },
         "additionalProperties": false
@@ -28819,6 +28903,36 @@
           "headers",
           "uploadExpiresAt"
         ]
+      },
+      "StartClubHeaderUpload": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "nobodyRecognisable": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "contentType",
+          "size",
+          "nobodyRecognisable"
+        ],
+        "additionalProperties": false
       },
       "StartClubLogoUpload": {
         "type": "object",
@@ -36981,6 +37095,59 @@
             ],
             "additionalProperties": false
           },
+          "header": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "pattern": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "stripes",
+                  "waves",
+                  "dots",
+                  "peaks",
+                  "checks",
+                  "diamonds",
+                  null
+                ]
+              },
+              "picture": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "width": {
+                    "type": "integer"
+                  },
+                  "height": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "default": null,
+            "required": [
+              "pattern",
+              "picture"
+            ],
+            "additionalProperties": false
+          },
           "indexed": {
             "type": "boolean"
           },
@@ -44968,6 +45135,9 @@
           },
           "clubLocale": {
             "type": "string"
+          },
+          "clubLook": {
+            "$ref": "#/components/schemas/ClubLook"
           },
           "kind": {
             "type": "string",
@@ -101432,7 +101602,7 @@
     "/api/v1/clubs/{clubId}/look": {
       "delete": {
         "operationId": "ClubLooks_reset",
-        "summary": "Remove the club's own colours and logo: back to the variant that suits its activity",
+        "summary": "Remove the club's own colours, header and logo: back to the variant that suits its activity",
         "tags": [
           "club-look"
         ],
@@ -101624,7 +101794,7 @@
       },
       "put": {
         "operationId": "ClubLooks_put",
-        "summary": "Choose the club's colours or a ready-made variant",
+        "summary": "Choose the club's colours, a ready-made variant or the header",
         "tags": [
           "club-look"
         ],
@@ -101662,6 +101832,319 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ClubLookSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/look/header": {
+      "delete": {
+        "operationId": "ClubLooks_removeHeader",
+        "summary": "Remove the header's picture",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/look/header/uploads": {
+      "post": {
+        "operationId": "ClubLooks_startHeader",
+        "summary": "Start uploading a picture for the header, in which nobody can be recognised (a short-lived pre-signed link)",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartClubHeaderUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubLogoUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/look/header/uploads/{pictureId}/complete": {
+      "post": {
+        "operationId": "ClubLooks_completeHeader",
+        "summary": "The picture is uploaded: it is checked and resized, then shown",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "pictureId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
                 }
               }
             }

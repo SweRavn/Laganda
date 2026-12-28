@@ -104,10 +104,6 @@ export const PUBLIC_SITE_ACTIONS: Record<string, FormAction> = {
     },
     done: clubPage,
   },
-  "public-site-theme": {
-    call: (form) => patchSite(form, { theme: text(form, "theme") }),
-    done: clubPage,
-  },
   "public-site-about": {
     call: (form) => patchSite(form, { about: text(form, "about") || null }),
     done: clubPage,

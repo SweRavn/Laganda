@@ -4,6 +4,7 @@
 // PersonSummary (PersonPresenter, ADR 0022).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { ClubLookSchema } from "../look/schemas.ts";
 import { OperatorExplanationSchema } from "../ops/note.ts";
 import { z } from "../zod.ts";
 import {
@@ -495,6 +496,8 @@ export const InvitationLookupSchema = z
     clubName: z.string(),
     /** The club's language: the invitation is shown in it, with English below. */
     clubLocale: z.string().optional(),
+    /** The club's colours, logo and header (ADR 0092). Absent from older servers. */
+    clubLook: ClubLookSchema.optional(),
     kind: z.enum(INVITATION_KINDS),
     /** The groups accepting adds to, with their roles (P1.15 A4). */
     groups: z

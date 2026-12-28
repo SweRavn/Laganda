@@ -3126,6 +3126,19 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/look/logo`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
     },
+    "POST /api/v1/clubs/:clubId/look/header/uploads": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/header/uploads`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { contentType: "image/png", size: 1 },
+    },
+    "POST /api/v1/clubs/:clubId/look/header/uploads/:pictureId/complete": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/header/uploads/${uuidv7()}/complete`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/look/header": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/header`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
     // Public club pages (P3.11, ADR 0077): the club's page for the managers,
     // a team's for its leaders and owners, a thing's mark for either.
     "GET /api/v1/clubs/:clubId/public-site": {

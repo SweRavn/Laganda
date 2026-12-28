@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import "../i18n/types.ts";
 
-import { isProductLook } from "@laganda/shared";
 import { DismissTooltips } from "@laganda/ui/dismiss-tooltips";
 import { buttonClass } from "@laganda/ui/links";
 import type { Viewport } from "next";
@@ -14,7 +13,7 @@ import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
 import { PageSheet } from "../components/page-sheet.tsx";
-import { colourPair, lookClass, lookHref } from "../server/club-look.ts";
+import { colourPair, isPlainLook, lookClass, lookHref } from "../server/club-look.ts";
 import { isTestServer } from "../server/config.ts";
 import { getPageLook } from "../server/context.ts";
 import { currentPath, getMe, getSession } from "../server/data.ts";
@@ -51,7 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     getPageLook(),
   ]);
   builtSheets();
-  const colours = look && !isProductLook(look) ? colourPair(look) : null;
+  const colours = look && !isPlainLook(look) ? colourPair(look) : null;
   // The request's own policy, from proxy.ts.
   const nonce = /'nonce-([^']+)'/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   // Client components get translated texts from the server, never the

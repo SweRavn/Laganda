@@ -10,6 +10,7 @@ import { type Locale } from "@laganda/i18n";
 
 import { formatMoney } from "./billing-pdf.ts";
 import { render } from "./mail.ts";
+import { drawPdfLook, type PdfLook } from "./pdf-look.ts";
 import { PdfDocument } from "./pdf-text.ts";
 
 export interface FeeDocument {
@@ -81,7 +82,11 @@ export function formatDay(locale: Locale, isoDate: string): string {
 }
 
 /** Renders the PDF; resolves with its bytes. */
-export function renderFeePdf(doc: FeeDocument, locale: Locale): Promise<Buffer> {
+export function renderFeePdf(
+  doc: FeeDocument,
+  locale: Locale,
+  look?: PdfLook | null,
+): Promise<Buffer> {
   const title =
     doc.kind === "invoice"
       ? label(locale, "invoice")
@@ -93,6 +98,7 @@ export function renderFeePdf(doc: FeeDocument, locale: Locale): Promise<Buffer> 
     margin: 50,
     info: { Title: `${title} ${doc.number}`, Author: doc.seller.name },
   });
+  drawPdfLook(pdf, look);
   const chunks: Buffer[] = [];
   pdf.on("data", (chunk: Buffer) => chunks.push(chunk));
   const done = new Promise<Buffer>((resolve, reject) => {

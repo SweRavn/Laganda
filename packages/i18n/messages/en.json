@@ -4400,6 +4400,7 @@
       "budget_purged": "A budget was deleted when the legal time for keeping the books had passed",
       "club_look_changed": "{actor} changed the club's look",
       "club_look_logo_added": "{actor} uploaded a logo for the club",
+      "club_look_header_added": "{actor} uploaded a picture for the club's header",
       "club_look_removed": "{actor} removed the club's own look",
       "public_site_turned_on": "{actor} turned on the club's public website",
       "public_site_turned_off": "{actor} turned off the club's public website",
@@ -10498,7 +10499,7 @@
   },
   "clubLook": {
     "title": "The club's look",
-    "intro": "Colours and logo on the club's pages, in the app and on the public website. Every member sees it.",
+    "intro": "Colours, header and logo on the club's pages, in the app and on the public website. Every member sees it.",
     "guide": "This is how the club looks until you choose something of your own.",
     "colours": {
       "title": "Colours",
@@ -10548,10 +10549,36 @@
       "processing": "The picture is being checked. It appears in a moment.",
       "failed": "The picture could not be used. Try another one."
     },
+    "header": {
+      "title": "Header",
+      "text": "The top of every page and of the app. The text gets the colour that is easiest to read.",
+      "style": "Style",
+      "styles": {
+        "clear": "Clean",
+        "bold": "Bold",
+        "classic": "Classic"
+      },
+      "behind": "Behind the text",
+      "none": "Nothing",
+      "patterns": {
+        "stripes": "Stripes",
+        "waves": "Waves",
+        "dots": "Dots",
+        "peaks": "Peaks",
+        "checks": "Checks",
+        "diamonds": "Diamonds"
+      },
+      "picture": "Your own picture",
+      "pictureText": "The picture is seen faintly behind the text, as a low strip from its middle. It takes the pattern's place. Anyone can see it, also without logging in when the website is on.",
+      "people": "If anyone can be recognised, consent is needed, and a consent can be taken back. So choose a picture where nobody can be recognised, such as the pitch, the hall or nature.",
+      "nobody": "Nobody can be recognised in the picture.",
+      "alt": "The picture in the header",
+      "remove": "Remove the picture"
+    },
     "reset": {
       "title": "Use the look from {product}",
-      "text": "The colours, logo and symbol you have chosen are removed. The pages get the look for {variant}.",
-      "textProduct": "The colours, logo and symbol you have chosen are removed. The pages get the colours from {product}.",
+      "text": "The colours, header, logo and symbol you have chosen are removed. The pages get the look for {variant}.",
+      "textProduct": "The colours, header, logo and symbol you have chosen are removed. The pages get the colours from {product}.",
       "button": "Remove our look"
     },
     "preview": {
@@ -10593,12 +10620,7 @@
     },
     "look": {
       "title": "Look",
-      "themes": {
-        "clear": "Clear",
-        "bold": "Bold",
-        "classic": "Classic"
-      },
-      "shared": "The colours and the logo are the same as on the club's pages.",
+      "shared": "The colours, header and logo are the same as on the club's pages.",
       "askManager": "Whoever manages the club's settings can change them."
     },
     "content": {
