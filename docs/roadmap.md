@@ -291,7 +291,7 @@ about where the money goes.
 
 | ID | Work package | Depends on | State |
 |---|---|---|---|
-| D.1 | **Open costs of Laganda.** A public page with what the hosted service costs to run (servers, storage, messages, work), month by month, and how the cost is shared; on every invoice, how the club's amount was worked out. | billing (P1.13) | direction decided, below |
+| [D.1](prompts/D.1-open-costs.md) (designed) | **Open costs of Laganda** (ADR 0099, decided 2026-12-28). The operator writes in the console what the service costs, from the start; the console counts how many months the buffer lasts (twelve at the start) and warns well before six, and the operator decides when invoicing begins, with notice to the clubs. A public page with what the hosted service costs to run (servers, storage, messages, work), month by month, and how the cost is shared; on every invoice, how the club's amount was worked out. | P3.26 B; invoicing: P1.13 | part A before launch |
 | [D.2](prompts/D.2-where-the-money-goes.md) (built) | **Where the money goes in the club** (ADR 0083, decided 2026-12-24). What each section, team and age group brings in and what it costs, and which parts carry others. Every member sees it from the start; the board may limit it, and then the page says so. The club chooses how shared costs are divided, and the way is always shown. Never judged, no badges, no comparison between clubs. | P3.10 | designed |
 | D.3 | **The open club.** The club may gather what it already has (adopted decisions, minutes, budget and outcome, offices) on one page for its members. | P3.10 | idea |
 | D.4 | **Tools for meetings and members' say,** for clubs that want them: motions, voting registers, votes, polls. The statutes and the club decide; Laganda sets no rules of its own. | P2.4 | idea |
@@ -303,7 +303,9 @@ maintainer's own working time is a line of its own in the open costs; a surplus
 goes to a visible buffer, and the price is lowered when the buffer is full;
 only what has a cost of its own costs extra (such as domains, SMS and
 streaming), everything else is included for all; D.1 is in place before the
-first invoice, the rest after phase 3. Amounts and limits remain to be decided.
+first invoice, the rest after phase 3. **Decided 2026-12-28:** no amounts in
+advance; the operator sets them in the console when the costs are known, and
+the company that runs the service pays in a buffer of twelve months.
 
 ## Phase 4 — Heavy and specialised
 
