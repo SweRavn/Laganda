@@ -268,6 +268,8 @@ export const PERMISSIONS = [
   "club.budget.manage",
   "group.budget.read",
   "group.budget.manage",
+  // Where the money goes (D.2, ADR 0083): totals per group, for every member.
+  "club.money_flow.read",
   // Public club pages (P3.11, ADR 0077): the club's page and what teams may
   // show; a team's page. `public_marks.set` is whoever has one of them; the
   // thing marked decides which.

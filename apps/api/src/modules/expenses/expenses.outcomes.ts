@@ -32,6 +32,7 @@ export const CLAIM_OUTCOMES: OutcomeProvider = {
       groupId: r.group_id,
       month: r.month,
       amountMinor: Number(r.amount),
+      personalMinor: Number(r.amount),
     }));
   },
 };

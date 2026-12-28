@@ -297,5 +297,7 @@ export default defineConfig({
           { name: "blog", testMatch: /blog\.spec\.ts/, dependencies: ["data-protection"] },
           // Sponsors (P3.12): the one Anna adds is ended and archived again.
           { name: "sponsors", testMatch: /sponsors\.spec\.ts/, dependencies: ["blog"] },
+          // Where the money goes (D.2): the club's settings are put back.
+          { name: "money-flow", testMatch: /money-flow\.spec\.ts/, dependencies: ["sponsors"] },
         ],
 });

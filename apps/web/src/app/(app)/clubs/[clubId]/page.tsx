@@ -20,6 +20,7 @@ import {
   getAdministrators,
   getClub,
   getClubGroups,
+  getEntitlements,
   getMyClubs,
   getShownSponsors,
 } from "../../../../server/data.ts";
@@ -35,12 +36,13 @@ export async function generateMetadata({ params }: Params) {
 
 export default async function ClubPage({ params, searchParams }: Params) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
-  const [t, club, groups, mine, profiles] = await Promise.all([
+  const [t, club, groups, mine, profiles, entitlements] = await Promise.all([
     getTranslations(),
     getClub(clubId),
     getClubGroups(clubId),
     getMyClubs(),
     getActivityProfiles(clubId, true),
+    getEntitlements(clubId),
     // Read by the row at the end, with the rest.
     getShownSponsors(clubId, null),
   ]);
@@ -235,6 +237,19 @@ export default async function ClubPage({ params, searchParams }: Params) {
           />
         )}
       </section>
+      {permissions.includes("club.money_flow.read") && entitlements?.features.finance ? (
+        <LinkRows
+          testId="club-money"
+          items={[
+            {
+              key: "money",
+              href: `/clubs/${club.id}/money`,
+              label: t("moneyFlow.title"),
+              hint: t("moneyFlow.hint"),
+            },
+          ]}
+        />
+      ) : null}
       <SponsorRow clubId={club.id} />
     </div>
   );

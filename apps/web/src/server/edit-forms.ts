@@ -90,6 +90,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "sponsor-save",
   "sponsor-levels",
   "sponsor-agreement-save",
+  "money-flow-comment-save",
   "save-fee-settings",
   "update-fee-plan",
   "set-fee-payer",

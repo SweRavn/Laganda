@@ -252,6 +252,16 @@ export const FUNCTIONS = {
     any: ["club.budget.read", "club.budget.manage"],
     feature: "finance",
   },
+  clubMoney: {
+    href: "/clubs/[clubId]/money",
+    any: ["club.money_flow.read"],
+    feature: "finance",
+  },
+  clubMoneySettings: {
+    href: "/clubs/[clubId]/money/settings",
+    any: ["club.budget.read", "club.budget.manage"],
+    feature: "finance",
+  },
   clubBudgetCompare: {
     href: "/clubs/[clubId]/budget/compare",
     any: ["club.budget.read", "club.budget.manage"],

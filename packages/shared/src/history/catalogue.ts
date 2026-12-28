@@ -338,6 +338,10 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "budget.papers.requested",
   "budget.papers.rendered",
   "budget.purged",
+  // Where the money goes (D.2)
+  "money_flow.settings_changed",
+  "money_flow.shares_changed",
+  "money_flow.announced",
   "badge.created",
   "badge.changed",
   "person.badge.given",

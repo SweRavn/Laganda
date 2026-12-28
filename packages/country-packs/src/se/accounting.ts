@@ -145,6 +145,8 @@ export const SE_ACCOUNTING: AccountingRules = {
     { code: "K", names: { sv: "Kassa", en: "Cash desk" } },
     { code: "Y", names: { sv: "Bokslut", en: "Year-end closing" } },
   ],
+  // 70-75: pay, allowances and employer's contributions; other staff costs; referees.
+  payAccounts: ["70", "71", "72", "73", "74", "75", "7690", "4120"],
   vatCodes: [
     {
       code: "se.out25",

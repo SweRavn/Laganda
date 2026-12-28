@@ -40,6 +40,8 @@ export interface OutcomeRow {
   /** The first day of the month. */
   month: string;
   amountMinor: number;
+  /** How much of a cost paid people back (claims); none when left out. */
+  personalMinor?: number;
 }
 
 export interface OutcomeProvider {

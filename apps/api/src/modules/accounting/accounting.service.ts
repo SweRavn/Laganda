@@ -71,6 +71,7 @@ import * as repo from "./accounting.repository.ts";
 import { type AttestationGate, attestationGate } from "./attestation.ts";
 import { convertMinor, type ExchangeRate, type ExchangeRatesService } from "./exchange-rates.ts";
 import {
+  claimCosts,
   type PeriodSumRow,
   periodSums,
   VAT_SETTLEMENT_SOURCE,
@@ -1489,6 +1490,14 @@ export class AccountingService {
     const settings = await repo.settings(tx);
     if (!settings || p.centreIds?.length === 0) return [];
     return periodSums(tx, { ...p, transfer: settings.postingRules.result_transfer ?? null });
+  }
+
+  /** What of a period's costs paid people back for their claims, per account and cost centre (D.2). */
+  claimCostsInTx(
+    tx: Tx,
+    p: { from: string; to: string },
+  ): Promise<{ accountId: string; costCentreId: string | null; amountMinor: number }[]> {
+    return claimCosts(tx, p);
   }
 
   // --- Internals -----------------------------------------------------------------------

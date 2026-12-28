@@ -114,7 +114,7 @@ Planned modules (see `roadmap.md` for order):
 `events` · `calendar` (iCal feeds since P1.11; email invitations later) · `carpool` · `messaging` (email/board) · `chat` · `documents` ·
 `clearances` (background checks) · `grants` (LOK-stöd, country packs) ·
 `plans` (training plans/library) · `finance` (team cash desk, fees) ·
-`sponsors` · `streaming` · `staff` (time/salary) · `billing` · `entitlements`
+`money-flow` (where the money goes, D.2) · `sponsors` · `streaming` · `staff` (time/salary) · `billing` · `entitlements`
 
 ## Multi-tenancy
 

@@ -1689,6 +1689,12 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.budget.manage", resource.clubId),
   ),
+  // D.2 (ADR 0083): totals only, for everyone in the club, also a child's own
+  // account and who acts for a child. The service leaves the figures out when
+  // the club shows them to its board only.
+  definePolicy("club.money_flow.read", "club", ({ actor, resource }) =>
+    actor.hasClubRelationship(resource.clubId),
+  ),
   definePolicy(
     "group.budget.read",
     "group",

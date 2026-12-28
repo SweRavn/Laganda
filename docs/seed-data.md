@@ -786,6 +786,14 @@ schedule (Ola left two years ago).
   `/clubs/<svk>/budget` as Sara (treasurer) and Mikael (auditor),
   `/groups/<f2017>/budget` as Sara (fills in) and Erik (reads), also in the
   app, and `/clubs/<ikn>/budget` as Peter.
+- **Where the money goes** (D.2, `apps/api/src/seed/steps/money-flow.ts`, after
+  the budgets): last year's closed books in SVK have their income and costs on
+  the groups, and the seniors' hall on a cost centre below the section's. The
+  shared costs are divided by active members, the board has written a comment
+  and the members have seen the page for months. FIL shows it to its board
+  only. The other clubs have no finished year yet. Try `/clubs/<svk>/money` as
+  Erik and `/clubs/<svk>/money/settings` as Sara, and `/clubs/<fil>/money` for
+  the sentence members get.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

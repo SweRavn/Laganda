@@ -545,6 +545,11 @@ export const AUDIT_ACTIONS = [
   "budget.papers.requested",
   "budget.papers.rendered",
   "budget.purged",
+  // Where the money goes (D.2, ADR 0083): who sees it, how shared costs are
+  // divided, the board's comment, and the day the members first see it.
+  "money_flow.settings_changed",
+  "money_flow.shares_changed",
+  "money_flow.announced",
   // Paying claims, buying out duties and payers' credits (P3.9).
   "expense.claim.paid",
   "expense.claim.accounting_changed",

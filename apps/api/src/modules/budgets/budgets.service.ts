@@ -34,11 +34,14 @@ import {
   type AdoptionBody,
   BUDGET_LINES_MAX,
   BUDGET_SOURCE_KINDS,
+  BUDGET_SOURCES,
   type BudgetFollowUp,
   type BudgetItem,
+  type BudgetKind,
   budgetMonths,
   type BudgetPaperContent,
   type BudgetPaperKind,
+  type BudgetSource,
   type BudgetUnit,
   type CreateBudgetCategoryInput,
   CreateBudgetCategorySchema,
@@ -116,6 +119,26 @@ interface Tree {
   centreIds: string[] | null;
   /** Cost centre → the group whose money it is (a budget on categories followed in the books). */
   groupOfCentre: Map<string, string | null>;
+}
+
+/** A group's own income and costs in a period; null: the club's own. */
+export interface GroupOutcome {
+  groupId: string | null;
+  incomeMinor: number;
+  costMinor: number;
+  /** How much of the costs is pay, fees and money paid back to people. */
+  personalMinor: number;
+}
+
+export interface OutcomeByGroup {
+  outcomeFrom: repo.BudgetRow["outcomeFrom"];
+  method: repo.BudgetRow["method"];
+  currency: string;
+  /** Every group but the collections, archived ones too, by name. */
+  groups: repo.GroupNode[];
+  sums: GroupOutcome[];
+  /** Without books: the modules' sources that are counted. */
+  sources: BudgetSource[];
 }
 
 export interface GroupLinesView {
@@ -985,7 +1008,11 @@ export class BudgetsService {
   }
 
   /** The groups or cost centres of a scope; `not_found` when it is not the club's. */
-  private async tree(tx: Tx, budget: repo.BudgetRow, scope: Scope): Promise<Tree> {
+  private async tree(
+    tx: Tx,
+    budget: Pick<repo.BudgetRow, "mode" | "outcomeFrom">,
+    scope: Scope,
+  ): Promise<Tree> {
     if (scope.groupId && scope.costCentreId) throw new DomainError("invalid_input");
     const accounting = this.deps.accounting;
     const inBooks = budget.outcomeFrom === "books";
@@ -1135,6 +1162,78 @@ export class BudgetsService {
       month: r.month,
       amountMinor: r.amountMinor,
     }));
+  }
+
+  /**
+   * A period's income and costs per group, each amount in the group it
+   * belongs to and nowhere else, as the follow-up of a budget for the same
+   * period counts them (D.2, ADR 0083): no budget is needed. A cost centre
+   * that is not a group's counts for the nearest group above it, or the club.
+   */
+  async outcomeByGroupInTx(
+    tx: Tx,
+    period: Period & { inBooks: boolean; currency: string },
+  ): Promise<OutcomeByGroup> {
+    const club = await repo.clubFacts(tx);
+    // As the club's own budget for the period, when it has one.
+    const how = (await repo.budgetOfPeriod(tx, period)) ?? {
+      outcomeFrom: period.inBooks ? ("books" as const) : ("modules" as const),
+      method: "cash" as const,
+      currency: period.currency,
+    };
+    const { startsOn: from, endsOn: to } = period;
+    const groups = await repo.groups(tx, null);
+    const sums = new Map<string | null, GroupOutcome>();
+    const add = (groupId: string | null, kind: BudgetKind, amount: number, personal: number) => {
+      let at = sums.get(groupId);
+      if (!at) {
+        at = { groupId, incomeMinor: 0, costMinor: 0, personalMinor: 0 };
+        sums.set(groupId, at);
+      }
+      at[kind === "income" ? "incomeMinor" : "costMinor"] += amount;
+      at.personalMinor += personal;
+    };
+    if (how.outcomeFrom === "books") {
+      const budget = { mode: "accounts" as const, outcomeFrom: "books" as const };
+      const tree = await this.tree(tx, budget, {});
+      const accounts = new Map(
+        (await this.deps.accounting.resultAccountsInTx(tx)).map((a) => [a.id, a]),
+      );
+      const pay = isSupportedCountry(club.country)
+        ? getCountryPack(club.country).accounting.payAccounts
+        : [];
+      const isPay = (accountId: string) =>
+        pay.some((prefix) => accounts.get(accountId)?.number.startsWith(prefix));
+      const groupOf = (centreId: string | null) =>
+        centreId ? (tree.groupOfCentre.get(centreId) ?? null) : null;
+      for (const r of await this.deps.accounting.outcomeInTx(tx, { from, to, centreIds: null })) {
+        const kind = accounts.get(r.accountId)?.kind;
+        if (!kind) continue;
+        // The books' sign to the budget's: income is a credit.
+        const amount = kind === "income" ? 0 - r.amountMinor : r.amountMinor;
+        const personal = kind === "cost" && isPay(r.accountId) ? amount : 0;
+        add(groupOf(r.costCentreId), kind, amount, personal);
+      }
+      for (const r of await this.deps.accounting.claimCostsInTx(tx, { from, to })) {
+        if (accounts.has(r.accountId) && !isPay(r.accountId)) {
+          add(groupOf(r.costCentreId), "cost", 0, r.amountMinor);
+        }
+      }
+    } else {
+      const query = { from, to, groupIds: null, timeZone: club.timeZone };
+      for (const r of await this.deps.outcomes.outcome(tx, { ...query, ...how })) {
+        add(r.groupId, BUDGET_SOURCE_KINDS[r.source], r.amountMinor, r.personalMinor ?? 0);
+      }
+    }
+    return {
+      ...how,
+      groups,
+      sums: [...sums.values()],
+      sources:
+        how.outcomeFrom === "books"
+          ? []
+          : BUDGET_SOURCES.filter((s) => this.deps.outcomes.knows(s)),
+    };
   }
 
   /** Lines from the outcome of the same months a year earlier, month by month. */

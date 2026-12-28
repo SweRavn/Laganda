@@ -296,6 +296,23 @@ export async function budget(tx: Tx, id: string): Promise<BudgetRow | null> {
   return rows[0] ? toBudget(rows[0]) : null;
 }
 
+/** The budget of exactly a period, for how its outcome is read. */
+export async function budgetOfPeriod(
+  tx: Tx,
+  p: { startsOn: string; endsOn: string },
+): Promise<Pick<BudgetRow, "outcomeFrom" | "method" | "currency"> | null> {
+  const { rows } = await tx.execute<{
+    outcome_from: BudgetOutcomeFrom;
+    method: BudgetMethod;
+    currency: string;
+  }>(sql`
+    SELECT b.outcome_from, b.method, b.currency FROM public.budgets b
+    WHERE b.club_id = app.current_club_id() AND b.starts_on = ${p.startsOn}::date
+      AND b.ends_on = ${p.endsOn}::date`);
+  const r = rows[0];
+  return r ? { outcomeFrom: r.outcome_from, method: r.method, currency: r.currency } : null;
+}
+
 /** Holds the budget for a change of its versions (one at a time); false: not the club's. */
 export async function lockBudget(tx: Tx, id: string): Promise<boolean> {
   const { rows } = await tx.execute<{ id: string }>(sql`

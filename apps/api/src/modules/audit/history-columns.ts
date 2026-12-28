@@ -1239,6 +1239,11 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "transfers between desks and the club: in the desks' ledgers (cash_desk.transferred)",
   "public.cash_desk_reconciliations":
     "reconciliations of a desk: on the desk's page (cash_desk.reconciled)",
+  // Where the money goes (D.2): what the club chose for the page, no people.
+  "public.money_flow_settings":
+    "who sees where the money goes and how costs are divided (no personal data): on its settings page (money_flow.*)",
+  "public.money_flow_shares":
+    "groups' shares of the club's shared costs (no personal data): on the same page (money_flow.shares_changed)",
   // Club budgets (P3.10): every change in the audit log (budget.*); the
   // record history keeps the lines' earlier amounts for the auditor.
   "public.budget_settings":

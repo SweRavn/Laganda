@@ -313,6 +313,9 @@ export function noticeLink(input: NoticeInput): string {
     // Sponsors (P3.12): the sponsor's page, where the agreement is renewed.
     case "sponsor":
       return input.clubId && id ? `/clubs/${input.clubId}/sponsors/${id}` : "/";
+    // Where the money goes (D.2): the page the members will see.
+    case "money_flow":
+      return input.clubId ? `/clubs/${input.clubId}/money` : "/";
     // Facility booking (P3.15): the request's page, for both sides.
     case "booking_request":
       return id ? `/booking-requests/${id}` : "/";

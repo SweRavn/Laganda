@@ -126,6 +126,8 @@ export const HELP_TOPICS = {
   "members.invite": { page: "add-members", section: "invite" },
   "members.profile": { page: "member-register", section: "profile" },
   "members.register": { page: "member-register", section: null },
+  "money.club": { page: "where-the-money-goes", section: null },
+  "money.settings": { page: "where-the-money-goes", section: "settings" },
   "notifications.inbox": { page: "news-and-notifications", section: "inbox" },
   "notifications.settings": { page: "news-and-notifications", section: "settings" },
   "ops.applets": { page: "keep-it-running", section: "automations" },

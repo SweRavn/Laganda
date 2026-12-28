@@ -98,20 +98,46 @@ export const accountingDemoStep: DemoStep = {
       const svk = await chart(sara);
       const lastYear = (await s.accounting.years(sara))[0]!;
       const lastSeries = (await s.accounting.seriesOfYear(sara, lastYear.id))[0]!;
-      // Last year in brief: fees and grants in, rent and cups out.
+      // Cost centres for the groups.
+      const centres = new Map<string, string>();
+      for (const [key, code, name] of [
+        ["svk-f2017", "F2017", "F2017"],
+        ["svk-minivolley", "MINI", "Minivolley"],
+        ["svk-herr", "HERR", "Herrlaget"],
+        // Nobody's group: under the section's once there is one (the money flow step).
+        [null, "SENIOR", "Seniorernas halltider"],
+      ] as const) {
+        const object = await s.accounting.createObject(sara, {
+          dimension: "cost_centre",
+          code,
+          name,
+          groupId: key ? id(key) : null,
+        });
+        centres.set(key ?? "seniors", object.id);
+      }
+      // Last year in brief: fees and grants in, rent and cups out, for whom (D.2).
       const last = [
-        ["Medlemsavgifter vår", "1930", "3010", 4_250_000],
-        ["Träningsavgifter vår", "1930", "3020", 3_120_000],
-        ["LOK-stöd vår", "1930", "3981", 1_840_000],
-        ["Hallhyra vår", "5010", "1930", 2_400_000],
-        ["Höstcupen, anmälningar", "1930", "3030", 960_000],
-        ["Bollar och nät", "5420", "1930", 418_000],
-        ["Träningsavgifter höst", "1930", "3020", 3_040_000],
-        ["Hallhyra höst", "5010", "1930", 2_450_000],
+        ["Medlemsavgifter vår", "1930", "3010", 4_250_000, null],
+        ["Träningsavgifter vår", "1930", "3020", 3_120_000, "svk-f2017"],
+        ["LOK-stöd vår", "1930", "3981", 1_840_000, "svk-f2017"],
+        ["Hallhyra vår", "5010", "1930", 2_400_000, null],
+        ["Höstcupen, anmälningar", "1930", "3030", 960_000, "svk-f2017"],
+        ["Bollar och nät", "5420", "1930", 418_000, "svk-herr"],
+        ["Träningsavgifter höst", "1930", "3020", 3_040_000, "svk-minivolley"],
+        ["Hallhyra höst", "5010", "1930", 2_450_000, "seniors"],
       ] as const;
       const lastDates = spread(last.length, Date.UTC(year - 1, 0, 20), Date.UTC(year - 1, 10, 30));
-      for (const [i, [text, debit, credit, amount]] of last.entries()) {
-        await post(sara, lastSeries.id, lastDates[i]!, text, pair(svk(debit), svk(credit), amount));
+      for (const [i, [text, debit, credit, amount, group]] of last.entries()) {
+        const own = svk(debit === "1930" ? credit : debit);
+        const costCentreId = group ? centres.get(group)! : null;
+        const lines = pair(svk(debit), svk(credit), amount);
+        await post(
+          sara,
+          lastSeries.id,
+          lastDates[i]!,
+          text,
+          lines.map((l) => (costCentreId && l.accountId === own ? { ...l, costCentreId } : l)),
+        );
       }
       const thisYear = await s.accounting.createYear(sara, {
         startsOn: `${year}-01-01`,
@@ -168,21 +194,7 @@ export const accountingDemoStep: DemoStep = {
         });
       }
 
-      // This year: cost centres for the groups, then the vouchers.
-      const centres = new Map<string, string>();
-      for (const [key, code, name] of [
-        ["svk-f2017", "F2017", "F2017"],
-        ["svk-minivolley", "MINI", "Minivolley"],
-        ["svk-herr", "HERR", "Herrlaget"],
-      ] as const) {
-        const object = await s.accounting.createObject(sara, {
-          dimension: "cost_centre",
-          code,
-          name,
-          groupId: id(key),
-        });
-        centres.set(key, object.id);
-      }
+      // This year's vouchers.
       // Two projects: what each cup brought in and cost, whichever group it was for.
       const { rows: cups } = await env.db.withTenant(sara, (tx) =>
         tx.execute<{ id: string }>(sql`

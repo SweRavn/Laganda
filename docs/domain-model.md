@@ -2123,6 +2123,7 @@ each role the permissions listed here.
 | `post.read` | post | a published post inside the club (P3.29, ADR 0094): those its reach names (`app.may_read_post`; a public one, whoever is in the club), its writer, and those who publish where it is read (the section's or the club's; the team's own only when it is reported) |
 | `club.sponsors.read` | club | the register of sponsors with agreements, amounts and files (P3.12): holders of it or of `club.sponsors.manage`, not on behalf of someone; the logos that are shown need only `club.read` |
 | `club.sponsors.manage` | club | sponsors, agreements and logos: holders of the permission, not on behalf of someone; what is invoiced is marked with `club.fees.manage` |
+| `club.money_flow.read` | club | where the money goes (D.2): every member and whoever reads or manages the club's budget, children's own accounts included; what the answer holds follows the club's choice |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
@@ -2388,6 +2389,30 @@ and left out when it is read. Nothing is counted: no views, no taps.
 an agreement ends (once, and not when a later one is there), and deletes private
 donors 24 months after their last agreement. Without the entitlement `sponsors`
 nothing is shown and nothing is deleted.
+
+### Where the money goes (D.2, ADR 0083)
+
+Migration 0182, module `money-flow`. Tenant RLS, history, `updated_at`. The
+figures have no table: they are the budget's outcomes (`BudgetsService`,
+`modules/budget-outcomes`) of a finished year.
+
+- `money_flow_settings`, one row per club that has chosen something or been
+  told: `audience` (`members`, `board`: those who read the budget), `sharing`
+  (`none`, `members`, `hours`, `shares`), the board's `comment`,
+  `visible_from` (the members' first day; null until the board is told).
+- `money_flow_shares`: a whole number per group, for the shares the club
+  writes; a group without one takes no part.
+- `GET /clubs/:clubId/money-flow` is every member's, children's own accounts
+  included. A member's answer has no figures when the club limits the page or
+  before `visible_from`. Small groups are taken together for the board too
+  (`money-parts.ts`; the rules and why they hold are in the ADR).
+- `/money-flow/settings` and `/money-flow/preview` (another way of dividing,
+  nothing saved) are for those who read or manage the budget.
+- `money_flow:announce` in the worker, daily, tells the budget's readers
+  30 days before the members first see the page (event `money_flow.announced`,
+  notice `money_flow.opening`).
+
+It belongs to the feature `finance`.
 
 ### Programmes and templates (P2.9, ADR 0054)
 

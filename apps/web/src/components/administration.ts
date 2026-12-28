@@ -257,6 +257,13 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         feature: "finance",
       },
       {
+        key: "money",
+        path: "/money",
+        label: "moneyFlow.title",
+        show: ["club.budget.read", "club.budget.manage"],
+        feature: "finance",
+      },
+      {
         key: "fees",
         path: "/fees",
         label: "administration.fees",

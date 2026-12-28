@@ -174,6 +174,38 @@ export async function periodSums(
   }));
 }
 
+/** What of a period's costs paid people back (their claims' vouchers and reversals), per account and cost centre. */
+export async function claimCosts(
+  tx: Tx,
+  p: { from: string; to: string },
+): Promise<{ accountId: string; costCentreId: string | null; amountMinor: number }[]> {
+  const { rows } = await tx.execute<{
+    account_id: string;
+    cost_centre_id: string | null;
+    amount: string;
+  }>(sql`
+    WITH claims AS (
+      SELECT v.id, v.date, v.status FROM public.accounting_vouchers v
+      WHERE v.club_id = app.current_club_id()
+        AND v.source IN ('expense_claim', 'expense_claim_payment', 'expense_payout_batch')),
+    vouchers AS (
+      SELECT * FROM claims
+      UNION ALL
+      SELECT r.id, r.date, r.status FROM claims c
+      JOIN public.accounting_vouchers r ON r.reverses_voucher_id = c.id)
+    SELECT l.account_id, l.cost_centre_id, sum(l.amount_minor)::text AS amount
+    FROM vouchers v
+    JOIN public.accounting_voucher_lines l ON l.voucher_id = v.id
+    JOIN public.accounting_accounts a ON a.id = l.account_id AND a.kind = 'expense'
+    WHERE v.status = 'posted' AND v.date BETWEEN ${p.from}::date AND ${p.to}::date
+    GROUP BY 1, 2`);
+  return rows.map((r) => ({
+    accountId: r.account_id,
+    costCentreId: r.cost_centre_id,
+    amountMinor: Number(r.amount),
+  }));
+}
+
 export interface JournalVoucher {
   voucherId: string;
   series: string;

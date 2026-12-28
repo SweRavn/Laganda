@@ -292,6 +292,9 @@ export const NOTIFICATION_TYPES = {
   // Sponsors (P3.12): an agreement ends soon; to those who manage sponsors.
   // The sponsor's name and the day, never an amount.
   "sponsor.ending": { category: "club_admin" },
+  // Where the money goes (D.2): the day the members first see it; to those who
+  // read the club's budget, once. No amounts.
+  "money_flow.opening": { category: "club_admin" },
   // Facility booking (P3.15, ADR 0079): a request to decide and a reminder of
   // it, the answer, and a time taken away; to a group's leader or to the
   // person renting (always by e-mail). Place and time, never a name.
