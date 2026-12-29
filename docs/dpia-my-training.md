@@ -164,10 +164,10 @@ the catalogue as history, and the API takes a consent to version 2 only.
 
 **Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads version 2.
 
-## 12. Proposal, not approved: training programmes (P3.38, parts A to C)
+## 12. Training programmes (P3.38, parts A to C)
 
-**Status: a proposal of 2026-12-29 for the maintainer to decide.** Nothing is
-built before that. It covers programmes somebody writes for themselves (part A)
+**Status: approved by the maintainer on 2026-12-29 for the hosted service**,
+with T1 to T4 below. It covers programmes somebody writes for themselves (part A)
 and programmes that are given: by a leader to a team or to one person (B), and
 between friends (C). It does **not** cover showing one's results to a leader
 or a friend, which are parts D and E of "My training", nor development in
@@ -233,9 +233,9 @@ R9, R10 and R11 stay high in severity but low in likelihood with the measures.
 The draft's view is that the residual risk is not high and that prior
 consultation (Art. 36) is not needed. That is the approver's to decide.
 
-### To decide
+### Decided
 
-| # | Question | Proposal |
+| # | Question | Decided |
 |---|---|---|
 | T1 | What do guardians of 13–17 see of a programme the child wrote? | Only that there is one, as for the names of own exercises. What others give the child they see in full |
 | T2 | May somebody under 13 add pictures and films of themselves? | No, a guardian does it |
