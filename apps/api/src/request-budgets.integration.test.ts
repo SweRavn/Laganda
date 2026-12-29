@@ -5652,7 +5652,7 @@ const NOT_HERE: Record<string, string> = {
   "POST /api/v1/me/training-programmes/{trainingProgrammeId}/report":
     "seldom: the copy by key and one row (given-programmes tests)",
   "GET /api/v1/me/training-media/given":
-    "a page behind the settings: by the person's index (given-programmes tests)",
+    "with the web's list of one's programmes: a page by the person's index (given-programmes tests)",
   "DELETE /api/v1/me/training-media/{trainingMediaId}":
     "seldom: one by key (given-programmes tests)",
   "GET /api/v1/clubs/{clubId}/safeguarding/given-programmes":

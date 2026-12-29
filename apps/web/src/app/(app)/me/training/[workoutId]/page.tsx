@@ -12,9 +12,10 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { WorkoutExercises } from "../../../../../components/exercises.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
-import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
+import { WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { PROGRAMMES } from "../../../../../components/training-programmes.tsx";
+import { PROGRAMMES } from "../../../../../components/programme-labels.ts";
+import { trainingLabels } from "../../../../../components/training-labels.ts";
 import { WorkoutAudience, WorkoutComments } from "../../../../../components/workout-audience.tsx";
 import { resolveTimeZone } from "../../../../../server/context.ts";
 import { getMe, getMyWards, getWorkout } from "../../../../../server/data.ts";

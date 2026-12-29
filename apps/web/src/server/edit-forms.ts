@@ -40,6 +40,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "set-dietary",
   "workout-update",
   "training-programme-save",
+  "given-programme-save",
   "set-sizes",
   "carpool-age",
   "carpool-defaults",

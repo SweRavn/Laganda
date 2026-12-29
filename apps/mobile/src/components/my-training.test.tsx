@@ -26,6 +26,11 @@ let mockTraining: Record<string, unknown> = {};
 jest.mock("expo-router", () => ({
   router: { push: (to: string) => mockPush(to), back: jest.fn() },
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: () => undefined,
+}));
+let mockOffers: unknown[] = [];
+jest.mock("../api/given-programmes.ts", () => ({
+  useOffers: () => ({ data: { items: mockOffers } }),
 }));
 jest.mock("../state/session.tsx", () => ({ useSession: () => ({ viewingAs: mockViewing }) }));
 jest.mock("../api/outbox.ts", () => ({
@@ -126,6 +131,7 @@ const training = (more: object = {}) => ({
 
 beforeEach(() => {
   mockParams = {};
+  mockOffers = [];
   mockPending = [];
   mockExercises = [];
   mockProgramme = { view: null };
@@ -143,7 +149,25 @@ describe("Min träning", () => {
     expect(screen.getByText(/Bara du kan se dina pass/)).toBeTruthy();
     expect(screen.queryByTestId("training-add")).toBeNull();
     fireEvent.press(screen.getByTestId("training-consent-give"));
-    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 4 });
+    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 4 }, {});
+    expect(screen.queryByTestId("offers-new")).toBeNull();
+  });
+
+  it("shows what a leader has given before the yes too, and goes back to it after", () => {
+    mockTraining = training({ people: [person({ consentedAt: null })] });
+    mockParams = { back: "1" };
+    mockOffers = [
+      {
+        ...{ id: "g1", title: "Knäprogram", groupName: "Gymnastik", clubName: "IF Exempel" },
+        ...{ author: null, state: "new" },
+      },
+    ];
+    render(wrap(<MyTrainingScreen />));
+    expect(screen.getByTestId("offer")).toHaveTextContent(/IF Exempel.*Knäprogram/);
+    fireEvent.press(screen.getByTestId("training-consent-give"));
+    expect(mockChange).toHaveBeenCalledWith(expect.anything(), {
+      onSuccess: expect.any(Function) as unknown,
+    });
   });
 
   it("tells a child under 13 that a guardian says yes", () => {

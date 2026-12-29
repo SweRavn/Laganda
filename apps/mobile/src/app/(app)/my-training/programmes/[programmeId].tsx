@@ -2,12 +2,13 @@
 // One training programme (P3.38): its sessions by week and day, each with its
 // exercises, and "Starta passet". What was written here is shown at once; if
 // it was changed on another device too, both are shown and the person chooses.
-import type { ProgrammeContent, ProgrammeSession, TrainingMedia } from "@laganda/shared";
+import { personLabel, type ProgrammeOrigin } from "@laganda/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { useMyWards } from "../../../../api/queries.ts";
 import {
   type ProgrammeView,
   useProgramme,
@@ -22,30 +23,21 @@ import {
   useFieldMessage,
   useOnline,
 } from "../../../../components/form.tsx";
+import { AboutGiven, ReportGiven, useFrom } from "../../../../components/given-programmes.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
-import { usePlannedSets } from "../../../../components/planned-sets.ts";
-import {
-  ExerciseGuide,
-  exercisesOf,
-  hasGuide,
-  sessionsByWeek,
-  useProgrammeLabels,
-  useSessionsDone,
-} from "../../../../components/programmes.tsx";
+import { ProgrammeSessions } from "../../../../components/programme-sessions.tsx";
+import { useSessionsDone } from "../../../../components/programmes.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import {
   Body,
   Button,
-  EmptyState,
   Heading,
   LinkButton,
   Loading,
   Muted,
-  Row,
   Screen,
   Section,
 } from "../../../../components/ui.tsx";
-import { useFormatter } from "../../../../i18n/use-formatter.ts";
 import { useSession } from "../../../../state/session.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
@@ -66,6 +58,7 @@ function Programme({ id }: { id: string }) {
   const { remove, discard } = useProgrammeActions();
   const [version, setVersion] = useState<Version>("mine");
   const { view } = found;
+  const done = useSessionsDone(view);
   if (!view) {
     if (found.isError)
       return (
@@ -78,12 +71,24 @@ function Programme({ id }: { id: string }) {
     return <Loading label={t("common.loading")} />;
   }
   const { server, unsent } = view;
+  // What a leader gave (part B): read, done and deleted here, never changed.
+  const given = server?.given ?? null;
+  const canManage = view.canManage && unsent?.conflict !== true;
   const both = unsent?.conflict === true && server !== null;
   const content = both && version === "theirs" ? server.content : view.content;
   const audience =
     server?.audience === "guardians" ? "guardians" : server?.audience === "self" ? "self" : null;
+  const removeQuestion = t(
+    given
+      ? given.toOne
+        ? "givenProgrammes.copy.removeOne"
+        : "givenProgrammes.copy.removeGroup"
+      : "trainingProgrammes.removeQuestion",
+  );
+  // For another than whoever is asked for by "viewing as" the workout says whose it is.
+  const workoutFor = view.personId === (viewingAs ?? me) ? null : view.personId;
   const ask = () =>
-    Alert.alert(t("trainingProgrammes.remove"), t("trainingProgrammes.removeQuestion"), [
+    Alert.alert(t("trainingProgrammes.remove"), removeQuestion, [
       { text: t("mobile.cancelAction"), style: "cancel" },
       {
         text: t("trainingProgrammes.remove"),
@@ -106,25 +111,41 @@ function Programme({ id }: { id: string }) {
     >
       <DataAge updatedAt={server ? found.dataUpdatedAt : 0} />
       <Heading>{content.title}</Heading>
+      {given ? <Given given={given} self={view.personId === me} /> : null}
       {unsent ? <Unsent view={view} version={version} onVersion={setVersion} /> : null}
       {content.text ? <Markdown source={content.text} testID="programme-text" /> : null}
-      <Sessions
+      <ProgrammeSessions
         key={version}
-        view={view}
         content={content}
         media={server?.media ?? []}
-        // For another than whoever is asked for by "viewing as" the workout says whose it is.
-        workoutFor={view.personId === (viewingAs ?? me) ? null : view.personId}
-        canStart={view.canManage && !both}
+        fresh={found.fresh}
+        // When it was done is not a guardian's to know from 13: then nothing is said of it.
+        done={view.canManage ? done : null}
+        onStart={
+          canManage
+            ? (session) => {
+                const query = new URLSearchParams({
+                  programmeId: view.key,
+                  sessionId: session.id,
+                  ...(workoutFor ? { personId: workoutFor } : {}),
+                });
+                router.push(`/my-training/new?${query.toString()}`);
+              }
+            : null
+        }
       />
-      {view.canManage && !both ? (
+      {canManage ? (
         <>
-          <Button
-            kind="secondary"
-            label={t("trainingProgrammes.edit")}
-            onPress={() => router.push(`/my-training/programmes/edit/${view.key}`)}
-            testID="programme-edit"
-          />
+          {given ? (
+            <Muted testID="programme-fixed">{t("givenProgrammes.copy.fixed")}</Muted>
+          ) : (
+            <Button
+              kind="secondary"
+              label={t("trainingProgrammes.edit")}
+              onPress={() => router.push(`/my-training/programmes/edit/${view.key}`)}
+              testID="programme-edit"
+            />
+          )}
           <Button
             kind="danger"
             label={t("trainingProgrammes.remove")}
@@ -137,7 +158,16 @@ function Programme({ id }: { id: string }) {
           <FormError errors={formErrorsOf(remove.error)} />
         </>
       ) : null}
-      {server ? (
+      {given ? (
+        <>
+          {given.toOne ? <OnlyTwo personId={view.personId} /> : null}
+          <ReportGiven
+            givenId={given.givenProgrammeId}
+            copyId={server!.id}
+            onSent={() => router.back()}
+          />
+        </>
+      ) : server ? (
         <Muted testID="programme-audience">
           {t(
             audience === "guardians"
@@ -149,6 +179,46 @@ function Programme({ id }: { id: string }) {
         </Muted>
       ) : null}
     </Screen>
+  );
+}
+
+/** Who wrote it, and the leader's newer version, which nobody has to take. */
+function Given({ given, self }: { given: ProgrammeOrigin; self: boolean }) {
+  const t = useTranslations("givenProgrammes");
+  const theme = useTheme();
+  const from = useFrom();
+  const { givenProgrammeId, newer } = given;
+  return (
+    <>
+      <Muted testID="programme-from">{from(given)}</Muted>
+      <AboutGiven origin={given} givenAt={given.givenAt} />
+      {newer && givenProgrammeId ? (
+        <Section title={t("newer.title")} testID="programme-newer">
+          <View style={{ gap: theme.space(2), paddingVertical: theme.space(3) }}>
+            <Body>{t(self ? "newer.text" : "newer.textWard")}</Body>
+            <Button
+              kind="secondary"
+              label={t("newer.show")}
+              onPress={() => router.push(`/my-training/given/${givenProgrammeId}`)}
+              testID="programme-newer-show"
+            />
+          </View>
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+/** Who can read one that is for one person. */
+function OnlyTwo({ personId }: { personId: string }) {
+  const t = useTranslations("givenProgrammes.mine");
+  const { personId: me } = useSession();
+  const ward = useMyWards().data?.wards.find((w) => w.person.id === personId)?.person;
+  if (personId !== me && !ward) return null;
+  return (
+    <Muted testID="programme-only-two">
+      {personId === me ? t("onlyTwo") : t("onlyTwoWard", { name: personLabel(ward!) })}
+    </Muted>
   );
 }
 
@@ -233,118 +303,5 @@ function Unsent({
         <LinkButton label={t("discard")} onPress={() => discard(key)} testID="programme-discard" />
       ) : null}
     </>
-  );
-}
-
-/** All sessions are open in a short programme; in a long one the next to do. */
-const OPEN_ALL = 3;
-
-function Sessions({
-  view,
-  content,
-  media,
-  workoutFor,
-  canStart,
-}: {
-  view: ProgrammeView;
-  content: ProgrammeContent;
-  media: readonly TrainingMedia[];
-  workoutFor: string | null;
-  canStart: boolean;
-}) {
-  const t = useTranslations();
-  const labels = useProgrammeLabels();
-  const done = useSessionsDone(view);
-  const weeks = sessionsByWeek(content.sessions);
-  const inOrder = weeks.flatMap((w) => w.sessions);
-  const time = (s: ProgrammeSession) => done(s.id)?.getTime() ?? 0;
-  const next = inOrder.reduce<ProgrammeSession | undefined>(
-    (best, s) => (best && time(best) <= time(s) ? best : s),
-    undefined,
-  );
-  if (inOrder.length === 0) {
-    return <EmptyState title={t("trainingProgrammes.sessionCount", { count: 0 })} />;
-  }
-  return weeks.map(({ week, sessions }) => (
-    <View key={week ?? "any"} style={{ gap: 12 }} testID="programme-week">
-      {weeks.length > 1 || week !== null ? <Heading level={2}>{labels.week(week)}</Heading> : null}
-      {sessions.map((session) => (
-        <Session
-          key={session.id}
-          session={session}
-          media={media}
-          lastDone={done(session.id)}
-          initiallyOpen={inOrder.length <= OPEN_ALL || session === next}
-          onStart={
-            canStart
-              ? () => {
-                  const query = new URLSearchParams({
-                    programmeId: view.key,
-                    sessionId: session.id,
-                    ...(workoutFor ? { personId: workoutFor } : {}),
-                  });
-                  router.push(`/my-training/new?${query.toString()}`);
-                }
-              : null
-          }
-        />
-      ))}
-    </View>
-  ));
-}
-
-function Session({
-  session,
-  media,
-  lastDone,
-  initiallyOpen,
-  onStart,
-}: {
-  session: ProgrammeSession;
-  media: readonly TrainingMedia[];
-  lastDone: Date | null;
-  initiallyOpen: boolean;
-  onStart: (() => void) | null;
-}) {
-  const t = useTranslations();
-  const theme = useTheme();
-  const format = useFormatter();
-  const labels = useProgrammeLabels();
-  const planned = usePlannedSets();
-  const exercises = exercisesOf(session);
-  return (
-    <Section
-      title={session.title}
-      collapsible
-      initiallyCollapsed={!initiallyOpen}
-      testID={`session-${session.id}`}
-    >
-      <View style={{ paddingVertical: theme.space(3), gap: theme.space(2) }}>
-        <Muted>{labels.when(session)}</Muted>
-        <Muted testID="session-last-done">
-          {lastDone
-            ? t("trainingProgrammes.lastDone", {
-                date: format.dateTime(lastDone, { dateStyle: "medium" }),
-              })
-            : t("trainingProgrammes.notDone")}
-        </Muted>
-        {session.text ? <Markdown source={session.text} /> : null}
-        {onStart ? (
-          <Button
-            label={t("trainingProgrammes.start")}
-            accessibilityLabel={`${t("trainingProgrammes.start")}: ${session.title}`}
-            onPress={onStart}
-            testID="session-start"
-          />
-        ) : null}
-        {exercises.map((exercise, i) => (
-          <Row key={exercise.id} last={i === exercises.length - 1} testID="programme-exercise">
-            <Body style={{ fontWeight: "600" }}>{exercise.name}</Body>
-            {exercise.sets.length > 0 ? <Body>{planned.text(exercise.sets)}</Body> : null}
-            {hasGuide(exercise) ? <ExerciseGuide exercise={exercise} media={media} /> : null}
-          </Row>
-        ))}
-      </View>
-    </Section>
   );
 }

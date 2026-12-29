@@ -47,7 +47,7 @@ import type { PrivacyAssessmentsService } from "../privacy/index.ts";
 import type { TrainingLibraryService } from "../training-library/index.ts";
 import * as repo from "./given-programmes.repository.ts";
 import { openHead, openProgramme, sealHead, sealProgramme } from "./programme-content.ts";
-import { trainingMediaView } from "./training-media-view.ts";
+import { givenMediaView, trainingMediaView } from "./training-media-view.ts";
 import { lockConsent } from "./training-programmes.repository.ts";
 import { pickSubject, type SubjectView, trainingSubjects } from "./training-subjects.ts";
 import { teamParticipants } from "./workout-sharing.repository.ts";
@@ -291,12 +291,15 @@ export class GivenProgrammesService {
     return this.db.withActor(context, async (tx) => {
       const { row, content } = await this.openInTx(tx, id);
       const media = await repo.mediaOfGiven(tx, id);
+      const me = actorPersonId(context);
       return {
         ...row,
         title: content.title,
         sessions: content.sessions.length,
         content,
-        media: media.map((m) => trainingMediaView(this.storage, m)),
+        media: media.map((m) =>
+          (m.personId === me ? trainingMediaView : givenMediaView)(this.storage, m),
+        ),
       };
     });
   }

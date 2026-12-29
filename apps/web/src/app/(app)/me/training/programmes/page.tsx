@@ -2,17 +2,22 @@
 // One's own training programmes, or a child's (P3.38 part A, ADR 0100). A
 // guardian of somebody from 13 sees that there is one, and nothing about it.
 import { formatDateTime, personLabel } from "@laganda/ui";
-import { BackLink, Choices, LinkButton, RowLink } from "@laganda/ui/links";
+import { BackLink, Choices, LinkButton, LinkRows, RowLink } from "@laganda/ui/links";
 
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { givenLabels, MyGiven } from "../../../../../components/given-programmes.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   programmeLabels,
   PROGRAMMES,
   programmesHref,
-} from "../../../../../components/training-programmes.tsx";
+} from "../../../../../components/programme-labels.ts";
 import { resolveTimeZone } from "../../../../../server/context.ts";
-import { getTrainingProgrammes } from "../../../../../server/data.ts";
+import {
+  getGivenMedia,
+  getMyGivenProgrammes,
+  getTrainingProgrammes,
+} from "../../../../../server/data.ts";
 import { keepsTraining } from "../../../../../server/training-person.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -22,14 +27,23 @@ export async function generateMetadata() {
 }
 
 export default async function ProgrammesPage({ searchParams }: Props) {
-  const [query, { t, locale }, timeZone] = await Promise.all([
-    searchParams,
-    programmeLabels(),
-    resolveTimeZone(),
-  ]);
+  const [query, timeZone] = await Promise.all([searchParams, resolveTimeZone()]);
+  const { t, locale, author } = await givenLabels(timeZone);
   const { person, people, home } = await keepsTraining(query.person);
   const other = person.self ? null : person.person.id;
-  const { items, canManage } = await getTrainingProgrammes(other);
+  const [{ items, canManage, underReview }, given, others] = await Promise.all([
+    getTrainingProgrammes(other),
+    getMyGivenProgrammes(other),
+    // A leader's pictures that others have; below 13 there are none.
+    person.self && person.canConsent ? getGivenMedia(null) : null,
+  ]);
+  const leaders = {
+    given,
+    timeZone,
+    person: other,
+    name: other ? personLabel(person.person) : "",
+    next: programmesHref(other),
+  };
   const limited = person.audience === "guardians_limited";
   return (
     <div className="max-w-2xl space-y-6">
@@ -65,6 +79,8 @@ export default async function ProgrammesPage({ searchParams }: Props) {
         </p>
       </div>
       {query.deleted ? <Notice>{t("trainingProgrammes.web.deleted")}</Notice> : null}
+      {query.answered ? <Notice>{t("givenProgrammes.mine.putAside")}</Notice> : null}
+      {query.told ? <Notice>{t("givenProgrammes.report.sent")}</Notice> : null}
       <FormError code={query.error} />
       {people.length > 1 ? (
         <Choices aria-label={t("myTraining.people")} data-testid="training-people">
@@ -79,6 +95,12 @@ export default async function ProgrammesPage({ searchParams }: Props) {
           ))}
         </Choices>
       ) : null}
+      {underReview > 0 ? (
+        <p className="text-sm" data-testid="programmes-under-review">
+          {t("givenProgrammes.mine.underReview", { count: underReview })}
+        </p>
+      ) : null}
+      <MyGiven {...leaders} state="new" />
       {items.length === 0 ? (
         <p className="text-muted" data-testid="programmes-empty">
           {t("trainingProgrammes.empty")}
@@ -97,23 +119,48 @@ export default async function ProgrammesPage({ searchParams }: Props) {
               {p.canOpen ? (
                 <span className="block text-sm text-muted">
                   {[
+                    ...(p.given ? [author(p.given)] : []),
                     t("trainingProgrammes.sessionCount", { count: p.sessions ?? 0 }),
-                    p.lastDoneAt
-                      ? t("trainingProgrammes.lastDone", {
-                          date: formatDateTime(p.lastDoneAt, {
-                            locale,
-                            timeZone,
-                            dateStyle: "medium",
-                          }),
-                        })
-                      : t("trainingProgrammes.notDone"),
+                    // The guardian of somebody from 13 is told neither when nor that it was not.
+                    ...(limited && other
+                      ? []
+                      : [
+                          p.lastDoneAt
+                            ? t("trainingProgrammes.lastDone", {
+                                date: formatDateTime(p.lastDoneAt, {
+                                  locale,
+                                  timeZone,
+                                  dateStyle: "medium",
+                                }),
+                              })
+                            : t("trainingProgrammes.notDone"),
+                        ]),
                   ].join(" · ")}
+                  {p.given?.newer ? (
+                    <span className="block font-medium text-text" data-testid="programme-newer">
+                      {t("givenProgrammes.newer.title")}
+                    </span>
+                  ) : null}
                 </span>
               ) : null}
             </li>
           ))}
         </ul>
       )}
+      <MyGiven {...leaders} state="put_aside" />
+      {others && others.items.length > 0 ? (
+        <LinkRows
+          items={[
+            {
+              key: "given-media",
+              href: "/me/training/given-media",
+              label: t("givenProgrammes.media.title"),
+              hint: t("givenProgrammes.media.hint"),
+              testId: "given-media-link",
+            },
+          ]}
+        />
+      ) : null}
     </div>
   );
 }

@@ -223,7 +223,10 @@ export const TrainingMediaSchema = z
     id: z.uuid(),
     /** One of TRAINING_MEDIA_KINDS. */
     kind: z.string(),
-    /** One of TRAINING_MEDIA_STATES; only `ready` has addresses. */
+    /**
+     * One of TRAINING_MEDIA_STATES; only `ready` has addresses. Of somebody
+     * else's (part B) only `processing` and `ready`: a refused one is left out.
+     */
     state: z.string(),
     /** One of TRAINING_MEDIA_SHOWS. */
     shows: z.string(),

@@ -416,6 +416,15 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         show: ["club.safeguarding.handle"],
         feature: "myTraining",
       },
+      // Programmes a leader gave (P3.38 part B).
+      {
+        key: "given-programmes",
+        under: "safeguarding",
+        path: "/safeguarding/given-programmes",
+        label: "givenProgrammes.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "myTraining",
+      },
       {
         key: "workout-sharing",
         path: "/workout-sharing",

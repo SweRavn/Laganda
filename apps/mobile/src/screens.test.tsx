@@ -5,7 +5,7 @@
 
 import { withFallback } from "@laganda/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
@@ -594,6 +594,53 @@ describe("screens", () => {
     expect(screen.getByText("3 members")).toBeTruthy();
     // Unknown kind and function from a newer server.
     expect(screen.getAllByText("Other").length).toBeGreaterThanOrEqual(2);
+  });
+
+  describe("a team's training programmes (P3.38 part B)", () => {
+    const LEADS = "group.activities.manage";
+    const ONE = "group.person_programmes.write";
+    const rows = (over: { on?: boolean; mine?: string[]; others?: string[]; club?: string[] }) => {
+      mockParams = { groupId: F2017 };
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- after the mocks
+      const Group = (require("./app/(app)/groups/[groupId].tsx") as { default: () => ReactNode })
+        .default;
+      const client = seededClient();
+      client.setQueryData(["me", ANNA], (me: object) => ({ ...me, myTraining: over.on ?? true }));
+      client.setQueryData(["group", F2017, ANNA, "self"], (g: object) => ({ ...g, kind: "team" }));
+      client.setQueryData(["me", ANNA, "permissions", SVK], {
+        permissions: over.club ?? [],
+        groups: [
+          // Something else that is folded there, so that the section is always shown.
+          { groupId: F2017, permissions: ["group.members.manage", ...(over.mine ?? [])] },
+          { groupId: CHANNEL, permissions: over.others ?? [] },
+        ],
+      });
+      renderScreen(<Group />, client);
+      fireEvent.press(screen.getByTestId("group-manage-toggle"));
+      expect(screen.getByTestId("group-roles")).toBeTruthy();
+      return ["group-programmes", "person-programmes"].filter((id) => screen.queryByTestId(id));
+    };
+
+    it("are a row for its leaders and for the club's training managers", () => {
+      expect(rows({ mine: [LEADS, ONE] })).toEqual(["group-programmes"]);
+      screen.unmount();
+      expect(rows({ club: ["club.training_library.manage"] })).toEqual(["group-programmes"]);
+    });
+
+    it("lead straight to those for one person for whoever may write only them", () => {
+      expect(rows({ mine: [ONE] })).toEqual(["person-programmes"]);
+    });
+
+    it("are not there without the permission in this very group", () => {
+      expect(rows({})).toEqual([]);
+      screen.unmount();
+      expect(rows({ others: [LEADS, ONE] })).toEqual([]);
+    });
+
+    it("are not there while the feature is off", () => {
+      const all = { mine: [LEADS, ONE], club: ["club.training_library.manage"] };
+      expect(rows({ on: false, ...all })).toEqual([]);
+    });
   });
 
   it("My schedule groups the coming activities by day, with whose they are and cancellations", () => {

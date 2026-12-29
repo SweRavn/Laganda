@@ -157,6 +157,11 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  GivenMediaPageSchema,
+  GivenProgrammePageSchema,
+  GivenProgrammeReportDetailSchema,
+  GivenProgrammeReportPageSchema,
+  GivenProgrammeSchema,
   GoverningDocumentSchema,
   GoverningVersionTextSchema,
   GrantReportSchema,
@@ -238,6 +243,7 @@ import {
   MyEventsSchema,
   MyExercisesSchema,
   MyFeesSchema,
+  MyGivenProgrammesSchema,
   MyGroupPermissionsSchema,
   MyGroupsSchema,
   MyHandoversSchema,
@@ -2122,6 +2128,54 @@ export const getTrainingProgrammes = cache((personId: string | null) =>
 export const getTrainingProgramme = cache((programmeId: string) =>
   required(`/api/v1/me/training-programmes/${requireId(programmeId)}`, TrainingProgrammeSchema),
 );
+// Programmes a leader gives a group or one person in it (P3.38 part B).
+/**
+ * What the viewer has given, or may read, of one kind in a group; null: that
+ * kind is not theirs. `one`: those for one person, only the viewer's own.
+ */
+export const getGivenProgrammes = cache(
+  async (groupId: string, kind: "group" | "one", cursor: string | null = null) =>
+    (await getMe()).myTraining === true
+      ? apiGet(
+          `/api/v1/groups/${requireId(groupId)}/${kind === "one" ? "person" : "given"}-programmes?limit=30${cursor ? `&cursor=${cursor}` : ""}`,
+          GivenProgrammePageSchema,
+          { nullOn: [402, 403, 404] },
+        )
+      : null,
+);
+export const getGivenProgramme = cache((givenProgrammeId: string) =>
+  required(`/api/v1/given-programmes/${requireId(givenProgrammeId)}`, GivenProgrammeSchema),
+);
+/** What leaders have given somebody, and that is not added. */
+export const getMyGivenProgrammes = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/training/given-programmes${personId ? `?personId=${requireId(personId)}` : ""}`,
+    MyGivenProgrammesSchema,
+  ),
+);
+/** One's own pictures and films that others have by a programme; never who. */
+export const getGivenMedia = (cursor: string | null) =>
+  required(
+    `/api/v1/me/training-media/given?limit=30${cursor ? `&cursor=${cursor}` : ""}`,
+    GivenMediaPageSchema,
+  );
+/** For the safeguarding officers, as getWorkoutCommentReports. */
+export const getGivenProgrammeReports = (
+  clubId: string,
+  status: "open" | "closed",
+  cursor: string | null,
+) => {
+  const query = new URLSearchParams({ limit: "50", status, ...(cursor ? { cursor } : {}) });
+  return historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/given-programmes?${query}`,
+    GivenProgrammeReportPageSchema,
+  );
+};
+export const getGivenProgrammeReport = (clubId: string, reportId: string) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/given-programmes/${requireId(reportId)}`,
+    GivenProgrammeReportDetailSchema,
+  );
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
 // Payments (P3.6): mine and my wards', one request with its receipt, the
 // club's payments for its treasurers and an event's paid column.

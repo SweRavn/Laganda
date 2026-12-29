@@ -112,6 +112,9 @@ CREATE TABLE public.given_programme_reports (
   group_id uuid,
   -- The given programme's ID, also when it is gone: its copies have it.
   origin_id uuid NOT NULL,
+  -- What was read: judged as harmless, the same person does not hide it again.
+  origin_revision integer NOT NULL DEFAULT 1
+    CONSTRAINT given_programme_reports_revision CHECK (origin_revision > 0),
   to_one boolean NOT NULL,
   reporter_person_id uuid NOT NULL REFERENCES public.people (id),
   reported_person_id uuid NOT NULL REFERENCES public.people (id),
@@ -233,9 +236,22 @@ $$;
 CREATE FUNCTION app.person_programme_writers(p_group uuid) RETURNS uuid[]
   LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp AS $$
   SELECT ARRAY(SELECT DISTINCT gm.person_id FROM public.group_memberships gm
-    JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
-      AND rp.permission = 'group.person_programmes.write'
-    WHERE gm.group_id = p_group AND gm.valid_to IS NULL)
+    WHERE gm.group_id = p_group AND gm.valid_to IS NULL
+      AND gm.role_id = ANY (ARRAY(SELECT rp.role_id FROM public.role_permissions rp
+        WHERE rp.permission = 'group.person_programmes.write'
+          AND rp.club_id = (SELECT g.club_id FROM public.groups g WHERE g.id = p_group))))
+$$;
+
+-- As before (migration 0207), but which roles lead is asked once for the group,
+-- not once for each member.
+CREATE OR REPLACE FUNCTION app.team_leaders(p_group uuid) RETURNS uuid[]
+  LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp AS $$
+  SELECT ARRAY(SELECT DISTINCT gm.person_id FROM public.group_memberships gm
+    WHERE gm.group_id = p_group AND gm.valid_to IS NULL
+      AND gm.role_id = ANY (ARRAY(SELECT rp.role_id FROM public.role_permissions rp
+        WHERE rp.permission = 'group.activities.manage'
+          AND rp.club_id = (SELECT g.club_id FROM public.groups g WHERE g.id = p_group)))
+    ORDER BY gm.person_id)
 $$;
 
 -- Hidden, and kept, while a report is open and while it is with somebody else
@@ -471,12 +487,13 @@ END
 $$;
 
 -- The pictures and films of a given programme that the acting person opens;
--- to others than the giver only what is ready to be shown.
+-- to others than the giver not one that was refused. One that is being made
+-- ready is there without a way to it (training-media-view.ts).
 CREATE FUNCTION app.given_programme_media(p_given uuid) RETURNS SETOF public.training_media
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   SELECT m.* FROM public.training_media_uses u JOIN public.training_media m ON m.id = u.media_id
   WHERE u.given_programme_id = p_given
-    AND (m.state = 'ready' OR m.person_id = app.current_person_id())
+    AND (m.state <> 'refused' OR m.person_id = app.current_person_id())
     AND EXISTS (SELECT 1 FROM app.given_programmes_open(ARRAY[p_given]))
     AND m.id <> ALL ((SELECT app.training_media_held())::uuid[])
   ORDER BY m.created_at, m.id
@@ -487,7 +504,7 @@ CREATE FUNCTION app.copied_programme_media(p_programme uuid) RETURNS SETOF publi
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   SELECT m.* FROM public.training_programmes c
   JOIN public.training_media_uses u ON u.programme_id = c.id
-  JOIN public.training_media m ON m.id = u.media_id AND m.state = 'ready'
+  JOIN public.training_media m ON m.id = u.media_id AND m.state <> 'refused'
   WHERE c.id = p_programme
     AND c.person_id = ANY (app.training_people(app.adult_age(NULL)))
     AND c.given_origin_id <> ALL ((SELECT app.given_origins_held())::uuid[])
@@ -501,7 +518,7 @@ CREATE FUNCTION app.reported_programme_media(p_report uuid) RETURNS SETOF public
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   -- The club's row-level security decides which report there is.
   SELECT m.* FROM public.given_programme_reports r
-  JOIN public.training_media m ON m.id = ANY (r.media_ids) AND m.state = 'ready'
+  JOIN public.training_media m ON m.id = ANY (r.media_ids) AND m.state <> 'refused'
   WHERE r.id = p_report AND r.club_id = app.current_club_id()
     AND r.reported_person_id <> app.current_person_id()
     AND app.holds_permission(r.club_id, 'club.safeguarding.handle')

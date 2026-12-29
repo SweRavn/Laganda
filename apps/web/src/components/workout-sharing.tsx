@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 import { getWorkoutAsShared } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { setLabels } from "./exercises.tsx";
-import { trainingLabels } from "./my-training.tsx";
+import { trainingLabels } from "./training-labels.ts";
 
 export const SHARING = "/me/training/sharing";
 export const cardClass = "space-y-3 rounded-lg border border-border bg-raised p-4";

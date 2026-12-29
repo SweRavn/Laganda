@@ -75,6 +75,9 @@ export function appRoute(link: string): string {
   // Sharing workouts with a team's leaders (P3.25 part D).
   if (path === "/me/training" || path === "/me/training/sharing")
     return path.replace("/me/training", "/my-training");
+  // A programme that a leader gave (P3.38 part B).
+  const given = /^\/me\/training\/given\/([0-9a-f-]{36})$/.exec(path);
+  if (given) return `/my-training/given/${given[1]}`;
   const workout = /^\/me\/training\/([0-9a-f-]{36})$/.exec(path);
   if (workout) return `/my-training/${workout[1]}`;
   const shared = /^\/groups\/([0-9a-f-]{36})\/shared-workouts\/([0-9a-f-]{36})$/.exec(path);
@@ -85,11 +88,11 @@ export function appRoute(link: string): string {
 
 /**
  * Opens what a notice is about. A reported comment on a workout (P3.25 part D)
- * is handled on the web only, and opens there.
+ * or programme (P3.38 part B) is handled on the web only, and opens there.
  */
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
-  if (/^\/clubs\/[0-9a-f-]{36}\/safeguarding\/workout-comments$/.test(path)) {
+  if (/^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|given-programmes)$/.test(path)) {
     void Linking.openURL(webUrl(path));
   } else {
     router.push(appRoute(link));

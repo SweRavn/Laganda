@@ -11,54 +11,35 @@ import { formatDateTime } from "@laganda/ui";
 import { foldClass, LinkButton, TextLink } from "@laganda/ui/links";
 
 import { Markdown } from "./markdown.tsx";
-import { trainingLabels } from "./my-training.tsx";
-import { plannedLabels } from "./programme-labels.ts";
+import { mediaTexts, programmeLabels } from "./programme-labels.ts";
 import { ProgrammeMedia } from "./programme-media.tsx";
 import { byWeek } from "./programme-sets.ts";
 
-export const PROGRAMMES = "/me/training/programmes";
-/** `person`: whose, when it is not one's own. */
-export const programmesHref = (person: string | null) =>
-  `${PROGRAMMES}${person ? `?person=${person}` : ""}`;
-
-/** What programmes say in the reader's language. */
-export async function programmeLabels() {
-  const [{ t, locale, formName }, sets] = await Promise.all([trainingLabels(), plannedLabels()]);
-  // 2024-01-01 was a Monday.
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
-  const weekdays = Array.from({ length: 7 }, (_, i) =>
-    weekday.format(new Date(Date.UTC(2024, 0, 1 + i))),
-  );
-  return {
-    t,
-    locale,
-    formName,
-    weekdays,
-    sets,
-  };
-}
 type Labels = Awaited<ReturnType<typeof programmeLabels>>;
-
-export const mediaTexts = (t: Labels["t"]) => ({
-  processing: t("trainingProgrammes.media.processing"),
-  refused: t("trainingProgrammes.media.refused"),
-  gone: t("trainingProgrammes.media.gone"),
-  open: t("training.openPicture"),
-});
 
 /** With more sessions than this, each one's exercises are opened by themselves. */
 const OPEN_SESSIONS = 3;
+
+/** What is shown of a programme: one's own, or one that is only read. */
+export type ReadProgramme = Pick<TrainingProgramme, "id" | "content" | "media"> & {
+  /** Absent: nothing is said about what was done (P3.38 part B). */
+  done?: TrainingProgramme["done"];
+  canManage?: boolean;
+};
 
 /** The sessions by week and day, each with a button that starts it. */
 export async function ProgrammeSessions({
   programme,
   timeZone,
   person,
+  mediaFrom,
 }: {
-  programme: TrainingProgramme;
+  programme: ReadProgramme;
   timeZone: string;
   /** Whose, when it is not one's own. */
   person: string | null;
+  /** The address new addresses of its pictures are asked for at, when they are somebody else's. */
+  mediaFrom?: string;
 }) {
   const labels = await programmeLabels();
   const { t, locale, formName, weekdays } = labels;
@@ -69,7 +50,9 @@ export async function ProgrammeSessions({
         {t("trainingProgrammes.web.noSessions")}
       </p>
     );
-  const done = new Map(programme.done.map((d) => [d.sessionId, d.startedAt]));
+  const done = programme.done
+    ? new Map(programme.done.map((d) => [d.sessionId, d.startedAt]))
+    : null;
   const weeks = byWeek(sessions);
   // Nothing has been put in a week: there is nothing to say about weeks.
   const plain = weeks.length === 1 && weeks[0]!.week === null;
@@ -82,13 +65,13 @@ export async function ProgrammeSessions({
   const list = (inWeek: readonly ProgrammeSession[]) => (
     <ul className="space-y-4">
       {inWeek.map((session) => {
-        const last = done.get(session.id);
+        const last = done?.get(session.id);
         const exercises = (
           <ol className="space-y-5">
             {session.exercises.map((exercise) => (
               <li key={exercise.id} data-testid="programme-exercise">
                 <Exercise className="break-words font-semibold">{exercise.name}</Exercise>
-                <ExerciseBody {...{ exercise, programme, labels }} />
+                <ExerciseBody {...{ exercise, programme, labels, mediaFrom }} />
               </li>
             ))}
           </ol>
@@ -107,11 +90,19 @@ export async function ProgrammeSessions({
                   {[
                     ...(session.weekday ? [weekdays[session.weekday - 1]] : []),
                     formName(session.form),
-                    last
-                      ? t("trainingProgrammes.lastDone", {
-                          date: formatDateTime(last, { locale, timeZone, dateStyle: "medium" }),
-                        })
-                      : t("trainingProgrammes.notDone"),
+                    ...(!done
+                      ? []
+                      : last
+                        ? [
+                            t("trainingProgrammes.lastDone", {
+                              date: formatDateTime(last, {
+                                locale,
+                                timeZone,
+                                dateStyle: "medium",
+                              }),
+                            }),
+                          ]
+                        : [t("trainingProgrammes.notDone")]),
                   ].join(" · ")}
                 </p>
               </div>
@@ -167,10 +158,12 @@ function ExerciseBody({
   exercise,
   programme,
   labels: { t, sets },
+  mediaFrom,
 }: {
   exercise: ProgrammeExercise;
-  programme: TrainingProgramme;
+  programme: ReadProgramme;
   labels: Labels;
+  mediaFrom: string | undefined;
 }) {
   const planned = sets(exercise.sets);
   return (
@@ -187,16 +180,30 @@ function ExerciseBody({
       ) : null}
       {exercise.media.length > 0 ? (
         <ul className="flex flex-wrap gap-3">
-          {exercise.media.map(({ mediaId, alt }) => (
-            <li key={mediaId} className="max-w-full">
-              <ProgrammeMedia
-                first={programme.media.find((m) => m.id === mediaId) ?? null}
-                alt={alt}
-                name={exercise.name}
-                texts={mediaTexts(t)}
-              />
-            </li>
-          ))}
+          {exercise.media.map(({ mediaId, alt }) => {
+            const first = programme.media.find((m) => m.id === mediaId) ?? null;
+            return (
+              <li key={mediaId} className="max-w-full">
+                <ProgrammeMedia
+                  first={first}
+                  alt={alt}
+                  name={exercise.name}
+                  texts={{
+                    ...mediaTexts(t),
+                    // A leader's (part B): not how it is checked, only that it is on its way.
+                    ...(mediaFrom
+                      ? {
+                          processing: t(
+                            `givenProgrammes.preparing.${first?.kind === "film" ? "film" : "picture"}`,
+                          ),
+                        }
+                      : {}),
+                  }}
+                  {...(mediaFrom ? { from: mediaFrom } : {})}
+                />
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       {exercise.links.length > 0 ? (

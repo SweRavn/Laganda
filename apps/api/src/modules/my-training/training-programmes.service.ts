@@ -37,7 +37,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { TrainingRights } from "../authorization/index.ts";
 import { openProgramme, sealProgramme } from "./programme-content.ts";
-import { trainingMediaView } from "./training-media-view.ts";
+import { givenMediaView, trainingMediaView } from "./training-media-view.ts";
 import * as repo from "./training-programmes.repository.ts";
 import {
   audienceOf,
@@ -431,7 +431,9 @@ export class TrainingProgrammesService {
       revision: row.revision,
       content,
       // One that a report hides is not here for its owner either.
-      media: media.filter((m) => !m.held).map((m) => this.mediaView(m)),
+      media: media
+        .filter((m) => !m.held)
+        .map((m) => (row.isGiven ? givenMediaView(this.storage, m) : this.mediaView(m))),
       done: done.map((d) => ({ ...d, startedAt: d.startedAt.toISOString() })),
       audience: given && audience !== "self" ? "guardians" : audience,
       canManage: rights.manage,

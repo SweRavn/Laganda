@@ -131,15 +131,18 @@ function Group({ groupId }: { groupId: string }) {
   // P3.25 part D: whoever has a role in this very group that plans its
   // activities (not the club's managers, and never as the child one acts for),
   // once the club has turned sharing on, which the list of tips says.
-  const leadsTeam =
+  const trains =
     me.data?.myTraining === true &&
     !viewingAs &&
     kind !== undefined &&
     !group.data?.archived &&
-    SHARING_GROUP_KINDS.includes(kind) &&
+    SHARING_GROUP_KINDS.includes(kind);
+  const holdsHere = (permission: "group.activities.manage" | "group.person_programmes.write") =>
+    trains &&
     (permissions.data?.groups ?? []).some(
-      (g) => g.groupId === groupId && g.permissions.includes("group.activities.manage"),
+      (g) => g.groupId === groupId && g.permissions.includes(permission),
     );
+  const leadsTeam = holdsHere("group.activities.manage");
   const tips = useGroupTips(groupId, leadsTeam);
   const sharing = leadsTeam && !tips.isError && tips.data?.pages[0]?.open === true;
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
@@ -261,6 +264,21 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-tips",
         }
       : null,
+    // P3.38 part B: programmes for the team, and for one person where the club
+    // lets somebody write them, who may lead nothing.
+    leadsTeam || (trains && holds(permissions.data, "club.training_library.manage"))
+      ? {
+          label: t("givenProgrammes.title"),
+          href: `/group-programmes/${groupId}`,
+          testID: "group-programmes",
+        }
+      : holdsHere("group.person_programmes.write")
+        ? {
+            label: t("givenProgrammes.title"),
+            href: `/person-programmes/${groupId}`,
+            testID: "person-programmes",
+          }
+        : null,
     // Roles in the group (P3.2): for those who manage its members.
     holds(permissions.data, "group.members.manage", groupId)
       ? {

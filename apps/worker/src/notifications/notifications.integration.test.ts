@@ -1830,13 +1830,23 @@ describe("training programmes that a leader gives (P3.38 part B)", () => {
     const y = await given(12, false);
     await send("given_programme.changed", y.payload);
     expect(await typesOf(y.anna)).toEqual(["given_programme.changed"]);
+    // Changed again the same day: once is enough. The next day it is told again.
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toHaveLength(1);
+    await admin(
+      `UPDATE notifications SET dedupe_key = regexp_replace(dedupe_key, '[0-9-]{10}$', '2026-01-01')
+       WHERE subject_id = $1`,
+      [y.id],
+    );
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toHaveLength(2);
     await admin(
       `INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
          answered_by_person_id, by_guardian) VALUES ($1, $2, 'put_aside', $3, true)`,
       [y.id, y.elsa, y.anna],
     );
     await send("given_programme.changed", y.payload);
-    expect(await typesOf(y.anna)).toHaveLength(1);
+    expect(await typesOf(y.anna)).toHaveLength(2);
   });
 
   it("says nothing when it is reported meanwhile; the officers hear, not the one it is about", async () => {

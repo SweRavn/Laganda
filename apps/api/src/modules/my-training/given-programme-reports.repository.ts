@@ -51,6 +51,8 @@ export interface NewReport {
   /** Null when only a copy is left. */
   groupId: string | null;
   originId: string;
+  /** The one that was read. */
+  revision: number;
   toOne: boolean;
   reporterId: string;
   reportedId: string;
@@ -60,20 +62,30 @@ export interface NewReport {
   sealed: string;
 }
 
-export async function openReportBy(tx: Tx, originId: string, reporterId: string): Promise<boolean> {
+/**
+ * Nothing new: their report is open, or an officer has looked at what they
+ * report and let it be. Else one person could hide it again and again.
+ */
+export async function alreadyReported(
+  tx: Tx,
+  r: Pick<NewReport, "originId" | "revision" | "reporterId">,
+): Promise<boolean> {
   const { rows } = await tx.execute(sql`
     SELECT 1 FROM public.given_programme_reports
-    WHERE origin_id = ${originId}::uuid AND reporter_person_id = ${reporterId}::uuid
-      AND status = 'open'`);
+    WHERE origin_id = ${r.originId}::uuid AND reporter_person_id = ${r.reporterId}::uuid
+      AND (status = 'open' OR outcome = 'no_action' AND origin_revision = ${r.revision})
+    LIMIT 1`);
   return rows.length > 0;
 }
 
 /** With the pictures and films of the programme and of every copy: hidden, and kept, from now on. */
 export async function insertReport(tx: Tx, r: NewReport): Promise<void> {
   await tx.execute(sql`
-    INSERT INTO public.given_programme_reports (id, club_id, group_id, origin_id, to_one,
-      reporter_person_id, reported_person_id, reason, note, written_at, sealed, media_ids)
-    VALUES (${r.id}::uuid, ${r.clubId}::uuid, ${r.groupId}::uuid, ${r.originId}::uuid, ${r.toOne},
+    INSERT INTO public.given_programme_reports (id, club_id, group_id, origin_id,
+      origin_revision, to_one, reporter_person_id, reported_person_id, reason, note, written_at, sealed,
+      media_ids)
+    VALUES (${r.id}::uuid, ${r.clubId}::uuid, ${r.groupId}::uuid, ${r.originId}::uuid,
+      ${r.revision}, ${r.toOne},
       ${r.reporterId}::uuid, ${r.reportedId}::uuid, ${r.reason}, ${r.note},
       ${r.writtenAt.toISOString()}::timestamptz, ${r.sealed},
       app.given_origin_media(${r.originId}::uuid))`);

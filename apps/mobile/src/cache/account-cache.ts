@@ -204,7 +204,9 @@ export const keptWorkoutDrafts = (prefix: string): unknown[] =>
   (open?.mmkv.getAllKeys() ?? [])
     .filter((k) => k.startsWith(WORKOUT + prefix))
     .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown);
-/** What is not to be kept any more is not on the phone either. */
-export const dropWorkoutDrafts = (): void => {
-  for (const k of open?.mmkv.getAllKeys() ?? []) if (k.startsWith(WORKOUT)) open?.mmkv.remove(k);
+/** What is not to be kept any more is not on the phone either: all, or those whose key begins so. */
+export const dropWorkoutDrafts = (prefix = ""): void => {
+  for (const k of open?.mmkv.getAllKeys() ?? []) {
+    if (k.startsWith(WORKOUT + prefix)) open?.mmkv.remove(k);
+  }
 };

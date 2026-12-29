@@ -13,8 +13,9 @@ import { formatDateTime } from "@laganda/ui";
 import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { getMyClubs, getMyExercises, getTrainingItems } from "../server/data.ts";
+import { getMyExercises } from "../server/data.ts";
 import { type ExerciseChoice, ExerciseFields } from "./exercise-fields.tsx";
+import { libraryChoices } from "./exercise-names.ts";
 import { plannedLabels } from "./programme-labels.ts";
 
 /** "3 set om 5 × 60 kg" in the reader's language. */
@@ -65,31 +66,6 @@ export async function WorkoutExercises({
       </ul>
     </section>
   );
-}
-
-/** The library's exercises in the clubs whose library one reads; none when it does not answer. */
-async function libraryChoices(): Promise<ExerciseChoice[]> {
-  const { clubs } = await getMyClubs();
-  const lists = await Promise.all(
-    clubs
-      .filter((c) => c.permissions.includes("club.training_library.read"))
-      .map(async ({ club }) => {
-        const { items } = await getTrainingItems(club.id, "kind=exercise&limit=100");
-        return items.map((i) => ({ name: i.title, library: `${club.id}:${i.id}` }));
-      }),
-  );
-  return lists.flat();
-}
-
-/** What an exercise can be called: one's own, and those of the libraries one reads (P3.38). */
-export async function exerciseNames(personId: string): Promise<Omit<ExerciseChoice, "last">[]> {
-  const [mine, library] = await Promise.all([getMyExercises(personId), libraryChoices()]);
-  const names = new Map(library.map((c) => [exerciseNameKey(c.name), c]));
-  for (const { name } of mine.items) {
-    const key = exerciseNameKey(name);
-    names.set(key, { ...names.get(key), name });
-  }
-  return [...names.values()];
 }
 
 /** The fields for the exercises of a workout, new, `workout`, or as they are `planned`. */

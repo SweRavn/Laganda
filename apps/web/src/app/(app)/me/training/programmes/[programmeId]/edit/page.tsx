@@ -7,10 +7,7 @@ import { redirect } from "next/navigation";
 import { FormError } from "../../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { ProgrammeForm } from "../../../../../../../components/programme-form.tsx";
-import {
-  programmeLabels,
-  PROGRAMMES,
-} from "../../../../../../../components/training-programmes.tsx";
+import { programmeLabels, PROGRAMMES } from "../../../../../../../components/programme-labels.ts";
 import { getMe, getTrainingProgramme } from "../../../../../../../server/data.ts";
 
 type Props = {
@@ -31,7 +28,8 @@ export default async function EditProgrammePage({ params, searchParams }: Props)
   ]);
   const programme = await getTrainingProgramme(programmeId);
   const back = `${PROGRAMMES}/${programme.id}`;
-  if (!programme.canManage) redirect(back);
+  // A leader's stays as it was written (P3.38 part B).
+  if (!programme.canManage || programme.given) redirect(back);
   return (
     <div className="max-w-2xl space-y-6">
       <div className="space-y-1">

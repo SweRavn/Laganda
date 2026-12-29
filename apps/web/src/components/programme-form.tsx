@@ -2,6 +2,8 @@
 // The form a training programme is written in (P3.38), new or changed. A file
 // of its own: only the pages for writing load the editor and the fields.
 import {
+  type GivenProgramme,
+  type PersonSummary,
   type ProgrammeContent,
   TRAINING_MEDIA_LIMITS,
   TRAINING_MEDIA_TYPES,
@@ -10,17 +12,19 @@ import {
   uuidv7,
 } from "@laganda/shared";
 import { TRAINING_FORM_KEYS } from "@laganda/shared/training-forms";
+import { personLabel } from "@laganda/ui";
+import type { ReactNode } from "react";
 
 import { currentPath, requireSession } from "../server/data.ts";
-import { ActionForm } from "./action-form.tsx";
+import { ActionForm, inputClass } from "./action-form.tsx";
 import { EditorTexts } from "./editor/editor-texts.tsx";
-import { exerciseNames } from "./exercises.tsx";
+import { exerciseNames } from "./exercise-names.ts";
 import { fieldCodesOf } from "./field-errors.ts";
 import { ProgrammeFields } from "./lazy-programme-fields.tsx";
 import type { ProgrammeTexts, ProgrammeValues } from "./programme-fields.tsx";
+import { mediaTexts, programmeLabels, PROGRAMMES } from "./programme-labels.ts";
 import type { MediaFieldTexts } from "./programme-media-fields.tsx";
 import { groupSets } from "./programme-sets.ts";
-import { mediaTexts, programmeLabels, PROGRAMMES } from "./training-programmes.tsx";
 
 const MB = 1024 * 1024;
 
@@ -63,11 +67,20 @@ function valuesOf(
   };
 }
 
+/** To whom a leader's programme goes (P3.38 part B). */
+export interface GivenTo {
+  groupId: string;
+  clubId: string;
+  /** Those it can be for, when it is for one person; null: the whole group. */
+  people: readonly PersonSummary[] | null;
+}
+
 export async function ProgrammeForm({
   personId,
   self,
   canAddMedia,
   programme,
+  given,
   error,
 }: {
   personId: string;
@@ -75,16 +88,24 @@ export async function ProgrammeForm({
   self: boolean;
   canAddMedia: boolean;
   /** The one that is changed. */
-  programme?: TrainingProgramme;
+  programme?: TrainingProgramme | GivenProgramme;
+  /** It is a leader's to a group, or to somebody in it; `personId` is the leader. */
+  given?: GivenTo;
   /** What became of the last try. */
   error: string | null;
 }) {
-  const action = programme ? "training-programme-save" : "training-programme-add";
+  const action = given
+    ? programme
+      ? "given-programme-save"
+      : "given-programme-give"
+    : programme
+      ? "training-programme-save"
+      : "training-programme-add";
   const [session, path, { t, locale, formName, weekdays }, names] = await Promise.all([
     requireSession(),
     currentPath(),
     programmeLabels(),
-    exerciseNames(personId),
+    exerciseNames(personId, given?.clubId ?? null),
   ]);
   const wrong = fieldCodesOf(new URL(path, "https://internal.invalid").searchParams, action);
   const web = (
@@ -162,7 +183,7 @@ export async function ProgrammeForm({
     show: web("show"),
     movedTo: t("trainingProgrammes.web.movedTo", { name: "{name}", place: "{place}" }),
     removeAtSave: web("removeAtSave"),
-    save: t("common.save"),
+    save: t(given && !programme ? "givenProgrammes.leader.give" : "common.save"),
     wait: web("wait"),
   };
   const media: MediaFieldTexts = {
@@ -182,7 +203,7 @@ export async function ProgrammeForm({
       self: t(self ? "trainingProgrammes.media.who.self" : "trainingProgrammes.media.who.child"),
       adult: t("trainingProgrammes.media.who.adult"),
     },
-    rule: t("trainingProgrammes.media.rule"),
+    rule: t(given ? "givenProgrammes.leader.mediaRule" : "trainingProgrammes.media.rule"),
     keepSound: t("trainingProgrammes.media.keepSound"),
     limit: {
       picture: t("trainingProgrammes.web.pictureLimit", mb(pictureBytes)),
@@ -197,7 +218,9 @@ export async function ProgrammeForm({
     sending: t("trainingProgrammes.web.sending", { percent: "{percent}" }),
     again: t("common.retry"),
     alt: t("trainingProgrammes.fields.alt"),
-    guardianAdds: t("trainingProgrammes.media.guardianAdds"),
+    guardianAdds: t(
+      given ? "givenProgrammes.leader.mediaNeedsTraining" : "trainingProgrammes.media.guardianAdds",
+    ),
     wrongType: {
       picture: t("trainingProgrammes.web.pictureType"),
       film: t("trainingProgrammes.web.filmType"),
@@ -236,13 +259,41 @@ export async function ProgrammeForm({
           },
         ],
       };
+  let hidden: ReactNode;
+  if (programme) hidden = <input type="hidden" name="programmeId" value={programme.id} />;
+  else if (!given) hidden = <input type="hidden" name="personId" value={personId} />;
+  else
+    hidden = (
+      <>
+        <input type="hidden" name="groupId" value={given.groupId} />
+        {given.people ? (
+          <>
+            <input type="hidden" name="to" value="one" />
+            <label className="block space-y-1">
+              <span className="block text-sm font-medium">{t("givenProgrammes.leader.whom")}</span>
+              <select
+                name="personId"
+                required
+                defaultValue=""
+                className={inputClass}
+                data-testid="given-whom"
+              >
+                <option value="">{t("givenProgrammes.leader.choose")}</option>
+                {given.people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {personLabel(p)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        ) : null}
+      </>
+    );
+  const conflictCode = given ? "given_programme_changed" : "training_programme_changed";
   return (
     <ActionForm action={action} className="space-y-6" guard testId="programme-form">
-      {programme ? (
-        <input type="hidden" name="programmeId" value={programme.id} />
-      ) : (
-        <input type="hidden" name="personId" value={personId} />
-      )}
+      {hidden}
       <p className="without-script text-sm" data-testid="programme-without-script">
         {t("trainingProgrammes.web.withoutScript")}
       </p>
@@ -276,11 +327,13 @@ export async function ProgrammeForm({
           texts={texts}
           {...(programme ? { revision: programme.revision } : { clientId: uuidv7() })}
           conflict={
-            programme && error === "training_programme_changed"
+            programme && error === conflictCode
               ? {
                   revision: programme.revision,
                   text: web("conflict"),
-                  href: `${PROGRAMMES}/${programme.id}`,
+                  href: given
+                    ? `/groups/${given.groupId}/given-programmes/${programme.id}`
+                    : `${PROGRAMMES}/${programme.id}`,
                   open: web("openSaved"),
                   replace: web("replace"),
                 }

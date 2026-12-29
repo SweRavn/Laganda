@@ -130,9 +130,15 @@ const PROJECTS: Suite[] = [
     testMatch: /workout-sharing\.spec\.ts/,
     dependencies: ["own-programme"],
   },
+  // Programmes from a leader (P3.38 part B): Ahmed's to IKN P2012 and to Oskar, and away again.
+  {
+    name: "leader-programme",
+    testMatch: /leader-programme\.spec\.ts/,
+    dependencies: ["workout-sharing"],
+  },
   // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
   // reopening signed by Mikael, FIL's year closed and adopted.
-  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["workout-sharing"] },
+  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["leader-programme"] },
   // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
   { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
   // Member fees (P3.7): Anna pays Elsa's training fee; Sara adds a fee, sends its

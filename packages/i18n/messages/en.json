@@ -11914,7 +11914,8 @@
       "cases": "Here are the reports from the club's chats. You see who reported and why, but not the chat itself.",
       "background-checks": "Only note that the extract was shown. Never keep the paper.",
       "my-check": "What you need to show, and how long it is valid.",
-      "workout-comments": "You see what was written, but not the workout."
+      "workout-comments": "You see what was written, but not the workout.",
+      "given-programmes": "You see the programme as it was when it was reported."
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
@@ -12148,6 +12149,9 @@
       "tips": "A suggestion. Do it if you like.",
       "shared": "Workouts that somebody has chosen to show to you leaders. It is voluntary.",
       "send-tips": "Suggest a workout to the group.",
+      "give": "A suggestion, not homework. Nobody gets a reminder.",
+      "given": "You choose. No leader is told if you answer Not now.",
+      "given-media": "You see the pictures, but not who has them.",
       "club": "Whether members may share workouts."
     },
     "film": {
@@ -13471,6 +13475,18 @@
       "groupTrainingTips": {
         "title": "Suggest a workout to the group",
         "words": "tip suggestion own training summer training at home"
+      },
+      "myTrainingGivenMedia": {
+        "title": "Delete pictures you have given to others",
+        "words": "picture film training programme delete remove leader stopped"
+      },
+      "groupGivenProgrammes": {
+        "title": "Give the group a training programme",
+        "words": "programme sessions exercises at home rehab return summer training player"
+      },
+      "clubGivenProgrammeReports": {
+        "title": "Reported training programmes",
+        "words": "report programme leader safeguarding child picture film"
       },
       "myFilm": {
         "title": "Say no to being filmed",
@@ -15100,6 +15116,166 @@
       "withoutScript": "Without JavaScript you can write sessions and exercises, one new one each time you save. You cannot move them or add pictures and films."
     }
   },
+  "givenProgrammes": {
+    "title": "Training programmes",
+    "from": "Programme from {name}",
+    "fromClub": "Programme from a leader in {club}",
+    "fromSomebody": "Programme from a leader",
+    "author": "Written by {name}",
+    "authorClub": "Written by a leader in {club}",
+    "authorSomebody": "Written by a leader",
+    "givenOn": "Given {date}",
+    "changedOn": "Changed {date}",
+    "notCare": "The programme is not health care. Stop if it hurts.",
+    "toGroup": "To everybody in {group}",
+    "open": "Look at the programme",
+    "more": "Show more",
+    "mine": {
+      "newTitle": "New programmes from leaders",
+      "laterTitle": "Programmes for later",
+      "laterText": "You answered Not now. You can add them whenever you like.",
+      "toYou": "Only to you",
+      "toName": "Only to {name}",
+      "free": "The programme is an offer. You choose yourself, and no leader is told if you answer Not now.",
+      "freeWard": "The programme is an offer to {name}. No leader is told if the answer is Not now.",
+      "countSeen": "When at least five have added it, the leaders see how many, but never who.",
+      "onlyTwo": "Only you and the leader can read the programme. If you are under 18, your guardians can too.",
+      "onlyTwoWard": "Only {name}, the leader and the guardians can read the programme.",
+      "add": "Add",
+      "notNow": "Not now",
+      "added": "The programme is added. This copy is now your own.",
+      "addedWard": "The programme is added.",
+      "alreadyAdded": "The programme has been added.",
+      "openCopy": "Open your copy",
+      "openCopyWard": "Open the copy",
+      "putAside": "The programme is still there, under Programmes for later.",
+      "guardianAnswers": "A guardian chooses whether to add the programme.",
+      "childAnswers": "{name} chooses whether to add the programme.",
+      "needsTraining": "The programme is kept in My training. Read about it and say yes first. Then you come back here.",
+      "toTraining": "To My training",
+      "underReview": "{count, plural, one {A programme is not shown right now, because somebody has reported it.} other {# programmes are not shown right now, because somebody has reported them.}}"
+    },
+    "consent": {
+      "title": "Read this before you add the programme",
+      "yes": "Yes, I agree",
+      "needed": "Tick that you agree, or choose Not now."
+    },
+    "newer": {
+      "title": "There is a newer version",
+      "text": "You keep yours until you choose the new one.",
+      "textWard": "The copy does not change until somebody chooses the new one.",
+      "show": "Look at the new one",
+      "this": "This is the new version.",
+      "useText": "The new one replaces your copy. Workouts that are done remain.",
+      "use": "Change to the new one",
+      "done": "Now you have the new version."
+    },
+    "copy": {
+      "fixed": "A leader wrote the programme, so it cannot be changed.",
+      "removeGroup": "Delete the programme? Workouts that are done remain. It can be added again as long as the leader still has it.",
+      "removeOne": "Delete the programme? Workouts that are done remain. Then the leader can no longer read it either."
+    },
+    "leader": {
+      "hint": "Sessions to do on one’s own",
+      "toGroup": "To the whole group",
+      "toOne": "To one person",
+      "groupIntro": "Write a programme that everybody in the group can add to their own training. It is an offer. Nobody is reminded.",
+      "groupCount": "When at least five have added a programme, you see how many. You never see who they are, nor which sessions are done.",
+      "oneIntro": "Only you and the person can read the programme. If the person is under 18, the guardians can too.",
+      "noDiagnosis": "Write no diagnosis, and not why the person gets the programme.",
+      "notRecord": "{product} is not a medical record. Whoever treats somebody keeps the record in the health service’s own system.",
+      "unanswered": "If nobody adds the programme, it is deleted after 30 days.",
+      "howLong": "You can read it as long as you lead the group and the person is in it, at most 12 months after the last planned week.",
+      "newGroup": "New programme for the group",
+      "newOne": "New programme for one person",
+      "whom": "To whom?",
+      "choose": "Choose a person",
+      "nobody": "There is nobody in the group to give a programme to.",
+      "give": "Give the programme",
+      "given": "The programme is given.",
+      "none": "No programmes yet.",
+      "addedCount": "{count} have added it",
+      "addedOne": "{name} has added it",
+      "addedSomebody": "The person has added it",
+      "forName": "To {name}",
+      "clubOff": "The club has not turned on training programmes for one person.",
+      "change": "Change the programme",
+      "changeText": "Those who have added it keep theirs until they choose the new one themselves.",
+      "changeNotice": "They get a notification about the change, at most one a day.",
+      "changed": "The programme is changed.",
+      "takeBack": "Take the programme back",
+      "takeBackText": "It disappears for those who have not added it. Pictures and films disappear for everybody. Whoever has added it keeps the text.",
+      "takenBack": "The programme is taken back.",
+      "mediaRule": "Only you yourself, or an adult who has said yes, may be in it. Everybody who gets the programme sees the picture or film.",
+      "mediaRoom": "Pictures and films are kept in your own My training and count in your space.",
+      "mediaNeedsTraining": "If you want pictures and films in it, first say yes to My training, because they are kept there."
+    },
+    "preparing": {
+      "picture": "The picture is being prepared.",
+      "film": "The film is being prepared."
+    },
+    "media": {
+      "title": "Pictures and films that others have",
+      "hint": "What you have shown in programmes for others",
+      "intro": "You have given them to others in training programmes. You can delete them here, also if you no longer are a leader.",
+      "none": "Nobody else has a picture or film from you.",
+      "picture": "Picture",
+      "film": "Film",
+      "remove": "Delete for everybody",
+      "removeText": "It disappears from every programme, also for those who have added the programme. It cannot be undone.",
+      "removed": "Deleted for everybody."
+    },
+    "report": {
+      "open": "Report the programme",
+      "title": "Why are you reporting?",
+      "about": "The programme is hidden at once for everybody, until somebody in the club has looked at it. That is never the one the report is about. The person reported is not told who reported.",
+      "again": "If you have reported the same programme before, and the club has let it stay, it is not hidden again.",
+      "reasons": {
+        "bullying": "Bullying, threats or harassment",
+        "inappropriate": "Inappropriate or sexual content",
+        "unsafe_contact": "An adult wants private contact, secrets or gives gifts",
+        "self_harm": "Someone may hurt themselves",
+        "shows_person": "I or my child can be seen in a picture or film",
+        "other": "Something else"
+      },
+      "note": "Want to tell us more? (optional)",
+      "send": "Send the report",
+      "sent": "Thank you. Those who handle safeguarding in the club have your report."
+    },
+    "club": {
+      "title": "Training programmes for one person",
+      "intro": "A leader can write a programme for one single person, for example somebody who is coming back after a break. Only the leader, the person and a child’s guardians can read it. You who run the club do not see that it exists.",
+      "state": "{on, select, true {Leaders who have the permission can give programmes to one person} other {Leaders cannot give programmes to one person}}",
+      "permission": "Turn this on, and then give a role the permission “{permission}”. No role has it from the start.",
+      "roles": "To the roles",
+      "off": "If you turn it off, the leaders can at once no longer read their programmes for one person. Those who have added a programme keep their copy.",
+      "turnOn": "Let leaders give programmes to one person",
+      "turnOff": "Turn off programmes for one person"
+    },
+    "cases": {
+      "title": "Reported training programmes",
+      "short": "Training programmes",
+      "intro": "Somebody has reported a programme that a leader has given. It is hidden for everybody until the report is closed.",
+      "toGroup": "To a group",
+      "toOne": "To one person",
+      "copyOnly": "The leader’s programme no longer exists. The report is about a copy.",
+      "written": "Written {time}",
+      "open": "Open the report",
+      "one": "Reported training programme",
+      "content": "What was reported",
+      "mediaClosed": "Pictures and films are no longer shown here when the report is closed.",
+      "choose": "What should happen to the programme?",
+      "outcomes": {
+        "no_action": "No action. The programme is shown again.",
+        "media_removed": "Pictures and films are deleted for everybody. The text is shown again.",
+        "programme_removed": "The whole programme is deleted, also for those who have added it.",
+        "referred": "Taken further (the club’s procedure, police or social services). The programme stays hidden and is kept."
+      },
+      "sure": "I am sure. It cannot be undone.",
+      "sureHint": "Needed for everything but No action.",
+      "sureNeeded": "Tick that you are sure."
+    }
+  },
   "myTraining": {
     "title": "My training",
     "intro": "Your own workouts and the training in your clubs, in one place.",
@@ -15832,5 +16008,11 @@
       "tooBig": "The film is too big to send. Film for a shorter time, or choose a lower quality in the camera.",
       "openSettings": "Open the settings"
     }
+  },
+  "givenProgrammesApp": {
+    "onlineOnly": "The programme is shown only when you are online. Once you have added it, it is on the phone without coverage too.",
+    "leaderOnline": "The programmes are shown only when you are online. They are not kept on the phone.",
+    "draftNotKept": "What you change here is not kept on the phone. If you close the app before you are done, it is lost.",
+    "updateApp": "Update the app to be able to add the programme."
   }
 }

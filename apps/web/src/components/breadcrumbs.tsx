@@ -78,6 +78,7 @@ const GROUP_PAGES: Record<string, MessageKey> = {
   duties: "duties.title",
   edit: "groupForm.editTitle",
   fees: "fees.groupLink",
+  "given-programmes": "givenProgrammes.title",
   history: "history.title",
   manage: "groupAdmin.title",
   match: "group.tabs.match",

@@ -18,6 +18,18 @@ export function trainingMediaView(storage: ObjectStorage | null, row: MediaRow):
   return { id, kind, state, shows, width, height, seconds, hasSound, size, urls };
 }
 
+/**
+ * The same for somebody who got it with a programme (part B). While it is
+ * being made ready it is only told that it is: nothing of the file that was
+ * sent, not even whether it has come. A refused one is not among the rows.
+ */
+export function givenMediaView(storage: ObjectStorage | null, row: MediaRow): TrainingMedia {
+  if (row.state === "ready") return trainingMediaView(storage, row);
+  const { id, kind, shows } = row;
+  const unknown = { width: null, height: null, seconds: null, size: null, urls: null };
+  return { id, kind, shows, state: "processing", hasSound: false, ...unknown };
+}
+
 function urlsOf(
   storage: ObjectStorage | null,
   { id, kind, state }: MediaRow,

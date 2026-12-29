@@ -24,6 +24,7 @@ import { useTranslations } from "use-intl";
 
 import { isFreeNetwork } from "../api/films-outbox.ts";
 import {
+  type FreshMedia,
   type MadeMedia,
   useFetchFilm,
   useMediaFile,
@@ -42,15 +43,19 @@ const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1_000_000));
 export function ProgrammeMedia({
   media: { mediaId, alt },
   known,
+  fresh,
 }: {
   media: MediaRef;
   /** What the server said of it with the programme. */
   known: TrainingMedia | undefined;
+  /** Somebody else's, in a programme that a leader gave: where its addresses come from. */
+  fresh?: FreshMedia | undefined;
 }) {
   const t = useTranslations("trainingProgrammes");
   const theme = useTheme();
+  const given = useTranslations("givenProgrammes");
   const file = useMediaFile();
-  const { local, localUri, media, gone } = useProgrammeMedia(mediaId, known);
+  const { local, localUri, media, gone } = useProgrammeMedia(mediaId, known, fresh !== undefined);
   const kind = local?.kind ?? media?.kind;
   const ratio =
     media?.width && media.height ? { aspectRatio: media.width / media.height } : { height: 220 };
@@ -76,6 +81,14 @@ export function ProgrammeMedia({
   if (gone || media?.state === "refused") {
     return <Muted testID="programme-media-state">{state}</Muted>;
   }
+  // Somebody else's says no more than that it is on its way (part B).
+  if (fresh && !local && state) {
+    return (
+      <Muted testID="programme-media-state">
+        {given(kind === "film" ? "preparing.film" : "preparing.picture")}
+      </Muted>
+    );
+  }
   if (kind === "film") {
     return (
       <View style={{ gap: theme.space(2) }}>
@@ -86,6 +99,7 @@ export function ProgrammeMedia({
           still={file(mediaId, "still")}
           size={media?.size ?? null}
           ready={Boolean(local) || media?.state === "ready"}
+          fresh={fresh}
         />
         {state ? <Muted testID="programme-media-state">{state}</Muted> : null}
         {local ? <Waiting media={local} /> : null}
@@ -162,6 +176,7 @@ function Film({
   still,
   size,
   ready,
+  fresh,
 }: {
   id: string;
   name: string;
@@ -170,13 +185,14 @@ function Film({
   still: string | null;
   size: number | null;
   ready: boolean;
+  fresh: FreshMedia | undefined;
 }) {
   const t = useTranslations("trainingProgrammes");
   const common = useTranslations("mobile");
   const film = useTranslations("film");
   const online = useOnline();
   const free = isFreeNetwork(useNetInfo());
-  const fetch = useFetchFilm();
+  const fetch = useFetchFilm(fresh);
   const [playing, setPlaying] = useState<string | null>(null);
   const get = () => fetch.mutate(id, { onSuccess: setPlaying });
   const play = () => {
@@ -275,12 +291,15 @@ function filmType(asset: Pick<ImagePicker.ImagePickerAsset, "mimeType" | "uri">)
 export function AddProgrammeMedia({
   kinds,
   forChild,
+  given = false,
   onAdd,
 }: {
   /** What there is room for. */
   kinds: readonly TrainingMediaKind[];
   /** A guardian writes it for a child. */
   forChild: boolean;
+  /** A leader shows it to others (part B): said before each. */
+  given?: boolean;
   onAdd: (made: MadeMedia) => Promise<void>;
 }) {
   const t = useTranslations();
@@ -364,6 +383,11 @@ export function AddProgrammeMedia({
   return (
     <Section title={t("trainingProgrammes.media.whoTitle")} testID="programme-media-who">
       <View style={{ gap: theme.space(2), paddingVertical: theme.space(3) }}>
+        {given ? (
+          <Body style={{ fontWeight: "600" }} testID="given-media-rule">
+            {t("givenProgrammes.leader.mediaRule")}
+          </Body>
+        ) : null}
         <Body>{t("trainingProgrammes.media.rule")}</Body>
         <Choice<TrainingMediaShows | "">
           label={t("trainingProgrammes.media.whoTitle")}
@@ -375,6 +399,7 @@ export function AddProgrammeMedia({
             label: t(`trainingProgrammes.media.who.${s === "self" && forChild ? "child" : s}`),
           }))}
         />
+        {given ? <Muted>{t("givenProgrammes.leader.mediaRoom")}</Muted> : null}
         {kind === "film" ? (
           <>
             <Muted>{t("trainingProgrammes.media.filmLimit")}</Muted>

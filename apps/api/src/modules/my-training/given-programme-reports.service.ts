@@ -21,7 +21,7 @@ import { actorPersonId } from "../../platform/domain/run.ts";
 import * as repo from "./given-programme-reports.repository.ts";
 import { type GivenProgrammesService, recordGiven } from "./given-programmes.service.ts";
 import { openProgramme, sealProgramme } from "./programme-content.ts";
-import { trainingMediaView } from "./training-media-view.ts";
+import { givenMediaView } from "./training-media-view.ts";
 import { copySource, findProgramme, originsOf } from "./training-programmes.repository.ts";
 
 const REPORTS = "given_programme_reports";
@@ -31,6 +31,7 @@ interface Reported {
   clubId: string;
   groupId: string | null;
   originId: string;
+  revision: number;
   toOne: boolean;
   authorId: string;
   writtenAt: Date;
@@ -70,6 +71,7 @@ export class GivenProgrammeReportsService {
         clubId: row.clubId,
         groupId: row.groupId,
         originId: id,
+        revision: row.revision,
         toOne: row.forPersonId !== null,
         authorId: row.authorId,
         writtenAt: row.updatedAt,
@@ -87,14 +89,14 @@ export class GivenProgrammeReportsService {
   ): Promise<void> {
     const reported = await this.db.withActor(context, async (tx): Promise<Reported | null> => {
       const row = await findProgramme(tx, programmeId);
-      const originId = row?.isGiven ? await copySource(tx, programmeId) : null;
-      if (!row || !originId) return null;
+      const source = row?.isGiven ? await copySource(tx, programmeId) : null;
+      if (!row || !source) return null;
       const origin = (await originsOf(tx, row.personId, row.id)).get(row.id);
       if (!origin) return null;
       return {
         clubId: origin.clubId,
         groupId: null,
-        originId,
+        ...source,
         toOne: origin.toOne,
         authorId: origin.authorId,
         writtenAt: new Date(origin.givenAt),
@@ -112,17 +114,17 @@ export class GivenProgrammeReportsService {
     input: ReportGivenProgrammeInput,
   ): Promise<void> {
     const me = actorPersonId(context);
-    const { clubId, content, originId, toOne } = reported;
+    const { clubId, content, originId, revision, toOne } = reported;
     if (reported.authorId === me) throw new DomainError("chat_report_own");
     await this.db.withTenant({ ...context, clubId }, async (tx) => {
-      // Pressed twice: one case.
-      if (await repo.openReportBy(tx, originId, me)) return;
+      if (await repo.alreadyReported(tx, { originId, revision, reporterId: me })) return;
       const id = uuidv7();
       await repo.insertReport(tx, {
         id,
         clubId,
         groupId: reported.groupId,
         originId,
+        revision,
         toOne,
         reporterId: me,
         reportedId: reported.authorId,
@@ -170,7 +172,7 @@ export class GivenProgrammeReportsService {
       return {
         report,
         content: await openProgramme(this.encryption, tx, report, REPORTS),
-        media: media.map((m) => trainingMediaView(this.storage, m)),
+        media: media.map((m) => givenMediaView(this.storage, m)),
       };
     });
   }

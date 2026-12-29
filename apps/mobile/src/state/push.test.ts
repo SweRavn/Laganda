@@ -40,16 +40,23 @@ describe("appRoute", () => {
     // Sharing workouts with a team's leaders (P3.25 part D).
     expect(appRoute("/me/training")).toBe("/my-training");
     expect(appRoute("/me/training/sharing")).toBe("/my-training/sharing");
+    // A programme that a leader gave (P3.38 part B).
+    expect(appRoute(`/me/training/given/${id}`)).toBe(`/my-training/given/${id}`);
+    expect(appRoute("/me/training/given/x")).toBe("/notifications");
     expect(appRoute(`/me/training/${id}`)).toBe(`/my-training/${id}`);
     expect(appRoute(`/groups/${id}/shared-workouts/${id}`)).toBe(`/shared-workouts/${id}/${id}`);
   });
 
-  it("opens a reported comment on a workout on the web, where it is handled", () => {
+  it("opens what was reported on the web, where it is handled", () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
-    const link = `/clubs/${id}/safeguarding/workout-comments`;
-    openNotice(link);
-    expect(open).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^https?://.*${link}$`)));
+    for (const what of ["workout-comments", "given-programmes"]) {
+      const link = `/clubs/${id}/safeguarding/${what}`;
+      openNotice(link);
+      expect(open).toHaveBeenLastCalledWith(
+        expect.stringMatching(new RegExp(`^https?://.*${link}$`)),
+      );
+    }
     expect(push).not.toHaveBeenCalled();
     openNotice("/me/training");
     expect(push).toHaveBeenCalledWith("/my-training");

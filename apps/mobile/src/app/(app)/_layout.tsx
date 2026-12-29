@@ -221,6 +221,30 @@ export default function SignedInLayout() {
           name="my-training/programmes/edit/[programmeId]"
           options={{ title: t("trainingProgrammes.edit") }}
         />
+        <Stack.Screen
+          name="my-training/given/[givenProgrammeId]"
+          options={{ title: t("givenProgrammes.title") }}
+        />
+        <Stack.Screen
+          name="group-programmes/[groupId]/index"
+          options={{ title: t("givenProgrammes.title") }}
+        />
+        <Stack.Screen
+          name="group-programmes/[groupId]/new"
+          options={{ title: t("givenProgrammes.leader.newGroup") }}
+        />
+        <Stack.Screen
+          name="person-programmes/[groupId]/index"
+          options={{ title: t("givenProgrammes.leader.toOne") }}
+        />
+        <Stack.Screen
+          name="person-programmes/[groupId]/new"
+          options={{ title: t("givenProgrammes.leader.newOne") }}
+        />
+        <Stack.Screen
+          name="given-programme-edit/[givenProgrammeId]"
+          options={{ title: t("givenProgrammes.leader.change") }}
+        />
         <Stack.Screen name="settings/index" options={{ title: t("mobile.settings") }} />
         <Stack.Screen name="server-updates" options={{ title: t("serverUpdates.title") }} />
         <Stack.Screen name="settings/sessions" options={{ title: t("sessions.title") }} />

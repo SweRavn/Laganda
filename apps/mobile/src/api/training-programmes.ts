@@ -163,18 +163,29 @@ export function useProgramme(key: string) {
   const free = isFreeNetwork(useNetInfo());
   const unsent = useUnsentProgrammes().find((p) => p.key === key || p.id === key) ?? null;
   // A new one is opened by its clientId, also when it has been received since.
+  // (A copy of what a leader gave is always opened by its ID.)
   const id = unsent ? unsent.id : (cachedProgramme(client, me, key)?.id ?? key);
   const query = useQuery({
     ...programmeQuery(api, me, id ?? key),
     enabled: me !== "" && id !== null,
+    // Of a copy: a picture or film of one's own is asked for by itself.
+    refetchInterval: ({ state }) =>
+      state.data?.given ? askAgainFor(state.data.media, state.dataUpdateCount) : false,
   });
   const server = (id !== null && query.data) || null;
   const list = useProgrammes(server ? "" : (unsent?.personId ?? "")).data;
   const [, setKept] = useState(0);
-  const { dataUpdatedAt } = query;
+  const { dataUpdatedAt, refetch } = query;
+  // Deleted, or hidden while somebody looks at a report: its files and its row go too.
+  const gone = query.data === null && !unsent && id !== null;
+  useEffect(() => {
+    if (gone && id) removeCached(client, me, id);
+  }, [client, gone, id, me]);
   useEffect(() => {
     if (!server || !onlineManager.isOnline()) return;
     let shown = true;
+    // What the leader took away is not on the phone either.
+    if (server.given) tidyProgrammeMedia(client, me);
     void keepProgrammeMedia(me, server.media, { answeredAt: dataUpdatedAt, films: free }).then(
       () => {
         if (shown) setKept((n) => n + 1);
@@ -183,7 +194,7 @@ export function useProgramme(key: string) {
     return () => {
       shown = false;
     };
-  }, [me, server, dataUpdatedAt, free]);
+  }, [client, me, server, dataUpdatedAt, free]);
   const view: ProgrammeView | null =
     unsent || server
       ? {
@@ -197,7 +208,15 @@ export function useProgramme(key: string) {
           canAddMedia: server?.canAddMedia ?? list?.canAddMedia,
         }
       : null;
-  return { ...query, view };
+  return {
+    ...query,
+    view,
+    /** For a leader's pictures and films: only the copy has their addresses. */
+    fresh: server?.given
+      ? async (mediaId: string) =>
+          (await refetch()).data?.media.find((m) => m.id === mediaId) ?? null
+      : undefined,
+  };
 }
 
 /** What is done to a programme on this phone; all but deleting it works without coverage. */
@@ -215,7 +234,11 @@ export function useProgrammeActions() {
         if (!missing(error)) throw error;
       }
     },
-    onSuccess: (_done, id) => removeCached(client, me, id),
+    onSuccess: (_done, id) => {
+      removeCached(client, me, id);
+      // One that a leader gave a team can be added again.
+      return client.invalidateQueries({ queryKey: ["myTraining", "given"] });
+    },
   });
   return {
     save: (made: Parameters<typeof saveProgramme>[2]) => saveProgramme(client, me, made),
@@ -252,6 +275,7 @@ export function usePrefetchProgrammes(enabled: boolean): void {
         await client.prefetchQuery({ ...one, staleTime: PREFETCH_FRESH_MS });
         const state = client.getQueryState<TrainingProgramme | null>(one.queryKey);
         if (!state?.data) continue;
+        if (state.data.given) tidyProgrammeMedia(client, me);
         await keepProgrammeMedia(me, state.data.media, {
           answeredAt: state.dataUpdatedAt,
           films,
@@ -267,6 +291,16 @@ const waits = (media: TrainingMedia | null | undefined) =>
   media?.state === "uploading" || media?.state === "processing";
 /** Asked often at first, then seldom: it usually takes a minute. */
 const POLLS = { soon: 5_000, later: 30_000, soonFor: 12, most: 60 } as const;
+/** When to ask again for what is being made ready; `asked`: how many answers there have been. */
+export const askAgainFor = (
+  media: readonly (TrainingMedia | null | undefined)[] | undefined,
+  asked: number,
+): number | false =>
+  !media?.some(waits) || asked > POLLS.most
+    ? false
+    : asked < POLLS.soonFor
+      ? POLLS.soon
+      : POLLS.later;
 
 const oneMediaQuery = (api: ApiClient, me: string, id: string) => ({
   queryKey: mediaKey(me, id),
@@ -287,20 +321,18 @@ const oneMediaQuery = (api: ApiClient, me: string, id: string) => ({
 /**
  * One picture or film: `local` while it waits on this phone, `media` as the
  * server has it (asked for gently until it is ready or refused), `gone` when
- * nobody has it. `known`: what the programme said of it.
+ * nobody has it. `known`: what the programme said of it. `others`: somebody
+ * else's, of which the programme says all there is.
  */
-export function useProgrammeMedia(id: string, known: TrainingMedia | undefined) {
+export function useProgrammeMedia(id: string, known: TrainingMedia | undefined, others: boolean) {
   const { api, personId } = useSession();
   const me = personId ?? "";
   const free = isFreeNetwork(useNetInfo());
   const local = useUnsentMedia().find((m) => m.id === id);
   const query = useQuery({
     ...oneMediaQuery(api, me, id),
-    enabled: me !== "" && !local && (known === undefined || waits(known)),
-    refetchInterval: (q) => {
-      if (!waits(q.state.data) || q.state.dataUpdateCount > POLLS.most) return false;
-      return q.state.dataUpdateCount < POLLS.soonFor ? POLLS.soon : POLLS.later;
-    },
+    enabled: me !== "" && !local && !others && (known === undefined || waits(known)),
+    refetchInterval: (q) => askAgainFor([q.state.data], q.state.dataUpdateCount),
   });
   const asked = query.data;
   const media = (asked && !waits(asked) ? asked : known && !waits(known) ? known : asked) ?? known;
@@ -318,7 +350,7 @@ export function useProgrammeMedia(id: string, known: TrainingMedia | undefined) 
     };
   }, [me, ready, asked, dataUpdatedAt, free]);
   const localUri = local ? (unsentMediaFile(me, mediaFileName(local))?.uri ?? null) : null;
-  return { local, localUri, media, gone: !local && !media && asked === null };
+  return { local, localUri, media, gone: !local && !media && (others || asked === null) };
 }
 
 /** Where its file is on this phone, the one just made too; null when it is not here. */
@@ -351,12 +383,15 @@ export function useTidyMedia(): () => void {
   return () => tidyProgrammeMedia(client, personId ?? "");
 }
 
+/** Asks whoever knows of somebody else's picture or film for addresses that work now. */
+export type FreshMedia = (mediaId: string) => Promise<TrainingMedia | null>;
+
 /** Fetches a film with a fresh address; where it is on the phone. */
-export function useFetchFilm() {
+export function useFetchFilm(fresh: FreshMedia | undefined) {
   const { api, personId } = useSession();
   return useMutation({
     mutationFn: async (id: string): Promise<string> => {
-      const media = await oneMediaQuery(api, personId ?? "", id).queryFn();
+      const media = await (fresh ? fresh(id) : oneMediaQuery(api, personId ?? "", id).queryFn());
       if (!media?.urls?.film) throw new Error("no film");
       await fetchProgrammeMedia(personId ?? "", id, "film", media.urls.film);
       const kept = keptProgrammeMedia(personId ?? "", id, "film");

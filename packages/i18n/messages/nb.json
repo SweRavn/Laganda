@@ -11914,7 +11914,8 @@
       "cases": "Her er meldingene fra klubbens chatter. Du ser hvem som meldte og hvorfor, men ikke selve chatten.",
       "background-checks": "Skriv bare at attesten er vist. Lagre aldri selve papiret.",
       "my-check": "Hva du må vise fram, og hvor lenge det gjelder.",
-      "workout-comments": "Du ser det som ble skrevet, men ikke økten."
+      "workout-comments": "Du ser det som ble skrevet, men ikke økten.",
+      "given-programmes": "Du ser programmet slik det var da det ble meldt."
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
@@ -12148,6 +12149,9 @@
       "tips": "Et forslag. Gjør det om du vil.",
       "shared": "Økter som noen har valgt å vise dere ledere. Det er frivillig.",
       "send-tips": "Foreslå en økt for gruppen.",
+      "give": "Et forslag, ikke en lekse. Ingen får en påminnelse.",
+      "given": "Du velger selv. Ingen leder får vite om du svarer Ikke nå.",
+      "given-media": "Du ser bildene, men ikke hvem som har dem.",
       "club": "Om medlemmer får dele økter."
     },
     "film": {
@@ -13471,6 +13475,18 @@
       "groupTrainingTips": {
         "title": "Tipse gruppen om en økt",
         "words": "tips forslag egen trening sommertrening hjemme"
+      },
+      "myTrainingGivenMedia": {
+        "title": "Slette bilder du har gitt til andre",
+        "words": "bilde film treningsprogram slette fjerne leder sluttet"
+      },
+      "groupGivenProgrammes": {
+        "title": "Gi gruppen et treningsprogram",
+        "words": "program økter øvelser hjemme rehab tilbake sommertrening spiller"
+      },
+      "clubGivenProgrammeReports": {
+        "title": "Meldte treningsprogrammer",
+        "words": "melding program leder trygghet barn bilde film"
       },
       "myFilm": {
         "title": "Si nei til å være med på film",
@@ -15100,6 +15116,166 @@
       "withoutScript": "Uten JavaScript kan du skrive økter og øvelser, én ny hver gang du lagrer. Du kan ikke flytte dem eller legge til bilder og filmer."
     }
   },
+  "givenProgrammes": {
+    "title": "Treningsprogrammer",
+    "from": "Program fra {name}",
+    "fromClub": "Program fra en leder i {club}",
+    "fromSomebody": "Program fra en leder",
+    "author": "Skrevet av {name}",
+    "authorClub": "Skrevet av en leder i {club}",
+    "authorSomebody": "Skrevet av en leder",
+    "givenOn": "Gitt {date}",
+    "changedOn": "Endret {date}",
+    "notCare": "Programmet er ikke helsehjelp. Stopp hvis det gjør vondt.",
+    "toGroup": "Til alle i {group}",
+    "open": "Se på programmet",
+    "more": "Vis flere",
+    "mine": {
+      "newTitle": "Nye programmer fra ledere",
+      "laterTitle": "Programmer til senere",
+      "laterText": "Du svarte Ikke nå. Du kan legge dem til når du vil.",
+      "toYou": "Bare til deg",
+      "toName": "Bare til {name}",
+      "free": "Programmet er et tilbud. Du velger selv, og ingen leder får vite det hvis du svarer Ikke nå.",
+      "freeWard": "Programmet er et tilbud til {name}. Ingen leder får vite det hvis svaret er Ikke nå.",
+      "countSeen": "Når minst fem har lagt det til, ser lederne hvor mange, men aldri hvem.",
+      "onlyTwo": "Bare du og lederen kan lese programmet. Er du under 18 år, kan også de foresatte dine gjøre det.",
+      "onlyTwoWard": "Bare {name}, lederen og de foresatte kan lese programmet.",
+      "add": "Legg til",
+      "notNow": "Ikke nå",
+      "added": "Programmet er lagt til. Nå er dette ditt eget eksemplar.",
+      "addedWard": "Programmet er lagt til.",
+      "alreadyAdded": "Programmet er lagt til.",
+      "openCopy": "Åpne kopien din",
+      "openCopyWard": "Åpne kopien",
+      "putAside": "Programmet ligger fortsatt under Programmer til senere.",
+      "guardianAnswers": "En foresatt velger om programmet skal legges til.",
+      "childAnswers": "{name} velger selv om programmet skal legges til.",
+      "needsTraining": "Programmet lagres i Min trening. Les om den og si ja først. Deretter kommer du tilbake hit.",
+      "toTraining": "Til Min trening",
+      "underReview": "{count, plural, one {Et program vises ikke akkurat nå, fordi noen har meldt det.} other {# programmer vises ikke akkurat nå, fordi noen har meldt dem.}}"
+    },
+    "consent": {
+      "title": "Les dette før du legger til programmet",
+      "yes": "Ja, jeg samtykker",
+      "needed": "Kryss av for at du samtykker, eller velg Ikke nå."
+    },
+    "newer": {
+      "title": "Det finnes en nyere versjon",
+      "text": "Du beholder din til du velger den nye.",
+      "textWard": "Kopien endres ikke før noen velger den nye.",
+      "show": "Se på den nye",
+      "this": "Dette er den nye versjonen.",
+      "useText": "Den nye erstatter kopien din. Økter som er gjort, blir værende.",
+      "use": "Bytt til den nye",
+      "done": "Nå har du den nye versjonen."
+    },
+    "copy": {
+      "fixed": "En leder har skrevet programmet, så det kan ikke endres.",
+      "removeGroup": "Slette programmet? Økter som er gjort, blir værende. Det kan legges til igjen så lenge lederen fortsatt har det.",
+      "removeOne": "Slette programmet? Økter som er gjort, blir værende. Da kan heller ikke lederen lese det lenger."
+    },
+    "leader": {
+      "hint": "Økter å gjøre på egen hånd",
+      "toGroup": "Til hele gruppen",
+      "toOne": "Til én person",
+      "groupIntro": "Skriv et program som alle i gruppen kan legge til i sin egen trening. Det er et tilbud. Ingen får en påminnelse.",
+      "groupCount": "Når minst fem har lagt til et program, ser du hvor mange. Du ser aldri hvem de er, og heller ikke hvilke økter som er gjort.",
+      "oneIntro": "Bare du og personen kan lese programmet. Er personen under 18 år, kan også de foresatte gjøre det.",
+      "noDiagnosis": "Ikke skriv noen diagnose, og heller ikke hvorfor personen får programmet.",
+      "notRecord": "{product} er ingen journal. Den som behandler noen, fører journalen i helsetjenestens system.",
+      "unanswered": "Hvis ingen legger til programmet, slettes det etter 30 dager.",
+      "howLong": "Du kan lese det så lenge du leder gruppen og personen er med i den, og lengst 12 måneder etter den siste planlagte uken.",
+      "newGroup": "Nytt program til gruppen",
+      "newOne": "Nytt program til én person",
+      "whom": "Til hvem?",
+      "choose": "Velg en person",
+      "nobody": "Det er ingen i gruppen å gi et program til.",
+      "give": "Gi programmet",
+      "given": "Programmet er gitt.",
+      "none": "Ingen programmer ennå.",
+      "addedCount": "{count} har lagt det til",
+      "addedOne": "{name} har lagt det til",
+      "addedSomebody": "Personen har lagt det til",
+      "forName": "Til {name}",
+      "clubOff": "Klubben har ikke slått på treningsprogram til én person.",
+      "change": "Endre programmet",
+      "changeText": "De som har lagt det til, beholder sitt til de selv velger det nye.",
+      "changeNotice": "De får et varsel om endringen, høyst ett om dagen.",
+      "changed": "Programmet er endret.",
+      "takeBack": "Ta tilbake programmet",
+      "takeBackText": "Det forsvinner for dem som ikke har lagt det til. Bilder og filmer forsvinner for alle. Den som har lagt det til, beholder teksten.",
+      "takenBack": "Programmet er tatt tilbake.",
+      "mediaRule": "Bare du selv, eller en voksen som har sagt ja, kan være med. Alle som får programmet, ser bildet eller filmen.",
+      "mediaRoom": "Bilder og filmer lagres i din egen Min trening og teller i din plass.",
+      "mediaNeedsTraining": "Vil du ha med bilder og filmer, sier du først ja til Min trening, for de lagres der."
+    },
+    "preparing": {
+      "picture": "Bildet gjøres klart.",
+      "film": "Filmen gjøres klar."
+    },
+    "media": {
+      "title": "Bilder og filmer som andre har",
+      "hint": "Det du har vist i programmer til andre",
+      "intro": "Du har gitt dem til andre i treningsprogrammer. Du kan slette dem her, også hvis du har sluttet som leder.",
+      "none": "Ingen andre har noe bilde eller noen film fra deg.",
+      "picture": "Bilde",
+      "film": "Film",
+      "remove": "Slett for alle",
+      "removeText": "Den forsvinner fra alle programmer, også hos dem som har lagt til programmet. Det kan ikke angres.",
+      "removed": "Slettet for alle."
+    },
+    "report": {
+      "open": "Meld programmet",
+      "title": "Hvorfor melder du?",
+      "about": "Programmet skjules med en gang for alle, til noen i klubben har sett på det. Det er aldri den meldingen gjelder. Den som meldes, får ikke vite hvem som meldte.",
+      "again": "Har du meldt det samme programmet før, og klubben har latt det bli stående, skjules det ikke igjen.",
+      "reasons": {
+        "bullying": "Mobbing, trusler eller trakassering",
+        "inappropriate": "Upassende eller seksuelt innhold",
+        "unsafe_contact": "En voksen vil ha privat kontakt, hemmeligheter eller gir gaver",
+        "self_harm": "Noen kan skade seg selv",
+        "shows_person": "Jeg eller barnet mitt er med på et bilde eller en film",
+        "other": "Noe annet"
+      },
+      "note": "Vil du fortelle mer? (valgfritt)",
+      "send": "Send meldingen",
+      "sent": "Takk. De som tar seg av trygghet i klubben, har fått meldingen din."
+    },
+    "club": {
+      "title": "Treningsprogram til én person",
+      "intro": "En leder kan skrive et program til én enkelt person, for eksempel noen som skal komme tilbake etter en pause. Bare lederen, personen og et barns foresatte kan lese det. Dere som driver klubben, ser ikke at det finnes.",
+      "state": "{on, select, true {Ledere som har rett til det, kan gi program til én person} other {Ledere kan ikke gi program til én person}}",
+      "permission": "Slå på dette, og gi deretter en rolle rettigheten «{permission}». Ingen rolle har den fra starten.",
+      "roles": "Til rollene",
+      "off": "Slår dere det av, kan lederne med en gang ikke lese programmene sine til én person lenger. De som har lagt til et program, beholder kopien sin.",
+      "turnOn": "La ledere gi program til én person",
+      "turnOff": "Slå av program til én person"
+    },
+    "cases": {
+      "title": "Meldte treningsprogrammer",
+      "short": "Treningsprogrammer",
+      "intro": "Noen har meldt et program som en leder har gitt. Det er skjult for alle til meldingen er avsluttet.",
+      "toGroup": "Til en gruppe",
+      "toOne": "Til én person",
+      "copyOnly": "Lederens program finnes ikke lenger. Meldingen gjelder en kopi.",
+      "written": "Skrevet {time}",
+      "open": "Åpne meldingen",
+      "one": "Meldt treningsprogram",
+      "content": "Det som ble meldt",
+      "mediaClosed": "Bilder og filmer vises ikke lenger her når meldingen er avsluttet.",
+      "choose": "Hva skal skje med programmet?",
+      "outcomes": {
+        "no_action": "Ingen tiltak. Programmet vises igjen.",
+        "media_removed": "Bilder og filmer slettes for alle. Teksten vises igjen.",
+        "programme_removed": "Hele programmet slettes, også hos dem som har lagt det til.",
+        "referred": "Tas videre (klubbens rutine, politi eller barnevern). Programmet er fortsatt skjult og lagres."
+      },
+      "sure": "Jeg er sikker. Det kan ikke angres.",
+      "sureHint": "Trengs for alt unntatt Ingen tiltak.",
+      "sureNeeded": "Kryss av for at du er sikker."
+    }
+  },
   "myTraining": {
     "title": "Min trening",
     "intro": "Dine egne økter og treningene i klubbene dine, på samme sted.",
@@ -15832,5 +16008,11 @@
       "tooBig": "Filmen er for stor til å sendes. Film kortere, eller velg lavere kvalitet i kameraet.",
       "openSettings": "Åpne innstillingene"
     }
+  },
+  "givenProgrammesApp": {
+    "onlineOnly": "Programmet vises bare når du er på nett. Når du har lagt det til, finnes det på telefonen også uten nett.",
+    "leaderOnline": "Programmene vises bare når du er på nett. De lagres ikke på telefonen.",
+    "draftNotKept": "Det du endrer her, lagres ikke på telefonen. Lukker du appen før du er ferdig, blir det borte.",
+    "updateApp": "Oppdater appen for å kunne legge til programmet."
   }
 }

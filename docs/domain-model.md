@@ -1187,7 +1187,9 @@ managers and registrars get the notice `membership.left`.
   and the writer still may write; the policy `given_programme.read` asks the
   same in `opensGiven()`, and a test compares the two. `given_programme_reports`
   are the club's, with a sealed copy; an open one hides the programme, every
-  copy and the pictures, which cannot be deleted meanwhile (`media_ids`).
+  copy and the pictures, which cannot be deleted meanwhile (`media_ids`). After
+  an officer's `no_action`, the same person's next report of the same revision
+  (`origin_revision`) hides nothing.
   Deleting the copy of one for one person deletes the leader's too, as the
   consent is taken back. A merge of duplicates takes all of it along.
   **Shared with a team's leaders** (P3.25 part D; migration 0207):

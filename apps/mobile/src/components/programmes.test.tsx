@@ -41,6 +41,7 @@ jest.mock("expo-router", () => ({
     back: () => mockRouter.back() as unknown,
   },
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: () => undefined,
 }));
 jest.mock("expo-crypto", () => ({
   randomUUID: () => `0199d2a0-0000-4000-8000-${String(++mockIds).padStart(12, "0")}`,

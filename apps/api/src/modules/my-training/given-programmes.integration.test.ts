@@ -788,6 +788,59 @@ describe("a programme for one person", () => {
 });
 
 describe("pictures and films", () => {
+  it("say that they are being made ready, and nothing else of them, until they are", async () => {
+    const x = await world();
+    await Promise.all([consent(x.teen.id), consent(x.adult.id)]);
+    const film = await media(x.coach.id);
+    const state = (value: string) =>
+      admin(
+        `UPDATE training_media SET state = $2, kind = 'film', content_type = 'video/quicktime',
+           size = 777, has_sound = true, width = NULL, height = NULL WHERE id = $1`,
+        [film, value],
+      );
+    await state("uploading");
+    const given = await giveOne(x.coach.id, x.groupId, x.teen.id, content([film]));
+    const copy = await accept(x.teen.id, given);
+    const copied = async () =>
+      (await ok<TrainingProgramme>(x.teen.id, "GET", `/me/training-programmes/${copy.id}`)).media;
+    const told = {
+      id: film,
+      kind: "film",
+      state: "processing",
+      shows: "adult",
+      width: null,
+      height: null,
+      seconds: null,
+      hasSound: false,
+      size: null,
+      urls: null,
+    };
+    for (const now of ["uploading", "processing"]) {
+      await state(now);
+      for (const by of [x.teen.id, x.parent.id]) {
+        expect((await read(by, given.id)).media).toEqual([told]);
+      }
+      expect(await copied()).toEqual([told]);
+      // The leader sees how it goes with their own.
+      expect((await read(x.coach.id, given.id)).media).toMatchObject([
+        { state: now, size: 777, urls: null },
+      ]);
+    }
+    // Why it did not work is between the leader and the server.
+    await state("refused");
+    expect((await read(x.teen.id, given.id)).media).toEqual([]);
+    expect(await copied()).toEqual([]);
+    expect((await read(x.coach.id, given.id)).media).toMatchObject([{ state: "refused" }]);
+
+    // Whoever judges a report knows that there is one that cannot be looked at yet.
+    await state("processing");
+    await ok(x.teen.id, "POST", `${GIVEN}/${given.id}/report`, { reason: "other" });
+    const cases = `/clubs/${x.club.id}/safeguarding/given-programmes`;
+    const { items } = await ok<GivenProgrammeReportPage>(x.officer.id, "GET", cases);
+    const report = () => ok<{ media: unknown[] }>(x.officer.id, "GET", `${cases}/${items[0]!.id}`);
+    expect((await report()).media).toEqual([told]);
+  });
+
   it("are the giver's own, shown in every copy, and gone for everybody when taken back", async () => {
     const x = await world(false);
     const [mine, theirs] = [await media(x.coach.id), await media(x.colleague.id)];
@@ -917,6 +970,35 @@ describe('"Anmäl"', () => {
     });
     expect(await own(x.teen.id)).toMatchObject({ underReview: 0 });
     expect(await status(x.coach.id, given.id)).toBe(200);
+  });
+
+  it("does not hide again what an officer let be, when the same person reports the same", async () => {
+    const x = await world(false);
+    await consent(x.adult.id);
+    const given = await give(x.coach.id, x.groupId);
+    const copy = await accept(x.adult.id, given);
+    const reported = (by: string, url = `${GIVEN}/${given.id}`) =>
+      ok(by, "POST", `${url}/report`, { reason: "other" });
+    const letBe = async () => {
+      const { items } = await ok<GivenProgrammeReportPage>(x.officer.id, "GET", cases(x));
+      expect(items[0]!.status).toBe("open");
+      await ok(x.officer.id, "POST", `${cases(x)}/${items[0]!.id}/close`, { outcome: "no_action" });
+      return items.length;
+    };
+    await reported(x.adult.id);
+    expect(await status(x.mate.id, given.id)).toBe(404);
+    expect(await letBe()).toBe(1);
+    // The same answer, by the copy too, and nothing happens.
+    await reported(x.adult.id);
+    await reported(x.adult.id, `/me/training-programmes/${copy.id}`);
+    expect(await status(x.mate.id, given.id)).toBe(200);
+    // Somebody else, or the same person about what was changed since.
+    await reported(x.mate.id);
+    expect(await status(x.adult.id, given.id)).toBe(404);
+    expect(await letBe()).toBe(2);
+    await ok(x.coach.id, "PUT", `${GIVEN}/${given.id}`, { revision: 1, content: content() });
+    await reported(x.adult.id);
+    expect(await status(x.mate.id, given.id)).toBe(404);
   });
 
   it("takes everything away, the copies too, and is made of a copy whose original is gone", async () => {

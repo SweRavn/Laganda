@@ -6,10 +6,7 @@ import { redirect } from "next/navigation";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { ProgrammeForm } from "../../../../../../components/programme-form.tsx";
-import {
-  programmeLabels,
-  programmesHref,
-} from "../../../../../../components/training-programmes.tsx";
+import { programmeLabels, programmesHref } from "../../../../../../components/programme-labels.ts";
 import { getTrainingProgrammes } from "../../../../../../server/data.ts";
 import { keepsTraining } from "../../../../../../server/training-person.ts";
 

@@ -372,8 +372,12 @@ export async function markProcessing(tx: Tx, id: string): Promise<MediaRow | nul
 }
 
 /** The given programme that a copy was made of; null for one's own. */
-export async function copySource(tx: Tx, id: string): Promise<string | null> {
-  const { rows } = await tx.execute<{ origin: string | null }>(sql`
-    SELECT given_origin_id AS origin FROM public.training_programmes WHERE id = ${id}::uuid`);
-  return rows[0]?.origin ?? null;
+export async function copySource(
+  tx: Tx,
+  id: string,
+): Promise<{ originId: string; revision: number } | null> {
+  const { rows } = await tx.execute<{ originId: string; revision: number }>(sql`
+    SELECT given_origin_id AS "originId", given_revision AS revision
+    FROM public.training_programmes WHERE id = ${id}::uuid AND given_origin_id IS NOT NULL`);
+  return rows[0] ?? null;
 }

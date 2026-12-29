@@ -77,6 +77,7 @@ import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { CLUB_LOOK_ACTIONS } from "./club-look-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
+import { GIVEN_PROGRAMME_ACTIONS } from "./given-programme-actions.ts";
 import { HOSTING_ACTIONS } from "./hosting-actions.ts";
 import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
 import { OPEN_COSTS_ACTIONS } from "./open-costs-actions.ts";
@@ -4675,6 +4676,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...MY_TRAINING_ACTIONS,
   ...WORKOUT_SHARING_ACTIONS,
   ...TRAINING_PROGRAMME_ACTIONS,
+  ...GIVEN_PROGRAMME_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,
   ...MATCH_ACTIONS,

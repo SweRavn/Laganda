@@ -3,6 +3,8 @@
 // sessions and their exercises, one of each open at a time. What is typed is
 // on the phone at once, so that a call, the camera or a closed app loses
 // nothing. "Spara" never waits for the network, nor for pictures and films.
+// A leader writes one for others with the same editor (part B, `given`): then
+// it is given at once, or not at all.
 import {
   EXERCISE_NAME_MAX,
   EXERCISE_SETS_MAX,
@@ -18,22 +20,22 @@ import {
   WORKOUT_EXERCISES_MAX,
 } from "@laganda/shared";
 import { randomUUID } from "expo-crypto";
-import { type ComponentProps, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { type DraftStore, ON_PHONE } from "../api/given-programmes.ts";
 import { useMyExercises } from "../api/my-training.ts";
-import { PROGRAMME_DRAFT } from "../api/programme-outbox.ts";
+import { PROGRAMME_DRAFT, sameContent } from "../api/programme-outbox.ts";
 import {
   useMediaKinds,
   useMediaQueue,
   useProgrammeActions,
   useTidyMedia,
 } from "../api/training-programmes.ts";
-import { dropWorkoutDraft, keepWorkoutDraft, keptWorkoutDraft } from "../cache/account-cache.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
-import { Choice, FormError, TextField } from "./form.tsx";
+import { Choice, FormError, formErrorsOf, TextField, useOnline } from "./form.tsx";
 import { ExercisePicker, knownExercises } from "./gym.tsx";
 import { Markdown } from "./markdown.tsx";
 import { useTrainingLabels } from "./my-training.tsx";
@@ -65,11 +67,32 @@ interface KeptProgramme extends Origin {
   typed: TypedProgramme;
 }
 
+/** One for others, that a leader writes. */
+export interface GivenEditing {
+  /** Its exercises may be from this club's library only. */
+  clubId: string;
+  drafts: DraftStore;
+  draftKey: string;
+  label: string;
+  /** `base`: the revision it was changed from; null for a new one. */
+  send: (
+    written: { clientId: string; content: ProgrammeContent; base: number | null },
+    done: () => void,
+  ) => void;
+  busy: boolean;
+  error: unknown;
+  /** It was changed elsewhere, and this one is to replace that. */
+  replaces: boolean;
+  /** Instead of the buttons, for a leader who has not said yes to "Min träning". */
+  withoutMedia: ReactNode;
+}
+
 export function ProgrammeEditor({
   start,
   personId,
   media,
   canAddMedia,
+  given,
   onSaved,
 }: {
   /** Null: a new one. */
@@ -80,6 +103,7 @@ export function ProgrammeEditor({
   media: readonly TrainingMedia[];
   /** Undefined until the server has said: under 13 a guardian adds them. */
   canAddMedia: boolean | undefined;
+  given?: GivenEditing;
   onSaved: (key: string) => void;
 }) {
   const t = useTranslations();
@@ -90,8 +114,10 @@ export function ProgrammeEditor({
   const queue = useMediaQueue();
   const tidy = useTidyMedia();
   // By the clientId, which stays the same when a new one has been received.
-  const draftKey = `${PROGRAMME_DRAFT}${start?.clientId ?? `new:${personId}`}`;
-  const [kept] = useState(() => keptWorkoutDraft(draftKey) as KeptProgramme | null);
+  const draftKey = given?.draftKey ?? `${PROGRAMME_DRAFT}${start?.clientId ?? `new:${personId}`}`;
+  const drafts = given?.drafts ?? ON_PHONE;
+  const online = useOnline();
+  const [kept] = useState(() => drafts.kept(draftKey) as KeptProgramme | null);
   const [restored, setRestored] = useState(kept !== null);
   const fresh = (): Origin => {
     const key = randomUUID();
@@ -111,7 +137,7 @@ export function ProgrammeEditor({
     latest.current = next;
     setTyped(next);
     const { key, id, clientId, base, from } = origin;
-    keepWorkoutDraft(draftKey, {
+    drafts.keep(draftKey, {
       key,
       id,
       clientId,
@@ -123,7 +149,7 @@ export function ProgrammeEditor({
   const changeSession = (id: string, to: (now: TypedSession) => TypedSession) =>
     change((now) => ({ ...now, sessions: now.sessions.map((s) => (s.id === id ? to(s) : s)) }));
   const startOver = () => {
-    dropWorkoutDraft(draftKey);
+    drafts.drop(draftKey);
     const next = fresh();
     setOrigin(next);
     latest.current = typedProgramme(next.from, planned.typed);
@@ -133,7 +159,7 @@ export function ProgrammeEditor({
     tidy();
   };
   const save = () => {
-    if (saved) return;
+    if (saved || given?.busy) return;
     const read = readProgramme(typed);
     if ("errors" in read) {
       setErrors(read.errors);
@@ -146,9 +172,19 @@ export function ProgrammeEditor({
       if (wrong) setOpen(wrong.id);
       return;
     }
-    setSaved(true);
-    dropWorkoutDraft(draftKey);
     const { key, id, clientId, base, from } = origin;
+    if (given) {
+      const { content } = read;
+      setErrors({});
+      // Opened and saved as it was: nobody is told of nothing.
+      if (from && !given.replaces && sameContent(from, content)) {
+        drafts.drop(draftKey);
+        return onSaved(key);
+      }
+      return given.send({ clientId, content, base }, () => setSaved(true));
+    }
+    setSaved(true);
+    drafts.drop(draftKey);
     actions.save({ key, id, clientId, personId, base, from, content: read.content });
     onSaved(key);
   };
@@ -236,7 +272,7 @@ export function ProgrammeEditor({
           }}
           personId={personId === me ? null : personId}
           forChild={personId !== me}
-          {...{ errors, media, canAddMedia }}
+          {...{ errors, media, canAddMedia, given }}
         />
       ))}
       {errors.sessions ? (
@@ -250,8 +286,15 @@ export function ProgrammeEditor({
           testID="programme-add-session"
         />
       ) : null}
-      <FormError errors={{ form: null, fields: errors }} />
-      <Button label={t("common.save")} onPress={save} testID="programme-save" />
+      <FormError errors={{ form: given ? formErrorsOf(given.error).form : null, fields: errors }} />
+      <Button
+        label={given?.label ?? t("common.save")}
+        disabled={given !== undefined && !online}
+        busy={given?.busy === true}
+        onPress={save}
+        testID="programme-save"
+      />
+      {given && !online ? <Muted>{t("mobile.needsConnection")}</Muted> : null}
     </View>
   );
 }
@@ -344,6 +387,7 @@ function SessionFields({
   forChild,
   media,
   canAddMedia,
+  given,
   errors,
 }: {
   session: TypedSession;
@@ -360,6 +404,7 @@ function SessionFields({
   forChild: boolean;
   media: readonly TrainingMedia[];
   canAddMedia: boolean | undefined;
+  given: GivenEditing | undefined;
   errors: Record<string, string>;
 }) {
   const t = useTranslations("trainingProgrammes");
@@ -462,7 +507,7 @@ function SessionFields({
                   setExercises((now) => now.map((e) => (e.id === exercise.id ? to(e) : e)))
                 }
                 onMedia={(made) => onMedia(exercise.id, made)}
-                {...{ personId, forChild, media, canAddMedia, errors }}
+                {...{ personId, forChild, media, canAddMedia, given, errors }}
               />
             ))
           : null}
@@ -470,6 +515,7 @@ function SessionFields({
           <>
             <PickExercise
               personId={personId}
+              clubId={given?.clubId ?? null}
               onPick={(picked, library) => {
                 const id = randomUUID();
                 setExercises((now) => [
@@ -517,13 +563,21 @@ function SessionFields({
 /** Names from what the person has done before, or a new one. */
 function PickExercise({
   personId,
+  clubId,
   onPick,
 }: {
   personId: string | null;
+  clubId: string | null;
   onPick: Parameters<typeof ExercisePicker>[0]["onPick"];
 }) {
   const mine = useMyExercises(personId);
-  return <ExercisePicker known={knownExercises(mine.data?.items ?? [], [])} onPick={onPick} />;
+  return (
+    <ExercisePicker
+      known={knownExercises(mine.data?.items ?? [], [])}
+      clubId={clubId}
+      onPick={onPick}
+    />
+  );
 }
 
 type Made = Parameters<Parameters<typeof AddProgrammeMedia>[0]["onAdd"]>[0];
@@ -546,6 +600,7 @@ function ExerciseFields({
   forChild,
   media,
   canAddMedia,
+  given,
   errors,
 }: {
   exercise: TypedExercise;
@@ -563,6 +618,7 @@ function ExerciseFields({
   forChild: boolean;
   media: readonly TrainingMedia[];
   canAddMedia: boolean | undefined;
+  given: GivenEditing | undefined;
   errors: Record<string, string>;
 }) {
   const t = useTranslations();
@@ -682,8 +738,15 @@ function ExerciseFields({
         {errors[fieldOf(id, "media")] ? <Muted>{t("fieldErrors.too_big")}</Muted> : null}
         {canAddMedia ? (
           room.length > 0 ? (
-            <AddProgrammeMedia kinds={room} forChild={forChild} onAdd={onMedia} />
+            <AddProgrammeMedia
+              kinds={room}
+              forChild={forChild}
+              given={given !== undefined}
+              onAdd={onMedia}
+            />
           ) : null
+        ) : canAddMedia === false && given ? (
+          given.withoutMedia
         ) : canAddMedia === false ? (
           <Muted testID="programme-guardian-adds">
             {t("trainingProgrammes.media.guardianAdds")}

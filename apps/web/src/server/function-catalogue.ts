@@ -65,6 +65,7 @@ export const FUNCTIONS = {
   mySizes: { href: "/me/sizes" },
   myDietary: { href: "/me/dietary" },
   myTraining: { href: "/me/training", mine: "myTraining" },
+  myTrainingGivenMedia: { href: "/me/training/given-media", mine: "myTraining" },
   myTrainingSharing: { href: "/me/training/sharing", mine: "myTraining" },
   myBackgroundChecks: { href: "/me/background-checks" },
   myWaitlists: { href: "/me/waitlists" },
@@ -179,6 +180,17 @@ export const FUNCTIONS = {
   groupSharedWorkouts: {
     href: "/groups/[groupId]/shared-workouts",
     any: ["group.shared_workouts.read"],
+    mine: "myTraining",
+  },
+  // Programmes a leader gives a group or one person (P3.38 part B).
+  groupGivenProgrammes: {
+    href: "/groups/[groupId]/given-programmes",
+    any: ["group.given_programmes.read", "group.person_programmes.write"],
+    mine: "myTraining",
+  },
+  clubGivenProgrammeReports: {
+    href: "/clubs/[clubId]/safeguarding/given-programmes",
+    any: ["club.safeguarding.handle"],
     mine: "myTraining",
   },
   groupTrainingTips: {
@@ -656,6 +668,11 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/training/tips/[tipId]": "one tip",
   "/groups/[groupId]/shared-workouts/[workoutId]": "one workout",
   "/groups/[groupId]/training-tips/new": "from the tips",
+  "/me/training/given/[givenProgrammeId]": "one programme, from the notice and one's training",
+  "/groups/[groupId]/given-programmes/new": "from the group's programmes",
+  "/groups/[groupId]/given-programmes/[givenProgrammeId]": "one programme",
+  "/groups/[groupId]/given-programmes/[givenProgrammeId]/edit": "one programme",
+  "/clubs/[clubId]/safeguarding/given-programmes/[reportId]": "one report",
   "/me/training/exercises": "from one's training",
   "/me/training/exercises/[exerciseId]": "one exercise over time",
   "/me/training/new": "from one's training, once it is kept",

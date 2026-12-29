@@ -21,11 +21,14 @@ import { cache, type ReactNode } from "react";
 
 import {
   getEntitlements,
+  getGivenProgrammes,
   getGroup,
   getGroupBlogGlance,
   getGroupCalendarIfAllowed,
   getGroupFilmSettings,
   getGroupPosts,
+  getMe,
+  getMyPermissions,
   groupSharesWorkouts,
 } from "../server/data.ts";
 import { historyItem, type Parts, pathBelow, SubPageHeader } from "./thing-header.tsx";
@@ -55,6 +58,7 @@ const TAB_OF: Record<string, string> = {
   series: "activities",
   "shared-workouts": "activities",
   "training-tips": "activities",
+  "given-programmes": "activities",
   members: "members",
   manage: "members",
   parts: "members",
@@ -96,6 +100,19 @@ async function filmSettingsOf(group: GroupDetail) {
   return settings?.clubOn ? settings : null;
 }
 
+/** Gives the group or somebody in it training programmes (P3.38 part B), or reads the group's. */
+async function givesProgrammes(group: GroupDetail, plans: boolean): Promise<boolean> {
+  if (group.archived || (await getMe()).myTraining !== true) return false;
+  const mine = await getMyPermissions(group.clubId);
+  const writes = mine.groups.some(
+    (g) => g.groupId === group.id && g.permissions.includes("group.person_programmes.write"),
+  );
+  if (writes) return true;
+  if (!plans && !mine.permissions.includes("club.training_library.manage")) return false;
+  const page = await getGivenProgrammes(group.id, "group");
+  return page !== null && (page.canGive || page.items.length > 0);
+}
+
 /** The parts of a group for the viewer, with their pages. */
 const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const group = await getGroup(groupId);
@@ -132,7 +149,10 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   ): RowItem => ({ key, href: path, label, hint, testId: `group-row-${key}` });
   const when = (yes: unknown, item: () => RowItem) => (yes ? [item()] : []);
   // The leaders of this very group, where the club has it on (P3.25 part D).
-  const sharing = plans && !group.archived && (await groupSharesWorkouts(group.id));
+  const [sharing, given] = await Promise.all([
+    plans && !group.archived && groupSharesWorkouts(group.id),
+    givesProgrammes(group, plans),
+  ]);
   // What suits the group (ADR 0093); who may open it is the permissions' to say.
   const has = (key: ShownFunctionKey) => shows(group.profile, key);
   const assignment = assignmentField(group.profile);
@@ -166,6 +186,13 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ...when(sharing, () =>
                 row("training-tips", t("workoutSharing.tips.title"), t("workoutSharing.tips.hint")),
               ),
+              ...when(given, () =>
+                row(
+                  "given-programmes",
+                  t("givenProgrammes.title"),
+                  t("givenProgrammes.leader.hint"),
+                ),
+              ),
               ...when(team && has("programmes"), () =>
                 row("programmes", t("programmes.title"), t("group.rows.programmes")),
               ),
@@ -174,6 +201,9 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ),
             ]
           : []),
+        ...when(!calendar && given, () =>
+          row("given-programmes", t("givenProgrammes.title"), t("givenProgrammes.leader.hint")),
+        ),
         // What the meetings gave one to do.
         ...when(calendar && isForMeetings(group.profile), () =>
           row("tasks", t("tasks.title"), t("tasks.intro"), "/me/tasks"),

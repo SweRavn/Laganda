@@ -52,11 +52,14 @@ export const hasMap = (path: string): boolean =>
   /^\/(?:activities\/[^/]+|clubs\/[^/]+\/locations)$/.test(path);
 
 /**
- * The pages where a training programme is written (P3.38): the browser sends
+ * The pages where a training programme is written (P3.38), one's own or one
+ * that a leader gives: the browser sends
  * its pictures and films straight to the storage, and says how far it is.
  */
 export const sendsToStorage = (path: string): boolean =>
-  /^\/me\/training\/programmes\/(?:new|[^/]+\/edit)$/.test(path);
+  /^\/(?:me\/training\/programmes|groups\/[^/]+\/given-programmes)\/(?:new|[^/]+\/edit)$/.test(
+    path,
+  );
 
 const formActions = (): string[] => {
   const issuer = process.env.AUTH_ISSUER;

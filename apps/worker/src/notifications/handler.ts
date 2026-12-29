@@ -2099,7 +2099,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           return;
         }
         // That there is one, never which, from whom or why. A change is not told
-        // to those who put it aside.
+        // to those who put it aside, and at most once a day.
         case "given_programme.given":
         case "given_programme.changed": {
           const { clubId, givenProgrammeId } = DOMAIN_EVENTS[event.type].parse(event.payload);
@@ -2131,7 +2131,10 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               subjectId: givenProgrammeId,
               about,
               params: {},
-              dedupeKey: `${type}:${event.idempotencyKey}`,
+              dedupeKey:
+                type === "given_programme.changed"
+                  ? `${type}:${givenProgrammeId}:${new Date().toISOString().slice(0, 10)}`
+                  : `${type}:${event.idempotencyKey}`,
             })),
           );
           return;

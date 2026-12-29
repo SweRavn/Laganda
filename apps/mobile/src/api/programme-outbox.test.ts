@@ -12,7 +12,9 @@ import {
   cachedProgramme,
   chooseVersion,
   discardProgramme,
+  forgetCopiesOf,
   forgetProgrammesOf,
+  givenKey,
   mediaFileName,
   programmeIdOnServer,
   programmeKey,
@@ -21,6 +23,7 @@ import {
   saveProgramme,
   sendProgrammeMedia,
   sendProgrammes,
+  tidyProgrammeMedia,
   type UnsentMedia,
   unsentMedia,
   unsentProgrammes,
@@ -432,5 +435,62 @@ describe("pictures and films", () => {
     mockDisk.set(`${DIR}/${PICTURE}.picture`, 5);
     await wipeAccountCache(ME, secureStorage);
     expect(mockDisk.size).toBe(0);
+  });
+});
+
+describe("what a leader gave (part B)", () => {
+  const media = (id: string) =>
+    ({
+      id,
+      kind: "picture",
+      state: "ready",
+      urls: null,
+    }) as unknown as TrainingProgramme["media"][0];
+  const copy = (...shown: string[]): TrainingProgramme => ({
+    ...programme(content("Från ledaren", PICTURE)),
+    media: shown.map(media),
+    given: {
+      ...{ clubName: "IF Exempel", author: null, toOne: false, newer: false },
+      ...{ givenAt: "2026-12-20T10:00:00Z", givenProgrammeId: CLIENT },
+    },
+  });
+  const file = `${DIR}/${PICTURE}.jpg`;
+
+  it("leaves a copy's file only as long as the programme still shows it", () => {
+    mockDisk.set(file, 5);
+    has(copy(PICTURE));
+    tidyProgrammeMedia(client, ME);
+    expect(mockDisk.has(file)).toBe(true);
+    // The leader took the picture away; the text still names it.
+    has(copy());
+    tidyProgrammeMedia(client, ME);
+    expect(mockDisk.has(file)).toBe(false);
+  });
+
+  it("goes with its files when the programme it was made from is hidden", () => {
+    mockDisk.set(file, 5);
+    has(copy(PICTURE));
+    forgetCopiesOf(client, ME, CLIENT);
+    expect(cachedProgramme(client, ME, PROGRAMME)).toBeUndefined();
+    expect(mockDisk.has(file)).toBe(false);
+  });
+
+  it("has its files while the leader's own page is open, and no longer", () => {
+    mockDisk.set(file, 5);
+    client.setQueryData(givenKey(ME, CLIENT, null), { media: [media(PICTURE)] });
+    tidyProgrammeMedia(client, ME);
+    expect(mockDisk.has(file)).toBe(true);
+    client.removeQueries({ queryKey: givenKey(ME, CLIENT, null) });
+    tidyProgrammeMedia(client, ME);
+    expect(mockDisk.has(file)).toBe(false);
+  });
+
+  it("keeps a picture for others until it is sent, though nothing here has it", async () => {
+    queue({ id: PICTURE, told: true, given: CLIENT });
+    tidyProgrammeMedia(client, ME);
+    expect(unsentMedia(client, ME)).toHaveLength(1);
+    await sendProgrammeMedia(client, api, ME);
+    expect(unsentMedia(client, ME)).toEqual([]);
+    expect([...mockDisk.keys()]).toEqual([]);
   });
 });

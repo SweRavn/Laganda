@@ -13,7 +13,7 @@ import { Linking, View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
 import { usePendingWrites } from "../api/outbox.ts";
-import type { ProgrammeView } from "../api/training-programmes.ts";
+import type { FreshMedia, ProgrammeView } from "../api/training-programmes.ts";
 import { useTheme } from "../theme.ts";
 import { Markdown } from "./markdown.tsx";
 import { useTrainingLabels } from "./my-training.tsx";
@@ -91,9 +91,12 @@ export const hasGuide = (exercise: ProgrammeExercise): boolean =>
 export function ExerciseGuide({
   exercise,
   media,
+  fresh,
 }: {
   exercise: ProgrammeExercise;
   media: readonly TrainingMedia[];
+  /** For what a leader gave (ProgrammeMedia). */
+  fresh?: FreshMedia | undefined;
 }) {
   const t = useTranslations();
   const theme = useTheme();
@@ -105,6 +108,7 @@ export function ExerciseGuide({
           key={ref.mediaId}
           media={ref}
           known={media.find((m) => m.id === ref.mediaId)}
+          fresh={fresh}
         />
       ))}
       {exercise.links.map((link, i) => (

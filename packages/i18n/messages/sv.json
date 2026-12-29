@@ -11914,7 +11914,8 @@
       "cases": "Här finns anmälningar från föreningens chattar. Du ser vem som anmälde och varför, men inte själva chatten.",
       "background-checks": "Skriv bara att utdraget är visat. Spara aldrig själva papperet.",
       "my-check": "Vad du behöver visa upp, och hur länge det gäller.",
-      "workout-comments": "Du ser det som skrevs, men inte passet."
+      "workout-comments": "Du ser det som skrevs, men inte passet.",
+      "given-programmes": "Du ser programmet som det var när det anmäldes."
     },
     "schedule": {
       "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
@@ -12148,6 +12149,9 @@
       "tips": "Ett förslag. Gör det om du vill.",
       "shared": "Pass som någon har valt att visa er ledare. Det är frivilligt.",
       "send-tips": "Föreslå ett pass för gruppen.",
+      "give": "Ett förslag, inte en läxa. Ingen får en påminnelse.",
+      "given": "Du väljer själv. Ingen ledare får veta om du svarar Inte nu.",
+      "given-media": "Du ser bilderna, men inte vilka som har dem.",
       "club": "Om medlemmar får dela pass."
     },
     "film": {
@@ -13471,6 +13475,18 @@
       "groupTrainingTips": {
         "title": "Tipsa gruppen om ett pass",
         "words": "tips förslag egen träning sommarträning hemma"
+      },
+      "myTrainingGivenMedia": {
+        "title": "Ta bort bilder du har gett till andra",
+        "words": "bild film träningsprogram ta bort radera ledare slutat"
+      },
+      "groupGivenProgrammes": {
+        "title": "Ge gruppen ett träningsprogram",
+        "words": "program pass övningar hemma rehab tillbaka sommarträning spelare"
+      },
+      "clubGivenProgrammeReports": {
+        "title": "Anmälda träningsprogram",
+        "words": "anmälan program ledare trygghet barn bild film"
       },
       "myFilm": {
         "title": "Säga nej till att vara med på film",
@@ -15100,6 +15116,166 @@
       "withoutScript": "Utan JavaScript kan du skriva pass och övningar, en ny i taget varje gång du sparar. Du kan inte flytta dem eller lägga till bilder och filmer."
     }
   },
+  "givenProgrammes": {
+    "title": "Träningsprogram",
+    "from": "Program från {name}",
+    "fromClub": "Program från en ledare i {club}",
+    "fromSomebody": "Program från en ledare",
+    "author": "Skrivet av {name}",
+    "authorClub": "Skrivet av en ledare i {club}",
+    "authorSomebody": "Skrivet av en ledare",
+    "givenOn": "Givet {date}",
+    "changedOn": "Ändrat {date}",
+    "notCare": "Programmet är inte sjukvård. Sluta om det gör ont.",
+    "toGroup": "Till alla i {group}",
+    "open": "Titta på programmet",
+    "more": "Visa fler",
+    "mine": {
+      "newTitle": "Nya program från ledare",
+      "laterTitle": "Program till senare",
+      "laterText": "Du svarade Inte nu. Du kan lägga till dem när du vill.",
+      "toYou": "Bara till dig",
+      "toName": "Bara till {name}",
+      "free": "Programmet är ett erbjudande. Du väljer själv, och ingen ledare får veta om du svarar Inte nu.",
+      "freeWard": "Programmet är ett erbjudande till {name}. Ingen ledare får veta om svaret är Inte nu.",
+      "countSeen": "När minst fem har lagt till det ser ledarna hur många, men aldrig vilka.",
+      "onlyTwo": "Bara du och ledaren kan läsa programmet. Är du under 18 år kan dina vårdnadshavare också göra det.",
+      "onlyTwoWard": "Bara {name}, ledaren och vårdnadshavarna kan läsa programmet.",
+      "add": "Lägg till",
+      "notNow": "Inte nu",
+      "added": "Programmet är tillagt. Nu är det ditt eget exemplar.",
+      "addedWard": "Programmet är tillagt.",
+      "alreadyAdded": "Programmet är tillagt.",
+      "openCopy": "Öppna din kopia",
+      "openCopyWard": "Öppna kopian",
+      "putAside": "Programmet ligger kvar under Program till senare.",
+      "guardianAnswers": "En vårdnadshavare väljer om programmet ska läggas till.",
+      "childAnswers": "{name} väljer själv om programmet ska läggas till.",
+      "needsTraining": "Programmet sparas i Min träning. Läs om den och säg ja först. Sedan kommer du tillbaka hit.",
+      "toTraining": "Till Min träning",
+      "underReview": "{count, plural, one {Ett program visas inte just nu, för någon har anmält det.} other {# program visas inte just nu, för någon har anmält dem.}}"
+    },
+    "consent": {
+      "title": "Läs det här innan du lägger till programmet",
+      "yes": "Ja, jag går med på det",
+      "needed": "Kryssa i att du går med på det, eller välj Inte nu."
+    },
+    "newer": {
+      "title": "Det finns en nyare version",
+      "text": "Du behåller din tills du väljer den nya.",
+      "textWard": "Kopian ändras inte förrän någon väljer den nya.",
+      "show": "Titta på den nya",
+      "this": "Det här är den nya versionen.",
+      "useText": "Den nya ersätter din kopia. Pass som är gjorda finns kvar.",
+      "use": "Byt till den nya",
+      "done": "Nu har du den nya versionen."
+    },
+    "copy": {
+      "fixed": "En ledare har skrivit programmet, så det går inte att ändra.",
+      "removeGroup": "Ta bort programmet? Pass som är gjorda finns kvar. Det går att lägga till igen så länge ledaren har det kvar.",
+      "removeOne": "Ta bort programmet? Pass som är gjorda finns kvar. Då kan ledaren inte heller läsa det längre."
+    },
+    "leader": {
+      "hint": "Pass att göra på egen hand",
+      "toGroup": "Till hela gruppen",
+      "toOne": "Till en person",
+      "groupIntro": "Skriv ett program som alla i gruppen kan lägga till i sin egen träning. Det är ett erbjudande. Ingen får en påminnelse.",
+      "groupCount": "När minst fem har lagt till ett program ser du hur många. Du ser aldrig vilka de är, och inte vilka pass som är gjorda.",
+      "oneIntro": "Bara du och personen kan läsa programmet. Är personen under 18 år kan vårdnadshavarna också göra det.",
+      "noDiagnosis": "Skriv ingen diagnos och inte varför personen får programmet.",
+      "notRecord": "{product} är ingen journal. Den som behandlar någon skriver sin journal i vårdens system.",
+      "unanswered": "Lägger ingen till programmet tas det bort efter 30 dagar.",
+      "howLong": "Du kan läsa det så länge du leder gruppen och personen är med i den, som längst 12 månader efter den sista planerade veckan.",
+      "newGroup": "Nytt program till gruppen",
+      "newOne": "Nytt program till en person",
+      "whom": "Till vem?",
+      "choose": "Välj en person",
+      "nobody": "Det finns ingen i gruppen att ge ett program till.",
+      "give": "Ge programmet",
+      "given": "Programmet är givet.",
+      "none": "Inga program än.",
+      "addedCount": "{count} har lagt till det",
+      "addedOne": "{name} har lagt till det",
+      "addedSomebody": "Personen har lagt till det",
+      "forName": "Till {name}",
+      "clubOff": "Föreningen har inte slagit på träningsprogram till en person.",
+      "change": "Ändra programmet",
+      "changeText": "De som har lagt till det behåller sitt tills de själva väljer det nya.",
+      "changeNotice": "De får en notis om ändringen, som mest en om dagen.",
+      "changed": "Programmet är ändrat.",
+      "takeBack": "Ta tillbaka programmet",
+      "takeBackText": "Det försvinner för dem som inte har lagt till det. Bilder och filmer försvinner för alla. Den som har lagt till det behåller texten.",
+      "takenBack": "Programmet är taget tillbaka.",
+      "mediaRule": "Bara du själv, eller en vuxen som har sagt ja, får synas. Alla som får programmet ser bilden eller filmen.",
+      "mediaRoom": "Bilder och filmer sparas i din egen Min träning och räknas i ditt utrymme.",
+      "mediaNeedsTraining": "Vill du ha med bilder och filmer säger du först ja till Min träning, för de sparas där."
+    },
+    "preparing": {
+      "picture": "Bilden förbereds.",
+      "film": "Filmen förbereds."
+    },
+    "media": {
+      "title": "Bilder och filmer som andra har",
+      "hint": "Det du har visat i program till andra",
+      "intro": "Du har gett dem till andra i träningsprogram. Du kan ta bort dem här, också om du har slutat som ledare.",
+      "none": "Ingen annan har någon bild eller film från dig.",
+      "picture": "Bild",
+      "film": "Film",
+      "remove": "Ta bort för alla",
+      "removeText": "Den försvinner ur alla program, också hos dem som har lagt till programmet. Det går inte att ångra.",
+      "removed": "Borttagen för alla."
+    },
+    "report": {
+      "open": "Anmäl programmet",
+      "title": "Varför anmäler du?",
+      "about": "Programmet döljs genast för alla, tills någon i föreningen har tittat på det. Det är aldrig den som anmälan gäller. Den som anmäls får inte veta vem som anmälde.",
+      "again": "Har du anmält samma program förut, och föreningen har låtit det vara kvar, döljs det inte igen.",
+      "reasons": {
+        "bullying": "Mobbning, hot eller trakasserier",
+        "inappropriate": "Olämpligt eller sexuellt innehåll",
+        "unsafe_contact": "Någon vuxen vill ha privat kontakt, hemligheter eller ger gåvor",
+        "self_harm": "Någon kan skada sig själv",
+        "shows_person": "Jag eller mitt barn syns på en bild eller film",
+        "other": "Något annat"
+      },
+      "note": "Vill du berätta mer? (valfritt)",
+      "send": "Skicka anmälan",
+      "sent": "Tack. De som tar hand om trygghet i föreningen har fått din anmälan."
+    },
+    "club": {
+      "title": "Träningsprogram till en person",
+      "intro": "En ledare kan skriva ett program till en enda person, till exempel till någon som ska komma tillbaka efter ett uppehåll. Bara ledaren, personen och ett barns vårdnadshavare kan läsa det. Ni som sköter föreningen ser inte att det finns.",
+      "state": "{on, select, true {Ledare som har rätt till det kan ge program till en person} other {Ledare kan inte ge program till en person}}",
+      "permission": "Slå på det här och ge sedan en roll rätten ”{permission}”. Ingen roll har den från början.",
+      "roles": "Till rollerna",
+      "off": "Slår ni av det kan ledarna genast inte läsa sina program till en person längre. De som har lagt till ett program behåller sin kopia.",
+      "turnOn": "Låt ledare ge program till en person",
+      "turnOff": "Slå av program till en person"
+    },
+    "cases": {
+      "title": "Anmälda träningsprogram",
+      "short": "Träningsprogram",
+      "intro": "Någon har anmält ett program som en ledare har gett. Det är dolt för alla tills anmälan är avslutad.",
+      "toGroup": "Till en grupp",
+      "toOne": "Till en person",
+      "copyOnly": "Ledarens program finns inte längre. Anmälan gäller en kopia.",
+      "written": "Skrevs {time}",
+      "open": "Öppna anmälan",
+      "one": "Anmält träningsprogram",
+      "content": "Det som anmäldes",
+      "mediaClosed": "Bilder och filmer visas inte längre här när anmälan är avslutad.",
+      "choose": "Vad ska hända med programmet?",
+      "outcomes": {
+        "no_action": "Ingen åtgärd. Programmet visas igen.",
+        "media_removed": "Bilder och filmer tas bort för alla. Texten visas igen.",
+        "programme_removed": "Hela programmet tas bort, också hos dem som har lagt till det.",
+        "referred": "Går vidare (föreningens rutin, polis eller socialtjänst). Programmet är fortsatt dolt och sparas."
+      },
+      "sure": "Jag är säker. Det går inte att ångra.",
+      "sureHint": "Behövs för allt utom Ingen åtgärd.",
+      "sureNeeded": "Kryssa i att du är säker."
+    }
+  },
   "myTraining": {
     "title": "Min träning",
     "intro": "Dina egna pass och träningarna i dina föreningar, på samma ställe.",
@@ -15832,5 +16008,11 @@
       "tooBig": "Filmen är för stor för att skickas. Filma kortare, eller välj lägre kvalitet i kameran.",
       "openSettings": "Öppna inställningarna"
     }
+  },
+  "givenProgrammesApp": {
+    "onlineOnly": "Programmet visas bara när du är uppkopplad. När du har lagt till det finns det i telefonen också utan nät.",
+    "leaderOnline": "Programmen visas bara när du är uppkopplad. De sparas inte i telefonen.",
+    "draftNotKept": "Det du ändrar här sparas inte i telefonen. Stänger du appen innan du är klar försvinner det.",
+    "updateApp": "Uppdatera appen för att kunna lägga till programmet."
   }
 }

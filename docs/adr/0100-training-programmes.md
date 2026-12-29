@@ -149,3 +149,55 @@ sites. *Files in the group's folder:* no sets to tick off, no "last time".
 - **No events in the club's log** about one for one person: such a line would say
   that there is one. They are kept as a person's own events are.
 - **Limits**: 50 for a team and 10 for one person from the same leader at a time.
+- **At most one notice a day** for each programme and person that it was changed
+  (UTC days): a leader who saves ten times has said one thing.
+- **What an officer let be stays let be.** The same person who reports the same
+  revision again is answered as before, but nothing is hidden
+  (`given_programme_reports.origin_revision`). Somebody else, or a later
+  revision, hides it: that is something new to look at.
+- **A film on its way is told of.** Whoever reads a programme, a copy or a
+  report gets it as `processing` until it is ready, with nothing of the file
+  that was sent. A refused one is left out: why is the leader's.
+
+## As built: part B, the web
+
+- **One editor, one player, one page of sessions.** `ProgrammeForm` and
+  `ProgrammeSessions` are part A's. Of a programme that is only read nothing is
+  said about what was done, also not "not done yet".
+- **Pictures are fetched again where they stand.** A film or picture is the
+  leader's own row, which nobody else opens by its ID. A page whose addresses
+  have run out asks the programme, the copy or the report for new ones.
+- **The leader** has "Training programmes" on the group's page, and "To one
+  person" beside it only with the permission. How many have added a group's is
+  said from five; below that nothing is said, not that they are few.
+- **Whoever gets it** answers on `/me/training/given/:id`, where the notices
+  lead. A leader who follows such a link comes to the group's page. The list
+  works without the consent of "My training"; adding leads there and back.
+- **The yes for one person's** is a box of its own under the whole text. The
+  server action asks for it too, for a browser without scripts.
+- **A guardian of somebody from 13** reads a leader's programme whole, and the
+  page leaves out when it was done instead of saying that it was not.
+- **The club's switch** is on the page of sharing workouts, with the same
+  question about an assessment, and names the permission a role also needs.
+- **Reports** have a list without titles and a page each. Everything but "no
+  action" needs a box that says that it cannot be undone.
+
+## As built: part B, the app
+
+- **One screen for whoever opens it**: whom it is for, a child's guardians and
+  the leaders. What each may do comes from the server's answer.
+- **What is read at the leader's address is in the memory only**
+  (`keptOnPhone`), goes with the screen, and its pictures go with it. Whoever
+  the programme is for has the list of what has come on the phone, and after
+  adding it the whole copy, with pictures and films, without coverage.
+- **A programme that is gone** takes its place in the lists, its files and what
+  was being written about it from the phone.
+- **What a leader is writing** is kept encrypted on the phone until it is given.
+  A change of one that is for one person is in the memory only, since it
+  begins as what the server sent. Drafts for one person go when the server says
+  that the leader may not write any.
+- **Giving, changing, answering and reporting** happen at once or not at all,
+  never later behind the screen: other people are told. Pictures and films are
+  sent as in part A, and the phone keeps them until then.
+- **Only on the web**: the club's switch, the reports, and the list of one's
+  pictures that others have.
