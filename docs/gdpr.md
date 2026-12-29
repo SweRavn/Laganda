@@ -72,7 +72,9 @@
 - Chat (Phase 2): [`dpia-chat.md`](dpia-chat.md) (children's safety in
   mixed environments, unlimited retention; ADR 0047).
 - My training (P3.25): [`dpia-my-training.md`](dpia-my-training.md)
-  (**draft, not approved**; the operator is the controller).
+  (approved by the
+  maintainer part by part, dates in the document; a lawyer has still to read it;
+  the operator is the controller).
 - Public club pages (P3.11): [`dpia-public-pages.md`](dpia-public-pages.md)
   (children's names read by everyone; ADR 0077). Approved by the
   maintainer, part by part (dates in the document).
