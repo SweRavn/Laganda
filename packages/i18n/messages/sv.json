@@ -11815,7 +11815,8 @@
       "case": "För att läsa chatten ber du om det, och en annan trygghetsansvarig bekräftar. Varje läsning loggas.",
       "cases": "Här finns anmälningar från föreningens chattar. Du ser vem som anmälde och varför, men inte själva chatten.",
       "background-checks": "Skriv bara att utdraget är visat. Spara aldrig själva papperet.",
-      "my-check": "Vad du behöver visa upp, och hur länge det gäller."
+      "my-check": "Vad du behöver visa upp, och hur länge det gäller.",
+      "workout-comments": "Du ser det som skrevs, men inte passet."
     },
     "schedule": {
       "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
@@ -12040,11 +12041,16 @@
       "settings": "Välj vem som ser siffrorna och hur gemensamma kostnader fördelas. Du ser bilden innan du använder ett nytt sätt."
     },
     "my-training": {
-      "programmes": "Planera dina pass här och starta dem när du ska träna. Är du under 18 år ser vårdnadshavarna att det finns ett program. Är du under 13 år ser de också vad som står i det.",
-      "programme-write": "Bara programmets, passens och övningarnas namn behövs. Den som syns på bild eller film ska vara du själv eller en vuxen som har sagt ja.",
-      "mine": "Bara du ser dina pass. För den som är under 18 år ser vårdnadshavarna dem också.",
-      "add": "Välj vad du gjorde. Bara dag och klockslag måste fyllas i.",
-      "gym": "Skriv eller välj en övning, så ser du vad du gjorde förra gången. Fyll i gånger, kilo eller sekunder för varje set."
+      "programmes": "Är du under 18 år ser vårdnadshavarna att det finns ett program, och under 13 år också innehållet.",
+      "programme-write": "Bara namnen behövs. Den som syns på bild eller film ska vara du själv eller en vuxen som har sagt ja.",
+      "mine": "Du ser dina pass, och ledarna i lag som du delar med. Under 18 år ser vårdnadshavarna dem också.",
+      "add": "Bara dag och klockslag måste fyllas i.",
+      "gym": "Skriv eller välj en övning, så ser du vad du gjorde förra gången.",
+      "sharing": "Välj lag för lag vad ledarna får se. Du behöver inte dela.",
+      "tips": "Ett förslag. Gör det om du vill.",
+      "shared": "Pass som någon har valt att visa er ledare. Det är frivilligt.",
+      "send-tips": "Föreslå ett pass för gruppen.",
+      "club": "Om medlemmar får dela pass."
     },
     "film": {
       "activity": "Filmer från träningen eller matchen. Bara de som var med och ledarna ser dem, och de tas bort av sig själva.",
@@ -13329,9 +13335,21 @@
         "title": "Skriv upp min träning",
         "words": "pass löpning gym simning skidor promenad resultat träningsprogram eget program"
       },
+      "myTrainingSharing": {
+        "title": "Dela pass med ledarna",
+        "words": "visa egna pass dela löpning sluta dela frivilligt"
+      },
       "clubFilm": {
         "title": "Låta lagen filma för att lära sig",
         "words": "film filma video kamera inspelning match träning"
+      },
+      "clubWorkoutSharing": {
+        "title": "Låta medlemmar dela träningspass",
+        "words": "dela pass egen träning slå på inställning"
+      },
+      "clubWorkoutComments": {
+        "title": "Anmälda kommentarer om träningspass",
+        "words": "anmälan kommentar pass ledare trygghet barn"
       },
       "clubFilmRequests": {
         "title": "Frågor om att ta bort film",
@@ -13344,6 +13362,14 @@
       "groupFilm": {
         "title": "Vem som får filma i gruppen",
         "words": "film filma video kamera lära motståndare fråga"
+      },
+      "groupSharedWorkouts": {
+        "title": "Läsa delade träningspass",
+        "words": "egen träning pass delade kommentera löpning gym"
+      },
+      "groupTrainingTips": {
+        "title": "Tipsa gruppen om ett pass",
+        "words": "tips förslag egen träning sommarträning hemma"
       },
       "myFilm": {
         "title": "Säga nej till att vara med på film",
@@ -15000,9 +15026,9 @@
     "consent": {
       "what": "Här skriver du upp dina egna pass: löpning, promenader, skidor, gym och simning. Bredvid ser du träningarna i dina föreningar.",
       "stored": "Vi sparar det du skriver in: vad du gjorde, när, hur långt och hur länge, övningar och vikter på gymmet, och om du vill hur det kändes, din puls och en anteckning. Vi sparar också dina träningsprogram med bilder och filmer.",
-      "who": "Bara du kan se dina pass. Inte tränaren, inte föreningen och inte den som driver servern.",
-      "whoChild": "Bara du och dina vårdnadshavare kan se dina pass. Inte tränaren, inte föreningen och inte den som driver servern.",
-      "whoWard": "Bara {name} och vårdnadshavarna kan se passen. Inte tränaren, inte föreningen och inte den som driver servern.",
+      "who": "Bara du kan se dina pass, om du inte själv väljer att visa dem för ledarna i ett lag. Den som driver servern läser dem inte.",
+      "whoChild": "Bara du och dina vårdnadshavare kan se dina pass, om du inte själv väljer att visa dem för ledarna i ett lag. Är du under 13 år väljer en vårdnadshavare. Den som driver servern läser dem inte.",
+      "whoWard": "Bara {name} och vårdnadshavarna kan se passen, om ni inte väljer att visa dem för ledarna i ett lag. Under 13 år väljer en vårdnadshavare, sedan {name} själv. Den som driver servern läser dem inte.",
       "give": "Ja, spara min träning",
       "giveWard": "Ja, spara träningen",
       "back": "Ångrar du dig tas alla pass och träningsprogram bort.",
@@ -15041,13 +15067,13 @@
       "coming": "Planerad"
     },
     "addResult": "Skriv resultat",
-    "resultOf": "Ditt eget resultat från {title}. Det ändrar inte närvaron och föreningen ser det inte.",
+    "resultOf": "Ditt eget resultat från {title}. Det ändrar inte närvaron. Ledarna ser det bara om du delar det med laget.",
     "fromSession": "Hör till en träning i föreningen",
     "audience": {
       "self": "Bara du kan se det här passet.",
-      "ward": "{name} och vårdnadshavarna kan se det här passet. Ingen annan.",
-      "guardians": "Du och dina vårdnadshavare kan se det här passet. Ingen annan.",
-      "guardiansLimited": "Du och dina vårdnadshavare kan se det här passet. Hur det kändes, pulsen, anteckningen och namn på övningar som du har skrivit själv ser bara du. Ingen annan ser något."
+      "ward": "{name} och vårdnadshavarna kan se det här passet. Ingen annan ser det nu.",
+      "guardians": "Du och dina vårdnadshavare kan se det här passet. Ingen annan ser det nu.",
+      "guardiansLimited": "Du och dina vårdnadshavare kan se det här passet. Hur det kändes, pulsen, anteckningen och namn på övningar som du har skrivit själv ser bara du. Ingen annan ser något nu."
     },
     "form": {
       "title": "Vad gjorde du?",
@@ -15140,6 +15166,268 @@
       "restored": "Det här är passet du höll på med. Det är inte sparat än.",
       "startOver": "Släng det och börja om"
     }
+  },
+  "workoutSharing": {
+    "title": "Dela med ledarna",
+    "hint": "Välj om de som leder ett lag får se pass",
+    "free": "Du behöver inte dela. Det påverkar inte uttagningar.",
+    "freeWard": "Ni behöver inte dela. Det påverkar inte uttagningar.",
+    "intro": "Du väljer lag för lag vad ledarna får se. Du kan sluta när du vill.",
+    "readOnly": "{name} väljer själv vad som delas. Här ser du med vilka lag och vad ledarna får se.",
+    "guardianChooses": "Du är under 13 år. En av dina vårdnadshavare väljer vad som delas.",
+    "guardiansSee": "Dina vårdnadshavare ser vilka lag du delar med och vilka uppgifter det gäller. De läser också det som vuxna skriver till dig om passen.",
+    "needConsent": "För att kunna dela behöver du först säga ja till att spara träningen.",
+    "noTeams": "Det finns inget lag att dela med just nu. Det går när man är med i ett lag och föreningen har slagit på det.",
+    "noTeamsRead": "Inget delas med något lag.",
+    "state": {
+      "none": "Inget delas.",
+      "chosen": "Pass som väljs ett i taget delas.",
+      "allSince": "Alla pass från och med {date} delas.",
+      "all": "Alla pass delas, också de äldre."
+    },
+    "see": "Ledarna ser: {kinds}.",
+    "seeChosen": "Av de passen ser ledarna: {kinds}.",
+    "clubOff": "Föreningen har inte delning påslagen. Ledarna ser ingenting nu.",
+    "endedAtThirteen": {
+      "self": "Du har fyllt 13 och väljer nu själv. Det som din vårdnadshavare valde gäller inte längre.",
+      "ward": "{name} har fyllt 13 och väljer nu själv. Det som du valde gäller inte längre."
+    },
+    "leaders": {
+      "title": "Kan läsa det som delas",
+      "more": "och {count} till",
+      "hidden": "{count, plural, one {# ledare, vars namn inte visas} other {# ledare, vars namn inte visas}}",
+      "none": "Laget har ingen ledare just nu.",
+      "new": "Får laget en ny ledare kan den också läsa. Då får du en notis.",
+      "only": "Ingen annan i föreningen kan läsa."
+    },
+    "taken": "Det som ledarna redan har läst går inte att ta tillbaka.",
+    "choose": {
+      "open": "Välj vad som delas",
+      "change": "Ändra vad som delas",
+      "title": "Dela med {group}",
+      "scope": "Vilka pass?",
+      "kinds": "Vad får ledarna se?",
+      "always": "Ingår alltid",
+      "never": "Ledarna ser aldrig anteckningar, passets namn, klockslag, pass med en annan förening eller egna träningsprogram.",
+      "next": "Fortsätt",
+      "nextHint": "Inget sparas än. Först ser du hur det blir.",
+      "needKinds": "Välj minst en sak."
+    },
+    "scopes": {
+      "none": "Inga",
+      "chosen": "Ett pass i taget",
+      "all": "Alla pass"
+    },
+    "scopeHints": {
+      "none": "Ledarna ser ingenting.",
+      "chosen": "På varje pass väljer du om ledarna får se det.",
+      "all": "Från och med i dag. Du kan undanta ett pass på passets sida."
+    },
+    "older": {
+      "label": "Dela också pass från tidigare",
+      "hint": "Gäller bara när alla pass delas."
+    },
+    "kinds": {
+      "basic": "Vilken sorts träning, dag, sträcka, tid och tempo",
+      "splits": "Höjdmeter och mellantider",
+      "sets": "Övningar med set och vikter",
+      "exercise_names": "Namn på övningar man har skrivit själv",
+      "pulse": "Puls",
+      "feeling": "Hur det kändes",
+      "other": "Annat om passet"
+    },
+    "kindHints": {
+      "exercise_names": "Annars står det ”Egen övning”.",
+      "pulse": "Säger något om hälsan. Vi frågar en gång till.",
+      "feeling": "Säger något om hälsan. Vi frågar en gång till."
+    },
+    "kindsShort": {
+      "basic": "sträcka och tid",
+      "splits": "höjdmeter och mellantider",
+      "sets": "övningar med set och vikter",
+      "exercise_names": "namn på egna övningar",
+      "pulse": "puls",
+      "feeling": "hur det kändes",
+      "other": "annat om passet"
+    },
+    "health": {
+      "title": "Det här säger något om hälsan",
+      "text": "{what, select, pulse {Pulsen} feeling {Hur det kändes} other {Pulsen och hur det kändes}} kan visa att någon är sjuk, skadad eller trött. Vill du att ledarna i {group} ser det?",
+      "yes": "{what, select, pulse {Ja, visa pulsen} feeling {Ja, visa hur det kändes} other {Ja, visa pulsen och hur det kändes}}",
+      "no": "Nej, ta bort det"
+    },
+    "review": {
+      "title": "Stämmer det här?",
+      "notYet": "Inget är sparat än.",
+      "scope": {
+        "chosen": "De pass du väljer, ett i taget, visas för ledarna i {group}.",
+        "all": "Alla pass från och med i dag visas för ledarna i {group}.",
+        "allSince": "Alla pass från och med {date} visas för ledarna i {group}.",
+        "allOlder": "Alla pass, också de äldre, visas för ledarna i {group}."
+      },
+      "give": "Ja, dela med {group}",
+      "change": "Ändra"
+    },
+    "saved": "Ditt val är sparat.",
+    "stop": {
+      "open": "Sluta dela",
+      "text": "Ledarna i {group} kan inte läsa något mer från och med nu. Det du har valt för enstaka pass tas också bort.",
+      "confirm": "Sluta dela med {group}",
+      "done": "Inget delas längre med laget."
+    },
+    "preview": {
+      "title": "Så här ser tränaren det",
+      "example": "Ett av passen som exempel, med det du har valt.",
+      "none": "När det finns ett pass kan du se här hur det ser ut för tränaren.",
+      "open": "Se hur tränaren ser det"
+    },
+    "audience": {
+      "self": "Du och ledarna i {groups} kan se det här passet.",
+      "guardians": "Du, dina vårdnadshavare och ledarna i {groups} kan se det här passet.",
+      "guardiansLimited": "Du, dina vårdnadshavare och ledarna i {groups} kan se det här passet. Dina vårdnadshavare ser inte hur det kändes, pulsen, anteckningen eller namn på övningar som du har skrivit själv.",
+      "ward": "{name}, vårdnadshavarna och ledarna i {groups} kan se det här passet."
+    },
+    "workout": {
+      "title": "Vem ser passet?",
+      "notShown": "Ledarna ser inte det här passet.",
+      "otherClub": "Passet hör till en träning i en annan förening. Därför delas det inte med laget.",
+      "show": "Visa för ledarna",
+      "hide": "Visa inte passet för ledarna",
+      "change": "Ändra vad ledarna ser",
+      "asTeam": "Gör som för resten av passen",
+      "shareTitle": "Visa passet för {group}",
+      "only": "Gäller bara det här passet.",
+      "give": "Ja, visa passet",
+      "toAll": "Välj för alla pass"
+    },
+    "comments": {
+      "title": "Kommentarer",
+      "with": "Med ledarna i {group}",
+      "adultsOnly": "Här ser du det som vuxna har skrivit till {name}.",
+      "none": "Inga kommentarer än.",
+      "personReads": "Ledarna i {group} läser det du skriver.",
+      "leaderReads": "Den som har gjort passet läser det du skriver, och lagets andra ledare. Är den under 18 år läser vårdnadshavarna det också.",
+      "ended": "Ledarna i {group} ser inte passet nu och kan inte läsa kommentarerna. Det går inte att svara.",
+      "write": "Skriv en kommentar",
+      "writeTo": "Skriv till ledarna i {group}",
+      "send": "Skicka",
+      "sent": "Kommentaren är skickad.",
+      "you": "Du",
+      "unknown": "Namnet visas inte",
+      "as": {
+        "leader": "ledare",
+        "person": "gjorde passet",
+        "guardian": "vårdnadshavare"
+      },
+      "remove": "Ta bort",
+      "removeText": "Kommentaren tas bort för alla och går inte att hämta tillbaka.",
+      "removeConfirm": "Ta bort kommentaren",
+      "removed": "Kommentaren är borttagen.",
+      "cannotRemove": "Du kan inte ta bort det du har skrivit. Det kan den som har gjort passet."
+    },
+    "report": {
+      "open": "Anmäl",
+      "title": "Varför anmäler du?",
+      "about": "Anmälan går till dem som tar hand om trygghet i föreningen, aldrig till den som den gäller. Den som anmäls får inte veta vem som anmälde.",
+      "note": "Vill du berätta mer? (frivilligt)",
+      "send": "Skicka anmälan",
+      "sent": "Tack. De som tar hand om trygghet i föreningen har fått din anmälan."
+    },
+    "leader": {
+      "title": "Delade pass",
+      "hint": "Egna pass som någon har valt att visa för er ledare",
+      "rule": "Det är frivilligt att dela. Uttagningar får inte bero på det.",
+      "keep": "Det här är till för er som leder laget. Visa det inte för andra.",
+      "empty": "Det finns inga delade pass.",
+      "clubOff": "Föreningen har inte slagit på delning av träningspass.",
+      "onlyOne": "Visar pass av {name}",
+      "onlyPerson": "Visar pass av en person",
+      "only": "Bara pass av {name}",
+      "everyone": "Visa alla delade pass",
+      "more": "Visa fler"
+    },
+    "tips": {
+      "title": "Tipsa om pass",
+      "hint": "Föreslå något att träna på egen hand",
+      "intro": "Ett tips är ett förslag. Den som vill gör passet när det passar. Ingen får en påminnelse, och du ser inte vem som har gjort det.",
+      "write": "Skriv ett tips",
+      "form": "Vilken sorts träning?",
+      "name": "Vad ska man göra?",
+      "nameHint": "Till exempel: Lugn löpning 30 minuter",
+      "text": "Beskriv passet (valfritt)",
+      "textHint": "Alla som får tipset läser det, och barnens vårdnadshavare.",
+      "minutes": "Ungefär hur länge, i minuter (valfritt)",
+      "km": "Ungefär hur långt, i kilometer (valfritt)",
+      "metres": "Ungefär hur långt, i meter (valfritt)",
+      "library": "Ur träningsbanken (valfritt)",
+      "libraryNone": "Inget valt",
+      "chosen": "Ur träningsbanken: {title}",
+      "unchoose": "Ta bort valet",
+      "libraryHint": "Väljer du ett eget utkast kan föreningens ledare läsa det.",
+      "to": "Till vem?",
+      "everyone": "Hela gruppen",
+      "some": "Några av dem",
+      "chooseSome": "Välj minst en person.",
+      "from": "Tänkt från (valfritt)",
+      "fromHint": "Tipset syns direkt, med den här dagen.",
+      "until": "Visas till och med (valfritt)",
+      "untilHint": "Tomt: i fyra veckor. Det är ingen sista dag för att göra passet.",
+      "send": "Skicka tipset",
+      "sent": "Tipset är skickat.",
+      "sentTitle": "Skickade tips",
+      "none": "Inga tips än.",
+      "toEveryone": "Till hela gruppen",
+      "toSome": "Till några av dem",
+      "fromDay": "Från {date}",
+      "shownUntil": "Visas till och med {date}",
+      "by": "Skrivet av {name}",
+      "done": "{count} har gjort det",
+      "remove": "Ta bort tipset",
+      "removeText": "Tipset försvinner för alla. Pass som någon redan har gjort finns kvar.",
+      "removed": "Tipset är borttaget."
+    },
+    "myTips": {
+      "title": "Tips från ledarna",
+      "free": "Det är förslag. Gör dem om och när du vill.",
+      "freeWard": "Det är förslag till {name}. Inget måste göras.",
+      "open": "Läs mer",
+      "start": "Starta",
+      "again": "Gör det igen",
+      "notNow": "Inte nu",
+      "done": "Gjort",
+      "dismissed": "Tipset är borta från listan. Ingen ledare får veta det.",
+      "from": "Tips från {group}"
+    },
+    "club": {
+      "title": "Dela träningspass med ledare",
+      "short": "Dela träningspass",
+      "intro": "Medlemmar kan skriva upp sin egen träning i Min träning. Här väljer ni om de får visa pass för dem som leder deras lag, och om ledarna får skicka tips.",
+      "onTitle": "{on, select, true {Medlemmar kan dela pass} other {Medlemmar kan inte dela pass}}",
+      "onText": "Inget delas av att ni slår på det. Varje medlem väljer själv, lag för lag, och för barn under 13 år väljer en vårdnadshavare.",
+      "offText": "Slår ni av det kan ledarna genast inte läsa något mer. Det som medlemmarna har valt finns kvar hos dem.",
+      "whoTitle": "Vem ser passen?",
+      "who": "Bara de som har en ledarroll i just det laget. Ni som sköter föreningen ser inga pass och inte heller vem som delar.",
+      "selection": "Säg till ledarna att det är frivilligt att dela och att uttagningar inte får bero på det.",
+      "turnOn": "Låt medlemmar dela pass",
+      "turnOff": "Slå av delning"
+    },
+    "cases": {
+      "title": "Anmälda kommentarer om träningspass",
+      "short": "Kommentarer om träningspass",
+      "intro": "Någon har anmält en kommentar mellan en ledare och den som gjort ett pass. Du ser det som skrevs, men inte passet.",
+      "written": "Skrevs {time}",
+      "remains": "Kommentaren finns kvar.",
+      "gone": "Kommentaren är borttagen.",
+      "outcomes": {
+        "no_action": "Ingen åtgärd",
+        "comment_removed": "Kommentaren tas bort",
+        "referred": "Gått vidare (föreningens rutin, polis eller socialtjänst)"
+      }
+    }
+  },
+  "workoutSharingApp": {
+    "audienceUnknown": "Anslut till internet för att se om några ledare kan läsa passet.",
+    "sharedOnline": "Delade pass visas bara när du är uppkopplad. De sparas inte i telefonen."
   },
   "film": {
     "title": "Film",

@@ -11815,7 +11815,8 @@
       "case": "For å lese chatten ber du om det, og en annen trygghetsansvarlig bekrefter. Hver lesing logges.",
       "cases": "Her er meldingene fra klubbens chatter. Du ser hvem som meldte og hvorfor, men ikke selve chatten.",
       "background-checks": "Skriv bare at attesten er vist. Lagre aldri selve papiret.",
-      "my-check": "Hva du må vise fram, og hvor lenge det gjelder."
+      "my-check": "Hva du må vise fram, og hvor lenge det gjelder.",
+      "workout-comments": "Du ser det som ble skrevet, men ikke økten."
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
@@ -12040,11 +12041,16 @@
       "settings": "Velg hvem som ser tallene, og hvordan felles kostnader fordeles. Du ser bildet før du bruker en ny måte."
     },
     "my-training": {
-      "programmes": "Planlegg øktene dine her, og start dem når du skal trene. Er du under 18 år, ser de foresatte at det finnes et program. Er du under 13 år, ser de også hva som står i det.",
-      "programme-write": "Bare navnene på programmet, øktene og øvelsene trengs. Den som er med på bilde eller film, skal være deg selv eller en voksen som har sagt ja.",
-      "mine": "Bare du ser øktene dine. For den som er under 18 år ser de foresatte dem også.",
-      "add": "Velg hva du gjorde. Bare dag og klokkeslett må fylles ut.",
-      "gym": "Skriv eller velg en øvelse, så ser du hva du gjorde forrige gang. Fyll inn ganger, kilo eller sekunder for hvert sett."
+      "programmes": "Er du under 18 år, ser de foresatte at det finnes et program, og under 13 år også innholdet.",
+      "programme-write": "Bare navnene trengs. Den som er med på bilde eller film, skal være deg selv eller en voksen som har sagt ja.",
+      "mine": "Du ser øktene dine, og lederne i lag du deler med. Under 18 år ser de foresatte dem også.",
+      "add": "Bare dag og klokkeslett må fylles ut.",
+      "gym": "Skriv eller velg en øvelse, så ser du hva du gjorde forrige gang.",
+      "sharing": "Velg lag for lag hva lederne får se. Du trenger ikke å dele.",
+      "tips": "Et forslag. Gjør det om du vil.",
+      "shared": "Økter som noen har valgt å vise dere ledere. Det er frivillig.",
+      "send-tips": "Foreslå en økt for gruppen.",
+      "club": "Om medlemmer får dele økter."
     },
     "film": {
       "activity": "Filmer fra treningen eller kampen. Bare de som var med, og lederne ser dem, og de slettes av seg selv.",
@@ -13329,9 +13335,21 @@
         "title": "Skriv opp treningen min",
         "words": "økt løping styrke svømming ski gåtur resultat treningsprogram eget program"
       },
+      "myTrainingSharing": {
+        "title": "Dele økter med lederne",
+        "words": "vise egne økter dele løping slutte å dele frivillig"
+      },
       "clubFilm": {
         "title": "La lagene filme for å lære",
         "words": "film filme video kamera opptak kamp trening"
+      },
+      "clubWorkoutSharing": {
+        "title": "La medlemmer dele treningsøkter",
+        "words": "dele økter egen trening slå på innstilling"
+      },
+      "clubWorkoutComments": {
+        "title": "Meldte kommentarer om økter",
+        "words": "melding kommentar økt leder trygghet barn"
       },
       "clubFilmRequests": {
         "title": "Ønsker om å fjerne film",
@@ -13344,6 +13362,14 @@
       "groupFilm": {
         "title": "Hvem som kan filme i gruppen",
         "words": "film filme video kamera lære motstander spørsmål"
+      },
+      "groupSharedWorkouts": {
+        "title": "Lese delte økter",
+        "words": "egen trening økter delte kommentere løping styrke"
+      },
+      "groupTrainingTips": {
+        "title": "Tipse gruppen om en økt",
+        "words": "tips forslag egen trening sommertrening hjemme"
       },
       "myFilm": {
         "title": "Si nei til å være med på film",
@@ -15000,9 +15026,9 @@
     "consent": {
       "what": "Her skriver du opp dine egne økter: løping, gåturer, ski, styrke og svømming. Ved siden av ser du treningene i klubbene dine.",
       "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, øvelser og vekter når du trener styrke, og hvis du vil hvordan det føltes, pulsen din og et notat. Vi lagrer også treningsprogrammene dine med bilder og filmer.",
-      "who": "Bare du kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
-      "whoChild": "Bare du og foresatte kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
-      "whoWard": "Bare {name} og de foresatte kan se øktene. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
+      "who": "Bare du kan se øktene dine, hvis du ikke selv velger å vise dem til lederne i et lag. Den som drifter serveren, leser dem ikke.",
+      "whoChild": "Bare du og foresatte kan se øktene dine, hvis du ikke selv velger å vise dem til lederne i et lag. Er du under 13 år, velger en foresatt. Den som drifter serveren, leser dem ikke.",
+      "whoWard": "Bare {name} og de foresatte kan se øktene, hvis dere ikke velger å vise dem til lederne i et lag. Under 13 år velger en foresatt, deretter {name} selv. Den som drifter serveren, leser dem ikke.",
       "give": "Ja, lagre treningen min",
       "giveWard": "Ja, lagre treningen",
       "back": "Hvis du ombestemmer deg, slettes alle øktene og treningsprogrammene.",
@@ -15041,13 +15067,13 @@
       "coming": "Planlagt"
     },
     "addResult": "Skriv resultat",
-    "resultOf": "Ditt eget resultat fra {title}. Det endrer ikke oppmøtet, og klubben ser det ikke.",
+    "resultOf": "Ditt eget resultat fra {title}. Det endrer ikke oppmøtet. Lederne ser det bare hvis du deler det med laget.",
     "fromSession": "Hører til en trening i klubben",
     "audience": {
       "self": "Bare du kan se denne økten.",
-      "ward": "{name} og de foresatte kan se denne økten. Ingen andre.",
-      "guardians": "Du og dine foresatte kan se denne økten. Ingen andre.",
-      "guardiansLimited": "Du og dine foresatte kan se denne økten. Hvordan det føltes, pulsen, notatet og navn på øvelser du har skrevet selv, ser bare du. Ingen andre ser noe."
+      "ward": "{name} og de foresatte kan se denne økten. Ingen andre ser den nå.",
+      "guardians": "Du og dine foresatte kan se denne økten. Ingen andre ser den nå.",
+      "guardiansLimited": "Du og dine foresatte kan se denne økten. Hvordan det føltes, pulsen, notatet og navn på øvelser du har skrevet selv, ser bare du. Ingen andre ser noe nå."
     },
     "form": {
       "title": "Hva gjorde du?",
@@ -15140,6 +15166,268 @@
       "restored": "Dette er økten du holdt på med. Den er ikke lagret ennå.",
       "startOver": "Forkast den og begynn på nytt"
     }
+  },
+  "workoutSharing": {
+    "title": "Del med lederne",
+    "hint": "Velg om de som leder et lag, får se økter",
+    "free": "Du trenger ikke å dele. Det påvirker ikke uttak.",
+    "freeWard": "Dere trenger ikke å dele. Det påvirker ikke uttak.",
+    "intro": "Du velger lag for lag hva lederne får se. Du kan slutte når du vil.",
+    "readOnly": "{name} velger selv hva som deles. Her ser du med hvilke lag og hva lederne får se.",
+    "guardianChooses": "Du er under 13 år. En av dine foresatte velger hva som deles.",
+    "guardiansSee": "Dine foresatte ser hvilke lag du deler med, og hvilke opplysninger det gjelder. De leser også det voksne skriver til deg om øktene.",
+    "needConsent": "For å kunne dele må du først si ja til å lagre treningen.",
+    "noTeams": "Det finnes ikke noe lag å dele med akkurat nå. Det går når man er med i et lag og klubben har slått det på.",
+    "noTeamsRead": "Ingenting deles med noe lag.",
+    "state": {
+      "none": "Ingenting deles.",
+      "chosen": "Økter som velges én om gangen, deles.",
+      "allSince": "Alle økter fra og med {date} deles.",
+      "all": "Alle økter deles, også de eldre."
+    },
+    "see": "Lederne ser: {kinds}.",
+    "seeChosen": "Av de øktene ser lederne: {kinds}.",
+    "clubOff": "Klubben har ikke deling slått på. Lederne ser ingenting nå.",
+    "endedAtThirteen": {
+      "self": "Du har fylt 13 og velger nå selv. Det foresatte valgte, gjelder ikke lenger.",
+      "ward": "{name} har fylt 13 og velger nå selv. Det du valgte, gjelder ikke lenger."
+    },
+    "leaders": {
+      "title": "Kan lese det som deles",
+      "more": "og {count} til",
+      "hidden": "{count, plural, one {# leder som ikke vises med navn} other {# ledere som ikke vises med navn}}",
+      "none": "Laget har ingen leder akkurat nå.",
+      "new": "Får laget en ny leder, kan også den lese. Da får du et varsel.",
+      "only": "Ingen andre i klubben kan lese."
+    },
+    "taken": "Det lederne allerede har lest, kan ikke tas tilbake.",
+    "choose": {
+      "open": "Velg hva som deles",
+      "change": "Endre hva som deles",
+      "title": "Del med {group}",
+      "scope": "Hvilke økter?",
+      "kinds": "Hva får lederne se?",
+      "always": "Alltid med",
+      "never": "Lederne ser aldri notater, navnet på økten, klokkeslett, økter med en annen klubb eller egne treningsprogrammer.",
+      "next": "Fortsett",
+      "nextHint": "Ingenting lagres ennå. Først ser du hvordan det blir.",
+      "needKinds": "Velg minst én ting."
+    },
+    "scopes": {
+      "none": "Ingen",
+      "chosen": "Én økt om gangen",
+      "all": "Alle økter"
+    },
+    "scopeHints": {
+      "none": "Lederne ser ingenting.",
+      "chosen": "På hver økt velger du om lederne får se den.",
+      "all": "Fra og med i dag. Du kan unnta en økt på siden til økten."
+    },
+    "older": {
+      "label": "Del også økter fra tidligere",
+      "hint": "Gjelder bare når alle økter deles."
+    },
+    "kinds": {
+      "basic": "Hva slags trening, dag, distanse, varighet og tempo",
+      "splits": "Høydemeter og mellomtider",
+      "sets": "Øvelser med sett og vekter",
+      "exercise_names": "Navn på øvelser man har skrevet selv",
+      "pulse": "Puls",
+      "feeling": "Hvordan det føltes",
+      "other": "Annet om økten"
+    },
+    "kindHints": {
+      "exercise_names": "Ellers står det «Egen øvelse».",
+      "pulse": "Sier noe om helsen. Vi spør én gang til.",
+      "feeling": "Sier noe om helsen. Vi spør én gang til."
+    },
+    "kindsShort": {
+      "basic": "distanse og varighet",
+      "splits": "høydemeter og mellomtider",
+      "sets": "øvelser med sett og vekter",
+      "exercise_names": "navn på egne øvelser",
+      "pulse": "puls",
+      "feeling": "hvordan det føltes",
+      "other": "annet om økten"
+    },
+    "health": {
+      "title": "Dette sier noe om helsen",
+      "text": "{what, select, pulse {Pulsen} feeling {Hvordan det føltes} other {Pulsen og hvordan det føltes}} kan vise at noen er syk, skadet eller sliten. Vil du at lederne i {group} skal se det?",
+      "yes": "{what, select, pulse {Ja, vis pulsen} feeling {Ja, vis hvordan det føltes} other {Ja, vis pulsen og hvordan det føltes}}",
+      "no": "Nei, ta det bort"
+    },
+    "review": {
+      "title": "Stemmer dette?",
+      "notYet": "Ingenting er lagret ennå.",
+      "scope": {
+        "chosen": "Øktene du velger, én om gangen, vises for lederne i {group}.",
+        "all": "Alle økter fra og med i dag vises for lederne i {group}.",
+        "allSince": "Alle økter fra og med {date} vises for lederne i {group}.",
+        "allOlder": "Alle økter, også de eldre, vises for lederne i {group}."
+      },
+      "give": "Ja, del med {group}",
+      "change": "Endre"
+    },
+    "saved": "Valget ditt er lagret.",
+    "stop": {
+      "open": "Slutt å dele",
+      "text": "Fra nå av kan ikke lederne i {group} lese noe mer. Det du har valgt for enkelte økter, fjernes også.",
+      "confirm": "Slutt å dele med {group}",
+      "done": "Ingenting deles lenger med laget."
+    },
+    "preview": {
+      "title": "Slik ser treneren det",
+      "example": "En av øktene som eksempel, med det du har valgt.",
+      "none": "Når det finnes en økt, kan du se her hvordan den ser ut for treneren.",
+      "open": "Se hvordan treneren ser det"
+    },
+    "audience": {
+      "self": "Du og lederne i {groups} kan se denne økten.",
+      "guardians": "Du, dine foresatte og lederne i {groups} kan se denne økten.",
+      "guardiansLimited": "Du, dine foresatte og lederne i {groups} kan se denne økten. Dine foresatte ser ikke hvordan det føltes, pulsen, notatet eller navn på øvelser du har skrevet selv.",
+      "ward": "{name}, de foresatte og lederne i {groups} kan se denne økten."
+    },
+    "workout": {
+      "title": "Hvem ser økten?",
+      "notShown": "Lederne ser ikke denne økten.",
+      "otherClub": "Økten hører til en trening i en annen klubb. Derfor deles den ikke med laget.",
+      "show": "Vis for lederne",
+      "hide": "Ikke vis økten for lederne",
+      "change": "Endre hva lederne ser",
+      "asTeam": "Gjør som for de andre øktene",
+      "shareTitle": "Vis økten for {group}",
+      "only": "Gjelder bare denne økten.",
+      "give": "Ja, vis økten",
+      "toAll": "Velg for alle økter"
+    },
+    "comments": {
+      "title": "Kommentarer",
+      "with": "Med lederne i {group}",
+      "adultsOnly": "Her ser du det voksne har skrevet til {name}.",
+      "none": "Ingen kommentarer ennå.",
+      "personReads": "Lederne i {group} leser det du skriver.",
+      "leaderReads": "Den som har gjort økten, leser det du skriver, og det gjør lagets andre ledere også. Er den under 18 år, leser de foresatte det også.",
+      "ended": "Lederne i {group} ser ikke økten nå og kan ikke lese kommentarene. Det går ikke an å svare.",
+      "write": "Skriv en kommentar",
+      "writeTo": "Skriv til lederne i {group}",
+      "send": "Send",
+      "sent": "Kommentaren er sendt.",
+      "you": "Du",
+      "unknown": "Navnet vises ikke",
+      "as": {
+        "leader": "leder",
+        "person": "gjorde økten",
+        "guardian": "foresatt"
+      },
+      "remove": "Slett",
+      "removeText": "Kommentaren slettes for alle og kan ikke hentes tilbake.",
+      "removeConfirm": "Slett kommentaren",
+      "removed": "Kommentaren er slettet.",
+      "cannotRemove": "Du kan ikke slette det du har skrevet. Det kan den som har gjort økten."
+    },
+    "report": {
+      "open": "Meld",
+      "title": "Hvorfor melder du?",
+      "about": "Meldingen går til dem som tar seg av trygghet i klubben, aldri til den det gjelder. Den som meldes, får ikke vite hvem som meldte.",
+      "note": "Vil du fortelle mer? (valgfritt)",
+      "send": "Send meldingen",
+      "sent": "Takk. De som tar seg av trygghet i klubben, har fått meldingen din."
+    },
+    "leader": {
+      "title": "Delte økter",
+      "hint": "Egne økter som noen har valgt å vise dere ledere",
+      "rule": "Det er frivillig å dele. Uttak skal ikke avhenge av det.",
+      "keep": "Dette er for dere som leder laget. Ikke vis det til andre.",
+      "empty": "Det finnes ingen delte økter.",
+      "clubOff": "Klubben har ikke slått på deling av økter.",
+      "onlyOne": "Viser økter av {name}",
+      "onlyPerson": "Viser økter av én person",
+      "only": "Bare økter av {name}",
+      "everyone": "Vis alle delte økter",
+      "more": "Vis flere"
+    },
+    "tips": {
+      "title": "Tips om økter",
+      "hint": "Foreslå noe å trene på egen hånd",
+      "intro": "Et tips er et forslag. Den som vil, gjør økten når det passer. Ingen får en påminnelse, og du ser ikke hvem som har gjort den.",
+      "write": "Skriv et tips",
+      "form": "Hva slags trening?",
+      "name": "Hva skal man gjøre?",
+      "nameHint": "For eksempel: Rolig løpetur 30 minutter",
+      "text": "Beskriv økten (valgfritt)",
+      "textHint": "Alle som får tipset, leser det, og barnas foresatte.",
+      "minutes": "Omtrent hvor lenge, i minutter (valgfritt)",
+      "km": "Omtrent hvor langt, i kilometer (valgfritt)",
+      "metres": "Omtrent hvor langt, i meter (valgfritt)",
+      "library": "Fra treningsbanken (valgfritt)",
+      "libraryNone": "Ingenting valgt",
+      "chosen": "Fra treningsbanken: {title}",
+      "unchoose": "Fjern valget",
+      "libraryHint": "Velger du et eget utkast, kan klubbens ledere lese det.",
+      "to": "Til hvem?",
+      "everyone": "Hele gruppen",
+      "some": "Noen av dem",
+      "chooseSome": "Velg minst én person.",
+      "from": "Tenkt fra (valgfritt)",
+      "fromHint": "Tipset vises med en gang, med denne dagen.",
+      "until": "Vises til og med (valgfritt)",
+      "untilHint": "Tomt: i fire uker. Det er ingen siste frist for å gjøre økten.",
+      "send": "Send tipset",
+      "sent": "Tipset er sendt.",
+      "sentTitle": "Sendte tips",
+      "none": "Ingen tips ennå.",
+      "toEveryone": "Til hele gruppen",
+      "toSome": "Til noen av dem",
+      "fromDay": "Fra {date}",
+      "shownUntil": "Vises til og med {date}",
+      "by": "Skrevet av {name}",
+      "done": "{count} har gjort det",
+      "remove": "Slett tipset",
+      "removeText": "Tipset forsvinner for alle. Økter noen allerede har gjort, blir værende.",
+      "removed": "Tipset er slettet."
+    },
+    "myTips": {
+      "title": "Tips fra lederne",
+      "free": "Det er forslag. Gjør dem om og når du vil.",
+      "freeWard": "Det er forslag til {name}. Ingenting må gjøres.",
+      "open": "Les mer",
+      "start": "Start",
+      "again": "Gjør det igjen",
+      "notNow": "Ikke nå",
+      "done": "Gjort",
+      "dismissed": "Tipset er borte fra listen. Ingen leder får vite det.",
+      "from": "Tips fra {group}"
+    },
+    "club": {
+      "title": "Del økter med ledere",
+      "short": "Dele økter",
+      "intro": "Medlemmer kan skrive opp sin egen trening i Min trening. Her velger dere om de får vise økter til dem som leder lagene deres, og om lederne får sende tips.",
+      "onTitle": "{on, select, true {Medlemmer kan dele økter} other {Medlemmer kan ikke dele økter}}",
+      "onText": "Ingenting deles av at dere slår det på. Hvert medlem velger selv, lag for lag, og for barn under 13 år velger en foresatt.",
+      "offText": "Slår dere det av, kan lederne med en gang ikke lese noe mer. Det medlemmene har valgt, blir værende hos dem.",
+      "whoTitle": "Hvem ser øktene?",
+      "who": "Bare de som har en lederrolle i akkurat det laget. Dere som driver klubben, ser ingen økter og heller ikke hvem som deler.",
+      "selection": "Si til lederne at det er frivillig å dele, og at uttak ikke skal avhenge av det.",
+      "turnOn": "La medlemmer dele økter",
+      "turnOff": "Slå av deling"
+    },
+    "cases": {
+      "title": "Meldte kommentarer om økter",
+      "short": "Kommentarer om økter",
+      "intro": "Noen har meldt en kommentar mellom en leder og den som har gjort en økt. Du ser det som ble skrevet, men ikke økten.",
+      "written": "Skrevet {time}",
+      "remains": "Kommentaren finnes fortsatt.",
+      "gone": "Kommentaren er slettet.",
+      "outcomes": {
+        "no_action": "Ingen tiltak",
+        "comment_removed": "Kommentaren slettes",
+        "referred": "Tatt videre (klubbens rutine, politi eller barnevern)"
+      }
+    }
+  },
+  "workoutSharingApp": {
+    "audienceUnknown": "Koble til internett for å se om noen ledere kan lese økten.",
+    "sharedOnline": "Delte økter vises bare når du er på nett. De lagres ikke på telefonen."
   },
   "film": {
     "title": "Film",

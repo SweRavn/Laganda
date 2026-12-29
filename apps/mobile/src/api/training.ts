@@ -31,14 +31,17 @@ export const trainingPlansQuery = (api: ApiClient, scope: Scope, activityId: str
     ),
 });
 
-const allPictures = (plans: ActivityTrainingPlans): TrainingPicture[] =>
+/** An activity's plan, or anything else that holds versions of the library (a tip, P3.25 part D). */
+type HasVersions = { items: readonly Pick<ActivityTrainingPlans["items"][number], "version">[] };
+
+const allPictures = (plans: HasVersions): TrainingPicture[] =>
   plans.items.flatMap(({ version }) => [
     ...version.pictures,
     ...version.blocks.flatMap((b) => b.exercise?.pictures ?? []),
   ]);
 
 /** The plan's pictures that can be fetched, once each. */
-export const planPictures = (plans: ActivityTrainingPlans): PictureFile[] => [
+export const planPictures = (plans: HasVersions): PictureFile[] => [
   ...new Map(
     allPictures(plans).flatMap((p) =>
       p.images ? [[p.id, { id: p.id, url: p.images.large }]] : [],
@@ -61,7 +64,7 @@ export function useTrainingPlans(activityId: string, enabled = true) {
 }
 
 /** Where a picture of the plan is on the phone; all of them are fetched when the plan is shown. */
-export function usePlanPictures(plans: ActivityTrainingPlans | undefined) {
+export function usePlanPictures(plans: HasVersions | undefined) {
   const [personId] = useScope();
   const [, setChanged] = useState(0);
   const pictures = plans ? planPictures(plans) : [];

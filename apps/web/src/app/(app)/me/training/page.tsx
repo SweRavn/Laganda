@@ -25,8 +25,10 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { trainingLabels } from "../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { programmesHref } from "../../../../components/training-programmes.tsx";
+import { MyTips } from "../../../../components/training-tips.tsx";
+import { sharingHref } from "../../../../components/workout-sharing.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
-import { getMyTraining } from "../../../../server/data.ts";
+import { getMyTraining, getMyTrainingTips } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -71,6 +73,7 @@ export default async function MyTrainingPage({ searchParams }: Props) {
       {query.stopped ? <Notice>{t("myTraining.stop.done")}</Notice> : null}
       {query.saved ? <Notice>{t("myTraining.form.saved")}</Notice> : null}
       {query.deleted ? <Notice>{t("myTraining.deleted")}</Notice> : null}
+      {query.done ? <Notice>{t("workoutSharing.myTips.dismissed")}</Notice> : null}
       <FormError code={query.error} />
       {training.people.length > 1 ? (
         <Choices aria-label={t("myTraining.people")} data-testid="training-people">
@@ -86,14 +89,30 @@ export default async function MyTrainingPage({ searchParams }: Props) {
         </Choices>
       ) : null}
       {person.consentedAt ? (
-        <Overview
-          {...{ training, person, labels, timeZone, unit, period, link, today }}
-          atNow={today >= period.from && today < period.to}
-        />
+        <>
+          <Tips person={person} />
+          <Overview
+            {...{ training, person, labels, timeZone, unit, period, link, today }}
+            atNow={today >= period.from && today < period.to}
+          />
+        </>
       ) : (
         <Consent person={person} />
       )}
     </div>
+  );
+}
+
+async function Tips({ person }: { person: TrainingPerson }) {
+  const { items } = await getMyTrainingTips(person.self ? null : person.person.id);
+  return (
+    <MyTips
+      tips={items}
+      personId={person.person.id}
+      person={person.self ? null : person.person.id}
+      name={person.self ? "" : personLabel(person.person)}
+      canStart={person.canManage}
+    />
   );
 }
 
@@ -339,6 +358,13 @@ function Overview({
             href: exercisesHref(person.self ? null : person.person.id),
             label: t("myTraining.exercises.mine"),
             testId: "training-exercises",
+          },
+          {
+            key: "sharing",
+            href: sharingHref(person.self ? null : person.person.id),
+            label: t("workoutSharing.title"),
+            hint: t("workoutSharing.hint"),
+            testId: "training-sharing",
           },
         ]}
       />

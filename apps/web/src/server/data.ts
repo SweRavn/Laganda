@@ -110,6 +110,7 @@ import {
   ClubProfileViewsSchema,
   ClubSearchResultSchema,
   ClubSetupSchema,
+  ClubTrainingSettingsSchema,
   ClubTypeListSchema,
   ClubTypeSchema,
   ClubWaitlistsSchema,
@@ -252,6 +253,8 @@ import {
   MySizesSchema,
   MyTaskPageSchema,
   MyTrainingSchema,
+  MyTrainingTipDetailSchema,
+  MyTrainingTipsSchema,
   MyWaitlistsSchema,
   MyWardsSchema,
   NoticeAttachmentListSchema,
@@ -342,6 +345,9 @@ import {
   SharedContentReportSchema,
   SharedTrainingItemListSchema,
   SharedTrainingItemSchema,
+  SharedWorkoutDetailSchema,
+  SharedWorkoutPageSchema,
+  SharedWorkoutViewSchema,
   type ShownSponsors,
   ShownSponsorsSchema,
   SizesListSchema,
@@ -365,6 +371,8 @@ import {
   TrainingItemSchema,
   TrainingProgrammeSchema,
   TrainingProgrammesSchema,
+  TrainingSharesSchema,
+  TrainingTipPageSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnconfirmedClubsSchema,
@@ -384,7 +392,10 @@ import {
   type Work,
   type WorkList,
   WorkListSchema,
+  WorkoutCommentReportPageSchema,
+  WorkoutCommentsSchema,
   WorkoutSchema,
+  WorkoutSharingSchema,
   type z,
 } from "@laganda/shared";
 import { cookies, headers } from "next/headers";
@@ -1540,6 +1551,15 @@ export const getPrivacyCase = cache((clubId: string, caseId: string) =>
 export const getPrivacyAssessments = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/privacy/assessments`, AssessmentListSchema),
 );
+/** It can be turned on without a reason: somebody has assessed it and said yes. */
+export const isAssessed = cache(
+  async (clubId: string, fn: AssessedFunction): Promise<boolean> =>
+    (
+      await apiGet(`/api/v1/clubs/${requireId(clubId)}/privacy/assessments`, AssessmentListSchema, {
+        nullOn: [403],
+      })
+    )?.items.find((i) => i.function === fn)?.cleared === true,
+);
 export const getPrivacyAssessment = cache(
   (clubId: string, fn: AssessedFunction, cursor: string | null) =>
     required(
@@ -1987,6 +2007,89 @@ export const getExerciseProgress = cache(
     );
   },
 );
+// Sharing workouts with a team's leaders (P3.25 part D).
+/** What I share, or my child does, team by team. */
+export const getTrainingShares = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/training/shares${personId ? `?personId=${requireId(personId)}` : ""}`,
+    TrainingSharesSchema,
+  ),
+);
+export const getWorkoutSharing = cache((workoutId: string) =>
+  required(`/api/v1/me/workouts/${requireId(workoutId)}/sharing`, WorkoutSharingSchema),
+);
+/** Exactly what a leader would get of it with these kinds; nothing is saved. */
+export const getWorkoutAsShared = (workoutId: string, kinds: readonly string[]) =>
+  required(
+    `/api/v1/me/workouts/${requireId(workoutId)}/as-shared?${new URLSearchParams({ kinds: kinds.join(",") }).toString()}`,
+    SharedWorkoutDetailSchema,
+  );
+export const getWorkoutComments = cache((workoutId: string) =>
+  required(`/api/v1/me/workouts/${requireId(workoutId)}/comments`, WorkoutCommentsSchema),
+);
+export const getMyTrainingTips = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/training/tips${personId ? `?personId=${requireId(personId)}` : ""}`,
+    MyTrainingTipsSchema,
+  ),
+);
+export const getMyTrainingTip = cache((tipId: string, personId: string | null) =>
+  required(
+    `/api/v1/me/training/tips/${requireId(tipId)}${personId ? `?personId=${requireId(personId)}` : ""}`,
+    MyTrainingTipDetailSchema,
+  ),
+);
+export const getSharedWorkouts = (
+  groupId: string,
+  { personId, cursor }: { personId: string | null; cursor: string | null },
+) => {
+  const query = new URLSearchParams({
+    limit: "30",
+    ...(personId ? { personId } : {}),
+    ...(cursor ? { cursor } : {}),
+  });
+  return required(
+    `/api/v1/groups/${requireId(groupId)}/shared-workouts?${query}`,
+    SharedWorkoutPageSchema,
+  );
+};
+export const getSharedWorkout = cache((groupId: string, workoutId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/shared-workouts/${requireId(workoutId)}`,
+    SharedWorkoutViewSchema,
+  ),
+);
+export const getTrainingTips = (groupId: string, cursor: string | null) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/training-tips?limit=30${cursor ? `&cursor=${cursor}` : ""}`,
+    TrainingTipPageSchema,
+  );
+/** Whether the viewer reads shared workouts and sends tips in the group, and the club has it on. */
+export const groupSharesWorkouts = cache(
+  async (groupId: string): Promise<boolean> =>
+    (await getMe()).myTraining === true &&
+    (
+      await apiGet(
+        `/api/v1/groups/${requireId(groupId)}/training-tips?limit=1`,
+        TrainingTipPageSchema,
+        { nullOn: [402, 403, 404] },
+      )
+    )?.open === true,
+);
+export const getClubTrainingSettings = (clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/training-settings`, ClubTrainingSettingsSchema);
+/** For the safeguarding officers, with a second factor (historyGet says when one is needed). */
+export const getWorkoutCommentReports = (
+  clubId: string,
+  status: "open" | "closed",
+  cursor: string | null,
+) => {
+  const query = new URLSearchParams({ limit: "50", status, ...(cursor ? { cursor } : {}) });
+  return historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/workout-comments?${query}`,
+    WorkoutCommentReportPageSchema,
+  );
+};
 /** One's own training programmes (P3.38), or a child's, and one of them. */
 export const getTrainingProgrammes = cache((personId: string | null) =>
   required(

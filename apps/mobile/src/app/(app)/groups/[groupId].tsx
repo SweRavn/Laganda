@@ -27,6 +27,7 @@ import {
   byAssignment,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   isSport,
+  SHARING_GROUP_KINDS,
   type ShownFunctionKey,
   shows,
 } from "@laganda/shared";
@@ -50,10 +51,12 @@ import {
   useGroupAnnouncements,
   useGroupCalendar,
   useGroupChats,
+  useMe,
   useMyCarpoolSettings,
   useMyPermissions,
   useRoster,
 } from "../../../api/queries.ts";
+import { useGroupTips } from "../../../api/workout-sharing.ts";
 import { AnnouncementRow } from "../../../components/announcements.tsx";
 import { GroupBlogEntry } from "../../../components/blog.tsx";
 import { CarpoolQuickButton } from "../../../components/carpool.tsx";
@@ -81,6 +84,7 @@ import {
 } from "../../../components/ui.tsx";
 import { WriteToLeaders } from "../../../components/write-to-leaders.tsx";
 import { useFormatter } from "../../../i18n/use-formatter.ts";
+import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 
@@ -118,7 +122,23 @@ function Group({ groupId }: { groupId: string }) {
   const calendar = useGroupCalendar(groupId, !noActivities);
   // The forms it plays (ADR 0073); hidden for those who may not see them.
   const team = useTeamForms(groupId, isSport(group.data?.profile));
+  const me = useMe();
+  const { viewingAs } = useSession();
   const permissions = useMyPermissions(group.data?.clubId ?? "");
+  // P3.25 part D: whoever has a role in this very group that plans its
+  // activities (not the club's managers, and never as the child one acts for),
+  // once the club has turned sharing on, which the list of tips says.
+  const leadsTeam =
+    me.data?.myTraining === true &&
+    !viewingAs &&
+    kind !== undefined &&
+    !group.data?.archived &&
+    SHARING_GROUP_KINDS.includes(kind) &&
+    (permissions.data?.groups ?? []).some(
+      (g) => g.groupId === groupId && g.permissions.includes("group.activities.manage"),
+    );
+  const tips = useGroupTips(groupId, leadsTeam);
+  const sharing = leadsTeam && !tips.isError && tips.data?.pages[0]?.open === true;
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
   const coming = (calendar.data?.items ?? []).filter(
     (a) => a.status === "scheduled" && Date.parse(a.startsAt) > Date.now(),
@@ -224,6 +244,20 @@ function Group({ groupId }: { groupId: string }) {
   ].filter((a) => a !== null);
   // The rest, folded under "Hantera laget".
   const manageActions = [
+    sharing
+      ? {
+          label: t("workoutSharing.leader.title"),
+          href: `/shared-workouts/${groupId}`,
+          testID: "group-shared-workouts",
+        }
+      : null,
+    sharing
+      ? {
+          label: t("workoutSharing.tips.title"),
+          href: `/group-tips/${groupId}`,
+          testID: "group-tips",
+        }
+      : null,
     // Roles in the group (P3.2): for those who manage its members.
     holds(permissions.data, "group.members.manage", groupId)
       ? {

@@ -47,7 +47,7 @@ import {
   flushAllPosts,
   registerPublicPosts,
 } from "../api/public-posts-outbox.ts";
-import { createQueryClient } from "../api/query-client.ts";
+import { createQueryClient, keptOnPhone } from "../api/query-client.ts";
 import { fetchDevTokens } from "../auth/dev-login.ts";
 import { refreshWithZitadel, signInWithZitadel, signOutOfZitadel } from "../auth/oidc.ts";
 import { secureStorage } from "../auth/secure-storage.ts";
@@ -433,12 +433,7 @@ function QueryLayer({
         // A cache written by another app version (or cache layout) is discarded, not misread.
         buster: `${APP_VERSION}:${CACHE_SCHEMA_VERSION}`,
         dehydrateOptions: {
-          // An invitation's lookup has its secret in the key (P3.2): never stored.
-          shouldDehydrateQuery: (query) =>
-            query.state.status === "success" &&
-            // Kept by itself, for every account (cache/help.ts).
-            query.queryKey[0] !== "help" &&
-            !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation"),
+          shouldDehydrateQuery: keptOnPhone,
         },
       }}
       onSuccess={restored}

@@ -328,7 +328,7 @@ export function PlanItem({
   item,
   kept,
 }: {
-  item: ActivityTrainingPlans["items"][number];
+  item: Pick<ActivityTrainingPlans["items"][number], "version" | "note">;
   kept: Kept;
 }) {
   const t = useTranslations();

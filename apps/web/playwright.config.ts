@@ -124,9 +124,15 @@ const PROJECTS: Suite[] = [
     testMatch: /own-programme\.spec\.ts/,
     dependencies: ["my-training"],
   },
+  // Sharing workouts (P3.25 part D): Oskar's with IKN P2012, on and off again.
+  {
+    name: "workout-sharing",
+    testMatch: /workout-sharing\.spec\.ts/,
+    dependencies: ["own-programme"],
+  },
   // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
   // reopening signed by Mikael, FIL's year closed and adopted.
-  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["own-programme"] },
+  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["workout-sharing"] },
   // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
   { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
   // Member fees (P3.7): Anna pays Elsa's training fee; Sara adds a fee, sends its

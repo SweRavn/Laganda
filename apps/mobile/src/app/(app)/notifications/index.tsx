@@ -23,7 +23,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
-import { appRoute } from "../../../state/push.ts";
+import { openNotice } from "../../../state/push.ts";
 import { useTheme } from "../../../theme.ts";
 
 export default function Notifications() {
@@ -83,7 +83,7 @@ export default function Notifications() {
                 accessibilityLabel={`${unread ? `${t("notifications.unreadMark")} ` : ""}${n.title}`}
                 onPress={() => {
                   if (unread) mark.mutate({ ids: [n.id] });
-                  router.push(appRoute(n.link));
+                  openNotice(n.link);
                 }}
               >
                 <View style={{ flexDirection: "row", gap: theme.space(2), alignItems: "center" }}>

@@ -73,8 +73,8 @@ export interface AdministrationLink {
   show: readonly Permission[];
   /** A tab of that link's page: named below it, and a row only for who may not open that page. */
   under?: string;
-  /** What the installation or the club's plan must have; "billing": BILLING_ENABLED. */
-  feature?: EntitlementFeature | "billing";
+  /** What the installation or the club's plan must have; "billing": BILLING_ENABLED; "myTraining": FEATURE_MY_TRAINING. */
+  feature?: EntitlementFeature | "billing" | "myTraining";
 }
 export interface AdministrationSection {
   key: string;
@@ -406,6 +406,22 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/safeguarding/background-checks",
         label: "backgroundChecks.title",
         show: ["club.background_checks.manage", "club.background_checks.verify"],
+      },
+      // Comments on shared workouts (P3.25 part D).
+      {
+        key: "workout-comments",
+        under: "safeguarding",
+        path: "/safeguarding/workout-comments",
+        label: "workoutSharing.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "myTraining",
+      },
+      {
+        key: "workout-sharing",
+        path: "/workout-sharing",
+        label: "workoutSharing.club.short",
+        show: ["club.settings.update"],
+        feature: "myTraining",
       },
       // Film for the teams' own learning (P4.1).
       {

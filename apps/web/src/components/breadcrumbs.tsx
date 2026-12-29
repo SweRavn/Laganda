@@ -36,6 +36,7 @@ const CLUB_PAGES: Record<string, MessageKey> = {
   "profile-views": "protection.profileViews",
   protected: "protection.protectedMembers",
   settings: "clubSettings.title",
+  "workout-sharing": "workoutSharing.club.title",
 };
 /** Club pages reached from "Administration" (P2.7c): Förening › Administration › page. */
 const ADMINISTRATION_PAGES = new Set([
@@ -56,6 +57,7 @@ const ADMINISTRATION_PAGES = new Set([
   "profile-views",
   "protected",
   "settings",
+  "workout-sharing",
 ]);
 const GROUP_PAGES: Record<string, MessageKey> = {
   activities: "group.tabs.activities",
@@ -91,7 +93,9 @@ const GROUP_PAGES: Record<string, MessageKey> = {
   reached: "sections.reachedTitle",
   rules: "profiles.toolNames.rules",
   settings: "group.tabs.settings",
+  "shared-workouts": "workoutSharing.leader.title",
   sizes: "sizes.link",
+  "training-tips": "workoutSharing.tips.title",
   waitlist: "waitlist.tab",
   works: "profiles.toolNames.repertoire",
 };

@@ -13,7 +13,12 @@ import {
   administrationFor,
 } from "../../../../../components/administration.ts";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getEntitlements, getMyClubs, getWatchUnreadCount } from "../../../../../server/data.ts";
+import {
+  getEntitlements,
+  getMe,
+  getMyClubs,
+  getWatchUnreadCount,
+} from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
 
@@ -23,10 +28,11 @@ export async function generateMetadata() {
 
 export default async function AdministrationPage({ params }: Props) {
   const { clubId } = await params;
-  const [t, mine, entitlements] = await Promise.all([
+  const [t, mine, entitlements, me] = await Promise.all([
     getTranslations(),
     getMyClubs(),
     getEntitlements(clubId),
+    getMe(),
   ]);
   const club = mine.clubs.find((c) => c.club.id === clubId);
   const permissions: readonly string[] = club?.permissions ?? [];
@@ -34,7 +40,9 @@ export default async function AdministrationPage({ params }: Props) {
   const sections = administrationFor(permissions, (feature) =>
     feature === "billing"
       ? entitlements?.billingEnabled === true
-      : entitlements?.features[feature] === true,
+      : feature === "myTraining"
+        ? me.myTraining === true
+        : entitlements?.features[feature] === true,
   );
   // Watches (P3.19): the unread news as a badge on its entry.
   const unreadWatches = permissions.includes("club.watches.read")

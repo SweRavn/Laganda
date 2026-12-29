@@ -11815,7 +11815,8 @@
       "case": "To read the chat you ask for it, and another safeguarding officer confirms. Every read is logged.",
       "cases": "Here are the reports from the club's chats. You see who reported and why, but not the chat itself.",
       "background-checks": "Only note that the extract was shown. Never keep the paper.",
-      "my-check": "What you need to show, and how long it is valid."
+      "my-check": "What you need to show, and how long it is valid.",
+      "workout-comments": "You see what was written, but not the workout."
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
@@ -12040,11 +12041,16 @@
       "settings": "Choose who sees the figures and how shared costs are divided. You see the picture before you use a new way."
     },
     "my-training": {
-      "programmes": "Plan your sessions here and start them when you are going to train. If you are under 18, your guardians see that there is a programme. If you are under 13, they also see what is in it.",
-      "programme-write": "Only the names of the programme, the sessions and the exercises are needed. Whoever is in a picture or film must be yourself or an adult who has said yes.",
-      "mine": "Only you see your workouts. For somebody under 18 the guardians see them too.",
-      "add": "Choose what you did. Only the day and the time have to be filled in.",
-      "gym": "Write or choose an exercise, and you see what you did last time. Fill in times, kilos or seconds for each set."
+      "programmes": "If you are under 18, your guardians see that there is a programme, and under 13 also what is in it.",
+      "programme-write": "Only the names are needed. Whoever is in a picture or film must be yourself or an adult who has said yes.",
+      "mine": "You see your workouts, and so do the leaders of teams you share with. Under 18 the guardians see them too.",
+      "add": "Only the day and the time have to be filled in.",
+      "gym": "Write or choose an exercise, and you see what you did last time.",
+      "sharing": "Choose team by team what the leaders may see. You do not have to share.",
+      "tips": "A suggestion. Do it if you like.",
+      "shared": "Workouts that somebody has chosen to show to you leaders. It is voluntary.",
+      "send-tips": "Suggest a workout to the group.",
+      "club": "Whether members may share workouts."
     },
     "film": {
       "activity": "Films from the training or the match. Only those who took part and the leaders see them, and they are deleted by themselves.",
@@ -13329,9 +13335,21 @@
         "title": "Write down my training",
         "words": "workout running gym swimming skiing walking result training programme plan"
       },
+      "myTrainingSharing": {
+        "title": "Share workouts with the leaders",
+        "words": "show own workouts share running stop sharing voluntary"
+      },
       "clubFilm": {
         "title": "Let the teams film to learn",
         "words": "film filming video camera recording match training"
+      },
+      "clubWorkoutSharing": {
+        "title": "Let members share workouts",
+        "words": "share workouts own training turn on setting"
+      },
+      "clubWorkoutComments": {
+        "title": "Reported comments on workouts",
+        "words": "report comment workout leader safeguarding child"
       },
       "clubFilmRequests": {
         "title": "Requests to take films down",
@@ -13344,6 +13362,14 @@
       "groupFilm": {
         "title": "Who may film in the group",
         "words": "film filming video camera learn opponent question"
+      },
+      "groupSharedWorkouts": {
+        "title": "Read shared workouts",
+        "words": "own training workouts shared comment running gym"
+      },
+      "groupTrainingTips": {
+        "title": "Suggest a workout to the group",
+        "words": "tip suggestion own training summer training at home"
       },
       "myFilm": {
         "title": "Say no to being filmed",
@@ -15000,9 +15026,9 @@
     "consent": {
       "what": "Here you write down your own workouts: running, walking, skiing, gym and swimming. Beside them you see the training in your clubs.",
       "stored": "We keep what you enter: what you did, when, how far and for how long, exercises and weights at the gym, and if you like how it felt, your pulse and a note. We also keep your training programmes with pictures and films.",
-      "who": "Only you can see your workouts. Not the coach, not the club and not whoever runs the server.",
-      "whoChild": "Only you and your guardians can see your workouts. Not the coach, not the club and not whoever runs the server.",
-      "whoWard": "Only {name} and the guardians can see the workouts. Not the coach, not the club and not whoever runs the server.",
+      "who": "Only you can see your workouts, unless you choose to show them to the leaders of a team. Whoever runs the server does not read them.",
+      "whoChild": "Only you and your guardians can see your workouts, unless you choose to show them to the leaders of a team. If you are under 13, a guardian chooses. Whoever runs the server does not read them.",
+      "whoWard": "Only {name} and the guardians can see the workouts, unless you choose to show them to the leaders of a team. Under 13 a guardian chooses, after that {name}. Whoever runs the server does not read them.",
       "give": "Yes, keep my training",
       "giveWard": "Yes, keep the training",
       "back": "If you change your mind, all the workouts and training programmes are deleted.",
@@ -15041,13 +15067,13 @@
       "coming": "Planned"
     },
     "addResult": "Add result",
-    "resultOf": "Your own result from {title}. It does not change the attendance and the club does not see it.",
+    "resultOf": "Your own result from {title}. It does not change the attendance. The leaders only see it if you share it with the team.",
     "fromSession": "Belongs to a training session in the club",
     "audience": {
       "self": "Only you can see this workout.",
-      "ward": "{name} and the guardians can see this workout. Nobody else.",
-      "guardians": "You and your guardians can see this workout. Nobody else.",
-      "guardiansLimited": "You and your guardians can see this workout. Only you see how it felt, the pulse, the note and the names of exercises you wrote yourself. Nobody else sees anything."
+      "ward": "{name} and the guardians can see this workout. Nobody else sees it now.",
+      "guardians": "You and your guardians can see this workout. Nobody else sees it now.",
+      "guardiansLimited": "You and your guardians can see this workout. Only you see how it felt, the pulse, the note and the names of exercises you wrote yourself. Nobody else sees anything now."
     },
     "form": {
       "title": "What did you do?",
@@ -15140,6 +15166,268 @@
       "restored": "This is the workout you were doing. It is not saved yet.",
       "startOver": "Discard it and start over"
     }
+  },
+  "workoutSharing": {
+    "title": "Share with the leaders",
+    "hint": "Choose whether those who lead a team may see workouts",
+    "free": "You do not have to share. It does not affect team selection.",
+    "freeWard": "You do not have to share. It does not affect team selection.",
+    "intro": "You choose team by team what the leaders may see. You can stop whenever you like.",
+    "readOnly": "{name} chooses what is shared. Here you see with which teams and what the leaders may see.",
+    "guardianChooses": "You are under 13. One of your guardians chooses what is shared.",
+    "guardiansSee": "Your guardians see which teams you share with and which kinds of details. They also read what adults write to you about the workouts.",
+    "needConsent": "To be able to share, you first need to say yes to keeping the training.",
+    "noTeams": "There is no team to share with right now. It is possible when one is in a team and the club has turned it on.",
+    "noTeamsRead": "Nothing is shared with any team.",
+    "state": {
+      "none": "Nothing is shared.",
+      "chosen": "Workouts chosen one at a time are shared.",
+      "allSince": "All workouts from {date} are shared.",
+      "all": "All workouts are shared, the older ones too."
+    },
+    "see": "The leaders see: {kinds}.",
+    "seeChosen": "Of those workouts the leaders see: {kinds}.",
+    "clubOff": "The club does not have sharing turned on. The leaders see nothing now.",
+    "endedAtThirteen": {
+      "self": "You have turned 13 and now choose for yourself. What your guardian chose no longer counts.",
+      "ward": "{name} has turned 13 and now chooses. What you chose no longer counts."
+    },
+    "leaders": {
+      "title": "Can read what is shared",
+      "more": "and {count} more",
+      "hidden": "{count, plural, one {# leader, whose name is not shown} other {# leaders, whose names are not shown}}",
+      "none": "The team has no leader right now.",
+      "new": "If the team gets a new leader, they can read too. You then get a notification.",
+      "only": "Nobody else in the club can read."
+    },
+    "taken": "What the leaders have already read cannot be taken back.",
+    "choose": {
+      "open": "Choose what is shared",
+      "change": "Change what is shared",
+      "title": "Share with {group}",
+      "scope": "Which workouts?",
+      "kinds": "What may the leaders see?",
+      "always": "Always included",
+      "never": "The leaders never see notes, the name of the workout, the time of day, workouts with another club or one’s own training programmes.",
+      "next": "Continue",
+      "nextHint": "Nothing is saved yet. First you see how it turns out.",
+      "needKinds": "Choose at least one thing."
+    },
+    "scopes": {
+      "none": "None",
+      "chosen": "One workout at a time",
+      "all": "All workouts"
+    },
+    "scopeHints": {
+      "none": "The leaders see nothing.",
+      "chosen": "On each workout you choose whether the leaders may see it.",
+      "all": "From today. You can leave out a workout on its page."
+    },
+    "older": {
+      "label": "Share earlier workouts too",
+      "hint": "Only counts when all workouts are shared."
+    },
+    "kinds": {
+      "basic": "What kind of training, day, distance, duration and pace",
+      "splits": "Climb and splits",
+      "sets": "Exercises with sets and weights",
+      "exercise_names": "Names of exercises one wrote oneself",
+      "pulse": "Pulse",
+      "feeling": "How it felt",
+      "other": "Other things about the workout"
+    },
+    "kindHints": {
+      "exercise_names": "Otherwise it says “Own exercise”.",
+      "pulse": "Says something about health. We ask once more.",
+      "feeling": "Says something about health. We ask once more."
+    },
+    "kindsShort": {
+      "basic": "distance and duration",
+      "splits": "climb and splits",
+      "sets": "exercises with sets and weights",
+      "exercise_names": "names of own exercises",
+      "pulse": "pulse",
+      "feeling": "how it felt",
+      "other": "other things about the workout"
+    },
+    "health": {
+      "title": "This says something about health",
+      "text": "{what, select, pulse {The pulse} feeling {How it felt} other {The pulse and how it felt}} can show that somebody is ill, injured or tired. Do you want the leaders of {group} to see it?",
+      "yes": "{what, select, pulse {Yes, show the pulse} feeling {Yes, show how it felt} other {Yes, show the pulse and how it felt}}",
+      "no": "No, leave it out"
+    },
+    "review": {
+      "title": "Is this right?",
+      "notYet": "Nothing is saved yet.",
+      "scope": {
+        "chosen": "The workouts you choose, one at a time, are shown to the leaders of {group}.",
+        "all": "All workouts from today are shown to the leaders of {group}.",
+        "allSince": "All workouts from {date} are shown to the leaders of {group}.",
+        "allOlder": "All workouts, the older ones too, are shown to the leaders of {group}."
+      },
+      "give": "Yes, share with {group}",
+      "change": "Change"
+    },
+    "saved": "Your choice is saved.",
+    "stop": {
+      "open": "Stop sharing",
+      "text": "From now on the leaders of {group} cannot read anything more. What you have chosen for single workouts is removed too.",
+      "confirm": "Stop sharing with {group}",
+      "done": "Nothing is shared with the team any more."
+    },
+    "preview": {
+      "title": "This is how the coach sees it",
+      "example": "One of the workouts as an example, with what you have chosen.",
+      "none": "When there is a workout you can see here how it looks to the coach.",
+      "open": "See how the coach sees it"
+    },
+    "audience": {
+      "self": "You and the leaders of {groups} can see this workout.",
+      "guardians": "You, your guardians and the leaders of {groups} can see this workout.",
+      "guardiansLimited": "You, your guardians and the leaders of {groups} can see this workout. Your guardians do not see how it felt, the pulse, the note or the names of exercises you wrote yourself.",
+      "ward": "{name}, the guardians and the leaders of {groups} can see this workout."
+    },
+    "workout": {
+      "title": "Who sees the workout?",
+      "notShown": "The leaders do not see this workout.",
+      "otherClub": "The workout belongs to a training in another club. That is why it is not shared with the team.",
+      "show": "Show to the leaders",
+      "hide": "Do not show the workout to the leaders",
+      "change": "Change what the leaders see",
+      "asTeam": "Do as for the other workouts",
+      "shareTitle": "Show the workout to {group}",
+      "only": "Only counts for this workout.",
+      "give": "Yes, show the workout",
+      "toAll": "Choose for all workouts"
+    },
+    "comments": {
+      "title": "Comments",
+      "with": "With the leaders of {group}",
+      "adultsOnly": "Here you see what adults have written to {name}.",
+      "none": "No comments yet.",
+      "personReads": "The leaders of {group} read what you write.",
+      "leaderReads": "Whoever did the workout reads what you write, and so do the team’s other leaders. If they are under 18, the guardians read it too.",
+      "ended": "The leaders of {group} do not see the workout now and cannot read the comments. It cannot be answered.",
+      "write": "Write a comment",
+      "writeTo": "Write to the leaders of {group}",
+      "send": "Send",
+      "sent": "The comment is sent.",
+      "you": "You",
+      "unknown": "The name is not shown",
+      "as": {
+        "leader": "leader",
+        "person": "did the workout",
+        "guardian": "guardian"
+      },
+      "remove": "Remove",
+      "removeText": "The comment is removed for everybody and cannot be brought back.",
+      "removeConfirm": "Remove the comment",
+      "removed": "The comment is removed.",
+      "cannotRemove": "You cannot remove what you have written. Whoever did the workout can."
+    },
+    "report": {
+      "open": "Report",
+      "title": "Why are you reporting?",
+      "about": "The report goes to those who handle safeguarding in the club, never to the one it is about. The person reported is not told who reported.",
+      "note": "Want to tell us more? (optional)",
+      "send": "Send the report",
+      "sent": "Thank you. Those who handle safeguarding in the club have your report."
+    },
+    "leader": {
+      "title": "Shared workouts",
+      "hint": "Workouts of their own that somebody has chosen to show you leaders",
+      "rule": "Sharing is voluntary. Team selection must not depend on it.",
+      "keep": "This is for you who lead the team. Do not show it to others.",
+      "empty": "There are no shared workouts.",
+      "clubOff": "The club has not turned on sharing of workouts.",
+      "onlyOne": "Showing workouts by {name}",
+      "onlyPerson": "Showing workouts by one person",
+      "only": "Only workouts by {name}",
+      "everyone": "Show all shared workouts",
+      "more": "Show more"
+    },
+    "tips": {
+      "title": "Suggest a workout",
+      "hint": "Suggest something to train on one’s own",
+      "intro": "A tip is a suggestion. Those who want to do the workout when it suits them. Nobody is reminded, and you do not see who has done it.",
+      "write": "Write a tip",
+      "form": "What kind of training?",
+      "name": "What is there to do?",
+      "nameHint": "For example: Easy run, 30 minutes",
+      "text": "Describe the workout (optional)",
+      "textHint": "Everybody who gets the tip reads it, and the children’s guardians.",
+      "minutes": "About how long, in minutes (optional)",
+      "km": "About how far, in kilometres (optional)",
+      "metres": "About how far, in metres (optional)",
+      "library": "From the training library (optional)",
+      "libraryNone": "Nothing chosen",
+      "chosen": "From the training library: {title}",
+      "unchoose": "Remove the choice",
+      "libraryHint": "If you choose a draft of your own, the club’s leaders can read it.",
+      "to": "To whom?",
+      "everyone": "The whole group",
+      "some": "Some of them",
+      "chooseSome": "Choose at least one person.",
+      "from": "Meant from (optional)",
+      "fromHint": "The tip is shown at once, with this day.",
+      "until": "Shown until (optional)",
+      "untilHint": "Empty: for four weeks. It is not a deadline for doing the workout.",
+      "send": "Send the tip",
+      "sent": "The tip is sent.",
+      "sentTitle": "Tips sent",
+      "none": "No tips yet.",
+      "toEveryone": "To the whole group",
+      "toSome": "To some of them",
+      "fromDay": "From {date}",
+      "shownUntil": "Shown until {date}",
+      "by": "Written by {name}",
+      "done": "{count} have done it",
+      "remove": "Remove the tip",
+      "removeText": "The tip disappears for everybody. Workouts somebody has already done remain.",
+      "removed": "The tip is removed."
+    },
+    "myTips": {
+      "title": "Tips from the leaders",
+      "free": "These are suggestions. Do them if and when you like.",
+      "freeWard": "These are suggestions for {name}. Nothing has to be done.",
+      "open": "Read more",
+      "start": "Start",
+      "again": "Do it again",
+      "notNow": "Not now",
+      "done": "Done",
+      "dismissed": "The tip is gone from the list. No leader is told.",
+      "from": "Tip from {group}"
+    },
+    "club": {
+      "title": "Share workouts with leaders",
+      "short": "Sharing workouts",
+      "intro": "Members can write down their own training in My training. Here you choose whether they may show workouts to those who lead their teams, and whether the leaders may send tips.",
+      "onTitle": "{on, select, true {Members can share workouts} other {Members cannot share workouts}}",
+      "onText": "Nothing is shared because you turn it on. Each member chooses, team by team, and a guardian chooses for children under 13.",
+      "offText": "If you turn it off, the leaders can at once read nothing more. What the members have chosen stays with them.",
+      "whoTitle": "Who sees the workouts?",
+      "who": "Only those with a leader role in that very team. You who run the club see no workouts, nor who shares.",
+      "selection": "Tell the leaders that sharing is voluntary and that team selection must not depend on it.",
+      "turnOn": "Let members share workouts",
+      "turnOff": "Turn sharing off"
+    },
+    "cases": {
+      "title": "Reported comments on workouts",
+      "short": "Comments on workouts",
+      "intro": "Somebody has reported a comment between a leader and whoever did a workout. You see what was written, but not the workout.",
+      "written": "Written {time}",
+      "remains": "The comment is still there.",
+      "gone": "The comment is removed.",
+      "outcomes": {
+        "no_action": "No action",
+        "comment_removed": "The comment is removed",
+        "referred": "Taken further (the club’s procedure, police or social services)"
+      }
+    }
+  },
+  "workoutSharingApp": {
+    "audienceUnknown": "Connect to the internet to see whether any leaders can read this workout.",
+    "sharedOnline": "Shared workouts are shown only while you are online. They are not kept on the phone."
   },
   "film": {
     "title": "Film",

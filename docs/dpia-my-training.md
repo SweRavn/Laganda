@@ -348,13 +348,14 @@ high and that prior consultation (Art. 36) is not needed.
 | D5 | Is the person told when a new leader gets to see what they share? | Yes, by a notice without details |
 | D6 | Does the choice end at 13? | Yes, the guardian's choices stop, and the person chooses anew |
 
-### Built (the server)
+### Built (the server; the web and the app the same day)
 
 - **The consent text is version 4**, written before anybody had agreed to an
   earlier one: version 3 said that only the person and a child's guardians can
   read, which is not so once there is something to choose. The API takes a consent to version 4 only.
   Sharing with a team has a text of its own, and the choice keeps which
-  text, who chose and when. The lawyer reads both.
+  text, who chose and when. The maintainer approved both texts, and what the
+  privacy notice says about sharing, on 2026-12-29. The lawyer reads them too.
 - "Leads the team" is a role in that very group that plans its activities.
   Club managers, owners of the group and leaders of a section above read nothing.
 - **A session with another club is never shared**, as decided above: neither by

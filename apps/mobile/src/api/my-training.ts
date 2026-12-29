@@ -22,6 +22,7 @@ import { PREFETCH_FRESH_MS } from "../state/prefetch.ts";
 import { useSession } from "../state/session.tsx";
 import { forgetProgrammesOf } from "./programme-outbox.ts";
 import { data, type Schemas, useScope } from "./queries.ts";
+import { trainingTipsQuery } from "./workout-sharing.ts";
 
 export type MyTraining = Schemas["MyTraining"];
 export type Workout = Schemas["Workout"];
@@ -146,6 +147,11 @@ export function usePrefetchTraining(enabled: boolean, timeZone: string, today: s
       ...exercisesQuery(api, [viewer, viewing], null),
       staleTime: PREFETCH_FRESH_MS,
     });
+    // Leaders' tips stand first on that page (part D).
+    void client.prefetchQuery({
+      ...trainingTipsQuery(api, [viewer, viewing], null),
+      staleTime: PREFETCH_FRESH_MS,
+    });
   }, [api, client, enabled, timeZone, today, viewer, viewing]);
 }
 
@@ -164,6 +170,29 @@ export function useWorkout(workoutId: string) {
         .flatMap(([, found]) => found?.workouts ?? [])
         .find((w) => w.id === workoutId),
   });
+}
+
+/**
+ * One's newest workout on the phone, as the example of what a leader would see.
+ * Not one from a club's session: another club's is never shared.
+ */
+export function useExampleWorkout(personId: string | null, timeZone: string, today: string) {
+  const { data: month } = useMyTraining("month", today, timeZone, personId);
+  const client = useQueryClient();
+  return [
+    ...(month?.workouts ?? []),
+    ...client
+      .getQueriesData<Partial<MyTraining>>({ queryKey: ["myTraining", personId ?? "me"] })
+      .flatMap(([, found]) => found?.workouts ?? []),
+  ]
+    .filter((w) => w.activityId === null)
+    .reduce<string | null>(
+      (newest, w, _i, all) =>
+        newest === null || w.startedAt > all.find((x) => x.id === newest)!.startedAt
+          ? w.id
+          : newest,
+      null,
+    );
 }
 
 /** What needs a connection: the consent, and changing or deleting a workout. */

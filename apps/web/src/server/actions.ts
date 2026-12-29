@@ -101,6 +101,7 @@ import { MONEY_FLOW_ACTIONS } from "./money-flow-actions.ts";
 import { MY_TRAINING_ACTIONS } from "./my-training-actions.ts";
 import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
 import { TRAINING_PROGRAMME_ACTIONS } from "./training-programme-actions.ts";
+import { WORKOUT_SHARING_ACTIONS } from "./workout-sharing-actions.ts";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -4646,6 +4647,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...FILM_ACTIONS,
   ...MONEY_FLOW_ACTIONS,
   ...MY_TRAINING_ACTIONS,
+  ...WORKOUT_SHARING_ACTIONS,
   ...TRAINING_PROGRAMME_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,

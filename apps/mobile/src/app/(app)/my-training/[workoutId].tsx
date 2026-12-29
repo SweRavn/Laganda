@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// One workout (P3.25): what was done, who can see it in plain words, and
+// One workout (P3.25): what was done, who can see it in plain words, showing
+// it to a team's leaders and what they and the person write about it, and
 // changing or deleting it (with a connection). Shown at once from the list
 // it was opened in.
 import { enumKey } from "@laganda/i18n";
@@ -32,6 +33,8 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { OwnWorkoutComments } from "../../../components/workout-comments.tsx";
+import { WorkoutAudience } from "../../../components/workout-sharing.tsx";
 import { useFormatter } from "../../../i18n/use-formatter.ts";
 import NotFound from "../../+not-found.tsx";
 
@@ -135,15 +138,8 @@ function WorkoutPage({ workoutId }: { workoutId: string }) {
           testID="workout-activity"
         />
       ) : null}
-      <Muted testID="workout-audience">
-        {name
-          ? t("myTraining.audience.ward", { name })
-          : workout.audience === "self"
-            ? t("myTraining.audience.self")
-            : workout.audience === "guardians"
-              ? t("myTraining.audience.guardians")
-              : t("myTraining.audience.guardiansLimited")}
-      </Muted>
+      <WorkoutAudience workout={workout} wardName={ward ? name : null} />
+      <OwnWorkoutComments workoutId={workoutId} wardName={ward ? name : null} />
       {workout.canManage && editing ? (
         <EditWorkout
           workout={workout}

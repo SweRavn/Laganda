@@ -25,6 +25,7 @@ import {
   getGroupCalendarIfAllowed,
   getGroupFilmSettings,
   getGroupPosts,
+  groupSharesWorkouts,
 } from "../server/data.ts";
 import { historyItem, type Parts, pathBelow, SubPageHeader } from "./thing-header.tsx";
 
@@ -50,6 +51,8 @@ const TAB_OF: Record<string, string> = {
   carpools: "activities",
   bookings: "activities",
   series: "activities",
+  "shared-workouts": "activities",
+  "training-tips": "activities",
   members: "members",
   manage: "members",
   parts: "members",
@@ -124,6 +127,8 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
     path = `${base}/${key}`,
   ): RowItem => ({ key, href: path, label, hint, testId: `group-row-${key}` });
   const when = (yes: unknown, item: () => RowItem) => (yes ? [item()] : []);
+  // The leaders of this very group, where the club has it on (P3.25 part D).
+  const sharing = plans && !group.archived && (await groupSharesWorkouts(group.id));
   // What suits the group (ADR 0093); who may open it is the permissions' to say.
   const has = (key: ShownFunctionKey) => shows(group.profile, key);
   const assignment = assignmentField(group.profile);
@@ -146,6 +151,16 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ),
               ...when(plans, () =>
                 row("bookings", t("facilities.groupTitle"), t("group.rows.bookings")),
+              ),
+              ...when(sharing, () =>
+                row(
+                  "shared-workouts",
+                  t("workoutSharing.leader.title"),
+                  t("workoutSharing.leader.hint"),
+                ),
+              ),
+              ...when(sharing, () =>
+                row("training-tips", t("workoutSharing.tips.title"), t("workoutSharing.tips.hint")),
               ),
               ...when(has("programmes"), () =>
                 row("programmes", t("programmes.title"), t("group.rows.programmes")),

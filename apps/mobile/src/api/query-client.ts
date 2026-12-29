@@ -10,6 +10,7 @@ import {
   focusManager,
   MutationCache,
   onlineManager,
+  type Query,
   QueryCache,
   QueryClient,
 } from "@tanstack/react-query";
@@ -57,6 +58,19 @@ export function retryDelay(attempt: number, error: unknown): number {
   }
   return Math.min(1000 * 2 ** attempt, 15_000);
 }
+
+/** The first part of the keys of others' workouts, as a leader gets them (workout-sharing.ts). */
+export const SHARED_WITH_ME = "sharedWorkouts";
+
+/** Which answers are written to the account's cache on the phone. */
+export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =>
+  query.state.status === "success" &&
+  // Kept by itself, for every account (cache/help.ts).
+  query.queryKey[0] !== "help" &&
+  // Others' workouts are there only while a leader looks (P3.25 part D).
+  query.queryKey[0] !== SHARED_WITH_ME &&
+  // An invitation's lookup has its secret in the key (P3.2): never stored.
+  !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation");
 
 export function createQueryClient(): QueryClient {
   wireOnlineAndFocus();

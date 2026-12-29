@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { appRoute } from "./push.ts";
+import { router } from "expo-router";
+import { Linking } from "react-native";
+
+import { appRoute, openNotice } from "./push.ts";
 
 const id = "0192f7a0-0000-7000-8000-000000000001";
 
@@ -33,5 +36,21 @@ describe("appRoute", () => {
     // Public pages (P3.11): a post that waits or was sent back, and "Här syns du".
     expect(appRoute(`/public-posts/${id}`)).toBe(`/public-posts/${id}`);
     expect(appRoute("/me/privacy")).toBe("/settings/privacy");
+    // Sharing workouts with a team's leaders (P3.25 part D).
+    expect(appRoute("/me/training")).toBe("/my-training");
+    expect(appRoute("/me/training/sharing")).toBe("/my-training/sharing");
+    expect(appRoute(`/me/training/${id}`)).toBe(`/my-training/${id}`);
+    expect(appRoute(`/groups/${id}/shared-workouts/${id}`)).toBe(`/shared-workouts/${id}/${id}`);
+  });
+
+  it("opens a reported comment on a workout on the web, where it is handled", () => {
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    const link = `/clubs/${id}/safeguarding/workout-comments`;
+    openNotice(link);
+    expect(open).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^https?://.*${link}$`)));
+    expect(push).not.toHaveBeenCalled();
+    openNotice("/me/training");
+    expect(push).toHaveBeenCalledWith("/my-training");
   });
 });

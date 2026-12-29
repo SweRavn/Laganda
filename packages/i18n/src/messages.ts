@@ -349,6 +349,8 @@ export type EnumNamespace =
   | "myTraining.forms"
   | "myTraining.strokes"
   | "myTraining.feelings"
+  | "workoutSharing.cases.outcomes"
+  | "workoutSharing.kindsShort"
   | "myTraining.state"
   | "matches.formats"
   | "matches.positionLabels"

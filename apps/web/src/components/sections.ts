@@ -14,7 +14,8 @@ export interface SectionPart {
   label: MessageKey;
   /** Any one of them shows it. */
   show: readonly Permission[];
-  feature?: EntitlementFeature;
+  /** "myTraining": what the server has switched on (FEATURE_MY_TRAINING). */
+  feature?: EntitlementFeature | "myTraining";
   /** Other addresses that belong to it. */
   also?: readonly string[];
   testId?: string;
@@ -362,6 +363,13 @@ export const ADMINISTRATION_SECTIONS: readonly Section[] = [
         show: ["club.background_checks.manage", "club.background_checks.verify"],
         testId: "open-background-checks",
       },
+      {
+        key: "workout-comments",
+        path: "/safeguarding/workout-comments",
+        label: "workoutSharing.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "myTraining",
+      },
     ],
   },
   {
@@ -412,7 +420,7 @@ export function sectionOf(
 export function partsFor(
   section: Section,
   permissions: readonly string[],
-  has: (feature: EntitlementFeature) => boolean = () => true,
+  has: (feature: NonNullable<SectionPart["feature"]>) => boolean = () => true,
 ): readonly SectionPart[] {
   return section.parts.filter(
     (p) => p.show.some((x) => permissions.includes(x)) && (!p.feature || has(p.feature)),

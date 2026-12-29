@@ -148,4 +148,5 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "update-import-mapping",
   "update-import-row",
   "update-role",
+  "workout-comment-close",
 ]);

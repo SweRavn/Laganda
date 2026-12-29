@@ -65,6 +65,7 @@ export async function WorkoutFields({
   time,
   workout,
   planned,
+  title: suggested,
 }: {
   form: string;
   /** Whose workout it is. */
@@ -75,6 +76,8 @@ export async function WorkoutFields({
   workout?: Workout;
   /** The session of a training programme that is begun (P3.38). */
   planned?: ProgrammeSession | undefined;
+  /** What a new one is called, from a leader's tip (part D). */
+  title?: string | undefined;
 }) {
   const { t, locale } = await trainingLabels();
   const measures = new Set<string>(trainingForm(form)?.measures);
@@ -90,7 +93,7 @@ export async function WorkoutFields({
       : "";
   const startDay = workout ? localDate(new Date(workout.startedAt), timeZone) : day;
   const startTime = workout ? localTime(new Date(workout.startedAt), timeZone) : time;
-  const title = workout?.title ?? planned?.title ?? "";
+  const title = workout?.title ?? planned?.title ?? suggested ?? "";
   const extras = Boolean(title || workout?.feeling || workout?.pulse || workout?.note);
   return (
     <div className="space-y-4">

@@ -10,7 +10,7 @@ import { Tabs } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ComponentPropsWithoutRef } from "react";
 
-import { currentPath, getEntitlements, getMyClubs } from "../server/data.ts";
+import { currentPath, getEntitlements, getMe, getMyClubs } from "../server/data.ts";
 import { HelpButton } from "./help-button.tsx";
 import { partsFor, sectionOf } from "./sections.ts";
 
@@ -49,7 +49,10 @@ async function sectionTabs() {
   const features = here.section.parts.some((p) => p.feature)
     ? (await getEntitlements(clubId))?.features
     : null;
-  const parts = partsFor(here.section, mine.permissions, (f) => features?.[f] === true);
+  const { myTraining } = await getMe();
+  const parts = partsFor(here.section, mine.permissions, (f) =>
+    f === "myTraining" ? myTraining === true : features?.[f] === true,
+  );
   if (parts.length < 2) return null;
   const t = await getTranslations();
   return (

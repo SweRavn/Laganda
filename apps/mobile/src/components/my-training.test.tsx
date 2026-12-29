@@ -27,7 +27,7 @@ jest.mock("expo-router", () => ({
   router: { push: (to: string) => mockPush(to), back: jest.fn() },
   useLocalSearchParams: () => mockParams,
 }));
-jest.mock("../state/session.tsx", () => ({ useSession: () => ({ viewingAs: null }) }));
+jest.mock("../state/session.tsx", () => ({ useSession: () => ({ viewingAs: mockViewing }) }));
 jest.mock("../api/outbox.ts", () => ({
   useOutbox: () => mockOutbox,
   usePendingWrites: () => mockPending,
@@ -50,7 +50,7 @@ jest.mock("../cache/account-cache.ts", () => ({
   },
 }));
 jest.mock("../api/queries.ts", () => ({
-  useScope: () => ["me", mockViewing],
+  useScope: () => ["me", mockViewing ?? "self"],
   useMyClubs: () => ({
     data: {
       clubs: [
@@ -76,6 +76,14 @@ jest.mock("../api/my-training.ts", () => ({
     dataUpdatedAt: Date.now(),
   }),
   useChangeTraining: () => ({ mutate: mockChange, isPending: false, error: null }),
+}));
+
+let mockTip: unknown;
+jest.mock("../api/workout-sharing.ts", () => ({
+  usePrefetchShares: () => undefined,
+  useTrainingTips: () => ({ data: { items: [] } }),
+  useDismissTip: () => ({ mutate: jest.fn(), isSuccess: false, error: null }),
+  useTrainingTip: () => ({ data: mockTip, isPending: false }),
 }));
 
 let mockProgramme: { view: unknown } = { view: null };
@@ -201,10 +209,35 @@ describe("a new workout", () => {
     expect(mockOutbox.mock.calls[0]?.[0]).toMatchObject({ workout: { personId: mockViewing } });
   });
 
+  it("is one's own without saying whose, when nobody is viewed as", () => {
+    render(wrap(<NewWorkoutScreen />));
+    fireEvent.press(screen.getByTestId("workout-form-run"));
+    fireEvent.press(screen.getByTestId("workout-save"));
+    const { workout } = mockOutbox.mock.calls[0]![0] as { workout: object };
+    expect(workout).not.toHaveProperty("personId");
+  });
+
+  it("from a leader's tip has its form and name, never its figures as done", () => {
+    const tipId = "0199a000-0000-7000-8000-0000000000d1";
+    mockParams = { tipId };
+    mockTip = {
+      ...{ id: tipId, form: "run", title: "Lugn löpning", text: "I skogen", groupName: "F2012" },
+      ...{ distanceM: 5000, durationS: 1800, fromDay: "2026-12-14" },
+    };
+    render(wrap(<NewWorkoutScreen />));
+    expect(screen.getByTestId("workout-tip")).toHaveTextContent(/F2012.*5 km · 30 min.*I skogen/);
+    press("workout-save");
+    expect(mockOutbox.mock.calls[0]![0]).toMatchObject({
+      workout: { form: "run", title: "Lugn löpning", tipId, distanceM: null, durationS: null },
+    });
+  });
+
   it("goes to the outbox once, with what was typed", () => {
     mockParams = { day: "2026-12-14", time: "07:30", activityId: SESSION, title: "Träning" };
     render(wrap(<NewWorkoutScreen />));
-    expect(screen.getByTestId("workout-session")).toHaveTextContent(/föreningen ser det inte/);
+    expect(screen.getByTestId("workout-session")).toHaveTextContent(
+      /Ledarna ser det bara om du delar det/,
+    );
     fireEvent.press(screen.getByTestId("workout-form-run"));
     fireEvent.changeText(screen.getByTestId("field-workout-distance"), "5,2");
     fireEvent.changeText(screen.getByTestId("field-workout-minutes"), "x");

@@ -5,22 +5,27 @@
 // nothing at the club. A session at the gym takes an hour: it is kept on the
 // phone while it goes on, and is there when the app is opened again. Started
 // from a training programme (P3.38), its form, name and exercises are filled
-// in, and how each exercise is done can be opened beside it.
+// in, and how each exercise is done can be opened beside it. Started from a
+// leader's tip (part D), its form and name are, and never its figures: they
+// are what was suggested, not what was done.
 import {
   hasExercises,
   isUuid,
   localTime,
+  type MyTrainingTip,
   type ProgrammeSession,
   TRAINING_FORM_KEYS,
+  WORKOUT_TITLE_MAX,
 } from "@laganda/shared";
 import { randomUUID } from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { View } from "react-native";
 import { useLocale, useTimeZone, useTranslations } from "use-intl";
 
 import { useOutbox } from "../../../api/outbox.ts";
-import { useScope } from "../../../api/queries.ts";
 import { useProgramme } from "../../../api/training-programmes.ts";
+import { useTrainingTip } from "../../../api/workout-sharing.ts";
 import {
   dropWorkoutDraft,
   keepWorkoutDraft,
@@ -37,6 +42,7 @@ import {
 } from "../../../components/my-training.tsx";
 import { ExerciseGuide, exercisesOf, hasGuide } from "../../../components/programmes.tsx";
 import { todayDate } from "../../../components/today.ts";
+import { useTipLabels } from "../../../components/training-tips.tsx";
 import {
   Body,
   Button,
@@ -47,6 +53,7 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useSession } from "../../../state/session.tsx";
 
 /** A session at the gym that goes on (account-cache.ts). */
 interface KeptWorkout {
@@ -64,10 +71,16 @@ interface FromProgramme {
 }
 
 export default function NewWorkoutScreen() {
-  const { programmeId = "", sessionId = "" } = useLocalSearchParams<{
+  const {
+    programmeId = "",
+    sessionId = "",
+    tipId = "",
+  } = useLocalSearchParams<{
     programmeId?: string;
     sessionId?: string;
+    tipId?: string;
   }>();
+  if (isUuid(tipId)) return <WorkoutOfTip tipId={tipId} />;
   return isUuid(programmeId) && isUuid(sessionId) ? (
     <WorkoutOfProgramme programmeId={programmeId} sessionId={sessionId} />
   ) : (
@@ -102,12 +115,34 @@ function WorkoutOfProgramme({
   return <NewWorkout programme={{ programmeId, session, guide }} />;
 }
 
-function NewWorkout({ programme }: { programme: FromProgramme | null }) {
+function WorkoutOfTip({ tipId }: { tipId: string }) {
+  const t = useTranslations();
+  const { personId = "" } = useLocalSearchParams<{ personId?: string }>();
+  const { viewingAs: viewing } = useSession();
+  const found = useTrainingTip(tipId, viewing || !isUuid(personId) ? null : personId);
+  // As it was when it was started: it may be taken back meanwhile.
+  const [tip, setTip] = useState(found.data);
+  if (!tip && found.data) setTip(found.data);
+  if (!tip && found.isPending) return <Loading label={t("common.loading")} />;
+  return <NewWorkout programme={null} tip={tip ?? null} />;
+}
+
+function NewWorkout({
+  programme,
+  tip = null,
+}: {
+  programme: FromProgramme | null;
+  tip?: Pick<
+    MyTrainingTip,
+    "id" | "form" | "title" | "text" | "groupName" | "distanceM" | "durationS" | "fromDay"
+  > | null;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const timeZone = useTimeZone() ?? "UTC";
   const outbox = useOutbox();
   const { formName } = useTrainingLabels();
+  const tipLabels = useTipLabels();
   const params = useLocalSearchParams<{
     day?: string;
     time?: string;
@@ -115,13 +150,19 @@ function NewWorkout({ programme }: { programme: FromProgramme | null }) {
     activityId?: string;
     title?: string;
   }>();
-  const [, viewing] = useScope();
+  const { viewingAs: viewing } = useSession();
   // The workout says whose it is: it may be sent when one is viewing as another child.
   const personId = viewing ?? (isUuid(params.personId ?? "") ? params.personId! : null);
-  const draftKey = [personId ?? "me", params.activityId ?? programme?.session.id ?? ""].join(":");
+  const draftKey = [
+    personId ?? "me",
+    params.activityId ?? programme?.session.id ?? tip?.id ?? "",
+  ].join(":");
   const [kept] = useState(() => keptWorkoutDraft(draftKey) as KeptWorkout | null);
   const [restored, setRestored] = useState(kept !== null);
-  const [form, setForm] = useState<string | null>(kept?.form ?? programme?.session.form ?? null);
+  // A form from a newer server is chosen by hand.
+  const begins =
+    programme?.session.form ?? TRAINING_FORM_KEYS.find((key) => key === tip?.form) ?? null;
+  const [form, setForm] = useState<string | null>(kept?.form ?? begins);
   const [errors, setErrors] = useState<Record<string, string>>({});
   // One workout, however often the button is tapped.
   const [clientId] = useState(() => kept?.clientId ?? randomUUID());
@@ -136,6 +177,7 @@ function NewWorkout({ programme }: { programme: FromProgramme | null }) {
       },
       locale,
     );
+    if (tip) return { ...typed, title: tip.title.slice(0, WORKOUT_TITLE_MAX) };
     if (!programme) return typed;
     return {
       ...typed,
@@ -176,6 +218,7 @@ function NewWorkout({ programme }: { programme: FromProgramme | null }) {
               },
             }
           : {}),
+        ...(tip ? { tipId: tip.id } : {}),
       },
     });
     router.back();
@@ -188,6 +231,14 @@ function NewWorkout({ programme }: { programme: FromProgramme | null }) {
       {programme?.session.text ? (
         <Markdown source={programme.session.text} testID="workout-programme-text" />
       ) : null}
+      {tip ? (
+        <View testID="workout-tip">
+          <Muted>{t("workoutSharing.myTips.from", { group: tip.groupName })}</Muted>
+          <Body style={{ fontWeight: "600" }}>{tip.title}</Body>
+          <Muted>{tipLabels.facts(tip)}</Muted>
+          {tip.text ? <Body>{tip.text}</Body> : null}
+        </View>
+      ) : null}
       {form && restored ? (
         <>
           <Muted testID="workout-restored">{t("myTraining.exercises.restored")}</Muted>
@@ -196,7 +247,7 @@ function NewWorkout({ programme }: { programme: FromProgramme | null }) {
             onPress={() => {
               dropWorkoutDraft(draftKey);
               setRestored(false);
-              setForm(programme?.session.form ?? null);
+              setForm(begins);
               setTyped(empty());
             }}
             testID="workout-start-over"

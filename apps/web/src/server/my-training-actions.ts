@@ -173,6 +173,8 @@ export const MY_TRAINING_ACTIONS: Record<string, FormAction> = {
           clientId,
           ...personId(form),
           activityId: isUuid(activityId) ? activityId : null,
+          // From a leader's tip (part D).
+          ...(isUuid(text(form, "tipId")) ? { tipId: text(form, "tipId") } : {}),
           ...(isUuid(programmeId) && isUuid(sessionId)
             ? { programme: { programmeId, sessionId } }
             : {}),

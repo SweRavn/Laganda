@@ -15,6 +15,8 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PROGRAMMES } from "../../../../../components/training-programmes.tsx";
+import { WorkoutAudience, WorkoutComments } from "../../../../../components/workout-audience.tsx";
+import { resolveTimeZone } from "../../../../../server/context.ts";
 import { getMe, getMyWards, getWorkout } from "../../../../../server/data.ts";
 
 type Props = {
@@ -27,11 +29,12 @@ export async function generateMetadata() {
 }
 
 export default async function WorkoutPage({ params, searchParams }: Props) {
-  const [{ workoutId }, query, { t, locale, formName, facts }, me] = await Promise.all([
+  const [{ workoutId }, query, { t, locale, formName, facts }, me, timeZone] = await Promise.all([
     params,
     searchParams,
     trainingLabels(),
     getMe(),
+    resolveTimeZone(),
   ]);
   const workout = await getWorkout(workoutId);
   const mine = workout.personId === me.personId;
@@ -79,6 +82,9 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
         </p>
       </div>
       {query.saved ? <Notice>{t("myTraining.form.saved")}</Notice> : null}
+      {query.added ? <Notice>{t("workoutSharing.comments.sent")}</Notice> : null}
+      {query.removed ? <Notice>{t("workoutSharing.comments.removed")}</Notice> : null}
+      {query.told ? <Notice>{t("workoutSharing.report.sent")}</Notice> : null}
       <FormError code={query.error} />
       {rows.length > 0 ? (
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="workout-facts">
@@ -119,15 +125,8 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
           </li>
         </ul>
       ) : null}
-      <p className="text-sm text-muted" data-testid="workout-audience">
-        {name
-          ? t("myTraining.audience.ward", { name })
-          : workout.audience === "self"
-            ? t("myTraining.audience.self")
-            : workout.audience === "guardians"
-              ? t("myTraining.audience.guardians")
-              : t("myTraining.audience.guardiansLimited")}
-      </p>
+      <WorkoutAudience workout={workout} name={name} />
+      <WorkoutComments workout={workout} name={name} timeZone={timeZone} />
       {workout.canManage ? (
         <>
           <details>

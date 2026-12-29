@@ -13,7 +13,11 @@ import { trainingLabels, WorkoutFields } from "../../../../../components/my-trai
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PROGRAMMES } from "../../../../../components/training-programmes.tsx";
 import { resolveTimeZone } from "../../../../../server/context.ts";
-import { getMyTraining, getTrainingProgramme } from "../../../../../server/data.ts";
+import {
+  getMyTraining,
+  getMyTrainingTip,
+  getTrainingProgramme,
+} from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -46,12 +50,17 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
     (programme?.personId === person.person.id &&
       programme.content.sessions.find((s) => s.id === one("session"))) ||
     null;
+  // Begun from a leader's tip (part D): it is called what they called it.
+  const tip = isUuid(one("tip"))
+    ? await getMyTrainingTip(one("tip"), person.self ? null : person.person.id)
+    : null;
   const session = training.sessions.find((s) => s.activityId === one("activity")) ?? null;
   const form = planned?.form ?? (trainingForm(one("form")) ? one("form") : null);
   const again = (changes: Record<string, string>) => {
     const next = new URLSearchParams({ day });
     if (!person.self) next.set("person", person.person.id);
     if (session) next.set("activity", session.activityId);
+    if (tip) next.set("tip", tip.id);
     for (const [key, value] of Object.entries(changes)) next.set(key, value);
     return `/me/training/new?${next}`;
   };
@@ -65,11 +74,16 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
       <div className="space-y-2">
         <BackLink href={leads}>{from ? programme!.content.title : t("myTraining.title")}</BackLink>
         <PageHeading helpTopic="my-training.add">
-          {planned?.title ?? (form ? formName(form) : t("myTraining.form.title"))}
+          {planned?.title ?? tip?.title ?? (form ? formName(form) : t("myTraining.form.title"))}
         </PageHeading>
         {session ? (
           <p className="text-sm text-muted" data-testid="workout-session">
             {t("myTraining.resultOf", { title: session.title })}
+          </p>
+        ) : null}
+        {tip ? (
+          <p className="text-sm text-muted" data-testid="workout-tip">
+            {t("workoutSharing.myTips.from", { group: tip.groupName })}
           </p>
         ) : null}
       </div>
@@ -85,6 +99,7 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
               <input type="hidden" name="sessionId" value={planned!.id} />
             </>
           ) : null}
+          {tip ? <input type="hidden" name="tipId" value={tip.id} /> : null}
           {session ? <input type="hidden" name="activityId" value={session.activityId} /> : null}
           <WorkoutFields
             form={form}
@@ -93,6 +108,7 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
             day={day}
             time={localTime(session ? new Date(session.startsAt) : now, timeZone)}
             planned={planned ?? undefined}
+            title={tip?.title}
           />
           <button type="submit" className={buttonClass} data-testid="workout-save">
             {t("myTraining.form.save")}

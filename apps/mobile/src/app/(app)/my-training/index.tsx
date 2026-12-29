@@ -17,12 +17,14 @@ import {
 } from "../../../api/my-training.ts";
 import { usePendingWrites } from "../../../api/outbox.ts";
 import { usePrefetchProgrammes } from "../../../api/training-programmes.ts";
+import { usePrefetchShares } from "../../../api/workout-sharing.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { Choice, FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { useTrainingLabels } from "../../../components/my-training.tsx";
 import { OutboxBanner } from "../../../components/outbox-banner.tsx";
 import { todayDate } from "../../../components/today.ts";
+import { MyTips } from "../../../components/training-tips.tsx";
 import {
   Body,
   Button,
@@ -162,6 +164,8 @@ function Overview({
   const theme = useTheme();
   const format = useFormatter();
   const online = useOnline();
+  const { viewingAs } = useSession();
+  usePrefetchShares(true, viewingAs || person.self ? null : person.person.id);
   const change = useChangeTraining();
   const { formName, facts, rowFacts, hours } = useTrainingLabels();
   const saved = new Set(data.workouts.map((w) => w.clientId));
@@ -249,8 +253,15 @@ function Overview({
     .sort((a, b) => a.at.localeCompare(b.at));
   const days = [...new Set(rows.map((r) => r.day))].sort().reverse();
   const { forms, sessions } = data.sums;
+  const query = person.self ? "" : `?personId=${person.person.id}`;
   return (
     <>
+      <MyTips
+        personId={viewingAs || person.self ? null : person.person.id}
+        name={person.self ? null : personLabel(person.person)}
+        query={query}
+        canManage={person.canManage}
+      />
       {person.canManage ? (
         <Button
           label={t("myTraining.add")}
@@ -260,11 +271,7 @@ function Overview({
       ) : null}
       <LinkButton
         label={t("trainingProgrammes.title")}
-        onPress={() =>
-          router.push(
-            `/my-training/programmes${person.self ? "" : `?personId=${person.person.id}`}`,
-          )
-        }
+        onPress={() => router.push(`/my-training/programmes${query}`)}
         testID="training-programmes"
       />
       <Choice<TrainingUnit>
@@ -359,10 +366,13 @@ function Overview({
       {data.more ? <Muted>{t("myTraining.more")}</Muted> : null}
       <LinkButton
         label={t("myTraining.exercises.mine")}
-        onPress={() =>
-          router.push(`/my-training/exercises${person.self ? "" : `?personId=${person.person.id}`}`)
-        }
+        onPress={() => router.push(`/my-training/exercises${query}`)}
         testID="training-exercises"
+      />
+      <LinkButton
+        label={t("workoutSharing.title")}
+        onPress={() => router.push(`/my-training/sharing${query}`)}
+        testID="training-sharing"
       />
       {person.canConsent ? (
         <View style={{ gap: theme.space(2) }}>

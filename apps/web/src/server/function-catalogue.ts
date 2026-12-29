@@ -65,6 +65,7 @@ export const FUNCTIONS = {
   mySizes: { href: "/me/sizes" },
   myDietary: { href: "/me/dietary" },
   myTraining: { href: "/me/training", mine: "myTraining" },
+  myTrainingSharing: { href: "/me/training/sharing", mine: "myTraining" },
   myBackgroundChecks: { href: "/me/background-checks" },
   myWaitlists: { href: "/me/waitlists" },
   myLeave: { href: "/me/privacy" },
@@ -163,6 +164,27 @@ export const FUNCTIONS = {
     href: "/clubs/[clubId]/film/requests",
     any: ["club.settings.update", "club.safeguarding.handle"],
     feature: "streaming",
+  },
+  // Sharing workouts with a team's leaders (P3.25 part D).
+  clubWorkoutSharing: {
+    href: "/clubs/[clubId]/workout-sharing",
+    any: ["club.workout_sharing.configure", "club.settings.update"],
+    mine: "myTraining",
+  },
+  clubWorkoutComments: {
+    href: "/clubs/[clubId]/safeguarding/workout-comments",
+    any: ["club.safeguarding.handle"],
+    mine: "myTraining",
+  },
+  groupSharedWorkouts: {
+    href: "/groups/[groupId]/shared-workouts",
+    any: ["group.shared_workouts.read"],
+    mine: "myTraining",
+  },
+  groupTrainingTips: {
+    href: "/groups/[groupId]/training-tips",
+    any: ["group.training_tips.send"],
+    mine: "myTraining",
   },
   clubFilmSign: {
     href: "/clubs/[clubId]/film/sign",
@@ -627,6 +649,11 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/family/[personId]/chats": "one child, from the family",
   "/me/family/[personId]/erase": "one child, from the family",
   "/me/training/[workoutId]": "one workout",
+  "/me/training/[workoutId]/sharing/[groupId]": "one workout and one team",
+  "/me/training/sharing/[groupId]": "one team, from what one shares",
+  "/me/training/tips/[tipId]": "one tip",
+  "/groups/[groupId]/shared-workouts/[workoutId]": "one workout",
+  "/groups/[groupId]/training-tips/new": "from the tips",
   "/me/training/exercises": "from one's training",
   "/me/training/exercises/[exerciseId]": "one exercise over time",
   "/me/training/new": "from one's training, once it is kept",

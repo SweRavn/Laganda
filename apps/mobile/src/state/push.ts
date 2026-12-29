@@ -12,11 +12,12 @@ import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 
 import { appSettings } from "../cache/settings.ts";
 import { appConfig } from "../config.ts";
 import { ON_TEST_SERVER, serverState } from "../server.ts";
+import { webUrl } from "../web-url.ts";
 
 Notifications.setNotificationHandler({
   handleNotification: () =>
@@ -68,8 +69,28 @@ export function appRoute(link: string): string {
   // A post inside the club (P3.29).
   if (/^\/posts\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/privacy") return "/settings/privacy";
+  // Sharing workouts with a team's leaders (P3.25 part D).
+  if (path === "/me/training" || path === "/me/training/sharing")
+    return path.replace("/me/training", "/my-training");
+  const workout = /^\/me\/training\/([0-9a-f-]{36})$/.exec(path);
+  if (workout) return `/my-training/${workout[1]}`;
+  const shared = /^\/groups\/([0-9a-f-]{36})\/shared-workouts\/([0-9a-f-]{36})$/.exec(path);
+  if (shared) return `/shared-workouts/${shared[1]}/${shared[2]}`;
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
+}
+
+/**
+ * Opens what a notice is about. A reported comment on a workout (P3.25 part D)
+ * is handled on the web only, and opens there.
+ */
+export function openNotice(link: string): void {
+  const [path = ""] = link.split("?");
+  if (/^\/clubs\/[0-9a-f-]{36}\/safeguarding\/workout-comments$/.test(path)) {
+    void Linking.openURL(webUrl(path));
+  } else {
+    router.push(appRoute(link));
+  }
 }
 
 /** The Expo project the push token belongs to (EAS builds set it). */
@@ -154,7 +175,7 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
       const id = response?.notification.request.identifier;
       if (id !== undefined && id === serverState.seenNotice()) return;
       const link = response?.notification.request.content.data?.link;
-      if (typeof link === "string") router.push(appRoute(link));
+      if (typeof link === "string") openNotice(link);
     };
     void Notifications.getLastNotificationResponseAsync().then(open);
     const subscription = Notifications.addNotificationResponseReceivedListener(open);

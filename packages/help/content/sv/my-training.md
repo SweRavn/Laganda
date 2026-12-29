@@ -1,12 +1,12 @@
 ---
 id: my-training
 title: Skriv upp din egen träning
-summary: Dina pass och föreningens träningar på samma ställe, som bara du ser.
+summary: Dina pass och föreningens träningar på samma ställe.
 guides: member 44
 screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
 keywords: pass, löpning, promenad, skidor, gym, simning, träningsdagbok, resultat, övning, set, vikt
-related: answer-activity, family
-updated: 2026-12-28
+related: share-workouts, answer-activity, family
+updated: 2026-12-29
 ---
 
 ”Min träning” finns bara om den som driver servern har slagit på den. Då ligger den under ”Min profil”.
@@ -26,7 +26,7 @@ Välj ”Vecka” eller ”Månad” och bläddra med ”Tidigare” och ”Sena
 3. Fyll i dag och klockslag, och resten om du vill.
 4. Välj ”Spara”.
 
-Var det en träning i föreningen? Välj ”Skriv resultat” vid den. Det ändrar inte närvaron, och föreningen ser det inte.
+Var det en träning i föreningen? Välj ”Skriv resultat” vid den. Det ändrar inte närvaron, och föreningen får inte veta det.
 
 ## Träna på gym {#gym}
 
@@ -40,11 +40,11 @@ Leder du en grupp i en förening? Då kan du också välja övningar ur förenin
 
 ## Vem ser det? {#who}
 
-Bara du. Inte tränaren, inte föreningen och inte den som driver servern.
+Bara du, om du inte själv väljer att dela pass med dem som leder ditt lag. Annars ser inte tränaren dem. De som sköter föreningen och den som driver servern ser dem aldrig.
 
 - **Under 13 år:** en vårdnadshavare säger ja och kan lägga till och ändra pass.
 - **13 till 17 år:** du bestämmer själv. Dina vårdnadshavare kan se passen men inte ändra dem, och de ser inte hur det kändes, pulsen, anteckningen eller namn på övningar som du har skrivit själv.
-- **Från 18 år:** ingen annan än du.
+- **Från 18 år:** bara du väljer vem som ser dem.
 
 ## Sluta {#stop}
 

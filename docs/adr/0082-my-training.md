@@ -433,3 +433,48 @@ above. What it left open, all _chosen here_:
   choose. Sharing has a text of its own, `consentTexts.training_share`.
 - **New leaders** are found by comparing with whom the person was shown, a
   moment after a membership or a role changed and once a day.
+
+## As built: part D, the web (2026-12-29)
+
+What the server's part and the DPIA left open, all _chosen here_:
+
+- **Choosing takes two steps**, and works without scripts: what is shared, then
+  a page that says who can read it by name, shows one of the person's own
+  workouts as the coach would see it, and has the text one agrees to. Nothing
+  is saved before the last button. Stopping is one form, without questions.
+- **Pulse and how it felt are asked about on that second page** when they are
+  new: a box to tick, or a link that goes on without them.
+- **Leaving out one workout is one tap** on its page. Showing one, or changing what
+  is shown of it, goes by the same second page.
+- **Nobody is asked to share.** A workout's page says who can see it. Teams are
+  listed there only when something is shared with them.
+- **The leaders' pages** say that sharing is voluntary and that selection must not
+  depend on it. They list the workouts, the newest first, with no sum, no order
+  between people and no file. A workout that is not shared is the usual
+  "not found".
+- **The rows in the group** ("Delade pass", "Tipsa om pass") are there for
+  those who lead that very group, once the club has turned sharing on.
+- **The club's switch is a page of its own**, `/clubs/<id>/workout-sharing`:
+  `/clubs/<id>/training` is the training library. The assessment links to it.
+- **Reported comments** have a page beside the chat's reports, with what was written,
+  and never the workout.
+
+## As built: part D, the app (2026-12-29)
+
+The same steps, rights and texts as on the web. What is the app's own, all
+_chosen here_:
+
+- **A leader's phone keeps nothing of others' workouts.** They are never in the
+  cache on the disk and never fetched beforehand. They leave the memory with the
+  screen, and are asked for again each time it is shown or the app is opened
+  again. A refusal, no answer or no coverage takes away what was there. This is
+  the exception from "cache first" (ADR 0040): what somebody stops sharing must
+  not be read on.
+- **One's own choices, comments and tips are cached** and read without
+  coverage. A choice, a comment and a report need the network. They are sent at
+  once or not at all, never from the outbox, so that nothing is shared hours
+  after one said yes. A workout never says "only you" before the app knows.
+- **A workout started from a tip** has its form and name, and the tip's distance and
+  time beside it, never filled in: they are what was suggested, not what was done.
+- **The club's switch and the reported comments are on the web only**; the notice about
+  a reported comment opens the web.
