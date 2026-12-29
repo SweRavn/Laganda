@@ -609,23 +609,37 @@ it("checks 2,000 members with a few statements, not one per person", async () =>
          RETURNING id, substr(family_name, 7)::int AS i),
        m AS (INSERT INTO club_memberships (club_id, person_id, status, valid_from)
          SELECT $1, id, 'active', now() - interval '3 years' FROM p),
-       cp AS (INSERT INTO club_profiles (club_id, person_id) SELECT $1, id FROM p),
-       gm AS (INSERT INTO group_memberships (club_id, group_id, person_id, valid_from)
-         SELECT $1, n.id, p.id, now() - interval '3 years' FROM p JOIN n ON n.i = p.i % 10 + 1),
+       cp AS (INSERT INTO club_profiles (club_id, person_id, member_number)
+         SELECT $1, id, 5000 - i FROM p ORDER BY i)
+     INSERT INTO group_memberships (club_id, group_id, person_id, valid_from)
+     SELECT $1, n.id, p.id, now() - interval '3 years' FROM p JOIN n ON n.i = p.i % 10 + 1`,
+    [x.club.id],
+  );
+  // 200,000 marks without their history and the other triggers: with them the
+  // test spends minutes on preparing what it does not look at.
+  await admin(
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     WITH n AS (SELECT id, split_part(name, ' ', 2)::int AS i FROM groups
+         WHERE club_id = '${x.club.id}' AND name LIKE 'Lag %'),
        a AS (INSERT INTO activities (club_id, kind, title, starts_at, ends_at, created_by_person_id)
-         SELECT $1, 'training', n.i || ':' || k, now() - make_interval(days => 3 * k),
-           now() - make_interval(days => 3 * k) + interval '1 hour', $2
+         SELECT '${x.club.id}', 'training', n.i || ':' || k, now() - make_interval(days => 3 * k),
+           now() - make_interval(days => 3 * k) + interval '1 hour', '${x.coach.id}'
          FROM n, generate_series(1, 100) k RETURNING id, title, starts_at, ends_at),
+       ag AS (INSERT INTO activity_groups (club_id, activity_id, group_id)
+         SELECT '${x.club.id}', a.id, n.id FROM a JOIN n ON n.i = split_part(a.title, ':', 1)::int),
        s AS (INSERT INTO schedule_entries (club_id, activity_id, group_id, kind, title, status,
            starts_at, ends_at, all_day, changed_at)
-         SELECT $1, a.id, n.id, 'training', 'Träning', 'scheduled', a.starts_at, a.ends_at, false, now()
-         FROM a JOIN n ON n.i = split_part(a.title, ':', 1)::int)
+         SELECT '${x.club.id}', a.id, n.id, 'training', 'Träning', 'scheduled', a.starts_at, a.ends_at, false, now()
+         FROM a JOIN n ON n.i = split_part(a.title, ':', 1)::int),
+       p AS (SELECT p.id, substr(p.family_name, 7)::int AS i FROM people p
+         JOIN club_memberships m ON m.person_id = p.id AND m.club_id = '${x.club.id}'
+         WHERE p.given_name = 'Spelare' AND p.family_name LIKE 'Nummer%')
      INSERT INTO attendance_records (club_id, activity_id, person_id, status, role, recorded_by_person_id)
-     SELECT $1, a.id, p.id,
+     SELECT '${x.club.id}', a.id, p.id,
        CASE WHEN p.i / 10 % 10 = 0 AND split_part(a.title, ':', 2)::int > 5 THEN 'absent'
-         ELSE 'present' END, 'participant', $2
-     FROM a JOIN p ON p.i % 10 + 1 = split_part(a.title, ':', 1)::int`,
-    [x.club.id, x.coach.id],
+         ELSE 'present' END, 'participant', '${x.coach.id}'
+     FROM a JOIN p ON p.i % 10 + 1 = split_part(a.title, ':', 1)::int;
+     COMMIT`,
   );
   await admin("ANALYZE");
   const { rows: groups } = await admin(
