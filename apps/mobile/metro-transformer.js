@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Expo's Metro transformer, with the message catalogues of @laganda/i18n
 // trimmed: namespaces only the web app, emails or the server use
-// (src/i18n/web-only-namespaces.json) are left out of the app bundle, so
+// (src/i18n/web-only-namespaces.json), and the short help texts of pages only
+// the web has (web-only-help-topics.json), are left out of the app bundle, so
 // they do not count against its size budget (ADR 0028). A test keeps the
-// app from using a namespace on the list.
+// app from using what is on the lists.
 /* eslint-disable @typescript-eslint/no-require-imports -- Metro loads transformers as CommonJS */
 const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
@@ -16,6 +17,11 @@ const upstream = require(upstreamPath);
 const listFile = path.join(__dirname, "src", "i18n", "web-only-namespaces.json");
 const listText = readFileSync(listFile, "utf8");
 const webOnly = new Set(JSON.parse(listText));
+const topicsText = readFileSync(
+  path.join(__dirname, "src", "i18n", "web-only-help-topics.json"),
+  "utf8",
+);
+const webOnlyTopics = JSON.parse(topicsText);
 const CATALOGUE = /[\\/]packages[\\/]i18n[\\/]messages[\\/][a-z]{2}\.json$/;
 
 module.exports = {
@@ -29,6 +35,10 @@ module.exports = {
         if (part) delete catalogue[name]?.[part];
         else delete catalogue[name];
       }
+      for (const topic of webOnlyTopics) {
+        const [area, name] = topic.split(".");
+        delete catalogue.helpTopics?.[area]?.[name];
+      }
       data = Buffer.from(JSON.stringify(catalogue), "utf8");
     }
     return upstream.transform(config, projectRoot, filename, data, options);
@@ -37,6 +47,7 @@ module.exports = {
     const own = createHash("sha256")
       .update(readFileSync(__filename))
       .update(listText)
+      .update(topicsText)
       .digest("hex");
     return `${upstream.getCacheKey(config)}-${own}`;
   },

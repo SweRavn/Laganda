@@ -160,8 +160,6 @@ describe("the topics", () => {
     expect(texts.map(([topic]) => topic).sort()).toEqual(Object.keys(HELP_TOPICS).sort());
     // One or two sentences.
     expect(texts.filter(([, text]) => text.length > 200).map(([topic]) => topic)).toEqual([]);
-    // They are in the app's bundle (at most 20 KB per language).
-    expect(Buffer.byteLength(JSON.stringify(texts))).toBeLessThan(20 * 1024);
   });
 });
 

@@ -6,8 +6,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { HELP_TOPICS } from "@laganda/help";
 import { catalogues } from "@laganda/i18n";
 
+import { HELP_OF_SCREEN } from "../help-screens.ts";
+import webOnlyTopics from "./web-only-help-topics.json";
 import webOnly from "./web-only-namespaces.json";
 
 const SRC = join(__dirname, "..");
@@ -42,5 +45,29 @@ describe("web-only message namespaces", () => {
         .map((namespace) => `${namespace} in ${file.slice(SRC.length + 1)}`);
     });
     expect(used).toEqual([]);
+  });
+});
+
+describe("web-only help topics", () => {
+  const used = new Set<string>([
+    ...Object.values(HELP_OF_SCREEN),
+    ...sources(SRC).flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/<HelpButton topic="([^"]+)"/g)].map((m) => m[1]!),
+    ),
+  ]);
+
+  it("are exactly those that no screen of the app has", () => {
+    expect(webOnlyTopics).toEqual(Object.keys(HELP_TOPICS).filter((topic) => !used.has(topic)));
+  });
+
+  it("leave at most 20 KB of short texts per language in the bundle", () => {
+    for (const catalogue of Object.values(catalogues)) {
+      const topics = (catalogue as unknown as { helpTopics: Record<string, object> }).helpTopics;
+      const texts = Object.entries(topics).flatMap(([area, names]) =>
+        Object.entries(names).filter(([name]) => used.has(`${area}.${name}`)),
+      );
+      expect(texts.length).toBeGreaterThan(50);
+      expect(Buffer.byteLength(JSON.stringify(texts))).toBeLessThan(20 * 1024);
+    }
   });
 });
