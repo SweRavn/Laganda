@@ -10,6 +10,7 @@ import type {
   GroupKind,
   Permission,
   PostReach,
+  ShareFacts,
 } from "@laganda/shared";
 
 import type { PersonGroupRow, PersonInClubRow } from "./authorization.repository.ts";
@@ -287,6 +288,23 @@ export interface WorkoutResource {
 }
 
 /**
+ * A workout (:workoutId) as a team (:groupId) may get it (P3.25 part D): what
+ * was chosen, asked anew at every request.
+ */
+export interface SharedWorkoutResource {
+  kind: "shared_workout";
+  workoutId: string;
+  groupId: string;
+  clubId: string;
+  personId: string;
+  /** The club has the function on, and the group is one that leaders train. */
+  teamOpen: boolean;
+  /** Whose workout it is takes part in the team now. */
+  participates: boolean;
+  facts: ShareFacts;
+}
+
+/**
  * A person's own training programme (:trainingProgrammeId), or a picture or
  * film for one (:trainingMediaId; P3.38, ADR 0100): whose, as a workout.
  */
@@ -350,6 +368,7 @@ export interface Resources {
   public_post: PublicPostResource;
   privacy_case: PrivacyCaseResource;
   workout: WorkoutResource;
+  shared_workout: SharedWorkoutResource;
   training_programme: TrainingProgrammeResource;
 }
 export type ResourceKind = keyof Resources;

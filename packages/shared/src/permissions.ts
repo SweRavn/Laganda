@@ -377,6 +377,17 @@ export const PERMISSIONS = [
   "training_programme.read",
   "training_programme.manage",
   "training_media.manage",
+  // Sharing them with a team's leaders (P3.25 part D): the choice and the
+  // comments are the person's; reading, and tips, are for whoever leads that
+  // very team (no role of the club, no section above, no owner); the switch is
+  // the club's.
+  "workout.share",
+  "workout.comment",
+  "group.shared_workouts.read",
+  "group.training_tips.send",
+  "shared_workout.read",
+  "shared_workout.comment",
+  "club.workout_sharing.configure",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.
   "ops.maintenance.read",
   "ops.maintenance.run",

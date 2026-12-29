@@ -514,6 +514,14 @@ export const DOMAIN_EVENTS = {
   "training.media.uploaded": z.object({ mediaId: id }),
   /** Its row is gone, however (written by a trigger): its files and its upload go too. */
   "training.media.deleted": z.object({ mediaId: id }),
+  /** Somebody new leads a team that a person shares workouts with (P3.25 part D). */
+  "workout_share.new_leader": z.object({ clubId: id, shareId: id }),
+  /** A leader wrote about a workout somebody shares, or the person answered. */
+  "workout_comment.written": z.object({ clubId: id, commentId: id }),
+  /** Somebody reported such a comment: to the safeguarding officers, but for the one it is about. */
+  "workout_comment.reported": z.object({ clubId: id, reportId: id }),
+  /** A leader's tip to a team, or to some of it. */
+  "training_tip.sent": z.object({ clubId: id, tipId: id }),
   /** A group films from now on: its members, and the children's guardians, may say no. */
   "film.turned_on": z.object({ clubId: id, groupId: id }),
   /** Another club asks a team (`clubId`, `groupId`: the asked one) to agree to a film. */

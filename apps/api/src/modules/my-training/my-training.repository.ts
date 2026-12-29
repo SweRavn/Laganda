@@ -63,7 +63,8 @@ export async function consentOf(
 }
 
 /**
- * The consent goes, and every workout, programme, picture and film with it
+ * The consent goes, and every workout, programme, picture and film with it,
+ * what is shared with teams and what was written about the workouts
  * (their files through a trigger). False when there was nothing.
  */
 export async function removeAll(tx: Tx, personId: string): Promise<boolean> {
@@ -71,8 +72,10 @@ export async function removeAll(tx: Tx, personId: string): Promise<boolean> {
     WITH w AS (DELETE FROM public.workouts WHERE person_id = ${personId}::uuid RETURNING 1),
       m AS (DELETE FROM public.training_media WHERE person_id = ${personId}::uuid RETURNING 1),
       p AS (DELETE FROM public.training_programmes WHERE person_id = ${personId}::uuid RETURNING 1),
+      s AS (DELETE FROM public.workout_shares WHERE person_id = ${personId}::uuid RETURNING 1),
+      d AS (DELETE FROM public.workout_tip_dismissals WHERE person_id = ${personId}::uuid),
       c AS (DELETE FROM public.training_consents WHERE person_id = ${personId}::uuid RETURNING 1)
-    SELECT EXISTS (SELECT 1 FROM w) OR EXISTS (SELECT 1 FROM m) OR EXISTS (SELECT 1 FROM p)
+    SELECT EXISTS (SELECT 1 FROM w) OR EXISTS (SELECT 1 FROM s) OR EXISTS (SELECT 1 FROM m) OR EXISTS (SELECT 1 FROM p)
       OR EXISTS (SELECT 1 FROM c) AS gone`);
   return rows[0]?.gone ?? false;
 }
@@ -221,6 +224,8 @@ export async function findByClientId(
 
 export type NewWorkout = Omit<WorkoutRow, "startedAt" | "source" | "exercises"> & {
   startedAt: string;
+  /** The leader's tip it was done from (P3.25 part D). */
+  tipId: string | null;
 };
 
 /** Null when a workout with the client's ID is there already. */
@@ -228,18 +233,19 @@ export async function insertWorkout(tx: Tx, w: NewWorkout): Promise<WorkoutRow |
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
     INSERT INTO public.workouts (id, person_id, client_id, form, started_at, time_zone, duration_s,
       distance_m, climb_m, measures, sealed, activity_id, programme_id,
-      programme_session_id)
+      programme_session_id, tip_id)
     VALUES (${w.id}::uuid, ${w.personId}::uuid, ${w.clientId}::uuid, ${w.form},
       ${w.startedAt}::timestamptz, ${w.timeZone}, ${w.durationS}, ${w.distanceM}, ${w.climbM},
       ${JSON.stringify(w.measures)}::jsonb, ${w.sealed}, ${w.activityId}::uuid,
-      ${w.programme?.programmeId ?? null}::uuid, ${w.programme?.sessionId ?? null}::uuid)
+      ${w.programme?.programmeId ?? null}::uuid, ${w.programme?.sessionId ?? null}::uuid,
+      ${w.tipId}::uuid)
     ON CONFLICT (person_id, client_id) DO NOTHING RETURNING ${COLUMNS}`);
   return rows[0] ? toRow(rows[0]) : null;
 }
 
 export async function updateWorkout(
   tx: Tx,
-  w: Omit<NewWorkout, "personId" | "clientId" | "activityId" | "programme">,
+  w: Omit<NewWorkout, "personId" | "clientId" | "activityId" | "programme" | "tipId">,
 ): Promise<WorkoutRow | null> {
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
     UPDATE public.workouts SET form = ${w.form}, started_at = ${w.startedAt}::timestamptz,

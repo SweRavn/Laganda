@@ -13,6 +13,8 @@ import type {
   MembershipType,
   OperatorCapability,
   PostReach,
+  ShareFacts,
+  ShareKind,
 } from "@laganda/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
@@ -881,4 +883,45 @@ export async function loadTrainingScope(
   return row
     ? { personId: row.person_id, birthDate: row.birth_date, guardianIds: row.guardian_ids }
     : null;
+}
+
+/** What a person has chosen for a team and one of their workouts (P3.25 part D). */
+export interface SharedWorkoutScopeRow {
+  clubId: string;
+  personId: string;
+  birthDate: string | null;
+  teamOpen: boolean;
+  participates: boolean;
+  facts: Omit<ShareFacts, "guardianDecides">;
+}
+
+/** Null: they share nothing with the team, or there is no such workout. */
+export async function loadSharedWorkoutScope(
+  tx: Tx,
+  groupId: string,
+  workoutId: string,
+): Promise<SharedWorkoutScopeRow | null> {
+  type Choice = { kinds: ShareKind[]; byGuardian: boolean };
+  const { rows } = await tx.execute<{
+    facts:
+      | (Omit<SharedWorkoutScopeRow, "facts"> & {
+          startedAt: string;
+          otherClub: boolean;
+          share: Choice & { scope: "chosen" | "all"; since: string | null };
+          choice: (Omit<Choice, "kinds"> & { shared: boolean; kinds: ShareKind[] | null }) | null;
+        })
+      | null;
+  }>(sql`SELECT app.shared_workout_facts(${groupId}::uuid, ${workoutId}::uuid) AS facts`);
+  const found = rows[0]?.facts;
+  if (!found) return null;
+  const { startedAt, otherClub, share, choice, ...rest } = found;
+  return {
+    ...rest,
+    facts: {
+      startedAt: new Date(startedAt),
+      otherClub,
+      share: { ...share, since: share.since === null ? null : new Date(share.since) },
+      choice,
+    },
+  };
 }

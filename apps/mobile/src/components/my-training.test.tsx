@@ -135,7 +135,7 @@ describe("Min träning", () => {
     expect(screen.getByText(/Bara du kan se dina pass/)).toBeTruthy();
     expect(screen.queryByTestId("training-add")).toBeNull();
     fireEvent.press(screen.getByTestId("training-consent-give"));
-    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 3 });
+    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 4 });
   });
 
   it("tells a child under 13 that a guardian says yes", () => {

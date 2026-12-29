@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// What "Download my data" needs of "Min träning" (P3.25, P3.38): its services
+// have these methods. Types of ours, since that module uses this one for the
+// clubs' assessments, and modules are not to depend on each other in a ring.
+
+import type { Tx } from "@laganda/db";
+import type { ExerciseSet, ProgrammeContent } from "@laganda/shared";
+
+type ExportOf<T> = (tx: Tx, personId: string, requesterId: string) => Promise<T | null>;
+
+/** Own workouts: decrypted, and only what the requester may read of them. */
+export interface TrainingExporter {
+  exportInTx: ExportOf<{
+    textVersion: number;
+    consentedAt: Date;
+    workouts: {
+      id: string;
+      form: string;
+      startedAt: Date;
+      timeZone: string;
+      durationS: number | null;
+      distanceM: number | null;
+      climbM: number | null;
+      measures: Record<string, unknown>;
+      title: string | null;
+      note: string | null;
+      feeling: string | null;
+      pulse: number | null;
+      activityId: string | null;
+      source: string;
+      programme: { programmeId: string; sessionId: string } | null;
+      exercises?: { name: string | null; fromLibrary: boolean; sets: ExerciseSet[] }[];
+    }[];
+  }>;
+}
+
+/** What is shared with teams' leaders, and the comments (P3.25 part D). */
+export interface SharingExporter {
+  exportInTx: ExportOf<{
+    shares: {
+      groupId: string;
+      scope: string;
+      kinds: string[];
+      since: Date | null;
+      textVersion: number;
+      chosenAt: Date;
+      chosenById: string;
+    }[];
+    choices: { workoutId: string; groupId: string; shared: boolean; kinds: string[] | null }[];
+    comments: {
+      workoutId: string;
+      groupId: string;
+      writtenAs: string;
+      createdAt: Date;
+      text: string;
+    }[];
+    written: { createdAt: Date; text: string }[];
+  }>;
+}
+
+/** Their programmes (P3.38), with their pictures and films, by the same rule. */
+export interface ProgrammesExporter {
+  exportInTx: ExportOf<{
+    programmes: {
+      id: string;
+      createdAt: Date;
+      updatedAt: Date;
+      content: ProgrammeContent | null;
+    }[];
+    media: {
+      id: string;
+      programmeId: string | null;
+      kind: string;
+      state: string;
+      shows: string;
+      contentType: string;
+      size: number;
+      seconds: number | null;
+      hasSound: boolean | null;
+      createdAt: Date;
+    }[];
+  }>;
+}

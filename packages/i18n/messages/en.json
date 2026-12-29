@@ -1598,6 +1598,14 @@
     "training_media_not_sent": "The file did not arrive. Try again.",
     "training_media_unavailable": "Pictures and films cannot be saved right now.",
     "training_storage_full": "There is no room for more pictures and films on the server right now. Nothing is deleted. The people who run the server have been told.",
+    "training_sharing_off": "Workouts cannot be shared with the group. The club has not turned it on.",
+    "training_share_text": "The text about sharing has changed. Read it again and answer anew.",
+    "training_share_health": "Pulse and how it felt say something about health. Confirm that you want to share it.",
+    "training_share_none": "The workout is not shared with that team.",
+    "training_share_other_club": "The workout belongs to a session with another club and can therefore not be shared with that team.",
+    "workout_comments_full": "There are as many comments about the workout as there is room for.",
+    "training_tip_people": "One of them is no longer in the group. Reload the page and choose again.",
+    "training_tip_days": "The last day must be today or later, after the first day and within a year.",
     "cost_month_ahead": "The month is too far ahead. A cost can be entered a year in advance at most, and money only once it has been paid in.",
     "cost_month_outside": "The cost did not apply in that month.",
     "cost_entry_has_months": "Later months are already entered. Set a last month instead.",
@@ -3429,6 +3437,32 @@
         "title": "{group} starts filming to learn",
         "body": "Do you or your child not want to be filmed? Say so here, without saying why. {club}"
       }
+    },
+    "workout_share": {
+      "new_leader": {
+        "title": "Somebody new leads a team you share workouts with",
+        "body": "Look at what you share and change it if you like. {club}"
+      }
+    },
+    "workout_comment": {
+      "received": {
+        "title": "Somebody has written about a workout",
+        "body": "Open the workout to read it. {club}"
+      },
+      "answered": {
+        "title": "You have an answer about a workout",
+        "body": "Open the workout to read it. {club}"
+      },
+      "reported": {
+        "title": "Somebody has reported a comment about a workout",
+        "body": "Look at it as soon as you can. {club}"
+      }
+    },
+    "training_tip": {
+      "received": {
+        "title": "You have a training tip",
+        "body": "It is a suggestion. Do it if and when you like. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3558,7 +3592,11 @@
     "my_training": {
       "v1": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, and what I choose to write about pulse, how it felt and other things. This can say something about my health. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse or the note. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted.",
       "v2": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. All of this can say something about my health, exercises and weights too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted.",
-      "v3": "I agree that what is entered in “My training” is kept. First the workouts: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. Then the training programmes written for me, with texts, pictures and short films that I may be in myself. All of this can say something about my health, exercises, weights and programmes too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Of the child’s own training programmes they then see only that they exist, not what is in them and no pictures or films. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts and training programmes are then deleted, with pictures and films."
+      "v3": "I agree that what is entered in “My training” is kept. First the workouts: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. Then the training programmes written for me, with texts, pictures and short films that I may be in myself. All of this can say something about my health, exercises, weights and programmes too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Of the child’s own training programmes they then see only that they exist, not what is in them and no pictures or films. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts and training programmes are then deleted, with pictures and films.",
+      "v4": "I agree that what is entered in “My training” is kept. First the workouts: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. Then the training programmes written for me, with texts, pictures and short films that I may be in myself. All of this can say something about my health, exercises, weights and programmes too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 the guardians do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Of the child’s own training programmes they then see only that they exist, not what is in them and no pictures or films. If I want to show workouts to the leaders of a team, I choose that myself, team by team, with a consent of its own. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts and training programmes are then deleted, with pictures and films."
+    },
+    "training_share": {
+      "v1": "I agree that those who lead the team or group may read what I have chosen of my workouts (or my child’s). It is voluntary. For each team I choose whether nothing, one workout at a time or all workouts are shown, and what of them: how far and for how long, climb, sets and weights, names of exercises I wrote myself, pulse or how it felt. All of this can say something about my health. My notes, where I have been, workouts with another club and my own training programmes are never shown. Those who lead the team can change. Somebody new in that role can read too, and I am told. Those who lead can write to me about a workout. If I am under 18, my guardians also read what adults write. I can stop sharing at any time. Then no leader can read anything more, but what they have already read cannot be taken back. If I leave the team, the sharing ends by itself."
     }
   },
   "privacyPolicy": {
@@ -3776,7 +3814,7 @@
       },
       "data": {
         "title": "What we keep",
-        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. The data is used to run the club. It is never sold, nor used for advertising or tracking."
+        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. If you use My training, you can choose to show workouts to the leaders of a team. You choose team by team and can stop at any time. For children under 13 a guardian chooses. The club’s leaders then see what you have chosen, never your notes. The data is used to run the club. It is never sold, nor used for advertising or tracking."
       },
       "phone": {
         "title": "What the app may use on your phone",
@@ -4872,7 +4910,17 @@
       "film_viewed_by_officer": "{actor} opened a reported film",
       "film_reported": "A film was reported",
       "film_request_received": "Somebody asked for a film to be taken down",
-      "film_request_closed": "{actor} closed a request about a film"
+      "film_request_closed": "{actor} closed a request about a film",
+      "workout_share_changed": "{actor} changed what is shared of the training",
+      "workout_share_ended": "{actor} stopped sharing workouts with a team",
+      "workout_share_workout_changed": "{actor} chose who can see a workout",
+      "workout_comment_written": "{actor} wrote about a workout",
+      "workout_comment_removed": "{actor} removed a comment about a workout",
+      "workout_comment_reported": "{actor} reported a comment about a workout",
+      "workout_comment_report_closed": "{actor} closed a report about a comment",
+      "training_tip_sent": "{actor} sent a training tip",
+      "training_tip_removed": "{actor} removed a training tip",
+      "club_workout_sharing_changed": "{actor} changed whether members can share workouts with leaders"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -14233,13 +14281,15 @@
         "public_page": "The club’s page for everyone on the internet",
         "public_squads": "Names of adult players on the internet",
         "public_squads_children": "Names of children on the internet",
-        "film_learning": "Film for the teams’ own learning"
+        "film_learning": "Film for the teams’ own learning",
+        "workout_sharing": "Sharing workouts with the team’s leaders"
       },
       "about": {
         "public_page": "The page shows teams, times and the contacts who said yes. Everyone can read it, search engines too.",
         "public_squads": "Adults who said yes are named in their team. The data can be copied and stay online.",
         "public_squads_children": "Children are shown by first name in their team when the guardian has said yes. A first name, a team and a town can be enough to find a child.",
-        "film_learning": "The teams film trainings and matches. Those who took part and the leaders see the films. Children can be in them, also children from other clubs."
+        "film_learning": "The teams film trainings and matches. Those who took part and the leaders see the films. Children can be in them, also children from other clubs.",
+        "workout_sharing": "Members can choose to show their own workouts to those who lead the team. It can be data about health, and many of them are children."
       },
       "status": {
         "asked": "Turned on without an assessment",

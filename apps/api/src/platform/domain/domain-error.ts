@@ -1134,6 +1134,21 @@ export const DOMAIN_ERRORS = {
   training_consent_text: "conflict",
   /** A result of a session that the person did not take part in. */
   training_session_unknown: "validation",
+  // Sharing with a team's leaders (P3.25 part D).
+  /** The club has not turned it on, or the group is not one to share with. */
+  training_sharing_off: "conflict",
+  /** The text about sharing has changed since it was shown. */
+  training_share_text: "conflict",
+  /** Pulse and how it felt are asked about once more (`confirmHealth`). */
+  training_share_health: "validation",
+  /** Nothing is shared with the team, or not this workout. */
+  training_share_none: "conflict",
+  training_share_other_club: "conflict",
+  workout_comments_full: "conflict",
+  /** Somebody who does not take part in the team. */
+  training_tip_people: "validation",
+  /** The last day is before the first, has been, or is more than a year on. */
+  training_tip_days: "validation",
   /** Changed on another device since it was opened. */
   training_programme_changed: "conflict",
   training_programmes_full: "conflict",

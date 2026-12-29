@@ -333,6 +333,20 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId ? `/clubs/${input.clubId}/film/requests` : "/";
     case "my_film_objections":
       return "/me/film";
+    // Sharing workouts with a team's leaders (P3.25 part D): one's choices, the
+    // workout (as its owner, as a leader), the officers' reports, the tips.
+    case "workout_shares":
+      return "/me/training/sharing";
+    case "workout":
+      return id ? `/me/training/${id}` : "/me/training";
+    case "shared_workout": {
+      const group = str(input.params.groupId);
+      return group && id ? `/groups/${group}/shared-workouts/${id}` : "/";
+    }
+    case "workout_comment_reports":
+      return input.clubId ? `/clubs/${input.clubId}/safeguarding/workout-comments` : "/";
+    case "training_tip":
+      return "/me/training";
     // Where the money goes (D.2): the page the members will see.
     case "money_flow":
       return input.clubId ? `/clubs/${input.clubId}/money` : "/";

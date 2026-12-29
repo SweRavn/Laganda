@@ -1598,6 +1598,14 @@
     "training_media_not_sent": "Filen kom ikke fram. Prøv igjen.",
     "training_media_unavailable": "Bilder og filmer kan ikke lagres akkurat nå.",
     "training_storage_full": "Det er ikke plass til flere bilder og filmer på serveren akkurat nå. Ingenting slettes. De som drifter serveren har fått beskjed.",
+    "training_sharing_off": "Trening kan ikke deles med gruppen. Klubben har ikke slått det på.",
+    "training_share_text": "Teksten om å dele er endret. Les den igjen og svar på nytt.",
+    "training_share_health": "Puls og hvordan det føltes, sier noe om helsen. Bekreft at du vil dele det.",
+    "training_share_none": "Økten deles ikke med det laget.",
+    "training_share_other_club": "Økten hører til en trening i en annen klubb og kan derfor ikke deles med det laget.",
+    "workout_comments_full": "Det er så mange kommentarer om økten som det er plass til.",
+    "training_tip_people": "Noen av dem er ikke med i gruppen lenger. Last inn siden på nytt og velg igjen.",
+    "training_tip_days": "Den siste dagen må være i dag eller senere, etter den første dagen og innen et år.",
     "cost_month_ahead": "Måneden ligger for langt fram. En kostnad kan skrives inn høyst ett år på forhånd, og penger først når de er satt inn.",
     "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
     "cost_entry_has_months": "Senere måneder er allerede skrevet inn. Velg en siste måned i stedet.",
@@ -3429,6 +3437,32 @@
         "title": "{group} begynner å filme for å lære",
         "body": "Vil ikke du eller barnet ditt være med på film? Si fra her, uten å si hvorfor. {club}"
       }
+    },
+    "workout_share": {
+      "new_leader": {
+        "title": "Noen ny leder et lag du deler trening med",
+        "body": "Se på hva du deler, og endre det om du vil. {club}"
+      }
+    },
+    "workout_comment": {
+      "received": {
+        "title": "Noen har skrevet om en treningsøkt",
+        "body": "Åpne økten for å lese. {club}"
+      },
+      "answered": {
+        "title": "Du har fått svar om en treningsøkt",
+        "body": "Åpne økten for å lese. {club}"
+      },
+      "reported": {
+        "title": "Noen har meldt fra om en kommentar om en treningsøkt",
+        "body": "Se på det så snart du kan. {club}"
+      }
+    },
+    "training_tip": {
+      "received": {
+        "title": "Du har fått et treningstips",
+        "body": "Det er et forslag. Gjør det om og når du vil. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3558,7 +3592,11 @@
     "my_training": {
       "v1": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Slikt kan si noe om helsen min. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen eller notatet. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene.",
       "v2": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Alt dette kan si noe om helsen min, også øvelser og vekter. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene.",
-      "v3": "Jeg samtykker til at det som skrives inn i «Min trening», lagres. For det første øktene: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. For det andre treningsprogrammer som skrives for meg, med tekster, bilder og korte filmer der jeg selv kan være med. Alt dette kan si noe om helsen min, også øvelser, vekter og programmer. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Av barnets egne treningsprogrammer ser de da bare at de finnes, ikke hva som står i dem og ingen bilder eller filmer. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene og treningsprogrammene, med bilder og filmer."
+      "v3": "Jeg samtykker til at det som skrives inn i «Min trening», lagres. For det første øktene: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. For det andre treningsprogrammer som skrives for meg, med tekster, bilder og korte filmer der jeg selv kan være med. Alt dette kan si noe om helsen min, også øvelser, vekter og programmer. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Av barnets egne treningsprogrammer ser de da bare at de finnes, ikke hva som står i dem og ingen bilder eller filmer. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene og treningsprogrammene, med bilder og filmer.",
+      "v4": "Jeg samtykker til at det som skrives inn i «Min trening», lagres. For det første øktene: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. For det andre treningsprogrammer som skrives for meg, med tekster, bilder og korte filmer der jeg selv kan være med. Alt dette kan si noe om helsen min, også øvelser, vekter og programmer. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de foresatte ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Av barnets egne treningsprogrammer ser de da bare at de finnes, ikke hva som står i dem og ingen bilder eller filmer. Vil jeg vise økter til lederne for et lag, velger jeg det selv, lag for lag, med et eget samtykke. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene og treningsprogrammene, med bilder og filmer."
+    },
+    "training_share": {
+      "v1": "Jeg samtykker til at de som leder laget eller gruppen, får lese det jeg har valgt av øktene mine (eller barnets). Det er frivillig. For hvert lag velger jeg om ingenting, én økt om gangen eller alle økter skal vises, og hva av dem: hvor langt og hvor lenge, høydemeter, sett og vekter, navn på øvelser jeg har skrevet selv, puls eller hvordan det føltes. Alt dette kan si noe om helsen min. Notatene mine, hvor jeg har vært, økter med en annen klubb og mine egne treningsprogrammer vises aldri. De som leder laget, kan byttes ut. Får noen ny den rollen, kan også de lese, og jeg får vite det. De som leder, kan skrive til meg om en økt. Er jeg under 18 år, leser mine foresatte også det voksne skriver. Jeg kan når som helst slutte å dele. Da kan ingen leder lese noe mer, men det de allerede har lest, kan ikke tas tilbake. Forlater jeg laget, slutter delingen av seg selv."
     }
   },
   "privacyPolicy": {
@@ -3776,7 +3814,7 @@
       },
       "data": {
         "title": "Hva vi lagrer",
-        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
@@ -4872,7 +4910,17 @@
       "film_viewed_by_officer": "{actor} åpnet en meldt film",
       "film_reported": "En film ble meldt",
       "film_request_received": "Noen ba om å få fjernet en film",
-      "film_request_closed": "{actor} avsluttet en henvendelse om en film"
+      "film_request_closed": "{actor} avsluttet en henvendelse om en film",
+      "workout_share_changed": "{actor} endret hva som deles av treningen",
+      "workout_share_ended": "{actor} sluttet å dele trening med et lag",
+      "workout_share_workout_changed": "{actor} valgte hvem som får se en treningsøkt",
+      "workout_comment_written": "{actor} skrev om en treningsøkt",
+      "workout_comment_removed": "{actor} fjernet en kommentar om en treningsøkt",
+      "workout_comment_reported": "{actor} meldte fra om en kommentar om en treningsøkt",
+      "workout_comment_report_closed": "{actor} avsluttet en melding om en kommentar",
+      "training_tip_sent": "{actor} sendte et treningstips",
+      "training_tip_removed": "{actor} fjernet et treningstips",
+      "club_workout_sharing_changed": "{actor} endret om medlemmer kan dele treningsøkter med ledere"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -14233,13 +14281,15 @@
         "public_page": "Klubbens side for alle på internett",
         "public_squads": "Navn på voksne spillere på internett",
         "public_squads_children": "Navn på barn på internett",
-        "film_learning": "Film for lagenes egen læring"
+        "film_learning": "Film for lagenes egen læring",
+        "workout_sharing": "Dele treningsøkter med lagets ledere"
       },
       "about": {
         "public_page": "Siden viser lag, tider og de kontaktene som har sagt ja. Alle kan lese den, også søkemotorer.",
         "public_squads": "Voksne som har sagt ja, vises med navn i laget sitt. Opplysningene kan kopieres og bli liggende.",
         "public_squads_children": "Barn vises med fornavn i laget sitt når den foresatte har sagt ja. Et fornavn, et lag og et sted kan være nok til å finne et barn.",
-        "film_learning": "Lagene filmer treninger og kamper. De som var med, og lederne ser filmene. Barn kan være med på dem, også barn fra andre klubber."
+        "film_learning": "Lagene filmer treninger og kamper. De som var med, og lederne ser filmene. Barn kan være med på dem, også barn fra andre klubber.",
+        "workout_sharing": "Medlemmer kan velge å vise sine egne treningsøkter til dem som leder laget. Det kan være opplysninger om helse, og mange av dem er barn."
       },
       "status": {
         "asked": "Slått på uten vurdering",

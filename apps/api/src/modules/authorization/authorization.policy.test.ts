@@ -21,7 +21,12 @@ import {
   relationships,
 } from "../../testing/authorization.ts";
 import { policyFor, policyGaps, profileAccess, registerAccess } from "./authorization.policy.ts";
-import type { FilmingResource, PublicPostResource, Resource } from "./policy.ts";
+import type {
+  FilmingResource,
+  PublicPostResource,
+  Resource,
+  SharedWorkoutResource,
+} from "./policy.ts";
 import { Actor } from "./relationship-set.ts";
 
 const club = uuidv7();
@@ -476,6 +481,79 @@ const NOBODY_ELSES_PROGRAMME: Case[] = NOBODY_ELSES_WORKOUT.map((c) => ({
   ...c,
   resource: trainingProgrammeR(10),
 }));
+
+// Sharing workouts with a team's leaders (P3.25 part D).
+const sharedWorkoutR = (overrides: Partial<SharedWorkoutResource> = {}): SharedWorkoutResource => ({
+  kind: "shared_workout",
+  workoutId: uuidv7(),
+  groupId: team,
+  clubId: club,
+  personId: ward,
+  teamOpen: true,
+  participates: true,
+  facts: {
+    share: { scope: "all", kinds: ["basic"], since: null, byGuardian: false },
+    choice: null,
+    guardianDecides: false,
+    startedAt: new Date(),
+    otherClub: false,
+  },
+  ...overrides,
+});
+/** Only a role in the team itself that plans its activities, for oneself. */
+const teamLeaderCases = (teamR: Resource): Case[] => [
+  { name: "head coach", actor: coach, resource: teamR, allowed: true },
+  { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  { name: "physio", actor: physio, resource: teamR, allowed: false },
+  { name: "owner of the section above", actor: sectionOwner, resource: teamR, allowed: false },
+  { name: "club manager", actor: manager, resource: teamR, allowed: false },
+  { name: "team mate", actor: teammate, resource: teamR, allowed: false },
+  { name: "parent of a player", actor: parent, resource: teamR, allowed: false },
+  { name: "platform operator", actor: operatorWithoutGrant, resource: teamR, allowed: false },
+  { name: "outsider", actor: outsider, resource: teamR, allowed: false },
+];
+const SHARED_WORKOUT_CASES: Case[] = [
+  ...teamLeaderCases(sharedWorkoutR()),
+  ...(
+    [
+      ["the club has it off", { teamOpen: false }],
+      ["the person has left the team", { participates: false }],
+      ["nothing is shared", { facts: { ...sharedWorkoutR().facts, share: null } }],
+      [
+        "a guardian chose, and the child has turned 13",
+        {
+          facts: {
+            ...sharedWorkoutR().facts,
+            share: { scope: "all", kinds: ["basic"], since: null, byGuardian: true },
+          },
+        },
+      ],
+      [
+        "the workout is left out",
+        {
+          facts: {
+            ...sharedWorkoutR().facts,
+            choice: { shared: false, kinds: null, byGuardian: false },
+          },
+        },
+      ],
+      ["a session with another club", { facts: { ...sharedWorkoutR().facts, otherClub: true } }],
+      ["another team's", { groupId: section }],
+    ] as [string, Partial<SharedWorkoutResource>][]
+  ).map(([name, overrides]) => ({
+    name: `head coach, ${name}`,
+    actor: coach,
+    resource: sharedWorkoutR(overrides),
+    allowed: false,
+  })),
+];
+/** Whoever decides: the person from 13, a guardian below. */
+const WORKOUT_DECIDERS: Case[] = [
+  { name: "a teenager", actor: childSelf, resource: workoutR(15), allowed: true },
+  { name: "a parent of a child", actor: parent, resource: workoutR(12), allowed: true },
+  { name: "a parent of a teenager", actor: parent, resource: workoutR(13), allowed: false },
+  { name: "a parent of a grown child", actor: parent, resource: workoutR(18), allowed: false },
+];
 
 /** The training library (P3.13): leaders read and write it, nobody else in the club. */
 const TRAINING_LIBRARY_USERS: Case[] = [
@@ -3359,6 +3437,23 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     ...NOBODY_ELSES_WORKOUT,
+  ],
+  // Sharing them with a team's leaders (P3.25 part D).
+  "workout.share": [
+    ...WORKOUT_DECIDERS,
+    { name: "a child under 13", actor: childSelf, resource: workoutR(12), allowed: false },
+    ...NOBODY_ELSES_WORKOUT,
+  ],
+  "workout.comment": [...WORKOUT_DECIDERS, ...NOBODY_ELSES_WORKOUT],
+  "group.shared_workouts.read": teamLeaderCases(teamR),
+  "group.training_tips.send": teamLeaderCases(teamR),
+  "shared_workout.read": SHARED_WORKOUT_CASES,
+  "shared_workout.comment": SHARED_WORKOUT_CASES,
+  "club.workout_sharing.configure": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   // Opened by whoever decides: from the consent age only the person.
   "training_programme.read": [

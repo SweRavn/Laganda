@@ -34,6 +34,7 @@ export {
   groupPermissions,
   isBookingRenter,
   leadsFilming,
+  leadsTeam,
   looksAtReportedFilm,
   matchToolsOf,
   mayFilmThere,
@@ -72,6 +73,7 @@ export type {
   ProgrammeTemplateResource,
   PublicPostResource,
   ResourceKind,
+  SharedWorkoutResource,
   TrainingProgrammeResource,
   WorkoutResource,
 } from "./policy.ts";

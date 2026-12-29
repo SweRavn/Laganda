@@ -916,6 +916,19 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "a person's own training programmes (ADR 0100): no club has them, and the history redacts what is in them",
   "public.training_media":
     "the pictures and films of a person's own training programmes, as the programmes themselves",
+  // Sharing workouts with a team's leaders (P3.25 part D).
+  "public.club_training_settings":
+    "whether the club lets members share workouts: on the settings page (club.workout_sharing.changed)",
+  "public.workout_shares":
+    "what a person shares with a team's leaders: their own choice, never shown to the club, and redacted",
+  "public.workout_share_choices": "the choices for single workouts, as the shares themselves",
+  "public.workout_comments":
+    "what is written about a person's workouts: with the workout, never in a history",
+  "public.workout_comment_reports":
+    "reported comments: only to the safeguarding officers, but for the one a report is about",
+  "public.workout_tips": "a leader's tips to a team: on the team's page (training_tip.*)",
+  "public.workout_tip_people": "to whom a tip was sent: with the tip",
+  "public.workout_tip_dismissals": 'a person\'s own "Not now"; no leader is told',
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",

@@ -7,16 +7,36 @@ import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { ActivitiesModule, ActivitiesService } from "../activities/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { ChatModule, ChatService } from "../chat/index.ts";
+import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { PeopleModule } from "../people/index.ts";
-import { TrainingLibraryModule } from "../training-library/index.ts";
+import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
+import { TrainingLibraryModule, TrainingLibraryService } from "../training-library/index.ts";
 import { MyTrainingController } from "./my-training.controller.ts";
 import { MyTrainingService } from "./my-training.service.ts";
 import { TrainingProgrammesController } from "./training-programmes.controller.ts";
 import { TrainingProgrammesService } from "./training-programmes.service.ts";
+import { TrainingTipsController } from "./training-tips.controller.ts";
+import { TrainingTipsService } from "./training-tips.service.ts";
+import { WorkoutSharingController } from "./workout-sharing.controller.ts";
+import { WorkoutSharingService } from "./workout-sharing.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, PeopleModule, ActivitiesModule, TrainingLibraryModule],
-  controllers: [MyTrainingController, TrainingProgrammesController],
+  imports: [
+    AuthorizationModule,
+    PeopleModule,
+    ActivitiesModule,
+    TrainingLibraryModule,
+    ChatModule,
+    ClubsModule,
+    PrivacyModule,
+  ],
+  controllers: [
+    MyTrainingController,
+    TrainingProgrammesController,
+    WorkoutSharingController,
+    TrainingTipsController,
+  ],
   providers: [
     {
       provide: MyTrainingService,
@@ -48,7 +68,41 @@ import { TrainingProgrammesService } from "./training-programmes.service.ts";
           switchedOn: config.FEATURE_MY_TRAINING,
         }),
     },
+    {
+      provide: WorkoutSharingService,
+      inject: [DATABASE, FIELD_ENCRYPTION, ChatService, PrivacyAssessmentsService, API_CONFIG],
+      useFactory: (
+        db: OptionalDatabase,
+        encryption: FieldEncryption,
+        chat: ChatService,
+        assessments: PrivacyAssessmentsService,
+        config: ApiConfig,
+      ) =>
+        new WorkoutSharingService(requireDatabase(db), {
+          encryption,
+          chat,
+          assessments,
+          switchedOn: config.FEATURE_MY_TRAINING,
+        }),
+    },
+    {
+      provide: TrainingTipsService,
+      inject: [DATABASE, ChatService, ClubsService, TrainingLibraryService, API_CONFIG],
+      useFactory: (
+        db: OptionalDatabase,
+        chat: ChatService,
+        clubs: ClubsService,
+        library: TrainingLibraryService,
+        config: ApiConfig,
+      ) =>
+        new TrainingTipsService(requireDatabase(db), {
+          chat,
+          clubs,
+          library,
+          switchedOn: config.FEATURE_MY_TRAINING,
+        }),
+    },
   ],
-  exports: [MyTrainingService, TrainingProgrammesService],
+  exports: [MyTrainingService, TrainingProgrammesService, WorkoutSharingService],
 })
 export class MyTrainingModule {}

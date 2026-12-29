@@ -17,7 +17,6 @@ import {
   AddWorkoutSchema,
   exerciseNameKey,
   type ExerciseSet,
-  FEELINGS,
   hasExercises,
   TRAINING_CONSENT_TEXT_VERSION,
   TRAINING_WORKOUTS_MAX,
@@ -44,14 +43,14 @@ import {
   type TrainingAccess,
   trainingSubjects,
 } from "./training-subjects.ts";
-
-/** What is sealed: how it felt, in one's own words and numbers. */
-interface SealedPart {
-  title: string | null;
-  note: string | null;
-  feeling: string | null;
-  pulse: number | null;
-}
+import {
+  EMPTY_PART,
+  exerciseAad,
+  openWorkoutPart,
+  type SealedPart,
+  workoutAad,
+} from "./workout-parts.ts";
+import { tipsFor } from "./workout-sharing.repository.ts";
 
 export interface ExerciseView {
   /** Null, as the name, for whoever may not know what the person calls it. */
@@ -96,14 +95,8 @@ export interface TrainingView {
   sums: TrainingSums;
 }
 
-/** The seal names its row: a merge of duplicate people moves the row and keeps it readable. */
-const aadOf = (id: string) => `workouts:${id}`;
-const exerciseAadOf = (id: string) => `workout_exercises:${id}`;
-
 /** Exercises one person is shown; nobody has so many. */
 const EXERCISES_MAX = 500;
-
-const EMPTY: SealedPart = { title: null, note: null, feeling: null, pulse: null };
 
 /** A pool's length and the lengths swum give the distance; other forms have it as entered. */
 function distanceOf(data: UpdateWorkoutData | AddWorkoutData): number | null {
@@ -256,6 +249,10 @@ export class MyTrainingService {
         programme: data.programme
           ? await this.programmeOf(tx, subject.personId, data.programme)
           : null,
+        tipId:
+          data.tipId && (await tipsFor(tx, subject.personId, data.tipId)).length > 0
+            ? data.tipId
+            : null,
         distanceM,
         ...values,
       });
@@ -466,7 +463,7 @@ export class MyTrainingService {
       measures: data.measures,
       sealed: empty
         ? null
-        : await this.encryption.encrypt(tx, null, JSON.stringify(part), aadOf(id)),
+        : await this.encryption.encrypt(tx, null, JSON.stringify(part), workoutAad(id)),
     };
   }
 
@@ -492,7 +489,7 @@ export class MyTrainingService {
     const sealed = await this.encryption.encryptMany(
       tx,
       null,
-      named.map((e, i) => ({ plaintext: e.name, aad: exerciseAadOf(ids[i]!) })),
+      named.map((e, i) => ({ plaintext: e.name, aad: exerciseAad(ids[i]!) })),
     );
     return named.map((e, i) => ({
       id: ids[i]!,
@@ -520,7 +517,7 @@ export class MyTrainingService {
   }
 
   private exerciseName(tx: Tx, row: repo.ExerciseRow): Promise<string> {
-    return this.encryption.decrypt(tx, row.sealedName, exerciseAadOf(row.id));
+    return this.encryption.decrypt(tx, row.sealedName, exerciseAad(row.id));
   }
 
   private async exerciseViews(
@@ -548,7 +545,7 @@ export class MyTrainingService {
   ): Promise<WorkoutView[]> {
     const views: WorkoutView[] = [];
     for (const { sealed, exercises, ...row } of rows) {
-      const part = sealed ? await this.unseal(tx, row.id, sealed) : EMPTY;
+      const part = sealed ? await openWorkoutPart(this.encryption, tx, row.id, sealed) : EMPTY_PART;
       views.push({
         ...row,
         ...part,
@@ -563,18 +560,6 @@ export class MyTrainingService {
       });
     }
     return views;
-  }
-
-  private async unseal(tx: Tx, id: string, sealed: string): Promise<SealedPart> {
-    const value = JSON.parse(
-      await this.encryption.decrypt(tx, sealed, aadOf(id)),
-    ) as Partial<SealedPart>;
-    return {
-      title: typeof value.title === "string" ? value.title : null,
-      note: typeof value.note === "string" ? value.note : null,
-      feeling: (FEELINGS as readonly unknown[]).includes(value.feeling) ? value.feeling! : null,
-      pulse: typeof value.pulse === "number" ? value.pulse : null,
-    };
   }
 
   private record(

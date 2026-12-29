@@ -109,6 +109,22 @@ export class ChatService {
     if (await activeMute(tx, clubId, personId)) throw new DomainError("chat_muted");
   }
 
+  /**
+   * Whether somebody may write to these people outside a chat too, by the same
+   * rules (P3.25 part D: comments on a workout, tips): not while muted in the
+   * club, and to a child only with the check that the club requires (ADR 0047
+   * rule 9). In a transaction of the club.
+   */
+  async requireMayWriteToInTx(
+    tx: Tx,
+    clubId: string,
+    writerId: string,
+    to: readonly string[],
+  ): Promise<void> {
+    await this.refuseMuted(tx, clubId, writerId);
+    if (await repo.anyChild(tx, to)) await this.requireCheckInTx(tx, clubId, writerId);
+  }
+
   private async namesInTx(tx: Tx, rows: readonly ChatListRow[]): Promise<ChatNames> {
     const clubIds = [...new Set(rows.map((r) => r.chat.clubId))];
     const groupIds = [...new Set(rows.flatMap((r) => r.groupIds))];

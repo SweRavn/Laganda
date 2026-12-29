@@ -314,6 +314,29 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Sharing workouts with a team's leaders (P3.25 part D): until it is
+    // stopped, or the person has left the team; what is written about a
+    // workout goes with the workout.
+    key: "workout_shares",
+    period: "until_erased",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Leaders' tips to a team, after their last day.
+    key: "training_tips",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_sharing",
+    status: "implemented",
+  },
+  {
+    // Reported comments about workouts, with what was written, once closed.
+    key: "workout_comment_reports",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_sharing",
+    status: "implemented",
+  },
+  {
     // Film for the team's own learning (P4.1 part A, ADR 0090): the club's own
     // number of days, at most these; a leader can keep one film longer, with a
     // date at most a year ahead.

@@ -384,3 +384,52 @@ _chosen here_:
   library and changing a saved workout need a connection.
 - `exercises` left out of a change leaves them as they are, so an older app
   does not remove what it does not know.
+
+## As built: part D, the server (2026-12-29, migration 0207)
+
+The approved DPIA (section 13) decides where it differs from decisions 4 and 5
+above. What it left open, all _chosen here_:
+
+- **"Leads the team" is a role in that very group** with
+  `group.activities.manage`: coaches and team managers. Not a role of the
+  club, not owning the group, not leading the section above. It stands once in
+  SQL and once in TypeScript, and a test compares them, as it does the rule for
+  which kinds a choice gives.
+- **Only groups that train:** `team`, `training_group`, `age_group` and
+  `other`; never a section, a board or a committee.
+- **One function gives the leader's answer**, `app.shared_workouts()`, also for
+  "Så här ser tränaren det". It masks what is not shared before the
+  application reads it. The answer has no field that says what is held back:
+  a pulse that was not entered and one that is not shared are both null. The
+  time of day, the title, the source and the club's session are never in it.
+- **Leaving the team ends the share for good.** The row is deleted when the last
+  open participating membership ends, so coming back starts with nothing.
+  Turning the club's switch off keeps the choices, which give nothing meanwhile.
+- **What a guardian left out stays left out** when the child turns 13; what a guardian
+  shared does not stay shared.
+- **`since` is the beginning of the day at the club**, so that a workout from the
+  morning is shared when one says yes in the evening.
+- **Another club's session is never shared** (the DPIA: "Sessions with another
+  club: never"). `workouts.activity_id` is emptied when a session is deleted, which
+  would turn it into a workout of one's own; so a trigger keeps the club in
+  `activity_club_id`. It stands last in `workouts_person_idx`, so a team's page
+  sorts such workouts out in the index, before it is cut, without looking up a
+  session. Choosing one answers `training_share_other_club`; the
+  person's page gets `otherClub`, and a leader only the usual 404.
+- **Comments are per team.** Two teams that get the same workout do not read each
+  other's. Only the person (and a guardian below 13) takes one away; its
+  author cannot. When the sharing stops, the person keeps them and the leaders
+  read nothing.
+- **The chat's rules are asked of the chat** (`requireMayWriteToInTx`): a valid
+  background check where the club asks for one, and nobody who is muted there.
+  It holds for tips too, whose text also reaches children.
+- **Reports** go to holders of `club.safeguarding.handle`, not into the chat's
+  own cases (those are about a chat and its members). The one it is about is
+  left out of the list, the notice and the closing of it, also as an officer.
+- **A tip without a last day is shown for 28 days.** It is not a deadline and
+  nobody is reminded. Only those who use "Min träning" see one.
+- **The consent text is version 4.** Version 3 said that only the person and a
+  child's guardians can read, which is untrue once there is something to
+  choose. Sharing has a text of its own, `consentTexts.training_share`.
+- **New leaders** are found by comparing with whom the person was shown, a
+  moment after a membership or a role changed and once a day.

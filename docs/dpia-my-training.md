@@ -162,7 +162,7 @@ that they too can say something about health, and that guardians do not see the
 names of exercises that the child wrote from the age of 13. Version 1 stays in
 the catalogue as history. Version 3 has replaced it (section 12).
 
-**Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads the consent text, now version 3.
+**Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads the consent text, now version 4 (part D).
 
 ## 12. Training programmes (P3.38, parts A to C)
 
@@ -249,7 +249,7 @@ is version 3**, written before anybody had agreed to version 1 or 2, which stay
 in the catalogue as history: it names programmes with texts, pictures and short
 films that the person may be in, that a guardian of somebody from 13 sees only
 that there are programmes, and that they go when the consent is taken back. The
-API takes a consent to version 3 only.
+API took a consent to version 3 only, until version 4 (section 13) replaced it.
 
 The operators set how much is kept: 25 MB for a film of two minutes, 250 MB for
 a person and 50 GB in all from the start. They see how much everybody's files
@@ -258,8 +258,8 @@ take together, never whose they are. A lower limit deletes nothing.
 "Download my data" has the programmes with their pictures and films. In a
 guardian's file of a child from 13 it says only that there are some.
 
-**Before it is turned on, beside section 10:** the consent text in version 3,
-which the lawyer reads with this section; the function in the
+**Before it is turned on, beside section 10:** the consent text (now
+version 4), which the lawyer reads with this section; the function in the
 clubs' list of those that need an assessment, for programmes to one person.
 
 ## 13. Sharing with leaders (P3.25, part D)
@@ -347,3 +347,26 @@ high and that prior consultation (Art. 36) is not needed.
 | D4 | Does the club have to turn the function on? | Yes, off from the start |
 | D5 | Is the person told when a new leader gets to see what they share? | Yes, by a notice without details |
 | D6 | Does the choice end at 13? | Yes, the guardian's choices stop, and the person chooses anew |
+
+### Built (the server)
+
+- **The consent text is version 4**, written before anybody had agreed to an
+  earlier one: version 3 said that only the person and a child's guardians can
+  read, which is not so once there is something to choose. The API takes a consent to version 4 only.
+  Sharing with a team has a text of its own, and the choice keeps which
+  text, who chose and when. The lawyer reads both.
+- "Leads the team" is a role in that very group that plans its activities.
+  Club managers, owners of the group and leaders of a section above read nothing.
+- **A session with another club is never shared**, as decided above: neither by
+  "all" nor by choosing that one workout. The page says so to the person; the
+  leaders get nothing that hints at it, and comments they wrote before it was
+  known are no longer readable to them. The workout remembers which club's
+  session it was, also when the session is deleted. A session with the team's
+  own club is shown as a plain workout.
+- The privacy notice (`/privacy`, "What we keep") says that one can choose to
+  show workouts, who chooses for a child, and what the leaders never see.
+- A share ends for good when the person leaves the team, and is chosen anew by
+  whoever comes back.
+- A reported comment goes to those who handle safeguarding in the club. A club
+  whose only such person is the one it is about has nobody to read it: that
+  limitation is the same as for reports in the chat.

@@ -77,6 +77,7 @@ export * from "./domain/training-forms.ts";
 export * from "./domain/training-programmes.ts";
 export * from "./domain/waitlists.ts";
 export * from "./domain/watches.ts";
+export * from "./domain/workout-sharing.ts";
 export * from "./domain/zoned-time.ts";
 export * from "./domain-events.ts";
 export * from "./entitlements.ts";

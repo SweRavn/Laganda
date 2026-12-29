@@ -55,8 +55,10 @@ import {
   publicPostPeople,
   registrants,
   RIGHTS,
+  trainingPeople,
   useClub,
   withGuardians,
+  workoutComment,
 } from "./recipients.ts";
 
 const MINUTE_MS = 60_000;
@@ -271,6 +273,11 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "film.agreement.answered",
       "film.requested",
       "film.turned_on",
+      // Sharing workouts with a team's leaders (P3.25 part D).
+      "workout_share.new_leader",
+      "workout_comment.written",
+      "workout_comment.reported",
+      "training_tip.sent",
       // Where the money goes (D.2): the members see it in 30 days.
       "money_flow.announced",
       // Shared training content that an operator hid or shows again (P3.13).
@@ -1933,6 +1940,122 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about,
               params: { group: rows[0]?.name ?? null },
               dedupeKey: `film:turned_on:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // Sharing workouts with a team's leaders (P3.25 part D). Fixed texts:
+        // never what is shared, what was written, or a name.
+        case "workout_share.new_leader": {
+          const { clubId, shareId } = DOMAIN_EVENTS["workout_share.new_leader"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            sql`SELECT person_id FROM public.workout_shares WHERE id = ${shareId}`,
+          );
+          await notify(
+            tx,
+            [
+              ...(await trainingPeople(
+                tx,
+                rows.map((r) => r.person_id),
+              )),
+            ].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "workout_share.new_leader" as const,
+              subjectType: "workout_shares",
+              subjectId: null,
+              about,
+              params: {},
+              dedupeKey: `workout_share:new_leader:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // A leader's comment to the person and a child's guardians; an answer
+        // to those leaders who wrote there and still lead the team.
+        case "workout_comment.written": {
+          const { clubId, commentId } = DOMAIN_EVENTS["workout_comment.written"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const comment = await workoutComment(tx, commentId);
+          if (!comment) return;
+          const { workoutId, groupId } = comment;
+          await notify(tx, [
+            ...[...comment.people].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "workout_comment.received" as const,
+              subjectType: "workout",
+              subjectId: workoutId,
+              about,
+              params: {},
+              dedupeKey: `workout_comment:${commentId}`,
+            })),
+            ...comment.leaders.map((recipient) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "workout_comment.answered" as const,
+              subjectType: "shared_workout",
+              subjectId: workoutId,
+              about: [],
+              params: { groupId },
+              dedupeKey: `workout_comment:${commentId}`,
+            })),
+          ]);
+          return;
+        }
+        // To the safeguarding officers, never to the one it is about.
+        case "workout_comment.reported": {
+          const { clubId, reportId } = DOMAIN_EVENTS["workout_comment.reported"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT h.person_id FROM public.workout_comment_reports r
+            CROSS JOIN (${clubHolders(clubId, "club.safeguarding.handle")}) h
+            WHERE r.id = ${reportId} AND r.status = 'open'
+              AND h.person_id NOT IN (r.reported_person_id, r.reporter_person_id)`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "workout_comment.reported" as const,
+              subjectType: "workout_comment_reports",
+              subjectId: reportId,
+              about: [],
+              params: {},
+              dedupeKey: `workout_comment_report:${reportId}`,
+            })),
+          );
+          return;
+        }
+        case "training_tip.sent": {
+          const { clubId, tipId } = DOMAIN_EVENTS["training_tip.sent"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            sql`SELECT person_id FROM app.workout_tip_recipients(${tipId})`,
+          );
+          await notify(
+            tx,
+            [
+              ...(await trainingPeople(
+                tx,
+                rows.map((r) => r.person_id),
+              )),
+            ].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "training_tip.received" as const,
+              subjectType: "training_tip",
+              subjectId: tipId,
+              about,
+              params: {},
+              dedupeKey: `training_tip:${tipId}`,
             })),
           );
           return;

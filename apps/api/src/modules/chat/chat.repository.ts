@@ -847,3 +847,11 @@ export async function isChild(tx: Tx, personId: string): Promise<boolean> {
   );
   return rows[0]?.child === true;
 }
+
+/** Whether any of them is a child in the transaction's club. */
+export async function anyChild(tx: Tx, personIds: readonly string[]): Promise<boolean> {
+  const { rows } = await tx.execute<{ child: boolean }>(sql`
+    SELECT coalesce(bool_or(app.is_child_in_club(p)), false) AS child
+    FROM unnest(${`{${personIds.join(",")}}`}::uuid[]) p`);
+  return rows[0]?.child === true;
+}

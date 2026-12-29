@@ -1598,6 +1598,14 @@
     "training_media_not_sent": "Filen kom inte fram. Försök igen.",
     "training_media_unavailable": "Bilder och filmer går inte att spara just nu.",
     "training_storage_full": "Det finns inte plats för fler bilder och filmer på servern just nu. Inget raderas. De som sköter servern har fått veta det.",
+    "training_sharing_off": "Det går inte att dela träning med gruppen. Föreningen har inte slagit på det.",
+    "training_share_text": "Texten om att dela har ändrats. Läs den igen och svara på nytt.",
+    "training_share_health": "Puls och hur det kändes säger något om hälsan. Bekräfta att du vill dela det.",
+    "training_share_none": "Passet delas inte med det laget.",
+    "training_share_other_club": "Passet hör till en träning i en annan förening och kan därför inte delas med det laget.",
+    "workout_comments_full": "Det finns så många kommentarer som får plats om passet.",
+    "training_tip_people": "Någon av dem är inte med i gruppen längre. Ladda om sidan och välj igen.",
+    "training_tip_days": "Den sista dagen måste vara i dag eller senare, efter den första dagen och inom ett år.",
     "cost_month_ahead": "Månaden ligger för långt fram. En kostnad kan skrivas in högst ett år i förväg, och pengar först när de har satts in.",
     "cost_month_outside": "Kostnaden gällde inte den månaden.",
     "cost_entry_has_months": "Senare månader är redan inskrivna. Bestäm en sista månad i stället.",
@@ -3429,6 +3437,32 @@
         "title": "{group} börjar filma för att lära sig",
         "body": "Vill du eller ditt barn inte vara med på film? Säg till här, utan att säga varför. {club}"
       }
+    },
+    "workout_share": {
+      "new_leader": {
+        "title": "Någon ny leder ett lag du delar träning med",
+        "body": "Titta på vad du delar och ändra om du vill. {club}"
+      }
+    },
+    "workout_comment": {
+      "received": {
+        "title": "Någon har skrivit om ett träningspass",
+        "body": "Öppna passet för att läsa. {club}"
+      },
+      "answered": {
+        "title": "Du har fått svar om ett träningspass",
+        "body": "Öppna passet för att läsa. {club}"
+      },
+      "reported": {
+        "title": "Någon har anmält en kommentar om ett träningspass",
+        "body": "Titta på det så snart du kan. {club}"
+      }
+    },
+    "training_tip": {
+      "received": {
+        "title": "Du har fått ett träningstips",
+        "body": "Det är ett förslag. Gör det om och när du vill. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3558,7 +3592,11 @@
     "my_training": {
       "v1": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, och det jag själv väljer att skriva om puls, hur det kändes och annat. Sådant kan säga något om min hälsa. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen eller anteckningen. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort.",
       "v2": "Jag går med på att de pass som skrivs in i ”Min träning” sparas: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Allt detta kan säga något om min hälsa, även övningar och vikter. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass bort.",
-      "v3": "Jag går med på att det som skrivs in i ”Min träning” sparas. Dels passen: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Dels träningsprogram som skrivs för mig, med texter, bilder och korta filmer där jag själv kan synas. Allt detta kan säga något om min hälsa, även övningar, vikter och program. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Av barnets egna träningsprogram ser de då bara att de finns, inte vad som står i dem och inga bilder eller filmer. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass och träningsprogram bort, med bilder och filmer."
+      "v3": "Jag går med på att det som skrivs in i ”Min träning” sparas. Dels passen: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Dels träningsprogram som skrivs för mig, med texter, bilder och korta filmer där jag själv kan synas. Allt detta kan säga något om min hälsa, även övningar, vikter och program. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser de inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Av barnets egna träningsprogram ser de då bara att de finns, inte vad som står i dem och inga bilder eller filmer. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass och träningsprogram bort, med bilder och filmer.",
+      "v4": "Jag går med på att det som skrivs in i ”Min träning” sparas. Dels passen: vad jag gjorde, när, hur långt och hur länge, på gymmet också övningar, set och vikter, och det jag själv väljer att skriva om puls, hur det kändes och annat. Dels träningsprogram som skrivs för mig, med texter, bilder och korta filmer där jag själv kan synas. Allt detta kan säga något om min hälsa, även övningar, vikter och program. Uppgifterna är mina (eller mitt barns) och hör inte till någon förening. Bara jag kan läsa dem, och för den som är under 18 år också vårdnadshavarna. Från 13 år ser vårdnadshavarna inte hur det kändes, pulsen, anteckningen eller namn på övningar som barnet har skrivit självt. Av barnets egna träningsprogram ser de då bara att de finns, inte vad som står i dem och inga bilder eller filmer. Vill jag visa pass för ledarna i ett lag väljer jag det själv, lag för lag, med ett eget samtycke. Den som driver servern ansvarar för uppgifterna men läser dem inte. Jag kan när som helst ta tillbaka samtycket. Då tas alla pass och träningsprogram bort, med bilder och filmer."
+    },
+    "training_share": {
+      "v1": "Jag går med på att de som leder laget eller gruppen får läsa det jag har valt av mina träningspass (eller mitt barns). Det är frivilligt. Jag väljer för varje lag om ingenting, ett pass i taget eller alla pass ska visas, och vad av dem: hur långt och hur länge, höjd, set och vikter, namn på övningar jag har skrivit själv, puls eller hur det kändes. Allt sådant kan säga något om min hälsa. Mina anteckningar, var jag har varit, pass med en annan förening och mina egna träningsprogram visas aldrig. De som leder laget kan bytas ut. Får någon ny den rollen kan den också läsa, och jag får veta det. De som leder kan skriva till mig om ett pass. Är jag under 18 år läser mina vårdnadshavare också det som vuxna skriver. Jag kan när som helst sluta dela. Då kan ingen ledare läsa något mer, men det de redan har läst går inte att ta tillbaka. Lämnar jag laget slutar delningen av sig själv."
     }
   },
   "privacyPolicy": {
@@ -3776,7 +3814,7 @@
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
@@ -4872,7 +4910,17 @@
       "film_viewed_by_officer": "{actor} öppnade en anmäld film",
       "film_reported": "En film anmäldes",
       "film_request_received": "Någon bad om att få en film borttagen",
-      "film_request_closed": "{actor} avslutade en fråga om en film"
+      "film_request_closed": "{actor} avslutade en fråga om en film",
+      "workout_share_changed": "{actor} ändrade vad som delas av träningen",
+      "workout_share_ended": "{actor} slutade dela träning med ett lag",
+      "workout_share_workout_changed": "{actor} valde vem som får se ett träningspass",
+      "workout_comment_written": "{actor} skrev om ett träningspass",
+      "workout_comment_removed": "{actor} tog bort en kommentar om ett träningspass",
+      "workout_comment_reported": "{actor} anmälde en kommentar om ett träningspass",
+      "workout_comment_report_closed": "{actor} avslutade en anmälan om en kommentar",
+      "training_tip_sent": "{actor} skickade ett träningstips",
+      "training_tip_removed": "{actor} tog bort ett träningstips",
+      "club_workout_sharing_changed": "{actor} ändrade om medlemmar kan dela träningspass med ledare"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"
@@ -14233,13 +14281,15 @@
         "public_page": "Föreningens sida för alla på internet",
         "public_squads": "Namn på vuxna spelare på internet",
         "public_squads_children": "Namn på barn på internet",
-        "film_learning": "Film för lagens eget lärande"
+        "film_learning": "Film för lagens eget lärande",
+        "workout_sharing": "Dela träningspass med lagets ledare"
       },
       "about": {
         "public_page": "Sidan visar lag, tider och de kontakter som har sagt ja. Alla kan läsa den, även sökmotorer.",
         "public_squads": "Vuxna som har sagt ja syns med namn i sitt lag. Uppgifterna kan kopieras och ligga kvar.",
         "public_squads_children": "Barn syns med förnamn i sitt lag när vårdnadshavaren har sagt ja. Ett förnamn, ett lag och en ort kan räcka för att hitta ett barn.",
-        "film_learning": "Lagen filmar träningar och matcher. De som var med och ledarna ser filmerna. Barn kan vara med på dem, också barn från andra föreningar."
+        "film_learning": "Lagen filmar träningar och matcher. De som var med och ledarna ser filmerna. Barn kan vara med på dem, också barn från andra föreningar.",
+        "workout_sharing": "Medlemmar kan välja att visa sina egna träningspass för dem som leder laget. Det kan vara uppgifter om hälsa, och många av dem är barn."
       },
       "status": {
         "asked": "Påslagen utan bedömning",

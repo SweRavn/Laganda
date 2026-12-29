@@ -19,6 +19,7 @@ import {
   PersonParamsSchema,
   relationshipSetKey,
   TRAINING_CONSENT_TEXT_VERSION,
+  TRAINING_SHARE_TEXT_VERSION,
   uuidv7,
   z,
 } from "@laganda/shared";
@@ -62,6 +63,7 @@ let bookingRequestId = "";
 let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
 let workoutId: string;
+let workoutCommentId: string;
 let trainingProgrammeId: string;
 let disposableProgrammeId: string;
 let trainingMediaId: string;
@@ -268,6 +270,29 @@ beforeAll(async () => {
     ).id;
   workoutId = await addWorkout();
   disposableWorkoutId = await addWorkout();
+  // Shared with the team's leaders (P3.25 part D), with a comment.
+  await s.workoutSharing.updateClubSettings(m.clubA.ctx, {
+    sharingOn: true,
+    withoutAssessment: { reason: "Matrix" },
+  });
+  await s.workoutSharing.putShare(actor(m.member.id), m.team.id, {
+    scope: "all",
+    includeOlder: true,
+    textVersion: TRAINING_SHARE_TEXT_VERSION,
+  });
+  const { rows: commentRows } = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO workout_comments (workout_id, person_id, group_id, author_person_id, written_as,
+       by_adult, sealed) VALUES ($1, $2, $3, $4, 'leader', true, $5) RETURNING id`,
+    [workoutId, m.member.id, m.team.id, m.coach.id, ""],
+  );
+  workoutCommentId = commentRows[0]!.id;
+  await t.query("admin", "UPDATE workout_comments SET sealed = $2 WHERE id = $1", [
+    workoutCommentId,
+    await t.db.withSystem("test", {}, (tx) =>
+      s.encryption.encrypt(tx, null, "Matrix", `workout_comments:${workoutCommentId}`),
+    ),
+  ]);
   // Their training programmes (P3.38), and a picture for one.
   const addProgramme = async () =>
     (
@@ -619,6 +644,90 @@ describe("permission matrix", () => {
     "DELETE /api/v1/me/workouts/:workoutId": {
       url: () => `/api/v1/me/workouts/${disposableWorkoutId}`,
       expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    // Sharing it with the team's leaders (P3.25 part D): chosen by the member;
+    // the team's addresses are its coach's alone, not the club manager's, the
+    // group's owner's or an operator's. A report is not of one's own comment.
+    "GET /api/v1/me/workouts/:workoutId/sharing": {
+      url: () => `/api/v1/me/workouts/${workoutId}/sharing`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "PUT /api/v1/me/workouts/:workoutId/sharing/:groupId": {
+      url: () => `/api/v1/me/workouts/${workoutId}/sharing/${m.team.id}`,
+      body: { choice: "team" },
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    "GET /api/v1/me/workouts/:workoutId/as-shared": {
+      url: () => `/api/v1/me/workouts/${workoutId}/as-shared?kinds=basic`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "GET /api/v1/me/workouts/:workoutId/comments": {
+      url: () => `/api/v1/me/workouts/${workoutId}/comments`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/me/workouts/:workoutId/comments": {
+      url: () => `/api/v1/me/workouts/${workoutId}/comments`,
+      body: () => ({ groupId: m.team.id, text: "Matrix" }),
+      expected: { ...ALL_NOT_FOUND, member: 201 },
+    },
+    "DELETE /api/v1/me/workouts/:workoutId/comments/:commentId": {
+      url: () => `/api/v1/me/workouts/${workoutId}/comments/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "POST /api/v1/me/workouts/:workoutId/comments/:commentId/report": {
+      url: () => `/api/v1/me/workouts/${workoutId}/comments/${workoutCommentId}/report`,
+      body: { reason: "other" },
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    "GET /api/v1/groups/:groupId/shared-workouts": {
+      url: () => `/api/v1/groups/${m.team.id}/shared-workouts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/shared-workouts/:workoutId": {
+      url: () => `/api/v1/groups/${m.team.id}/shared-workouts/${workoutId}`,
+      expected: { ...ALL_NOT_FOUND, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/shared-workouts/:workoutId/comments": {
+      url: () => `/api/v1/groups/${m.team.id}/shared-workouts/${workoutId}/comments`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, coach: 201 },
+    },
+    "POST /api/v1/groups/:groupId/shared-workouts/:workoutId/comments/:commentId/report": {
+      url: () =>
+        `/api/v1/groups/${m.team.id}/shared-workouts/${workoutId}/comments/${SOME_ID}/report`,
+      body: { reason: "other" },
+      expected: ALL_NOT_FOUND,
+    },
+    "GET /api/v1/groups/:groupId/training-tips": {
+      url: () => `/api/v1/groups/${m.team.id}/training-tips`,
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/training-tips": {
+      url: () => `/api/v1/groups/${m.team.id}/training-tips`,
+      body: () => ({ form: "run", title: "Matrix", personIds: [m.member.id] }),
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 201 },
+    },
+    "DELETE /api/v1/groups/:groupId/training-tips/:tipId": {
+      url: () => `/api/v1/groups/${m.team.id}/training-tips/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 404 },
+    },
+    "GET /api/v1/clubs/:clubId/training-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-settings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/training-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-settings`,
+      body: { sharingOn: true },
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/workout-comments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/workout-comments`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/safeguarding/workout-comments/:reportId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/workout-comments/${SOME_ID}/close`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "no_action" },
     },
     // And their own training programmes (P3.38), by the same rule. The picture
     // is sent already: no storage is asked here.

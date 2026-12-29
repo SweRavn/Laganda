@@ -126,6 +126,10 @@ export const workouts = pgTable(
     /** Done from a programme: which one, and which of its sessions. */
     programmeId: uuid().references(() => trainingProgrammes.id, { onDelete: "set null" }),
     programmeSessionId: uuid(),
+    /** Done from a leader's tip (`workout_tips`, migration 0207). */
+    tipId: uuid(),
+    /** The club of `activityId`, kept when the session is gone (a trigger sets it). */
+    activityClubId: uuid(),
     source: text().$type<"manual" | "gps" | "file">().notNull().default("manual"),
     mergedFrom: uuid(),
     ...timestamps,
@@ -133,7 +137,7 @@ export const workouts = pgTable(
   (t) => [
     unique("workouts_client_unique").on(t.personId, t.clientId),
     unique("workouts_id_person_unique").on(t.id, t.personId),
-    index("workouts_person_idx").on(t.personId, t.startedAt.desc(), t.id),
+    index("workouts_person_idx").on(t.personId, t.startedAt.desc(), t.id, t.activityClubId),
     index("workouts_activity_idx")
       .on(t.activityId)
       .where(sql`${t.activityId} IS NOT NULL`),

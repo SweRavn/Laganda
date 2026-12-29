@@ -27,6 +27,7 @@ import {
   mentionToken,
   publicSiteVersionKey,
   TRAINING_CONSENT_TEXT_VERSION,
+  TRAINING_SHARE_TEXT_VERSION,
   uuidv7,
 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
@@ -4512,6 +4513,153 @@ const CASES: Case[] = [
     statements: 5,
     pages: 130,
   },
+  // Sharing workouts with a team's leaders (P3.25 part D): Alva's and Maja's
+  // with F2017, whose leader Erik is; Sara chooses for Alva, who is nine.
+  {
+    route: "GET /api/v1/groups/{groupId}/shared-workouts",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/shared-workouts?limit=50`,
+    statements: 4,
+    // Measured 264→574.
+    pages: 650,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/shared-workouts/{workoutId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/shared-workouts/${sharedWorkout.id}`,
+    statements: 3,
+    // Measured 93→220: the leaders of the team, its choices and the comments, by keys.
+    pages: 245,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/shared-workouts/{workoutId}/comments",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/shared-workouts/${sharedWorkout.id}/comments`,
+    body: () => ({ text: "Bra" }),
+    statements: 9,
+    // Measured 196→406.
+    pages: 460,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/training-tips",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/training-tips`,
+    statements: 4,
+    // Measured 55→131.
+    pages: 150,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/training-tips",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/training-tips`,
+    body: () => ({ form: "run", title: "Budget" }),
+    statements: 11,
+    // Measured 184→216.
+    pages: 250,
+  },
+  {
+    route: "GET /api/v1/me/training/shares",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/training/shares?personId=${key("alva")}`,
+    statements: 3,
+    // Measured 94→158.
+    pages: 180,
+  },
+  {
+    route: "PUT /api/v1/me/training/shares/{groupId}",
+    persona: "sara",
+    method: "PUT",
+    url: () => `/api/v1/me/training/shares/${key("svk-f2017")}`,
+    body: () => ({
+      personId: key("alva"),
+      scope: "all",
+      includeOlder: true,
+      textVersion: TRAINING_SHARE_TEXT_VERSION,
+    }),
+    statements: 4,
+    // Measured 129→199.
+    pages: 230,
+  },
+  {
+    route: "GET /api/v1/me/workouts/{workoutId}/sharing",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/workouts/${sharedWorkout.id}/sharing`,
+    statements: 2,
+    // Measured 80→128.
+    pages: 150,
+  },
+  {
+    route: "PUT /api/v1/me/workouts/{workoutId}/sharing/{groupId}",
+    persona: "sara",
+    method: "PUT",
+    url: () => `/api/v1/me/workouts/${sharedWorkout.id}/sharing/${key("svk-f2017")}`,
+    body: () => ({ choice: "shared" }),
+    statements: 4,
+    // Measured 121→187.
+    pages: 215,
+  },
+  {
+    route: "GET /api/v1/me/workouts/{workoutId}/as-shared",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/workouts/${sharedWorkout.id}/as-shared`,
+    statements: 3,
+    // Measured 32→46.
+    pages: 55,
+  },
+  {
+    route: "GET /api/v1/me/workouts/{workoutId}/comments",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/workouts/${sharedWorkout.id}/comments`,
+    statements: 4,
+    // Measured 67→124.
+    pages: 145,
+  },
+  {
+    route: "POST /api/v1/me/workouts/{workoutId}/comments",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/me/workouts/${sharedWorkout.id}/comments`,
+    body: () => ({ groupId: key("svk-f2017"), text: "Tack" }),
+    statements: 9,
+    // Measured 144→202.
+    pages: 230,
+  },
+  {
+    route: "GET /api/v1/me/training/tips",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/training/tips?personId=${key("alva")}`,
+    statements: 3,
+    // Measured 77→197.
+    pages: 225,
+  },
+  {
+    route: "GET /api/v1/me/training/tips/{tipId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/training/tips/${sharedWorkout.tip}?personId=${key("alva")}`,
+    statements: 3,
+    // Measured 45→66.
+    pages: 80,
+  },
+  {
+    route: "POST /api/v1/me/training/tips/{tipId}/dismiss",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/me/training/tips/${sharedWorkout.aside}/dismiss?personId=${key("alva")}`,
+    statements: 2,
+    // Measured 25→39.
+    pages: 50,
+  },
   // The gym (part C): a session of eight exercises, one's exercises with the
   // last time, and one exercise's progress.
   {
@@ -5305,7 +5453,74 @@ async function resetProgrammes(): Promise<void> {
   );
 }
 
+/** Alva's newest workout, shared with F2017, and a tip for the team (P3.25 part D). */
+const sharedWorkout = { id: uuidv7(), tip: uuidv7(), aside: uuidv7() };
+/**
+ * Alva and Maja share all their workouts, enough to fill a page from the start,
+ * with some comments and tips; under load everybody in every team does.
+ * Without triggers: their history would only fill the disk.
+ */
+async function addSharedWorkouts(load: boolean): Promise<void> {
+  const [club, team, alva, maja] = ["svk", "svk-f2017", "alva", "maja"].map((k) => `'${key(k)}'`);
+  const mine = `(${alva}, ${maja})`;
+  const where = load
+    ? `gm.group_id <> ${team}`
+    : `gm.group_id = ${team} AND gm.person_id IN ${mine}`;
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO club_training_settings (club_id, sharing_on)
+       SELECT id, true FROM clubs WHERE ${load ? "id <>" : "id ="} ${club};
+     INSERT INTO training_consents (person_id, text_version, consented_by_person_id)
+       SELECT DISTINCT gm.person_id, ${TRAINING_CONSENT_TEXT_VERSION}, gm.person_id
+       FROM group_memberships gm WHERE ${where} ON CONFLICT DO NOTHING;
+     INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s)
+       SELECT p, uuidv7(), 'run', now() - make_interval(hours => 20 * n), 'Europe/Stockholm', 1800
+       FROM unnest(ARRAY[${alva}, ${maja}]::uuid[]) p, generate_series(1, 40) n WHERE NOT ${load};
+     INSERT INTO workouts (id, person_id, client_id, form, started_at, time_zone, duration_s)
+       SELECT '${sharedWorkout.id}', ${alva}, uuidv7(), 'run', now() - interval '1 hour',
+         'Europe/Stockholm', 1800 WHERE NOT ${load};
+     INSERT INTO workout_shares (person_id, group_id, scope, kinds, text_version,
+         chosen_by_person_id, by_guardian)
+       SELECT DISTINCT gm.person_id, gm.group_id, 'all', '{basic,sets}'::text[], 1, gm.person_id,
+         ${!load} FROM group_memberships gm
+       WHERE ${where} AND gm.valid_to IS NULL AND gm.participates;
+     INSERT INTO workout_tips (id, club_id, group_id, author_person_id, everyone, form, title,
+         from_day, until_day)
+       SELECT CASE WHEN ${load} OR n > 2 THEN uuidv7() WHEN n = 1 THEN '${sharedWorkout.tip}'::uuid
+           ELSE '${sharedWorkout.aside}'::uuid END,
+         g.club_id, g.id, '${key("erik")}', true, 'run', 'Budget', current_date - n,
+         current_date + 20
+       FROM groups g, generate_series(1, 10) n
+       WHERE ${load ? `g.id <> ${team}` : `g.id = ${team}`};
+     COMMIT`,
+  );
+  // Sealed as the service does it, so that they can be read.
+  if (load) return;
+  await asPersona("sara", "POST", `/api/v1/me/workouts/${sharedWorkout.id}/comments`, {
+    groupId: key("svk-f2017"),
+    text: "Hon tyckte det var kul",
+  });
+}
+
 const NOT_HERE: Record<string, string> = {
+  // Sharing workouts with leaders (P3.25 part D): seldom, and by key or by the club.
+  "DELETE /api/v1/me/workouts/{workoutId}/comments/{commentId}":
+    "one comment by key, of a workout read as when it is answered (measured above)",
+  "POST /api/v1/me/workouts/{workoutId}/comments/{commentId}/report":
+    "seldom: the workout's comments (measured above) and one row (workout-sharing tests)",
+  "POST /api/v1/groups/{groupId}/shared-workouts/{workoutId}/comments/{commentId}/report":
+    "seldom: the workout's comments (measured above) and one row (workout-sharing tests)",
+  "DELETE /api/v1/groups/{groupId}/training-tips/{tipId}":
+    "seldom: one tip by key (workout-sharing tests)",
+  "GET /api/v1/clubs/{clubId}/training-settings":
+    "a settings page: one row by the club's key (workout-sharing tests)",
+  "PUT /api/v1/clubs/{clubId}/training-settings":
+    "once or twice in a club's life: one row by its key (workout-sharing tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/workout-comments":
+    "the officers' few cases, by the club's index (workout-sharing tests)",
+  "POST /api/v1/clubs/{clubId}/safeguarding/workout-comments/{reportId}/close":
+    "seldom: one case by key (workout-sharing tests)",
   "DELETE /api/v1/me/workouts/{workoutId}": "the workout by key, as changing it (measured above)",
   "DELETE /api/v1/me/training/consent":
     "once, by the person's index; as long as they have workouts (my-training tests)",
@@ -6674,6 +6889,7 @@ beforeAll(async () => {
   await addBookings(1, 60);
   await addPayouts();
   await addPublicPosts(1, 20);
+  await addSharedWorkouts(false);
   const { rows: postRows } = await t.query<{ id: string; picture: string }>(
     "admin",
     `SELECT p.id, i.id AS picture FROM public_posts p JOIN public_pictures i ON i.post_id = p.id
@@ -6715,6 +6931,7 @@ beforeAll(async () => {
      FROM generate_series(1, 600) n`,
     [key("anna"), ids.trainingProgramme, ids.trainingSession],
   );
+  await addSharedWorkouts(true);
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
   // what she wrote: nobody has more than TRAINING_PROGRAMME_LIMITS.perPerson.
   // Without triggers: their history would only fill the disk.

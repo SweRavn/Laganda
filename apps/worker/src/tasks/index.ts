@@ -120,6 +120,7 @@ import {
 } from "./training-pictures.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
 import { watchesRetentionTask } from "./watches.ts";
+import { cleanUpWorkoutSharingTask, newWorkoutLeadersTask } from "./workout-sharing.ts";
 
 export interface TaskDependencies {
   db: Database;
@@ -336,6 +337,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "hosting:delete_logo": deleteHostingLogoTask(deps.storage ?? null),
     // Reports of shared content, 12 months after they were decided (part D).
     "training:reports_retention": sharedContentReportsRetentionTask(deps.db),
+    // Sharing workouts with a team's leaders (P3.25 part D).
+    "training:new_leaders": newWorkoutLeadersTask(deps.db),
+    "training:clean_up_sharing": cleanUpWorkoutSharingTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
@@ -513,6 +517,7 @@ export const crontab = [
   "* * * * * public_posts:due ?max=1",
   "52 2 * * * public_pages:retention ?max=1",
   "29 3 * * * training:reports_retention ?fill=2d",
+  "43 3 * * * training:clean_up_sharing ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "14 3 * * * films:daily ?fill=2d",
   "*/15 * * * * films:metrics ?max=1",

@@ -49,7 +49,11 @@ import {
   MembersService,
 } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
-import { MyTrainingService, TrainingProgrammesService } from "./modules/my-training/index.ts";
+import {
+  MyTrainingService,
+  TrainingProgrammesService,
+  WorkoutSharingService,
+} from "./modules/my-training/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
@@ -135,6 +139,7 @@ export interface CoreServices {
   dietary: DietaryService;
   /** "Min träning" (P3.25): on here, whatever the installation has chosen. */
   myTraining: MyTrainingService;
+  workoutSharing: WorkoutSharingService;
   trainingProgrammes: TrainingProgrammesService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
@@ -334,7 +339,17 @@ export function createCoreServices(
     payments,
   });
   dutyBuyouts.registerWithPayments();
-  const privacyAssessments = new PrivacyAssessmentsService(db, { clubs, film: true });
+  const privacyAssessments = new PrivacyAssessmentsService(db, {
+    clubs,
+    film: true,
+    training: true,
+  });
+  const chat = new ChatService(db, {
+    publisher: new RealtimePublisher(new RealtimeBus(undefined)),
+    clubs,
+    groups,
+    checks,
+  });
   return {
     checks,
     encryption,
@@ -434,11 +449,12 @@ export function createCoreServices(
       storage: options.storage ?? null,
       switchedOn: true,
     }),
-    chat: new ChatService(db, {
-      publisher: new RealtimePublisher(new RealtimeBus(undefined)),
-      clubs,
-      groups,
-      checks,
+    chat,
+    workoutSharing: new WorkoutSharingService(db, {
+      encryption,
+      chat,
+      assessments: privacyAssessments,
+      switchedOn: true,
     }),
     safeguarding: new SafeguardingService(db, {
       publisher: new RealtimePublisher(new RealtimeBus(undefined)),

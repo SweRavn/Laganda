@@ -681,6 +681,18 @@ export const AUDIT_ACTIONS = [
   "training_programme.updated",
   "training_programme.deleted",
   "training_media.added",
+  // Sharing with a team's leaders (P3.25 part D): that a choice was made,
+  // never which team, which kinds or what was written.
+  "workout_share.changed",
+  "workout_share.ended",
+  "workout_share.workout_changed",
+  "workout_comment.written",
+  "workout_comment.removed",
+  "workout_comment.reported",
+  "workout_comment.report_closed",
+  "training_tip.sent",
+  "training_tip.removed",
+  "club.workout_sharing.changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

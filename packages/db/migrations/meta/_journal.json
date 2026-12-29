@@ -1093,6 +1093,13 @@
       "when": 1806055200000,
       "tag": "0206_who_is_called",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1806141600000,
+      "tag": "0207_workout_sharing",
+      "breakpoints": true
     }
   ]
 }

@@ -76,6 +76,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     name_publication: ["public"],
     contact_publication: ["public"],
     my_training: ["data"],
+    training_share: ["data"],
   },
 
   /** Functions that an installation turns on and off (`FEATURE_*`). */

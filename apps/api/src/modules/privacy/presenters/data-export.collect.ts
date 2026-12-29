@@ -38,10 +38,10 @@ import {
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
 import type { DietaryService } from "../../dietary/index.ts";
 import type { EventsService } from "../../events/index.ts";
-import type { MyTrainingService, TrainingProgrammesService } from "../../my-training/index.ts";
 import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
+import type { ProgrammesExporter, SharingExporter, TrainingExporter } from "../training-export.ts";
 
 /** A uuid[] parameter (IDs only, validated where they enter). */
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
@@ -100,9 +100,10 @@ export interface CollectDeps {
   /** Dietary needs (P3.4): decrypted for the person's own file only. */
   dietary: DietaryService;
   /** Own workouts (P3.25): decrypted, and only what the requester may read of them. */
-  myTraining: MyTrainingService;
+  myTraining: TrainingExporter;
+  workoutSharing: SharingExporter;
   /** Their programmes (P3.38), with their pictures and films, by the same rule. */
-  trainingProgrammes: TrainingProgrammesService;
+  trainingProgrammes: ProgrammesExporter;
   /** The payout account (P3.9): in full in the person's own file only. */
   /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
   payouts: {
@@ -344,6 +345,47 @@ async function trainingSections(
 }
 
 /**
+ * What is shared with teams' leaders (P3.25 part D), what has been written
+ * about the workouts, and what one has written about others' (not whose).
+ */
+async function sharingSections(
+  deps: CollectDeps,
+  tx: Tx,
+  subjectId: string,
+  requesterId: string,
+): Promise<ExportSection[]> {
+  const own = await deps.workoutSharing.exportInTx(tx, subjectId, requesterId);
+  return [
+    {
+      key: "workoutShares",
+      rows: (own?.shares ?? []).map((s) => ({
+        groupId: s.groupId,
+        scope: s.scope,
+        kinds: s.kinds,
+        since: s.since?.toISOString() ?? null,
+        textVersion: s.textVersion,
+        chosenAt: s.chosenAt.toISOString(),
+        chosenByMe: s.chosenById === subjectId,
+        workouts: (own?.choices ?? [])
+          .filter((c) => c.groupId === s.groupId)
+          .map(({ workoutId, shared, kinds }) => ({ workoutId, shared, kinds })),
+      })),
+    },
+    {
+      key: "workoutComments",
+      rows: [
+        ...(own?.comments ?? []).map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
+        ...(own?.written ?? []).map((c) => ({
+          writtenAs: "leader",
+          text: c.text,
+          createdAt: c.createdAt.toISOString(),
+        })),
+      ],
+    },
+  ];
+}
+
+/**
  * Own programmes (P3.38): what is in them, and each finished picture (its
  * largest image) and film in the ZIP, named in `file`. A guardian's file of a
  * child from 13 says only that there are some.
@@ -501,6 +543,7 @@ async function platformPart(
       { key: "dietaryNeeds", rows: await dietaryRows(deps, tx, subjectId) },
       // "Min träning" (P3.25): the workouts of one's own, with what was written.
       ...(await trainingSections(deps, tx, subjectId, requesterId)),
+      ...(await sharingSections(deps, tx, subjectId, requesterId)),
       ...(await programmeSections(deps, tx, subjectId, requesterId, files)),
       // Clothing sizes (P2.11): one row, shared by the person's clubs.
       {
@@ -958,6 +1001,19 @@ async function clubPart(
           FROM public.chat_messages m JOIN public.chats c ON c.id = m.chat_id
           WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId}
           ORDER BY m.id`),
+      },
+      // Tips from a team's leaders (P3.25 part D): those they wrote, and those
+      // sent to them by name. Not how many did them.
+      {
+        key: "trainingTips",
+        rows: await of(sql`
+          SELECT t.id, t.group_id, t.author_person_id = ${subjectId} AS written_by_me, t.form,
+            t.title, t.body, t.duration_s, t.distance_m, t.from_day, t.until_day, t.created_at
+          FROM public.workout_tips t
+          WHERE t.club_id = ${clubId} AND (t.author_person_id = ${subjectId} OR EXISTS (
+            SELECT 1 FROM public.workout_tip_people p
+            WHERE p.tip_id = t.id AND p.person_id = ${subjectId}))
+          ORDER BY t.id`),
       },
       // Documents (P2.2, P2.4): the versions the person uploaded (the file
       // itself while the document is kept and the scan passed) and their

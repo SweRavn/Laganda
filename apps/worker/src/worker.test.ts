@@ -70,6 +70,7 @@ describe("worker", () => {
       "public_posts:due",
       "public_pages:retention",
       "training:reports_retention",
+      "training:clean_up_sharing",
       "matches:notes_retention",
       "films:daily",
       "films:metrics",

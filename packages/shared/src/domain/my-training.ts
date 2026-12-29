@@ -22,7 +22,7 @@ import { WorkoutProgrammeSchema } from "./training-programmes.ts";
 
 const DAY_MS = 86_400_000;
 
-export const TRAINING_CONSENT_TEXT_VERSION = 3;
+export const TRAINING_CONSENT_TEXT_VERSION = 4;
 
 /** What only one form has (`workouts.measures`). A new form's go here. */
 export const WORKOUT_MEASURES = {
@@ -146,6 +146,8 @@ export const AddWorkoutSchema = WorkoutFields.extend({
   activityId: z.uuid().nullable().default(null),
   /** Done from a programme of the same person's. One that is gone by now is no error: null then. */
   programme: WorkoutProgrammeSchema.nullable().default(null),
+  /** Done from a leader's tip (P3.25 part D). One that is gone by now is no error. */
+  tipId: z.uuid().nullable().optional(),
 })
   .strict()
   .superRefine(checkFields)

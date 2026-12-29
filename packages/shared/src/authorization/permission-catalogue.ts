@@ -404,6 +404,15 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "training_programme.read": builtIn,
   "training_programme.manage": builtIn,
   "training_media.manage": builtIn,
+  // Sharing them with a team's leaders (P3.25 part D). Asked of the role in
+  // the team itself, narrower than `group.activities.manage`.
+  "workout.share": builtIn,
+  "workout.comment": builtIn,
+  "group.shared_workouts.read": builtIn,
+  "group.training_tips.send": builtIn,
+  "shared_workout.read": builtIn,
+  "shared_workout.comment": builtIn,
+  "club.workout_sharing.configure": derived("club.settings.update"),
   // Updates of the server (P3.26 part E).
   "ops.maintenance.read": builtIn,
   "ops.maintenance.run": builtIn,

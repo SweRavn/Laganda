@@ -684,3 +684,72 @@ export async function filmAudience(
   if (film.made_by) people.delete(film.made_by);
   return { activityId: film.activity_id, kind: facts.kind, people: [...people] };
 }
+
+/**
+ * Those who use "Min träning", and the parents and legal guardians of the ones
+ * under 18: recipient → the wards it is about (P3.25 part D). The same people
+ * as app.training_people(); a relative or a contact person reads nothing there,
+ * and is told nothing.
+ */
+export async function trainingPeople(
+  tx: Tx,
+  personIds: readonly string[],
+): Promise<Map<string, string[]>> {
+  const people = new Map<string, string[]>(personIds.map((id) => [id, []]));
+  const { rows } = await tx.execute<{ guardian: string; ward: string }>(sql`
+    SELECT g.guardian_person_id AS guardian, g.ward_person_id AS ward
+    FROM public.guardianships g JOIN public.people p ON p.id = g.ward_person_id
+    WHERE g.ward_person_id = ANY (${uuidArray(personIds)}::uuid[])
+      AND g.kind IN ('parent', 'legal_guardian') AND g.status = 'active' AND g.valid_to IS NULL
+      AND extract(year FROM age((now() AT TIME ZONE 'UTC')::date::timestamp,
+        p.birth_date::timestamp)) < app.adult_age(NULL)`);
+  for (const { guardian, ward } of rows) {
+    people.set(guardian, [...(people.get(guardian) ?? []), ward]);
+  }
+  return people;
+}
+
+/**
+ * Whom a comment about a workout is for: the person and a child's guardians
+ * when a leader or a guardian wrote it (guardians are told of what every
+ * adult writes to a child); the leaders who wrote there and still lead the
+ * team when it is an answer. Never the author. Null: it is gone.
+ */
+export async function workoutComment(
+  tx: Tx,
+  commentId: string,
+): Promise<{
+  workoutId: string;
+  groupId: string;
+  people: Map<string, string[]>;
+  leaders: string[];
+} | null> {
+  const { rows } = await tx.execute<{
+    workout_id: string;
+    group_id: string;
+    person_id: string;
+    author: string;
+    written_as: string;
+    leaders: string[];
+  }>(sql`
+    SELECT c.workout_id, c.group_id, c.person_id, c.author_person_id AS author, c.written_as,
+      ARRAY(SELECT DISTINCT o.author_person_id FROM public.workout_comments o
+        WHERE o.workout_id = c.workout_id AND o.group_id = c.group_id AND o.written_as = 'leader'
+          AND o.author_person_id <> c.author_person_id
+          AND o.author_person_id = ANY (app.team_leaders(c.group_id))) AS leaders
+    FROM public.workout_comments c WHERE c.id = ${commentId}`);
+  const comment = rows[0];
+  if (!comment) return null;
+  const { workout_id: workoutId, group_id: groupId, author } = comment;
+  const people =
+    comment.written_as === "person"
+      ? new Map<string, string[]>()
+      : await trainingPeople(tx, [comment.person_id]);
+  people.delete(author);
+  return {
+    workoutId,
+    groupId,
+    people,
+    leaders: comment.written_as === "leader" ? [] : comment.leaders,
+  };
+}

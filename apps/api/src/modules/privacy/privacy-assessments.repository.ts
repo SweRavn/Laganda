@@ -16,6 +16,14 @@ export async function filmLearningOn(tx: Tx, clubId: string): Promise<boolean> {
   return rows[0]!.is_on;
 }
 
+/** Sharing workouts with a team's leaders (P3.25 part D) is on in the club. */
+export async function workoutSharingOn(tx: Tx, clubId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ is_on: boolean }>(
+    sql`SELECT app.workout_sharing_on(${clubId}::uuid) AS is_on`,
+  );
+  return rows[0]!.is_on;
+}
+
 export interface AssessmentRow {
   id: string;
   function: AssessedFunction;

@@ -69,6 +69,7 @@ beforeAll(async () => {
     events: s.events,
     dietary: s.dietary,
     myTraining: s.myTraining,
+    workoutSharing: s.workoutSharing,
     trainingProgrammes: s.trainingProgrammes,
     payouts: s.payouts,
     support: s.support,

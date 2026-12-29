@@ -15,6 +15,7 @@ import {
   type Permission,
   PERMISSIONS,
   type RegisterAccess,
+  sharedKinds,
 } from "@laganda/shared";
 
 import {
@@ -32,6 +33,7 @@ import {
   type ProgrammeResource,
   type ResourceKind,
   type Resources,
+  type SharedWorkoutResource,
   type TrainingProgrammeResource,
   type WorkoutResource,
 } from "./policy.ts";
@@ -53,6 +55,28 @@ export const workoutRights = (
     age: workout.age,
   });
 };
+
+/**
+ * Whether the caller leads this very team (P3.25 part D): a role in the group
+ * itself that plans its activities. Not a role of the club or of a section
+ * above, not owning the group, and not for a child one acts for. The same as
+ * app.team_leaders(); a test compares them.
+ */
+export const leadsTeam = (actor: Actor, team: { clubId: string; groupId: string }): boolean =>
+  actor.onBehalfOf === null &&
+  actor.relationships.groups.some(
+    (g) =>
+      g.clubId === team.clubId &&
+      g.groupId === team.groupId &&
+      g.permissions.includes("group.activities.manage"),
+  );
+
+/** Whether the caller gets a workout as the team's leader, now. */
+const readsSharedWorkout = (actor: Actor, workout: SharedWorkoutResource): boolean =>
+  workout.teamOpen &&
+  workout.participates &&
+  leadsTeam(actor, workout) &&
+  sharedKinds(workout.facts) !== null;
 
 /**
  * How much of a person's profile the actor sees (field filtering in the
@@ -2134,6 +2158,31 @@ export const POLICIES: readonly Policy[] = [
     "workout",
     ({ actor, resource }) => workoutRights(actor, resource).manage,
   ),
+  // Sharing them with a team's leaders (P3.25 part D): whoever decides chooses;
+  // the person answers a comment, and a guardian while the child is under 13.
+  definePolicy(
+    "workout.share",
+    "workout",
+    ({ actor, resource }) => workoutRights(actor, resource).consent,
+  ),
+  definePolicy(
+    "workout.comment",
+    "workout",
+    ({ actor, resource }) => workoutRights(actor, resource).personal,
+  ),
+  definePolicy("group.shared_workouts.read", "group", ({ actor, resource }) =>
+    leadsTeam(actor, resource),
+  ),
+  definePolicy("group.training_tips.send", "group", ({ actor, resource }) =>
+    leadsTeam(actor, resource),
+  ),
+  definePolicy("shared_workout.read", "shared_workout", ({ actor, resource }) =>
+    readsSharedWorkout(actor, resource),
+  ),
+  definePolicy("shared_workout.comment", "shared_workout", ({ actor, resource }) =>
+    readsSharedWorkout(actor, resource),
+  ),
+  definePolicy("club.workout_sharing.configure", "club", holdsInClub("club.settings.update")),
   // Their programmes (P3.38, ADR 0100): from the consent age not even a
   // guardian opens one, and the pictures and films are added by whoever decides.
   definePolicy(

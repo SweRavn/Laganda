@@ -64,6 +64,7 @@ import {
   loadProgrammeTemplateScope,
   loadPublicPostScope,
   loadRelationshipSet,
+  loadSharedWorkoutScope,
   loadSuspensionScope,
   loadTrainingScope,
 } from "./authorization.repository.ts";
@@ -92,13 +93,14 @@ import type {
   PublicPostResource,
   Resource,
   ResourceKind,
+  SharedWorkoutResource,
   SuspensionResource,
   TrainingProgrammeResource,
   WorkoutResource,
 } from "./policy.ts";
 import { Actor, type GroupRef, type RelationshipSet } from "./relationship-set.ts";
 import { type RequestAuthorization, tenantContext } from "./request-authorization.ts";
-import { trainingAge } from "./training-rights.ts";
+import { TRAINING_AGES, trainingAge } from "./training-rights.ts";
 
 /** A group's ancestors from its scope (none when the actor cannot see it). */
 const leadingRef = (scope: GroupScopeRow | null) => ({
@@ -318,6 +320,8 @@ export class AuthorizationService {
     if (resource.kind === "workout") {
       return workoutRights(actor, resource).read ? "forbidden" : "not-found";
     }
+    // A team's leader is not told whether it is not shared or not there (P3.25 part D).
+    if (resource.kind === "shared_workout") return "not-found";
     // A guardian who may only know that there is a programme does not open it (P3.38).
     if (resource.kind === "training_programme") {
       return workoutRights(actor, resource).personal ? "forbidden" : "not-found";
@@ -381,6 +385,8 @@ export class AuthorizationService {
         return this.privacyCaseResource(request);
       case "workout":
         return this.workoutResource(request);
+      case "shared_workout":
+        return this.sharedWorkoutResource(request);
       case "training_programme":
         return this.trainingProgrammeResource(request);
     }
@@ -399,6 +405,28 @@ export class AuthorizationService {
         personId: scope.personId,
         age: trainingAge(scope.birthDate),
         guardianIds: scope.guardianIds,
+      };
+    });
+  }
+
+  /** A workout as a team may get it (P3.25 part D): what was chosen, read now. */
+  private sharedWorkoutResource(request: FastifyRequest): Promise<SharedWorkoutResource> {
+    const workoutId = param(request, "workoutId");
+    const groupId = param(request, "groupId");
+    if (!workoutId || !isUuid(workoutId) || !groupId || !isUuid(groupId)) {
+      throw new ProblemError("not-found");
+    }
+    return this.db.withSystem("authz:shared_workouts", {}, async (tx) => {
+      const scope = await loadSharedWorkoutScope(tx, groupId, workoutId);
+      if (!scope) throw new ProblemError("not-found");
+      const { birthDate, facts, ...rest } = scope;
+      const age = trainingAge(birthDate);
+      return {
+        kind: "shared_workout" as const,
+        workoutId,
+        groupId,
+        ...rest,
+        facts: { ...facts, guardianDecides: age !== null && age < TRAINING_AGES.consent },
       };
     });
   }

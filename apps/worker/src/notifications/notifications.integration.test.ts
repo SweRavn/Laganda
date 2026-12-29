@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { memoryMailProvider } from "../mail.ts";
 import { runDueAnnouncements } from "../tasks/announcements.ts";
+import { cleanUpWorkoutSharing, publishNewLeaders } from "../tasks/workout-sharing.ts";
 import {
   deliverDigests,
   deliverEmails,
@@ -1704,6 +1705,210 @@ describe("announcements (P2.3)", () => {
       [due],
     );
     expect(events.map((e) => e.type)).toEqual(["announcement.sent"]);
+  });
+});
+
+describe("sharing workouts with a team's leaders (P3.25 part D)", () => {
+  /** The club has it on; Elsa's share, chosen by Anna, with the coach known; a workout of hers. */
+  async function sharing(age = 10) {
+    const x = await team();
+    const [share, workout] = [uuidv7(), uuidv7()];
+    const admin = (text: string, values: unknown[]) => t.query("admin", text, values);
+    await admin(
+      "UPDATE people SET birth_date = current_date - make_interval(years => $2, days => 30) WHERE id = $1",
+      [x.elsa, age],
+    );
+    await admin("INSERT INTO club_training_settings (club_id, sharing_on) VALUES ($1, true)", [
+      x.club,
+    ]);
+    await admin(
+      "INSERT INTO training_consents (person_id, text_version, consented_by_person_id) VALUES ($1, 4, $2)",
+      [x.elsa, x.anna],
+    );
+    await admin(
+      `INSERT INTO workout_shares (id, person_id, group_id, scope, kinds, text_version,
+         chosen_by_person_id, by_guardian, known_leaders)
+       VALUES ($1, $2, $3, 'all', '{basic}', 1, $4, $5, ARRAY[$6::uuid])`,
+      [share, x.elsa, x.group, x.anna, age < 13, x.coach],
+    );
+    await admin(
+      `INSERT INTO workouts (id, person_id, client_id, form, started_at, time_zone)
+       VALUES ($1, $2, $1, 'run', now(), 'Europe/Stockholm')`,
+      [workout, x.elsa],
+    );
+    const comment = async (author: string, writtenAs: string) => {
+      const id = uuidv7();
+      await admin(
+        `INSERT INTO workout_comments (id, workout_id, person_id, group_id, author_person_id,
+           written_as, by_adult, sealed) VALUES ($1, $2, $3, $4, $5, $6, true, 'Hemligt')`,
+        [id, workout, x.elsa, x.group, author, writtenAs],
+      );
+      await send("workout_comment.written", { clubId: x.club, commentId: id });
+      return id;
+    };
+    return { ...x, admin, share, workout, comment };
+  }
+  const typesOf = async (person: string) => (await noticesOf(person)).map((e) => e.type);
+  async function send(type: Parameters<typeof publish>[1], payload: Record<string, string>) {
+    await outbox.dispatch(t.db, await publish(payload.clubId!, type, payload), [handler()]);
+  }
+  /** The outbox events of a type that the club has. */
+  const events = async (club: string, type: string) =>
+    (
+      await t.query<{ payload: Record<string, string> }>(
+        "admin",
+        "SELECT payload FROM outbox.events WHERE type = $2 AND payload->>'clubId' = $1",
+        [club, type],
+      )
+    ).rows.map((r) => r.payload);
+
+  it("says once that somebody new leads the team, to the person and a child's guardians", async () => {
+    const x = await sharing();
+    expect(await publishNewLeaders(t.db, x.club)).toBe(0);
+    const added = uuidv7();
+    await x.admin("INSERT INTO people (id, given_name, family_name) VALUES ($1, 'Ny', 'Ledare')", [
+      added,
+    ]);
+    await x.admin(
+      `INSERT INTO group_memberships (club_id, group_id, person_id, function)
+       VALUES ($1, $2, $3, 'assistant_coach')`,
+      [x.club, x.group, added],
+    );
+    // A look at another club finds nothing.
+    expect(await publishNewLeaders(t.db, uuidv7())).toBe(0);
+    expect(await publishNewLeaders(t.db, x.club)).toBe(1);
+    expect(await publishNewLeaders(t.db, null)).toBe(0);
+    const [event] = await events(x.club, "workout_share.new_leader");
+    expect(event).toEqual({ clubId: x.club, shareId: x.share });
+    await send("workout_share.new_leader", event!);
+    for (const p of [x.anna, x.mikael]) {
+      expect(await noticesOf(p)).toMatchObject([
+        { type: "workout_share.new_leader", about_person_ids: [x.elsa] },
+      ]);
+    }
+    // Not to a relative, a contact person or the leaders.
+    for (const p of [x.gunilla, x.nils, x.coach]) expect(await typesOf(p)).toEqual([]);
+  });
+
+  it("does not look for new leaders when the club has it off or the choice has ended", async () => {
+    for (const end of [
+      "UPDATE club_training_settings SET sharing_on = false WHERE club_id = $1",
+      `UPDATE people SET birth_date = current_date - interval '14 years' WHERE id IN
+         (SELECT person_id FROM group_memberships WHERE club_id = $1 AND function = 'member')`,
+    ]) {
+      const x = await sharing();
+      await x.admin("UPDATE workout_shares SET known_leaders = '{}' WHERE id = $1", [x.share]);
+      await x.admin(end, [x.club]);
+      expect(await publishNewLeaders(t.db, x.club)).toBe(0);
+    }
+  });
+
+  it("tells the person and the guardians of a leader's comment, and the leader of an answer", async () => {
+    const x = await sharing();
+    // Nobody has written there yet: an answer is told to no leader.
+    await x.comment(x.anna, "guardian");
+    expect(await typesOf(x.coach)).toEqual([]);
+    expect(await typesOf(x.mikael)).toEqual(["workout_comment.received"]);
+    expect(await typesOf(x.anna)).toEqual([]);
+
+    await x.comment(x.coach, "leader");
+    expect(await noticesOf(x.anna)).toMatchObject([
+      { type: "workout_comment.received", subject_id: x.workout, about_person_ids: [x.elsa] },
+    ]);
+    for (const p of [x.gunilla, x.nils, x.coach]) expect(await typesOf(p)).toEqual([]);
+    await x.comment(x.anna, "guardian");
+    expect(await typesOf(x.coach)).toEqual(["workout_comment.answered"]);
+    // No longer a leader there: not told.
+    await x.admin("UPDATE group_memberships SET valid_to = now() WHERE person_id = $1", [x.coach]);
+    await x.comment(x.elsa, "person");
+    expect(await typesOf(x.coach)).toEqual(["workout_comment.answered"]);
+
+    const { rows } = await t.query<{ found: boolean }>(
+      "admin",
+      "SELECT bool_or(n::text LIKE '%Hemligt%') AS found FROM notifications n",
+    );
+    expect(rows[0]!.found).toBe(false);
+  });
+
+  it("tells no guardian of somebody who is 18", async () => {
+    const x = await sharing(18);
+    await x.comment(x.coach, "leader");
+    expect(await typesOf(x.anna)).toEqual([]);
+  });
+
+  it("brings a report to the safeguarding officers, never to the one it is about", async () => {
+    const x = await sharing();
+    // The coach manages the club, and handles reports with the officer.
+    for (const p of [x.coach, x.nils]) {
+      await x.admin(
+        `INSERT INTO club_role_assignments (club_id, person_id, role)
+         VALUES ($1, $2, 'safeguarding_officer') ON CONFLICT DO NOTHING`,
+        [x.club, p],
+      );
+    }
+    const comment = await x.comment(x.coach, "leader");
+    const report = uuidv7();
+    await x.admin(
+      `INSERT INTO workout_comment_reports (id, club_id, group_id, comment_id, reporter_person_id,
+         reported_person_id, reason, written_at, sealed)
+       VALUES ($1, $2, $3, $4, $5, $6, 'other', now(), 'Hemligt')`,
+      [report, x.club, x.group, comment, x.anna, x.coach],
+    );
+    await send("workout_comment.reported", { clubId: x.club, reportId: report });
+    expect(await typesOf(x.nils)).toEqual(["workout_comment.reported"]);
+    expect(await typesOf(x.coach)).toEqual([]);
+  });
+
+  it("tells those a tip is for who use it, and cleans up after 12 months", async () => {
+    const x = await sharing();
+    const tip = async (daysAgo: number, everyone = true) => {
+      const id = uuidv7();
+      await x.admin(
+        `INSERT INTO workout_tips (id, club_id, group_id, author_person_id, everyone, form, title,
+           from_day, until_day)
+         VALUES ($1, $2, $3, $4, $5, 'run', 'Tips', current_date - $6::int, current_date - $6::int)`,
+        [id, x.club, x.group, x.coach, everyone, daysAgo],
+      );
+      return id;
+    };
+    const [shown, forNobody] = [await tip(0), await tip(0, false)];
+    await send("training_tip.sent", { clubId: x.club, tipId: forNobody });
+    expect(await typesOf(x.anna)).toEqual([]);
+    await send("training_tip.sent", { clubId: x.club, tipId: shown });
+    expect(await noticesOf(x.anna)).toMatchObject([
+      { type: "training_tip.received", about_person_ids: [x.elsa] },
+    ]);
+    for (const p of [x.coach, x.gunilla, x.nils]) expect(await typesOf(p)).toEqual([]);
+
+    const [old, recent] = [await tip(400), await tip(300)];
+    const reportOf = async (closedDaysAgo: number | null) => {
+      const id = uuidv7();
+      await x.admin(
+        `INSERT INTO workout_comment_reports (id, club_id, group_id, reporter_person_id,
+           reported_person_id, reason, written_at, sealed, status, outcome, closed_at)
+         VALUES ($1, $2, $3, $4, $5, 'other', now(), 'x', $6, $7,
+           now() - make_interval(days => $8::int))`,
+        [
+          ...[id, x.club, x.group, x.anna, x.coach],
+          ...(closedDaysAgo === null
+            ? ["open", null, null]
+            : ["closed", "no_action", closedDaysAgo]),
+        ],
+      );
+      return id;
+    };
+    const [closed, kept, open] = [await reportOf(400), await reportOf(300), await reportOf(null)];
+    expect(await cleanUpWorkoutSharing(t.db)).toBe(2);
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      `SELECT id FROM workout_tips WHERE club_id = $1
+       UNION ALL SELECT id FROM workout_comment_reports WHERE club_id = $1`,
+      [x.club],
+    );
+    const left = rows.map((r) => r.id);
+    expect(left).toEqual(expect.arrayContaining([recent, shown, kept, open]));
+    expect(left).not.toContain(old);
+    expect(left).not.toContain(closed);
   });
 });
 

@@ -42,6 +42,7 @@ import { profileViewsHandler } from "./tasks/profile-views.ts";
 import { publicPagesHandler } from "./tasks/public-pages.ts";
 import { trainingMediaHandler } from "./tasks/training-media.ts";
 import { trainingPicturesHandler } from "./tasks/training-pictures.ts";
+import { workoutSharingHandler } from "./tasks/workout-sharing.ts";
 
 /** Version counters in Valkey (INCR is safe to repeat: a newer version only forces a reload). */
 export function valkeyCacheVersions(valkey: Redis): CacheVersions {
@@ -88,6 +89,7 @@ export function createOutboxHandlers(deps: {
     publicPagesHandler(),
     trainingPicturesHandler(),
     trainingMediaHandler(),
+    workoutSharingHandler(),
     hostingHandler(),
     platformMessagesHandler(),
     matchNotesHandler(),

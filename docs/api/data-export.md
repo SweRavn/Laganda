@@ -64,6 +64,8 @@ with two entries:
 | `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
 | `trainingConsent` | The consent to "Min träning" (P3.25): when, and which text |
 | `workouts` | The person's own workouts (P3.25): form, when, measures, title, note, how it felt, pulse, the club's session it belongs to, `programme` (which session of which training programme it was), at the gym the exercises with their sets, weights in grams (decrypted for this file only). A guardian's file of a child from 13 has no notes and no names of exercises the child wrote; without the right to read the workouts the section is empty |
+| `workoutShares` | What is shared with the leaders of teams (P3.25 part D): the group, `scope` (`chosen` or `all`), `kinds`, from when, which text and when it was chosen, and the choices for single workouts |
+| `workoutComments` | What has been written about the workouts, by whom as (`leader`, `person` or `guardian`), and what the person has written as a leader about others' workouts, without whose (decrypted for this file only). A guardian's file of a child from 13 has those by adults |
 | `trainingProgrammes` | The person's own training programmes (P3.38): `title`, `description`, `sessions` with their exercises (decrypted for this file only). A guardian's file of a child from 13 says only that there are some, and when they were changed |
 | `trainingMedia` | Their pictures and films (P3.38): the programme, `kind`, status, `shows` (who is in it), type, size, length, `file`. Not in a guardian's file of a child from 13 |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
@@ -124,6 +126,7 @@ with two entries:
 | `clubMessages` | "Från föreningen" (P3.18): the automations' messages about the subject or sent to them, as the reader got them (title and text in the file's language, the given name as the requester may see it), the documents attached |
 | `tasks` | Tasks assigned to the subject (meetings' action items, automations' tasks), with their status, and the automations' tasks about the subject |
 | `privacyCases` | Questions about personal data the subject asked (P3.31): kind, state, outcome, whom it was about, when it came and was closed, and the conversation (the club's answers without who wrote them). Only in a file the person asked for themselves |
+| `trainingTips` | Tips about workouts (P3.25 part D): those the subject wrote for a team, and those sent to them by name: group, form, title, text, measures and the days they were meant for (never how many did them) |
 | `invitationsSent` | Club invitations the subject sent (without addresses) |
 | `history` | Record history of the rows above (the club's notes, addresses and secrets removed) |
 

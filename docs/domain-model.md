@@ -1159,6 +1159,30 @@ managers and registrars get the notice `membership.left`.
   13 only a guardian adds pictures and films. Merging, taking the consent back
   and erasure take them along; when a merge is undone, a picture or film goes where its
   programme is.
+  **Shared with a team's leaders** (P3.25 part D; migration 0207):
+  `workout_shares` (one per person and group: `chosen` or `all`, the `kinds`,
+  `since`, the text that was agreed to, who chose, `by_guardian`, and
+  `known_leaders`, those the person has been told of) and `workout_share_choices`
+  (one workout and one group: shared or left out, perhaps with other kinds).
+  A leader is whoever has a role in that very group with
+  `group.activities.manage` (`app.team_leaders()`); no club role, no owner, no
+  section above. What they get comes from `app.shared_workouts()` alone, which
+  asks everything anew at every request and masks what is not shared; the
+  policy `shared_workout.read` asks the same first, and a test compares them.
+  The result of a session with another club than the team's is never shared:
+  `workouts.activity_club_id` is set from the session by a trigger, stays when the
+  session is deleted, and is copied to the choices (`app.other_clubs_session()`).
+  No leader reads a row of `workouts`. A share ends with the membership of the
+  group (a trigger deletes it) and a guardian's counts until the 13th birthday
+  (by the date, no job). `club_training_settings.sharing_on` is the club's
+  switch, off from the start: off, the choices stay and give nothing.
+  `workout_comments` are per workout and group, sealed, `written_as` leader,
+  person or guardian and `by_adult` (what a guardian of somebody from 13 reads).
+  `workout_comment_reports` are club-owned, with a sealed copy, for the
+  safeguarding officers but for the one a report is about. `workout_tips` are
+  club-owned, for the group or for those in `workout_tip_people`;
+  `workout_tip_dismissals` are the person's own, and `workouts.tip_id` says that a
+  workout was done from one, which the leader reads as a number from five people.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its
@@ -2239,6 +2263,10 @@ each role the permissions listed here.
 | `club.sponsors.manage` | club | sponsors, agreements and logos: holders of the permission, not on behalf of someone; what is invoiced is marked with `club.fees.manage` |
 | `club.film.configure` | club | film for the teams' own learning in the club (P4.1): holders of `club.settings.update`, not on behalf of someone |
 | `club.film_requests.handle` | club | requests to take a film away, and reported films: holders of `club.settings.update` (requests from outside) or `club.safeguarding.handle` (reports too), with a second factor, not on behalf of someone |
+| `workout.share` / `workout.comment` | workout | what a team's leaders get of a workout (P3.25 part D): the person from 13, a parent or legal guardian below; answering and removing comments: the person, and a guardian below 13 |
+| `group.shared_workouts.read` / `group.training_tips.send` | group | the workouts shared with a team, and tips to it: whoever has a role in that very group that plans its activities, not on behalf of someone; no club role, owner or section above |
+| `shared_workout.read` / `.comment` | shared_workout | one shared workout: the same, while the club has it on, the person is in the team and the choice covers it; every refusal is 404 |
+| `club.workout_sharing.configure` | club | the club's switch for it: holders of `club.settings.update`, not on behalf of someone |
 | `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |
 | `group.film.make` | filming | making a film of a training or a match: by the group's choice (leaders, those chosen, adults, everyone), never more than the club allows |
 | `activity.films.read` | filming | that there are films, and one's own: those who took part, the leaders, and those who may film. Guardians and guests never |

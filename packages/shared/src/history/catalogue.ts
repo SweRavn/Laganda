@@ -157,6 +157,8 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "privacy_breach.",
       "training.consent.",
       "workout.",
+      "workout_share.",
+      "workout_comment.",
     ],
   ],
   [
@@ -179,7 +181,10 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
   ],
   ["roles", ["club.role.", "club.manager.", "group.owner.", "role."]],
   ["attendance", ["attendance.", "activity.response."]],
-  ["activities", ["activity.", "location.", "booking_place.", "booking_request.", "booking."]],
+  [
+    "activities",
+    ["activity.", "training_tip.", "location.", "booking_place.", "booking_request.", "booking."],
+  ],
   ["events", ["event."]],
   ["families", ["guardianship.", "person.merged", "person.merge."]],
   ["groups", ["group."]],
@@ -516,6 +521,17 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "open_costs.entry.removed",
   "open_costs.settings.changed",
   "storage.settings.changed",
+  // Sharing workouts with a team's leaders (P3.25 part D).
+  "workout_share.changed",
+  "workout_share.ended",
+  "workout_share.workout_changed",
+  "workout_comment.written",
+  "workout_comment.removed",
+  "workout_comment.reported",
+  "workout_comment.report_closed",
+  "training_tip.sent",
+  "training_tip.removed",
+  "club.workout_sharing.changed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

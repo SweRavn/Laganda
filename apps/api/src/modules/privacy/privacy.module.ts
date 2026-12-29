@@ -94,7 +94,11 @@ import { PrivacyCasesService } from "./privacy-cases.service.ts";
       provide: PrivacyAssessmentsService,
       inject: [DATABASE, ClubsService, API_CONFIG],
       useFactory: (db: OptionalDatabase, clubs: ClubsService, config: ApiConfig) =>
-        new PrivacyAssessmentsService(requireDatabase(db), { clubs, film: config.FEATURE_FILM }),
+        new PrivacyAssessmentsService(requireDatabase(db), {
+          clubs,
+          film: config.FEATURE_FILM,
+          training: config.FEATURE_MY_TRAINING,
+        }),
     },
     {
       provide: PrivacyBreachesService,

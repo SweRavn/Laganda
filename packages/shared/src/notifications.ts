@@ -315,6 +315,15 @@ export const NOTIFICATION_TYPES = {
   "film.answered": { category: "leader" },
   "film.request": { category: "club_admin", immediate: true },
   "film.turned_on": { category: "membership" },
+  // Sharing workouts with a team's leaders (P3.25 part D): somebody new leads a
+  // team one shares with; a leader wrote about a workout; the person answered;
+  // a tip; a comment was reported. Fixed texts: never which kinds of data, what
+  // was written, the workout or a name.
+  "workout_share.new_leader": { category: "membership" },
+  "workout_comment.received": { category: "membership" },
+  "workout_comment.answered": { category: "leader" },
+  "workout_comment.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "training_tip.received": { category: "membership" },
   // Where the money goes (D.2): the day the members first see it; to those who
   // read the club's budget, once. No amounts.
   "money_flow.opening": { category: "club_admin" },
