@@ -262,7 +262,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   of them former members, and 600,000 audit events, a club's former members
   past the period come from `club_memberships_left_idx`, the orphans due
   for erasure from `people_orphaned_idx`, and a batch of audit retention
-  from `events_created_idx`, deleted by primary key (`id = ANY(ARRAY(...))`;
+  from `events_created_idx` (empty times first, so that a club's log is
+  not read through it), deleted by primary key (`id = ANY(ARRAY(...))`;
   `id IN (subquery)` scanned the whole table).
 - The announcement composer's reach (P2.7g, `app.entries_people`) finds
   the audience's guardians by `guardianships_ward_idx`, one lookup per

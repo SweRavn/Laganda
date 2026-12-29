@@ -82,7 +82,7 @@ export function auditRetentionQuery(months: number): SQL {
     DELETE FROM audit.events WHERE id = ANY (ARRAY(
       SELECT id FROM audit.events
       WHERE created_at < now() - make_interval(months => ${months})
-      ORDER BY created_at LIMIT 10000))`;
+      ORDER BY created_at NULLS FIRST LIMIT 10000))`;
 }
 
 /** Purges one person's club data and marks or clears them as orphaned. */
