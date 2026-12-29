@@ -91,7 +91,8 @@ export const documents = pgTable(
   "documents",
   {
     id: id(),
-    clubId: clubRef(),
+    // The club exists: its folder is of the club (0212).
+    clubId: uuid().notNull(),
     folderId: uuid().notNull(),
     groupId: uuid(),
     kind: text().$type<DocumentKind>().notNull().default("file"),
@@ -123,7 +124,8 @@ export const documentVersions = pgTable(
   "document_versions",
   {
     id: id(),
-    clubId: clubRef(),
+    // The club exists: its document is of the club (0212).
+    clubId: uuid().notNull(),
     documentId: uuid().notNull(),
     groupId: uuid(),
     number: integer().notNull(),

@@ -124,6 +124,6 @@ describe("a claim is paid once", () => {
       [x.club.id],
     );
     const posted = await accountsOf(c.t, x.club.id, ["expense_payout_batch"]);
-    expect(posted["1930"] ?? 0).toBe(-rows[0]!.total);
+    expect((posted["1930"] ?? 0) + rows[0]!.total).toBe(0);
   });
 });

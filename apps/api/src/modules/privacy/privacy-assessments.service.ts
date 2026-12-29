@@ -66,9 +66,7 @@ export class PrivacyAssessmentsService {
   private async statusInTx(tx: Tx, clubId: string): Promise<AssessmentStatus[]> {
     const club = await this.clubs.getClubInTx(tx, clubId);
     const pageOn = await isPublic(tx, club.slug);
-    const filmOn = !this.missing.has("film_learning") && (await repo.filmLearningOn(tx, clubId));
-    const sharingOn =
-      !this.missing.has("workout_sharing") && (await repo.workoutSharingOn(tx, clubId));
+    const { filmOn, sharingOn } = await repo.functionsOn(tx, clubId);
     const states = await repo.states(tx, clubId);
     return ASSESSED_FUNCTION_KEYS.filter((fn) => !this.missing.has(fn)).map((fn) => {
       const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, filmOn, sharingOn });

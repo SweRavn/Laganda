@@ -8,20 +8,16 @@ import type {
   AssessmentState,
 } from "@laganda/shared";
 
-/** Film for the teams' own learning (P4.1) is on in the club. */
-export async function filmLearningOn(tx: Tx, clubId: string): Promise<boolean> {
-  const { rows } = await tx.execute<{ is_on: boolean }>(
-    sql`SELECT app.film_learning_on(${clubId}::uuid) AS is_on`,
+/** Which of the functions with a switch of their own are on in the club: asked together. */
+export async function functionsOn(
+  tx: Tx,
+  clubId: string,
+): Promise<{ filmOn: boolean; sharingOn: boolean }> {
+  const { rows } = await tx.execute<{ film: boolean; sharing: boolean }>(
+    sql`SELECT app.film_learning_on(${clubId}::uuid) AS film,
+      app.workout_sharing_on(${clubId}::uuid) AS sharing`,
   );
-  return rows[0]!.is_on;
-}
-
-/** Sharing workouts with a team's leaders (P3.25 part D) is on in the club. */
-export async function workoutSharingOn(tx: Tx, clubId: string): Promise<boolean> {
-  const { rows } = await tx.execute<{ is_on: boolean }>(
-    sql`SELECT app.workout_sharing_on(${clubId}::uuid) AS is_on`,
-  );
-  return rows[0]!.is_on;
+  return { filmOn: rows[0]!.film, sharingOn: rows[0]!.sharing };
 }
 
 export interface AssessmentRow {
