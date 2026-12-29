@@ -137,6 +137,8 @@ sql "INSERT INTO people (id, given_name, family_name) VALUES ('$row_a', 'Drill',
 view_club=$(sql "SELECT id FROM clubs ORDER BY id LIMIT 1")
 viewer=$(sql "SELECT id FROM people WHERE anonymized_at IS NULL AND given_name <> '' AND id <> '$row_a' ORDER BY id DESC LIMIT 1")
 view=$(sql "INSERT INTO profile_views (club_id, viewed_person_id, viewer_person_id, viewer_kind, surface, protected, day, first_viewed_at, last_viewed_at) VALUES ('$view_club', '$row_a', '$viewer', 'person', 'profile', true, current_date, now(), now()) RETURNING id")
+# A picture in a training programme, taken away after the restore point (P3.38).
+picture=$(sql "INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size, width, height) VALUES (uuidv7(), '$row_a', 'picture', 'ready', 'nobody', 'image/png', 1, 1, 1) RETURNING id")
 "${dc[@]}" exec -T backup laganda-backup check
 sleep 2
 target=$(sql "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")
@@ -149,6 +151,7 @@ person=$(sql "SELECT id FROM people WHERE anonymized_at IS NULL AND given_name <
 [ -n "$person" ] || fail "no person to erase in the seeded data"
 sql "SELECT privacy.erase_person('$person', 'drill')" >/dev/null
 sql "SELECT privacy.anonymize_profile_views('$viewer', '$view_club', true)" >/dev/null
+sql "DELETE FROM training_media WHERE id = '$picture'"
 sql "INSERT INTO people (id, given_name, family_name) VALUES ('$row_b', 'Drill', 'Written after the restore point')"
 "${dc[@]}" exec -T backup laganda-backup ledger-export
 "${dc[@]}" exec -T backup laganda-backup check
@@ -240,7 +243,9 @@ step "Check the restored data"
   || fail "the viewer is named again in the club's profile view log"
 [ "$(sql "SELECT count(*) FROM privacy.anonymization_ledger WHERE person_id = '$viewer' AND club_id = '$view_club'")" = "1" ] \
   || fail "the anonymisation is not in the restored anonymisation ledger"
-echo "A present, B absent, erased person erased again and the viewer anonymised again by the ledger replay."
+[ "$(sql "SELECT count(*) FROM training_media WHERE id = '$picture'")" = "0" ] \
+  || fail "a picture that was taken out of a training programme is back"
+echo "A present, B absent, erased person erased again, the viewer anonymised again and the picture removed again by the ledger replay."
 echo "::endgroup::"
 
 step "Runbook 1: extract one club's rows"

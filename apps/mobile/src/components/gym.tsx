@@ -10,6 +10,7 @@ import {
   exerciseNameKey,
   type ExerciseSet,
   kilograms,
+  type PlannedSet,
   SET_MAX,
   setsText,
   setText,
@@ -17,7 +18,7 @@ import {
   typedNumber,
   WORKOUT_EXERCISES_MAX,
 } from "@laganda/shared";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
@@ -28,6 +29,7 @@ import { useTrainingItems } from "../api/training.ts";
 import { useFormatter } from "../i18n/use-formatter.ts";
 import { useTheme } from "../theme.ts";
 import { Field, TextField, useOnline } from "./form.tsx";
+import { usePlannedSets } from "./planned-sets.ts";
 import { Text, TextInput } from "./text.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
@@ -50,6 +52,8 @@ export interface TypedExercise {
   sets: TypedSet[];
   /** The set being filled in; null while nobody has touched what is suggested. */
   next: TypedSet | null;
+  /** From a training programme (P3.38): which of its exercises it is, and the sets planned. */
+  programme?: { exerciseId: string; sets: PlannedSet[] };
 }
 
 const typedSet = (set: ExerciseSet, locale: string): TypedSet => ({
@@ -86,19 +90,20 @@ export function readSet(typed: TypedSet): ExerciseSet | null | "invalid" {
   return set.reps === null && set.weightG === null && set.seconds === null ? null : set;
 }
 
-/** The exercises as they are sent, with the set that was typed but not marked as done. */
+/**
+ * The exercises as they are sent, with the set that was typed but not marked as
+ * done. One that a programme had and nothing was written for was not done.
+ */
 export function readExercises(
   exercises: readonly TypedExercise[],
   errors: Record<string, string>,
 ): NonNullable<WorkoutDraft["exercises"]> {
-  return exercises.map(({ name, library, sets, next }, i) => {
+  return exercises.flatMap(({ name, library, sets, next, programme }, i) => {
     const read = [...sets, ...(next ? [next] : [])].map(readSet);
     if (read.includes("invalid")) errors[`exercise-${i}`] = "invalid";
-    return {
-      name,
-      ...(library ? { library } : {}),
-      sets: read.filter((s) => s !== null && s !== "invalid").slice(0, EXERCISE_SETS_MAX),
-    };
+    const done = read.filter((s) => s !== null && s !== "invalid").slice(0, EXERCISE_SETS_MAX);
+    if (programme && done.length === 0) return [];
+    return [{ name, ...(library ? { library } : {}), sets: done }];
   });
 }
 
@@ -154,6 +159,20 @@ export function knownExercises(
   );
 }
 
+/**
+ * The set to fill in from the plan: what the plan leaves out, such as the
+ * weight, is as in the set before or as last time.
+ */
+function plannedNext(
+  plan: PlannedSet | undefined,
+  before: TypedSet | null,
+  locale: string,
+): TypedSet | null {
+  if (!plan || (plan.reps === null && plan.weightG === null && plan.seconds === null)) return null;
+  const typed = typedSet(plan, locale);
+  return { ...typed, weight: typed.weight || (before?.weight ?? "") };
+}
+
 /** `personId`: null for one's own. `workoutId`: the one being changed, which is not "last time". */
 export function GymFields({
   exercises,
@@ -161,12 +180,15 @@ export function GymFields({
   personId,
   workoutId,
   errors,
+  guide,
 }: {
   exercises: readonly TypedExercise[];
   onChange: (exercises: TypedExercise[]) => void;
   personId: string | null;
   workoutId?: string | undefined;
   errors: Record<string, string>;
+  /** How a programme's exercise is done; null when it says nothing about that. */
+  guide?: ((exerciseId: string) => ReactNode) | undefined;
 }) {
   const t = useTranslations();
   const theme = useTheme();
@@ -179,13 +201,18 @@ export function GymFields({
   const known = knownExercises(mine.data?.items ?? [], waiting);
   const [adding, setAdding] = useState(exercises.length === 0);
   // Which one is open: the last, or the one that was tapped.
-  const [open, setOpen] = useState(exercises.length - 1);
+  // From a programme: the first that has something left to do.
+  const [open, setOpen] = useState(() => {
+    const next = exercises.findIndex((e) => e.programme && e.sets.length < e.programme.sets.length);
+    return next >= 0 ? next : exercises.length - 1;
+  });
   return (
     <View style={{ gap: theme.space(3) }}>
       {exercises.map((exercise, i) => (
         <ExerciseCard
           key={i}
           exercise={exercise}
+          guide={exercise.programme ? (guide?.(exercise.programme.exerciseId) ?? null) : null}
           open={open === i && !adding}
           onOpen={() => {
             setAdding(false);
@@ -232,6 +259,7 @@ export function GymFields({
 
 function ExerciseCard({
   exercise,
+  guide,
   open,
   onOpen,
   last,
@@ -240,6 +268,7 @@ function ExerciseCard({
   onRemove,
 }: {
   exercise: TypedExercise;
+  guide: ReactNode;
   open: boolean;
   onOpen: () => void;
   last: KnownExercise | undefined;
@@ -252,11 +281,14 @@ function ExerciseCard({
   const theme = useTheme();
   const format = useFormatter();
   const labels = useSetLabels();
-  const { sets, next } = exercise;
+  const planned = usePlannedSets();
+  const [showGuide, setShowGuide] = useState(false);
+  const { sets, next, programme } = exercise;
   /** The done set that is being changed. */
   const [at, setAt] = useState<number | null>(null);
   const before = last?.last.sets[sets.length] ?? last?.last.sets.at(-1);
-  const suggested = sets.at(-1) ?? (before ? typedSet(before, locale) : NOTHING);
+  const likely = sets.at(-1) ?? (before ? typedSet(before, locale) : null);
+  const suggested = plannedNext(programme?.sets[sets.length], likely, locale) ?? likely ?? NOTHING;
   const shown = (at !== null ? sets[at] : null) ?? next ?? suggested;
   const change = (values: Partial<TypedSet>) => {
     const changed = { ...shown, ...values };
@@ -288,6 +320,26 @@ function ExerciseCard({
   return (
     <Section title={exercise.name} testID="exercise">
       <View style={{ gap: theme.space(2), padding: theme.space(3) }}>
+        {programme && programme.sets.length > 0 ? (
+          <Body testID="exercise-planned">
+            {t("trainingProgrammes.app.plan", { sets: planned.text(programme.sets) })}
+          </Body>
+        ) : null}
+        {guide ? (
+          <>
+            <LinkButton
+              label={t(
+                showGuide ? "trainingProgrammes.app.hideGuide" : "trainingProgrammes.app.showGuide",
+              )}
+              accessibilityLabel={`${t(
+                showGuide ? "trainingProgrammes.app.hideGuide" : "trainingProgrammes.app.showGuide",
+              )}: ${exercise.name}`}
+              onPress={() => setShowGuide(!showGuide)}
+              testID="exercise-guide-toggle"
+            />
+            {showGuide ? guide : null}
+          </>
+        ) : null}
         {last ? (
           <Muted testID="exercise-last">
             {t("myTraining.exercises.last", {
@@ -460,7 +512,8 @@ const LISTED = 8;
 /** A pause in the typing before the library is asked. */
 const PAUSE_MS = 300;
 
-function ExercisePicker({
+/** Also for the exercises of a training programme (programme-editor.tsx). */
+export function ExercisePicker({
   known,
   onPick,
 }: {

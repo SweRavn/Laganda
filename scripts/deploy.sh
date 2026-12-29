@@ -261,6 +261,11 @@ if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/garage; then
     fail "Garage did not start with the configuration of $version; $previous_version keeps running"
   }
 fi
+# The buckets, the keys' grants and the rule that lets the web app upload from
+# a browser (P3.38). Does nothing when they are there; without it only what is
+# new does not work, so the update goes on.
+tools "$version" -- garage:setup ||
+  warn "the object storage could not be set up for $version: run garage:setup again (docs/operations/production.md)"
 # Zitadel starts again only if its settings in compose.yml changed.
 if ! compose up --detach --no-deps --wait --wait-timeout 300 zitadel; then
   back_to_previous

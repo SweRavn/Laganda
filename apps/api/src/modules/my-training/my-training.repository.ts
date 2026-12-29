@@ -62,13 +62,25 @@ export async function consentOf(
   return row ? { textVersion: row.text_version, consentedAt: new Date(row.consented_at) } : null;
 }
 
-/** The consent goes, and every workout with it. False when there was nothing. */
+/**
+ * The consent goes, and every workout, programme, picture and film with it
+ * (their files through a trigger). False when there was nothing.
+ */
 export async function removeAll(tx: Tx, personId: string): Promise<boolean> {
   const { rows } = await tx.execute<{ gone: boolean }>(sql`
     WITH w AS (DELETE FROM public.workouts WHERE person_id = ${personId}::uuid RETURNING 1),
+      m AS (DELETE FROM public.training_media WHERE person_id = ${personId}::uuid RETURNING 1),
+      p AS (DELETE FROM public.training_programmes WHERE person_id = ${personId}::uuid RETURNING 1),
       c AS (DELETE FROM public.training_consents WHERE person_id = ${personId}::uuid RETURNING 1)
-    SELECT EXISTS (SELECT 1 FROM w) OR EXISTS (SELECT 1 FROM c) AS gone`);
+    SELECT EXISTS (SELECT 1 FROM w) OR EXISTS (SELECT 1 FROM m) OR EXISTS (SELECT 1 FROM p)
+      OR EXISTS (SELECT 1 FROM c) AS gone`);
   return rows[0]?.gone ?? false;
+}
+
+/** Which session of which programme it was (P3.38). */
+export interface WorkoutProgrammeRef {
+  programmeId: string;
+  sessionId: string;
 }
 
 export interface WorkoutRow {
@@ -84,6 +96,7 @@ export interface WorkoutRow {
   measures: Record<string, unknown>;
   sealed: string | null;
   activityId: string | null;
+  programme: WorkoutProgrammeRef | null;
   source: string;
   /** Read for one workout and the data export, not for lists; null for a form without them. */
   exercises?: ExerciseRow[] | null;
@@ -111,12 +124,14 @@ type WorkoutDbRow = {
   measures: Record<string, unknown>;
   sealed: string | null;
   activity_id: string | null;
+  programme_id: string | null;
+  programme_session_id: string | null;
   source: string;
   exercises?: ExerciseRow[] | null;
 };
 
 const COLUMNS = sql`id, person_id, client_id, form, started_at, time_zone, duration_s, distance_m,
-  climb_m, measures, sealed, activity_id, source`;
+  climb_m, measures, sealed, activity_id, programme_id, programme_session_id, source`;
 
 const WITH_EXERCISES = `{${TRAINING_FORM_KEYS.filter(hasExercises).join(",")}}`;
 /** Only for the forms that have them, by the workout's own index. */
@@ -139,6 +154,10 @@ const toRow = (r: WorkoutDbRow): WorkoutRow => ({
   measures: r.measures,
   sealed: r.sealed,
   activityId: r.activity_id,
+  programme:
+    r.programme_id && r.programme_session_id
+      ? { programmeId: r.programme_id, sessionId: r.programme_session_id }
+      : null,
   source: r.source,
   ...(r.exercises !== undefined ? { exercises: r.exercises } : {}),
 });
@@ -208,17 +227,19 @@ export type NewWorkout = Omit<WorkoutRow, "startedAt" | "source" | "exercises"> 
 export async function insertWorkout(tx: Tx, w: NewWorkout): Promise<WorkoutRow | null> {
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
     INSERT INTO public.workouts (id, person_id, client_id, form, started_at, time_zone, duration_s,
-      distance_m, climb_m, measures, sealed, activity_id)
+      distance_m, climb_m, measures, sealed, activity_id, programme_id,
+      programme_session_id)
     VALUES (${w.id}::uuid, ${w.personId}::uuid, ${w.clientId}::uuid, ${w.form},
       ${w.startedAt}::timestamptz, ${w.timeZone}, ${w.durationS}, ${w.distanceM}, ${w.climbM},
-      ${JSON.stringify(w.measures)}::jsonb, ${w.sealed}, ${w.activityId}::uuid)
+      ${JSON.stringify(w.measures)}::jsonb, ${w.sealed}, ${w.activityId}::uuid,
+      ${w.programme?.programmeId ?? null}::uuid, ${w.programme?.sessionId ?? null}::uuid)
     ON CONFLICT (person_id, client_id) DO NOTHING RETURNING ${COLUMNS}`);
   return rows[0] ? toRow(rows[0]) : null;
 }
 
 export async function updateWorkout(
   tx: Tx,
-  w: Omit<NewWorkout, "personId" | "clientId" | "activityId">,
+  w: Omit<NewWorkout, "personId" | "clientId" | "activityId" | "programme">,
 ): Promise<WorkoutRow | null> {
   const { rows } = await tx.execute<WorkoutDbRow>(sql`
     UPDATE public.workouts SET form = ${w.form}, started_at = ${w.startedAt}::timestamptz,

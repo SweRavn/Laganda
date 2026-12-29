@@ -44,5 +44,7 @@
   "film.requests",
   "film.info",
   "film.answer",
-  "film.longer"
+  "film.longer",
+  "trainingProgrammes.web",
+  "opsStorage"
 ]

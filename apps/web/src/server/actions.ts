@@ -80,6 +80,7 @@ import { HOSTING_ACTIONS } from "./hosting-actions.ts";
 import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
 import { OPEN_COSTS_ACTIONS } from "./open-costs-actions.ts";
 import { clubNote, OPS_ACTIONS } from "./ops-actions.ts";
+import { OPS_STORAGE_ACTIONS } from "./ops-storage-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
 import { detailsOf, PROFILE_ACTIONS, profileReference } from "./profile-actions.ts";
@@ -99,6 +100,7 @@ import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 import { MONEY_FLOW_ACTIONS } from "./money-flow-actions.ts";
 import { MY_TRAINING_ACTIONS } from "./my-training-actions.ts";
 import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
+import { TRAINING_PROGRAMME_ACTIONS } from "./training-programme-actions.ts";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -4595,6 +4597,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...WATCH_ACTIONS,
   ...HOSTING_ACTIONS,
   ...OPEN_COSTS_ACTIONS,
+  ...OPS_STORAGE_ACTIONS,
   ...OPS_ACTIONS,
   ...SUPPORT_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
@@ -4604,6 +4607,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...FILM_ACTIONS,
   ...MONEY_FLOW_ACTIONS,
   ...MY_TRAINING_ACTIONS,
+  ...TRAINING_PROGRAMME_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...BUDGET_ACTIONS,
   ...MATCH_ACTIONS,

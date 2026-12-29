@@ -21,6 +21,7 @@ const mockPush = jest.fn<void, [string]>();
 const mockChange = jest.fn<void, [unknown]>();
 let mockParams: Record<string, string> = {};
 let mockPending: unknown[] = [];
+let mockViewing: string | null = null;
 let mockTraining: Record<string, unknown> = {};
 jest.mock("expo-router", () => ({
   router: { push: (to: string) => mockPush(to), back: jest.fn() },
@@ -49,7 +50,7 @@ jest.mock("../cache/account-cache.ts", () => ({
   },
 }));
 jest.mock("../api/queries.ts", () => ({
-  useScope: () => ["me", null],
+  useScope: () => ["me", mockViewing],
   useMyClubs: () => ({
     data: {
       clubs: [
@@ -75,6 +76,12 @@ jest.mock("../api/my-training.ts", () => ({
     dataUpdatedAt: Date.now(),
   }),
   useChangeTraining: () => ({ mutate: mockChange, isPending: false, error: null }),
+}));
+
+let mockProgramme: { view: unknown } = { view: null };
+jest.mock("../api/training-programmes.ts", () => ({
+  usePrefetchProgrammes: () => undefined,
+  useProgramme: () => mockProgramme,
 }));
 
 const wrap = (children: ReactNode) => (
@@ -113,8 +120,10 @@ beforeEach(() => {
   mockParams = {};
   mockPending = [];
   mockExercises = [];
+  mockProgramme = { view: null };
   mockDraft = null;
   mockOutbox.mockClear();
+  mockViewing = null;
   mockPush.mockClear();
   mockChange.mockClear();
 });
@@ -126,7 +135,7 @@ describe("Min träning", () => {
     expect(screen.getByText(/Bara du kan se dina pass/)).toBeTruthy();
     expect(screen.queryByTestId("training-add")).toBeNull();
     fireEvent.press(screen.getByTestId("training-consent-give"));
-    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 2 });
+    expect(mockChange).toHaveBeenCalledWith({ consent: true, personId: ME, textVersion: 3 });
   });
 
   it("tells a child under 13 that a guardian says yes", () => {
@@ -184,6 +193,14 @@ describe("Min träning", () => {
 });
 
 describe("a new workout", () => {
+  it("says itself whose it is when a guardian is viewing as a child", () => {
+    mockViewing = "0199a000-0000-7000-8000-000000000009";
+    render(wrap(<NewWorkoutScreen />));
+    fireEvent.press(screen.getByTestId("workout-form-run"));
+    fireEvent.press(screen.getByTestId("workout-save"));
+    expect(mockOutbox.mock.calls[0]?.[0]).toMatchObject({ workout: { personId: mockViewing } });
+  });
+
   it("goes to the outbox once, with what was typed", () => {
     mockParams = { day: "2026-12-14", time: "07:30", activityId: SESSION, title: "Träning" };
     render(wrap(<NewWorkoutScreen />));
@@ -355,5 +372,93 @@ describe("at the gym", () => {
     expect(screen.getAllByTestId("exercise-time")[1]).toHaveTextContent(/5 × 55 kg/);
     fireEvent.press(screen.getAllByTestId("exercise-time")[0]!);
     expect(mockPush).toHaveBeenCalledWith("/my-training/w2");
+  });
+});
+
+describe("a session of a training programme", () => {
+  const PROGRAMME = "0199a000-0000-7000-8000-0000000000a1";
+  const planned = (more: object) => ({
+    reps: null,
+    weightG: null,
+    seconds: null,
+    distanceM: null,
+    ...more,
+  });
+  const exercise = (id: string, name: string, sets: object[], text = "") => ({
+    ...{ id, name, library: null, text, sets, media: [], links: [] },
+  });
+  beforeEach(() => {
+    mockParams = { programmeId: PROGRAMME, sessionId: SESSION };
+    mockExercises = [squats("2026-12-07T06:30:00Z", lift(5, 60))];
+    mockProgramme = {
+      view: {
+        server: { media: [] },
+        content: {
+          sessions: [
+            {
+              ...{ id: SESSION, title: "Ben", form: "gym", week: 1, weekday: 1 },
+              text: "Värm upp först.",
+              exercises: [
+                exercise(
+                  "x1",
+                  "Knäböj",
+                  [planned({ reps: 8 }), planned({ reps: 6, weightG: 70_000 })],
+                  "Håll ryggen rak.",
+                ),
+                exercise("x2", "Planka", [planned({ seconds: 30 })]),
+              ],
+            },
+          ],
+        },
+      },
+    };
+  });
+
+  it("is filled in, with the plan, last time and how it is done, and says where it is from", () => {
+    render(wrap(<NewWorkoutScreen />));
+    expect(screen.getByTestId("workout-programme-text")).toHaveTextContent(/Värm upp/);
+    expect(
+      screen.getAllByTestId("exercise-planned").map((p) => p.props.children as string),
+    ).toEqual(["Planerat: 1 × 8 · 1 × 6, 70 kg", "Planerat: 1 × 30 s"]);
+    expect(screen.getByTestId("exercise-last")).toHaveTextContent(/5 × 60 kg/);
+    // The plan says how many, last time how heavy.
+    expect(screen.getByTestId("field-set-reps").props.value).toBe("8");
+    expect(screen.getByTestId("field-set-weight").props.value).toBe("60");
+    expect(screen.queryByText("Håll ryggen rak.")).toBeNull();
+    press("exercise-guide-toggle");
+    expect(screen.getByText("Håll ryggen rak.")).toBeTruthy();
+    press("set-done");
+    expect(screen.getByTestId("field-set-weight").props.value).toBe("70");
+    press("set-done");
+    press("workout-save");
+    // Nothing was done of the second: it is not said to have been.
+    expect(mockOutbox.mock.calls[0]![0]).toMatchObject({
+      kind: "workout",
+      workout: {
+        form: "gym",
+        title: "Ben",
+        programme: { programmeId: PROGRAMME, sessionId: SESSION },
+        exercises: [{ name: "Knäböj", sets: [lift(8, 60), lift(6, 70)] }],
+      },
+    });
+    const { workout } = mockOutbox.mock.calls[0]![0] as { workout: { exercises: unknown[] } };
+    expect(workout.exercises).toHaveLength(1);
+  });
+
+  it("goes on where it was when the app was closed", () => {
+    const first = render(wrap(<NewWorkoutScreen />));
+    press("set-done");
+    press("set-done");
+    first.unmount();
+    render(wrap(<NewWorkoutScreen />));
+    expect(screen.getByTestId("workout-restored")).toBeTruthy();
+    // The second is open, with the time that is planned.
+    expect(screen.getByTestId("field-set-seconds").props.value).toBe("30");
+  });
+
+  it("is an ordinary workout when the session is gone", () => {
+    mockProgramme = { view: null };
+    render(wrap(<NewWorkoutScreen />));
+    expect(screen.getByTestId("workout-forms")).toBeTruthy();
   });
 });

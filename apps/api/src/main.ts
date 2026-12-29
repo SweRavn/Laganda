@@ -25,7 +25,7 @@ import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
-import { MyTrainingService } from "./modules/my-training/index.ts";
+import { MyTrainingService, TrainingProgrammesService } from "./modules/my-training/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
 import { PluginsService } from "./modules/plugins/index.ts";
@@ -116,6 +116,7 @@ function privacyJobDeps() {
       events: app.get(EventsService),
       dietary: app.get(DietaryService),
       myTraining: app.get(MyTrainingService),
+      trainingProgrammes: app.get(TrainingProgrammesService),
       privacyCases: app.get(PrivacyCasesService),
       payouts: app.get(PayoutsService),
       support: app.get(SupportService),

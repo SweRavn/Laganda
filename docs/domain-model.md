@@ -1145,6 +1145,19 @@ managers and registrars get the notice `membership.left`.
   name written by hand are one exercise. A guardian of a child from 13 gets no
   name that the child wrote. `person_id` and `started_at` repeat the workout's
   for the index of "last time"; the foreign key moves them with a merge.
+  `training_programmes` (P3.38 part A, ADR 0100; migration 0202) are sessions
+  planned ahead, a person's own: title, text, sessions and exercises are one
+  encrypted value, always read and written whole, with a `revision` so that two
+  devices do not write over each other. `training_media` are their pictures and
+  films (`uploading`, `processing`, `ready`, `refused`; files in the files
+  bucket): loose until a programme is saved with one, then in that programme
+  only, deleted when taken out, their files through a trigger. A workout
+  remembers which session of which programme it was (`programme_id`,
+  `programme_session_id`), and stays when the programme goes. They are reached
+  as workouts are, but from 13 a guardian sees only that there is a programme, and below
+  13 only a guardian adds pictures and films. Merging, taking the consent back
+  and erasure take them along; when a merge is undone, a picture or film goes where its
+  programme is.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its
@@ -1558,6 +1571,12 @@ currency), both with history. The worker counts at night `ops.cost_income`
 (what clubs have paid per month, without VAT) and `ops.cost_status` (one row:
 the margin, the month of the limit, which warnings are sent). Never deleted by
 retention.
+
+How much training programmes' pictures and films may take (P3.38, ADR 0100;
+capability `maintenance`; no person): `ops.storage_settings` (one row: a film,
+a person, everybody together; with history) and `ops.storage_status` (one row:
+what they take, counted by the worker, and when it last warned). An upload
+reads the limits, and whether it is full, through `app.training_storage()`.
 
 Messages from the operators to the clubs (P3.26 part C): `platform_messages`
 (`kind` `security`/`operations`/`news`, `audience` `managers`/`members`,
@@ -2267,6 +2286,7 @@ each role the permissions listed here.
 | `ops.test_users.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may change the app to the test server (S.4) |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.costs.manage` | platform | capability `billing`, with MFA: what running the installation costs, how long the money lasts and when to warn (D.1); also with billing off |
+| `ops.storage.manage` | platform | capability `maintenance`, with MFA: how much training programmes' pictures and films may take, and how much they take together (P3.38) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |

@@ -13,7 +13,7 @@ import {
 } from "@laganda/shared";
 import { dayBefore, trainingPeriod } from "@laganda/shared/training-forms";
 import { formatDateTime, personLabel } from "@laganda/ui";
-import { Choices, foldClass, LinkButton, RowLink } from "@laganda/ui/links";
+import { Choices, foldClass, LinkButton, LinkRows, RowLink } from "@laganda/ui/links";
 
 import {
   ActionForm,
@@ -24,6 +24,7 @@ import { exercisesHref } from "../../../../components/exercises.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { trainingLabels } from "../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { programmesHref } from "../../../../components/training-programmes.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
 import { getMyTraining } from "../../../../server/data.ts";
 
@@ -324,12 +325,23 @@ function Overview({
           {t("myTraining.later")}
         </LinkButton>
       </nav>
-      <LinkButton
-        href={exercisesHref(person.self ? null : person.person.id)}
-        data-testid="training-exercises"
-      >
-        {t("myTraining.exercises.mine")}
-      </LinkButton>
+      <LinkRows
+        items={[
+          {
+            key: "programmes",
+            href: programmesHref(person.self ? null : person.person.id),
+            label: t("trainingProgrammes.title"),
+            hint: t("trainingProgrammes.web.hint"),
+            testId: "training-programmes",
+          },
+          {
+            key: "exercises",
+            href: exercisesHref(person.self ? null : person.person.id),
+            label: t("myTraining.exercises.mine"),
+            testId: "training-exercises",
+          },
+        ]}
+      />
       {person.canConsent ? (
         <details className="max-w-prose">
           <summary className={foldClass} data-testid="training-stop-open">

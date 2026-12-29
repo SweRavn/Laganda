@@ -141,7 +141,7 @@ async function main(argv: string[]): Promise<number> {
       const url = option(args, "--database-url") ?? required(env, "DATABASE_ADMIN_URL");
       const result = await replayLedger(env, url, option(args, "--ledger-from"));
       log(
-        `Deletion ledger: ${result.ledgerEntries} entries (${result.added} from outside the backup), ${result.erased} people erased again, ${result.unerased} left with personal data.`,
+        `Deletion ledger: ${result.ledgerEntries} entries (${result.added} from outside the backup), ${result.erased} people erased again, ${result.unerased} left with personal data; ${result.mediaRemoved} pictures and films removed again.`,
       );
       return result.unerased === 0 ? 0 : 1;
     }

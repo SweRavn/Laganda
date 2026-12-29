@@ -114,7 +114,15 @@ sql() {
   psql -X -q -At -v ON_ERROR_STOP=1 -h "$SOCKET" -U "$DB_USER" -d "$DATABASE" -c "$1"
 }
 
-LEDGER_SQL="SELECT coalesce(json_agg(e ORDER BY e->>'erased_at', e->>'person_id'), '[]') FROM (SELECT json_build_object('person_id', person_id, 'erased_at', erased_at, 'reason', reason)::jsonb AS e FROM privacy.deletion_ledger UNION ALL SELECT json_build_object('kind', 'anonymization', 'person_id', person_id, 'club_id', club_id, 'scope', scope, 'erased_at', anonymized_at, 'reason', scope)::jsonb FROM privacy.anonymization_ledger) x"
+# As laganda-backup ledger-export: a database that is not updated yet has no
+# list of the pictures and films taken out of training programmes.
+ledger_sql() {
+  local media=""
+  if [ "$(sql "SELECT to_regclass('privacy.training_media_ledger') IS NOT NULL")" = t ]; then
+    media="UNION ALL SELECT json_build_object('kind', 'training_media', 'media_id', media_id, 'erased_at', deleted_at, 'reason', 'deleted')::jsonb FROM privacy.training_media_ledger"
+  fi
+  printf '%s' "SELECT coalesce(json_agg(e ORDER BY e->>'erased_at', e->>'person_id'), '[]') FROM (SELECT json_build_object('person_id', person_id, 'erased_at', erased_at, 'reason', reason)::jsonb AS e FROM privacy.deletion_ledger UNION ALL SELECT json_build_object('kind', 'anonymization', 'person_id', person_id, 'club_id', club_id, 'scope', scope, 'erased_at', anonymized_at, 'reason', scope)::jsonb FROM privacy.anonymization_ledger $media) x"
+}
 
 # The files: everything once a month, then only what is new. The server cannot
 # look in the vault, so it remembers what it has sent; without the memory it
@@ -133,7 +141,8 @@ put_files() {
   rclone --config /dev/null --s3-no-check-bucket lsf --recursive --files-only --fast-list \
     --use-server-modtime --format pst --separator $'\t' \
     --exclude '/exports/**' --exclude '/imports/**' --exclude '/data-exports/**' \
-    --exclude '/uploads/pictures/**' --exclude '/uploads/training-pictures/**' --exclude '/uploads/hosting/**' --exclude '/public-uploads/**' "$source" >"$WORK/listing"
+    --exclude '/uploads/pictures/**' --exclude '/uploads/training-pictures/**' --exclude '/uploads/training-media/**' \
+    --exclude '/uploads/match-notes/**' --exclude '/uploads/hosting/**' --exclude '/public-uploads/**' "$source" >"$WORK/listing"
   local path size time name
   while IFS=$'\t' read -r path size time; do
     name=$(printf '%s\t%s\t%s' "$path" "$size" "$time" | sha256sum | cut -d' ' -f1)
@@ -197,7 +206,9 @@ cmd_write() {
   for db in $DATABASES; do
     pg_dump -h "$SOCKET" -U "$DB_USER" --format=custom --compress=zstd:6 --dbname "$db" | put "$db.dump"
   done
-  sql "$LEDGER_SQL" | put ledger.json
+  local ledger
+  ledger=$(ledger_sql)
+  sql "$ledger" | put ledger.json
   if [ -n "${FILES_SOURCE_S3_BUCKET:-}" ]; then put_files; fi
   local total
   total=$(cut -f2 "$WORK/manifest" | cat - "$WORK/new-bytes" | awk '{ n += $1 } END { printf "%.0f", n }')

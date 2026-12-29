@@ -40,6 +40,7 @@ import { platformMessagesHandler } from "./tasks/platform-messages.ts";
 import { privacyHandler } from "./tasks/privacy.ts";
 import { profileViewsHandler } from "./tasks/profile-views.ts";
 import { publicPagesHandler } from "./tasks/public-pages.ts";
+import { trainingMediaHandler } from "./tasks/training-media.ts";
 import { trainingPicturesHandler } from "./tasks/training-pictures.ts";
 
 /** Version counters in Valkey (INCR is safe to repeat: a newer version only forces a reload). */
@@ -86,6 +87,7 @@ export function createOutboxHandlers(deps: {
     picturesHandler(),
     publicPagesHandler(),
     trainingPicturesHandler(),
+    trainingMediaHandler(),
     hostingHandler(),
     platformMessagesHandler(),
     matchNotesHandler(),

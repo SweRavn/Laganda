@@ -101,7 +101,7 @@ groups:
           summary: "{{ $value }} films should have been deleted and are not (job films:daily)"
           runbook: docs/operations/production.md
 
-      # A film nobody can see yet after two hours: ffmpeg, ClamAV or the
+      # A film (or a training programme's picture) nobody can see yet after two hours: ffmpeg, ClamAV or the
       # storage does not answer the worker, or its disk is full.
       - alert: LagandaFilmsWaiting
         expr: max(laganda_films_waiting) > 0
@@ -109,7 +109,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "{{ $value }} films wait to be looked at (job films:process)"
+          summary: "{{ $value }} films or pictures wait to be looked at (jobs films:process, training:process_media)"
           runbook: docs/operations/production.md
 
       # Each failed email is tried again for hours, so one that cannot be sent

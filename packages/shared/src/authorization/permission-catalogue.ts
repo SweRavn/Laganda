@@ -379,6 +379,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.anti_abuse.manage": builtIn,
   "ops.hosting.manage": builtIn,
   "ops.costs.manage": builtIn,
+  "ops.storage.manage": builtIn,
   // The operator console (P3.26): by capability, never by a club's role.
   "ops.overview.read": builtIn,
   "ops.clubs.read": builtIn,
@@ -400,6 +401,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.suspensions.confirm": builtIn,
   "workout.read": builtIn,
   "workout.manage": builtIn,
+  "training_programme.read": builtIn,
+  "training_programme.manage": builtIn,
+  "training_media.manage": builtIn,
   // Updates of the server (P3.26 part E).
   "ops.maintenance.read": builtIn,
   "ops.maintenance.run": builtIn,

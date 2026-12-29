@@ -14,7 +14,14 @@ import { named, ON_TEST_SERVER, serverState } from "../server.ts";
 import { wipeTestCache } from "./account-cache.ts";
 
 /** Directories by the names production uses for them. */
-const CACHED = ["mmkv", "sheet-music", "training-pictures", "match-notes", "films"];
+const CACHED = [
+  "mmkv",
+  "sheet-music",
+  "training-pictures",
+  "match-notes",
+  "films",
+  "programme-media",
+];
 const KEPT = ["cash-desk-receipts"];
 /** What the picker and the resizing leave: whose it is cannot be told, and nothing waits there. */
 const TEMPORARY = ["ImagePicker", "ImageManipulator"];

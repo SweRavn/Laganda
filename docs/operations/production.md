@@ -210,6 +210,28 @@ with 200 to 400 MB for ten minutes of film, 4 to 8 GB for a team that keeps 20.
 The clubs then find the switch under Administration; each does its assessment
 first.
 
+**Pictures and films in training programmes** (P3.38, ADR 0100; with
+`FEATURE_MY_TRAINING`) are in the files bucket and therefore in the backups.
+The operators set how much they may take on the console's page about storage:
+a film of two minutes (25 MB from the start; a shorter one gets its share), a
+person's pictures and films together (250 MB) and everybody's (50 GB). When
+the total is reached nobody can add more, and nothing is deleted. Operators
+with the capability for maintenance get a notice at 80 per cent and when it is
+full; the use is counted every 15 minutes, so it can go a little past the
+total.
+
+Reckon with every gigabyte four to five times: on the server, in the file
+replica, and in the vault, which gets all files again each month and keeps
+several months at the same time. What is deleted stays in the replica's locked
+copy for its retention (35 days) and in the vault for as long as it is locked
+(at least 66).
+So 50 GB of films is 200 to 250 GB in all, and it takes two
+months or more before a lowered limit is noticed there. Raise the total only when both the server's
+disk and the backups' storage have room for that many times more
+([backups](backup-restore.md)). Lowering a limit does not change what is
+already kept. The worker's disk for films (`film-work`) needs room for two of the
+largest uploads, 800 MB.
+
 **Your own name** (ADR 0071): `PRODUCT_NAME` in `.env` replaces "Laganda" in
 the web, emails, notifications, calendars and the English login pages. The
 Swedish and Norwegian login pages take it when the login image is built
@@ -1138,12 +1160,13 @@ the console is back: nothing is lost.
   missing. Nothing else is needed: the next run, within ten minutes, goes on.
 - **Email**: `LagandaMailFailing`: see "Email" above, and run
   `scripts/test-mail.sh`.
-- **Films** (with `FEATURE_FILM`): `LagandaFilmsNotDeleted` means that a film
+- **Films** (with `FEATURE_FILM` or `FEATURE_MY_TRAINING`): `LagandaFilmsNotDeleted` means that a film
   somebody has taken down, or that is too old, is still in the storage: look at
   the worker's job `films:daily` in the console the same day, since a promise is
   being broken. `LagandaFilmsWaiting`: films nobody can see yet after two hours;
   ffmpeg, the virus scan or the storage does not answer the worker, or its
-  disk is full: the job `films:process` in the console says which.
+  disk is full: the job `films:process` in the console says which. Pictures and
+  films of training programmes count too (`training:process_media`).
 - **Payments without an answer** are the club's: whoever manages its payments
   gets a notice after 30 minutes and can settle the payment under
   *Payments* after looking in the club's Swish. If several clubs ask at once,

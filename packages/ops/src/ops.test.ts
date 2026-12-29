@@ -250,6 +250,26 @@ describe("restore verification", () => {
     ]);
   });
 
+  it("keeps the latest deletion of a picture or film, beside the people (P3.38)", () => {
+    const media = (id: string, erased_at: string) => ({
+      ...{ kind: "training_media" as const, media_id: id, reason: "deleted", erased_at },
+    });
+    const merged = mergeLedgers(
+      [
+        { person_id: "b", erased_at: "2026-02-01T00:00:00Z", reason: "export" },
+        // As the export writes it, and as production answers.
+        media("m", "2026-03-01T01:00:00+01:00"),
+        media("n", "2026-05-01T00:00:00Z"),
+      ],
+      [media("m", "2026-04-01T00:00:00.000000Z"), media("n", "2026-04-01T00:00:00Z")],
+    );
+    expect(merged.map((e) => [e.person_id ?? e.media_id, e.erased_at.slice(0, 7)])).toEqual([
+      ["b", "2026-02"],
+      ["m", "2026-04"],
+      ["n", "2026-05"],
+    ]);
+  });
+
   it("formats one line per check", () => {
     expect(
       formatChecks([
@@ -260,17 +280,28 @@ describe("restore verification", () => {
   });
 });
 
+const script = (name: string) =>
+  readFileSync(new URL(`../../../infra/backup/bin/${name}`, import.meta.url), "utf8");
+const temporary = FILE_EXPIRY_RULES.filter((r) => r.days < 35)
+  .map((r) => r.prefix)
+  .sort();
+
 describe("file replication", () => {
   it("leaves out every file the application deletes within days", () => {
-    const script = readFileSync(
-      new URL("../../../infra/backup/bin/laganda-backup", import.meta.url),
-      "utf8",
-    );
-    const excluded = /^TEMPORARY_FILES="([^"]*)"/m.exec(script)?.[1]?.split(" ").sort();
-    expect(excluded).toEqual(
-      FILE_EXPIRY_RULES.filter((r) => r.days < 35)
-        .map((r) => r.prefix)
-        .sort(),
-    );
+    const excluded = /^TEMPORARY_FILES="([^"]*)"/m.exec(script("laganda-backup"))?.[1];
+    expect(excluded?.split(" ").sort()).toEqual(temporary);
+  });
+
+  it("and so does the vault", () => {
+    const excluded = [...script("laganda-vault").matchAll(/--exclude '\/([^*']+)\*\*'/g)];
+    expect(excluded.map((m) => m[1]!).sort()).toEqual(temporary);
+  });
+});
+
+describe("the ledger's export", () => {
+  it.each(["laganda-backup", "laganda-vault"])("%s writes all that is replayed", (name) => {
+    for (const table of ["deletion", "anonymization", "training_media"]) {
+      expect(script(name)).toContain(`FROM privacy.${table}_ledger`);
+    }
   });
 });

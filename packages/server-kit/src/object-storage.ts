@@ -164,6 +164,12 @@ export const FILE_EXPIRY_RULES = [
   { id: "picture-uploads", prefix: "uploads/pictures/", days: 2 },
   // P3.13: and drawings for exercises.
   { id: "training-picture-uploads", prefix: "uploads/training-pictures/", days: 2 },
+  // P3.38: and pictures and films of training programmes. The row of one that
+  // nobody saved goes after seven days (training:cleanup_media).
+  { id: "training-media-uploads", prefix: "uploads/training-media/", days: 8 },
+  // P3.22: match notes. The phone's copy is gone once one is sent, so it waits
+  // as long as the app gives a note up (matches:notes_retention).
+  { id: "match-note-uploads", prefix: "uploads/match-notes/", days: 14 },
   // And the hosting organisation's logo.
   { id: "hosting-uploads", prefix: "uploads/hosting/", days: 2 },
   // P3.11: and pictures for posts on the public pages.

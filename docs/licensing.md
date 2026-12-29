@@ -114,7 +114,7 @@ by the CI check when added.
 | rclone | MIT | |
 | imgproxy | MIT | |
 | ClamAV | GPL-2.0-only | Fine as a separate daemon (`clamd` over a socket). **Never link `libclamav`** into our code |
-| ffmpeg, ffprobe | GPL-2.0-or-later as Debian builds it (LGPL-2.1-or-later parts) | In the worker's image, from the image's own distribution (P4.1): the worker starts them as programs with files as arguments. **Never link `libav*`** into our code, and never bundle them in the app |
+| ffmpeg, ffprobe | GPL-2.0-or-later as Debian builds it (LGPL-2.1-or-later parts) | In the worker's image, from the image's own distribution (P4.1): the worker starts them as programs with files as arguments. A training programme's large film is made again with its H.264 encoder (libx264, GPL-2.0-or-later, P3.38), in the same program. **Never link `libav*`** into our code, and never bundle them in the app |
 | MediaMTX (streaming, self-host) | MIT | |
 | OpenTelemetry Collector, Prometheus, Alertmanager | Apache-2.0 | The `observability` and `log-shipping` compose profiles (`infra/docker/observability`) |
 | Grafana, Loki, Tempo | AGPL-3.0 | |

@@ -1134,6 +1134,19 @@ export const DOMAIN_ERRORS = {
   training_consent_text: "conflict",
   /** A result of a session that the person did not take part in. */
   training_session_unknown: "validation",
+  /** Changed on another device since it was opened. */
+  training_programme_changed: "conflict",
+  training_programmes_full: "conflict",
+  /** Points at a picture or film that is not this person's, or is gone. */
+  training_media_unknown: "validation",
+  /** More than a person may have (ops.storage_settings), or too many being sent. */
+  training_media_full: "conflict",
+  /** Everybody's pictures and films together have reached the operators' limit. */
+  training_storage_full: "conflict",
+  /** Under 13 a guardian adds pictures and films. */
+  training_media_age: "conflict",
+  training_media_not_sent: "conflict",
+  training_media_unavailable: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

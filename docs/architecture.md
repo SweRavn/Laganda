@@ -232,7 +232,9 @@ context through `app.current_club_id()`, `app.current_person_id()`,
   (`bulk:<…>`) (P3.18, ADR 0066).
 - **Deletion ledger:** `privacy.deletion_ledger` (erased person IDs), re-applied
   after restores with `privacy.replay_deletion_ledger`, which runs the erasure
-  core `privacy.erase_person` for every entry (ADR 0030).
+  core `privacy.erase_person` for every entry (ADR 0030); the same replay takes
+  care of anonymisations and of pictures and films taken out of training
+  programmes (`privacy.training_media_ledger`, P3.38).
 - **Backups (`ops` schema):** `ops.backup_runs` and `ops.restore_verifications`,
   written by the backup tooling (superuser), readable by the app role for
   `GET /api/v1/ops/backup-status`; `ops.audit_stream` (how far the audit
@@ -722,6 +724,10 @@ shutdown with the API through `@laganda/server-kit`.
 | `films:delete_objects` | per deleted film (trigger on `films`) | Deletes the film's files from `S3_BUCKET_FILMS`, and gives up a half-sent upload |
 | `films:daily` | daily 03:14 UTC | Deletes films past their day, the other clubs' answers and closed requests, and queues films that were never looked at again, club by club, only the clubs that have some |
 | `films:metrics` | every 15 minutes | Reads how many films should have been gone and how many wait, for two gauges with alarms |
+| `training:process_media` | per uploaded picture or film of a training programme (outbox handler `training-media`) | A picture becomes two images without metadata. A film is cleaned as a team's film is, in the same queue (one at a time), at most two minutes; one that is larger than its share of the operators' limit (`app.training_storage()`: 25 MB for two minutes from the start) is made again as H.264 with at most 720 lines, upright, on one core, and refused if it is still too large. The upload is deleted either way (P3.38, ADR 0100) |
+| `training:delete_media` | per deleted one (trigger on `training_media`) | Deletes its files and its upload from the files bucket |
+| `training:cleanup_media` | daily 03:09 UTC | Deletes pictures and films nobody saved in a programme for 7 days, uploads that never came and refused ones after a day, queues those that were never looked at again, and forgets deleted ones after 13 months |
+| `training:count_storage` | every 15 minutes | Counts what pictures and films of training programmes take into `ops.storage_status`, from an index with their sizes, and publishes `ops.storage.low` once at 80 per cent of the operators' total and once when it is full |
 | `bookings:retention` | daily 04:57 UTC | Deletes requests for premises that never became bookings 12 months after their last time, and private renters' after 24 months, club by club (P3.15, ADR 0079) |
 | `calendar:retention` | daily 05:13 UTC | Revokes calendar subscriptions no calendar app fetched for 12 months (`unused`, the owner is told through `calendar.feed.revoked`) and deletes revoked ones 30 days later (P1.11, `docs/gdpr.md`) |
 | `privacy:anonymize_profile_views` | per change (outbox: membership, role, assignment) | When the person no longer has any relationship to the club, its profile view log stops naming them and the anonymisation ledger records it (P1.12) |

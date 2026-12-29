@@ -71,6 +71,7 @@ export type {
   ProgrammeTemplateResource,
   PublicPostResource,
   ResourceKind,
+  TrainingProgrammeResource,
   WorkoutResource,
 } from "./policy.ts";
 export {

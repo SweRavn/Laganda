@@ -14,7 +14,8 @@
 // deposit or cost (P3.8) is recorded first and its receipt photos, kept on
 // the phone until then, are uploaded and attached afterwards; a claim for
 // something bought (P3.9) is sent once its receipt photos are uploaded. An own
-// workout (P3.25) is sent as it was written, once per clientId.
+// workout (P3.25) is sent as it was written, once per clientId; one done from
+// a training programme (P3.38) after the programme, if that waits too.
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
@@ -34,6 +35,7 @@ import {
   useWaitingAttendance,
 } from "./attendance-outbox.ts";
 import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
+import { programmeIdOnServer } from "./programme-outbox.ts";
 import { type PurchaseClaimWrite, sendPurchaseClaim } from "./purchase-claims.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 import { toServerTime } from "./server-clock.ts";
@@ -137,6 +139,21 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
   return result.data;
 }
 
+/** A workout with the server's ID of the programme it was done from. */
+async function withProgramme(
+  client: QueryClient,
+  api: ApiClient,
+  write: OutboxWrite,
+): Promise<OutboxWrite> {
+  if (write.kind !== "workout" || !write.workout.programme) return write;
+  const { programmeId, sessionId } = write.workout.programme;
+  const id = await programmeIdOnServer(client, api, programmeId);
+  return {
+    ...write,
+    workout: { ...write.workout, programme: id ? { programmeId: id, sessionId } : null },
+  };
+}
+
 /**
  * Registers how outbox writes run, before the persisted cache is restored
  * (paused writes from an earlier run resume with these defaults).
@@ -144,10 +161,10 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
 export function registerOutbox(client: QueryClient, api: ApiClient): void {
   registerAttendance(client);
   client.setMutationDefaults(OUTBOX_KEY, {
-    mutationFn: (write: OutboxWrite) => {
+    mutationFn: async (write: OutboxWrite) => {
       // Never with the login of whoever signed in afterwards.
       if (isStopped(client)) throw new Error("signed out");
-      return sendWrite(api, write);
+      return sendWrite(api, await withProgramme(client, api, write));
     },
     scope: { id: "outbox" },
     // Network failures and 5xx are retried; a refusal (4xx) is final. While

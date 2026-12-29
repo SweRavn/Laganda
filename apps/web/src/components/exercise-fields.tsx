@@ -19,6 +19,8 @@ const NOTHING: SetValues = { reps: "", weight: "", seconds: "" };
 export interface ExerciseValues {
   name: string;
   sets: SetValues[];
+  /** What the training programme says, in words (P3.38). */
+  planned?: string;
 }
 /** What one may choose: `last` in words, `library` as `<club>:<item>`. */
 export interface ExerciseChoice {
@@ -170,6 +172,11 @@ function Exercise({
         />
       </label>
       <input type="hidden" name={`${prefix}.library`} value={chosen?.library ?? ""} />
+      {value.planned ? (
+        <p className="text-sm" data-testid="exercise-planned">
+          {value.planned}
+        </p>
+      ) : null}
       {chosen?.last ? (
         <p className="text-sm text-muted" data-testid="exercise-last">
           {chosen.last}

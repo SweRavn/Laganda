@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl";
 
 import { usePendingWrites } from "../../../api/outbox.ts";
 import { useClientInfo, useMe, useUpdatePreferences } from "../../../api/queries.ts";
+import { useUnsentProgrammeCount } from "../../../api/training-programmes.ts";
 import { appSettings } from "../../../cache/settings.ts";
 import { PicturePicker } from "../../../components/picture-picker.tsx";
 import { ServerChoice } from "../../../components/test-server.tsx";
@@ -155,7 +156,7 @@ export default function Settings() {
   const me = useMe();
   const info = useClientInfo();
   const update = useUpdatePreferences();
-  const unsent = usePendingWrites().length;
+  const unsent = usePendingWrites().length + useUnsentProgrammeCount();
   const preferences = me.data?.preferences;
   const [biometric, setBiometric] = useState(appSettings.biometricUnlock());
   const [leaving, setLeaving] = useState(false);

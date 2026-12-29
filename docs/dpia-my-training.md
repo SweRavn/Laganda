@@ -160,9 +160,9 @@ logs out.
 version 1. It names exercises, sets and weights beside time and distance, says
 that they too can say something about health, and that guardians do not see the
 names of exercises that the child wrote from the age of 13. Version 1 stays in
-the catalogue as history, and the API takes a consent to version 2 only.
+the catalogue as history. Version 3 has replaced it (section 12).
 
-**Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads version 2.
+**Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads the consent text, now version 3.
 
 ## 12. Training programmes (P3.38, parts A to C)
 
@@ -215,7 +215,7 @@ Numbers continue from section 5.
 | R14 | Unsuitable or illegal content is given to others | L | H | Everything given has "Anmäl": hidden at once for everyone but whoever judges it. Reports about a leader do not go to that leader. Viruses are looked for |
 | R15 | An offer is felt as an order, or rehab as a duty | M | M | No deadline, reminder or list of who did not. The leader sees a number for a team, and no number under five |
 | R16 | Wrong exercises make an injury worse | L | H | Who wrote it and when is always shown. The page says that it is not health care and to stop when it hurts. The club chooses who may write for one person |
-| R17 | What was taken away lives on in backups | M | L | Hidden and deleted at once in Laganda; the locked copies end with their retention: at least 35 days, and at least 66 in the write-only copy. After a restore, erased people are erased again before anybody can log in. A single picture or film that was taken away can come back if an older time is restored: to build, a list of the IDs taken away, kept beside the deletion ledger and applied again |
+| R17 | What was taken away lives on in backups | M | L | Hidden and deleted at once in Laganda; the locked copies end with their retention: at least 35 days, and at least 66 in the write-only copy. After a restore, erased people are erased again before anybody can log in. A single picture or film that was taken away stays away too: the list of the IDs taken away (`privacy.training_media_ledger`) is kept beside the deletion ledger for 13 months and applied again (built) |
 
 ### How long
 
@@ -242,6 +242,22 @@ consultation (Art. 36) is not needed. That is the approver's to decide.
 | T3 | May the leader who wrote for one person go on reading it? | While they lead a group the person is in, at most 12 months after the last session |
 | T4 | Does a team's leader see how many added a programme? | Yes, from five people; never who |
 
-**Before it is turned on, beside section 10:** the consent text in a new
-version, which the lawyer reads with this section; the function in the
+### Built (part A)
+
+One's own programmes are built, switched off with the rest. **The consent text
+is version 3**, written before anybody had agreed to version 1 or 2, which stay
+in the catalogue as history: it names programmes with texts, pictures and short
+films that the person may be in, that a guardian of somebody from 13 sees only
+that there are programmes, and that they go when the consent is taken back. The
+API takes a consent to version 3 only.
+
+The operators set how much is kept: 25 MB for a film of two minutes, 250 MB for
+a person and 50 GB in all from the start. They see how much everybody's files
+take together, never whose they are. A lower limit deletes nothing.
+
+"Download my data" has the programmes with their pictures and films. In a
+guardian's file of a child from 13 it says only that there are some.
+
+**Before it is turned on, beside section 10:** the consent text in version 3,
+which the lawyer reads with this section; the function in the
 clubs' list of those that need an assessment, for programmes to one person.

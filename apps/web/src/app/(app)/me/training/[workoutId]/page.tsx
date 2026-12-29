@@ -14,6 +14,7 @@ import { WorkoutExercises } from "../../../../../components/exercises.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { PROGRAMMES } from "../../../../../components/training-programmes.tsx";
 import { getMe, getMyWards, getWorkout } from "../../../../../server/data.ts";
 
 type Props = {
@@ -96,6 +97,18 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
         <p className="max-w-prose whitespace-pre-wrap" data-testid="workout-note-text">
           {workout.note}
         </p>
+      ) : null}
+      {workout.programme ? (
+        <ul>
+          <li>
+            <RowLink
+              href={`${PROGRAMMES}/${workout.programme.programmeId}`}
+              data-testid="workout-programme"
+            >
+              {t("trainingProgrammes.web.fromProgramme")}
+            </RowLink>
+          </li>
+        </ul>
       ) : null}
       {workout.activityId ? (
         <ul>

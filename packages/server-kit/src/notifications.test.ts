@@ -62,6 +62,26 @@ describe("notice texts", () => {
     expect(reached.body).toMatch(/^Gränsen på 6 månader är nådd\./);
   });
 
+  it("say how much of the room for training programmes is taken (P3.38)", () => {
+    const low = (params: object) =>
+      renderNotice("sv", {
+        type: "ops.storage.low",
+        clubId: null,
+        clubName: null,
+        subjectType: "ops_storage",
+        subjectId: null,
+        params: { ...params },
+      });
+    expect(low({ percent: 81, storageFull: false })).toEqual({
+      title: "81 % av utrymmet för träningsprogrammens bilder och filmer är använt",
+      body: "När det är fullt kan ingen lägga till fler. Öppna sidan för att se gränserna.",
+      link: "/ops/storage",
+    });
+    expect(low({ percent: 103, storageFull: true }).title).toBe(
+      "Utrymmet för träningsprogrammens bilder och filmer är fullt",
+    );
+  });
+
   it("render from the type and params in the locale, with the link", () => {
     const input = {
       type: "activity.cancelled",

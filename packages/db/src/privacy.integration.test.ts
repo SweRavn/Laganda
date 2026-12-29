@@ -5,7 +5,10 @@
 import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { readLedger } from "./backup.ts";
+import { testEnv } from "./testing/env.ts";
 import { createTestDatabase, type TestDatabase } from "./testing/index.ts";
+import { withDatabase } from "./urls.ts";
 
 let t: TestDatabase;
 const club = uuidv7();
@@ -225,6 +228,97 @@ describe("privacy.replay_deletion_ledger", () => {
       "SELECT * FROM privacy.replay_deletion_ledger()",
     );
     expect(again.rows[0]?.erased).toBe(0);
+  });
+});
+
+describe("the training programmes' pictures and films in the ledger (P3.38)", () => {
+  const picture = (person: string, id: string, createdAt = "2026-06-01T00:00:00Z") =>
+    t.query(
+      "admin",
+      `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size, width, height, created_at)
+       VALUES ($1, $2, 'picture', 'ready', 'nobody', 'image/png', 1, 1, 1, $3)`,
+      [id, person, createdAt],
+    );
+  const there = async (ids: string[]) => {
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM training_media WHERE id = ANY ($1)",
+      [ids],
+    );
+    return rows.map((r) => r.id).sort();
+  };
+  const replay = async (external: object[] = []) =>
+    (
+      await t.query<{ added: number; media_removed: number }>(
+        "retention",
+        "SELECT * FROM privacy.replay_deletion_ledger($1)",
+        [JSON.stringify(external)],
+      )
+    ).rows[0]!;
+
+  it("records one that goes, with nothing about whose it was", async () => {
+    const [person, id] = [await createPerson("Hedda"), uuidv7()];
+    await picture(person, id);
+    await t.query("admin", "DELETE FROM training_media WHERE id = $1", [id]);
+    const { rows } = await t.query("admin", "SELECT * FROM privacy.training_media_ledger");
+    expect(rows).toEqual([{ media_id: id, deleted_at: expect.any(Date) as unknown }]);
+    // In the export's words too.
+    const entries = await readLedger(
+      withDatabase(testEnv().adminUrl, new URL(t.url("owner")).pathname.slice(1)),
+    );
+    expect(entries.filter((e) => e.kind === "training_media")).toEqual([
+      {
+        ...{ kind: "training_media", media_id: id, reason: "deleted" },
+        erased_at: expect.stringMatching(/^\d{4}-.*Z$/) as unknown,
+      },
+    ]);
+  });
+
+  it("takes away again what came back, and not what was made after", async () => {
+    const person = await createPerson("Ivar");
+    const [known, exported, again, other] = [uuidv7(), uuidv7(), uuidv7(), uuidv7()];
+    // Deleted before the restore point's end: in the restored database's own list.
+    await picture(person, known);
+    await t.query("admin", "DELETE FROM training_media WHERE id = $1", [known]);
+    // The restore brings them back; the others' deletion is only in the export.
+    for (const id of [known, exported, other]) await picture(person, id);
+    // Deleted, and sent again by the phone under the same ID.
+    await picture(person, again, "2026-08-01T00:00:00Z");
+    const entry = (id: string) => ({
+      ...{ kind: "training_media", media_id: id, reason: "deleted" },
+      erased_at: "2026-07-01T00:00:00Z",
+    });
+    const external = [entry(exported), entry(again), entry(uuidv7())];
+    expect(await replay(external)).toMatchObject({ added: 0, media_removed: 2 });
+    expect(await there([known, exported, again, other])).toEqual([again, other].sort());
+    // Their files follow.
+    const { rows } = await t.query(
+      "admin",
+      `SELECT 1 FROM outbox.events
+       WHERE type = 'training.media.deleted' AND payload->>'mediaId' = $1`,
+      [exported],
+    );
+    expect(rows).toHaveLength(1);
+    expect(await replay(external)).toMatchObject({ media_removed: 0 });
+  });
+
+  it("reads an export from before there was such a list", async () => {
+    const [person, id] = [await createPerson("Jon"), uuidv7()];
+    await picture(person, id);
+    const erased = await createPerson("Kaj");
+    expect(
+      await replay([{ person_id: erased, erased_at: "2026-01-01T00:00:00Z", reason: "x" }]),
+    ).toMatchObject({ added: 1, media_removed: 0 });
+    expect(await there([id])).toEqual([id]);
+  });
+
+  it("lets the application neither add to the list nor change it", async () => {
+    for (const statement of [
+      "INSERT INTO privacy.training_media_ledger (media_id) VALUES (uuidv7())",
+      "UPDATE privacy.training_media_ledger SET deleted_at = now()",
+    ]) {
+      await expect(t.query("app", statement)).rejects.toThrow("permission denied");
+    }
   });
 });
 

@@ -287,6 +287,19 @@ export interface WorkoutResource {
 }
 
 /**
+ * A person's own training programme (:trainingProgrammeId), or a picture or
+ * film for one (:trainingMediaId; P3.38, ADR 0100): whose, as a workout.
+ */
+export interface TrainingProgrammeResource {
+  kind: "training_programme";
+  /** The programme, or the picture or film, that the address names. */
+  id: string;
+  personId: string;
+  age: number | null;
+  guardianIds: readonly string[];
+}
+
+/**
  * An activity and what may be filmed there (P4.1), by :activityId, or by
  * :filmId with the film: IDs, and who the caller is in it now. `standing` says
  * who "ska inte filmas", for the service: never to a client but through it.
@@ -337,6 +350,7 @@ export interface Resources {
   public_post: PublicPostResource;
   privacy_case: PrivacyCaseResource;
   workout: WorkoutResource;
+  training_programme: TrainingProgrammeResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

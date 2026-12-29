@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Notes in HEVC's head are written over in place, whatever their length.
+// Notes in HEVC's head are written over in place, whatever their length; the
+// rate of a film that is made smaller keeps it within its share.
 
 import { describe, expect, it } from "vitest";
 
-import { blankHevcNotes, FilmRefusedError } from "./media.ts";
+import { blankHevcNotes, FilmRefusedError, rateFor } from "./media.ts";
 
 /** An `hvcC` box with one unit of each type and size. */
 function head(units: [type: number, size: number][]): Buffer {
@@ -55,5 +56,19 @@ describe("blankHevcNotes", () => {
     const broken = head([[33, 40]]);
     broken.writeUInt16BE(4000, broken.length - 42);
     expect(() => blankHevcNotes(broken)).toThrow(FilmRefusedError);
+  });
+});
+
+describe("rateFor", () => {
+  const MB = 1024 * 1024;
+  it.each([1, 5, 30, 120, 124.9])("%d seconds fit their share, most of it used", (seconds) => {
+    for (const mb of [10, 25, 200]) {
+      const share = (mb * MB * Math.min(seconds, 120)) / 120;
+      const { bits, buffer } = rateFor(share, seconds, true);
+      // The most the encoder can send, the sound, and what is said about each picture.
+      const most = (bits * seconds + buffer + (96_000 + 8_000) * seconds) / 8;
+      expect(most).toBeLessThan(share);
+      expect(most).toBeGreaterThan(share * 0.7);
+    }
   });
 });

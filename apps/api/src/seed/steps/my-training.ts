@@ -3,13 +3,26 @@
 // with the consent given: Anna's last two weeks (runs, a swim, the gym) and
 // her gym sessions of the weeks before, so that the exercises show progress,
 // Oskar's (14, decides himself; his guardians read them without the note),
-// and a yes from Sara for her daughter Alva. Seen where FEATURE_MY_TRAINING
+// a yes from Sara for her daughter Alva, and a training programme of Anna's
+// (P3.38) that her latest gym session was done from. Its picture is written as
+// the worker would have made it, only when the seed has object storage. Seen where FEATURE_MY_TRAINING
 // is on; the people are made up, so they are there also when it is off.
 
-import type { ActorContext } from "@laganda/db";
-import { type AddWorkoutInput, TRAINING_CONSENT_TEXT_VERSION } from "@laganda/shared";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
-import type { DemoStep } from "../environment.ts";
+import { type ActorContext, sql } from "@laganda/db";
+import {
+  type AddWorkoutInput,
+  type ProgrammeContentInput,
+  TRAINING_CONSENT_TEXT_VERSION,
+  TRAINING_MEDIA_SIZES,
+  trainingMediaPictureKey,
+  type TrainingMediaSize,
+} from "@laganda/shared";
+
+import { demoDataDir } from "../demodata.ts";
+import type { DemoStep, SeedEnvironment } from "../environment.ts";
 
 const DAY_MS = 86_400_000;
 const TIME_ZONE = "Europe/Stockholm";
@@ -55,6 +68,88 @@ const workouts = (n: number): Omit<AddWorkoutInput, "clientId" | "startedAt" | "
     { form: "run" as const, distanceM: 5000, durationS: 1610, pulse: 158 },
   ].slice(0, n);
 
+/** Anna's programme: two sessions at the gym and a run. */
+const demoId = (n: number) => `0199a000-0000-7000-8100-00000000000${n}`;
+const DEMO_PROGRAMME = { clientId: demoId(0), picture: demoId(1), done: demoId(2) };
+
+const programme = (picture: string | null): ProgrammeContentInput => ({
+  title: "Starkare till våren",
+  text: "Tre pass i veckan i sex veckor. **Hellre ofta än mycket.**",
+  sessions: [
+    {
+      id: DEMO_PROGRAMME.done,
+      title: "Gym A: ben",
+      form: "gym",
+      weekday: 1,
+      text: "Värm upp tio minuter på cykeln först.",
+      exercises: [
+        {
+          id: demoId(3),
+          name: "Knäböj",
+          text: "- Fötterna axelbrett\n- Ner tills låren är vågräta\n- Pressa upp genom hälarna",
+          sets: [kg(5, 60), kg(5, 60), kg(5, 60)],
+        },
+        {
+          id: demoId(4),
+          name: "Snabba fötter i triangel",
+          text: "Ställ tre koner tre meter från varandra. Spring runt, byt håll varje gång.",
+          sets: [{ seconds: 30 }, { seconds: 30 }],
+          media: picture
+            ? [{ mediaId: picture, alt: "Tre punkter i en triangel. Pilar visar vägen runt." }]
+            : [],
+        },
+      ],
+    },
+    {
+      id: demoId(5),
+      title: "Gym B: överkropp",
+      form: "gym",
+      weekday: 3,
+      exercises: [
+        { id: demoId(6), name: "Bänkpress", sets: [kg(8, 35), kg(8, 35)] },
+        {
+          id: demoId(7),
+          name: "Plankan",
+          text: "Rak rygg. Sluta när höften sjunker.",
+          sets: [{ seconds: 60 }, { seconds: 45 }],
+        },
+      ],
+    },
+    {
+      id: demoId(8),
+      title: "Lugn löprunda",
+      form: "run",
+      weekday: 6,
+      text: "Fem kilometer, så lugnt att du kan prata hela vägen.",
+    },
+  ],
+});
+
+/** A drawing of the exercise with the feet; null without object storage. */
+async function drawing(env: SeedEnvironment, personId: string): Promise<string | null> {
+  const { storage } = env;
+  if (!storage) return null;
+  const id = DEMO_PROGRAMME.picture;
+  const images = (Object.entries(TRAINING_MEDIA_SIZES) as [TrainingMediaSize, number][]).map(
+    ([size, px]) => ({
+      size,
+      data: readFileSync(join(demoDataDir(), "training", `triangle-${px}.webp`)),
+    }),
+  );
+  await env.db.withSystem("seed:my-training", {}, (tx) =>
+    tx.execute(sql`
+      INSERT INTO public.training_media (id, person_id, kind, state, shows, content_type, size,
+        width, height)
+      VALUES (${id}::uuid, ${personId}::uuid, 'picture', 'ready', 'nobody', 'image/webp',
+        ${images.reduce((sum, i) => sum + i.data.length, 0)}, 1600, 1000)
+      ON CONFLICT (id) DO NOTHING`),
+  );
+  for (const { size, data } of images) {
+    await storage.putObject(trainingMediaPictureKey(id, size), data, "image/webp");
+  }
+  return id;
+}
+
 export const myTrainingDemoStep: DemoStep = {
   name: "my-training",
   async run(env, _data, core) {
@@ -80,9 +175,19 @@ export const myTrainingDemoStep: DemoStep = {
       ["oskar", 3],
     ] as const) {
       await s.myTraining.giveConsent(as(person), { textVersion });
+      const planned =
+        person === "anna"
+          ? await s.trainingProgrammes.add(as(person), {
+              clientId: DEMO_PROGRAMME.clientId,
+              content: programme(await drawing(env, id(person))),
+            })
+          : null;
       for (const [i, workout] of workouts(n).entries()) {
         await s.myTraining.add(as(person), {
           ...workout,
+          ...(planned && workout.form === "gym"
+            ? { programme: { programmeId: planned.id, sessionId: DEMO_PROGRAMME.done } }
+            : {}),
           // One of each, always the same: seeding again adds nothing.
           clientId: `0199a000-0000-7000-8082-0000000000${person === "anna" ? "1" : "2"}${i}`,
           startedAt: new Date(env.clock.now.getTime() - (1 + i * 3) * DAY_MS).toISOString(),

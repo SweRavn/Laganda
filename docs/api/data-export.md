@@ -14,7 +14,9 @@ with two entries:
 - `data.json`: the data for machines, described here.
 - `files/`: the files the subject gave (issue #41): the profile pictures
   (`files/pictures/<pictureId>.webp`, a club's own under
-  `files/<clubId>/pictures/`, the largest size) and the document versions
+  `files/<clubId>/pictures/`, the largest size), the pictures and films of
+  their own training programmes (`files/training/<id>.webp` or `.mp4`, as
+  they are kept) and the document versions
   they uploaded (`files/<clubId>/documents/<versionId>/<file name>`), as
   stored. A row's `file` names its path; `null` when there is none (a
   picture not ready, a document deleted or refused by the virus scan). A
@@ -61,7 +63,9 @@ with two entries:
 | `supportMessages` | What the subject wrote to Laganda's support for the club (P3.26 part D): the case's subject, the text and when (decrypted for this file only). The support's answers and notes are not included |
 | `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
 | `trainingConsent` | The consent to "Min träning" (P3.25): when, and which text |
-| `workouts` | The person's own workouts (P3.25): form, when, measures, title, note, how it felt, pulse, the club's session it belongs to, at the gym the exercises with their sets, weights in grams (decrypted for this file only). A guardian's file of a child from 13 has no notes and no names of exercises the child wrote; without the right to read the workouts the section is empty |
+| `workouts` | The person's own workouts (P3.25): form, when, measures, title, note, how it felt, pulse, the club's session it belongs to, `programme` (which session of which training programme it was), at the gym the exercises with their sets, weights in grams (decrypted for this file only). A guardian's file of a child from 13 has no notes and no names of exercises the child wrote; without the right to read the workouts the section is empty |
+| `trainingProgrammes` | The person's own training programmes (P3.38): `title`, `description`, `sessions` with their exercises (decrypted for this file only). A guardian's file of a child from 13 says only that there are some, and when they were changed |
+| `trainingMedia` | Their pictures and films (P3.38): the programme, `kind`, status, `shows` (who is in it), type, size, length, `file`. Not in a guardian's file of a child from 13 |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
 | `guardianships` | Family links where the subject is the guardian or the child: kind, rights, status, period, the decision at the adult age |

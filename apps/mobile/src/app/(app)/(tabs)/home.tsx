@@ -23,6 +23,7 @@ import {
   useMyWards,
   useUnreadCount,
 } from "../../../api/queries.ts";
+import { usePrefetchProgrammes } from "../../../api/training-programmes.ts";
 import { isLeaderFunction } from "../../../components/attendance-logic.ts";
 import { ClubMark } from "../../../components/club-mark.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
@@ -91,6 +92,7 @@ export default function Home() {
   const unread = useUnreadCount(inbox);
 
   usePrefetchTraining(me.data?.myTraining === true, useTimeZone() ?? "UTC", todayDate());
+  usePrefetchProgrammes(me.data?.myTraining === true);
 
   const refreshing = me.isRefetching || clubs.isRefetching || groups.isRefetching;
   const refresh = () => {

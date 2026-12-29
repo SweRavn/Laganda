@@ -21,7 +21,8 @@ Rules for every restore:
 - The restore does not depend on production being reachable: the backups,
   the deletion-ledger export and the settings are enough.
 - **Every runbook ends with the deletion-ledger replay and the
-  verification.** People erased after the restore point must stay erased
+  verification.** People erased after the restore point must stay erased, and
+  pictures and films taken out of a training programme must stay away
   (docs/gdpr.md); `pnpm ops:restore` replays the ledger itself, any other
   restore needs `pnpm ops:replay-ledger`. Then `pnpm ops:verify-backup`.
 - Note in the incident log who restored what, when and why. Restores into

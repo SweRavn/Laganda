@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { hasMap } from "../proxy.ts";
+import { hasMap, sendsToStorage } from "../proxy.ts";
 import { contentSecurityPolicy, newNonce, SECURITY_HEADERS } from "./security-headers.ts";
 
 const directives = (policy: string) =>
@@ -56,6 +56,15 @@ describe("content security policy", () => {
       expect(hasMap(path), path).toBe(true);
     for (const path of ["/", `/activities/${id}/edit`, `/clubs/${id}`, "/c/strandvikens-vk"])
       expect(hasMap(path), path).toBe(false);
+  });
+
+  it("lets only the pages where a training programme is written send to the storage (P3.38)", () => {
+    const id = "0199a000-0000-7000-8001-000000000001";
+    const programmes = "/me/training/programmes";
+    for (const path of [`${programmes}/new`, `${programmes}/${id}/edit`])
+      expect(sendsToStorage(path), path).toBe(true);
+    for (const path of ["/", programmes, `${programmes}/${id}`, `/activities/${id}/edit`])
+      expect(sendsToStorage(path), path).toBe(false);
   });
 
   it("allows this build's style sheets in the page by their checksum", () => {

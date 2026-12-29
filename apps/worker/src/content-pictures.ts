@@ -73,8 +73,9 @@ export async function renderContentPicture<V extends string>(
 }
 
 export type ContentPictureOutcome =
-  /** The size of the largest image, for the page's layout. */
-  { result: "ready"; width: number; height: number } | { result: "infected" | "failed" };
+  /** The size of the largest image, for the page's layout, and the bytes of all of them. */
+  | { result: "ready"; width: number; height: number; bytes: number }
+  | { result: "infected" | "failed" };
 
 /**
  * Checks an upload and stores its images. The upload itself stays: delete it
@@ -100,9 +101,11 @@ export async function processContentPicture<V extends string>(
     return { result: "failed" };
   }
   let largest = { width: 0, height: 0 };
+  let bytes = 0;
   for (const [variant, image] of Object.entries(images) as [V, RenderedPicture][]) {
     await deps.storage.putObject(input.keyOf(variant), image.data, "image/webp");
+    bytes += image.data.length;
     if (image.width > largest.width || image.height > largest.height) largest = image;
   }
-  return { result: "ready", width: largest.width, height: largest.height };
+  return { result: "ready", width: largest.width, height: largest.height, bytes };
 }

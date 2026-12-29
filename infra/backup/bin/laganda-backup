@@ -173,7 +173,7 @@ SQL
 # packages/server-kit/src/object-storage.ts): exports, import files and
 # unprocessed uploads. Nobody restores them, and in a locked replica the
 # personal data in them would stay for the whole retention.
-TEMPORARY_FILES="exports/ imports/ data-exports/ uploads/pictures/ uploads/training-pictures/ uploads/hosting/ public-uploads/"
+TEMPORARY_FILES="exports/ imports/ data-exports/ uploads/pictures/ uploads/training-pictures/ uploads/training-media/ uploads/match-notes/ uploads/hosting/ public-uploads/"
 
 sync_files() {
   excludes=""
@@ -241,8 +241,14 @@ cmd_ledger_export() {
   rclone_env
   id=$(run_start ledger no)
   # Deletions, and since P1.12 the anonymisations ("kind": "anonymization"),
-  # replayed together by privacy.replay_deletion_ledger.
-  ledger=$(sql -c "SELECT coalesce(json_agg(e ORDER BY e->>'erased_at', e->>'person_id'), '[]') FROM (SELECT json_build_object('person_id', person_id, 'erased_at', erased_at, 'reason', reason)::jsonb AS e FROM privacy.deletion_ledger UNION ALL SELECT json_build_object('kind', 'anonymization', 'person_id', person_id, 'club_id', club_id, 'scope', scope, 'erased_at', anonymized_at, 'reason', scope)::jsonb FROM privacy.anonymization_ledger) x") || {
+  # and since P3.38 the pictures and films taken out of training programmes
+  # ("kind": "training_media"), replayed together by privacy.replay_deletion_ledger.
+  # A database that is not updated yet has no such list: exported all the same.
+  media=""
+  if [ "$(sql -c "SELECT to_regclass('privacy.training_media_ledger') IS NOT NULL")" = t ]; then
+    media="UNION ALL SELECT json_build_object('kind', 'training_media', 'media_id', media_id, 'erased_at', deleted_at, 'reason', 'deleted')::jsonb FROM privacy.training_media_ledger"
+  fi
+  ledger=$(sql -c "SELECT coalesce(json_agg(e ORDER BY e->>'erased_at', e->>'person_id'), '[]') FROM (SELECT json_build_object('person_id', person_id, 'erased_at', erased_at, 'reason', reason)::jsonb AS e FROM privacy.deletion_ledger UNION ALL SELECT json_build_object('kind', 'anonymization', 'person_id', person_id, 'club_id', club_id, 'scope', scope, 'erased_at', anonymized_at, 'reason', scope)::jsonb FROM privacy.anonymization_ledger $media) x") || {
     run_finish "$id" failed "" "" "could not read privacy.deletion_ledger"
     die "could not read the deletion ledger"
   }

@@ -50,10 +50,23 @@ describe("files the database points at", () => {
       `INSERT INTO person_pictures (person_id, status, content_type, size, uploaded_by_person_id, updated_at)
        VALUES (uuidv7(), 'ready', 'image/png', 1, uuidv7(), now() - interval '1 day') RETURNING id`,
     );
+    const { rows: media } = await session.query<{ id: string; kind: string }>(
+      `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size, width, height, seconds, updated_at)
+       SELECT uuidv7(), uuidv7(), kind, state, 'nobody', 'x', 1, 1, 1, 1, now() - interval '1 day'
+       FROM (VALUES ('picture', 'ready'), ('film', 'ready'), ('film', 'refused')) v (kind, state)
+       RETURNING id, kind || ' ' || state AS kind`,
+    );
+    const mediaId = (kind: string) => media.find((m) => m.kind === kind)!.id;
     await session.query("SET session_replication_role = origin");
     const { objectKeys } = await checkRestoredDatabase(
       withDatabase(testEnv().adminUrl, new URL(t.url("owner")).pathname.slice(1)),
     );
-    expect(objectKeys.sort()).toEqual(["documents/old", `pictures/${rows[0]!.id}`]);
+    expect(objectKeys.sort()).toEqual(
+      [
+        ...["documents/old", `pictures/${rows[0]!.id}`],
+        `training-media/${mediaId("picture ready")}`,
+        `training-media/${mediaId("film ready")}/film.mp4`,
+      ].sort(),
+    );
   });
 });

@@ -6,6 +6,12 @@ import { createDatabase, type Database, sql } from "@laganda/db";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { loadEnvFiles } from "@laganda/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
+import {
+  TRAINING_CONSENT_TEXT_VERSION,
+  trainingMediaFilmKey,
+  trainingMediaPictureKey,
+  uuidv7,
+} from "@laganda/shared";
 import { unzipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -63,6 +69,7 @@ beforeAll(async () => {
     events: s.events,
     dietary: s.dietary,
     myTraining: s.myTraining,
+    trainingProgrammes: s.trainingProgrammes,
     payouts: s.payouts,
     support: s.support,
     privacyCases: s.privacyCases,
@@ -222,6 +229,64 @@ describe("download my data", () => {
     await expect(s.dataExports.download(parent, own.id)).rejects.toSatisfy(
       isError("export_expired"),
     );
+  });
+
+  it("has the person's own training programmes with their pictures and films (P3.38)", async () => {
+    const me = await buildPerson(s);
+    await s.myTraining.giveConsent(actor(me.id), { textVersion: TRAINING_CONSENT_TEXT_VERSION });
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size, width,
+         height, seconds)
+       SELECT uuidv7(), $1, kind, state, 'self', 'image/webp', 4, 1600, 900, 30
+       FROM (VALUES (1, 'picture', 'ready'), (2, 'film', 'ready'), (3, 'picture', 'refused'))
+         v (n, kind, state) ORDER BY n RETURNING id`,
+      [me.id],
+    );
+    const [picture, film, refused] = rows.map((r) => r.id) as [string, string, string];
+    await storage.putObject(
+      trainingMediaPictureKey(picture, "large"),
+      Buffer.from("RIFF"),
+      "image/webp",
+    );
+    await storage.putObject(trainingMediaFilmKey(film), Buffer.from("ftyp"), "video/mp4");
+    await s.trainingProgrammes.add(actor(me.id), {
+      clientId: uuidv7(),
+      content: {
+        title: "Mitt program",
+        sessions: [
+          {
+            id: uuidv7(),
+            title: "Gym",
+            form: "gym",
+            exercises: [{ id: uuidv7(), name: "Knäböj", media: [{ mediaId: picture }] }],
+          },
+        ],
+      },
+    });
+    const request = await s.dataExports.request(actor(me.id), me.id, "sv");
+    expect(await runDataExport(exportDeps, request.id)).toBe("ready");
+    const [listed] = await s.dataExports.list(actor(me.id), { after: null, limit: 10 });
+    const files = await readZip(listed!.objectKey!);
+    const [platform] = (
+      JSON.parse(files["data.json"]!) as { parts: { sections: Record<string, unknown[]> }[] }
+    ).parts;
+    expect(platform!.sections.trainingProgrammes).toEqual([
+      expect.objectContaining({
+        title: "Mitt program",
+        sessions: [expect.objectContaining({ title: "Gym" })],
+      }),
+    ]);
+    expect(platform!.sections.trainingMedia).toEqual([
+      expect.objectContaining({ id: picture, file: `files/training/${picture}.webp` }),
+      expect.objectContaining({ id: film, file: `files/training/${film}.mp4` }),
+      expect.objectContaining({ id: refused, status: "refused", file: null }),
+    ]);
+    expect(files[`files/training/${picture}.webp`]).toBe("RIFF");
+    expect(files[`files/training/${film}.mp4`]).toBe("ftyp");
+    expect(files["index.html"]).toContain("Mina träningsprogram");
+    await storage.deleteObject(trainingMediaPictureKey(picture, "large"));
+    await storage.deleteObject(trainingMediaFilmKey(film));
   });
 
   it("has the later modules' sections and the files the person gave, never the club's notes (#41)", async () => {

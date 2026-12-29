@@ -453,6 +453,18 @@ const NOBODY_ELSES_WORKOUT: Case[] = (
   ] as const
 ).map(([name, actor]) => ({ name, actor: actor(), resource: workoutR(10), allowed: false }));
 
+const trainingProgrammeR = (age: number | null): Resource => ({
+  kind: "training_programme",
+  id: uuidv7(),
+  personId: ward,
+  age,
+  guardianIds: [parent.personId],
+});
+const NOBODY_ELSES_PROGRAMME: Case[] = NOBODY_ELSES_WORKOUT.map((c) => ({
+  ...c,
+  resource: trainingProgrammeR(10),
+}));
+
 /** The training library (P3.13): leaders read and write it, nobody else in the club. */
 const TRAINING_LIBRARY_USERS: Case[] = [
   { name: "club manager", actor: manager, resource: clubR, allowed: true },
@@ -2465,6 +2477,11 @@ const CASES: Record<Permission, Case[]> = {
     { name: "treasurer", actor: treasurer, resource: platformR, allowed: false },
     { name: "outsider", actor: outsider, resource: platformR, allowed: false },
   ],
+  "ops.storage.manage": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+    { name: "outsider", actor: outsider, resource: platformR, allowed: false },
+  ],
   "ops.sources.manage": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
@@ -3304,6 +3321,47 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     ...NOBODY_ELSES_WORKOUT,
+  ],
+  // Opened by whoever decides: from the consent age only the person.
+  "training_programme.read": [
+    { name: "the child", actor: childSelf, resource: trainingProgrammeR(10), allowed: true },
+    { name: "a teenager", actor: childSelf, resource: trainingProgrammeR(15), allowed: true },
+    { name: "a parent of a child", actor: parent, resource: trainingProgrammeR(12), allowed: true },
+    {
+      name: "a parent of a teenager",
+      actor: parent,
+      resource: trainingProgrammeR(13),
+      allowed: false,
+    },
+    ...NOBODY_ELSES_PROGRAMME,
+  ],
+  "training_programme.manage": [
+    { name: "the child", actor: childSelf, resource: trainingProgrammeR(10), allowed: true },
+    { name: "a parent of a child", actor: parent, resource: trainingProgrammeR(12), allowed: true },
+    {
+      name: "a parent of a teenager",
+      actor: parent,
+      resource: trainingProgrammeR(13),
+      allowed: false,
+    },
+    ...NOBODY_ELSES_PROGRAMME,
+  ],
+  "training_media.manage": [
+    { name: "a teenager", actor: childSelf, resource: trainingProgrammeR(13), allowed: true },
+    { name: "a parent of a child", actor: parent, resource: trainingProgrammeR(12), allowed: true },
+    {
+      name: "a child below the age",
+      actor: childSelf,
+      resource: trainingProgrammeR(12),
+      allowed: false,
+    },
+    {
+      name: "a parent of a teenager",
+      actor: parent,
+      resource: trainingProgrammeR(13),
+      allowed: false,
+    },
+    ...NOBODY_ELSES_PROGRAMME,
   ],
   "ops.suspensions.confirm": [
     { name: "operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },

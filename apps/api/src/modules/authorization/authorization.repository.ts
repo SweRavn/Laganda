@@ -851,10 +851,20 @@ export async function loadPaymentScope(
     : null;
 }
 
-/** Whose workout it is, their birth date and their parents and legal guardians now (P3.25). */
-export async function loadWorkoutScope(
+const OWN_TRAINING = {
+  workout: sql`public.workouts`,
+  programme: sql`public.training_programmes`,
+  media: sql`public.training_media`,
+};
+
+/**
+ * Whose workout, programme, or picture or film for one it is, their birth
+ * date and their parents and legal guardians now (P3.25, P3.38).
+ */
+export async function loadTrainingScope(
   tx: Tx,
-  workoutId: string,
+  what: keyof typeof OWN_TRAINING,
+  id: string,
 ): Promise<{ personId: string; birthDate: string | null; guardianIds: string[] } | null> {
   const { rows } = await tx.execute<{
     person_id: string;
@@ -865,8 +875,8 @@ export async function loadWorkoutScope(
       SELECT g.guardian_person_id FROM public.guardianships g
       WHERE g.ward_person_id = w.person_id AND g.status = 'active' AND g.valid_to IS NULL
         AND g.kind IN ('parent', 'legal_guardian')) AS guardian_ids
-    FROM public.workouts w JOIN public.people p ON p.id = w.person_id
-    WHERE w.id = ${workoutId}::uuid`);
+    FROM ${OWN_TRAINING[what]} w JOIN public.people p ON p.id = w.person_id
+    WHERE w.id = ${id}::uuid`);
   const row = rows[0];
   return row
     ? { personId: row.person_id, birthDate: row.birth_date, guardianIds: row.guardian_ids }

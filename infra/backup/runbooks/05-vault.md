@@ -51,7 +51,10 @@ private keys, a key to the vault's bucket that may read, and the copy of
 
 6. Put the files back: copy `/srv/vault/run/files` to the files bucket with
    rclone and the application's key.
-7. Erase again everyone in the ledger, also those erased after the run:
+7. Erase again everyone in the ledger, also those erased after the run, and
+   remove the pictures and films that were taken out of training programmes.
+   Start the worker after this: it deletes their files, which step 6 brought
+   back:
 
    ```sh
    pnpm ops:replay-ledger     # reads the ledger exported next to the backups, if it is there

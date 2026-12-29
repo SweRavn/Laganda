@@ -3,7 +3,7 @@
 // says, and the fields for writing one by hand. Which fields there are comes
 // from the form of training (TRAINING_FORMS), without JavaScript.
 import { enumKey } from "@laganda/i18n";
-import { localDate, localTime, type Workout } from "@laganda/shared";
+import { localDate, localTime, type ProgrammeSession, type Workout } from "@laganda/shared";
 import {
   FEELINGS,
   SWIM_STROKES,
@@ -64,6 +64,7 @@ export async function WorkoutFields({
   day,
   time,
   workout,
+  planned,
 }: {
   form: string;
   /** Whose workout it is. */
@@ -72,6 +73,8 @@ export async function WorkoutFields({
   day: string;
   time: string;
   workout?: Workout;
+  /** The session of a training programme that is begun (P3.38). */
+  planned?: ProgrammeSession | undefined;
 }) {
   const { t, locale } = await trainingLabels();
   const measures = new Set<string>(trainingForm(form)?.measures);
@@ -87,7 +90,8 @@ export async function WorkoutFields({
       : "";
   const startDay = workout ? localDate(new Date(workout.startedAt), timeZone) : day;
   const startTime = workout ? localTime(new Date(workout.startedAt), timeZone) : time;
-  const extras = Boolean(workout?.title || workout?.feeling || workout?.pulse || workout?.note);
+  const title = workout?.title ?? planned?.title ?? "";
+  const extras = Boolean(title || workout?.feeling || workout?.pulse || workout?.note);
   return (
     <div className="space-y-4">
       <input type="hidden" name="form" value={form} />
@@ -115,7 +119,9 @@ export async function WorkoutFields({
           />
         </Field>
       </div>
-      {measures.has("exercises") ? <ExerciseSection {...{ personId, timeZone, workout }} /> : null}
+      {measures.has("exercises") ? (
+        <ExerciseSection {...{ personId, timeZone, workout, planned: planned?.exercises }} />
+      ) : null}
       {measures.has("pool") ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("myTraining.form.pool")}>
@@ -227,7 +233,7 @@ export async function WorkoutFields({
             <input
               name="title"
               maxLength={WORKOUT_TITLE_MAX}
-              defaultValue={workout?.title ?? ""}
+              defaultValue={title}
               className={inputClass}
               data-testid="workout-title"
             />

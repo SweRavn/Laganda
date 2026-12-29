@@ -41,6 +41,7 @@ export type EndpointResource =
   | "booking_request"
   | "public_post"
   | "privacy_case"
+  | "training_programme"
   | "workout"
   | "filming";
 

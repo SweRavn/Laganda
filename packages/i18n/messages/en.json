@@ -1589,6 +1589,15 @@
     "training_consent_age": "From the age of 13 people decide about their own training. For younger children a guardian does.",
     "training_consent_text": "The text has changed. Read it again and answer again.",
     "training_session_unknown": "You did not take part in that training session.",
+    "training_programme_changed": "The programme has been changed on another device. Open it again and redo the change.",
+    "training_programmes_full": "You have as many programmes as there is room for. Remove one you do not use.",
+    "training_media_unknown": "A picture or film no longer exists. Take it out of the exercise and try again.",
+    "training_media_full": "The space for pictures and films is full. Remove some you do not need.",
+    "storage_person_below_film": "A person must be able to keep at least one whole film. Raise the limit for a person or lower the one for a film.",
+    "training_media_age": "Under the age of 13 a guardian adds pictures and films.",
+    "training_media_not_sent": "The file did not arrive. Try again.",
+    "training_media_unavailable": "Pictures and films cannot be saved right now.",
+    "training_storage_full": "There is no room for more pictures and films on the server right now. Nothing is deleted. The people who run the server have been told.",
     "cost_month_ahead": "The month is too far ahead. A cost can be entered a year in advance at most, and money only once it has been paid in.",
     "cost_month_outside": "The cost did not apply in that month.",
     "cost_entry_has_months": "Later months are already entered. Set a last month instead.",
@@ -3361,6 +3370,12 @@
           "title": "The money for running the service lasts {monthsLeft, plural, =0 {less than a month} one {# month} other {# months}}",
           "body": "{limitReached, select, true {The limit of {limitMonths} months has been reached.} other {At what it costs today, the limit of {limitMonths} months is reached in {limitMonth}.}} Open the page to see what it costs."
         }
+      },
+      "storage": {
+        "low": {
+          "title": "{storageFull, select, true {The space for pictures and films in training programmes is full} other {{percent}% of the space for pictures and films in training programmes is used}}",
+          "body": "{storageFull, select, true {Nobody can add more until there is room. Nothing is deleted.} other {When it is full, nobody can add more.}} Open the page to see the limits."
+        }
       }
     },
     "film": {
@@ -3512,7 +3527,8 @@
     },
     "my_training": {
       "v1": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, and what I choose to write about pulse, how it felt and other things. This can say something about my health. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse or the note. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted.",
-      "v2": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. All of this can say something about my health, exercises and weights too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted."
+      "v2": "I agree that the workouts entered in “My training” are kept: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. All of this can say something about my health, exercises and weights too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts are then deleted.",
+      "v3": "I agree that what is entered in “My training” is kept. First the workouts: what I did, when, how far and for how long, at the gym also exercises, sets and weights, and what I choose to write about pulse, how it felt and other things. Then the training programmes written for me, with texts, pictures and short films that I may be in myself. All of this can say something about my health, exercises, weights and programmes too. The data is mine (or my child’s) and belongs to no club. Only I can read it, and for somebody under 18 also the guardians. From the age of 13 they do not see how it felt, the pulse, the note or the names of exercises that the child wrote. Of the child’s own training programmes they then see only that they exist, not what is in them and no pictures or films. Whoever runs the server is responsible for the data but does not read it. I can take the consent back at any time. All the workouts and training programmes are then deleted, with pictures and films."
     }
   },
   "privacyPolicy": {
@@ -3938,7 +3954,7 @@
       "notIncluded": "Not included: the clubs' internal notes, other people's contact details, technical security logs and backups.",
       "askClub": "To see a club's internal notes or ask it to correct or delete something, contact the club: its contact details are in its privacy policy.",
       "formats": "Dates are shown in your time zone. People you cannot see in {product} are not named.",
-      "files": "Files you gave {product} (documents you uploaded, profile pictures) are in the files folder; the tables say where each file is."
+      "files": "Files you gave {product} (documents you uploaded, profile pictures, pictures and films in training programmes) are in the files folder; the tables say where each file is."
     },
     "sections": {
       "person": "Person",
@@ -4008,6 +4024,8 @@
       "postFollows": "Blogs the person follows",
       "trainingConsent": "Consent to My training",
       "workouts": "My workouts",
+      "trainingProgrammes": "My training programmes",
+      "trainingMedia": "Pictures and films in training programmes",
       "films": "Films you made",
       "filmObjections": "Not to be filmed"
     },
@@ -4120,7 +4138,12 @@
       "spaceName": "Space",
       "renterKind": "For whom",
       "reason": "Reason",
-      "times": "Times"
+      "times": "Times",
+      "description": "Description",
+      "sessions": "Sessions",
+      "shows": "Who is in it",
+      "seconds": "Length (seconds)",
+      "hasSound": "Has sound"
     }
   },
   "history": {
@@ -4764,6 +4787,7 @@
       "open_costs_entry_changed": "{actor} changed a cost of running the service or money paid in",
       "open_costs_entry_removed": "{actor} removed a cost of running the service or money paid in",
       "open_costs_settings_changed": "{actor} changed the warnings about the running costs",
+      "storage_settings_changed": "{actor} changed how much room the training programmes' files may take",
       "privacy_case_asked": "A question about personal data came in",
       "privacy_case_asked_again": "Whoever asked about personal data wrote again",
       "privacy_case_opened": "{actor} opened a question about personal data",
@@ -9474,6 +9498,37 @@
     "removed": "The logo is removed.",
     "hostedBy": "Run by"
   },
+  "opsStorage": {
+    "title": "Storage",
+    "intro": "This is how much room the pictures and films in the members’ own training programmes take. You see the sum, never whose they are.",
+    "saved": "The limits are saved.",
+    "used": {
+      "title": "Used",
+      "of": "{used} of {total, number} GB ({percent}%)",
+      "notCounted": "Nothing has been counted yet. It is counted automatically.",
+      "counted": "Counted {time}.",
+      "near": "It is getting full. Raise the limit if there is room on the server and in the backups.",
+      "full": "It is full. No new pictures or films can be added until you raise the limit or somebody removes theirs."
+    },
+    "limits": {
+      "title": "Limits",
+      "copies": "Each gigabyte is kept about four to five times when the backups are counted. That is the room you pay for.",
+      "lower": "Lowering a limit deletes nothing. What is already there stays.",
+      "full": "When it is full, only new pictures and films are stopped. Everything else works as usual.",
+      "trainingFilmMb": {
+        "label": "A film of two minutes, in MB",
+        "help": "{min, number}–{max, number} MB. A shorter film gets its share of it. A larger film is made smaller."
+      },
+      "trainingPersonMb": {
+        "label": "One person’s pictures and films, in MB",
+        "help": "{min, number}–{max, number} MB in all."
+      },
+      "trainingTotalGb": {
+        "label": "Everybody’s pictures and films, in GB",
+        "help": "{min, number}–{max, number} GB in all on the server."
+      }
+    }
+  },
   "openCosts": {
     "title": "What running it costs",
     "intro": "Enter what running the service costs and what has been paid in, and you see how long the money lasts. Only operators with billing see this page.",
@@ -11738,6 +11793,7 @@
       "year": "Lock periods, close the year and enter the annual meeting’s decision."
     },
     "ops": {
+      "storage": "How much room pictures and films in training programmes take on the server, and how much they may take.",
       "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
       "clubs": "The clubs by name and access. You see nothing about their members.",
       "club": "Here you help a club that is stuck. Everything you do shows in the club’s own log.",
@@ -11893,6 +11949,8 @@
       "settings": "Choose who sees the figures and how shared costs are divided. You see the picture before you use a new way."
     },
     "my-training": {
+      "programmes": "Plan your sessions here and start them when you are going to train. If you are under 18, your guardians see that there is a programme. If you are under 13, they also see what is in it.",
+      "programme-write": "Only the names of the programme, the sessions and the exercises are needed. Whoever is in a picture or film must be yourself or an adult who has said yes.",
       "mine": "Only you see your workouts. For somebody under 18 the guardians see them too.",
       "add": "Choose what you did. Only the day and the time have to be filled in.",
       "gym": "Write or choose an exercise, and you see what you did last time. Fill in times, kilos or seconds for each set."
@@ -13032,6 +13090,10 @@
         "title": "What running the service costs and how long the money lasts",
         "words": "operator costs money buffer servers expenses"
       },
+      "opsStorage": {
+        "title": "How much room pictures and films may take on the server",
+        "words": "operator storage space disk limit films pictures training programmes"
+      },
       "opsPlugins": {
         "title": "Installed add-ons",
         "words": "operator plugin"
@@ -13174,7 +13236,7 @@
       },
       "myTraining": {
         "title": "Write down my training",
-        "words": "workout running gym swimming skiing walking result"
+        "words": "workout running gym swimming skiing walking result training programme plan"
       },
       "clubFilm": {
         "title": "Let the teams film to learn",
@@ -13338,6 +13400,7 @@
         "updates": "Updates",
         "backups": "Backups",
         "database": "Database",
+        "storage": "Storage",
         "plugins": "Add-ons",
         "networks": "Suspicious networks",
         "applets": "How they do",
@@ -14656,6 +14719,165 @@
     "pickHere": "Set the place in the middle of the map",
     "pickClear": "Remove from the map"
   },
+  "trainingProgrammes": {
+    "title": "Training programmes",
+    "intro": "Plan your sessions ahead, with exercises, pictures and short films. Only you see them.",
+    "introGuardians": "Plan sessions ahead, with exercises, pictures and short films. The child and the guardians see them.",
+    "introLimited": "Guardians see that there is a programme, but not what is in it.",
+    "empty": "No programmes yet.",
+    "new": "New programme",
+    "edit": "Change the programme",
+    "own": "Own programme",
+    "sessionCount": "{count, plural, =0 {No sessions} one {# session} other {# sessions}}",
+    "lastDone": "Last {date}",
+    "notDone": "Not done yet",
+    "start": "Start the session",
+    "remove": "Delete the programme",
+    "removeQuestion": "Delete the programme with all its pictures and films? The sessions you have done remain.",
+    "anyWeek": "Every week",
+    "weekNumber": "Week {week}",
+    "fields": {
+      "title": "Name of the programme",
+      "text": "What the programme is for",
+      "sessionTitle": "Name of the session",
+      "sessionText": "About the session",
+      "form": "Form of training",
+      "week": "Week",
+      "weekday": "Day",
+      "anyDay": "Any day",
+      "exercise": "Exercise",
+      "exerciseText": "How to do it",
+      "sets": "Sets",
+      "reps": "Times",
+      "weight": "Weight (kg)",
+      "seconds": "Time (seconds)",
+      "distance": "Distance (metres)",
+      "links": "Links to films",
+      "alt": "Describe the picture or film"
+    },
+    "addSession": "Add a session",
+    "removeSession": "Remove the session",
+    "addExercise": "Add an exercise",
+    "removeExercise": "Remove the exercise",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "planned": "{sets} × {what}",
+    "metres": "{count} m",
+    "media": {
+      "addPicture": "Add a picture",
+      "addFilm": "Add a film",
+      "remove": "Remove {name}",
+      "whoTitle": "Who is in it?",
+      "who": {
+        "nobody": "Nobody, only equipment or a drawing",
+        "self": "Only me",
+        "child": "Only the child the programme is for",
+        "adult": "An adult who has said yes"
+      },
+      "rule": "Never film anybody else under 18 or anybody who does not want to be in it.",
+      "keepSound": "Keep the sound",
+      "filmLimit": "At most two minutes.",
+      "processing": "Being checked and made ready. It usually takes a minute.",
+      "refused": "The file could not be used. A film can be at most two minutes.",
+      "gone": "The picture or film no longer exists.",
+      "play": "Play the film",
+      "guardianAdds": "Under the age of 13 a guardian adds pictures and films."
+    },
+    "app": {
+      "intro": "Plan your sessions ahead, with exercises, pictures and short films. Open a programme once, and it is on the phone without a connection too.",
+      "seenBySelf": "Only you see the programme.",
+      "seenByGuardians": "The child and the guardians see the programme.",
+      "waiting": "Saved on the phone. It is sent when you have a connection.",
+      "needsYou": "Not saved yet. Open the programme and choose what is to apply.",
+      "refused": "The programme is not saved: {why}",
+      "discard": "Throw away what I wrote",
+      "conflict": {
+        "title": "The programme has been changed on another device",
+        "text": "What you wrote here is still there. Look at both and choose which one is to apply.",
+        "show": "Show",
+        "mine": "What I wrote here",
+        "theirs": "The other one",
+        "keepMine": "Save what I wrote here",
+        "useTheirs": "Keep the other one"
+      },
+      "gone": {
+        "title": "The programme no longer exists",
+        "text": "It has been deleted on another device. What you wrote here is still on the phone.",
+        "asNew": "Save as a new programme"
+      },
+      "restored": "This is what you were working on. It is not saved yet.",
+      "startOver": "Throw it away and start over",
+      "textHint": "Write **bold** with two asterisks and *italic* with one. Begin lines with - or 1. for a list.",
+      "unnamed": "No name",
+      "change": "Change",
+      "fold": "Done with this part",
+      "notNow": "Not now",
+      "weekHint": "Which week of the programme, for example 2. Leave it empty for a session of every week.",
+      "formDrops": "This form of training has no exercises. The session's exercises go when you save.",
+      "setsHint": "For example 3 × 10, 20 kg or 4 x 30 s. Write one line for each kind of set, at most {max} sets.",
+      "setsUnread": "It could not be read. Write for example 3 × 10, 20 kg.",
+      "plan": "Planned: {sets}",
+      "showGuide": "Show how to do it",
+      "hideGuide": "Hide how to do it",
+      "link": "Link {number}",
+      "addLink": "Add a link to a film",
+      "picture": "Picture",
+      "film": "Film",
+      "the": {
+        "picture": "the picture",
+        "film": "the film"
+      },
+      "pictureLater": "The picture is fetched when you have a connection.",
+      "sending": "Being sent",
+      "filmLibrary": "Choose a film on the phone",
+      "tooLong": "The film is longer than two minutes. Choose a shorter one.",
+      "tooMuch": "The programme is too large. Shorten the texts or divide it into two programmes.",
+      "filmFetch": {
+        "title": "Fetch the film?",
+        "text": "You are not on Wi-Fi. The film is {size} MB and stays on the phone afterwards.",
+        "noSize": "You are not on Wi-Fi. The film stays on the phone afterwards.",
+        "confirm": "Fetch the film",
+        "fetching": "Fetching the film …",
+        "offline": "The film is not on the phone yet. It can be fetched when you have a connection."
+      }
+    },
+    "web": {
+      "hint": "Sessions you plan ahead",
+      "saved": "The programme is saved.",
+      "deleted": "The programme is deleted.",
+      "noSessions": "No sessions in the programme yet.",
+      "showExercises": "{count, plural, one {Show # exercise} other {Show # exercises}}",
+      "fromProgramme": "To the training programme",
+      "planned": "Planned: {sets}",
+      "sessions": "Sessions",
+      "newSession": "New session",
+      "newExercise": "New exercise",
+      "show": "Contents",
+      "movedTo": "{name} is now number {place}.",
+      "how": "How to do it, pictures and films",
+      "setsHint": "For example 3 sets, 10 times and 20 kg. Fill in only what you count.",
+      "addSets": "Add sets with other numbers",
+      "removeSets": "Remove row {row}",
+      "whoFirst": "First answer who is in it.",
+      "choosePicture": "Choose a picture",
+      "chooseFilm": "Choose a film",
+      "pictureLimit": "JPEG, PNG or WebP, at most {mb} MB.",
+      "filmLimit": "MP4 or MOV, at most {mb} MB.",
+      "pictureType": "That is not a picture that can be used. Choose a JPEG, PNG or WebP.",
+      "filmType": "That is not a film that can be used. Choose an MP4 or MOV.",
+      "tooLarge": "The file is too large. It can be at most {mb} MB.",
+      "pictureNumber": "picture {number}",
+      "filmNumber": "film {number}",
+      "sending": "being uploaded, {percent} per cent",
+      "wait": "You can save when everything is uploaded.",
+      "cancel": "Cancel",
+      "conflict": "The programme has been changed on another device since you opened it. What you have written is still here. Have a look at what is saved first. If you save yours, it replaces everything that was changed there, pictures and films too.",
+      "openSaved": "Show what is saved",
+      "replace": "Save mine instead",
+      "removeAtSave": "Remove when I save",
+      "withoutScript": "Without JavaScript you can write sessions and exercises, one new one each time you save. You cannot move them or add pictures and films."
+    }
+  },
   "myTraining": {
     "title": "My training",
     "intro": "Your own workouts and the training in your clubs, in one place.",
@@ -14684,13 +14906,13 @@
     },
     "consent": {
       "what": "Here you write down your own workouts: running, walking, skiing, gym and swimming. Beside them you see the training in your clubs.",
-      "stored": "We keep what you enter: what you did, when, how far and for how long, exercises and weights at the gym, and if you like how it felt, your pulse and a note.",
+      "stored": "We keep what you enter: what you did, when, how far and for how long, exercises and weights at the gym, and if you like how it felt, your pulse and a note. We also keep your training programmes with pictures and films.",
       "who": "Only you can see your workouts. Not the coach, not the club and not whoever runs the server.",
       "whoChild": "Only you and your guardians can see your workouts. Not the coach, not the club and not whoever runs the server.",
       "whoWard": "Only {name} and the guardians can see the workouts. Not the coach, not the club and not whoever runs the server.",
       "give": "Yes, keep my training",
       "giveWard": "Yes, keep the training",
-      "back": "If you change your mind, all the workouts are deleted.",
+      "back": "If you change your mind, all the workouts and training programmes are deleted.",
       "guardianDecides": "You are under 13. One of your guardians says yes first, on their own page “My training”.",
       "personDecides": "{name} decides whether the training is kept and has not said yes.",
       "given": "Now you can add workouts."

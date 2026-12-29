@@ -37,6 +37,12 @@ import { flushMatches, registerMatches } from "../api/match-outbox.ts";
 import { restoreUnsent } from "../api/match-unsent.ts";
 import { registerOutbox, restoreWrites } from "../api/outbox.ts";
 import {
+  flushAllProgrammes,
+  registerProgrammes,
+  restoreProgrammes,
+  watchProgrammeNetwork,
+} from "../api/programme-outbox.ts";
+import {
   clearPostPictures,
   flushAllPosts,
   registerPublicPosts,
@@ -374,13 +380,14 @@ function QueryLayer({
     registerMatchNotes(created, api);
     registerFilms(created, api);
     registerPublicPosts(created, api);
+    registerProgrammes(created, api);
     return created;
   });
   const owner = cache?.personId;
   // Marks taken are sent on leaving the app and with coverage; nothing after signing out (P3.34).
   useEffect(() => startAttendance(client), [client]);
-  // What was recorded in a match, and what was written for the website, is
-  // sent as soon as there is coverage (P3.22, P3.11).
+  // What was recorded in a match, and what was written for the website or as a
+  // training programme, is sent as soon as there is coverage (P3.22, P3.11, P3.38).
   useEffect(
     () =>
       owner
@@ -389,12 +396,14 @@ function QueryLayer({
             flushMatches(client, owner);
             flushAllNotes(client, owner);
             flushAllPosts(client, owner);
+            flushAllProgrammes(client, owner);
           })
         : undefined,
     [client, owner],
   );
   // Films go on Wi-Fi (P4.1), which a phone may come to without having been offline.
   useEffect(() => (owner ? watchFilmNetwork(client, owner) : undefined), [client, owner]);
+  useEffect(() => (owner ? watchProgrammeNetwork(client, owner) : undefined), [client, owner]);
   const [persister] = useState(() =>
     cache
       ? createSyncStoragePersister({ storage: cache.storage, key: "queries", throttleTime: 1000 })
@@ -412,6 +421,7 @@ function QueryLayer({
     flushAllNotes(client, owner);
     flushAllPosts(client, owner);
     restoreFilms(client, owner);
+    restoreProgrammes(client, owner);
   };
   if (!persister) return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   return (

@@ -11,11 +11,7 @@
 // - films:metrics: how many films should be gone and are not (the alarm).
 // The original goes when the film is ready. IDs only in logs.
 
-import { createWriteStream } from "node:fs";
-import { mkdtemp, open, readdir, readFile, rm, stat } from "node:fs/promises";
-import { join } from "node:path";
-import { Readable, Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
+import { readFile, rm } from "node:fs/promises";
 
 import { type Database, outbox, type OutboxHandler, sql, type Tx } from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
@@ -34,15 +30,8 @@ import {
 import { metrics } from "@opentelemetry/api";
 import type { Task } from "graphile-worker";
 
-import {
-  cleanFilm,
-  FilmRefusedError,
-  filmStill,
-  inspectFilm,
-  MEDIA_PROGRAMS,
-  MediaProgramError,
-  type MediaPrograms,
-} from "../films/media.ts";
+import { cleanFilm, filmStill, MEDIA_PROGRAMS, type MediaPrograms } from "../films/media.ts";
+import { storeFilm, workOnFilm } from "../films/work.ts";
 
 export interface FilmDeps {
   db: Database;
@@ -90,83 +79,6 @@ export function filmsHandler(): OutboxHandler {
 
 export type FilmOutcome = "ready" | "refused" | "gone";
 
-/** ClamAV takes so much at a time (its stream limit is 100 MB). */
-const SCAN_BYTES = 48 * 1024 * 1024;
-/** Windows overlap, so that nothing hides where one ends. */
-const SCAN_OVERLAP = 1024 * 1024;
-
-async function isInfected(scanner: VirusScanner, path: string, size: number): Promise<boolean> {
-  const file = await open(path, "r");
-  try {
-    for (let start = 0; start < size; start += SCAN_BYTES - SCAN_OVERLAP) {
-      const buffer = Buffer.alloc(Math.min(SCAN_BYTES, size - start));
-      const { bytesRead } = await file.read(buffer, 0, buffer.length, start);
-      if ((await scanner.scan(buffer.subarray(0, bytesRead))).result !== "clean") return true;
-      if (start + SCAN_BYTES >= size) break;
-    }
-    return false;
-  } finally {
-    await file.close();
-  }
-}
-
-/** The object onto the disk; false: it is missing or not of the size it was said to be. */
-async function fetchTo(storage: ObjectStorage, key: string, path: string, size: number) {
-  const object = await storage.openObject(key);
-  if (!object) return false;
-  let read = 0;
-  const count = new Transform({
-    transform(chunk: Buffer, _encoding, done) {
-      read += chunk.length;
-      done(read > size ? new FilmRefusedError("no_film") : null, chunk);
-    },
-  });
-  await pipeline(Readable.fromWeb(object.body as never), count, createWriteStream(path));
-  return read === size;
-}
-
-/** The finished film to the storage, one part in memory at a time. */
-async function store(storage: ObjectStorage, key: string, path: string): Promise<number> {
-  const { size } = await stat(path);
-  const file = await open(path, "r");
-  const uploadId = await storage.createMultipartUpload(key, "video/mp4");
-  try {
-    const parts = [];
-    for (let start = 0, n = 1; start < size; start += FILM_LIMITS.partBytes, n++) {
-      const buffer = Buffer.alloc(Math.min(FILM_LIMITS.partBytes, size - start));
-      await file.read(buffer, 0, buffer.length, start);
-      parts.push({ partNumber: n, etag: await storage.uploadPart(key, uploadId, n, buffer) });
-    }
-    await storage.completeMultipartUpload(key, uploadId, parts);
-    return size;
-  } catch (error) {
-    await storage.abortMultipartUpload(key, uploadId).catch(() => undefined);
-    throw error;
-  } finally {
-    await file.close();
-  }
-}
-
-/** A film whose file stops the programs is refused after so many tries. */
-const TRIES = 3;
-/** Longer than one film can take: a directory older than this is a stopped worker's. */
-const LEFT_BEHIND_MS = 60 * 60_000;
-
-/**
- * Deletes what a worker that was stopped in the middle left on the disk: at
- * the start, and before each film. Not what another worker is at work on.
- */
-export async function sweepWorkDir(workDir: string): Promise<void> {
-  const names = await readdir(workDir).catch(() => []);
-  for (const name of names.filter((n) => n.startsWith("film-"))) {
-    const path = join(workDir, name);
-    const made = await stat(path).catch(() => null);
-    if (made && made.mtimeMs < Date.now() - LEFT_BEHIND_MS) {
-      await rm(path, { recursive: true, force: true });
-    }
-  }
-}
-
 /**
  * Looks at a film and makes it ready. Fails (and is tried again) when a
  * program, the scanner or the storage does not answer: the film stays unseen.
@@ -207,41 +119,22 @@ export async function processFilm(
     );
     return rows[0]?.tries ?? 0;
   };
-  await sweepWorkDir(workDir);
-  const directory = await mkdtemp(join(workDir, "film-"));
-  const [input, output, still] = ["in", "out.mp4", "still.jpg"].map((n) => join(directory, n)) as [
-    string,
-    string,
-    string,
-  ];
-  let ready: { codec: string; seconds: number; sound: boolean; size: number } | null = null;
-  let tries = 0;
-  try {
-    const size = Number(row.size);
-    if (!(await fetchTo(storage, uploadKey, input, size))) throw new FilmRefusedError("no_film");
-    if (scanner && (await isInfected(scanner, input, size))) throw new FilmRefusedError("no_film");
-    tries = await count(1);
-    if (tries > TRIES) throw new FilmRefusedError("no_film");
-    const facts = await inspectFilm(programs, input);
-    const sound = row.has_sound && facts.sound;
-    await cleanFilm(programs, input, output, { codec: facts.codec, sound });
-    await rm(input);
-    await filmStill(programs, output, still, facts.seconds);
-    await storage.putObject(filmStillKey(filmId), await readFile(still), "image/jpeg");
-    ready = {
-      ...{ codec: facts.codec, seconds: facts.seconds, sound },
-      size: await store(storage, filmObjectKey(filmId), output),
-    };
-  } catch (error) {
-    const stopped = error instanceof MediaProgramError && error.stopped;
-    if (!(error instanceof FilmRefusedError) && !(stopped && tries >= TRIES)) {
-      // Not the film's fault: a missing program or a silent storage is tried again for as long as it takes.
-      if (tries > 0 && !stopped) await count(-1);
-      throw error;
-    }
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
+  const ready = await workOnFilm(
+    { storage, scanner, workDir, programs },
+    { uploadKey, size: Number(row.size), maxSeconds: FILM_LIMITS.seconds, count },
+    async ({ input, path, facts }) => {
+      const [output, still] = [path("out.mp4"), path("still.jpg")];
+      const sound = row.has_sound && facts.sound;
+      await cleanFilm(programs, input, output, { codec: facts.codec, sound });
+      await rm(input);
+      await filmStill(programs, output, still, facts.seconds);
+      await storage.putObject(filmStillKey(filmId), await readFile(still), "image/jpeg");
+      return {
+        ...{ codec: facts.codec, seconds: facts.seconds, sound },
+        size: await storeFilm(storage, filmObjectKey(filmId), output),
+      };
+    },
+  );
   const found = await db.withSystem(JOB, { clubId }, async (tx) => {
     const { rowCount } = await tx.execute(
       ready
@@ -353,7 +246,7 @@ export function filmsDailyTask(db: Database): Task {
 export interface FilmMetrics {
   /** Should have been deleted a day ago or more. */
   overdue: number;
-  /** Received more than two hours ago and still not looked at. */
+  /** Received more than two hours ago and still not looked at; training programmes' too. */
   waiting: number;
 }
 let snapshot: FilmMetrics | null = null;
@@ -387,7 +280,11 @@ export async function readFilmMetrics(db: Database): Promise<FilmMetrics> {
           + (SELECT count(*)::int FROM public.films WHERE state = 'taken_down'
               AND taken_down_at < now() - make_interval(hours => ${FILM_TAKEN_DOWN_HOURS})) AS overdue,
         (SELECT count(*)::int FROM public.films WHERE state = 'processing'
-          AND updated_at < now() - interval '2 hours') AS waiting`),
+          AND updated_at < now() - interval '2 hours')
+          + (SELECT count(*)::int FROM public.training_media
+              WHERE (state <> 'ready' OR programme_id IS NULL)
+                AND created_at < now() - interval '2 hours'
+                AND state = 'processing' AND updated_at < now() - interval '2 hours') AS waiting`),
   );
   return rows[0]!;
 }

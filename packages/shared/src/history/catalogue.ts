@@ -515,6 +515,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "open_costs.entry.changed",
   "open_costs.entry.removed",
   "open_costs.settings.changed",
+  "storage.settings.changed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

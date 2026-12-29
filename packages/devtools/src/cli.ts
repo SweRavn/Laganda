@@ -195,6 +195,14 @@ const mapsBucket = (env: ReadonlyMap<string, string>) =>
 const filmsBucket = (env: ReadonlyMap<string, string>) =>
   env.get("S3_BUCKET_FILMS") ?? "laganda-films";
 
+/** Films of training programmes go from the browser straight to the files' bucket (P3.38). */
+const browserUploads = (env: ReadonlyMap<string, string>) => {
+  const web = env.get("PUBLIC_WEB_URL");
+  return web
+    ? { uploads: { origin: new URL(web).origin, bucket: requireEnv(env, "S3_BUCKET_FILES") } }
+    : {};
+};
+
 /** Garage for an installation (scripts/install.sh): layout, the application's key, the files bucket. */
 async function garageSetup(): Promise<boolean> {
   const env = installationEnv();
@@ -213,6 +221,7 @@ async function garageSetup(): Promise<boolean> {
       ...(updatesKey ? [updatesBucket] : []),
     ],
     publicBuckets: [mapsBucket(env)],
+    ...browserUploads(env),
     keys: updatesKey
       ? [
           {
@@ -431,6 +440,7 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
       secretAccessKey: requireEnv(env, "S3_SECRET_ACCESS_KEY"),
       buckets: [requireEnv(env, "S3_BUCKET_FILES"), mapsBucket(env), filmsBucket(env)],
       publicBuckets: [mapsBucket(env)],
+      ...browserUploads(env),
       keys: [
         {
           accessKeyId: requireEnv(env, "BACKUP_S3_ACCESS_KEY_ID"),

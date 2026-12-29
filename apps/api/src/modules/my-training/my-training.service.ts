@@ -33,13 +33,17 @@ import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts"
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ActivitiesService, TrainingSessionRow } from "../activities/index.ts";
-import {
-  guardiansSeeTraining,
-  trainingAge,
-  type TrainingRights,
-  trainingRights,
-} from "../authorization/index.ts";
+import type { TrainingRights } from "../authorization/index.ts";
 import * as repo from "./my-training.repository.ts";
+import { openProgramme } from "./programme-content.ts";
+import { findProgramme, lockConsent } from "./training-programmes.repository.ts";
+import {
+  audienceOf,
+  pickSubject,
+  type SubjectView,
+  type TrainingAccess,
+  trainingSubjects,
+} from "./training-subjects.ts";
 
 /** What is sealed: how it felt, in one's own words and numbers. */
 interface SealedPart {
@@ -61,6 +65,8 @@ export interface WorkoutView extends Omit<repo.WorkoutRow, "sealed" | "exercises
   exercises?: ExerciseView[];
   audience: WorkoutAudience;
   canManage: boolean;
+  /** Null also for whoever may not open the programme. */
+  programme: repo.WorkoutProgrammeRef | null;
 }
 
 /** An exercise one has done, and one of the times. */
@@ -80,14 +86,6 @@ export interface MyExerciseView {
 /** The titles of the exercises picked in a training library, as the caller may read them there. */
 export type LibraryTitles = ReadonlyMap<string, string>;
 const NO_TITLES: LibraryTitles = new Map();
-
-export interface SubjectView {
-  personId: string;
-  self: boolean;
-  consentedAt: Date | null;
-  audience: WorkoutAudience;
-  rights: TrainingRights;
-}
 
 export interface TrainingView {
   people: SubjectView[];
@@ -122,6 +120,8 @@ const timeOf = ({ id, workoutId, startedAt, sets }: repo.ExerciseTimeRow): Exerc
   sets,
 });
 
+const viewerOf = ({ rights, age }: TrainingAccess) => ({ rights, audience: audienceOf(age) });
+
 export class MyTrainingService {
   private readonly db: Database;
   private readonly encryption: FieldEncryption;
@@ -149,7 +149,7 @@ export class MyTrainingService {
   ): Promise<TrainingView> {
     return this.db.withActor(context, async (tx) => {
       const people = await this.people(tx, context);
-      const subject = this.pick(context, people, query.personId);
+      const subject = pickSubject(context, people, query.personId);
       const view: TrainingView = {
         people,
         personId: subject.personId,
@@ -187,7 +187,7 @@ export class MyTrainingService {
     input: { personId?: string | undefined; textVersion: number },
   ): Promise<void> {
     return this.db.withActor(context, async (tx) => {
-      const subject = this.pick(context, await this.people(tx, context), input.personId);
+      const subject = pickSubject(context, await this.people(tx, context), input.personId);
       if (!subject.rights.consent) throw new DomainError("training_consent_age");
       if (input.textVersion !== TRAINING_CONSENT_TEXT_VERSION) {
         throw new DomainError("training_consent_text");
@@ -201,11 +201,13 @@ export class MyTrainingService {
     });
   }
 
-  /** Takes the consent back: every workout is deleted with it. */
+  /** Takes the consent back: every workout and programme is deleted with it. */
   withdraw(context: ActorContext, personId: string | undefined): Promise<void> {
     return this.db.withActor(context, async (tx) => {
-      const subject = this.pick(context, await this.people(tx, context), personId);
+      const subject = pickSubject(context, await this.people(tx, context), personId);
       if (!subject.rights.consent) throw new DomainError("training_consent_age");
+      // Whoever is adding something is done first, and what they added goes too.
+      await lockConsent(tx, subject.personId);
       if (await repo.removeAll(tx, subject.personId)) {
         await this.record(tx, "training.consent.withdrawn", "person", subject.personId);
       }
@@ -217,7 +219,7 @@ export class MyTrainingService {
     query: { personId?: string | undefined; cursor?: string | undefined; limit: number },
   ): Promise<{ items: WorkoutView[]; nextCursor: string | null }> {
     return this.db.withActor(context, async (tx) => {
-      const subject = this.pick(context, await this.people(tx, context), query.personId);
+      const subject = pickSubject(context, await this.people(tx, context), query.personId);
       const rows = await repo.workoutPage(
         tx,
         subject.personId,
@@ -240,7 +242,7 @@ export class MyTrainingService {
   ): Promise<WorkoutView> {
     return this.db.withActor(context, async (tx) => {
       const data = parseInput(AddWorkoutSchema, input);
-      const subject = this.pick(context, await this.people(tx, context), data.personId);
+      const subject = pickSubject(context, await this.people(tx, context), data.personId);
       if (!subject.rights.manage) throw new DomainError("training_consent_age");
       if (!subject.consentedAt) throw new DomainError("training_consent_required");
       if (data.activityId) await this.requireSession(tx, subject.personId, data.activityId);
@@ -251,6 +253,9 @@ export class MyTrainingService {
         personId: subject.personId,
         clientId: data.clientId,
         activityId: data.activityId,
+        programme: data.programme
+          ? await this.programmeOf(tx, subject.personId, data.programme)
+          : null,
         distanceM,
         ...values,
       });
@@ -277,15 +282,11 @@ export class MyTrainingService {
   }
 
   /** One workout, for a caller whom `workout.read` let in with these rights. */
-  get(
-    context: ActorContext,
-    workoutId: string,
-    access: { rights: TrainingRights; age: number | null },
-  ): Promise<WorkoutView> {
+  get(context: ActorContext, workoutId: string, access: TrainingAccess): Promise<WorkoutView> {
     return this.db.withActor(context, async (tx) => {
       const row = await repo.findWorkout(tx, workoutId);
       if (!row) throw new DomainError("not_found");
-      return (await this.open(tx, [row], this.accessOf(access)))[0]!;
+      return (await this.open(tx, [row], viewerOf(access)))[0]!;
     });
   }
 
@@ -293,7 +294,7 @@ export class MyTrainingService {
     context: ActorContext,
     workoutId: string,
     input: UpdateWorkoutInput,
-    access: { rights: TrainingRights; age: number | null },
+    access: TrainingAccess,
     titles: LibraryTitles = NO_TITLES,
   ): Promise<WorkoutView> {
     return this.db.withActor(context, async (tx) => {
@@ -319,7 +320,7 @@ export class MyTrainingService {
         await repo.moveExercises(tx, workoutId, data.startedAt);
         row.exercises = (await repo.findWorkout(tx, workoutId))?.exercises ?? [];
       }
-      return (await this.open(tx, [row], this.accessOf(access)))[0]!;
+      return (await this.open(tx, [row], viewerOf(access)))[0]!;
     });
   }
 
@@ -336,7 +337,7 @@ export class MyTrainingService {
     personId: string | undefined,
   ): Promise<{ personId: string; items: MyExerciseView[] }> {
     return this.db.withActor(context, async (tx) => {
-      const subject = this.pick(context, await this.people(tx, context), personId);
+      const subject = pickSubject(context, await this.people(tx, context), personId);
       const rows = await repo.exercisesOf(tx, subject.personId, {
         onlyLibrary: !subject.rights.personal,
         limit: EXERCISES_MAX,
@@ -366,7 +367,7 @@ export class MyTrainingService {
     nextCursor: string | null;
   }> {
     return this.db.withActor(context, async (tx) => {
-      const subject = this.pick(context, await this.people(tx, context), query.personId);
+      const subject = pickSubject(context, await this.people(tx, context), query.personId);
       const rows = await repo.exerciseTimes(tx, subject.personId, exerciseId, {
         onlyLibrary: !subject.rights.personal,
         cursor: query.cursor ?? null,
@@ -417,49 +418,20 @@ export class MyTrainingService {
     return this.subjects(tx, actorPersonId(context));
   }
 
-  private async subjects(tx: Tx, viewerId: string): Promise<SubjectView[]> {
-    return (await repo.subjectsOf(tx, viewerId)).flatMap((s) => {
-      const age = trainingAge(s.birthDate, this.now());
-      const rights = trainingRights({ self: s.self, guardian: !s.self, age });
-      return rights.read
-        ? [
-            {
-              personId: s.personId,
-              self: s.self,
-              consentedAt: s.consentedAt,
-              ...this.accessOf({ rights, age }),
-            },
-          ]
-        : [];
-    });
+  private subjects(tx: Tx, viewerId: string): Promise<SubjectView[]> {
+    return trainingSubjects(tx, viewerId, this.now());
   }
 
-  /** Whose training is asked for: the child one acts for, else as asked, else one's own. */
-  private pick(
-    context: ActorContext,
-    people: readonly SubjectView[],
-    asked: string | undefined,
-  ): SubjectView {
-    const acting = context.onBehalfOf ?? null;
-    if (acting && asked && asked !== acting) throw new DomainError("not_found");
-    const personId = acting ?? asked ?? actorPersonId(context);
-    const subject = people.find((p) => p.personId === personId);
-    if (!subject) throw new DomainError("not_found");
-    return subject;
-  }
-
-  private accessOf(access: { rights: TrainingRights; age: number | null }): {
-    rights: TrainingRights;
-    audience: WorkoutAudience;
-  } {
-    return {
-      rights: access.rights,
-      audience: !guardiansSeeTraining(access.age)
-        ? "self"
-        : trainingRights({ self: false, guardian: true, age: access.age }).personal
-          ? "guardians"
-          : "guardians_limited",
-    };
+  /** The programme's session it was done from; null when it is not (any more) the person's. */
+  private async programmeOf(
+    tx: Tx,
+    personId: string,
+    asked: repo.WorkoutProgrammeRef,
+  ): Promise<repo.WorkoutProgrammeRef | null> {
+    const row = await findProgramme(tx, asked.programmeId, personId);
+    if (!row) return null;
+    const { sessions } = await openProgramme(this.encryption, tx, row);
+    return sessions.some((s) => s.id === asked.sessionId) ? asked : null;
   }
 
   /** A result of one's own needs a session one took part in. */
@@ -584,6 +556,7 @@ export class MyTrainingService {
         ...(access.rights.personal ? {} : { note: null, feeling: null, pulse: null }),
         audience: access.audience,
         canManage: access.rights.manage,
+        programme: access.rights.personal ? row.programme : null,
         ...(exercises
           ? { exercises: await this.exerciseViews(tx, exercises, access.rights.personal) }
           : {}),

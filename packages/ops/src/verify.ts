@@ -45,14 +45,23 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Merges ledger entries from several sources (IDs only), oldest first. */
 export function mergeLedgers(...sources: readonly (readonly LedgerEntry[])[]): LedgerEntry[] {
-  // One erasure per person; one anonymisation per person, club and scope (P1.12).
+  // One erasure per person; one anonymisation per person, club and scope
+  // (P1.12); one per picture or film (P3.38), the latest: a phone can send one
+  // again under the same ID.
   const byKey = new Map<string, LedgerEntry>();
   for (const entry of sources.flat()) {
     const key =
       entry.kind === "anonymization"
         ? `a:${entry.person_id}:${entry.club_id ?? ""}:${entry.scope ?? ""}`
-        : `d:${entry.person_id}`;
-    if (!byKey.has(key)) byKey.set(key, entry);
+        : entry.kind === "training_media"
+          ? `m:${entry.media_id}`
+          : `d:${entry.person_id}`;
+    const known = byKey.get(key);
+    const later =
+      entry.kind === "training_media" &&
+      known !== undefined &&
+      Date.parse(entry.erased_at) > Date.parse(known.erased_at);
+    if (!known || later) byKey.set(key, entry);
   }
   return [...byKey.values()].sort((a, b) => a.erased_at.localeCompare(b.erased_at));
 }

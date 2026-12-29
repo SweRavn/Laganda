@@ -32,6 +32,7 @@ import {
   type ProgrammeResource,
   type ResourceKind,
   type Resources,
+  type TrainingProgrammeResource,
   type WorkoutResource,
 } from "./policy.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";
@@ -41,7 +42,10 @@ import { type TrainingRights, trainingRights } from "./training-rights.ts";
  * What the caller may do with a workout (P3.25). Whoever is logged in counts,
  * also when they act for a child: a guardian reads as a guardian.
  */
-export const workoutRights = (actor: Actor, workout: WorkoutResource): TrainingRights => {
+export const workoutRights = (
+  actor: Actor,
+  workout: WorkoutResource | TrainingProgrammeResource,
+): TrainingRights => {
   const other = actor.onBehalfOf !== null && actor.onBehalfOf !== workout.personId;
   return trainingRights({
     self: !other && actor.principalPersonId === workout.personId,
@@ -1662,6 +1666,8 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.hosting.manage", "platform"),
   // What running the installation costs (D.1).
   operatorPolicy("ops.costs.manage", "platform"),
+  // How much training programmes' pictures and films may take (P3.38).
+  operatorPolicy("ops.storage.manage", "platform"),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).
@@ -2099,6 +2105,22 @@ export const POLICIES: readonly Policy[] = [
     "workout.manage",
     "workout",
     ({ actor, resource }) => workoutRights(actor, resource).manage,
+  ),
+  // Their programmes (P3.38, ADR 0100): from the consent age not even a
+  // guardian opens one, and the pictures and films are added by whoever decides.
+  definePolicy(
+    "training_programme.read",
+    "training_programme",
+    ({ actor, resource }) => workoutRights(actor, resource).personal,
+  ),
+  definePolicy("training_programme.manage", "training_programme", ({ actor, resource }) => {
+    const rights = workoutRights(actor, resource);
+    return rights.personal && rights.manage;
+  }),
+  definePolicy(
+    "training_media.manage",
+    "training_programme",
+    ({ actor, resource }) => workoutRights(actor, resource).consent,
   ),
   // Updates of the server (P3.26 part E).
   operatorPolicy("ops.maintenance.read", "platform"),

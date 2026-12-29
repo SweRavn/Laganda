@@ -63,9 +63,19 @@ describe("authorizedFetch", () => {
     await fetchAs("https://api.example/api/v1/public-posts/1/submit");
     await fetchAs("https://api.example/api/v1/groups/1/public-posts/2");
     await fetchAs("https://api.example/api/v1/groups/1/public-page");
+    // A training programme says itself whose it is (P3.38).
+    await fetchAs("https://api.example/api/v1/me/training-programmes?personId=1");
+    await fetchAs("https://api.example/api/v1/me/training-media/1/sent");
+    // And a new workout; the list of them is the ward's.
+    await fetchAs("https://api.example/api/v1/me/workouts", { method: "POST" });
+    await fetchAs("https://api.example/api/v1/me/workouts");
     expect(base.mock.calls.map(([r]) => r.headers.get("x-on-behalf-of"))).toEqual([
       "ward-1",
       null,
+      null,
+      null,
+      null,
+      "ward-1",
       null,
       null,
       null,

@@ -43,3 +43,12 @@ parsing. The worker writes the lifecycle rules for `exports/` and `imports/`
 together (`FILE_EXPIRY_RULES`, two days each) when the bucket has no other
 rules. Uploaded files are not scanned with ClamAV: they are never shown or
 served to anyone, only parsed as text and deleted (ADR 0033).
+
+**Update (P3.38, training programmes).** The web app sends pictures and films
+of a training programme from the browser straight to the storage. The browser
+asks first (CORS), so the files bucket needs a rule: origin `PUBLIC_WEB_URL`,
+method `PUT`, header `content-type`. `garage:setup` adds it, and does nothing
+when it is there; it gives nobody access, only the signed link does.
+`scripts/deploy.sh` runs it at every update. An installation with another S3
+service adds the same rule there. Without it the page says that the
+file could not be uploaded; the app is not affected.

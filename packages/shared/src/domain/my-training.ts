@@ -18,10 +18,11 @@ import {
   WORKOUT_NOTE_MAX,
   WORKOUT_TITLE_MAX,
 } from "./training-forms.ts";
+import { WorkoutProgrammeSchema } from "./training-programmes.ts";
 
 const DAY_MS = 86_400_000;
 
-export const TRAINING_CONSENT_TEXT_VERSION = 2;
+export const TRAINING_CONSENT_TEXT_VERSION = 3;
 
 /** What only one form has (`workouts.measures`). A new form's go here. */
 export const WORKOUT_MEASURES = {
@@ -143,6 +144,8 @@ export const AddWorkoutSchema = WorkoutFields.extend({
   personId: z.uuid().optional(),
   /** A club's session this is one's own result of. */
   activityId: z.uuid().nullable().default(null),
+  /** Done from a programme of the same person's. One that is gone by now is no error: null then. */
+  programme: WorkoutProgrammeSchema.nullable().default(null),
 })
   .strict()
   .superRefine(checkFields)
@@ -205,6 +208,8 @@ export const WorkoutSchema = z
     audience: z.string(),
     /** May change and remove it. */
     canManage: z.boolean(),
+    /** The programme's session it was; null also for whoever may not see the programme. */
+    programme: WorkoutProgrammeSchema.nullable().optional(),
     /** At the gym, and only on the workout itself: lists leave them out. */
     exercises: z.array(WorkoutExerciseSchema).optional(),
   })

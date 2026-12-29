@@ -371,6 +371,9 @@ export function noticeLink(input: NoticeInput): string {
     // How long the money for running the installation lasts (D.1).
     case "ops_costs":
       return "/ops/costs";
+    // How much room training programmes' pictures and films take (P3.38).
+    case "ops_storage":
+      return "/ops/storage";
     // From the operators to the clubs (P3.26 part C).
     case "platform_message":
       return id ? `/me/platform-messages/${id}` : "/";
@@ -444,6 +447,9 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     limitMonths: str(p.limitMonths ?? ""),
     limitMonth: formatMonth(locale, p.limitMonth),
     limitReached: str(p.limitReached ?? false),
+    /** The room for training programmes' pictures and films (P3.38): per cent taken, and whether it is full. */
+    percent: str(p.percent ?? ""),
+    storageFull: str(p.storageFull ?? false),
   };
   const key = isNotificationType(input.type) ? input.type : "unknown";
   const title =

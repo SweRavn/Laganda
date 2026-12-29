@@ -12,6 +12,7 @@ import { createMMKV, deleteMMKV, type MMKV } from "react-native-mmkv";
 import type { SecureStorage } from "../auth/tokens.ts";
 import { named, ON_TEST_SERVER, type Server, serverState } from "../server.ts";
 import { wipeFilms } from "./films.ts";
+import { wipeProgrammeMedia } from "./programme-media.ts";
 import { wipeSheetMusic } from "./sheet-music.ts";
 import { wipeTrainingPictures } from "./training-pictures.ts";
 
@@ -66,7 +67,7 @@ export async function openAccountCache(
   };
 }
 
-/** Deletes an account's cache and its key, its sheet music, training pictures and unsent films. */
+/** Deletes an account's cache and its key, its sheet music, training pictures, films and programmes' media. */
 export async function wipeAccountCache(personId: string, secure: SecureStorage): Promise<void> {
   if (open?.personId === personId) {
     open.mmkv.clearAll();
@@ -76,6 +77,7 @@ export async function wipeAccountCache(personId: string, secure: SecureStorage):
   wipeSheetMusic(personId);
   wipeTrainingPictures(personId);
   wipeFilms(personId);
+  wipeProgrammeMedia(personId);
   await secure.delete(cacheKeyName(personId));
 }
 
@@ -197,6 +199,11 @@ export const keptWorkoutDraft = (key: string): unknown =>
 export const dropWorkoutDraft = (key: string): void => {
   open?.mmkv.remove(WORKOUT + key);
 };
+/** Those whose key begins so (a training programme that is being written, P3.38). */
+export const keptWorkoutDrafts = (prefix: string): unknown[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(WORKOUT + prefix))
+    .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown);
 /** What is not to be kept any more is not on the phone either. */
 export const dropWorkoutDrafts = (): void => {
   for (const k of open?.mmkv.getAllKeys() ?? []) if (k.startsWith(WORKOUT)) open?.mmkv.remove(k);

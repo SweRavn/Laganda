@@ -19,11 +19,11 @@ import { Redis } from "ioredis";
 
 import { billingSettings } from "./billing.ts";
 import { loadWorkerConfig } from "./config.ts";
+import { sweepWorkDir } from "./films/work.ts";
 import { graphileLogger } from "./graphile-logger.ts";
 import { expoPushProvider, fakePushProvider } from "./notifications/push.ts";
 import { createOutboxHandlers } from "./outbox-handlers.ts";
 import { observedMailProvider, restrictedMailProvider, smtpMailProvider } from "./smtp.ts";
-import { sweepWorkDir } from "./tasks/films.ts";
 import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
 import { followJobs, jobRunRecorder, registerWorker } from "./tasks/operator-console.ts";
 
@@ -200,12 +200,14 @@ if (storage) {
     );
 }
 
+// Films a stopped worker left on the disk in the middle of its work: a team's
+// (P4.1), or a training programme's (P3.38).
+sweepWorkDir(config.FILM_WORK_DIR ?? tmpdir()).catch((error: unknown) =>
+  logger.warn({ err: error }, "could not empty the films' work directory"),
+);
+
 // The same backstop for films (P4.1): whatever the jobs miss goes in the end.
 if (filmStorage && config.FEATURE_FILM) {
-  // Films a stopped worker left on the disk in the middle of its work.
-  sweepWorkDir(config.FILM_WORK_DIR ?? tmpdir()).catch((error: unknown) =>
-    logger.warn({ err: error }, "could not empty the films' work directory"),
-  );
   filmStorage
     .ensureExpiryRules(FILM_EXPIRY_RULES)
     .then((result) => {

@@ -73,9 +73,11 @@ cups and camps (ADR 0054), so these are `training_programmes`, "träningsprogram
 coach gives a holiday programme in one place; the club decides whether
 programmes for single persons exist. _Open to everyone?_ Free, on the web and
 in the app, films with a text beside them. _Safe?_ Decisions 3 to 7. _Cheap to
-run?_ Films cost storage: at most 2 minutes and 50 MB each after processing,
-counted in the club's space for a club's programme, and with a limit of its own
-(1 GB) for a person's.
+run?_ Films cost storage, and every byte is kept four to five times with the
+backups. The operators set how much, in the console: from the start 25 MB for a
+film of two minutes, 250 MB for a person and 50 GB for everybody together
+(changed 2026-12-29 from 50 MB and 1 GB, which the maintainer feared would
+drive up the running costs). A club's programme counts in the club's space.
 
 **Consequences.** Three people share responsibility for one text, so the DPIA
 has to say who the controller is: whoever runs the server for a person's own
@@ -85,3 +87,36 @@ lawyer answers decision 6 before it is turned on.
 **Alternatives.** *Only links to films elsewhere:* sends children to video
 sites. *Files in the group's folder:* no sets to tick off, no "last time".
 *Letting leaders see who has done it:* makes an offer into a duty.
+
+## As built: part A, one's own (migration 0202)
+
+- **A programme is one sealed value.** It is always read and written whole, so
+  tables of sessions and exercises would only add rows, history and statements,
+  and would say in plain numbers what the text hides. A change sends the whole
+  content with the `revision` it was made from: another device's change in
+  between answers 409, and the same change sent again, by a phone that never
+  got the answer, is no conflict. At most 40 sessions, not the 60 of decision
+  1, and 50 programmes a person.
+- **The list opens every programme** for its title and number of sessions. With
+  at most 50 of a person's own it costs less than a second sealed value to keep
+  in step.
+- **Pictures and films are rows** (`training_media`), sent to the storage by
+  the client itself and looked at by the worker. One belongs to one programme
+  of the same person. A row that goes, however it goes, has its files deleted
+  through a trigger.
+- **The operators' limits** (migration 0204, `GET` and `PUT /ops/storage`,
+  capability `maintenance`): 25 MB for a film of two minutes, less for a
+  shorter one; 250 MB for a person; 50 GB in
+  all. A person's are counted as they are kept. On its way a picture counts as
+  it is sent, and a film as what it may take when it is made smaller, since the
+  upload can be larger than a person's whole room. The worker counts
+  everybody's in the background. A film that is larger than its share is made
+  smaller (H.264, 720 lines), and so is every film in HEVC, which many browsers
+  cannot play. When the total is reached nothing new is
+  taken, nothing is deleted, and the operators are told. A limit may be set
+  below what is used, with the same effect. Whether a club can pay for more
+  room is open (P3.38 part E).
+- **From 13 a guardian** gets the number of programmes and when they changed;
+  a workout does not tell them that it was done from one.
+- **The consent is held** while something is added, so that nothing is added
+  behind its being taken back, and the limits hold for two devices at once.

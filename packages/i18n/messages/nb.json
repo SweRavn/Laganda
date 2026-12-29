@@ -1589,6 +1589,15 @@
     "training_consent_age": "Fra 13 år bestemmer man selv om treningen sin. For yngre barn gjør en foresatt det.",
     "training_consent_text": "Teksten er endret. Les den på nytt og svar igjen.",
     "training_session_unknown": "Den treningen har du ikke vært med på.",
+    "training_programme_changed": "Programmet er endret på en annen enhet. Åpne det igjen og gjør endringen på nytt.",
+    "training_programmes_full": "Du har så mange programmer som det er plass til. Fjern et du ikke bruker.",
+    "training_media_unknown": "Et bilde eller en film finnes ikke lenger. Ta det ut av øvelsen og prøv igjen.",
+    "training_media_full": "Plassen til bilder og filmer er full. Fjern noen du ikke trenger.",
+    "storage_person_below_film": "En person må få lagre minst én hel film. Hev grensen per person eller senk den for en film.",
+    "training_media_age": "Under 13 år legger en foresatt inn bilder og filmer.",
+    "training_media_not_sent": "Filen kom ikke fram. Prøv igjen.",
+    "training_media_unavailable": "Bilder og filmer kan ikke lagres akkurat nå.",
+    "training_storage_full": "Det er ikke plass til flere bilder og filmer på serveren akkurat nå. Ingenting slettes. De som drifter serveren har fått beskjed.",
     "cost_month_ahead": "Måneden ligger for langt fram. En kostnad kan skrives inn høyst ett år på forhånd, og penger først når de er satt inn.",
     "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
     "cost_entry_has_months": "Senere måneder er allerede skrevet inn. Velg en siste måned i stedet.",
@@ -3361,6 +3370,12 @@
           "title": "Pengene til driften rekker i {monthsLeft, plural, =0 {mindre enn en måned} one {# måned} other {# måneder}}",
           "body": "{limitReached, select, true {Grensen på {limitMonths} måneder er nådd.} other {Med dagens kostnader nås grensen på {limitMonths} måneder i {limitMonth}.}} Åpne siden for å se hva som koster."
         }
+      },
+      "storage": {
+        "low": {
+          "title": "{storageFull, select, true {Plassen til bilder og filmer i treningsprogram er full} other {{percent} % av plassen til bilder og filmer i treningsprogram er brukt}}",
+          "body": "{storageFull, select, true {Ingen kan legge til flere før det er plass. Ingenting blir slettet.} other {Når den er full, kan ingen legge til flere.}} Åpne siden for å se grensene."
+        }
       }
     },
     "film": {
@@ -3512,7 +3527,8 @@
     },
     "my_training": {
       "v1": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Slikt kan si noe om helsen min. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen eller notatet. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene.",
-      "v2": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Alt dette kan si noe om helsen min, også øvelser og vekter. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene."
+      "v2": "Jeg samtykker til at øktene som skrives inn i «Min trening», lagres: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. Alt dette kan si noe om helsen min, også øvelser og vekter. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene.",
+      "v3": "Jeg samtykker til at det som skrives inn i «Min trening», lagres. For det første øktene: hva jeg gjorde, når, hvor langt og hvor lenge, ved styrketrening også øvelser, sett og vekter, og det jeg selv velger å skrive om puls, hvordan det føltes og annet. For det andre treningsprogrammer som skrives for meg, med tekster, bilder og korte filmer der jeg selv kan være med. Alt dette kan si noe om helsen min, også øvelser, vekter og programmer. Opplysningene er mine (eller barnets) og hører ikke til noen klubb. Bare jeg kan lese dem, og for den som er under 18 år også de foresatte. Fra 13 år ser de ikke hvordan det føltes, pulsen, notatet eller navn på øvelser som barnet har skrevet selv. Av barnets egne treningsprogrammer ser de da bare at de finnes, ikke hva som står i dem og ingen bilder eller filmer. Den som drifter serveren er ansvarlig for opplysningene, men leser dem ikke. Jeg kan når som helst trekke samtykket tilbake. Da slettes alle øktene og treningsprogrammene, med bilder og filmer."
     }
   },
   "privacyPolicy": {
@@ -3938,7 +3954,7 @@
       "notIncluded": "Ikke med: klubbenes interne notater, andres kontaktopplysninger, tekniske sikkerhetslogger og sikkerhetskopier.",
       "askClub": "Vil du se en klubbs interne notater eller be den rette eller slette noe, kontakt klubben: kontaktopplysningene står i personvernerklæringen.",
       "formats": "Datoer vises i din tidssone. Personer du ikke kan se i {product}, navngis ikke.",
-      "files": "Filer du har gitt {product} (dokumenter du har lastet opp, profilbilder) ligger i mappen files; tabellene viser hvor hver fil ligger."
+      "files": "Filer du har gitt {product} (dokumenter du har lastet opp, profilbilder, bilder og filmer i treningsprogrammer) ligger i mappen files; tabellene viser hvor hver fil ligger."
     },
     "sections": {
       "person": "Person",
@@ -4008,6 +4024,8 @@
       "postFollows": "Blogger personen følger",
       "trainingConsent": "Samtykke til Min trening",
       "workouts": "Øktene mine",
+      "trainingProgrammes": "Treningsprogrammene mine",
+      "trainingMedia": "Bilder og filmer i treningsprogrammer",
       "films": "Filmer du har laget",
       "filmObjections": "Skal ikke filmes"
     },
@@ -4120,7 +4138,12 @@
       "spaceName": "Flate",
       "renterKind": "For hvem",
       "reason": "Begrunnelse",
-      "times": "Tider"
+      "times": "Tider",
+      "description": "Beskrivelse",
+      "sessions": "Økter",
+      "shows": "Hvem som er med",
+      "seconds": "Lengde (sekunder)",
+      "hasSound": "Har lyd"
     }
   },
   "history": {
@@ -4764,6 +4787,7 @@
       "open_costs_entry_changed": "{actor} endret en kostnad eller et innskudd for driften",
       "open_costs_entry_removed": "{actor} fjernet en kostnad eller et innskudd for driften",
       "open_costs_settings_changed": "{actor} endret varslene om driftens kostnader",
+      "storage_settings_changed": "{actor} endret hvor mye plass treningsprogrammenes filer får ta",
       "privacy_case_asked": "Et spørsmål om personopplysninger kom inn",
       "privacy_case_asked_again": "Den som spurte om personopplysninger skrev igjen",
       "privacy_case_opened": "{actor} åpnet et spørsmål om personopplysninger",
@@ -9474,6 +9498,37 @@
     "removed": "Logoen er fjernet.",
     "hostedBy": "Drives av"
   },
+  "opsStorage": {
+    "title": "Lagring",
+    "intro": "Så mye plass tar bilder og filmer i medlemmenes egne treningsprogrammer. Du ser summen, aldri hvem sine de er.",
+    "saved": "Grensene er lagret.",
+    "used": {
+      "title": "Brukt",
+      "of": "{used} av {total, number} GB ({percent} %)",
+      "notCounted": "Ingenting er talt ennå. Det telles automatisk.",
+      "counted": "Talt {time}.",
+      "near": "Det begynner å bli fullt. Hev grensen hvis det er plass på serveren og i sikkerhetskopiene.",
+      "full": "Det er fullt. Ingen nye bilder og filmer kan legges til før du hever grensen eller noen fjerner sine."
+    },
+    "limits": {
+      "title": "Grenser",
+      "copies": "Hver gigabyte lagres omtrent fire til fem ganger når sikkerhetskopiene regnes med. Det er den plassen du betaler for.",
+      "lower": "Senker du en grense, slettes ingenting. Det som allerede finnes, blir liggende.",
+      "full": "Når det er fullt, stoppes bare nye bilder og filmer. Alt annet virker som vanlig.",
+      "trainingFilmMb": {
+        "label": "En film på to minutter, i MB",
+        "help": "{min, number}–{max, number} MB. En kortere film får sin del av det. En større film gjøres mindre."
+      },
+      "trainingPersonMb": {
+        "label": "Én persons bilder og filmer, i MB",
+        "help": "{min, number}–{max, number} MB til sammen."
+      },
+      "trainingTotalGb": {
+        "label": "Alles bilder og filmer, i GB",
+        "help": "{min, number}–{max, number} GB til sammen på serveren."
+      }
+    }
+  },
   "openCosts": {
     "title": "Kostnader for driften",
     "intro": "Skriv inn hva driften koster og hva som er satt inn. Da ser du hvor lenge pengene rekker. Bare operatører med fakturering ser siden.",
@@ -11738,6 +11793,7 @@
       "year": "Lås perioder, avslutt året og skriv inn årsmøtets vedtak."
     },
     "ops": {
+      "storage": "Hvor mye plass bilder og filmer i treningsprogrammer tar på serveren, og hvor mye de får ta.",
       "overview": "Det som venter på en avgjørelse eller har gått galt, og veien dit det ordnes.",
       "clubs": "Klubbene med navn og tilgang. Du ser ingenting om medlemmene.",
       "club": "Her hjelper du en klubb som står fast. Alt du gjør, vises i klubbens egen logg.",
@@ -11893,6 +11949,8 @@
       "settings": "Velg hvem som ser tallene, og hvordan felles kostnader fordeles. Du ser bildet før du bruker en ny måte."
     },
     "my-training": {
+      "programmes": "Planlegg øktene dine her, og start dem når du skal trene. Er du under 18 år, ser de foresatte at det finnes et program. Er du under 13 år, ser de også hva som står i det.",
+      "programme-write": "Bare navnene på programmet, øktene og øvelsene trengs. Den som er med på bilde eller film, skal være deg selv eller en voksen som har sagt ja.",
       "mine": "Bare du ser øktene dine. For den som er under 18 år ser de foresatte dem også.",
       "add": "Velg hva du gjorde. Bare dag og klokkeslett må fylles ut.",
       "gym": "Skriv eller velg en øvelse, så ser du hva du gjorde forrige gang. Fyll inn ganger, kilo eller sekunder for hvert sett."
@@ -13032,6 +13090,10 @@
         "title": "Hva driften koster og hvor lenge pengene rekker",
         "words": "operatør kostnader økonomi buffer servere utgifter"
       },
+      "opsStorage": {
+        "title": "Hvor mye plass bilder og filmer får ta på serveren",
+        "words": "operatør lagring plass disk grense filmer bilder treningsprogrammer"
+      },
       "opsPlugins": {
         "title": "Installerte tillegg",
         "words": "operatør drift plugin"
@@ -13174,7 +13236,7 @@
       },
       "myTraining": {
         "title": "Skriv opp treningen min",
-        "words": "økt løping styrke svømming ski gåtur resultat"
+        "words": "økt løping styrke svømming ski gåtur resultat treningsprogram eget program"
       },
       "clubFilm": {
         "title": "La lagene filme for å lære",
@@ -13338,6 +13400,7 @@
         "updates": "Oppdateringer",
         "backups": "Sikkerhetskopier",
         "database": "Databasen",
+        "storage": "Lagring",
         "plugins": "Tillegg",
         "networks": "Mistenkelige nettverk",
         "applets": "Slik går det",
@@ -14656,6 +14719,165 @@
     "pickHere": "Sett stedet midt på kartet",
     "pickClear": "Fjern fra kartet"
   },
+  "trainingProgrammes": {
+    "title": "Treningsprogrammer",
+    "intro": "Planlegg øktene dine på forhånd, med øvelser, bilder og korte filmer. Bare du ser dem.",
+    "introGuardians": "Planlegg økter på forhånd, med øvelser, bilder og korte filmer. Barnet og de foresatte ser dem.",
+    "introLimited": "Foresatte ser at det finnes et program, men ikke hva som står i det.",
+    "empty": "Ingen programmer ennå.",
+    "new": "Nytt program",
+    "edit": "Endre program",
+    "own": "Eget program",
+    "sessionCount": "{count, plural, =0 {Ingen økter} one {# økt} other {# økter}}",
+    "lastDone": "Sist {date}",
+    "notDone": "Ikke gjort ennå",
+    "start": "Start økten",
+    "remove": "Slett programmet",
+    "removeQuestion": "Slette programmet med alle bilder og filmer? Øktene du har gjort, blir værende.",
+    "anyWeek": "Alle uker",
+    "weekNumber": "Uke {week}",
+    "fields": {
+      "title": "Navn på programmet",
+      "text": "Hva programmet er til",
+      "sessionTitle": "Navn på økten",
+      "sessionText": "Om økten",
+      "form": "Treningsform",
+      "week": "Uke",
+      "weekday": "Dag",
+      "anyDay": "Hvilken som helst dag",
+      "exercise": "Øvelse",
+      "exerciseText": "Slik gjør du",
+      "sets": "Sett",
+      "reps": "Ganger",
+      "weight": "Vekt (kg)",
+      "seconds": "Tid (sekunder)",
+      "distance": "Distanse (meter)",
+      "links": "Lenker til filmer",
+      "alt": "Beskriv bildet eller filmen"
+    },
+    "addSession": "Legg til økt",
+    "removeSession": "Fjern økten",
+    "addExercise": "Legg til øvelse",
+    "removeExercise": "Fjern øvelsen",
+    "moveUp": "Flytt {name} opp",
+    "moveDown": "Flytt {name} ned",
+    "planned": "{sets} × {what}",
+    "metres": "{count} m",
+    "media": {
+      "addPicture": "Legg til bilde",
+      "addFilm": "Legg til film",
+      "remove": "Fjern {name}",
+      "whoTitle": "Hvem er med?",
+      "who": {
+        "nobody": "Ingen, bare utstyr eller en tegning",
+        "self": "Bare jeg",
+        "child": "Bare barnet programmet er for",
+        "adult": "En voksen som har sagt ja"
+      },
+      "rule": "Film aldri noen andre under 18 år eller noen som ikke vil være med.",
+      "keepSound": "Behold lyden",
+      "filmLimit": "Høyst to minutter.",
+      "processing": "Kontrolleres og gjøres klar. Det tar vanligvis et minutt.",
+      "refused": "Filen kunne ikke brukes. En film kan være på høyst to minutter.",
+      "gone": "Bildet eller filmen finnes ikke lenger.",
+      "play": "Spill av filmen",
+      "guardianAdds": "Under 13 år legger en foresatt inn bilder og filmer."
+    },
+    "app": {
+      "intro": "Planlegg øktene dine på forhånd, med øvelser, bilder og korte filmer. Åpne et program én gang, så er det på telefonen også uten nett.",
+      "seenBySelf": "Bare du ser programmet.",
+      "seenByGuardians": "Barnet og de foresatte ser programmet.",
+      "waiting": "Lagret på telefonen. Det sendes når du har nett.",
+      "needsYou": "Ikke lagret ennå. Åpne programmet og velg hva som skal gjelde.",
+      "refused": "Programmet er ikke lagret: {why}",
+      "discard": "Kast det jeg skrev",
+      "conflict": {
+        "title": "Programmet er endret på en annen enhet",
+        "text": "Det du skrev her, er der fortsatt. Se på begge og velg hvilket som skal gjelde.",
+        "show": "Vis",
+        "mine": "Det jeg skrev her",
+        "theirs": "Det andre",
+        "keepMine": "Lagre det jeg skrev her",
+        "useTheirs": "Behold det andre"
+      },
+      "gone": {
+        "title": "Programmet finnes ikke lenger",
+        "text": "Det er slettet på en annen enhet. Det du skrev her, er fortsatt på telefonen.",
+        "asNew": "Lagre som et nytt program"
+      },
+      "restored": "Dette er det du holdt på med. Det er ikke lagret ennå.",
+      "startOver": "Kast det og begynn på nytt",
+      "textHint": "Skriv **fet skrift** med to stjerner og *kursiv* med én. Begynn linjer med - eller 1. for en liste.",
+      "unnamed": "Uten navn",
+      "change": "Endre",
+      "fold": "Ferdig med denne delen",
+      "notNow": "Ikke nå",
+      "weekHint": "Hvilken uke i programmet, for eksempel 2. La feltet stå tomt for en økt som gjelder alle uker.",
+      "formDrops": "Denne treningsformen har ingen øvelser. Øvelsene i økten forsvinner når du lagrer.",
+      "setsHint": "For eksempel 3 × 10, 20 kg eller 4 x 30 s. Skriv én linje for hver type sett, høyst {max} sett.",
+      "setsUnread": "Det gikk ikke an å lese. Skriv for eksempel 3 × 10, 20 kg.",
+      "plan": "Planlagt: {sets}",
+      "showGuide": "Vis hvordan man gjør det",
+      "hideGuide": "Skjul hvordan man gjør det",
+      "link": "Lenke {number}",
+      "addLink": "Legg til lenke til film",
+      "picture": "Bilde",
+      "film": "Film",
+      "the": {
+        "picture": "bildet",
+        "film": "filmen"
+      },
+      "pictureLater": "Bildet hentes når du har nett.",
+      "sending": "Sendes",
+      "filmLibrary": "Velg en film på telefonen",
+      "tooLong": "Filmen er lengre enn to minutter. Velg en kortere.",
+      "tooMuch": "Programmet er for stort. Kort ned tekstene eller del det i to programmer.",
+      "filmFetch": {
+        "title": "Hente filmen?",
+        "text": "Du er ikke på wifi. Filmen er {size} MB og blir liggende på telefonen etterpå.",
+        "noSize": "Du er ikke på wifi. Filmen blir liggende på telefonen etterpå.",
+        "confirm": "Hent filmen",
+        "fetching": "Henter filmen …",
+        "offline": "Filmen er ikke på telefonen ennå. Den kan hentes når du har nett."
+      }
+    },
+    "web": {
+      "hint": "Økter du planlegger på forhånd",
+      "saved": "Programmet er lagret.",
+      "deleted": "Programmet er slettet.",
+      "noSessions": "Ingen økter i programmet ennå.",
+      "showExercises": "{count, plural, one {Vis # øvelse} other {Vis # øvelser}}",
+      "fromProgramme": "Til treningsprogrammet",
+      "planned": "Planlagt: {sets}",
+      "sessions": "Økter",
+      "newSession": "Ny økt",
+      "newExercise": "Ny øvelse",
+      "show": "Innhold",
+      "movedTo": "{name} står nå på plass {place}.",
+      "how": "Slik gjør du, bilder og filmer",
+      "setsHint": "For eksempel 3 sett, 10 ganger og 20 kg. Fyll bare ut det du teller.",
+      "addSets": "Legg til sett med andre tall",
+      "removeSets": "Fjern rad {row}",
+      "whoFirst": "Svar først på hvem som er med.",
+      "choosePicture": "Velg et bilde",
+      "chooseFilm": "Velg en film",
+      "pictureLimit": "JPEG, PNG eller WebP, høyst {mb} MB.",
+      "filmLimit": "MP4 eller MOV, høyst {mb} MB.",
+      "pictureType": "Det er ikke et bilde som kan brukes. Velg en JPEG, PNG eller WebP.",
+      "filmType": "Det er ikke en film som kan brukes. Velg en MP4 eller MOV.",
+      "tooLarge": "Filen er for stor. Den kan være på høyst {mb} MB.",
+      "pictureNumber": "bilde {number}",
+      "filmNumber": "film {number}",
+      "sending": "lastes opp, {percent} prosent",
+      "wait": "Du kan lagre når alt er lastet opp.",
+      "cancel": "Avbryt",
+      "conflict": "Programmet er endret på en annen enhet siden du åpnet det. Det du har skrevet, er fortsatt her. Se gjerne på det som er lagret, først. Lagrer du ditt, erstatter det alt som ble endret der, også bilder og filmer.",
+      "openSaved": "Vis det som er lagret",
+      "replace": "Lagre mitt i stedet",
+      "removeAtSave": "Fjern når jeg lagrer",
+      "withoutScript": "Uten JavaScript kan du skrive økter og øvelser, én ny hver gang du lagrer. Du kan ikke flytte dem eller legge til bilder og filmer."
+    }
+  },
   "myTraining": {
     "title": "Min trening",
     "intro": "Dine egne økter og treningene i klubbene dine, på samme sted.",
@@ -14684,13 +14906,13 @@
     },
     "consent": {
       "what": "Her skriver du opp dine egne økter: løping, gåturer, ski, styrke og svømming. Ved siden av ser du treningene i klubbene dine.",
-      "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, øvelser og vekter når du trener styrke, og hvis du vil hvordan det føltes, pulsen din og et notat.",
+      "stored": "Vi lagrer det du skriver inn: hva du gjorde, når, hvor langt og hvor lenge, øvelser og vekter når du trener styrke, og hvis du vil hvordan det føltes, pulsen din og et notat. Vi lagrer også treningsprogrammene dine med bilder og filmer.",
       "who": "Bare du kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
       "whoChild": "Bare du og foresatte kan se øktene dine. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
       "whoWard": "Bare {name} og de foresatte kan se øktene. Ikke treneren, ikke klubben og ikke den som drifter serveren.",
       "give": "Ja, lagre treningen min",
       "giveWard": "Ja, lagre treningen",
-      "back": "Hvis du ombestemmer deg, slettes alle øktene.",
+      "back": "Hvis du ombestemmer deg, slettes alle øktene og treningsprogrammene.",
       "guardianDecides": "Du er under 13 år. En av dine foresatte sier ja først, på sin egen side «Min trening».",
       "personDecides": "{name} bestemmer selv om treningen skal lagres og har ikke sagt ja.",
       "given": "Nå kan du legge til økter."

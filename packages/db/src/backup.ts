@@ -25,17 +25,18 @@ export interface VerificationCheck {
   detail?: string;
 }
 
-/** One entry of the deletion ledger (IDs only). */
 /**
- * An entry of the exported ledger: an erasure, or (P1.12) with `kind`
- * "anonymization" a person taken out of a club's profile view log
- * (`erased_at` is then when).
+ * An entry of the exported ledger, IDs only: an erasure; or with `kind`
+ * "anonymization" (P1.12) a person taken out of a club's profile view log; or
+ * with "training_media" (P3.38) a picture or film taken out of a training
+ * programme, which has `media_id` and no person. `erased_at` is when.
  */
 export interface LedgerEntry {
-  person_id: string;
+  person_id?: string;
+  media_id?: string;
   erased_at: string;
   reason: string;
-  kind?: "anonymization";
+  kind?: "anonymization" | "training_media";
   club_id?: string;
   scope?: string;
 }
@@ -77,6 +78,16 @@ export const STORED_FILES: readonly { table: string; key: string; stored: string
     table: "public.shared_training_pictures",
     key: "'shared-training-pictures/' || id",
     stored: "status = 'ready'",
+  },
+  {
+    table: "public.training_media",
+    key: "'training-media/' || id",
+    stored: "kind = 'picture' AND state = 'ready'",
+  },
+  {
+    table: "public.training_media",
+    key: "'training-media/' || id || '/film.mp4'",
+    stored: "kind = 'film' AND state = 'ready'",
   },
   {
     table: "public.match_notes",
@@ -142,7 +153,18 @@ export function readLedger(url: string): Promise<LedgerEntry[]> {
          to_char(anonymized_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS erased_at
        FROM privacy.anonymization_ledger ORDER BY anonymized_at, person_id`,
     );
-    return [...rows, ...anonymized];
+    // A database that is not updated yet (before migration 0203) has none.
+    const { rows: known } = await client.query<{ known: boolean }>(
+      "SELECT to_regclass('privacy.training_media_ledger') IS NOT NULL AS known",
+    );
+    const media = known[0]?.known
+      ? await client.query<LedgerEntry>(
+          `SELECT 'training_media' AS kind, media_id, 'deleted' AS reason,
+             to_char(deleted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS erased_at
+           FROM privacy.training_media_ledger ORDER BY deleted_at, media_id`,
+        )
+      : { rows: [] };
+    return [...rows, ...anonymized, ...media.rows];
   });
 }
 
@@ -151,9 +173,14 @@ export interface ReplayResult {
   added: number;
   erased: number;
   unerased: number;
+  /** Pictures and films of training programmes that came back and are gone again. */
+  mediaRemoved: number;
 }
 
-/** Merges the external ledger entries and erases every ledgered person again. */
+/**
+ * Merges the external ledger entries, erases every ledgered person again and
+ * removes the training programmes' pictures and films that were taken away.
+ */
 export function replayDeletionLedger(
   url: string,
   external: readonly LedgerEntry[],
@@ -165,17 +192,20 @@ export function replayDeletionLedger(
         ledger_entries: number;
         added: number;
         erased: number;
+        // Missing in a database restored to before migration 0203.
+        media_removed?: number;
       }>("SELECT * FROM privacy.replay_deletion_ledger($1::jsonb)", [JSON.stringify(external)]);
       const { rows: left } = await client.query<{ count: number }>(
         "SELECT count(*)::int AS count FROM privacy.unerased_people()",
       );
       await client.query("COMMIT");
-      const row = rows[0] ?? { ledger_entries: 0, added: 0, erased: 0 };
+      const row = rows[0] ?? { ledger_entries: 0, added: 0, erased: 0, media_removed: 0 };
       return {
         ledgerEntries: row.ledger_entries,
         added: row.added,
         erased: row.erased,
         unerased: left[0]?.count ?? 0,
+        mediaRemoved: row.media_removed ?? 0,
       };
     } catch (error) {
       await client.query("ROLLBACK");
@@ -352,7 +382,7 @@ export async function checkRestoredDatabase(
     replay.unerased === 0
       ? pass(
           "deletion-ledger",
-          `${replay.ledgerEntries} entries (${replay.added} from outside the backup), ${replay.erased} erased again`,
+          `${replay.ledgerEntries} entries (${replay.added} from outside the backup), ${replay.erased} erased again, ${replay.mediaRemoved} pictures and films removed again`,
         )
       : fail("deletion-ledger", `${replay.unerased} erased people still have personal data`),
   );

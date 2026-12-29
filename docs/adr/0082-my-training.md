@@ -374,7 +374,7 @@ _chosen here_:
   say something about health ("rehab, left knee"). It is sealed, and a guardian
   of a child from 13 sees "own exercise" with the sets, and nothing of it in
   the list of exercises or its progress. Names from the library are shown.
-- **The consent text is version 2** (decided 2026-12-28, before anybody had
+- **The consent text is version 2**, and version 3 since P3.38 (decided 2026-12-28, before anybody had
   agreed to version 1): it names exercises, sets and weights.
 - **No records, estimated maximum or verdicts** (decision 10): the progress is
   each time with its sets and a bar for the top set, in the text's grey.

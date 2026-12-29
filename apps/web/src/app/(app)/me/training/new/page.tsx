@@ -11,8 +11,9 @@ import { ActionForm, buttonClass } from "../../../../../components/action-form.t
 import { FormError } from "../../../../../components/form-error.tsx";
 import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { PROGRAMMES } from "../../../../../components/training-programmes.tsx";
 import { resolveTimeZone } from "../../../../../server/context.ts";
-import { getMyTraining } from "../../../../../server/data.ts";
+import { getMyTraining, getTrainingProgramme } from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -29,7 +30,6 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
   const one = (name: string) => (typeof query[name] === "string" ? query[name] : "");
   const now = new Date();
   const day = /^\d{4}-\d{2}-\d{2}$/.test(one("day")) ? one("day") : localDate(now, timeZone);
-  const form = trainingForm(one("form")) ? one("form") : null;
   const midnight = zonedTime(day, "00:00", timeZone)!;
   // The day itself: whether one may add, and the session it is a result of.
   const training = await getMyTraining(
@@ -40,7 +40,14 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
   const person = training.people.find((p) => p.person.id === training.personId);
   const home = `/me/training${person?.self === false ? `?person=${person.person.id}` : ""}`;
   if (!person?.consentedAt || !person.canManage) redirect(home);
+  // Begun from a training programme (P3.38): what it says is filled in.
+  const programme = isUuid(one("programme")) ? await getTrainingProgramme(one("programme")) : null;
+  const planned =
+    (programme?.personId === person.person.id &&
+      programme.content.sessions.find((s) => s.id === one("session"))) ||
+    null;
   const session = training.sessions.find((s) => s.activityId === one("activity")) ?? null;
+  const form = planned?.form ?? (trainingForm(one("form")) ? one("form") : null);
   const again = (changes: Record<string, string>) => {
     const next = new URLSearchParams({ day });
     if (!person.self) next.set("person", person.person.id);
@@ -50,12 +57,15 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
   };
   const back = new URL(home, "https://internal.invalid");
   back.searchParams.set("day", day);
+  // To the programme it was begun from, which then says when it was done.
+  const from = programme && planned ? `${PROGRAMMES}/${programme.id}` : null;
+  const leads = from ?? `${back.pathname}${back.search}`;
   return (
     <div className="max-w-xl space-y-6">
       <div className="space-y-2">
-        <BackLink href={`${back.pathname}${back.search}`}>{t("myTraining.title")}</BackLink>
+        <BackLink href={leads}>{from ? programme!.content.title : t("myTraining.title")}</BackLink>
         <PageHeading helpTopic="my-training.add">
-          {form ? formName(form) : t("myTraining.form.title")}
+          {planned?.title ?? (form ? formName(form) : t("myTraining.form.title"))}
         </PageHeading>
         {session ? (
           <p className="text-sm text-muted" data-testid="workout-session">
@@ -68,7 +78,13 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
         <ActionForm action="workout-add" className="space-y-4" guard testId="workout-form">
           <input type="hidden" name="clientId" value={uuidv7()} />
           <input type="hidden" name="personId" value={person.person.id} />
-          <input type="hidden" name="next" value={`${back.pathname}${back.search}`} />
+          <input type="hidden" name="next" value={from ? `${from}?done=1` : leads} />
+          {from ? (
+            <>
+              <input type="hidden" name="programmeId" value={programme!.id} />
+              <input type="hidden" name="sessionId" value={planned!.id} />
+            </>
+          ) : null}
           {session ? <input type="hidden" name="activityId" value={session.activityId} /> : null}
           <WorkoutFields
             form={form}
@@ -76,6 +92,7 @@ export default async function NewWorkoutPage({ searchParams }: Props) {
             timeZone={timeZone}
             day={day}
             time={localTime(session ? new Date(session.startsAt) : now, timeZone)}
+            planned={planned ?? undefined}
           />
           <button type="submit" className={buttonClass} data-testid="workout-save">
             {t("myTraining.form.save")}

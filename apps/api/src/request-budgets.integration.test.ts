@@ -76,6 +76,9 @@ let ids: {
   activity: string;
   workout: string;
   gymExercise: string;
+  trainingProgramme: string;
+  trainingSession: string;
+  programmePicture: string;
   iknSession: string;
   series: string;
   event: string;
@@ -3196,6 +3199,29 @@ const CASES: Case[] = [
     statements: 6,
     pages: 60,
   },
+  // The limits for training programmes' files (P3.38): two tables of one row.
+  {
+    route: "GET /api/v1/ops/storage",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/storage",
+    mfa: true,
+    statements: 1,
+    pages: 15,
+  },
+  {
+    route: "PUT /api/v1/ops/storage",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/storage",
+    body: () => ({ trainingFilmMb: 24, trainingPersonMb: 250, trainingTotalGb: 50 }),
+    mfa: true,
+    statements: 3,
+    pages: 60,
+    reset: async () => {
+      await t.query("admin", "UPDATE ops.storage_settings SET training_film_mb = 25");
+    },
+  },
   {
     route: "PATCH /api/v1/people/{personId}/name",
     persona: "anna",
@@ -4465,6 +4491,113 @@ const CASES: Case[] = [
     statements: 2,
     pages: 90,
   },
+  // Own programmes (P3.38): the list, one with its picture and when its
+  // sessions were done, saving, and a session done from it.
+  {
+    route: "GET /api/v1/me/training-programmes",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/training-programmes",
+    // Measured 48→82 pages, all of the growth in the index levels of the access helper.
+    statements: 2,
+    pages: 95,
+  },
+  {
+    route: "POST /api/v1/me/training-programmes",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/training-programmes",
+    body: () => ({ clientId: uuidv7(), content: programmeContent() }),
+    // Measured 146→231 pages: ten thousand characters are kept beside the row.
+    statements: 6,
+    pages: 260,
+    reset: resetProgrammes,
+  },
+  {
+    route: "GET /api/v1/me/training-programmes/{trainingProgrammeId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/training-programmes/${ids.trainingProgramme}`,
+    // Measured 29→61 pages.
+    statements: 4,
+    pages: 75,
+  },
+  {
+    route: "PUT /api/v1/me/training-programmes/{trainingProgrammeId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/me/training-programmes/${spareProgramme.id}`,
+    body: () => ({ revision: 1, content: programmeContent() }),
+    // Measured 160→221 pages: the text again, the old one out.
+    statements: 6,
+    pages: 250,
+    reset: resetProgrammes,
+  },
+  {
+    route: "DELETE /api/v1/me/training-programmes/{trainingProgrammeId}",
+    persona: "anna",
+    method: "DELETE",
+    url: () => `/api/v1/me/training-programmes/${spareProgramme.id}`,
+    statements: 4,
+    pages: 120,
+    reset: resetProgrammes,
+  },
+  {
+    route: "POST /api/v1/me/workouts",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/workouts",
+    body: () => ({
+      clientId: uuidv7(),
+      form: "run",
+      startedAt: new Date(Date.now() - 3_600_000).toISOString(),
+      timeZone: "Europe/Stockholm",
+      programme: { programmeId: ids.trainingProgramme, sessionId: ids.trainingSession },
+    }),
+    statements: 7,
+    pages: 150,
+  },
+  // A picture for one. "Sent" takes its cheapest path (looked at already): the
+  // first call asks the storage, and adds the state and the event (2 more).
+  {
+    route: "POST /api/v1/me/training-media",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/training-media",
+    body: () => ({
+      id: uuidv7(),
+      kind: "picture",
+      contentType: "image/jpeg",
+      size: 250_000,
+      shows: "nobody",
+    }),
+    // Measured 90→140 pages.
+    statements: 6,
+    pages: 160,
+    reset: async () => {
+      await t.query(
+        "admin",
+        "DELETE FROM training_media WHERE person_id = $1 AND programme_id IS NULL",
+        [key("anna")],
+      );
+    },
+  },
+  {
+    route: "GET /api/v1/me/training-media/{trainingMediaId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/training-media/${ids.programmePicture}`,
+    statements: 2,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/me/training-media/{trainingMediaId}/sent",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/me/training-media/${ids.programmePicture}/sent`,
+    statements: 2,
+    pages: 40,
+  },
   // Profile pictures (P3.3): a parent sets their child's picture (the
   // upload link, the "uploaded" call, the state while the worker processes
   // it) and removes it. Repeated calls of "uploaded" take its cheapest path
@@ -5085,6 +5218,37 @@ const gymSession = () =>
     name: `Budget ${i}`,
     sets: Array.from({ length: 4 }, () => ({ reps: 5, weightG: 60_000 })),
   }));
+
+/** Six sessions with eight exercises each. */
+const programmeContent = () => ({
+  title: "Budget",
+  sessions: Array.from({ length: 6 }, (_, i) => ({
+    id: uuidv7(),
+    title: `Budget ${i}`,
+    form: "gym" as const,
+    exercises: Array.from({ length: 8 }, (__, n) => ({
+      id: uuidv7(),
+      name: `Budget ${n}`,
+      text: "Så gör du. ".repeat(20),
+      sets: Array.from({ length: 4 }, () => ({ reps: 5, weightG: 60_000 })),
+    })),
+  })),
+});
+
+/** A second programme of Anna's, that the cases change and delete, as it is kept. */
+const spareProgramme = { id: "", sealed: "" };
+/** Her two programmes again, whatever the cases above saved. */
+async function resetProgrammes(): Promise<void> {
+  await t.query("admin", "DELETE FROM training_programmes WHERE person_id = $1 AND id <> $2", [
+    key("anna"),
+    ids.trainingProgramme,
+  ]);
+  await t.query(
+    "admin",
+    "INSERT INTO training_programmes (id, person_id, client_id, sealed) VALUES ($1, $2, $1, $3)",
+    [spareProgramme.id, key("anna"), spareProgramme.sealed],
+  );
+}
 
 const NOT_HERE: Record<string, string> = {
   "DELETE /api/v1/me/workouts/{workoutId}": "the workout by key, as changing it (measured above)",
@@ -6365,6 +6529,13 @@ beforeAll(async () => {
     "SELECT exercise_key AS id FROM workout_exercises WHERE person_id = $1 ORDER BY id LIMIT 1",
     [key("anna")],
   );
+  // Anna's own programme (P3.38), one session of it done; its picture is added below.
+  const planned = await t.query<{ id: string; session: string }>(
+    "admin",
+    `SELECT programme_id AS id, programme_session_id AS session FROM workouts
+     WHERE person_id = $1 AND programme_id IS NOT NULL`,
+    [key("anna")],
+  );
   ids = {
     ...rows[0]!,
     iknSession: begun.rows[0]!.id,
@@ -6375,7 +6546,27 @@ beforeAll(async () => {
     picture: picture.rows[0]!.id,
     workout: workout.rows[0]!.id,
     gymExercise: gymExercise.rows[0]!.id,
+    trainingProgramme: planned.rows[0]!.id,
+    trainingSession: planned.rows[0]!.session,
+    programmePicture: uuidv7(),
   };
+  await t.query(
+    "admin",
+    `INSERT INTO training_media (id, person_id, programme_id, kind, state, shows, content_type,
+       size, width, height)
+     VALUES ($1, $2, $3, 'picture', 'ready', 'nobody', 'image/webp', 1000, 1600, 900)`,
+    [ids.programmePicture, key("anna"), ids.trainingProgramme],
+  );
+  const spare = await env.services.trainingProgrammes.add(
+    { actorKind: "person", personId: key("anna"), requestId: "budget" },
+    { clientId: uuidv7(), content: programmeContent() },
+  );
+  const { rows: sealed } = await t.query<typeof spareProgramme>(
+    "admin",
+    "SELECT id, sealed FROM training_programmes WHERE id = $1",
+    [spare.id],
+  );
+  Object.assign(spareProgramme, sealed[0]);
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
     for (const setting of [
@@ -6458,27 +6649,48 @@ beforeAll(async () => {
   // Years of own workouts (P3.25), and everybody else's.
   await t.query(
     "admin",
-    `INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s)
-     SELECT p.id, uuidv7(), 'run', now() - make_interval(days => 40 + n), 'Europe/Stockholm', 1800
+    `INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s,
+       programme_id, programme_session_id)
+     SELECT p.id, uuidv7(), 'run', now() - make_interval(days => 40 + n), 'Europe/Stockholm', 1800,
+       NULL::uuid, NULL::uuid
      FROM people p, generate_series(1, 20) n
      UNION ALL
-     SELECT $1, uuidv7(), 'run', now() - make_interval(days => 61 + n), 'Europe/Stockholm', 1800
+     SELECT $1, uuidv7(), 'run', now() - make_interval(days => 61 + n), 'Europe/Stockholm', 1800,
+       $2, $3
      FROM generate_series(1, 600) n`,
-    [key("anna")],
+    [key("anna"), ids.trainingProgramme, ids.trainingSession],
   );
-  // Each with the exercises that she does (older than those that are read by name).
+  // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
+  // what she wrote: nobody has more than TRAINING_PROGRAMME_LIMITS.perPerson.
+  // Without triggers: their history would only fill the disk.
   await t.query(
     "admin",
-    `INSERT INTO workout_exercises (workout_id, person_id, started_at, sort_order, exercise_key,
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     WITH p AS (
+       INSERT INTO training_programmes (person_id, client_id, sealed)
+       SELECT id, uuidv7(), 'load' FROM people, generate_series(1, 2) WHERE id <> '${key("anna")}'
+       RETURNING id, person_id)
+     INSERT INTO training_media (id, person_id, programme_id, kind, state, shows, content_type,
+       size, width, height)
+     SELECT uuidv7(), person_id, id, 'picture', 'ready', 'nobody', 'image/webp', 1000, 1600, 900
+     FROM p, generate_series(1, 4);
+     COMMIT`,
+  );
+  // Each with the exercises that she does (older than those that are read by name).
+  // Without triggers, as the programmes above.
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO workout_exercises (workout_id, person_id, started_at, sort_order, exercise_key,
        from_library, sealed_name, sets)
      SELECT w.id, w.person_id, w.started_at, k.n, k.exercise_key, false, 'load',
        '[{"reps": 5, "weightG": 60000, "seconds": null}]'
      FROM workouts w, (
        SELECT exercise_key, row_number() OVER (ORDER BY exercise_key) AS n
-       FROM workout_exercises WHERE person_id = $1 GROUP BY exercise_key) k
+       FROM workout_exercises WHERE person_id = '${key("anna")}' GROUP BY exercise_key) k
      WHERE w.source = 'manual' AND w.sealed IS NULL AND w.form = 'run'
-       AND w.started_at < now() - interval '41 days'`,
-    [key("anna")],
+       AND w.started_at < now() - interval '41 days';
+     COMMIT`,
   );
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
   // clubs', whose history they would fill.

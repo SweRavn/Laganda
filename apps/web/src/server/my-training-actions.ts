@@ -31,7 +31,7 @@ const personId = (form: FormData) => {
 };
 
 /** The numbers of a list's rows in the form (`ex.<n>.name`), as they stand there. */
-const rowsIn = (form: FormData, prefix: string): string[] => [
+export const rowsIn = (form: FormData, prefix: string): string[] => [
   ...new Set(
     [...form.keys()]
       .filter((name) => name.startsWith(prefix))
@@ -163,6 +163,8 @@ export const MY_TRAINING_ACTIONS: Record<string, FormAction> = {
       const workout = workoutOf(form);
       if ("invalid" in workout) return workout as InvalidForm;
       const activityId = text(form, "activityId");
+      // Done from a training programme (P3.38).
+      const [programmeId, sessionId] = [text(form, "programmeId"), text(form, "sessionId")];
       return {
         path: "/api/v1/me/workouts",
         method: "POST",
@@ -171,6 +173,9 @@ export const MY_TRAINING_ACTIONS: Record<string, FormAction> = {
           clientId,
           ...personId(form),
           activityId: isUuid(activityId) ? activityId : null,
+          ...(isUuid(programmeId) && isUuid(sessionId)
+            ? { programme: { programmeId, sessionId } }
+            : {}),
         },
       };
     },

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The gym's exercises in "Min träning" (P3.25 part C), on the server: what was
 // done in words, and the fields with what one may choose and did last time.
-import { type Workout, type WorkoutExercise } from "@laganda/shared";
+import type { ProgrammeExercise, Workout, WorkoutExercise } from "@laganda/shared";
 import {
   EXERCISE_SETS_MAX,
   exerciseNameKey,
@@ -15,6 +15,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { getMyClubs, getMyExercises, getTrainingItems } from "../server/data.ts";
 import { type ExerciseChoice, ExerciseFields } from "./exercise-fields.tsx";
+import { plannedLabels } from "./programme-labels.ts";
 
 /** "3 set om 5 × 60 kg" in the reader's language. */
 export async function setLabels() {
@@ -80,15 +81,29 @@ async function libraryChoices(): Promise<ExerciseChoice[]> {
   return lists.flat();
 }
 
-/** The fields for the exercises of a workout, new or `workout`. */
+/** What an exercise can be called: one's own, and those of the libraries one reads (P3.38). */
+export async function exerciseNames(personId: string): Promise<Omit<ExerciseChoice, "last">[]> {
+  const [mine, library] = await Promise.all([getMyExercises(personId), libraryChoices()]);
+  const names = new Map(library.map((c) => [exerciseNameKey(c.name), c]));
+  for (const { name } of mine.items) {
+    const key = exerciseNameKey(name);
+    names.set(key, { ...names.get(key), name });
+  }
+  return [...names.values()];
+}
+
+/** The fields for the exercises of a workout, new, `workout`, or as they are `planned`. */
 export async function ExerciseSection({
   personId,
   timeZone,
   workout,
+  planned,
 }: {
   personId: string;
   timeZone: string;
   workout?: Workout | undefined;
+  /** In the training programme's session that is begun (P3.38). */
+  planned?: readonly ProgrammeExercise[] | undefined;
 }) {
   const [{ t, locale, sets }, mine, library] = await Promise.all([
     setLabels(),
@@ -114,6 +129,14 @@ export async function ExerciseSection({
     const key = exerciseNameKey(c.name);
     choices.set(key, { ...c, ...choices.get(key) });
   }
+  // Picked in a library that is not among the choices now: it is still that exercise.
+  for (const { name, library: from } of planned ?? []) {
+    const key = exerciseNameKey(name);
+    const choice = choices.get(key);
+    if (from && !choice?.library)
+      choices.set(key, { name, ...choice, library: `${from.clubId}:${from.itemId}` });
+  }
+  const plannedSets = await plannedLabels();
   const typed = (value: number | null, by = 1) =>
     value === null
       ? ""
@@ -121,14 +144,21 @@ export async function ExerciseSection({
           value / by,
         );
   const none = { reps: "", weight: "", seconds: "" };
-  const there = (workout?.exercises ?? []).map((e) => ({
-    name: e.name ?? "",
-    sets: e.sets.map((s) => ({
+  const typedSets = (list: readonly ExerciseSet[]) =>
+    list.map((s) => ({
       reps: typed(s.reps),
       weight: typed(s.weightG, 1000),
       seconds: typed(s.seconds),
-    })),
-  }));
+    }));
+  const there = planned?.length
+    ? planned.map((e) => ({
+        name: e.name,
+        sets: e.sets.length > 0 ? typedSets(e.sets) : [none],
+        ...(e.sets.length > 0
+          ? { planned: t("trainingProgrammes.web.planned", { sets: plannedSets(e.sets) }) }
+          : {}),
+      }))
+    : (workout?.exercises ?? []).map((e) => ({ name: e.name ?? "", sets: typedSets(e.sets) }));
   return (
     <section className="space-y-2" aria-labelledby="exercises-title">
       <h2 id="exercises-title" className="text-lg font-semibold">
@@ -137,7 +167,7 @@ export async function ExerciseSection({
       <p className="text-sm text-muted">{t("myTraining.exercises.hint")}</p>
       <ExerciseFields
         initial={
-          there.length < WORKOUT_EXERCISES_MAX
+          !planned?.length && there.length < WORKOUT_EXERCISES_MAX
             ? [...there, { name: "", sets: [none, none, none] }]
             : there
         }

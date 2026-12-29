@@ -238,6 +238,8 @@ export const PERMISSIONS = [
   "ops.hosting.manage",
   // What running the installation costs, and how long the money lasts (D.1).
   "ops.costs.manage",
+  // How much pictures and films may take on the server (P3.38).
+  "ops.storage.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
   // chair, vice chair and auditors read); the families' summary of a desk
@@ -371,6 +373,10 @@ export const PERMISSIONS = [
   // parents and legal guardians. No role holds these.
   "workout.read",
   "workout.manage",
+  // Their programmes, and the pictures and films in them (P3.38, ADR 0100).
+  "training_programme.read",
+  "training_programme.manage",
+  "training_media.manage",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.
   "ops.maintenance.read",
   "ops.maintenance.run",

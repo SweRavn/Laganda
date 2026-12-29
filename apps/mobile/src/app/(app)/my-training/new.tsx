@@ -3,21 +3,31 @@
 // of training has. It goes to the outbox, so saving never waits for the
 // network. From a club's session it is one's own result of it, which changes
 // nothing at the club. A session at the gym takes an hour: it is kept on the
-// phone while it goes on, and is there when the app is opened again.
-import { hasExercises, isUuid, localTime, TRAINING_FORM_KEYS } from "@laganda/shared";
+// phone while it goes on, and is there when the app is opened again. Started
+// from a training programme (P3.38), its form, name and exercises are filled
+// in, and how each exercise is done can be opened beside it.
+import {
+  hasExercises,
+  isUuid,
+  localTime,
+  type ProgrammeSession,
+  TRAINING_FORM_KEYS,
+} from "@laganda/shared";
 import { randomUUID } from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useLocale, useTimeZone, useTranslations } from "use-intl";
 
 import { useOutbox } from "../../../api/outbox.ts";
 import { useScope } from "../../../api/queries.ts";
+import { useProgramme } from "../../../api/training-programmes.ts";
 import {
   dropWorkoutDraft,
   keepWorkoutDraft,
   keptWorkoutDraft,
 } from "../../../cache/account-cache.ts";
 import { Choice, FormError } from "../../../components/form.tsx";
+import { Markdown } from "../../../components/markdown.tsx";
 import {
   readWorkout,
   type TypedWorkout,
@@ -25,8 +35,18 @@ import {
   useTrainingLabels,
   WorkoutFields,
 } from "../../../components/my-training.tsx";
+import { ExerciseGuide, exercisesOf, hasGuide } from "../../../components/programmes.tsx";
 import { todayDate } from "../../../components/today.ts";
-import { Body, Button, LinkButton, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import {
+  Body,
+  Button,
+  LinkButton,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
 
 /** A session at the gym that goes on (account-cache.ts). */
 interface KeptWorkout {
@@ -35,7 +55,54 @@ interface KeptWorkout {
   typed: TypedWorkout;
 }
 
+/** What a programme says about the session that is started. */
+interface FromProgramme {
+  /** As the phone knows it; the outbox finds the server's ID (outbox.ts). */
+  programmeId: string;
+  session: ProgrammeSession;
+  guide: (exerciseId: string) => ReactNode;
+}
+
 export default function NewWorkoutScreen() {
+  const { programmeId = "", sessionId = "" } = useLocalSearchParams<{
+    programmeId?: string;
+    sessionId?: string;
+  }>();
+  return isUuid(programmeId) && isUuid(sessionId) ? (
+    <WorkoutOfProgramme programmeId={programmeId} sessionId={sessionId} />
+  ) : (
+    <NewWorkout programme={null} />
+  );
+}
+
+function WorkoutOfProgramme({
+  programmeId,
+  sessionId,
+}: {
+  programmeId: string;
+  sessionId: string;
+}) {
+  const t = useTranslations();
+  const { view, isPending, isError } = useProgramme(programmeId);
+  const found = view?.content.sessions.find((s) => s.id === sessionId);
+  // As it was when it was started, whatever happens to the programme meanwhile.
+  const [session, setSession] = useState(found);
+  if (!session && found) setSession(found);
+  if (!session) {
+    if (isPending && !view && !isError) return <Loading label={t("common.loading")} />;
+    // Gone since: an ordinary workout.
+    return <NewWorkout programme={null} />;
+  }
+  const guide = (exerciseId: string) => {
+    const exercise = session.exercises.find((e) => e.id === exerciseId);
+    return exercise && hasGuide(exercise) ? (
+      <ExerciseGuide exercise={exercise} media={view?.server?.media ?? []} />
+    ) : null;
+  };
+  return <NewWorkout programme={{ programmeId, session, guide }} />;
+}
+
+function NewWorkout({ programme }: { programme: FromProgramme | null }) {
   const t = useTranslations();
   const locale = useLocale();
   const timeZone = useTimeZone() ?? "UTC";
@@ -48,18 +115,19 @@ export default function NewWorkoutScreen() {
     activityId?: string;
     title?: string;
   }>();
-  const personId = isUuid(params.personId ?? "") ? params.personId! : null;
   const [, viewing] = useScope();
-  const draftKey = [viewing ?? personId ?? "me", params.activityId ?? ""].join(":");
+  // The workout says whose it is: it may be sent when one is viewing as another child.
+  const personId = viewing ?? (isUuid(params.personId ?? "") ? params.personId! : null);
+  const draftKey = [personId ?? "me", params.activityId ?? programme?.session.id ?? ""].join(":");
   const [kept] = useState(() => keptWorkoutDraft(draftKey) as KeptWorkout | null);
   const [restored, setRestored] = useState(kept !== null);
-  const [form, setForm] = useState<string | null>(kept?.form ?? null);
+  const [form, setForm] = useState<string | null>(kept?.form ?? programme?.session.form ?? null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   // One workout, however often the button is tapped.
   const [clientId] = useState(() => kept?.clientId ?? randomUUID());
   const [sent, setSent] = useState(false);
-  const empty = () =>
-    typedWorkout(
+  const empty = (): TypedWorkout => {
+    const typed = typedWorkout(
       {
         day: /^\d{4}-\d{2}-\d{2}$/.test(params.day ?? "") ? params.day! : todayDate(),
         time: /^\d{2}:\d{2}$/.test(params.time ?? "")
@@ -68,6 +136,19 @@ export default function NewWorkoutScreen() {
       },
       locale,
     );
+    if (!programme) return typed;
+    return {
+      ...typed,
+      title: programme.session.title,
+      exercises: exercisesOf(programme.session).map((e) => ({
+        name: e.name,
+        ...(e.library ? { library: e.library } : {}),
+        sets: [],
+        next: null,
+        programme: { exerciseId: e.id, sets: e.sets },
+      })),
+    };
+  };
   const [typed, setTyped] = useState(() => kept?.typed ?? empty());
   useEffect(() => {
     if (!sent && form && hasExercises(form) && typed.exercises.length > 0) {
@@ -87,6 +168,14 @@ export default function NewWorkoutScreen() {
         clientId,
         ...(personId ? { personId } : {}),
         activityId: isUuid(params.activityId ?? "") ? params.activityId! : null,
+        ...(programme
+          ? {
+              programme: {
+                programmeId: programme.programmeId,
+                sessionId: programme.session.id,
+              },
+            }
+          : {}),
       },
     });
     router.back();
@@ -96,6 +185,9 @@ export default function NewWorkoutScreen() {
       {params.activityId && params.title ? (
         <Muted testID="workout-session">{t("myTraining.resultOf", { title: params.title })}</Muted>
       ) : null}
+      {programme?.session.text ? (
+        <Markdown source={programme.session.text} testID="workout-programme-text" />
+      ) : null}
       {form && restored ? (
         <>
           <Muted testID="workout-restored">{t("myTraining.exercises.restored")}</Muted>
@@ -104,7 +196,7 @@ export default function NewWorkoutScreen() {
             onPress={() => {
               dropWorkoutDraft(draftKey);
               setRestored(false);
-              setForm(null);
+              setForm(programme?.session.form ?? null);
               setTyped(empty());
             }}
             testID="workout-start-over"
@@ -125,7 +217,9 @@ export default function NewWorkoutScreen() {
             typed={typed}
             onChange={(change) => setTyped((now) => ({ ...now, ...change }))}
             errors={errors}
-            personId={personId}
+            // As it was fetched beforehand: "viewing as" is in the request itself.
+            personId={viewing ? null : personId}
+            {...(programme ? { guide: programme.guide } : {})}
           />
           <FormError errors={{ form: null, fields: errors }} />
           <Button label={t("myTraining.form.save")} onPress={save} testID="workout-save" />

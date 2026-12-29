@@ -2,7 +2,9 @@
 // What is done to a film before anybody sees it (P4.1, ADR 0090 decision 14),
 // with ffmpeg and ffprobe as programs of their own (docs/licensing.md): never
 // a library in our process, never a shell, and only on a file on the disk.
-// - The picture is copied, not made again: one core and little memory.
+// - The picture is copied, not made again: one core and little memory. Only a
+//   film for a training programme that is larger than what is kept is made
+//   smaller (`shrinkFilm`, P3.38), on one core too.
 // - Everything else goes: where and when it was made, which phone, chapters,
 //   subtitles, data tracks, and the sound unless whoever filmed kept it.
 // - What comes out is looked at again; anything unexpected, and it is refused.
@@ -11,7 +13,7 @@
 // A missing or failing program is an error, never "nothing to remove".
 
 import { spawn } from "node:child_process";
-import { open } from "node:fs/promises";
+import { open, rm } from "node:fs/promises";
 
 import { FILM_LIMITS, type FilmCodec, z } from "@laganda/shared";
 
@@ -53,8 +55,10 @@ const MB = 1024 * 1024;
 /**
  * The address space of a program. Reading and copying ten minutes in 4K stays
  * under 384 MB; the still opens pictures of that size, several at a time.
+ * Making a 4K film smaller takes up to 768 MB with ffmpeg 7, which keeps some
+ * large pictures waiting.
  */
-const MEMORY = { copy: 512 * MB, still: 768 * MB };
+const MEMORY = { copy: 512 * MB, still: 768 * MB, shrink: 1024 * MB };
 
 interface Result {
   code: number;
@@ -114,6 +118,10 @@ const ProbeSchema = z.object({
       codec_name: z.string().optional(),
       width: z.number().optional(),
       height: z.number().optional(),
+      side_data_list: z
+        .array(z.object({ rotation: z.number().optional() }))
+        .optional()
+        .catch(undefined),
       disposition: z.object({ attached_pic: z.number().default(0) }).optional(),
       tags: z.record(z.string(), z.unknown()).default({}),
     }),
@@ -140,6 +148,17 @@ async function probe(programs: MediaPrograms, path: string): Promise<Probe | nul
 
 const videoOf = (p: Probe) =>
   p.streams.filter((s) => s.codec_type === "video" && s.disposition?.attached_pic !== 1);
+
+export interface FilmSize {
+  width: number;
+  height: number;
+}
+
+/** As it is shown: a phone films lying down and writes which way is up. */
+function shownSize({ width = 0, height = 0, side_data_list }: Probe["streams"][number]): FilmSize {
+  const turned = side_data_list?.find((d) => d.rotation !== undefined)?.rotation ?? 0;
+  return Math.abs(turned) % 180 === 90 ? { width: height, height: width } : { width, height };
+}
 
 /** The longest index that is read into memory. */
 const HEAD_MAX = 32 * MB;
@@ -209,12 +228,18 @@ async function checkDeclared(path: string): Promise<void> {
 export interface FilmFacts {
   codec: FilmCodec;
   seconds: number;
+  /** The same, not rounded. */
+  duration: number;
   /** Sound in a form that plays everywhere is there. */
   sound: boolean;
 }
 
 /** What the file is, whatever its name and the sender say. Throws when it is no film for us. */
-export async function inspectFilm(programs: MediaPrograms, path: string): Promise<FilmFacts> {
+export async function inspectFilm(
+  programs: MediaPrograms,
+  path: string,
+  maxSeconds: number = FILM_LIMITS.seconds,
+): Promise<FilmFacts> {
   await checkDeclared(path);
   const found = await probe(programs, path);
   const video = found ? videoOf(found) : [];
@@ -228,11 +253,12 @@ export async function inspectFilm(programs: MediaPrograms, path: string): Promis
   if (width < 16 || height < 16 || width * height > 4096 * 2304) {
     throw new FilmRefusedError("no_film");
   }
-  // A phone stops at ten minutes; the last picture comes a moment after.
-  if (duration > FILM_LIMITS.seconds + 5) throw new FilmRefusedError("too_long");
+  // A phone stops at the longest time; the last picture comes a moment after.
+  if (duration > maxSeconds + 5) throw new FilmRefusedError("too_long");
   return {
     codec,
-    seconds: Math.min(FILM_LIMITS.seconds, Math.max(1, Math.round(duration))),
+    seconds: Math.min(maxSeconds, Math.max(1, Math.round(duration))),
+    duration,
     sound: found.streams.some((s) => s.codec_type === "audio" && s.codec_name === "aac"),
   };
 }
@@ -326,7 +352,7 @@ export async function cleanFilm(
   input: string,
   output: string,
   { codec, sound }: { codec: FilmCodec; sound: boolean },
-): Promise<void> {
+): Promise<FilmSize> {
   const { code } = await run(
     programs,
     "ffmpeg",
@@ -346,6 +372,78 @@ export async function cleanFilm(
   );
   if (code !== 0) throw new FilmRefusedError("no_film");
   if (codec === "hevc") await blankNotesInHead(output);
+  return checkClean(programs, output, sound);
+}
+
+/** A film that is made smaller: its shorter side, pictures a second, and bits a second. */
+const SHRUNK = { lines: 720, pictures: 30, bits: 2_600_000, soundBits: 96_000 };
+
+/** How a film is made smaller: the most bits a second, and how many come at once. */
+export interface FilmRate {
+  bits: number;
+  buffer: number;
+}
+
+/**
+ * The rate at which a film of so many seconds is at most `bytes` large, with
+ * its sound and what the file says about each picture. Of a short film less
+ * may come at once: its first picture is a larger part of it.
+ */
+export function rateFor(bytes: number, seconds: number, sound: boolean): FilmRate {
+  // Some room, since the encoder and the sound come close to their rates, not under them.
+  const all = bytes * 8 * 0.94 - 40_000;
+  const others = seconds * ((sound ? SHRUNK.soundBits : 0) + 10_000);
+  const ahead = Math.min(2, seconds / 4);
+  const bits = Math.max(50_000, Math.floor((all - others) / (seconds + ahead)));
+  return { bits, buffer: Math.max(20_000, Math.floor(bits * ahead)) };
+}
+
+/**
+ * Makes a cleaned film again as H.264, upright and with at most 720 lines
+ * (counted across, whichever way up it is) and 30 pictures a second. The rate
+ * is the most: one with little movement is far smaller.
+ */
+export async function shrinkFilm(
+  programs: MediaPrograms,
+  input: string,
+  output: string,
+  { sound, rate }: { sound: boolean; rate?: FilmRate },
+): Promise<FilmSize> {
+  const { lines, pictures, soundBits } = SHRUNK;
+  const { bits, buffer } = rate ?? { bits: SHRUNK.bits, buffer: 2 * SHRUNK.bits };
+  const made = `${output}.made`;
+  const short = (side: string) => `2*trunc(min(${lines},${side})/2)`;
+  const { code } = await run(
+    programs,
+    "ffmpeg",
+    [
+      ...["-nostdin", "-v", "quiet", "-y", "-threads", "1"],
+      // Turned as the file says before it is scaled; the note about it goes.
+      ...["-protocol_whitelist", "file", "-f", "mov", "-i", input],
+      ...["-map", "0:v:0", "-sn", "-dn", ...(sound ? ["-map", "0:a:0"] : ["-an"])],
+      ...(sound ? ["-c:a", "aac", "-b:a", String(soundBits), "-ac", "2"] : []),
+      ...["-flags:a", "+bitexact"],
+      ...["-vf", `scale=w='if(gt(iw,ih),-2,${short("iw")})':h='if(gt(iw,ih),${short("ih")},-2)'`],
+      ...["-fpsmax", String(pictures), "-pix_fmt", "yuv420p", "-filter_threads", "1"],
+      ...["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-threads", "1"],
+      ...["-maxrate", String(bits), "-bufsize", String(buffer)],
+      ...["-map_metadata", "-1", "-map_chapters", "-1", "-f", "mp4", made],
+    ],
+    { timeoutMs: 40 * 60_000, memory: MEMORY.shrink },
+  );
+  if (code !== 0) throw new FilmRefusedError("no_film");
+  // The encoder writes its own name and settings: taken away like a phone's notes.
+  const size = await cleanFilm(programs, made, output, { codec: "h264", sound });
+  await rm(made);
+  return size;
+}
+
+/** Looks at what was made: one picture, the sound if it is to be there, and no words. */
+async function checkClean(
+  programs: MediaPrograms,
+  output: string,
+  sound: boolean,
+): Promise<FilmSize> {
   const made = await probe(programs, output);
   const clean =
     made !== null &&
@@ -357,6 +455,7 @@ export async function cleanFilm(
       Object.keys(tags).every((key) => HARMLESS.has(key.toLowerCase())),
     );
   if (!clean) throw new FilmRefusedError("not_clean");
+  return shownSize(videoOf(made)[0]!);
 }
 
 /** A small picture from the film, for the list. */

@@ -43,7 +43,9 @@ is ≤ 5 minutes, so the point can be very close to the event).
 
    It stops the sidecar and PostgreSQL, restores with pgBackRest (`--delta`:
    only changed files), starts PostgreSQL, waits for recovery to reach `T`
-   and promote (a new timeline), **replays the deletion ledger**, restarts the
+   and promote (a new timeline), **replays the deletion ledger** (erased people,
+   anonymisations, pictures and films taken out of training programmes),
+   restarts the
    sidecar and takes a full backup.
 
 6. Fix the cause (revert or correct the migration in a new migration; never

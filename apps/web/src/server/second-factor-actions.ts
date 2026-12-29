@@ -85,6 +85,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "ops-resend-invoice",
   "ops-sessions-end",
   "ops-set-trial",
+  "ops-storage-settings",
   "ops-subscription-status",
   "ops-suspicious-network-add",
   "ops-suspicious-network-remove",

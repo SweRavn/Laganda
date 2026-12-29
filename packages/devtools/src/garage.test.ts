@@ -14,6 +14,7 @@ function fakeGarage() {
       {
         id: string;
         websiteAccess?: boolean;
+        corsRules?: { AllowedOrigin: string[] }[];
         keys: { accessKeyId: string; permissions: { read: boolean; write: boolean } }[];
       }
     >(),
@@ -50,7 +51,9 @@ function fakeGarage() {
       case "/v2/UpdateBucket": {
         const bucket = [...state.buckets.values()].find((b) => b.id === url.searchParams.get("id"));
         if (!bucket) return json(404, {});
-        bucket.websiteAccess = (body.websiteAccess as { enabled: boolean }).enabled;
+        if (body.websiteAccess)
+          bucket.websiteAccess = (body.websiteAccess as { enabled: boolean }).enabled;
+        if (body.corsRules) bucket.corsRules = body.corsRules as { AllowedOrigin: string[] }[];
         return json(200, bucket);
       }
       case "/v2/AllowBucketKey": {
@@ -101,6 +104,26 @@ describe("setupGarage", () => {
     expect(await setupGarage(maps, fetchImpl)).toContain("opened maps to the reverse proxy");
     expect(state.buckets.get("files")?.websiteAccess).toBeUndefined();
     expect(await setupGarage(maps, fetchImpl)).toEqual([]);
+  });
+
+  it("lets the web app, and nobody else, upload from a browser (P3.38)", async () => {
+    const { state, fetchImpl } = fakeGarage();
+    const from = (origin: string) => ({ ...setup, uploads: { origin, bucket: "files" } });
+    expect(await setupGarage(from("https://club.example"), fetchImpl)).toContain(
+      "let browsers on https://club.example upload to files",
+    );
+    expect(state.buckets.get("files")?.corsRules).toEqual([
+      {
+        AllowedOrigin: ["https://club.example"],
+        AllowedMethod: ["PUT"],
+        AllowedHeader: ["content-type"],
+      },
+    ]);
+    expect(state.buckets.get("backups")?.corsRules).toBeUndefined();
+    expect(await setupGarage(from("https://club.example"), fetchImpl)).toEqual([]);
+    // A second address of the same installation is added, not exchanged.
+    await setupGarage(from("https://other.example"), fetchImpl);
+    expect(state.buckets.get("files")?.corsRules).toHaveLength(2);
   });
 
   it("gives further keys only their own grants", async () => {

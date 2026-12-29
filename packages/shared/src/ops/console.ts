@@ -43,6 +43,7 @@ export const OPERATOR_PERMISSIONS = {
   "billing.invoices.list": "billing",
   "billing.invoices.manage": "billing",
   "ops.costs.manage": "billing",
+  "ops.storage.manage": "maintenance",
   "ops.backup.read": "maintenance",
   "ops.jobs.read": "maintenance",
   "ops.jobs.manage": "maintenance",

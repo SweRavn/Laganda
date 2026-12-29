@@ -20,6 +20,7 @@ import { useEffect } from "react";
 import { dropWorkoutDrafts } from "../cache/account-cache.ts";
 import { PREFETCH_FRESH_MS } from "../state/prefetch.ts";
 import { useSession } from "../state/session.tsx";
+import { forgetProgrammesOf } from "./programme-outbox.ts";
 import { data, type Schemas, useScope } from "./queries.ts";
 
 export type MyTraining = Schemas["MyTraining"];
@@ -167,7 +168,7 @@ export function useWorkout(workoutId: string) {
 
 /** What needs a connection: the consent, and changing or deleting a workout. */
 export function useChangeTraining() {
-  const { api } = useSession();
+  const { api, personId: me } = useSession();
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (
@@ -203,6 +204,7 @@ export function useChangeTraining() {
       // What is gone is not kept on the phone either.
       if ("consent" in change && !change.consent) {
         dropWorkoutDrafts();
+        if (me) forgetProgrammesOf(client, me, change.personId);
         return client.resetQueries(all);
       }
       return client.invalidateQueries(all);

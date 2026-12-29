@@ -906,6 +906,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.workout_exercises":
     "the exercises of a person's own workouts, as the workouts themselves",
   "public.training_consents": "the consent to keep one's own workouts; no club has it",
+  "public.training_programmes":
+    "a person's own training programmes (ADR 0100): no club has them, and the history redacts what is in them",
+  "public.training_media":
+    "the pictures and films of a person's own training programmes, as the programmes themselves",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
@@ -920,6 +924,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "ops.cost_entries": "what running the installation costs (operators, D.1); no club is in it",
   "ops.cost_settings": "the operators' warnings for the installation's money (D.1)",
+  "ops.storage_settings":
+    "the operators' limits for training programmes' files (P3.38); changes are in the audit log (storage.settings.changed)",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",
   "public.push_devices": "device tokens of an account; never shown to clubs",

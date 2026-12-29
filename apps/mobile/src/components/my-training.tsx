@@ -17,7 +17,7 @@ import {
   WORKOUT_TITLE_MAX,
   zonedTime,
 } from "@laganda/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
@@ -180,12 +180,15 @@ export function WorkoutFields({
   remote,
   personId,
   workoutId,
+  guide,
 }: {
   form: string;
   /** Whose; null for one's own. */
   personId: string | null;
   /** The one that is being changed. */
   workoutId?: string;
+  /** How a programme's exercise is done (P3.38). */
+  guide?: (exerciseId: string) => ReactNode;
   typed: TypedWorkout;
   onChange: (change: Partial<TypedWorkout>) => void;
   errors: Record<string, string>;
@@ -229,7 +232,7 @@ export function WorkoutFields({
         <GymFields
           exercises={typed.exercises}
           onChange={(exercises) => onChange({ exercises })}
-          {...{ personId, workoutId, errors }}
+          {...{ personId, workoutId, errors, guide }}
         />
       ) : null}
       <Muted>{t("myTraining.form.optional")}</Muted>

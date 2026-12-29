@@ -66,7 +66,7 @@ import {
   loadPublicPostScope,
   loadRelationshipSet,
   loadSuspensionScope,
-  loadWorkoutScope,
+  loadTrainingScope,
 } from "./authorization.repository.ts";
 import type { AuthorizationCache } from "./authorization-cache.ts";
 import type {
@@ -94,6 +94,7 @@ import type {
   Resource,
   ResourceKind,
   SuspensionResource,
+  TrainingProgrammeResource,
   WorkoutResource,
 } from "./policy.ts";
 import { Actor, type GroupRef, type RelationshipSet } from "./relationship-set.ts";
@@ -324,6 +325,10 @@ export class AuthorizationService {
     if (resource.kind === "workout") {
       return workoutRights(actor, resource).read ? "forbidden" : "not-found";
     }
+    // A guardian who may only know that there is a programme does not open it (P3.38).
+    if (resource.kind === "training_programme") {
+      return workoutRights(actor, resource).personal ? "forbidden" : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -383,6 +388,8 @@ export class AuthorizationService {
         return this.privacyCaseResource(request);
       case "workout":
         return this.workoutResource(request);
+      case "training_programme":
+        return this.trainingProgrammeResource(request);
     }
   }
 
@@ -391,11 +398,29 @@ export class AuthorizationService {
     const workoutId = param(request, "workoutId");
     if (!workoutId || !isUuid(workoutId)) throw new ProblemError("not-found");
     return this.db.withSystem("authz:workouts", {}, async (tx) => {
-      const scope = await loadWorkoutScope(tx, workoutId);
+      const scope = await loadTrainingScope(tx, "workout", workoutId);
       if (!scope) throw new ProblemError("not-found");
       return {
         kind: "workout" as const,
         workoutId,
+        personId: scope.personId,
+        age: trainingAge(scope.birthDate),
+        guardianIds: scope.guardianIds,
+      };
+    });
+  }
+
+  /** A person's own programme, or a picture or film for one (P3.38). */
+  private trainingProgrammeResource(request: FastifyRequest): Promise<TrainingProgrammeResource> {
+    const programmeId = param(request, "trainingProgrammeId");
+    const id = programmeId ?? param(request, "trainingMediaId");
+    if (!id || !isUuid(id)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:training", {}, async (tx) => {
+      const scope = await loadTrainingScope(tx, programmeId ? "programme" : "media", id);
+      if (!scope) throw new ProblemError("not-found");
+      return {
+        kind: "training_programme" as const,
+        id,
         personId: scope.personId,
         age: trainingAge(scope.birthDate),
         guardianIds: scope.guardianIds,

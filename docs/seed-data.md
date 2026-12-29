@@ -587,7 +587,9 @@ schedule (Ola left two years ago).
   five workouts of the last two weeks, Oskar (14, decides himself) three, and
   Sara has said yes for Alva. Anna's sessions at the gym go six weeks back
   with the same three exercises, so that "last time" and the progress show
-  something. Seen with `FEATURE_MY_TRAINING=true`: try
+  something. Her training programme "Starkare till våren" (P3.38) has two
+  sessions at the gym and a run; the first was done as her latest gym session,
+  and has a drawing when the seed has object storage. Seen with `FEATURE_MY_TRAINING=true`: try
   `/me/training` as Anna (her own, "Mina övningar", and Oskar's without his note) and as Erik
   (the page before saying yes).
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):

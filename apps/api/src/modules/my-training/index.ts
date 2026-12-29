@@ -2,3 +2,4 @@
 export { MyTrainingModule } from "./my-training.module.ts";
 export { MY_TRAINING_PERSON_REFERENCES } from "./my-training.references.ts";
 export { MyTrainingService } from "./my-training.service.ts";
+export { TrainingProgrammesService } from "./training-programmes.service.ts";

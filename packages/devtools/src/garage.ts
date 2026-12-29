@@ -22,6 +22,12 @@ export interface GarageSetup {
    * file, P3.30). Only the reverse proxy reaches that port.
    */
   publicBuckets?: readonly string[];
+  /**
+   * Where a browser sends large files itself, with an address the API signed
+   * (a film in a training programme, P3.38): the web app's origin, and the
+   * bucket. Without the rule the browser is refused before it has sent any.
+   */
+  uploads?: { origin: string; bucket: string };
   /** Further keys with their own grants (backup credentials, separate from the application's). */
   keys?: readonly GarageKey[];
   /** Capacity assigned to the single dev node, in bytes. */
@@ -65,9 +71,15 @@ interface ClusterLayout {
   version: number;
   roles: { id: string }[];
 }
+interface CorsRule {
+  AllowedOrigin: string[];
+  AllowedMethod: string[];
+  AllowedHeader?: string[];
+}
 interface BucketInfo {
   id: string;
   websiteAccess?: boolean;
+  corsRules?: CorsRule[] | null;
   keys: { accessKeyId: string; permissions: { read: boolean; write: boolean } }[];
 }
 
@@ -143,6 +155,31 @@ export async function setupGarage(setup: GarageSetup, fetchImpl: Fetch = fetch):
         `UpdateBucket ${bucket}`,
       );
       changes.push(`opened ${bucket} to the reverse proxy`);
+    }
+    if (setup.uploads?.bucket === bucket) {
+      const { origin } = setup.uploads;
+      const rules = info.data.corsRules ?? [];
+      const allowed = rules.some(
+        (rule) =>
+          rule.AllowedOrigin.includes(origin) &&
+          rule.AllowedMethod.includes("PUT") &&
+          rule.AllowedHeader?.includes("content-type"),
+      );
+      if (!allowed) {
+        const rule = {
+          AllowedOrigin: [origin],
+          AllowedMethod: ["PUT"],
+          AllowedHeader: ["content-type"],
+        };
+        expect(
+          await client.call("UpdateBucket", {
+            query: { id: info.data.id },
+            body: { corsRules: [...rules, rule] },
+          }),
+          `UpdateBucket ${bucket}`,
+        );
+        changes.push(`let browsers on ${origin} upload to ${bucket}`);
+      }
     }
     for (const k of keys) {
       const grant = k.grants.find((g) => g.bucket === bucket);

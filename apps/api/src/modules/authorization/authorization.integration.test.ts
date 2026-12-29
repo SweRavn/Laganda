@@ -62,6 +62,9 @@ let bookingRequestId = "";
 let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
 let workoutId: string;
+let trainingProgrammeId: string;
+let disposableProgrammeId: string;
+let trainingMediaId: string;
 let disposableWorkoutId: string;
 let publicPostId = "";
 let insidePostId = "";
@@ -265,6 +268,23 @@ beforeAll(async () => {
     ).id;
   workoutId = await addWorkout();
   disposableWorkoutId = await addWorkout();
+  // Their training programmes (P3.38), and a picture for one.
+  const addProgramme = async () =>
+    (
+      await s.trainingProgrammes.add(actor(m.member.id), {
+        clientId: uuidv7(),
+        content: { title: "Matrix" },
+      })
+    ).id;
+  trainingProgrammeId = await addProgramme();
+  disposableProgrammeId = await addProgramme();
+  const { rows: trainingMedia } = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size)
+     VALUES (uuidv7(), $1, 'picture', 'processing', 'nobody', 'image/png', 1000) RETURNING id`,
+    [m.member.id],
+  );
+  trainingMediaId = trainingMedia[0]!.id;
   // Facility booking (P3.15): a place and a request of the team, withdrawn.
   const { setup } = await s.bookings.updateSetup(m.clubA.ctx, m.locationId, {
     active: true,
@@ -599,6 +619,29 @@ describe("permission matrix", () => {
     "DELETE /api/v1/me/workouts/:workoutId": {
       url: () => `/api/v1/me/workouts/${disposableWorkoutId}`,
       expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    // And their own training programmes (P3.38), by the same rule. The picture
+    // is sent already: no storage is asked here.
+    "GET /api/v1/me/training-programmes/:trainingProgrammeId": {
+      url: () => `/api/v1/me/training-programmes/${trainingProgrammeId}`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "PUT /api/v1/me/training-programmes/:trainingProgrammeId": {
+      url: () => `/api/v1/me/training-programmes/${trainingProgrammeId}`,
+      body: { revision: 1, content: { title: "Matrix" } },
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "DELETE /api/v1/me/training-programmes/:trainingProgrammeId": {
+      url: () => `/api/v1/me/training-programmes/${disposableProgrammeId}`,
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    "GET /api/v1/me/training-media/:trainingMediaId": {
+      url: () => `/api/v1/me/training-media/${trainingMediaId}`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/me/training-media/:trainingMediaId/sent": {
+      url: () => `/api/v1/me/training-media/${trainingMediaId}/sent`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
     },
     // Profile pictures (P3.3): club managers and registrars take a member's
     // picture away in the club, a group's leaders (and owners) in their group;
@@ -940,6 +983,13 @@ describe("permission matrix", () => {
       url: () => "/api/v1/ops/costs/settings",
       expected: ALL_FORBIDDEN,
       body: { warnFirstMonths: 9, warnSecondMonths: 7, limitMonths: 6, currency: "SEK" },
+    },
+    // The limits for training programmes' files (operators with `maintenance`, P3.38).
+    "GET /api/v1/ops/storage": { url: () => "/api/v1/ops/storage", expected: ALL_FORBIDDEN },
+    "PUT /api/v1/ops/storage": {
+      url: () => "/api/v1/ops/storage",
+      expected: ALL_FORBIDDEN,
+      body: { trainingFilmMb: 25, trainingPersonMb: 250, trainingTotalGb: 50 },
     },
     // The operator console (P3.26): a second factor is missing here; which
     // capability opens what is in ops-console.integration.test.ts.

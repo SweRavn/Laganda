@@ -80,3 +80,11 @@ applies them after the erasures, so someone who left a club is not named in
 its profile view log again after a restore. Old exports without `kind` are
 deletions as before. The CI drill checks an anonymisation made after the
 restore point.
+
+**Amendment (2026-12-29, P3.38).** The export and the replay also carry the
+pictures and films taken out of training programmes
+(`privacy.training_media_ledger`, entries with `"kind": "training_media"`,
+`media_id` and the time in `erased_at`), since their files are backed up (ADR
+0100) and one that was taken away must not come back. The row that comes back
+is deleted unless it was made after that time. `privacy.replay_deletion_ledger`
+answers with one column more, `media_removed`.

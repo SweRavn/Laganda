@@ -29,12 +29,16 @@ import {
   PICTURE_MAX_BYTES,
   pictureObjectKey,
   shippedProfile,
+  STORAGE_LIMITS,
+  TRAINING_MEDIA_LIMITS,
+  trainingMediaFilmKey,
+  trainingMediaPictureKey,
 } from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
 import type { DietaryService } from "../../dietary/index.ts";
 import type { EventsService } from "../../events/index.ts";
-import type { MyTrainingService } from "../../my-training/index.ts";
+import type { MyTrainingService, TrainingProgrammesService } from "../../my-training/index.ts";
 import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
@@ -97,6 +101,8 @@ export interface CollectDeps {
   dietary: DietaryService;
   /** Own workouts (P3.25): decrypted, and only what the requester may read of them. */
   myTraining: MyTrainingService;
+  /** Their programmes (P3.38), with their pictures and films, by the same rule. */
+  trainingProgrammes: TrainingProgrammesService;
   /** The payout account (P3.9): in full in the person's own file only. */
   /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
   payouts: {
@@ -321,6 +327,7 @@ async function trainingSections(
         pulse: w.pulse,
         activityId: w.activityId,
         source: w.source,
+        programme: w.programme,
         // At the gym: in the person's own words, and grams.
         ...(w.exercises
           ? {
@@ -332,6 +339,66 @@ async function trainingSections(
             }
           : {}),
       })),
+    },
+  ];
+}
+
+/**
+ * Own programmes (P3.38): what is in them, and each finished picture (its
+ * largest image) and film in the ZIP, named in `file`. A guardian's file of a
+ * child from 13 says only that there are some.
+ */
+async function programmeSections(
+  deps: CollectDeps,
+  tx: Tx,
+  subjectId: string,
+  requesterId: string,
+  files: ExportFile[],
+): Promise<ExportSection[]> {
+  const own = await deps.trainingProgrammes.exportInTx(tx, subjectId, requesterId);
+  return [
+    {
+      key: "trainingProgrammes",
+      rows: (own?.programmes ?? []).map(({ content, ...p }) => ({
+        id: p.id,
+        ...(content ? { title: content.title, description: content.text } : {}),
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+        ...(content ? { sessions: content.sessions } : {}),
+      })),
+    },
+    {
+      key: "trainingMedia",
+      rows: (own?.media ?? []).map((m) => {
+        const film = m.kind === "film";
+        const path = `files/training/${m.id}.${film ? "mp4" : "webp"}`;
+        if (m.state === "ready") {
+          files.push({
+            path,
+            objectKey: film ? trainingMediaFilmKey(m.id) : trainingMediaPictureKey(m.id, "large"),
+            // Made under the limits of its day: never held to today's.
+            maxBytes: Math.max(
+              m.size,
+              film
+                ? STORAGE_LIMITS.trainingFilmMb.max * 1024 * 1024
+                : TRAINING_MEDIA_LIMITS.pictureBytes,
+            ),
+          });
+        }
+        return {
+          id: m.id,
+          programmeId: m.programmeId,
+          kind: m.kind,
+          status: m.state,
+          shows: m.shows,
+          contentType: m.contentType,
+          size: m.size,
+          seconds: m.seconds,
+          hasSound: m.hasSound,
+          createdAt: m.createdAt.toISOString(),
+          file: m.state === "ready" ? path : null,
+        };
+      }),
     },
   ];
 }
@@ -434,6 +501,7 @@ async function platformPart(
       { key: "dietaryNeeds", rows: await dietaryRows(deps, tx, subjectId) },
       // "Min träning" (P3.25): the workouts of one's own, with what was written.
       ...(await trainingSections(deps, tx, subjectId, requesterId)),
+      ...(await programmeSections(deps, tx, subjectId, requesterId, files)),
       // Clothing sizes (P2.11): one row, shared by the person's clubs.
       {
         key: "clothingSizes",

@@ -347,6 +347,7 @@ import {
   SponsorPageSchema,
   SponsorSchema,
   StorageSchema,
+  StorageUseSchema,
   SubscriptionResponseSchema,
   SupportCasePageSchema,
   SupportCaseSchema,
@@ -360,6 +361,8 @@ import {
   TestServerUserPageSchema,
   TrainingItemListSchema,
   TrainingItemSchema,
+  TrainingProgrammeSchema,
+  TrainingProgrammesSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnconfirmedClubsSchema,
@@ -1960,6 +1963,16 @@ export const getExerciseProgress = cache(
     );
   },
 );
+/** One's own training programmes (P3.38), or a child's, and one of them. */
+export const getTrainingProgrammes = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/training-programmes${personId ? `?personId=${requireId(personId)}` : ""}`,
+    TrainingProgrammesSchema,
+  ),
+);
+export const getTrainingProgramme = cache((programmeId: string) =>
+  required(`/api/v1/me/training-programmes/${requireId(programmeId)}`, TrainingProgrammeSchema),
+);
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
 // Payments (P3.6): mine and my wards', one request with its receipt, the
 // club's payments for its treasurers and an event's paid column.
@@ -2222,6 +2235,10 @@ export const getOpsHosting = cache(() =>
 /** What running the installation costs (D.1): the year that ends with `to`, or the latest one. */
 export const getOpsCosts = cache((to: string | null) =>
   apiGet(`/api/v1/ops/costs${to ? `?to=${to}` : ""}`, OpenCostsSchema, { nullOn: [403, 404] }),
+);
+/** What pictures and films take on this installation, and may take (P3.38). */
+export const getOpsStorage = cache(() =>
+  apiGet("/api/v1/ops/storage", StorageUseSchema, { nullOn: [403, 404] }),
 );
 export const getOpsWatchSources = cache((cursor: string | null) =>
   apiGet(

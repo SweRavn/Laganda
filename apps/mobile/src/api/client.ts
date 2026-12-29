@@ -48,6 +48,19 @@ const CHALLENGE_REQUIRED = PROBLEM_TYPES["challenge-required"];
 const OWN_POSTS =
   /^\/api\/v1\/(public-posts|groups\/[^/]+\/public-posts|me\/public-appearances)(\/|$)/;
 
+/**
+ * One's own training programmes and a child's (P3.38): every request says whose
+ * it is, so what waits on the phone is saved for that person whoever the
+ * guardian is "viewing as" when there is coverage again.
+ */
+const OWN_PROGRAMMES = /^\/api\/v1\/me\/training-(programmes|media)(\/|$)/;
+
+/** A new workout too: it can wait on the phone until the guardian is viewing as somebody else. */
+const namesItsPerson = (method: string, path: string): boolean =>
+  OWN_POSTS.test(path) ||
+  OWN_PROGRAMMES.test(path) ||
+  (method === "POST" && path === "/api/v1/me/workouts");
+
 const pathOf = (url: string) => {
   try {
     return new URL(url).pathname;
@@ -68,7 +81,7 @@ export function authorizedFetch(context: RequestContext, base: typeof fetch = fe
       if (tokens.idToken) headers.set(ID_TOKEN_HEADER, tokens.idToken);
       const ward = context.onBehalfOf();
       const path = pathOf(request.url);
-      if (ward && onBehalfApplies(path) && !OWN_POSTS.test(path)) {
+      if (ward && onBehalfApplies(path) && !namesItsPerson(request.method, path)) {
         headers.set(ON_BEHALF_OF_HEADER, ward);
       }
     }

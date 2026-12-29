@@ -510,6 +510,10 @@ export const DOMAIN_EVENTS = {
   "film.taken_down": z.object({ clubId: id, filmId: id }),
   /** A film's row is gone, however (written by a trigger): its files and its upload go too. */
   "film.deleted": z.object({ clubId: id, filmId: id, uploadId: z.string().max(1024).optional() }),
+  /** A picture or film of a training programme is uploaded (P3.38): the worker looks at it. */
+  "training.media.uploaded": z.object({ mediaId: id }),
+  /** Its row is gone, however (written by a trigger): its files and its upload go too. */
+  "training.media.deleted": z.object({ mediaId: id }),
   /** A group films from now on: its members, and the children's guardians, may say no. */
   "film.turned_on": z.object({ clubId: id, groupId: id }),
   /** Another club asks a team (`clubId`, `groupId`: the asked one) to agree to a film. */
@@ -531,6 +535,8 @@ export const DOMAIN_EVENTS = {
    * when they are told.
    */
   "ops.costs.low": z.object({ warning: z.enum(["first", "second"]) }),
+  /** The films of training programmes take most, or all, of their room (P3.38). */
+  "ops.storage.low": z.object({ warning: z.enum(["near", "full"]) }),
   /**
    * What a club's public page shows was changed (P3.11, ADR 0077): the page's
    * cached answers are dropped.

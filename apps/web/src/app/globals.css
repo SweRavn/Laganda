@@ -38,7 +38,9 @@
 
 /* How to write a formatted text by hand: where there is no editor (ADR 0088). */
 @media (scripting: enabled) {
-  .without-script {
+  .without-script,
+  /* A part of a form that its button opens (programme-fields.tsx). */
+  .closed-by-script {
     display: none;
   }
 }

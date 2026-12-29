@@ -51,6 +51,13 @@ export const storageOrigins = (): string[] =>
 export const hasMap = (path: string): boolean =>
   /^\/(?:activities\/[^/]+|clubs\/[^/]+\/locations)$/.test(path);
 
+/**
+ * The pages where a training programme is written (P3.38): the browser sends
+ * its pictures and films straight to the storage, and says how far it is.
+ */
+export const sendsToStorage = (path: string): boolean =>
+  /^\/me\/training\/programmes\/(?:new|[^/]+\/edit)$/.test(path);
+
 const formActions = (): string[] => {
   const issuer = process.env.AUTH_ISSUER;
   try {
@@ -104,7 +111,10 @@ export function proxy(request: NextRequest): NextResponse {
     styles: styleHashes(),
     development: process.env.NODE_ENV === "development",
     formActions: [...formActions(), ...checkoutOrigins()],
-    connectSources: realtimeOrigins(),
+    connectSources: [
+      ...realtimeOrigins(),
+      ...(sendsToStorage(request.nextUrl.pathname) ? storageOrigins() : []),
+    ],
     imageSources: storageOrigins(),
     mediaSources: storageOrigins(),
     map: hasMap(request.nextUrl.pathname),

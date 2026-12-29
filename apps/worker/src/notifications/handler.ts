@@ -338,6 +338,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "club.privacy_policy.published",
       // The money for running the installation (D.1).
       "ops.costs.low",
+      // The room for training programmes' pictures and films (P3.38).
+      "ops.storage.low",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
       "privacy.erasure.blocked",
@@ -2434,6 +2436,32 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 limitReached: r.reached,
               },
               dedupeKey: `ops.costs.low:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "ops.storage.low": {
+          // To the operators with `maintenance` (P3.38): per cent of the
+          // total, never how much or whose.
+          const { warning } = DOMAIN_EVENTS["ops.storage.low"].parse(event.payload);
+          const { rows } = await tx.execute<{ person_id: string; percent: number }>(sql`
+            SELECT DISTINCT o.person_id,
+              (s.training_bytes * 100 / (c.training_total_gb * 1073741824::bigint))::int AS percent
+            FROM ops.storage_status s CROSS JOIN ops.storage_settings c
+            CROSS JOIN public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'maintenance'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "ops.storage.low" as const,
+              subjectType: "ops_storage",
+              subjectId: null,
+              about: [],
+              params: { percent: r.percent, storageFull: warning === "full" },
+              dedupeKey: `ops.storage.low:${event.idempotencyKey}`,
             })),
           );
           return;

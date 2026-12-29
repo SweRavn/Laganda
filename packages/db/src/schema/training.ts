@@ -8,6 +8,7 @@
 
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   foreignKey,
   index,
@@ -50,6 +51,58 @@ export const trainingConsents = pgTable(
   ],
 );
 
+/** One's own programmes (P3.38 part A, ADR 0100): the content is one sealed value. */
+export const trainingProgrammes = pgTable(
+  "training_programmes",
+  {
+    id: id(),
+    personId: personRef(),
+    /** Made by the client: the same programme sent twice is one. */
+    clientId: uuid().notNull(),
+    revision: integer().notNull().default(1),
+    /** ProgrammeContent, AAD `training_programmes:<id>`. */
+    sealed: text().notNull(),
+    mergedFrom: uuid(),
+    ...timestamps,
+  },
+  (t) => [unique("training_programmes_client_unique").on(t.personId, t.clientId)],
+);
+
+/** Their pictures and films; without a programme until it is saved in one. */
+export const trainingMedia = pgTable(
+  "training_media",
+  {
+    /** Made by the client. */
+    id: uuid().primaryKey(),
+    personId: personRef(),
+    programmeId: uuid().references(() => trainingProgrammes.id, { onDelete: "cascade" }),
+    kind: text().$type<"picture" | "film">().notNull(),
+    state: text()
+      .$type<"uploading" | "processing" | "ready" | "refused">()
+      .notNull()
+      .default("uploading"),
+    shows: text().$type<"nobody" | "self" | "adult">().notNull(),
+    contentType: text().notNull(),
+    size: bigint({ mode: "number" }).notNull(),
+    hasSound: boolean().notNull().default(false),
+    width: integer(),
+    height: integer(),
+    seconds: integer(),
+    tries: smallint().notNull().default(0),
+    mergedFrom: uuid(),
+    ...timestamps,
+  },
+  (t) => [
+    index("training_media_person_idx").on(t.personId),
+    index("training_media_programme_idx")
+      .on(t.programmeId)
+      .where(sql`${t.programmeId} IS NOT NULL`),
+    index("training_media_open_idx")
+      .on(t.createdAt)
+      .where(sql`${t.state} <> 'ready' OR ${t.programmeId} IS NULL`),
+  ],
+);
+
 export const workouts = pgTable(
   "workouts",
   {
@@ -70,6 +123,9 @@ export const workouts = pgTable(
     sealed: text(),
     /** A club's session it is the person's own result of. */
     activityId: uuid().references(() => activities.id, { onDelete: "set null" }),
+    /** Done from a programme: which one, and which of its sessions. */
+    programmeId: uuid().references(() => trainingProgrammes.id, { onDelete: "set null" }),
+    programmeSessionId: uuid(),
     source: text().$type<"manual" | "gps" | "file">().notNull().default("manual"),
     mergedFrom: uuid(),
     ...timestamps,
@@ -81,6 +137,9 @@ export const workouts = pgTable(
     index("workouts_activity_idx")
       .on(t.activityId)
       .where(sql`${t.activityId} IS NOT NULL`),
+    index("workouts_programme_idx")
+      .on(t.programmeId, t.programmeSessionId, t.startedAt.desc())
+      .where(sql`${t.programmeId} IS NOT NULL`),
   ],
 );
 

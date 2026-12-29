@@ -16,6 +16,7 @@ import {
   useMyTraining,
 } from "../../../api/my-training.ts";
 import { usePendingWrites } from "../../../api/outbox.ts";
+import { usePrefetchProgrammes } from "../../../api/training-programmes.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { Choice, FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
@@ -47,6 +48,7 @@ export default function MyTrainingScreen() {
   const [day, setDay] = useState(todayDate());
   const [chosen, setChosen] = useState<string | null>(null);
   const training = useMyTraining(unit, day, timeZone, viewingAs ? null : chosen);
+  usePrefetchProgrammes(training.isSuccess && !chosen);
   const { data, period } = training;
   const person = data?.people.find((p) => p.person.id === data.personId);
   if (!data || !person) {
@@ -256,6 +258,15 @@ function Overview({
           testID="training-add"
         />
       ) : null}
+      <LinkButton
+        label={t("trainingProgrammes.title")}
+        onPress={() =>
+          router.push(
+            `/my-training/programmes${person.self ? "" : `?personId=${person.person.id}`}`,
+          )
+        }
+        testID="training-programmes"
+      />
       <Choice<TrainingUnit>
         label={t("myTraining.period")}
         name="training-unit"

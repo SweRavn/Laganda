@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
-// page, a failed job dropped with a reason, what the service costs (D.1), a club made read only and opened
+// page, a failed job dropped with a reason, what the service costs (D.1), how much
+// room films may take (P3.38), a club made read only and opened
 // again, and a volunteer with support only, who sees no club.
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
+import { axe } from "./helpers.ts";
 import { loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
+
+const seriousOrWorse = async (page: Page) =>
+  (await axe(page)).violations.filter((v) => v.impact === "serious" || v.impact === "critical");
 
 test("the first page leads to the failed job, which is dropped with a reason", async ({ page }) => {
   await loginAs(page, PERSONAS.operator, { returnTo: "/", mfa: true });
@@ -63,6 +68,34 @@ test("what the service costs: a buffer, a cost each month, and how long it lasts
     await expect(page.getByTestId("notice")).toHaveText("Borttaget.");
   }
   await expect(page.getByTestId("cost-line")).toHaveCount(0);
+});
+
+test("how much room films may take: a limit is changed, and a wrong one is not", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/storage", mfa: true });
+  await expect(page.getByTestId("ops-nav").locator("[aria-current]")).toHaveText([
+    "Drift",
+    "Lagring",
+  ]);
+  const form = page.getByTestId("storage-form");
+  const person = form.getByLabel("En persons bilder och filmer, i MB");
+  const save = form.getByRole("button", { name: "Spara" });
+  const before = await person.inputValue();
+  expect(await seriousOrWorse(page)).toEqual([]);
+  // Less than one film: said at the field, and what was typed stays.
+  await form.getByLabel("En film på två minuter, i MB").fill("100");
+  await person.fill("60");
+  await save.click();
+  await expect(form).toContainText("minst en hel film");
+  await expect(person).toHaveValue("60");
+  await page.reload();
+  for (const value of ["300", before]) {
+    await person.fill(value);
+    await save.click();
+    await expect(page.getByTestId("notice")).toHaveText("Gränserna är sparade.");
+    await expect(person).toHaveValue(value);
+  }
 });
 
 test("a club is made read only and opened again; both are in the log", async ({ page }) => {

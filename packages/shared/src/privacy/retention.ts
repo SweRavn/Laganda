@@ -288,6 +288,32 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Their training programmes (P3.38, ADR 0100), by the same rule, with the
+    // pictures and films in them.
+    key: "training_programmes",
+    period: "until_erased",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Pictures and films of training programmes (P3.38, ADR 0100) that nobody
+    // saved in one; those in a programme follow it (TRAINING_MEDIA_LIMITS).
+    key: "training_media_unused",
+    period: { value: 7, unit: "days" },
+    task: "training:cleanup_media",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // The IDs of those that were deleted, applied again after a restore:
+    // longer than any backup.
+    key: "training_media_ledger",
+    period: { value: 13, unit: "months" },
+    task: "training:cleanup_media",
+    owner: "person",
+    status: "implemented",
+  },
+  {
     // Film for the team's own learning (P4.1 part A, ADR 0090): the club's own
     // number of days, at most these; a leader can keep one film longer, with a
     // date at most a year ahead.

@@ -93,7 +93,7 @@ export async function restoreInPlace(env: OpsEnv, options: RestoreOptions): Prom
   log("Recovery finished. Replaying the deletion ledger…");
   const replay = await replayLedger(env, adminUrl, options.ledgerFrom);
   log(
-    `Deletion ledger: ${replay.ledgerEntries} entries (${replay.added} from outside the backup), ${replay.erased} people erased again, ${replay.unerased} left with personal data.`,
+    `Deletion ledger: ${replay.ledgerEntries} entries (${replay.added} from outside the backup), ${replay.erased} people erased again, ${replay.unerased} left with personal data; ${replay.mediaRemoved} pictures and films removed again.`,
   );
   if (replay.unerased > 0)
     throw new Error("erased people still have personal data after the replay");

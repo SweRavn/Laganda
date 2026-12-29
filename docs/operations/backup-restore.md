@@ -127,6 +127,14 @@ from the hosted service — the anti-lock-in promise.
   being named in its profile view log) is exported in the same file (entries
   with `"kind": "anonymization"`) and replayed by the same function after the
   erasures; the CI drill checks it. Its entries are deleted after 13 months.
+- **Pictures and films taken out of a training programme** (P3.38,
+  `privacy.training_media_ledger`: the ID and when, not whose) are in the same
+  export (entries with `"kind": "training_media"` and `media_id`). The same
+  replay deletes the rows that came back, and with them their files. A
+  programme that still points at one shows that it is gone. One that a phone
+  sent again after that time is another one and stays. An export from before
+  this list is read as before. Its entries are deleted after 13 months; the CI
+  drill checks it.
 
 ## Implementation (P0.11)
 
@@ -152,6 +160,15 @@ decisions: ADR 0030.
   cannot reach the backups. Secrets come from the environment or files mounted
   at runtime (`*_FILE`), never from files on the database host.
 
+### How much storage the files need
+
+Each file is kept in the files bucket, in the replica (a deleted one for 35
+days more) and in the vault, which gets everything again once a month and
+keeps several months: four to five times its size in all. Most of it is
+pictures and films of training programmes, whose total the operators set in
+the console ([production.md](production.md)); raise it only when the backups'
+storage has room for that many times more.
+
 ### Verification (`pnpm ops:verify-backup`)
 
 1. Starts a temporary PostgreSQL container (temporary volume, WAL archiving
@@ -171,7 +188,8 @@ decisions: ADR 0030.
    older than the newest backup (S.1).
 5. Compares the audit stream with the restored database's audit events
    ([below](#audit-stream)) and fails on any gap.
-6. Replays the deletion ledger and asserts no erased person has personal data.
+6. Replays the deletion ledger and asserts no erased person has personal data;
+   says how many pictures and films of training programmes it removed again.
 7. Records the result in production's `ops.restore_verifications` (when
    reachable) and tears the container and volume down (`--keep` for runbook 1).
 

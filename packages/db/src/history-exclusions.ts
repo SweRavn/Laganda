@@ -11,7 +11,7 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
   "app_meta.*": "migration bookkeeping",
   "graphile_worker.*": "job queue managed by Graphile Worker",
   "crypto.*": "wrapped encryption keys; no personal data, rotated by operators",
-  // ops.cost_entries and ops.cost_settings (D.1) have history all the same.
+  // ops.cost_entries, ops.cost_settings (D.1) and ops.storage_settings (P3.38) have history all the same.
   "ops.*": "backup and restore bookkeeping written by the backup tooling; no personal data",
   "public.schedule_entries":
     "the calendars' read model, derived from activities and activity_groups (which have history) in the same transaction",
@@ -45,6 +45,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "the profile view log (P1.12) is itself a log, rewritten by the daily upsert; IDs, dates and counts only",
   "privacy.anonymization_ledger":
     "append-only list of (person, club) anonymisations; must survive restores unchanged (P1.12)",
+  "privacy.training_media_ledger":
+    "list of the pictures and films taken out of training programmes, by ID only (P3.38); must survive restores unchanged, and goes after 13 months",
   "app.administrator_minimum_exceptions":
     "transaction-local markers of a confirmed suspension or an erasure (P1.15 A3): owner-only (no application role has a privilege), cleared on the next use, IDs only",
   "public.announcement_reads":

@@ -28,13 +28,13 @@ import type { JobHelpers } from "graphile-worker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { MEDIA_PROGRAMS, MediaProgramError } from "../films/media.ts";
+import { sweepWorkDir } from "../films/work.ts";
 import {
   deleteFilmObjectsTask,
   filmsDaily,
   filmsHandler,
   processFilm,
   readFilmMetrics,
-  sweepWorkDir,
 } from "./films.ts";
 
 loadEnvFiles();
@@ -371,6 +371,15 @@ describe("films:daily", () => {
     ];
     const stuck = await film(null, { state: "processing", daysAgo: 1 });
     await film(null, { state: "ready", keep: -4 });
+    // One in a training programme that is stuck gives the same alarm (P3.38).
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size, created_at, updated_at)
+       SELECT uuidv7(), id, 'film', 'processing', 'nobody', 'video/mp4', 1,
+         now() - interval '3 hours', now() - interval '3 hours' FROM people LIMIT 1 RETURNING id`,
+    );
+    expect(await readFilmMetrics(t.db)).toEqual({ overdue: 2, waiting: 2 });
+    await t.query("admin", "DELETE FROM training_media WHERE id = $1", [rows[0]!.id]);
     expect(await readFilmMetrics(t.db)).toEqual({ overdue: 2, waiting: 1 });
     expect(await filmsDaily(t.db)).toMatchObject({ films: 5, requeued: 1 });
     for (const id of kept) expect(await stateOf(id)).not.toBeNull();
