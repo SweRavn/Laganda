@@ -102,7 +102,7 @@ decide.
 
 - **B, tracking and maps:** position data, homes, the phone's store, the map.
 - **D, leaders:** what is shared per team and kind, power between coach and
-  player (proposal in section 13); children's maps with part B.
+  player (section 13); children's maps with part B.
 - **E, friends:** contact between children, comments and reports.
 - **F, routes:** the line others see, pictures of people.
 
@@ -262,10 +262,10 @@ guardian's file of a child from 13 it says only that there are some.
 which the lawyer reads with this section; the function in the
 clubs' list of those that need an assessment, for programmes to one person.
 
-## 13. Proposal, not approved: sharing with leaders (P3.25, part D)
+## 13. Sharing with leaders (P3.25, part D)
 
-**Status: a proposal of 2026-12-29 for the maintainer to decide.** Nothing is
-built before that. It covers showing workouts to the leaders of a team, their
+**Status: approved by the maintainer on 2026-12-29 for the hosted service**,
+with D1 to D6 below. It covers showing workouts to the leaders of a team, their
 comments, and tips to a team. It does **not** cover maps: there is no position
 before part B, and the line others see (ADR 0082, decision 14) gets its own
 assessment with it. Nor does it cover friends (part E).
@@ -335,12 +335,11 @@ months after its last day.
 R18 is the one that technology does not solve: the likelihood stays medium and
 the severity falls to medium, since nothing in Laganda shows a refusal. The
 others are low or medium. The draft's view is that the residual risk is not
-high and that prior consultation (Art. 36) is not needed. That is the
-approver's to decide.
+high and that prior consultation (Art. 36) is not needed.
 
-### To decide
+### Decided
 
-| # | Question | Proposal |
+| # | Question | Decided |
 |---|---|---|
 | D1 | May somebody aged 13–17 share pulse and how it felt with the coach, though the guardians do not see them? | Yes, as decided for all tracked data. The guardians see that the kind is shared and with which team, not what it says |
 | D2 | Does "share all" include workouts from before? | No, from the day it is chosen; older ones by an extra choice |
