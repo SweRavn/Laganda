@@ -108,6 +108,8 @@ export interface SettingsRow {
   leaderView: boolean;
   reminderDays: number[] | null;
   dueNoticeDays: number | null;
+  /** The check before invoicing (P3.40); null: off. */
+  attendanceLimitPercent: number | null;
 }
 
 export async function settings(tx: Tx): Promise<SettingsRow> {
@@ -119,9 +121,10 @@ export async function settings(tx: Tx): Promise<SettingsRow> {
     leader_view: boolean;
     reminder_days: number[] | null;
     due_notice_days: number | null;
+    attendance_limit_percent: number | null;
   }>(sql`
     SELECT bank_account_kind, bank_account, reminder_fee_minor, terms, leader_view, reminder_days,
-      due_notice_days
+      due_notice_days, attendance_limit_percent
     FROM public.fee_settings
     WHERE club_id = app.current_club_id()`);
   const r = rows[0];
@@ -133,17 +136,20 @@ export async function settings(tx: Tx): Promise<SettingsRow> {
     leaderView: r?.leader_view ?? false,
     reminderDays: r?.reminder_days ?? null,
     dueNoticeDays: r ? r.due_notice_days : FEE_DUE_NOTICE_DAYS,
+    attendanceLimitPercent: r?.attendance_limit_percent ?? null,
   };
 }
 
 export async function saveSettings(tx: Tx, s: SettingsRow): Promise<void> {
   await tx.execute(sql`
     INSERT INTO public.fee_settings (club_id, bank_account_kind, bank_account, reminder_fee_minor,
-      terms, leader_view, reminder_days, due_notice_days)
+      terms, leader_view, reminder_days, due_notice_days, attendance_limit_percent)
     VALUES (app.current_club_id(), ${s.bankAccountKind}, ${s.bankAccount}, ${s.reminderFeeMinor},
       ${s.terms}, ${s.leaderView},
-      ${s.reminderDays ? `{${s.reminderDays.join(",")}}` : null}::smallint[], ${s.dueNoticeDays})
-    ON CONFLICT (club_id) DO UPDATE SET bank_account_kind = EXCLUDED.bank_account_kind,
+      ${s.reminderDays ? `{${s.reminderDays.join(",")}}` : null}::smallint[], ${s.dueNoticeDays},
+      ${s.attendanceLimitPercent})
+    ON CONFLICT (club_id) DO UPDATE SET attendance_limit_percent = EXCLUDED.attendance_limit_percent,
+      bank_account_kind = EXCLUDED.bank_account_kind,
       bank_account = EXCLUDED.bank_account, reminder_fee_minor = EXCLUDED.reminder_fee_minor,
       terms = EXCLUDED.terms, leader_view = EXCLUDED.leader_view,
       reminder_days = EXCLUDED.reminder_days, due_notice_days = EXCLUDED.due_notice_days`);
@@ -585,6 +591,8 @@ export interface RunRow {
   errorCode: string | null;
   alreadyInvoiced: number;
   exempted: number;
+  leftOut: number;
+  notChecked: number | null;
   digest: string | null;
   verified: boolean;
   createdAt: Date;
@@ -606,6 +614,8 @@ type RawRun = {
   error_code: string | null;
   already_invoiced: number;
   exempted: number;
+  left_out: number;
+  not_checked: number | null;
   digest: string | null;
   verified: boolean;
   created_at: Date;
@@ -613,7 +623,8 @@ type RawRun = {
 
 const runColumns = sql.raw(`id, name, plan_ids, on_date::text AS on_date, grouping,
   issue_date::text AS issue_date, invoice_count, total_minor::text AS total_minor, currency,
-  by_person_id, status, progress, error_code, already_invoiced, exempted, digest,
+  by_person_id, status, progress, error_code, already_invoiced, exempted, left_out,
+  not_checked, digest,
   verified_at IS NOT NULL AS verified, created_at`);
 
 const toRunRow = (r: RawRun): RunRow => ({
@@ -632,6 +643,8 @@ const toRunRow = (r: RawRun): RunRow => ({
   errorCode: r.error_code,
   alreadyInvoiced: r.already_invoiced,
   exempted: r.exempted,
+  leftOut: r.left_out,
+  notChecked: r.not_checked,
   digest: r.digest,
   verified: r.verified,
   createdAt: new Date(r.created_at),

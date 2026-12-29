@@ -599,6 +599,13 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   fee, 7,997 invoices): about 1.2 s to compute and 16 s to write locally, in
   batches of 500 payers (budget one minute together). While the run is
   followed, its endpoints read one row and a page of drafts, whatever its size.
+  With the check before invoicing (P3.40, ADR 0102) and 100,000 marks the same
+  run takes about 2.5 s to compute. The check reads each person's marks from
+  their own index, 500 people a statement: nine statements for 2,000 members
+  (0.7 s with 200,000 marks), a number that the tests hold it to. Without a
+  limit it reads nothing. Whether somebody is protected is read by the person's
+  key: written as `EXISTS` the planner read everybody who is protected in the
+  installation, and the leaders' list grew with it (241 pages, now 63).
 - Seeding (P0.8): `pnpm db:reset` with the demo scenario about 14 s including
   the build (budget 20 s since P2.11, as the demo grew with each prompt; the
   seed logs each step's time; measured in the timed pass of the integration

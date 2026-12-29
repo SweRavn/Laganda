@@ -17,6 +17,7 @@ describe("appRoute", () => {
     // Film (P4.1): the club's requests to take films away are answered on the web.
     expect(appRoute(`/activities/${id}/films`)).toBe(`/films/${id}`);
     expect(appRoute(`/groups/${id}/film`)).toBe(`/film-questions/${id}`);
+    expect(appRoute(`/groups/${id}/member-questions`)).toBe(`/member-questions/${id}`);
     expect(appRoute("/me/film")).toBe("/settings/film");
     expect(appRoute(`/clubs/${id}/film/requests`)).toBe("/notifications");
     expect(appRoute("/me/sizes")).toBe("/settings/sizes");

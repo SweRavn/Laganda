@@ -7,6 +7,8 @@
 
 import { normalizeBankAccount } from "@laganda/country-packs";
 import {
+  type AnswerMemberQuestionInput,
+  AnswerMemberQuestionSchema,
   type ClubFeeInvoicesQuery,
   ClubFeeInvoicesQuerySchema,
   ClubParamsSchema,
@@ -61,6 +63,12 @@ import {
   FeeRunDraftPageSchema,
   type FeeRunDraftsQuery,
   FeeRunDraftsQuerySchema,
+  type FeeRunPeopleQuery,
+  FeeRunPeopleQuerySchema,
+  type FeeRunPerson,
+  type FeeRunPersonPage,
+  FeeRunPersonPageSchema,
+  FeeRunPersonSchema,
   type FeeSettings,
   type FeeSettingsInput,
   FeeSettingsInputSchema,
@@ -71,6 +79,10 @@ import {
   FeeSummarySchema,
   type GroupFees,
   GroupFeesSchema,
+  type LeaveOutOfFeeRunInput,
+  LeaveOutOfFeeRunSchema,
+  type MemberQuestionPage,
+  MemberQuestionPageSchema,
   type MyFees,
   type MyFeesQuery,
   MyFeesQuerySchema,
@@ -103,6 +115,8 @@ import {
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { RecentAuth, RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
+import type { RunPersonRow } from "./fee-check.repository.ts";
+import { FeeCheckService } from "./fee-check.service.ts";
 import type { CreditRow } from "./fee-credits.repository.ts";
 import { invoicesCsv, paymentsCsv } from "./fee-export.ts";
 import { FeeRunsService, resumable } from "./fee-runs.service.ts";
@@ -125,7 +139,9 @@ const RunParamsSchema = ClubParamsSchema.extend({ runId: z.uuid() });
 const InvoiceParamsSchema = ClubParamsSchema.extend({ invoiceId: z.uuid() });
 const CreditParamsSchema = ClubParamsSchema.extend({ creditId: z.uuid() });
 const ReminderParamsSchema = InvoiceParamsSchema.extend({ reminderId: z.uuid() });
+const RunPersonParamsSchema = RunParamsSchema.extend({ personId: z.uuid() });
 const GroupParamsSchema = ClubParamsSchema.extend({ groupId: z.uuid() });
+const QuestionParamsSchema = GroupParamsSchema.extend({ questionId: z.uuid() });
 const PayerQuerySchema = z.object({ clubId: z.uuid() });
 
 const iso = (d: Date) => d.toISOString();
@@ -135,17 +151,20 @@ type People = Map<string, PersonSummary>;
 export class FeesController {
   private readonly fees: FeesService;
   private readonly feeRuns: FeeRunsService;
+  private readonly check: FeeCheckService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
 
   constructor(
     fees: FeesService,
     feeRuns: FeeRunsService,
+    check: FeeCheckService,
     people: PeopleService,
     presenter: PersonPresenter,
   ) {
     this.fees = fees;
     this.feeRuns = feeRuns;
+    this.check = check;
     this.people = people;
     this.presenter = presenter;
   }
@@ -820,6 +839,147 @@ export class FeesController {
     };
   }
 
+  // --- The check before invoicing (P3.40 B, ADR 0102) ---------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/invoice-runs/:runId/people",
+    summary: "People below the club's attendance limit in a run's preview, or those left out of it",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: RunParamsSchema, query: FeeRunPeopleQuerySchema },
+    response: FeeRunPersonPageSchema,
+  })
+  @RequiresEntitlement("member_fees")
+  async runPeople(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunParamsSchema>,
+    @Query() query: FeeRunPeopleQuery,
+  ): Promise<FeeRunPersonPage> {
+    const page = await this.check.people(tenantContext(authz, params.clubId), params.runId, {
+      leftOut: query.kind === "left_out",
+      cursor: query.cursor ?? null,
+      limit: query.limit,
+    });
+    return {
+      items: await this.toRunPeople(authz, params.clubId, page.items),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "clubs/:clubId/invoice-runs/:runId/people/:personId",
+    summary: "Leaves somebody out of a run, or puts them back: the preview is worked out again",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: RunPersonParamsSchema, body: LeaveOutOfFeeRunSchema },
+    response: FeeInvoiceRunSchema,
+    status: 202,
+  })
+  @RequiresEntitlement("member_fees")
+  async leaveOut(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunPersonParamsSchema>,
+    @Body() body: LeaveOutOfFeeRunInput,
+  ): Promise<FeeInvoiceRun> {
+    const row = await this.check.leaveOut(
+      tenantContext(authz, params.clubId),
+      params.runId,
+      params.personId,
+      body.leftOut,
+    );
+    return this.toInvoiceRun(authz, params.clubId, row);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/invoice-runs/:runId/people/:personId/question",
+    summary: "Asks the leaders of the person's groups whether they are still there",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: RunPersonParamsSchema },
+    response: FeeRunPersonSchema,
+    status: 200,
+  })
+  @RequiresEntitlement("member_fees")
+  async askLeaders(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RunPersonParamsSchema>,
+  ): Promise<FeeRunPerson> {
+    const row = await this.check.ask(
+      tenantContext(authz, params.clubId),
+      params.runId,
+      params.personId,
+    );
+    return (await this.toRunPeople(authz, params.clubId, [row]))[0]!;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/groups/:groupId/member-questions",
+    summary: "Whom the club asks a group's leaders about: are they still there?",
+    tags: TAGS,
+    access: { permission: "group.member_questions.answer", resource: "group" },
+    request: { params: GroupParamsSchema, query: PageQuerySchema },
+    response: MemberQuestionPageSchema,
+  })
+  @RequiresEntitlement("member_fees")
+  async memberQuestions(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupParamsSchema>,
+    @Query() query: z.infer<typeof PageQuerySchema>,
+  ): Promise<MemberQuestionPage> {
+    const context = tenantContext(authz, params.clubId);
+    const page = await this.check.questions(context, params.groupId, {
+      cursor: query.cursor ?? null,
+      limit: query.limit,
+    });
+    const rows = await this.people.summaries(
+      context,
+      page.items.map((q) => q.personId),
+    );
+    const people = new Map(
+      (
+        await this.presenter.present(authz, params.clubId, rows, {
+          group: resourceOf(authz, "group"),
+        })
+      ).map((p) => [p.id, p]),
+    );
+    return {
+      items: page.items.flatMap((q) => {
+        const person = people.get(q.personId);
+        return person ? [{ id: q.id, person, answer: q.answer }] : [];
+      }),
+      nextCursor: page.nextCursor,
+    };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "clubs/:clubId/groups/:groupId/member-questions/:questionId",
+    summary: "Answers that somebody is still in the group, or has stopped; can be changed",
+    tags: TAGS,
+    access: { permission: "group.member_questions.answer", resource: "group" },
+    request: { params: QuestionParamsSchema, body: AnswerMemberQuestionSchema },
+    response: z.null(),
+    status: 204,
+  })
+  @RequiresEntitlement("member_fees")
+  async answerQuestion(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof QuestionParamsSchema>,
+    @Body() body: AnswerMemberQuestionInput,
+  ): Promise<null> {
+    await this.check.answer(
+      tenantContext(authz, params.clubId),
+      params.groupId,
+      params.questionId,
+      body.answer,
+    );
+    return null;
+  }
+
   @Endpoint({
     method: "GET",
     path: "clubs/:clubId/fees/summary",
@@ -1048,6 +1208,26 @@ export class FeesController {
     };
   }
 
+  private toRunPeople(
+    authz: RequestAuthorization,
+    clubId: string,
+    rows: readonly RunPersonRow[],
+  ): Promise<FeeRunPerson[]> {
+    return this.present(
+      authz,
+      clubId,
+      rows.flatMap((r) => [r.personId, r.leftOutByPersonId]),
+    ).then((people) =>
+      rows.map((r) => ({
+        id: r.id,
+        person: people.get(r.personId) ?? null,
+        groups: r.groups,
+        leftOut: r.leftOut,
+        leftOutBy: (r.leftOutByPersonId && people.get(r.leftOutByPersonId)) || null,
+      })),
+    );
+  }
+
   private async toInvoiceRun(
     authz: RequestAuthorization,
     clubId: string,
@@ -1149,6 +1329,7 @@ function toSettings(s: SettingsView): FeeSettings {
     reminderDays: s.reminderDays,
     reminderSteps: s.reminderSteps,
     dueNoticeDays: s.dueNoticeDays,
+    attendanceLimitPercent: s.attendanceLimitPercent,
     referenceKind: rules?.reference.kind ?? null,
     defaultDueDays: rules?.defaultDueDays ?? null,
   };
@@ -1216,6 +1397,8 @@ function toRun(r: RunRow, people: People): FeeInvoiceRun {
     resumable: resumable(r),
     alreadyInvoiced: r.alreadyInvoiced,
     exempted: r.exempted,
+    leftOut: r.leftOut,
+    notChecked: r.notChecked,
   };
 }
 

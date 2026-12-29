@@ -155,6 +155,18 @@ describe("download my data", () => {
       [club.id, family.child.id, plans[0]!.id, "Ekonomiskt stöd från socialtjänsten"],
     );
 
+    // Left out of a fee run (P3.40): in the file, never by whom.
+    await t.query(
+      "admin",
+      `WITH r AS (INSERT INTO fee_invoice_runs (club_id, name, plan_ids, on_date, grouping,
+           issue_date, currency, status, invoice_count, total_minor)
+         VALUES ($1, 'Avgifter', ARRAY[$3::uuid], now(), 'per_payer', now(), 'SEK', 'previewed', 0, 0)
+         RETURNING id)
+       INSERT INTO fee_run_people (club_id, run_id, person_id, left_out_at, left_out_by_person_id)
+       SELECT $1, id, $2, now(), $4 FROM r`,
+      [club.id, family.child.id, plans[0]!.id, club.manager.id],
+    );
+
     // A payout account (P3.9): in full only in one's own file.
     const account = { kind: "bankgiro" as const, holder: "Elsa Testsson" };
     await s.payouts.putAccount(actor(family.guardian.id, club.id), {
@@ -200,6 +212,8 @@ describe("download my data", () => {
     expect(clubPart.sections.consents).toHaveLength(1);
     expect(clubPart.sections.memberships).toHaveLength(1);
     expect(clubPart.sections.feeExemptions).toHaveLength(1);
+    expect(clubPart.sections.feeRunsLeftOut).toMatchObject([{ belowLimit: false, groups: [] }]);
+    expect(JSON.stringify(clubPart.sections.feeRunsLeftOut)).not.toContain(club.manager.id);
     expect(clubPart.sections.payoutAccount).toMatchObject([
       { kind: "bankgiro", lastDigits: "1055" },
     ]);

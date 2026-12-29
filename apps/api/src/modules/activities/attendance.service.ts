@@ -10,6 +10,7 @@
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   type ActivityCancellation,
+  attendanceBelow,
   type AttendanceGridMark,
   type AttendanceGridQuery,
   type AttendanceRole,
@@ -244,6 +245,9 @@ const SUGGESTION: Record<ResponseStatus, AttendanceStatus> = {
   not_attending: "excused",
 };
 
+/** People whose marks are counted in one statement (P3.40 B). */
+const ASKS = 500;
+
 export class AttendanceService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
@@ -272,6 +276,28 @@ export class AttendanceService {
     this.groupParts = deps.groupParts;
     this.grantHints = deps.grantHints;
     this.now = now;
+  }
+
+  // --- Before invoicing (P3.40 B, ADR 0102) ------------------------------------------
+
+  /**
+   * Whether each of these people comes less often than the limit, in the order
+   * asked, with the groups it is about. The figures stay here: the caller
+   * learns no share, date or count.
+   */
+  async belowInTx(
+    tx: Tx,
+    asks: readonly records.AttendanceAsk[],
+    limitPercent: number,
+    timeZone: string,
+  ): Promise<{ attendance: ReturnType<typeof attendanceBelow>; groupIds: string[] }[]> {
+    const result: { attendance: ReturnType<typeof attendanceBelow>; groupIds: string[] }[] = [];
+    for (let i = 0; i < asks.length; i += ASKS) {
+      for (const m of await records.marksOfPeople(tx, asks.slice(i, i + ASKS), timeZone)) {
+        result.push({ attendance: attendanceBelow(m, limitPercent), groupIds: m.groupIds });
+      }
+    }
+    return result;
   }
 
   // --- Responses -------------------------------------------------------------------

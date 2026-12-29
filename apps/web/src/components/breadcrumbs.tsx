@@ -64,6 +64,7 @@ const GROUP_PAGES: Record<string, MessageKey> = {
   announcements: "announcements.title",
   archive: "groupForm.archiveTitle",
   attendance: "attendance.summary",
+  "member-questions": "fees.memberQuestions.title",
   badges: "badges.title",
   blog: "posts.title",
   bookings: "facilities.groupTitle",

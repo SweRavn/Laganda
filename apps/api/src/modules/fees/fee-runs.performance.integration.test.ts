@@ -2,7 +2,8 @@
 // The budget of a large fee run (P3.10 part B, docs/performance.md): the
 // load scenario's club of 10,000 members in 40 teams, charged a membership
 // and a training fee, computed, confirmed and written within a minute,
-// through the same code as the job. Every payer gets one invoice.
+// through the same code as the job. Every payer gets one invoice. The club has
+// a limit for attendance, so the check before invoicing (P3.40) is in the time.
 
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -48,7 +49,36 @@ it("computes and sends the invoices of 10,000 members in under a minute", async 
   );
   const { club, treasurer, plans } = rows[0]!;
   const ctx = { ...actor(treasurer), clubId: club };
-  const runs = new FeeRunsService(t.db, s.fees);
+  await t.query(
+    "admin",
+    `INSERT INTO fee_settings (club_id, attendance_limit_percent) VALUES ($1, 50)
+     ON CONFLICT (club_id) DO UPDATE SET attendance_limit_percent = 50`,
+    [club],
+  );
+  // Ten sessions of every team in the last ten weeks, with 100,000 marks; every
+  // tenth person missed most of them. Without triggers: the history is not read.
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     UPDATE group_memberships SET valid_from = now() - interval '1 year' WHERE club_id = '${club}';
+     CREATE TEMP TABLE held ON COMMIT DROP AS
+       SELECT uuidv7() AS id, g.id AS group_id, k, now() - make_interval(days => 7 * k) AS starts_at
+       FROM groups g, generate_series(1, 10) k WHERE g.club_id = '${club}' AND g.kind = 'team';
+     INSERT INTO activities (id, club_id, kind, title, starts_at, ends_at, created_by_person_id)
+       SELECT id, '${club}', 'training', 'Träning', starts_at, starts_at + interval '1 hour', '${treasurer}'
+       FROM held;
+     INSERT INTO schedule_entries (club_id, activity_id, group_id, kind, title, status, starts_at,
+         ends_at, all_day, changed_at)
+       SELECT '${club}', id, group_id, 'training', 'Träning', 'scheduled', starts_at,
+         starts_at + interval '1 hour', false, now() FROM held;
+     INSERT INTO attendance_records (club_id, activity_id, person_id, status, role, recorded_by_person_id)
+       SELECT '${club}', h.id, gm.person_id,
+         CASE WHEN abs(hashtext(gm.person_id::text)) % 10 = 0 AND h.k > 3 THEN 'absent' ELSE 'present' END,
+         'participant', '${treasurer}'
+       FROM held h JOIN group_memberships gm ON gm.group_id = h.group_id;
+     COMMIT; ANALYZE attendance_records; ANALYZE schedule_entries; ANALYZE group_memberships`,
+  );
+  const runs = new FeeRunsService(t.db, s.fees, s.feeCheck);
 
   let started = Date.now();
   const { id } = await runs.create(ctx, {
@@ -62,6 +92,12 @@ it("computes and sends the invoices of 10,000 members in under a minute", async 
   expect(shown.status).toBe("previewed");
   // The adults pay for themselves; the children have nobody here.
   expect(shown.invoiceCount).toBeGreaterThan(7_000);
+  const { rows: checked } = await t.query<{ below: number }>(
+    "admin",
+    "SELECT count(*)::int AS below FROM fee_run_people WHERE run_id = $1",
+    [id],
+  );
+  expect(checked[0]!.below).toBeGreaterThan(500);
 
   started = Date.now();
   await runs.confirm(ctx, id);
@@ -80,7 +116,7 @@ it("computes and sends the invoices of 10,000 members in under a minute", async 
     payers: shown.invoiceCount,
     total: String(shown.totalMinor),
   });
-  const summary = `${shown.invoiceCount} invoices: ${previewMs} ms to compute, ${sendMs} ms to write`;
+  const summary = `${shown.invoiceCount} invoices, ${checked[0]!.below} below the limit, ${shown.notChecked} not checked: ${previewMs} ms to compute, ${sendMs} ms to write`;
   if (process.env.FEE_RUN_TIMES) process.stdout.write(`${summary}\n`);
   expect(previewMs + sendMs, summary).toBeLessThan(60_000);
 }, 300_000);

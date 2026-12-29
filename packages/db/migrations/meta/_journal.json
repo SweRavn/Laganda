@@ -1102,6 +1102,13 @@
       "breakpoints": true
     },
     {
+      "idx": 209,
+      "version": "7",
+      "when": 1806314400000,
+      "tag": "0209_check_before_invoicing",
+      "breakpoints": true
+    },
+    {
       "idx": 212,
       "version": "7",
       "when": 1806573600000,

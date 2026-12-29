@@ -24,6 +24,15 @@ export const FEES_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.fee_payers", column: "chosen_by_person_id", clubScoped: true },
   { table: "public.fee_invoice_runs", column: "by_person_id", clubScoped: true },
   { table: "public.fee_run_drafts", column: "payer_person_id", clubScoped: true },
+  // Both in one run: each keeps theirs, and the preview is worked out again
+  // before it is sent.
+  {
+    table: "public.fee_run_people",
+    column: "person_id",
+    clubScoped: true,
+    open: { where: "true", key: ["run_id"], end: null, restore: [] },
+  },
+  { table: "public.fee_run_people", column: "left_out_by_person_id", clubScoped: true },
   { table: "public.fee_invoices", column: "payer_person_id", clubScoped: true },
   {
     table: "public.fee_invoice_lines",

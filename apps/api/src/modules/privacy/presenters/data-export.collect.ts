@@ -900,6 +900,21 @@ async function clubPart(
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
       },
+      // The check before invoicing (P3.40): left out of a run or below the
+      // club's limit in one that waits, and what the leaders answered. Never
+      // who answered or who left them out.
+      {
+        key: "feeRunsLeftOut",
+        rows: await of(sql`
+          SELECT p.run_id, p.below_limit, p.left_out_at,
+            (SELECT coalesce(jsonb_agg(jsonb_build_object('groupId', g.group_id,
+                'askedAt', g.asked_at, 'answer', g.answer) ORDER BY g.id), '[]')
+              FROM public.fee_run_people_groups g
+              WHERE g.club_id = p.club_id AND g.run_person_id = p.id) AS groups, p.created_at
+          FROM public.fee_run_people p
+          WHERE p.club_id = ${clubId} AND p.person_id = ${subjectId}
+          ORDER BY p.created_at`),
+      },
       // What the club owes the person from their fees (P3.9): kept, used, refunded.
       {
         key: "feeCredits",

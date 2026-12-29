@@ -145,6 +145,7 @@ import {
   FeePlanListSchema,
   FeeReminderRunSchema,
   FeeRunDraftPageSchema,
+  FeeRunPersonPageSchema,
   FeeSettingsSchema,
   FeeSummarySchema,
   FilmListSchema,
@@ -218,6 +219,7 @@ import {
   MemberImportListSchema,
   MemberImportRowPageSchema,
   MemberImportSchema,
+  MemberQuestionPageSchema,
   MeResponseSchema,
   MessageAutomationsSchema,
   MoneyFlowSchema,
@@ -2186,6 +2188,16 @@ export const getFeeRunDrafts = cache(
       FeeRunDraftPageSchema,
     ),
 );
+/** Those below the club's attendance limit in a run's preview, or left out of it (P3.40). */
+export const getFeeRunPeople = cache(
+  (clubId: string, runId: string, kind: "below_limit" | "left_out", cursor: string | null) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/invoice-runs/${requireId(runId)}/people?kind=${kind}&limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      FeeRunPersonPageSchema,
+    ),
+);
 export const getClubFeeInvoices = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/fee-invoices?${query}`, FeeInvoicePageSchema),
 );
@@ -2398,6 +2410,17 @@ export const getGroupFees = cache((clubId: string, groupId: string) =>
   apiGet(`/api/v1/clubs/${requireId(clubId)}/groups/${requireId(groupId)}/fees`, GroupFeesSchema, {
     nullOn: [402, 403, 404],
   }),
+);
+/** Whom the club asks the group's leaders about (P3.40); null where there is no such thing. */
+export const getMemberQuestions = cache(
+  (clubId: string, groupId: string, cursor: string | null = null) =>
+    apiGet(
+      `/api/v1/clubs/${requireId(clubId)}/groups/${requireId(groupId)}/member-questions?limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      MemberQuestionPageSchema,
+      { nullOn: [402, 403, 404] },
+    ),
 );
 export const getGroupDietary = cache((groupId: string) =>
   apiGet(`/api/v1/groups/${requireId(groupId)}/dietary?limit=500`, DietaryListSchema, {

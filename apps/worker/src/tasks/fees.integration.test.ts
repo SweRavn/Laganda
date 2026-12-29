@@ -274,7 +274,26 @@ describe("fee runs (P3.10)", () => {
       await run("previewed", week),
       await run("failed", week, true),
     ];
+    // The check before invoicing (P3.40): the child is below the limit in each,
+    // and left out of the one that is ended here.
+    for (const id of [shown, old, broken])
+      await admin(
+        `INSERT INTO fee_run_people (club_id, run_id, person_id, below_limit, left_out_at)
+         VALUES ($1, $2, $3, true, CASE WHEN $4 THEN now() END), ($1, $2, $5, true, NULL)`,
+        [club, id, child, id === broken, parent],
+      );
     expect(await runFeeRuns(t.db, new Date())).toEqual({ woken: 1, deleted: 1 });
+    const people = await admin<{ run_id: string; person_id: string; below: boolean }>(
+      `SELECT run_id, person_id, below_limit AS below FROM fee_run_people WHERE club_id = $1
+       ORDER BY run_id, person_id = $2`,
+      [club, parent],
+    );
+    // The preview nobody sent took its warnings with it, and so did the end of the other.
+    expect(people).toEqual([
+      { run_id: shown, person_id: child, below: true },
+      { run_id: shown, person_id: parent, below: true },
+      { run_id: broken, person_id: child, below: false },
+    ]);
     const jobs = await admin<{ key: string }>(
       "SELECT key FROM graphile_worker.jobs WHERE key LIKE 'fees:run:%'",
     );

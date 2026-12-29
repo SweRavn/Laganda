@@ -25,6 +25,7 @@ export {
   type PlaceBookings,
   type SeriesSplit,
 } from "./activity-hooks.ts";
+export type { AttendanceAsk } from "./attendance.repository.ts";
 export { rosterQuery } from "./attendance.repository.ts";
 export { AttendanceService } from "./attendance.service.ts";
 export { answerState } from "./attendance.service.ts";

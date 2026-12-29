@@ -7,7 +7,7 @@ permissions: club.fees.manage
 screens: /clubs/[clubId]/fees/settings, /clubs/[clubId]/fees/reminders
 keywords: förfallen, obetald, påminnelseavgift, bankgiro, villkor, inkasso
 related: send-fees, handle-invoice
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Ställ in det först {#settings}
@@ -22,6 +22,10 @@ updated: 2026-12-28
 ![Inställningarna för avgifter.](shot:fee-settings)
 
 Ni kan också skicka en vänlig påminnelse några dagar före förfallodagen.
+
+### Säg till innan någon som har slutat får en faktura {#limit}
+
+Skriv en gräns i procent. Då visar förslaget vilka som har kommit mer sällan än så i de grupper avgiften gäller. Bara ni som sköter avgifterna ser det, och aldrig hur ofta någon har kommit. Lämna rutan tom för att stänga av. Medlemmarna kan läsa att föreningen gör så här.
 
 ## Skicka påminnelser {#send}
 

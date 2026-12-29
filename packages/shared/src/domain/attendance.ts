@@ -597,6 +597,20 @@ export function attendanceShare(marks: { present: number; absent: number; excuse
   };
 }
 
+/** With fewer marks than this there is nothing to go by (ADR 0102 decision 3). */
+export const ATTENDANCE_CHECK_MIN = 5;
+
+/** Whether somebody comes less often than a limit in per cent, by the same share. */
+export function attendanceBelow(
+  marks: { present: number; absent: number; excused: number },
+  limitPercent: number,
+): "below" | "enough" | "too_few" {
+  const { counted, rate } = attendanceShare(marks);
+  if (rate === null || counted < ATTENDANCE_CHECK_MIN) return "too_few";
+  // The share has three decimals: compared as whole numbers.
+  return Math.round(rate * 1000) < limitPercent * 10 ? "below" : "enough";
+}
+
 // --- A group's attendance as a grid (P3.40, ADR 0102) ---------------------------------
 
 /** At most so many people and so many sessions in one answer. */

@@ -1336,6 +1336,7 @@
     "fee_run_empty": "The run has no invoices to send.",
     "fee_run_changed": "Members or fees changed after you saw the preview, so nothing was sent. Look through the new preview and send again.",
     "fee_run_error": "Something went wrong. What has already been sent stays and is not sent again.",
+    "fee_question_no_leader": "There is no other leader to ask in the group.",
     "fee_payer_invalid": "The payer must be a guardian who may act for the child.",
     "fee_exemption_exists": "The person is already exempted from this fee for that period.",
     "invoice_credited": "The invoice has already been credited.",
@@ -2884,6 +2885,10 @@
           "title": "Protected identity changed in {club}",
           "body": "A member's protected identity was turned {change, select, on {on} other {off}}. Open {product} to see who."
         }
+      },
+      "question": {
+        "title": "The club asks whether someone is still in the group",
+        "body": "Open the page and answer. {club}"
       }
     },
     "billing": {
@@ -3814,7 +3819,7 @@
       },
       "data": {
         "title": "What we keep",
-        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. If you use My training, you can choose to show workouts to the leaders of a team. You choose team by team and can stop at any time. For children under 13 a guardian chooses. The club’s leaders then see what you have chosen, never your notes. The data is used to run the club. It is never sold, nor used for advertising or tracking."
+        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. If you use My training, you can choose to show workouts to the leaders of a team. You choose team by team and can stop at any time. For children under 13 a guardian chooses. The club’s leaders then see what you have chosen, never your notes. A club can choose to be reminded, before it sends fees, if somebody has come less often than a limit the club has set. Whoever handles the fees then sees the name, the group and that the person is below the limit, but never how often anybody has come. The group’s leaders may be asked whether the person is still there. A person always decides, and nobody loses their membership because of this. The information is deleted when the fees are sent or the preview is removed. If somebody was left out, that is kept, with the leaders’ answer, for as long as the invoicing run. The data is used to run the club. It is never sold, nor used for advertising or tracking."
       },
       "phone": {
         "title": "What the app may use on your phone",
@@ -4058,6 +4063,7 @@
       "feeInvoiceReminders": "Invoice reminders",
       "feePayers": "Fee payers",
       "feeExemptions": "Fee exemptions",
+      "feeRunsLeftOut": "Left out of fee runs",
       "dietaryNeeds": "Dietary needs and allergies",
       "cashDeskContributions": "Team contributions",
       "cashDeskEntries": "Cash desk entries of payments",
@@ -4668,6 +4674,10 @@
       "fee_run_confirmed": "{actor} confirmed a fee run",
       "fee_run_failed": "A fee run stopped",
       "fee_run_cancelled": "{actor} removed a fee run that had not been sent",
+      "fee_run_person_left_out": "{actor} left someone out of a fee run",
+      "fee_run_person_put_back": "{actor} put someone back in a fee run",
+      "fee_run_leaders_asked": "{actor} asked the leaders whether someone is still there, before a fee run",
+      "fee_run_leaders_answered": "{actor} answered whether someone is still there, before a fee run",
       "fee_exported": "{actor} exported fees to a CSV file",
       "invoice_issued": "{actor} issued an invoice",
       "invoice_paid": "An invoice was paid",
@@ -8719,6 +8729,8 @@
     "reminderDaysHint": "For example 10, 25. Empty: the country's default.",
     "dueNoticeDays": "Friendly reminder before the due date (days)",
     "dueNoticeHint": "Empty: no reminder before the due date.",
+    "attendanceLimit": "Tell me before invoicing about anyone who comes less often than (per cent)",
+    "attendanceLimitHint": "Empty: off. When you work out fees you see who is below the limit in the groups the fee is for, but never how often they come. Nobody is removed automatically. Members can read about the check in the information on personal data.",
     "leaderView": "Leaders see whether their players' fees are paid (without amounts)",
     "groupLink": "Fees",
     "groupTitle": "Paid fees",
@@ -8772,6 +8784,31 @@
     "runWithoutPayerHint": "The children have no guardian acting for them here, so they get no invoice.",
     "runMore": "Show more",
     "runHiddenPerson": "Someone you may not see",
+    "check": {
+      "title": "Come less often than the club’s limit",
+      "hint": "They get an invoice if you do nothing. If you are unsure, ask the group’s leaders whether they are still there.",
+      "notChecked": "{count, plural, one {# person has} other {# people have}} not been checked, usually because too few activities are marked.",
+      "leaveOut": "Leave out",
+      "putBack": "Include again",
+      "ask": "Ask the leaders",
+      "asked": "{group}: the leaders have been asked",
+      "answered": "{group}: {answer, select, still_here {still there, the leaders say} other {has stopped, the leaders say}}",
+      "leftOutTitle": "Left out of this run",
+      "leftOutHint": "They get no invoice now. The next time the fee is worked out they are included again.",
+      "leftOutBy": "Left out by",
+      "endMembership": "To the member, to end the membership",
+      "tellRegistrar": "Tell the registrar, who can end the membership."
+    },
+    "memberQuestions": {
+      "title": "Are they still in the group?",
+      "intro": "The club wonders whether these people are still with you. Your answer changes no membership, and you can change it as long as the question is open.",
+      "none": "The club has no questions right now.",
+      "answerFor": "Is {name} still there?",
+      "still_here": "Still here",
+      "has_stopped": "Has stopped",
+      "open": "The club asks who is still there",
+      "openText": "Answer about {count, plural, one {# person} other {# people}}"
+    },
     "exportTitle": "Export CSV",
     "exportHint": "A file for spreadsheets. People are listed by ID, not by name. The log shows that the file was fetched.",
     "exportFrom": "From",
@@ -12057,6 +12094,9 @@
       "group": "Turn film on for the group, choose who may film and answer other teams.",
       "club": "Whether the teams may film, how far they may go and how long the films are kept.",
       "mine": "Say that you or your child are not to be filmed. You do not need to say why."
+    },
+    "member": {
+      "questions": "The club wonders whether someone is still in the group. The answer ends no membership."
     }
   },
   "budgets": {

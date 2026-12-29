@@ -1336,6 +1336,7 @@
     "fee_run_empty": "Kjøringen har ingen fakturaer å sende.",
     "fee_run_changed": "Medlemmer eller kontingenter er endret siden du så forslaget, så ingenting ble sendt. Se gjennom det nye forslaget og send på nytt.",
     "fee_run_error": "Noe gikk galt. Det som allerede er sendt, står fast og sendes ikke på nytt.",
+    "fee_question_no_leader": "Det er ingen annen leder å spørre i gruppen.",
     "fee_payer_invalid": "Den som betaler må være en foresatt som kan opptre på vegne av barnet.",
     "fee_exemption_exists": "Personen er allerede fritatt fra kontingenten for den perioden.",
     "invoice_credited": "Fakturaen er allerede kreditert.",
@@ -2884,6 +2885,10 @@
           "title": "Beskyttet identitet endret i {club}",
           "body": "Et medlems beskyttede identitet ble slått {change, select, on {på} other {av}}. Åpne {product} for å se hvem."
         }
+      },
+      "question": {
+        "title": "Klubben spør om noen fortsatt er med i gruppen",
+        "body": "Åpne siden og svar. {club}"
       }
     },
     "billing": {
@@ -3814,7 +3819,7 @@
       },
       "data": {
         "title": "Hva vi lagrer",
-        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine. En klubb kan velge å få en påminnelse før den sender ut kontingent, hvis noen har kommet sjeldnere enn en grense klubben har satt. Den som har ansvar for kontingenten, ser da navnet, gruppen og at personen er under grensen, men aldri hvor ofte noen har kommet. Gruppens ledere kan bli spurt om personen fortsatt er med. Det er alltid et menneske som bestemmer, og ingen mister medlemskapet på grunn av dette. Opplysningen slettes når kontingenten sendes eller forslaget fjernes. Hvis noen ble holdt utenfor, lagres det, med ledernes svar, like lenge som faktureringen. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
@@ -4058,6 +4063,7 @@
       "feeInvoiceReminders": "Purringer på fakturaer",
       "feePayers": "Betalere av kontingent",
       "feeExemptions": "Fritak fra kontingent",
+      "feeRunsLeftOut": "Holdt utenfor kontingentkjøringer",
       "dietaryNeeds": "Kosthold og allergier",
       "cashDeskContributions": "Lagsbidrag",
       "cashDeskEntries": "Lagkasseposter om betalinger",
@@ -4668,6 +4674,10 @@
       "fee_run_confirmed": "{actor} godkjente en kontingentkjøring",
       "fee_run_failed": "En kontingentkjøring stoppet",
       "fee_run_cancelled": "{actor} fjernet en kontingentkjøring som ikke var sendt",
+      "fee_run_person_left_out": "{actor} holdt noen utenfor en kontingentkjøring",
+      "fee_run_person_put_back": "{actor} tok med noen i en kontingentkjøring igjen",
+      "fee_run_leaders_asked": "{actor} spurte lederne om noen fortsatt er med før en kontingentkjøring",
+      "fee_run_leaders_answered": "{actor} svarte på om noen fortsatt er med før en kontingentkjøring",
       "fee_exported": "{actor} eksporterte kontingenter til en CSV-fil",
       "invoice_issued": "{actor} utstedte en faktura",
       "invoice_paid": "En faktura ble betalt",
@@ -8719,6 +8729,8 @@
     "reminderDaysHint": "For eksempel 14, 28. Tomt: landets standard.",
     "dueNoticeDays": "Vennlig påminnelse før forfallsdato (dager)",
     "dueNoticeHint": "Tomt: ingen påminnelse før forfallsdato.",
+    "attendanceLimit": "Si fra før fakturering om noen kommer sjeldnere enn (prosent)",
+    "attendanceLimitHint": "Tomt: av. Når du regner ut kontingenter, ser du hvem som ligger under grensen i gruppene kontingenten gjelder, men aldri hvor ofte de kommer. Ingen fjernes av seg selv. Medlemmene kan lese om kontrollen i informasjonen om personopplysninger.",
     "leaderView": "Ledere ser om spillernes kontingenter er betalt (uten beløp)",
     "groupLink": "Kontingenter",
     "groupTitle": "Betalte kontingenter",
@@ -8772,6 +8784,31 @@
     "runWithoutPayerHint": "Barna har ingen foresatt som representerer dem her, så de får ingen faktura.",
     "runMore": "Vis flere",
     "runHiddenPerson": "En person du ikke får se",
+    "check": {
+      "title": "Kommer sjeldnere enn klubbens grense",
+      "hint": "De får en faktura hvis du ikke gjør noe. Er du usikker, kan du spørre gruppens ledere om de fortsatt er med.",
+      "notChecked": "{count, plural, one {# person er} other {# personer er}} ikke kontrollert, oftest fordi for få aktiviteter er markert.",
+      "leaveOut": "Hold utenfor",
+      "putBack": "Ta med igjen",
+      "ask": "Spør lederne",
+      "asked": "{group}: lederne er spurt",
+      "answered": "{group}: {answer, select, still_here {er fortsatt med, svarer lederne} other {har sluttet, svarer lederne}}",
+      "leftOutTitle": "Utenfor denne kjøringen",
+      "leftOutHint": "De får ingen faktura nå. Neste gang kontingenten regnes ut, er de med igjen.",
+      "leftOutBy": "Holdt utenfor av",
+      "endMembership": "Til medlemmet, for å avslutte medlemskapet",
+      "tellRegistrar": "Si fra til medlemsansvarlig, som kan avslutte medlemskapet."
+    },
+    "memberQuestions": {
+      "title": "Er de fortsatt med i gruppen?",
+      "intro": "Klubben lurer på om disse personene fortsatt er med. Svaret ditt endrer ikke noe medlemskap, og du kan endre det så lenge spørsmålet er åpent.",
+      "none": "Klubben har ingen spørsmål akkurat nå.",
+      "answerFor": "Er {name} fortsatt med?",
+      "still_here": "Er fortsatt med",
+      "has_stopped": "Har sluttet",
+      "open": "Klubben spør hvem som fortsatt er med",
+      "openText": "Svar om {count, plural, one {# person} other {# personer}}"
+    },
     "exportTitle": "Eksporter CSV",
     "exportHint": "En fil for regneark. Personene står med id, ikke med navn. Loggen viser at filen ble hentet.",
     "exportFrom": "Fra",
@@ -12057,6 +12094,9 @@
       "group": "Slå på film for gruppen, velg hvem som kan filme, og svar andre lag.",
       "club": "Om lagene kan filme, hvor langt de kan gå, og hvor lenge filmene finnes.",
       "mine": "Si at du eller barnet ditt ikke skal filmes. Du trenger ikke å si hvorfor."
+    },
+    "member": {
+      "questions": "Klubben lurer på om noen fortsatt er med i gruppen. Svaret avslutter ikke noe medlemskap."
     }
   },
   "budgets": {

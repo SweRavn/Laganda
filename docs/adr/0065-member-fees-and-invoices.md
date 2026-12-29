@@ -220,3 +220,7 @@ Closes [#29](https://github.com/SweRavn/Laganda/issues/29) and
 - The page follows a run by asking for it every few seconds while the
   server works on it. The realtime channel was not used: a run takes seconds
   and one person watches it.
+- **People left out (P3.40 B, ADR 0102).** A preview can warn about people who
+  seldom come and leave them out. They are part of the checksum, get no
+  invoice, posting or payment request, stay listed on the run and are offered
+  in the next one.

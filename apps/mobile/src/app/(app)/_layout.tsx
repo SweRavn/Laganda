@@ -88,6 +88,10 @@ export default function SignedInLayout() {
           options={{ title: t("attendance.title"), orientation: "default" }}
         />
         <Stack.Screen
+          name="member-questions/[groupId]"
+          options={{ title: t("fees.memberQuestions.title") }}
+        />
+        <Stack.Screen
           name="training-plan/[activityId]"
           options={{ title: t("training.plan.title") }}
         />

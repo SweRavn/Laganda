@@ -2934,6 +2934,30 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}`,
       expected: CLUB_FORBIDDEN,
     },
+    // The check before invoicing (P3.40): the treasurer's; the answers are the leaders'.
+    "GET /api/v1/clubs/:clubId/invoice-runs/:runId/people": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}/people`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PUT /api/v1/clubs/:clubId/invoice-runs/:runId/people/:personId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}/people/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { leftOut: true },
+    },
+    "POST /api/v1/clubs/:clubId/invoice-runs/:runId/people/:personId/question": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs/${SOME_ID}/people/${SOME_ID}/question`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/groups/:groupId/member-questions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/member-questions`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/groups/:groupId/member-questions/:questionId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/member-questions/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404 },
+      body: { answer: "still_here" },
+    },
     "GET /api/v1/clubs/:clubId/fees/export": {
       url: () =>
         `/api/v1/clubs/${m.clubA.id}/fees/export?from=2026-01-01&to=2026-12-31&kind=invoices`,

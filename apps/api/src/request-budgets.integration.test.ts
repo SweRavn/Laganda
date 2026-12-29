@@ -1147,6 +1147,16 @@ const CASES: Case[] = [
     pages: 210,
   },
   {
+    // P3.40 B: whom the club asks the leaders about (the demo's one). Measured
+    // 3 statements, 37→63 pages, most of them the group's access.
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/member-questions",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/member-questions`,
+    statements: 3,
+    pages: 80,
+  },
+  {
     route: "GET /api/v1/me/film-objections/{personId}",
     persona: "erik",
     method: "GET",
@@ -5541,6 +5551,8 @@ const NOT_HERE: Record<string, string> = {
     "as finding a club (measured above), when a leader asks the other team",
   "PUT /api/v1/groups/{groupId}/film-agreements/{agreementId}":
     "one answer by its key, with its audit (films tests)",
+  "PUT /api/v1/clubs/{clubId}/groups/{groupId}/member-questions/{questionId}":
+    "one answer by its key, with its audit (fee check tests)",
   "POST /api/v1/groups/{groupId}/files":
     "as an upload to a folder, after the group's folder by its index (documents tests)",
   // Public pages in the app (P3.11 part C): decisions about one post or

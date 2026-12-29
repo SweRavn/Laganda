@@ -122,6 +122,7 @@ export const HELP_TOPICS = {
   "matches.record": { page: "match-day", section: null },
   "matches.rules": { page: "match-rules", section: "rules" },
   "meetings.agenda": { page: "meeting", section: null },
+  "member.questions": { page: "still-in-group", section: null },
   "members.add": { page: "add-members", section: "add" },
   "members.applications": { page: "member-applications", section: null },
   "members.duplicates": { page: "merge-duplicates", section: null },

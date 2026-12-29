@@ -238,6 +238,11 @@ export const AUDIT_ACTIONS = [
   "fee.run.confirmed",
   "fee.run.failed",
   "fee.run.cancelled",
+  // The check before invoicing (P3.40): on the run, never saying whom it is about.
+  "fee.run.person_left_out",
+  "fee.run.person_put_back",
+  "fee.run.leaders_asked",
+  "fee.run.leaders_answered",
   "fee.exported",
   "invoice.issued",
   "invoice.paid",

@@ -180,6 +180,8 @@ export const DOMAIN_EVENTS = {
     contributionId: id,
     shareIds: z.array(id).min(1).max(1000),
   }),
+  /** A group's leaders are asked whether somebody is still there (P3.40); which one is on the page. */
+  "member.question.asked": z.object({ clubId: id, groupId: id, questionId: id }),
   /** Reminders sent (the worker renders their PDFs and tells the payers). */
   "invoice.reminded": z.object({ clubId: id, reminderIds: z.array(id).min(1).max(1000) }),
   /** Invoices due in a few days and unpaid: a friendly notice, once each (the daily job). */

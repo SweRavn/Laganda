@@ -81,6 +81,7 @@ import { DomainError, isDomainError } from "../../platform/domain/domain-error.t
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { AccountingService, PostingInput } from "../accounting/index.ts";
 import type { PaymentsService } from "../payments/index.ts";
+import * as checks from "./fee-check.repository.ts";
 import * as creditsRepo from "./fee-credits.repository.ts";
 import { creditPerInvoice, type CreditUse, spendCredits } from "./fee-credits.ts";
 import {
@@ -176,6 +177,8 @@ export interface ComputedRun {
   issueDate: string;
   /** The group a line is for, by `${personId}|${planId}`. */
   groups: Map<string, string>;
+  /** When each joined, by the same key: the earliest of the fee's groups. */
+  joined: Map<string, string>;
 }
 
 /** An invoice as computed, each line with the group it is for. */
@@ -362,7 +365,14 @@ export class FeesService {
         leaderView: data.leaderView,
         reminderDays: data.reminderDays,
         dueNoticeDays: data.dueNoticeDays,
+        // Left out by an app from before P3.40: as it was.
+        attendanceLimitPercent:
+          data.attendanceLimitPercent === undefined
+            ? (await repo.settings(tx)).attendanceLimitPercent
+            : data.attendanceLimitPercent,
       });
+      // Turned off: nothing is shown or asked about any more, in open runs either.
+      if (data.attendanceLimitPercent === null) await checks.forgetWarnings(tx);
       await audit.record(tx, {
         action: "fee_settings.changed",
         resourceType: "fee_settings",
@@ -374,6 +384,7 @@ export class FeesService {
           "leader_view",
           "reminder_days",
           "due_notice_days",
+          ...(data.attendanceLimitPercent === undefined ? [] : ["attendance_limit_percent"]),
         ],
       });
       return this.settingsInTx(tx);
@@ -1062,6 +1073,8 @@ export class FeesService {
   async compute(
     tx: Tx,
     data: Omit<ReturnType<typeof FeeInvoiceRunInputSchema.parse>, "name" | "confirm">,
+    /** People left out of the run (P3.40). */
+    leftOut?: ReadonlySet<string>,
   ): Promise<ComputedRun> {
     const club = await repo.clubFacts(tx);
     this.rulesOf(club.country);
@@ -1114,10 +1127,17 @@ export class FeesService {
       })),
       exemptions: await repo.exemptionKeys(tx, data.planIds),
       invoiced: await repo.invoicedKeys(tx, data.planIds),
+      leftOut,
       grouping: data.grouping,
       issueDate,
     });
-    return { result, club, plans, issueDate, groups };
+    const joined = new Map<string, string>();
+    for (const c of candidates) {
+      const key = `${c.personId}|${c.planId}`;
+      const before = joined.get(key);
+      if (c.joinedOn && (!before || c.joinedOn < before)) joined.set(key, c.joinedOn);
+    }
+    return { result, club, plans, issueDate, groups, joined };
   }
 
   /** The period of a plan that contains the date (null for a group season: per group). */

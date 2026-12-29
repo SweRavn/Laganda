@@ -757,6 +757,8 @@ export const DOMAIN_ERRORS = {
   fee_run_changed: "conflict",
   /** Why a run failed: an unexpected error, tried several times. */
   fee_run_error: "conflict",
+  /** Nobody but the person or their guardians leads the groups: there is nobody to ask (P3.40). */
+  fee_question_no_leader: "conflict",
   /** The payer must be the person or a guardian who acts for them. */
   fee_payer_invalid: "validation",
   /** The person is already exempted from the fee for that period. */

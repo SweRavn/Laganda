@@ -7,7 +7,7 @@ permissions: club.fees.manage, club.fees.read
 screens: /clubs/[clubId]/fees, /clubs/[clubId]/fees/plans, /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
 keywords: membership fee, training fee, invoicing, CSV, spreadsheet, reminder, overdue, unpaid
 related: member-credits
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 ## Add the fee {#fee}
@@ -32,6 +32,16 @@ Nothing is sent yet. With many members it takes a while. You can leave the page;
 You see every invoice with its payer, lines, discounts and total. Under “Nobody can pay for” are children without a guardian here. They get no invoice.
 
 Choose “Send” when everything is right. If members or fees changed after the proposal was made, nothing is sent. A new proposal is worked out for you to go through.
+
+## Who is still there? {#check}
+
+The club can set a limit for attendance under “Fees” and “Settings”. Then you are told if somebody who is to be invoiced has come less often than that.
+
+1. Do nothing, and the person gets their invoice.
+2. Choose “Ask the leaders” if you are unsure. You see the answer here once one of them has answered.
+3. Choose “Leave out” if the person should not get an invoice now. The proposal is worked out again, and the next time the fee is worked out the person is included again.
+
+You never see how often somebody has come. Anyone with fewer than five marked sessions is not checked. Leaving somebody out does not end the membership. The registrar does that.
 
 ## If it stops halfway {#resume}
 

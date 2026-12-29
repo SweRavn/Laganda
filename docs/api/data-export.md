@@ -100,6 +100,7 @@ with two entries:
 | `feeInvoiceReminders` | Reminders on invoices the subject pays: step, sent, new due date, balance, fee |
 | `feePayers` | Who pays the subject's fees, or whose fees the subject pays, and who chose |
 | `feeExemptions` | The subject's exemptions from fee plans: plan and period (never the reason, which only `club.fees.manage` sees; also removed from `history`) |
+| `feeRunsLeftOut` | The check before invoicing (P3.40): the runs the subject was left out of, or is below the club's limit in while the run waits, with the groups and what their leaders answered (never who answered or left them out) |
 | `feeCredits` | What the club kept for them as a payer (P3.9): from a credit note or an overpayment, used by an invoice or refunded, what is left |
 | `cashDeskContributions` | Team cash desk contributions (P3.8) asked of the subject: title, amount, due, the share's status, paid or cancelled (never a cancellation's reason; also removed from `history`) |
 | `cashDeskEntries` | The cash desk's entries that refer to the subject (their payments of a contribution): desk, number, date, kind, amount, text |

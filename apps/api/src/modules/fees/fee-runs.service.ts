@@ -30,6 +30,8 @@ import {
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import { leftOutOf } from "./fee-check.repository.ts";
+import type { FeeCheckService } from "./fee-check.service.ts";
 import { creditPerInvoice } from "./fee-credits.ts";
 import { lineKey } from "./fee-engine.ts";
 import * as runs from "./fee-runs.repository.ts";
@@ -41,8 +43,14 @@ export const RUN_BATCH_PAYERS = 500;
 /** Invoices or payments read at a time for the export. */
 const EXPORT_PAGE = 2000;
 
-/** What the treasurer was shown: payers, due dates, people, fees, periods and amounts. */
-function digestOf(drafts: readonly RunDraft[]): string {
+/**
+ * What the treasurer was shown: payers, due dates, people, fees, periods and
+ * amounts, and those left out (P3.40) with the fees and periods.
+ */
+export function digestOf(
+  drafts: readonly RunDraft[],
+  leftOut: ComputedRun["result"]["leftOut"] = [],
+): string {
   const hash = createHash("sha256");
   const invoices = drafts.map((d) =>
     JSON.stringify([
@@ -61,6 +69,10 @@ function digestOf(drafts: readonly RunDraft[]): string {
     ]),
   );
   for (const invoice of invoices.sort()) hash.update(invoice).update("\n");
+  const out = leftOut.map((l) =>
+    JSON.stringify([l.personId, l.planId, l.periodStart, l.periodEnd]),
+  );
+  for (const line of out.sort()) hash.update("left out ").update(line).update("\n");
   return hash.digest("hex");
 }
 
@@ -77,16 +89,19 @@ function batchesOf(drafts: readonly RunDraft[], size: number): number[] {
 export class FeeRunsService {
   private readonly db: Database;
   private readonly fees: FeesService;
+  private readonly check: FeeCheckService;
   private readonly now: () => Date;
   private readonly batchPayers: number;
 
   constructor(
     db: Database,
     fees: FeesService,
+    check: FeeCheckService,
     options: { now?: () => Date; batchPayers?: number } = {},
   ) {
     this.db = db;
     this.fees = fees;
+    this.check = check;
     this.now = options.now ?? (() => new Date());
     this.batchPayers = options.batchPayers ?? RUN_BATCH_PAYERS;
   }
@@ -219,13 +234,17 @@ export class FeeRunsService {
     });
   }
 
-  private compute(tx: Tx, run: repo.RunRow): Promise<ComputedRun> {
-    return this.fees.compute(tx, {
-      planIds: run.planIds,
-      onDate: run.onDate,
-      grouping: run.grouping,
-      issueDate: run.issueDate,
-    });
+  private async compute(tx: Tx, run: repo.RunRow): Promise<ComputedRun> {
+    return this.fees.compute(
+      tx,
+      {
+        planIds: run.planIds,
+        onDate: run.onDate,
+        grouping: run.grouping,
+        issueDate: run.issueDate,
+      },
+      await leftOutOf(tx, run.id),
+    );
   }
 
   /** Stores the computed run as drafts, waiting to be confirmed. */
@@ -263,6 +282,7 @@ export class FeeRunsService {
         lines: d.lines,
       })),
     ]);
+    const { leftOut, notChecked } = await this.check.workOutInTx(tx, run.id, computed);
     await runs.updateRun(tx, run.id, {
       status: "previewed",
       errorCode,
@@ -272,7 +292,9 @@ export class FeeRunsService {
         totalMinor: drafts.reduce((s, d) => s + d.totalMinor, 0),
         alreadyInvoiced: computed.result.alreadyInvoiced,
         exempted: computed.result.exempted,
-        digest: digestOf(drafts),
+        leftOut,
+        notChecked,
+        digest: digestOf(drafts, computed.result.leftOut),
       },
     });
     await this.record(tx, "fee.run.previewed", run.id);
@@ -285,7 +307,7 @@ export class FeeRunsService {
       if (run.status !== "confirming") return false;
       if (run.verified) return true;
       const computed = await this.compute(tx, run);
-      if (digestOf(withGroups(computed)) !== run.digest) {
+      if (digestOf(withGroups(computed), computed.result.leftOut) !== run.digest) {
         await this.show(tx, run, computed, "fee_run_changed");
         return false;
       }

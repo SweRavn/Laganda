@@ -340,6 +340,11 @@ export const FeeSettingsInputSchema = z
       .default(null),
     /** A friendly notice this many days before the due date (null: none). */
     dueNoticeDays: z.number().int().min(1).max(30).nullable().default(FEE_DUE_NOTICE_DAYS),
+    /**
+     * Warn before a run about people who come less often than this, in per
+     * cent (P3.40, ADR 0102). Null: off. Left out: as it was.
+     */
+    attendanceLimitPercent: z.number().int().min(1).max(100).nullish(),
   })
   .strict()
   .openapi("FeeSettingsRequest");
@@ -367,6 +372,8 @@ export const FeeSettingsSchema = z
     /** The steps in force (the club's or the pack's). */
     reminderSteps: z.array(z.number().int()),
     dueNoticeDays: z.number().int().nullable(),
+    /** The limit of the check before invoicing (P3.40); null: off. */
+    attendanceLimitPercent: z.number().int().nullable(),
     referenceKind: z.enum(["ocr", "kid"]).nullable(),
     defaultDueDays: z.number().int().nullable(),
   })
@@ -470,6 +477,10 @@ export const FeeInvoiceRunSchema = z
     alreadyInvoiced: z.number().int(),
     /** Lines left out by an exemption. */
     exempted: z.number().int(),
+    /** People the treasurer left out of the run (P3.40). */
+    leftOut: z.number().int(),
+    /** People whose attendance says nothing (too few sessions); null: the club has set no limit. */
+    notChecked: z.number().int().nullable(),
   })
   .openapi("FeeInvoiceRun");
 export type FeeInvoiceRun = z.infer<typeof FeeInvoiceRunSchema>;
@@ -523,6 +534,71 @@ export const FeeRunDraftPageSchema = z
   })
   .openapi("FeeRunDraftPage");
 export type FeeRunDraftPage = z.infer<typeof FeeRunDraftPageSchema>;
+
+// --- The check before invoicing (P3.40 B, ADR 0102) -----------------------------------------
+
+/** What a group's leaders answer about somebody in it, and nothing more. The enum may grow. */
+export const MEMBER_QUESTION_ANSWERS = ["still_here", "has_stopped"] as const;
+export type MemberQuestionAnswer = (typeof MEMBER_QUESTION_ANSWERS)[number];
+
+/** People below the club's limit who are to be invoiced, or those left out of the run. */
+export const FeeRunPeopleQuerySchema = PageQuerySchema.extend({
+  kind: z.enum(["below_limit", "left_out"]).default("below_limit"),
+});
+export type FeeRunPeopleQuery = z.infer<typeof FeeRunPeopleQuerySchema>;
+
+/** Never a share, a date or a reason (decision 4): the leaders know. */
+export const FeeRunPersonSchema = z
+  .object({
+    id: z.uuid(),
+    /** Null: someone the caller may not see (left out before they were protected). */
+    person: PersonSummarySchema.nullable(),
+    groups: z.array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        /** The group's leaders have been asked whether the person is still with them. */
+        asked: z.boolean(),
+        answer: z.enum(MEMBER_QUESTION_ANSWERS).nullable(),
+      }),
+    ),
+    leftOut: z.boolean(),
+    leftOutBy: PersonSummarySchema.nullable(),
+  })
+  .openapi("FeeRunPerson");
+export type FeeRunPerson = z.infer<typeof FeeRunPersonSchema>;
+
+export const FeeRunPersonPageSchema = z
+  .object({ items: z.array(FeeRunPersonSchema), nextCursor: z.uuid().nullable() })
+  .openapi("FeeRunPersonPage");
+export type FeeRunPersonPage = z.infer<typeof FeeRunPersonPageSchema>;
+
+export const LeaveOutOfFeeRunSchema = z
+  .object({ leftOut: z.boolean() })
+  .strict()
+  .openapi("LeaveOutOfFeeRun");
+export type LeaveOutOfFeeRunInput = z.infer<typeof LeaveOutOfFeeRunSchema>;
+
+/** What the club asks a group's leaders: is this person still with you? */
+export const MemberQuestionPageSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        id: z.uuid(),
+        person: PersonSummarySchema,
+        answer: z.enum(MEMBER_QUESTION_ANSWERS).nullable(),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("MemberQuestionPage");
+export type MemberQuestionPage = z.infer<typeof MemberQuestionPageSchema>;
+
+export const AnswerMemberQuestionSchema = z
+  .object({ answer: z.enum(MEMBER_QUESTION_ANSWERS) })
+  .strict()
+  .openapi("AnswerMemberQuestion");
+export type AnswerMemberQuestionInput = z.infer<typeof AnswerMemberQuestionSchema>;
 
 /** The longest period of one fee export: two years. */
 export const FEE_EXPORT_MAX_DAYS = 731;

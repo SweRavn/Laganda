@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { attendanceShare, attendanceWindow, awaitsAnswer } from "./attendance.ts";
+import {
+  ATTENDANCE_CHECK_MIN,
+  attendanceBelow,
+  attendanceShare,
+  attendanceWindow,
+  awaitsAnswer,
+} from "./attendance.ts";
 
 describe("attendanceWindow", () => {
   const start = "2026-10-20T17:00:00+02:00";
@@ -68,5 +74,20 @@ describe("attendanceShare", () => {
     });
     expect(attendanceShare({ present: 0, absent: 5, excused: 0 }).rate).toBe(0);
     expect(attendanceShare({ present: 7, absent: 0, excused: 0 }).rate).toBe(1);
+  });
+});
+
+describe("attendanceBelow", () => {
+  const of = (present: number, absent: number, excused = 0) => ({ present, absent, excused });
+  it("is strictly below the limit, by the share the group sees", () => {
+    expect(attendanceBelow(of(2, 3), 40)).toBe("enough");
+    expect(attendanceBelow(of(2, 3), 41)).toBe("below");
+    expect(attendanceBelow(of(1, 1, 3), 40)).toBe("below");
+    expect(attendanceBelow(of(29, 71), 29)).toBe("enough");
+    expect(attendanceBelow(of(0, 5), 1)).toBe("below");
+  });
+  it("says nothing with fewer than five marks", () => {
+    expect(attendanceBelow(of(0, ATTENDANCE_CHECK_MIN - 1), 100)).toBe("too_few");
+    expect(attendanceBelow(of(0, 0), 100)).toBe("too_few");
   });
 });

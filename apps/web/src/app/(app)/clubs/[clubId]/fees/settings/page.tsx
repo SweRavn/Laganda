@@ -2,8 +2,9 @@
 // Fee settings (P3.7): the account invoices are paid into (checked by the
 // country pack), the fee terms, a reminder fee (off by default, capped by
 // the pack, only with terms), the reminder steps (days after the due
-// date; empty: the pack's), the friendly notice before the due date and
-// whether leaders see if their players have paid. For club.fees.manage.
+// date; empty: the pack's), the friendly notice before the due date, the
+// limit of the check before invoicing (P3.40; empty: off) and whether
+// leaders see if their players have paid. For club.fees.manage.
 import { enumKey } from "@laganda/i18n";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -122,6 +123,18 @@ export default async function FeeSettingsPage({ params, searchParams }: Props) {
             className={inputClass}
           />
           <span className="block text-sm text-muted">{t("fees.dueNoticeHint")}</span>
+        </label>
+        <label className="block space-y-1">
+          <span className="block text-sm font-medium">{t("fees.attendanceLimit")}</span>
+          <input
+            name="attendanceLimit"
+            inputMode="numeric"
+            maxLength={5}
+            defaultValue={s.attendanceLimitPercent ?? ""}
+            className={inputClass}
+            data-testid="fee-settings-attendance"
+          />
+          <span className="block text-sm text-muted">{t("fees.attendanceLimitHint")}</span>
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" name="leaderView" defaultChecked={s.leaderView} />

@@ -287,6 +287,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.fees.read": role("club", "finance", true),
   "club.fees.manage": role("club", "finance", true),
   "group.fees.read": role("group", "members", true),
+  "group.member_questions.answer": derived("group.lead"),
   "invoice.read": builtIn,
   "person.fee_payer.manage": builtIn,
   // Automations (P3.18): messages, tasks and announcements in the club's name.

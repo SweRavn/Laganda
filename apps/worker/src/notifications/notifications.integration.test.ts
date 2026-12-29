@@ -2056,3 +2056,47 @@ describe("film for the team's own learning (P4.1)", () => {
     for (const p of [x.liv, x.anna, y.liv]) expect(await typesOf(p)).toEqual([]);
   });
 });
+
+describe("whom the club asks a group's leaders about (P3.40)", () => {
+  const typesOf = async (person: string) => (await noticesOf(person)).map((n) => n.type);
+  const send = async (type: Parameters<typeof publish>[1], payload: { clubId: string }) => {
+    await outbox.dispatch(t.db, await publish(payload.clubId, type, payload), [handler()]);
+  };
+  it("tells them once an hour, never who or why, and never about their own child", async () => {
+    const x = await team();
+    // The coach is also a guardian of one of the two, so another leader is needed.
+    const [run, plan] = [uuidv7(), uuidv7()];
+    await t.query(
+      "admin",
+      `INSERT INTO fee_invoice_runs (id, club_id, name, plan_ids, on_date, grouping, issue_date,
+         currency, status, invoice_count, total_minor)
+       VALUES ($1, $2, 'Avgifter', $3, now(), 'per_payer', now(), 'SEK', 'previewed', 2, 0)`,
+      [run, x.club, [plan]],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO guardianships (guardian_person_id, ward_person_id, kind, rights)
+       VALUES ($1, $2, 'parent', '{act_on_behalf}')`,
+      [x.coach, x.nils],
+    );
+    const question = async (person: string) => {
+      const { rows } = await t.query<{ id: string }>(
+        "admin",
+        `WITH p AS (INSERT INTO fee_run_people (club_id, run_id, person_id, below_limit)
+           VALUES ($1, $2, $3, true) RETURNING id)
+         INSERT INTO fee_run_people_groups (club_id, run_person_id, group_id, asked_at)
+         SELECT $1, id, $4, date_trunc('hour', now()) FROM p RETURNING id`,
+        [x.club, run, person, x.group],
+      );
+      return { clubId: x.club, groupId: x.group, questionId: rows[0]!.id };
+    };
+    await send("member.question.asked", await question(x.nils));
+    expect(await typesOf(x.coach)).toEqual([]);
+    await send("member.question.asked", await question(x.elsa));
+    await send("member.question.asked", await question(x.anna));
+    const notices = await noticesOf(x.coach);
+    expect(notices.map((n) => [n.type, n.about_person_ids])).toEqual([["member.question", []]]);
+    expect(JSON.stringify(notices)).not.toMatch(new RegExp(`${x.elsa}|${x.anna}|avgift`, "i"));
+    for (const p of [x.anna, x.gunilla]) expect(await typesOf(p)).toEqual([]);
+  });
+});

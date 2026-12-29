@@ -1238,7 +1238,10 @@ managers and registrars get the notice `membership.left`.
   `fee_invoice_runs` (a preview, then a confirmation; computed and sent by a
   job with a status and progress, P3.10), `fee_run_drafts` (the invoices of a
   run not yet sent: IDs and amounts, deleted as they are written, on cancel
-  or after seven days), `fee_invoices`
+  or after seven days), `fee_run_people` and `fee_run_people_groups` (P3.40,
+  ADR 0102: who is below the club's attendance limit in a preview, never by how
+  much, and who was left out by whom, with what the groups' leaders answered;
+  only those left out are kept when the run is sent), `fee_invoices`
   (each amount of the treasurer's summary is the sum of the invoices the list
   shows with the same `sum`, P3.33;
   gapless numbers per club from `fee_invoice_series`, `invoice` or
@@ -2306,6 +2309,7 @@ each role the permissions listed here.
 | `activity.responses.read` | activity | the leaders' list of answers: those who manage one of its groups and `other_leader`; not physios, members or guardians |
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
 | `group.attendance.read` | group | a group's attendance over a period, in numbers and as a grid (ADR 0102): its leaders and owners (also of parent groups), club managers, registrars |
+| `group.member_questions.answer` | group | derived: leads the group (also through a parent group) and reads its attendance: whether somebody the club asks about before invoicing is still in the group (P3.40); never about themselves or their own child |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
 | `ops.overview.read` | platform | platform operators with any capability, with MFA: the console's first page, with what their capabilities concern (P3.26, ADR 0084) |
 | `ops.clubs.read`, `ops.clubs.manage` | platform, club | capability `clubs`, with MFA: the clubs by name, country, access and numbers, never members; inviting a manager by email while the club has at most one (a recent login) |

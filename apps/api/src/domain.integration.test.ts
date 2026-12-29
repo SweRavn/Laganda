@@ -475,6 +475,11 @@ describe("tenant isolation of club-owned tables", () => {
                  30000, 'SEK' FROM pl RETURNING id),
         rd AS (INSERT INTO fee_run_drafts (club_id, run_id, position, lines)
                SELECT ${a.id}, id, -1, '[]' FROM ru),
+        rp AS (INSERT INTO fee_run_people (club_id, run_id, person_id, below_limit)
+               SELECT ${a.id}, id, ${member.id}, true FROM ru RETURNING id),
+        rg AS (INSERT INTO fee_run_people_groups (club_id, run_person_id, group_id)
+               SELECT ${a.id}, rp.id, g.id FROM rp,
+                 (SELECT id FROM groups WHERE club_id = ${a.id} LIMIT 1) g),
         iv AS (INSERT INTO fee_invoices (club_id, kind, number, run_id, payer_person_id,
                  issue_date, due_date, reference, currency, total_minor, paid_minor, status)
                SELECT ${a.id}, 'invoice', 1, id, ${member.id}, '2030-03-01', '2030-03-31',

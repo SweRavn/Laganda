@@ -1663,6 +1663,17 @@ export const POLICIES: readonly Policy[] = [
     "group",
     ({ actor, resource }) => !actor.onBehalfOf && actor.holds("group.fees.read", resource),
   ),
+  // Whether somebody is still in the group (P3.40): those who lead it and
+  // read its attendance. The service leaves out questions about oneself and
+  // one's own wards.
+  definePolicy(
+    "group.member_questions.answer",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      actor.holds("group.lead", resource) &&
+      (actor.holds("group.attendance.read", resource) || canLeadGroupActivities(actor, resource)),
+  ),
   definePolicy(
     "person.fee_payer.manage",
     "person",

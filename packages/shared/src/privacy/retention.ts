@@ -359,6 +359,23 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     task: "films:daily",
     status: "implemented",
   },
+  {
+    // The check before invoicing (P3.40, ADR 0102): who came less often than
+    // the club's limit, and what the leaders were asked, goes with a preview
+    // nobody sends; at once when the run is sent.
+    key: "fee_run_warnings",
+    period: { value: 7, unit: "days" },
+    task: "fees:runs",
+    status: "implemented",
+  },
+  {
+    // Who was left out of a run that was sent, by whom, and the leaders'
+    // answer: as long as the run.
+    key: "fee_run_left_out",
+    period: { value: 7, unit: "years" },
+    task: "fees:retention",
+    status: "implemented",
+  },
   { key: "restorable_club_profiles", period: { value: 60, unit: "months" }, status: "planned" },
 ];
 

@@ -212,6 +212,9 @@ export const PERMISSIONS = [
   "club.fees.manage",
   "group.fees.read",
   "invoice.read",
+  // Before invoicing (P3.40): the club asks a group's leaders who is still
+  // there; answered by those who lead it and read its attendance (derived).
+  "group.member_questions.answer",
   // Who pays a child's fees: their guardians who act for them, or the
   // treasurer (P3.7 decision 1).
   "person.fee_payer.manage",

@@ -5,9 +5,9 @@ summary: Räkna fram fakturorna, gå igenom dem och skicka när allt stämmer.
 guides: treasurer 30
 permissions: club.fees.manage, club.fees.read
 screens: /clubs/[clubId]/fees, /clubs/[clubId]/fees/plans, /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
-keywords: medlemsavgift, träningsavgift, fakturering, CSV, kalkylprogram, påminnelse, förfallet, obetalt
+keywords: medlemsavgift, träningsavgift, fakturering, CSV, kalkylprogram, påminnelse, förfallet, obetalt, närvaro, slutat, utelämna
 related: member-credits
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 ## Lägg till avgiften {#fee}
@@ -32,6 +32,16 @@ Inget skickas än. Med många medlemmar tar det en stund. Du kan lämna sidan, f
 Du ser varje faktura med betalare, rader, rabatter och summa. Under ”Ingen kan betala för” står barn som saknar vårdnadshavare här. De får ingen faktura.
 
 Välj ”Skicka” när allt stämmer. Har medlemmar eller avgifter ändrats sedan förslaget gjordes skickas inget. Då räknas ett nytt förslag fram som du går igenom.
+
+## Vem är kvar? {#check}
+
+Föreningen kan sätta en gräns för närvaron under ”Avgifter” och ”Inställningar”. Då får du veta om någon som ska faktureras har kommit mer sällan än så.
+
+1. Gör inget, så får personen sin faktura.
+2. Välj ”Fråga ledarna” om du är osäker. Svaret syns här när någon av dem har svarat.
+3. Välj ”Lämna utanför” om personen inte ska få någon faktura nu. Förslaget räknas om, och nästa gång avgiften räknas fram är personen med igen.
+
+Du ser aldrig hur ofta någon har kommit. Den som har färre än fem markerade tillfällen kontrolleras inte. Att lämna någon utanför avslutar inte medlemskapet. Det gör den som är medlemsansvarig.
 
 ## Om det stannar halvvägs {#resume}
 

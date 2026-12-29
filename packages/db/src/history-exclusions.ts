@@ -63,6 +63,10 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "staging rows of a member import (the file's values), deleted seven days after the import ends; the people created from them have history",
   "public.fee_run_drafts":
     "the invoices a fee run will write (P3.10, ADR 0065): computed again at any time, deleted as they are written or after seven days; the runs and the invoices have history",
+  "public.fee_run_people":
+    "who a fee run's preview found below the club's attendance limit, and who was left out (P3.40, ADR 0102): the warnings are deleted with the preview and must leave nothing behind; leaving out is audited on the run",
+  "public.fee_run_people_groups":
+    "whether a group's leaders were asked about somebody before invoicing and what they answered (P3.40): goes with the row above; asking and answering are audited on the run",
   "public.accounting_period_sums":
     "monthly sums of the books (P3.10): derived from the posted vouchers, which have history, and rebuilt from them; IDs, months and amounts only",
   "public.platform_message_clubs":

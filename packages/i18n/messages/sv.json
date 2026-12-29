@@ -1336,6 +1336,7 @@
     "fee_run_empty": "Körningen har inga fakturor att skicka.",
     "fee_run_changed": "Medlemmar eller avgifter har ändrats sedan du såg förslaget, så inget skickades. Titta igenom det nya förslaget och skicka igen.",
     "fee_run_error": "Något gick fel. Det som redan har skickats är kvar och skickas inte igen.",
+    "fee_question_no_leader": "Det finns ingen annan ledare att fråga i gruppen.",
     "fee_payer_invalid": "Den som betalar måste vara en vårdnadshavare som får företräda barnet.",
     "fee_exemption_exists": "Personen är redan befriad från avgiften för den perioden.",
     "invoice_credited": "Fakturan är redan krediterad.",
@@ -2884,6 +2885,10 @@
           "title": "Skyddad identitet ändrad i {club}",
           "body": "En medlems skyddade identitet slogs {change, select, on {på} other {av}}. Öppna {product} för att se vem."
         }
+      },
+      "question": {
+        "title": "Föreningen frågar om någon är kvar i gruppen",
+        "body": "Öppna sidan och svara. {club}"
       }
     },
     "billing": {
@@ -3814,7 +3819,7 @@
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. En förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
@@ -4058,6 +4063,7 @@
       "feeInvoiceReminders": "Påminnelser om fakturor",
       "feePayers": "Betalare av avgifter",
       "feeExemptions": "Befrielser från avgifter",
+      "feeRunsLeftOut": "Utelämnad från avgiftskörningar",
       "dietaryNeeds": "Kost och allergier",
       "cashDeskContributions": "Lagbidrag",
       "cashDeskEntries": "Lagkassans poster om betalningar",
@@ -4668,6 +4674,10 @@
       "fee_run_confirmed": "{actor} godkände en avgiftskörning",
       "fee_run_failed": "En avgiftskörning stannade",
       "fee_run_cancelled": "{actor} tog bort en avgiftskörning som inte hade skickats",
+      "fee_run_person_left_out": "{actor} lämnade någon utanför en avgiftskörning",
+      "fee_run_person_put_back": "{actor} tog med någon i en avgiftskörning igen",
+      "fee_run_leaders_asked": "{actor} frågade ledarna om någon är kvar inför en avgiftskörning",
+      "fee_run_leaders_answered": "{actor} svarade på om någon är kvar inför en avgiftskörning",
       "fee_exported": "{actor} exporterade avgifter till en CSV-fil",
       "invoice_issued": "{actor} utfärdade en faktura",
       "invoice_paid": "En faktura blev betald",
@@ -8719,6 +8729,8 @@
     "reminderDaysHint": "Till exempel 10, 25. Tomt: landets standard.",
     "dueNoticeDays": "Vänlig påminnelse före förfallodagen (dagar)",
     "dueNoticeHint": "Tomt: ingen påminnelse före förfallodagen.",
+    "attendanceLimit": "Säg till före fakturering om någon kommer mer sällan än (procent)",
+    "attendanceLimitHint": "Tomt: av. När du räknar fram avgifter ser du vilka som ligger under gränsen i de grupper avgiften gäller, men aldrig hur ofta de kommer. Ingen tas bort av sig själv. Medlemmarna kan läsa om kontrollen i informationen om personuppgifter.",
     "leaderView": "Ledare ser om spelarnas avgifter är betalda (utan belopp)",
     "groupLink": "Avgifter",
     "groupTitle": "Betalda avgifter",
@@ -8772,6 +8784,31 @@
     "runWithoutPayerHint": "Barnen har ingen vårdnadshavare som företräder dem här, så de får ingen faktura.",
     "runMore": "Visa fler",
     "runHiddenPerson": "En person du inte får se",
+    "check": {
+      "title": "Kommer mer sällan än föreningens gräns",
+      "hint": "De får en faktura om du inte gör något. Är du osäker kan du fråga gruppens ledare om de är kvar.",
+      "notChecked": "{count, plural, one {# person har} other {# personer har}} inte kontrollerats, oftast för att det finns för få markerade aktiviteter.",
+      "leaveOut": "Lämna utanför",
+      "putBack": "Ta med igen",
+      "ask": "Fråga ledarna",
+      "asked": "{group}: ledarna är tillfrågade",
+      "answered": "{group}: {answer, select, still_here {är kvar, svarar ledarna} other {har slutat, svarar ledarna}}",
+      "leftOutTitle": "Utanför den här körningen",
+      "leftOutHint": "De får ingen faktura nu. Nästa gång avgiften räknas fram är de med igen.",
+      "leftOutBy": "Lämnades utanför av",
+      "endMembership": "Till medlemmen, för att avsluta medlemskapet",
+      "tellRegistrar": "Säg till den som är medlemsansvarig, som kan avsluta medlemskapet."
+    },
+    "memberQuestions": {
+      "title": "Är de kvar i gruppen?",
+      "intro": "Föreningen undrar om de här personerna fortfarande är med. Ditt svar ändrar inget medlemskap, och du kan ändra det så länge frågan är öppen.",
+      "none": "Föreningen har inga frågor just nu.",
+      "answerFor": "Är {name} kvar?",
+      "still_here": "Är kvar",
+      "has_stopped": "Har slutat",
+      "open": "Föreningen frågar vilka som är kvar",
+      "openText": "Svara om {count, plural, one {# person} other {# personer}}"
+    },
     "exportTitle": "Exportera CSV",
     "exportHint": "En fil för kalkylprogram. Personerna finns med som id-nummer, inte med namn. Att filen hämtas syns i loggen.",
     "exportFrom": "Från",
@@ -12057,6 +12094,9 @@
       "group": "Slå på film för gruppen, välj vem som får filma och svara andra lag.",
       "club": "Om lagen får filma, hur långt de får gå och hur länge filmerna finns.",
       "mine": "Säg att du eller ditt barn inte ska filmas. Du behöver inte säga varför."
+    },
+    "member": {
+      "questions": "Föreningen undrar om någon fortfarande är med i gruppen. Svaret avslutar inget medlemskap."
     }
   },
   "budgets": {

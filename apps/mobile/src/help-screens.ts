@@ -62,6 +62,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "facilities/[clubId]": "bookings.calendar",
   "fees/[clubId]/[invoiceId]": "payments.mine",
   "film-questions/[groupId]": "film.group",
+  "member-questions/[groupId]": "member.questions",
   "films/[activityId]": "film.activity",
   "governing/[clubId]/[documentId]": "governing.documents",
   "group-blog/[groupId]": "posts.write",

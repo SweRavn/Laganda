@@ -251,6 +251,7 @@ export class GroupsController {
       canReadSizes: permits(authz.actor, "group.sizes.read", resource),
       canReadDietary: permits(authz.actor, "group.dietary.read", resource),
       canReadFees: permits(authz.actor, "group.fees.read", resource),
+      canAnswerMemberQuestions: permits(authz.actor, "group.member_questions.answer", resource),
       // The team cash desk (P3.8): whether the group has one, its page says.
       canReadCashDesk:
         !authz.actor.onBehalfOf &&

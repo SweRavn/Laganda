@@ -6,7 +6,13 @@
 // Each turns a posted form into one API call and a redirect, as the other
 // actions. Amounts are typed in kronor (or kroner) and sent in minor units.
 
-import { FEE_BANK_ACCOUNT_KINDS, FEE_KINDS, isUuid, MEMBERSHIP_TYPES } from "@laganda/shared";
+import {
+  FEE_BANK_ACCOUNT_KINDS,
+  FEE_KINDS,
+  isUuid,
+  MEMBER_QUESTION_ANSWERS,
+  MEMBERSHIP_TYPES,
+} from "@laganda/shared";
 
 import { parseAmount } from "./accounting-actions.ts";
 import type { FormAction } from "./form-action.ts";
@@ -71,6 +77,10 @@ export const FEE_ACTIONS: Record<string, FormAction> = {
         return { invalid: "invalid_input", fields: { reminderDays: "invalid_input" } };
       }
       const notice = text(form, "dueNoticeDays");
+      const limit = text(form, "attendanceLimit").replace(/\s*%$/, "");
+      if (limit !== "" && !/^([1-9]\d?|100)$/.test(limit)) {
+        return { invalid: "invalid_input", fields: { attendanceLimit: "invalid_input" } };
+      }
       return {
         path: `/api/v1/clubs/${clubId}/fee-settings`,
         method: "PUT",
@@ -81,11 +91,19 @@ export const FEE_ACTIONS: Record<string, FormAction> = {
           leaderView: form.get("leaderView") === "on",
           reminderDays,
           dueNoticeDays: notice === "" ? null : Number(notice),
+          // A page from before P3.40 has no such field: as it was.
+          ...(form.has("attendanceLimit")
+            ? { attendanceLimitPercent: limit === "" ? null : Number(limit) }
+            : {}),
         },
       };
     },
     done: (form) => withParam(`${fees(form)}/settings`, "saved", "1"),
-    apiFields: { bankAccount: "bankNumber", reminderFeeMinor: "reminderFee" },
+    apiFields: {
+      bankAccount: "bankNumber",
+      reminderFeeMinor: "reminderFee",
+      attendanceLimitPercent: "attendanceLimit",
+    },
   },
   "create-fee-plan": {
     call: (form) => {
@@ -227,6 +245,46 @@ export const FEE_ACTIONS: Record<string, FormAction> = {
       return path ? { path, method: "DELETE" } : null;
     },
     done: (form) => withParam(`${fees(form)}/runs`, "cancelled", "1"),
+  },
+  // The check before invoicing (P3.40): out of this run or in it again; ask
+  // the group's leaders; and what they answer.
+  "leave-out-of-fee-run": {
+    call: (form) => {
+      const [path, personId] = [runPath(form), id(form, "personId")];
+      const leftOut = text(form, "leftOut");
+      return path && personId && (leftOut === "true" || leftOut === "false")
+        ? {
+            path: `${path}/people/${personId}`,
+            method: "PUT",
+            body: { leftOut: leftOut === "true" },
+          }
+        : null;
+    },
+    done: (form) => `${fees(form)}/runs/${text(form, "runId")}`,
+  },
+  "ask-fee-run-leaders": {
+    call: (form) => {
+      const [path, personId] = [runPath(form), id(form, "personId")];
+      return path && personId
+        ? { path: `${path}/people/${personId}/question`, method: "POST", body: {} }
+        : null;
+    },
+    done: (form) => `${fees(form)}/runs/${text(form, "runId")}`,
+  },
+  "answer-member-question": {
+    call: (form) => {
+      const [clubId, groupId] = [id(form, "clubId"), id(form, "groupId")];
+      const questionId = id(form, "questionId");
+      const answer = MEMBER_QUESTION_ANSWERS.find((a) => a === text(form, "answer"));
+      return clubId && groupId && questionId && answer
+        ? {
+            path: `/api/v1/clubs/${clubId}/groups/${groupId}/member-questions/${questionId}`,
+            method: "PUT",
+            body: { answer },
+          }
+        : null;
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/member-questions`,
   },
   "send-fee-reminders": {
     call: (form) => {

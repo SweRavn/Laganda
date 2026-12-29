@@ -270,6 +270,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // Film for the team's own learning (P4.1).
       "film.ready",
       "film.agreement.asked",
+      "member.question.asked",
       "film.agreement.answered",
       "film.requested",
       "film.turned_on",
@@ -1842,6 +1843,39 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: {},
               dedupeKey: `film:question:${agreementId}`,
+            })),
+          );
+          return;
+        }
+        // Before invoicing (P3.40): is somebody still in the group? The text
+        // says neither who nor why, and those who would answer about
+        // themselves or their own child are not told. A treasurer asks about
+        // several people one after the other: one notice an hour is enough.
+        case "member.question.asked": {
+          const { clubId, groupId, questionId } = DOMAIN_EVENTS["member.question.asked"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string; hour: string }>(sql`
+            SELECT l.person_id, to_char(g.asked_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24') AS hour
+            FROM public.fee_run_people_groups g
+            JOIN public.fee_run_people p ON p.club_id = g.club_id AND p.id = g.run_person_id
+            JOIN public.fee_invoice_runs r ON r.club_id = p.club_id AND r.id = p.run_id
+              AND r.status <> 'confirmed'
+            CROSS JOIN LATERAL app.member_question_leaders(g.club_id, g.group_id, p.person_id) l
+            WHERE g.club_id = ${clubId} AND g.id = ${questionId} AND g.group_id = ${groupId}
+              AND g.asked_at IS NOT NULL AND g.answer IS NULL`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "member.question" as const,
+              subjectType: "group_member_questions",
+              subjectId: groupId,
+              about: [],
+              params: {},
+              dedupeKey: `member:question:${groupId}:${r.hour}`,
             })),
           );
           return;

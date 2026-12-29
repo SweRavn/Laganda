@@ -403,6 +403,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - Paying uses the invoice's P3.6 payment request and its checks; payments
   by hand, reminders and credits need `club.fees.manage`. The leaders' view
   shows paid or not, never amounts, only when the club turns it on.
+- The check before invoicing (P3.40, ADR 0102) tells `club.fees.manage` that a
+  person is below the club's limit, never their attendance; protected people
+  are only part of a number. A group's leaders are not told why they are asked.
 - An exemption's reason is shown only to `club.fees.manage`. PDFs are
   rendered once from the invoice's rows, stored privately and handed out
   as short-lived signed links; protected people's names and a protected

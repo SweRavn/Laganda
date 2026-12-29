@@ -161,6 +161,7 @@ export const attendanceDemoStep: DemoStep = {
     )[0];
     const guest = core.generated.get("svk-minivolley")?.[0];
 
+    const rarelyThere = core.generated.get("svk-f2017")?.[0];
     for (const team of TEAMS) {
       const past = (await calendar(team.club, team.group, -10 * 7 * DAY_MS, -HOUR_MS)).filter(
         (a) => a.status === "scheduled",
@@ -187,6 +188,8 @@ export const attendanceDemoStep: DemoStep = {
           if (activity.id === thin?.id) status = j < 2 ? "present" : "absent";
           // Alva was marked absent 40 days ago by mistake (corrected below).
           if (p.personId === id("alva") && activity.id === fortyDaysAgo?.id) status = "absent";
+          // Hardly ever comes: the check before invoicing asks about them (P3.40).
+          if (p.personId === rarelyThere) status = i % 5 === 0 ? "present" : "absent";
           marks.push({ personId: p.personId, status, role: "participant" });
         }
         for (const l of sheet.leaders)

@@ -65,6 +65,8 @@ export interface RunInput {
   exemptions: ReadonlySet<string>;
   /** `${personId}|${planId}|${periodStart}|${periodEnd}` of the sub-periods already invoiced (not credited). */
   invoiced: ReadonlySet<string>;
+  /** People the treasurer has left out of this run (P3.40). */
+  leftOut?: ReadonlySet<string> | undefined;
   grouping: FeeInvoiceGrouping;
   issueDate: string;
 }
@@ -74,6 +76,8 @@ export interface RunResult {
   withoutPayer: { personId: string; planId: string }[];
   alreadyInvoiced: number;
   exempted: number;
+  /** What those left out would have been invoiced for. */
+  leftOut: Pick<DraftLine, "personId" | "planId" | "periodStart" | "periodEnd">[];
 }
 
 // --- Dates -------------------------------------------------------------------------------
@@ -201,6 +205,7 @@ export function computeRun(input: RunInput): RunResult {
   const withoutPayer: RunResult["withoutPayer"] = [];
   let alreadyInvoiced = 0;
   let exempted = 0;
+  const leftOut: RunResult["leftOut"] = [];
   const lines: (DraftLine & { payerPersonId: string })[] = [];
   const seen = new Set<string>();
 
@@ -238,6 +243,18 @@ export function computeRun(input: RunInput): RunResult {
       if (!c.payerPersonId) {
         if (!withoutPayer.some((w) => w.personId === c.personId && w.planId === c.planId)) {
           withoutPayer.push({ personId: c.personId, planId: c.planId });
+        }
+        return;
+      }
+      // Before the family rules, as with an exemption: a sibling left out gives no discount.
+      if (input.leftOut?.has(c.personId)) {
+        if (amount > 0) {
+          leftOut.push({
+            personId: c.personId,
+            planId: c.planId,
+            periodStart: part.start,
+            periodEnd: part.end,
+          });
         }
         return;
       }
@@ -279,7 +296,7 @@ export function computeRun(input: RunInput): RunResult {
     invoice.lines.push(draft);
     invoice.totalMinor += line.amountMinor;
   }
-  return { invoices: [...invoices.values()], withoutPayer, alreadyInvoiced, exempted };
+  return { invoices: [...invoices.values()], withoutPayer, alreadyInvoiced, exempted, leftOut };
 }
 
 /**

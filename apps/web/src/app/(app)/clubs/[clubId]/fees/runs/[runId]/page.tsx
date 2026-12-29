@@ -3,7 +3,8 @@
 // gets what, the discounts, the credit used) and those nobody can pay for,
 // before it is sent; while it is sent, how far it has come; and where it
 // stopped, with a way to go on. The page follows a run the server works on
-// by itself. For club.fees.manage. People only as the API presented them.
+// by itself. Those who come less often than the club's limit are asked about
+// first (P3.40): leave them out, or ask their leaders. For club.fees.manage. People only as the API presented them.
 import { enumKey } from "@laganda/i18n";
 import { isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
@@ -17,11 +18,12 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../../components/billing.tsx";
+import { FeeRunPeople } from "../../../../../../../components/fee-run-people.tsx";
 import { date, feeAccess } from "../../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { RefreshWhile } from "../../../../../../../components/refresh-while.tsx";
-import { getFeeRun, getFeeRunDrafts } from "../../../../../../../server/data.ts";
+import { getFeeRun, getFeeRunDrafts, getFeeRunPeople } from "../../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string; runId: string }>;
@@ -46,12 +48,18 @@ export default async function FeeRunPage({ params, searchParams }: Props) {
   if (!permissions.includes("club.fees.manage")) notFound();
   const run = await getFeeRun(club.id, runId);
   const shown = run.status === "previewed";
-  const [drafts, without] = shown
-    ? await Promise.all([
-        getFeeRunDrafts(club.id, run.id, "invoices", cursorOf(query.cursor)),
-        getFeeRunDrafts(club.id, run.id, "without_payer", cursorOf(query.without)),
-      ])
-    : [null, null];
+  // The questions stay on the page while the preview is worked out again.
+  const open = shown || run.status === "previewing";
+  const [drafts, without, below, leftOut] = await Promise.all([
+    shown ? getFeeRunDrafts(club.id, run.id, "invoices", cursorOf(query.cursor)) : null,
+    shown ? getFeeRunDrafts(club.id, run.id, "without_payer", cursorOf(query.without)) : null,
+    open && run.notChecked !== null
+      ? getFeeRunPeople(club.id, run.id, "below_limit", cursorOf(query.below))
+      : null,
+    run.leftOut > 0 || (run.status === "previewing" && run.notChecked !== null)
+      ? getFeeRunPeople(club.id, run.id, "left_out", cursorOf(query.leftOut))
+      : null,
+  ]);
   const working = run.status === "previewing" || run.status === "confirming";
   const protectedLabel = t("protected.tooltip");
   const amount = (minor: number) => money(locale, minor, run.currency);
@@ -128,6 +136,15 @@ export default async function FeeRunPage({ params, searchParams }: Props) {
           ) : null}
         </div>
       ) : null}
+
+      <FeeRunPeople
+        clubId={club.id}
+        run={run}
+        below={below}
+        leftOut={leftOut}
+        open={open}
+        mayEndMembership={permissions.includes("club.members.manage")}
+      />
 
       {drafts && without ? (
         <>

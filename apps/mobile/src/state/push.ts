@@ -37,6 +37,9 @@ export function appRoute(link: string): string {
   // Film (P4.1): an activity's films, another team's question, and saying no.
   const film = /^\/(activities|groups)\/([0-9a-f-]{36})\/films?$/.exec(path);
   if (film) return `/${film[1] === "groups" ? "film-questions" : "films"}/${film[2]}`;
+  // The club asks whether somebody is still in the group (P3.40).
+  const members = /^\/groups\/([0-9a-f-]{36})\/member-questions$/.exec(path);
+  if (members) return `/member-questions/${members[1]}`;
   if (path === "/me/film") return "/settings/film";
   // A request for a place of the club (P3.15).
   if (/^\/booking-requests\/[0-9a-f-]{36}$/.test(path)) return path;

@@ -649,6 +649,13 @@ schedule (Ola left two years ago).
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
+- **The check before invoicing** (P3.40, ADR 0102,
+  `apps/api/src/seed/steps/fee-check.ts`): SVK's limit is 40 per cent. The
+  first generated F2017 player came to every fifth session, and got a
+  guardian after the training fee was invoiced. Sara's preview "Avgifter för
+  nya i F2017" waits and warns about them; she has asked F2017's leaders and
+  nobody has answered. Try `/clubs/<svk>/fees/runs` as Sara and
+  `/groups/<f2017>/member-questions` as Erik.
 - **Activity profiles** (P3.23, `apps/api/src/seed/steps/profiles.ts`): SVK
   has volleyball and FIL handball as the club's profile; IKN's sections
   Fotboll and Innebandy have football and floorball, which their teams get

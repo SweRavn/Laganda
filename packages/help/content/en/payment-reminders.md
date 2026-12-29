@@ -7,7 +7,7 @@ permissions: club.fees.manage
 screens: /clubs/[clubId]/fees/settings, /clubs/[clubId]/fees/reminders
 keywords: overdue, unpaid, reminder fee, bankgiro, terms, debt collection
 related: send-fees, handle-invoice
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Set it up first {#settings}
@@ -22,6 +22,10 @@ Open “Fees” and choose “Settings”.
 ![The settings for fees.](shot:fee-settings)
 
 You can also send a friendly reminder a few days before the due date.
+
+### Be told before somebody who has stopped gets an invoice {#limit}
+
+Write a limit in per cent. The proposal then shows who has come less often than that in the groups the fee is for. Only those of you who handle the fees see it, and never how often somebody has come. Leave the box empty to turn it off. Members can read that the club does this.
 
 ## Send reminders {#send}
 

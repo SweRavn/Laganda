@@ -312,6 +312,9 @@ export const NOTIFICATION_TYPES = {
   // members and the children's guardians. Fixed texts, never a name.
   "film.new": { category: "announcements" },
   "film.question": { category: "leader" },
+  // Before invoicing (P3.40, ADR 0102): is somebody still in the group? Fixed
+  // text, never a name, a reason or a figure.
+  "member.question": { category: "leader" },
   "film.answered": { category: "leader" },
   "film.request": { category: "club_admin", immediate: true },
   "film.turned_on": { category: "membership" },

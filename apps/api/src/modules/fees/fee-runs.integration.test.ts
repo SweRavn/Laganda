@@ -33,7 +33,7 @@ let jobs: FeeRunsService;
 
 beforeAll(() => {
   // Two payers at a time, so that a few families make several batches.
-  jobs = new FeeRunsService(c.t.db, c.s.fees, { batchPayers: 2 });
+  jobs = new FeeRunsService(c.t.db, c.s.fees, c.s.feeCheck, { batchPayers: 2 });
 });
 
 const json = <T>(res: ApiResponse, status = 200): T => {
@@ -215,12 +215,12 @@ describe("a fee run in a job", () => {
     const { runId } = await previewed(x, 40_000);
     json(await confirm(x, runId), 202);
     // The second batch is written, then the process goes away before it is committed.
-    const flaky = new FeeRunsService(c.t.db, breaking(2), { batchPayers: 2 });
+    const flaky = new FeeRunsService(c.t.db, breaking(2), c.s.feeCheck, { batchPayers: 2 });
     await expect(work(x, runId, flaky)).rejects.toThrow("the process went away");
     expect(await get(x, runId)).toMatchObject({ status: "confirming", progress: 2 });
     expect(await credits()).toBe(4 * 25_000);
     // The last attempt breaks too: the run has failed, and can go on.
-    const again = new FeeRunsService(c.t.db, breaking(1), { batchPayers: 2 });
+    const again = new FeeRunsService(c.t.db, breaking(1), c.s.feeCheck, { batchPayers: 2 });
     await expect(work(x, runId, again, true)).rejects.toThrow("the process went away");
     expect(await get(x, runId)).toMatchObject({
       status: "failed",

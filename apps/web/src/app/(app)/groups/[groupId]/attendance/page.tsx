@@ -6,14 +6,20 @@
 // period defaults to the last 90 days. Each view reads only what it shows.
 import { enumKey } from "@laganda/i18n";
 import { PersonName } from "@laganda/ui";
-import { Choices, LinkButton, RowLink } from "@laganda/ui/links";
+import { Choices, LinkButton, RowLink, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { AttendanceGrid } from "../../../../../components/attendance-grid.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getAttendanceGrid, getGroupAttendance, requireId } from "../../../../../server/data.ts";
+import {
+  getAttendanceGrid,
+  getGroup,
+  getGroupAttendance,
+  getMemberQuestions,
+  requireId,
+} from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ groupId: string }>;
@@ -74,6 +80,7 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
   return (
     <div className="space-y-6">
       <PageHeading helpTopic="attendance.summary">{t("attendance.summary")}</PageHeading>
+      <Questions groupId={groupId} />
       <form
         method="get"
         className="flex flex-wrap items-end gap-3"
@@ -105,6 +112,22 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
       </Choices>
       {view === "grid" ? <InGrid period={period} /> : <InNumbers period={period} />}
     </div>
+  );
+}
+
+/** The club asks whether somebody is still here (P3.40): the way there, only while it does. */
+async function Questions({ groupId }: { groupId: string }) {
+  const group = await getGroup(groupId);
+  if (!group.canAnswerMemberQuestions) return null;
+  const questions = await getMemberQuestions(group.clubId, groupId);
+  if (!questions?.items.length) return null;
+  const t = await getTranslations();
+  return (
+    <p>
+      <TextLink href={`/groups/${groupId}/member-questions`} data-testid="member-questions-link">
+        {t("fees.memberQuestions.open")}
+      </TextLink>
+    </p>
   );
 }
 

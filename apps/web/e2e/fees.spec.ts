@@ -162,7 +162,64 @@ test("the treasurer adds a fee and sends its invoices", async ({ page }) => {
 
   await page.getByTestId("fees-tab-runs").click();
   await expect(page.getByTestId("fee-run").filter({ hasText: "Materialavgift" })).toHaveCount(1);
-  await expect(page.getByTestId("fee-run-open")).toHaveCount(0);
+  // Nor is it among those that wait (the demo's own preview is).
+  await expect(page.getByTestId("fee-run-open").filter({ hasText: "Materialavgift" })).toHaveCount(
+    0,
+  );
+});
+
+test("the preview asks about who seldom comes, a leader answers and they are left out", async ({
+  browser,
+}) => {
+  // Without scripts and on a small phone (P3.40 B).
+  const open = async (persona: (typeof PERSONAS)["sara" | "erik"], returnTo: string) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 360, height: 740 },
+    });
+    const page = await context.newPage();
+    await loginAs(page, persona, { returnTo });
+    return page;
+  };
+  const sara = await open(PERSONAS.sara, `/clubs/${CLUBS.svk}/fees/runs`);
+  await sara
+    .getByTestId("fee-run-open")
+    .filter({ hasText: "Avgifter för nya i F2017" })
+    .getByRole("link")
+    .click();
+  const run = sara.getByTestId("fee-run-page");
+  await expect(run).toHaveAttribute("data-status", "previewed");
+  const person = sara.getByTestId("fee-run-below").getByTestId("fee-run-person");
+  await expect(person).toHaveCount(1);
+  await expect(person).toContainText("F2017");
+  // Never how often they came, nor since when.
+  await expect(person).not.toContainText(/%|\d+ av \d+|\d{4}-\d\d/);
+  await expect(person.getByTestId("fee-run-ask")).toHaveCount(0);
+
+  const erik = await open(PERSONAS.erik, `/groups/${GROUPS.svkF2017}/attendance`);
+  await erik.getByRole("main").locator('a[href$="/member-questions"]').click();
+  await expect(erik.getByTestId("member-question")).toHaveCount(1);
+  await expect(erik.getByRole("main")).not.toContainText(/avgift|faktur|%/i);
+  await erik.getByTestId("member-question-has_stopped").click();
+  await expect(erik.getByTestId("member-question-has_stopped")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await sara.reload();
+  await expect(person.getByTestId("fee-run-person-stopped")).toBeVisible();
+  await person.getByTestId("fee-run-leave-out").click();
+  await expect(async () => {
+    await sara.reload();
+    await expect(run).toHaveAttribute("data-status", "previewed", { timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(sara.getByTestId("fee-run-below")).toHaveCount(0);
+  await expect(sara.getByTestId("fee-run-left-out").getByTestId("fee-run-person")).toHaveCount(1);
+  for (const page of [sara, erik]) {
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide).toBeLessThanOrEqual(360);
+    await page.context().close();
+  }
 });
 
 test("the treasurer fetches the invoices as a file, without names", async ({ page }) => {

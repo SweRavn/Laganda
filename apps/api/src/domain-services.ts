@@ -31,7 +31,12 @@ import { DutiesService } from "./modules/duties/index.ts";
 import { DutyBuyoutsService } from "./modules/duty-buyouts/index.ts";
 import { EventsService } from "./modules/events/index.ts";
 import { ExpensesService, PayoutsService } from "./modules/expenses/index.ts";
-import { FEE_OBLIGATIONS, FeesService } from "./modules/fees/index.ts";
+import {
+  FEE_OBLIGATIONS,
+  FeeCheckService,
+  FeeRunsService,
+  FeesService,
+} from "./modules/fees/index.ts";
 import { FilmsService } from "./modules/films/index.ts";
 import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
@@ -167,6 +172,8 @@ export interface CoreServices {
   payouts: PayoutsService;
   payments: PaymentsService;
   fees: FeesService;
+  feeCheck: FeeCheckService;
+  feeRuns: FeeRunsService;
   cashDesks: CashDesksService;
   dutyBuyouts: DutyBuyoutsService;
   duties: DutiesService;
@@ -328,6 +335,7 @@ export function createCoreServices(
   });
   const fees = new FeesService(db, { accounting, payments, storage: options.storage ?? null });
   fees.registerWithPayments();
+  const feeCheck = new FeeCheckService(db, attendance);
   const cashDesks = new CashDesksService(db, { accounting, payments, documents, fees });
   cashDesks.registerWithPayments();
   const dutyBuyouts = new DutyBuyoutsService(db, {
@@ -404,6 +412,8 @@ export function createCoreServices(
     }),
     payments,
     fees,
+    feeCheck,
+    feeRuns: new FeeRunsService(db, fees, feeCheck),
     cashDesks,
     dutyBuyouts,
     publicPosts: new PublicPostsService(db, { documents, storage: options.storage ?? null }),

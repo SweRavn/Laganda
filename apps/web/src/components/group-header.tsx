@@ -46,6 +46,7 @@ interface Part {
 const TAB_OF: Record<string, string> = {
   activities: "activities",
   attendance: "activities",
+  "member-questions": "activities",
   programmes: "activities",
   duties: "activities",
   carpools: "activities",

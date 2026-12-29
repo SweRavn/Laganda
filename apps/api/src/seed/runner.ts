@@ -31,6 +31,7 @@ import { dietaryDemoStep } from "./steps/dietary.ts";
 import { documentsDemoStep } from "./steps/documents.ts";
 import { dutiesDemoStep } from "./steps/duties.ts";
 import { eventsDemoStep } from "./steps/events.ts";
+import { feeCheckDemoStep } from "./steps/fee-check.ts";
 import { feesDemoStep } from "./steps/fees.ts";
 import { filmsDemoStep } from "./steps/films.ts";
 import { governingDemoStep } from "./steps/governing.ts";
@@ -91,6 +92,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   // fake provider); before the later steps, so SVK's newest audit events
   // stay mixed.
   cashDesksDemoStep,
+  // The check before invoicing (P3.40): after the desks (a guardian who pays).
+  feeCheckDemoStep,
   // Sections and collections (P3.20): after the cash desks (F2017's desk).
   sectionsDemoStep,
   // Club budgets (P3.10): after the books, the desks and the sections.

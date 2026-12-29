@@ -830,6 +830,59 @@ export async function groupSessions(
   }));
 }
 
+/** Somebody whose marks are counted since a day, in these groups (null: every group of theirs). */
+export interface AttendanceAsk {
+  personId: string;
+  groupIds: readonly string[] | null;
+  since: string;
+}
+
+/**
+ * Each ask's marks in the groups' sessions that were held (as in the group's
+ * summary), and the groups the person is in now, else was in since the day.
+ * From each person's own index (attendance_records_person_idx).
+ */
+export async function marksOfPeople(
+  tx: Tx,
+  asks: readonly AttendanceAsk[],
+  timeZone: string,
+): Promise<{ n: number; present: number; absent: number; excused: number; groupIds: string[] }[]> {
+  if (asks.length === 0) return [];
+  const { rows } = await tx.execute<{
+    n: number;
+    present: number;
+    absent: number;
+    excused: number;
+    group_ids: string[];
+  }>(sql`
+    SELECT a.n, t.present, t.absent, t.excused,
+      CASE WHEN cardinality(g.now_in) > 0 THEN g.now_in ELSE g.all_in END AS group_ids
+    FROM (SELECT x.n, x."personId" AS person_id, x."groupIds" AS group_ids,
+        x.since::timestamp AT TIME ZONE ${timeZone} AS since
+      FROM jsonb_to_recordset(${JSON.stringify(asks.map((a, n) => ({ n, ...a })))}::jsonb)
+        AS x(n integer, "personId" uuid, "groupIds" uuid[], since date)) a
+    CROSS JOIN LATERAL (
+      SELECT coalesce(array_agg(DISTINCT gm.group_id), '{}') AS all_in,
+        coalesce(array_agg(DISTINCT gm.group_id) FILTER (WHERE gm.valid_to IS NULL), '{}') AS now_in
+      FROM public.group_memberships gm
+      WHERE gm.club_id = app.current_club_id() AND gm.person_id = a.person_id
+        AND gm.participates AND NOT gm.guest AND (gm.valid_to IS NULL OR gm.valid_to > a.since)
+        AND (a.group_ids IS NULL OR gm.group_id = ANY (a.group_ids))
+      OFFSET 0) g
+    CROSS JOIN LATERAL (
+      SELECT count(*) FILTER (WHERE r.status = 'present')::int AS present,
+        count(*) FILTER (WHERE r.status = 'absent')::int AS absent,
+        count(*) FILTER (WHERE r.status = 'excused')::int AS excused
+      FROM public.attendance_records r
+      WHERE r.club_id = app.current_club_id() AND r.person_id = a.person_id
+        AND EXISTS (SELECT 1 FROM public.schedule_entries se
+          WHERE se.activity_id = r.activity_id AND se.group_id = ANY (g.all_in)
+            AND se.starts_at >= a.since AND se.starts_at < now() AND se.status = 'scheduled')
+      OFFSET 0) t
+    ORDER BY a.n`);
+  return rows.map(({ group_ids, ...r }) => ({ ...r, groupIds: group_ids }));
+}
+
 /** Who was marked present in these sessions (for the counts and the grant rules). */
 export async function presentIn(
   tx: Tx,

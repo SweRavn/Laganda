@@ -37,6 +37,8 @@ export async function updateRun(
       totalMinor: number;
       alreadyInvoiced: number;
       exempted: number;
+      leftOut: number;
+      notChecked: number | null;
       digest: string;
     };
   },
@@ -54,6 +56,9 @@ export async function updateRun(
       total_minor = coalesce(${c?.totalMinor ?? null}::bigint, total_minor),
       already_invoiced = coalesce(${c?.alreadyInvoiced ?? null}::int, already_invoiced),
       exempted = coalesce(${c?.exempted ?? null}::int, exempted),
+      left_out = coalesce(${c?.leftOut ?? null}::int, left_out),
+      not_checked = CASE WHEN ${c !== undefined} THEN ${c?.notChecked ?? null}::int
+        ELSE not_checked END,
       digest = coalesce(${c?.digest ?? null}, digest)
     WHERE club_id = app.current_club_id() AND id = ${id}::uuid`);
 }

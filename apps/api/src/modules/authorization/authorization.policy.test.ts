@@ -2375,6 +2375,27 @@ const CASES: Record<Permission, Case[]> = {
     { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: false },
     { name: "teammate", actor: teammate, resource: teamR, allowed: false },
   ],
+  "group.member_questions.answer": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    {
+      name: "leader of its section",
+      actor: sectionLeader,
+      resource: teamInSectionR,
+      allowed: true,
+    },
+    {
+      name: "leader who does not read the attendance",
+      actor: feeCoach,
+      resource: teamR,
+      allowed: false,
+    },
+    { name: "registrar, who leads nobody", actor: registrar, resource: teamR, allowed: false },
+    { name: "treasurer", actor: treasurer, resource: teamR, allowed: false },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "leader of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+    { name: "player", actor: teammate, resource: teamR, allowed: false },
+    { name: "parent on behalf of a child", actor: onBehalf, resource: teamR, allowed: false },
+  ],
   "person.fee_payer.manage": [
     { name: "parent", actor: parent, resource: personResource(ward, club), allowed: true },
     { name: "treasurer", actor: treasurer, resource: personResource(player, club), allowed: true },

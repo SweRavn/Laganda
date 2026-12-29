@@ -7,7 +7,7 @@ permissions: club.fees.manage, club.fees.read
 screens: /clubs/[clubId]/fees, /clubs/[clubId]/fees/plans, /clubs/[clubId]/fees/runs, /clubs/[clubId]/fees/runs/[runId]
 keywords: medlemskontingent, treningsavgift, fakturering, CSV, regneark, purring, forfalt, ubetalt
 related: member-credits
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 ## Legg til kontingenten {#fee}
@@ -32,6 +32,16 @@ Ingenting sendes ennå. Med mange medlemmer tar det litt tid. Du kan forlate sid
 Du ser hver faktura med betaler, linjer, rabatter og sum. Under «Ingen kan betale for» står barn som mangler foresatt her. De får ingen faktura.
 
 Velg «Send» når alt stemmer. Har medlemmer eller kontingenter endret seg siden forslaget ble laget, sendes ingenting. Da beregnes et nytt forslag som du går gjennom.
+
+## Hvem er fortsatt med? {#check}
+
+Klubben kan sette en grense for oppmøtet under «Kontingenter» og «Innstillinger». Da får du vite om noen som skal faktureres, har kommet sjeldnere enn det.
+
+1. Gjør ingenting, så får personen fakturaen sin.
+2. Velg «Spør lederne» hvis du er usikker. Svaret vises her når en av dem har svart.
+3. Velg «Hold utenfor» hvis personen ikke skal få noen faktura nå. Forslaget beregnes på nytt, og neste gang kontingenten beregnes, er personen med igjen.
+
+Du ser aldri hvor ofte noen har kommet. Den som har færre enn fem markerte ganger, blir ikke kontrollert. Å holde noen utenfor avslutter ikke medlemskapet. Det gjør den som er medlemsansvarlig.
 
 ## Hvis det stopper halvveis {#resume}
 

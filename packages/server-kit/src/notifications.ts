@@ -329,6 +329,9 @@ export function noticeLink(input: NoticeInput): string {
       return id ? `/activities/${id}/films` : "/schedule";
     case "group_film":
       return id ? `/groups/${id}/film` : "/";
+    // Before invoicing (P3.40): whom the club asks the group's leaders about.
+    case "group_member_questions":
+      return id ? `/groups/${id}/member-questions` : "/";
     case "film_requests":
       return input.clubId ? `/clubs/${input.clubId}/film/requests` : "/";
     case "my_film_objections":

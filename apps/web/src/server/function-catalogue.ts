@@ -596,6 +596,8 @@ export type FunctionKey = keyof typeof FUNCTIONS;
 
 /** Pages that are no function of their own, and why. */
 export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
+  "/groups/[groupId]/member-questions":
+    "only while the club asks something: from the notice and the group's attendance",
   "/clubs/[clubId]/setup/[step]": "one step, from the guide",
   "/clubs/[clubId]/accounting/vouchers/[voucherId]": "one voucher",
   "/clubs/[clubId]/accounting/years/[fiscalYearId]": "one financial year",
