@@ -96,7 +96,7 @@ async function activityChanged(
   }));
 }
 
-/** A series changed: the members of its groups, if a session is within the horizon. */
+/** A series changed: who takes part in its coming sessions, if one is within the horizon. */
 async function seriesChanged(
   tx: Tx,
   clubId: string,
@@ -121,11 +121,20 @@ async function seriesChanged(
   if (!s?.next_start) return [];
   const next = new Date(s.next_start);
   if (next.getTime() > at.getTime() + NOTICE_HORIZON_DAYS * DAY_MS) return [];
+  // Those called up to a coming session, and the groups' players while one
+  // has no call-up: a guest or somebody left out of all of them hears nothing (ADR 0101).
   const { rows: members } = await tx.execute<{ person_id: string }>(sql`
-    SELECT DISTINCT gm.person_id FROM public.activity_series_groups sg
+    WITH coming AS MATERIALIZED (
+      SELECT a.id, a.invitees_only FROM public.activities a
+      WHERE a.series_id = ${seriesId} AND a.status = 'scheduled'
+        AND a.starts_at > ${at.toISOString()}::timestamptz)
+    SELECT i.person_id FROM coming c
+    JOIN public.activity_invitees i ON i.activity_id = c.id WHERE c.invitees_only
+    UNION
+    SELECT gm.person_id FROM public.activity_series_groups sg
     JOIN public.group_memberships gm ON gm.group_id = sg.group_id
-      AND gm.participates AND gm.valid_to IS NULL
-    WHERE sg.series_id = ${seriesId}`);
+      AND gm.participates AND NOT gm.guest AND gm.valid_to IS NULL
+    WHERE sg.series_id = ${seriesId} AND EXISTS (SELECT 1 FROM coming WHERE NOT invitees_only)`);
   const people = await withGuardians(
     tx,
     members.map((m) => m.person_id),

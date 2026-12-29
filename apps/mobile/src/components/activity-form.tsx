@@ -3,8 +3,8 @@
 // one: kind, the title that follows the kind until one is written (P2.7e),
 // date and times with the phone's pickers in the club's time zone, place,
 // meeting, match details, answers, transport and the way home, notes, and
-// for a new one the call-up list (all ticked; those unticked are not called
-// up). Needs a connection: offline, the button says so. The API's field
+// for a new one the call-up list (the players ticked, the guests not, and
+// others of the club found by name, ADR 0101). Needs a connection: offline, the button says so. The API's field
 // errors are shown next to their fields.
 
 import { enumKey, type GroupTexts, groupTexts, profileKindName } from "@laganda/i18n";
@@ -19,22 +19,25 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import type { Location } from "../api/queries.ts";
+import { type Location, useCallablePeople } from "../api/queries.ts";
 import { useTheme } from "../theme.ts";
 import {
   activityBody,
   type ActivityValues,
+  type ChosenCallUp,
+  chosenCallUp,
   errorsByField,
   followTitle,
   HOME_AWAY_VALUES,
   type Kind,
   KINDS,
   kindTitle,
-  leftOut,
   type OwnKind,
+  REQUEST_KINDS,
   RESPONSE_MODE_VALUES,
   TRANSPORT_VALUES,
 } from "./activity-logic.ts";
+import { CallUpModeChoice } from "./call-up-mode.tsx";
 import {
   Choice,
   DateTimeField,
@@ -49,7 +52,7 @@ import { PersonName } from "./person-name.tsx";
 import { chosenPlace, PlaceCheck, placeOf, usePlaceOptions } from "./place-check.tsx";
 import { DetailInputs, detailPatch, type DetailTexts } from "./profile-details.tsx";
 import { Text } from "./text.tsx";
-import { Button, Muted, Section } from "./ui.tsx";
+import { Button, Heading, Muted, Section } from "./ui.tsx";
 
 export function useKindTitles(): Record<Kind, string> {
   const t = useTranslations();
@@ -72,6 +75,8 @@ export function ActivityForm({
   timeZone,
   locations,
   players,
+  guests = [],
+  groupId,
   submitLabel,
   busy,
   error,
@@ -88,11 +93,15 @@ export function ActivityForm({
   locations: readonly Location[];
   /** The group's players for the call-up list (new activities only). */
   players?: readonly PersonSummary[];
+  /** The group's guests: called up only when ticked. */
+  guests?: readonly PersonSummary[];
+  /** The group whose leader looks for others of the club to call up. */
+  groupId?: string;
   submitLabel: string;
   busy: boolean;
   /** The failed request's error, if any. */
   error: unknown;
-  onSubmit: (body: Record<string, unknown>, notCalledUp: string[]) => void;
+  onSubmit: (body: Record<string, unknown>, callUp: ChosenCallUp) => void;
   /** Changing an activity: empty fields clear, no "all day" (as the API). */
   edit?: boolean;
   /** The group's activity profile (P3.23): its own kinds and details. */
@@ -116,6 +125,7 @@ export function ActivityForm({
   const [ticked, setTicked] = useState<ReadonlySet<string>>(
     () => new Set((players ?? []).map((p) => p.id)),
   );
+  const [follows, setFollows] = useState(true);
   const remote = formErrorsOf(error);
   const errors: FormErrors = {
     form: remote.form,
@@ -156,9 +166,10 @@ export function ActivityForm({
     setLocal({});
     onSubmit(
       { ...result.body, ...(Object.keys(more.patch).length > 0 ? { fields: more.patch } : {}) },
-      leftOut(
+      chosenCallUp(
         (players ?? []).map((p) => p.id),
         ticked,
+        follows,
       ),
     );
   };
@@ -379,6 +390,59 @@ export function ActivityForm({
         </View>
       )}
       <Choice
+        label={t("invitees.goesOut")}
+        name="activity-requestKind"
+        value={v.requestKind}
+        onChange={(kind) => set("requestKind", kind)}
+        options={REQUEST_KINDS.map((k) => ({
+          value: k,
+          label: t(
+            k === "none"
+              ? "invitees.leadNone"
+              : k === "days"
+                ? "invitees.leadDays"
+                : "invitees.leadHours",
+          ),
+        }))}
+        error={e("requestKind")}
+      />
+      {v.requestKind === "days" ? (
+        <View style={{ flexDirection: "row", gap: theme.space(3) }}>
+          <View style={{ flex: 1 }}>
+            <TextField
+              label={t("invitees.leadDaysField")}
+              name="requestDays"
+              keyboardType="number-pad"
+              value={v.requestDays}
+              onChange={(text) => set("requestDays", text.replace(/[^0-9]/g, ""))}
+              maxLength={2}
+              error={e("requestDays")}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <DateTimeField
+              label={t("invitees.leadTimeField")}
+              mode="time"
+              name="requestTime"
+              date={v.date}
+              value={v.requestTime}
+              onChange={(time) => set("requestTime", time)}
+            />
+          </View>
+        </View>
+      ) : null}
+      {v.requestKind === "hours" ? (
+        <TextField
+          label={t("invitees.leadHoursField")}
+          name="requestHours"
+          keyboardType="number-pad"
+          value={v.requestHours}
+          onChange={(text) => set("requestHours", text.replace(/[^0-9]/g, ""))}
+          maxLength={2}
+          error={e("requestHours")}
+        />
+      ) : null}
+      <Choice
         label={t("carpool.transportMode")}
         name="activity-transportMode"
         value={v.transportMode}
@@ -424,9 +488,13 @@ export function ActivityForm({
         hint={t("activities.leaderNotesHint")}
         error={e("leaderNotes")}
       />
-      {players && players.length > 0 ? (
+      {players && groupId ? (
         <CallUpList
+          groupId={groupId}
           players={players}
+          guests={guests}
+          follows={follows}
+          onFollows={setFollows}
           count={groupTexts(profile).calledUp}
           ticked={ticked}
           onToggle={(id) =>
@@ -452,53 +520,121 @@ export function ActivityForm({
   );
 }
 
-/** The players to call up (P2.7e): all ticked; untick those who are not called up. */
+/**
+ * Who is called up (P2.7e, ADR 0101): the players, all ticked; the group's
+ * guests under their own heading, not ticked; others of the club, by name;
+ * and whether those who join the group later are called up too.
+ */
 function CallUpList({
+  groupId,
   players,
+  guests,
   count,
   ticked,
   onToggle,
+  follows,
+  onFollows,
 }: {
+  groupId: string;
   players: readonly PersonSummary[];
+  guests: readonly PersonSummary[];
   count: GroupTexts["calledUp"];
   ticked: ReadonlySet<string>;
   onToggle: (id: string) => void;
+  follows: boolean;
+  onFollows: (follows: boolean) => void;
 }) {
   const t = useTranslations();
   const theme = useTheme();
+  const [q, setQ] = useState("");
+  // Found before and ticked: they stay in the list when something else is looked for.
+  const [others, setOthers] = useState<readonly PersonSummary[]>([]);
+  const found = useCallablePeople(groupId, q.trim());
+  const chosen = others.filter((p) => ticked.has(p.id));
+  const matches = (found.data ?? []).filter((o) => !chosen.some((p) => p.id === o.person.id));
   return (
     <Section title={`${t("callUp.title")} · ${t(count, { count: ticked.size })}`}>
       <Muted style={{ paddingTop: theme.space(2) }}>{t("callUp.hint")}</Muted>
-      {players.map((p) => {
-        const on = ticked.has(p.id);
-        return (
-          <Pressable
-            key={p.id}
-            onPress={() => onToggle(p.id)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
-            testID={`call-up-${p.id}`}
-            style={{
-              minHeight: theme.touch,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: theme.space(3),
-            }}
-          >
-            <Text
-              style={{
-                width: 24,
-                textAlign: "center",
-                fontSize: theme.type.h2,
-                color: on ? theme.colors.accent : theme.colors.muted,
-              }}
-            >
-              {on ? "☑" : "☐"}
-            </Text>
-            <PersonName person={p} />
-          </Pressable>
-        );
-      })}
+      {players.map((p) => (
+        <Tick key={p.id} person={p} on={ticked.has(p.id)} onToggle={() => onToggle(p.id)} />
+      ))}
+      {guests.length > 0 ? (
+        <View testID="call-up-guests">
+          <Heading level={2}>{t("callUp.guests")}</Heading>
+          <Muted>{t("callUp.guestsHint")}</Muted>
+          {guests.map((p) => (
+            <Tick key={p.id} person={p} on={ticked.has(p.id)} onToggle={() => onToggle(p.id)} />
+          ))}
+        </View>
+      ) : null}
+      <TextField
+        label={t("callUp.others")}
+        name="call-up-search"
+        value={q}
+        onChange={setQ}
+        maxLength={60}
+        hint={t("callUp.othersHint")}
+      />
+      {chosen.map((p) => (
+        <Tick key={p.id} person={p} on onToggle={() => onToggle(p.id)} />
+      ))}
+      {matches.map((o) => (
+        <Tick
+          key={o.person.id}
+          person={o.person}
+          on={false}
+          about={o.groups.map((g) => g.name).join(", ")}
+          onToggle={() => {
+            setOthers((old) => [...old.filter((p) => p.id !== o.person.id), o.person]);
+            onToggle(o.person.id);
+          }}
+        />
+      ))}
+      {q.trim() && found.data && matches.length === 0 ? (
+        <Muted>{t("invitees.noneFound")}</Muted>
+      ) : null}
+      <CallUpModeChoice follows={follows} onChange={onFollows} />
     </Section>
+  );
+}
+
+function Tick({
+  person,
+  on,
+  about,
+  onToggle,
+}: {
+  person: PersonSummary;
+  on: boolean;
+  about?: string;
+  onToggle: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: on }}
+      testID={`call-up-${person.id}`}
+      style={{
+        minHeight: theme.touch,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: theme.space(3),
+      }}
+    >
+      <Text
+        style={{
+          width: 24,
+          textAlign: "center",
+          fontSize: theme.type.h2,
+          color: on ? theme.colors.accent : theme.colors.muted,
+        }}
+      >
+        {on ? "☑" : "☐"}
+      </Text>
+      <PersonName person={person} />
+      {about ? <Muted style={{ flexShrink: 1 }}>{about}</Muted> : null}
+    </Pressable>
   );
 }

@@ -62,10 +62,20 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
 import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
+import type { MembershipsService } from "../memberships/index.ts";
 import * as repo from "./activities.repository.ts";
 import { ActivityHooks, type Holds, type PlaceBookings } from "./activity-hooks.ts";
 import * as records from "./attendance.repository.ts";
-import { applyCallUpInTx, callUpCandidatesInTx } from "./call-ups.ts";
+import {
+  applyCallUpInTx,
+  type ChosenCallUp,
+  chosenPeople,
+  exceptionsOf,
+  type GroupPeople,
+  keptMode,
+  modeOf,
+  standingOf,
+} from "./call-ups.ts";
 import { expandSeries, type Expansion, localDate, RecurrenceError } from "./recurrence.ts";
 
 export type Location = repo.LocationRow;
@@ -191,6 +201,7 @@ export class ActivitiesService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
   private readonly profiles: ActivityProfilesService;
+  private readonly memberships: MembershipsService;
   private readonly now: () => Date;
   /** Where other modules keep what they have on a series up to date. */
   readonly hooks = new ActivityHooks();
@@ -199,11 +210,13 @@ export class ActivitiesService {
     db: Database,
     clubs: ClubsService,
     profiles: ActivityProfilesService,
+    memberships: MembershipsService,
     now: () => Date = () => new Date(),
   ) {
     this.db = db;
     this.clubs = clubs;
     this.profiles = profiles;
+    this.memberships = memberships;
     this.now = now;
   }
 
@@ -441,23 +454,29 @@ export class ActivitiesService {
       resourceType: "activity",
       resourceId: activity!.id,
     });
-    // Created with a call-up (P2.7e): the groups' participants but those
-    // left out. Everyone stays called up when no one is left out.
+    // Created with a call-up (P2.7e, ADR 0101): the groups' players but those
+    // left out, and the guests and others who are called up. By itself the
+    // groups' players take part.
     let created = activity!;
-    const leftOut = new Set(data.notCalledUp ?? []);
-    if (leftOut.size > 0) {
-      const candidates = await callUpCandidatesInTx(tx, created.id);
-      if ([...leftOut].some((id) => !candidates.includes(id))) {
-        throw new DomainError("not_on_roster");
+    if (data.notCalledUp?.length || data.alsoCalledUp?.length || data.followsGroups === false) {
+      await records.lockCallUps(tx, groupIds);
+      const people = (await records.groupPeopleOf(tx, [created.id])).get(created.id)!;
+      const chosen = await this.chosenPeopleInTx(tx, context.clubId, people, data);
+      if (chosen) {
+        const by = actorPersonId(context);
+        const exceptions = chosen.followsGroups
+          ? exceptionsOf(chosen.wanted, people.players)
+          : new Map<string, records.OverrideKind>();
+        await records.replaceOverrides(tx, context.clubId, new Map([[created.id, exceptions]]), by);
+        created = await applyCallUpInTx(
+          tx,
+          context,
+          created,
+          keptMode(chosen.followsGroups, chosen.wanted, people.players, exceptions),
+          chosen.wanted,
+          by,
+        );
       }
-      created = await applyCallUpInTx(
-        tx,
-        context,
-        created,
-        true,
-        new Set(candidates.filter((id) => !leftOut.has(id))),
-        actorPersonId(context),
-      );
     }
     const places = await this.hooks.createdInTx(tx, {
       clubId: context.clubId,
@@ -768,9 +787,10 @@ export class ActivitiesService {
         detached: current.seriesId !== null || current.detached,
         ...(shown ? { sequence: current.sequence + 1, changedAt: this.now() } : {}),
       });
-      // Detached: the series' call-up no longer applies, nor its exceptions (P2.10).
+      // Detached: the series' call-up no longer applies. Those called up stay
+      // so, and one that follows the groups goes on doing it (ADR 0101).
       if (current.seriesId !== null && !current.detached) {
-        await records.deleteOverrides(tx, [activityId]);
+        await this.keepOwnCallUp(tx, context, activity);
       }
       await repo.syncScheduleEntries(tx, { activityIds: [activityId] });
       await audit.record(tx, {
@@ -830,9 +850,58 @@ export class ActivitiesService {
     return this.requireGroups(tx, clubId, groupIds);
   }
 
-  /** Who takes part in these groups now (an event's invitations, P2.7e). */
-  groupParticipantsInTx(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
-    return records.groupParticipants(tx, groupIds);
+  /**
+   * Whom an event of these groups is sent to when somebody is left out or a
+   * guest of theirs added (P2.7e, ADR 0101): chosen as an activity's
+   * call-up. Null: the groups' players.
+   */
+  async chosenOfGroupsInTx(
+    tx: Tx,
+    clubId: string,
+    groupIds: readonly string[],
+    chosen: { leftOut: readonly string[]; also: readonly string[] },
+  ): Promise<string[] | null> {
+    const people = await records.peopleOfGroups(tx, groupIds);
+    const inGroups = (id: string) => people.players.has(id) || people.guests.has(id);
+    if (![...chosen.leftOut, ...chosen.also].every(inGroups)) {
+      throw new DomainError("not_in_audience");
+    }
+    const result = await this.chosenPeopleInTx(tx, clubId, people, {
+      notCalledUp: chosen.leftOut,
+      alsoCalledUp: chosen.also,
+    });
+    return result && [...result.wanted];
+  }
+
+  private chosenPeopleInTx(
+    tx: Tx,
+    clubId: string,
+    people: GroupPeople,
+    chosen: ChosenCallUp,
+  ): ReturnType<typeof chosenPeople> {
+    return chosenPeople(tx, clubId, people, chosen, (t, club, ids) =>
+      this.memberships.activeMembersInTx(t, club, ids),
+    );
+  }
+
+  /** A session that no longer follows its series: what it does otherwise than its groups. */
+  private async keepOwnCallUp(
+    tx: Tx,
+    context: TenantContext,
+    activity: repo.ActivityRow,
+  ): Promise<void> {
+    let exceptions: ReadonlyMap<string, records.OverrideKind> = new Map();
+    if (activity.inviteesOnly && modeOf(activity).followsGroups) {
+      const people = (await records.groupPeopleOf(tx, [activity.id])).get(activity.id)!;
+      const now = new Set(await records.invitees(tx, activity.id));
+      exceptions = exceptionsOf(now, people.players);
+    }
+    await records.replaceOverrides(
+      tx,
+      context.clubId,
+      new Map([[activity.id, exceptions]]),
+      actorPersonId(context),
+    );
   }
 
   /** The club's groups among these IDs, by ID, with their names. */
@@ -975,7 +1044,7 @@ export class ActivitiesService {
       const rule = this.ruleOf(data);
       const until = this.horizon(club, data.endsOn, null);
       const { sessions } = this.expand(club, { ...data, rule }, data.startsOn, until);
-      const series = await repo.insertSeries(
+      let series = await repo.insertSeries(
         tx,
         {
           id: options.id ?? uuidv7(),
@@ -1002,6 +1071,26 @@ export class ActivitiesService {
         },
         groupIds,
       );
+      // The standing call-up its sessions start from (ADR 0101 decision 3).
+      if (data.notCalledUp?.length || data.alsoCalledUp?.length || data.followsGroups === false) {
+        await records.lockCallUps(tx, groupIds);
+        const people = await repo.seriesGroupPeople(tx, series.id);
+        const chosen = await this.chosenPeopleInTx(tx, context.clubId, people, data);
+        if (chosen) {
+          const mode = keptMode(chosen.followsGroups, chosen.wanted, people.players);
+          series = await repo.updateSeries(tx, series.id, {
+            inviteesOnly: mode.inviteesOnly,
+            callupFollowsGroups: mode.inviteesOnly && mode.followsGroups,
+          });
+          await records.replaceSeriesInvitees(
+            tx,
+            context.clubId,
+            series.id,
+            standingOf(chosen.followsGroups, chosen.wanted, people.players),
+            actorPersonId(context),
+          );
+        }
+      }
       const created = await this.insertSessions(
         tx,
         club,
@@ -1335,11 +1424,14 @@ export class ActivitiesService {
     context: TenantContext,
     groupId: string,
     query: { from: string; to: string; cursor?: string | undefined; limit: number },
+    /** Only what these people are called up to: the viewer is a guest there (ADR 0101). */
+    calledUp: readonly string[] | null = null,
   ): Promise<{ items: ActivityView[]; nextCursor: string | null }> {
     return this.db.withTenant(context, async (tx) => {
       const range = checkedRange(query);
       const rows = await repo.groupCalendar(tx, groupId, {
         ...range,
+        calledUp,
         cursor: query.cursor ?? null,
         limit: query.limit + 1,
       });
@@ -1519,7 +1611,7 @@ export class ActivitiesService {
   /** A group's or a club's activities for a feed, with the group names (one transaction). */
   feedEntries(
     context: TenantContext,
-    target: { groupId: string } | { clubId: string },
+    target: { groupId: string; calledUp?: readonly string[] | null } | { clubId: string },
     range: { from: Date; to: Date; limit: number },
   ): Promise<{ items: ScheduleRow[]; groups: Map<string, string> }> {
     return this.db.withTenant(context, async (tx) => {
@@ -1851,13 +1943,17 @@ export class ActivitiesService {
         requestAt: requestAt(series.requestLead, s.startsAt, club.timeZone),
         transportMode: series.transportMode,
         inviteesOnly: series.inviteesOnly,
+        callupFollowsGroups: series.callupFollowsGroups,
         createdByPersonId: series.createdByPersonId,
       })),
     );
     const ids = rows.map((r) => r.id);
     await repo.insertActivityGroups(tx, series.clubId, ids, groupIds);
     // The series' call-up (P2.10): new sessions get its list, silently.
-    if (series.inviteesOnly) await repo.callUpNewSessions(tx, series.clubId, series.id, ids);
+    if (series.inviteesOnly) {
+      await records.lockCallUps(tx, groupIds);
+      await repo.callUpNewSessions(tx, series.clubId, series.id, ids);
+    }
     await repo.syncScheduleEntries(tx, { activityIds: ids });
     return rows;
   }

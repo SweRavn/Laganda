@@ -130,7 +130,8 @@
   push devices (never tokens), family links, the inbox of the last 90
   days, and per club the profile, memberships, groups, roles, employments,
   consents with the text agreed to, applications, waiting lists, answers,
-  attendance, call-ups, event sign-ups (sealed answers decrypted into this
+  attendance, call-ups (also a series' standing one and the exceptions),
+  event sign-ups (sealed answers decrypted into this
   file only), payment requests and payments, fee invoices, team cash desk
   contributions and the desks' entries of the person's payments
   (`cashDeskContributions`, `cashDeskEntries`; never a cancellation's

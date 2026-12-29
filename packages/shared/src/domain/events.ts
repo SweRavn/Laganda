@@ -210,6 +210,8 @@ export const CreateEventSchema = z
      * empty: the whole groups; otherwise only the others sign up.
      */
     notInvited: z.array(z.uuid()).max(200).optional(),
+    /** The groups' guests who are invited (ADR 0101): they are not unless named. */
+    alsoInvited: z.array(z.uuid()).max(200).optional(),
     publish: z.boolean().default(false),
   })
   .strict()

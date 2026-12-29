@@ -47,7 +47,18 @@ import {
   applyCallUpsInTx,
   callUpAnnounced,
   type CallUpChange,
+  callUpGoesOutAt,
   callUpSentAt,
+  exceptionsOf,
+  type GroupPeople,
+  keptMode,
+  modeOf,
+  requireCallable,
+  type Standing,
+  standingOf,
+  standingPeople,
+  WHOLE_GROUP,
+  withExceptions,
 } from "./call-ups.ts";
 
 const MINUTE_MS = 60_000;
@@ -163,6 +174,7 @@ export interface InviteesView {
   /** Found by name (`q`): active members not on the list. */
   others: { personId: string; groups: { id: string; name: string }[] }[];
   callUpSentAt: Date | null;
+  callUpGoesOutAt: Date | null;
   announced: boolean;
   editable: boolean;
   /** A series session following its series' call-up. */
@@ -173,14 +185,35 @@ export interface InviteesView {
 export interface SeriesInviteesView {
   seriesId: string;
   inviteesOnly: boolean;
+  followsGroups: boolean;
   people: { personId: string; inSeries: boolean; guest: boolean }[];
   sessions: {
     activity: repo.ActivityRow;
     callUpSentAt: Date | null;
+    callUpGoesOutAt: Date | null;
+    announced: boolean;
     calledUp: Set<string>;
     overrides: Map<string, records.OverrideKind>;
   }[];
   nextCursor: string | null;
+}
+
+/** The people of the groups, whom a call-up calls up now, and what it starts from. */
+interface CallUpState {
+  people: GroupPeople;
+  calledUp: ReadonlySet<string>;
+  standing: Standing;
+}
+
+/** Whom a request to change a call-up wants called up; without people, those who are now. */
+function wantedOf(
+  data: { inviteesOnly: boolean; personIds?: string[] | undefined },
+  state: CallUpState,
+  hidden: ReadonlySet<string>,
+): Set<string> {
+  if (!data.inviteesOnly) return new Set(state.people.players);
+  if (!data.personIds) return new Set(state.calledUp);
+  return new Set([...data.personIds, ...[...hidden].filter((id) => state.calledUp.has(id))]);
 }
 
 const SUGGESTION: Record<ResponseStatus, AttendanceStatus> = {
@@ -756,52 +789,37 @@ export class AttendanceService {
 
   /**
    * Calls up people (any active member of the club, never the groups'
-   * leaders), or the whole groups again. Until the start; not an event's
-   * session. After the call-up went out, removals are revocations and need a
-   * reason. A series session following its series' call-up keeps the
-   * difference as its own overrides.
+   * leaders), or the groups' players again; with `followsGroups` who joins
+   * later is called up too. Until the start; not an event's session. After
+   * the call-up went out, removals are revocations and need a reason. What
+   * differs from the groups, or from the series' standing call-up, is kept
+   * as the session's own exceptions. `hidden`: people the caller cannot see,
+   * who stay as they are.
    */
   setInvitees(
     context: TenantContext,
     activityId: string,
     input: SetInviteesInput,
+    hidden: ReadonlySet<string> = new Set(),
   ): Promise<InviteesView> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(SetInviteesSchema, input);
       const activity = await this.callUpTarget(tx, activityId);
-      const wanted = new Set(data.personIds);
-      await this.requireCallable(tx, context.clubId, activity, wanted);
-      const series = await this.followedSeries(tx, activity);
-      if (series && data.inviteesOnly) {
-        const listed = await records.seriesInvitees(tx, series.id);
-        const by = actorPersonId(context);
-        for (const personId of new Set([...listed, ...wanted])) {
-          const kind =
-            wanted.has(personId) === listed.has(personId)
-              ? null
-              : wanted.has(personId)
-                ? "added"
-                : "removed";
-          await records.setOverride(tx, context.clubId, activity.id, personId, kind, by);
-        }
-      }
-      await applyCallUpInTx(
-        tx,
-        context,
-        activity,
-        data.inviteesOnly,
+      const state = await this.callUpState(tx, activity);
+      const wanted = wantedOf(data, state, hidden);
+      await this.requireCallable(tx, context.clubId, state, wanted);
+      await this.writeCallUp(tx, context, activity, state, {
+        followsGroups: data.inviteesOnly
+          ? (data.followsGroups ?? modeOf(activity).followsGroups)
+          : true,
         wanted,
-        actorPersonId(context),
-        {
-          now: this.now(),
-          reason: data.revocationReason ?? null,
-        },
-      );
+        reason: data.revocationReason,
+      });
       return this.inviteesView(tx, (await repo.findActivity(tx, activityId))!, null);
     });
   }
 
-  /** One person on one activity (a series session: an override of its series' list). */
+  /** One person on one activity (a series session: an exception to its series' list). */
   setInvitee(
     context: TenantContext,
     activityId: string,
@@ -811,31 +829,45 @@ export class AttendanceService {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(SetInviteeSchema, input);
       const activity = await this.callUpTarget(tx, activityId);
-      const current = (await records.inviteesOf(tx, [activity.id])).get(activity.id)!;
-      const groups = (await records.groupParticipantsOf(tx, [activity.id])).get(activity.id)!;
-      const effective = new Set(activity.inviteesOnly ? current : groups);
-      if (data.calledUp) effective.add(personId);
-      else effective.delete(personId);
-      await this.requireCallable(tx, context.clubId, activity, effective);
-      const series = await this.followedSeries(tx, activity);
-      if (series) {
-        const listed = await records.seriesInvitees(tx, series.id);
-        const kind =
-          data.calledUp === listed.has(personId) ? null : data.calledUp ? "added" : "removed";
-        await records.setOverride(
-          tx,
-          context.clubId,
-          activity.id,
-          personId,
-          kind,
-          actorPersonId(context),
-        );
+      const state = await this.callUpState(tx, activity);
+      const wanted = new Set(state.calledUp);
+      if (data.calledUp) wanted.add(personId);
+      else wanted.delete(personId);
+      if (data.calledUp) {
+        await this.requireCallable(tx, context.clubId, state, new Set([personId]));
       }
-      await applyCallUpInTx(tx, context, activity, true, effective, actorPersonId(context), {
-        now: this.now(),
-        reason: data.revocationReason ?? null,
+      await this.writeCallUp(tx, context, activity, state, {
+        followsGroups: modeOf(activity).followsGroups,
+        wanted,
+        reason: data.revocationReason,
       });
       return this.inviteesView(tx, (await repo.findActivity(tx, activityId))!, null);
+    });
+  }
+
+  /**
+   * Whom a leader of the group may call up besides its own people (ADR 0101
+   * decision 2): active members of the club by name, and those of `personIds`
+   * who still are; never who takes part in or leads the group.
+   */
+  callablePeople(
+    context: TenantContext,
+    groupId: string,
+    query: { q?: string | undefined; personIds?: readonly string[] | undefined },
+  ): Promise<{ personId: string; groups: { id: string; name: string }[] }[]> {
+    return this.db.withTenant(context, async (tx) => {
+      const people = await records.peopleOfGroups(tx, [groupId]);
+      const chosen = query.personIds?.length
+        ? await this.memberships.activeMembersInTx(tx, context.clubId, query.personIds)
+        : new Set<string>();
+      const found = query.q
+        ? await this.memberships.activeMembersMatchingInTx(tx, context.clubId, query.q, 25)
+        : [];
+      const ids = [...new Set([...chosen, ...found])].filter(
+        (id) => !people.players.has(id) && !people.guests.has(id) && !people.leaders.has(id),
+      );
+      const groups = await repo.groupsOfPeople(tx, context.clubId, ids);
+      return ids.map((personId) => ({ personId, groups: groups.get(personId) ?? [] }));
     });
   }
 
@@ -858,26 +890,30 @@ export class AttendanceService {
       });
       const sessions = rows.slice(0, page.limit);
       const ids = sessions.map((a) => a.id);
-      const listed = await records.seriesInvitees(tx, seriesId);
+      const standing = await this.standingOfSeries(tx, series);
       const group = await repo.seriesGroupPeople(tx, seriesId);
+      const listed = standingPeople(standing, group.players);
       const invited = await records.inviteesOf(tx, ids);
       const overrides = await records.overridesOf(tx, ids);
       const extra = new Set([...listed, ...[...invited.values()].flatMap((s) => [...s])]);
-      const people = [...new Set([...group.participants, ...extra])];
+      const people = [...new Set([...group.players, ...group.guests, ...extra])];
       return {
         seriesId,
-        inviteesOnly: series.inviteesOnly,
+        ...modeOf(series),
         people: people.map((personId) => ({
           personId,
-          inSeries: listed.has(personId),
-          guest: group.guests.has(personId) || !group.participants.has(personId),
+          // Only with a call-up, as an activity's: without one the players are.
+          inSeries: series.inviteesOnly && listed.has(personId),
+          guest: !group.players.has(personId),
         })),
         sessions: sessions.map((activity) => ({
           activity,
           callUpSentAt: callUpSentAt(activity, now),
+          callUpGoesOutAt: callUpGoesOutAt(activity, now),
+          announced: callUpAnnounced(activity, now),
           calledUp: activity.inviteesOnly
             ? (invited.get(activity.id) ?? new Set())
-            : new Set(group.participants),
+            : new Set(group.players),
           overrides: overrides.get(activity.id) ?? new Map(),
         })),
         nextCursor: rows.length > page.limit ? sessions.at(-1)!.id : null,
@@ -886,88 +922,156 @@ export class AttendanceService {
   }
 
   /**
-   * Sets a series' call-up: every coming session that follows the series
-   * (not detached, not an event's) gets the list with its own overrides, in
-   * one go; removals from sessions whose call-up went out are revocations
-   * with one reason and one notice per person (ADR 0056 decision 6).
+   * Sets a series' standing call-up: every coming session that follows the
+   * series (not detached, not an event's) gets it with its own exceptions, in
+   * one go; an exception made for a session always stays (ADR 0101 decision
+   * 3), also a session that is called up another way than its series ("only
+   * those I pick"). Removals from sessions whose call-up went out are
+   * revocations with one reason and one notice per person (ADR 0056 decision 6).
    */
   setSeriesInvitees(
     context: TenantContext,
     seriesId: string,
     input: SetSeriesInviteesInput,
+    hidden: ReadonlySet<string> = new Set(),
   ): Promise<{ sessions: number; revoked: number }> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(SetSeriesInviteesSchema, input);
-      const series = await repo.lockSeries(tx, seriesId);
-      if (!series) throw new DomainError("not_found");
-      const group = await repo.seriesGroupPeople(tx, seriesId);
-      const wanted = new Set(data.personIds);
-      const outside = [...wanted].filter((id) => !group.participants.has(id));
-      if ([...wanted].some((id) => group.leaders.has(id) && !group.participants.has(id))) {
-        throw new DomainError("not_callable");
+      const { series, state } = await this.seriesTarget(tx, seriesId);
+      const wanted = wantedOf(data, state, hidden);
+      await this.requireCallable(tx, context.clubId, state, wanted);
+      return this.writeSeriesCallUp(tx, context, series, state, {
+        followsGroups: data.inviteesOnly
+          ? (data.followsGroups ?? modeOf(series).followsGroups)
+          : true,
+        wanted,
+        reason: data.revocationReason,
+      });
+    });
+  }
+
+  /** One person on a series' standing call-up (one tap). */
+  setSeriesInvitee(
+    context: TenantContext,
+    seriesId: string,
+    personId: string,
+    input: SetInviteeInput,
+  ): Promise<{ sessions: number; revoked: number }> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(SetInviteeSchema, input);
+      const { series, state } = await this.seriesTarget(tx, seriesId);
+      const wanted = new Set(state.calledUp);
+      if (data.calledUp) wanted.add(personId);
+      else wanted.delete(personId);
+      if (data.calledUp) {
+        await this.requireCallable(tx, context.clubId, state, new Set([personId]));
       }
-      const active = await this.memberships.activeMembersInTx(tx, context.clubId, outside);
-      if (outside.some((id) => !active.has(id))) throw new DomainError("not_callable");
-      const by = actorPersonId(context);
-      await repo.updateSeries(tx, seriesId, { inviteesOnly: data.inviteesOnly });
-      await records.replaceSeriesInvitees(
-        tx,
-        context.clubId,
-        seriesId,
-        data.inviteesOnly ? [...wanted] : [],
-        by,
-      );
-      const now = this.now();
-      const coming = (await repo.seriesComingSessions(tx, seriesId, now, null)).filter(
-        (a) => !a.detached && a.status === "scheduled",
-      );
-      const events = await records.eventSessions(
-        tx,
-        coming.map((a) => a.id),
-      );
-      const sessions = coming.filter((a) => !events.has(a.id));
-      const overrides = await records.overridesOf(
-        tx,
-        sessions.map((a) => a.id),
-      );
-      if (!data.inviteesOnly) {
-        await records.deleteOverrides(
-          tx,
-          sessions.map((a) => a.id),
-        );
-      }
-      const changes: CallUpChange[] = sessions.map((activity) => {
-        const own = overrides.get(activity.id) ?? new Map<string, records.OverrideKind>();
-        const effective = new Set(wanted);
-        for (const [personId, kind] of own) {
-          if (kind === "added") effective.add(personId);
-          else effective.delete(personId);
-        }
-        return data.inviteesOnly
-          ? { activity, inviteesOnly: true, wanted: effective }
-          : { activity, inviteesOnly: false, wanted: new Set<string>() };
+      return this.writeSeriesCallUp(tx, context, series, state, {
+        followsGroups: modeOf(series).followsGroups,
+        wanted,
+        reason: data.revocationReason,
       });
-      const result = await applyCallUpsInTx(tx, context, changes, {
-        invitedBy: by,
-        now,
-        reason: data.revocationReason ?? null,
-        seriesId,
-      });
-      await audit.record(tx, {
-        action: "activity.series.invitees.changed",
-        resourceType: "activity_series",
-        resourceId: seriesId,
-        changedFields: ["invitees"],
-      });
+    });
+  }
+
+  /** The series, its groups' people and whom it calls up now, held for a change. */
+  private async seriesTarget(
+    tx: Tx,
+    seriesId: string,
+  ): Promise<{ series: repo.SeriesRow; state: CallUpState }> {
+    await records.lockCallUps(tx, await records.groupIdsOf(tx, { seriesId }));
+    const series = await repo.lockSeries(tx, seriesId);
+    if (!series) throw new DomainError("not_found");
+    const people = await repo.seriesGroupPeople(tx, seriesId);
+    const standing = await this.standingOfSeries(tx, series);
+    return {
+      series,
+      state: { people, calledUp: standingPeople(standing, people.players), standing },
+    };
+  }
+
+  private async writeSeriesCallUp(
+    tx: Tx,
+    context: TenantContext,
+    series: repo.SeriesRow,
+    state: CallUpState,
+    input: {
+      followsGroups: boolean;
+      wanted: ReadonlySet<string>;
+      reason?: string | null | undefined;
+    },
+  ): Promise<{ sessions: number; revoked: number }> {
+    const by = actorPersonId(context);
+    const { players } = state.people;
+    const mode = keptMode(input.followsGroups, input.wanted, players);
+    const standing = standingOf(input.followsGroups, input.wanted, players);
+    await repo.updateSeries(tx, series.id, {
+      inviteesOnly: mode.inviteesOnly,
+      callupFollowsGroups: mode.inviteesOnly && mode.followsGroups,
+    });
+    await records.replaceSeriesInvitees(tx, context.clubId, series.id, standing, by);
+    const now = this.now();
+    const coming = (await repo.seriesComingSessions(tx, series.id, now, null)).filter(
+      (a) => !a.detached && a.status === "scheduled",
+    );
+    const events = await records.eventSessions(
+      tx,
+      coming.map((a) => a.id),
+    );
+    const sessions = coming.filter((a) => !events.has(a.id));
+    const ids = sessions.map((a) => a.id);
+    const overrides = await records.overridesOf(tx, ids);
+    const people = await records.groupPeopleOf(tx, ids);
+    const invited = await records.inviteesOf(tx, ids);
+    // Sessions called up another way than the series was are exceptions as a
+    // whole: they stay, and are noted as such if they now go the same way.
+    const was = modeOf(series).followsGroups;
+    const follows = sessions.filter((a) => modeOf(a).followsGroups === was);
+    const own = new Map<string, ReadonlyMap<string, records.OverrideKind>>();
+    for (const a of sessions) {
+      const way = modeOf(a).followsGroups;
+      if (way === was || way !== input.followsGroups) continue;
+      const sessionPlayers = people.get(a.id)!.players;
+      own.set(
+        a.id,
+        exceptionsOf(
+          a.inviteesOnly ? invited.get(a.id)! : sessionPlayers,
+          standingPeople(standing, sessionPlayers),
+        ),
+      );
+    }
+    await records.replaceOverrides(tx, context.clubId, own, by);
+    const changes: CallUpChange[] = follows.map((activity) => {
+      const sessionPlayers = people.get(activity.id)!.players;
+      const exceptions = overrides.get(activity.id) ?? new Map();
+      const wanted = withExceptions(standingPeople(standing, sessionPlayers), exceptions);
       return {
-        sessions: changes.length,
-        revoked: [...result.revoked.values()].reduce((n, ids) => n + ids.length, 0),
+        activity,
+        mode: keptMode(input.followsGroups, wanted, sessionPlayers, exceptions),
+        wanted,
       };
     });
+    const result = await applyCallUpsInTx(tx, context, changes, {
+      invitedBy: by,
+      now,
+      reason: input.reason ?? null,
+      seriesId: series.id,
+    });
+    await audit.record(tx, {
+      action: "activity.series.invitees.changed",
+      resourceType: "activity_series",
+      resourceId: series.id,
+      changedFields: ["invitees"],
+    });
+    return {
+      sessions: changes.length,
+      revoked: [...result.revoked.values()].reduce((n, people) => n + people.length, 0),
+    };
   }
 
   /** An activity whose call-up may change now: scheduled, not started, not an event's. */
   private async callUpTarget(tx: Tx, activityId: string): Promise<repo.ActivityRow> {
+    await records.lockCallUps(tx, await records.groupIdsOf(tx, { activityId }));
     const activity = await repo.lockActivity(tx, activityId);
     if (!activity) throw new DomainError("not_found");
     if (activity.status === "cancelled") throw new DomainError("activity_cancelled");
@@ -980,29 +1084,83 @@ export class AttendanceService {
     return activity;
   }
 
-  /** The series whose call-up the session follows (not detached), if any. */
+  /** The series the session follows (not detached), if any. */
   private async followedSeries(tx: Tx, activity: repo.ActivityRow): Promise<repo.SeriesRow | null> {
     if (!activity.seriesId || activity.detached) return null;
-    const series = await repo.findSeries(tx, activity.seriesId);
-    return series?.inviteesOnly ? series : null;
+    return repo.findSeries(tx, activity.seriesId);
+  }
+
+  private async standingOfSeries(tx: Tx, series: repo.SeriesRow): Promise<Standing> {
+    if (!series.inviteesOnly) return WHOLE_GROUP;
+    return {
+      followsGroups: series.callupFollowsGroups,
+      ...(await records.seriesInvitees(tx, series.id)),
+    };
+  }
+
+  /** The people of an activity's groups, whom it calls up now and what it starts from. */
+  private async callUpState(tx: Tx, activity: repo.ActivityRow): Promise<CallUpState> {
+    const people = (await records.groupPeopleOf(tx, [activity.id])).get(activity.id)!;
+    const series = await this.followedSeries(tx, activity);
+    return {
+      people,
+      calledUp: activity.inviteesOnly
+        ? new Set(await records.invitees(tx, activity.id))
+        : new Set(people.players),
+      standing: series ? await this.standingOfSeries(tx, series) : WHOLE_GROUP,
+    };
+  }
+
+  /**
+   * Writes one activity's call-up and its exceptions: to its series' standing
+   * call-up when it is made the same way, else to its groups' players. "Only
+   * those I pick" outside such a series has none: the list says it all.
+   */
+  private async writeCallUp(
+    tx: Tx,
+    context: TenantContext,
+    activity: repo.ActivityRow,
+    state: CallUpState,
+    input: {
+      followsGroups: boolean;
+      wanted: ReadonlySet<string>;
+      reason?: string | null | undefined;
+    },
+  ): Promise<void> {
+    const { players } = state.people;
+    const by = actorPersonId(context);
+    const standing =
+      state.standing.followsGroups === input.followsGroups ? state.standing : WHOLE_GROUP;
+    const exceptions =
+      standing.followsGroups === input.followsGroups
+        ? exceptionsOf(input.wanted, standingPeople(standing, players))
+        : new Map<string, records.OverrideKind>();
+    await records.replaceOverrides(tx, context.clubId, new Map([[activity.id, exceptions]]), by);
+    await applyCallUpInTx(
+      tx,
+      context,
+      activity,
+      keptMode(input.followsGroups, input.wanted, players, exceptions),
+      input.wanted,
+      by,
+      { now: this.now(), reason: input.reason ?? null },
+    );
   }
 
   /** Those called up from outside the groups are active members, never the groups' leaders. */
-  private async requireCallable(
+  private requireCallable(
     tx: Tx,
     clubId: string,
-    activity: repo.ActivityRow,
+    state: CallUpState,
     wanted: ReadonlySet<string>,
   ): Promise<void> {
-    const groups = (await records.groupParticipantsOf(tx, [activity.id])).get(activity.id)!;
-    const current = (await records.inviteesOf(tx, [activity.id])).get(activity.id)!;
-    const leaders = await records.groupLeadersOf(tx, activity.id);
-    if ([...wanted].some((id) => leaders.has(id) && !groups.has(id))) {
-      throw new DomainError("not_callable");
-    }
-    const outside = [...wanted].filter((id) => !groups.has(id) && !current.has(id));
-    const active = await this.memberships.activeMembersInTx(tx, clubId, outside);
-    if (outside.some((id) => !active.has(id))) throw new DomainError("not_callable");
+    return requireCallable(
+      tx,
+      clubId,
+      state.people,
+      new Set([...wanted].filter((id) => !state.calledUp.has(id))),
+      (t, club, ids) => this.memberships.activeMembersInTx(t, club, ids),
+    );
   }
 
   // --- Events (P1.6, ADR 0038) --------------------------------------------------------
@@ -1050,27 +1208,18 @@ export class AttendanceService {
     const activity = await repo.lockActivity(tx, activityId);
     if (!activity || activity.status === "cancelled") return;
     if (activity.endsAt.getTime() <= this.now().getTime()) return;
-    await this.applyCallUp(
+    const wanted = personIds
+      ? new Set(personIds)
+      : (await records.groupPeopleOf(tx, [activityId])).get(activityId)!.players;
+    await applyCallUpInTx(
       tx,
       context,
       activity,
-      personIds !== null,
-      new Set(personIds ?? []),
-      options.invitedBy,
+      { inviteesOnly: personIds !== null, followsGroups: personIds === null },
+      wanted,
+      options.invitedBy ?? actorPersonId(context),
+      { now: this.now() },
     );
-  }
-
-  private applyCallUp(
-    tx: Tx,
-    context: TenantContext,
-    activity: repo.ActivityRow,
-    inviteesOnly: boolean,
-    wanted: ReadonlySet<string>,
-    invitedBy: string = actorPersonId(context),
-  ): Promise<repo.ActivityRow> {
-    return applyCallUpInTx(tx, context, activity, inviteesOnly, wanted, invitedBy, {
-      now: this.now(),
-    });
   }
 
   private async inviteesView(
@@ -1078,14 +1227,13 @@ export class AttendanceService {
     activity: repo.ActivityRow,
     q: string | null,
   ): Promise<InviteesView> {
-    const roster = (await records.roster(tx, activity.id, { wholeGroups: true })).filter(
-      (r) => r.role === "participant",
-    );
+    const whole = await records.roster(tx, activity.id, { wholeGroups: true });
+    const roster = whole.filter((r) => r.role === "participant");
     const invited = new Set(await records.invitees(tx, activity.id));
     // Members first, then guests (ADR 0056: "Gäster" apart).
     const ordered = [...roster.filter((r) => !r.guest), ...roster.filter((r) => r.guest)];
     const onList = new Set(ordered.map((r) => r.personId));
-    const leaders = await records.groupLeadersOf(tx, activity.id);
+    const leaders = new Set(whole.filter((r) => r.role === "leader").map((r) => r.personId));
     const found = q
       ? (await this.memberships.activeMembersMatchingInTx(tx, activity.clubId, q, 25)).filter(
           (id) => !onList.has(id) && !leaders.has(id),
@@ -1108,6 +1256,7 @@ export class AttendanceService {
       invitedCount: ordered.filter((r) => invited.has(r.personId)).length,
       others: found.map((personId) => ({ personId, groups: groups.get(personId) ?? [] })),
       callUpSentAt: callUpSentAt(activity, now),
+      callUpGoesOutAt: callUpGoesOutAt(activity, now),
       announced: callUpAnnounced(activity, now),
       editable:
         activity.status === "scheduled" &&

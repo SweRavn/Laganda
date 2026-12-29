@@ -172,6 +172,23 @@ const profileKind = z.string().max(40).nullish();
 /** The profile's details about the activity: null empties one. */
 const fields = ProfileFieldPatchSchema.optional();
 
+/** Who is called up when an activity or a series is made (ADR 0101 decisions 1-4). */
+const callUp = {
+  /**
+   * The groups' players who are not called up. Left out or empty: all of
+   * them are. The groups' guests are not called up unless named below; named
+   * here nothing changes for them.
+   */
+  notCalledUp: z.array(z.uuid()).max(200).optional(),
+  /** The groups' guests, and others among the club's members, who are called up. */
+  alsoCalledUp: z.array(z.uuid()).max(200).optional(),
+  /**
+   * Whether the call-up follows the groups: who joins later is called up too
+   * (default). False: only those chosen now ("only those I pick").
+   */
+  followsGroups: z.boolean().optional(),
+};
+
 export const CreateActivitySchema = z
   .object({
     kind: z.enum(ACTIVITY_KINDS),
@@ -190,12 +207,7 @@ export const CreateActivitySchema = z
     ...returnMinutes,
     /** More groups for a joint activity (the caller must manage each). */
     groupIds: z.array(z.uuid()).max(20).default([]),
-    /**
-     * P2.7e: the groups' participants not called up. Left out or empty:
-     * everyone takes part; otherwise the activity has a call-up of the
-     * others (ADR 0036).
-     */
-    notCalledUp: z.array(z.uuid()).max(200).optional(),
+    ...callUp,
   })
   .strict()
   .refine((v) => Date.parse(v.endsAt) > Date.parse(v.startsAt), {
@@ -347,6 +359,8 @@ export const CreateSeriesSchema = z
     requestLead: RequestLeadSchema.nullish(),
     ...transport,
     groupIds: z.array(z.uuid()).max(20).default([]),
+    /** The standing call-up of its sessions (ADR 0101 decision 3). */
+    ...callUp,
   })
   .strict()
   .refine((v) => v.endsOn === null || v.endsOn >= v.startsOn, {
@@ -471,6 +485,8 @@ export const ActivitySchema = z
     /** The answer request (P1.14): when it goes out, and whether it has. */
     requestLead: RequestLeadSchema.nullable().optional(),
     requestAt: z.iso.datetime({ offset: true }).nullable().optional(),
+    /** For those who manage it: when its call-up goes out, while it has not (ADR 0101 decision 5). */
+    callUpGoesOutAt: z.iso.datetime({ offset: true }).optional(),
     /** Only those called up take part and answer (#19). */
     inviteesOnly: z.boolean().optional(),
     /** How participants get there (P2.5); null: not said. */

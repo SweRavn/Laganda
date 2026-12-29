@@ -227,7 +227,7 @@ describe("the place of an activity", () => {
       },
       response: { ok: true, status: 200 },
     });
-    const submit = jest.fn<undefined, [Record<string, unknown>, string[]]>();
+    const submit = jest.fn<undefined, [Record<string, unknown>, unknown]>();
     show(
       <ActivityForm
         clubId={CLUB}

@@ -26,18 +26,17 @@ import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
   canManageAnnouncement,
+  canReadActivity,
   canReadBookingRequest,
   canReadCashDesk,
   canReadChat,
   canReadDocuments,
   canReadEvent,
   canReadFilms,
-  canReadGroupActivities,
   canReadPost,
   canReadProgramme,
   policyFor,
   sectionRef,
-  seesCalledUp,
   workoutRights,
 } from "./authorization.policy.ts";
 import { permits } from "./authorization.policy.ts";
@@ -263,10 +262,7 @@ export class AuthorizationService {
     if (resource.kind === "platform") return "forbidden";
     if (resource.kind === "person" || resource.kind === "handover") return "not-found";
     if (resource.kind === "activity") {
-      return resource.groups.some((g) => canReadGroupActivities(actor, g)) ||
-        seesCalledUp(actor, resource)
-        ? "forbidden"
-        : "not-found";
+      return canReadActivity(actor, resource) ? "forbidden" : "not-found";
     }
     if (resource.kind === "event") {
       return canReadEvent(actor, resource) ? "forbidden" : "not-found";
@@ -313,10 +309,7 @@ export class AuthorizationService {
     // those who see the activity (P4.1).
     if (resource.kind === "filming") {
       const sees =
-        resource.film !== null
-          ? canReadFilms(actor, resource)
-          : resource.groups.some((g) => canReadGroupActivities(actor, g)) ||
-            seesCalledUp(actor, resource);
+        resource.film !== null ? canReadFilms(actor, resource) : canReadActivity(actor, resource);
       return sees ? "forbidden" : "not-found";
     }
     // Whether there is a case at all is told to nobody else (P3.31).

@@ -73,6 +73,10 @@ export default function SignedInLayout() {
           name="activities/edit/[activityId]"
           options={{ title: t("activities.edit") }}
         />
+        <Stack.Screen
+          name="activities/series/[activityId]"
+          options={{ title: t("seriesInvitees.title") }}
+        />
         <Stack.Screen name="attendance/index" options={{ title: t("attendance.title") }} />
         <Stack.Screen name="attendance/[activityId]" options={{ title: t("attendance.title") }} />
         <Stack.Screen

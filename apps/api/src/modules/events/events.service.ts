@@ -255,19 +255,21 @@ export class EventsService {
         createdByPersonId: actorPersonId(context),
       });
       await repo.insertEventGroups(tx, context.clubId, event.id, groupIds);
-      // Sent to the groups' players but those left out (P2.7e).
-      const leftOut = new Set(data.notInvited ?? []);
+      // Sent to the groups' players but those left out (P2.7e), and to the
+      // guests and others who are invited (ADR 0101).
       let created = event;
-      if (leftOut.size > 0) {
+      if (data.notInvited?.length || data.alsoInvited?.length) {
         if (data.audience !== "groups") throw new DomainError("invalid_input");
-        const candidates = await this.deps.activities.groupParticipantsInTx(tx, groupIds);
-        if ([...leftOut].some((id) => !candidates.includes(id))) {
-          throw new DomainError("not_in_audience");
-        }
+        const personIds = await this.deps.activities.chosenOfGroupsInTx(
+          tx,
+          context.clubId,
+          groupIds,
+          { leftOut: data.notInvited ?? [], also: data.alsoInvited ?? [] },
+        );
         await repo.insertEventInvitees(tx, {
           clubId: context.clubId,
           eventId: event.id,
-          personIds: candidates.filter((id) => !leftOut.has(id)),
+          personIds: personIds ?? [],
           invitedBy: actorPersonId(context),
         });
         created = await repo.updateEvent(tx, event.id, { inviteesOnly: true });
@@ -741,6 +743,8 @@ export class EventsService {
     eventId: string,
     personId: string,
     input: RegisterInput,
+    /** A guest of the event's groups: only when it was sent to them (ADR 0101). */
+    options: { onlyIfInvited?: boolean } = {},
   ): Promise<RegistrationResult> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(RegisterSchema, input);
@@ -748,6 +752,7 @@ export class EventsService {
       if (!event) throw new DomainError("not_found");
       this.requireSignUpOpen(event);
       // Sent to some of the groups' players only (P2.7e).
+      if (options.onlyIfInvited && !event.inviteesOnly) throw new DomainError("not_in_audience");
       if (
         event.inviteesOnly &&
         !(await repo.invitedAmong(tx, [eventId], [personId])).has(`${eventId}:${personId}`)

@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, trening, kamp, treningsserie, gjenta, avlyst, endre tid
 related: take-attendance, answer-activity, choose-training-plan, book-facility
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 En aktivitet trenger bare fire ting: hva det er, dag, tid og sted.
@@ -28,7 +28,7 @@ Kan stedet bookes, står det med en gang om tiden er ledig, og den bookes når d
 
 ## Gjenta hver uke {#series}
 
-Velg «Ny treningsserie» hvis det er samme tid hver uke eller måned. Du ser bare feltene for den gjentakelsen du velger.
+Velg «Ny treningsserie» hvis det er samme tid hver uke eller måned. Du ser bare feltene for den gjentakelsen du velger. Når du har forhåndsvist datoene, velger du også hvem som innkalles. Hver økt starter med den innkallingen.
 
 ## Endre {#change}
 

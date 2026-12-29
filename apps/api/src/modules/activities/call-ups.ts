@@ -13,6 +13,11 @@
 // silent. After it, those added are told (`callup.added`) and removing
 // someone is a revocation with a reason (`callup.revoked`).
 
+// ADR 0101: a call-up follows its groups (their players, minus those left out,
+// plus the guests and others called up) or is only those picked. Who joins or
+// leaves a group is taken care of by the database (app.callups_follow_member,
+// migration 0206), whatever changes the membership.
+
 import { audit, outbox, type TenantContext, type Tx } from "@laganda/db";
 import { CALLUP_DEFAULT_LEAD_HOURS, CALLUP_GRACE_MINUTES } from "@laganda/shared";
 
@@ -40,9 +45,169 @@ export function callUpAnnounced(activity: Timing, now: Date): boolean {
   return sent !== null && now.getTime() >= sent.getTime() + CALLUP_GRACE_MINUTES * MINUTE_MS;
 }
 
+/**
+ * When a call-up that has not gone out will (ADR 0101 decision 5): with its
+ * answer request, else the default lead before the start. Null once it has.
+ */
+export function callUpGoesOutAt(activity: Timing, now: Date): Date | null {
+  if (activity.startsAt <= now || callUpSentAt(activity, now)) return null;
+  return (
+    activity.requestAt ??
+    new Date(activity.startsAt.getTime() - CALLUP_DEFAULT_LEAD_HOURS * HOUR_MS)
+  );
+}
+
+// --- What a call-up is made of (ADR 0101) ---------------------------------------------
+
+/** The people of an activity's (or a series') groups, by how they are there. */
+export type GroupPeople = records.GroupPeople;
+
+/**
+ * An activity's call-up, or a series' standing one:
+ * - `inviteesOnly` false: the groups' players, and none of their guests;
+ * - with `followsGroups`: the groups' players minus those left out, plus the
+ *   guests and others called up; who joins later is called up too;
+ * - without it: only those picked.
+ */
+export interface CallUpMode {
+  inviteesOnly: boolean;
+  followsGroups: boolean;
+}
+
+export const modeOf = (row: { inviteesOnly: boolean; callupFollowsGroups: boolean }) => ({
+  inviteesOnly: row.inviteesOnly,
+  followsGroups: !row.inviteesOnly || row.callupFollowsGroups,
+});
+
+/** A series' standing call-up as kept: who is on it, and who of the players is left out. */
+export interface Standing {
+  followsGroups: boolean;
+  listed: ReadonlySet<string>;
+  leftOut: ReadonlySet<string>;
+}
+
+/** The whole group: what a call-up that follows it differs from by itself. */
+export const WHOLE_GROUP: Standing = {
+  followsGroups: true,
+  listed: new Set(),
+  leftOut: new Set(),
+};
+
+/** Whom a standing call-up calls up among these people. */
+export function standingPeople(standing: Standing, players: ReadonlySet<string>): Set<string> {
+  if (!standing.followsGroups) return new Set(standing.listed);
+  return new Set([...[...players].filter((id) => !standing.leftOut.has(id)), ...standing.listed]);
+}
+
+/** A standing call-up that calls up exactly these people. */
+export function standingOf(
+  followsGroups: boolean,
+  wanted: ReadonlySet<string>,
+  players: ReadonlySet<string>,
+): Standing {
+  if (!followsGroups) return { followsGroups, listed: wanted, leftOut: new Set() };
+  return {
+    followsGroups,
+    listed: new Set([...wanted].filter((id) => !players.has(id))),
+    leftOut: new Set([...players].filter((id) => !wanted.has(id))),
+  };
+}
+
+/** What a session does otherwise than `base`, by person: its exceptions. */
+export function exceptionsOf(
+  wanted: ReadonlySet<string>,
+  base: ReadonlySet<string>,
+): Map<string, records.OverrideKind> {
+  return new Map([
+    ...[...wanted].filter((id) => !base.has(id)).map((id) => [id, "added"] as const),
+    ...[...base].filter((id) => !wanted.has(id)).map((id) => [id, "removed"] as const),
+  ]);
+}
+
+/** `base` with a session's exceptions. */
+export function withExceptions(
+  base: ReadonlySet<string>,
+  exceptions: ReadonlyMap<string, records.OverrideKind>,
+): Set<string> {
+  const people = new Set(base);
+  for (const [personId, kind] of exceptions) {
+    if (kind === "added") people.add(personId);
+    else people.delete(personId);
+  }
+  return people;
+}
+
+/**
+ * The mode a call-up is kept in: one that follows the groups and calls up
+ * exactly their players is no call-up at all, which the lists read fastest.
+ */
+export function keptMode(
+  followsGroups: boolean,
+  wanted: ReadonlySet<string>,
+  players: ReadonlySet<string>,
+  exceptions: ReadonlyMap<string, records.OverrideKind> = new Map(),
+): CallUpMode {
+  const whole =
+    followsGroups &&
+    wanted.size === players.size &&
+    [...wanted].every((id) => players.has(id)) &&
+    ![...exceptions.values()].includes("removed");
+  return { inviteesOnly: !whole, followsGroups };
+}
+
+/** Who is chosen when an activity or a series is made (`CreateActivitySchema`). */
+export interface ChosenCallUp {
+  notCalledUp?: readonly string[] | undefined;
+  alsoCalledUp?: readonly string[] | undefined;
+  followsGroups?: boolean | undefined;
+}
+
+/**
+ * The people chosen, checked: those left out take part in the groups
+ * (`not_on_roster`), those added are guests of the groups or active members
+ * of the club, never the groups' leaders (`not_callable`). Null when nothing
+ * was chosen: the groups' players.
+ */
+export async function chosenPeople(
+  tx: Tx,
+  clubId: string,
+  people: GroupPeople,
+  chosen: ChosenCallUp,
+  activeMembers: (tx: Tx, clubId: string, ids: readonly string[]) => Promise<Set<string>>,
+): Promise<{ followsGroups: boolean; wanted: Set<string> } | null> {
+  const leftOut = new Set(chosen.notCalledUp ?? []);
+  const also = new Set(chosen.alsoCalledUp ?? []);
+  const followsGroups = chosen.followsGroups ?? true;
+  if (leftOut.size === 0 && also.size === 0 && followsGroups) return null;
+  if ([...leftOut].some((id) => !people.players.has(id) && !people.guests.has(id))) {
+    throw new DomainError("not_on_roster");
+  }
+  await requireCallable(tx, clubId, people, also, activeMembers);
+  return {
+    followsGroups,
+    wanted: new Set([...[...people.players].filter((id) => !leftOut.has(id)), ...also]),
+  };
+}
+
+/** Those who are not of the groups are active members, never the groups' leaders. */
+export async function requireCallable(
+  tx: Tx,
+  clubId: string,
+  people: GroupPeople,
+  wanted: ReadonlySet<string>,
+  activeMembers: (tx: Tx, clubId: string, ids: readonly string[]) => Promise<Set<string>>,
+): Promise<void> {
+  const outside = [...wanted].filter((id) => !people.players.has(id) && !people.guests.has(id));
+  if (outside.length === 0) return;
+  if (outside.some((id) => people.leaders.has(id))) throw new DomainError("not_callable");
+  const active = await activeMembers(tx, clubId, outside);
+  if (outside.some((id) => !active.has(id))) throw new DomainError("not_callable");
+}
+
 export interface CallUpChange {
   activity: repo.ActivityRow;
-  inviteesOnly: boolean;
+  mode: CallUpMode;
+  /** Those called up; the groups' players without a call-up. */
   wanted: ReadonlySet<string>;
 }
 
@@ -73,29 +238,37 @@ export async function applyCallUpsInTx(
   if (changes.length === 0) return result;
   const ids = changes.map((c) => c.activity.id);
   const current = await records.inviteesOf(tx, ids);
-  // Who takes part without a call-up: needed where the mode is or was "whole groups".
-  const needGroups = changes
-    .filter((c) => !c.activity.inviteesOnly || !c.inviteesOnly)
-    .map((c) => c.activity.id);
-  const participants = await records.groupParticipantsOf(tx, needGroups);
+  // Who took part without a call-up: needed where there was none.
+  const people = await records.groupPeopleOf(
+    tx,
+    changes.filter((c) => !c.activity.inviteesOnly).map((c) => c.activity.id),
+  );
   const toAdd: { activityId: string; personId: string }[] = [];
   const toRemove: { activityId: string; personId: string }[] = [];
   const revocations: { activityId: string; personId: string }[] = [];
   const unrevoke: { activityId: string; personId: string }[] = [];
-  const modeOn: string[] = [];
-  const modeOff: string[] = [];
+  const modes = new Map<string, { mode: CallUpMode; ids: string[] }>();
+  const calendars: string[] = [];
   const changed: { activityId: string; added: string[]; removed: string[]; announced: boolean }[] =
     [];
   for (const change of changes) {
     const a = change.activity;
     const now = current.get(a.id) ?? new Set<string>();
-    const groups = participants.get(a.id) ?? new Set<string>();
-    const before = a.inviteesOnly ? now : groups;
-    const after = change.inviteesOnly ? change.wanted : groups;
-    const table = change.inviteesOnly ? change.wanted : new Set<string>();
+    const { inviteesOnly } = change.mode;
+    const followsGroups = inviteesOnly && change.mode.followsGroups;
+    const before = a.inviteesOnly ? now : (people.get(a.id)?.players ?? new Set<string>());
+    const after = change.wanted;
+    const table = inviteesOnly ? change.wanted : new Set<string>();
     const tableAdded = [...table].filter((id) => !now.has(id));
     const tableRemoved = [...now].filter((id) => !table.has(id));
-    const modeChanged = a.inviteesOnly !== change.inviteesOnly;
+    const modeChanged = a.inviteesOnly !== inviteesOnly || a.callupFollowsGroups !== followsGroups;
+    if (modeChanged) {
+      const key = `${inviteesOnly}:${followsGroups}`;
+      const same = modes.get(key) ?? { mode: { inviteesOnly, followsGroups }, ids: [] };
+      same.ids.push(a.id);
+      modes.set(key, same);
+      if (a.inviteesOnly !== inviteesOnly) calendars.push(a.id);
+    }
     if (!modeChanged && tableAdded.length === 0 && tableRemoved.length === 0) continue;
     const added = [...after].filter((id) => !before.has(id));
     const removed = [...before].filter((id) => !after.has(id));
@@ -103,7 +276,6 @@ export async function applyCallUpsInTx(
     for (const personId of tableAdded) toAdd.push({ activityId: a.id, personId });
     for (const personId of tableRemoved) toRemove.push({ activityId: a.id, personId });
     for (const personId of after) unrevoke.push({ activityId: a.id, personId });
-    if (modeChanged) (change.inviteesOnly ? modeOn : modeOff).push(a.id);
     if (announced && removed.length > 0) {
       for (const personId of removed) revocations.push({ activityId: a.id, personId });
       result.revoked.set(a.id, removed);
@@ -118,11 +290,8 @@ export async function applyCallUpsInTx(
   await records.removeInviteePairs(tx, toRemove);
   await records.addInviteePairs(tx, context.clubId, toAdd, options.invitedBy);
   // Not a calendar change: neither sequence nor changed_at move (ADR 0036).
-  await records.setInviteesOnly(tx, modeOn, true);
-  await records.setInviteesOnly(tx, modeOff, false);
-  if (modeOn.length + modeOff.length > 0) {
-    await repo.syncScheduleEntries(tx, { activityIds: [...modeOn, ...modeOff] });
-  }
+  for (const { mode, ids } of modes.values()) await records.setCallUpMode(tx, ids, mode);
+  if (calendars.length > 0) await repo.syncScheduleEntries(tx, { activityIds: calendars });
   await records.removeRevocations(
     tx,
     unrevoke.filter(
@@ -190,22 +359,15 @@ export async function applyCallUpInTx(
   tx: Tx,
   context: TenantContext,
   activity: repo.ActivityRow,
-  inviteesOnly: boolean,
+  mode: CallUpMode,
   wanted: ReadonlySet<string>,
   invitedBy: string,
   options: { now?: Date; reason?: string | null } = {},
 ): Promise<repo.ActivityRow> {
-  await applyCallUpsInTx(tx, context, [{ activity, inviteesOnly, wanted }], {
+  await applyCallUpsInTx(tx, context, [{ activity, mode, wanted }], {
     invitedBy,
     now: options.now ?? new Date(),
     reason: options.reason ?? null,
   });
   return (await repo.findActivity(tx, activity.id)) ?? activity;
-}
-
-/** The people who take part in the activity's groups (who may be called up). */
-export async function callUpCandidatesInTx(tx: Tx, activityId: string): Promise<string[]> {
-  return (await records.roster(tx, activityId, { wholeGroups: true }))
-    .filter((r) => r.role === "participant")
-    .map((r) => r.personId);
 }

@@ -123,6 +123,7 @@ export async function ActivityFields({
   values = {},
   addPlaceHref,
   profile,
+  more = false,
   children,
 }: {
   /** The form's action: what was wrong in it opens "More choices". */
@@ -135,6 +136,8 @@ export async function ActivityFields({
   addPlaceHref?: string | null;
   /** The kinds and details of the group's activity profile (P3.23). */
   profile?: (KindsOfProfile & { fields: readonly ProfileField[] }) | undefined;
+  /** "More choices" is open whatever is in it: what one came for is there. */
+  more?: boolean;
   /** More of the form's own, last under "More choices". */
   children?: ReactNode;
 }) {
@@ -148,7 +151,9 @@ export async function ActivityFields({
   >;
   const wrong = fieldCodesOf(new URL(path, "https://internal.invalid").searchParams, action);
   const open =
-    hasMore(values, kindTitles[chosenKind]) || wrong.some(({ name }) => !FIRST_FIELDS.has(name));
+    more ||
+    hasMore(values, kindTitles[chosenKind]) ||
+    wrong.some(({ name }) => !FIRST_FIELDS.has(name));
   // Kept and shown whatever the kind, once something is written in them.
   const matchWritten = Boolean(values.opponent || values.homeAway || values.competition);
   const input = (

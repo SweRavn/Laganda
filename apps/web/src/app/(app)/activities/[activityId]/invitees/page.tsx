@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A call-up (#19, ADR 0036, ADR 0056 as amended for P2.10): the whole group,
-// or only the people the leader picks: the activity's groups first (their
-// permanent guests marked), then those called up from other groups, and a
-// search of the club's active members to call up more. Until the call-up
-// goes out changes are silent; after it, removing someone is a revocation
+// A call-up (#19, ADR 0036, ADR 0056 as amended for P2.10, ADR 0101): the
+// group's players, then guests (its own, and those called up from elsewhere)
+// under their own heading, whether those who join later are called up too,
+// and a search of the club's active members to call up more. It says when
+// the call-up goes out; until then changes are silent; after it, removing someone is a revocation
 // with a reason the person and their guardians see. Those who plan the
 // activity change it; the other leaders see it. Works without client
 // JavaScript.
 import { PersonName } from "@laganda/ui";
-import { BackLink, LinkButton } from "@laganda/ui/links";
+import { BackLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -18,10 +18,13 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { CallUpModeChoice } from "../../../../../components/call-up-list.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getActivity, getInvitees } from "../../../../../server/data.ts";
+
+type Candidate = NonNullable<Awaited<ReturnType<typeof getInvitees>>>["candidates"][number];
 
 type Props = {
   params: Promise<{ activityId: string }>;
@@ -48,6 +51,37 @@ export default async function InviteesPage({ params, searchParams }: Props) {
   const editable = activity.canManage && open;
   const protectedLabel = t("protected.tooltip");
   const announced = invitees.announced === true;
+  // A guest is on only when called up; without a call-up the players are.
+  const isOn = (c: Candidate) => (invitees.inviteesOnly ? c.invited : c.guest !== true);
+  const players = invitees.candidates.filter((c) => c.guest !== true);
+  const guests = invitees.candidates.filter((c) => c.guest === true);
+  const list = (people: readonly Candidate[]) => (
+    <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
+      {people.map((c) => (
+        <li key={c.person.id} className="px-3 py-2">
+          <label className="flex flex-wrap items-center gap-2">
+            <input
+              type="checkbox"
+              name="invite"
+              value={c.person.id}
+              defaultChecked={isOn(c)}
+              disabled={!editable}
+              className="h-5 w-5"
+              data-testid="invite"
+            />
+            <PersonName person={c.person} protectedLabel={protectedLabel} />
+            {c.guest ? (
+              <span className="text-sm text-muted" data-testid="invitee-guest">
+                {c.groups && c.groups.length > 0
+                  ? c.groups.map((g) => g.name).join(", ")
+                  : t("invitees.guest")}
+              </span>
+            ) : null}
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
   const names = new Map(invitees.candidates.map((c) => [c.person.id, c.person]));
 
   return (
@@ -78,7 +112,29 @@ export default async function InviteesPage({ params, searchParams }: Props) {
             {announced ? ` ${t("invitees.sentHint")}` : ` ${t("invitees.graceHint")}`}
           </>
         ) : (
-          t("invitees.notSent")
+          <>
+            {invitees.callUpGoesOutAt ? (
+              <>
+                {t("invitees.goesOut")}{" "}
+                <ClubTime
+                  value={invitees.callUpGoesOutAt}
+                  timeZone={activity.timeZone}
+                  dateStyle="full"
+                  timeStyle="short"
+                />
+                {". "}
+              </>
+            ) : null}
+            {t("invitees.notSent")}{" "}
+            {editable ? (
+              <TextLink
+                href={`/activities/${activity.id}?edit=1&more=1`}
+                data-testid="invitees-change-when"
+              >
+                {t("invitees.changeWhen")}
+              </TextLink>
+            ) : null}
+          </>
         )}
       </p>
       {invitees.seriesId ? (
@@ -97,78 +153,33 @@ export default async function InviteesPage({ params, searchParams }: Props) {
 
       <ActionForm action="set-invitees" className="space-y-6" testId="invitees-form">
         <input type="hidden" name="activityId" value={activity.id} />
-        <fieldset className="space-y-2">
-          <legend className="sr-only">{t("invitees.title")}</legend>
-          <label className="flex items-start gap-2">
-            <input
-              type="radio"
-              name="inviteesOnly"
-              value="whole"
-              defaultChecked={!invitees.inviteesOnly}
-              disabled={!editable}
-              className="mt-1 h-5 w-5"
-              data-testid="invitees-whole"
-            />
-            <span>
-              {t("invitees.whole")}
-              <span className="block text-sm text-muted">{t("invitees.wholeHint")}</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-2">
-            <input
-              type="radio"
-              name="inviteesOnly"
-              value="selected"
-              defaultChecked={invitees.inviteesOnly}
-              disabled={!editable}
-              className="mt-1 h-5 w-5"
-              data-testid="invitees-selected"
-            />
-            <span>
-              {t("invitees.selected")}
-              <span className="block text-sm text-muted">{t("invitees.selectedHint")}</span>
-            </span>
-          </label>
-        </fieldset>
-
         <section aria-labelledby="invitees-players" className="space-y-2">
           <h2 id="invitees-players" className="text-lg font-semibold">
             {t("invitees.players")}
           </h2>
-          {invitees.candidates.length === 0 ? (
+          {players.length === 0 ? (
             <p className="text-muted">{t("invitees.noCandidates")}</p>
           ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
-              {invitees.candidates.map((c) => (
-                <li key={c.person.id} className="px-3 py-2">
-                  <label className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name="invite"
-                      value={c.person.id}
-                      defaultChecked={c.invited}
-                      disabled={!editable}
-                      className="h-5 w-5"
-                      data-testid="invite"
-                    />
-                    <PersonName person={c.person} protectedLabel={protectedLabel} />
-                    {c.guest ? (
-                      <span
-                        className="rounded border border-border px-1 text-xs text-muted"
-                        data-testid="invitee-guest"
-                      >
-                        {t("invitees.guest")}
-                        {c.groups && c.groups.length > 0
-                          ? ` · ${c.groups.map((g) => g.name).join(", ")}`
-                          : ""}
-                      </span>
-                    ) : null}
-                  </label>
-                </li>
-              ))}
-            </ul>
+            list(players)
           )}
         </section>
+        {guests.length > 0 ? (
+          <section aria-labelledby="invitees-guests" className="space-y-2">
+            <h2 id="invitees-guests" className="text-lg font-semibold">
+              {t("callUp.guests")}
+            </h2>
+            <p className="text-sm text-muted">{t("callUp.guestsHint")}</p>
+            {list(guests)}
+          </section>
+        ) : null}
+        <fieldset className="space-y-2">
+          <legend className="font-medium">{t("callUp.later")}</legend>
+          <CallUpModeChoice
+            name="callUpMode"
+            picked={invitees.followsGroups === false}
+            disabled={!editable}
+          />
+        </fieldset>
         {editable && announced ? (
           <label className="block space-y-1">
             <span className="font-medium">{t("invitees.reason")}</span>

@@ -3,7 +3,7 @@
 // functions of an Actor so that calendar feeds and answer links (P1.11),
 // which act as their owner without a request, apply the same rules.
 
-import type { Actor } from "../authorization/index.ts";
+import { type Actor, canReadAllGroupActivities, type GroupRef } from "../authorization/index.ts";
 
 /** Me, and the wards whose schedule I may see (none when acting on behalf). */
 export function schedulePeopleOf(actor: Actor): string[] {
@@ -14,6 +14,13 @@ export function schedulePeopleOf(actor: Actor): string[] {
       .map((w) => w.personId),
   ].filter((id, i, all) => all.indexOf(id) === i);
 }
+
+/**
+ * Whose call-ups decide what the actor sees of the group's calendar: null
+ * for all of it, else their own and their wards' (a guest there, ADR 0101).
+ */
+export const calledUpOnly = (actor: Actor, group: GroupRef): string[] | null =>
+  canReadAllGroupActivities(actor, group) ? null : schedulePeopleOf(actor);
 
 /**
  * Whom the actor may answer for: themselves (the ward when acting on their

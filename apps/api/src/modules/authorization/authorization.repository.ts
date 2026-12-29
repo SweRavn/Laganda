@@ -75,7 +75,7 @@ export function relationshipSetQuery(personId: string) {
       ), '[]'),
       'groups', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', gm.club_id, 'groupId', gm.group_id, 'roleId', gm.role_id,
-          'function', gm.function, 'permissions', ${rolePermissions("gm")})
+          'function', gm.function, 'permissions', ${rolePermissions("gm")}, 'guest', gm.guest)
           ORDER BY gm.function)
         FROM public.group_memberships gm WHERE gm.person_id = ${personId} AND gm.valid_to IS NULL
       ), '[]'),
@@ -101,7 +101,7 @@ export function relationshipSetQuery(personId: string) {
       ), '[]'),
       'wardGroups', coalesce((
         SELECT jsonb_agg(jsonb_build_object('personId', gm.person_id, 'clubId', gm.club_id, 'groupId', gm.group_id,
-          'roleId', gm.role_id, 'function', gm.function, 'permissions', ${rolePermissions("gm")}))
+          'roleId', gm.role_id, 'function', gm.function, 'permissions', ${rolePermissions("gm")}, 'guest', gm.guest))
         FROM public.group_memberships gm JOIN wards w ON w.person_id = gm.person_id WHERE gm.valid_to IS NULL
       ), '[]')
     ) AS set`;

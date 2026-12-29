@@ -103,8 +103,17 @@ function familyOf(actor: Actor): string[] {
   ].filter((id, i, all) => all.indexOf(id) === i);
 }
 
-/** Whether the person is in the event's audience (as the actor or one of their wards). */
-function inAudience(actor: Actor, personId: string, event: EventResource): boolean {
+/**
+ * Whether the person is in the event's audience (as the actor or one of their
+ * wards). A guest of its groups is when the event is sent to some
+ * (`toSome`) and they are among them, which is checked apart (ADR 0101).
+ */
+function inAudience(
+  actor: Actor,
+  personId: string,
+  event: EventResource,
+  toSome: boolean,
+): boolean {
   const r = actor.relationships;
   if (event.audience === "club") {
     return personId === actor.personId
@@ -118,12 +127,18 @@ function inAudience(actor: Actor, personId: string, event: EventResource): boole
   }
   const groups = new Set(event.groups.map((g) => g.groupId));
   return personId === actor.personId
-    ? r.groups.some((g) => groups.has(g.groupId) && g.permissions.includes("group.participate"))
+    ? r.groups.some(
+        (g) =>
+          groups.has(g.groupId) &&
+          g.permissions.includes("group.participate") &&
+          (toSome || g.guest !== true),
+      )
     : r.wardGroups.some(
         (g) =>
           g.personId === personId &&
           groups.has(g.groupId) &&
-          g.permissions.includes("group.participate"),
+          g.permissions.includes("group.participate") &&
+          (toSome || g.guest !== true),
       );
 }
 
@@ -367,12 +382,15 @@ export class EventsController {
     @Body() body: RegisterInput,
   ): Promise<EventDetail> {
     const event = this.signUpFor(authz, params.personId);
-    if (!inAudience(authz.actor, params.personId, event)) throw new DomainError("not_in_audience");
+    if (!inAudience(authz.actor, params.personId, event, true)) {
+      throw new DomainError("not_in_audience");
+    }
     await this.events.register(
       tenantContext(authz, event.clubId),
       params.eventId,
       params.personId,
       body,
+      { onlyIfInvited: !inAudience(authz.actor, params.personId, event, false) },
     );
     return this.detail(authz, params.eventId);
   }
@@ -650,7 +668,8 @@ export class EventsController {
             people: people.flatMap((person) => {
               const reg = registrations.find((r) => r.registration.personId === person.id);
               const audience =
-                inAudience(actor, person.id, resource) && invited(view.event.id, person.id);
+                inAudience(actor, person.id, resource, view.event.inviteesOnly) &&
+                invited(view.event.id, person.id);
               if (!reg && !audience) return [];
               return [
                 {
@@ -773,7 +792,9 @@ export class EventsController {
         const person = shown.get(personId);
         if (!person) return [];
         const reg = registrations.find((r) => r.registration.personId === personId) ?? null;
-        const audience = inAudience(actor, personId, resource) && invited(view.event.id, personId);
+        const audience =
+          inAudience(actor, personId, resource, view.event.inviteesOnly) &&
+          invited(view.event.id, personId);
         if (!reg && !audience) return [];
         const fee = reg ? fees.get(reg.registration.id) : undefined;
         return [

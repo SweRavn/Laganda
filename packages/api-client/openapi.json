@@ -1008,6 +1008,10 @@
             ],
             "format": "date-time"
           },
+          "callUpGoesOutAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "inviteesOnly": {
             "type": "boolean"
           },
@@ -4042,6 +4046,9 @@
           "inviteesOnly": {
             "type": "boolean"
           },
+          "followsGroups": {
+            "type": "boolean"
+          },
           "candidates": {
             "type": "array",
             "items": {
@@ -4126,6 +4133,13 @@
             ],
             "format": "date-time"
           },
+          "callUpGoesOutAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
           "announced": {
             "type": "boolean"
           },
@@ -4167,6 +4181,9 @@
             },
             "maxItems": 200
           },
+          "followsGroups": {
+            "type": "boolean"
+          },
           "revocationReason": {
             "type": "string",
             "minLength": 1,
@@ -4174,8 +4191,7 @@
           }
         },
         "required": [
-          "inviteesOnly",
-          "personIds"
+          "inviteesOnly"
         ],
         "additionalProperties": false
       },
@@ -6464,6 +6480,9 @@
           "inviteesOnly": {
             "type": "boolean"
           },
+          "followsGroups": {
+            "type": "boolean"
+          },
           "people": {
             "type": "array",
             "items": {
@@ -6508,6 +6527,16 @@
                     "null"
                   ],
                   "format": "date-time"
+                },
+                "callUpGoesOutAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "announced": {
+                  "type": "boolean"
                 },
                 "detached": {
                   "type": "boolean"
@@ -6588,6 +6617,9 @@
             },
             "maxItems": 200
           },
+          "followsGroups": {
+            "type": "boolean"
+          },
           "revocationReason": {
             "type": "string",
             "minLength": 1,
@@ -6595,8 +6627,7 @@
           }
         },
         "required": [
-          "inviteesOnly",
-          "personIds"
+          "inviteesOnly"
         ],
         "additionalProperties": false
       },
@@ -23425,6 +23456,14 @@
             "default": []
           },
           "notInvited": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "alsoInvited": {
             "type": "array",
             "items": {
               "type": "string",
@@ -45122,6 +45161,17 @@
               "format": "uuid"
             },
             "maxItems": 200
+          },
+          "alsoCalledUp": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "followsGroups": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -45336,6 +45386,25 @@
             },
             "maxItems": 20,
             "default": []
+          },
+          "notCalledUp": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "alsoCalledUp": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "followsGroups": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -46137,6 +46206,48 @@
           "lines"
         ],
         "additionalProperties": false
+      },
+      "CallablePeople": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "person": {
+                  "$ref": "#/components/schemas/PersonSummary"
+                },
+                "groups": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "person",
+                "groups"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       },
       "GroupCandidateList": {
         "type": "object",
@@ -68615,6 +68726,135 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetSeriesInviteesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessions": {
+                      "type": "integer"
+                    },
+                    "revoked": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sessions",
+                    "revoked"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activity-series/{seriesId}/invitees/{personId}": {
+      "put": {
+        "operationId": "Attendance_setSeriesInvitee",
+        "summary": "One person on a series' standing call-up (its sessions' own exceptions stay)",
+        "tags": [
+          "activities"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `activity.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "seriesId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "personId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetInviteeRequest"
               }
             }
           }
@@ -141604,6 +141844,123 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CalendarFeedCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{groupId}/callable-people": {
+      "get": {
+        "operationId": "Attendance_callablePeople",
+        "summary": "Members of the club the group's leaders can call up besides its own people: by name, and those already chosen",
+        "tags": [
+          "activities"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.activities.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 7400
+            },
+            "required": false,
+            "name": "personIds",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallablePeople"
                 }
               }
             }

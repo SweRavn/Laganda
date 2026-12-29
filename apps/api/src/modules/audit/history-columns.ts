@@ -404,6 +404,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       response_mode: enumOf("response_mode", "responseModes"),
       respond_by: "name_only",
       invitees_only: "name_only",
+      callup_follows_groups: "name_only",
     },
   },
   {
@@ -542,7 +543,12 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       { column: "person_id", kind: "person" },
       { column: "series_id", kind: "series" },
     ],
-    columns: { series_id: "hidden", person_id: "hidden", added_by_person_id: "hidden" },
+    columns: {
+      series_id: "hidden",
+      person_id: "hidden",
+      left_out: "name_only",
+      added_by_person_id: "hidden",
+    },
   },
   {
     table: "public.activity_invitee_overrides",

@@ -7,7 +7,7 @@ permissions: group.members.manage, group.update
 screens: /groups/[groupId]/manage, /groups/[groupId]/members, /groups/[groupId]/edit, /groups/[groupId]/parts, /groups/[groupId]/archive, /groups/[groupId]/member-details
 keywords: team, squad, coach, leader, guest, owner, remove, archive
 related: group-activity, waiting-list, roles, board-group
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Add someone to the group {#add}
@@ -16,7 +16,7 @@ updated: 2026-12-28
 2. Search for the person, who has to be a member of the club.
 3. Choose a role and then “Add”.
 
-Does someone from another group train with you? Choose “Add a guest player”. A guest player can answer and take part but does not take a place.
+Does someone from another group train with you? Choose “Add a guest player”. A guest player takes part in what they are called up to, and does not take a place. See [Call up the right people](help:call-up).
 
 ## Change role or end {#change}
 

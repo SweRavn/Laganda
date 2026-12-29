@@ -4,13 +4,21 @@
 // the call-up, the request body from local dates and times in the club's
 // time zone, and the car pool's default return time.
 
-import { defaultResponseMode, firstKind, localDate, localTime, zonedTime } from "@laganda/shared";
+import {
+  defaultResponseMode,
+  firstKind,
+  localDate,
+  localTime,
+  type RequestLead,
+  zonedTime,
+} from "@laganda/shared";
 import type { BookablePlaces } from "@laganda/shared/place-check";
 
 export const KINDS = ["training", "match", "meeting", "other"] as const;
 export type Kind = (typeof KINDS)[number];
 export const HOME_AWAY_VALUES = ["home", "away", "neutral"] as const;
 export const TRANSPORT_VALUES = ["own", "shared"] as const;
+export const REQUEST_KINDS = ["none", "days", "hours"] as const;
 export const RESPONSE_MODE_VALUES = ["none", "optional", "requested"] as const;
 
 /** One of the group's profile's own kinds (P3.23), with its name here. */
@@ -50,6 +58,33 @@ export function leftOut(candidates: readonly string[], ticked: ReadonlySet<strin
   return [...new Set(candidates.filter((id) => !ticked.has(id)))];
 }
 
+/** Who is chosen for a new activity (ADR 0101): what is not simply the group's players. */
+export interface ChosenCallUp {
+  notCalledUp?: string[];
+  alsoCalledUp?: string[];
+  followsGroups?: false;
+}
+export function chosenCallUp(
+  players: readonly string[],
+  /** The players, guests and others who are ticked. */
+  ticked: ReadonlySet<string>,
+  followsGroups: boolean,
+): ChosenCallUp {
+  const notCalledUp = leftOut(players, ticked);
+  const alsoCalledUp = [...ticked].filter((id) => !players.includes(id));
+  return {
+    ...(notCalledUp.length > 0 ? { notCalledUp } : {}),
+    ...(alsoCalledUp.length > 0 ? { alsoCalledUp } : {}),
+    ...(followsGroups ? {} : { followsGroups: false as const }),
+  };
+}
+
+/** Whether somebody is called up; without a call-up the players are, and no guest (ADR 0101). */
+export const isCalledUp = (
+  inviteesOnly: boolean,
+  person: { listed: boolean; guest?: boolean | undefined },
+): boolean => (inviteesOnly ? person.listed : person.guest !== true);
+
 export interface ActivityValues {
   /** The profile's own kind; `kind` is then its base. */
   own: OwnKind | null;
@@ -74,6 +109,11 @@ export interface ActivityValues {
   responseMode: (typeof RESPONSE_MODE_VALUES)[number];
   respondByDate: string;
   respondByTime: string;
+  /** When the call-up (and the request to answer) goes out; "none": by itself, 72 hours before. */
+  requestKind: (typeof REQUEST_KINDS)[number];
+  requestDays: string;
+  requestTime: string;
+  requestHours: string;
   transportMode: "" | (typeof TRANSPORT_VALUES)[number];
   carpoolReturnMinutes: string;
   notes: string;
@@ -122,6 +162,7 @@ export function newActivityValues(
     responseMode: defaultResponseMode(kind),
     respondByDate: "",
     respondByTime: "",
+    ...requestValues(null),
     transportMode: "",
     carpoolReturnMinutes: "",
     notes: "",
@@ -148,10 +189,34 @@ export interface ActivityLike {
   competition: string | null;
   responseMode?: string;
   respondBy?: string | null;
+  requestLead?: RequestLead | null;
   transportMode?: string | null;
   carpoolReturnMinutes?: number | null;
   notes: string | null;
   leaderNotes?: string | null;
+}
+
+/** The request's fields, with what is usual where nothing is chosen (as the web). */
+const requestValues = (lead: RequestLead | null | undefined) => ({
+  requestKind: lead?.kind ?? ("none" as const),
+  requestDays: lead?.kind === "days" ? String(lead.days) : "3",
+  requestTime: lead?.kind === "days" ? lead.time : "18:00",
+  requestHours: lead?.kind === "hours" ? String(lead.hours) : "48",
+});
+
+/** The lead of the request; undefined: a field is not valid. */
+function requestLeadOf(v: ActivityValues): RequestLead | null | undefined {
+  if (v.requestKind === "none") return null;
+  if (v.requestKind === "days") {
+    const days = Number(v.requestDays);
+    return /^\d{1,2}$/.test(v.requestDays) && days <= 14 && /^\d{2}:\d{2}$/.test(v.requestTime)
+      ? { kind: "days", days, time: v.requestTime }
+      : undefined;
+  }
+  const hours = Number(v.requestHours);
+  return /^\d{1,2}$/.test(v.requestHours) && hours >= 1 && hours <= 72
+    ? { kind: "hours", hours }
+    : undefined;
 }
 
 const oneOf = <T extends string>(list: readonly T[], value: unknown, fallback: T): T =>
@@ -186,6 +251,7 @@ export function activityValuesOf(
     responseMode: oneOf(RESPONSE_MODE_VALUES, a.responseMode, "none"),
     respondByDate: respondBy ? localDate(respondBy, timeZone) : "",
     respondByTime: respondBy ? localTime(respondBy, timeZone) : "",
+    ...requestValues(a.requestLead),
     transportMode: oneOf(["", ...TRANSPORT_VALUES] as const, a.transportMode ?? "", ""),
     carpoolReturnMinutes:
       a.carpoolReturnMinutes === null || a.carpoolReturnMinutes === undefined
@@ -224,6 +290,10 @@ export function activityBody(
   const meetAt = v.meetTime && !v.allDay ? at(v.date, v.meetTime) : null;
   const respondBy = v.respondByDate ? at(v.respondByDate, v.respondByTime || "23:59") : null;
   if (startsAt && respondBy && respondBy > startsAt) fields.respondBy = "respond_by_after_start";
+  const requestLead = requestLeadOf(v);
+  if (requestLead === undefined) {
+    fields[v.requestKind === "days" ? "requestDays" : "requestHours"] = "invalid_number";
+  }
   const minutes = v.carpoolReturnMinutes.trim();
   const returnMinutes = minutes === "" ? null : Number(minutes);
   if (
@@ -267,6 +337,7 @@ export function activityBody(
       ...text("competition", v.competition),
       responseMode: v.responseMode,
       ...nullable("respondBy", v.responseMode === "none" ? null : respondBy),
+      ...nullable("requestLead", requestLead),
       ...nullable("transportMode", v.transportMode),
       ...nullable("carpoolReturnMinutes", returnMinutes),
       ...text("notes", v.notes),
@@ -284,7 +355,9 @@ export const ACTIVITY_FIELD_OF: Record<string, keyof ActivityValues> = {
   endsAt: "endTime",
   meetAt: "meetTime",
   respondBy: "respondByDate",
+  requestLead: "requestKind",
   notCalledUp: "title",
+  alsoCalledUp: "title",
 };
 
 /** Field codes by the form's field names. */

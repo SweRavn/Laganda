@@ -412,6 +412,9 @@ test("a new activity is titled by its kind and called up to the ticked players (
   const elsa = list.locator("label", { hasText: PERSONAS.elsa.name }).getByTestId("call-up");
   await expect(elsa).toBeChecked();
   await elsa.uncheck();
+  // The team's guest is under a heading of their own, and not ticked (ADR 0101).
+  const guest = page.getByTestId("call-up-guests").getByTestId("call-up-guest").first();
+  await expect(guest).not.toBeChecked();
   await page.getByTestId("activity-date").fill(day(13));
   await page.getByTestId("activity-startTime").fill("10:00");
   await page.getByTestId("activity-endTime").fill("11:30");
@@ -419,7 +422,7 @@ test("a new activity is titled by its kind and called up to the ticked players (
   await page.waitForURL(/\/activities\/.*saved=1/);
   await expect(page.getByTestId("activity-heading")).toContainText("Match");
   await page.goto(`${new URL(page.url()).pathname}/invitees`);
-  await expect(page.getByTestId("invitees-selected")).toBeChecked();
+  await expect(page.getByTestId("call-up-follows")).toBeChecked();
   const form = page.getByTestId("invitees-form");
   await expect(
     form.locator("label", { hasText: PERSONAS.elsa.name }).getByTestId("invite"),

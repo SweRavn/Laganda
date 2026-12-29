@@ -48,10 +48,52 @@ test("the Tuesday series has its own call-up with an exception next week", async
   // weeks may have no Tuesday session to start from).
   await loginAs(page, PERSONAS.erik, { returnTo: `/activity-series/${F2017_SERIES}` });
   await page.getByTestId("series-invitees-link").click();
-  await expect(page.getByTestId("series-invitees-selected")).toBeChecked();
+  await expect(page.getByTestId("call-up-follows")).toBeChecked();
+  await expect(page.getByTestId("series-invite-guest").first()).toBeChecked();
   const grid = page.getByTestId("series-grid");
   await expect(grid).toBeVisible();
   await expect(grid.getByRole("row", { name: /Elsa/ })).toContainText("–");
+});
+
+test("somebody else in the club is found and called up in the form, without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/activities/new` });
+  const inTwoWeeks = new Date(Date.now() + 12 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByTestId("activity-date").fill(inTwoWeeks);
+  await page.getByTestId("activity-startTime").fill("10:00");
+  await page.getByTestId("activity-endTime").fill("11:00");
+  const elsa = page
+    .getByTestId("call-up-list")
+    .locator("label", { hasText: PERSONAS.elsa.name })
+    .getByTestId("call-up");
+  if (!(await elsa.isVisible())) {
+    await page.getByTestId("activity-more").locator("summary").first().click();
+  }
+  await elsa.uncheck();
+  await page.getByTestId("call-up-q").fill("a");
+  await page.getByTestId("call-up-search").click();
+  const other = page.getByTestId("call-up-other").first();
+  await expect(other).toBeVisible();
+  // What was typed and unticked before the search is still there.
+  await expect(page.getByTestId("activity-date")).toHaveValue(inTwoWeeks);
+  await expect(elsa).not.toBeChecked();
+  const id = await other.getAttribute("value");
+  await other.check();
+  await page.getByTestId("activity-create").click();
+  await page.waitForURL(/\/activities\/.*saved=1/);
+  // The leader sees when the call-up goes out, with the way to change it.
+  await expect(page.getByTestId("activity-goes-out")).toContainText("Kallelsen går ut");
+  await expect(page.getByTestId("activity-change-when")).toBeVisible();
+  await page.goto(`${new URL(page.url()).pathname}/invitees`);
+  const boxes = page.getByTestId("invitees-form");
+  await expect(boxes.locator(`input[name="invite"][value="${id}"]`)).toBeChecked();
+  await expect(
+    boxes.locator("label", { hasText: PERSONAS.elsa.name }).getByTestId("invite"),
+  ).not.toBeChecked();
+  await context.close();
 });
 
 test("adding a guest to the team picks the guest role", async ({ page }) => {

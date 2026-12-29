@@ -14,6 +14,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "activities/[activityId]": "activities.answer",
   "activities/edit/[activityId]": "activities.create",
   "activities/new/[groupId]": "activities.create",
+  "activities/series/[activityId]": "activities.callup",
   "activity-works/[activityId]": "repertoire.works",
   "announcements/[clubId]/[announcementId]": "announcements.read",
   "announcements/new": "announcements.write",

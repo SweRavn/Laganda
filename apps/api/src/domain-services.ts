@@ -262,7 +262,7 @@ export function createCoreServices(
     accounts,
     clubs,
   });
-  const activities = new ActivitiesService(db, clubs, activityProfiles);
+  const activities = new ActivitiesService(db, clubs, activityProfiles, memberships);
   const trainingLibrary = new TrainingLibraryService(db, {
     storage: options.storage ?? null,
     webUrl: options.webUrl ?? "https://laganda.localhost",

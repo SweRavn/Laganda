@@ -549,7 +549,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   answers are a subquery of the same statement on `activity_responses
   (person_id, activity_id)`; call-ups, ADR 0036, add a check on
   `activity_invitees (person_id, activity_id)` that runs only for entries
-  with `invitees_only`). The roster with its answers and a group's
+  with `invitees_only`). A change of a series' standing call-up (ADR 0101)
+  reads each group's memberships once however many sessions are coming, in
+  the same number of statements. The roster with its answers and a group's
   attendance summary have no sequential scan of `activity_responses`,
   `attendance_records` or `group_memberships` (rosters by date use
   `group_memberships (group_id, valid_from)`). The group calendar's counts

@@ -31,9 +31,13 @@ import { ScheduleController } from "./schedule.controller.ts";
   providers: [
     {
       provide: ActivitiesService,
-      inject: [DATABASE, ClubsService, ActivityProfilesService],
-      useFactory: (db: OptionalDatabase, clubs: ClubsService, profiles: ActivityProfilesService) =>
-        new ActivitiesService(requireDatabase(db), clubs, profiles),
+      inject: [DATABASE, ClubsService, ActivityProfilesService, MembershipsService],
+      useFactory: (
+        db: OptionalDatabase,
+        clubs: ClubsService,
+        profiles: ActivityProfilesService,
+        memberships: MembershipsService,
+      ) => new ActivitiesService(requireDatabase(db), clubs, profiles, memberships),
     },
     {
       provide: AttendanceService,

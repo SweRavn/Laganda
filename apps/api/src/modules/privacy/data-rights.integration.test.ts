@@ -334,6 +334,17 @@ describe("download my data", () => {
         WITH b AS (INSERT INTO badges (club_id, name) VALUES (${club.id}, 'Knopar') RETURNING id)
         INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
         SELECT ${club.id}, id, ${vera.id}, '2026-05-01' FROM b`);
+      // Left out of a series' standing call-up, and called up to one match (P3.39).
+      await tx.execute(sql`
+        WITH se AS (INSERT INTO activity_series (club_id, kind, title, slots, starts_on,
+                materialized_until, invitees_only, callup_follows_groups, created_by_person_id)
+              VALUES (${club.id}, 'training', 'Tisdagar', '[]', '2030-01-01', '2030-01-31', true, true, ${manager})
+              RETURNING id)
+        INSERT INTO activity_series_invitees (club_id, series_id, person_id, left_out)
+        SELECT ${club.id}, id, ${vera.id}, true FROM se`);
+      await tx.execute(sql`
+        INSERT INTO activity_invitee_overrides (club_id, activity_id, person_id, kind)
+        VALUES (${club.id}, ${match.activity.id}, ${vera.id}, 'added')`);
       // The public page (P3.11 part B): what Vera wrote, a post about her with
       // a picture of her, and one that is neither.
       await tx.execute(sql`
@@ -532,6 +543,12 @@ describe("download my data", () => {
     ]);
     expect(own.badges).toEqual([
       expect.objectContaining({ name: "Knopar", awardedOn: "2026-05-01" }),
+    ]);
+    expect(own.seriesCallUps).toEqual([
+      expect.objectContaining({ seriesTitle: "Tisdagar", leftOut: true }),
+    ]);
+    expect(own.callUpExceptions).toEqual([
+      expect.objectContaining({ activityTitle: "Bortamatch", kind: "added" }),
     ]);
     expect(own.publicPosts).toEqual([
       expect.objectContaining({ title: "Av Vera", body: "Text", status: "draft" }),

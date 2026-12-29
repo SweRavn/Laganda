@@ -68,6 +68,7 @@ import {
   BudgetSheetSchema,
   BudgetVersionListSchema,
   CalendarFeedListSchema,
+  CallablePeopleSchema,
   CarpoolAgeSchema,
   CarpoolSchema,
   CarpoolSettingsSchema,
@@ -1161,6 +1162,18 @@ export const getInvitees = cache((activityId: string, q?: string) =>
     { nullOn: [403] },
   ),
 );
+/** Members of the club a group's leaders may call up besides its own: by name, and those already ticked (ADR 0101). */
+export const getCallablePeople = (groupId: string, q: string, personIds: readonly string[]) => {
+  const query = new URLSearchParams({
+    ...(q ? { q } : {}),
+    ...(personIds.length > 0 ? { personIds: personIds.filter(isUuid).join(",") } : {}),
+  });
+  return apiGet(
+    `/api/v1/groups/${requireId(groupId)}/callable-people?${query.toString()}`,
+    CallablePeopleSchema,
+    { nullOn: [403] },
+  );
+};
 // A series' call-up and the grid of its coming sessions (P2.10).
 export const getSeriesInvitees = cache((seriesId: string, cursor?: string) =>
   apiGet(

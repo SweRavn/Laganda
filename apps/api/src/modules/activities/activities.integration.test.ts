@@ -945,6 +945,7 @@ describe("rules, open-ended series, removed dates and answer requests (P1.14)", 
       t.db,
       s.clubs,
       s.activityProfiles,
+      s.memberships,
       () => new Date(Date.now() + 30 * 86_400_000),
     );
     const due = (await later30.seriesToExtend(10_000)).filter((d) => d.id === created.series.id);

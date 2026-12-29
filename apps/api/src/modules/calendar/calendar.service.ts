@@ -30,6 +30,7 @@ import {
   type ActivitiesService,
   answerState,
   type AttendanceService,
+  calledUpOnly,
   respondablePeopleOf,
   schedulePeopleOf,
   type ScheduleRow,
@@ -508,9 +509,12 @@ export class CalendarService {
     const timeZone = club?.timeZone ?? "Europe/Stockholm";
     let allowed = await this.d.entitlements.has(clubId, "calendar_feeds");
     let groupName = "";
+    let calledUp: string[] | null = null;
     if (allowed && feed.groupId) {
       const group = await this.d.authorization.groupResourceOf(authz.context, feed.groupId);
       allowed = group !== null && permits(authz.actor, "group.activities.read", group);
+      // A guest's subscription has what they are called up to (ADR 0101).
+      if (group) calledUp = calledUpOnly(authz.actor, group);
     } else if (allowed) {
       allowed = permits(authz.actor, "club.activities.read", { kind: "club", clubId });
     }
@@ -529,7 +533,7 @@ export class CalendarService {
         repo.updateFeed(tx, feed.id, { accessLostAt: null }),
       );
     }
-    const target = feed.groupId ? { groupId: feed.groupId } : { clubId };
+    const target = feed.groupId ? { groupId: feed.groupId, calledUp } : { clubId };
     const data = await this.d.activities.feedEntries(context, target, {
       ...range,
       limit: MAX_EVENTS,

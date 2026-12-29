@@ -787,6 +787,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/activity-series/{seriesId}/invitees/{personId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * One person on a series' standing call-up (its sessions' own exceptions stay)
+     * @description Requires permission `activity.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Attendance_setSeriesInvitee"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/activity-series/{seriesId}/skipped-dates": {
     parameters: {
       query?: never;
@@ -11238,6 +11258,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/groups/{groupId}/callable-people": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Members of the club the group's leaders can call up besides its own people: by name, and those already chosen
+     * @description Requires permission `group.activities.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Attendance_callablePeople"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/groups/{groupId}/candidates": {
     parameters: {
       query?: never;
@@ -17123,6 +17163,8 @@ export interface components {
       requestLead?: components["schemas"]["RequestLead"];
       /** Format: date-time */
       requestAt?: string | null;
+      /** Format: date-time */
+      callUpGoesOutAt?: string;
       inviteesOnly?: boolean;
       /** @enum {string|null} */
       transportMode?: "own" | "shared" | null;
@@ -17888,6 +17930,7 @@ export interface components {
       /** Format: uuid */
       activityId: string;
       inviteesOnly: boolean;
+      followsGroups?: boolean;
       candidates: {
         person: components["schemas"]["PersonSummary"];
         invited: boolean;
@@ -17909,6 +17952,8 @@ export interface components {
       }[];
       /** Format: date-time */
       callUpSentAt?: string | null;
+      /** Format: date-time */
+      callUpGoesOutAt?: string | null;
       announced?: boolean;
       editable?: boolean;
       /** Format: uuid */
@@ -17917,7 +17962,8 @@ export interface components {
     };
     SetInviteesRequest: {
       inviteesOnly: boolean;
-      personIds: string[];
+      personIds?: string[];
+      followsGroups?: boolean;
       revocationReason?: string;
     };
     SetInviteeRequest: {
@@ -18451,6 +18497,7 @@ export interface components {
       /** Format: uuid */
       seriesId: string;
       inviteesOnly: boolean;
+      followsGroups?: boolean;
       people: {
         person: components["schemas"]["PersonSummary"];
         inSeries: boolean;
@@ -18464,6 +18511,9 @@ export interface components {
         status: string;
         /** Format: date-time */
         callUpSentAt: string | null;
+        /** Format: date-time */
+        callUpGoesOutAt?: string | null;
+        announced?: boolean;
         detached: boolean;
         inviteesOnly: boolean;
         cells: {
@@ -18479,7 +18529,8 @@ export interface components {
     };
     SetSeriesInviteesRequest: {
       inviteesOnly: boolean;
-      personIds: string[];
+      personIds?: string[];
+      followsGroups?: boolean;
       revocationReason?: string;
     };
     SkipDatesRequest: {
@@ -22735,6 +22786,7 @@ export interface components {
         locationText?: string | null;
       }[];
       notInvited?: string[];
+      alsoInvited?: string[];
       /** @default false */
       publish: boolean;
     };
@@ -28262,6 +28314,8 @@ export interface components {
       /** @default [] */
       groupIds: string[];
       notCalledUp?: string[];
+      alsoCalledUp?: string[];
+      followsGroups?: boolean;
     };
     ActivityDefaults: {
       /** @enum {string} */
@@ -28311,6 +28365,9 @@ export interface components {
       transportMode?: "own" | "shared" | null;
       /** @default [] */
       groupIds: string[];
+      notCalledUp?: string[];
+      alsoCalledUp?: string[];
+      followsGroups?: boolean;
     };
     SeriesPreview: {
       timeZone: string;
@@ -28504,6 +28561,16 @@ export interface components {
         categoryId?: string;
         amountMinor: number | null;
         months?: number[] | null;
+      }[];
+    };
+    CallablePeople: {
+      items: {
+        person: components["schemas"]["PersonSummary"];
+        groups: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+        }[];
       }[];
     };
     GroupCandidateList: {
@@ -37130,6 +37197,90 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["SetSeriesInviteesRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            sessions: number;
+            revoked: number;
+          };
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Attendance_setSeriesInvitee: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        seriesId: string;
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetInviteeRequest"];
       };
     };
     responses: {
@@ -87824,6 +87975,85 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CalendarFeedCreated"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Attendance_callablePeople: {
+    parameters: {
+      query?: {
+        q?: string;
+        personIds?: string;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CallablePeople"];
         };
       };
       /** @description Invalid request */

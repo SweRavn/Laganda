@@ -62,7 +62,8 @@ export function rosterQuery(
   options: { wholeGroups?: boolean } = {},
 ): SQL {
   // With a call-up (invitees_only, #19) only the people called up are
-  // participants; the leaders stay. wholeGroups: everyone who could be called
+  // participants, without one the groups' players: a guest takes part only
+  // when called up (ADR 0101); the leaders stay. wholeGroups: everyone who could be called
   // up from the groups, and those called up from elsewhere.
   // Those called up are read once per activity, and only where there is a
   // call-up: OFFSET 0 keeps the planner from moving the lookup into the join,
@@ -75,7 +76,8 @@ export function rosterQuery(
         WHERE i.club_id = x.club_id AND i.activity_id = x.id) END`;
   const calledUp = options.wholeGroups
     ? sql``
-    : sql`WHERE NOT gm.participates OR NOT a.invitees_only OR gm.person_id = ANY (a.invited)`;
+    : sql`WHERE NOT gm.participates OR CASE WHEN a.invitees_only
+        THEN gm.person_id = ANY (a.invited) ELSE NOT gm.guest END`;
   // P2.10: called up from another group (ad hoc guests) are participants of
   // the activity only; a guest role of the group takes part without being a
   // member (permanent guests). `guest`: no ordinary participation.
@@ -263,31 +265,81 @@ export async function inviteesOf(
   return map;
 }
 
-/** The groups' participants (who take part without a call-up) of each activity. */
-export async function groupParticipantsOf(
+/** The people of an activity's groups on its start, by how they are there. */
+export interface GroupPeople {
+  /** Who take part without a call-up. */
+  players: Set<string>;
+  /** Only through a guest role: they take part when called up. */
+  guests: Set<string>;
+  /** Only as leaders: never called up. */
+  leaders: Set<string>;
+}
+
+/** The people of these activities' groups (one statement whatever the number). */
+export async function groupPeopleOf(
   tx: Tx,
   activityIds: readonly string[],
-): Promise<Map<string, Set<string>>> {
-  const map = new Map<string, Set<string>>(activityIds.map((id) => [id, new Set<string>()]));
+): Promise<Map<string, GroupPeople>> {
+  const map = new Map<string, GroupPeople>(
+    activityIds.map((id) => [id, { players: new Set(), guests: new Set(), leaders: new Set() }]),
+  );
   if (activityIds.length === 0) return map;
-  const { rows } = await tx.execute<{ activity_id: string; person_id: string }>(sql`
-    SELECT DISTINCT ag.activity_id, gm.person_id
-    FROM public.activities a
-    JOIN public.activity_groups ag ON ag.activity_id = a.id
-    JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
-      AND gm.participates AND gm.valid_from <= a.starts_at
+  const { rows } = await tx.execute<{
+    activity_id: string;
+    person_id: string;
+    role: AttendanceRole;
+    guest: boolean;
+  }>(sql`
+    WITH a AS MATERIALIZED (
+      SELECT id, starts_at FROM public.activities WHERE id = ANY (${uuidArray(activityIds)}::uuid[])
+    ), ag AS MATERIALIZED (
+      SELECT activity_id, club_id, group_id FROM public.activity_groups
+      WHERE activity_id = ANY (${uuidArray(activityIds)}::uuid[])
+    ), gm AS MATERIALIZED (
+      -- Each group's memberships once: a series' sessions share their groups.
+      SELECT m.group_id, m.person_id, m.participates, m.guest, m.valid_from, m.valid_to
+      FROM (SELECT DISTINCT club_id, group_id FROM ag) g
+      JOIN public.group_memberships m ON m.club_id = g.club_id AND m.group_id = g.group_id
+    )
+    SELECT ag.activity_id, gm.person_id,
+      CASE WHEN bool_or(gm.participates) THEN 'participant' ELSE 'leader' END AS role,
+      NOT coalesce(bool_or(gm.participates AND NOT gm.guest), false) AS guest
+    FROM a
+    JOIN ag ON ag.activity_id = a.id
+    JOIN gm ON gm.group_id = ag.group_id AND gm.valid_from <= a.starts_at
       AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
-    WHERE a.id = ANY (${uuidArray(activityIds)}::uuid[])`);
-  for (const r of rows) map.get(r.activity_id)?.add(r.person_id);
+    GROUP BY ag.activity_id, gm.person_id`);
+  for (const r of rows) {
+    const people = map.get(r.activity_id);
+    if (r.role === "leader") people?.leaders.add(r.person_id);
+    else people?.[r.guest ? "guests" : "players"].add(r.person_id);
+  }
   return map;
 }
 
-/** The groups' leaders-only people of each activity (never called up). */
-export async function groupLeadersOf(tx: Tx, activityId: string): Promise<Set<string>> {
-  const { rows } = await tx.execute<{ person_id: string }>(sql`
-    SELECT r.person_id FROM (${rosterQuery([activityId], { wholeGroups: true })}) r
-    WHERE r.role = 'leader'`);
-  return new Set(rows.map((r) => r.person_id));
+/**
+ * Held while a call-up of these groups is worked out and written, before any
+ * activity is locked: a membership that changes at the same time waits or is
+ * waited for (app.callups_follow_member takes the same lock, shared).
+ */
+export async function lockCallUps(tx: Tx, groupIds: readonly string[]): Promise<void> {
+  if (groupIds.length === 0) return;
+  await tx.execute(sql`
+    SELECT pg_advisory_xact_lock(hashtextextended('callups:' || g.id::text, 0))
+    FROM (SELECT DISTINCT id FROM unnest(${uuidArray(groupIds)}::uuid[]) AS x(id) ORDER BY id) g`);
+}
+
+/** The groups of an activity or a series, for `lockCallUps`. */
+export async function groupIdsOf(
+  tx: Tx,
+  of: { activityId: string } | { seriesId: string },
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ group_id: string }>(
+    "activityId" in of
+      ? sql`SELECT group_id FROM public.activity_groups WHERE activity_id = ${of.activityId}`
+      : sql`SELECT group_id FROM public.activity_series_groups WHERE series_id = ${of.seriesId}`,
+  );
+  return rows.map((r) => r.group_id);
 }
 
 export async function addInviteePairs(
@@ -384,42 +436,55 @@ export async function revocations(
   }));
 }
 
-/** Sets invitees_only on these activities (one statement). */
-export async function setInviteesOnly(
+/** Sets how these activities' call-ups are made (one statement). */
+export async function setCallUpMode(
   tx: Tx,
   activityIds: readonly string[],
-  value: boolean,
+  mode: { inviteesOnly: boolean; followsGroups: boolean },
 ): Promise<void> {
   if (activityIds.length === 0) return;
   await tx.execute(sql`
-    UPDATE public.activities SET invitees_only = ${value}
-    WHERE id = ANY (${uuidArray(activityIds)}::uuid[]) AND invitees_only <> ${value}`);
+    UPDATE public.activities SET invitees_only = ${mode.inviteesOnly},
+      callup_follows_groups = ${mode.followsGroups}
+    WHERE id = ANY (${uuidArray(activityIds)}::uuid[])`);
 }
 
 // --- A series' call-up and its sessions' overrides (P2.10) ---------------------------------
 
-export async function seriesInvitees(tx: Tx, seriesId: string): Promise<Set<string>> {
-  const { rows } = await tx.execute<{ person_id: string }>(sql`
-    SELECT person_id FROM public.activity_series_invitees WHERE series_id = ${seriesId}`);
-  return new Set(rows.map((r) => r.person_id));
+/** Who is on a series' standing call-up, and who of its players is left out of it. */
+export async function seriesInvitees(
+  tx: Tx,
+  seriesId: string,
+): Promise<{ listed: Set<string>; leftOut: Set<string> }> {
+  const { rows } = await tx.execute<{ person_id: string; left_out: boolean }>(sql`
+    SELECT person_id, left_out FROM public.activity_series_invitees WHERE series_id = ${seriesId}`);
+  return {
+    listed: new Set(rows.filter((r) => !r.left_out).map((r) => r.person_id)),
+    leftOut: new Set(rows.filter((r) => r.left_out).map((r) => r.person_id)),
+  };
 }
 
 export async function replaceSeriesInvitees(
   tx: Tx,
   clubId: string,
   seriesId: string,
-  personIds: readonly string[],
+  people: { listed: ReadonlySet<string>; leftOut: ReadonlySet<string> },
   addedBy: string | null,
 ): Promise<void> {
+  const personIds = [...people.listed, ...people.leftOut];
   await tx.execute(sql`
     DELETE FROM public.activity_series_invitees
     WHERE series_id = ${seriesId} AND NOT (person_id = ANY (${uuidArray(personIds)}::uuid[]))`);
   if (personIds.length > 0) {
     await tx.execute(sql`
-      INSERT INTO public.activity_series_invitees (club_id, series_id, person_id, added_by_person_id)
-      SELECT ${clubId}::uuid, ${seriesId}::uuid, p, ${addedBy}::uuid
+      INSERT INTO public.activity_series_invitees AS si
+        (club_id, series_id, person_id, left_out, added_by_person_id)
+      SELECT ${clubId}::uuid, ${seriesId}::uuid, p,
+        p = ANY (${uuidArray([...people.leftOut])}::uuid[]), ${addedBy}::uuid
       FROM unnest(${uuidArray(personIds)}::uuid[]) AS p
-      ON CONFLICT (series_id, person_id) DO NOTHING`);
+      ON CONFLICT (series_id, person_id) DO UPDATE SET left_out = EXCLUDED.left_out,
+        added_by_person_id = EXCLUDED.added_by_person_id
+      WHERE si.left_out <> EXCLUDED.left_out`);
   }
 }
 
@@ -445,32 +510,34 @@ export async function overridesOf(
   return map;
 }
 
-export async function setOverride(
+/** Replaces these activities' exceptions; those that stay the same keep who made them. */
+export async function replaceOverrides(
   tx: Tx,
   clubId: string,
-  activityId: string,
-  personId: string,
-  kind: OverrideKind | null,
+  exceptions: ReadonlyMap<string, ReadonlyMap<string, OverrideKind>>,
   by: string | null,
 ): Promise<void> {
-  if (kind === null) {
-    await tx.execute(sql`
-      DELETE FROM public.activity_invitee_overrides
-      WHERE activity_id = ${activityId} AND person_id = ${personId}`);
-    return;
-  }
+  if (exceptions.size === 0) return;
+  const rows = [...exceptions].flatMap(([activityId, people]) =>
+    [...people].map(([personId, kind]) => ({ activityId, personId, kind })),
+  );
   await tx.execute(sql`
-    INSERT INTO public.activity_invitee_overrides (club_id, activity_id, person_id, kind, set_by_person_id)
-    VALUES (${clubId}, ${activityId}, ${personId}, ${kind}, ${by})
+    DELETE FROM public.activity_invitee_overrides o
+    WHERE o.activity_id = ANY (${uuidArray([...exceptions.keys()])}::uuid[])
+      AND NOT EXISTS (
+        SELECT 1 FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
+          AS p("activityId" uuid, "personId" uuid)
+        WHERE p."activityId" = o.activity_id AND p."personId" = o.person_id)`);
+  if (rows.length === 0) return;
+  await tx.execute(sql`
+    INSERT INTO public.activity_invitee_overrides AS o
+      (club_id, activity_id, person_id, kind, set_by_person_id)
+    SELECT ${clubId}::uuid, p."activityId", p."personId", p.kind, ${by}::uuid
+    FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
+      AS p("activityId" uuid, "personId" uuid, kind text)
     ON CONFLICT (activity_id, person_id) DO UPDATE SET kind = EXCLUDED.kind,
-      set_by_person_id = EXCLUDED.set_by_person_id`);
-}
-
-export async function deleteOverrides(tx: Tx, activityIds: readonly string[]): Promise<void> {
-  if (activityIds.length === 0) return;
-  await tx.execute(sql`
-    DELETE FROM public.activity_invitee_overrides
-    WHERE activity_id = ANY (${uuidArray(activityIds)}::uuid[])`);
+      set_by_person_id = EXCLUDED.set_by_person_id
+    WHERE o.kind <> EXCLUDED.kind`);
 }
 
 /** Whether these activities belong to an event (ADR 0038: their call-up is the event's). */
@@ -834,7 +901,8 @@ export function memberSummaryQuery(
   return sql`
     WITH s AS (${groupSessionsQuery(groupId, range)}),
     g AS (
-      SELECT gm.person_id, array_agg(tstzrange(gm.valid_from, gm.valid_to)) AS periods,
+      SELECT gm.person_id, bool_and(gm.guest) AS guest,
+        array_agg(tstzrange(gm.valid_from, gm.valid_to)) AS periods,
         ${givenNameSortKey(sql`gm.person_id`)} AS sort_key
       FROM public.group_memberships gm
       WHERE gm.club_id = ${clubId} AND gm.group_id = ${groupId} AND gm.participates
@@ -852,15 +920,22 @@ export function memberSummaryQuery(
       LIMIT ${page.limit}
     )
     SELECT m.person_id,
+      -- A guest's sessions are those they were called up to or came to (ADR 0101).
       (SELECT count(*)::int FROM s WHERE EXISTS (
-        SELECT 1 FROM unnest(m.periods) p WHERE p @> s.starts_at)) AS sessions,
+        SELECT 1 FROM unnest(m.periods) p WHERE p @> s.starts_at)
+        AND (NOT m.guest OR EXISTS (
+            SELECT 1 FROM public.activity_invitees i
+            WHERE i.activity_id = s.activity_id AND i.person_id = m.person_id)
+          OR EXISTS (
+            SELECT 1 FROM public.attendance_records x
+            WHERE x.activity_id = s.activity_id AND x.person_id = m.person_id))) AS sessions,
       count(ar.id) FILTER (WHERE ar.status = 'present')::int AS present,
       count(ar.id) FILTER (WHERE ar.status = 'absent')::int AS absent,
       count(ar.id) FILTER (WHERE ar.status = 'excused')::int AS excused
     FROM m
     LEFT JOIN public.attendance_records ar ON ar.club_id = ${clubId} AND ar.person_id = m.person_id
       AND ar.activity_id IN (SELECT s.activity_id FROM s)
-    GROUP BY m.person_id, m.periods, m.sort_key
+    GROUP BY m.person_id, m.guest, m.periods, m.sort_key
     ORDER BY m.sort_key, m.person_id`;
 }
 
@@ -887,12 +962,19 @@ export async function memberSummary(
   }));
 }
 
-/** The people who take part in these groups now (participating memberships; P2.7e). */
-export async function groupParticipants(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
-  if (groupIds.length === 0) return [];
-  const { rows } = await tx.execute<{ person_id: string }>(sql`
-    SELECT DISTINCT gm.person_id FROM public.group_memberships gm
-    WHERE gm.group_id = ANY (${uuidArray(groupIds)}::uuid[]) AND gm.participates
-      AND gm.valid_from <= now() AND (gm.valid_to IS NULL OR gm.valid_to > now())`);
-  return rows.map((r) => r.person_id);
+/** The people of these groups now (P2.7e; ADR 0101: players, guests and leaders apart). */
+export async function peopleOfGroups(tx: Tx, groupIds: readonly string[]): Promise<GroupPeople> {
+  const people: GroupPeople = { players: new Set(), guests: new Set(), leaders: new Set() };
+  if (groupIds.length === 0) return people;
+  const { rows } = await tx.execute<{ person_id: string; part: boolean; player: boolean }>(sql`
+    SELECT gm.person_id, bool_or(gm.participates) AS part,
+      bool_or(gm.participates AND NOT gm.guest) AS player
+    FROM public.group_memberships gm
+    WHERE gm.group_id = ANY (${uuidArray(groupIds)}::uuid[])
+      AND gm.valid_from <= now() AND (gm.valid_to IS NULL OR gm.valid_to > now())
+    GROUP BY gm.person_id`);
+  for (const r of rows) {
+    people[r.player ? "players" : r.part ? "guests" : "leaders"].add(r.person_id);
+  }
+  return people;
 }

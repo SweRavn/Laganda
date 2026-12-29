@@ -37,6 +37,8 @@ export interface GroupAssignment {
   /** The template key (the old API field; A2 makes it optional). */
   function: GroupFunction;
   permissions: RolePermission[];
+  /** Through a guest role (ADR 0101); absent in a set cached before it was read. */
+  guest?: boolean;
 }
 
 export interface RelationshipSet {
@@ -182,12 +184,13 @@ export class Actor {
         // the ward's other group permissions (e.g. a leader role).
         groups: guardian.wardGroups
           .filter((g) => g.personId === wardId && g.permissions.includes("group.participate"))
-          .map(({ clubId, groupId, roleId, function: fn }) => ({
+          .map(({ clubId, groupId, roleId, function: fn, guest }) => ({
             clubId,
             groupId,
             roleId,
             function: fn,
             permissions: ["group.participate" as const],
+            guest: guest === true,
           })),
         ownedGroups: [],
         employments: [],
@@ -334,6 +337,18 @@ export class Actor {
   /** In the group with any role. */
   isGroupMember(groupId: string): boolean {
     return this.groupPermissions.has(groupId);
+  }
+
+  /** In the group with a role that is not a guest's. */
+  belongsToGroup(groupId: string): boolean {
+    return this.relationships.groups.some((g) => g.groupId === groupId && g.guest !== true);
+  }
+
+  /** Guardian (with the right) of someone in the group who is not a guest there. */
+  isGuardianOfGroupsOwn(groupId: string, right?: GuardianshipRight): boolean {
+    return this.relationships.wardGroups.some(
+      (g) => g.groupId === groupId && g.guest !== true && this.isGuardianOf(g.personId, right),
+    );
   }
 
   /** Owns at least one group of the club. */

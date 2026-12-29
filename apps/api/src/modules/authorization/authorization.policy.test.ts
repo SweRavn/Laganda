@@ -203,6 +203,18 @@ const otherLeader = as({
   ...member(),
   groups: [{ clubId: club, groupId: team, function: "other_leader" }],
 });
+/** In the team as a guest player (ADR 0101), and a parent of one. */
+const guestId = uuidv7();
+const guest = as({
+  personId: guestId,
+  ...member(),
+  groups: [{ clubId: club, groupId: team, function: "member", guest: true }],
+});
+const parentOfGuest = as({
+  wards: [{ personId: ward, kind: "parent", rights: ["view_schedule", "sign_up"] }],
+  wardMemberships: [{ personId: ward, clubId: club, status: "active", membershipType: "active" }],
+  wardGroups: [{ personId: ward, clubId: club, groupId: team, function: "member", guest: true }],
+});
 const activityR: Resource = {
   kind: "activity",
   clubId: club,
@@ -656,6 +668,25 @@ const CASES: Record<Permission, Case[]> = {
     { name: "coach, archived group", actor: coach, resource: archivedTeamR, allowed: false },
   ],
   "activity.read": [
+    { name: "guest who is not called up", actor: guest, resource: activityR, allowed: false },
+    {
+      name: "guest who is called up",
+      actor: guest,
+      resource: { ...activityR, calledUp: [guestId] },
+      allowed: true,
+    },
+    {
+      name: "parent of a guest who is not called up",
+      actor: parentOfGuest,
+      resource: activityR,
+      allowed: false,
+    },
+    {
+      name: "parent of a guest who is called up",
+      actor: parentOfGuest,
+      resource: { ...activityR, calledUp: [ward] },
+      allowed: true,
+    },
     { name: "player in its group", actor: teammate, resource: activityR, allowed: true },
     { name: "parent of a player", actor: parent, resource: activityR, allowed: true },
     {
@@ -690,6 +721,13 @@ const CASES: Record<Permission, Case[]> = {
     { name: "player", actor: teammate, resource: activityR, allowed: false },
   ],
   "activity.respond": [
+    { name: "guest who is not called up", actor: guest, resource: activityR, allowed: false },
+    {
+      name: "guest who is called up",
+      actor: guest,
+      resource: { ...activityR, calledUp: [guestId] },
+      allowed: true,
+    },
     { name: "player in its group", actor: teammate, resource: activityR, allowed: true },
     {
       name: "relative with sign_up",

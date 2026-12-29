@@ -249,14 +249,17 @@ export async function eventsForPeople(
       WHERE m.person_id = ANY (${people}::uuid[]) AND m.valid_to IS NULL
         AND m.status IN ('active', 'paused')
     ), teams AS MATERIALIZED (
-      SELECT DISTINCT gm.club_id, gm.group_id FROM public.group_memberships gm
+      SELECT gm.club_id, gm.group_id, bool_and(gm.guest) AS guest FROM public.group_memberships gm
       WHERE gm.person_id = ANY (${people}::uuid[]) AND gm.participates AND gm.valid_to IS NULL
+      GROUP BY gm.club_id, gm.group_id
     ), candidates AS MATERIALIZED (
       SELECT e.id FROM clubs c
       JOIN public.events e ON e.club_id = c.club_id AND e.audience = 'club'
       UNION
+      -- A guest's: only events sent to some, whom the caller then checks (ADR 0101).
       SELECT g.event_id FROM teams t
       JOIN public.event_groups g ON g.club_id = t.club_id AND g.group_id = t.group_id
+      JOIN public.events v ON v.id = g.event_id AND (NOT t.guest OR v.invitees_only)
       UNION
       SELECT r.event_id FROM public.event_registrations r WHERE r.person_id = ANY (${people}::uuid[])
     )

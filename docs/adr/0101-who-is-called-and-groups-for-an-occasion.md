@@ -99,3 +99,43 @@ knows of the other.
   and nobody has said yes to be in it. Rejected for decision 11.
 - *A switch per guest, "always called up".* The standing call-up says the same
   with nothing more to learn.
+
+## As implemented, part A (P3.39)
+
+- **Three ways a call-up is made**, all read from `activity_invitees` as
+  before (migration 0206):
+  - no call-up (`invitees_only` false): the groups' players; their guests take
+    no part in the roster, the counts, schedules, feeds or notices;
+  - a call-up that follows the groups (`callup_follows_groups`): the players,
+    minus those left out, plus the guests and others called up;
+  - "only those I pick": the list and nobody else.
+- **Exceptions are about people** (`activity_invitee_overrides`): in a series'
+  session to the standing call-up, elsewhere to the groups' players. The
+  series keeps who is left out (`activity_series_invitees.left_out`). A
+  session made the other way than its series ("only those I pick" in a series
+  that follows the team, or the reverse) is an exception as a whole and stays.
+- **Following the team happens in the same transaction** as the change of the
+  membership, in the database: constraint triggers on `group_memberships` that
+  run at the end of the transaction. Every way in and out writes there
+  (joining, an offered place, an invitation, an import, a merge, a new role),
+  so none can be forgotten, a role that is ended and begun again is seen as
+  one change, and the roster and the schedule never disagree. Telling the
+  person goes through the outbox (`activity.invitees.changed`), and only where
+  the call-up has gone out. These rows are in the record history; there is no
+  audit event of their own, as the membership has one.
+- **Merged people**: what was said about the duplicate moves to the kept
+  person. Where one was called up and the other left out, the call-up stays.
+- **`notCalledUp`** means what it did. One that names a guest is accepted and
+  changes nothing, so an app of before neither calls a guest up by mistake nor
+  leaves out somebody its leader did not see. `alsoCalledUp` and
+  `followsGroups` are new.
+- **A session changed on its own** (another time or place, `detached`) keeps
+  its own call-up and does not follow the series' (ADR 0056); it still follows
+  the team. A cancelled session keeps the call-up it had: check it when the
+  session is restored.
+- **Events** made from a group send to its players and the guests who are
+  ticked. Somebody from outside the group signs up as before.
+- **In the app** the standing call-up and the sessions, one at a time, are
+  reached from the activity. The app makes no series, so a new series' standing
+  call-up is chosen on the web; it is changed in both. The activity form has
+  got the time the call-up goes out.

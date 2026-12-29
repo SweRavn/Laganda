@@ -132,6 +132,7 @@ export const NOT_EDITS: Readonly<Record<string, string>> = {
   "save-notification-level": "one of a few choices, saved with one tap",
   "set-automation-enabled": "a switch, saved with one tap",
   "set-invitee": "a switch, saved with one tap",
+  "set-series-invitee": "a switch, saved with one tap",
   "set-payment-method": "one of a few choices, saved with one tap",
   "set-protection": "a switch with a confirmation",
   "update-club-chat-settings": "a switch, saved with one tap",

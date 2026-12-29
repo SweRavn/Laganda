@@ -314,7 +314,13 @@ function Activity({ activityId }: { activityId: string }) {
           {a?.canManage ? <ManageActivity activityId={activityId} cancelled={cancelled} /> : null}
           {plan}
           {leads && !cancelled ? <LeaderAnswers activityId={activityId} /> : null}
-          {a?.canManage && !cancelled ? <CallUpToggles activityId={activityId} /> : null}
+          {a?.canManage && !cancelled ? (
+            <CallUpToggles
+              activityId={activityId}
+              groupId={a.groups[0]?.id ?? null}
+              timeZone={a.timeZone}
+            />
+          ) : null}
         </View>
       ) : (
         plan

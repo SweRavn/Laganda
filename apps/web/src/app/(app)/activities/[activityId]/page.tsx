@@ -177,6 +177,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             locations={locations}
             addPlaceHref={`/clubs/${activity.clubId}/locations#new-location`}
             profile={profile}
+            more={query.more === "1"}
             values={{
               kind: activity.kind,
               kindLabel: activity.kindLabel ?? null,
@@ -361,6 +362,25 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           </>
         ) : null}
       </dl>
+
+      {activity.callUpGoesOutAt && !editing ? (
+        <p className="text-sm" data-testid="activity-goes-out">
+          {t("invitees.goesOut")}{" "}
+          <ClubTime
+            value={activity.callUpGoesOutAt}
+            timeZone={zone}
+            dateStyle="full"
+            timeStyle="short"
+          />
+          {" · "}
+          <TextLink
+            href={`/activities/${activity.id}?edit=1&more=1`}
+            data-testid="activity-change-when"
+          >
+            {t("invitees.changeWhen")}
+          </TextLink>
+        </p>
+      ) : null}
 
       {asked ? (
         <section aria-labelledby="activity-responses" className="space-y-3">

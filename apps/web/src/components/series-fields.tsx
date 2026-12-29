@@ -460,5 +460,10 @@ export function seriesValuesFromQuery(
         : null,
     notes: value("notes") || null,
     leaderNotes: value("leaderNotes") || null,
+    responseMode: value("responseMode") || null,
+    respondByHours: /^\d{1,3}$/.test(value("respondByHours"))
+      ? Number(value("respondByHours"))
+      : null,
+    transportMode: value("transportMode") || null,
   };
 }

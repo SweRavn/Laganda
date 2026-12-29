@@ -9,9 +9,11 @@ import { ApiError } from "@laganda/api-client";
 import {
   activityBody,
   activityValuesOf,
+  chosenCallUp,
   defaultReturnTime,
   errorsByField,
   followTitle,
+  isCalledUp,
   kindTitle,
   leftOut,
   newActivityValues,
@@ -100,6 +102,45 @@ describe("call-up", () => {
   it("lists those offered but not ticked, once", () => {
     expect(leftOut(["a", "b", "c", "b"], new Set(["a"]))).toEqual(["b", "c"]);
     expect(leftOut(["a"], new Set(["a"]))).toEqual([]);
+  });
+
+  it("sends only what is not simply the players (ADR 0101)", () => {
+    expect(chosenCallUp(["a", "b"], new Set(["a", "b"]), true)).toEqual({});
+    // A guest is sent when ticked, and nothing is said about one who is not.
+    expect(chosenCallUp(["a", "b"], new Set(["a", "guest"]), false)).toEqual({
+      notCalledUp: ["b"],
+      alsoCalledUp: ["guest"],
+      followsGroups: false,
+    });
+  });
+
+  it("without a call-up has the players, and no guest", () => {
+    expect(isCalledUp(false, { listed: false })).toBe(true);
+    expect(isCalledUp(false, { listed: false, guest: true })).toBe(false);
+    expect(isCalledUp(true, { listed: true, guest: true })).toBe(true);
+    expect(isCalledUp(true, { listed: false })).toBe(false);
+  });
+
+  it("goes out when the leader says, or by itself", () => {
+    const base = newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles, match);
+    const lead = (more: Partial<typeof base>, clear = true) => {
+      const made = activityBody({ ...base, ...more }, zone, titles, clear);
+      return "body" in made ? made.body.requestLead : made.fields;
+    };
+    expect(lead({})).toBeNull();
+    expect(lead({}, false)).toBeUndefined();
+    expect(lead({ requestKind: "days", requestDays: "2", requestTime: "18:00" })).toEqual({
+      kind: "days",
+      days: 2,
+      time: "18:00",
+    });
+    expect(lead({ requestKind: "hours", requestHours: "24" })).toEqual({
+      kind: "hours",
+      hours: 24,
+    });
+    expect(lead({ requestKind: "hours", requestHours: "90" })).toEqual({
+      requestHours: "invalid_number",
+    });
   });
 });
 

@@ -293,6 +293,27 @@ export function canReadGroupActivities(actor: Actor, group: GroupRef): boolean {
 }
 
 /**
+ * Who sees all of a group's activities: as `canReadGroupActivities`, but a
+ * guest of the group sees only what they are called up to (ADR 0101
+ * decision 1), and so do their guardians.
+ */
+export function canReadAllGroupActivities(actor: Actor, group: GroupRef): boolean {
+  return (
+    actor.holds("group.activities.read", group) ||
+    actor.ownsGroup(group) ||
+    actor.belongsToGroup(group.groupId) ||
+    actor.isGuardianOfGroupsOwn(group.groupId, "view_schedule")
+  );
+}
+
+/** Whether the actor may read the activity: through its groups, or called up to it. */
+export const canReadActivity = (
+  actor: Actor,
+  activity: { groups: readonly GroupRef[]; calledUp?: readonly string[] },
+): boolean =>
+  activity.groups.some((g) => canReadAllGroupActivities(actor, g)) || seesCalledUp(actor, activity);
+
+/**
  * Who plans a group's activities: owners, and holders of
  * `group.activities.manage` (coaches and team managers, club managers).
  */
@@ -318,6 +339,17 @@ export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
   return (
     actor.holds("group.participate", group) ||
     actor.isGuardianOfGroupMember(group.groupId, "sign_up")
+  );
+}
+
+/**
+ * Who answers the group's activities as one of its own (ADR 0101): not its
+ * guests, who answer only what they are called up to (`answersCalledUp`).
+ */
+export function canRespondAsGroupsOwn(actor: Actor, group: GroupRef): boolean {
+  return (
+    (actor.holds("group.participate", group) && actor.belongsToGroup(group.groupId)) ||
+    actor.isGuardianOfGroupsOwn(group.groupId, "sign_up")
   );
 }
 
@@ -765,12 +797,8 @@ export const POLICIES: readonly Policy[] = [
     "group",
     ({ actor, resource }) => !resource.archived && canManageGroupActivities(actor, resource),
   ),
-  definePolicy(
-    "activity.read",
-    "activity",
-    ({ actor, resource }) =>
-      resource.groups.some((g) => canReadGroupActivities(actor, g)) ||
-      seesCalledUp(actor, resource),
+  definePolicy("activity.read", "activity", ({ actor, resource }) =>
+    canReadActivity(actor, resource),
   ),
   definePolicy(
     "activity.manage",
@@ -836,7 +864,7 @@ export const POLICIES: readonly Policy[] = [
     "activity",
     ({ actor, resource }) =>
       resource.groups.some(
-        (g) => canRespondInGroup(actor, g) || canLeadGroupActivities(actor, g),
+        (g) => canRespondAsGroupsOwn(actor, g) || canLeadGroupActivities(actor, g),
       ) || answersCalledUp(actor, resource),
   ),
   definePolicy("activity.responses.read", "activity", ({ actor, resource }) =>

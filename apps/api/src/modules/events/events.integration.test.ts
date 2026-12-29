@@ -465,6 +465,40 @@ describe("an event sent to some of the group's players (P2.7e)", () => {
   });
 });
 
+describe("a guest of the group (ADR 0101)", () => {
+  it("is asked about the event only when it was sent to them", async () => {
+    const x = await team(1);
+    const guest = await buildPerson(s);
+    await s.memberships.addMember(x.club.ctx, guest.id);
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM roles WHERE club_id = $1 AND guest AND template_key = 'guest_player'",
+      [x.club.id],
+    );
+    const added = await api(x.club.manager.id, "POST", `/groups/${x.groupId}/members`, {
+      body: { personId: guest.id, roleId: rows[0]!.id },
+    });
+    expect(added.statusCode, added.body).toBe(201);
+    const mine = async () =>
+      (await api(guest.id, "GET", "/me/events"))
+        .json<{ items: { event: { id: string } }[] }>()
+        .items.map((i) => i.event.id);
+
+    const plain = await createEvent(x);
+    expect(await mine()).toEqual([]);
+    const no = await register(guest.id, plain, guest.id);
+    expect([no.statusCode, detail(no)]).toEqual([409, "not_in_audience"]);
+
+    const sent = await createEvent(x, { alsoInvited: [guest.id] });
+    expect(await mine()).toEqual([sent]);
+    const yes = await register(guest.id, sent, guest.id);
+    expect(yes.statusCode, yes.body).toBe(200);
+    // The group's own are invited as before.
+    const own = x.members[0]!;
+    expect((await register(own.id, sent, own.id)).statusCode).toBe(200);
+  });
+});
+
 describe("a club event", () => {
   it("is created by club managers and the board, open to every member, listed in My events", async () => {
     const x = await team(1);

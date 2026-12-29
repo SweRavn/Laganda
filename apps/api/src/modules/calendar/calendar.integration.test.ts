@@ -261,3 +261,31 @@ describe("group feeds", () => {
     ).toBe(404);
   });
 });
+
+describe("a guest of the group (ADR 0101)", () => {
+  it("has only what they are called up to in the feed", async () => {
+    const family2 = await buildFamily(s);
+    await s.memberships.addMember(club.ctx, family2.child.id);
+    const role = (await s.clubRoles.groupRoles(club.ctx)).find((r) => r.guest)!;
+    await s.memberships.addGroupMember(club.ctx, teamId, family2.child.id, "member", {
+      role: { id: role.id, participates: false },
+    });
+    const called = await s.activities.createActivity(club.ctx, teamId, {
+      kind: "training",
+      title: "Guest evening",
+      startsAt: at(8),
+      endsAt: at(8, 19),
+      alsoCalledUp: [family2.child.id],
+    });
+    expect(called.activity.id).toBeTruthy();
+    const res = await call(family2.guardian.id, "POST", "/me/calendar-feeds", {
+      body: { personIds: [family2.child.id], label: "Guest" },
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const feed = unfold(
+      (await fetchFeed(secretOf(res.json<{ httpsUrl: string }>().httpsUrl))).body,
+    );
+    expect(feed).toContain("Guest evening");
+    expect(feed).not.toContain("Training F2017");
+  });
+});

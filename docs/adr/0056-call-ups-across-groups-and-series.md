@@ -167,4 +167,6 @@ Checked against the code after P2.9 (details in the P2.10 prompt,
   and not on an event's session (`event_session`).
 - The app shows revoked call-ups (schedule and activity) and lets those who
   manage an activity toggle single people, asking for the reason once the
-  call-up went out; the grid stays on the web.
+  call-up went out; the grid stays on the web. Since ADR 0101 (P3.39) it
+  also has a series' sessions, one at a time, and guests take part only when
+  they are called up.

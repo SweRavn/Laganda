@@ -93,7 +93,8 @@ import {
   type SeriesView,
 } from "./activities.service.ts";
 import { AttendanceService } from "./attendance.service.ts";
-import { schedulePeopleOf } from "./people-scope.ts";
+import { callUpGoesOutAt } from "./call-ups.ts";
+import { calledUpOnly, schedulePeopleOf } from "./people-scope.ts";
 
 const iso = (date: Date) => date.toISOString();
 
@@ -150,6 +151,7 @@ const placeFor = (
 
 export function toActivityResponse(view: ActivityView, canManage: boolean): Activity {
   const a = view.activity;
+  const goesOut = canManage && a.status === "scheduled" ? callUpGoesOutAt(a, new Date()) : null;
   return {
     id: a.id,
     clubId: a.clubId,
@@ -182,6 +184,7 @@ export function toActivityResponse(view: ActivityView, canManage: boolean): Acti
     respondBy: a.respondBy ? iso(a.respondBy) : null,
     requestLead: a.requestLead,
     requestAt: a.requestAt ? iso(a.requestAt) : null,
+    ...(goesOut ? { callUpGoesOutAt: iso(goesOut) } : {}),
     inviteesOnly: a.inviteesOnly,
     transportMode: a.transportMode,
     carpoolReturnMinutes: a.carpoolReturnMinutes,
@@ -406,6 +409,7 @@ export class ActivitiesController {
       tenantContext(authz, group.clubId),
       group.groupId,
       query,
+      calledUpOnly(authz.actor, group),
     );
     const manage = await this.manageCheck(authz, group.clubId, page.items);
     // Answers so far, for those who manage an activity (one grouped statement).

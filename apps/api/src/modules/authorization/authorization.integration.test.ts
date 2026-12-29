@@ -4267,6 +4267,17 @@ describe("permission matrix", () => {
       expected: TEAM_MANAGERS(200),
       body: { inviteesOnly: false, personIds: [] },
     },
+    // One person on the standing call-up, and whom to look for (ADR 0101);
+    // the whole-group PUT above has run, so nothing is left out.
+    "PUT /api/v1/activity-series/:seriesId/invitees/:personId": {
+      url: () => `/api/v1/activity-series/${m.seriesId}/invitees/${m.member.id}`,
+      expected: TEAM_MANAGERS(200),
+      body: { calledUp: true },
+    },
+    "GET /api/v1/groups/:groupId/callable-people": {
+      url: () => `/api/v1/groups/${m.team.id}/callable-people?q=ma`,
+      expected: TEAM_MANAGERS(200),
+    },
     // P1.14: a range with one Wednesday of the series; the manager (first) brings it back.
     "POST /api/v1/activity-series/:seriesId/skipped-dates": {
       url: () => `/api/v1/activity-series/${m.seriesId}/skipped-dates`,
@@ -5040,6 +5051,7 @@ describe("tenant isolation", () => {
       `/api/v1/activities/${m.activityId}/attendance`,
       `/api/v1/activities/${m.activityId}/invitees`,
       `/api/v1/activity-series/${m.seriesId}/invitees`,
+      `/api/v1/groups/${m.team.id}/callable-people?q=ma`,
       `/api/v1/groups/${m.team.id}/sizes`,
       `/api/v1/clubs/${m.clubA.id}/sizes`,
       `/api/v1/groups/${m.team.id}/dietary`,

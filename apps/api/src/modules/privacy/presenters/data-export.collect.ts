@@ -758,6 +758,25 @@ async function clubPart(
           FROM public.activity_invitees i JOIN public.activities a ON a.id = i.activity_id
           WHERE i.club_id = ${clubId} AND i.person_id = ${subjectId} ORDER BY a.starts_at`),
       },
+      // The series' standing call-ups they are on, or left out of (ADR 0101).
+      {
+        key: "seriesCallUps",
+        rows: await of(sql`
+          SELECT i.id, i.series_id, s.title AS series_title, i.left_out,
+            i.added_by_person_id, i.created_at
+          FROM public.activity_series_invitees i
+          JOIN public.activity_series s ON s.id = i.series_id
+          WHERE i.club_id = ${clubId} AND i.person_id = ${subjectId} ORDER BY i.created_at`),
+      },
+      // What was decided about them for one session, otherwise than its series.
+      {
+        key: "callUpExceptions",
+        rows: await of(sql`
+          SELECT o.id, o.activity_id, a.title AS activity_title,
+            a.starts_at AS activity_starts_at, o.kind, o.set_by_person_id, o.created_at
+          FROM public.activity_invitee_overrides o JOIN public.activities a ON a.id = o.activity_id
+          WHERE o.club_id = ${clubId} AND o.person_id = ${subjectId} ORDER BY a.starts_at`),
+      },
       { key: "eventRegistrations", rows: registrations },
       // Payments (P3.6): what the person owes or paid for, and the attempts
       // they or their payer made (never the callback token).

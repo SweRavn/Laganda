@@ -44,13 +44,17 @@ function NewActivity({ groupId }: { groupId: string }) {
   const defaults = useActivityDefaults(groupId);
   const ownKinds = useOwnKinds(group.data?.profile?.kinds);
   const create = useCreateActivity(groupId);
-  // The players to call up; leaders take part anyway (as the web, P2.7e).
-  const players = useMemo(
-    () => (members.data ?? []).filter((m) => m.functions.includes("member")).map((m) => m.person),
-    [members.data],
-  );
+  // The players to call up, and the group's guests, who are not unless ticked
+  // (ADR 0101); leaders take part anyway.
+  const { players, guests } = useMemo(() => {
+    const taking = (members.data ?? []).filter((m) => m.functions.includes("member"));
+    return {
+      players: taking.filter((m) => m.guest !== true).map((m) => m.person),
+      guests: taking.filter((m) => m.guest === true).map((m) => m.person),
+    };
+  }, [members.data]);
   useProtectScreen(
-    players.some((p) => p.protected),
+    [...players, ...guests].some((p) => p.protected),
     `new-activity-${groupId}`,
   );
   const zone = club.data?.timeZone;
@@ -104,15 +108,17 @@ function NewActivity({ groupId }: { groupId: string }) {
         timeZone={zone}
         locations={locations.data ?? []}
         players={players}
+        guests={guests}
+        groupId={groupId}
         profile={group.data.profile}
         submitLabel={t("activities.create")}
         busy={create.isPending}
         error={create.error}
-        onSubmit={(body, notCalledUp) =>
+        onSubmit={(body, callUp) =>
           create.mutate(
             {
               ...(body as Parameters<typeof create.mutate>[0]),
-              ...(notCalledUp.length > 0 ? { notCalledUp } : {}),
+              ...callUp,
             },
             { onSuccess: (created) => router.replace(`/activities/${created.id}`) },
           )

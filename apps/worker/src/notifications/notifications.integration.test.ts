@@ -23,6 +23,7 @@ import {
 import { emailAtOnce, nextDigest, quietUntil } from "./fanout.ts";
 import { notificationsHandler } from "./handler.ts";
 import { memoryPushProvider } from "./push.ts";
+import { answerers, participants } from "./recipients.ts";
 import {
   dutyRemindersTask,
   eventRemindersTask,
@@ -807,6 +808,68 @@ describe("every type reaches the right people", () => {
     expect(await types(x.nils)).toEqual(["series.changed"]);
     expect(await types(x.gunilla)).toEqual([]);
     expect(await types(x.coach)).toEqual([]);
+  });
+
+  it("a guest hears of nothing but what they are called up to (ADR 0101)", async () => {
+    const x = await team();
+    // The club was made without its type's roles.
+    await t.query(
+      "admin",
+      `WITH made AS (
+         INSERT INTO roles (club_id, scope, template_key, locked, names, sort_order, guest)
+         VALUES ($1, 'group', 'guest_player', false, '{"sv": "Gästspelare"}', 99, true)
+         ON CONFLICT DO NOTHING RETURNING id)
+       INSERT INTO role_permissions (club_id, role_id, permission)
+       SELECT $1, id, 'group.participate' FROM made`,
+      [x.club],
+    );
+    await t.db.withSystem("test", { clubId: x.club }, (tx) =>
+      tx.execute(sql`
+        UPDATE group_memberships
+        SET role_id = (SELECT id FROM roles WHERE club_id = ${x.club}::uuid AND guest LIMIT 1)
+        WHERE group_id = ${x.group}::uuid AND person_id = ${x.elsa}::uuid`),
+    );
+    const { rows } = await t.query<{ guest: boolean }>(
+      "admin",
+      "SELECT guest FROM group_memberships WHERE group_id = $1 AND person_id = $2",
+      [x.group, x.elsa],
+    );
+    expect(rows).toEqual([{ guest: true }]);
+    const plain = await activity(x, 5 * DAY);
+    const called = await activity(x, 6 * DAY);
+    await t.query("admin", "UPDATE activities SET invitees_only = true WHERE id = $1", [called]);
+    await t.query(
+      "admin",
+      `INSERT INTO activity_invitees (club_id, activity_id, person_id, invited_by_person_id)
+       VALUES ($1, $2, $3, $4)`,
+      [x.club, called, x.elsa, x.coach],
+    );
+    await t.db.withSystem("test", { clubId: x.club }, async (tx) => {
+      expect(await participants(tx, plain)).toEqual([]);
+      expect(await answerers(tx, plain)).toEqual([x.coach]);
+      expect(await participants(tx, called)).toEqual([x.elsa]);
+      expect((await answerers(tx, called)).sort()).toEqual([x.elsa, x.coach].sort());
+    });
+    // A series with only the plain session says nothing to her family.
+    const series = uuidv7();
+    await t.query(
+      "admin",
+      `INSERT INTO activity_series (id, club_id, kind, title, slots, starts_on, ends_on, created_by_person_id)
+       VALUES ($1, $2, 'training', 'Träning', '[]', current_date, current_date + 60, $3)`,
+      [series, x.club, x.coach],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO activity_series_groups (club_id, series_id, group_id) VALUES ($1, $2, $3)`,
+      [x.club, series, x.group],
+    );
+    const run = fanoutTask({ db: t.db, channels: { email: true, push: true } });
+    await t.query("admin", "UPDATE activities SET series_id = $1 WHERE id = $2", [series, plain]);
+    await run({ kind: "series", clubId: x.club, seriesId: series }, helpers);
+    expect(await types(x.anna)).toEqual([]);
+    await t.query("admin", "UPDATE activities SET series_id = $1 WHERE id = $2", [series, called]);
+    await run({ kind: "series", clubId: x.club, seriesId: series }, helpers);
+    expect(await types(x.anna)).toEqual(["series.changed"]);
   });
 
   it("callup.removed: those no longer called up, not the relative", async () => {

@@ -547,6 +547,43 @@ function returnMinutesOf(form: FormData, clear: boolean, field = "carpoolReturnM
   return { carpoolReturnMinutes: minutes };
 }
 
+/** The guests and others ticked in the call-up list (ADR 0101). */
+const alsoTicked = (form: FormData): string[] => [
+  ...new Set(
+    form.getAll("alsoCallUp").filter((p): p is string => typeof p === "string" && isUuid(p)),
+  ),
+];
+
+/** Who is called up to a new activity or series, where it is not simply the group. */
+function chosenCallUp(form: FormData) {
+  const notCalledUp = leftOut(form);
+  const alsoCalledUp = alsoTicked(form);
+  return {
+    ...(notCalledUp.length > 0 ? { notCalledUp } : {}),
+    ...(alsoCalledUp.length > 0 ? { alsoCalledUp } : {}),
+    ...(text(form, "callUpMode") === "picked" ? { followsGroups: false } : {}),
+  };
+}
+
+/** A call-up as its page has it: those ticked, and whether it follows the group. */
+function callUpBody(form: FormData) {
+  // After the call-up went out, removing someone needs a reason (P2.10).
+  const reason = text(form, "revocationReason").trim();
+  return {
+    inviteesOnly: true,
+    followsGroups: text(form, "callUpMode") !== "picked",
+    personIds: form.getAll("invite").filter((v): v is string => typeof v === "string" && isUuid(v)),
+    ...(reason ? { revocationReason: reason } : {}),
+  };
+}
+const oneCalledUp = (form: FormData) => {
+  const reason = text(form, "revocationReason").trim();
+  return {
+    calledUp: text(form, "calledUp") === "true",
+    ...(reason ? { revocationReason: reason } : {}),
+  };
+};
+
 /** Those offered in the call-up list but not ticked (P2.7e). */
 function leftOut(form: FormData): string[] {
   const ticked = new Set(form.getAll("callUp"));
@@ -554,7 +591,9 @@ function leftOut(form: FormData): string[] {
     ...new Set(
       form
         .getAll("callUpCandidate")
-        .filter((p): p is string => typeof p === "string" && isUuid(p) && !ticked.has(p)),
+        // All in one field, by commas.
+        .flatMap((p) => (typeof p === "string" ? p.split(",") : []))
+        .filter((p) => isUuid(p) && !ticked.has(p)),
     ),
   ];
 }
@@ -622,7 +661,6 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       const groupIds = form
         .getAll("otherGroupId")
         .filter((g): g is string => typeof g === "string" && isUuid(g) && g !== groupId);
-      const notCalledUp = leftOut(form);
       return {
         path: `/api/v1/groups/${groupId}/activities`,
         method: "POST",
@@ -631,7 +669,7 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
           ...details,
           ...fields,
           groupIds,
-          ...(notCalledUp.length > 0 ? { notCalledUp } : {}),
+          ...chosenCallUp(form),
         },
       };
     },
@@ -701,7 +739,7 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/groups/${groupId}/activity-series`,
         method: "POST",
-        body: { ...kind, ...fields, startsOn },
+        body: { ...kind, ...fields, startsOn, ...chosenCallUp(form) },
       };
     },
     done: (form, result) => {
@@ -880,16 +918,10 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
     call: (form) => {
       const activityId = id(form, "activityId");
       if (!activityId) return null;
-      const inviteesOnly = text(form, "inviteesOnly") === "selected";
-      const personIds = inviteesOnly
-        ? form.getAll("invite").filter((v): v is string => typeof v === "string" && isUuid(v))
-        : [];
-      // After the call-up went out, removing someone needs a reason (P2.10).
-      const reason = text(form, "revocationReason").trim();
       return {
         path: `/api/v1/activities/${activityId}/invitees`,
         method: "PUT",
-        body: { inviteesOnly, personIds, ...(reason ? { revocationReason: reason } : {}) },
+        body: callUpBody(form),
       };
     },
     done: (form) => withParam(back(form), "saved", "1"),
@@ -901,14 +933,10 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       const activityId = id(form, "activityId");
       const personId = id(form, "personId");
       if (!activityId || !personId) return null;
-      const reason = text(form, "revocationReason").trim();
       return {
         path: `/api/v1/activities/${activityId}/invitees/${personId}`,
         method: "PUT",
-        body: {
-          calledUp: text(form, "calledUp") === "true",
-          ...(reason ? { revocationReason: reason } : {}),
-        },
+        body: oneCalledUp(form),
       };
     },
     done: (form) => withParam(back(form), "saved", "1"),
@@ -1009,20 +1037,28 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "saved", "1"),
   },
-  // A series' call-up (P2.10): its list, or the whole groups again.
+  // A series' standing call-up (P2.10, ADR 0101), and one person on it.
   "set-series-invitees": {
     call: (form) => {
       const seriesId = id(form, "seriesId");
       if (!seriesId) return null;
-      const inviteesOnly = text(form, "inviteesOnly") === "selected";
-      const personIds = inviteesOnly
-        ? form.getAll("invite").filter((v): v is string => typeof v === "string" && isUuid(v))
-        : [];
-      const reason = text(form, "revocationReason").trim();
       return {
         path: `/api/v1/activity-series/${seriesId}/invitees`,
         method: "PUT",
-        body: { inviteesOnly, personIds, ...(reason ? { revocationReason: reason } : {}) },
+        body: callUpBody(form),
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  "set-series-invitee": {
+    call: (form) => {
+      const seriesId = id(form, "seriesId");
+      const personId = id(form, "personId");
+      if (!seriesId || !personId) return null;
+      return {
+        path: `/api/v1/activity-series/${seriesId}/invitees/${personId}`,
+        method: "PUT",
+        body: oneCalledUp(form),
       };
     },
     done: (form) => withParam(back(form), "saved", "1"),
@@ -1358,6 +1394,8 @@ const EVENT_ACTIONS: Record<string, FormAction> = {
         .filter((g): g is string => typeof g === "string" && isUuid(g));
       // Those unticked in the list are not invited (P2.7e).
       const notInvited = audience === "groups" ? leftOut(form) : [];
+      // A guest is invited only when ticked (ADR 0101).
+      const alsoInvited = audience === "groups" ? alsoTicked(form) : [];
       return {
         path: `/api/v1/clubs/${clubId}/events`,
         method: "POST",
@@ -1368,6 +1406,7 @@ const EVENT_ACTIONS: Record<string, FormAction> = {
           activities: audience === "club" ? [] : activities,
           publish: text(form, "publish") === "on",
           ...(notInvited.length > 0 ? { notInvited } : {}),
+          ...(alsoInvited.length > 0 ? { alsoInvited } : {}),
         },
       };
     },

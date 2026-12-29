@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: new activity, practice, match, training series, repeat, cancelled, change time
 related: take-attendance, answer-activity, choose-training-plan, book-facility
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 An activity needs only four things: what it is, the day, the time and the place.
@@ -28,7 +28,7 @@ If the place can be booked, it says at once whether the time is free, and it is 
 
 ## Repeat every week {#series}
 
-Choose “New training series” if it is the same time every week or month. You see only the fields of the repetition you choose.
+Choose “New training series” if it is the same time every week or month. You see only the fields of the repetition you choose. Once you have previewed the dates, you also choose who is called up. Every session starts with that call-up.
 
 ## Change it {#change}
 

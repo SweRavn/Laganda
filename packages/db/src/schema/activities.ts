@@ -116,6 +116,8 @@ export const activitySeries = pgTable(
     transportMode: text().$type<TransportMode>(),
     /** The series' own call-up (P2.10, ADR 0056): its sessions follow it. */
     inviteesOnly: boolean().notNull().default(false),
+    /** With a call-up: it follows the groups, the list is who differs (ADR 0101). */
+    callupFollowsGroups: boolean().notNull().default(false),
     createdByPersonId: personRef(),
     ...timestamps,
   },
@@ -216,6 +218,8 @@ export const activities = pgTable(
     respondBy: timestamp(tz),
     /** Only the people called up (activity_invitees) take part and answer (#19). */
     inviteesOnly: boolean().notNull().default(false),
+    /** With a call-up: the groups' players minus those left out plus those added (ADR 0101). */
+    callupFollowsGroups: boolean().notNull().default(false),
     /** The answer request (P1.14): its lead, when it goes out, when it went out. */
     requestLead: jsonb().$type<RequestLead>(),
     requestAt: timestamp(tz),

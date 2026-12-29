@@ -3606,6 +3606,48 @@ const CASES: Case[] = [
     // chain (authorization) reads two more groups (was 360).
     pages: 380,
   },
+  // The call-up in the app (ADR 0101): whether it follows the group, others of
+  // the club by name, and a series' standing call-up, whose coming sessions
+  // all follow in one request.
+  {
+    route: "PUT /api/v1/activities/{activityId}/invitees",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/activities/${ids.activity}/invitees`,
+    // As it is: the case before must find the same call-up again.
+    body: () => ({ inviteesOnly: true, followsGroups: false }),
+    statements: 18,
+    pages: 330,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/callable-people",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/callable-people?q=an`,
+    // The register's name search, measured with the same name as in the two
+    // other cases of it. With "wi" it was 59→173 pages: the search itself
+    // 14→91, as the small data has almost nobody of that name.
+    statements: 6,
+    pages: 200,
+  },
+  {
+    route: "PUT /api/v1/activity-series/{seriesId}/invitees",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/activity-series/${ids.series}/invitees`,
+    body: () => ({ inviteesOnly: true, followsGroups: true }),
+    statements: 18,
+    pages: 330,
+  },
+  {
+    route: "PUT /api/v1/activity-series/{seriesId}/invitees/{personId}",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/activity-series/${ids.series}/invitees/${key("elsa")}`,
+    body: () => ({ calledUp: true }),
+    statements: 18,
+    pages: 330,
+  },
   // Clothing sizes (P2.11): mine and my wards' (the app's settings), the
   // twice-yearly "Stämmer" and the team's list for its leaders.
   {

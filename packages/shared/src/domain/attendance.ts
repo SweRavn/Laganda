@@ -210,20 +210,33 @@ export const SERIES_GRID_SESSIONS = 8;
 
 const revocationReason = z.string().trim().min(1).max(500);
 
+/** What a call-up is made of: an activity's, or a series' standing one. */
+const callUpChoice = {
+  inviteesOnly: z.boolean(),
+  /** Left out (with inviteesOnly): those called up now stay called up. */
+  personIds: z.array(z.uuid()).max(INVITEES_MAX).optional(),
+  /**
+   * With inviteesOnly: whether the call-up follows the groups, so that who
+   * joins later is called up too, or only those picked are (ADR 0101
+   * decision 4). Left out: as it was; it follows when there was no call-up.
+   */
+  followsGroups: z.boolean().optional(),
+};
+
 /**
  * Who is called up. With inviteesOnly the roster's participants are the
  * people in personIds (any active member of the club, P2.10); without it the
- * whole groups take part and personIds must be empty. After the call-up went
- * out, removing someone is a revocation and needs `revocationReason`.
+ * groups' players take part, not their guests, and personIds must be empty.
+ * After the call-up went out, removing someone is a revocation and needs
+ * `revocationReason`.
  */
 export const SetInviteesSchema = z
   .object({
-    inviteesOnly: z.boolean(),
-    personIds: z.array(z.uuid()).max(INVITEES_MAX),
+    ...callUpChoice,
     revocationReason: revocationReason.optional(),
   })
   .strict()
-  .refine((v) => v.inviteesOnly || v.personIds.length === 0, {
+  .refine((v) => v.inviteesOnly || !v.personIds?.length, {
     message: "personIds must be empty without inviteesOnly",
     path: ["personIds"],
   })
@@ -261,7 +274,10 @@ const groupRef = z.object({ id: z.uuid(), name: z.string() });
 export const InviteesSchema = z
   .object({
     activityId: z.uuid(),
+    /** False: the groups' players take part, and none of their guests. */
     inviteesOnly: z.boolean(),
+    /** Who joins the groups is called up too; false: only those picked (ADR 0101). */
+    followsGroups: z.boolean().optional(),
     /**
      * The activity's groups' participants first (permanent guests marked),
      * then those called up from elsewhere (ad hoc guests, P2.10).
@@ -284,6 +300,8 @@ export const InviteesSchema = z
       .optional(),
     /** When the call-up went out (null: not yet; changes are silent until then). */
     callUpSentAt: z.iso.datetime({ offset: true }).nullable().optional(),
+    /** When it will go out, while it has not (ADR 0101 decision 5). */
+    callUpGoesOutAt: z.iso.datetime({ offset: true }).nullable().optional(),
     /** Whether changes now tell people (after the call-up went out and its grace). */
     announced: z.boolean().optional(),
     /** Not after the start (attendance takes over). */
@@ -299,13 +317,12 @@ export type Invitees = z.infer<typeof InviteesSchema>;
 
 export const SetSeriesInviteesSchema = z
   .object({
-    inviteesOnly: z.boolean(),
-    personIds: z.array(z.uuid()).max(INVITEES_MAX),
+    ...callUpChoice,
     /** One reason for every session whose call-up went out (ADR 0056 decision 6). */
     revocationReason: revocationReason.optional(),
   })
   .strict()
-  .refine((v) => v.inviteesOnly || v.personIds.length === 0, {
+  .refine((v) => v.inviteesOnly || !v.personIds?.length, {
     message: "personIds must be empty without inviteesOnly",
     path: ["personIds"],
   })
@@ -321,7 +338,10 @@ export const SeriesInviteesQuerySchema = z.object({
 export const SeriesInviteesSchema = z
   .object({
     seriesId: z.uuid(),
+    /** False: the groups' players are called up, and none of their guests. */
     inviteesOnly: z.boolean(),
+    /** Who joins the groups is called up too; false: only those picked (ADR 0101). */
+    followsGroups: z.boolean().optional(),
     /** The groups' participants and the series' guests: the grid's rows. */
     people: z.array(
       z.object({
@@ -338,6 +358,10 @@ export const SeriesInviteesSchema = z
         startsAt: z.iso.datetime({ offset: true }),
         status: z.string(),
         callUpSentAt: z.iso.datetime({ offset: true }).nullable(),
+        /** When it will go out, while it has not (ADR 0101 decision 5). */
+        callUpGoesOutAt: z.iso.datetime({ offset: true }).nullable().optional(),
+        /** Whether changes now tell people. */
+        announced: z.boolean().optional(),
         /** Detached sessions keep their own call-up (ADR 0034). */
         detached: z.boolean(),
         inviteesOnly: z.boolean(),
@@ -355,6 +379,26 @@ export const SeriesInviteesSchema = z
   })
   .openapi("SeriesInvitees");
 export type SeriesInvitees = z.infer<typeof SeriesInviteesSchema>;
+
+/** Whom a leader can call up besides the group's own (ADR 0101 decision 2). */
+export const CallablePeopleQuerySchema = z.object({
+  /** Part of a name. */
+  q: z.string().trim().min(1).max(60).optional(),
+  /** Also these people, chosen before (comma-separated IDs). */
+  personIds: z
+    .string()
+    .max(37 * INVITEES_MAX)
+    .transform((v) => v.split(",").filter(Boolean))
+    .pipe(z.array(z.uuid()).max(INVITEES_MAX))
+    .optional(),
+});
+export const CallablePeopleSchema = z
+  .object({
+    /** Active members of the club who neither take part in nor lead the group. */
+    items: z.array(z.object({ person: PersonSummarySchema, groups: z.array(groupRef) })),
+  })
+  .openapi("CallablePeople");
+export type CallablePeople = z.infer<typeof CallablePeopleSchema>;
 
 // --- Attendance -------------------------------------------------------------------
 

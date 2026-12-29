@@ -7,7 +7,7 @@ permissions: group.members.manage, group.update
 screens: /groups/[groupId]/manage, /groups/[groupId]/members, /groups/[groupId]/edit, /groups/[groupId]/parts, /groups/[groupId]/archive, /groups/[groupId]/member-details
 keywords: lag, tropp, trener, leder, gjest, eier, fjerne, arkivere
 related: group-activity, waiting-list, roles, board-group
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Legg til noen i gruppen {#add}
@@ -16,7 +16,7 @@ updated: 2026-12-28
 2. Søk etter personen, som må være medlem i klubben.
 3. Velg rolle og så «Legg til».
 
-Trener noen fra en annen gruppe med dere? Velg «Legg til gjestespiller». En gjestespiller kan svare og være med, men tar ingen plass.
+Trener noen fra en annen gruppe med dere? Velg «Legg til gjestespiller». En gjestespiller er med på det de innkalles til, og tar ingen plass. Se [Innkall de riktige personene](help:call-up).
 
 ## Bytt rolle eller avslutt {#change}
 

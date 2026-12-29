@@ -7,7 +7,7 @@ import { isUuid } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
-import { CallUpList } from "../../../../../../components/call-up-list.tsx";
+import { CallUpList, callUpPeople } from "../../../../../../components/call-up-list.tsx";
 import { EventFields, EventSessions } from "../../../../../../components/event-fields.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
@@ -45,10 +45,6 @@ export default async function NewEventPage({ params, searchParams }: Props) {
   // Who it is sent to (P2.7e): the one chosen group's players, all ticked.
   const single = chosen.size === 1 ? [...chosen][0]! : null;
   const members = single ? await getGroupMembers(single, 200) : null;
-  const players = (members?.items ?? [])
-    .filter((m) => m.functions.includes("member"))
-    .map((m) => m.person);
-  const ticked = draft ? new Set(draft.get("callUp") ?? []) : null;
 
   return (
     <div className="space-y-6">
@@ -94,11 +90,11 @@ export default async function NewEventPage({ params, searchParams }: Props) {
         </fieldset>
         {single && !clubAudience ? (
           <CallUpList
-            people={players}
+            {...callUpPeople(members?.items ?? [])}
             legend={t("callUp.eventTitle", {
               group: active.find((g) => g.id === single)?.name ?? "",
             })}
-            ticked={ticked}
+            draft={draft}
           />
         ) : null}
         <EventFields

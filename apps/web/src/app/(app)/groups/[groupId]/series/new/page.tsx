@@ -14,16 +14,20 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { weekRange } from "../../../../../../components/agenda.tsx";
+import { CallUpList, callUpPeople } from "../../../../../../components/call-up-list.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   SeriesFields,
   seriesValuesFromQuery,
 } from "../../../../../../components/series-fields.tsx";
+import { queryOfDraft } from "../../../../../../server/activity-draft.ts";
 import {
+  formDraft,
   getClub,
   getGroup,
   getGroupCalendar,
+  getGroupMembers,
   getLocations,
   previewSeries,
 } from "../../../../../../server/data.ts";
@@ -51,12 +55,18 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
     getGroupCalendar(groupId, from, to),
   ]);
   if (!calendar.canManage) forbidden();
-  const [club, locations] = await Promise.all([getClub(group.clubId), getLocations(group.clubId)]);
+  const [club, locations, members, draft] = await Promise.all([
+    getClub(group.clubId),
+    getLocations(group.clubId),
+    getGroupMembers(group.id, 200),
+    formDraft("create-series", query),
+  ]);
   const texts = groupTexts(group.profile);
   const first = firstKind(group.profile);
   const values = {
     kindChoice: first.profileKind ? `profile.${first.profileKind}` : first.kind,
-    ...seriesValuesFromQuery(query),
+    // What was typed after the preview, when the form came back.
+    ...seriesValuesFromQuery(draft ? { ...queryOfDraft(draft), preview: "1" } : query),
   };
   const asked = query.preview !== undefined;
   const preview =
@@ -116,6 +126,13 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
               locations={locations}
               values={values}
               profile={group.profile}
+            />
+            <CallUpList
+              {...callUpPeople(members?.items ?? [])}
+              hint="callUp.seriesHint"
+              count={texts.calledUp}
+              draft={draft}
+              searchIn={group.id}
             />
             <button type="submit" className={buttonClass} data-testid="series-create">
               {t("series.create", { count: preview.sessions.length })}

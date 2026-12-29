@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Demo call-ups across groups (P2.10, docs/seed-data.md): in SVK F2017
 // a Minivolley player trains with the team as a permanent guest (no place
-// taken); Erik gives the Tuesday series its own call-up (the whole team and
-// the guest) and leaves Elsa out of next week's session (not sent yet, so
-// silent); the coming match within three days has an ad hoc guest from
+// taken), called up only where Erik says so (ADR 0101): the Tuesday series'
+// standing call-up is the team and the guest, and follows the team; Elsa is
+// left out of next week's session (not sent yet, so silent); the coming match
+// within three days is only those he picked, with an ad hoc guest from
 // Minivolley, and Alva's call-up to it was taken back after it went out,
 // with the reason her guardians see (the match was planned a week ago).
 
@@ -57,7 +58,7 @@ export const callUpsDemoStep: DemoStep = {
       .map((v) => v.activity)
       .filter((a) => a.status === "scheduled");
 
-    // The Tuesday series' call-up: the whole team and the guest; Elsa is left
+    // The Tuesday series' standing call-up: the team and the guest; Elsa is left
     // out of next week's session (more than three days ahead: silent).
     // (When holidays leave no session next week: the first one more than three days ahead.)
     const fromSeries = (a: (typeof coming)[number], after: number) =>
@@ -72,6 +73,7 @@ export const callUpsDemoStep: DemoStep = {
       });
       await s.attendance.setSeriesInvitees(as("erik", "svk"), nextWeek.seriesId, {
         inviteesOnly: true,
+        followsGroups: true,
         personIds: grid.people.map((p) => p.personId),
       });
       await s.attendance.setInvitee(as("erik", "svk"), nextWeek.id, id("elsa"), {
@@ -96,9 +98,10 @@ export const callUpsDemoStep: DemoStep = {
           WHERE id = ${match.id}::uuid`),
       );
       const view = await s.attendance.invitees(as("erik", "svk"), match.id, {});
-      const team = view.candidates.map((c) => c.personId);
+      const team = view.candidates.filter((c) => !c.guest).map((c) => c.personId);
       await s.attendance.setInvitees(as("erik", "svk"), match.id, {
         inviteesOnly: true,
+        followsGroups: false,
         personIds: [...team, adHoc],
       });
       await s.attendance.setInvitee(as("erik", "svk"), match.id, id("alva"), {

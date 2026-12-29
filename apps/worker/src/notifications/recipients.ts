@@ -130,7 +130,10 @@ export const activityParams = (a: ActivityFacts) => ({
   ...(a.respondBy ? { deadline: a.respondBy.toISOString() } : {}),
 });
 
-/** The roster's participants (ADR 0035/0036): members on its start, with a call-up those called up. */
+/**
+ * The roster's participants (ADR 0035/0036): the groups' players on its
+ * start, with a call-up those called up. A guest only when called up (ADR 0101).
+ */
 export async function participants(tx: Tx, activityId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ person_id: string }>(sql`
     SELECT DISTINCT gm.person_id FROM public.activities a
@@ -139,9 +142,9 @@ export async function participants(tx: Tx, activityId: string): Promise<string[]
       AND gm.participates AND gm.valid_from <= a.starts_at
       AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
     WHERE a.id = ${activityId}
-      AND (NOT a.invitees_only OR EXISTS (
+      AND ((NOT a.invitees_only AND NOT gm.guest) OR (a.invitees_only AND EXISTS (
         SELECT 1 FROM public.activity_invitees i
-        WHERE i.activity_id = a.id AND i.person_id = gm.person_id))
+        WHERE i.activity_id = a.id AND i.person_id = gm.person_id)))
     UNION
     -- Called up from outside its groups (P2.10).
     SELECT i.person_id FROM public.activities a
@@ -162,9 +165,10 @@ export async function answerers(tx: Tx, activityId: string): Promise<string[]> {
       AND gm.valid_from <= a.starts_at
       AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
     WHERE a.id = ${activityId}
-      AND (NOT gm.participates OR NOT a.invitees_only OR EXISTS (
-        SELECT 1 FROM public.activity_invitees i
-        WHERE i.activity_id = a.id AND i.person_id = gm.person_id))
+      AND (NOT gm.participates OR (NOT a.invitees_only AND NOT gm.guest)
+        OR (a.invitees_only AND EXISTS (
+          SELECT 1 FROM public.activity_invitees i
+          WHERE i.activity_id = a.id AND i.person_id = gm.person_id)))
     UNION
     SELECT i.person_id FROM public.activities a
     JOIN public.activity_invitees i ON i.activity_id = a.id
@@ -196,12 +200,13 @@ export async function leaders(tx: Tx, clubId: string, activityId: string): Promi
   return rows.map((r) => r.person_id);
 }
 
-/** Those taking part in groups now (`group.participate`). */
-export async function groupMembers(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
+/** Those taking part in groups now (`group.participate`), but their guests (ADR 0101). */
+export async function groupPlayers(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
   if (groupIds.length === 0) return [];
   const { rows } = await tx.execute<{ person_id: string }>(sql`
     SELECT DISTINCT person_id FROM public.group_memberships
-    WHERE group_id = ANY (${uuidArray(groupIds)}::uuid[]) AND participates AND valid_to IS NULL`);
+    WHERE group_id = ANY (${uuidArray(groupIds)}::uuid[]) AND participates AND NOT guest
+      AND valid_to IS NULL`);
   return rows.map((r) => r.person_id);
 }
 
@@ -261,7 +266,7 @@ export const eventParams = (e: EventFacts) => ({
 });
 
 /**
- * The audience of an event: its groups' members, the club's active members,
+ * The audience of an event: its groups' players, the club's active members,
  * or the people it was sent to (P2.7e).
  */
 export async function eventAudience(tx: Tx, event: EventFacts): Promise<string[]> {
@@ -278,7 +283,7 @@ export async function eventAudience(tx: Tx, event: EventFacts): Promise<string[]
   }
   const { rows } = await tx.execute<{ group_id: string }>(sql`
     SELECT group_id FROM public.event_groups WHERE event_id = ${event.id}`);
-  return groupMembers(
+  return groupPlayers(
     tx,
     rows.map((r) => r.group_id),
   );

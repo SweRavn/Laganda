@@ -165,7 +165,7 @@ beforeEach(() => mockMutate.mockReset());
 
 it("the form offers the profile's kinds and asks for its details", () => {
   const titles = { training: "Träning", match: "Match", meeting: "Möte", other: "Övrigt" };
-  const submit = jest.fn<undefined, [Record<string, unknown>, string[]]>();
+  const submit = jest.fn<undefined, [Record<string, unknown>, unknown]>();
   show(
     <ActivityForm
       clubId={CLUB}

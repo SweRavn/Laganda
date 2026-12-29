@@ -7,7 +7,7 @@ permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, träning, match, träningsserie, upprepa, inställd, avboka, ändra tid
 related: take-attendance, answer-activity, choose-training-plan, book-facility
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 En aktivitet behöver bara fyra saker: vad det är, dag, tid och plats.
@@ -28,7 +28,7 @@ Kan platsen bokas står det direkt om tiden är ledig, och den bokas när du spa
 
 ## Upprepa varje vecka {#series}
 
-Välj ”Ny träningsserie” om det är samma tid varje vecka eller månad. Du ser bara fälten för den upprepning du väljer.
+Välj ”Ny träningsserie” om det är samma tid varje vecka eller månad. Du ser bara fälten för den upprepning du väljer. När du har förhandsgranskat datumen väljer du också vilka som kallas. Varje pass börjar med den kallelsen.
 
 ## Ändra {#change}
 

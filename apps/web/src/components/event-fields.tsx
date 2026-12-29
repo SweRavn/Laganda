@@ -136,12 +136,19 @@ export async function EventFields({
   };
   const saved = values.questions ?? [];
   const filled = Math.max(saved.length, filledRows(draft, "q", "label", EVENT_QUESTIONS_MAX));
+  // Made once, as the sessions' kinds.
+  const questionTypes = QUESTION_TYPES.map((type) => (
+    <option key={type} value={type}>
+      {t(enumKey("events.questionTypes", type))}
+    </option>
+  ));
   const questionRow = (i: number) => {
     const q: EventQuestion | undefined = saved[i];
     const name = (f: string) => `q.${i}.${f}`;
+    const questionId = fromDraft(draft, name("id"), q?.id);
     return (
       <div key={`q${i}`} className="grid gap-2 rounded-md border border-border p-3 sm:grid-cols-6">
-        <input type="hidden" name={name("id")} value={fromDraft(draft, name("id"), q?.id)} />
+        {questionId ? <input type="hidden" name={name("id")} value={questionId} /> : null}
         <label className="block space-y-1 sm:col-span-3">
           <span className="text-sm">{t("events.questionLabel")}</span>
           <input
@@ -160,11 +167,7 @@ export async function EventFields({
             defaultValue={fromDraft(draft, name("type"), q?.type ?? "short_text") || "short_text"}
             data-testid="question-type"
           >
-            {QUESTION_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(enumKey("events.questionTypes", type))}
-              </option>
-            ))}
+            {questionTypes}
           </select>
         </label>
         {field(name("order"), t("events.questionOrder"), i + 1, { type: "number", min: 1 })}
@@ -375,6 +378,12 @@ export async function EventSessions({
 }) {
   const t = await getTranslations();
   const filled = filledRows(draft, "a", "title", EVENT_ACTIVITIES_MAX);
+  // Made once: the page then says them once, not in every row.
+  const kinds = ACTIVITY_KINDS.map((k) => (
+    <option key={k} value={k}>
+      {t(enumKey("activityKinds", k))}
+    </option>
+  ));
   const row = (i: number) => {
     const name = (f: string) => `a.${i}.${f}`;
     const value = (f: string, fallback = "") => fromDraft(draft, name(f), fallback);
@@ -387,11 +396,7 @@ export async function EventSessions({
           aria-label={t("activities.kind")}
           data-testid="session-kind"
         >
-          {ACTIVITY_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {t(enumKey("activityKinds", k))}
-            </option>
-          ))}
+          {kinds}
         </select>
         <input
           name={name("kindLabel")}

@@ -7,7 +7,7 @@ permissions: group.members.manage, group.update
 screens: /groups/[groupId]/manage, /groups/[groupId]/members, /groups/[groupId]/edit, /groups/[groupId]/parts, /groups/[groupId]/archive, /groups/[groupId]/member-details
 keywords: lag, trupp, tränare, ledare, gäst, ägare, ta bort, arkivera
 related: group-activity, waiting-list, roles, board-group
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Lägg till någon i gruppen {#add}
@@ -16,7 +16,7 @@ updated: 2026-12-28
 2. Sök efter personen, som behöver vara medlem i föreningen.
 3. Välj roll och sedan ”Lägg till”.
 
-Tränar någon från en annan grupp med er? Välj ”Lägg till gästspelare”. En gästspelare kan svara och vara med men tar ingen plats.
+Tränar någon från en annan grupp med er? Välj ”Lägg till gästspelare”. En gästspelare är med på det den kallas till och tar ingen plats. Se [Kalla rätt personer](help:call-up).
 
 ## Byt roll eller avsluta {#change}
 

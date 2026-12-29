@@ -15,6 +15,9 @@ import {
   AttendanceDoneSchema,
   type AttendanceMark,
   AttendanceSchema,
+  type CallablePeople,
+  CallablePeopleQuerySchema,
+  CallablePeopleSchema,
   type GroupAttendance,
   type GroupAttendanceQuery,
   GroupAttendanceQuerySchema,
@@ -244,11 +247,16 @@ export class AttendanceController {
     @Body() body: SetInviteesInput,
   ): Promise<Invitees> {
     const { clubId } = resourceOf(authz, "activity");
-    const view = await this.attendance.setInvitees(
-      tenantContext(authz, clubId, { viewerPrivileged: true }),
-      params.activityId,
-      body,
-    );
+    const context = tenantContext(authz, clubId, { viewerPrivileged: true });
+    // A list cannot hold those the caller does not see: they stay as they are.
+    const hidden = body.personIds
+      ? await this.hiddenOf(
+          authz,
+          clubId,
+          (await this.attendance.invitees(context, params.activityId)).candidates,
+        )
+      : new Set<string>();
+    const view = await this.attendance.setInvitees(context, params.activityId, body, hidden);
     return this.toInvitees(authz, view);
   }
 
@@ -312,12 +320,15 @@ export class AttendanceController {
     return {
       seriesId: view.seriesId,
       inviteesOnly: view.inviteesOnly,
+      followsGroups: view.followsGroups,
       people,
       sessions: view.sessions.map((s) => ({
         activityId: s.activity.id,
         startsAt: s.activity.startsAt.toISOString(),
         status: s.activity.status,
         callUpSentAt: s.callUpSentAt?.toISOString() ?? null,
+        callUpGoesOutAt: s.callUpGoesOutAt?.toISOString() ?? null,
+        announced: s.announced,
         detached: s.activity.detached,
         inviteesOnly: s.activity.inviteesOnly,
         cells: [...visible].map((personId) => ({
@@ -346,11 +357,75 @@ export class AttendanceController {
     @Body() body: SetSeriesInviteesInput,
   ): Promise<{ sessions: number; revoked: number }> {
     const { clubId } = resourceOf(authz, "activity");
-    return this.attendance.setSeriesInvitees(
+    const context = tenantContext(authz, clubId, { viewerPrivileged: true });
+    const hidden = body.personIds
+      ? await this.hiddenOf(
+          authz,
+          clubId,
+          (await this.attendance.seriesInvitees(context, params.seriesId, { limit: 1 })).people,
+        )
+      : new Set<string>();
+    return this.attendance.setSeriesInvitees(context, params.seriesId, body, hidden);
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "activity-series/:seriesId/invitees/:personId",
+    summary: "One person on a series' standing call-up (its sessions' own exceptions stay)",
+    tags: ["activities"],
+    access: { permission: "activity.manage", resource: "activity" },
+    request: {
+      params: z.object({ seriesId: z.uuid(), personId: z.uuid() }),
+      body: SetInviteeSchema,
+    },
+    response: z.object({ sessions: z.number().int(), revoked: z.number().int() }),
+  })
+  async setSeriesInvitee(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { seriesId: string; personId: string },
+    @Body() body: SetInviteeInput,
+  ): Promise<{ sessions: number; revoked: number }> {
+    const { clubId } = resourceOf(authz, "activity");
+    return this.attendance.setSeriesInvitee(
       tenantContext(authz, clubId, { viewerPrivileged: true }),
       params.seriesId,
+      params.personId,
       body,
     );
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/callable-people",
+    summary:
+      "Members of the club the group's leaders can call up besides its own people: by name, and those already chosen",
+    tags: ["activities"],
+    access: { permission: "group.activities.manage", resource: "group" },
+    request: { params: z.object({ groupId: z.uuid() }), query: CallablePeopleQuerySchema },
+    response: CallablePeopleSchema,
+  })
+  async callablePeople(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { groupId: string },
+    @Query() query: z.infer<typeof CallablePeopleQuerySchema>,
+  ): Promise<CallablePeople> {
+    const { clubId } = resourceOf(authz, "group");
+    const found = await this.attendance.callablePeople(
+      tenantContext(authz, clubId, { viewerPrivileged: true }),
+      params.groupId,
+      query,
+    );
+    const shown = await this.presented(
+      authz,
+      clubId,
+      found.map((f) => f.personId),
+    );
+    return {
+      items: found.flatMap((f) => {
+        const person = shown.get(f.personId);
+        return person ? [{ person, groups: f.groups }] : [];
+      }),
+    };
   }
 
   // --- Attendance ----------------------------------------------------------------------
@@ -494,6 +569,7 @@ export class AttendanceController {
     return {
       activityId: view.activity.id,
       inviteesOnly: view.activity.inviteesOnly,
+      followsGroups: !view.activity.inviteesOnly || view.activity.callupFollowsGroups,
       candidates: view.candidates.flatMap((c) => {
         const person = shown.get(c.personId);
         return person ? [{ person, invited: c.invited, guest: c.guest, groups: c.groups }] : [];
@@ -504,6 +580,7 @@ export class AttendanceController {
         return person ? [{ person, groups: o.groups }] : [];
       }),
       callUpSentAt: view.callUpSentAt?.toISOString() ?? null,
+      callUpGoesOutAt: view.callUpGoesOutAt?.toISOString() ?? null,
       announced: view.announced,
       editable: view.editable,
       seriesId: view.seriesId,
@@ -523,6 +600,17 @@ export class AttendanceController {
           : [],
       ),
     };
+  }
+
+  /** Those among these people whom the caller may not see. */
+  private async hiddenOf(
+    authz: RequestAuthorization,
+    clubId: string,
+    people: readonly { personId: string }[],
+  ): Promise<Set<string>> {
+    const ids = people.map((p) => p.personId);
+    const shown = await this.presented(authz, clubId, ids);
+    return new Set(ids.filter((id) => !shown.has(id)));
   }
 
   /** The activity's club, if the caller may answer for this person (else 404, as for a stranger). */

@@ -1861,23 +1861,117 @@ export function useInvitees(activityId: string, enabled: boolean) {
   });
 }
 
-/** Calls one person up or takes the call-up back (with a reason once it went out). */
+/** One person called up, or the call-up taken back (with a reason once it went out). */
+export interface CallUpChange {
+  personId: string;
+  calledUp: boolean;
+  reason?: string;
+}
+const callUpBody = (change: CallUpChange) => {
+  const reason = change.reason?.trim();
+  return { calledUp: change.calledUp, ...(reason ? { revocationReason: reason } : {}) };
+};
+
 export function useSetInvitee(activityId: string) {
   const { api } = useSession();
   const refresh = useActivityRefresh();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (change: { personId: string; calledUp: boolean; reason?: string }) => {
-      const reason = change.reason?.trim();
-      return data(
+    mutationFn: async (change: CallUpChange) =>
+      data(
         await api.PUT("/api/v1/activities/{activityId}/invitees/{personId}", {
           params: { path: { activityId, personId: change.personId } },
-          body: { calledUp: change.calledUp, ...(reason ? { revocationReason: reason } : {}) },
+          body: callUpBody(change),
         }),
-      );
-    },
+      ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["invitees", activityId] });
+      void queryClient.invalidateQueries({ queryKey: ["series-invitees"] });
+      refresh();
+    },
+  });
+}
+
+/** Whether an activity's call-up follows its groups, or is only those picked (ADR 0101). */
+export function useSetCallUpMode(activityId: string) {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (followsGroups: boolean) =>
+      data(
+        await api.PUT("/api/v1/activities/{activityId}/invitees", {
+          params: { path: { activityId } },
+          body: { inviteesOnly: true, followsGroups },
+        }),
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["invitees", activityId] });
+      void queryClient.invalidateQueries({ queryKey: ["series-invitees"] });
+    },
+  });
+}
+
+/** Members of the club to call up besides the group's own, by name (ADR 0101 decision 2). */
+export function useCallablePeople(groupId: string, q: string) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["callable-people", groupId, q, ...scope],
+    enabled: q !== "",
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/groups/{groupId}/callable-people", {
+          params: { path: { groupId }, query: { q } },
+        }),
+      ).items,
+  });
+}
+
+export type SeriesInvitees = Schemas["SeriesInvitees"];
+/** A series' standing call-up and its coming sessions, eight at a time (ADR 0101 decision 3). */
+export function useSeriesInvitees(seriesId: string | null, enabled = true) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useInfiniteQuery({
+    queryKey: ["series-invitees", seriesId, ...scope],
+    enabled: enabled && seriesId !== null,
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) =>
+      data(
+        await api.GET("/api/v1/activity-series/{seriesId}/invitees", {
+          params: {
+            path: { seriesId: seriesId! },
+            query: pageParam ? { cursor: pageParam } : {},
+          },
+        }),
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? null,
+  });
+}
+
+/** One person on a series' standing call-up, or whether it follows the group. */
+export function useSetSeriesCallUp(seriesId: string) {
+  const { api } = useSession();
+  const refresh = useActivityRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (change: CallUpChange | { followsGroups: boolean }) =>
+      "personId" in change
+        ? data(
+            await api.PUT("/api/v1/activity-series/{seriesId}/invitees/{personId}", {
+              params: { path: { seriesId, personId: change.personId } },
+              body: callUpBody(change),
+            }),
+          )
+        : data(
+            await api.PUT("/api/v1/activity-series/{seriesId}/invitees", {
+              params: { path: { seriesId } },
+              body: { inviteesOnly: true, followsGroups: change.followsGroups },
+            }),
+          ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["series-invitees", seriesId] });
+      void queryClient.invalidateQueries({ queryKey: ["invitees"] });
       refresh();
     },
   });

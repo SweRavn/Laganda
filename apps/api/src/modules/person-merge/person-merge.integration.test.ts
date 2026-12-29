@@ -66,6 +66,58 @@ describe("merging duplicate people", () => {
     expect((await c.s.profiles.getProfile(f.clubB.ctx, f.elsa.id)).memberNumber).toBe(2);
   });
 
+  it("call-ups move to the kept person, once, and exceptions with them (ADR 0101)", async () => {
+    const f = await duplicateChild();
+    const at = (days: number, hour: number) => {
+      const day = new Date(Date.now() + days * 86_400_000);
+      day.setUTCHours(hour, 0, 0, 0);
+      return day.toISOString();
+    };
+    const make = (days: number, more: object = {}) =>
+      c.s.activities.createActivity(f.clubB.ctx, f.group.id, {
+        kind: "training",
+        title: "Training",
+        startsAt: at(days, 17),
+        endsAt: at(days, 18),
+        ...more,
+      });
+    const whole = await make(10);
+    const without = await make(11, { notCalledUp: [f.duplicate.id] });
+    const picked = await make(12, { followsGroups: false });
+    // Both are in the team, and both are called up to the last one.
+    await c.s.memberships.addMember(f.clubB.ctx, f.elsa.id);
+    await c.s.memberships.addToGroup(f.clubB.ctx, f.group.id, f.elsa.id);
+    await c.s.attendance.setInvitee(f.clubB.ctx, picked.activity.id, f.elsa.id, {
+      calledUp: true,
+    });
+    await c.s.merge.merge(actor(f.anna.id), f.elsa.id, f.duplicate.id);
+
+    const calledUp = async (activityId: string) => {
+      const view = await c.s.attendance.invitees(f.clubB.ctx, activityId, {});
+      return view.candidates
+        .filter((p) => (view.activity.inviteesOnly ? p.invited : !p.guest))
+        .map((p) => p.personId);
+    };
+    expect(await calledUp(whole.activity.id)).toEqual([f.elsa.id]);
+    expect(await calledUp(picked.activity.id)).toEqual([f.elsa.id]);
+    // The kept one was called up there herself; nothing names the duplicate.
+    const { rows } = await c.t.query<{ n: number }>(
+      "admin",
+      `SELECT ((SELECT count(*) FROM activity_invitees WHERE person_id = $1)
+        + (SELECT count(*) FROM activity_invitees i WHERE i.activity_id = $2
+             AND i.person_id = $3) - 1)::int AS n`,
+      [f.duplicate.id, picked.activity.id, f.elsa.id],
+    );
+    expect(rows[0]!.n).toBe(0);
+    const left = await c.t.query<{ person_id: string; what: string }>(
+      "admin",
+      `SELECT person_id, kind AS what FROM activity_invitee_overrides WHERE activity_id = $1
+       UNION ALL SELECT person_id, 'listed' FROM activity_invitees WHERE activity_id = $1`,
+      [without.activity.id],
+    );
+    expect(left.rows).toEqual([{ person_id: f.elsa.id, what: "listed" }]);
+  });
+
   it("can be undone within 30 days, restoring every relationship", async () => {
     const f = await duplicateChild();
     const before = await c.s.memberships.myClubsAndGroups(actor(f.anna.id), f.duplicate.id);

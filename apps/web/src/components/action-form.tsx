@@ -153,6 +153,7 @@ const NOTICE_PARAMS = [
   "rows",
   "draft",
   "qrows",
+  "findrows",
   "srows",
   "prows",
   "vrows",

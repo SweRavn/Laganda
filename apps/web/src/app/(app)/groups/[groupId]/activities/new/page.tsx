@@ -11,10 +11,12 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { ActivityFields } from "../../../../../../components/activity-fields.tsx";
 import { weekRange } from "../../../../../../components/agenda.tsx";
-import { CallUpList } from "../../../../../../components/call-up-list.tsx";
+import { CallUpList, callUpPeople } from "../../../../../../components/call-up-list.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { activityValuesOfDraft } from "../../../../../../server/activity-draft.ts";
 import {
+  formDraft,
   getActivityDefaults,
   getClub,
   getClubGroups,
@@ -46,17 +48,15 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
     getGroupCalendar(groupId, from, to),
   ]);
   if (!calendar.canManage) forbidden();
-  const [club, groups, locations, members, defaults] = await Promise.all([
+  const [club, groups, locations, members, defaults, draft] = await Promise.all([
     getClub(group.clubId),
     getClubGroups(group.clubId),
     getLocations(group.clubId),
     getGroupMembers(group.id, 200),
     getActivityDefaults(group.id),
+    formDraft("create-activity", query),
   ]);
-  // The players to call up (P2.7e): all ticked; leaders take part anyway.
-  const players = (members?.items ?? [])
-    .filter((m) => m.functions.includes("member"))
-    .map((m) => m.person);
+  const joint = new Set(draft?.get("otherGroupId") ?? []);
   const others = groups.filter((g) => g.id !== group.id && !g.archived);
 
   return (
@@ -72,9 +72,19 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
           locations={locations}
           addPlaceHref={`/clubs/${club.id}/locations#new-location`}
           profile={group.profile}
-          values={{ kind: defaults.kind, profileKind: defaults.profileKind }}
+          values={
+            draft
+              ? activityValuesOfDraft(draft)
+              : { kind: defaults.kind, profileKind: defaults.profileKind }
+          }
+          more={query.findrows !== undefined}
         >
-          <CallUpList people={players} count={groupTexts(group.profile).calledUp} />
+          <CallUpList
+            {...callUpPeople(members?.items ?? [])}
+            count={groupTexts(group.profile).calledUp}
+            draft={draft}
+            searchIn={group.id}
+          />
           {others.length > 0 ? (
             <fieldset className="space-y-1">
               <legend className="text-sm">{t("activities.jointGroups")}</legend>
@@ -82,7 +92,12 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
               <div className="grid gap-1 sm:grid-cols-3">
                 {others.map((g) => (
                   <label key={g.id} className="inline-flex items-center gap-2">
-                    <input type="checkbox" name="otherGroupId" value={g.id} />
+                    <input
+                      type="checkbox"
+                      name="otherGroupId"
+                      value={g.id}
+                      defaultChecked={joint.has(g.id)}
+                    />
                     {g.name}
                   </label>
                 ))}

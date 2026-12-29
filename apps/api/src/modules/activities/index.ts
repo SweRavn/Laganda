@@ -28,4 +28,4 @@ export {
 export { rosterQuery } from "./attendance.repository.ts";
 export { AttendanceService } from "./attendance.service.ts";
 export { answerState } from "./attendance.service.ts";
-export { respondablePeopleOf, schedulePeopleOf } from "./people-scope.ts";
+export { calledUpOnly, respondablePeopleOf, schedulePeopleOf } from "./people-scope.ts";

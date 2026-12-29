@@ -601,12 +601,12 @@ schedule (Ola left two years ago).
   picture) and `/me/family` as Samira (Nadia's avatar).
 - **Call-ups across groups** (P2.10, `apps/api/src/seed/steps/callups.ts`,
   after the car pools): in SVK F2017 a Minivolley player (Saga) trains with
-  the team as a permanent guest (the role "Gästspelare": she takes part and
-  answers but takes no place). Erik gave the Tuesday series its own call-up
-  (the whole team and the guest) and left Elsa out of next week's session,
+  the team as a permanent guest (the role "Gästspelare": she takes no place,
+  and part only in what she is called up to). Erik ticked her on the Tuesday
+  series' standing call-up, which follows the team (ADR 0101), and left Elsa out of next week's session,
   which has not gone out yet (silent; the grid shows the exception). The
-  practice match against Norrby VK within the next days has an ad hoc guest
-  from Minivolley (Hedda), and Alva's call-up to it was taken back after it
+  practice match against Norrby VK within the next days has only those he
+  picked, with an ad hoc guest from Minivolley (Hedda), and Alva's call-up to it was taken back after it
   went out, with a reason her guardians see. Try
   `/activity-series/<tuesday series>/invitees` and the match's call-up
   page as Erik, Home as Sara (Alva's mother) and the match in the app.

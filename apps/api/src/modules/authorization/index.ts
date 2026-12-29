@@ -16,6 +16,7 @@ export {
   canMarkPublic,
   canPlaceGroupUnder,
   canPostInChat,
+  canReadAllGroupActivities,
   canReadBookings,
   canReadCashDesk,
   canReadChat,
