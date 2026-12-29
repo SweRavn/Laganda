@@ -102,7 +102,7 @@ decide.
 
 - **B, tracking and maps:** position data, homes, the phone's store, the map.
 - **D, leaders:** what is shared per team and kind, power between coach and
-  player, children's maps.
+  player (proposal in section 13); children's maps with part B.
 - **E, friends:** contact between children, comments and reports.
 - **F, routes:** the line others see, pictures of people.
 
@@ -261,3 +261,90 @@ guardian's file of a child from 13 it says only that there are some.
 **Before it is turned on, beside section 10:** the consent text in version 3,
 which the lawyer reads with this section; the function in the
 clubs' list of those that need an assessment, for programmes to one person.
+
+## 13. Proposal, not approved: sharing with leaders (P3.25, part D)
+
+**Status: a proposal of 2026-12-29 for the maintainer to decide.** Nothing is
+built before that. It covers showing workouts to the leaders of a team, their
+comments, and tips to a team. It does **not** cover maps: there is no position
+before part B, and the line others see (ADR 0082, decision 14) gets its own
+assessment with it. Nor does it cover friends (part E).
+
+**What is new.** Until now nobody but the person and a child's guardians has
+read a workout. Now a leader may, when the person chooses it. The leader also
+picks the team for the next match, and often has a child in front of them.
+
+### Who is responsible
+
+Whoever runs the server is the controller of the workouts, as before. The club
+is the controller of what its leaders do with what they see, and of comments
+and tips they write in its name. The club therefore turns the function on for
+itself, off from the start, with its own assessment in the list of functions
+that need one. The basis for sharing is the person's explicit consent (Art.
+9(2)(a)), given for each team. A lawyer confirms the division.
+
+### What is shared
+
+| Kind | From the start, once a team is chosen |
+|---|---|
+| Form, day, distance, time and pace | On: this is what sharing a workout means |
+| Sets and weights | On; exercises the person named themselves are shown as "Egen övning" |
+| Names of one's own exercises | Off |
+| Splits and climb | Off |
+| Pulse; how it felt | Off, a switch each, and asked once more |
+| The note | Never |
+| Sessions with another club | Never |
+| Programmes, pictures and films of one's own | Never |
+
+For each team the person chooses none, those shared one at a time, or all.
+
+### Who sees what
+
+| | Under 13 | 13–17 | 18 and over |
+|---|---|---|---|
+| Who chooses | A guardian | The person | The person |
+| Guardians see | Everything | Which teams and which kinds are shared; the workouts as in section 9; every comment by an adult | Nothing |
+| Leaders see | The kinds chosen, while they lead that team and the person is in it | The same | The same |
+
+Club managers, other leaders and operators see nothing. A leader who has been
+given the role later sees what is shared with the team; the person's page names
+who they are now, and the person is told when somebody new gets it.
+
+### Risks and measures
+
+| # | Risk | L | S | Measures |
+|---|---|---|---|---|
+| R18 | The person shares because the coach expects it, so that the consent is not free | M | H | A leader cannot ask through Laganda, and is never told who has not shared or that a kind is left out. No reminder. The page says "Du behöver inte dela. Det påverkar inte uttagningar", and the leader's says that selection must not depend on it. That a coach asks in the hall, and can work out who is missing from the list, remains |
+| R19 | Pulse, how it felt or falling weights show an illness, an injury or a pregnancy | M | H | Off, asked separately and changed for one workout at a time. No curves, averages or warnings about a player made for the leader |
+| R20 | The coach compares players and picks or pushes by it | M | M | One person at a time, or the newest first. No sorting by figures, no totals, no comparison and no file to download. A screenshot remains |
+| R21 | An adult uses comments to reach a child in private | L | H | The same background check as in the chat. Guardians see every comment, and are told. Everything has "Anmäl"; a report does not go to the one it is about |
+| R22 | Somebody keeps reading after they should | M | H | Asked at every request: sharing stopped, the person or the leader gone from the team, or the club turning the function off, ends it at once. Nothing is copied to the club |
+| R23 | More is shared than the person thought | M | M | "Så här ser tränaren det" before the choice is saved. Sharing starts with workouts from that day; older ones only by an extra choice. Every workout says who sees it |
+| R24 | A tip becomes a duty | M | M | No deadline or reminder. The leader sees how many did it, from five people, never who, apart from those who share |
+
+### How long
+
+A share lasts until it is stopped, or the person or the team's membership ends.
+At 13 the guardian's choices stop and the person is asked anew; at 18 the
+guardians' access ends. A comment is kept with the workout and deleted with it;
+the person may remove any comment on their own workout. A tip is kept for 12
+months after its last day.
+
+### Residual risk
+
+R18 is the one that technology does not solve: the likelihood stays medium and
+the severity falls to medium, since nothing in Laganda shows a refusal. The
+others are low or medium. The draft's view is that the residual risk is not
+high and that prior consultation (Art. 36) is not needed. That is the
+approver's to decide.
+
+### To decide
+
+| # | Question | Proposal |
+|---|---|---|
+| D1 | May somebody aged 13–17 share pulse and how it felt with the coach, though the guardians do not see them? | Yes, as decided for all tracked data. The guardians see that the kind is shared and with which team, not what it says |
+| D2 | Does "share all" include workouts from before? | No, from the day it is chosen; older ones by an extra choice |
+| D3 | Are exercises that the person named shown to the coach? | As "Egen övning", until the person turns the names on |
+| D4 | Does the club have to turn the function on? | Yes, off from the start |
+| D5 | Is the person told when a new leader gets to see what they share? | Yes, by a notice without details |
+| D6 | Does the choice end at 13? | Yes, the guardian's choices stop, and the person chooses anew |
