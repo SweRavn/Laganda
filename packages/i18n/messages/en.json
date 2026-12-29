@@ -1609,6 +1609,14 @@
     "workout_comments_full": "There are as many comments about the workout as there is room for.",
     "training_tip_people": "One of them is no longer in the group. Reload the page and choose again.",
     "training_tip_days": "The last day must be today or later, after the first day and within a year.",
+    "training_programme_given": "The programme comes from a leader and cannot be changed. You can delete it, or make one of your own.",
+    "person_programmes_off": "The club has not turned on training programmes for one person.",
+    "given_programme_people": "The person is no longer in the group. Reload the page and choose again.",
+    "given_programme_group": "Training programmes cannot be given to this group.",
+    "given_programme_changed": "The leader has changed the programme. Reload the page and look at it again.",
+    "given_programme_text": "The text about the programme has changed. Read it again and answer anew.",
+    "given_programmes_full": "There are already as many programmes as there is room for. Take back one that is not used.",
+    "training_media_shows_person": "Somebody under 18 cannot give others a picture or film that shows a person. Remove it and try again.",
     "cost_month_ahead": "The month is too far ahead. A cost can be entered a year in advance at most, and money only once it has been paid in.",
     "cost_month_outside": "The cost did not apply in that month.",
     "cost_entry_has_months": "Later months are already entered. Set a last month instead.",
@@ -3470,6 +3478,20 @@
         "title": "You have a training tip",
         "body": "It is a suggestion. Do it if and when you like. {club}"
       }
+    },
+    "given_programme": {
+      "received": {
+        "title": "You have been given a training programme",
+        "body": "Look at it whenever you like. {club}"
+      },
+      "changed": {
+        "title": "A training programme has been changed",
+        "body": "Look at it whenever you like. {club}"
+      },
+      "reported": {
+        "title": "Somebody has reported a training programme",
+        "body": "Look at it as soon as you can. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3604,6 +3626,9 @@
     },
     "training_share": {
       "v1": "I agree that those who lead the team or group may read what I have chosen of my workouts (or my child’s). It is voluntary. For each team I choose whether nothing, one workout at a time or all workouts are shown, and what of them: how far and for how long, climb, sets and weights, names of exercises I wrote myself, pulse or how it felt. All of this can say something about my health. My notes, where I have been, workouts with another club and my own training programmes are never shown. Those who lead the team can change. Somebody new in that role can read too, and I am told. Those who lead can write to me about a workout. If I am under 18, my guardians also read what adults write. I can stop sharing at any time. Then no leader can read anything more, but what they have already read cannot be taken back. If I leave the team, the sharing ends by itself."
+    },
+    "person_programme": {
+      "v1": "I add a training programme that a leader in the club has written for me alone (or for my child). It is voluntary. Such a programme can say something about my health, for example that I have been injured. I agree that the club keeps it. Only I, the leader who wrote it and, if I am under 18, my guardians can read it. If somebody reports the programme, it is also read by whoever handles reports in the club. The leader sees that I have added it, but not whether I do the sessions. The leader can read the programme as long as the leader leads the group and I am in it, at most 12 months after the last planned session. I get a copy of my own in My training. It does not change unless I choose so myself. The programme is not health care. I can take back my consent at any time by deleting the programme. Then the leader can no longer read it either."
     }
   },
   "privacyPolicy": {
@@ -4932,7 +4957,14 @@
       "workout_comment_report_closed": "{actor} closed a report about a comment",
       "training_tip_sent": "{actor} sent a training tip",
       "training_tip_removed": "{actor} removed a training tip",
-      "club_workout_sharing_changed": "{actor} changed whether members can share workouts with leaders"
+      "club_workout_sharing_changed": "{actor} changed whether members can share workouts with leaders",
+      "given_programme_given": "{actor} gave a training programme",
+      "given_programme_changed": "{actor} changed a training programme that had been given",
+      "given_programme_taken_back": "{actor} took back a training programme",
+      "given_programme_added": "{actor} added a training programme from a leader",
+      "given_programme_reported": "{actor} reported a training programme",
+      "given_programme_report_closed": "{actor} closed a report about a training programme",
+      "club_person_programmes_changed": "{actor} changed whether leaders can give training programmes to one person"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -5697,6 +5729,11 @@
         "name": "See the group members' details",
         "description": "Can see contact details of the group's members and their guardians, protected members of the group included.",
         "example": "For example, can call a player's parent before a match."
+      },
+      "group_person_programmes_write": {
+        "name": "Give training programmes to one person",
+        "description": "Can write a training programme for one person in the group. Only whoever wrote it, the person and a child's guardians can read it.",
+        "example": "For example, can give a player who has been away a programme of their own for coming back."
       },
       "group_consents_read": {
         "name": "See the group's consents",
@@ -14372,14 +14409,16 @@
         "public_squads": "Names of adult players on the internet",
         "public_squads_children": "Names of children on the internet",
         "film_learning": "Film for the teams’ own learning",
-        "workout_sharing": "Sharing workouts with the team’s leaders"
+        "workout_sharing": "Sharing workouts with the team’s leaders",
+        "person_programmes": "Training programmes for one person"
       },
       "about": {
         "public_page": "The page shows teams, times and the contacts who said yes. Everyone can read it, search engines too.",
         "public_squads": "Adults who said yes are named in their team. The data can be copied and stay online.",
         "public_squads_children": "Children are shown by first name in their team when the guardian has said yes. A first name, a team and a town can be enough to find a child.",
         "film_learning": "The teams film trainings and matches. Those who took part and the leaders see the films. Children can be in them, also children from other clubs.",
-        "workout_sharing": "Members can choose to show their own workouts to those who lead the team. It can be data about health, and many of them are children."
+        "workout_sharing": "Members can choose to show their own workouts to those who lead the team. It can be data about health, and many of them are children.",
+        "person_programmes": "Leaders that the club has chosen can write training programmes for one person at a time. Such a programme can say something about health, and many of those who get one are children."
       },
       "status": {
         "asked": "Turned on without an assessment",

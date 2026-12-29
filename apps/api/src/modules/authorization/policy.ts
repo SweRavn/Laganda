@@ -7,6 +7,7 @@ import type {
   FilmFactsRow,
   FilmMakers,
   FilmStanding,
+  GivenProgrammeFacts,
   GroupKind,
   Permission,
   PostReach,
@@ -321,6 +322,25 @@ export interface TrainingProgrammeResource {
   personId: string;
   age: number | null;
   guardianIds: readonly string[];
+  /** A copy of what a leader gave (part B): guardians read it whole. */
+  given: boolean;
+  /** Reported, and not judged yet: it is not there for anybody. */
+  hidden: boolean;
+}
+
+/**
+ * A programme that a leader gave (:givenProgrammeId; P3.38 part B), and for
+ * whom of the caller and their children it is: asked anew at every request.
+ */
+export interface GivenProgrammeResource {
+  kind: "given_programme";
+  id: string;
+  clubId: string;
+  groupId: string;
+  authorId: string;
+  facts: GivenProgrammeFacts;
+  /** Null as an age: no birth date is known. */
+  people: readonly { personId: string; age: number | null }[];
 }
 
 /**
@@ -376,6 +396,7 @@ export interface Resources {
   workout: WorkoutResource;
   shared_workout: SharedWorkoutResource;
   training_programme: TrainingProgrammeResource;
+  given_programme: GivenProgrammeResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

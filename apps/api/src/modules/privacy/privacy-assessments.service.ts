@@ -37,13 +37,17 @@ const RESOURCE = "privacy_assessment";
 /** Whether each function is on in the club now. A new function says so here. */
 const ASSESSED_FUNCTION_STATE: Record<
   AssessedFunction,
-  (club: Club, now: { pageOn: boolean; filmOn: boolean; sharingOn: boolean }) => boolean
+  (
+    club: Club,
+    now: { pageOn: boolean; filmOn: boolean; sharingOn: boolean; programmesOn: boolean },
+  ) => boolean
 > = {
   public_page: (_club, now) => now.pageOn,
   public_squads: (club) => squadsFunction(club.publicSquads) === "public_squads",
   public_squads_children: (club) => squadsFunction(club.publicSquads) === "public_squads_children",
   film_learning: (_club, now) => now.filmOn,
   workout_sharing: (_club, now) => now.sharingOn,
+  person_programmes: (_club, now) => now.programmesOn,
 };
 
 export class PrivacyAssessmentsService {
@@ -59,17 +63,17 @@ export class PrivacyAssessmentsService {
     this.clubs = deps.clubs;
     const missing: AssessedFunction[] = [];
     if (!deps.film) missing.push("film_learning");
-    if (!deps.training) missing.push("workout_sharing");
+    if (!deps.training) missing.push("workout_sharing", "person_programmes");
     this.missing = new Set(missing);
   }
 
   private async statusInTx(tx: Tx, clubId: string): Promise<AssessmentStatus[]> {
     const club = await this.clubs.getClubInTx(tx, clubId);
     const pageOn = await isPublic(tx, club.slug);
-    const { filmOn, sharingOn } = await repo.functionsOn(tx, clubId);
+    const { filmOn, sharingOn, programmesOn } = await repo.functionsOn(tx, clubId);
     const states = await repo.states(tx, clubId);
     return ASSESSED_FUNCTION_KEYS.filter((fn) => !this.missing.has(fn)).map((fn) => {
-      const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, filmOn, sharingOn });
+      const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, filmOn, sharingOn, programmesOn });
       const cleared = isCleared(states, fn);
       const waiting = states.get(fn)?.waiting ?? false;
       return { function: fn, on, cleared, waiting, asked: on && !cleared && !waiting };

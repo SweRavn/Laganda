@@ -262,6 +262,36 @@ guardian's file of a child from 13 it says only that there are some.
 version 4), which the lawyer reads with this section; the function in the
 clubs' list of those that need an assessment, for programmes to one person.
 
+### Built (part B: the server)
+
+- **Off from the start, twice**: the club turns on programmes for one person
+  (with an assessment, `person_programmes`), and gives the permission to the
+  roles it chooses. No role has it before that.
+- "Leads the team" is a role in that very group, as in section 13. The writer of
+  one for one person reads it through the same group as they wrote it in.
+- **Who may find one for one person** is asked again at every request, in the
+  database and in the API. Another leader, a manager, an operator and a
+  relative get the same answer as for one that never was. The events in the
+  audit log about it are not in the club's log.
+- **T3 is counted from what is planned**, 12 months after the last planned
+  week. What was done would tell the leader when the person trained.
+- **The person's copy never changes by itself.** They are told that there is a
+  newer one, and choose. They cannot change it, since the leader's name is on it.
+- **Deleting the copy takes the consent back**: the leader's is deleted too.
+- A guardian's consent at 12 goes on after the 13th birthday, when the child
+  reads, and may delete, what was added. The guardians go on reading it, as in
+  the table.
+- **A report hides** the leader's, every copy and the pictures, for the leader
+  too, until it is judged. Nothing of it can be deleted meanwhile. Somebody
+  reported who is the club's only officer never finds that there is a report;
+  it stays hidden until the club names another (as in section 13).
+- Somebody in a picture who cannot open the programme asks the club, whose
+  managers and leaders can report a team's. The operator has no function for it
+  in the console: that part of R12 is not built.
+- Left: the pages on the web and in the app, the maintainer's and the lawyer's
+  reading of the consent text (`consentTexts.person_programme`, version 1), and
+  an addition to the privacy notice.
+
 ## 13. Sharing with leaders (P3.25, part D)
 
 **Status: approved by the maintainer on 2026-12-29 for the hosted service**,

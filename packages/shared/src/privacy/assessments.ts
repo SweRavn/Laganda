@@ -27,6 +27,8 @@ export const ASSESSED_FUNCTIONS = {
   film_learning: { settings: "film" },
   /** Members may share their workouts with their teams' leaders (P3.25 part D). */
   workout_sharing: { settings: "workout-sharing" },
+  /** Chosen leaders may write a training programme for one person (P3.38 part B). */
+  person_programmes: { settings: "workout-sharing" },
 } as const satisfies Record<string, { settings: string }>;
 export type AssessedFunction = keyof typeof ASSESSED_FUNCTIONS;
 export const ASSESSED_FUNCTION_KEYS = Object.keys(ASSESSED_FUNCTIONS) as [

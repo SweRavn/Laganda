@@ -66,6 +66,7 @@ export interface ProgrammesExporter {
       createdAt: Date;
       updatedAt: Date;
       content: ProgrammeContent | null;
+      given: { clubName: string | null; toOne: boolean } | null;
     }[];
     media: {
       id: string;
@@ -80,4 +81,18 @@ export interface ProgrammesExporter {
       createdAt: Date;
     }[];
   }>;
+}
+
+/** What a leader has given others in a club (part B of P3.38), and one's answers to what one got. */
+export interface GivenProgrammesExporter {
+  exportInTx: (
+    tx: Tx,
+    clubId: string,
+    personId: string,
+  ) => Promise<
+    { id: string; groupId: string; toOne: boolean; givenAt: Date; content: ProgrammeContent }[]
+  >;
+  exportAnswersInTx: ExportOf<
+    { givenProgrammeId: string; answer: string; textVersion: number | null; at: Date }[]
+  >;
 }

@@ -26,6 +26,7 @@ import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
 import {
+  GivenProgrammesService,
   MyTrainingService,
   TrainingProgrammesService,
   WorkoutSharingService,
@@ -122,6 +123,7 @@ function privacyJobDeps() {
       myTraining: app.get(MyTrainingService),
       workoutSharing: app.get(WorkoutSharingService),
       trainingProgrammes: app.get(TrainingProgrammesService),
+      givenProgrammes: app.get(GivenProgrammesService),
       privacyCases: app.get(PrivacyCasesService),
       payouts: app.get(PayoutsService),
       support: app.get(SupportService),

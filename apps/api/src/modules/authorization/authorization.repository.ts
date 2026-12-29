@@ -7,6 +7,7 @@
 import { sql, type Tx } from "@laganda/db";
 import type {
   FilmFactsRow,
+  GivenProgrammeFacts,
   GroupFunction,
   GroupKind,
   MembershipStatus,
@@ -872,6 +873,14 @@ const OWN_TRAINING = {
   media: sql`public.training_media`,
 };
 
+/** A copy of what a leader gave (P3.38 part B), and whether a report hides it. */
+const GIVEN_TRAINING = {
+  workout: sql`false AS given, false AS hidden`,
+  programme: sql`w.given_origin_id IS NOT NULL AS given,
+    coalesce(w.given_origin_id = ANY (app.given_origins_held()), false) AS hidden`,
+  media: sql`false AS given, w.id = ANY (app.training_media_held()) AS hidden`,
+};
+
 /**
  * Whose workout, programme, or picture or film for one it is, their birth
  * date and their parents and legal guardians now (P3.25, P3.38).
@@ -880,8 +889,16 @@ export async function loadTrainingScope(
   tx: Tx,
   what: keyof typeof OWN_TRAINING,
   id: string,
-): Promise<{ personId: string; birthDate: string | null; guardianIds: string[] } | null> {
+): Promise<{
+  personId: string;
+  birthDate: string | null;
+  guardianIds: string[];
+  given: boolean;
+  hidden: boolean;
+} | null> {
   const { rows } = await tx.execute<{
+    given: boolean;
+    hidden: boolean;
     person_id: string;
     birth_date: string | null;
     guardian_ids: string[];
@@ -889,12 +906,18 @@ export async function loadTrainingScope(
     SELECT w.person_id, p.birth_date::text AS birth_date, ARRAY(
       SELECT g.guardian_person_id FROM public.guardianships g
       WHERE g.ward_person_id = w.person_id AND g.status = 'active' AND g.valid_to IS NULL
-        AND g.kind IN ('parent', 'legal_guardian')) AS guardian_ids
+        AND g.kind IN ('parent', 'legal_guardian')) AS guardian_ids, ${GIVEN_TRAINING[what]}
     FROM ${OWN_TRAINING[what]} w JOIN public.people p ON p.id = w.person_id
     WHERE w.id = ${id}::uuid`);
   const row = rows[0];
   return row
-    ? { personId: row.person_id, birthDate: row.birth_date, guardianIds: row.guardian_ids }
+    ? {
+        personId: row.person_id,
+        birthDate: row.birth_date,
+        guardianIds: row.guardian_ids,
+        given: row.given,
+        hidden: row.hidden,
+      }
     : null;
 }
 
@@ -937,4 +960,23 @@ export async function loadSharedWorkoutScope(
       choice,
     },
   };
+}
+
+/** A programme that a leader gave, and whom of the viewer and their children it is for (P3.38 part B). */
+export interface GivenProgrammeScopeRow extends GivenProgrammeFacts {
+  clubId: string;
+  groupId: string;
+  authorId: string;
+  people: { personId: string; birthDate: string | null }[];
+}
+
+export async function loadGivenProgrammeScope(
+  tx: Tx,
+  id: string,
+  viewerId: string,
+): Promise<GivenProgrammeScopeRow | null> {
+  const { rows } = await tx.execute<{ facts: GivenProgrammeScopeRow | null }>(
+    sql`SELECT app.given_programme_facts(${id}::uuid, ${viewerId}::uuid) AS facts`,
+  );
+  return rows[0]?.facts ?? null;
 }

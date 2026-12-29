@@ -589,7 +589,9 @@ schedule (Ola left two years ago).
   with the same three exercises, so that "last time" and the progress show
   something. Her training programme "Starkare till våren" (P3.38) has two
   sessions at the gym and a run; the first was done as her latest gym session,
-  and has a drawing when the seed has object storage. Seen with `FEATURE_MY_TRAINING=true`: try
+  and has a drawing when the seed has object storage. Erik has given F2017 the
+  programme "Bollen hemma" (part B), which nobody has answered: Sara finds it
+  for Alva. Programmes for one person are off, as in every club from the start. Seen with `FEATURE_MY_TRAINING=true`: try
   `/me/training` as Anna (her own, "Mina övningar", and Oskar's without his note) and as Erik
   (the page before saying yes).
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):

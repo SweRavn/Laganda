@@ -485,11 +485,21 @@ export const ClubTrainingSettingsSchema = z
   .object({
     /** Members may share their workouts with their teams' leaders. Off from the start. */
     sharingOn: z.boolean(),
+    /** Leaders with a role that says so may write a programme for one person (P3.38 part B). Off from the start. */
+    personProgrammesOn: z.boolean(),
   })
   .openapi("ClubTrainingSettings");
 export type ClubTrainingSettings = z.infer<typeof ClubTrainingSettingsSchema>;
 export const UpdateClubTrainingSettingsSchema = z
-  .object({ sharingOn: z.boolean(), withoutAssessment: WithoutAssessmentSchema.optional() })
+  .object({
+    /** One of the two at a time; what is left out stays as it is. */
+    sharingOn: z.boolean().optional(),
+    personProgrammesOn: z.boolean().optional(),
+    withoutAssessment: WithoutAssessmentSchema.optional(),
+  })
   .strict()
+  .refine((s) => (s.sharingOn === undefined) !== (s.personProgrammesOn === undefined), {
+    message: "one switch at a time",
+  })
   .openapi("UpdateClubTrainingSettingsRequest");
 export type UpdateClubTrainingSettingsInput = z.infer<typeof UpdateClubTrainingSettingsSchema>;

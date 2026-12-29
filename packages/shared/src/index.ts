@@ -40,6 +40,7 @@ export * from "./domain/expenses.ts";
 export * from "./domain/family.ts";
 export * from "./domain/fees.ts";
 export * from "./domain/film.ts";
+export * from "./domain/given-programmes.ts";
 export * from "./domain/governing.ts";
 export * from "./domain/grants.ts";
 export * from "./domain/groups-admin.ts";

@@ -120,3 +120,32 @@ sites. *Files in the group's folder:* no sets to tick off, no "last time".
   a workout does not tell them that it was done from one.
 - **The consent is held** while something is added, so that nothing is added
   behind its being taken back, and the limits hold for two devices at once.
+
+## As built: part B, the server (migration 0211)
+
+- **What is given is the club's, what is added is the person's.**
+  `given_programmes` has the leader's sealed text; adding makes a row in
+  `training_programmes`, with the same ID as `client_id`, so that adding twice
+  is once. The copy is read, started and deleted by the same code as one's own.
+- **A change after it was given** (decision 9) touches no copy. It says that
+  there is a newer one, and adding again puts the leader's text in the copy.
+  That is the simplest rule that never changes what somebody has said yes to.
+  A copy cannot be edited: the leader's name is on it.
+- **Taken back**, it goes for those who have not added it, and its pictures and
+  films for all. The copy keeps its text, unlike a stricter reading of decision
+  9: whoever has added one has it for as long as they like (the DPIA).
+- **One file, many programmes.** A picture or film stays one row of the leader's,
+  counted in the leader's room, and `training_media_uses` says where it is
+  shown. Copies of the file would have to be found again to take it back.
+- **One read rule in two places**: `app.given_programme_opens()` for the
+  database and `opensGiven()` for the policy, compared over all their 2,048
+  combinations by a test.
+- **Hidden is not a mark but a question.** Whether something is reported is
+  asked of the open reports each time, so a copy made earlier, or found by
+  another road, is hidden too.
+- **Who may write for one person** is a permission of its own,
+  `group.person_programmes.write`, that no role has from the start, beside the
+  club's switch. It counts through a role in that very group only.
+- **No events in the club's log** about one for one person: such a line would say
+  that there is one. They are kept as a person's own events are.
+- **Limits**: 50 for a team and 10 for one person from the same leader at a time.

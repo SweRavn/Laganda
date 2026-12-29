@@ -350,6 +350,12 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId ? `/clubs/${input.clubId}/safeguarding/workout-comments` : "/";
     case "training_tip":
       return "/me/training";
+    // Programmes that a leader gives (P3.38 part B): the same page for the
+    // person and for a child's guardians; the officers' reports.
+    case "given_programme":
+      return id ? `/me/training/given/${id}` : "/me/training/programmes";
+    case "given_programme_reports":
+      return input.clubId ? `/clubs/${input.clubId}/safeguarding/given-programmes` : "/";
     // Where the money goes (D.2): the page the members will see.
     case "money_flow":
       return input.clubId ? `/clubs/${input.clubId}/money` : "/";

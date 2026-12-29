@@ -929,6 +929,15 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.workout_tips": "a leader's tips to a team: on the team's page (training_tip.*)",
   "public.workout_tip_people": "to whom a tip was sent: with the tip",
   "public.workout_tip_dismissals": 'a person\'s own "Not now"; no leader is told',
+  // Programmes that a leader gives (P3.38 part B).
+  "public.given_programmes":
+    "what a leader gave a team or one person: on its own page; the second is nobody else's to know of",
+  "public.given_programme_answers":
+    "whether somebody added a programme or put it aside: their own, never told to the club",
+  "public.training_media_uses":
+    "which programmes show a picture or film: bookkeeping of the server",
+  "public.given_programme_reports":
+    "reported programmes: only to the safeguarding officers, but for the one a report is about",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",

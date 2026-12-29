@@ -65,4 +65,21 @@ export const MY_TRAINING_PERSON_REFERENCES: readonly PersonReference[] = [
     clubScoped: true,
     open: { ...one, key: ["tip_id"] },
   },
+  // Programmes that a leader gives (P3.38 part B, migration 0211). A trigger
+  // has moved the answers, and what is for or by one person: the club that
+  // merges does not see that there is any.
+  { table: "public.given_programmes", column: "author_person_id", clubScoped: true },
+  { table: "public.given_programmes", column: "for_person_id", clubScoped: true },
+  {
+    table: "public.given_programme_answers",
+    column: "person_id",
+    clubScoped: false,
+    open: { ...one, key: ["given_programme_id"] },
+  },
+  { table: "public.given_programme_answers", column: "answered_by_person_id", clubScoped: false },
+  // Who gave a copy is followed to the kept person when it is read.
+  { table: "public.training_programmes", column: "given_by_person_id", clubScoped: false },
+  { table: "public.given_programme_reports", column: "reporter_person_id", clubScoped: true },
+  { table: "public.given_programme_reports", column: "reported_person_id", clubScoped: true },
+  { table: "public.given_programme_reports", column: "closed_by_person_id", clubScoped: true },
 ];

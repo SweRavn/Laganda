@@ -41,7 +41,12 @@ import type { EventsService } from "../../events/index.ts";
 import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
-import type { ProgrammesExporter, SharingExporter, TrainingExporter } from "../training-export.ts";
+import type {
+  GivenProgrammesExporter,
+  ProgrammesExporter,
+  SharingExporter,
+  TrainingExporter,
+} from "../training-export.ts";
 
 /** A uuid[] parameter (IDs only, validated where they enter). */
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
@@ -104,6 +109,7 @@ export interface CollectDeps {
   workoutSharing: SharingExporter;
   /** Their programmes (P3.38), with their pictures and films, by the same rule. */
   trainingProgrammes: ProgrammesExporter;
+  givenProgrammes: GivenProgrammesExporter;
   /** The payout account (P3.9): in full in the person's own file only. */
   /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
   payouts: {
@@ -398,7 +404,13 @@ async function programmeSections(
   files: ExportFile[],
 ): Promise<ExportSection[]> {
   const own = await deps.trainingProgrammes.exportInTx(tx, subjectId, requesterId);
+  const answers = await deps.givenProgrammes.exportAnswersInTx(tx, subjectId, requesterId);
   return [
+    // What they answered to programmes that leaders gave them (part B).
+    {
+      key: "givenProgrammeAnswers",
+      rows: (answers ?? []).map((a) => ({ ...a, at: a.at.toISOString() })),
+    },
     {
       key: "trainingProgrammes",
       rows: (own?.programmes ?? []).map(({ content, ...p }) => ({
@@ -406,6 +418,8 @@ async function programmeSections(
         ...(content ? { title: content.title, description: content.text } : {}),
         createdAt: p.createdAt.toISOString(),
         updatedAt: p.updatedAt.toISOString(),
+        // A copy of what a leader gave: its pictures and films are the leader's.
+        ...(p.given ? { givenByLeaderIn: p.given.clubName, givenToMeAlone: p.given.toOne } : {}),
         ...(content ? { sessions: content.sessions } : {}),
       })),
     },
@@ -1029,6 +1043,30 @@ async function clubPart(
             SELECT 1 FROM public.workout_tip_people p
             WHERE p.tip_id = t.id AND p.person_id = ${subjectId}))
           ORDER BY t.id`),
+      },
+      // Programmes they gave as a leader (P3.38 part B), only in their own
+      // file: they were written for others. Never to whom, or who added them.
+      {
+        key: "givenProgrammes",
+        rows: own
+          ? (await deps.givenProgrammes.exportInTx(tx, clubId, subjectId)).map(
+              ({ content, givenAt, ...p }) => ({
+                ...p,
+                givenAt: givenAt.toISOString(),
+                title: content.title,
+                description: content.text,
+                sessions: content.sessions,
+              }),
+            )
+          : [],
+      },
+      // Reports about programmes that they have made; who handled them is not told.
+      {
+        key: "givenProgrammeReports",
+        rows: await of(sql`
+          SELECT r.id, r.reason, r.note, r.status, r.created_at, r.closed_at
+          FROM public.given_programme_reports r
+          WHERE r.club_id = ${clubId} AND r.reporter_person_id = ${subjectId} ORDER BY r.id`),
       },
       // Documents (P2.2, P2.4): the versions the person uploaded (the file
       // itself while the document is kept and the scan passed) and their

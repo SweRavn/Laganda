@@ -31,7 +31,9 @@ export {
   canRespondInGroup,
   canSendAnnouncements,
   canWritePublicPosts,
+  changesGivenProgramme,
   clubPermissions,
+  givenPeople,
   groupPermissions,
   isBookingRenter,
   leadsActivity,
@@ -53,6 +55,7 @@ export {
   sectionRef,
   seesClubContact,
   seesPrivateRenters,
+  takesBackGivenProgramme,
   workoutRights,
 } from "./authorization.policy.ts";
 export { AuthorizationService } from "./authorization.service.ts";
@@ -70,6 +73,7 @@ export type {
   EventResource,
   FilmingResource,
   FolderResource,
+  GivenProgrammeResource,
   GroupResource,
   PersonResource,
   ProgrammeResource,

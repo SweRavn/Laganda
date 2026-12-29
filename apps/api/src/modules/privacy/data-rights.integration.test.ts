@@ -71,6 +71,7 @@ beforeAll(async () => {
     myTraining: s.myTraining,
     workoutSharing: s.workoutSharing,
     trainingProgrammes: s.trainingProgrammes,
+    givenProgrammes: s.givenProgrammes,
     payouts: s.payouts,
     support: s.support,
     privacyCases: s.privacyCases,

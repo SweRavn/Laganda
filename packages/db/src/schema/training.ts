@@ -63,9 +63,27 @@ export const trainingProgrammes = pgTable(
     /** ProgrammeContent, AAD `training_programmes:<id>`. */
     sealed: text().notNull(),
     mergedFrom: uuid(),
+    /**
+     * A copy of what a leader gave (part B, migration 0211): which one and its
+     * revision, whose and when. All or none; kept when the leader's is gone.
+     */
+    givenOriginId: uuid(),
+    givenRevision: integer(),
+    givenAt: timestamp(tz),
+    givenClubId: uuid(),
+    givenByPersonId: uuid().references(() => people.id),
+    givenToOne: boolean(),
     ...timestamps,
   },
-  (t) => [unique("training_programmes_client_unique").on(t.personId, t.clientId)],
+  (t) => [
+    unique("training_programmes_client_unique").on(t.personId, t.clientId),
+    index("training_programmes_given_idx")
+      .on(t.givenOriginId)
+      .where(sql`${t.givenOriginId} IS NOT NULL`),
+    index("training_programmes_given_by_idx")
+      .on(t.givenByPersonId)
+      .where(sql`${t.givenByPersonId} IS NOT NULL`),
+  ],
 );
 
 /** Their pictures and films; without a programme until it is saved in one. */

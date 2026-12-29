@@ -2,6 +2,7 @@
 // Sharing workouts with a team's leaders (P3.25 part D): the club's switch,
 // the person's choices, what a leader gets, the comments and their reports.
 // Every address answers 404 while FEATURE_MY_TRAINING is off.
+import type { TenantContext } from "@laganda/db";
 import {
   type AnswerWorkoutCommentInput,
   AnswerWorkoutCommentSchema,
@@ -68,6 +69,7 @@ import {
   workoutRights,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
+import { GivenProgrammesService } from "./given-programmes.service.ts";
 import { TrainingNames } from "./training-names.ts";
 import { type CommentView, WorkoutSharingService } from "./workout-sharing.service.ts";
 
@@ -97,10 +99,17 @@ const workoutOf = (authz: RequestAuthorization) => {
 @Controller()
 export class WorkoutSharingController {
   private readonly service: WorkoutSharingService;
+  private readonly given: GivenProgrammesService;
   private readonly names: TrainingNames;
 
-  constructor(sharing: WorkoutSharingService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    sharing: WorkoutSharingService,
+    given: GivenProgrammesService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+  ) {
     this.service = sharing;
+    this.given = given;
     this.names = new TrainingNames(people, presenter);
   }
 
@@ -109,20 +118,21 @@ export class WorkoutSharingController {
   @Endpoint({
     method: "GET",
     path: "clubs/:clubId/training-settings",
-    summary: "Whether members may share their workouts with their teams' leaders",
+    summary: "What the club has turned on: sharing workouts, and programmes for one person",
     tags: TAGS,
     access: { permission: "club.workout_sharing.configure", resource: "club" },
     request: { params: ClubParamsSchema },
     response: ClubTrainingSettingsSchema,
   })
   clubSettings(@CurrentAuthorization() authz: RequestAuthorization): Promise<ClubTrainingSettings> {
-    return this.sharing.clubSettings(tenantContext(authz, resourceOf(authz, "club").clubId));
+    return this.settingsOf(tenantContext(authz, resourceOf(authz, "club").clubId));
   }
 
   @Endpoint({
     method: "PUT",
     path: "clubs/:clubId/training-settings",
-    summary: "Turn it on or off; on asks for an assessment, or the reason to go on without",
+    summary:
+      "Turn one of them on or off; on asks for an assessment, or the reason to go on without",
     tags: TAGS,
     access: { permission: "club.workout_sharing.configure", resource: "club" },
     request: { params: ClubParamsSchema, body: UpdateClubTrainingSettingsSchema },
@@ -133,8 +143,21 @@ export class WorkoutSharingController {
     @Body() body: UpdateClubTrainingSettingsInput,
   ): Promise<ClubTrainingSettings> {
     const context = tenantContext(authz, resourceOf(authz, "club").clubId);
-    await this.sharing.updateClubSettings(context, body);
-    return this.sharing.clubSettings(context);
+    const { sharingOn, personProgrammesOn, withoutAssessment } = body;
+    if (sharingOn !== undefined) {
+      await this.sharing.updateClubSettings(context, { sharingOn, withoutAssessment });
+    }
+    if (personProgrammesOn !== undefined) {
+      const { given } = this;
+      if (!given.switchedOn) throw new DomainError("not_found");
+      await given.switchPersonProgrammes(context, personProgrammesOn, withoutAssessment);
+    }
+    return this.settingsOf(context);
+  }
+
+  private async settingsOf(context: TenantContext): Promise<ClubTrainingSettings> {
+    const { sharingOn } = await this.sharing.clubSettings(context);
+    return { sharingOn, personProgrammesOn: await this.given.personProgrammesOn(context) };
   }
 
   // --- The person's choices ------------------------------------------------------------------

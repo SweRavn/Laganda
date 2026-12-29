@@ -1167,6 +1167,23 @@ export const DOMAIN_ERRORS = {
   training_media_age: "conflict",
   training_media_not_sent: "conflict",
   training_media_unavailable: "conflict",
+  // Programmes that a leader gives (P3.38 part B).
+  /** A copy of what a leader gave is not changed, only deleted. */
+  training_programme_given: "conflict",
+  /** The club has not turned on programmes for one person. */
+  person_programmes_off: "conflict",
+  /** Not somebody who takes part in the group, or oneself. */
+  given_programme_people: "validation",
+  /** Not a group that leaders train. */
+  given_programme_group: "conflict",
+  /** Changed since it was read: open it again. */
+  given_programme_changed: "conflict",
+  /** The text about a programme for one person has changed, or was not agreed to. */
+  given_programme_text: "conflict",
+  /** The team has as many as fit, or the person from this leader. */
+  given_programmes_full: "conflict",
+  /** Somebody under 18 does not give what shows a person. */
+  training_media_shows_person: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

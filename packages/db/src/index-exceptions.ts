@@ -42,6 +42,7 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.workout_comment_reports(closed_by_person_id)": WITHIN_CLUB,
   "public.consent_texts(published_by_person_id)": WITHIN_CLUB,
   "public.grant_reports(locked_by_person_id)": WITHIN_CLUB,
+  "public.given_programme_reports(closed_by_person_id)": WITHIN_CLUB,
   "public.club_role_assignments(person_id)":
     "open and ended assignments each have an index by person; only merging needs both, on some ten rows per club",
   "public.group_owners(person_id)": SMALL,

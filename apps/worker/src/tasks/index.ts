@@ -63,6 +63,7 @@ import {
   filmsDailyTask,
   processFilmTask,
 } from "./films.ts";
+import { cleanUpGivenProgrammesTask } from "./given-programmes.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
@@ -340,6 +341,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Sharing workouts with a team's leaders (P3.25 part D).
     "training:new_leaders": newWorkoutLeadersTask(deps.db),
     "training:clean_up_sharing": cleanUpWorkoutSharingTask(deps.db),
+    "training:clean_up_given": cleanUpGivenProgrammesTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
@@ -518,6 +520,7 @@ export const crontab = [
   "52 2 * * * public_pages:retention ?max=1",
   "29 3 * * * training:reports_retention ?fill=2d",
   "43 3 * * * training:clean_up_sharing ?fill=2d",
+  "51 3 * * * training:clean_up_given ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "14 3 * * * films:daily ?fill=2d",
   "*/15 * * * * films:metrics ?max=1",

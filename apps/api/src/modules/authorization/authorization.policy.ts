@@ -10,11 +10,13 @@ import {
   MATCH_TOOLS,
   type MatchToolKey,
   mayFilmIn,
+  opensGiven,
   OPERATOR_PERMISSIONS,
   type OperatorPermission,
   type Permission,
   PERMISSIONS,
   type RegisterAccess,
+  type RolePermission,
   sharedKinds,
 } from "@laganda/shared";
 
@@ -28,6 +30,7 @@ import {
   type EventResource,
   type FilmingResource,
   type FolderResource,
+  type GivenProgrammeResource,
   type PersonResource,
   type Policy,
   type ProgrammeResource,
@@ -63,13 +66,68 @@ export const workoutRights = (
  * app.team_leaders(); a test compares them.
  */
 export const leadsTeam = (actor: Actor, team: { clubId: string; groupId: string }): boolean =>
+  holdsInThisTeam(actor, team, "group.activities.manage");
+
+const holdsInThisTeam = (
+  actor: Actor,
+  team: { clubId: string; groupId: string },
+  permission: RolePermission,
+): boolean =>
   actor.onBehalfOf === null &&
   actor.relationships.groups.some(
     (g) =>
-      g.clubId === team.clubId &&
-      g.groupId === team.groupId &&
-      g.permissions.includes("group.activities.manage"),
+      g.clubId === team.clubId && g.groupId === team.groupId && g.permissions.includes(permission),
   );
+
+/** Reads what a team's leaders have given it, as the club's training library (P3.38 part B). */
+const managesTrainingLibrary = (actor: Actor, clubId: string): boolean =>
+  actor.onBehalfOf === null && actor.holds("club.training_library.manage", clubId);
+
+/** Those of the caller and their children that a given programme is for, and who may answer. */
+export const givenPeople = (
+  actor: Actor,
+  programme: GivenProgrammeResource,
+): { personId: string; rights: TrainingRights }[] =>
+  programme.people.flatMap(({ personId, age }) => {
+    if (actor.onBehalfOf !== null && actor.onBehalfOf !== personId) return [];
+    const self = actor.principalPersonId === personId;
+    const rights = trainingRights({ self, guardian: !self, age });
+    return rights.read ? [{ personId, rights }] : [];
+  });
+
+/** Whether the caller opens a given programme, now (P3.38 part B). */
+export const opensGivenProgramme = (actor: Actor, programme: GivenProgrammeResource): boolean =>
+  opensGiven(programme.facts, {
+    recipient: givenPeople(actor, programme).length > 0,
+    author: actor.onBehalfOf === null && actor.principalPersonId === programme.authorId,
+    leads: leadsTeam(actor, programme),
+    manages: managesTrainingLibrary(actor, programme.clubId),
+  });
+
+/** Its writer changes it, while they lead the team or may write for one person. */
+export const changesGivenProgramme = (actor: Actor, programme: GivenProgrammeResource): boolean =>
+  opensGivenProgramme(actor, programme) &&
+  actor.onBehalfOf === null &&
+  actor.principalPersonId === programme.authorId &&
+  (programme.facts.toOne ? !programme.facts.expired : leadsTeam(actor, programme));
+
+/** Taken back by its writer, and a team's by any of its leaders. */
+export const takesBackGivenProgramme = (
+  actor: Actor,
+  programme: GivenProgrammeResource,
+): boolean =>
+  programme.facts.toOne
+    ? changesGivenProgramme(actor, programme)
+    : opensGivenProgramme(actor, programme) && leadsTeam(actor, programme);
+
+/** Opens a programme of a person's: their own, or a copy of what a leader gave. */
+export const opensTrainingProgramme = (
+  actor: Actor,
+  programme: TrainingProgrammeResource,
+): boolean => {
+  const rights = workoutRights(actor, programme);
+  return !programme.hidden && (rights.personal || (programme.given && rights.read));
+};
 
 /** Whether the caller gets a workout as the team's leader, now. */
 const readsSharedWorkout = (actor: Actor, workout: SharedWorkoutResource): boolean =>
@@ -2224,19 +2282,39 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("club.workout_sharing.configure", "club", holdsInClub("club.settings.update")),
   // Their programmes (P3.38, ADR 0100): from the consent age not even a
   // guardian opens one, and the pictures and films are added by whoever decides.
-  definePolicy(
-    "training_programme.read",
-    "training_programme",
-    ({ actor, resource }) => workoutRights(actor, resource).personal,
+  definePolicy("training_programme.read", "training_programme", ({ actor, resource }) =>
+    opensTrainingProgramme(actor, resource),
   ),
   definePolicy("training_programme.manage", "training_programme", ({ actor, resource }) => {
     const rights = workoutRights(actor, resource);
-    return rights.personal && rights.manage;
+    return !resource.hidden && rights.personal && rights.manage;
   }),
   definePolicy(
     "training_media.manage",
     "training_programme",
-    ({ actor, resource }) => workoutRights(actor, resource).consent,
+    ({ actor, resource }) => !resource.hidden && workoutRights(actor, resource).consent,
+  ),
+  // Programmes that a leader gives (P3.38 part B).
+  definePolicy(
+    "group.given_programmes.read",
+    "group",
+    ({ actor, resource }) =>
+      leadsTeam(actor, resource) || managesTrainingLibrary(actor, resource.clubId),
+  ),
+  definePolicy("group.given_programmes.give", "group", ({ actor, resource }) =>
+    leadsTeam(actor, resource),
+  ),
+  definePolicy("group.person_programmes.write", "group", ({ actor, resource }) =>
+    holdsInThisTeam(actor, resource, "group.person_programmes.write"),
+  ),
+  definePolicy("given_programme.read", "given_programme", ({ actor, resource }) =>
+    opensGivenProgramme(actor, resource),
+  ),
+  definePolicy("given_programme.change", "given_programme", ({ actor, resource }) =>
+    changesGivenProgramme(actor, resource),
+  ),
+  definePolicy("given_programme.take_back", "given_programme", ({ actor, resource }) =>
+    takesBackGivenProgramme(actor, resource),
   ),
   // Updates of the server (P3.26 part E).
   operatorPolicy("ops.maintenance.read", "platform"),

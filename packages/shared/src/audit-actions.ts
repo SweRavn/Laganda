@@ -698,6 +698,16 @@ export const AUDIT_ACTIONS = [
   "training_tip.sent",
   "training_tip.removed",
   "club.workout_sharing.changed",
+  // Programmes that a leader gives (P3.38 part B): never whether it was to a
+  // team or to one person, to whom, or what is in it.
+  "given_programme.given",
+  "given_programme.changed",
+  "given_programme.taken_back",
+  "given_programme.added",
+  "given_programme.reported",
+  "given_programme.report_closed",
+  "training_media.removed",
+  "club.person_programmes.changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

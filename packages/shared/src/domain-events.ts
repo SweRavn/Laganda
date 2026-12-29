@@ -524,6 +524,11 @@ export const DOMAIN_EVENTS = {
   "workout_comment.reported": z.object({ clubId: id, reportId: id }),
   /** A leader's tip to a team, or to some of it. */
   "training_tip.sent": z.object({ clubId: id, tipId: id }),
+  /** A leader gave a programme to a team or to one person, or changed it (P3.38 part B). */
+  "given_programme.given": z.object({ clubId: id, givenProgrammeId: id }),
+  "given_programme.changed": z.object({ clubId: id, givenProgrammeId: id }),
+  /** Somebody reported one: to the safeguarding officers, but for the one it is about. */
+  "given_programme.reported": z.object({ clubId: id, reportId: id }),
   /** A group films from now on: its members, and the children's guardians, may say no. */
   "film.turned_on": z.object({ clubId: id, groupId: id }),
   /** Another club asks a team (`clubId`, `groupId`: the asked one) to agree to a film. */

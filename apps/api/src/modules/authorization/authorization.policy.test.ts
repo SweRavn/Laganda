@@ -3,6 +3,7 @@
 // fails when a permission lacks either kind of case.
 
 import {
+  BUILT_IN_ROLE_TEMPLATE,
   OPERATOR_CAPABILITIES,
   OPERATOR_PERMISSIONS,
   type OperatorPermission,
@@ -23,6 +24,7 @@ import {
 import { policyFor, policyGaps, profileAccess, registerAccess } from "./authorization.policy.ts";
 import type {
   FilmingResource,
+  GivenProgrammeResource,
   PublicPostResource,
   Resource,
   SharedWorkoutResource,
@@ -477,12 +479,18 @@ const NOBODY_ELSES_WORKOUT: Case[] = (
   ] as const
 ).map(([name, actor]) => ({ name, actor: actor(), resource: workoutR(10), allowed: false }));
 
-const trainingProgrammeR = (age: number | null): Resource => ({
+const trainingProgrammeR = (
+  age: number | null,
+  overrides: Partial<Extract<Resource, { kind: "training_programme" }>> = {},
+): Resource => ({
   kind: "training_programme",
   id: uuidv7(),
   personId: ward,
   age,
   guardianIds: [parent.personId],
+  given: false,
+  hidden: false,
+  ...overrides,
 });
 const NOBODY_ELSES_PROGRAMME: Case[] = NOBODY_ELSES_WORKOUT.map((c) => ({
   ...c,
@@ -554,6 +562,130 @@ const SHARED_WORKOUT_CASES: Case[] = [
     allowed: false,
   })),
 ];
+// Programmes that a leader gives (P3.38 part B): by `writer`, who also leads the team.
+const PERSON_PROGRAMMES = "group.person_programmes.write" as const;
+const writerIn = (groupId: string) => {
+  const { permissions } = BUILT_IN_ROLE_TEMPLATE.head_coach;
+  return as({
+    ...member(),
+    groups: [
+      {
+        clubId: club,
+        groupId,
+        function: "head_coach",
+        permissions: [...permissions, PERSON_PROGRAMMES],
+      },
+    ],
+  });
+};
+const writer = writerIn(team);
+type GivenFacts = GivenProgrammeResource["facts"];
+/** For the ward, 15 years old, as the caller would load it: `people` are the caller's. */
+const givenR = (
+  facts: Partial<GivenFacts> = {},
+  overrides: Partial<GivenProgrammeResource> = {},
+): GivenProgrammeResource => ({
+  kind: "given_programme",
+  id: uuidv7(),
+  clubId: club,
+  groupId: team,
+  authorId: writer.principalPersonId,
+  facts: {
+    toOne: false,
+    hidden: false,
+    groupOpen: true,
+    switchOn: true,
+    participates: true,
+    authorWrites: true,
+    expired: false,
+    ...facts,
+  },
+  people: [],
+  ...overrides,
+});
+const forWard = (age: number | null) => ({ people: [{ personId: ward, age }] });
+/** Nobody opens one for one person but these: what others hold does not matter. */
+const NOT_THEIRS: Case[] = (
+  [
+    ["club manager", manager],
+    ["another leader of the team who may write", writerIn(team)],
+    ["head coach", coach],
+    ["safeguarding officer", safeguardingOfficer],
+    ["team mate", teammate],
+    ["platform operator", operatorWithoutGrant],
+    ["outsider", outsider],
+  ] as const
+).map(([name, actor]) => ({
+  name: `${name}, one person's`,
+  actor,
+  resource: givenR({ toOne: true }),
+  allowed: false,
+}));
+const GIVEN_READERS: Case[] = [
+  { name: "head coach, a team's", actor: coach, resource: givenR(), allowed: true },
+  { name: "club manager, a team's", actor: manager, resource: givenR(), allowed: true },
+  { name: "a player", actor: childSelf, resource: givenR({}, forWard(10)), allowed: true },
+  { name: "a parent at 17", actor: parent, resource: givenR({}, forWard(17)), allowed: true },
+  { name: "a parent at 18", actor: parent, resource: givenR({}, forWard(18)), allowed: false },
+  {
+    name: "acting for the child",
+    actor: onBehalf,
+    resource: givenR({}, forWard(10)),
+    allowed: true,
+  },
+  { name: "somebody it is not for", actor: plainMember, resource: givenR(), allowed: false },
+  { name: "coach of another team", actor: otherTeamCoach, resource: givenR(), allowed: false },
+  { name: "section owner", actor: sectionOwner, resource: givenR(), allowed: false },
+  { name: "another club's manager", actor: otherClubManager, resource: givenR(), allowed: false },
+  { name: "operator", actor: operatorWithoutGrant, resource: givenR(), allowed: false },
+  {
+    name: "a player, reported",
+    actor: childSelf,
+    resource: givenR({ hidden: true }, forWard(15)),
+    allowed: false,
+  },
+  {
+    name: "head coach, reported",
+    actor: coach,
+    resource: givenR({ hidden: true }),
+    allowed: false,
+  },
+  {
+    name: "head coach, archived",
+    actor: coach,
+    resource: givenR({ groupOpen: false }),
+    allowed: false,
+  },
+  { name: "the writer, one's", actor: writer, resource: givenR({ toOne: true }), allowed: true },
+  {
+    name: "the person it is for",
+    actor: childSelf,
+    resource: givenR({ toOne: true, expired: true }, forWard(15)),
+    allowed: true,
+  },
+  {
+    name: "a parent at 15, one's",
+    actor: parent,
+    resource: givenR({ toOne: true }, forWard(15)),
+    allowed: true,
+  },
+  ...(
+    [
+      ["expired", { expired: true }],
+      ["the club has it off", { switchOn: false }],
+      ["the person left the group", { participates: false }],
+      ["the writer may not write any more", { authorWrites: false }],
+      ["reported", { hidden: true }],
+    ] as [string, Partial<GivenFacts>][]
+  ).map(([name, facts]) => ({
+    name: `the writer, ${name}`,
+    actor: writer,
+    resource: givenR({ toOne: true, ...facts }),
+    allowed: false as const,
+  })),
+  ...NOT_THEIRS,
+];
+
 /** Whoever decides: the person from 13, a guardian below. */
 const WORKOUT_DECIDERS: Case[] = [
   { name: "a teenager", actor: childSelf, resource: workoutR(15), allowed: true },
@@ -3500,6 +3632,56 @@ const CASES: Record<Permission, Case[]> = {
   "group.training_tips.send": teamLeaderCases(teamR),
   "shared_workout.read": SHARED_WORKOUT_CASES,
   "shared_workout.comment": SHARED_WORKOUT_CASES,
+  // Programmes that a leader gives (P3.38 part B).
+  "group.given_programmes.read": [
+    ...teamLeaderCases(teamR).map((c) =>
+      c.name === "club manager" ? { ...c, allowed: true as const } : c,
+    ),
+  ],
+  "group.given_programmes.give": teamLeaderCases(teamR),
+  // Only a role in the very group with the permission, which no role has from the start.
+  "group.person_programmes.write": [
+    { name: "a leader the club has chosen", actor: writer, resource: teamR, allowed: true },
+    {
+      name: "chosen in the section above",
+      actor: writerIn(section),
+      resource: teamR,
+      allowed: false,
+    },
+    { name: "head coach", actor: coach, resource: teamR, allowed: false },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "section owner", actor: sectionOwner, resource: teamR, allowed: false },
+    { name: "parent of a player", actor: parent, resource: teamR, allowed: false },
+    { name: "operator", actor: operatorWithoutGrant, resource: teamR, allowed: false },
+  ],
+  "given_programme.read": GIVEN_READERS,
+  "given_programme.change": [
+    { name: "its writer, a team's", actor: writer, resource: givenR(), allowed: true },
+    { name: "its writer, one's", actor: writer, resource: givenR({ toOne: true }), allowed: true },
+    { name: "another leader", actor: coach, resource: givenR(), allowed: false },
+    { name: "club manager", actor: manager, resource: givenR(), allowed: false },
+    { name: "a player", actor: childSelf, resource: givenR({}, forWard(15)), allowed: false },
+    {
+      name: "its writer, who leads the team no more",
+      actor: plainMember,
+      resource: givenR({}, { authorId: plainMember.principalPersonId, ...forWard(20) }),
+      allowed: false,
+    },
+    ...NOT_THEIRS,
+  ],
+  "given_programme.take_back": [
+    { name: "its writer, one's", actor: writer, resource: givenR({ toOne: true }), allowed: true },
+    { name: "another leader, a team's", actor: coach, resource: givenR(), allowed: true },
+    { name: "club manager", actor: manager, resource: givenR(), allowed: false },
+    { name: "a player", actor: childSelf, resource: givenR({}, forWard(15)), allowed: false },
+    {
+      name: "a leader, reported",
+      actor: coach,
+      resource: givenR({ hidden: true }),
+      allowed: false,
+    },
+    ...NOT_THEIRS,
+  ],
   "club.workout_sharing.configure": [
     { name: "manager", actor: manager, resource: clubR, allowed: true },
     { name: "head coach", actor: coach, resource: clubR, allowed: false },
@@ -3508,6 +3690,24 @@ const CASES: Record<Permission, Case[]> = {
   ],
   // Opened by whoever decides: from the consent age only the person.
   "training_programme.read": [
+    {
+      name: "a parent of a teenager, what a leader gave",
+      actor: parent,
+      resource: trainingProgrammeR(15, { given: true }),
+      allowed: true,
+    },
+    {
+      name: "a parent of a grown child, what a leader gave",
+      actor: parent,
+      resource: trainingProgrammeR(18, { given: true }),
+      allowed: false,
+    },
+    {
+      name: "the person, reported",
+      actor: childSelf,
+      resource: trainingProgrammeR(15, { given: true, hidden: true }),
+      allowed: false,
+    },
     { name: "the child", actor: childSelf, resource: trainingProgrammeR(10), allowed: true },
     { name: "a teenager", actor: childSelf, resource: trainingProgrammeR(15), allowed: true },
     { name: "a parent of a child", actor: parent, resource: trainingProgrammeR(12), allowed: true },
@@ -3520,6 +3720,12 @@ const CASES: Record<Permission, Case[]> = {
     ...NOBODY_ELSES_PROGRAMME,
   ],
   "training_programme.manage": [
+    {
+      name: "a parent of a teenager, what a leader gave",
+      actor: parent,
+      resource: trainingProgrammeR(15, { given: true }),
+      allowed: false,
+    },
     { name: "the child", actor: childSelf, resource: trainingProgrammeR(10), allowed: true },
     { name: "a parent of a child", actor: parent, resource: trainingProgrammeR(12), allowed: true },
     {

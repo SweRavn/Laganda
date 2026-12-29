@@ -773,6 +773,16 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO workout_comment_reports (club_id, group_id, reporter_person_id,
           reported_person_id, reason, written_at, sealed)
         VALUES (${a.id}, ${group.id}, ${member.id}, ${member.id}, 'other', now(), 'fixture')`);
+      // Programmes that a leader gives (P3.38 part B).
+      await tx.execute(sql`
+        WITH given AS (INSERT INTO given_programmes (club_id, group_id, author_person_id,
+                 client_id, sealed, sealed_head)
+               VALUES (${a.id}, ${group.id}, ${member.id}, uuidv7(), 'fixture', 'fixture')
+               RETURNING id)
+        INSERT INTO given_programme_reports (club_id, group_id, origin_id, to_one,
+          reporter_person_id, reported_person_id, reason, written_at, sealed)
+        SELECT ${a.id}, ${group.id}, id, false, ${member.id}, ${member.id}, 'other', now(), 'fixture'
+        FROM given`);
     });
     // A message from the operators (P3.26 part C), written by the worker.
     await c.t.db.withSystem("test:fixtures", {}, async (tx) => {

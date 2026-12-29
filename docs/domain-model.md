@@ -1172,6 +1172,24 @@ managers and registrars get the notice `membership.left`.
   13 only a guardian adds pictures and films. Merging, taking the consent back
   and erasure take them along; when a merge is undone, a picture or film goes where its
   programme is.
+  **Given by a leader** (P3.38 part B; migration 0211): `given_programmes` are
+  the club's, sealed, to a group or to one person (`for_person_id`; a
+  restrictive policy hides those from everybody but the writer, the person and
+  a child's guardians, in the club's own transactions too).
+  `given_programme_answers` are the person's: added, or put aside. Whoever adds
+  one gets a copy in `training_programmes` with the `given_*` columns: which one
+  and its revision, the club, who wrote it and when. A copy is never changed by
+  itself nor by the person, only deleted or added again when there is a newer
+  revision. `training_media_uses` says which given programmes and copies show a
+  leader's picture or film: the row and the file stay the leader's alone.
+  Everything is read through `app.given_programmes_open()`, which asks at every
+  request whether the group is open, the club has it on, the person takes part
+  and the writer still may write; the policy `given_programme.read` asks the
+  same in `opensGiven()`, and a test compares the two. `given_programme_reports`
+  are the club's, with a sealed copy; an open one hides the programme, every
+  copy and the pictures, which cannot be deleted meanwhile (`media_ids`).
+  Deleting the copy of one for one person deletes the leader's too, as the
+  consent is taken back. A merge of duplicates takes all of it along.
   **Shared with a team's leaders** (P3.25 part D; migration 0207):
   `workout_shares` (one per person and group: `chosen` or `all`, the `kinds`,
   `since`, the text that was agreed to, who chose, `by_guardian`, and
@@ -2281,6 +2299,9 @@ each role the permissions listed here.
 | `club.film_requests.handle` | club | requests to take a film away, and reported films: holders of `club.settings.update` (requests from outside) or `club.safeguarding.handle` (reports too), with a second factor, not on behalf of someone |
 | `workout.share` / `workout.comment` | workout | what a team's leaders get of a workout (P3.25 part D): the person from 13, a parent or legal guardian below; answering and removing comments: the person, and a guardian below 13 |
 | `group.shared_workouts.read` / `group.training_tips.send` | group | the workouts shared with a team, and tips to it: whoever has a role in that very group that plans its activities, not on behalf of someone; no club role, owner or section above |
+| `group.given_programmes.read` / `.give` | group | programmes given to a team (P3.38 part B): read by whoever leads that very team as above, and by holders of `club.training_library.manage`; given by the former |
+| `group.person_programmes.write` | group | programmes for one person in the group: a role in that very group that the club has given this permission. No role has it from the start |
+| `given_programme.read` / `.change` / `.take_back` | given_programme | one given programme. A team's: those who take part, their guardians, its leaders and the library's managers; changed by its writer, taken back by any of the leaders. One person's: that person, a child's guardians and the writer; every refusal is 404 for whoever does not open it |
 | `shared_workout.read` / `.comment` | shared_workout | one shared workout: the same, while the club has it on, the person is in the team and the choice covers it; every refusal is 404 |
 | `club.workout_sharing.configure` | club | the club's switch for it: holders of `club.settings.update`, not on behalf of someone |
 | `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |

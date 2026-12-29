@@ -168,6 +168,7 @@ function storeProgramme(client: QueryClient, me: string, saved: TrainingProgramm
       title,
       sessions: sessions.length,
       updatedAt: saved.updatedAt,
+      given: saved.given,
     };
     return { ...list, items: [item, ...list.items.filter((i) => i.id !== saved.id)] };
   });

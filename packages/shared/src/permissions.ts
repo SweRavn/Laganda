@@ -391,6 +391,15 @@ export const PERMISSIONS = [
   "shared_workout.read",
   "shared_workout.comment",
   "club.workout_sharing.configure",
+  // Programmes that a leader gives (P3.38 part B): to the team they lead; to
+  // one person, for those the club has let do it by their role in that very
+  // group. What was given is opened by whom it is for, and changed by its writer.
+  "group.given_programmes.read",
+  "group.given_programmes.give",
+  "group.person_programmes.write",
+  "given_programme.read",
+  "given_programme.change",
+  "given_programme.take_back",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.
   "ops.maintenance.read",
   "ops.maintenance.run",

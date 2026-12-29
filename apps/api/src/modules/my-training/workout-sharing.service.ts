@@ -143,7 +143,7 @@ export class WorkoutSharingService {
   /** Off ends all reading at the next request; what people have chosen stays theirs. */
   async updateClubSettings(
     context: TenantContext,
-    input: UpdateClubTrainingSettingsInput,
+    input: { sharingOn: boolean } & Pick<UpdateClubTrainingSettingsInput, "withoutAssessment">,
   ): Promise<void> {
     const { clubId } = context;
     await this.db.withTenant(context, async (tx) => {

@@ -12,6 +12,8 @@ export interface ProgrammeRow {
   clientId: string;
   revision: number;
   sealed: string;
+  /** A copy of what a leader gave (part B). */
+  isGiven: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,7 +23,7 @@ type ProgrammeDbRow = Omit<ProgrammeRow, "createdAt" | "updatedAt"> & {
 };
 
 const COLUMNS = sql`p.id, p.person_id AS "personId", p.client_id AS "clientId", p.revision,
-  p.sealed, p.created_at AS "createdAt", p.updated_at AS "updatedAt"`;
+  p.sealed, p.given_origin_id IS NOT NULL AS "isGiven", p.created_at AS "createdAt", p.updated_at AS "updatedAt"`;
 const toRow = (r: ProgrammeDbRow): ProgrammeRow => ({
   ...r,
   createdAt: new Date(r.createdAt),
@@ -41,7 +43,11 @@ export async function lockConsent(tx: Tx, personId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-export type ProgrammeListRow = ProgrammeRow & { lastDoneAt: Date | null };
+export type ProgrammeListRow = ProgrammeRow & {
+  lastDoneAt: Date | null;
+  /** A copy that a report hides from everybody. */
+  hidden: boolean;
+};
 
 /**
  * Every programme of the person, the latest changed first, with the last time
@@ -50,9 +56,10 @@ export type ProgrammeListRow = ProgrammeRow & { lastDoneAt: Date | null };
  */
 export async function programmesOf(tx: Tx, personId: string): Promise<ProgrammeListRow[]> {
   const { rows } = await tx.execute<
-    ProgrammeDbRow & { lastDoneAt: Date | string | null } & Record<string, unknown>
+    ProgrammeDbRow & { lastDoneAt: Date | string | null; hidden: boolean } & Record<string, unknown>
   >(sql`
-    SELECT ${COLUMNS}, (
+    SELECT ${COLUMNS},
+      coalesce(p.given_origin_id = ANY ((SELECT app.given_origins_held())::uuid[]), false) AS hidden, (
       WITH RECURSIVE s AS (
         (SELECT w.programme_session_id AS id, w.started_at FROM public.workouts w
          WHERE w.programme_id = p.id
@@ -67,19 +74,36 @@ export async function programmesOf(tx: Tx, personId: string): Promise<ProgrammeL
     ORDER BY p.updated_at DESC, p.id`);
   return rows.map((r) => ({
     ...toRow(r),
+    hidden: r.hidden,
     lastDoneAt: r.lastDoneAt === null ? null : new Date(r.lastDoneAt),
   }));
 }
 
-/** That there are programmes, for somebody who may know no more. */
-export async function programmeDatesOf(
+/** What a copy says about where it came from; the name is the presenter's. */
+export interface OriginRow {
+  clubId: string;
+  clubName: string | null;
+  authorId: string;
+  toOne: boolean;
+  givenAt: string;
+  givenProgrammeId: string | null;
+  newer: boolean;
+}
+
+/** By the copy's ID. */
+export async function originsOf(
   tx: Tx,
   personId: string,
-): Promise<{ id: string; updatedAt: Date }[]> {
-  const { rows } = await tx.execute<{ id: string; updatedAt: Date | string }>(sql`
-    SELECT id, updated_at AS "updatedAt" FROM public.training_programmes
-    WHERE person_id = ${personId}::uuid ORDER BY updated_at DESC, id`);
-  return rows.map((r) => ({ id: r.id, updatedAt: new Date(r.updatedAt) }));
+  programmeId: string | null = null,
+): Promise<Map<string, OriginRow>> {
+  const { rows } = await tx.execute<OriginRow & { id: string } & Record<string, unknown>>(sql`
+    SELECT programme_id AS id, club_id AS "clubId", club_name AS "clubName",
+      author_person_id AS "authorId", to_one AS "toOne", given_at AS "givenAt",
+      open_id AS "givenProgrammeId", newer
+    FROM app.given_copies(${personId}::uuid, ${programmeId}::uuid)`);
+  return new Map(
+    rows.map(({ id, ...o }) => [id, { ...o, givenAt: new Date(o.givenAt).toISOString() }]),
+  );
 }
 
 export async function findProgramme(
@@ -126,7 +150,8 @@ export async function updateProgramme(
 ): Promise<ProgrammeRow | null> {
   const { rows } = await tx.execute<ProgrammeDbRow & Record<string, unknown>>(sql`
     UPDATE public.training_programmes p SET sealed = ${p.sealed}, revision = p.revision + 1
-    WHERE p.id = ${p.id}::uuid AND p.revision = ${p.revision} RETURNING ${COLUMNS}`);
+    WHERE p.id = ${p.id}::uuid AND p.revision = ${p.revision} AND p.given_origin_id IS NULL
+    RETURNING ${COLUMNS}`);
   return rows[0] ? toRow(rows[0]) : null;
 }
 
@@ -178,17 +203,22 @@ export interface MediaRow {
   width: number | null;
   height: number | null;
   seconds: number | null;
+  /** A report hides it, and keeps it until it is judged (part B). */
+  held: boolean;
   createdAt: Date;
 }
-type MediaDbRow = Omit<MediaRow, "size" | "createdAt"> & {
+export type MediaDbRow = Omit<MediaRow, "size" | "createdAt"> & {
   size: string | number;
   createdAt: Date | string;
 };
 
-const MEDIA = sql`m.id, m.person_id AS "personId", m.programme_id AS "programmeId", m.kind,
+const MEDIA_COLUMNS = sql`m.id, m.person_id AS "personId", m.programme_id AS "programmeId", m.kind,
   m.state, m.shows, m.content_type AS "contentType", m.size, m.has_sound AS "hasSound", m.width,
   m.height, m.seconds, m.created_at AS "createdAt"`;
-const toMedia = (r: MediaDbRow): MediaRow => ({
+const MEDIA = sql`${MEDIA_COLUMNS}, m.id = ANY ((SELECT app.training_media_held())::uuid[]) AS held`;
+/** Out of a function that leaves out what a report hides. */
+export const SHOWN_MEDIA = sql`${MEDIA_COLUMNS}, false AS held`;
+export const toMedia = (r: MediaDbRow): MediaRow => ({
   ...r,
   size: Number(r.size),
   createdAt: new Date(r.createdAt),
@@ -236,15 +266,44 @@ export async function linkMedia(
   return rows.map(toMedia);
 }
 
-/** Takes away the programme's pictures and films that are not among these. */
-export async function deleteOtherMedia(
+/**
+ * Takes the programme's pictures and films that are not among these out of it:
+ * gone, unless others have them by a programme that was given.
+ */
+export async function releaseOtherMedia(
   tx: Tx,
   programmeId: string,
   keep: readonly string[],
 ): Promise<void> {
-  await tx.execute(sql`
+  await tx.execute(sql`SELECT app.release_training_media(${programmeId}::uuid, ${uuids(keep)})`);
+}
+
+/** Those that a copy of what a leader gave shows. They are the leader's. */
+export async function mediaOfCopy(tx: Tx, programmeId: string): Promise<MediaRow[]> {
+  const { rows } = await tx.execute<MediaDbRow & Record<string, unknown>>(
+    sql`SELECT ${SHOWN_MEDIA} FROM app.copied_programme_media(${programmeId}::uuid) m`,
+  );
+  return rows.map(toMedia);
+}
+
+/** The person's own that others have by a programme, newest first. */
+export async function givenMedia(
+  tx: Tx,
+  personId: string,
+  page: { cursor: string | null; limit: number },
+): Promise<MediaRow[]> {
+  const { rows } = await tx.execute<MediaDbRow & Record<string, unknown>>(sql`
+    SELECT ${SHOWN_MEDIA}
+    FROM app.training_media_given(${personId}::uuid, ${page.cursor}::uuid, ${page.limit}) m`);
+  return rows.map(toMedia);
+}
+
+/** Row-level security lets in whoever decides; not while a report holds it. */
+export async function deleteMedia(tx: Tx, id: string): Promise<boolean> {
+  const { rows } = await tx.execute(sql`
     DELETE FROM public.training_media
-    WHERE programme_id = ${programmeId}::uuid AND NOT id = ANY (${uuids(keep)})`);
+    WHERE id = ${id}::uuid AND id <> ALL (app.training_media_held()) RETURNING 1`);
+  return rows.length > 0;
 }
 
 /**
@@ -310,4 +369,11 @@ export async function markProcessing(tx: Tx, id: string): Promise<MediaRow | nul
     UPDATE public.training_media m SET state = 'processing'
     WHERE m.id = ${id}::uuid AND m.state = 'uploading' RETURNING ${MEDIA}`);
   return rows[0] ? toMedia(rows[0]) : null;
+}
+
+/** The given programme that a copy was made of; null for one's own. */
+export async function copySource(tx: Tx, id: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ origin: string | null }>(sql`
+    SELECT given_origin_id AS origin FROM public.training_programmes WHERE id = ${id}::uuid`);
+  return rows[0]?.origin ?? null;
 }

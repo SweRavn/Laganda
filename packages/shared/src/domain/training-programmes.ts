@@ -5,6 +5,7 @@
 // is one sealed value; only its pictures and films are rows of their own.
 // Plain values and schemas; nothing here knows who may do what.
 
+import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
 import { FILM_CONTENT_TYPES } from "./film.ts";
 import { TrainingVideoSchema } from "./training.ts";
@@ -247,6 +248,24 @@ export type TrainingMedia = z.infer<typeof TrainingMediaSchema>;
 
 const at = z.iso.datetime({ offset: true });
 
+/** Where a copy of what a leader gave came from (part B, given-programmes.ts). */
+export const ProgrammeOriginSchema = z
+  .object({
+    /** Null: the club is gone. */
+    clubName: z.string().nullable(),
+    /** Who wrote it; null when the reader may not see the name. */
+    author: PersonSummarySchema.nullable(),
+    /** For this person alone. Deleting the copy then takes back the consent: the leader's goes too. */
+    toOne: z.boolean(),
+    givenAt: at,
+    /** The leader's own, while it can be opened. */
+    givenProgrammeId: z.uuid().nullable(),
+    /** The leader has changed it since: adding it again changes this copy, nothing else does. */
+    newer: z.boolean(),
+  })
+  .openapi("ProgrammeOrigin");
+export type ProgrammeOrigin = z.infer<typeof ProgrammeOriginSchema>;
+
 export const TrainingProgrammeListItemSchema = z
   .object({
     id: z.uuid(),
@@ -261,6 +280,8 @@ export const TrainingProgrammeListItemSchema = z
     updatedAt: at,
     /** May open it. */
     canOpen: z.boolean(),
+    /** Null for one's own. A copy cannot be changed, only deleted; guardians read it whole. */
+    given: ProgrammeOriginSchema.nullable(),
   })
   .openapi("TrainingProgrammeListItem");
 export type TrainingProgrammeListItem = z.infer<typeof TrainingProgrammeListItemSchema>;
@@ -274,6 +295,8 @@ export const TrainingProgrammesSchema = z
     canAddMedia: z.boolean(),
     /** All of them (at most TRAINING_PROGRAMME_LIMITS.perPerson), the latest changed first. */
     items: z.array(TrainingProgrammeListItemSchema),
+    /** Copies that are not shown while a club looks at a report about them. */
+    underReview: z.number().int(),
   })
   .openapi("TrainingProgrammes");
 export type TrainingProgrammes = z.infer<typeof TrainingProgrammesSchema>;
@@ -291,8 +314,11 @@ export const TrainingProgrammeSchema = z
     done: z.array(z.object({ sessionId: z.uuid(), workoutId: z.uuid(), startedAt: at })),
     /** One of WORKOUT_AUDIENCES. */
     audience: z.string(),
+    /** May do sessions of it and delete it; and change it, unless it is `given`. */
     canManage: z.boolean(),
     canAddMedia: z.boolean(),
+    /** Null for one's own. */
+    given: ProgrammeOriginSchema.nullable(),
     updatedAt: at,
   })
   .openapi("TrainingProgramme");

@@ -129,6 +129,7 @@ let refuse: ((path: string) => ApiError | null) | null;
 const programme = (c: ProgrammeContent, revision = 1): TrainingProgramme => ({
   ...{ id: PROGRAMME, personId: ME, clientId: CLIENT, revision, content: c, media: [], done: [] },
   ...{ audience: "self", canManage: true, canAddMedia: true, updatedAt: "2026-12-29T10:00:00Z" },
+  given: null,
 });
 const answer = (value: unknown) => {
   if (lost > 0) {

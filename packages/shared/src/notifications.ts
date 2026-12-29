@@ -327,6 +327,11 @@ export const NOTIFICATION_TYPES = {
   "workout_comment.answered": { category: "leader" },
   "workout_comment.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "training_tip.received": { category: "membership" },
+  // Programmes that a leader gives (P3.38 part B). Fixed texts: never which
+  // programme, why, or that it is for one person alone.
+  "given_programme.received": { category: "membership" },
+  "given_programme.changed": { category: "membership" },
+  "given_programme.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
   // Where the money goes (D.2): the day the members first see it; to those who
   // read the club's budget, once. No amounts.
   "money_flow.opening": { category: "club_admin" },

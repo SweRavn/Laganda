@@ -4754,8 +4754,11 @@ const CASES: Case[] = [
     persona: "anna",
     method: "DELETE",
     url: () => `/api/v1/me/training-programmes/${spareProgramme.id}`,
+    // Measured 115→134. Raised from 120 with P3.38 part B: a trigger keeps the
+    // pictures and films that others have by a programme that was given, and
+    // two more foreign keys are looked up. The same for every programme.
     statements: 4,
-    pages: 120,
+    pages: 145,
     reset: resetProgrammes,
   },
   {
@@ -4813,6 +4816,72 @@ const CASES: Case[] = [
     url: () => `/api/v1/me/training-media/${ids.programmePicture}/sent`,
     statements: 2,
     pages: 40,
+  },
+  // Programmes that a leader gives (P3.38 part B): a team with ten of them,
+  // Alva's as her mother reads and answers them, and as the leader gives one.
+  {
+    route: "GET /api/v1/groups/{groupId}/given-programmes",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/given-programmes?limit=20`,
+    // Measured 100→260 pages.
+    statements: 4,
+    pages: 290,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/given-programmes",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/given-programmes`,
+    body: () => ({ clientId: uuidv7(), content: programmeContent() }),
+    // Measured 364→537 pages.
+    statements: 16,
+    pages: 600,
+  },
+  {
+    route: "GET /api/v1/me/training/given-programmes",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/training/given-programmes?personId=${key("alva")}`,
+    // Measured 138→230 pages.
+    statements: 4,
+    pages: 260,
+  },
+  {
+    route: "GET /api/v1/given-programmes/{givenProgrammeId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/given-programmes/${givenProgramme.id}`,
+    // Measured 189→267 pages.
+    statements: 4,
+    pages: 300,
+  },
+  {
+    route: "POST /api/v1/given-programmes/{givenProgrammeId}/add",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/given-programmes/${givenProgramme.id}/add`,
+    body: () => ({ personId: key("alva"), revision: 1 }),
+    // Measured 463→663 pages.
+    statements: 16,
+    pages: 740,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_programmes WHERE person_id = $1", [key("alva")]);
+    },
+  },
+  {
+    route: "POST /api/v1/given-programmes/{givenProgrammeId}/put-aside",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/given-programmes/${givenProgramme.id}/put-aside?personId=${key("alva")}`,
+    // Measured 167→251 pages.
+    statements: 4,
+    pages: 280,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM given_programme_answers WHERE person_id = $1", [
+        key("alva"),
+      ]);
+    },
   },
   // Profile pictures (P3.3): a parent sets their child's picture (the
   // upload link, the "uploaded" call, the state while the worker processes
@@ -5522,7 +5591,76 @@ async function addSharedWorkouts(load: boolean): Promise<void> {
   });
 }
 
+/** Erik's newest programme for F2017 (P3.38 part B). */
+const givenProgramme = { id: "" };
+/**
+ * Ten programmes that Erik has given F2017; under load every team has fifty,
+ * each answered by all in it. As above without triggers.
+ */
+async function addGivenProgrammes(load: boolean): Promise<void> {
+  if (!load) {
+    for (let i = 0; i < 9; i += 1) {
+      const given = await asPersona<{ id: string }>(
+        "erik",
+        "POST",
+        `/api/v1/groups/${key("svk-f2017")}/given-programmes`,
+        { clientId: uuidv7(), content: programmeContent() },
+      );
+      givenProgramme.id = given.id;
+    }
+    // The team has added them, all but Alva: the leader's list counts them.
+    await t.query(
+      "admin",
+      `INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
+           answered_by_person_id, by_guardian)
+         SELECT p.id, gm.person_id, 'added', gm.person_id, false
+         FROM given_programmes p JOIN (SELECT DISTINCT group_id, person_id FROM group_memberships
+             WHERE valid_to IS NULL AND participates) gm ON gm.group_id = p.group_id
+         WHERE p.group_id = $1 AND gm.person_id <> $2`,
+      [key("svk-f2017"), key("alva")],
+    );
+    return;
+  }
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO given_programmes (club_id, group_id, author_person_id, client_id, sealed,
+         sealed_head)
+       SELECT g.club_id, g.id, '${key("erik")}', uuidv7(), '', ''
+       FROM groups g, generate_series(1, 50) WHERE g.id <> '${key("svk-f2017")}';
+     INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
+         answered_by_person_id, by_guardian)
+       SELECT DISTINCT p.id, gm.person_id, 'put_aside', gm.person_id, false
+       FROM given_programmes p JOIN group_memberships gm ON gm.group_id = p.group_id
+       WHERE p.group_id <> '${key("svk-f2017")}' AND gm.valid_to IS NULL AND gm.participates
+         AND p.id IN (SELECT DISTINCT ON (group_id) id FROM given_programmes);
+     COMMIT`,
+  );
+}
+
 const NOT_HERE: Record<string, string> = {
+  // Programmes that a leader gives (P3.38 part B): seldom, by key, or as one measured above.
+  "PUT /api/v1/given-programmes/{givenProgrammeId}":
+    "seldom: reading it and what giving one does (both measured above)",
+  "DELETE /api/v1/given-programmes/{givenProgrammeId}":
+    "seldom: one by key with its pictures (given-programmes tests)",
+  "GET /api/v1/groups/{groupId}/person-programmes":
+    "as the team's list (measured above), of what one leader has given at most ten each",
+  "POST /api/v1/groups/{groupId}/person-programmes": "as giving a team one (measured above)",
+  "POST /api/v1/given-programmes/{givenProgrammeId}/report":
+    "seldom: reading it (measured above) and one row (given-programmes tests)",
+  "POST /api/v1/me/training-programmes/{trainingProgrammeId}/report":
+    "seldom: the copy by key and one row (given-programmes tests)",
+  "GET /api/v1/me/training-media/given":
+    "a page behind the settings: by the person's index (given-programmes tests)",
+  "DELETE /api/v1/me/training-media/{trainingMediaId}":
+    "seldom: one by key (given-programmes tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/given-programmes":
+    "the officers' few cases, by the club's index (given-programmes tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/given-programmes/{reportId}":
+    "seldom: one case by key (given-programmes tests)",
+  "POST /api/v1/clubs/{clubId}/safeguarding/given-programmes/{reportId}/close":
+    "seldom: one case by key (given-programmes tests)",
   // Sharing workouts with leaders (P3.25 part D): seldom, and by key or by the club.
   "DELETE /api/v1/me/workouts/{workoutId}/comments/{commentId}":
     "one comment by key, of a workout read as when it is answered (measured above)",
@@ -7133,6 +7271,7 @@ beforeAll(async () => {
   await addPayouts();
   await addPublicPosts(1, 20);
   await addSharedWorkouts(false);
+  await addGivenProgrammes(false);
   const { rows: postRows } = await t.query<{ id: string; picture: string }>(
     "admin",
     `SELECT p.id, i.id AS picture FROM public_posts p JOIN public_pictures i ON i.post_id = p.id
@@ -7177,6 +7316,7 @@ beforeAll(async () => {
      COMMIT`,
   );
   await addSharedWorkouts(true);
+  await addGivenProgrammes(true);
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
   // what she wrote: nobody has more than TRAINING_PROGRAMME_LIMITS.perPerson.
   // Without triggers: their history would only fill the disk.

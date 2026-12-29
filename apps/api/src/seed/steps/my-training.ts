@@ -5,7 +5,8 @@
 // Oskar's (14, decides himself; his guardians read them without the note),
 // a yes from Sara for her daughter Alva, and a training programme of Anna's
 // (P3.38) that her latest gym session was done from. Its picture is written as
-// the worker would have made it, only when the seed has object storage. Seen where FEATURE_MY_TRAINING
+// the worker would have made it, only when the seed has object storage. Erik gives
+// his team F2017 a programme (part B), which nobody has answered. Seen where FEATURE_MY_TRAINING
 // is on; the people are made up, so they are there also when it is off.
 
 import { readFileSync } from "node:fs";
@@ -125,6 +126,34 @@ const programme = (picture: string | null): ProgrammeContentInput => ({
   ],
 });
 
+/** What Erik gives F2017, for the girls and their parents at home. */
+const DEMO_GIVEN = demoId(9);
+const forTheTeam: ProgrammeContentInput = {
+  title: "Bollen hemma",
+  text: "Tio minuter när ni har lust. **Det är roligt att träna, inget måste.**",
+  sessions: [
+    {
+      id: "0199a000-0000-7000-8100-000000000010",
+      title: "Bolltrix",
+      form: "gym",
+      exercises: [
+        {
+          id: "0199a000-0000-7000-8100-000000000011",
+          name: "Jonglera",
+          text: "Låt bollen studsa en gång mellan varje touch.",
+          sets: [{ seconds: 120 }],
+        },
+        {
+          id: "0199a000-0000-7000-8100-000000000012",
+          name: "Åttan",
+          text: "Dribbla runt två skor som en åtta. Byt fot efter halva tiden.",
+          sets: [{ seconds: 120 }, { seconds: 120 }],
+        },
+      ],
+    },
+  ],
+};
+
 /** A drawing of the exercise with the feet; null without object storage. */
 async function drawing(env: SeedEnvironment, personId: string): Promise<string | null> {
   const { storage } = env;
@@ -205,5 +234,10 @@ export const myTrainingDemoStep: DemoStep = {
         timeZone: TIME_ZONE,
       });
     }
+    const team = { clubId: id("svk"), groupId: id("svk-f2017") };
+    await s.givenProgrammes.give({ ...as("erik"), clubId: team.clubId }, team, null, {
+      clientId: DEMO_GIVEN,
+      content: forTheTeam,
+    });
   },
 };

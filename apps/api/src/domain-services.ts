@@ -55,6 +55,8 @@ import {
 } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
 import {
+  GivenProgrammeReportsService,
+  GivenProgrammesService,
   MyTrainingService,
   TrainingProgrammesService,
   WorkoutSharingService,
@@ -146,6 +148,8 @@ export interface CoreServices {
   myTraining: MyTrainingService;
   workoutSharing: WorkoutSharingService;
   trainingProgrammes: TrainingProgrammesService;
+  givenProgrammes: GivenProgrammesService;
+  givenProgrammeReports: GivenProgrammeReportsService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
   checks: BackgroundChecksService;
@@ -358,6 +362,15 @@ export function createCoreServices(
     groups,
     checks,
   });
+  const givenProgrammes = new GivenProgrammesService(db, {
+    encryption,
+    storage: options.storage ?? null,
+    chat,
+    library: trainingLibrary,
+    assessments: privacyAssessments,
+    switchedOn: true,
+  });
+
   return {
     checks,
     encryption,
@@ -458,6 +471,12 @@ export function createCoreServices(
       encryption,
       storage: options.storage ?? null,
       switchedOn: true,
+    }),
+    givenProgrammes,
+    givenProgrammeReports: new GivenProgrammeReportsService(db, {
+      encryption,
+      storage: options.storage ?? null,
+      given: givenProgrammes,
     }),
     chat,
     workoutSharing: new WorkoutSharingService(db, {

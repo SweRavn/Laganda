@@ -279,6 +279,10 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "workout_comment.written",
       "workout_comment.reported",
       "training_tip.sent",
+      // Programmes that a leader gives (P3.38 part B).
+      "given_programme.given",
+      "given_programme.changed",
+      "given_programme.reported",
       // Where the money goes (D.2): the members see it in 30 days.
       "money_flow.announced",
       // Shared training content that an operator hid or shows again (P3.13).
@@ -2090,6 +2094,70 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about,
               params: {},
               dedupeKey: `training_tip:${tipId}`,
+            })),
+          );
+          return;
+        }
+        // That there is one, never which, from whom or why. A change is not told
+        // to those who put it aside.
+        case "given_programme.given":
+        case "given_programme.changed": {
+          const { clubId, givenProgrammeId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string; author_person_id: string }>(sql`
+            SELECT r.person_id, r.author_person_id
+            FROM app.given_programme_recipients(${givenProgrammeId}) r
+            WHERE r.person_id <> r.author_person_id AND NOT EXISTS (
+              SELECT 1 FROM public.given_programme_answers a
+              WHERE a.given_programme_id = ${givenProgrammeId} AND a.person_id = r.person_id
+                AND a.answer = 'put_aside')`);
+          const type =
+            event.type === "given_programme.given"
+              ? ("given_programme.received" as const)
+              : ("given_programme.changed" as const);
+          const people = await trainingPeople(
+            tx,
+            rows.map((r) => r.person_id),
+          );
+          // A leader who gave it to a team where their own child plays knows.
+          if (rows[0]) people.delete(rows[0].author_person_id);
+          await notify(
+            tx,
+            [...people].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type,
+              subjectType: "given_programme",
+              subjectId: givenProgrammeId,
+              about,
+              params: {},
+              dedupeKey: `${type}:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // To the safeguarding officers, never to the one it is about.
+        case "given_programme.reported": {
+          const { clubId, reportId } = DOMAIN_EVENTS["given_programme.reported"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT h.person_id FROM public.given_programme_reports r
+            CROSS JOIN (${clubHolders(clubId, "club.safeguarding.handle")}) h
+            WHERE r.id = ${reportId} AND r.status = 'open'
+              AND h.person_id NOT IN (r.reported_person_id, r.reporter_person_id)`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "given_programme.reported" as const,
+              subjectType: "given_programme_reports",
+              subjectId: reportId,
+              about: [],
+              params: {},
+              dedupeKey: `given_programme_report:${reportId}`,
             })),
           );
           return;

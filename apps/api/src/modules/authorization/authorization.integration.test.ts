@@ -67,7 +67,12 @@ let workoutCommentId: string;
 let trainingProgrammeId: string;
 let disposableProgrammeId: string;
 let trainingMediaId: string;
+let disposableMediaId: string;
 let disposableWorkoutId: string;
+/** Given to team T by its coach (P3.38 part B). */
+let givenProgrammeId: string;
+let reportedGivenId: string;
+let disposableGivenId: string;
 let publicPostId = "";
 let insidePostId = "";
 /** A film the coach sent from team T's match (P4.1). */
@@ -306,10 +311,37 @@ beforeAll(async () => {
   const { rows: trainingMedia } = await t.query<{ id: string }>(
     "admin",
     `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size)
-     VALUES (uuidv7(), $1, 'picture', 'processing', 'nobody', 'image/png', 1000) RETURNING id`,
+     SELECT uuidv7(), $1, 'picture', 'processing', 'nobody', 'image/png', 1000
+     FROM generate_series(1, 2) RETURNING id`,
     [m.member.id],
   );
   trainingMediaId = trainingMedia[0]!.id;
+  disposableMediaId = trainingMedia[1]!.id;
+  // Three that the team's coach gave (part B). The matrix's team has children,
+  // and its coach no background check: written as the service writes them.
+  const giveTeam = async () => {
+    const id = uuidv7();
+    const content = { title: "Matrix", text: "", sessions: [] };
+    const [sealed, head] = await t.db.withSystem("test", {}, async (tx) => [
+      await s.encryption.encrypt(tx, null, JSON.stringify(content), `given_programmes:${id}`),
+      await s.encryption.encrypt(
+        tx,
+        null,
+        JSON.stringify({ title: "Matrix", sessions: 0 }),
+        `given_programmes:${id}:head`,
+      ),
+    ]);
+    await t.query(
+      "admin",
+      `INSERT INTO given_programmes (id, club_id, group_id, author_person_id, client_id, sealed,
+         sealed_head) VALUES ($1, $2, $3, $4, $1, $5, $6)`,
+      [id, m.clubA.id, m.team.id, m.coach.id, sealed, head],
+    );
+    return id;
+  };
+  givenProgrammeId = await giveTeam();
+  reportedGivenId = await giveTeam();
+  disposableGivenId = await giveTeam();
   // Facility booking (P3.15): a place and a request of the team, withdrawn.
   const { setup } = await s.bookings.updateSetup(m.clubA.ctx, m.locationId, {
     active: true,
@@ -411,6 +443,14 @@ describe("permission matrix", () => {
   >;
   // Club insiders without the permission: 403; outsiders and the operator (no grant): 404.
   const CLUB_FORBIDDEN = { ...ALL_FORBIDDEN, outsider: 404, operator: 404 };
+  /** A programme given to team T (P3.38 part B): for those it is for, and those who lead it. */
+  const GIVEN_READERS = (status: number) => ({
+    ...ALL_NOT_FOUND,
+    manager: status,
+    coach: status,
+    member: status,
+    parent: status,
+  });
   /** A film (P4.1): only those who took part know that it is there. */
   const FILM_HIDDEN = { ...ALL_NOT_FOUND, member: 403 };
   /**
@@ -751,6 +791,82 @@ describe("permission matrix", () => {
     "POST /api/v1/me/training-media/:trainingMediaId/sent": {
       url: () => `/api/v1/me/training-media/${trainingMediaId}/sent`,
       expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/me/training-programmes/:trainingProgrammeId/report": {
+      url: () => `/api/v1/me/training-programmes/${trainingProgrammeId}/report`,
+      body: { reason: "other" },
+      // Their own, not a copy of a leader's: there is nothing to report.
+      expected: ALL_NOT_FOUND,
+    },
+    "DELETE /api/v1/me/training-media/:trainingMediaId": {
+      url: () => `/api/v1/me/training-media/${disposableMediaId}`,
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    // Programmes that a leader gives (P3.38 part B): to team T, for its member
+    // and its child's parent, its coach and whoever keeps the club's training
+    // library. One for one person is walked in given-programmes' own tests;
+    // no role may write one from the start.
+    "GET /api/v1/groups/:groupId/given-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/given-programmes`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/given-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/given-programmes`,
+      body: () => ({ clientId: givenProgrammeId, content: { title: "Matrix" } }),
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/person-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/person-programmes`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/groups/:groupId/person-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/person-programmes`,
+      body: () => ({ clientId: SOME_ID, personId: m.member.id, content: { title: "Matrix" } }),
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/given-programmes/:givenProgrammeId": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}`,
+      expected: GIVEN_READERS(200),
+    },
+    "PUT /api/v1/given-programmes/:givenProgrammeId": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}`,
+      // Only its writer comes as far as the empty body.
+      body: {},
+      expected: { ...GIVEN_READERS(403), coach: 400 },
+    },
+    "DELETE /api/v1/given-programmes/:givenProgrammeId": {
+      url: () => `/api/v1/given-programmes/${disposableGivenId}`,
+      // Those asked after the coach find that it is gone.
+      expected: { ...ALL_NOT_FOUND, manager: 403, coach: 204 },
+    },
+    "POST /api/v1/given-programmes/:givenProgrammeId/add": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}/add`,
+      body: { revision: 1 },
+      // Only for whom it is: a parent adds it for the child, which is another body.
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/given-programmes/:givenProgrammeId/put-aside": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}/put-aside`,
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    "POST /api/v1/given-programmes/:givenProgrammeId/report": {
+      url: () => `/api/v1/given-programmes/${reportedGivenId}/report`,
+      body: { reason: "other" },
+      // Hidden by the first who does: after that nobody finds it.
+      expected: { ...ALL_NOT_FOUND, manager: 204 },
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/given-programmes": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/given-programmes`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/given-programmes/:reportId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/given-programmes/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/safeguarding/given-programmes/:reportId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/given-programmes/${SOME_ID}/close`,
+      body: { outcome: "no_action" },
+      expected: CLUB_FORBIDDEN,
     },
     // Profile pictures (P3.3): club managers and registrars take a member's
     // picture away in the club, a group's leaders (and owners) in their group;

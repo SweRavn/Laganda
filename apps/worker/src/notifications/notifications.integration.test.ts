@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { memoryMailProvider } from "../mail.ts";
 import { runDueAnnouncements } from "../tasks/announcements.ts";
+import { cleanUpGivenProgrammes } from "../tasks/given-programmes.ts";
 import { cleanUpWorkoutSharing, publishNewLeaders } from "../tasks/workout-sharing.ts";
 import {
   deliverDigests,
@@ -1764,6 +1765,128 @@ describe("announcements (P2.3)", () => {
       [due],
     );
     expect(events.map((e) => e.type)).toEqual(["announcement.sent"]);
+  });
+});
+
+describe("training programmes that a leader gives (P3.38 part B)", () => {
+  const typesOf = async (person: string) => (await noticesOf(person)).map((e) => e.type);
+  const admin = (text: string, values: unknown[]) => t.query("admin", text, values);
+  async function send(type: Parameters<typeof publish>[1], payload: Record<string, string>) {
+    await outbox.dispatch(t.db, await publish(payload.clubId!, type, payload), [handler()]);
+  }
+  /** Given by the coach to the team, or to Elsa alone. */
+  async function given(age: number, toOne: boolean) {
+    const x = await team();
+    await admin(
+      "UPDATE people SET birth_date = current_date - make_interval(years => $2, days => 30) WHERE id = $1",
+      [x.elsa, age],
+    );
+    await admin(
+      "INSERT INTO club_training_settings (club_id, person_programmes_on) VALUES ($1, true)",
+      [x.club],
+    );
+    await admin(
+      `INSERT INTO role_permissions (club_id, role_id, permission)
+       SELECT club_id, role_id, 'group.person_programmes.write' FROM group_memberships
+       WHERE group_id = $1 AND person_id = $2`,
+      [x.group, x.coach],
+    );
+    const id = uuidv7();
+    await admin(
+      `INSERT INTO given_programmes (id, club_id, group_id, author_person_id, for_person_id,
+         client_id, sealed, sealed_head, readable_until)
+       VALUES ($1, $2, $3, $4, $5, $1, 'Hemligt', 'Hemligt',
+         CASE WHEN $5::uuid IS NOT NULL THEN current_date + 300 END)`,
+      [id, x.club, x.group, x.coach, toOne ? x.elsa : null],
+    );
+    return { ...x, id, payload: { clubId: x.club, givenProgrammeId: id } };
+  }
+
+  it.each([false, true])(
+    "tells the person and a child's guardians that there is one, no more (one's own: %s)",
+    async (toOne) => {
+      const x = await given(15, toOne);
+      await send("given_programme.given", x.payload);
+      for (const p of [x.anna, x.mikael]) {
+        expect(await noticesOf(p)).toMatchObject([
+          { type: "given_programme.received", subject_id: x.id, about_person_ids: [x.elsa] },
+        ]);
+      }
+      // Not a relative, a contact person or a leader.
+      for (const p of [x.gunilla, x.nils, x.coach]) expect(await typesOf(p)).toEqual([]);
+      const { rows } = await t.query<{ found: boolean }>(
+        "admin",
+        "SELECT bool_or(n::text LIKE '%Hemligt%' OR n.params <> '{}') AS found FROM notifications n WHERE n.subject_id = $1",
+        [x.id],
+      );
+      expect(rows[0]!.found).toBe(false);
+    },
+  );
+
+  it("tells of a change, but not somebody who put it aside; and no guardian at 18", async () => {
+    const x = await given(18, false);
+    await send("given_programme.changed", x.payload);
+    expect(await typesOf(x.anna)).toEqual([]);
+    const y = await given(12, false);
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toEqual(["given_programme.changed"]);
+    await admin(
+      `INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
+         answered_by_person_id, by_guardian) VALUES ($1, $2, 'put_aside', $3, true)`,
+      [y.id, y.elsa, y.anna],
+    );
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toHaveLength(1);
+  });
+
+  it("says nothing when it is reported meanwhile; the officers hear, not the one it is about", async () => {
+    const x = await given(12, true);
+    for (const p of [x.coach, x.nils]) {
+      await admin(
+        `INSERT INTO club_role_assignments (club_id, person_id, role)
+         VALUES ($1, $2, 'safeguarding_officer') ON CONFLICT DO NOTHING`,
+        [x.club, p],
+      );
+    }
+    const report = uuidv7();
+    await admin(
+      `INSERT INTO given_programme_reports (id, club_id, group_id, origin_id, to_one,
+         reporter_person_id, reported_person_id, reason, written_at, sealed)
+       VALUES ($1, $2, $3, $4, true, $5, $6, 'other', now(), 'Hemligt')`,
+      [report, x.club, x.group, x.id, x.anna, x.coach],
+    );
+    await send("given_programme.given", x.payload);
+    await send("given_programme.reported", { clubId: x.club, reportId: report });
+    expect(await typesOf(x.anna)).toEqual([]);
+    expect(await typesOf(x.nils)).toEqual(["given_programme.reported"]);
+    expect(await typesOf(x.coach)).toEqual([]);
+  });
+
+  it("goes after its time, and what is reported waits", async () => {
+    const [old, reported, young] = [
+      await given(15, true),
+      await given(15, true),
+      await given(15, true),
+    ];
+    for (const { id } of [old, reported]) {
+      await admin(
+        "UPDATE given_programmes SET created_at = now() - interval '31 days' WHERE id = $1",
+        [id],
+      );
+    }
+    await admin(
+      `INSERT INTO given_programme_reports (club_id, origin_id, to_one, reporter_person_id,
+         reported_person_id, reason, written_at, sealed)
+       VALUES ($1, $2, true, $3, $4, 'other', now(), 'x')`,
+      [reported.club, reported.id, reported.anna, reported.coach],
+    );
+    expect(await cleanUpGivenProgrammes(t.db)).toEqual({ programmes: 1, reports: 0 });
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM given_programmes WHERE id = ANY($1)",
+      [[old.id, reported.id, young.id]],
+    );
+    expect(rows.map((r) => r.id).sort()).toEqual([reported.id, young.id].sort());
   });
 });
 

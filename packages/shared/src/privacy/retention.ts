@@ -337,6 +337,29 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Programmes a leader has given to a team (P3.38 part B); whoever added one
+    // has a copy of their own, which follows `training_programmes`.
+    key: "given_programmes",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_given",
+    status: "implemented",
+  },
+  {
+    // To one person, not answered. One that was added: until the writer or the
+    // person has left the group, at most 12 months after its last planned session.
+    key: "given_programmes_unanswered",
+    period: { value: 30, unit: "days" },
+    task: "training:clean_up_given",
+    status: "implemented",
+  },
+  {
+    // Reported programmes, with what was in them, once closed.
+    key: "given_programme_reports",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_given",
+    status: "implemented",
+  },
+  {
     // Film for the team's own learning (P4.1 part A, ADR 0090): the club's own
     // number of days, at most these; a leader can keep one film longer, with a
     // date at most a year ahead.

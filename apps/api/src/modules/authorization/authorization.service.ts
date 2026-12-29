@@ -35,6 +35,8 @@ import {
   canReadFilms,
   canReadPost,
   canReadProgramme,
+  opensGivenProgramme,
+  opensTrainingProgramme,
   policyFor,
   sectionRef,
   workoutRights,
@@ -51,6 +53,7 @@ import {
   loadEventScope,
   loadFamilyResourcePerson,
   loadFilmScope,
+  loadGivenProgrammeScope,
   loadGroupScope,
   loadGroupScopes,
   loadGroupsOfPeople,
@@ -81,6 +84,7 @@ import type {
   EventResource,
   FilmingResource,
   FolderResource,
+  GivenProgrammeResource,
   GroupResource,
   HandoverResource,
   InvoiceResource,
@@ -315,7 +319,11 @@ export class AuthorizationService {
     if (resource.kind === "shared_workout") return "not-found";
     // A guardian who may only know that there is a programme does not open it (P3.38).
     if (resource.kind === "training_programme") {
-      return workoutRights(actor, resource).personal ? "forbidden" : "not-found";
+      return opensTrainingProgramme(actor, resource) ? "forbidden" : "not-found";
+    }
+    // What a leader gave does not exist for those it is not for (P3.38 part B).
+    if (resource.kind === "given_programme") {
+      return opensGivenProgramme(actor, resource) ? "forbidden" : "not-found";
     }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
@@ -380,6 +388,8 @@ export class AuthorizationService {
         return this.sharedWorkoutResource(request);
       case "training_programme":
         return this.trainingProgrammeResource(request);
+      case "given_programme":
+        return this.givenProgrammeResource(authorization, request);
     }
   }
 
@@ -436,6 +446,32 @@ export class AuthorizationService {
         personId: scope.personId,
         age: trainingAge(scope.birthDate),
         guardianIds: scope.guardianIds,
+        given: scope.given,
+        hidden: scope.hidden,
+      };
+    });
+  }
+
+  /** A programme that a leader gave (P3.38 part B), as it is to the caller now. */
+  private givenProgrammeResource(
+    authorization: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<GivenProgrammeResource> {
+    const id = param(request, "givenProgrammeId");
+    if (!id || !isUuid(id)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:given_programmes", {}, async (tx) => {
+      const viewer = authorization.actor.principalPersonId;
+      const scope = await loadGivenProgrammeScope(tx, id, viewer);
+      if (!scope) throw new ProblemError("not-found");
+      const { clubId, groupId, authorId, people, ...facts } = scope;
+      return {
+        kind: "given_programme" as const,
+        id,
+        clubId,
+        groupId,
+        authorId,
+        facts,
+        people: people.map((p) => ({ personId: p.personId, age: trainingAge(p.birthDate) })),
       };
     });
   }

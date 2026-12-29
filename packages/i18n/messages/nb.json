@@ -1609,6 +1609,14 @@
     "workout_comments_full": "Det er så mange kommentarer om økten som det er plass til.",
     "training_tip_people": "Noen av dem er ikke med i gruppen lenger. Last inn siden på nytt og velg igjen.",
     "training_tip_days": "Den siste dagen må være i dag eller senere, etter den første dagen og innen et år.",
+    "training_programme_given": "Programmet kommer fra en leder og kan ikke endres. Du kan slette det, eller lage et eget.",
+    "person_programmes_off": "Klubben har ikke slått på treningsprogrammer til én person.",
+    "given_programme_people": "Personen er ikke med i gruppen lenger. Last inn siden på nytt og velg igjen.",
+    "given_programme_group": "Treningsprogrammer kan ikke gis til denne gruppen.",
+    "given_programme_changed": "Lederen har endret programmet. Last inn siden på nytt og se på det igjen.",
+    "given_programme_text": "Teksten om programmet er endret. Les den igjen og svar på nytt.",
+    "given_programmes_full": "Det finnes allerede så mange programmer som det er plass til. Ta tilbake et som ikke brukes.",
+    "training_media_shows_person": "Den som er under 18 år, kan ikke gi andre et bilde eller en film der en person vises. Fjern det og prøv igjen.",
     "cost_month_ahead": "Måneden ligger for langt fram. En kostnad kan skrives inn høyst ett år på forhånd, og penger først når de er satt inn.",
     "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
     "cost_entry_has_months": "Senere måneder er allerede skrevet inn. Velg en siste måned i stedet.",
@@ -3470,6 +3478,20 @@
         "title": "Du har fått et treningstips",
         "body": "Det er et forslag. Gjør det om og når du vil. {club}"
       }
+    },
+    "given_programme": {
+      "received": {
+        "title": "Du har fått et treningsprogram",
+        "body": "Se på det når du vil. {club}"
+      },
+      "changed": {
+        "title": "Et treningsprogram er endret",
+        "body": "Se på det når du vil. {club}"
+      },
+      "reported": {
+        "title": "Noen har meldt fra om et treningsprogram",
+        "body": "Se på det så snart du kan. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3604,6 +3626,9 @@
     },
     "training_share": {
       "v1": "Jeg samtykker til at de som leder laget eller gruppen, får lese det jeg har valgt av øktene mine (eller barnets). Det er frivillig. For hvert lag velger jeg om ingenting, én økt om gangen eller alle økter skal vises, og hva av dem: hvor langt og hvor lenge, høydemeter, sett og vekter, navn på øvelser jeg har skrevet selv, puls eller hvordan det føltes. Alt dette kan si noe om helsen min. Notatene mine, hvor jeg har vært, økter med en annen klubb og mine egne treningsprogrammer vises aldri. De som leder laget, kan byttes ut. Får noen ny den rollen, kan også de lese, og jeg får vite det. De som leder, kan skrive til meg om en økt. Er jeg under 18 år, leser mine foresatte også det voksne skriver. Jeg kan når som helst slutte å dele. Da kan ingen leder lese noe mer, men det de allerede har lest, kan ikke tas tilbake. Forlater jeg laget, slutter delingen av seg selv."
+    },
+    "person_programme": {
+      "v1": "Jeg legger til et treningsprogram som en leder i klubben har skrevet bare til meg (eller barnet mitt). Det er frivillig. Et slikt program kan si noe om helsen min, for eksempel at jeg har vært skadet. Jeg samtykker til at klubben lagrer det. Bare jeg, lederen som skrev det og, hvis jeg er under 18 år, mine foresatte kan lese det. Hvis noen melder fra om programmet, leses det også av den som tar seg av meldinger i klubben. Lederen ser at jeg har lagt det til, men ikke om jeg gjør øktene. Lederen kan lese programmet så lenge lederen leder gruppen og jeg er med i den, og lengst 12 måneder etter den siste planlagte økten. Jeg får en egen kopi i Min trening. Den endres ikke hvis jeg ikke selv velger det. Programmet er ikke helsehjelp. Jeg kan når som helst trekke samtykket tilbake ved å slette programmet. Da kan heller ikke lederen lese det lenger."
     }
   },
   "privacyPolicy": {
@@ -4932,7 +4957,14 @@
       "workout_comment_report_closed": "{actor} avsluttet en melding om en kommentar",
       "training_tip_sent": "{actor} sendte et treningstips",
       "training_tip_removed": "{actor} fjernet et treningstips",
-      "club_workout_sharing_changed": "{actor} endret om medlemmer kan dele treningsøkter med ledere"
+      "club_workout_sharing_changed": "{actor} endret om medlemmer kan dele treningsøkter med ledere",
+      "given_programme_given": "{actor} ga et treningsprogram",
+      "given_programme_changed": "{actor} endret et treningsprogram som er gitt",
+      "given_programme_taken_back": "{actor} tok tilbake et treningsprogram",
+      "given_programme_added": "{actor} la til et treningsprogram fra en leder",
+      "given_programme_reported": "{actor} meldte fra om et treningsprogram",
+      "given_programme_report_closed": "{actor} avsluttet en melding om et treningsprogram",
+      "club_person_programmes_changed": "{actor} endret om ledere kan gi treningsprogrammer til én person"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -5697,6 +5729,11 @@
         "name": "Se gruppemedlemmenes opplysninger",
         "description": "Kan se kontaktopplysninger til gruppens medlemmer og deres foresatte, også beskyttede medlemmer i gruppen.",
         "example": "Kan for eksempel ringe en spillers forelder før en kamp."
+      },
+      "group_person_programmes_write": {
+        "name": "Gi treningsprogram til én person",
+        "description": "Kan skrive et treningsprogram til én person i gruppen. Bare den som skrev det, personen og et barns foresatte kan lese det.",
+        "example": "Kan for eksempel gi en spiller som har vært borte, et eget program for å komme tilbake."
       },
       "group_consents_read": {
         "name": "Se gruppens samtykker",
@@ -14372,14 +14409,16 @@
         "public_squads": "Navn på voksne spillere på internett",
         "public_squads_children": "Navn på barn på internett",
         "film_learning": "Film for lagenes egen læring",
-        "workout_sharing": "Dele treningsøkter med lagets ledere"
+        "workout_sharing": "Dele treningsøkter med lagets ledere",
+        "person_programmes": "Treningsprogram til én person"
       },
       "about": {
         "public_page": "Siden viser lag, tider og de kontaktene som har sagt ja. Alle kan lese den, også søkemotorer.",
         "public_squads": "Voksne som har sagt ja, vises med navn i laget sitt. Opplysningene kan kopieres og bli liggende.",
         "public_squads_children": "Barn vises med fornavn i laget sitt når den foresatte har sagt ja. Et fornavn, et lag og et sted kan være nok til å finne et barn.",
         "film_learning": "Lagene filmer treninger og kamper. De som var med, og lederne ser filmene. Barn kan være med på dem, også barn fra andre klubber.",
-        "workout_sharing": "Medlemmer kan velge å vise sine egne treningsøkter til dem som leder laget. Det kan være opplysninger om helse, og mange av dem er barn."
+        "workout_sharing": "Medlemmer kan velge å vise sine egne treningsøkter til dem som leder laget. Det kan være opplysninger om helse, og mange av dem er barn.",
+        "person_programmes": "Ledere som klubben har valgt, kan skrive treningsprogrammer til én person om gangen. Et slikt program kan si noe om helsen, og mange av dem som får det, er barn."
       },
       "status": {
         "asked": "Slått på uten vurdering",

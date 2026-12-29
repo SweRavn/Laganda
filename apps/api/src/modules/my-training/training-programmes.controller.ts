@@ -6,6 +6,10 @@ import {
   AddTrainingMediaSchema,
   type AddTrainingProgrammeInput,
   AddTrainingProgrammeSchema,
+  type GivenMediaPage,
+  GivenMediaPageSchema,
+  PageQuerySchema,
+  type PersonSummary,
   type TrainingMedia,
   TrainingMediaParamsSchema,
   TrainingMediaSchema,
@@ -28,20 +32,57 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
+  PersonPresenter,
   type RequestAuthorization,
   resourceOf,
   workoutRights,
 } from "../authorization/index.ts";
-import { type ProgrammeAccess, TrainingProgrammesService } from "./training-programmes.service.ts";
+import { PeopleService } from "../people/index.ts";
+import { TrainingNames } from "./training-names.ts";
+import type { OriginRow } from "./training-programmes.repository.ts";
+import {
+  type ProgrammeAccess,
+  type ProgrammeView,
+  TrainingProgrammesService,
+} from "./training-programmes.service.ts";
 
 const TAGS = ["my-training"];
+
+const GivenMediaQuerySchema = PageQuerySchema.extend(TrainingSubjectQuerySchema.shape);
+type GivenMediaQuery = z.infer<typeof GivenMediaQuerySchema>;
+
+const toOrigin = (
+  { clubId: _, authorId: __, ...origin }: OriginRow,
+  author: PersonSummary | null,
+) => ({
+  ...origin,
+  author,
+});
+
+/** With the name of who wrote a copy, in the club it came from, where the caller may see it. */
+export async function withOriginName(
+  names: TrainingNames,
+  authz: RequestAuthorization,
+  programme: ProgrammeView,
+): Promise<TrainingProgramme> {
+  const { given } = programme;
+  if (!given) return { ...programme, given: null };
+  const people = await names.inClub(authz, given.clubId, [given.authorId]);
+  return { ...programme, given: toOrigin(given, people.get(given.authorId) ?? null) };
+}
 
 @Controller("me")
 export class TrainingProgrammesController {
   private readonly service: TrainingProgrammesService;
+  private readonly names: TrainingNames;
 
-  constructor(service: TrainingProgrammesService) {
+  constructor(
+    service: TrainingProgrammesService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+  ) {
     this.service = service;
+    this.names = new TrainingNames(people, presenter);
   }
 
   @Endpoint({
@@ -53,11 +94,24 @@ export class TrainingProgrammesController {
     request: { query: TrainingSubjectQuerySchema },
     response: TrainingProgrammesSchema,
   })
-  list(
+  async list(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Query() query: TrainingSubjectQuery,
   ): Promise<TrainingProgrammes> {
-    return this.programmes.list(authz.context, query.personId);
+    const { items, ...rest } = await this.programmes.list(authz.context, query.personId);
+    const nameOf = await this.names.inClubs(
+      authz,
+      items.flatMap(({ given }) =>
+        given ? [{ clubId: given.clubId, personIds: [given.authorId] }] : [],
+      ),
+    );
+    return {
+      ...rest,
+      items: items.map(({ given, ...item }) => ({
+        ...item,
+        given: given && toOrigin(given, nameOf(given.clubId, given.authorId)),
+      })),
+    };
   }
 
   @Endpoint({
@@ -70,11 +124,11 @@ export class TrainingProgrammesController {
     response: TrainingProgrammeSchema,
     status: 200,
   })
-  add(
+  async add(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: AddTrainingProgrammeInput,
   ): Promise<TrainingProgramme> {
-    return this.programmes.add(authz.context, body);
+    return withOriginName(this.names, authz, await this.programmes.add(authz.context, body));
   }
 
   @Endpoint({
@@ -86,9 +140,9 @@ export class TrainingProgrammesController {
     request: { params: TrainingProgrammeParamsSchema },
     response: TrainingProgrammeSchema,
   })
-  get(@CurrentAuthorization() authz: RequestAuthorization): Promise<TrainingProgramme> {
+  async get(@CurrentAuthorization() authz: RequestAuthorization): Promise<TrainingProgramme> {
     const { id, access } = this.accessOf(authz);
-    return this.programmes.get(authz.context, id, access);
+    return withOriginName(this.names, authz, await this.programmes.get(authz.context, id, access));
   }
 
   @Endpoint({
@@ -100,12 +154,13 @@ export class TrainingProgrammesController {
     request: { params: TrainingProgrammeParamsSchema, body: UpdateTrainingProgrammeSchema },
     response: TrainingProgrammeSchema,
   })
-  update(
+  async update(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: UpdateTrainingProgrammeInput,
   ): Promise<TrainingProgramme> {
     const { id, access } = this.accessOf(authz);
-    return this.programmes.update(authz.context, id, body, access);
+    const saved = await this.programmes.update(authz.context, id, body, access);
+    return withOriginName(this.names, authz, saved);
   }
 
   @Endpoint({
@@ -152,6 +207,37 @@ export class TrainingProgrammesController {
   })
   mediaSent(@CurrentAuthorization() authz: RequestAuthorization): Promise<TrainingMedia> {
     return this.programmes.mediaSent(authz.context, this.accessOf(authz).id);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "training-media/given",
+    summary: "My pictures and films that others have by a programme I gave; never who",
+    tags: TAGS,
+    access: { authenticated: true },
+    request: { query: GivenMediaQuerySchema },
+    response: GivenMediaPageSchema,
+  })
+  givenMedia(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: GivenMediaQuery,
+  ): Promise<GivenMediaPage> {
+    return this.programmes.givenMedia(authz.context, query);
+  }
+
+  @Endpoint({
+    method: "DELETE",
+    path: "training-media/:trainingMediaId",
+    summary: "Delete a picture or film with its files, in every programme that shows it",
+    tags: TAGS,
+    access: { permission: "training_media.manage", resource: "training_programme" },
+    request: { params: TrainingMediaParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async removeMedia(@CurrentAuthorization() authz: RequestAuthorization): Promise<null> {
+    await this.programmes.removeMedia(authz.context, this.accessOf(authz).id);
+    return null;
   }
 
   @Endpoint({

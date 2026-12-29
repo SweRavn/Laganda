@@ -159,6 +159,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "workout.",
       "workout_share.",
       "workout_comment.",
+      "given_programme.",
     ],
   ],
   [
@@ -536,6 +537,14 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "training_tip.sent",
   "training_tip.removed",
   "club.workout_sharing.changed",
+  // Programmes that a leader gives (P3.38 part B).
+  "given_programme.given",
+  "given_programme.changed",
+  "given_programme.taken_back",
+  "given_programme.added",
+  "given_programme.reported",
+  "given_programme.report_closed",
+  "club.person_programmes.changed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

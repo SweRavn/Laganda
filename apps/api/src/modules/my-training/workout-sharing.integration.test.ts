@@ -286,7 +286,10 @@ describe("the club's switch", () => {
   it("is off from the start, asks for an assessment and belongs to the club managers", async () => {
     const x = await world(false);
     const url = `/clubs/${x.club.id}/training-settings`;
-    expect(await ok(x.club.manager.id, "GET", url)).toEqual({ sharingOn: false });
+    expect(await ok(x.club.manager.id, "GET", url)).toEqual({
+      sharingOn: false,
+      personProgrammesOn: false,
+    });
     expect(await refused(x.club.manager.id, "PUT", url, { sharingOn: true })).toBe(
       "privacy_assessment_needed",
     );
@@ -303,7 +306,10 @@ describe("the club's switch", () => {
     expect((await ok<TrainingShares>(x.adult.id, "GET", "/me/training/shares")).items).toEqual([]);
     expect(await page(x.coach.id, x.groupId)).toEqual({ open: false, items: [], nextCursor: null });
     await switchClub(x.club, true);
-    expect(await ok(x.club.manager.id, "GET", url)).toEqual({ sharingOn: true });
+    expect(await ok(x.club.manager.id, "GET", url)).toEqual({
+      sharingOn: true,
+      personProgrammesOn: false,
+    });
     const { rows } = await admin<{ n: number }>(
       `SELECT count(*)::int AS n FROM audit.events
        WHERE club_id = $1 AND action = 'club.workout_sharing.changed'`,

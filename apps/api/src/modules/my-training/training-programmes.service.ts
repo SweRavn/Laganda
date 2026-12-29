@@ -16,16 +16,13 @@ import {
   AddTrainingMediaSchema,
   type AddTrainingProgrammeInput,
   AddTrainingProgrammeSchema,
+  type GivenMediaPage,
   type ProgrammeContent,
   programmeMediaIds,
   TRAINING_MEDIA_LIMITS,
-  TRAINING_MEDIA_SECONDS,
   TRAINING_MEDIA_UPLOAD_SECONDS,
   TRAINING_PROGRAMME_LIMITS,
   type TrainingMedia,
-  trainingMediaFilmKey,
-  trainingMediaPictureKey,
-  trainingMediaStillKey,
   type TrainingMediaUpload,
   trainingMediaUploadKey,
   type TrainingProgramme,
@@ -40,6 +37,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { TrainingRights } from "../authorization/index.ts";
 import { openProgramme, sealProgramme } from "./programme-content.ts";
+import { trainingMediaView } from "./training-media-view.ts";
 import * as repo from "./training-programmes.repository.ts";
 import {
   audienceOf,
@@ -52,12 +50,25 @@ import {
 /** What the endpoint's policy worked out. */
 export type ProgrammeAccess = TrainingAccess;
 
+/** A programme or a list as they are shown, but for the names of those who gave copies. */
+export type ProgrammeView = Omit<TrainingProgramme, "given"> & { given: repo.OriginRow | null };
+export type ProgrammesView = Omit<TrainingProgrammes, "items"> & {
+  items: (Omit<TrainingProgrammes["items"][number], "given"> & { given: repo.OriginRow | null })[];
+};
+
 type Viewer = { rights: TrainingRights; audience: string };
 
 /** A person's programmes and their files, for "Download my data". */
 export interface ProgrammesExport {
   /** `content` is null for whoever may only know that there is one. */
-  programmes: { id: string; createdAt: Date; updatedAt: Date; content: ProgrammeContent | null }[];
+  programmes: {
+    id: string;
+    createdAt: Date;
+    updatedAt: Date;
+    content: ProgrammeContent | null;
+    /** A copy of what a leader gave; its pictures and films are the leader's, and not here. */
+    given: { clubName: string | null; toOne: boolean } | null;
+  }[];
   media: repo.MediaRow[];
 }
 
@@ -78,37 +89,38 @@ export class TrainingProgrammesService {
     this.switchedOn = deps.switchedOn;
   }
 
-  list(context: ActorContext, personId: string | undefined): Promise<TrainingProgrammes> {
+  list(context: ActorContext, personId: string | undefined): Promise<ProgrammesView> {
     return this.db.withActor(context, async (tx) => {
       const subject = await this.subject(tx, context, personId);
       const consented = subject.consentedAt !== null;
-      const view: TrainingProgrammes = {
+      const view: ProgrammesView = {
         personId: subject.personId,
         canManage: consented && subject.rights.manage,
         canAddMedia: consented && subject.rights.consent,
         items: [],
+        underReview: 0,
       };
       if (!consented) return view;
-      if (!subject.rights.personal) {
-        view.items = (await repo.programmeDatesOf(tx, subject.personId)).map((p) => ({
-          id: p.id,
-          title: null,
-          sessions: null,
-          lastDoneAt: null,
-          updatedAt: p.updatedAt.toISOString(),
-          canOpen: false,
-        }));
-        return view;
-      }
-      for (const row of await repo.programmesOf(tx, subject.personId)) {
-        const content = await openProgramme(this.encryption, tx, row);
+      const { personal } = subject.rights;
+      const rows = await repo.programmesOf(tx, subject.personId);
+      const shown = rows.filter((r) => !r.hidden);
+      view.underReview = rows.length - shown.length;
+      const origins = shown.some((r) => r.isGiven)
+        ? await repo.originsOf(tx, subject.personId)
+        : new Map<string, repo.OriginRow>();
+      for (const row of shown) {
+        // A guardian of a child from the consent age learns that there is one
+        // of the child's own; what others gave they read whole.
+        const opens = personal || row.isGiven;
+        const content = opens ? await openProgramme(this.encryption, tx, row) : null;
         view.items.push({
           id: row.id,
-          title: content.title,
-          sessions: content.sessions.length,
-          lastDoneAt: row.lastDoneAt?.toISOString() ?? null,
+          title: content?.title ?? null,
+          sessions: content?.sessions.length ?? null,
+          lastDoneAt: personal ? (row.lastDoneAt?.toISOString() ?? null) : null,
           updatedAt: row.updatedAt.toISOString(),
-          canOpen: true,
+          canOpen: opens,
+          given: origins.get(row.id) ?? null,
         });
       }
       return view;
@@ -116,7 +128,7 @@ export class TrainingProgrammesService {
   }
 
   /** Saves a new programme; the same `clientId` again answers with the one that is there. */
-  add(context: ActorContext, input: AddTrainingProgrammeInput): Promise<TrainingProgramme> {
+  add(context: ActorContext, input: AddTrainingProgrammeInput): Promise<ProgrammeView> {
     return this.db.withActor(context, async (tx) => {
       const { clientId, content, personId } = parseInput(AddTrainingProgrammeSchema, input);
       const subject = await this.subject(tx, context, personId);
@@ -138,15 +150,25 @@ export class TrainingProgrammesService {
       if (!row) throw new DomainError("training_programmes_full");
       const media = await this.linkMedia(tx, row, content);
       await this.record(tx, "training_programme.created", id);
-      return this.view(row, content, media, [], subject);
+      return this.view(row, content, media, [], subject, null);
     });
   }
 
-  get(context: ActorContext, id: string, access: ProgrammeAccess): Promise<TrainingProgramme> {
+  get(context: ActorContext, id: string, access: ProgrammeAccess): Promise<ProgrammeView> {
     return this.db.withActor(context, async (tx) => {
       const row = await repo.findProgramme(tx, id);
       if (!row) throw new DomainError("not_found");
       return this.open(tx, row, viewerOf(access));
+    });
+  }
+
+  /** One of somebody the caller answers for, just added (part B). */
+  mine(context: ActorContext, id: string, personId: string | undefined): Promise<ProgrammeView> {
+    return this.db.withActor(context, async (tx) => {
+      const subject = await this.subject(tx, context, personId);
+      const row = await repo.findProgramme(tx, id, subject.personId);
+      if (!row) throw new DomainError("not_found");
+      return this.open(tx, row, subject);
     });
   }
 
@@ -156,7 +178,7 @@ export class TrainingProgrammesService {
     id: string,
     input: UpdateTrainingProgrammeInput,
     access: ProgrammeAccess,
-  ): Promise<TrainingProgramme> {
+  ): Promise<ProgrammeView> {
     return this.db.withActor(context, async (tx) => {
       const { revision, content } = parseInput(UpdateTrainingProgrammeSchema, input);
       const row = await repo.updateProgramme(tx, {
@@ -167,6 +189,8 @@ export class TrainingProgrammesService {
       if (!row) {
         const now = await repo.findProgramme(tx, id);
         if (!now) throw new DomainError("not_found");
+        // Who wrote it is shown beside it: nobody else's words under their name.
+        if (now.isGiven) throw new DomainError("training_programme_given");
         // The same change sent again, by a phone that never got the answer.
         const again =
           now.revision === revision + 1 &&
@@ -175,7 +199,7 @@ export class TrainingProgrammesService {
         return this.open(tx, now, viewerOf(access));
       }
       const media = await this.linkMedia(tx, row, content);
-      await repo.deleteOtherMedia(
+      await repo.releaseOtherMedia(
         tx,
         id,
         media.map((m) => m.id),
@@ -186,7 +210,7 @@ export class TrainingProgrammesService {
         id,
         content.sessions.map((s) => s.id),
       );
-      return this.view(row, content, media, done, viewerOf(access));
+      return this.view(row, content, media, done, viewerOf(access), null);
     });
   }
 
@@ -270,6 +294,35 @@ export class TrainingProgrammesService {
     });
   }
 
+  /** One's own that others have, by a programme one gave. Never who has them. */
+  givenMedia(
+    context: ActorContext,
+    query: { personId?: string | undefined; cursor?: string | undefined; limit: number },
+  ): Promise<GivenMediaPage> {
+    return this.db.withActor(context, async (tx) => {
+      const subject = await this.subject(tx, context, query.personId);
+      if (!subject.rights.consent) throw new DomainError("training_consent_age");
+      const rows = await repo.givenMedia(tx, subject.personId, {
+        cursor: query.cursor ?? null,
+        limit: query.limit + 1,
+      });
+      const items = rows.slice(0, query.limit).map((m) => this.mediaView(m));
+      return { items, nextCursor: rows.length > query.limit ? items.at(-1)!.id : null };
+    });
+  }
+
+  /** Gone with its files, from every programme that shows it, also others'. */
+  removeMedia(context: ActorContext, id: string): Promise<void> {
+    return this.db.withActor(context, async (tx) => {
+      if (!(await repo.deleteMedia(tx, id))) throw new DomainError("not_found");
+      await audit.record(tx, {
+        action: "training_media.removed",
+        resourceType: "training_media",
+        resourceId: id,
+      });
+    });
+  }
+
   /**
    * Everything, for a "Download my data" file (never logged), as the one who
    * asked for the file may read it. Null without a consent, or for others.
@@ -284,12 +337,18 @@ export class TrainingProgrammesService {
     if (!subject?.consentedAt) return null;
     const { personal } = subject.rights;
     const programmes: ProgrammesExport["programmes"] = [];
-    for (const row of await repo.programmesOf(tx, personId)) {
+    const rows = await repo.programmesOf(tx, personId);
+    const origins = rows.some((r) => r.isGiven) ? await repo.originsOf(tx, personId) : null;
+    for (const row of rows) {
+      if (row.hidden) continue;
+      const opens = personal || row.isGiven;
+      const origin = origins?.get(row.id);
       programmes.push({
         id: row.id,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
-        content: personal ? await openProgramme(this.encryption, tx, row) : null,
+        content: opens ? await openProgramme(this.encryption, tx, row) : null,
+        given: origin ? { clubName: origin.clubName, toOne: origin.toOne } : null,
       });
     }
     return { programmes, media: personal ? await repo.mediaOfPerson(tx, personId) : [] };
@@ -340,15 +399,21 @@ export class TrainingProgrammesService {
     return media;
   }
 
-  private async open(tx: Tx, row: repo.ProgrammeRow, viewer: Viewer): Promise<TrainingProgramme> {
+  private async open(tx: Tx, row: repo.ProgrammeRow, viewer: Viewer): Promise<ProgrammeView> {
     const content = await openProgramme(this.encryption, tx, row);
-    const media = await repo.mediaOfProgramme(tx, row.id);
-    const done = await repo.lastDone(
-      tx,
-      row.id,
-      content.sessions.map((s) => s.id),
-    );
-    return this.view(row, content, media, done, viewer);
+    const media = row.isGiven
+      ? await repo.mediaOfCopy(tx, row.id)
+      : await repo.mediaOfProgramme(tx, row.id);
+    // When the child trained is not a guardian's to read from the consent age.
+    const done = viewer.rights.personal
+      ? await repo.lastDone(
+          tx,
+          row.id,
+          content.sessions.map((s) => s.id),
+        )
+      : [];
+    const origin = row.isGiven ? await repo.originsOf(tx, row.personId, row.id) : null;
+    return this.view(row, content, media, done, viewer, origin?.get(row.id) ?? null);
   }
 
   private view(
@@ -357,18 +422,21 @@ export class TrainingProgrammesService {
     media: readonly repo.MediaRow[],
     done: readonly repo.SessionDone[],
     { rights, audience }: Viewer,
-  ): TrainingProgramme {
+    given: repo.OriginRow | null,
+  ): ProgrammeView {
     return {
       id: row.id,
       personId: row.personId,
       clientId: row.clientId,
       revision: row.revision,
       content,
-      media: media.map((m) => this.mediaView(m)),
+      // One that a report hides is not here for its owner either.
+      media: media.filter((m) => !m.held).map((m) => this.mediaView(m)),
       done: done.map((d) => ({ ...d, startedAt: d.startedAt.toISOString() })),
-      audience,
+      audience: given && audience !== "self" ? "guardians" : audience,
       canManage: rights.manage,
       canAddMedia: rights.consent,
+      given,
       updatedAt: row.updatedAt.toISOString(),
     };
   }
@@ -392,34 +460,7 @@ export class TrainingProgrammesService {
   }
 
   private mediaView(row: repo.MediaRow): TrainingMedia {
-    const { id, kind, state, shows, width, height, seconds, hasSound, size } = row;
-    return {
-      id,
-      kind,
-      state,
-      shows,
-      width,
-      height,
-      seconds,
-      hasSound,
-      size,
-      urls: this.urls(row),
-    };
-  }
-
-  private urls({ id, kind, state }: repo.MediaRow): TrainingMedia["urls"] {
-    const { storage } = this;
-    if (!storage || state !== "ready") return null;
-    const signedAt = new Date();
-    const url = (key: string) =>
-      storage.presignView(key, { expiresSeconds: TRAINING_MEDIA_SECONDS, signedAt });
-    return kind === "film"
-      ? { small: url(trainingMediaStillKey(id)), large: null, film: url(trainingMediaFilmKey(id)) }
-      : {
-          small: url(trainingMediaPictureKey(id, "small")),
-          large: url(trainingMediaPictureKey(id, "large")),
-          film: null,
-        };
+    return trainingMediaView(this.storage, row);
   }
 
   private record(
