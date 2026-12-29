@@ -483,6 +483,12 @@ export const NOTIFICATION_TYPES = {
   "family.protection.removed": { category: "family", mandatoryEmail: true, immediate: true },
   // Calendar subscriptions (P1.11, decision 10): the system revoked a feed.
   "calendar.feed.revoked": { category: "account", mandatoryEmail: true, immediate: true },
+  // Groups for one occasion (P3.39 part C): a question to a team's leaders, the
+  // answer to those who asked, and that a team is no longer in it.
+  "occasion.group.asked": { category: "leader", immediate: true },
+  "occasion.group.joined": { category: "leader" },
+  "occasion.group.declined": { category: "leader" },
+  "occasion.group.left": { category: "leader", immediate: true },
   // Waiting lists (P1.10a, P1.10b, ADR 0043). The offer's email cannot be
   // turned off (a deadline); the others follow the category's settings.
   "waitlist.entry.created": { category: "waitlist" },

@@ -21,7 +21,14 @@ export const GROUP_MAX_LEVELS = 5;
 export const GROUP_KINDS_WITHOUT_ACTIVITIES: readonly GroupKind[] = ["collection"];
 
 /** Kinds without an attendance summary, a waiting list or places of their own (their groups have those). */
-export const GROUP_KINDS_WITHOUT_PLACES: readonly GroupKind[] = ["section", "collection"];
+export const GROUP_KINDS_WITHOUT_PLACES: readonly GroupKind[] = [
+  "section",
+  "collection",
+  "occasion",
+];
+
+/** Kinds that have no group above or below them. */
+export const GROUP_KINDS_OUTSIDE_THE_TREE: readonly GroupKind[] = ["collection", "occasion"];
 
 /** Kinds whose default channel and default audience reach the groups below or in them. */
 export const GROUP_KINDS_WITH_REACH: readonly GroupKind[] = ["section", "collection"];
@@ -82,10 +89,10 @@ export const ReachedMemberListSchema = z
   .openapi("ReachedMemberList");
 export type ReachedMemberList = z.infer<typeof ReachedMemberListSchema>;
 
-const ruleKinds = GROUP_KINDS.filter((k) => k !== "collection") as [
-  Exclude<GroupKind, "collection">,
-  ...Exclude<GroupKind, "collection">[],
-];
+type RuleKind = Exclude<GroupKind, "collection" | "occasion">;
+export const COLLECTION_RULE_KINDS = GROUP_KINDS.filter(
+  (k) => k !== "collection" && k !== "occasion",
+) as [RuleKind, ...RuleKind[]];
 const year = z.number().int().min(1900).max(2200);
 
 /**
@@ -96,7 +103,7 @@ const year = z.number().int().min(1900).max(2200);
  */
 export const CollectionRuleSchema = z
   .object({
-    kinds: z.array(z.enum(ruleKinds)).min(1).max(10).optional(),
+    kinds: z.array(z.enum(COLLECTION_RULE_KINDS)).min(1).max(10).optional(),
     /** The sport of a profile, in any of its languages and spellings. */
     sport: z.string().trim().min(1).max(50).optional(),
     genderCategory: z.enum(GENDER_CATEGORIES).optional(),

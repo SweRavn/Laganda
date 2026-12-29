@@ -46,6 +46,7 @@ import {
   eventParams,
   filmAudience,
   groupLeaders,
+  groupPlanners,
   insidePostApprovers,
   insidePostReaders,
   offeredDevelopmentPlan,
@@ -230,6 +231,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "account.email.changed",
       "membership.left",
       "assignment.ended",
+      // Groups for one occasion (P3.39 part C).
+      "occasion.group.asked",
+      "occasion.group.answered",
       // Club-defined roles (P1.15 A2).
       "roles.manager_split",
       "role.updated",
@@ -2934,6 +2938,58 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 dedupeKey: `assignment.ended:${event.idempotencyKey}`,
               })),
           );
+          return;
+        }
+        // Groups for one occasion (P3.39 part C): a team's leaders are asked;
+        // the occasion's leaders are told the answer. When the team is taken
+        // out by others than its own leaders, those are told too.
+        case "occasion.group.asked":
+        case "occasion.group.answered": {
+          const asked = event.type === "occasion.group.asked";
+          const answer = asked
+            ? null
+            : DOMAIN_EVENTS["occasion.group.answered"].parse(event.payload);
+          const { clubId, occasionId, groupId } =
+            answer ?? DOMAIN_EVENTS["occasion.group.asked"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            title: string;
+            group_name: string;
+            open: boolean;
+          }>(sql`
+            SELECT o.name AS title, g.name AS group_name,
+              EXISTS (SELECT 1 FROM public.group_occasion_groups x
+                WHERE x.occasion_id = o.id AND x.group_id = g.id AND x.status = 'asked') AS open
+            FROM public.groups o JOIN public.groups g ON g.club_id = o.club_id AND g.id = ${groupId}
+            WHERE o.id = ${occasionId}`);
+          const row = rows[0];
+          // Answered or taken back before the notice was sent.
+          if (!row || (asked && !row.open)) return;
+          const params = { title: row.title, group: row.group_name };
+          const type = !answer
+            ? "occasion.group.asked"
+            : answer.status === "in"
+              ? "occasion.group.joined"
+              : (`occasion.group.${answer.status}` as const);
+          const by = answer?.byPersonId ?? null;
+          const send = async (to: string, subjectType: string) =>
+            notify(
+              tx,
+              (await groupPlanners(tx, clubId, to))
+                .filter((id) => id !== by)
+                .map((recipientPersonId) => ({
+                  recipientPersonId,
+                  clubId,
+                  type,
+                  subjectType,
+                  subjectId: to,
+                  about: [],
+                  params,
+                  dedupeKey: `${type}:${event.idempotencyKey}`,
+                })),
+            );
+          if (!asked) await send(occasionId, "group");
+          if (asked || type === "occasion.group.left") await send(groupId, "group_occasions");
           return;
         }
         // Waiting lists (P1.10a, P1.10b; ADR 0043): the applicant (if they

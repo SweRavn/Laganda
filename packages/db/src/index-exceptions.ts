@@ -65,6 +65,8 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.erasure_requests(cancelled_by_person_id)": WHO_DID_IT,
   "public.erasure_requests(person_id)":
     "open requests have an index by person; the closed ones are only counted and deleted by date",
+  "public.group_occasion_groups(answered_by_person_id)": WHO_DID_IT,
+  "public.group_occasion_groups(asked_by_person_id)": WHO_DID_IT,
   "public.group_owners(assigned_by_person_id)": WHO_DID_IT,
   "public.group_waitlist_entries(decided_by_person_id)": WHO_DID_IT,
   "public.group_waitlist_entries(offered_by_person_id)": WHO_DID_IT,

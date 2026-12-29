@@ -1325,7 +1325,10 @@ export class AttendanceService {
       endsAt: a.endsAt,
       inviteesOnly: a.inviteesOnly,
       invitedCount: invited.get(a.id) ?? 0,
-      groupIds: (groups.get(a.id) ?? []).map((g) => g.id),
+      // A group for one occasion alone leads its own; an event of it names no other.
+      groupIds: (groups.get(a.id) ?? [])
+        .filter((g, _, all) => g.kind === "occasion" || !all.some((o) => o.kind === "occasion"))
+        .map((g) => g.id),
     }));
   }
 

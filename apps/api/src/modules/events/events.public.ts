@@ -47,7 +47,11 @@ export const EVENTS_MARK_SOURCE: PublicMarkSource = {
     const { rows } = await tx.execute<{ group_ids: string[] | null }>(sql`
       SELECT (SELECT array_agg(eg.group_id::text) FROM public.event_groups eg
         WHERE eg.club_id = e.club_id AND eg.event_id = e.id AND e.audience = 'groups') AS group_ids
-      FROM public.events e WHERE e.id = ${sourceId} AND e.club_id = ${clubId}`);
+      FROM public.events e WHERE e.id = ${sourceId} AND e.club_id = ${clubId}
+        -- One of a group for one occasion is never public (ADR 0101 decision 14).
+        AND NOT EXISTS (SELECT 1 FROM public.event_groups eg WHERE eg.event_id = e.id AND eg.reached)
+        AND NOT EXISTS (SELECT 1 FROM public.event_groups eg JOIN public.groups g
+          ON g.id = eg.group_id AND g.kind = 'occasion' WHERE eg.event_id = e.id)`);
     return rows[0] ? (rows[0].group_ids ?? []) : null;
   },
 };

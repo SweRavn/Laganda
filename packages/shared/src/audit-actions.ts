@@ -129,6 +129,13 @@ export const AUDIT_ACTIONS = [
   // Sections and collections (P3.20, ADR 0069).
   "group.moved",
   "group.collection.updated",
+  // Groups for one occasion (P3.39 part C, ADR 0101 decision 11): a team is
+  // asked, is in it by a yes, or is not; the question lapses or is taken back.
+  "group.occasion.asked",
+  "group.occasion.joined",
+  "group.occasion.declined",
+  "group.occasion.left",
+  "group.occasion.withdrawn",
   "membership.created",
   "membership.approved",
   "membership.ended",

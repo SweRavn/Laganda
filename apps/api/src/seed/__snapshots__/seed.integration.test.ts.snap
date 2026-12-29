@@ -260,8 +260,10 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
           "meeting Sektionsmöte: group "Volleybollsektionen"",
           "match Seriematch mot Kustens VK: svk-f2017",
           "match Seriematch mot Älvdalens VBK: svk-f2017",
+          "match Strandcupen: svk-f2017 + svk-minivolley + group "Strandcupen"",
           "other Städdag för hela sektionen: group "Volleybollsektionen"",
           "match Träningsmatch mot Norrby VK: svk-f2017",
+          "training Vi tränar ihop inför cupen: svk-f2017 + svk-minivolley + group "Strandcupen"",
         ],
       },
       "consents": [
@@ -355,6 +357,21 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "named": [],
       "owners": [
         "sara",
+      ],
+      "parent": null,
+      "queue": [],
+      "waitlist": {},
+    },
+    "group "Strandcupen"": {
+      "admission": "direct",
+      "capacity": null,
+      "generated": 0,
+      "kind": "occasion",
+      "named": [
+        "erik (head_coach)",
+      ],
+      "owners": [
+        "erik",
       ],
       "parent": null,
       "queue": [],
@@ -783,6 +800,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "groups": [
         "svk-f2017: head_coach",
         "ikn-f2015: assistant_coach",
+        "group "Strandcupen": head_coach",
       ],
       "guardians": [],
       "hasBirthDate": true,

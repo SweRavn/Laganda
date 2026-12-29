@@ -12,6 +12,8 @@ import {
   GROUP_KINDS,
   type GroupFunction,
   type GroupKind,
+  OCCASION_GROUP_STATUSES,
+  type OccasionGroupStatus,
   type ProfileFieldValues,
 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
@@ -69,6 +71,8 @@ export const groups = pgTable(
     profileId: uuid(),
     /** The values of the profile's fields, by key. */
     profileFields: jsonb().$type<ProfileFieldValues>().notNull().default({}),
+    /** The last day of a group for one occasion (ADR 0101); null for every other kind. */
+    lastDay: date({ mode: "string" }),
     archivedAt: timestamp(tz),
     ...timestamps,
   },
@@ -80,6 +84,7 @@ export const groups = pgTable(
       foreignColumns: [t.clubId, t.id],
     }),
     check("groups_kind", oneOf(t.kind, GROUP_KINDS)),
+    check("groups_last_day", sql`(${t.kind} = 'occasion') = (${t.lastDay} IS NOT NULL)`),
     check("groups_admission_mode", oneOf(t.admissionMode, ADMISSION_MODES)),
     check(
       "groups_gender_category",
@@ -96,6 +101,10 @@ export const groups = pgTable(
       .on(t.clubId, t.name)
       .where(sql`${t.archivedAt} IS NULL`),
     index("groups_parent_idx").on(t.clubId, t.parentGroupId),
+    // occasions:end finds those that have ended.
+    index("groups_occasion_idx")
+      .on(t.clubId, t.lastDay)
+      .where(sql`${t.kind} = 'occasion' AND ${t.archivedAt} IS NULL`),
     // waitlists:offers finds the groups with auto-offers (P1.10b).
     index("groups_auto_offer_idx")
       .on(t.clubId)
@@ -218,5 +227,45 @@ export const groupOwners = pgTable(
     index("group_owners_person_idx")
       .on(t.personId)
       .where(sql`${t.validTo} IS NULL`),
+  ],
+);
+
+/**
+ * The groups of a group for one occasion (ADR 0101 decision 11): asked, in it
+ * (somebody who leads the group said yes), or no longer. A trigger gives those
+ * in it the occasion's coming activities and events, and takes them back.
+ */
+export const groupOccasionGroups = pgTable(
+  "group_occasion_groups",
+  {
+    id: id(),
+    clubId: clubRef(),
+    occasionId: uuid().notNull(),
+    groupId: uuid().notNull(),
+    status: text().$type<OccasionGroupStatus>().notNull(),
+    askedByPersonId: uuid().references(() => people.id),
+    askedAt: timestamp(tz).notNull().defaultNow(),
+    answeredByPersonId: uuid().references(() => people.id),
+    answeredAt: timestamp(tz),
+    leftAt: timestamp(tz),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: "group_occasion_groups_occasion_fk",
+      columns: [t.clubId, t.occasionId],
+      foreignColumns: [groups.clubId, groups.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "group_occasion_groups_group_fk",
+      columns: [t.clubId, t.groupId],
+      foreignColumns: [groups.clubId, groups.id],
+    }).onDelete("cascade"),
+    unique("group_occasion_groups_unique").on(t.occasionId, t.groupId),
+    check("group_occasion_groups_status", oneOf(t.status, OCCASION_GROUP_STATUSES)),
+    check("group_occasion_groups_answer", sql`(${t.status} = 'asked') = (${t.answeredAt} IS NULL)`),
+    check("group_occasion_groups_left", sql`(${t.status} = 'left') = (${t.leftAt} IS NOT NULL)`),
+    index("group_occasion_groups_group_idx").on(t.groupId, t.status),
+    index("group_occasion_groups_club_idx").on(t.clubId, t.status),
   ],
 );

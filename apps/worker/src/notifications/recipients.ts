@@ -624,6 +624,35 @@ export async function breachPeople(
   return reminder ? people : people.filter((id) => id !== row.recorder);
 }
 
+/**
+ * Those who plan a group's activities (`group.activities.manage`), and so
+ * answer for it (P3.39 part C): the owners of the group or of one above it,
+ * and those who hold it there or in the section above; if there are none,
+ * those who hold it in the whole club.
+ */
+export async function groupPlanners(tx: Tx, clubId: string, groupId: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH up AS MATERIALIZED (
+      SELECT ga.ancestor_id AS id, ga.depth, g.kind FROM public.group_ancestors ga
+      JOIN public.groups g ON g.id = ga.ancestor_id
+      WHERE ga.club_id = ${clubId} AND ga.group_id = ${groupId}
+    ), own AS MATERIALIZED (
+      SELECT o.person_id FROM public.group_owners o JOIN up ON o.group_id = up.id
+      WHERE o.valid_to IS NULL
+      UNION
+      SELECT gm.person_id FROM up
+      JOIN public.group_memberships gm ON gm.club_id = ${clubId} AND gm.group_id = up.id
+        AND gm.valid_to IS NULL AND (up.depth = 0 OR up.kind = 'section')
+      JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
+        AND rp.permission = 'group.activities.manage'
+    )
+    SELECT person_id FROM own
+    UNION
+    SELECT h.person_id FROM (${clubHolders(clubId, "group.activities.manage")}) h
+    WHERE NOT EXISTS (SELECT 1 FROM own)`);
+  return rows.map((r) => r.person_id);
+}
+
 /** Those who lead one of the groups (`group.lead` there or in the section above), as of now. */
 export async function groupLeaders(
   tx: Tx,

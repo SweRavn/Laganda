@@ -296,6 +296,16 @@ export function groupMembersPageQuery(
 // --- P1.10a: group administration ------------------------------------------------------
 
 /** Ends every open membership of the group (archiving); the ended rows. */
+/** Whether a group still has an activity or event that is planned. */
+export async function hasComing(tx: Tx, groupId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ coming: boolean }>(sql`
+    SELECT EXISTS (SELECT 1 FROM public.schedule_entries se
+        WHERE se.group_id = ${groupId} AND se.status = 'scheduled' AND se.ends_at > now())
+      OR EXISTS (SELECT 1 FROM public.event_groups eg JOIN public.events e ON e.id = eg.event_id
+        WHERE eg.group_id = ${groupId} AND e.status <> 'cancelled' AND e.ends_at > now()) AS coming`);
+  return rows[0]!.coming;
+}
+
 export async function endOpenMembershipsOfGroup(
   tx: Tx,
   groupId: string,

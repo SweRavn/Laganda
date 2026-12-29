@@ -196,14 +196,14 @@ export async function activityMinutes(
   return new Map(rows.map((r) => [r.group_id, Number(r.minutes)]));
 }
 
-/** The club's groups in their order, without collections and archived ones. */
+/** The club's groups in their order, without collections, groups for one occasion and archived ones. */
 export async function activeGroups(
   tx: Tx,
 ): Promise<{ id: string; parentId: string | null; name: string }[]> {
   const { rows } = await tx.execute<{ id: string; parent_group_id: string | null; name: string }>(
     sql`
     SELECT g.id, g.parent_group_id, g.name FROM public.groups g
-    WHERE g.club_id = app.current_club_id() AND g.archived_at IS NULL AND g.kind <> 'collection'
+    WHERE g.club_id = app.current_club_id() AND g.archived_at IS NULL AND g.kind NOT IN ('collection', 'occasion')
     ORDER BY g.name, g.id`,
   );
   return rows.map((r) => ({ id: r.id, parentId: r.parent_group_id, name: r.name }));

@@ -817,6 +817,12 @@ schedule (Ola left two years ago).
   days **"Städdag för hela sektionen"**, for everybody it reaches (it is in
   F2017's calendar, and Erik marks only F2017 there), and in 12 days
   **"Sektionsmöte"**, for its own members (Mats and Anna) only.
+  SVK also has **"Strandcupen"**, a group for one occasion (P3.39 part C):
+  Erik made it for a cup in 44 days, which is its last day. His F2017 is in it,
+  Mats has said yes for Minivolley, and the question to Herr senior waits for
+  an answer (Mats or Anna: `/groups/<herr senior>/occasions`). It has a
+  training together in 37 days and the cup itself; both are in the calendars
+  of F2017 and Minivolley.
 - **Budgets** (P3.10, ADR 0076, `apps/api/src/seed/steps/budgets.ts`, after
   the sections): SVK's "Budget <this year>" on accounts, version 1 adopted by
   the annual meeting (linked to its decision) and version 2 by the board in

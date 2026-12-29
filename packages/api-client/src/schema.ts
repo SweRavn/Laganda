@@ -7456,6 +7456,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/occasions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Make a group for one occasion: the groups the caller leads are in it at once, the leaders of the others are asked
+     * @description Requires permission `club.occasions.create` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Occasions_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/open-groups": {
     parameters: {
       query?: never;
@@ -12429,6 +12449,114 @@ export interface paths {
      */
     post: operations["Groups_moveGroup"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/occasion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The last day and the groups of a group for one occasion (409 for other kinds)
+     * @description Requires permission `group.occasion.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Occasions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Move the last day, until the group is archived
+     * @description Requires permission `group.occasion.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["Occasions_update"];
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/occasion/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add groups: those the caller leads at once, the leaders of the others are asked
+     * @description Requires permission `group.occasion.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Occasions_addGroups"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/occasion/groups/{memberGroupId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Take a group out, or take the question to its leaders back
+     * @description Requires permission `group.occasion.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Occasions_removeGroup"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/occasions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The groups for one occasion that the group is in, or is asked to be in
+     * @description Requires permission `group.occasions.answer` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Occasions_ofGroup"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/occasions/{occasionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Answer for the group: yes and it is in it, or no
+     * @description Requires permission `group.occasions.answer` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Occasions_answer"];
+    post?: never;
+    /**
+     * The group leaves: its people lose the group for the occasion and what is planned
+     * @description Requires permission `group.occasions.answer` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Occasions_leave"];
     options?: never;
     head?: never;
     patch?: never;
@@ -18912,6 +19040,7 @@ export interface components {
         | "group_owner"
         | "group_collection_member"
         | "group_collection_rule"
+        | "group_occasion_group"
         | "group_season"
         | "season"
         | "activity"
@@ -24858,7 +24987,8 @@ export interface components {
         | "board"
         | "volunteers"
         | "other"
-        | "collection";
+        | "collection"
+        | "occasion";
       name: string;
       sport: string | null;
       birthYearFrom: number | null;
@@ -24872,6 +25002,8 @@ export interface components {
       archived: boolean;
       adapted: boolean;
       guestsInChannel?: boolean;
+      /** Format: date */
+      lastDay?: string | null;
     };
     AnnouncementBoard: {
       pinned: components["schemas"]["Announcement"][];
@@ -25050,7 +25182,8 @@ export interface components {
           | "board"
           | "volunteers"
           | "other"
-          | "collection";
+          | "collection"
+          | "occasion";
         own: boolean;
         roleIds: string[];
       }[];
@@ -26312,6 +26445,52 @@ export interface components {
         share: number;
       }[];
     };
+    Occasion: {
+      /** Format: uuid */
+      groupId: string;
+      name: string;
+      /** Format: date */
+      lastDay: string;
+      /** Format: date */
+      archivesOn: string;
+      ended: boolean;
+      archived: boolean;
+      withoutLeader: boolean;
+      canManage: boolean;
+      groups: {
+        group: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+          /** @enum {string} */
+          kind:
+            | "section"
+            | "team"
+            | "training_group"
+            | "age_group"
+            | "committee"
+            | "board"
+            | "volunteers"
+            | "other"
+            | "collection"
+            | "occasion";
+        };
+        /** @enum {string} */
+        status: "asked" | "in" | "declined" | "left" | "ended";
+        /** Format: date-time */
+        askedAt: string;
+        /** Format: date-time */
+        answeredAt: string | null;
+        canLeave: boolean;
+      }[];
+    };
+    CreateOccasion: {
+      name: string;
+      /** Format: date */
+      lastDay: string;
+      /** @default [] */
+      groupIds: string[];
+    };
     OpenGroups: {
       items: {
         /** Format: uuid */
@@ -26327,7 +26506,8 @@ export interface components {
           | "board"
           | "volunteers"
           | "other"
-          | "collection";
+          | "collection"
+          | "occasion";
         parentName: string | null;
         sport: string | null;
         birthYearFrom: number | null;
@@ -29877,6 +30057,8 @@ export interface components {
       canMove?: boolean;
       canReadReachedMembers?: boolean;
       canReadMoneySummary?: boolean;
+      canManageOccasion?: boolean;
+      canAnswerOccasions?: boolean;
     };
     GroupProfile: {
       key: string | null;
@@ -30255,7 +30437,8 @@ export interface components {
           | "board"
           | "volunteers"
           | "other"
-          | "collection";
+          | "collection"
+          | "occasion";
       }[];
       saved: boolean;
     };
@@ -30597,7 +30780,8 @@ export interface components {
           | "board"
           | "volunteers"
           | "other"
-          | "collection";
+          | "collection"
+          | "occasion";
       };
       cashDesk: {
         /** Format: uuid */
@@ -30618,6 +30802,48 @@ export interface components {
     MoveGroup: {
       /** Format: uuid */
       parentGroupId: string | null;
+    };
+    UpdateOccasion: {
+      /** Format: date */
+      lastDay: string;
+    };
+    AddOccasionGroups: {
+      groupIds: string[];
+    };
+    GroupOccasions: {
+      items: {
+        occasion: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+          /** @enum {string} */
+          kind:
+            | "section"
+            | "team"
+            | "training_group"
+            | "age_group"
+            | "committee"
+            | "board"
+            | "volunteers"
+            | "other"
+            | "collection"
+            | "occasion";
+        };
+        /** Format: date */
+        lastDay: string;
+        /** @enum {string} */
+        status: "asked" | "in" | "declined" | "left" | "ended";
+        /** Format: date-time */
+        askedAt: string;
+        /** Format: date */
+        answerBefore: string | null;
+        askedBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        groups: string[];
+      }[];
+    };
+    AnswerOccasion: {
+      /** @enum {string} */
+      answer: "yes" | "no";
     };
     AddGroupOwner: {
       /** Format: uuid */
@@ -30781,7 +31007,8 @@ export interface components {
           | "board"
           | "volunteers"
           | "other"
-          | "collection";
+          | "collection"
+          | "occasion";
       };
       functions: (
         "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
@@ -30930,7 +31157,8 @@ export interface components {
         | "board"
         | "volunteers"
         | "other"
-        | "collection";
+        | "collection"
+        | "occasion";
       depth: number;
       memberCount: number;
     };
@@ -31455,6 +31683,10 @@ export interface components {
           | "group.move"
           | "group.reached_members.read"
           | "group.money_summary.read"
+          | "club.occasions.create"
+          | "group.occasion.read"
+          | "group.occasion.manage"
+          | "group.occasions.answer"
           | "group.waitlist.manage"
           | "club.waitlists.read"
           | "group.activities.read"
@@ -32259,7 +32491,8 @@ export interface components {
           | "board"
           | "volunteers"
           | "other"
-          | "collection";
+          | "collection"
+          | "occasion";
         permissions: string[];
         tools: string[];
         shows: string[];
@@ -62776,7 +63009,8 @@ export interface operations {
             | "board"
             | "volunteers"
             | "other"
-            | "collection";
+            | "collection"
+            | "occasion";
           /** Format: uuid */
           parentGroupId?: string | null;
           /**
@@ -65509,6 +65743,7 @@ export interface operations {
           | "group_owner"
           | "group_collection_member"
           | "group_collection_rule"
+          | "group_occasion_group"
           | "group_season"
           | "season"
           | "activity"
@@ -71580,6 +71815,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MoneyFlowSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateOccasion"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Occasion"];
         };
       };
       /** @description Invalid request */
@@ -90774,7 +91089,8 @@ export interface operations {
             | "board"
             | "volunteers"
             | "other"
-            | "collection";
+            | "collection"
+            | "occasion";
           /** Format: uuid */
           parentGroupId?: string | null;
           /**
@@ -95782,6 +96098,553 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Group"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Occasion"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateOccasion"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Occasion"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_addGroups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddOccasionGroups"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Occasion"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_removeGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        memberGroupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Occasion"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_ofGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupOccasions"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_answer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        occasionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AnswerOccasion"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupOccasions"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Occasions_leave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        occasionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupOccasions"];
         };
       };
       /** @description Invalid request */

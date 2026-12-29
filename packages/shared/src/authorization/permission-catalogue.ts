@@ -145,6 +145,11 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.move": derived("group.update"),
   "group.reached_members.read": derived("group.lead"),
   "group.money_summary.read": derived("group.cash_desk.read"),
+  // P3.39 part C (ADR 0101): whoever plans a team's activities answers for it.
+  "club.occasions.create": derived("group.activities.manage"),
+  "group.occasion.read": derived("group.activities.read"),
+  "group.occasion.manage": derived("group.activities.manage"),
+  "group.occasions.answer": derived("group.activities.manage"),
   "group.members.manage": role("group", "groups"),
   "group.waitlist.manage": role("group", "groups"),
   "group.people.details": role("group", "members", true),

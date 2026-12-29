@@ -101,6 +101,18 @@ export const DOMAIN_ERRORS = {
   // A section's activities (ADR 0101 decision 7).
   section_groups_required: "conflict",
   group_not_in_section: "conflict",
+  // Groups for one occasion (P3.39 part C, ADR 0101)
+  /** The last day has passed: nothing new is planned. */
+  occasion_ended: "conflict",
+  /** What is planned must end on the last day at the latest. */
+  occasion_after_last_day: "conflict",
+  /** A last day in the past, too far ahead, or before something already planned. */
+  occasion_last_day_invalid: "conflict",
+  /** The team is in it already, or its leaders have not answered yet. */
+  occasion_group_already: "conflict",
+  occasion_too_many_groups: "conflict",
+  /** It is not archived while something is still planned. */
+  occasion_has_activities: "conflict",
   /** A collection's picks must be groups of the club that are not collections. */
   collection_group_invalid: "validation",
   already_group_owner: "conflict",

@@ -300,6 +300,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       profile_id: "hidden",
       profile_fields: "name_only",
       archived_at: datetime("archived_at"),
+      last_day: date("last_day"),
     },
   },
   // Collections (P3.20, ADR 0069): the groups picked, or the rule.
@@ -314,6 +315,26 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
     columns: {
       collection_id: "hidden",
       group_id: ref("group_id", "group"),
+    },
+  },
+  // Groups for one occasion (P3.39 part C): which groups are asked and in it.
+  {
+    table: "public.group_occasion_groups",
+    resource: "group_occasion_group",
+    link: { kind: "group", column: "occasion_id" },
+    about: [
+      { column: "occasion_id", kind: "group" },
+      { column: "group_id", kind: "group" },
+    ],
+    columns: {
+      occasion_id: ref("occasion_id", "group"),
+      group_id: ref("group_id", "group"),
+      status: enumOf("status", STATUS),
+      asked_by_person_id: "hidden",
+      asked_at: datetime("asked_at"),
+      answered_by_person_id: "hidden",
+      answered_at: datetime("answered_at"),
+      left_at: datetime("left_at"),
     },
   },
   {
@@ -618,7 +639,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       { column: "event_id", kind: "event" },
       { column: "group_id", kind: "group" },
     ],
-    columns: { event_id: "hidden", group_id: "hidden" },
+    columns: { event_id: "hidden", group_id: "hidden", reached: "hidden" },
   },
   {
     table: "public.event_activities",

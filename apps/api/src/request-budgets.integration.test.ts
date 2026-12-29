@@ -469,7 +469,8 @@ const CASES: Case[] = [
       return `/api/v1/clubs/${key("svk")}/grants/report?pluginId=se.rf.lok&scheme=lok&period=${period}`;
     },
     statements: 15,
-    pages: 450,
+    // Which of the club's groups are for one occasion is read once (P3.39 C).
+    pages: 480,
   },
   // Bookkeeping (P3.5, web): SVK's books as Sara (treasurer). Its year of
   // about thirty vouchers; each by the club's and the year's indexes.
@@ -2934,7 +2935,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => "/api/v1/me/groups",
     statements: 3,
-    pages: 35,
+    // With the groups for one occasion that hers are in: a few index pages per group (P3.39 C).
+    pages: 50,
   },
   {
     route: "GET /api/v1/me/wards",
@@ -5231,6 +5233,8 @@ const CASES: Case[] = [
   // section's size; its leader's lists read a page of names, and the whole
   // section only from the indexes of its groups.
   ...sectionCases(),
+  // A group for one occasion with three of its teams (P3.39 part C).
+  ...occasionCases(),
   {
     route: "GET /api/v1/groups/{groupId}/money-summary",
     persona: "peter",
@@ -6387,7 +6391,8 @@ function sectionCases(): Case[] {
       "groups/{groupId}/activities",
       () => `/api/v1/groups/${largeSection.team}/activities?${range()}`,
       6,
-      90,
+      // The team is also in a cup (P3.39 C): its match, and what is above the three teams in it.
+      210,
     ),
     of(
       "player",
@@ -6492,6 +6497,186 @@ function sectionCases(): Case[] {
       },
     ),
   ];
+}
+
+/** Three of its teams at a cup together (P3.39 part C), made after it: ~75 players. */
+const cup = { id: "", activity: "", asked: "", askedCoach: "", clubId: "" };
+
+function occasionCases(): Case[] {
+  const of = (
+    who: "leader" | "player" | "asked",
+    method: Case["method"],
+    route: string,
+    url: () => string,
+    statements: number,
+    pages: number,
+    more: Partial<Case> = {},
+  ): Case => ({
+    route: `${method} /api/v1/${route} (occasion, ${who})`,
+    persona: `occasion-${who}`,
+    who: () =>
+      who === "leader"
+        ? largeSection.coach
+        : who === "player"
+          ? largeSection.player
+          : cup.askedCoach,
+    method,
+    url,
+    statements,
+    pages,
+    ...more,
+  });
+  const group = (path = "") => `/api/v1/groups/${cup.id}/occasion${path}`;
+  const activity = (path = "") => `/api/v1/activities/${cup.activity}${path}`;
+  const mine = (path = "") => `/api/v1/groups/${cup.asked}/occasions${path}`;
+  const day = (n: number) => new Date(RUN_STARTED + n * 86_400_000).toISOString().slice(0, 10);
+  // Also the questions the last case leaves behind.
+  const link = async (status: string | null) => {
+    await t.query("admin", "DELETE FROM group_occasion_groups WHERE group_id = $1", [cup.asked]);
+    if (status) {
+      await t.query(
+        "admin",
+        `INSERT INTO group_occasion_groups (club_id, occasion_id, group_id, status, asked_by_person_id, answered_at)
+         VALUES ($1, $2, $3, $4, $5, CASE WHEN $4 = 'asked' THEN NULL ELSE now() END)`,
+        [cup.clubId, cup.id, cup.asked, status, largeSection.coach],
+      );
+    }
+  };
+  // A team that joins or leaves is followed up for each of its players, in the
+  // same transaction: 25 here, about 70 pages each, whatever else the club has.
+  return [
+    of("player", "GET", "groups/{groupId}/occasion", () => group(), 6, 230),
+    of("leader", "GET", "groups/{groupId}/occasion", () => group(), 6, 230),
+    of("player", "GET", "activities/{activityId}", () => activity(), 10, 380),
+    of("player", "GET", "me/schedule", () => `/api/v1/me/schedule?${range()}`, 6, 190),
+    of(
+      "leader",
+      "GET",
+      "activities/{activityId}/responses",
+      () => activity("/responses?limit=200"),
+      7,
+      880,
+    ),
+    of(
+      "leader",
+      "POST",
+      "groups/{groupId}/activities",
+      () => `/api/v1/groups/${cup.id}/activities`,
+      12,
+      600,
+      {
+        body: () => ({
+          kind: "other",
+          title: "budget",
+          startsAt: `${day(9)}T08:00:00Z`,
+          endsAt: `${day(9)}T09:00:00Z`,
+        }),
+        reset: async () => {
+          await t.query("admin", "DELETE FROM activities WHERE title = 'budget' AND club_id = $1", [
+            cup.clubId,
+          ]);
+        },
+      },
+    ),
+    of("asked", "GET", "groups/{groupId}/occasions", () => mine(), 4, 130, {
+      reset: () => link("asked"),
+    }),
+    of(
+      "asked",
+      "PUT",
+      "groups/{groupId}/occasions/{occasionId}",
+      () => mine(`/${cup.id}`),
+      11,
+      2200,
+      {
+        body: () => ({ answer: "yes" }),
+        reset: () => link("asked"),
+      },
+    ),
+    of(
+      "asked",
+      "DELETE",
+      "groups/{groupId}/occasions/{occasionId}",
+      () => mine(`/${cup.id}`),
+      10,
+      2700,
+      {
+        reset: () => link("in"),
+      },
+    ),
+    of("leader", "PATCH", "groups/{groupId}/occasion", () => group(), 11, 320, {
+      body: () => ({ lastDay: day(21) }),
+      reset: async () => {
+        await t.query("admin", "UPDATE groups SET last_day = $2 WHERE id = $1", [cup.id, day(20)]);
+      },
+    }),
+    of("leader", "POST", "groups/{groupId}/occasion/groups", () => group("/groups"), 14, 430, {
+      body: () => ({ groupIds: [cup.asked] }),
+      reset: () => link(null),
+    }),
+    of(
+      "leader",
+      "DELETE",
+      "groups/{groupId}/occasion/groups/{memberGroupId}",
+      () => group(`/groups/${cup.asked}`),
+      13,
+      2700,
+      { reset: () => link("in") },
+    ),
+    of(
+      "leader",
+      "POST",
+      "clubs/{clubId}/occasions",
+      () => `/api/v1/clubs/${cup.clubId}/occasions`,
+      29,
+      1150,
+      {
+        body: () => ({
+          name: "budget",
+          lastDay: day(20),
+          groupIds: [largeSection.team, cup.asked],
+        }),
+      },
+    ),
+  ];
+}
+
+async function addOccasion(services: CoreServices): Promise<void> {
+  const { rows } = await t.query<{ club_id: string; id: string }>(
+    "admin",
+    "SELECT club_id, id FROM groups WHERE parent_group_id = $1 AND id <> $2 ORDER BY id LIMIT 3",
+    [largeSection.section, largeSection.team],
+  );
+  cup.clubId = rows[0]!.club_id;
+  cup.asked = rows[2]!.id;
+  const context = actor(largeSection.coach, cup.clubId);
+  const manager = await buildPerson(services);
+  await services.memberships.addMember(actor(largeSection.leader, cup.clubId), manager.id);
+  await services.memberships.addToGroup(
+    actor(largeSection.leader, cup.clubId),
+    cup.asked,
+    manager.id,
+    "head_coach",
+  );
+  cup.askedCoach = manager.id;
+  const day = new Date(RUN_STARTED + 20 * 86_400_000).toISOString().slice(0, 10);
+  const teams = [largeSection.team, rows[0]!.id, rows[1]!.id];
+  const made = await services.occasions.create(
+    context,
+    { name: "Cupen", lastDay: day, groupIds: teams },
+    new Set(teams),
+  );
+  cup.id = made.groupId;
+  const starts = RUN_STARTED + 8 * 86_400_000;
+  cup.activity = (
+    await services.activities.createActivity(context, cup.id, {
+      kind: "match",
+      title: "Cupen",
+      startsAt: new Date(starts).toISOString(),
+      endsAt: new Date(starts + 3_600_000).toISOString(),
+      responseMode: "requested",
+    })
+  ).activity.id;
 }
 
 async function addLargeSection(services: CoreServices): Promise<void> {
@@ -7507,6 +7692,7 @@ beforeAll(async () => {
   await addCashDeskData(20, 20, 20);
   await addCollection();
   await addLargeSection(env.services);
+  await addOccasion(env.services);
   await addBookings(1, 60);
   await addPayouts();
   await addPublicPosts(1, 20);

@@ -56,6 +56,7 @@ export * from "./domain/meetings.ts";
 export * from "./domain/members.ts";
 export * from "./domain/money-flow.ts";
 export * from "./domain/my-training.ts";
+export * from "./domain/occasions.ts";
 export * from "./domain/password-check.ts";
 export * from "./domain/payments.ts";
 export * from "./domain/person-label.ts";

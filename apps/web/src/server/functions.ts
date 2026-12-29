@@ -6,6 +6,7 @@
 
 import {
   type EntitlementFeature,
+  GROUP_KINDS_OUTSIDE_THE_TREE,
   GROUP_KINDS_WITH_REACH,
   GROUP_KINDS_WITHOUT_PLACES,
   type MyGroupPermissions,
@@ -43,7 +44,7 @@ export function kindFits(kinds: FunctionEntry["kinds"], kind: GroupItem["kind"])
   if (kinds === "teams") return !GROUP_KINDS_WITHOUT_PLACES.includes(kind);
   if (kinds === "reach") return GROUP_KINDS_WITH_REACH.includes(kind);
   if (kinds === "collection") return kind === "collection";
-  if (kinds === "tree") return kind !== "collection";
+  if (kinds === "tree") return !GROUP_KINDS_OUTSIDE_THE_TREE.includes(kind);
   return true;
 }
 

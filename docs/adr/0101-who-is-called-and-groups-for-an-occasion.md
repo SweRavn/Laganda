@@ -1,7 +1,7 @@
 # 0101 — Who is called up, activities of a section, and groups for one occasion
 
-**Status:** Accepted (2026-12-29, the maintainer's decisions of that day). To
-be built in P3.39, in the order A, B, C. Amends ADR 0056 (call-ups), ADR 0069
+**Status:** Accepted (2026-12-29, the maintainer's decisions of that day). Built
+in P3.39, in the order A, B, C (of C the server so far). Amends ADR 0056 (call-ups), ADR 0069
 decision 1 (a section has no activities) and ADR 0019 (kinds of group).
 
 **Context.** Three things a club does every week are harder than they should
@@ -180,3 +180,44 @@ knows of the other.
   duties or places of its own, and a team's attendance summary counts its
   own sessions, not the section's. An activity that reaches below a section
   is not filmed: who may see the film is decided per team.
+
+## As implemented, part C (P3.39), the server
+
+- **The words of part B carry it.** An activity of a group for one occasion
+  has the group's own row with `reach` `all` and a row `chosen` for each group
+  that is in it (migration 0213). So the roster, the schedule, the call-ups,
+  the notices and what a team's own leaders may do are those of a section's
+  activity, and no policy was added to the large tables. The rows are written
+  by a trigger on `group_occasion_groups`, so a yes, leaving, archiving and an
+  import all do the same thing in the same transaction.
+- **Nobody comes in by the tree.** `group_occasion_groups` says which groups
+  are in it; `group_ancestors` knows nothing of it. Its leaders have no
+  permission in the groups, and those who lead a group in it have none in the
+  occasion but for their own players.
+- **A list of what it has, not of what it lacks.** `OCCASION_PERMISSIONS` names
+  the permissions that work on it; every other answers `not_for_group_kind`. A
+  function that is added later is not there until somebody has thought of it.
+- **After a team has left**, its players are no longer named to the occasion's
+  leaders, in the past activities either: the attendance stays with the team
+  and its own leaders. Those who are in it another way are still named.
+  Registrations to its coming events by those it no longer reaches are
+  cancelled.
+- **Protected identity** is as in a joint activity: leading the occasion shows
+  nobody protected, whoever leads the person's own team sees them, and the
+  rest see that somebody is not named.
+- **Leading one counts nowhere else.** Much in a club is for whoever leads or
+  owns some group in it (places, the training library, match formats,
+  invitations). A group for one occasion is not such a group: its leaders make
+  its activities and events, and nothing more. The relationship set names the
+  club's open ones (`app.open_occasions`).
+- **Whoever makes it owns it** and is its first leader, so it takes an adult
+  with a login, as every owner. More leaders and owners are added as in any
+  group. If the last one goes, `withoutLeader` says so and the club's
+  administrators can add one.
+- **An event** is for the occasion alone, takes no fee, and ends by the last
+  day. A series has to have an end.
+- **Archived, it is not restored.** Its last day would have passed, and the
+  yes was for that time. It can be archived earlier, when nothing is planned.
+- **Known limits.** A group that is made or moved below a team in it later sees
+  the coming activities, but not events that were already made. Whom it is for
+  is not chosen per activity: leave somebody out of the call-up instead.

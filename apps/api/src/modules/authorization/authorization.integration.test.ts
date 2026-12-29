@@ -455,6 +455,8 @@ async function get(
 const personaId = (persona: MatrixPersona): string => m[persona].id;
 /** An ID nothing has (the policy refuses before the service looks). */
 const SOME_ID = "01900000-0000-7000-8000-000000000000";
+const dayFromNow = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 describe("permission matrix", () => {
   const ALL_OK = Object.fromEntries(MATRIX_PERSONAS.map((p) => [p, 200])) as Record<
@@ -1073,6 +1075,45 @@ describe("permission matrix", () => {
     "GET /api/v1/groups/:groupId/reached-members": {
       url: () => `/api/v1/groups/${m.section.id}/reached-members`,
       expected: { ...CLUB_FORBIDDEN, manager: 200, registrar: 200, owner: 200 },
+    },
+    // A group for one occasion (P3.39 part C): O is the manager's, with T in
+    // it. T's people read it; T's leaders answer for T and change nothing in O.
+    "POST /api/v1/clubs/:clubId/occasions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/occasions`,
+      // Allowed, and nothing made: the day has passed.
+      expected: TEAM_MANAGERS(409),
+      body: () => ({ name: "Matrix", lastDay: dayFromNow(-3) }),
+    },
+    "GET /api/v1/groups/:groupId/occasion": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion`,
+      expected: INSIDERS,
+    },
+    "PATCH /api/v1/groups/:groupId/occasion": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: () => ({ lastDay: dayFromNow(61) }),
+    },
+    "POST /api/v1/groups/:groupId/occasion/groups": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion/groups`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+      body: () => ({ groupIds: [m.team.id] }),
+    },
+    "DELETE /api/v1/groups/:groupId/occasion/groups/:memberGroupId": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion/groups/${m.otherTeam.id}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/groups/:groupId/occasions": {
+      url: () => `/api/v1/groups/${m.team.id}/occasions`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/groups/:groupId/occasions/:occasionId": {
+      url: () => `/api/v1/groups/${m.team.id}/occasions/${m.occasionId}`,
+      expected: TEAM_MANAGERS(200),
+      body: { answer: "yes" },
+    },
+    "DELETE /api/v1/groups/:groupId/occasions/:occasionId": {
+      url: () => `/api/v1/groups/${m.team.id}/occasions/${SOME_ID}`,
+      expected: TEAM_MANAGERS(404),
     },
     "GET /api/v1/groups/:groupId/money-summary": {
       url: () => `/api/v1/groups/${m.section.id}/money-summary`,
@@ -5610,13 +5651,24 @@ describe("reads", () => {
         club: expect.objectContaining({ id: m.clubA.id }) as unknown,
         functions: ["head_coach"],
       }),
+      // The group for one occasion that the team is in (ADR 0101).
+      expect.objectContaining({
+        group: expect.objectContaining({ id: m.occasionId }) as unknown,
+        functions: [],
+      }),
     ]);
     expect(coach.wards).toEqual([]);
 
     const parent = (await get(m.parent.id, "/api/v1/me/groups")).json<MyGroups>();
     expect(parent.groups).toEqual([]);
     expect(parent.wards).toEqual([
-      { personId: m.child.id, groups: [expect.objectContaining({ functions: ["member"] })] },
+      {
+        personId: m.child.id,
+        groups: [
+          expect.objectContaining({ functions: ["member"] }),
+          expect.objectContaining({ functions: [] }),
+        ],
+      },
     ]);
     expect(parent.wards[0]!.groups[0]!.group.id).toBe(m.team.id);
 
@@ -5624,7 +5676,7 @@ describe("reads", () => {
     const asChild = (
       await get(m.parent.id, "/api/v1/me/groups", { headers: { "x-on-behalf-of": m.child.id } })
     ).json<MyGroups>();
-    expect(asChild.groups.map((g) => g.group.id)).toEqual([m.team.id]);
+    expect(asChild.groups.map((g) => g.group.id)).toEqual([m.team.id, m.occasionId]);
     expect(asChild.wards).toEqual([]);
   });
 
@@ -5696,13 +5748,14 @@ describe("reads", () => {
     expect((await names(m.member.id)).items.map((g) => g.name)).toEqual([
       "F2016",
       "Fotboll",
+      "Matrixcupen",
       "P2014",
     ]);
     expect((await names(m.manager.id)).items.map((g) => g.name)).toContain("Old");
     const first = await names(m.member.id, "?limit=2");
     expect(first.items).toHaveLength(2);
     const second = await names(m.member.id, `?limit=2&cursor=${first.nextCursor}`);
-    expect(second.items.map((g) => g.name)).toEqual(["P2014"]);
+    expect(second.items.map((g) => g.name)).toEqual(["Matrixcupen", "P2014"]);
     expect(second.nextCursor).toBeNull();
     const bad = await get(m.member.id, `/api/v1/clubs/${m.clubA.id}/groups?cursor=${uuidv7()}`);
     expect(bad.statusCode).toBe(400);

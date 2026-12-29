@@ -349,6 +349,8 @@ export class GroupMembersController {
     @Body() body: PutMemberFieldsInput,
   ): Promise<MemberFields> {
     const group = resourceOf(authz, "group");
+    // The team's details about its players stay in the team (ADR 0101).
+    if (group.groupKind === "occasion") throw new DomainError("not_for_group_kind");
     return this.memberships.setMemberFields(
       tenantContext(authz, group.clubId),
       group.groupId,

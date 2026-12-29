@@ -247,6 +247,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   once for each activity. Call-ups follow each new member of a group
   (`app.callups_follow_member`): the person's own memberships are read once,
   so that an import of thousands of members does not grow with the club.
+- A group for one occasion (P3.39 part C, ADR 0101): which teams are in it is
+  read by the group's or the team's index, never from the club. When a team
+  joins or leaves, the call-ups are followed up for each of its players in the
+  same transaction (25 players, about 70 pages each): rare, and the answer
+  tells who is called up.
 - "Download my data" (P1.8b): the export is read one part at a time (the
   platform's, then each club's, all by the person's indexes) and deflated
   into a multipart upload, so memory stays bounded by one club's rows; the
@@ -411,9 +416,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |
   | A section's reached members, its money summary (P3.20) | 3, 5 | budget 300, 200 |
-  | A section's activity for 1,000 people in 40 teams, as a player: the activity, who comes, my schedule, my team's calendar, answering (P3.39 B) | 9, 7, 6, 6, 10 | budget 175, 1750, 500, 90, 2650 |
+  | A section's activity for 1,000 people in 40 teams, as a player: the activity, who comes, my schedule, my team's calendar, answering (P3.39 B) | 9, 7, 6, 6, 10 | budget 175, 1750, 500, 210 (90 before the team was also in a group for one occasion), 2650 |
   | The same, as a team's coach: the answers, the attendance (P3.39 B) | 6, 9 | budget 430, 320 |
   | The same, as the section's leader: the answers, the attendance, one team's, the call-up, a new activity, leaving out the first (P3.39 B) | 6, 9, 9, 8, 10, 25 | budget 2700, 4400, 300, 1750, 210, 68000 |
+  | A group for one occasion with three teams of 25: the group, its match, my schedule, as a player (P3.39 C) | 6, 10, 6 | budget 230, 380, 190 |
+  | The same, as its leader: the answers, a new activity, moving the last day, asking a team, taking one out, making the group (P3.39 C) | 7, 12, 11, 14, 13, 29 | budget 880, 600, 320, 430, 2700, 1150 |
+  | A team's questions, saying yes, leaving (P3.39 C) | 4, 11, 10 | budget 130, 2200, 2700 |
 
   The test runs `VACUUM (ANALYZE)` before both measurements, so neither
   depends on whether autovacuum has set the visibility map yet (index-only

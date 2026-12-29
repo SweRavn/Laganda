@@ -31,6 +31,12 @@ export const PERMISSIONS = [
   "group.move",
   "group.reached_members.read",
   "group.money_summary.read",
+  // Groups for one occasion (P3.39 part C, ADR 0101): making one; reading and
+  // changing it (the occasion); answering for a team that is asked, and leaving.
+  "club.occasions.create",
+  "group.occasion.read",
+  "group.occasion.manage",
+  "group.occasions.answer",
   // Waiting lists (P1.10b): the group's list; the club-wide view.
   "group.waitlist.manage",
   "club.waitlists.read",

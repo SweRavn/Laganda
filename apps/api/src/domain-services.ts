@@ -62,6 +62,7 @@ import {
   TrainingProgrammesService,
   WorkoutSharingService,
 } from "./modules/my-training/index.ts";
+import { OccasionsService } from "./modules/occasions/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
@@ -199,6 +200,7 @@ export interface CoreServices {
   leaving: LeavingService;
   /** The clubs' cases with the support (P3.26 part D). */
   support: SupportService;
+  occasions: OccasionsService;
   dataExports: DataExportsService;
   erasure: ErasureService;
 }
@@ -294,6 +296,7 @@ export function createCoreServices(
   trainingPlans.registerWithActivities();
   const attendance = new AttendanceService(db, { clubs, people, memberships, groupParts });
   const events = new EventsService(db, { clubs, activities, attendance, encryption });
+  const occasions = new OccasionsService(db, { activities, clubs, events, groups, memberships });
   const consents = new ConsentsService(db, { clubs });
   const clubPrivacy = new ClubPrivacyService(db, { clubs });
   const governing = new GoverningService(db, {
@@ -383,6 +386,7 @@ export function createCoreServices(
     checks,
     encryption,
     carpools,
+    occasions,
     programmes: new ProgrammesService(db, { clubs, activities, duties, events, carpools }),
     // Seed and tests: every feature is entitled (the API checks the plan).
     bookings: new BookingsService(db, {

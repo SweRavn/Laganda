@@ -27,6 +27,7 @@ export const HISTORY_RESOURCES = [
   "group_owner",
   "group_collection_member",
   "group_collection_rule",
+  "group_occasion_group",
   "group_season",
   "season",
   "activity",
@@ -87,6 +88,7 @@ export const CLUB_HISTORY_RESOURCES = [
   "group_owner",
   "group_collection_member",
   "group_collection_rule",
+  "group_occasion_group",
   "group_season",
   "season",
   "activity",
@@ -334,6 +336,12 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "cash_desk.purged",
   // Sections and collections (P3.20): "moved: group" alone would add a verb.
   "group.moved",
+  // Groups for one occasion (P3.39 part C).
+  "group.occasion.asked",
+  "group.occasion.joined",
+  "group.occasion.declined",
+  "group.occasion.left",
+  "group.occasion.withdrawn",
   // Club budgets (P3.10): "adopted: version" says too little.
   "budget.created",
   "budget.changed",

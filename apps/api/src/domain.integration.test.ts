@@ -761,6 +761,12 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, ARRAY['team'] FROM ru)
         INSERT INTO group_collection_members (club_id, collection_id, group_id)
         SELECT ${a.id}, id, ${group.id} FROM pk`);
+      // A group for one occasion (P3.39 part C) that the group is in.
+      await tx.execute(sql`
+        WITH oc AS (INSERT INTO groups (club_id, name, kind, last_day)
+               VALUES (${a.id}, 'Fixture occasion', 'occasion', '2030-03-01') RETURNING id)
+        INSERT INTO group_occasion_groups (club_id, occasion_id, group_id, status, answered_at)
+        SELECT ${a.id}, id, ${group.id}, 'in', now() FROM oc`);
       // Sharing workouts (P3.25 D): the club's own parts of it.
       await tx.execute(sql`INSERT INTO club_training_settings (club_id) VALUES (${a.id})`);
       await tx.execute(sql`

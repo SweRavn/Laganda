@@ -4,6 +4,7 @@
 
 import {
   BUILT_IN_ROLE_TEMPLATE,
+  OCCASION_PERMISSIONS,
   OPERATOR_CAPABILITIES,
   OPERATOR_PERMISSIONS,
   type OperatorPermission,
@@ -21,7 +22,13 @@ import {
   type RelationshipOverrides,
   relationships,
 } from "../../testing/authorization.ts";
-import { policyFor, policyGaps, profileAccess, registerAccess } from "./authorization.policy.ts";
+import {
+  permits,
+  policyFor,
+  policyGaps,
+  profileAccess,
+  registerAccess,
+} from "./authorization.policy.ts";
 import type {
   DevelopmentPlanResource,
   FilmingResource,
@@ -138,6 +145,21 @@ const sectionLeader = as({
 const collectionLeader = as({
   ...member(),
   groups: [{ clubId: club, groupId: collection, function: "head_coach" }],
+});
+// A group for one occasion (P3.39 part C) that the team is in.
+const occasion = uuidv7();
+const occasionR = groupResource(club, occasion, {
+  groupKind: "occasion",
+  includes: [
+    { clubId: club, groupId: team, ancestorIds: [section], leadingAncestorIds: [section] },
+  ],
+});
+const archivedOccasionR = { ...occasionR, archived: true };
+const occasionLeader = as({
+  ...member(),
+  occasions: [occasion],
+  ownedGroups: [{ clubId: club, groupId: occasion }],
+  groups: [{ clubId: club, groupId: occasion, function: "head_coach" }],
 });
 // Facility booking (P3.15): a request of the team, and a member's rental.
 const renterSet = relationships({ ...member() });
@@ -1257,6 +1279,59 @@ const CASES: Record<Permission, Case[]> = {
       resource: sectionR,
       allowed: false,
     },
+  ],
+  "club.occasions.create": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    { name: "coach of a team", actor: coach, resource: clubR, allowed: true },
+    { name: "owner of a group", actor: sectionOwner, resource: clubR, allowed: true },
+    { name: "player", actor: teammate, resource: clubR, allowed: false },
+    { name: "guardian", actor: parent, resource: clubR, allowed: false },
+    { name: "acting for somebody", actor: onBehalf, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "group.occasion.read": [
+    { name: "its leader", actor: occasionLeader, resource: occasionR, allowed: true },
+    { name: "coach of a team in it", actor: coach, resource: occasionR, allowed: true },
+    { name: "player of a team in it", actor: teammate, resource: occasionR, allowed: true },
+    { name: "guardian of one", actor: parent, resource: occasionR, allowed: true },
+    { name: "another member", actor: plainMember, resource: occasionR, allowed: false },
+    { name: "another kind of group", actor: coach, resource: teamR, allowed: false },
+    { name: "manager, archived", actor: manager, resource: archivedOccasionR, allowed: true },
+    {
+      name: "its leader, archived",
+      actor: occasionLeader,
+      resource: archivedOccasionR,
+      allowed: false,
+    },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: occasionR,
+      allowed: false,
+    },
+  ],
+  "group.occasion.manage": [
+    { name: "its leader", actor: occasionLeader, resource: occasionR, allowed: true },
+    { name: "manager", actor: manager, resource: occasionR, allowed: true },
+    { name: "coach of a team in it", actor: coach, resource: occasionR, allowed: false },
+    { name: "owner above a team in it", actor: sectionOwner, resource: occasionR, allowed: false },
+    { name: "player of a team in it", actor: teammate, resource: occasionR, allowed: false },
+    {
+      name: "its leader, archived",
+      actor: occasionLeader,
+      resource: archivedOccasionR,
+      allowed: false,
+    },
+    { name: "coach, of a team", actor: coach, resource: teamR, allowed: false },
+  ],
+  "group.occasions.answer": [
+    { name: "coach of the team", actor: coach, resource: teamR, allowed: true },
+    { name: "owner above it", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "manager", actor: manager, resource: teamR, allowed: true },
+    { name: "leader of the occasion", actor: occasionLeader, resource: teamR, allowed: false },
+    { name: "player", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach, archived team", actor: coach, resource: archivedTeamR, allowed: false },
+    { name: "for the occasion itself", actor: occasionLeader, resource: occasionR, allowed: false },
   ],
   "group.money_summary.read": [
     { name: "treasurer", actor: treasurer, resource: sectionR, allowed: true },
@@ -4071,6 +4146,30 @@ describe("registerAccess", () => {
     const add = policyFor("club.members.add")!;
     expect(add.requiresMfa({ actor: managerWithoutMfa, resource: clubR })).toBe(true);
     expect(add.requiresMfa({ actor: registrar, resource: clubR })).toBe(false);
+  });
+});
+
+describe("a group for one occasion (ADR 0101)", () => {
+  it("has only the permissions that are said, whoever asks", () => {
+    for (const actor of [manager, treasurer, occasionLeader]) {
+      const has = PERMISSIONS.filter((p) => permits(actor, p, occasionR));
+      expect(has.filter((p) => !OCCASION_PERMISSIONS.has(p))).toEqual([]);
+    }
+    expect(permits(occasionLeader, "group.members.read", occasionR)).toBe(true);
+    for (const p of ["group.dietary.read", "group.sizes.read", "group.fees.read"] as const) {
+      expect(permits(occasionLeader, p, occasionR), p).toBe(false);
+    }
+  });
+  it("counts nowhere else in the club, but for making its events", () => {
+    const more = PERMISSIONS.filter(
+      (p) => permits(occasionLeader, p, clubR) && !permits(plainMember, p, clubR),
+    );
+    expect(more).toEqual(["club.events.create"]);
+  });
+  it("gives its leaders nothing in the groups that are in it", () => {
+    expect(PERMISSIONS.filter((p) => permits(occasionLeader, p, teamR))).toEqual(
+      PERMISSIONS.filter((p) => permits(plainMember, p, teamR)),
+    );
   });
 });
 

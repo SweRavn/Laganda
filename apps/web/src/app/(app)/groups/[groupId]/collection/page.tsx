@@ -7,7 +7,7 @@
 // shows a preview of the groups the picks or rule would give (nothing is
 // stored), and saving it is one more tap.
 import { enumKey, profileName } from "@laganda/i18n";
-import { GENDER_CATEGORIES, sportKeyOf } from "@laganda/shared";
+import { GENDER_CATEGORIES, GROUP_KINDS_OUTSIDE_THE_TREE, sportKeyOf } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
 import { RowLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -67,7 +67,9 @@ export default async function CollectionPage({ params, searchParams }: Props) {
       : "rule";
   const kinds = previewing ? many(query.kinds) : (rule?.kinds ?? []);
   const picked = new Set(previewing ? many(query.pick) : (current.groupIds ?? []));
-  const pickable = (groups ?? []).filter((g) => !g.archived && g.kind !== "collection");
+  const pickable = (groups ?? []).filter(
+    (g) => !g.archived && !GROUP_KINDS_OUTSIDE_THE_TREE.includes(g.kind),
+  );
   const shown = preview?.ok ? preview.value : current;
   // The sports of the club's profiles; a rule with another one keeps it.
   const sports = (profiles?.items ?? []).flatMap((p) =>

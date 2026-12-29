@@ -49,8 +49,8 @@ async function newGroup(
 ): Promise<string> {
   const { rows } = await t.query<{ id: string }>(
     "admin",
-    `INSERT INTO groups (club_id, name, kind, profile_key, profile_id, parent_group_id)
-     VALUES ($1, $2, $2, $3, $4, $5) RETURNING id`,
+    `INSERT INTO groups (club_id, name, kind, profile_key, profile_id, parent_group_id, last_day)
+     VALUES ($1, $2, $2, $3, $4, $5, CASE WHEN $2 = 'occasion' THEN current_date END) RETURNING id`,
     [clubId, kind, values.key ?? null, values.own ?? null, values.parent ?? null],
   );
   return rows[0]!.id;
@@ -94,7 +94,7 @@ async function sportsAgree(clubId: string) {
   return rows.map((r) => r.sport);
 }
 
-const kindsBelow = GROUP_KINDS.filter((k) => k !== "collection");
+const kindsBelow = GROUP_KINDS.filter((k) => k !== "collection" && k !== "occasion");
 
 it("SQL knows the families, the kinds' profiles and the last one as the code does", async () => {
   for (const { key, content } of SHIPPED_PROFILES) {

@@ -4,17 +4,17 @@
 // (saving) and from the page's query string (the preview, a GET form), so
 // both read them through `values(name)`.
 import {
+  COLLECTION_RULE_KINDS,
   type CollectionRule,
   CollectionRuleSchema,
   GENDER_CATEGORIES,
-  GROUP_KINDS,
   isUuid,
 } from "@laganda/shared";
 
 export type CollectionInput = { groupIds: string[] } | { rule: CollectionRule };
 
-/** The kinds a rule may name (never a collection). */
-export const RULE_KINDS = GROUP_KINDS.filter((k) => k !== "collection");
+/** The kinds a rule may name (never a collection, nor a group for one occasion). */
+export const RULE_KINDS = COLLECTION_RULE_KINDS;
 
 /** The picks or the rule the fields describe, or null when they describe neither. */
 export function collectionInputOf(values: (name: string) => string[]): CollectionInput | null {

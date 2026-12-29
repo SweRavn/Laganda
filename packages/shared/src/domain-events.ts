@@ -348,6 +348,16 @@ export const DOMAIN_EVENTS = {
    * those groups' default channels up to date.
    */
   "group.reach.changed": z.object({ clubId: id, groupIds: z.array(id).max(200) }),
+  /** A team is asked to be in a group for one occasion (P3.39 part C): its leaders are told. */
+  "occasion.group.asked": z.object({ clubId: id, occasionId: id, groupId: id }),
+  /** Its answer, or that it left (`byPersonId`: who did it): the occasion's leaders, or the team's, are told. */
+  "occasion.group.answered": z.object({
+    clubId: id,
+    occasionId: id,
+    groupId: id,
+    status: z.enum(["in", "declined", "left"]),
+    byPersonId: id,
+  }),
   "guardianship.changed": z.object({ guardianPersonId: id, wardPersonId: id }),
   /** P1.12: `enabled`, `scope` and who changed it (optional: older events lack them). */
   "person.protection.changed": z.object({

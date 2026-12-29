@@ -38,7 +38,8 @@ export type HandoverStatus = (typeof HANDOVER_STATUSES)[number];
 
 /**
  * ADR 0019. A `collection` (ADR 0069) gathers groups across the tree
- * without being their parent: it reaches their members, never leads them.
+ * without being their parent: it reaches their members, never leads them. An
+ * `occasion` (ADR 0101) is for something groups do together, with a last day.
  */
 export const GROUP_KINDS = [
   "section",
@@ -50,6 +51,7 @@ export const GROUP_KINDS = [
   "volunteers",
   "other",
   "collection",
+  "occasion",
 ] as const;
 export type GroupKind = (typeof GROUP_KINDS)[number];
 

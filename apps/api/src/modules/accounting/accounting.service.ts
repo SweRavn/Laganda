@@ -44,6 +44,7 @@ import {
   CreateVoucherSeriesSchema,
   type EnableAccountingInput,
   EnableAccountingSchema,
+  GROUP_KINDS_OUTSIDE_THE_TREE,
   localDate,
   type LockPeriodInput,
   LockPeriodSchema,
@@ -1384,7 +1385,7 @@ export class AccountingService {
   /**
    * Creates the cost centres the groups and the groups above them lack, each
    * under its parent group's (ADR 0069 decision 7). `strict`: a group that is
-   * not the club's, or a collection (which has no cost centre), is refused.
+   * not the club's, or a collection or a group for one occasion (which have no cost centre), is refused.
    */
   private async createGroupCentres(
     tx: Tx,
@@ -1393,7 +1394,9 @@ export class AccountingService {
   ): Promise<Map<string, string>> {
     const groups = await repo.groupsUpwards(tx, groupIds);
     if (strict) {
-      const usable = new Set(groups.filter((g) => g.kind !== "collection").map((g) => g.id));
+      const usable = new Set(
+        groups.filter((g) => !GROUP_KINDS_OUTSIDE_THE_TREE.includes(g.kind)).map((g) => g.id),
+      );
       if (groupIds.some((id) => !usable.has(id))) {
         throw new DomainError("accounting_reference_unknown");
       }

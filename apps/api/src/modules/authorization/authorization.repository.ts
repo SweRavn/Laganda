@@ -86,6 +86,14 @@ export function relationshipSetQuery(personId: string) {
         SELECT jsonb_agg(jsonb_build_object('clubId', o.club_id, 'groupId', o.group_id))
         FROM public.group_owners o WHERE o.person_id = ${personId} AND o.valid_to IS NULL
       ), '[]'),
+      -- Only for those who are in some group or own one.
+      'occasions', (SELECT CASE WHEN c.ids IS NULL THEN '[]' ELSE app.open_occasions(c.ids) END FROM (
+        SELECT array_agg(DISTINCT x.club_id) AS ids FROM (
+          SELECT gm.club_id FROM public.group_memberships gm
+          WHERE gm.person_id = ${personId} AND gm.valid_to IS NULL
+          UNION ALL
+          SELECT o.club_id FROM public.group_owners o
+          WHERE o.person_id = ${personId} AND o.valid_to IS NULL) x) c),
       'employments', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on))
         FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date)
@@ -119,7 +127,37 @@ export interface GroupScopeRow {
   groupKind: GroupKind;
   archived: boolean;
   ownersCanAppointCoOwners: boolean;
+  /** A group for one occasion: the groups in it and below those (ADR 0101). */
+  includes?: IncludedGroupRow[];
 }
+
+interface IncludedGroupRow {
+  clubId: string;
+  groupId: string;
+  ancestorIds: string[];
+  leadingAncestorIds: string[];
+}
+
+/**
+ * The groups that take part in a group for one occasion, with what is above
+ * each. Only asked for that kind: every other group pays nothing.
+ */
+const includedGroups = sql.raw(`CASE WHEN s.kind = 'occasion' THEN (
+        SELECT coalesce(jsonb_agg(jsonb_build_object('clubId', s.club_id, 'groupId', y.group_id,
+          'ancestorIds', y.ancestors, 'leadingAncestorIds', y.leading)), '[]')
+        FROM (
+          -- One pass over the ancestors: a subquery per group runs the row policies for each.
+          SELECT x.group_id,
+            coalesce(array_agg(u.ancestor_id ORDER BY u.depth)
+              FILTER (WHERE u.ancestor_id IS NOT NULL), '{}') AS ancestors,
+            coalesce(array_agg(u.ancestor_id ORDER BY u.depth)
+              FILTER (WHERE ug.kind = 'section'), '{}') AS leading
+          FROM (SELECT DISTINCT ga.group_id FROM public.group_occasion_groups o
+            JOIN public.group_ancestors ga ON ga.club_id = o.club_id AND ga.ancestor_id = o.group_id
+            WHERE o.occasion_id = s.id AND o.status = 'in') x
+          LEFT JOIN public.group_ancestors u ON u.group_id = x.group_id AND u.depth > 0
+          LEFT JOIN public.groups ug ON ug.id = u.ancestor_id
+          GROUP BY x.group_id) y) END AS includes`);
 
 /**
  * The group above, by its key. LIMIT 1 keeps PostgreSQL from joining the whole
@@ -142,6 +180,7 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
     leading_ids: string[];
     archived: boolean;
     owners_can_appoint: boolean | null;
+    includes: IncludedGroupRow[] | null;
   }>(sql`
     WITH RECURSIVE up AS (
       SELECT g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth FROM public.groups g WHERE g.id = ${groupId}
@@ -153,7 +192,8 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a WHERE a.depth > 0), '{}') AS ancestor_ids,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
                 WHERE a.depth > 0 AND a.kind = 'section'), '{}') AS leading_ids,
-      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint
+      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint,
+      ${includedGroups}
     FROM up s WHERE s.depth = 0`);
   const row = rows[0];
   if (!row) return null;
@@ -164,6 +204,7 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
     groupKind: row.kind,
     archived: row.archived,
     ownersCanAppointCoOwners: row.owners_can_appoint === true,
+    ...(row.includes ? { includes: row.includes } : {}),
   };
 }
 
@@ -184,6 +225,7 @@ export async function loadGroupScopes(
     leading_ids: string[];
     archived: boolean;
     owners_can_appoint: boolean | null;
+    includes: IncludedGroupRow[] | null;
   }>(sql`
     WITH RECURSIVE up AS (
       SELECT g.id AS start_id, g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth
@@ -197,7 +239,8 @@ export async function loadGroupScopes(
                 WHERE a.start_id = s.start_id AND a.depth > 0), '{}') AS ancestor_ids,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
                 WHERE a.start_id = s.start_id AND a.depth > 0 AND a.kind = 'section'), '{}') AS leading_ids,
-      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint
+      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint,
+      ${includedGroups}
     FROM up s WHERE s.depth = 0`);
   return new Map(
     rows.map((row) => [
@@ -209,6 +252,7 @@ export async function loadGroupScopes(
         groupKind: row.kind,
         archived: row.archived,
         ownersCanAppointCoOwners: row.owners_can_appoint === true,
+        ...(row.includes ? { includes: row.includes } : {}),
       },
     ]),
   );
@@ -224,7 +268,11 @@ export interface PersonGroupRow {
   leadingAncestorIds?: string[];
 }
 
-/** Open group memberships of the people in the transaction's club, with each group's ancestors. */
+/**
+ * Open group memberships of the people in the transaction's club, with each
+ * group's ancestors. Not in a group for one occasion: being called up there
+ * together gives nobody access to a profile (ADR 0101 decision 12).
+ */
 export async function loadGroupsOfPeople(
   tx: Tx,
   clubId: string,
@@ -242,6 +290,7 @@ export async function loadGroupsOfPeople(
     WITH RECURSIVE m AS (
       SELECT gm.person_id, gm.group_id, gm.function, gm.role_id FROM public.group_memberships gm
       WHERE gm.club_id = ${clubId} AND gm.valid_to IS NULL AND gm.person_id = ANY (${uuidArray(personIds)})
+        AND NOT EXISTS (SELECT 1 FROM public.groups o WHERE o.id = gm.group_id AND o.kind = 'occasion')
     ), up AS (
       SELECT g.id AS start_id, g.parent_group_id AS next_id, NULL::uuid AS id, NULL::text AS kind
       FROM public.groups g
@@ -1000,4 +1049,14 @@ export async function loadGivenProgrammeScope(
     sql`SELECT app.given_programme_facts(${id}::uuid, ${viewerId}::uuid) AS facts`,
   );
   return rows[0]?.facts ?? null;
+}
+
+/** Whose names the leaders of these groups for one occasion no longer get, with the groups they left through. */
+export async function loadWithheld(
+  tx: Tx,
+  occasionIds: readonly string[],
+): Promise<{ personId: string; groupIds: string[] }[]> {
+  const { rows } = await tx.execute<{ person_id: string; group_ids: string[] }>(sql`
+    SELECT person_id, group_ids FROM app.occasion_withheld(${uuidArray(occasionIds)})`);
+  return rows.map((r) => ({ personId: r.person_id, groupIds: r.group_ids }));
 }

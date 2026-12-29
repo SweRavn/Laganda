@@ -198,6 +198,22 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     task: "expenses:retention",
     status: "implemented",
   },
+  {
+    // Groups for one occasion (P3.39 part C): unanswered questions to the
+    // leaders of a group.
+    key: "occasion_questions",
+    period: { value: 30, unit: "days" },
+    task: "occasions:daily",
+    status: "implemented",
+  },
+  {
+    // After the last day: archived, and its leaders' access to the other
+    // groups' players ends.
+    key: "occasion_access",
+    period: { value: 14, unit: "days" },
+    task: "occasions:daily",
+    status: "implemented",
+  },
   { key: "chat_messages", period: { value: 24, unit: "months" }, status: "planned" },
   {
     // Sponsors (P3.12): a private donor, after the last agreement ended.

@@ -5,7 +5,11 @@
 // the books add, rename and deactivate them, and make cost centres for the
 // club's groups that have none; readers see the lists.
 import { enumKey } from "@laganda/i18n";
-import type { AccountingObject, GroupList } from "@laganda/shared";
+import {
+  type AccountingObject,
+  GROUP_KINDS_OUTSIDE_THE_TREE,
+  type GroupList,
+} from "@laganda/shared";
 import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -71,7 +75,9 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
   const projects = objects.items.filter((o) => o.dimension === "project");
   const taken = new Set(objects.items.flatMap((o) => o.groupId ?? o.eventId ?? []));
   // A collection has no cost centre; its groups have their own (ADR 0069).
-  const without = groups.filter((g) => !g.archived && g.kind !== "collection" && !taken.has(g.id));
+  const without = groups.filter(
+    (g) => !g.archived && !GROUP_KINDS_OUTSIDE_THE_TREE.includes(g.kind) && !taken.has(g.id),
+  );
   const free = events.items.filter((e) => e.status !== "cancelled" && !taken.has(e.id));
   const count = typeof query.created === "string" ? Number(query.created) : null;
   const notice =

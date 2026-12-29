@@ -50,6 +50,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     members: ["data"],
     memberships: ["data"],
     "my-training": ["data"],
+    occasions: ["data"],
     payments: ["data", "recipients"],
     "person-pictures": ["data", "phone"],
     "platform-messages": ["who"],

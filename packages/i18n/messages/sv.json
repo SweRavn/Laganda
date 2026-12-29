@@ -511,7 +511,8 @@
     "board": "Styrelse",
     "volunteers": "Volontärer",
     "other": "Grupp",
-    "collection": "Samling"
+    "collection": "Samling",
+    "occasion": "Tillfällig grupp"
   },
   "membershipStatus": {
     "applied": "Ansökt",
@@ -1644,7 +1645,13 @@
     "film_keep_agreed": "Den andra föreningen har sagt ja till färre dagar.",
     "film_maker_not_in_group": "Alla du väljer behöver vara med i gruppen.",
     "film_requests_full": "Föreningen har fått många sådana. Försök igen senare.",
-    "film_look_again": "Det finns fler att titta efter än när du öppnade sidan. Titta på filmen igen."
+    "film_look_again": "Det finns fler att titta efter än när du öppnade sidan. Titta på filmen igen.",
+    "occasion_ended": "Den sista dagen har passerat, så inget nytt kan planeras. Flytta den sista dagen om gruppen ska fortsätta.",
+    "occasion_after_last_day": "Det måste sluta senast på gruppens sista dag.",
+    "occasion_last_day_invalid": "Välj en dag från och med i dag, högst ett år fram, och inte före något som redan är planerat.",
+    "occasion_group_already": "Gruppen är redan med, eller har inte svarat än.",
+    "occasion_too_many_groups": "Det finns inte plats för fler grupper.",
+    "occasion_has_activities": "Ställ in eller ta bort det som är planerat först."
   },
   "memberExport": {
     "columns": {
@@ -3531,6 +3538,26 @@
         "title": "En utvecklingsplan har stängts",
         "body": "Du kan läsa och ladda ner den i 90 dagar. Sedan tas den bort. {club}"
       }
+    },
+    "occasion": {
+      "group": {
+        "asked": {
+          "title": "Får {group} vara med i {title}?",
+          "body": "Någon i {club} frågar om {group} kan vara med i den tillfälliga gruppen {title}. Svara ja eller nej."
+        },
+        "joined": {
+          "title": "{group} är med i {title}",
+          "body": "En ledare för {group} har sagt ja."
+        },
+        "declined": {
+          "title": "{group} är inte med i {title}",
+          "body": "En ledare för {group} har sagt nej."
+        },
+        "left": {
+          "title": "{group} är inte längre med i {title}",
+          "body": "Gruppens spelare är inte längre kallade till det som är planerat."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -3888,7 +3915,7 @@
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. En förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. En förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen. När flera lag gör något ihop, till exempel åker på en cup, kan de ha en tillfällig grupp. Säger lagets ledare ja ser den gruppens ledare vilka spelare som är kallade, vad de svarar och vilka som var där. De ser inget annat om spelarna, och bara så länge gruppen finns och laget är med. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
@@ -4411,7 +4438,12 @@
       "public_children_months": "Månader som barn visas i inlägg",
       "guardian_confirmed_at": "Vårdnadshavares ja",
       "data_protection_officer": "Dataskyddsombud",
-      "approve_inside_posts": "Inlägg läses först"
+      "approve_inside_posts": "Inlägg läses först",
+      "last_day": "Sista dagen",
+      "occasion_id": "Tillfällig grupp",
+      "asked_at": "Frågan ställdes",
+      "answered_at": "Svar",
+      "left_at": "Lämnade"
     },
     "resources": {
       "person": "Person",
@@ -4428,6 +4460,7 @@
       "group_owner": "Gruppägare",
       "group_collection_member": "Samlingens grupp",
       "group_collection_rule": "Samlingens regel",
+      "group_occasion_group": "Grupp i en tillfällig grupp",
       "group_season": "Gruppsäsong",
       "season": "Säsong",
       "activity": "Aktivitet",
@@ -4489,7 +4522,10 @@
       "pending": "Väntande",
       "active": "Aktiv",
       "ended": "Avslutad",
-      "proposed": "Föreslagen"
+      "proposed": "Föreslagen",
+      "asked": "Tillfrågad",
+      "in": "Med",
+      "left": "Har lämnat"
     },
     "closedReasons": {
       "declined": "Tackade nej till erbjudandet",
@@ -5023,7 +5059,12 @@
       "development_plan_followup_removed": "{actor} tog bort en uppföljning i en utvecklingsplan",
       "development_plan_downloaded": "{actor} laddade ner en utvecklingsplan",
       "group_development_plans_changed": "{actor} ändrade om gruppen använder utvecklingsplaner",
-      "club_development_plans_changed": "{actor} ändrade om lagen kan använda utvecklingsplaner"
+      "club_development_plans_changed": "{actor} ändrade om lagen kan använda utvecklingsplaner",
+      "group_occasion_asked": "{actor} frågade om en grupp vill vara med i en tillfällig grupp",
+      "group_occasion_joined": "{actor} sa ja till att en grupp är med i en tillfällig grupp",
+      "group_occasion_declined": "{actor} sa nej till att en grupp är med i en tillfällig grupp",
+      "group_occasion_left": "{actor} tog ut en grupp ur en tillfällig grupp",
+      "group_occasion_withdrawn": "En fråga om att vara med i en tillfällig grupp drogs tillbaka eller gick ut"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"

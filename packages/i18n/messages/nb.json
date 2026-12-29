@@ -511,7 +511,8 @@
     "board": "Styre",
     "volunteers": "Frivillige",
     "other": "Gruppe",
-    "collection": "Samling"
+    "collection": "Samling",
+    "occasion": "Midlertidig gruppe"
   },
   "membershipStatus": {
     "applied": "Søkt",
@@ -1644,7 +1645,13 @@
     "film_keep_agreed": "Den andre klubben har sagt ja til færre dager.",
     "film_maker_not_in_group": "Alle du velger, må være med i gruppen.",
     "film_requests_full": "Klubben har fått mange slike. Prøv igjen senere.",
-    "film_look_again": "Det er flere å se etter enn da du åpnet siden. Se på filmen igjen."
+    "film_look_again": "Det er flere å se etter enn da du åpnet siden. Se på filmen igjen.",
+    "occasion_ended": "Den siste dagen er passert, så ikke noe nytt kan planlegges. Flytt den siste dagen hvis gruppen skal fortsette.",
+    "occasion_after_last_day": "Det må slutte senest på gruppens siste dag.",
+    "occasion_last_day_invalid": "Velg en dag fra og med i dag, høyst ett år frem, og ikke før noe som allerede er planlagt.",
+    "occasion_group_already": "Gruppen er allerede med, eller har ikke svart ennå.",
+    "occasion_too_many_groups": "Det er ikke plass til flere grupper.",
+    "occasion_has_activities": "Avlys eller fjern det som er planlagt først."
   },
   "memberExport": {
     "columns": {
@@ -3531,6 +3538,26 @@
         "title": "En utviklingsplan er stengt",
         "body": "Du kan lese og laste den ned i 90 dager. Så slettes den. {club}"
       }
+    },
+    "occasion": {
+      "group": {
+        "asked": {
+          "title": "Kan {group} være med i {title}?",
+          "body": "Noen i {club} spør om {group} kan være med i den midlertidige gruppen {title}. Svar ja eller nei."
+        },
+        "joined": {
+          "title": "{group} er med i {title}",
+          "body": "En leder for {group} har sagt ja."
+        },
+        "declined": {
+          "title": "{group} er ikke med i {title}",
+          "body": "En leder for {group} har sagt nei."
+        },
+        "left": {
+          "title": "{group} er ikke lenger med i {title}",
+          "body": "Gruppens spillere er ikke lenger innkalt til det som er planlagt."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -3888,7 +3915,7 @@
       },
       "data": {
         "title": "Hva vi lagrer",
-        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine. En klubb kan velge å få en påminnelse før den sender ut kontingent, hvis noen har kommet sjeldnere enn en grense klubben har satt. Den som har ansvar for kontingenten, ser da navnet, gruppen og at personen er under grensen, men aldri hvor ofte noen har kommet. Gruppens ledere kan bli spurt om personen fortsatt er med. Det er alltid et menneske som bestemmer, og ingen mister medlemskapet på grunn av dette. Opplysningen slettes når kontingenten sendes eller forslaget fjernes. Hvis noen ble holdt utenfor, lagres det, med ledernes svar, like lenge som faktureringen. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, oppmøte, meldinger, kontingent og betalinger og det du selv legger inn. Det kan være allergier, klesstørrelser, kvitteringer eller din egen trening. Slikt velger du selv, og bare de som trenger det, ser det. Bruker du Min trening, kan du velge å vise økter til lederne for et lag. Du velger lag for lag og kan slutte når som helst. For barn under 13 år velger en foresatt. Klubbens ledere ser da det du har valgt, aldri notatene dine. En klubb kan velge å få en påminnelse før den sender ut kontingent, hvis noen har kommet sjeldnere enn en grense klubben har satt. Den som har ansvar for kontingenten, ser da navnet, gruppen og at personen er under grensen, men aldri hvor ofte noen har kommet. Gruppens ledere kan bli spurt om personen fortsatt er med. Det er alltid et menneske som bestemmer, og ingen mister medlemskapet på grunn av dette. Opplysningen slettes når kontingenten sendes eller forslaget fjernes. Hvis noen ble holdt utenfor, lagres det, med ledernes svar, like lenge som faktureringen. Når flere lag gjør noe sammen, for eksempel drar på cup, kan de ha en midlertidig gruppe. Hvis lagets leder sier ja, ser lederne for den gruppen hvilke spillere som er innkalt, hva de svarer og hvem som var der. De ser ikke noe annet om spillerne, og bare så lenge gruppen finnes og laget er med. Opplysningene brukes til å drive klubben. De selges aldri og brukes ikke til reklame eller sporing."
       },
       "phone": {
         "title": "Hva appen kan bruke på telefonen",
@@ -4411,7 +4438,12 @@
       "public_children_months": "Måneder barn vises i innlegg",
       "guardian_confirmed_at": "Foresattes ja",
       "data_protection_officer": "Personvernombud",
-      "approve_inside_posts": "Innlegg leses først"
+      "approve_inside_posts": "Innlegg leses først",
+      "last_day": "Siste dag",
+      "occasion_id": "Midlertidig gruppe",
+      "asked_at": "Spurt",
+      "answered_at": "Svar",
+      "left_at": "Forlot"
     },
     "resources": {
       "person": "Person",
@@ -4428,6 +4460,7 @@
       "group_owner": "Gruppeeier",
       "group_collection_member": "Samlingens gruppe",
       "group_collection_rule": "Samlingens regel",
+      "group_occasion_group": "Gruppe i en midlertidig gruppe",
       "group_season": "Gruppesesong",
       "season": "Sesong",
       "activity": "Aktivitet",
@@ -4489,7 +4522,10 @@
       "pending": "Venter",
       "active": "Aktiv",
       "ended": "Avsluttet",
-      "proposed": "Foreslått"
+      "proposed": "Foreslått",
+      "asked": "Spurt",
+      "in": "Med",
+      "left": "Har forlatt"
     },
     "closedReasons": {
       "declined": "Takket nei til tilbudet",
@@ -5023,7 +5059,12 @@
       "development_plan_followup_removed": "{actor} fjernet en oppfølging i en utviklingsplan",
       "development_plan_downloaded": "{actor} lastet ned en utviklingsplan",
       "group_development_plans_changed": "{actor} endret om gruppen bruker utviklingsplaner",
-      "club_development_plans_changed": "{actor} endret om lagene kan bruke utviklingsplaner"
+      "club_development_plans_changed": "{actor} endret om lagene kan bruke utviklingsplaner",
+      "group_occasion_asked": "{actor} spurte om en gruppe vil være med i en midlertidig gruppe",
+      "group_occasion_joined": "{actor} sa ja til at en gruppe er med i en midlertidig gruppe",
+      "group_occasion_declined": "{actor} sa nei til at en gruppe er med i en midlertidig gruppe",
+      "group_occasion_left": "{actor} tok en gruppe ut av en midlertidig gruppe",
+      "group_occasion_withdrawn": "Et spørsmål om å være med i en midlertidig gruppe ble trukket tilbake eller gikk ut"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"

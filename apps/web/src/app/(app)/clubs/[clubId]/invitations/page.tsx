@@ -139,7 +139,10 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
               own: g.own,
               roles: g.roleIds.map((id) => ({ id, label: roleLabel.get(id) ?? "" })),
             }))}
-            kinds={GROUP_KINDS.map((k) => ({ value: k, label: t(enumKey("kinds", k)) }))}
+            kinds={GROUP_KINDS.filter((k) => k !== "occasion").map((k) => ({
+              value: k,
+              label: t(enumKey("kinds", k)),
+            }))}
             labels={{
               legend: t("invitations.groups"),
               hint: options.clubWide

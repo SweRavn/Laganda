@@ -72,6 +72,7 @@ import { joiningRetentionTask } from "./joining.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
 import { announceMoneyFlowTask } from "./money-flow.ts";
+import { occasionsTask } from "./occasions.ts";
 import { consoleNumbersTask } from "./operator-console.ts";
 import { paymentsRetentionTask, renderReceiptTask } from "./payments.ts";
 import {
@@ -259,6 +260,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Breaches, 72 hours, and assessments (P3.31 parts B and C).
     "privacy:follow_up": privacyFollowUpTask(deps.db),
     "attendance:retention": attendanceRetentionTask(deps.db),
+    "occasions:daily": occasionsTask(deps.db),
     "grants:attendance_changed": attendanceChangedTask(deps.db),
     "members:export": memberExportTask(deps.db, deps.storage ?? null),
     "members:expire_exports": expireMemberExportsTask(deps.db, deps.storage ?? null),
@@ -487,6 +489,7 @@ export const crontab = [
   "27 6 * * * sponsors:daily ?fill=2d",
   "47 6 * * * money_flow:announce ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
+  "17 5 * * * occasions:daily ?fill=2d",
   "37 6 * * * privacy:cases ?fill=2d",
   "43 * * * * privacy:follow_up ?max=1",
   "*/10 * * * * members:expire_exports ?max=1",

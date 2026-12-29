@@ -297,7 +297,8 @@ second factor; confirming needs a login within 15 minutes; ADR 0033):
 ### `groups` (ADR 0019)
 `id`, `club_id`, `parent_group_id` (optional hierarchy: section → team), `kind`
 (`section`, `team`, `training_group`, `age_group`, `committee`, `board`,
-`volunteers`, `other`, `collection`), `name`, `sport` (no longer used, to be
+`volunteers`, `other`, `collection`, `occasion`), `name`, `last_day` (only an
+`occasion`), `sport` (no longer used, to be
 dropped: the sport is the activity profile's), `birth_year_from/to`,
 `gender_category`, `level`, `capacity` (optional),
 `admission_mode` (`direct` | `waitlist` | `closed`), `waitlist_visible_publicly`,
@@ -368,6 +369,39 @@ own action (`POST /groups/{groupId}/move`, audited `group.moved`).
   groups. Sections have no waiting list or places of their own, and
   collections no activities either (`409 not_for_group_kind`); a section's
   activities are below (P3.39 part B).
+
+**Groups for one occasion (P3.39 part C, ADR 0101; migration 0213).** A group
+of kind `occasion` has a `last_day` and stands outside the tree, collections,
+money, waiting lists, public pages, training programmes, film for learning and
+invitations: `OCCASION_PERMISSIONS` in `packages/shared` lists what it has, and
+every other permission about a group answers `409 not_for_group_kind`.
+- `group_occasion_groups` (`occasion_id`, `group_id`, unique pair; `status`
+  `asked` | `in` | `declined` | `left` | `ended`; who asked and answered and
+  when; `left_at`): club-owned, RLS, history, `updated_at`. Only `in` brings
+  anybody; `ended` are those that were in it when it was archived. Any group
+  but a section, a collection or another occasion can be in it.
+- **A group is in it by a yes** from somebody who may plan its activities
+  (`group.occasions.answer`): at once when whoever adds it may, otherwise its
+  leaders are asked. Unanswered questions go after 30 days. It leaves when its
+  leaders, or the occasion's, say so, and when it is archived.
+- **What follows is done in the transaction, by triggers**
+  (`app.occasion_groups_follow`): the coming activities and series get or lose
+  the group's row (`reach` `chosen`; the occasion's own is `all`), and so do
+  the schedule, the call-ups and the events (`event_groups.reached`, with the
+  groups below); the channel follows through `group.reach.changed`.
+- **Whom it reaches** see it, its activities, channel, announcements and files
+  as their team's, guardians with their rights; a player in two of its teams is
+  there once. The leaders of its groups lead their own part, as in a section's
+  activity. Its own members are its leaders and single people as guests.
+- **Its leaders** (`group.activities.manage` or an owner of it) see names,
+  answers and attendance in its activities, and nothing about the groups or
+  their people. The people of a group that has left are no longer named to
+  them, in past activities either (`app.occasion_withheld`), and a protected
+  person is not shown to them.
+- **It ends**: nothing is planned to end after `last_day`, and nothing new is
+  made after it; 14 days later the worker (`occasions:daily`) archives it and
+  ends its memberships and ownerships. Before that the day can be moved, not to
+  before something planned. It is not restored.
 
 ### Activity profiles (P3.23, ADR 0073; migration 0089)
 What is special about what a group does, in one place: its words for a
@@ -466,6 +500,7 @@ one, whatever its kind. `shown.test.ts` checks both tables.
 | volunteers | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group |
 | other | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
 | collection | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
+| occasion | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
 
 What a group with the profile shows until its club says otherwise. "First
 activity" is what a new one is proposed as when the group has none; a
@@ -2300,6 +2335,10 @@ each role the permissions listed here.
 | `group.owners.manage` | group | club managers; owners if the club allows co-owners |
 | `group.move` | group | moving a group with its subtree (P3.20): those who may place groups under its current parent (`group.update` there or owning it) and, checked by the endpoint, under the new one; at the top of the club only club managers; not on behalf of someone; never a collection |
 | `group.reached_members.read` | group (a section or collection) | the group's leaders and owners (a section's also those of the sections above it) and those who read every group's members (managers, registrars), not on behalf of someone; never the reached members themselves (P3.20) |
+| `club.occasions.create` | club | whoever may plan the activities of some group in the club, not on behalf of someone (P3.39 part C) |
+| `group.occasion.read` | group (one for an occasion) | those who see its activities: its leaders, the people of the groups in it and their guardians; archived only managers and registrars |
+| `group.occasion.manage` | group (one for an occasion) | its owners and those who plan its activities, and holders of `group.activities.manage` in the club, until it is archived; not on behalf of someone |
+| `group.occasions.answer` | group (not one for an occasion) | whoever plans the group's activities (its leaders, its section's, club managers), not on behalf of someone: the questions to it, yes, no and leaving |
 | `group.money_summary.read` | group (a section or collection) | a section's: its desk's readers and keepers and holders of `club.cash_desks.read`/`.manage`; a collection's: only holders of `club.cash_desks.read`/`.manage`, never its owners or leaders; the books' figures only for those who read the books (P3.20) |
 | `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members |
 | `group.members.manage` | group | club managers, owners |

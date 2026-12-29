@@ -52,6 +52,7 @@ import { MembershipsModule } from "./modules/memberships/index.ts";
 import { MoneyFlowModule } from "./modules/money-flow/index.ts";
 import { MyTrainingModule } from "./modules/my-training/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
+import { OccasionsModule } from "./modules/occasions/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
 import { OpenCostsModule } from "./modules/open-costs/index.ts";
 import { OpsConsoleModule } from "./modules/ops-console/index.ts";
@@ -104,6 +105,7 @@ const MODULES = [
   MembersModule,
   ActivitiesModule,
   EventsModule,
+  OccasionsModule,
   CalendarModule,
   ChatModule,
   DocumentsModule,

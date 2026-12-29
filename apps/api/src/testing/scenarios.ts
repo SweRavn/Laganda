@@ -28,6 +28,8 @@ export interface MatrixScenario {
   otherTeam: Group;
   /** An unused child group of the section (P1.6b): archived, restored and deleted in the matrix. */
   spareGroup: Group;
+  /** A group for one occasion of the manager's, with team T in it (P3.39 part C). */
+  occasionId: string;
   manager: BuiltPerson;
   registrar: BuiltPerson;
   owner: BuiltPerson;
@@ -359,6 +361,11 @@ export async function buildMatrixScenario(
 
   const operator = await buildPerson(s);
   await addOperator(t, operator.id);
+  const occasion = await s.occasions.create(
+    a,
+    { name: "Matrixcupen", lastDay: day(60), groupIds: [team.id] },
+    new Set([team.id]),
+  );
 
   return {
     clubA,
@@ -367,6 +374,7 @@ export async function buildMatrixScenario(
     team,
     otherTeam,
     spareGroup,
+    occasionId: occasion.groupId,
     manager: clubA.manager,
     registrar,
     owner,

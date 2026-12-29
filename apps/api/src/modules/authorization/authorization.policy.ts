@@ -10,6 +10,7 @@ import {
   MATCH_TOOLS,
   type MatchToolKey,
   mayFilmIn,
+  OCCASION_PERMISSIONS,
   opensGiven,
   OPERATOR_PERMISSIONS,
   type OperatorPermission,
@@ -35,6 +36,7 @@ import {
   type PersonResource,
   type Policy,
   type ProgrammeResource,
+  type Resource,
   type ResourceKind,
   type Resources,
   type SharedWorkoutResource,
@@ -371,9 +373,18 @@ export function canReadGroupActivities(actor: Actor, group: GroupRef): boolean {
     actor.holds("group.activities.read", group) ||
     actor.ownsGroup(group) ||
     actor.isGroupMember(group.groupId) ||
-    actor.isGuardianOfGroupMember(group.groupId, "view_schedule")
+    actor.isGuardianOfGroupMember(group.groupId, "view_schedule") ||
+    seesThroughGroupsIn(actor, group)
   );
 }
+
+/**
+ * Sees a group for one occasion as somebody in one of its groups does (ADR
+ * 0101 decision 11): who sees all of a team's activities sees those it does
+ * with others. A guest of the team sees only what they are called up to.
+ */
+const seesThroughGroupsIn = (actor: Actor, group: GroupRef): boolean =>
+  (group.includes ?? []).some((g) => canReadAllGroupActivities(actor, g));
 
 /**
  * Who sees all of a group's activities: as `canReadGroupActivities`, but a
@@ -385,7 +396,8 @@ export function canReadAllGroupActivities(actor: Actor, group: GroupRef): boolea
     actor.holds("group.activities.read", group) ||
     actor.ownsGroup(group) ||
     actor.belongsToGroup(group.groupId) ||
-    actor.isGuardianOfGroupsOwn(group.groupId, "view_schedule")
+    actor.isGuardianOfGroupsOwn(group.groupId, "view_schedule") ||
+    seesThroughGroupsIn(actor, group)
   );
 }
 
@@ -448,7 +460,8 @@ export const attendanceWithin = (actor: Actor, activity: ActivityResource): stri
 export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
   return (
     actor.holds("group.participate", group) ||
-    actor.isGuardianOfGroupMember(group.groupId, "sign_up")
+    actor.isGuardianOfGroupMember(group.groupId, "sign_up") ||
+    (group.includes ?? []).some((g) => canRespondAsGroupsOwn(actor, g))
   );
 }
 
@@ -459,7 +472,8 @@ export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
 export function canRespondAsGroupsOwn(actor: Actor, group: GroupRef): boolean {
   return (
     (actor.holds("group.participate", group) && actor.belongsToGroup(group.groupId)) ||
-    actor.isGuardianOfGroupsOwn(group.groupId, "sign_up")
+    actor.isGuardianOfGroupsOwn(group.groupId, "sign_up") ||
+    (group.includes ?? []).some((g) => canRespondAsGroupsOwn(actor, g))
   );
 }
 
@@ -940,7 +954,8 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) =>
       actor.holds("club.events.create", resource.clubId) ||
-      actor.managesAnyGroupActivities(resource.clubId),
+      actor.managesAnyGroupActivities(resource.clubId) ||
+      actor.managesAnyOccasion(resource.clubId),
   ),
   definePolicy("event.read", "event", ({ actor, resource }) => canReadEvent(actor, resource)),
   definePolicy("event.manage", "event", ({ actor, resource }) => canManageEvent(actor, resource)),
@@ -1030,6 +1045,46 @@ export const POLICIES: readonly Policy[] = [
         (resource.groupKind !== "collection" &&
           (actor.holds("group.cash_desk.read", resource) ||
             actor.holds("group.cash_desk.manage", resource)))),
+  ),
+  // Groups for one occasion (P3.39 part C, ADR 0101 decisions 10-14).
+  // Whoever plans a group's activities somewhere in the club makes one; the
+  // service adds the groups they lead and asks about the others.
+  definePolicy(
+    "club.occasions.create",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("group.activities.manage", resource.clubId) ||
+        actor.managesAnyGroupActivities(resource.clubId)),
+  ),
+  definePolicy(
+    "group.occasion.read",
+    "group",
+    ({ actor, resource }) =>
+      resource.groupKind === "occasion" &&
+      (resource.archived
+        ? actor.holds("club.groups.archived.read", resource.clubId)
+        : canReadGroupActivities(actor, resource)),
+  ),
+  definePolicy(
+    "group.occasion.manage",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.groupKind === "occasion" &&
+      !resource.archived &&
+      canManageGroupActivities(actor, resource),
+  ),
+  // The team's side: whoever plans its activities says yes or no for it, and
+  // lets it leave. The leaders of the occasion never answer for a team.
+  definePolicy(
+    "group.occasions.answer",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.groupKind !== "occasion" &&
+      !resource.archived &&
+      canManageGroupActivities(actor, resource),
   ),
   // Waiting lists (P1.10b, ADR 0043): holders of `group.waitlist.manage`
   // (club managers), and owners of the group or a parent group while it is
@@ -1350,7 +1405,9 @@ export const POLICIES: readonly Policy[] = [
       !actor.onBehalfOf &&
       !resource.archived &&
       (actor.isGroupMember(resource.groupId) || actor.isGuardianOfGroupMember(resource.groupId)) &&
-      !actor.groupsHolding("group.lead", resource.clubId).includes(resource.groupId),
+      !actor
+        .groupsHolding("group.lead", resource.clubId, { occasions: true })
+        .includes(resource.groupId),
   ),
   definePolicy("chat.read", "chat", ({ actor, resource }) => canReadChat(actor, resource)),
   definePolicy("chat.join", "chat", ({ actor, resource }) => canJoinChat(actor, resource)),
@@ -2389,8 +2446,18 @@ export function permits<K extends ResourceKind>(
   resource: Resources[K],
 ): boolean {
   const policy = policyFor(permission);
-  return policy?.resource === resource.kind && (policy as Policy<K>).allows({ actor, resource });
+  return (
+    policy?.resource === resource.kind &&
+    !notForOccasion(permission, resource) &&
+    (policy as Policy<K>).allows({ actor, resource })
+  );
 }
+
+/** A group for one occasion has only what is said of it (ADR 0101, OCCASION_PERMISSIONS). */
+export const notForOccasion = (permission: Permission, resource: Resource): boolean =>
+  resource.kind === "group" &&
+  resource.groupKind === "occasion" &&
+  !OCCASION_PERMISSIONS.has(permission);
 
 /**
  * The club-level permissions (policies on the club resource) the actor holds
@@ -2409,7 +2476,9 @@ export function clubPermissions(actor: Actor, clubId: string): Permission[] {
 export function groupPermissions(actor: Actor, resource: Resources["group"]): Permission[] {
   return POLICIES.filter(
     (p): p is Policy<"group"> =>
-      p.resource === "group" && (p as Policy<"group">).allows({ actor, resource }),
+      p.resource === "group" &&
+      !notForOccasion(p.permission, resource) &&
+      (p as Policy<"group">).allows({ actor, resource }),
   ).map((p) => p.permission);
 }
 

@@ -33,8 +33,10 @@ import {
   canReadDocuments,
   canReadEvent,
   canReadFilms,
+  canReadGroupActivities,
   canReadPost,
   canReadProgramme,
+  notForOccasion,
   opensGivenProgramme,
   opensTrainingProgramme,
   policyFor,
@@ -71,6 +73,7 @@ import {
   loadSharedWorkoutScope,
   loadSuspensionScope,
   loadTrainingScope,
+  loadWithheld,
 } from "./authorization.repository.ts";
 import type { AuthorizationCache } from "./authorization-cache.ts";
 import { developmentRights } from "./development-rights.ts";
@@ -113,6 +116,7 @@ import { TRAINING_AGES, trainingAge } from "./training-rights.ts";
 const leadingRef = (scope: GroupScopeRow | null) => ({
   ancestorIds: scope?.ancestorIds ?? [],
   leadingAncestorIds: scope?.leadingAncestorIds ?? [],
+  ...(scope?.includes ? { includes: scope.includes } : {}),
 });
 
 const header = (request: FastifyRequest, name: string): string | undefined => {
@@ -213,12 +217,14 @@ export class AuthorizationService {
    * Groups of a club as policy references (with ancestors and whether they
    * are archived), for decisions about more groups than the route's resource
    * (a joint activity names several). Groups outside the club, or that the
-   * actor cannot see, are left out.
+   * actor cannot see, are left out, and so are groups for one occasion
+   * unless the caller asks for them (`occasions`).
    */
   groupRefs(
     authorization: RequestAuthorization,
     clubId: string,
     groupIds: readonly string[],
+    options: { occasions?: boolean } = {},
   ): Promise<(GroupRef & { archived: boolean; groupKind: GroupKind })[]> {
     return this.db.withActor(authorization.context, async (tx) => {
       const ids = [...new Set(groupIds)];
@@ -227,8 +233,11 @@ export class AuthorizationService {
       return ids.flatMap((groupId) => {
         const scope = scopes.get(groupId);
         if (scope?.clubId !== clubId) return [];
-        const { ancestorIds, leadingAncestorIds, groupKind, archived } = scope;
-        return [{ clubId, groupId, ancestorIds, leadingAncestorIds, groupKind, archived }];
+        // A group for one occasion only where it is asked for: what is not
+        // written with it in mind does not find it.
+        if (scope.groupKind === "occasion" && !options.occasions) return [];
+        const { groupKind, archived } = scope;
+        return [{ clubId, groupId, ...leadingRef(scope), groupKind, archived }];
       });
     });
   }
@@ -255,7 +264,43 @@ export class AuthorizationService {
     if (policy.requiresMfa(context) && !authorization.actor.mfa) {
       throw new ProblemError("mfa-required", { detail: "mfa_required" });
     }
+    if (notForOccasion(permission, resource)) {
+      throw new ProblemError("conflict", { detail: "not_for_group_kind" });
+    }
+    if (resource.kind === "activity" || resource.kind === "event") {
+      await this.withhold(authorization, resource);
+    }
     authorization.resource = resource;
+  }
+
+  /**
+   * The people of a team that has left a group for one occasion are no longer
+   * named to those who are there through that group (ADR 0101 decision 12):
+   * not to its leaders, who saw them only while it lasted. Whoever is in one
+   * of the groups that left, or leads it, sees what they always do; so do the
+   * club's own readers of members. Only an occasion's activities ask at all.
+   */
+  private async withhold(
+    authorization: RequestAuthorization,
+    resource: ActivityResource | EventResource,
+  ): Promise<void> {
+    const occasions = resource.groups.filter((g) => g.includes).map((g) => g.groupId);
+    const { actor } = authorization;
+    const { clubId } = resource;
+    if (occasions.length === 0 || actor.holds("club.members.read", clubId)) return;
+    const { gone, scopes } = await this.db.withSystem("authz:occasions", { clubId }, async (tx) => {
+      const gone = await loadWithheld(tx, occasions);
+      const ids = [...new Set(gone.flatMap((g) => g.groupIds))];
+      return { gone, scopes: await loadGroupScopes(tx, ids) };
+    });
+    const own = new Set(
+      [...scopes].flatMap(([groupId, scope]) =>
+        canReadGroupActivities(actor, { clubId, groupId, ...leadingRef(scope) }) ? [groupId] : [],
+      ),
+    );
+    authorization.withheld = new Set(
+      gone.filter((g) => !g.groupIds.some((id) => own.has(id))).map((g) => g.personId),
+    );
   }
 
   private denial(actor: Actor, resource: Resource): "not-found" | "forbidden" {

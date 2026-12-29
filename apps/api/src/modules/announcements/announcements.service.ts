@@ -334,7 +334,8 @@ export class AnnouncementsService {
 
   /**
    * The audience to store: the given one within the group's, or the default.
-   * A section's default is the section with everything below it, a
+   * A section's default is the section with everything below it, one for an
+   * occasion its groups with theirs (ADR 0101), a
    * collection's the collection (P3.20, ADR 0069); either may also be
    * narrowed to the group itself or some of its roles.
    */
@@ -351,7 +352,7 @@ export class AnnouncementsService {
         ? await repo.groupKind(tx, groupId)
         : null;
     if (!entries) {
-      return kind === "section"
+      return kind === "section" || kind === "occasion"
         ? [{ kind: "group_tree", groupId }]
         : kind === "collection"
           ? [{ kind: "collection", groupId }]

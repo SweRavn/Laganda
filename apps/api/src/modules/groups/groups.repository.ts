@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, eq, getTableColumns, inArray, isNull, schema, sql, type Tx } from "@laganda/db";
+import { and, eq, getTableColumns, inArray, isNull, ne, schema, sql, type Tx } from "@laganda/db";
 import type { WaitlistClosedReason } from "@laganda/shared";
 
 const { groups, groupOwners, seasons, groupSeasons, groupWaitlistEntries } = schema;
@@ -48,6 +48,52 @@ export async function findGroupsWithSports(
 ): Promise<GroupWithSportRow[]> {
   if (ids.length === 0) return [];
   return readGroupsWithSports(tx).where(inArray(groups.id, [...ids]));
+}
+
+/**
+ * These groups, and the groups for one occasion that they, or a group above
+ * them, are in (ADR 0101), with through which: from the groups, in one statement.
+ */
+export async function findGroupsAndOccasions(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<(GroupWithSportRow & { through: string[] })[]> {
+  if (ids.length === 0) return [];
+  const through = sql`FROM public.group_ancestors ga
+    JOIN public.group_occasion_groups o ON o.group_id = ga.ancestor_id AND o.status = 'in'
+    WHERE ga.group_id = ANY (${uuids(ids)}::uuid[])`;
+  return tx
+    .select({
+      ...groupColumns,
+      sport: sql<string | null>`sports.sport`,
+      through: sql<string[]>`CASE WHEN ${groups.kind} = 'occasion' THEN
+        ARRAY(SELECT DISTINCT ga.group_id::text ${through} AND o.occasion_id = ${groups.id})
+        ELSE '{}'::text[] END`,
+    })
+    .from(groups)
+    .leftJoin(
+      sql`app.group_sports(app.current_club_id()) AS sports`,
+      sql`sports.group_id = ${groups.id}`,
+    )
+    .where(
+      sql`${groups.id} = ANY (ARRAY(SELECT unnest(${uuids(ids)}::uuid[])
+        UNION SELECT o.occasion_id ${through}))`,
+    );
+}
+
+/** The occasions that the group is in or asked to be in, before it is archived. */
+export async function openOccasionLinks(
+  tx: Tx,
+  groupId: string,
+): Promise<{ id: string; occasionId: string; status: "asked" | "in" }[]> {
+  const { rows } = await tx.execute<{
+    id: string;
+    occasion_id: string;
+    status: "asked" | "in";
+  }>(sql`
+    SELECT id, occasion_id, status FROM public.group_occasion_groups
+    WHERE group_id = ${groupId} AND status IN ('asked', 'in') ORDER BY occasion_id FOR UPDATE`);
+  return rows.map((r) => ({ id: r.id, occasionId: r.occasion_id, status: r.status }));
 }
 
 export async function endOwnershipsOfPerson(
@@ -105,7 +151,8 @@ export async function isInUse(tx: Tx, id: string): Promise<boolean> {
       OR EXISTS (SELECT 1 FROM public.invitation_groups WHERE group_id = ${id})
       OR EXISTS (SELECT 1 FROM public.activity_groups WHERE group_id = ${id})
       OR EXISTS (SELECT 1 FROM public.activity_series_groups WHERE group_id = ${id})
-      OR EXISTS (SELECT 1 FROM public.event_groups WHERE group_id = ${id}) AS used`);
+      OR EXISTS (SELECT 1 FROM public.event_groups WHERE group_id = ${id})
+      OR EXISTS (SELECT 1 FROM public.group_occasion_groups WHERE group_id = ${id}) AS used`);
   return rows[0]?.used ?? true;
 }
 
@@ -293,7 +340,7 @@ export async function activeGroupNames(
   return tx
     .select({ id: groups.id, name: groups.name })
     .from(groups)
-    .where(and(eq(groups.clubId, clubId), isNull(groups.archivedAt)));
+    .where(and(eq(groups.clubId, clubId), isNull(groups.archivedAt), ne(groups.kind, "occasion")));
 }
 
 /** The club's active groups by name, for choosing several (invitations, P1.15 A4). */
@@ -304,7 +351,7 @@ export async function activeGroupsOfClub(
   return tx
     .select({ id: groups.id, name: groups.name, kind: groups.kind })
     .from(groups)
-    .where(and(eq(groups.clubId, clubId), isNull(groups.archivedAt)))
+    .where(and(eq(groups.clubId, clubId), isNull(groups.archivedAt), ne(groups.kind, "occasion")))
     .orderBy(groups.name, groups.id);
 }
 
@@ -602,7 +649,7 @@ export async function countPickableGroups(tx: Tx, ids: readonly string[]): Promi
   const { rows } = await tx.execute<{ n: number }>(sql`
     SELECT count(*)::int AS n FROM public.groups
     WHERE id = ANY (${uuids(ids)}::uuid[]) AND club_id = app.current_club_id()
-      AND kind <> 'collection' AND archived_at IS NULL`);
+      AND kind NOT IN ('collection', 'occasion') AND archived_at IS NULL`);
   return rows[0]?.n ?? 0;
 }
 
