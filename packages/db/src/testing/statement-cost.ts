@@ -18,6 +18,24 @@ export interface StatementCost {
 const COUNTED = `toplevel AND dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
   AND query !~* '^\\s*(BEGIN|COMMIT|ROLLBACK|SELECT set_config)' AND query !~* 'pg_stat_statements'`;
 
+const cleared = new WeakSet<Queryable>();
+
+/**
+ * Forgets the statements of databases that are gone. pg_stat_statements keeps
+ * what hundreds of deleted test databases ran, and every reading goes through
+ * all of it: most of the time that the request budgets took.
+ */
+async function forgetDeletedDatabases(t: Queryable): Promise<void> {
+  if (cleared.has(t)) return;
+  cleared.add(t);
+  await t.query(
+    "admin",
+    `SELECT count(pg_stat_statements_reset(0, s.dbid, 0))
+     FROM (SELECT DISTINCT dbid FROM pg_stat_statements(false)) s
+     WHERE NOT EXISTS (SELECT FROM pg_database d WHERE d.oid = s.dbid)`,
+  );
+}
+
 /**
  * The cheapest of three runs: a cache that expires during one of them (slower
  * CI machines) is not the work's own cost. pg_stat_statements is shared by
@@ -38,6 +56,7 @@ export async function cheapestCost(
         "SELECT dealloc::text AS n FROM pg_stat_statements_info",
       )
     ).rows[0]!.n;
+  await forgetDeletedDatabases(t);
   let best: StatementCost | null = null;
   for (let attempt = 0, valid = 0; valid < 3; attempt++) {
     if (attempt >= 20) throw new Error(`${what}: pg_stat_statements kept evicting entries`);

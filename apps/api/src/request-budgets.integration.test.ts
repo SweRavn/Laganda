@@ -7160,19 +7160,21 @@ beforeAll(async () => {
   await addBookings(61, 1800);
   await addPayoutData(100);
   await addPublicPosts(21, 600);
-  // Years of own workouts (P3.25), and everybody else's.
+  // Years of own workouts (P3.25), and everybody else's. Without triggers, as
+  // the programmes below: writing their history took half a minute.
   await t.query(
     "admin",
-    `INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s,
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s,
        programme_id, programme_session_id)
      SELECT p.id, uuidv7(), 'run', now() - make_interval(days => 40 + n), 'Europe/Stockholm', 1800,
        NULL::uuid, NULL::uuid
      FROM people p, generate_series(1, 20) n
      UNION ALL
-     SELECT $1, uuidv7(), 'run', now() - make_interval(days => 61 + n), 'Europe/Stockholm', 1800,
-       $2, $3
-     FROM generate_series(1, 600) n`,
-    [key("anna"), ids.trainingProgramme, ids.trainingSession],
+     SELECT '${key("anna")}', uuidv7(), 'run', now() - make_interval(days => 61 + n),
+       'Europe/Stockholm', 1800, '${ids.trainingProgramme}', '${ids.trainingSession}'
+     FROM generate_series(1, 600) n;
+     COMMIT`,
   );
   await addSharedWorkouts(true);
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
@@ -7211,15 +7213,16 @@ beforeAll(async () => {
   // clubs', whose history they would fill.
   await t.query(
     "admin",
-    `WITH b AS (
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     WITH b AS (
        INSERT INTO badges (club_id, name)
        SELECT c.id, 'Budget ' || n FROM clubs c, generate_series(1, 20) n
-       WHERE NOT c.id = ANY ($1::uuid[]) RETURNING id, club_id)
+       WHERE NOT c.id = ANY ('{${data.clubs.map((c) => c.id).join()}}'::uuid[]) RETURNING id, club_id)
      INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
      SELECT b.club_id, b.id, m.person_id, current_date
      FROM b JOIN club_memberships m ON m.club_id = b.club_id AND m.status = 'active'
-     ON CONFLICT DO NOTHING`,
-    [data.clubs.map((c) => c.id)],
+     ON CONFLICT DO NOTHING;
+     COMMIT`,
   );
   // Films (P4.1): one of every load club's activities, a no from every
   // seventh member and a team that films in every club.

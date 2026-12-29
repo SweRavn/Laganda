@@ -43,8 +43,14 @@ const LOAD_SQL = `
   INSERT INTO club_role_assignments (club_id, person_id, role)
     SELECT sc.id, sp.id, 'club_manager' FROM sp JOIN sg ON sg.i = sp.group_i JOIN sc ON sc.i = sg.club_i
     WHERE (sp.i - 1) % 160 = 0;
+  -- Nobody is called to anything here: a look for it at each of 32,000 members
+  -- took more than a minute.
+  ALTER TABLE group_memberships DISABLE TRIGGER group_memberships_callups_on_insert;
   INSERT INTO group_memberships (club_id, group_id, person_id)
     SELECT sc.id, sg.id, sp.id FROM sp JOIN sg ON sg.i = sp.group_i JOIN sc ON sc.i = sg.club_i;
+  ALTER TABLE group_memberships ENABLE TRIGGER group_memberships_callups_on_insert;
+  -- The rest without triggers: their history is not what is measured.
+  SET session_replication_role = replica;
   -- Two sessions a week for twenty weeks per team.
   CREATE TEMP TABLE sa AS
     SELECT uuidv7() AS id, sg.id AS group_id, sc.id AS club_id,
@@ -68,6 +74,7 @@ const LOAD_SQL = `
     SELECT sk.club_id, sk.activity_id, sp.id,
       CASE WHEN sp.i % 5 = 0 THEN 'excused' ELSE 'present' END, sp.id
     FROM sk JOIN sg ON sg.id = sk.group_id JOIN sp ON sp.group_i = sg.i WHERE sk.k <= 8;
+  RESET session_replication_role;
   -- A guardian of two children in two clubs.
   CREATE TEMP TABLE sx AS SELECT uuidv7() AS id;
   INSERT INTO people (id, given_name, family_name, birth_date) SELECT id, 'Förälder', 'Två klubbar', date '1984-03-01' FROM sx;
