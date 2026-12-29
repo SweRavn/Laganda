@@ -163,3 +163,85 @@ names of exercises that the child wrote from the age of 13. Version 1 stays in
 the catalogue as history, and the API takes a consent to version 2 only.
 
 **Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads version 2.
+
+## 12. Proposal, not approved: training programmes (P3.38, parts A to C)
+
+**Status: a proposal of 2026-12-29 for the maintainer to decide.** Nothing is
+built before that. It covers programmes somebody writes for themselves (part A)
+and programmes that are given: by a leader to a team or to one person (B), and
+between friends (C). It does **not** cover showing one's results to a leader
+or a friend, which are parts D and E of "My training", nor development in
+detail (part D of P3.38). Each of those extends this document first.
+
+**What is new.** Sessions planned ahead, with exercises described in text,
+pictures and short films (ADR 0100). Three things change compared with parts A
+and C of "My training":
+
+- there can be **recognisable people** in what is stored, also children;
+- one person's text reaches another, also from an **adult to a child**;
+- a programme for one person can say something about **health** by existing.
+
+### Who is responsible
+
+| Programme | Controller | Basis |
+|---|---|---|
+| One's own, or to a friend | Whoever runs the server | The consent of "My training", in a new version that names pictures, films and programmes |
+| From a leader to a team | The club | Legitimate interest: the same task as a training plan. What the person then does with it is their own, on their own consent |
+| From a leader to one person | The club | The person's explicit consent (Art. 9(2)(a)), given when they add it; a guardian's under 13. Before that the leader has written something that nobody has asked for, so an offer that is not answered is deleted after 30 days |
+
+A lawyer confirms the last row, and that the club is not taken to provide health
+care (ADR 0100, decision 6).
+
+### Who sees what
+
+| | The writer | The one it is for | Guardians, child under 13 | Guardians, 13–17 | Others |
+|---|---|---|---|---|---|
+| One's own | Everything | – | Everything | That there is one, as "Eget program": not its name, text, pictures or films | Nobody |
+| To a team | Everything, and how many added it | Everything | Everything | Everything | The team's leaders; managers as for the club's training library |
+| To one person | Everything, and whether it was added | Everything | Everything | Everything | Nobody: no other leader, manager or operator |
+| To a friend | Everything | Everything | No friends under 13 | Everything, as in part E | Nobody |
+
+### Risks and measures
+
+Numbers continue from section 5.
+
+| # | Risk | L | S | Measures |
+|---|---|---|---|---|
+| R9 | A programme for one person reveals an injury or illness | M | H | Only the two of them, and guardians. Title and text sealed. No field for a diagnosis, and the page asks not to write one. The notice says "Du har fått ett träningsprogram", never which or why. The club decides who may write one; off from the start |
+| R10 | An adult uses programmes to reach a child in private | L | H | The same background check as in the chat. Guardians see all of it, and are told when it comes. No answers or comments in a programme: talking happens in the chat, with its rules |
+| R11 | Pictures or films of a child spread | L | H | Somebody under 18 cannot share a programme that has a picture or film of their own. Under 13 a guardian adds them. Nobody can download a film; links last minutes. A telephone can always film a screen: this remains |
+| R12 | Somebody is filmed who has not agreed | M | M | Before each upload: "Bara jag, eller en vuxen som har sagt ja". Whoever is in it, or a guardian, can have it taken away through the club or the operator. Hidden at once, before anybody has judged it. A person who "must not be filmed" is named in the reminder as a rule, never by name |
+| R13 | A film says where and when somebody was | M | M | Place, time and device are removed. No sound unless it is chosen |
+| R14 | Unsuitable or illegal content is given to others | L | H | Everything given has "Anmäl": hidden at once for everyone but whoever judges it. Reports about a leader do not go to that leader. Viruses are looked for |
+| R15 | An offer is felt as an order, or rehab as a duty | M | M | No deadline, reminder or list of who did not. The leader sees a number for a team, and no number under five |
+| R16 | Wrong exercises make an injury worse | L | H | Who wrote it and when is always shown. The page says that it is not health care and to stop when it hurts. The club chooses who may write for one person |
+| R17 | What was taken away lives on in backups | M | L | Hidden and deleted at once in Laganda; the locked copies end with their retention: at least 35 days, and at least 66 in the write-only copy. After a restore, erased people are erased again before anybody can log in. A single picture or film that was taken away can come back if an older time is restored: to build, a list of the IDs taken away, kept beside the deletion ledger and applied again |
+
+### How long
+
+| What | Kept |
+|---|---|
+| One's own | Until it is deleted, the consent is taken back or the person is erased |
+| Given and added | The person keeps their copy, also when the leader has left. The one who gave it takes back pictures and films for all |
+| Given to one person, for the writer | Until the writer stops leading a group the person is in, at most 12 months after the last session: then only the person has it |
+| Not answered | 30 days for one person, 12 months for a team |
+| Pictures and films nobody uses | 7 days |
+
+### Residual risk
+
+R9, R10 and R11 stay high in severity but low in likelihood with the measures.
+The draft's view is that the residual risk is not high and that prior
+consultation (Art. 36) is not needed. That is the approver's to decide.
+
+### To decide
+
+| # | Question | Proposal |
+|---|---|---|
+| T1 | What do guardians of 13–17 see of a programme the child wrote? | Only that there is one, as for the names of own exercises. What others give the child they see in full |
+| T2 | May somebody under 13 add pictures and films of themselves? | No, a guardian does it |
+| T3 | May the leader who wrote for one person go on reading it? | While they lead a group the person is in, at most 12 months after the last session |
+| T4 | Does a team's leader see how many added a programme? | Yes, from five people; never who |
+
+**Before it is turned on, beside section 10:** the consent text in a new
+version, which the lawyer reads with this section; the function in the
+clubs' list of those that need an assessment, for programmes to one person.
