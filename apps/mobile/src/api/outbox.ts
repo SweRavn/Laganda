@@ -217,6 +217,8 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
       void client.invalidateQueries({ queryKey: ["activity", write.activityId] });
       void client.invalidateQueries({ queryKey: ["responses", write.activityId] });
       void client.invalidateQueries({ queryKey: ["attendance", write.activityId] });
+      if (write.kind === "attendance")
+        void client.invalidateQueries({ queryKey: ["attendance", "grid"] });
     },
   });
 }

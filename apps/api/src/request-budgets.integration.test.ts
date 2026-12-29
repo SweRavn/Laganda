@@ -922,8 +922,21 @@ const CASES: Case[] = [
     // The sessions and their marks; the member statistics' page is one person
     // (limit=1). Measured 16 statements, 230→534 pages; P2.8: 17, 250→599.
     // P3.34: who lacks a mark, in the statement that says what has any: 17, 348→632.
+    // P3.40: a session's marks read together: 17, 324→572.
     statements: 17,
     pages: 660,
+  },
+  {
+    // P3.40: the grid. A year of the team, so that the sessions fill the page:
+    // the rows, the cells, the names, and what every group request reads.
+    // Measured 6 statements, 365→561 pages.
+    route: "GET /api/v1/groups/{groupId}/attendance/grid",
+    persona: "erik",
+    method: "GET",
+    url: () =>
+      `/api/v1/groups/${key("svk-f2017")}/attendance/grid?from=${daysFromNow(-365)}&to=${daysFromNow(0)}`,
+    statements: 6,
+    pages: 600,
   },
   {
     route: "POST /api/v1/clubs/{clubId}/groups/{groupId}/announcements/preview",

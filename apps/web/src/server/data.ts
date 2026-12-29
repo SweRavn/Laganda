@@ -34,6 +34,7 @@ import {
   AssessmentPageSchema,
   AssignableRolesSchema,
   AssignmentsSchema,
+  AttendanceGridSchema,
   AttendanceSchema,
   AuditPageSchema,
   AutomationInstallationListSchema,
@@ -1223,6 +1224,16 @@ export const getGroupAttendance = cache(
         cursor ? `&cursor=${requireId(cursor)}` : ""
       }`,
       GroupAttendanceSchema,
+    ),
+);
+/** The same as a grid (P3.40): pages of people and of sessions back in time. */
+export const getAttendanceGrid = cache(
+  (groupId: string, from: string, to: string, cursor: string | null, before: string | null) =>
+    required(
+      `/api/v1/groups/${requireId(groupId)}/attendance/grid?${rangeQuery(from, to)}${
+        cursor ? `&cursor=${requireId(cursor)}` : ""
+      }${before ? `&before=${requireId(before)}` : ""}`,
+      AttendanceGridSchema,
     ),
 );
 /** All of a club's locations (archived ones too with `archived`). */

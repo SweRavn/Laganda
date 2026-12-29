@@ -2324,6 +2324,27 @@
       "settingIntro": "När ledaren tar närvaro och trycker på Klar får föräldrarna veta om barnet var väntat men inte kom. Väntat är den som har svarat ja, eller som ombetts att svara och inte har sagt nej. Ingen får veta något innan ledaren trycker på Klar.",
       "on": "På",
       "off": "Av"
+    },
+    "grid": {
+      "view": "Visa närvaron som",
+      "table": "Rutnät",
+      "numbers": "I siffror",
+      "caption": "Närvaro per person och tillfälle, det senaste tillfället först",
+      "hint": "Det senaste tillfället står först. Tryck på ett datum för att öppna närvaron den dagen. Andelen gäller hela perioden och räknas bara på gånger med en markering.",
+      "marks": "Så läser du rutnätet",
+      "notOnList": "Inte på listan",
+      "noMarks": "Inga markeringar",
+      "shown": "Visar {shown} av {total} tillfällen.",
+      "older": "Äldre tillfällen",
+      "newest": "Senaste tillfällena",
+      "morePeople": "Fler personer",
+      "nobody": "Ingen har varit med i gruppen under perioden.",
+      "open": "Närvaron i ett rutnät",
+      "openHint": "Vem som har kommit och inte, de senaste {days} dagarna",
+      "row": "{name}. Andel {rate}. Närvarande {present} av {counted} gånger.",
+      "guestRow": "{name}, gäst. Andel {rate}. Närvarande {present} av {counted} gånger.",
+      "ofThem": "Andel {rate}. Närvarande {present} av {counted} gånger.",
+      "appHint": "De senaste {days} dagarna, det senaste tillfället först. Tryck på ett datum för att öppna närvaron, eller på ett namn för att se personens tillfällen. Vänd telefonen för att se fler."
     }
   },
   "invitees": {
@@ -12962,7 +12983,7 @@
       },
       "groupAttendance": {
         "title": "Se gruppens närvaro",
-        "words": "närvarolista frånvaro statistik"
+        "words": "närvarolista frånvaro statistik rutnät"
       },
       "groupMembers": {
         "title": "Lägga till och ta bort medlemmar i en grupp",

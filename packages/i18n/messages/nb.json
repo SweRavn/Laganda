@@ -2324,6 +2324,27 @@
       "settingIntro": "Når lederen tar oppmøte og trykker på Ferdig, får foreldrene vite om barnet var ventet, men ikke kom. Ventet er den som har svart ja, eller som er bedt om å svare og ikke har sagt nei. Ingen får vite noe før lederen trykker på Ferdig.",
       "on": "På",
       "off": "Av"
+    },
+    "grid": {
+      "view": "Vis oppmøtet som",
+      "table": "Rutenett",
+      "numbers": "I tall",
+      "caption": "Oppmøte per person og økt, den siste økten først",
+      "hint": "Den siste økten står først. Trykk på en dato for å åpne oppmøtet den dagen. Andelen gjelder hele perioden og regnes bare av ganger med en markering.",
+      "marks": "Slik leser du rutenettet",
+      "notOnList": "Ikke på listen",
+      "noMarks": "Ingen markeringer",
+      "shown": "Viser {shown} av {total} økter.",
+      "older": "Eldre økter",
+      "newest": "Siste økter",
+      "morePeople": "Flere personer",
+      "nobody": "Ingen har vært med i gruppen i perioden.",
+      "open": "Oppmøtet i et rutenett",
+      "openHint": "Hvem som har kommet og ikke, de siste {days} dagene",
+      "row": "{name}. Andel {rate}. Til stede {present} av {counted} ganger.",
+      "guestRow": "{name}, gjest. Andel {rate}. Til stede {present} av {counted} ganger.",
+      "ofThem": "Andel {rate}. Til stede {present} av {counted} ganger.",
+      "appHint": "De siste {days} dagene, den siste økten først. Trykk på en dato for å åpne oppmøtet, eller på et navn for å se personens økter. Snu telefonen for å se flere."
     }
   },
   "invitees": {
@@ -12962,7 +12983,7 @@
       },
       "groupAttendance": {
         "title": "Se gruppens oppmøte",
-        "words": "fravær oppmøteliste statistikk"
+        "words": "fravær oppmøteliste statistikk rutenett"
       },
       "groupMembers": {
         "title": "Legge til og fjerne medlemmer i en gruppe",

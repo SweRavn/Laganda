@@ -1,7 +1,7 @@
 # 0102 — Attendance as a grid, and a check before members are invoiced
 
-**Status:** Accepted (2026-12-29, the maintainer's request of that day). To be
-built in P3.40. Builds on ADR 0035 (attendance) and ADR 0065 (member fees).
+**Status:** Accepted (2026-12-29, the maintainer's request of that day). Part A
+(the grid) is built; part B (the check) is not. Builds on ADR 0035 (attendance) and ADR 0065 (member fees).
 
 **Context.** A leader can see how often each player came in a period, and who
 came to one session, but not both together: who has begun to stay away is seen
@@ -59,3 +59,33 @@ earlier, but the treasurer does not see it, and should not see all of it.
   was ill, and a machine would have decided about a member.
 - *A reminder to leaders each month about those who stay away.* A good thing
   for other reasons, but it is about care and not invoices; not decided here.
+
+## As implemented
+
+**Part A — the grid (P3.40, 2026-12-29).**
+
+- `GET groups/:id/attendance/grid` (`group.attendance.read`): at most 100
+  sessions and 100 people a page, with a key back in time (`before`) and one
+  forward among the people (`cursor`). Two statements, one for the rows and one
+  for the cells, besides those every group request makes.
+- The share is `attendanceShare` in `packages/shared` (present of present,
+  absent and had said no); the summary and the grid use it, and part B is to
+  use it. Its `counted` is the number of sessions with a mark, which the "fewer
+  than five" of decision 3 is about. It is for the whole period, whichever
+  sessions are shown.
+- A cell is empty where the person was not on the session's list, and `?` where
+  they were but nobody marked them. A mark made on somebody outside the list
+  shows.
+- Guests are the group's own (ADR 0101) and those from outside it who were
+  called up to a session or came to one. The second kind is only in the grid.
+- **The newest session comes first**, beside the names: who has begun to stay
+  away is seen without scrolling.
+- Web: the grid is the first view of the group's attendance page and the numbers
+  of P1.5 the second (`?view=numbers`). An ordinary table that
+  arrives whole and needs no scripts.
+- App: the last 90 days, kept in the cache. Names, dates and shares stay in
+  place; a name opens the person's sessions in words, which is also how a screen
+  reader reads the grid. It is the only screen that turns: every other says
+  "portrait" to the navigation library. iOS also needs the directions in
+  `app.config.ts`, and so a new build; turning is to be tried on an iPhone
+  in P4.2.

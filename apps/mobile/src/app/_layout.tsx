@@ -106,6 +106,7 @@ function AppStack() {
           headerTintColor: theme.header.fg,
           contentStyle: { backgroundColor: theme.colors.bg },
           headerBackButtonDisplayMode: "minimal",
+          orientation: "portrait_up",
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />

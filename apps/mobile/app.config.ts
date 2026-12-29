@@ -206,6 +206,13 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
         // The map library asks this address for a style of its own before it
         // has ours; its default is the library's own server (ADR 0089).
         MLNTileServerBaseURL: "file:///dev/null",
+        // Only the attendance grid is turned (P3.40); every other screen says
+        // "portrait" itself (src/app/_layout.tsx). Android needs nothing here.
+        UISupportedInterfaceOrientations: [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight",
+        ],
       },
     },
     android: {

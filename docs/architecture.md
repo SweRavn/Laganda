@@ -462,7 +462,8 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   "My schedule" and on `/activities/[id]` (counts, who is coming, the
   leaders' list), `/activities/[id]/attendance` (prefilled marks, guests,
   corrections after the lock, LOK-stöd hints) and
-  `/groups/[id]/attendance` (a group's summary); one form each, no client
+  `/groups/[id]/attendance` (a grid of people by sessions, ADR 0102, or a
+  summary in numbers); one form each, no client
   JavaScript needed.
 - **Interaction (ADR 0055):** a change to what the page shows updates that
   part in place, without reloading the page (scroll, focus and open
@@ -516,7 +517,8 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   wards' activities across clubs by day, chips per person, cancelled ones
   marked; offline from the persisted cache; answer buttons, P1.5), activity
   (when, where with a map link, notes, leaders, answers; the cached schedule
-  entry before the details arrive), attendance (leaders, P1.5), clubs and groups (my clubs with the club switcher, my groups, my
+  entry before the details arrive), attendance (leaders, P1.5), a group's attendance as a grid (ADR 0102; the only
+  screen that turns with the phone), clubs and groups (my clubs with the club switcher, my groups, my
   children's groups, "viewing as"), club overview, groups tree, group (owners, leaders,
   members, keyset-paginated), profile, settings (language, time zone, theme,
   biometric unlock, notification settings, sessions, about, logout), about

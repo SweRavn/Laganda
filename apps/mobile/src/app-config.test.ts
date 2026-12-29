@@ -51,6 +51,18 @@ describe("what the app may ask the phone for", () => {
   });
 });
 
+describe("turning the phone (P3.40)", () => {
+  it("is possible on iPhone too, and otherwise the app stands up", () => {
+    const { orientation, ios } = config({ APP_VARIANT: "production" });
+    expect(orientation).toBe("portrait");
+    expect(ios?.infoPlist?.UISupportedInterfaceOrientations).toEqual([
+      "UIInterfaceOrientationPortrait",
+      "UIInterfaceOrientationLandscapeLeft",
+      "UIInterfaceOrientationLandscapeRight",
+    ]);
+  });
+});
+
 describe("the map (ADR 0089)", () => {
   it("never asks where the phone is, in any variant", () => {
     for (const APP_VARIANT of ["development", "preview", "production"]) {

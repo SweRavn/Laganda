@@ -4371,6 +4371,11 @@ describe("permission matrix", () => {
       url: () => `/api/v1/groups/${m.team.id}/attendance?${RANGE}`,
       expected: { ...TEAM_MANAGERS(200), registrar: 200 },
     },
+    // P3.40: the same as a grid, for the same people.
+    "GET /api/v1/groups/:groupId/attendance/grid": {
+      url: () => `/api/v1/groups/${m.team.id}/attendance/grid?${RANGE}`,
+      expected: { ...TEAM_MANAGERS(200), registrar: 200 },
+    },
     // Events with sign-up (P1.6): the flows are in events.integration.test.ts.
     "GET /api/v1/clubs/:clubId/events": {
       url: () => `/api/v1/clubs/${m.clubA.id}/events`,

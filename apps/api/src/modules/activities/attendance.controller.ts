@@ -13,8 +13,13 @@ import {
   type Attendance,
   type AttendanceDone,
   AttendanceDoneSchema,
+  type AttendanceGrid,
+  type AttendanceGridQuery,
+  AttendanceGridQuerySchema,
+  AttendanceGridSchema,
   type AttendanceMark,
   AttendanceSchema,
+  attendanceShare,
   type CallablePeople,
   CallablePeopleQuerySchema,
   CallablePeopleSchema,
@@ -542,7 +547,6 @@ export class AttendanceController {
       members: view.members.flatMap((m) => {
         const person = shown.get(m.personId);
         if (!person) return [];
-        const marked = m.present + m.absent + m.excused;
         return [
           {
             person,
@@ -550,11 +554,57 @@ export class AttendanceController {
             present: m.present,
             absent: m.absent,
             excused: m.excused,
-            rate: marked === 0 ? null : Math.round((m.present / marked) * 1000) / 1000,
+            rate: attendanceShare(m).rate,
           },
         ];
       }),
       nextCursor: view.nextCursor,
+    };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/attendance/grid",
+    summary: "A group's attendance as a grid: each participant's mark in each session held",
+    tags: ["activities"],
+    access: { permission: "group.attendance.read", resource: "group" },
+    request: { params: GroupParamsSchema, query: AttendanceGridQuerySchema },
+    response: AttendanceGridSchema,
+  })
+  async attendanceGrid(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: AttendanceGridQuery,
+  ): Promise<AttendanceGrid> {
+    const group = resourceOf(authz, "group");
+    const view = await this.attendance.attendanceGrid(
+      tenantContext(authz, group.clubId, { viewerPrivileged: true }),
+      group.groupId,
+      query,
+    );
+    const shown = await this.presented(
+      authz,
+      group.clubId,
+      view.people.map((p) => p.personId),
+    );
+    const people = view.people.flatMap((p) => {
+      const person = shown.get(p.personId);
+      if (!person) return [];
+      const { guest, present, absent, excused, marks } = p;
+      return [{ person, guest, present, absent, excused, rate: attendanceShare(p).rate, marks }];
+    });
+    return {
+      timeZone: view.timeZone,
+      sessions: view.sessions.map((s) => ({
+        activityId: s.activityId,
+        title: s.title,
+        kind: s.kind,
+        startsAt: iso(s.startsAt),
+      })),
+      sessionCount: view.sessionCount,
+      olderCursor: view.olderCursor,
+      people,
+      nextCursor: view.nextCursor,
+      hasProtected: people.some((p) => p.person.protected),
     };
   }
 

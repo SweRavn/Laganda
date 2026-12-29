@@ -903,6 +903,182 @@ describe("attendance", () => {
     expect((await api((await team()).coach.id, "GET", url)).statusCode).toBe(404);
   });
 
+  it("a group's attendance as a grid: people by sessions, guests last (P3.40)", async () => {
+    const x = await team();
+    await backdate(x.groupId);
+    const session = (title: string, startsAt: number, body = {}) =>
+      activity(x, { title, startsAt: at(startsAt), endsAt: at(startsAt + HOUR), ...body });
+    const first = await session("Första", -20 * DAY);
+    const second = await session("Andra", -10 * DAY);
+    const third = await session("Tredje", -5 * DAY);
+    const cancelled = await session("Inställd", -4 * DAY);
+    await t.query("admin", "UPDATE activities SET status = 'cancelled' WHERE id = $1", [cancelled]);
+    await t.query(
+      "admin",
+      "UPDATE schedule_entries SET status = 'cancelled' WHERE activity_id = $1",
+      [cancelled],
+    );
+    await session("Kommande", 5 * DAY);
+    // A player since a week, a guest of the group, and somebody who came along once.
+    const joined = await buildPerson(s, { givenName: "Aron" });
+    const guest = await buildPerson(s, { givenName: "Bea" });
+    const visitor = await buildPerson(s, { givenName: "Adam" });
+    for (const p of [joined, guest, visitor]) await s.memberships.addMember(x.club.ctx, p.id);
+    await s.memberships.addToGroup(x.club.ctx, x.groupId, joined.id);
+    const role = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM roles WHERE club_id = $1 AND template_key = 'guest_player'",
+      [x.club.id],
+    );
+    const added = await api(x.club.manager.id, "POST", `/groups/${x.groupId}/members`, {
+      body: { personId: guest.id, roleId: role.rows[0]!.id },
+    });
+    expect(added.statusCode, added.body).toBe(201);
+    await backdate(x.groupId);
+    await t.query(
+      "admin",
+      "UPDATE group_memberships SET valid_from = now() - interval '7 days' WHERE person_id = $1",
+      [joined.id],
+    );
+    const mark = async (id: string, marks: Record<string, string>) => {
+      const res = await api(x.coach.id, "PUT", `/activities/${id}/attendance`, {
+        body: {
+          marks: Object.entries(marks).map(([personId, status]) => ({ personId, status })),
+        },
+      });
+      expect(res.statusCode, res.body).toBe(200);
+    };
+    await mark(first, { [x.member.id]: "present", [x.child.id]: "present" });
+    await mark(second, {
+      [x.member.id]: "present",
+      [x.child.id]: "excused",
+      [visitor.id]: "present",
+    });
+    await mark(third, { [x.member.id]: "present", [x.child.id]: "absent" });
+
+    interface Grid {
+      sessions: { activityId: string; title: string }[];
+      sessionCount: number;
+      olderCursor: string | null;
+      people: {
+        person: { id: string };
+        guest: boolean;
+        rate: number | null;
+        marks: (string | null)[];
+      }[];
+      nextCursor: string | null;
+      hasProtected: boolean;
+    }
+    const range = `from=${encodeURIComponent(at(-30 * DAY))}&to=${encodeURIComponent(at(30 * DAY))}`;
+    const url = `/groups/${x.groupId}/attendance/grid?${range}`;
+    const grid = async (more = "", personId = x.coach.id) => {
+      const res = await api(personId, "GET", `${url}${more}`);
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json<Grid>();
+    };
+    const whole = await grid();
+    // Held, not cancelled, the newest first.
+    expect(whole.sessions.map((v) => v.activityId)).toEqual([third, second, first]);
+    expect(whole).toMatchObject({ sessionCount: 3, olderCursor: null, nextCursor: null });
+    const of = (id: string) => whole.people.find((p) => p.person.id === id);
+    expect(of(x.member.id)).toMatchObject({ rate: 1, marks: ["present", "present", "present"] });
+    expect(of(x.child.id)).toMatchObject({
+      present: 1,
+      absent: 1,
+      excused: 1,
+      rate: 0.333,
+      marks: ["absent", "excused", "present"],
+    });
+    // Not on the list before they joined; nobody has marked them since.
+    expect(of(joined.id)).toMatchObject({ rate: null, marks: ["unmarked", null, null] });
+    // The guest was not called up; the visitor came along once. Both last, by name.
+    expect(of(guest.id)).toMatchObject({ guest: true, marks: [null, null, null] });
+    expect(of(visitor.id)).toMatchObject({ guest: true, rate: 1, marks: [null, "present", null] });
+    expect(whole.people.map((p) => p.guest)).toEqual([false, false, false, false, true, true]);
+    expect(whole.people.slice(-2).map((p) => p.person.id)).toEqual([visitor.id, guest.id]);
+    // The leader is no row, and the protected member is one for the coach.
+    expect(of(x.coach.id)).toBeUndefined();
+    expect(of(x.hidden.id)).toBeDefined();
+    expect(whole.hasProtected).toBe(true);
+
+    // The share is the summary's.
+    const summary = await api(x.coach.id, "GET", `/groups/${x.groupId}/attendance?${range}`);
+    for (const m of summary.json<{ members: { person: { id: string }; rate: number | null }[] }>()
+      .members) {
+      expect(of(m.person.id)?.rate).toBe(m.rate);
+    }
+
+    // Pages of sessions and of people; the share stays the whole range's.
+    const newest = await grid("&sessionLimit=2");
+    expect(newest.sessions.map((v) => v.activityId)).toEqual([third, second]);
+    expect(newest).toMatchObject({ sessionCount: 3, olderCursor: second });
+    const older = await grid(`&sessionLimit=2&before=${newest.olderCursor}`);
+    expect(older.sessions.map((v) => v.activityId)).toEqual([first]);
+    expect(older.olderCursor).toBeNull();
+    expect(older.people.find((p) => p.person.id === x.child.id)).toMatchObject({
+      rate: 0.333,
+      marks: ["present"],
+    });
+    const seen: string[] = [];
+    for (let cursor: string | null = ""; cursor !== null;) {
+      const page: Grid = await grid(`&limit=2${cursor ? `&cursor=${cursor}` : ""}`);
+      seen.push(...page.people.map((p) => p.person.id));
+      cursor = page.nextCursor;
+    }
+    expect(seen).toEqual(whole.people.map((p) => p.person.id));
+
+    // For those who read the group's attendance: no member, no other club, no longer range.
+    expect((await api(x.member.id, "GET", url)).statusCode).toBe(403);
+    expect((await api(x.parent.id, "GET", url)).statusCode).toBe(403);
+    expect((await api((await team()).coach.id, "GET", url)).statusCode).toBe(404);
+    const long = await api(
+      x.coach.id,
+      "GET",
+      `/groups/${x.groupId}/attendance/grid?from=${encodeURIComponent(at(-500 * DAY))}&to=${encodeURIComponent(at(0))}`,
+    );
+    expect(detail(long)).toBe("range_too_long");
+  });
+
+  it("the grid says who was not called up, and guests who were (P3.40)", async () => {
+    const x = await team();
+    await backdate(x.groupId);
+    const outside = await buildPerson(s);
+    await s.memberships.addMember(x.club.ctx, outside.id);
+    const id = await activity(x, { startsAt: at(DAY), endsAt: at(DAY + HOUR) });
+    const set = await api(x.coach.id, "PUT", `/activities/${id}/invitees`, {
+      body: { inviteesOnly: true, personIds: [x.member.id, outside.id] },
+    });
+    expect(set.statusCode, set.body).toBe(200);
+    // It has been held since.
+    for (const [table, column] of [
+      ["activities", "id"],
+      ["schedule_entries", "activity_id"],
+    ]) {
+      await t.query(
+        "admin",
+        `UPDATE ${table} SET starts_at = starts_at - interval '3 days',
+           ends_at = ends_at - interval '3 days' WHERE ${column} = $1`,
+        [id],
+      );
+    }
+    const res = await api(
+      x.coach.id,
+      "GET",
+      `/groups/${x.groupId}/attendance/grid?from=${encodeURIComponent(at(-30 * DAY))}&to=${encodeURIComponent(at(0))}`,
+    );
+    const { people } = res.json<{
+      people: { person: { id: string }; guest: boolean; marks: (string | null)[] }[];
+    }>();
+    const of = (id: string) => people.find((p) => p.person.id === id);
+    expect(of(x.member.id)).toMatchObject({ guest: false, marks: ["unmarked"] });
+    expect(of(x.child.id)).toMatchObject({ guest: false, marks: [null] });
+    expect(people.at(-1)).toMatchObject({
+      person: { id: outside.id },
+      guest: true,
+      marks: ["unmarked"],
+    });
+  });
+
   it("the sheet carries the rule it was decided by, for a phone without a network (P3.34)", async () => {
     const x = await team();
     const startsAt = at(DAY);

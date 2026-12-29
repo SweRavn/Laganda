@@ -10,6 +10,8 @@
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   type ActivityCancellation,
+  type AttendanceGridMark,
+  type AttendanceGridQuery,
   type AttendanceRole,
   type AttendanceStatus,
   attendanceWindow,
@@ -162,6 +164,16 @@ export interface GroupAttendanceView {
   nextCursor: string | null;
 }
 
+/** A group's attendance as a grid (P3.40): people by sessions, the newest session first. */
+export interface AttendanceGridView {
+  timeZone: string;
+  sessions: records.SessionRow[];
+  sessionCount: number;
+  olderCursor: string | null;
+  people: (records.MemberSummaryRow & { marks: (AttendanceGridMark | null)[] })[];
+  nextCursor: string | null;
+}
+
 export interface InviteesView {
   activity: repo.ActivityRow;
   candidates: {
@@ -214,6 +226,17 @@ function wantedOf(
   if (!data.inviteesOnly) return new Set(state.people.players);
   if (!data.personIds) return new Set(state.calledUp);
   return new Set([...data.personIds, ...[...hidden].filter((id) => state.calledUp.has(id))]);
+}
+
+/** The range of a group's attendance, at most as long as a calendar's. */
+function rangeOf(query: { from: string; to: string }): { from: Date; to: Date } {
+  const from = new Date(query.from);
+  const to = new Date(query.to);
+  if (to.getTime() <= from.getTime()) throw new DomainError("invalid_input");
+  if (to.getTime() - from.getTime() > CALENDAR_MAX_DAYS * DAY_MS) {
+    throw new DomainError("range_too_long");
+  }
+  return { from, to };
 }
 
 const SUGGESTION: Record<ResponseStatus, AttendanceStatus> = {
@@ -690,12 +713,7 @@ export class AttendanceService {
     query: { from: string; to: string; cursor?: string | undefined; limit: number },
   ): Promise<GroupAttendanceView> {
     const view = await this.db.withTenant(context, async (tx) => {
-      const from = new Date(query.from);
-      const to = new Date(query.to);
-      if (to.getTime() <= from.getTime()) throw new DomainError("invalid_input");
-      if (to.getTime() - from.getTime() > CALENDAR_MAX_DAYS * DAY_MS) {
-        throw new DomainError("range_too_long");
-      }
+      const { from, to } = rangeOf(query);
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const sessions = await records.groupSessions(tx, groupId, { from, to });
       const ids = sessions.map((s) => s.activityId);
@@ -751,6 +769,50 @@ export class AttendanceService {
       ...rest,
       sessions: rest.sessions.map((s) => ({ ...s, hints: hints.get(s.session.activityId) ?? [] })),
     };
+  }
+
+  /**
+   * A group's attendance as a grid (P3.40, ADR 0102): a page of people by a
+   * page of the sessions held, the newest first; the counts are of the whole
+   * range. The guests come last.
+   */
+  attendanceGrid(
+    context: TenantContext,
+    groupId: string,
+    query: AttendanceGridQuery,
+  ): Promise<AttendanceGridView> {
+    return this.db.withTenant(context, async (tx) => {
+      const range = rangeOf(query);
+      const club = await this.clubs.getClubInTx(tx, context.clubId);
+      const held = (await records.groupSessions(tx, groupId, range)).reverse();
+      // Unknown (the session was cancelled or moved out of the range): the newest again.
+      const start = query.before ? held.findIndex((s) => s.activityId === query.before) + 1 : 0;
+      const sessions = held.slice(start, start + query.sessionLimit);
+      const rows = await records.memberSummary(
+        tx,
+        context.clubId,
+        groupId,
+        range,
+        { cursor: query.cursor ?? null, limit: query.limit + 1 },
+        { guestsLast: true },
+      );
+      const people = rows.slice(0, query.limit);
+      const marks = await records.gridMarks(
+        tx,
+        context.clubId,
+        sessions.map((s) => s.activityId),
+        people.map((p) => p.personId),
+      );
+      return {
+        timeZone: club.timeZone,
+        sessions,
+        sessionCount: held.length,
+        olderCursor:
+          start + sessions.length < held.length ? (sessions.at(-1)?.activityId ?? null) : null,
+        people: people.map((p) => ({ ...p, marks: marks.get(p.personId) ?? [] })),
+        nextCursor: rows.length > query.limit ? people.at(-1)!.personId : null,
+      };
+    });
   }
 
   /** How many are told if the activity is cancelled now (P3.33): as the worker sends (P1.7). */

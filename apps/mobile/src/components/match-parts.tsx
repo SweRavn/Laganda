@@ -133,11 +133,14 @@ export function Sheet({
   title,
   onClose,
   children,
+  closeLabel,
   testID,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Where there is only something to read; otherwise "Cancel". */
+  closeLabel?: string;
   testID: string;
 }) {
   const theme = useTheme();
@@ -161,7 +164,7 @@ export function Sheet({
       <Pressable
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel={t("cancel")}
+        accessibilityLabel={closeLabel ?? t("cancel")}
         style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)" }}
         testID={`${testID}-close`}
       />
@@ -178,7 +181,7 @@ export function Sheet({
       >
         <Heading level={2}>{title}</Heading>
         <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
-        <LinkButton label={t("cancel")} onPress={onClose} />
+        <LinkButton label={closeLabel ?? t("cancel")} onPress={onClose} />
       </View>
     </KeyboardAvoidingView>
   );

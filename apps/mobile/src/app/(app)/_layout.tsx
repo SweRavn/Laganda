@@ -48,6 +48,9 @@ export default function SignedInLayout() {
           headerTintColor: theme.header.fg,
           contentStyle: { backgroundColor: theme.colors.bg },
           headerBackButtonDisplayMode: "minimal",
+          // Said here, as a screen that may be turned (below) would else leave
+          // the ones after it turned too.
+          orientation: "portrait_up",
           // The "?" (P3.14); a screen with a header of its own puts it there itself.
           ...(helpOf(route.name)
             ? { headerRight: () => <HelpButton topic={helpOf(route.name)!} /> }
@@ -79,6 +82,11 @@ export default function SignedInLayout() {
         />
         <Stack.Screen name="attendance/index" options={{ title: t("attendance.title") }} />
         <Stack.Screen name="attendance/[activityId]" options={{ title: t("attendance.title") }} />
+        {/* As wide as the phone allows: more sessions beside each other (P3.40). */}
+        <Stack.Screen
+          name="group-attendance/[groupId]"
+          options={{ title: t("attendance.title"), orientation: "default" }}
+        />
         <Stack.Screen
           name="training-plan/[activityId]"
           options={{ title: t("training.plan.title") }}

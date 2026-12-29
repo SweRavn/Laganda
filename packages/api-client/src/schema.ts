@@ -11014,6 +11014,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/groups/{groupId}/attendance/grid": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A group's attendance as a grid: each participant's mark in each session held
+     * @description Requires permission `group.attendance.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Attendance_attendanceGrid"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/groups/{groupId}/automations": {
     parameters: {
       query?: never;
@@ -28465,6 +28485,32 @@ export interface components {
       }[];
       /** Format: uuid */
       nextCursor: string | null;
+    };
+    AttendanceGrid: {
+      timeZone: string;
+      sessions: {
+        /** Format: uuid */
+        activityId: string;
+        title: string;
+        kind: string;
+        /** Format: date-time */
+        startsAt: string;
+      }[];
+      sessionCount: number;
+      /** Format: uuid */
+      olderCursor: string | null;
+      people: {
+        person: components["schemas"]["PersonSummary"];
+        guest: boolean;
+        present: number;
+        absent: number;
+        excused: number;
+        rate: number | null;
+        marks: ("present" | "absent" | "excused" | "unmarked" | null)[];
+      }[];
+      /** Format: uuid */
+      nextCursor: string | null;
+      hasProtected: boolean;
     };
     InstallGroupAutomation: {
       /** Format: uuid */
@@ -86647,6 +86693,89 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GroupAttendance"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Attendance_attendanceGrid: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        cursor?: string;
+        limit?: number;
+        before?: string;
+        sessionLimit?: number;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceGrid"];
         };
       };
       /** @description Invalid request */

@@ -570,7 +570,7 @@ export const GroupAttendanceSchema = z
         present: z.number().int(),
         absent: z.number().int(),
         excused: z.number().int(),
-        /** present / sessions with a mark, 0–1; null without marks. */
+        /** present / sessions with a mark, 0–1 (`attendanceShare`); null without marks. */
         rate: z.number().nullable(),
       }),
     ),
@@ -578,3 +578,86 @@ export const GroupAttendanceSchema = z
   })
   .openapi("GroupAttendance");
 export type GroupAttendance = z.infer<typeof GroupAttendanceSchema>;
+
+/**
+ * How often somebody came: present of the marks they have, 0–1 (null without
+ * any). The one place with the rule (ADR 0102): the group's summary, its grid
+ * and the check before invoicing count alike. A session nobody took attendance
+ * at, or that the person was not on the list of, has no mark and is not counted.
+ */
+export function attendanceShare(marks: { present: number; absent: number; excused: number }): {
+  /** The sessions that count. */
+  counted: number;
+  rate: number | null;
+} {
+  const counted = marks.present + marks.absent + marks.excused;
+  return {
+    counted,
+    rate: counted === 0 ? null : Math.round((marks.present / counted) * 1000) / 1000,
+  };
+}
+
+// --- A group's attendance as a grid (P3.40, ADR 0102) ---------------------------------
+
+/** At most so many people and so many sessions in one answer. */
+export const ATTENDANCE_GRID_MAX = 100;
+
+export const AttendanceGridQuerySchema = z.object({
+  from: z.iso.datetime({ offset: true }),
+  to: z.iso.datetime({ offset: true }),
+  /** The next page of people. */
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(ATTENDANCE_GRID_MAX).default(ATTENDANCE_GRID_MAX),
+  /** The page of sessions before this one, back in time (`olderCursor`). */
+  before: z.uuid().optional(),
+  sessionLimit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(ATTENDANCE_GRID_MAX)
+    .default(ATTENDANCE_GRID_MAX),
+});
+export type AttendanceGridQuery = z.infer<typeof AttendanceGridQuerySchema>;
+
+/** A mark, or `unmarked`: on the session's list, and nobody has marked them. */
+export const ATTENDANCE_GRID_MARKS = [...ATTENDANCE_STATUSES, "unmarked"] as const;
+export type AttendanceGridMark = (typeof ATTENDANCE_GRID_MARKS)[number];
+
+export const AttendanceGridSchema = z
+  .object({
+    timeZone: z.string(),
+    /** The sessions held (not cancelled), the newest first: the columns. */
+    sessions: z.array(
+      z.object({
+        activityId: z.uuid(),
+        title: z.string(),
+        kind: z.string(),
+        startsAt: z.iso.datetime({ offset: true }),
+      }),
+    ),
+    /** How many were held in the whole range. */
+    sessionCount: z.number().int(),
+    /** For `before`: there are older sessions in the range. */
+    olderCursor: z.uuid().nullable(),
+    /** The rows: the group's participants by name, then the guests. */
+    people: z.array(
+      z.object({
+        person: PersonSummarySchema,
+        /** In the group as a guest only, or from outside it and called up or there. */
+        guest: z.boolean(),
+        /** The marks in the whole range, not only in these sessions. */
+        present: z.number().int(),
+        absent: z.number().int(),
+        excused: z.number().int(),
+        /** `attendanceShare` of the three; null without marks. */
+        rate: z.number().nullable(),
+        /** One for each session, in its order; null: not on that session's list. */
+        marks: z.array(z.enum(ATTENDANCE_GRID_MARKS).nullable()),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+    /** Protected people among them (the app blocks screenshots while it shows them). */
+    hasProtected: z.boolean(),
+  })
+  .openapi("AttendanceGrid");
+export type AttendanceGrid = z.infer<typeof AttendanceGridSchema>;

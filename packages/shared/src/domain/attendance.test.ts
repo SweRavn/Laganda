@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { attendanceWindow, awaitsAnswer } from "./attendance.ts";
+import { attendanceShare, attendanceWindow, awaitsAnswer } from "./attendance.ts";
 
 describe("attendanceWindow", () => {
   const start = "2026-10-20T17:00:00+02:00";
@@ -53,5 +53,20 @@ describe("awaitsAnswer", () => {
     ["answered", { responses: [{ personId: "child", status: "not_attending", canRespond: true }] }],
   ])("is false when %s", (_, change) => {
     expect(awaitsAnswer({ ...match, ...change }, now)).toBe(false);
+  });
+});
+
+describe("attendanceShare", () => {
+  it("counts only the sessions with a mark, and is null without any", () => {
+    expect(attendanceShare({ present: 0, absent: 0, excused: 0 })).toEqual({
+      counted: 0,
+      rate: null,
+    });
+    expect(attendanceShare({ present: 1, absent: 1, excused: 1 })).toEqual({
+      counted: 3,
+      rate: 0.333,
+    });
+    expect(attendanceShare({ present: 0, absent: 5, excused: 0 }).rate).toBe(0);
+    expect(attendanceShare({ present: 7, absent: 0, excused: 0 }).rate).toBe(1);
   });
 });

@@ -39,6 +39,7 @@ test("pages show their heading and forms without JavaScript", async ({ page }) =
     `/groups/${GROUPS.svkF2017}/profile`,
     `/groups/${GROUPS.svkF2017}/rules`,
     `/groups/${GROUPS.svkF2017}/activities/new`,
+    `/groups/${GROUPS.svkF2017}/attendance`,
   ]) {
     await page.goto(path);
     await expectWhole(page, path);

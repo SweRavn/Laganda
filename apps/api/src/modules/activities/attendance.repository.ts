@@ -6,6 +6,7 @@
 
 import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
+  AttendanceGridMark,
   AttendanceRole,
   AttendanceStatus,
   GuardiansTold,
@@ -886,21 +887,68 @@ export interface MemberSummaryRow {
   present: number;
   absent: number;
   excused: number;
+  /** In the group as a guest only, or (with `guestsLast`) not in it at all. */
+  guest: boolean;
 }
+
+/**
+ * The marks of these sessions, read session by session: a session's marks lie
+ * together, while a person's are spread over the table. `OFFSET 0` keeps the
+ * planner from reading all of the club's marks through the person's index.
+ */
+const marksOfSessions = (clubId: string, sessions: SQL): SQL => sql`
+  SELECT ar.* FROM ${sessions} AS at_session
+  CROSS JOIN LATERAL (
+    SELECT r.activity_id, r.person_id, r.status, r.role, r.guest
+    FROM public.attendance_records r
+    WHERE r.club_id = ${clubId} AND r.activity_id = at_session.activity_id
+    OFFSET 0
+  ) ar`;
 
 /**
  * Per member of the group during the range (keyset by person): the held
  * sessions while they were a member and their marks in them. One statement.
+ * `guestsLast` (the grid, P3.40): the guests come after the others, and with
+ * them those from outside the group who were called up to its sessions or came.
  */
 export function memberSummaryQuery(
   clubId: string,
   groupId: string,
   range: { from: Date; to: Date },
   page: { cursor: string | null; limit: number },
+  options: { guestsLast?: boolean } = {},
 ): SQL {
-  return sql`
-    WITH s AS (${groupSessionsQuery(groupId, range)}),
-    g AS (
+  const members = options.guestsLast
+    ? sql`g AS (
+      SELECT x.person_id, bool_and(x.guest) AS guest,
+        array_agg(x.period) FILTER (WHERE x.period IS NOT NULL) AS periods,
+        ${givenNameSortKey(sql`x.person_id`)} AS sort_key
+      FROM (
+        SELECT gm.person_id, gm.guest, tstzrange(gm.valid_from, gm.valid_to) AS period
+        FROM public.group_memberships gm
+        WHERE gm.club_id = ${clubId} AND gm.group_id = ${groupId} AND gm.participates
+          AND gm.valid_from < ${range.to} AND (gm.valid_to IS NULL OR gm.valid_to > ${range.from})
+        UNION ALL
+        SELECT marks.person_id, true, NULL FROM marks
+        WHERE marks.guest AND marks.role = 'participant'
+        UNION ALL
+        SELECT i.person_id, true, NULL FROM public.activity_invitees i
+        WHERE i.club_id = ${clubId} AND i.activity_id IN (SELECT s.activity_id FROM s) AND i.guest
+      ) x
+      GROUP BY x.person_id
+    ),
+    m AS (
+      SELECT * FROM g
+      ${
+        page.cursor
+          ? sql`WHERE (g.guest, g.sort_key, g.person_id) > (
+              SELECT c.guest, c.sort_key, c.person_id FROM g c WHERE c.person_id = ${page.cursor}::uuid)`
+          : sql``
+      }
+      ORDER BY g.guest, g.sort_key, g.person_id
+      LIMIT ${page.limit}
+    )`
+    : sql`g AS (
       SELECT gm.person_id, bool_and(gm.guest) AS guest,
         array_agg(tstzrange(gm.valid_from, gm.valid_to)) AS periods,
         ${givenNameSortKey(sql`gm.person_id`)} AS sort_key
@@ -918,8 +966,12 @@ export function memberSummaryQuery(
       }
       ORDER BY g.sort_key, g.person_id
       LIMIT ${page.limit}
-    )
-    SELECT m.person_id,
+    )`;
+  return sql`
+    WITH s AS (${groupSessionsQuery(groupId, range)}),
+    marks AS MATERIALIZED (${marksOfSessions(clubId, sql`s`)}),
+    ${members}
+    SELECT m.person_id, m.guest,
       -- A guest's sessions are those they were called up to or came to (ADR 0101).
       (SELECT count(*)::int FROM s WHERE EXISTS (
         SELECT 1 FROM unnest(m.periods) p WHERE p @> s.starts_at)
@@ -929,14 +981,18 @@ export function memberSummaryQuery(
           OR EXISTS (
             SELECT 1 FROM public.attendance_records x
             WHERE x.activity_id = s.activity_id AND x.person_id = m.person_id))) AS sessions,
-      count(ar.id) FILTER (WHERE ar.status = 'present')::int AS present,
-      count(ar.id) FILTER (WHERE ar.status = 'absent')::int AS absent,
-      count(ar.id) FILTER (WHERE ar.status = 'excused')::int AS excused
+      coalesce(tally.present, 0) AS present,
+      coalesce(tally.absent, 0) AS absent,
+      coalesce(tally.excused, 0) AS excused
     FROM m
-    LEFT JOIN public.attendance_records ar ON ar.club_id = ${clubId} AND ar.person_id = m.person_id
-      AND ar.activity_id IN (SELECT s.activity_id FROM s)
-    GROUP BY m.person_id, m.guest, m.periods, m.sort_key
-    ORDER BY m.sort_key, m.person_id`;
+    LEFT JOIN (
+      SELECT marks.person_id,
+        count(*) FILTER (WHERE marks.status = 'present')::int AS present,
+        count(*) FILTER (WHERE marks.status = 'absent')::int AS absent,
+        count(*) FILTER (WHERE marks.status = 'excused')::int AS excused
+      FROM marks GROUP BY marks.person_id
+    ) tally ON tally.person_id = m.person_id
+    ORDER BY ${options.guestsLast ? sql`m.guest, ` : sql``}m.sort_key, m.person_id`;
 }
 
 export async function memberSummary(
@@ -945,21 +1001,65 @@ export async function memberSummary(
   groupId: string,
   range: { from: Date; to: Date },
   page: { cursor: string | null; limit: number },
+  options: { guestsLast?: boolean } = {},
 ): Promise<MemberSummaryRow[]> {
   const { rows } = await tx.execute<{
     person_id: string;
+    guest: boolean;
     sessions: number;
     present: number;
     absent: number;
     excused: number;
-  }>(memberSummaryQuery(clubId, groupId, range, page));
+  }>(memberSummaryQuery(clubId, groupId, range, page, options));
   return rows.map((r) => ({
     personId: r.person_id,
     sessions: r.sessions,
     present: r.present,
     absent: r.absent,
     excused: r.excused,
+    guest: r.guest,
   }));
+}
+
+/**
+ * The cells of the attendance grid (P3.40): for each of these people their
+ * mark in each of these sessions, in the sessions' order; `unmarked` where
+ * they were on its list without one, null where they were not. One statement.
+ */
+export function gridMarksQuery(
+  clubId: string,
+  activityIds: readonly string[],
+  personIds: readonly string[],
+): SQL {
+  return sql`
+    WITH roster AS MATERIALIZED (
+      SELECT r.activity_id, r.person_id FROM (${rosterQuery(activityIds)}) r
+      WHERE r.role = 'participant' AND r.person_id = ANY (${uuidArray(personIds)}::uuid[])
+    ), marks AS MATERIALIZED (${marksOfSessions(
+      clubId,
+      sql`(SELECT unnest(${uuidArray(activityIds)}::uuid[]) AS activity_id)`,
+    )})
+    SELECT p.id AS person_id, array_agg(
+      coalesce(marks.status, CASE WHEN roster.person_id IS NOT NULL THEN 'unmarked' END)
+      ORDER BY s.n) AS marks
+    FROM unnest(${uuidArray(personIds)}::uuid[]) AS p(id)
+    CROSS JOIN unnest(${uuidArray(activityIds)}::uuid[]) WITH ORDINALITY AS s(id, n)
+    LEFT JOIN marks ON marks.activity_id = s.id AND marks.person_id = p.id
+    LEFT JOIN roster ON roster.activity_id = s.id AND roster.person_id = p.id
+    GROUP BY p.id`;
+}
+
+export async function gridMarks(
+  tx: Tx,
+  clubId: string,
+  activityIds: readonly string[],
+  personIds: readonly string[],
+): Promise<Map<string, (AttendanceGridMark | null)[]>> {
+  if (activityIds.length === 0 || personIds.length === 0) return new Map();
+  const { rows } = await tx.execute<{ person_id: string; marks: (AttendanceGridMark | null)[] }>(
+    gridMarksQuery(clubId, activityIds, personIds),
+  );
+  return new Map(rows.map((r) => [r.person_id, r.marks]));
 }
 
 /** The people of these groups now (P2.7e; ADR 0101: players, guests and leaders apart). */

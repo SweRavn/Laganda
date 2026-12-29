@@ -127,3 +127,28 @@ export function waitingSessions(
     .filter((s) => s.left !== 0);
 }
 type ComingSessionLeft = Omit<ComingSession, "status">;
+
+interface GridPage<P extends { marks: readonly unknown[] }> {
+  sessions: readonly { activityId: string }[];
+  people: readonly P[];
+}
+
+/**
+ * The rows of the attendance grid (P3.40) from its pages of people. The first
+ * page's sessions are the columns: a session that began before the next page
+ * was read would else move that page's marks one step.
+ */
+export function gridRows<P extends { marks: readonly unknown[] }>(
+  pages: readonly GridPage<P>[],
+): P[] {
+  const columns = pages[0]?.sessions.map((s) => s.activityId) ?? [];
+  return pages.flatMap((page) => {
+    const at = new Map(page.sessions.map((s, index) => [s.activityId, index]));
+    if (page.sessions.length === columns.length && columns.every((id, i) => at.get(id) === i))
+      return page.people;
+    return page.people.map((p) => ({
+      ...p,
+      marks: columns.map((id) => p.marks[at.get(id) ?? -1] ?? null),
+    }));
+  });
+}

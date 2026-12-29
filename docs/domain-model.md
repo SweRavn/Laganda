@@ -1401,7 +1401,9 @@ managers and registrars get the notice `membership.left`.
   `guardians_told_at`. Leaders record from an hour before the start
   until `clubs.attendance_lock_days` (default 30) after it; then club
   managers and registrars correct, with a reason. Never deleted, except by
-  the retention job.
+  the retention job. A group's attendance over a period is worked out when
+  it is read, as numbers or as a grid of people by sessions (ADR 0102); the
+  share is `attendanceShare` everywhere.
 - Counts include protected members; names of those attending are shown
   only to viewers who may read the group's roster, through the person
   presenter (protected members are counted, never named, for others).
@@ -2275,7 +2277,7 @@ each role the permissions listed here.
 | `activity.respond` | activity | members of one of its groups and guardians with `sign_up` of one (P1.5); the controller limits whom (the caller, those wards), the service the roster |
 | `activity.responses.read` | activity | the leaders' list of answers: those who manage one of its groups and `other_leader`; not physios, members or guardians |
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
-| `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
+| `group.attendance.read` | group | a group's attendance over a period, in numbers and as a grid (ADR 0102): its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
 | `ops.overview.read` | platform | platform operators with any capability, with MFA: the console's first page, with what their capabilities concern (P3.26, ADR 0084) |
 | `ops.clubs.read`, `ops.clubs.manage` | platform, club | capability `clubs`, with MFA: the clubs by name, country, access and numbers, never members; inviting a manager by email while the club has at most one (a recent login) |

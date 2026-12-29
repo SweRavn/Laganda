@@ -4,10 +4,14 @@
 // first and with how many are left (P3.34); a tap opens the attendance
 // screen. Without coverage it shows what was last fetched, with what has
 // opened since from the schedule; marks waiting on the phone count as made.
+// From here the group's attendance as a grid (P3.40): from a group's page for
+// whoever may read it, otherwise for each group one leads.
 
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { ATTENDANCE_GRID_DAYS, usePrefetchAttendanceGrid } from "../../../api/attendance-grid.ts";
 import { useUnsentAttendance } from "../../../api/attendance-outbox.ts";
 import {
   useCachedSheets,
@@ -29,6 +33,18 @@ export default function AttendanceListScreen() {
   const myGroups = useMyGroups();
   const led = (myGroups.data?.groups ?? []).filter(
     (g) => g.functions.some(isLeaderFunction) && (!groupId || g.group.id === groupId),
+  );
+  usePrefetchAttendanceGrid(groupId ?? null);
+  const gridRow = (id: string, name: string, last: boolean) => (
+    <Row
+      key={id}
+      last={last}
+      onPress={() => router.push(`/group-attendance/${id}`)}
+      testID={`attendance-grid-${id}`}
+    >
+      <Body style={{ fontWeight: "600" }}>{`${name} ›`}</Body>
+      <Muted>{t("attendance.grid.openHint", { days: ATTENDANCE_GRID_DAYS })}</Muted>
+    </Row>
   );
   const names = new Map(led.map((g) => [g.group.id, g.group.name]));
   const { results, sessions } = useSessionsWaitingForAttendance(led.map((g) => g.group.id));
@@ -88,6 +104,7 @@ export default function AttendanceListScreen() {
     >
       <Stack.Screen options={{ title: t("attendance.title") }} />
       {Number.isFinite(updatedAt) ? <DataAge updatedAt={updatedAt} /> : null}
+      {groupId ? <View>{gridRow(groupId, t("attendance.grid.open"), true)}</View> : null}
       <Muted>{t("mobile.attendanceWaitingIntro")}</Muted>
       {waiting.length === 0 ? (
         loading ? (
@@ -126,6 +143,11 @@ export default function AttendanceListScreen() {
           ))}
         </Section>
       )}
+      {!groupId && led.length > 0 ? (
+        <Section title={t("attendance.grid.open")}>
+          {led.map((g, index) => gridRow(g.group.id, g.group.name, index === led.length - 1))}
+        </Section>
+      ) : null}
     </Screen>
   );
 }

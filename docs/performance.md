@@ -555,7 +555,14 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   attendance summary have no sequential scan of `activity_responses`,
   `attendance_records` or `group_memberships` (rosters by date use
   `group_memberships (group_id, valid_from)`). The group calendar's counts
-  are one grouped statement per page; saving attendance is two statements
+  are one grouped statement per page. The attendance grid (P3.40, ADR 0102)
+  with 40 people and 100 sessions is two statements, about 35 ms p95 and
+  2,100 pages: both read the marks session by session, where they lie
+  together (through the people's index it was 7,900 pages, and more with
+  every mark the club has). On the web the table is a client component that
+  gets a letter per cell: drawn on the server it was written once more in the
+  page's data, and the page had 185 KB of JavaScript, not 149. Saving
+  attendance is two statements
   (the current marks, one upsert of the changes) however many marks are
   sent. The load scenario has attendance for each team's six latest
   sessions and answers to the next four (816,000 marks, 241,000 answers):

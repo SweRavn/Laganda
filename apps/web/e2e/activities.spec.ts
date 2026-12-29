@@ -373,6 +373,41 @@ test("breadcrumbs on a group's consents and attendance pages (P2.7b)", async ({ 
   await page.waitForURL(new RegExp(`/groups/${GROUPS.svkF2017}$`));
 });
 
+test("a group's attendance is a grid that works with the keyboard and on a phone (P3.40)", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/attendance` });
+  const grid = page.getByTestId("attendance-grid");
+  const first = grid.locator("tbody tr").first();
+  const header = grid.locator("thead");
+  await expect(header.getByRole("link").first()).toBeVisible();
+  // Every sign has a text, and a session's heading says which it is.
+  await expect(first.getByRole("img").first()).toHaveAccessibleName(
+    /^(Närvarande|Frånvarande|Anmält frånvaro|Ej markerad|Inga markeringar)$/,
+  );
+  await expect(header.getByRole("link").first()).toHaveAccessibleName(/\d{4}.*, /);
+  await expect(page.getByTestId("attendance-marks").getByRole("listitem")).toHaveCount(4);
+
+  // On a small phone the grid scrolls, not the page, and the names stay.
+  await page.setViewportSize({ width: 360, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const name = first.getByRole("rowheader");
+  const before = await name.boundingBox();
+  await grid.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => grid.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+  expect((await name.boundingBox())!.x).toBe(before!.x);
+
+  // The numbers are a link away, for the same period.
+  await page.getByTestId("attendance-view").getByRole("link", { name: "I siffror" }).click();
+  await expect(page.getByTestId("attendance-members")).toBeVisible();
+  await page.getByTestId("attendance-view").getByRole("link", { name: "Rutnät" }).click();
+  await grid.locator("thead").getByRole("link").first().click();
+  await page.waitForURL(/\/activities\/[^/]+\/attendance$/);
+});
+
 test("Erik adds a member by typing part of a name and picking from the list (P2.7b)", async ({
   page,
 }) => {

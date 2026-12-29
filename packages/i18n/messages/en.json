@@ -2324,6 +2324,27 @@
       "settingIntro": "When the leader takes attendance and presses Done, the parents are told if the child was expected but did not come. Expected is anyone who has answered yes, or was asked to answer and has not said no. Nobody is told anything before the leader presses Done.",
       "on": "On",
       "off": "Off"
+    },
+    "grid": {
+      "view": "Show the attendance as",
+      "table": "Grid",
+      "numbers": "In numbers",
+      "caption": "Attendance by person and session, the latest session first",
+      "hint": "The latest session comes first. Press a date to open that day's attendance. The rate is for the whole period and only counts the times with a mark.",
+      "marks": "How to read the grid",
+      "notOnList": "Not on the list",
+      "noMarks": "No marks",
+      "shown": "Showing {shown} of {total} sessions.",
+      "older": "Earlier sessions",
+      "newest": "Latest sessions",
+      "morePeople": "More people",
+      "nobody": "Nobody has been in the group in this period.",
+      "open": "The attendance as a grid",
+      "openHint": "Who has come and who has not, the last {days} days",
+      "row": "{name}. Rate {rate}. Present {present} of {counted} times.",
+      "guestRow": "{name}, guest. Rate {rate}. Present {present} of {counted} times.",
+      "ofThem": "Rate {rate}. Present {present} of {counted} times.",
+      "appHint": "The last {days} days, the latest session first. Press a date to open its attendance, or a name to see that person's sessions. Turn the phone to see more."
     }
   },
   "invitees": {
@@ -12962,7 +12983,7 @@
       },
       "groupAttendance": {
         "title": "See the group’s attendance",
-        "words": "absence list statistics"
+        "words": "absence list statistics grid"
       },
       "groupMembers": {
         "title": "Add and remove members of a group",
