@@ -150,6 +150,10 @@ jobs:
       - name: Start services (without ClamAV)
         run: pnpm dev:services
 
+      # The worker looks at films with it, as in ci.yml.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Unit and integration tests with coverage
         run: pnpm test:coverage
 
