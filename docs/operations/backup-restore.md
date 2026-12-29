@@ -161,8 +161,10 @@ decisions: ADR 0030.
    key tables within max(50, 5 %) of the last snapshot; row-level security on
    all club tables; history triggers; protected people have no address (the
    constraint is present and holds); `pg_amcheck` on all databases; a sample
-   of stored-file keys exists in the file replica (none yet: no table stores
-   files before Phase 2); object lock on the three buckets (a warning when a
+   of the files the database points at (`STORED_FILES` in
+   `packages/db/src/backup.ts`, older than three hours) exists in the file
+   replica (with `--time` a missing one is a warning: it may have been deleted
+   since); object lock on the three buckets (a warning when a
    bucket is not locked as it should be, since development and some
    providers have none; `pnpm ops:object-lock` fails instead).
 4. Fails when the deletion ledger's export is missing next to the backups or
@@ -190,7 +192,7 @@ the verification must fail and name both.
   factor): last successful backup per kind (database, monthly, files, ledger
   export), last verification with its checks, and warnings: no database
   backup for 24 hours (`BACKUP_WARN_AFTER_HOURS`), no file replication for 3
-  hours, no passed verification for 8 days
+  hours, files never copied although the database is, no passed verification for 8 days
   (`RESTORE_VERIFICATION_WARN_AFTER_DAYS`), a failed latest run, or backups
   not enabled. An admin UI follows later.
 - The worker exports gauges over OTLP (`laganda_backup_last_success_timestamp_seconds{kind}`,

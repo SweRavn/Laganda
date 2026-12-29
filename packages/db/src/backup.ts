@@ -41,10 +41,62 @@ export interface LedgerEntry {
 }
 
 /**
- * Columns that hold object storage keys (documents, images), checked against
- * the file backup after a restore. Modules that store files add theirs here.
+ * Where the database points at files in the files bucket, checked against the
+ * file replica after a restore. `key` is the object's key, or for pictures
+ * the folder with their sizes; `stored` is when the file is there. A module
+ * that stores files adds its table here: a test finds columns named
+ * `*object_key` that are missing.
  */
-export const OBJECT_KEY_COLUMNS: readonly { table: string; column: string }[] = [];
+export const STORED_FILES: readonly { table: string; key: string; stored: string }[] = [
+  {
+    table: "public.document_versions",
+    key: "object_key",
+    stored: "object_key IS NOT NULL AND status = 'clean' AND object_deleted_at IS NULL",
+  },
+  {
+    table: "public.document_versions",
+    key: "signature_page_object_key",
+    stored: "signature_page_object_key IS NOT NULL AND object_deleted_at IS NULL",
+  },
+  { table: "billing.invoices", key: "pdf_object_key", stored: "pdf_object_key IS NOT NULL" },
+  { table: "public.fee_invoices", key: "pdf_object_key", stored: "pdf_object_key IS NOT NULL" },
+  {
+    table: "public.fee_invoice_reminders",
+    key: "pdf_object_key",
+    stored: "pdf_object_key IS NOT NULL",
+  },
+  { table: "public.payment_receipt_documents", key: "object_key", stored: "true" },
+  { table: "public.person_pictures", key: "'pictures/' || id", stored: "status = 'ready'" },
+  { table: "public.public_pictures", key: "'public/' || id", stored: "status = 'ready'" },
+  {
+    table: "public.training_pictures",
+    key: "'training-pictures/' || id",
+    stored: "status = 'ready'",
+  },
+  {
+    table: "public.shared_training_pictures",
+    key: "'shared-training-pictures/' || id",
+    stored: "status = 'ready'",
+  },
+  {
+    table: "public.match_notes",
+    key: "'match-notes/' || id || '.m4a'",
+    stored: "audio_status = 'ready'",
+  },
+  {
+    table: "public.hosting_organizations",
+    key: "'hosting/logo/' || logo_id || '.webp'",
+    stored: "logo_id IS NOT NULL",
+  },
+];
+
+/** Files the backups leave out: deleted within days, or (chat) not in use yet. */
+export const FILES_NOT_BACKED_UP: readonly string[] = [
+  "public.member_exports",
+  "public.member_imports",
+  "public.data_exports",
+  "public.chat_message_attachments",
+];
 
 async function withClient<T>(url: string, fn: (client: pg.Client) => Promise<T>): Promise<T> {
   const client = new pg.Client({ connectionString: url, application_name: "laganda-ops" });
@@ -281,11 +333,13 @@ export async function checkRestoredDatabase(
           ),
     );
 
-    // Object keys referenced by the database, sampled.
-    for (const { table, column } of OBJECT_KEY_COLUMNS) {
+    // Files the database points at, sampled. The replica is written hourly:
+    // what changed in the last hours may not be there yet.
+    for (const { table, key, stored } of STORED_FILES) {
       const { rows } = await client.query<{ key: string }>(
-        `SELECT ${client.escapeIdentifier(column)} AS key FROM ${table}
-         WHERE ${client.escapeIdentifier(column)} IS NOT NULL ORDER BY random() LIMIT $1`,
+        `SELECT ${key} AS key FROM ${table}
+         WHERE (${stored}) AND updated_at < now() - interval '3 hours'
+         ORDER BY random() LIMIT $1`,
         [options.objectKeySample ?? 20],
       );
       objectKeys.push(...rows.map((r) => r.key));

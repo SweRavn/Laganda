@@ -314,7 +314,7 @@ export async function verifyBackup(
       checks.push({
         name: "file-objects",
         status: "skipped",
-        detail: "no tables reference stored files yet",
+        detail: "the database points at no files older than three hours",
       });
     } else {
       const missing = backupTool(env, ["files-check"], {
@@ -327,7 +327,8 @@ export async function verifyBackup(
           : lost.length > 0
             ? {
                 name: "file-objects",
-                status: "failed",
+                // Files deleted since an earlier time are rightly gone.
+                status: options.time ? "warning" : "failed",
                 detail: `${lost.length} of ${restored.objectKeys.length} sampled files missing in the replica`,
               }
             : {

@@ -12,15 +12,16 @@ export {
   type BackupSnapshot,
   checkRestoredDatabase,
   type CheckStatus,
+  FILES_NOT_BACKED_UP,
   finishVerification,
   latestSnapshot,
   type LedgerEntry,
-  OBJECT_KEY_COLUMNS,
   readLedger,
   recordRestore,
   replayDeletionLedger,
   type ReplayResult,
   startVerification,
+  STORED_FILES,
   type VerificationCheck,
 } from "./backup.ts";
 export { bootstrap, passwordsFromEnv } from "./bootstrap.ts";

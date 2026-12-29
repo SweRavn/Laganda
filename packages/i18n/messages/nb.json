@@ -13561,6 +13561,7 @@
         "database_never_backed_up": "Databasen er aldri sikkerhetskopiert.",
         "database_backup_stale": "Databasens siste kopi er for gammel.",
         "database_backup_failed": "Databasens siste sikkerhetskopiering mislyktes.",
+        "files_never_backed_up": "Filene har aldri blitt sikkerhetskopiert, bare databasen.",
         "files_backup_stale": "Filenes siste kopi er for gammel.",
         "files_backup_failed": "Filenes siste sikkerhetskopiering mislyktes.",
         "vault_backup_stale": "Kopien som ikke kan endres, er for gammel.",

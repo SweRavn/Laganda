@@ -17,6 +17,8 @@ export const BACKUP_WARNINGS = [
   "database_backup_stale",
   /** The latest database backup run failed. */
   "database_backup_failed",
+  /** The database is backed up, but the files have never been copied. */
+  "files_never_backed_up",
   "files_backup_stale",
   "files_backup_failed",
   /** The write-only copy (ADR 0074), once it has been used. */
@@ -103,6 +105,8 @@ export function backupWarnings(
       warnings.push("files_backup_stale");
     }
     if (status.files.lastRunStatus === "failed") warnings.push("files_backup_failed");
+  } else if (status.backupsEnabled && db.lastSuccessAt !== null) {
+    warnings.push("files_never_backed_up");
   }
   if (status.vault.lastRunAt !== null) {
     if (olderThan(status.vault.lastSuccessAt, VAULT_HOURS, now))

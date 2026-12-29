@@ -72,7 +72,14 @@ describe("backupWarnings", () => {
     ]);
   });
 
-  it("says when backups are off or never ran; no file warnings without file replication", () => {
+  it("says when the database is copied but the files never were", () => {
+    const files = { ...kind(null, null), lastRunAt: null };
+    expect(backupWarnings({ ...healthy, files }, DEFAULT_BACKUP_THRESHOLDS, now)).toEqual([
+      "files_never_backed_up",
+    ]);
+  });
+
+  it("says when backups are off or never ran; nothing about the files then", () => {
     expect(
       backupWarnings(
         {

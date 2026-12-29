@@ -13561,6 +13561,7 @@
         "database_never_backed_up": "The database has never been backed up.",
         "database_backup_stale": "The database’s latest copy is too old.",
         "database_backup_failed": "The database’s latest backup failed.",
+        "files_never_backed_up": "The files have never been backed up, only the database.",
         "files_backup_stale": "The files’ latest copy is too old.",
         "files_backup_failed": "The files’ latest backup failed.",
         "vault_backup_stale": "The copy that cannot be changed is too old.",
