@@ -532,6 +532,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
+          # As much as an ordinary phone has. With the default (2.5 GB) Android
+          # itself could not start a process right after the boot.
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 127.0.0.1
           script: docker compose --project-name laganda cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat" && ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" bash apps/mobile/scripts/ci-android-e2e.sh
 
