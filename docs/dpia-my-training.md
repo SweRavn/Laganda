@@ -6,7 +6,7 @@ section 10 are met. Whoever runs a server of their own approves their own
 version.
 
 Data protection impact assessment (GDPR Art. 35) for "Min träning" (ADR
-0082). It covers **part A** as built: workouts written by hand, beside the
+0082). It covers **part A** as built (part C, exercises and sets: section 11): workouts written by hand, beside the
 sessions of one's clubs. Tracking and maps (part B), sharing with leaders
 (D), friends (E) and routes (F) each need this document extended first
 (section 8).
@@ -128,11 +128,10 @@ decide.
 2. A lawyer has read this document, the consent text and that version, and
    said whether a data protection officer is needed.
 
-## 11. Proposal, not approved: part C, exercises and sets
+## 11. Part C, exercises and sets
 
-**Status: a proposal of 2026-12-28 for the maintainer to decide**, but for the
-consent text, which is decided (below). The approval
-in section 9 covers part A only and is not changed by this section. Part C is
+**Status: approved by the maintainer on 2026-12-29 for the hosted service**,
+with the measures below. The approval in section 9 covers part A. Part C is
 built and stays off with the rest (`FEATURE_MY_TRAINING`).
 
 **What is new.** For a workout at the gym: which exercises, and for each set how
@@ -163,5 +162,4 @@ that they too can say something about health, and that guardians do not see the
 names of exercises that the child wrote from the age of 13. Version 1 stays in
 the catalogue as history, and the API takes a consent to version 2 only.
 
-**Before it is turned on, beside section 10:** this section is approved, or
-changed. The lawyer (section 10, point 2) reads version 2.
+**Before it is turned on, beside section 10:** the lawyer (section 10, point 2) reads version 2.

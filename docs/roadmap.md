@@ -128,7 +128,7 @@ built since is under "Status"):
 | P3.22 | Match documentation and playing time | Built | – |
 | P3.23 | Activity profiles: sport, music, scouting | Built | – |
 | P3.24 | Volleyball at every level, rule cards | Built | – |
-| P3.25 | My training | Parts A (workouts by hand, the clubs' sessions) and C (the gym) built, switched off | The DPIA is approved (2026-12-28); terms and privacy notice in a new version and a lawyer's reading before it is turned on (`dpia-my-training.md`, 10); the DPIA's addition for part C to approve (section 11); parts B and D–F |
+| P3.25 | My training | Parts A (workouts by hand, the clubs' sessions) and C (the gym) built, switched off | The DPIA is approved (2026-12-28; its section 11, part C, 2026-12-29); terms and privacy notice in a new version and a lawyer's reading before it is turned on (`dpia-my-training.md`, 10); parts B and D–F |
 | P3.26 | Operator console and the care of the database | Parts A–D built ([ADR 0084](adr/0084-operator-console.md)) | Parts E–F |
 | P3.27 | Service providers | Designed ([ADR 0085](adr/0085-service-providers.md)) | All of it, after the first clubs have run for some months; the size of the fee and who sends the invoices are open until part C |
 | P3.28 | A text editor for all formatted texts | Part A built ([ADR 0088](adr/0088-text-editor.md)) | Parts B–D: announcements and posts; documents, minutes, public page and letters; writing in the app |
@@ -206,7 +206,7 @@ have settled.
 | [P3.35](prompts/P3.35-association-work.md) (built) | **Association work, and what a group shows** (ADR 0093, decided 2026-12-26). A board, a committee and a working group get words, meetings and menus of their own; every group shows only what suits what it does. | P3.23 | [0093](adr/0093-association-work-and-what-a-group-shows.md) |
 | [P3.36](prompts/P3.36-invoicing-in-practice.md) (planned) | **Invoicing in practice.** The treasurer uploads the bank's file and the payments find their invoices by reference, looked through before anything is registered; and one member is invoiced for one thing without making up a fee. A treasurer sees the current flow first. | P3.7, P3.9 | ADR 0065 amended |
 | [P3.37](prompts/P3.37-one-app-several-servers.md) (designed) | **One app for several servers** (ADR 0096, decided 2026-12-28). A club or federation that runs its own server registers it at laganda.eu, and its members use the ordinary app: the invitation leads to the right server, and the app remembers which one it was at. Notices pass laganda.eu without their content. After the hosted service and the app are launched. | S.4, P3.17, P3.26 | [0096](adr/0096-one-app-several-servers.md) |
-| [P3.38](prompts/P3.38-training-programmes.md) (proposed) | **Training programmes** (ADR 0100, proposed 2026-12-28). Sessions with exercises, pictures and short films that somebody writes for themselves, a friend, one player or the whole team; and following one's development in detail from 16. After P3.25 C and P4.1 A. |
+| [P3.38](prompts/P3.38-training-programmes.md) | **Training programmes** (ADR 0100, accepted 2026-12-29). Sessions with exercises, pictures and short films that somebody writes for themselves, a friend, one player or the whole team; and following one's development in detail from 16. After P3.25 C and P4.1 A. |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others

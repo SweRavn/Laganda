@@ -101,4 +101,4 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0094](0094-group-files-and-posts-with-a-reach.md) | A group's files without folders first, and one kind of post with a reach (the group, its section, the club, everybody): one rule in the database says who reads it, and widening it is checked again | Accepted (P3.29, parts A and B built) |
 | [0096](0096-one-app-several-servers.md) | One app for several servers: a register, and nothing typed in | Accepted (2026-12-28) |
 | [0099](0099-open-costs.md) | Open costs: the operator writes what the service costs, a buffer counted in months decides when clubs begin to pay, and everybody can see it | Accepted (D.1, 2026-12-28) |
-| [0100](0100-training-programmes.md) | Training programmes: sessions somebody writes for themselves, a friend, a player or a team, shown with pictures and short films, an offer and never a duty | Proposed (2026-12-28) |
+| [0100](0100-training-programmes.md) | Training programmes: sessions somebody writes for themselves, a friend, a player or a team, shown with pictures and short films, an offer and never a duty | Accepted (2026-12-29) |

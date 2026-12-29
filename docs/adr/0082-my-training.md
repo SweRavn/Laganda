@@ -119,6 +119,7 @@ Pulse and how one felt are health data, and many users are children.
 10. **Numbers, not verdicts.** No calories, no body weight, no "form" score
     and no comparison lists. Weekly goals are the person's own and private.
     This matters most for young people, where such figures do harm.
+    (ADR 0100, decision 8: from 16 one may turn on more detail for oneself.)
 11. **Moving data.** GPX import and export come with the first version of
     routes; everything is in "Download my data". Apple Health and Health
     Connect come later, as imports the person starts. No connections to other

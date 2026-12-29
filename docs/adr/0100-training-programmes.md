@@ -1,8 +1,8 @@
 # 0100 — Training programmes: sessions somebody writes for themselves, a friend, a player or a team
 
-**Status:** Proposed (2026-12-28). The maintainer has asked for the four uses
-below; the points marked _open_ wait for an answer. Nothing is built from it
-before that, and before "My training"'s DPIA covers it.
+**Status:** Accepted (2026-12-29: the maintainer asked for the four uses below
+and accepted the proposals). Nothing is built from it before "My training"'s
+DPIA covers it, and decision 6 is turned on only when a lawyer has answered.
 
 **Context.** "My training" (ADR 0082) keeps what somebody has done. The
 maintainer wants it to say what to do, too, shown with pictures or film and
@@ -21,7 +21,7 @@ session (ADR 0082, decision 5); film from a phone is received, cleaned and
 shown by our own server (ADR 0090, part A). "Programme" is taken in the code by
 cups and camps (ADR 0054), so these are `training_programmes`, "träningsprogram".
 
-**Decision (proposed).**
+**Decision.**
 
 1. **One kind of thing, three ways to share it.** A programme is a title, a
    text and up to 60 sessions in order, each with exercises (how many sets,
@@ -33,7 +33,10 @@ cups and camps (ADR 0054), so these are `training_programmes`, "träningsprogram
    editor, up to 8 pictures, up to 3 films of at most 2 minutes, and links to
    films elsewhere as today. Pictures and films pass the existing processing:
    place, time and device are removed, and viruses looked for. Films have no
-   sound unless it is chosen.
+   sound unless it is chosen. They are backed up as pictures are (decided
+   2026-12-29), unlike films of a team's training (ADR 0090), so they are kept
+   in the files bucket: one that is taken away is gone from Laganda at once,
+   and from the locked copy when its retention ends (at least 35 days).
 3. **Who may be seen in them.** Oneself, or an adult who has said yes.
    Somebody under 18 may keep pictures and films of themselves, and does not
    share them (as ADR 0082, decision 18). A person who "must not be filmed" is
@@ -48,7 +51,7 @@ cups and camps (ADR 0054), so these are `training_programmes`, "träningsprogram
    guardians: not by other leaders, managers or the operator. Its text is
    sealed as the note is. Nobody is asked why it is needed, there is no field
    for a diagnosis, and the page asks the writer not to write one.
-6. **Not a medical record** (_open_). A physiotherapist who treats somebody
+6. **Not a medical record.** A physiotherapist who treats somebody
    has a duty to keep records in a system made for that. Laganda holds the
    exercises, not the treatment, and says so where a programme is written for
    one person. The club decides which leaders may write one for a single
@@ -56,8 +59,7 @@ cups and camps (ADR 0054), so these are `training_programmes`, "träningsprogram
 7. **Adults and children.** An adult who writes to somebody under 18 needs the
    same background check as in the chat, and the guardians see the programme
    (ADR 0047). Friends as in part E: from 13, in one's own teams.
-8. **Development in detail, from 16** (_open_, changes ADR 0082's decision
-   10). Whoever turns it on for themselves sees best times and distances, the
+8. **Development in detail, from 16** (changes ADR 0082's decision 10). Whoever turns it on for themselves sees best times and distances, the
    heaviest sets, pace and climb over months, splits and intervals, per form of
    training. Cycling becomes a form. Still no calories, body weight, verdicts
    or comparison with others, and nobody else is told that it is on. Under 16
