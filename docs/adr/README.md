@@ -102,3 +102,4 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0096](0096-one-app-several-servers.md) | One app for several servers: a register, and nothing typed in | Accepted (2026-12-28) |
 | [0099](0099-open-costs.md) | Open costs: the operator writes what the service costs, a buffer counted in months decides when clubs begin to pay, and everybody can see it | Accepted (D.1, 2026-12-28) |
 | [0100](0100-training-programmes.md) | Training programmes: sessions somebody writes for themselves, a friend, a player or a team, shown with pictures and short films, an offer and never a duty | Accepted (2026-12-29) |
+| [0101](0101-who-is-called-and-groups-for-an-occasion.md) | Guests are chosen and not ticked for one, a series has a standing call-up that can be changed until each session's goes out, a section can have activities, and some teams can be a group for one occasion | Accepted (P3.39, 2026-12-29) |
