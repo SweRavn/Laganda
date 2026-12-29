@@ -6094,7 +6094,12 @@ function sectionCases(): Case[] {
           ]);
           await t.query(
             "admin",
-            "UPDATE activities SET invitees_only = false, callup_follows_groups = true WHERE id = $1",
+            // Sent just now: once the grace of a call-up is over, taking one
+            // back needs a reason, and CI takes longer than that to get here.
+            `UPDATE activities SET invitees_only = false, callup_follows_groups = true,
+               created_at = now(),
+               requested_at = CASE WHEN requested_at IS NOT NULL THEN now() END
+             WHERE id = $1`,
             [largeSection.activity],
           );
           await t.query(
@@ -6161,8 +6166,8 @@ async function addLargeSection(services: CoreServices): Promise<void> {
     {
       kind: "other",
       title: "Städdag",
-      startsAt: new Date(RUN_STARTED + 30 * 60_000).toISOString(),
-      endsAt: new Date(RUN_STARTED + 90 * 60_000).toISOString(),
+      startsAt: new Date(RUN_STARTED + 50 * 60_000).toISOString(),
+      endsAt: new Date(RUN_STARTED + 110 * 60_000).toISOString(),
       responseMode: "requested",
     },
   );
