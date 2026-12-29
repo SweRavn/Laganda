@@ -6,7 +6,7 @@
 [[IgnoredVulns]]
 id = "GHSA-86w9-cpqp-85rv"
 ignoreUntil = 2027-01-31
-reason = "node-forge (no fixed version; 1.4.1 pinned through pnpm overrides): used by @expo/cli for the development server's certificates only; not in the app bundle or any server."
+reason = "node-forge (no fixed version; 1.4.1 pinned through pnpm overrides): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
 
 [[IgnoredVulns]]
 id = "GHSA-vcc3-ghjq-m6fr"
@@ -129,3 +129,42 @@ reason = "parse5 7.3.0 (fixed only in parse5 8): through jsdom 20, the test envi
 id = "GHSA-rwwr-mcmf-whxp"
 ignoreUntil = 2027-01-31
 reason = "plist 3.1.1 (fixed only in plist 5): through simple-plist and xcode in @expo/config-plugins, which write the iOS project's Info.plist from the repository's own app.config.ts at prebuild; not in the app bundle or any server. Revisit with the next Expo SDK."
+
+# Advisories found 2026-12-29 in node-forge 1.4.4. None is critical (highest
+# CVSS 7.4), so the fixed 1.5.0 (published 2026-12-27) waits the seven days of
+# minimumReleaseAge: raise the override in pnpm-workspace.yaml on 2027-01-04.
+
+[[IgnoredVulns]]
+id = "GHSA-4f24-j528-49r3"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-8vcw-c7rf-mfwq"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-9qhm-wq3j-j774"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-cr65-7wx4-q5vw"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-j9p8-jr9h-jf4f"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-q5xr-2c22-5qfr"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-v27q-xm59-5w47"
+ignoreUntil = 2027-01-06
+reason = "node-forge 1.4.4 (fixed in 1.5.0, not yet seven days old): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
