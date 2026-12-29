@@ -19,3 +19,8 @@ reason = "go-jose v3 (no fixed version; v4 is another module and is fixed): used
 id = "GO-2026-6813"
 ignoreUntil = 2027-03-31
 reason = "go-jose v3 (no fixed version; v4 is another module and is fixed): used by smallstep's certificate authority inside Caddy, whose tokens and keys nobody outside can send: we run no ACME server (Caddyfile.prod)."
+
+[[IgnoredVulns]]
+id = "GHSA-fjhj-hvgg-j937"
+ignoreUntil = 2027-03-31
+reason = "OpenTelemetry's OTLP exporters: 1.48.0 and 0.24.0 are installed, which fix it. Reported still for the module otlptrace, where the advisory names only versions before 1.3.0 but its range has no end. Caddy exports no traces here either (no tracing in the Caddyfiles)."
