@@ -471,19 +471,24 @@ export function useResponseSummary(activityId: string) {
   return useQuery(responseSummaryQuery(api, useScope(), activityId));
 }
 
-/** The leaders' list of answers (P1.6b: leaders answer for participants); first 200. */
+/** The leaders' list of answers (P1.6b: leaders answer for participants), 200 at a time. */
 export function useResponseList(activityId: string, enabled: boolean) {
   const { api } = useSession();
   const scope = useScope();
-  return useQuery({
-    queryKey: ["responses", activityId, "list", ...scope],
+  return useInfiniteQuery({
+    queryKey: ["responses", activityId, "list-pages", ...scope],
     enabled,
-    queryFn: async () =>
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) =>
       data(
         await api.GET("/api/v1/activities/{activityId}/responses", {
-          params: { path: { activityId }, query: { limit: 200 } },
+          params: {
+            path: { activityId },
+            query: { limit: 200, ...(pageParam ? { cursor: pageParam } : {}) },
+          },
         }),
       ),
+    getNextPageParam: (page) => page.nextCursor ?? null,
   });
 }
 
@@ -1846,18 +1851,21 @@ export function useGroupDietary(groupId: string, enabled: boolean) {
 
 /** An activity's call-up (P2.10): leaders toggle single people. */
 export type Invitees = Schemas["Invitees"];
+/** An activity's call-up; of a large section a page of people at a time (P3.39 part B). */
 export function useInvitees(activityId: string, enabled: boolean) {
   const { api } = useSession();
   const scope = useScope();
-  return useQuery({
-    queryKey: ["invitees", activityId, ...scope],
+  return useInfiniteQuery({
+    queryKey: ["invitees", activityId, "pages", ...scope],
     enabled,
-    queryFn: async () =>
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) =>
       data(
         await api.GET("/api/v1/activities/{activityId}/invitees", {
-          params: { path: { activityId } },
+          params: { path: { activityId }, query: pageParam ? { cursor: pageParam } : {} },
         }),
       ),
+    getNextPageParam: (page) => page.nextCursor ?? null,
   });
 }
 

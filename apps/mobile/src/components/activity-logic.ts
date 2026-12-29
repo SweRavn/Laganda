@@ -10,6 +10,7 @@ import {
   localDate,
   localTime,
   type RequestLead,
+  type SectionReach,
   zonedTime,
 } from "@laganda/shared";
 import type { BookablePlaces } from "@laganda/shared/place-check";
@@ -77,6 +78,15 @@ export function chosenCallUp(
     ...(alsoCalledUp.length > 0 ? { alsoCalledUp } : {}),
     ...(followsGroups ? {} : { followsGroups: false as const }),
   };
+}
+
+/** Whom a section's activity is for (ADR 0101); null: "some of the groups" without any. */
+export function sectionChoice(
+  reach: SectionReach,
+  chosen: ReadonlySet<string>,
+): { reach: SectionReach; groupIds?: string[] } | null {
+  if (reach !== "chosen") return { reach };
+  return chosen.size > 0 ? { reach, groupIds: [...chosen] } : null;
 }
 
 /** Whether somebody is called up; without a call-up the players are, and no guest (ADR 0101). */

@@ -2,6 +2,7 @@
 // Public interface of the authorization module (ADR 0006, ADR 0022).
 export { AuthorizationModule } from "./authorization.module.ts";
 export {
+  attendanceWithin,
   canEditPublicPost,
   canJoinChat,
   canLeadGroupActivities,
@@ -33,8 +34,10 @@ export {
   clubPermissions,
   groupPermissions,
   isBookingRenter,
+  leadsActivity,
   leadsFilming,
   leadsTeam,
+  ledReachedGroups,
   looksAtReportedFilm,
   matchToolsOf,
   mayFilmThere,

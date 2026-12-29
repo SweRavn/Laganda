@@ -7,7 +7,7 @@ permissions: activity.responses.read, activity.attendance.manage
 screens: /activities/[activityId]/attendance
 keywords: oppmøteliste, fravær, gjest, opprop
 related: answer-activity, protected-identity
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 Oppmøtet viser hvem som faktisk var med. Klubben kan trenge det når den søker om støtte.
@@ -18,6 +18,8 @@ Oppmøtet viser hvem som faktisk var med. Klubben kan trenge det når den søker
 2. Velg «Registrer oppmøte».
 
 Det går fra en time før start.
+
+Er aktiviteten for en hel seksjon, ser du dem i dine egne grupper. Seksjonens ledere ser alle og kan velge én gruppe om gangen.
 
 ## Merk av hvem som er der {#mark}
 

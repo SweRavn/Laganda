@@ -29,6 +29,7 @@ import {
   type CreateSeriesInput,
   CreateSeriesSchema,
   defaultResponseMode,
+  GROUP_KINDS_WITH_REACH,
   type HomeAway,
   type LocationInput,
   LocationInputSchema,
@@ -37,6 +38,7 @@ import {
   repeatsLast,
   requestAt,
   type ResponseMode,
+  type SectionReach,
   SERIES_HORIZON_DAYS,
   type SeriesPlaceBooking,
   type SeriesPreviewInput,
@@ -83,7 +85,7 @@ export type ScheduleRow = repo.ScheduleRow;
 
 export interface ActivityView {
   activity: repo.ActivityRow;
-  groups: { id: string; name: string }[];
+  groups: repo.GroupOfActivity[];
   location: Location | null;
   timeZone: string;
   /** A series session (detail only): how the series repeats (P1.14). */
@@ -105,7 +107,7 @@ export interface ActivityView {
 
 export interface SeriesView {
   series: repo.SeriesRow;
-  groups: { id: string; name: string }[];
+  groups: repo.GroupOfActivity[];
   location: Location | null;
   timeZone: string;
   sessions: number;
@@ -117,6 +119,8 @@ export interface SeriesView {
 export interface SaveOptions {
   id?: string;
   holds?: Holds | undefined;
+  /** An event's activity (P1.6): each group with its own members; the event says who comes. */
+  forEvent?: boolean;
 }
 const NOBODY: Holds = () => false;
 
@@ -397,14 +401,14 @@ export class ActivitiesService {
     options: SaveOptions = {},
   ): Promise<ActivityView> {
     const data = parseInput(CreateActivitySchema, input);
-    const groupIds = [...new Set([groupId, ...data.groupIds])];
-    await this.requireGroups(tx, context.clubId, groupIds);
+    const ofGroups = await this.groupsFor(tx, context.clubId, groupId, data, options);
+    const leadingIds = repo.leading(ofGroups).map((g) => g.groupId);
     const locationId = data.locationId ?? null;
     if (locationId) await this.requireLocation(tx, context.clubId, locationId);
     await this.hooks.checkSpacesInTx(tx, context.clubId, [data]);
     // One of the profile's own kinds (P3.23): its base kind and its name apply.
     const kind = data.profileKind
-      ? await this.profiles.kindInTx(tx, context.clubId, groupIds, data.profileKind)
+      ? await this.profiles.kindInTx(tx, context.clubId, leadingIds, data.profileKind)
       : {
           kind: data.kind,
           kindLabel: data.kind === "other" ? (data.kindLabel ?? null) : null,
@@ -416,7 +420,7 @@ export class ActivitiesService {
         clubId: context.clubId,
         ...kind,
         profileFields: data.fields
-          ? await this.profiles.mergeFieldsInTx(tx, groupIds, "activity", {}, data.fields)
+          ? await this.profiles.mergeFieldsInTx(tx, leadingIds, "activity", {}, data.fields)
           : {},
         title: data.title,
         notes: data.notes ?? null,
@@ -447,7 +451,7 @@ export class ActivitiesService {
         createdByPersonId: actorPersonId(context),
       },
     ]);
-    await repo.insertActivityGroups(tx, context.clubId, [activity!.id], groupIds);
+    await repo.insertActivityGroups(tx, context.clubId, [activity!.id], ofGroups);
     await repo.syncScheduleEntries(tx, { activityIds: [activity!.id] });
     await audit.record(tx, {
       action: "activity.created",
@@ -459,7 +463,10 @@ export class ActivitiesService {
     // groups' players take part.
     let created = activity!;
     if (data.notCalledUp?.length || data.alsoCalledUp?.length || data.followsGroups === false) {
-      await records.lockCallUps(tx, groupIds);
+      await records.lockCallUps(
+        tx,
+        ofGroups.map((g) => g.groupId),
+      );
       const people = (await records.groupPeopleOf(tx, [created.id])).get(created.id)!;
       const chosen = await this.chosenPeopleInTx(tx, context.clubId, people, data);
       if (chosen) {
@@ -681,7 +688,7 @@ export class ActivitiesService {
       const series = activity.seriesId ? await repo.findSeries(tx, activity.seriesId) : null;
       const { fields, tools, usable } = await this.profiles.togetherInTx(
         tx,
-        view.groups.map((g) => g.id),
+        repo.leading(view.groups).map((g) => g.id),
       );
       return {
         ...view,
@@ -846,8 +853,8 @@ export class ActivitiesService {
   }
 
   /** Groups of the club that are not archived (else not_found / group_archived). */
-  requireGroupsInTx(tx: Tx, clubId: string, groupIds: readonly string[]): Promise<void> {
-    return this.requireGroups(tx, clubId, groupIds);
+  async requireGroupsInTx(tx: Tx, clubId: string, groupIds: readonly string[]): Promise<void> {
+    await this.requireGroups(tx, clubId, groupIds);
   }
 
   /**
@@ -1031,15 +1038,15 @@ export class ActivitiesService {
   ): Promise<SeriesChange> {
     return this.db.withTenant(context, async (tx) => {
       const data = parseInput(CreateSeriesSchema, input);
-      const groupIds = [...new Set([groupId, ...data.groupIds])];
-      await this.requireGroups(tx, context.clubId, groupIds);
+      const ofGroups = await this.groupsFor(tx, context.clubId, groupId, data);
+      const leadingIds = repo.leading(ofGroups).map((g) => g.groupId);
       const locationId = data.locationId ?? null;
       if (locationId) await this.requireLocation(tx, context.clubId, locationId);
       await this.requireSlotLocations(tx, context.clubId, data.slots);
       await this.hooks.checkSpacesInTx(tx, context.clubId, [data, ...data.slots]);
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const kind = data.profileKind
-        ? await this.profiles.kindInTx(tx, context.clubId, groupIds, data.profileKind)
+        ? await this.profiles.kindInTx(tx, context.clubId, leadingIds, data.profileKind)
         : { kind: data.kind, kindLabel: null, profileKind: null };
       const rule = this.ruleOf(data);
       const until = this.horizon(club, data.endsOn, null);
@@ -1069,11 +1076,14 @@ export class ActivitiesService {
           transportMode: data.transportMode ?? null,
           createdByPersonId: actorPersonId(context),
         },
-        groupIds,
+        ofGroups,
       );
       // The standing call-up its sessions start from (ADR 0101 decision 3).
       if (data.notCalledUp?.length || data.alsoCalledUp?.length || data.followsGroups === false) {
-        await records.lockCallUps(tx, groupIds);
+        await records.lockCallUps(
+          tx,
+          ofGroups.map((g) => g.groupId),
+        );
         const people = await repo.seriesGroupPeople(tx, series.id);
         const chosen = await this.chosenPeopleInTx(tx, context.clubId, people, data);
         if (chosen) {
@@ -1095,7 +1105,7 @@ export class ActivitiesService {
         tx,
         club,
         series,
-        groupIds,
+        ofGroups,
         sessions,
         options.sessionId,
       );
@@ -1166,8 +1176,8 @@ export class ActivitiesService {
         throw new DomainError("invalid_recurrence");
       }
       const series = await repo.updateSeries(tx, seriesId, values);
-      const groupIds = await repo.seriesGroupIds(tx, seriesId);
-      const counts = await this.applyRules(tx, club, series, groupIds, from, options);
+      const ofGroups = await repo.seriesGroups(tx, seriesId);
+      const counts = await this.applyRules(tx, club, series, ofGroups, from, options);
       await audit.record(tx, {
         action: "activity.series.updated",
         resourceType: "activity_series",
@@ -1236,12 +1246,12 @@ export class ActivitiesService {
       }
       const { activityId: _activityId, ...changes } = data;
       const values = await this.seriesValues(tx, context.clubId, current, changes);
-      const groupIds = await repo.seriesGroupIds(tx, seriesId);
+      const ofGroups = await repo.seriesGroups(tx, seriesId);
 
       // At the first session there is nothing before it to keep: change the whole series.
       if (day === current.startsOn) {
         const series = await repo.updateSeries(tx, seriesId, values);
-        const counts = await this.applyRules(tx, club, series, groupIds, day, options);
+        const counts = await this.applyRules(tx, club, series, ofGroups, day, options);
         await this.recordSplit(tx, context.clubId, seriesId, seriesId);
         return { series: await this.seriesView(tx, series), ...counts };
       }
@@ -1263,7 +1273,7 @@ export class ActivitiesService {
           createdAt: undefined,
           updatedAt: undefined,
         },
-        groupIds,
+        ofGroups,
       );
       // The call-up goes on with the series (P2.10).
       await repo.copySeriesCallUp(tx, seriesId, successor.id);
@@ -1278,7 +1288,7 @@ export class ActivitiesService {
         later.map((s) => s.id),
         successor.id,
       );
-      const counts = await this.applyRules(tx, club, successor, groupIds, day, options);
+      const counts = await this.applyRules(tx, club, successor, ofGroups, day, options);
       await this.recordSplit(tx, context.clubId, seriesId, successor.id);
       return { series: await this.seriesView(tx, successor), ...counts };
     });
@@ -1308,8 +1318,8 @@ export class ActivitiesService {
       const skipDates = [...new Set([...current.skipDates, ...added])].sort();
       if (skipDates.length > SKIP_DATES_MAX) throw new DomainError("invalid_input");
       const series = await repo.updateSeries(tx, seriesId, { skipDates });
-      const groupIds = await repo.seriesGroupIds(tx, seriesId);
-      const counts = await this.applyRules(tx, club, series, groupIds, data.from);
+      const ofGroups = await repo.seriesGroups(tx, seriesId);
+      const counts = await this.applyRules(tx, club, series, ofGroups, data.from);
       await audit.record(tx, {
         action: "activity.series.dates_skipped",
         resourceType: "activity_series",
@@ -1356,8 +1366,8 @@ export class ActivitiesService {
           changedAt: this.now(),
         });
       }
-      const groupIds = await repo.seriesGroupIds(tx, seriesId);
-      const counts = await this.applyRules(tx, club, series, groupIds, date, {
+      const ofGroups = await repo.seriesGroups(tx, seriesId);
+      const counts = await this.applyRules(tx, club, series, ofGroups, date, {
         ...options,
         restored: kept?.id,
       });
@@ -1405,12 +1415,12 @@ export class ActivitiesService {
       const club = await this.clubs.getClubInTx(tx, clubId);
       const today = localDate(this.now(), club.timeZone);
       const next = addDays(series.materializedUntil, 1);
-      const groupIds = await repo.seriesGroupIds(tx, seriesId);
+      const ofGroups = await repo.seriesGroups(tx, seriesId);
       const counts = await this.applyRules(
         tx,
         club,
         series,
-        groupIds,
+        ofGroups,
         next > today ? next : today,
         { extension: true },
       );
@@ -1711,7 +1721,7 @@ export class ActivitiesService {
   ): Promise<Partial<repo.SeriesRow>> {
     if (data.profileKind) {
       if (data.profileKind === current.profileKind) return {};
-      const groupIds = await repo.seriesGroupIds(tx, current.id);
+      const groupIds = repo.leading(await repo.seriesGroups(tx, current.id)).map((g) => g.groupId);
       return this.profiles.kindInTx(tx, current.clubId, groupIds, data.profileKind);
     }
     if (data.profileKind === undefined && (data.kind ?? current.kind) === current.kind) return {};
@@ -1778,7 +1788,7 @@ export class ActivitiesService {
     tx: Tx,
     club: { country: string; timeZone: string },
     series: repo.SeriesRow,
-    groupIds: readonly string[],
+    ofGroups: readonly repo.ActivityGroup[],
     from: string,
     options: {
       holds?: Holds | undefined;
@@ -1882,7 +1892,7 @@ export class ActivitiesService {
         changedAt: this.now(),
       });
     }
-    const created = await this.insertSessions(tx, club, series, groupIds, inserts);
+    const created = await this.insertSessions(tx, club, series, ofGroups, inserts);
     if (until !== series.materializedUntil) {
       await repo.updateSeries(tx, series.id, { materializedUntil: until });
     }
@@ -1900,7 +1910,7 @@ export class ActivitiesService {
         ...moved,
         ...created,
       ],
-      groupOf: () => groupIds[0]!,
+      groupOf: () => ofGroups[0]!.groupId,
       holds: options.holds ?? NOBODY,
       extension: options.extension ?? false,
     });
@@ -1917,7 +1927,7 @@ export class ActivitiesService {
     tx: Tx,
     club: { timeZone: string },
     series: repo.SeriesRow,
-    groupIds: readonly string[],
+    ofGroups: readonly repo.ActivityGroup[],
     sessions: readonly { date: string; startsAt: Date; endsAt: Date }[],
     sessionId?: (date: string) => string,
   ): Promise<repo.ActivityRow[]> {
@@ -1948,10 +1958,13 @@ export class ActivitiesService {
       })),
     );
     const ids = rows.map((r) => r.id);
-    await repo.insertActivityGroups(tx, series.clubId, ids, groupIds);
+    await repo.insertActivityGroups(tx, series.clubId, ids, ofGroups);
     // The series' call-up (P2.10): new sessions get its list, silently.
     if (series.inviteesOnly) {
-      await records.lockCallUps(tx, groupIds);
+      await records.lockCallUps(
+        tx,
+        ofGroups.map((g) => g.groupId),
+      );
       await repo.callUpNewSessions(tx, series.clubId, series.id, ids);
     }
     await repo.syncScheduleEntries(tx, { activityIds: ids });
@@ -2023,11 +2036,55 @@ export class ActivitiesService {
     await outbox.publish(tx, "activity.changed", { clubId, activityId, change });
   }
 
+  /**
+   * The groups of a new activity or series, and whom each brings (ADR 0101
+   * decision 7). A section's is for everybody it reaches, for some of the
+   * groups below it, or for its own members; a joint one between other groups
+   * for the members of each.
+   */
+  private async groupsFor(
+    tx: Tx,
+    clubId: string,
+    groupId: string,
+    data: { groupIds: readonly string[]; reach?: SectionReach | undefined },
+    options: SaveOptions = {},
+  ): Promise<repo.ActivityGroup[]> {
+    const others = [...new Set(data.groupIds)].filter((id) => id !== groupId);
+    const found = await this.requireGroups(tx, clubId, [groupId, ...others]);
+    const own = [groupId, ...others].map((id) => ({ groupId: id, reach: "own" as const }));
+    if (options.forEvent) return own;
+    if (found.find((g) => g.id === groupId)!.kind !== "section") {
+      if (data.reach || found.some((g) => GROUP_KINDS_WITH_REACH.includes(g.kind))) {
+        throw new DomainError("not_for_group_kind");
+      }
+      return own;
+    }
+    const reach = data.reach ?? (others.length > 0 ? "chosen" : "all");
+    if ((reach === "chosen") !== others.length > 0)
+      throw new DomainError("section_groups_required");
+    if (reach !== "chosen") return [{ groupId, reach }];
+    const above = await repo.groupsAbove(tx, others);
+    if (others.some((id) => !above.get(id)!.has(groupId))) {
+      throw new DomainError("group_not_in_section");
+    }
+    // A group below another chosen one comes with it.
+    const chosen = others.filter((id) => !others.some((o) => above.get(id)!.has(o)));
+    return [
+      { groupId, reach: "lead" },
+      ...chosen.map((id) => ({ groupId: id, reach: "chosen" as const })),
+    ];
+  }
+
   /** Groups of the club that are not archived (else not_found / group_archived). */
-  private async requireGroups(tx: Tx, clubId: string, groupIds: readonly string[]): Promise<void> {
+  private async requireGroups(
+    tx: Tx,
+    clubId: string,
+    groupIds: readonly string[],
+  ): Promise<Awaited<ReturnType<typeof repo.clubGroups>>> {
     const found = await repo.clubGroups(tx, clubId, groupIds);
     if (found.length !== groupIds.length) throw new DomainError("not_found");
     if (found.some((g) => g.archived)) throw new DomainError("group_archived");
+    return found;
   }
 
   /** The weekdays' own places (P2.7d) are the club's live places. */
@@ -2088,14 +2145,24 @@ export class ActivitiesService {
     options: { places?: boolean } = { places: true },
   ): Promise<SeriesView> {
     const club = await this.clubs.getClubInTx(tx, series.clubId);
-    const groupIds = await repo.seriesGroupIds(tx, series.id);
-    const groups = await repo.clubGroups(tx, series.clubId, groupIds);
+    const ofGroups = await repo.seriesGroups(tx, series.id);
+    const reach = new Map(ofGroups.map((g) => [g.groupId, g.reach]));
+    const groups = await repo.clubGroups(
+      tx,
+      series.clubId,
+      ofGroups.map((g) => g.groupId),
+    );
     const [location] = series.locationId ? await repo.findLocations(tx, [series.locationId]) : [];
     return {
       series,
       groups: groups
-        .map((g) => ({ id: g.id, name: g.name }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .map((g) => ({ id: g.id, name: g.name, kind: g.kind, reach: reach.get(g.id)! }))
+        // As an activity's: the section that leads it for some of its groups first.
+        .sort(
+          (a, b) =>
+            Number(a.reach === "chosen") - Number(b.reach === "chosen") ||
+            a.name.localeCompare(b.name),
+        ),
       location: location ?? null,
       timeZone: club.timeZone,
       sessions: await repo.countSeriesSessions(tx, series.id),

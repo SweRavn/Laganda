@@ -14,13 +14,14 @@ export const clubHolders = (clubId: string, permission: RolePermission) => sql`
   JOIN public.role_permissions rp ON rp.club_id = r.club_id AND rp.role_id = r.role_id
   WHERE r.club_id = ${clubId} AND r.valid_to IS NULL AND rp.permission = ${permission}`;
 
-/** People holding any of the permissions through a role held in one of the activity's groups. */
+/** People holding any of the permissions through a role held in one of the groups that lead the activity. */
 export const activityGroupHolders = (
   activityId: string,
   permissions: readonly RolePermission[],
 ) => sql`
   SELECT gm.person_id FROM public.group_memberships gm
   JOIN public.activity_groups ag ON ag.group_id = gm.group_id AND ag.activity_id = ${activityId}
+    AND ag.reach <> 'chosen'
   JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
   WHERE gm.valid_to IS NULL
     AND rp.permission = ANY (${`{${permissions.join(",")}}`}::text[])`;

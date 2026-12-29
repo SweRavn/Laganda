@@ -415,7 +415,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       { column: "activity_id", kind: "activity" },
       { column: "group_id", kind: "group" },
     ],
-    columns: { activity_id: "hidden", group_id: "hidden" },
+    columns: { activity_id: "hidden", group_id: "hidden", reach: "hidden" },
   },
   {
     table: "public.activity_responses",
@@ -500,7 +500,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       { column: "series_id", kind: "series" },
       { column: "group_id", kind: "group" },
     ],
-    columns: { series_id: "hidden", group_id: "hidden" },
+    columns: { series_id: "hidden", group_id: "hidden", reach: "hidden" },
   },
   // Dietary needs (P3.4, ADR 0062): global, about the person; the sealed
   // value is redacted by the trigger and never shown, only that it changed.

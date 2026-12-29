@@ -330,12 +330,19 @@ export function canReadAllGroupActivities(actor: Actor, group: GroupRef): boolea
   );
 }
 
+/** The groups that lead the activity and those a section's reaches (ADR 0101 decision 8). */
+const everyGroupOf = (activity: Pick<ActivityResource, "groups" | "reached">): GroupRef[] => [
+  ...activity.groups,
+  ...(activity.reached ?? []),
+];
+
 /** Whether the actor may read the activity: through its groups, or called up to it. */
 export const canReadActivity = (
   actor: Actor,
-  activity: { groups: readonly GroupRef[]; calledUp?: readonly string[] },
+  activity: Pick<ActivityResource, "groups" | "reached" | "calledUp">,
 ): boolean =>
-  activity.groups.some((g) => canReadAllGroupActivities(actor, g)) || seesCalledUp(actor, activity);
+  everyGroupOf(activity).some((g) => canReadAllGroupActivities(actor, g)) ||
+  seesCalledUp(actor, activity);
 
 /**
  * Who plans a group's activities: owners, and holders of
@@ -353,6 +360,26 @@ export function canManageGroupActivities(actor: Actor, group: GroupRef): boolean
 export function canLeadGroupActivities(actor: Actor, group: GroupRef): boolean {
   return canManageGroupActivities(actor, group) || actor.holds("activity.responses.read", group);
 }
+
+/** Whether the actor leads the activity: a group that leads it, not only one it reaches. */
+export const leadsActivity = (actor: Actor, activity: ActivityResource): boolean =>
+  activity.groups.some((g) => canLeadGroupActivities(actor, g));
+
+/** The groups the actor leads among those a section's activity reaches (ADR 0101 decision 8). */
+export const ledReachedGroups = (actor: Actor, activity: ActivityResource): string[] =>
+  (activity.reached ?? []).filter((g) => canLeadGroupActivities(actor, g)).map((g) => g.groupId);
+
+/**
+ * Whose attendance the actor may see and mark: null for everybody's, else
+ * only that of the people of these groups, which the activity reaches.
+ */
+export const attendanceWithin = (actor: Actor, activity: ActivityResource): string[] | null =>
+  actor.holds("activity.attendance.manage", activity.clubId) ||
+  activity.groups.some(
+    (g) => actor.holds("activity.attendance.manage", g) || canLeadGroupActivities(actor, g),
+  )
+    ? null
+    : ledReachedGroups(actor, activity);
 
 /**
  * Who answers for someone in a group (P1.5): those taking part
@@ -887,23 +914,24 @@ export const POLICIES: readonly Policy[] = [
     "activity.respond",
     "activity",
     ({ actor, resource }) =>
-      resource.groups.some(
+      everyGroupOf(resource).some(
         (g) => canRespondAsGroupsOwn(actor, g) || canLeadGroupActivities(actor, g),
       ) || answersCalledUp(actor, resource),
   ),
-  definePolicy("activity.responses.read", "activity", ({ actor, resource }) =>
-    resource.groups.some((g) => canLeadGroupActivities(actor, g)),
+  // The leaders of a team that a section's activity reaches: only its own
+  // people (ADR 0101 decision 8; ledReachedGroups).
+  definePolicy(
+    "activity.responses.read",
+    "activity",
+    ({ actor, resource }) =>
+      leadsActivity(actor, resource) || ledReachedGroups(actor, resource).length > 0,
   ),
   // Registrars too: they correct marks after the lock (the service lets
   // only holders of the club-wide permission change locked attendance).
   definePolicy(
     "activity.attendance.manage",
     "activity",
-    ({ actor, resource }) =>
-      actor.holds("activity.attendance.manage", resource.clubId) ||
-      resource.groups.some(
-        (g) => actor.holds("activity.attendance.manage", g) || canLeadGroupActivities(actor, g),
-      ),
+    ({ actor, resource }) => attendanceWithin(actor, resource)?.length !== 0,
   ),
   definePolicy(
     "group.attendance.read",

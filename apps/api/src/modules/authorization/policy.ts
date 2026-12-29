@@ -62,8 +62,14 @@ export interface HandoverResource {
 export interface ActivityResource {
   kind: "activity";
   clubId: string;
-  /** Its groups, each with its ancestors (nearest first). */
+  /** The groups that lead it, each with its ancestors (nearest first). */
   groups: readonly GroupRef[];
+  /**
+   * Groups a section's activity is for without their leading it (ADR 0101
+   * decision 8): those chosen, and those below the section that the actor or
+   * a ward is in or the actor owns.
+   */
+  reached?: readonly GroupRef[];
   /**
    * The actor and their wards called up to it, or whose call-up was taken
    * back (P2.10: guests from other groups see and answer it). Optional for

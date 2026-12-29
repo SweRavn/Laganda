@@ -25,6 +25,20 @@ export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 export const ACTIVITY_STATUSES = ["scheduled", "cancelled"] as const;
 export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
 
+/**
+ * Whom a group of an activity brings, and whether it leads it (ADR 0101
+ * decisions 7 and 8). `own`: its own members. `all`: everybody in it and in
+ * the groups below it. A section's activity for some of its groups has the
+ * section as `lead` (only its leaders come) and the groups as `chosen`
+ * (everybody in them and below; their leaders do not lead the activity).
+ */
+export const GROUP_REACHES = ["own", "all", "chosen", "lead"] as const;
+export type GroupReach = (typeof GROUP_REACHES)[number];
+
+/** Whom a section's activity is for: everybody it reaches, some of its groups, its own members. */
+export const SECTION_REACHES = ["all", "chosen", "own"] as const;
+export type SectionReach = (typeof SECTION_REACHES)[number];
+
 export const HOME_AWAY = ["home", "away", "neutral"] as const;
 export type HomeAway = (typeof HOME_AWAY)[number];
 
@@ -172,6 +186,9 @@ const profileKind = z.string().max(40).nullish();
 /** The profile's details about the activity: null empties one. */
 const fields = ProfileFieldPatchSchema.optional();
 
+/** Only for a section (ADR 0101 decision 7); with `chosen`, `groupIds` are the groups below it. */
+const reach = z.enum(SECTION_REACHES).optional();
+
 /** Who is called up when an activity or a series is made (ADR 0101 decisions 1-4). */
 const callUp = {
   /**
@@ -207,6 +224,7 @@ export const CreateActivitySchema = z
     ...returnMinutes,
     /** More groups for a joint activity (the caller must manage each). */
     groupIds: z.array(z.uuid()).max(20).default([]),
+    reach,
     ...callUp,
   })
   .strict()
@@ -359,6 +377,7 @@ export const CreateSeriesSchema = z
     requestLead: RequestLeadSchema.nullish(),
     ...transport,
     groupIds: z.array(z.uuid()).max(20).default([]),
+    reach,
     /** The standing call-up of its sessions (ADR 0101 decision 3). */
     ...callUp,
   })
@@ -444,6 +463,12 @@ export type SeriesPreviewResult = z.infer<typeof SeriesPreviewResultSchema>;
 
 export const ActivityGroupRefSchema = z.object({ id: z.uuid(), name: z.string() });
 
+/** A section's activity (ADR 0101 decision 7): the section that leads it, and whom it is for. */
+export const ActivitySectionSchema = z
+  .object({ id: z.uuid(), name: z.string(), reach: z.enum(SECTION_REACHES) })
+  .openapi("ActivitySection");
+export type ActivitySection = z.infer<typeof ActivitySectionSchema>;
+
 export const ActivitySchema = z
   .object({
     id: z.uuid(),
@@ -478,6 +503,8 @@ export const ActivitySchema = z
     sequence: z.number().int(),
     changedAt: z.iso.datetime({ offset: true }),
     groups: z.array(ActivityGroupRefSchema),
+    /** Absent for the activities of teams and other groups. */
+    section: ActivitySectionSchema.optional(),
     canManage: z.boolean(),
     /** Answers (P1.5). */
     responseMode: z.enum(RESPONSE_MODES).optional(),
@@ -532,6 +559,8 @@ export const ActivityDetailSchema = ActivitySchema.extend({
   tools: z.array(z.string()).optional(),
   /** The viewer reads and chooses its training plan (P3.13): a leader of one of its groups. */
   canPlan: z.boolean().optional(),
+  /** The viewer marks attendance: all of it, or their own groups' (a section's activity, ADR 0101). */
+  canTakeAttendance: z.boolean().optional(),
 }).openapi("ActivityDetail");
 export type ActivityDetail = z.infer<typeof ActivityDetailSchema>;
 
@@ -583,6 +612,7 @@ export const SeriesSchema = z
     requestLead: RequestLeadSchema.nullable().optional(),
     transportMode: z.enum(TRANSPORT_MODES).nullable().optional(),
     groups: z.array(ActivityGroupRefSchema),
+    section: ActivitySectionSchema.optional(),
     /** Sessions it has now (scheduled and cancelled). */
     sessions: z.number().int(),
     canManage: z.boolean(),

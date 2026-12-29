@@ -30,6 +30,16 @@ Kan stedet bookes, står det med en gang om tiden er ledig, og den bookes når d
 
 Velg «Ny treningsserie» hvis det er samme tid hver uke eller måned. Du ser bare feltene for den gjentakelsen du velger. Når du har forhåndsvist datoene, velger du også hvem som innkalles. Hver økt starter med den innkallingen.
 
+## En aktivitet for hele seksjonen {#section}
+
+En seksjon har egne aktiviteter, for eksempel en dugnad eller et ledermøte. Åpne seksjonen og velg «Ny aktivitet». Velg så hvem den er for:
+
+- alle i seksjonen, også alle gruppene under
+- noen av gruppene
+- bare de som er med direkte i seksjonen, for eksempel styret
+
+Den står i lagenes kalendere. Seksjonens ledere endrer den og innkaller. Lagenes ledere kan registrere oppmøte for sine egne spillere.
+
 ## Endre {#change}
 
 Åpne aktiviteten. Trykk på «Mer» ved overskriften og velg «Endre». I appen finner du knappen på aktivitetens side, under «Administrer aktiviteten». Der finner du også «Avlys».

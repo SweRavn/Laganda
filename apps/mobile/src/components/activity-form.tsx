@@ -14,8 +14,9 @@ import {
   type PersonSummary,
   type ProfileField,
   type ProfileKind,
+  type SectionReach,
 } from "@laganda/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -35,6 +36,7 @@ import {
   type OwnKind,
   REQUEST_KINDS,
   RESPONSE_MODE_VALUES,
+  sectionChoice,
   TRANSPORT_VALUES,
 } from "./activity-logic.ts";
 import { CallUpModeChoice } from "./call-up-mode.tsx";
@@ -77,6 +79,7 @@ export function ActivityForm({
   players,
   guests = [],
   groupId,
+  section,
   submitLabel,
   busy,
   error,
@@ -97,6 +100,8 @@ export function ActivityForm({
   guests?: readonly PersonSummary[];
   /** The group whose leader looks for others of the club to call up. */
   groupId?: string;
+  /** A section's new activity (ADR 0101): whom it is for, instead of the call-up list. */
+  section?: SectionGroups;
   submitLabel: string;
   busy: boolean;
   /** The failed request's error, if any. */
@@ -126,6 +131,8 @@ export function ActivityForm({
     () => new Set((players ?? []).map((p) => p.id)),
   );
   const [follows, setFollows] = useState(true);
+  const [reach, setReach] = useState<SectionReach>("all");
+  const [reached, setReached] = useState<ReadonlySet<string>>(new Set());
   const remote = formErrorsOf(error);
   const errors: FormErrors = {
     form: remote.form,
@@ -156,8 +163,10 @@ export function ActivityForm({
   const submit = () => {
     const result = activityBody(v, timeZone, titles, edit === true, bookable, initial);
     const more = detailPatch(profile?.fields ?? [], "activity", typed, edit === true);
-    if ("fields" in result || "fields" in more) {
+    const audience = section ? sectionChoice(reach, reached) : {};
+    if ("fields" in result || "fields" in more || audience === null) {
       setLocal({
+        ...(audience === null ? { groupIds: t("joinErrors.section_groups_required") } : {}),
         ...("fields" in result ? result.fields : {}),
         ...("fields" in more ? more.fields : {}),
       });
@@ -165,7 +174,11 @@ export function ActivityForm({
     }
     setLocal({});
     onSubmit(
-      { ...result.body, ...(Object.keys(more.patch).length > 0 ? { fields: more.patch } : {}) },
+      {
+        ...result.body,
+        ...audience,
+        ...(Object.keys(more.patch).length > 0 ? { fields: more.patch } : {}),
+      },
       chosenCallUp(
         (players ?? []).map((p) => p.id),
         ticked,
@@ -488,6 +501,16 @@ export function ActivityForm({
         hint={t("activities.leaderNotesHint")}
         error={e("leaderNotes")}
       />
+      {section ? (
+        <SectionAudience
+          section={section}
+          reach={reach}
+          onReach={setReach}
+          chosen={reached}
+          onToggle={(id) => setReached(toggled(id))}
+          error={errors.fields.groupIds}
+        />
+      ) : null}
       {players && groupId ? (
         <CallUpList
           groupId={groupId}
@@ -497,14 +520,7 @@ export function ActivityForm({
           onFollows={setFollows}
           count={groupTexts(profile).calledUp}
           ticked={ticked}
-          onToggle={(id) =>
-            setTicked((old) => {
-              const next = new Set(old);
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              return next;
-            })
-          }
+          onToggle={(id) => setTicked(toggled(id))}
         />
       ) : null}
       <FormError errors={errors} />
@@ -516,6 +532,79 @@ export function ActivityForm({
         onPress={submit}
         testID="activity-submit"
       />
+    </View>
+  );
+}
+
+/** The set with somebody or a group added, or taken away. */
+const toggled = (id: string) => (old: ReadonlySet<string>) => {
+  const next = new Set(old);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+};
+
+export interface SectionGroups {
+  name: string;
+  /** Those below it, each after the one above, from depth 1. */
+  groups: readonly { id: string; name: string; depth: number }[];
+}
+
+/** Whom a section's activity is for (ADR 0101 decision 7). */
+function SectionAudience({
+  section,
+  reach,
+  onReach,
+  chosen,
+  onToggle,
+  error,
+}: {
+  section: SectionGroups;
+  reach: SectionReach;
+  onReach: (reach: SectionReach) => void;
+  chosen: ReadonlySet<string>;
+  onToggle: (id: string) => void;
+  error?: string | undefined;
+}) {
+  const t = useTranslations();
+  const theme = useTheme();
+  return (
+    <View style={{ gap: theme.space(2) }} testID="section-audience">
+      <Choice
+        label={t("sectionActivity.legend")}
+        name="section-reach"
+        value={reach}
+        onChange={onReach}
+        options={[
+          { value: "all", label: t("sectionActivity.all", { section: section.name }) },
+          ...(section.groups.length > 0
+            ? [{ value: "chosen" as const, label: t("sectionActivity.chosen") }]
+            : []),
+          { value: "own", label: t("sectionActivity.own", { section: section.name }) },
+        ]}
+        hint={
+          reach === "all"
+            ? t("sectionActivity.allHint")
+            : reach === "own"
+              ? t("sectionActivity.ownHint")
+              : undefined
+        }
+        error={error}
+      />
+      {reach === "chosen"
+        ? section.groups.map((g) => (
+            <View key={g.id} style={{ paddingLeft: theme.space(4) * (g.depth - 1) }}>
+              <TickRow
+                on={chosen.has(g.id)}
+                onToggle={() => onToggle(g.id)}
+                testID={`section-group-${g.id}`}
+              >
+                <Text style={{ flexShrink: 1 }}>{g.name}</Text>
+              </TickRow>
+            </View>
+          ))
+        : null}
+      <Muted>{t("sectionActivity.callUp")}</Muted>
     </View>
   );
 }
@@ -609,13 +698,32 @@ function Tick({
   about?: string;
   onToggle: () => void;
 }) {
+  return (
+    <TickRow on={on} onToggle={onToggle} testID={`call-up-${person.id}`}>
+      <PersonName person={person} />
+      {about ? <Muted style={{ flexShrink: 1 }}>{about}</Muted> : null}
+    </TickRow>
+  );
+}
+
+function TickRow({
+  on,
+  onToggle,
+  testID,
+  children,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  testID: string;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onToggle}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
-      testID={`call-up-${person.id}`}
+      testID={testID}
       style={{
         minHeight: theme.touch,
         flexDirection: "row",
@@ -633,8 +741,7 @@ function Tick({
       >
         {on ? "☑" : "☐"}
       </Text>
-      <PersonName person={person} />
-      {about ? <Muted style={{ flexShrink: 1 }}>{about}</Muted> : null}
+      {children}
     </Pressable>
   );
 }

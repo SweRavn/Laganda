@@ -111,7 +111,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The roster and leaders with their marks, suggestions from the answers and grant hints
+     * The roster and leaders with their marks, suggestions from the answers and grant hints (groupId: of one group)
      * @description Requires permission `activity.attendance.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Attendance_getAttendance"];
@@ -17480,6 +17480,7 @@ export interface components {
       fields?: components["schemas"]["FieldWithValue"][];
       tools?: string[];
       canPlan?: boolean;
+      canTakeAttendance?: boolean;
     };
     Location: {
       /** Format: uuid */
@@ -17500,6 +17501,13 @@ export interface components {
       useCount?: number;
       canDelete?: boolean;
     } | null;
+    ActivitySection: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** @enum {string} */
+      reach: "all" | "chosen" | "own";
+    };
     RequestLead:
       | {
           /** @enum {string} */
@@ -17672,6 +17680,7 @@ export interface components {
         id: string;
         name: string;
       }[];
+      section?: components["schemas"]["ActivitySection"];
       canManage: boolean;
       /** @enum {string} */
       responseMode?: "none" | "optional" | "requested";
@@ -17903,6 +17912,7 @@ export interface components {
         id: string;
         name: string;
       }[];
+      ownGroupsOnly?: boolean;
       hasProtected: boolean;
       hints: components["schemas"]["GrantHint"][];
       window?: {
@@ -18458,6 +18468,8 @@ export interface components {
           name: string;
         }[];
       }[];
+      /** Format: uuid */
+      nextCursor?: string | null;
       invitedCount: number;
       others?: {
         person: components["schemas"]["PersonSummary"];
@@ -18480,6 +18492,7 @@ export interface components {
     SetInviteesRequest: {
       inviteesOnly: boolean;
       personIds?: string[];
+      offeredIds?: string[];
       followsGroups?: boolean;
       revocationReason?: string;
     };
@@ -18700,6 +18713,7 @@ export interface components {
       /** Format: uuid */
       nextCursor: string | null;
       counts: components["schemas"]["ResponseCounts"];
+      ownGroupsOnly?: boolean;
     };
     ActivityResponse: {
       person: components["schemas"]["PersonSummary"];
@@ -18723,6 +18737,7 @@ export interface components {
       deadlinePassed: boolean;
       counts: components["schemas"]["ResponseCounts"];
       attending: components["schemas"]["PersonSummary"][] | null;
+      attendingMore?: number;
       parts?: components["schemas"]["PartCounts"][];
       mine: components["schemas"]["MyActivityResponse"][];
     };
@@ -18956,6 +18971,7 @@ export interface components {
         id: string;
         name: string;
       }[];
+      section?: components["schemas"]["ActivitySection"];
       sessions: number;
       canManage: boolean;
       canPlan?: boolean;
@@ -19043,10 +19059,13 @@ export interface components {
       }[];
       /** Format: uuid */
       nextCursor: string | null;
+      /** Format: uuid */
+      nextPersonCursor?: string | null;
     };
     SetSeriesInviteesRequest: {
       inviteesOnly: boolean;
       personIds?: string[];
+      offeredIds?: string[];
       followsGroups?: boolean;
       revocationReason?: string;
     };
@@ -28921,6 +28940,8 @@ export interface components {
       carpoolReturnMinutes?: number | null;
       /** @default [] */
       groupIds: string[];
+      /** @enum {string} */
+      reach?: "all" | "chosen" | "own";
       notCalledUp?: string[];
       alsoCalledUp?: string[];
       followsGroups?: boolean;
@@ -28973,6 +28994,8 @@ export interface components {
       transportMode?: "own" | "shared" | null;
       /** @default [] */
       groupIds: string[];
+      /** @enum {string} */
+      reach?: "all" | "chosen" | "own";
       notCalledUp?: string[];
       alsoCalledUp?: string[];
       followsGroups?: boolean;
@@ -34711,7 +34734,9 @@ export interface operations {
   };
   Attendance_getAttendance: {
     parameters: {
-      query?: never;
+      query?: {
+        groupId?: string;
+      };
       header?: never;
       path: {
         activityId: string;
@@ -34787,7 +34812,9 @@ export interface operations {
   };
   Attendance_recordAttendance: {
     parameters: {
-      query?: never;
+      query?: {
+        groupId?: string;
+      };
       header?: never;
       path: {
         activityId: string;
@@ -34867,7 +34894,9 @@ export interface operations {
   };
   Attendance_finishAttendance: {
     parameters: {
-      query?: never;
+      query?: {
+        groupId?: string;
+      };
       header?: never;
       path: {
         activityId: string;
@@ -36037,6 +36066,7 @@ export interface operations {
     parameters: {
       query?: {
         q?: string;
+        cursor?: string;
       };
       header?: never;
       path: {
@@ -37961,6 +37991,7 @@ export interface operations {
     parameters: {
       query?: {
         cursor?: string;
+        personCursor?: string;
         limit?: number;
       };
       header?: never;

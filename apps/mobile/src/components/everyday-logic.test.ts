@@ -17,6 +17,7 @@ import {
   kindTitle,
   leftOut,
   newActivityValues,
+  sectionChoice,
   startKind,
   timeOnDay,
 } from "./activity-logic.ts";
@@ -112,6 +113,13 @@ describe("call-up", () => {
       alsoCalledUp: ["guest"],
       followsGroups: false,
     });
+  });
+
+  it("of a section says whom it is for, and needs a group when it is for some (ADR 0101)", () => {
+    expect(sectionChoice("all", new Set(["a"]))).toEqual({ reach: "all" });
+    expect(sectionChoice("own", new Set())).toEqual({ reach: "own" });
+    expect(sectionChoice("chosen", new Set(["a"]))).toEqual({ reach: "chosen", groupIds: ["a"] });
+    expect(sectionChoice("chosen", new Set())).toBeNull();
   });
 
   it("without a call-up has the players, and no guest", () => {

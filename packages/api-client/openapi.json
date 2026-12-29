@@ -160,6 +160,9 @@
               },
               "canPlan": {
                 "type": "boolean"
+              },
+              "canTakeAttendance": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -258,6 +261,31 @@
           "directions",
           "mapUrl",
           "archived"
+        ]
+      },
+      "ActivitySection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reach": {
+            "type": "string",
+            "enum": [
+              "all",
+              "chosen",
+              "own"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "reach"
         ]
       },
       "RequestLead": {
@@ -979,6 +1007,9 @@
                 "name"
               ]
             }
+          },
+          "section": {
+            "$ref": "#/components/schemas/ActivitySection"
           },
           "canManage": {
             "type": "boolean"
@@ -2000,6 +2031,9 @@
                 "name"
               ]
             }
+          },
+          "ownGroupsOnly": {
+            "type": "boolean"
           },
           "hasProtected": {
             "type": "boolean"
@@ -4089,6 +4123,13 @@
               ]
             }
           },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "invitedCount": {
             "type": "integer"
           },
@@ -4174,6 +4215,14 @@
             "type": "boolean"
           },
           "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "offeredIds": {
             "type": "array",
             "items": {
               "type": "string",
@@ -5108,6 +5157,9 @@
           },
           "counts": {
             "$ref": "#/components/schemas/ResponseCounts"
+          },
+          "ownGroupsOnly": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5213,6 +5265,9 @@
             "items": {
               "$ref": "#/components/schemas/PersonSummary"
             }
+          },
+          "attendingMore": {
+            "type": "integer"
           },
           "parts": {
             "type": "array",
@@ -6210,6 +6265,9 @@
               ]
             }
           },
+          "section": {
+            "$ref": "#/components/schemas/ActivitySection"
+          },
           "sessions": {
             "type": "integer"
           },
@@ -6593,6 +6651,13 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "nextPersonCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
@@ -6610,6 +6675,14 @@
             "type": "boolean"
           },
           "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "offeredIds": {
             "type": "array",
             "items": {
               "type": "string",
@@ -45534,6 +45607,14 @@
             "maxItems": 20,
             "default": []
           },
+          "reach": {
+            "type": "string",
+            "enum": [
+              "all",
+              "chosen",
+              "own"
+            ]
+          },
           "notCalledUp": {
             "type": "array",
             "items": {
@@ -45766,6 +45847,14 @@
             },
             "maxItems": 20,
             "default": []
+          },
+          "reach": {
+            "type": "string",
+            "enum": [
+              "all",
+              "chosen",
+              "own"
+            ]
           },
           "notCalledUp": {
             "type": "array",
@@ -65535,7 +65624,7 @@
     "/api/v1/activities/{activityId}/attendance": {
       "get": {
         "operationId": "Attendance_getAttendance",
-        "summary": "The roster and leaders with their marks, suggestions from the answers and grant hints",
+        "summary": "The roster and leaders with their marks, suggestions from the answers and grant hints (groupId: of one group)",
         "tags": [
           "activities"
         ],
@@ -65554,6 +65643,15 @@
             "required": true,
             "name": "activityId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "groupId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -65650,6 +65748,15 @@
             "required": true,
             "name": "activityId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "groupId",
+            "in": "query"
           }
         ],
         "requestBody": {
@@ -65758,6 +65865,15 @@
             "required": true,
             "name": "activityId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "groupId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -67347,6 +67463,15 @@
             },
             "required": false,
             "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
             "in": "query"
           }
         ],
@@ -70033,6 +70158,15 @@
             },
             "required": false,
             "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "personCursor",
             "in": "query"
           },
           {

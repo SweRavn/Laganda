@@ -7,7 +7,7 @@ permissions: club.groups.create, group.update
 screens: /clubs/[clubId]/groups/new, /groups/[groupId]/collection, /groups/[groupId]/move, /groups/[groupId]/reached
 keywords: new group, create team, section, subgroup, collection, move group
 related: manage-group, board-group, group-activity
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Create a group {#create}
@@ -23,7 +23,7 @@ You can fill in the rest later. A group for the board is a little [different](he
 
 ## Section or collection? {#sections}
 
-- A **section** has teams under it, for example football. The section's leaders lead everything under it. It can have its own cash desk.
+- A **section** has teams under it, for example football. The section's leaders lead everything under it. It can have its own cash desk and [activities of its own](help:plan-activity#section).
 - A **collection** reaches the members of several teams at once, for example all youth teams. It leads nobody and has no money.
 
 You choose the teams in a collection by hand or with a rule. With a rule, new teams are included by themselves.

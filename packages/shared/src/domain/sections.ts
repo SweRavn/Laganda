@@ -17,8 +17,11 @@ import { OwnRoleNamesSchema } from "./role-texts.ts";
 /** Groups nest at most this many levels below the club (a top-level group is level 1). */
 export const GROUP_MAX_LEVELS = 5;
 
-/** Kinds without activities, attendance, a waiting list or places of their own (their groups have those). */
-export const GROUP_KINDS_WITHOUT_ACTIVITIES: readonly GroupKind[] = ["section", "collection"];
+/** Kinds without activities: a collection reaches across the tree and leads nobody (ADR 0101 decision 7). */
+export const GROUP_KINDS_WITHOUT_ACTIVITIES: readonly GroupKind[] = ["collection"];
+
+/** Kinds without an attendance summary, a waiting list or places of their own (their groups have those). */
+export const GROUP_KINDS_WITHOUT_PLACES: readonly GroupKind[] = ["section", "collection"];
 
 /** Kinds whose default channel and default audience reach the groups below or in them. */
 export const GROUP_KINDS_WITH_REACH: readonly GroupKind[] = ["section", "collection"];

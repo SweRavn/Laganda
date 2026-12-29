@@ -149,6 +149,21 @@ const placeFor = (
   };
 };
 
+/** The groups by name, and the section that leads the activity with whom it is for (ADR 0101). */
+const groupsOf = (groups: ActivityView["groups"]): Pick<Activity, "groups" | "section"> => {
+  const section = groups.find((g) => g.kind === "section" && g.reach !== "chosen");
+  return {
+    groups: groups.map(({ id, name }) => ({ id, name })),
+    ...(section && {
+      section: {
+        id: section.id,
+        name: section.name,
+        reach: section.reach === "lead" ? "chosen" : section.reach === "all" ? "all" : "own",
+      },
+    }),
+  };
+};
+
 export function toActivityResponse(view: ActivityView, canManage: boolean): Activity {
   const a = view.activity;
   const goesOut = canManage && a.status === "scheduled" ? callUpGoesOutAt(a, new Date()) : null;
@@ -178,7 +193,7 @@ export function toActivityResponse(view: ActivityView, canManage: boolean): Acti
     detached: a.detached,
     sequence: a.sequence,
     changedAt: iso(a.changedAt),
-    groups: view.groups,
+    ...groupsOf(view.groups),
     canManage,
     responseMode: a.responseMode,
     respondBy: a.respondBy ? iso(a.respondBy) : null,
@@ -225,11 +240,14 @@ function toSeriesResponse(view: SeriesView, canManage: boolean): Series {
     respondByMinutes: s.respondByMinutes,
     requestLead: s.requestLead,
     transportMode: s.transportMode,
-    groups: view.groups,
+    ...groupsOf(view.groups),
     sessions: view.sessions,
     canManage,
   };
 }
+
+/** The groups that lead an activity: not those chosen by a section above them. */
+const leadingOf = (view: ActivityView) => view.groups.filter((g) => g.reach !== "chosen");
 
 const toChangeResponse = (change: SeriesChange): SeriesChangeResult => ({
   series: toSeriesResponse(change.series, true),
@@ -515,7 +533,11 @@ export class ActivitiesController {
       schedulePeopleOf(authz.actor),
     );
     const members = (
-      await Promise.all(view.groups.map((g) => this.memberships.groupMembers(context, g.id)))
+      await Promise.all(
+        view.groups
+          .filter((g) => g.reach !== "chosen")
+          .map((g) => this.memberships.groupMembers(context, g.id)),
+      )
     ).flat();
     const leaderIds = [...new Set(members.filter((m) => m.leads).map((m) => m.personId))];
     const revocations = view.revocations ?? [];
@@ -543,6 +565,7 @@ export class ActivitiesController {
       ),
       tools: view.tools ?? [],
       canPlan: permits(authz.actor, "activity.training_plans.manage", resource),
+      canTakeAttendance: permits(authz.actor, "activity.attendance.manage", resource),
       // My and my wards' call-ups taken back (P2.10), with the reason.
       revocations: revocations
         .filter((r) => byId.has(r.personId))
@@ -840,7 +863,7 @@ export class ActivitiesController {
     return groups.length > 0 && groups.every((g) => canManageGroupActivities(authz.actor, g));
   }
 
-  /** Whether the viewer manages each activity (all of its groups), with one lookup. */
+  /** Whether the viewer manages each activity (all the groups that lead it), with one lookup. */
   private async manageCheck(
     authz: RequestAuthorization,
     clubId: string,
@@ -851,18 +874,18 @@ export class ActivitiesController {
         await this.authorization.groupRefs(
           authz,
           clubId,
-          views.flatMap((v) => v.groups.map((g) => g.id)),
+          views.flatMap((v) => leadingOf(v).map((g) => g.id)),
         )
       ).map((r) => [r.groupId, r]),
     );
     return (view) =>
       this.managesAll(
         authz,
-        view.groups.flatMap((g) => {
+        leadingOf(view).flatMap((g) => {
           const ref = refs.get(g.id);
           return ref ? [ref] : [];
         }),
-      ) && view.groups.every((g) => refs.has(g.id));
+      ) && leadingOf(view).every((g) => refs.has(g.id));
   }
 
   /** The other groups of a joint activity or series: the actor must manage each. */
@@ -871,8 +894,9 @@ export class ActivitiesController {
     clubId: string,
     groupIds: readonly string[],
   ): Promise<void> {
-    // Sections and collections have no activities of their own (P3.20):
-    // their groups do.
+    // A collection has no activities (P3.20): its groups do. A section has
+    // (ADR 0101 decision 7), also for groups below it; the service checks
+    // that they are.
     const { groupKind } = resourceOf(authz, "group");
     if (groupKind && GROUP_KINDS_WITHOUT_ACTIVITIES.includes(groupKind)) {
       throw new DomainError("not_for_group_kind");

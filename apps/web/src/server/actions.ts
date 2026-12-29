@@ -55,6 +55,7 @@ import {
   RegisterFilterSchema,
   RESPONSE_MODES,
   RESPONSE_STATUSES,
+  SECTION_REACHES,
   TASK_ASSIGNMENT_STATUSES,
   TRANSPORT_MODES,
   type UpdateNotificationSettingsInput,
@@ -566,6 +567,22 @@ function chosenCallUp(form: FormData) {
   };
 }
 
+/** Whom a section's activity is for (ADR 0101); of a team's nothing is said. */
+function sectionReach(form: FormData): { reach?: string; groupIds?: string[] } {
+  const reach = oneOf(SECTION_REACHES, text(form, "reach"));
+  if (!reach) return {};
+  if (reach !== "chosen") return { reach };
+  const groupIds = form
+    .getAll("sectionGroupId")
+    .filter((g): g is string => typeof g === "string" && isUuid(g));
+  return { reach, groupIds };
+}
+/** The group whose people the attendance page shows (a section's activity): it is in its address. */
+function groupShown(form: FormData): string {
+  const groupId = new URLSearchParams(back(form).split("?")[1] ?? "").get("group");
+  return groupId && isUuid(groupId) ? `?groupId=${groupId}` : "";
+}
+
 /** A call-up as its page has it: those ticked, and whether it follows the group. */
 function callUpBody(form: FormData) {
   // After the call-up went out, removing someone needs a reason (P2.10).
@@ -574,6 +591,14 @@ function callUpBody(form: FormData) {
     inviteesOnly: true,
     followsGroups: text(form, "callUpMode") !== "picked",
     personIds: form.getAll("invite").filter((v): v is string => typeof v === "string" && isUuid(v)),
+    // A page of a long list: those on it are changed, the others stay as they are.
+    ...(form.has("offered")
+      ? {
+          offeredIds: text(form, "offered")
+            .split(",")
+            .filter((v) => isUuid(v)),
+        }
+      : {}),
     ...(reason ? { revocationReason: reason } : {}),
   };
 }
@@ -670,6 +695,7 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
           ...details,
           ...fields,
           groupIds,
+          ...sectionReach(form),
           ...chosenCallUp(form),
         },
       };
@@ -740,7 +766,7 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/groups/${groupId}/activity-series`,
         method: "POST",
-        body: { ...kind, ...fields, startsOn, ...chosenCallUp(form) },
+        body: { ...kind, ...fields, startsOn, ...sectionReach(form), ...chosenCallUp(form) },
       };
     },
     done: (form, result) => {
@@ -890,14 +916,14 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       if (guestId) marks.push({ personId: guestId, status: "present", role: "participant" });
       const correctedReason = text(form, "correctedReason");
       const record: ApiCall = {
-        path: `/api/v1/activities/${activityId}/attendance`,
+        path: `/api/v1/activities/${activityId}/attendance${groupShown(form)}`,
         method: "PUT",
         body: { marks, ...(correctedReason ? { correctedReason } : {}) },
       };
       // "Done" (P3.33): the marks in the form first, without JavaScript.
       if (text(form, "done") === "1") {
         const done: ApiCall = {
-          path: `/api/v1/activities/${activityId}/attendance/done`,
+          path: `/api/v1/activities/${activityId}/attendance/done${groupShown(form)}`,
           method: "POST",
         };
         return marks.length > 0 ? [record, done] : done;

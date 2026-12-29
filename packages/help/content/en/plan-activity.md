@@ -30,6 +30,16 @@ If the place can be booked, it says at once whether the time is free, and it is 
 
 Choose “New training series” if it is the same time every week or month. You see only the fields of the repetition you choose. Once you have previewed the dates, you also choose who is called up. Every session starts with that call-up.
 
+## An activity for the whole section {#section}
+
+A section has activities of its own, such as a cleaning day or a meeting for leaders. Open the section and choose “New activity”. Then choose who it is for:
+
+- everybody in the section, all groups below it too
+- some of the groups
+- only those directly in the section, for example the board
+
+It is in the teams' calendars. The section's leaders change it and call people up. A team's leaders can take attendance for their own players.
+
 ## Change it {#change}
 
 Open the activity. Tap “More” by the heading and choose “Edit”. In the app the button is on the activity's page, under “Manage the activity”. “Cancel activity” is there too.

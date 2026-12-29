@@ -22,6 +22,8 @@ Du velger allerede når du legger til aktiviteten, eller etterpå:
 
 Bare de som er kalt inn, har aktiviteten i timeplanen sin og kan svare. Lederne er med som vanlig. I appen finner du innkallingen på aktivitetens side.
 
+Til en seksjons aktivitet innkalles alle den er for. Er de mange, vises én side om gangen. Lagre før du går videre til neste.
+
 ## Innkall noen andre i klubben {#others}
 
 Skriv navnet i søkefeltet, søk og velg «Innkall». Du kan også søke når du legger til aktiviteten.

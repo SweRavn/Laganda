@@ -3,8 +3,10 @@
 // calendars' read model (schedule_entries, ADR 0034). IDs only towards
 // people: no query here reads names.
 
-import { and, asc, eq, inArray, isNull, schema, type SQL, sql, type Tx } from "@laganda/db";
-import type { ActivityKind, RequestLead } from "@laganda/shared";
+import { and, asc, eq, inArray, isNull, ne, schema, type SQL, sql, type Tx } from "@laganda/db";
+import type { ActivityKind, GroupKind, GroupReach, RequestLead } from "@laganda/shared";
+
+import { clubGivenNameKeys } from "../people/index.ts";
 
 const { activities, activityGroups, activitySeries, activitySeriesGroups, groups, locations } =
   schema;
@@ -103,18 +105,46 @@ export async function updateLocation(
 
 // --- Groups of the club ------------------------------------------------------------
 
+/** A group of an activity or a series, and whom it brings (ADR 0101 decision 7). */
+export interface ActivityGroup {
+  groupId: string;
+  reach: GroupReach;
+}
+
+/** The groups that lead: all but those chosen by a section above them (decision 8). */
+export const leading = <T extends { reach: GroupReach }>(rows: readonly T[]): T[] =>
+  rows.filter((g) => g.reach !== "chosen");
+
+/** The groups above each of these. */
+export async function groupsAbove(
+  tx: Tx,
+  groupIds: readonly string[],
+): Promise<Map<string, Set<string>>> {
+  const map = new Map<string, Set<string>>(groupIds.map((id) => [id, new Set<string>()]));
+  const { rows } = await tx.execute<{ group_id: string; ancestor_id: string }>(sql`
+    SELECT ga.group_id, ga.ancestor_id FROM public.group_ancestors ga
+    WHERE ga.group_id = ANY (${uuidArray(groupIds)}::uuid[]) AND ga.depth > 0`);
+  for (const r of rows) map.get(r.group_id)?.add(r.ancestor_id);
+  return map;
+}
+
 /** The club's groups among these IDs, with whether they are archived. */
 export async function clubGroups(
   tx: Tx,
   clubId: string,
   ids: readonly string[],
-): Promise<{ id: string; name: string; archived: boolean }[]> {
+): Promise<{ id: string; name: string; kind: GroupKind; archived: boolean }[]> {
   if (ids.length === 0) return [];
   const rows = await tx
-    .select({ id: groups.id, name: groups.name, archivedAt: groups.archivedAt })
+    .select({
+      id: groups.id,
+      name: groups.name,
+      kind: groups.kind,
+      archivedAt: groups.archivedAt,
+    })
     .from(groups)
     .where(and(eq(groups.clubId, clubId), inArray(groups.id, [...ids])));
-  return rows.map((r) => ({ id: r.id, name: r.name, archived: r.archivedAt !== null }));
+  return rows.map(({ archivedAt, ...r }) => ({ ...r, archived: archivedAt !== null }));
 }
 
 // --- Activities ------------------------------------------------------------------
@@ -134,14 +164,14 @@ export async function insertActivityGroups(
   tx: Tx,
   clubId: string,
   activityIds: readonly string[],
-  groupIds: readonly string[],
+  ofGroups: readonly ActivityGroup[],
 ): Promise<void> {
-  if (activityIds.length === 0 || groupIds.length === 0) return;
+  if (activityIds.length === 0 || ofGroups.length === 0) return;
   await tx
     .insert(activityGroups)
     .values(
       activityIds.flatMap((activityId) =>
-        groupIds.map((groupId) => ({ clubId, activityId, groupId })),
+        ofGroups.map((group) => ({ clubId, activityId, ...group })),
       ),
     );
 }
@@ -220,37 +250,51 @@ export async function deleteActivities(tx: Tx, ids: readonly string[]): Promise<
   await tx.delete(activities).where(inArray(activities.id, [...ids]));
 }
 
-/** The groups of these activities. */
 /** The activity's groups, for a statement of another module's. */
 export const groupIdsQuery = (activityId: string): SQL =>
   sql`SELECT ag.group_id FROM public.activity_groups ag WHERE ag.activity_id = ${activityId}`;
 
-/** The activity's groups. */
+/** The groups that lead the activity. */
 export async function groupIdsOf(tx: Tx, activityId: string): Promise<string[]> {
   const rows = await tx
     .select({ id: activityGroups.groupId })
     .from(activityGroups)
-    .where(eq(activityGroups.activityId, activityId))
+    .where(and(eq(activityGroups.activityId, activityId), ne(activityGroups.reach, "chosen")))
     .orderBy(asc(activityGroups.groupId));
   return rows.map((r) => r.id);
 }
 
+/** A group as an activity shows it. */
+export interface GroupOfActivity {
+  id: string;
+  name: string;
+  kind: GroupKind;
+  reach: GroupReach;
+}
+
+/** The groups of these activities, by name; the section that leads one for some of its groups first. */
 export async function groupsOfActivities(
   tx: Tx,
   activityIds: readonly string[],
-): Promise<Map<string, { id: string; name: string }[]>> {
-  const map = new Map<string, { id: string; name: string }[]>();
+): Promise<Map<string, GroupOfActivity[]>> {
+  const map = new Map<string, GroupOfActivity[]>();
   if (activityIds.length === 0) return map;
   const rows = await tx
-    .select({ activityId: activityGroups.activityId, id: groups.id, name: groups.name })
+    .select({
+      activityId: activityGroups.activityId,
+      id: groups.id,
+      name: groups.name,
+      kind: groups.kind,
+      reach: activityGroups.reach,
+    })
     .from(activityGroups)
     .innerJoin(groups, eq(groups.id, activityGroups.groupId))
     .where(inArray(activityGroups.activityId, [...activityIds]))
-    .orderBy(asc(groups.name));
-  for (const r of rows) {
-    const list = map.get(r.activityId) ?? [];
-    list.push({ id: r.id, name: r.name });
-    map.set(r.activityId, list);
+    .orderBy(sql`${activityGroups.reach} = 'chosen'`, asc(groups.name));
+  for (const { activityId, ...group } of rows) {
+    const list = map.get(activityId) ?? [];
+    list.push(group);
+    map.set(activityId, list);
   }
   return map;
 }
@@ -273,10 +317,10 @@ export async function syncScheduleEntries(
     DELETE FROM public.schedule_entries se USING public.activities a
     WHERE se.activity_id = a.id AND ${where}`);
   await tx.execute(sql`
-    INSERT INTO public.schedule_entries (club_id, activity_id, group_id, kind, kind_label, profile_kind, title,
+    INSERT INTO public.schedule_entries (club_id, activity_id, group_id, reach, kind, kind_label, profile_kind, title,
       status, cancelled_reason, starts_at, ends_at, all_day, meet_at, place, changed_at,
       response_mode, respond_by, invitees_only, sequence, meet_place, address, latitude, longitude)
-    SELECT a.club_id, a.id, ag.group_id, a.kind, a.kind_label, a.profile_kind, a.title, a.status, a.cancelled_reason,
+    SELECT a.club_id, a.id, ag.group_id, ag.reach, a.kind, a.kind_label, a.profile_kind, a.title, a.status, a.cancelled_reason,
       a.starts_at, a.ends_at, a.all_day, a.meet_at, coalesce(l.name, a.location_text), a.changed_at,
       a.response_mode, a.respond_by, a.invitees_only, a.sequence, a.meet_place,
       nullif(concat_ws(', ', l.street, nullif(concat_ws(' ', l.postal_code, l.city), '')), ''),
@@ -302,18 +346,33 @@ const onlyCalledUp = (personIds: readonly string[] | null | undefined): SQL =>
         WHERE i.activity_id = se.activity_id AND i.person_id = ANY (${uuidArray(personIds)}::uuid[]))`
     : sql``;
 
-/** A group's calendar: activity IDs in a range, through the read model's (group_id, starts_at) index. */
+/** Whether an entry of a group above is for everybody below it (its own always is). */
+const reachesBelow = sql`(ga.depth = 0 OR se.reach IN ('all', 'chosen'))`;
+
+/**
+ * A group's calendar: activity IDs in a range, its own and those the groups
+ * above it have for everybody below (ADR 0101 decision 7); a page from each
+ * through the read model's (group_id, starts_at) index.
+ */
 export function groupCalendarQuery(groupId: string, page: GroupCalendarPage): SQL {
   return sql`
-    SELECT se.activity_id AS id FROM public.schedule_entries se
-    WHERE se.group_id = ${groupId} AND se.starts_at >= ${page.from} AND se.starts_at < ${page.to}
-      ${onlyCalledUp(page.calledUp)}
-      ${
-        page.cursor
-          ? sql`AND (se.starts_at, se.activity_id) > (SELECT c.starts_at, c.activity_id FROM public.schedule_entries c WHERE c.group_id = ${groupId} AND c.activity_id = ${page.cursor})`
-          : sql``
-      }
-    ORDER BY se.starts_at, se.activity_id
+    SELECT x.id FROM (
+      SELECT DISTINCT e.starts_at, e.id FROM public.group_ancestors ga
+      CROSS JOIN LATERAL (
+        SELECT se.starts_at, se.activity_id AS id FROM public.schedule_entries se
+        WHERE se.group_id = ga.ancestor_id AND ${reachesBelow}
+          AND se.starts_at >= ${page.from} AND se.starts_at < ${page.to}
+          ${onlyCalledUp(page.calledUp)}
+          ${
+            page.cursor
+              ? sql`AND (se.starts_at, se.activity_id) > (SELECT c.starts_at, c.activity_id FROM public.schedule_entries c WHERE c.activity_id = ${page.cursor} LIMIT 1)`
+              : sql``
+          }
+        ORDER BY se.starts_at, se.activity_id
+        LIMIT ${page.limit}) e
+      WHERE ga.group_id = ${groupId}
+    ) x
+    ORDER BY x.starts_at, x.id
     LIMIT ${page.limit}`;
 }
 
@@ -347,7 +406,10 @@ export function clubCalendarQuery(
       ${page.locationId ? sql`AND a.location_id = ${page.locationId}` : sql``}
       ${
         page.groupId
-          ? sql`AND EXISTS (SELECT 1 FROM public.activity_groups ag WHERE ag.activity_id = a.id AND ag.group_id = ${page.groupId})`
+          ? sql`AND EXISTS (SELECT 1 FROM public.activity_groups ag
+              JOIN public.group_ancestors ga ON ga.group_id = ${page.groupId} AND ga.ancestor_id = ag.group_id
+                AND (ga.depth = 0 OR ag.reach IN ('all', 'chosen'))
+              WHERE ag.activity_id = a.id)`
           : sql``
       }
       ${
@@ -408,12 +470,12 @@ export async function locationConflicts(
 export async function insertSeries(
   tx: Tx,
   values: typeof activitySeries.$inferInsert,
-  groupIds: readonly string[],
+  ofGroups: readonly ActivityGroup[],
 ): Promise<SeriesRow> {
   const [row] = await tx.insert(activitySeries).values(values).returning();
   await tx
     .insert(activitySeriesGroups)
-    .values(groupIds.map((groupId) => ({ clubId: row!.clubId, seriesId: row!.id, groupId })));
+    .values(ofGroups.map((group) => ({ clubId: row!.clubId, seriesId: row!.id, ...group })));
   return row!;
 }
 
@@ -444,14 +506,13 @@ export async function updateSeries(
   return row!;
 }
 
-export async function seriesGroupIds(tx: Tx, seriesId: string): Promise<string[]> {
+export async function seriesGroups(tx: Tx, seriesId: string): Promise<ActivityGroup[]> {
   // In the order they were given: the first is the group the series was made for.
-  const rows = await tx
-    .select({ groupId: activitySeriesGroups.groupId })
+  return tx
+    .select({ groupId: activitySeriesGroups.groupId, reach: activitySeriesGroups.reach })
     .from(activitySeriesGroups)
     .where(eq(activitySeriesGroups.seriesId, seriesId))
     .orderBy(asc(activitySeriesGroups.id));
-  return rows.map((r) => r.groupId);
 }
 
 /** The series' sessions on or after a local date (all of them with `from` null). */
@@ -611,15 +672,19 @@ export interface ScheduleInput {
 /** The schedule's statement: open group memberships, then each group's entries in the range. */
 export function scheduleQuery(input: ScheduleInput): SQL {
   return sql`
-    WITH mine AS (
-      SELECT gm.person_id, gm.group_id, gm.participates, gm.guest
+    WITH mine AS MATERIALIZED (
+      -- The groups they are in, and those above, for what these have for all below.
+      -- Worked out first: the planner began with the whole tree of their clubs.
+      SELECT gm.person_id, ga.ancestor_id AS group_id, ga.depth, gm.participates, gm.guest
       FROM public.group_memberships gm
+      JOIN public.group_ancestors ga ON ga.group_id = gm.group_id
       WHERE gm.person_id = ANY (${uuidArray(input.personIds)}::uuid[])
         AND gm.valid_to IS NULL
         ${input.clubId ? sql`AND gm.club_id = ${input.clubId}` : sql``}
     ), hits AS (
       SELECT se.*, m.person_id, m.participates FROM mine m
       JOIN public.schedule_entries se ON se.group_id = m.group_id
+        AND app.activity_reaches(se.reach, m.depth, m.participates)
       WHERE se.starts_at >= ${input.from} AND se.starts_at < ${input.to}
         ${input.activityId ? sql`AND se.activity_id = ${input.activityId}` : sql``}
         -- A call-up (#19): participants who are not called up do not have it in
@@ -646,16 +711,12 @@ export function scheduleQuery(input: ScheduleInput): SQL {
       WHERE se.starts_at >= ${input.from} AND se.starts_at < ${input.to}
         AND (x.participates OR se.ends_at > now())
         ${input.activityId ? sql`AND se.activity_id = ${input.activityId}` : sql``}
-    )
+    ), page AS MATERIALIZED (
     SELECT h.activity_id, h.club_id, h.kind, h.kind_label, h.profile_kind, h.title, h.status, h.cancelled_reason,
       h.starts_at, h.ends_at, h.all_day, h.meet_at, h.place, h.changed_at, h.response_mode,
       h.respond_by, h.sequence, h.meet_place, h.address, h.latitude, h.longitude,
       array_agg(DISTINCT h.group_id) AS group_ids, array_agg(DISTINCT h.person_id) AS person_ids,
-      coalesce(array_agg(DISTINCT h.person_id) FILTER (WHERE h.participates), '{}') AS member_ids,
-      (SELECT coalesce(jsonb_object_agg(r.person_id, r.status), '{}') FROM public.activity_responses r
-       WHERE r.person_id = ANY (array_agg(DISTINCT h.person_id)) AND r.activity_id = h.activity_id) AS answers,
-      -- The event link (P1.6): read-only, the events module owns event_activities.
-      (SELECT ea.event_id FROM public.event_activities ea WHERE ea.activity_id = h.activity_id) AS event_id
+      coalesce(array_agg(DISTINCT h.person_id) FILTER (WHERE h.participates), '{}') AS member_ids
     FROM hits h
     WHERE true ${
       input.cursor
@@ -666,7 +727,23 @@ export function scheduleQuery(input: ScheduleInput): SQL {
       h.starts_at, h.ends_at, h.all_day, h.meet_at, h.place, h.changed_at, h.response_mode,
       h.respond_by, h.sequence, h.meet_place, h.address, h.latitude, h.longitude
     ORDER BY h.starts_at, h.activity_id
-    LIMIT ${input.limit}`;
+    LIMIT ${input.limit}
+    ), answers AS MATERIALIZED (
+      -- Read once for the page, not once for each activity.
+      SELECT r.activity_id, r.person_id, r.status FROM public.activity_responses r
+      WHERE r.person_id = ANY (${uuidArray(input.personIds)}::uuid[])
+        AND r.activity_id = ANY (ARRAY(SELECT activity_id FROM page))
+    ), events AS MATERIALIZED (
+      -- The event link (P1.6): read-only, the events module owns event_activities.
+      SELECT ea.activity_id, ea.event_id FROM public.event_activities ea
+      WHERE ea.activity_id = ANY (ARRAY(SELECT activity_id FROM page))
+    )
+    SELECT p.*,
+      (SELECT coalesce(jsonb_object_agg(r.person_id, r.status), '{}') FROM answers r
+       WHERE r.activity_id = p.activity_id AND r.person_id = ANY (p.person_ids)) AS answers,
+      (SELECT e.event_id FROM events e WHERE e.activity_id = p.activity_id) AS event_id
+    FROM page p
+    ORDER BY p.starts_at, p.activity_id`;
 }
 
 type ScheduleDbRow = {
@@ -741,7 +818,13 @@ export async function feedEntries(
 ): Promise<ScheduleRow[]> {
   const called = "groupId" in target ? onlyCalledUp(target.calledUp) : sql``;
   const where =
-    "groupId" in target ? sql`se.group_id = ${target.groupId}` : sql`se.club_id = ${target.clubId}`;
+    "groupId" in target
+      ? sql`ga.group_id = ${target.groupId} AND ${reachesBelow}`
+      : sql`se.club_id = ${target.clubId}`;
+  const above =
+    "groupId" in target
+      ? sql`JOIN public.group_ancestors ga ON ga.ancestor_id = se.group_id`
+      : sql``;
   const { rows } = await tx.execute<ScheduleDbRow>(sql`
     SELECT se.activity_id, se.club_id, se.kind, se.kind_label, se.profile_kind, se.title, se.status,
       se.cancelled_reason, se.starts_at, se.ends_at, se.all_day, se.meet_at, se.place,
@@ -749,7 +832,7 @@ export async function feedEntries(
       se.latitude, se.longitude, array_agg(se.group_id) AS group_ids,
       '{}'::uuid[] AS person_ids, '{}'::uuid[] AS member_ids, '{}'::jsonb AS answers,
       NULL::uuid AS event_id, bool_or(se.invitees_only) AS invitees_only
-    FROM public.schedule_entries se
+    FROM public.schedule_entries se ${above}
     WHERE ${where} AND se.starts_at >= ${range.from} AND se.starts_at < ${range.to} ${called}
     GROUP BY se.activity_id, se.club_id, se.kind, se.kind_label, se.profile_kind, se.title, se.status,
       se.cancelled_reason, se.starts_at, se.ends_at, se.all_day, se.meet_at, se.place,
@@ -975,10 +1058,8 @@ export async function seriesGroupPeople(
   const { rows } = await tx.execute<{ person_id: string; part: boolean; member: boolean }>(sql`
     SELECT gm.person_id, bool_or(gm.participates) AS part,
       bool_or(gm.participates AND NOT gm.guest) AS member
-    FROM public.activity_series_groups sg
-    JOIN public.group_memberships gm ON gm.club_id = sg.club_id AND gm.group_id = sg.group_id
-      AND gm.valid_to IS NULL
-    WHERE sg.series_id = ${seriesId}
+    FROM app.series_members gm
+    WHERE gm.series_id = ${seriesId}
     GROUP BY gm.person_id`);
   return {
     players: new Set(rows.filter((r) => r.member).map((r) => r.person_id)),
@@ -1004,6 +1085,20 @@ export async function groupsOfPeople(
   for (const r of rows)
     map.set(r.person_id, [...(map.get(r.person_id) ?? []), { id: r.id, name: r.name }]);
   return map;
+}
+
+/** These people by given name (a page of a large section's). */
+export async function byGivenName(tx: Tx, personIds: readonly string[]): Promise<string[]> {
+  if (personIds.length === 0) return [];
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT x.id FROM (
+      SELECT unnest(${uuidArray(personIds)}::uuid[]) AS id, NULL AS given_key
+      UNION ALL
+      SELECT k.person_id, k.given_key
+      FROM (${clubGivenNameKeys(sql`SELECT unnest(${uuidArray(personIds)}::uuid[])`)}) k) x
+    GROUP BY x.id
+    ORDER BY coalesce(max(x.given_key), ''), x.id`);
+  return rows.map((r) => r.id);
 }
 
 /** Copies a series' call-up to its successor (a split, P2.10). */
@@ -1044,9 +1139,7 @@ export async function callUpNewSessions(
     FROM public.activities a
     JOIN public.activity_series s ON s.id = ${seriesId}::uuid AND s.invitees_only
       AND s.callup_follows_groups
-    JOIN public.activity_groups ag ON ag.activity_id = a.id
-    JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
-      AND gm.participates AND NOT gm.guest
+    JOIN app.activity_members gm ON gm.activity_id = a.id AND gm.participates AND NOT gm.guest
       AND gm.valid_from <= a.starts_at AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
     WHERE a.id = ANY (${uuidArray(activityIds)}::uuid[]) AND NOT EXISTS (
       SELECT 1 FROM public.activity_series_invitees si

@@ -233,6 +233,13 @@ const jointActivityR: Resource = {
     { clubId: club, groupId: otherTeam, ancestorIds: [] },
   ],
 };
+/** A section's activity for everybody it reaches (ADR 0101): it leads, `team` is reached. */
+const sectionActivityR: Resource = {
+  kind: "activity",
+  clubId: club,
+  groups: [{ clubId: club, groupId: section, ancestorIds: [] }],
+  reached: [{ clubId: club, groupId: team, ancestorIds: [section], leadingAncestorIds: [section] }],
+};
 const programmeR: Resource = {
   kind: "programme",
   clubId: club,
@@ -797,8 +804,21 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     { name: "player", actor: teammate, resource: activityR, allowed: false },
+    {
+      name: "owner of the section",
+      actor: sectionOwner,
+      resource: sectionActivityR,
+      allowed: true,
+    },
+    {
+      name: "coach of a team it reaches",
+      actor: coach,
+      resource: sectionActivityR,
+      allowed: false,
+    },
   ],
   "activity.respond": [
+    { name: "player it reaches", actor: teammate, resource: sectionActivityR, allowed: true },
     { name: "guest who is not called up", actor: guest, resource: activityR, allowed: false },
     {
       name: "guest who is called up",
@@ -843,8 +863,18 @@ const CASES: Record<Permission, Case[]> = {
     { name: "physio", actor: physio, resource: activityR, allowed: false },
     { name: "player", actor: teammate, resource: activityR, allowed: false },
     { name: "parent", actor: parent, resource: activityR, allowed: false },
+    { name: "coach of a team it reaches", actor: coach, resource: sectionActivityR, allowed: true },
+    { name: "player it reaches", actor: teammate, resource: sectionActivityR, allowed: false },
   ],
   "activity.attendance.manage": [
+    { name: "coach of a team it reaches", actor: coach, resource: sectionActivityR, allowed: true },
+    { name: "player it reaches", actor: teammate, resource: sectionActivityR, allowed: false },
+    {
+      name: "coach of a team it does not reach",
+      actor: otherTeamCoach,
+      resource: sectionActivityR,
+      allowed: false,
+    },
     { name: "head coach", actor: coach, resource: activityR, allowed: true },
     { name: "registrar", actor: registrar, resource: activityR, allowed: true },
     { name: "owner of the parent group", actor: sectionOwner, resource: activityR, allowed: true },

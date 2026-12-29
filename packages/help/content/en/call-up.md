@@ -22,6 +22,8 @@ You choose when you add the activity, or afterwards:
 
 Only those called up have the activity in their schedule and can answer. The leaders are included as usual. In the app, the call-up is on the activity's page.
 
+For a section's activity, everybody it is for is called up. If they are many, one page is shown at a time. Save before you go to the next.
+
 ## Call up somebody else in the club {#others}
 
 Write the name in the search box, search and choose “Call up”. You can search when you add the activity too.

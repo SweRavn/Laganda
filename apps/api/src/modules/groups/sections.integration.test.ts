@@ -168,8 +168,8 @@ describe("the tree's shape", () => {
       body: { parentGroupId: section.id },
     });
     expect(problem(res)).toEqual([409, "not_for_group_kind"]);
-    // Activities belong to the groups, not to the section.
-    const activity = await api(club.manager.id, "POST", `/groups/${section.id}/activities`, {
+    // A collection leads nobody: it has no activities (a section has, ADR 0101).
+    const activity = await api(club.manager.id, "POST", `/groups/${collection.id}/activities`, {
       body: {
         kind: "meeting",
         title: "Möte",

@@ -7,7 +7,7 @@ permissions: club.groups.create, group.update
 screens: /clubs/[clubId]/groups/new, /groups/[groupId]/collection, /groups/[groupId]/move, /groups/[groupId]/reached
 keywords: ny gruppe, opprette lag, seksjon, undergruppe, samling, flytte gruppe
 related: manage-group, board-group, group-activity
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 ## Opprett en gruppe {#create}
@@ -23,7 +23,7 @@ Resten kan du fylle ut senere. En gruppe for styret er litt [annerledes](help:bo
 
 ## Seksjon eller samling? {#sections}
 
-- En **seksjon** samler lag under seg, for eksempel fotballen. Seksjonens ledere leder alt under den. Den kan ha en egen kasse.
+- En **seksjon** samler lag under seg, for eksempel fotballen. Seksjonens ledere leder alt under den. Den kan ha en egen kasse og [egne aktiviteter](help:plan-activity#section).
 - En **samling** når medlemmene i flere lag på en gang, for eksempel alle ungdomslag. Den leder ingen og har ingen penger.
 
 Lagene i en samling velger du for hånd eller med en regel. Med en regel kommer nye lag med av seg selv.

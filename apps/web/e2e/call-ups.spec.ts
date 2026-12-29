@@ -102,3 +102,26 @@ test("adding a guest to the team picks the guest role", async ({ page }) => {
   await page.getByTestId("group-add-guest").click();
   await expect(page.getByTestId("member-role").locator("option:checked")).toHaveText("Gästspelare");
 });
+
+test("a section's leader plans for one of its groups, without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await loginAs(page, PERSONAS.mats, { returnTo: `/groups/${GROUPS.svkF2017}` });
+  // The team is two levels below the section.
+  await page.getByRole("main").getByRole("link", { name: "Volleyboll ungdom" }).first().click();
+  await page.getByTestId("new-activity").click();
+  const day = new Date(Date.now() + 26 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByTestId("activity-date").fill(day);
+  await page.getByTestId("activity-startTime").fill("10:00");
+  await page.getByTestId("activity-endTime").fill("11:00");
+  // The groups are seen once "Some of the groups" is chosen.
+  await expect(page.getByTestId("section-groups")).toBeHidden();
+  await page.getByTestId("reach-chosen").check();
+  const groups = page.getByTestId("section-groups");
+  await expect(groups).toBeVisible();
+  await groups.getByLabel("Minivolley").check();
+  await page.getByTestId("activity-create").click();
+  await page.waitForURL(/\/activities\/.*saved=1/);
+  await expect(page.getByTestId("section-audience")).toHaveText("Minivolley");
+  await context.close();
+});

@@ -10,6 +10,8 @@ import {
   ACTIVITY_STATUSES,
   type ActivityKind,
   type ActivityStatus,
+  GROUP_REACHES,
+  type GroupReach,
   HOME_AWAY,
   type HomeAway,
   type ProfileFieldValues,
@@ -159,9 +161,12 @@ export const activitySeriesGroups = pgTable(
     clubId: clubRef(),
     seriesId: uuid().notNull(),
     groupId: uuid().notNull(),
+    /** Whom the group brings, and whether it leads (ADR 0101 decisions 7, 8). */
+    reach: text().$type<GroupReach>().notNull().default("own"),
     ...timestamps,
   },
   (t) => [
+    check("activity_series_groups_reach", oneOf(t.reach, GROUP_REACHES)),
     foreignKey({
       name: "activity_series_groups_series_fk",
       columns: [t.clubId, t.seriesId],
@@ -293,9 +298,12 @@ export const activityGroups = pgTable(
     clubId: clubRef(),
     activityId: uuid().notNull(),
     groupId: uuid().notNull(),
+    /** Whom the group brings, and whether it leads (ADR 0101 decisions 7, 8). */
+    reach: text().$type<GroupReach>().notNull().default("own"),
     ...timestamps,
   },
   (t) => [
+    check("activity_groups_reach", oneOf(t.reach, GROUP_REACHES)),
     foreignKey({
       name: "activity_groups_activity_fk",
       columns: [t.clubId, t.activityId],
@@ -324,6 +332,8 @@ export const scheduleEntries = pgTable(
     clubId: clubRef(),
     activityId: uuid().notNull(),
     groupId: uuid().notNull(),
+    /** As activity_groups.reach: the groups below read it when it is `all` or `chosen`. */
+    reach: text().$type<GroupReach>().notNull().default("own"),
     kind: text().$type<ActivityKind>().notNull(),
     kindLabel: text(),
     profileKind: text(),
@@ -349,6 +359,7 @@ export const scheduleEntries = pgTable(
     ...timestamps,
   },
   (t) => [
+    check("schedule_entries_reach", oneOf(t.reach, GROUP_REACHES)),
     foreignKey({
       name: "schedule_entries_activity_fk",
       columns: [t.clubId, t.activityId],

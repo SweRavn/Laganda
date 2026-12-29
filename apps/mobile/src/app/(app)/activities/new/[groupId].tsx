@@ -11,6 +11,7 @@ import { useTranslations } from "use-intl";
 import {
   useActivityDefaults,
   useClub,
+  useClubGroups,
   useCreateActivity,
   useGroup,
   useGroupCalendar,
@@ -20,6 +21,7 @@ import {
 import { ActivityForm, useKindTitles, useOwnKinds } from "../../../../components/activity-form.tsx";
 import { newActivityValues, startKind } from "../../../../components/activity-logic.ts";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { groupTree, subtreeOf } from "../../../../components/group-tree.ts";
 import { HelpButton } from "../../../../components/help.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
@@ -44,6 +46,18 @@ function NewActivity({ groupId }: { groupId: string }) {
   const defaults = useActivityDefaults(groupId);
   const ownKinds = useOwnKinds(group.data?.profile?.kinds);
   const create = useCreateActivity(groupId);
+  // A section (ADR 0101): whom it is for, of the groups below it; nobody is listed.
+  const isSection = group.data?.kind === "section";
+  const clubGroups = useClubGroups(isSection ? (group.data?.clubId ?? null) : null);
+  const section =
+    isSection && group.data
+      ? {
+          name: group.data.name,
+          groups: groupTree(subtreeOf(clubGroups.data ?? [], groupId))
+            .filter((r) => r.group.id !== groupId)
+            .map((r) => ({ id: r.group.id, name: r.group.name, depth: r.depth })),
+        }
+      : null;
   // The players to call up, and the group's guests, who are not unless ticked
   // (ADR 0101); leaders take part anyway.
   const { players, guests } = useMemo(() => {
@@ -107,9 +121,7 @@ function NewActivity({ groupId }: { groupId: string }) {
         initial={initial}
         timeZone={zone}
         locations={locations.data ?? []}
-        players={players}
-        guests={guests}
-        groupId={groupId}
+        {...(section ? { section } : { players, guests, groupId })}
         profile={group.data.profile}
         submitLabel={t("activities.create")}
         busy={create.isPending}

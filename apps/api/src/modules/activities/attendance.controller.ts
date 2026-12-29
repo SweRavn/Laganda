@@ -18,6 +18,7 @@ import {
   AttendanceGridQuerySchema,
   AttendanceGridSchema,
   type AttendanceMark,
+  AttendanceQuerySchema,
   AttendanceSchema,
   attendanceShare,
   type CallablePeople,
@@ -63,18 +64,19 @@ import { Body, Controller, Param, Query } from "@nestjs/common";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
-  canLeadGroupActivities,
+  attendanceWithin,
   canReadGroupMembers,
   CurrentAuthorization,
-  type GroupRef,
+  leadsActivity,
+  ledReachedGroups,
   PersonPresenter,
   type RequestAuthorization,
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
-type Actor = RequestAuthorization["actor"];
 import { PeopleService } from "../people/index.ts";
 import {
+  type AttendanceRights,
   AttendanceService,
   type AttendanceView,
   type InviteesView,
@@ -89,8 +91,8 @@ export function respondablePeople(authz: RequestAuthorization): string[] {
   return respondablePeopleOf(authz.actor);
 }
 
-const leads = (actor: Actor, groups: readonly GroupRef[]) =>
-  groups.some((g) => canLeadGroupActivities(actor, g));
+/** The names of those coming, at most this many: a section's activity can have a thousand. */
+const ATTENDING_SHOWN = 200;
 
 @Controller()
 export class AttendanceController {
@@ -127,7 +129,7 @@ export class AttendanceController {
     const byLeader =
       params.personId !== authz.actor.personId &&
       !authz.actor.onBehalfOf &&
-      leads(authz.actor, resource.groups);
+      leadsActivity(authz.actor, resource);
     const { clubId } = byLeader ? resource : this.answerFor(authz, params.personId);
     await this.attendance.respond(
       tenantContext(authz, clubId),
@@ -191,9 +193,13 @@ export class AttendanceController {
     @Param() params: z.infer<typeof ActivityParamsSchema>,
     @Query() query: ResponseListQuery,
   ): Promise<ResponseList> {
-    const { clubId } = resourceOf(authz, "activity");
+    const resource = resourceOf(authz, "activity");
+    const { clubId } = resource;
     const context = tenantContext(authz, clubId, { viewerPrivileged: true });
-    const page = await this.attendance.responseList(context, params.activityId, query);
+    const within = leadsActivity(authz.actor, resource)
+      ? null
+      : ledReachedGroups(authz.actor, resource);
+    const page = await this.attendance.responseList(context, params.activityId, query, within);
     const shown = await this.presented(authz, clubId, [
       ...page.items.map((i) => i.personId),
       ...page.items.flatMap((i) => (i.response ? [i.response.respondedByPersonId] : [])),
@@ -207,6 +213,7 @@ export class AttendanceController {
       }),
       nextCursor: page.nextCursor,
       counts: page.counts,
+      ...(within ? { ownGroupsOnly: true } : {}),
     };
   }
 
@@ -227,7 +234,7 @@ export class AttendanceController {
     @Param() params: z.infer<typeof ActivityParamsSchema>,
     @Query() query: z.infer<typeof InviteesQuerySchema>,
   ): Promise<Invitees> {
-    const { clubId } = resourceOf(authz, "activity");
+    const { clubId } = this.callUpOf(authz);
     const view = await this.attendance.invitees(
       tenantContext(authz, clubId, { viewerPrivileged: true }),
       params.activityId,
@@ -254,13 +261,15 @@ export class AttendanceController {
     const { clubId } = resourceOf(authz, "activity");
     const context = tenantContext(authz, clubId, { viewerPrivileged: true });
     // A list cannot hold those the caller does not see: they stay as they are.
-    const hidden = body.personIds
-      ? await this.hiddenOf(
-          authz,
-          clubId,
-          (await this.attendance.invitees(context, params.activityId)).candidates,
-        )
-      : new Set<string>();
+    // `offeredIds` says what the list held.
+    const hidden =
+      body.personIds && !body.offeredIds
+        ? await this.hiddenOf(
+            authz,
+            clubId,
+            (await this.attendance.invitees(context, params.activityId)).candidates,
+          )
+        : new Set<string>();
     const view = await this.attendance.setInvitees(context, params.activityId, body, hidden);
     return this.toInvitees(authz, view);
   }
@@ -306,7 +315,7 @@ export class AttendanceController {
     @Param() params: z.infer<typeof SeriesParamsSchema>,
     @Query() query: z.infer<typeof SeriesInviteesQuerySchema>,
   ): Promise<SeriesInvitees> {
-    const { clubId } = resourceOf(authz, "activity");
+    const { clubId } = this.callUpOf(authz);
     const view = await this.attendance.seriesInvitees(
       tenantContext(authz, clubId, { viewerPrivileged: true }),
       params.seriesId,
@@ -343,6 +352,7 @@ export class AttendanceController {
         })),
       })),
       nextCursor: view.nextCursor,
+      nextPersonCursor: view.nextPersonCursor,
     };
   }
 
@@ -363,13 +373,15 @@ export class AttendanceController {
   ): Promise<{ sessions: number; revoked: number }> {
     const { clubId } = resourceOf(authz, "activity");
     const context = tenantContext(authz, clubId, { viewerPrivileged: true });
-    const hidden = body.personIds
-      ? await this.hiddenOf(
-          authz,
-          clubId,
-          (await this.attendance.seriesInvitees(context, params.seriesId, { limit: 1 })).people,
-        )
-      : new Set<string>();
+    // `offeredIds` says what the list held.
+    const hidden =
+      body.personIds && !body.offeredIds
+        ? await this.hiddenOf(
+            authz,
+            clubId,
+            (await this.attendance.seriesInvitees(context, params.seriesId, { limit: 1 })).people,
+          )
+        : new Set<string>();
     return this.attendance.setSeriesInvitees(context, params.seriesId, body, hidden);
   }
 
@@ -439,20 +451,22 @@ export class AttendanceController {
     method: "GET",
     path: "activities/:activityId/attendance",
     summary:
-      "The roster and leaders with their marks, suggestions from the answers and grant hints",
+      "The roster and leaders with their marks, suggestions from the answers and grant hints (groupId: of one group)",
     tags: ["activities"],
     access: { permission: "activity.attendance.manage", resource: "activity" },
-    request: { params: ActivityParamsSchema },
+    request: { params: ActivityParamsSchema, query: AttendanceQuerySchema },
     response: AttendanceSchema,
   })
   async getAttendance(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: z.infer<typeof ActivityParamsSchema>,
+    @Query() query: z.infer<typeof AttendanceQuerySchema>,
   ): Promise<Attendance> {
     const resource = resourceOf(authz, "activity");
     const view = await this.attendance.getAttendance(
       tenantContext(authz, resource.clubId, { viewerPrivileged: true }),
       params.activityId,
+      this.rights(authz, query.groupId).within,
     );
     return this.toAttendance(authz, view);
   }
@@ -463,12 +477,17 @@ export class AttendanceController {
     summary: "Record attendance marks (offline marks keep the device's time; the newer wins)",
     tags: ["activities"],
     access: { permission: "activity.attendance.manage", resource: "activity" },
-    request: { params: ActivityParamsSchema, body: RecordAttendanceSchema },
+    request: {
+      params: ActivityParamsSchema,
+      query: AttendanceQuerySchema,
+      body: RecordAttendanceSchema,
+    },
     response: RecordAttendanceResultSchema,
   })
   async recordAttendance(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: z.infer<typeof ActivityParamsSchema>,
+    @Query() query: z.infer<typeof AttendanceQuerySchema>,
     @Body() body: RecordAttendanceInput,
   ): Promise<RecordAttendanceResult> {
     const resource = resourceOf(authz, "activity");
@@ -476,7 +495,7 @@ export class AttendanceController {
       tenantContext(authz, resource.clubId, { viewerPrivileged: true }),
       params.activityId,
       body,
-      this.rights(authz),
+      this.rights(authz, query.groupId),
     );
     return { attendance: await this.toAttendance(authz, result.attendance), stale: result.stale };
   }
@@ -488,19 +507,20 @@ export class AttendanceController {
       "The list is done: tell the parents of children who were expected and did not come (once each)",
     tags: ["activities"],
     access: { permission: "activity.attendance.manage", resource: "activity" },
-    request: { params: ActivityParamsSchema },
+    request: { params: ActivityParamsSchema, query: AttendanceQuerySchema },
     response: AttendanceDoneSchema,
     status: 200,
   })
   async finishAttendance(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: z.infer<typeof ActivityParamsSchema>,
+    @Query() query: z.infer<typeof AttendanceQuerySchema>,
   ): Promise<AttendanceDone> {
     const resource = resourceOf(authz, "activity");
     const { attendance, told, arrived } = await this.attendance.finishAttendance(
       tenantContext(authz, resource.clubId, { viewerPrivileged: true }),
       params.activityId,
-      this.rights(authz),
+      this.rights(authz, query.groupId),
     );
     return { attendance: await this.toAttendance(authz, attendance), told, arrived };
   }
@@ -624,6 +644,7 @@ export class AttendanceController {
         const person = shown.get(c.personId);
         return person ? [{ person, invited: c.invited, guest: c.guest, groups: c.groups }] : [];
       }),
+      nextCursor: view.nextCursor,
       invitedCount: view.invitedCount,
       others: view.others.flatMap((o) => {
         const person = shown.get(o.personId);
@@ -669,14 +690,25 @@ export class AttendanceController {
     return { clubId: resourceOf(authz, "activity").clubId };
   }
 
-  private rights(authz: RequestAuthorization): { leads: boolean; corrects: boolean } {
+  /** Who is called up is for those who lead the activity, not for the leaders of a team it reaches. */
+  private callUpOf(authz: RequestAuthorization): { clubId: string } {
+    const resource = resourceOf(authz, "activity");
+    if (!leadsActivity(authz.actor, resource)) throw new ProblemError("forbidden");
+    return resource;
+  }
+
+  /** With `groupId`: of that group's people only (a section's activity, team by team). */
+  private rights(authz: RequestAuthorization, groupId?: string): AttendanceRights {
     const resource = resourceOf(authz, "activity");
     const actor = authz.actor;
     return {
       leads:
-        actor.holds("group.activities.manage", resource.clubId) || leads(actor, resource.groups),
+        actor.holds("group.activities.manage", resource.clubId) ||
+        leadsActivity(actor, resource) ||
+        ledReachedGroups(actor, resource).length > 0,
       // Correcting locked marks: the club-wide permission (club managers, registrars).
       corrects: actor.holds("activity.attendance.manage", resource.clubId),
+      within: attendanceWithin(actor, resource) ?? (groupId ? [groupId] : null),
     };
   }
 
@@ -691,9 +723,12 @@ export class AttendanceController {
       activityId,
       family,
     );
-    const namesAllowed = resource.groups.some((g) => canReadGroupMembers(authz.actor, g));
+    const namesAllowed = [...resource.groups, ...(resource.reached ?? [])].some((g) =>
+      canReadGroupMembers(authz.actor, g),
+    );
+    const attending = view.attending.slice(0, ATTENDING_SHOWN);
     const shown = await this.presented(authz, resource.clubId, [
-      ...(namesAllowed ? view.attending : []),
+      ...(namesAllowed ? attending : []),
       ...view.mine.flatMap((m) => [
         m.personId,
         ...(m.response ? [m.response.respondedByPersonId] : []),
@@ -707,11 +742,14 @@ export class AttendanceController {
       deadlinePassed: view.state.deadlinePassed,
       counts: view.counts,
       attending: namesAllowed
-        ? view.attending.flatMap((id) => {
+        ? attending.flatMap((id) => {
             const person = shown.get(id);
             return person ? [person] : [];
           })
         : null,
+      ...(namesAllowed && view.attending.length > attending.length
+        ? { attendingMore: view.attending.length - attending.length }
+        : {}),
       // As the names: a small part's count can tell who answered what.
       ...(namesAllowed && view.parts.length > 0 ? { parts: view.parts } : {}),
       mine: view.mine.flatMap((m): MyResponse[] => {
@@ -766,6 +804,7 @@ export class AttendanceController {
       participants,
       leaders: leadersList,
       parts: view.parts.map(({ id, name }) => ({ id, name })),
+      ...(rights.within ? { ownGroupsOnly: true } : {}),
       hasProtected: [...participants, ...leadersList].some((m) => m.person.protected),
       hints: view.hints,
       window: {

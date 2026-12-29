@@ -20,7 +20,7 @@ export async function meeting(
   const { rows } = await tx.execute<{ title: string; group_id: string | null; starts_at: string }>(
     m.kind === "activity"
       ? sql`SELECT a.title, (SELECT ag.group_id FROM public.activity_groups ag
-              WHERE ag.activity_id = a.id ORDER BY ag.group_id LIMIT 1) AS group_id,
+              WHERE ag.activity_id = a.id ORDER BY ag.reach = 'chosen', ag.group_id LIMIT 1) AS group_id,
               a.starts_at::text FROM public.activities a WHERE a.id = ${m.id}::uuid`
       : sql`SELECT e.title, NULL::uuid AS group_id, e.starts_at::text
             FROM public.events e WHERE e.id = ${m.id}::uuid`,

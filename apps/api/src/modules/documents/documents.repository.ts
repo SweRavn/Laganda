@@ -989,7 +989,8 @@ export async function noticeReaders(
         (SELECT count(*)::int FROM public.activity_invitees i WHERE i.activity_id = a.id) AS called_up,
         (SELECT jsonb_agg(jsonb_build_object('id', g.id, 'name', g.name) ORDER BY g.name)
          FROM public.activity_groups ag JOIN public.groups g ON g.id = ag.group_id
-         WHERE ag.activity_id = a.id) AS groups
+         -- The section that only leads it for some of its groups is not among the readers.
+         WHERE ag.activity_id = a.id AND ag.reach <> 'lead') AS groups
       FROM public.activities a WHERE a.id = ${notice.activityId}::uuid`);
     const row = rows[0];
     return {
@@ -1075,7 +1076,7 @@ export async function noticeGroup(tx: Tx, notice: Notice): Promise<string | null
   const { rows } = await tx.execute<{ group_id: string }>(
     "activityId" in notice
       ? sql`SELECT ag.group_id FROM public.activity_groups ag JOIN public.groups g ON g.id = ag.group_id
-            WHERE ag.activity_id = ${notice.activityId}::uuid ORDER BY g.name, g.id LIMIT 1`
+            WHERE ag.activity_id = ${notice.activityId}::uuid ORDER BY ag.reach = 'chosen', g.name, g.id LIMIT 1`
       : sql`SELECT eg.group_id FROM public.event_groups eg JOIN public.groups g ON g.id = eg.group_id
             WHERE eg.event_id = ${notice.eventId}::uuid ORDER BY g.name, g.id LIMIT 1`,
   );

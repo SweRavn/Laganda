@@ -109,6 +109,11 @@ function SeriesCallUp({ activityId }: { activityId: string }) {
           { value: "standing", label: t("seriesInvitees.standing") },
         ]}
       />
+      {pages[0]?.nextPersonCursor ? (
+        <Muted testID="series-callup-on-web">
+          {t("sectionActivity.onWeb", { count: people.length })}
+        </Muted>
+      ) : null}
       {part === "standing" ? (
         <Standing seriesId={seriesId} first={pages[0]!} people={people} groupId={groupId} />
       ) : session ? (

@@ -64,6 +64,8 @@ import NotFound from "../../+not-found.tsx";
 const STATUSES = ["present", "absent", "excused"] as const;
 type Status = (typeof STATUSES)[number];
 type Mark = Attendance["participants"][number];
+/** More than this are not drawn at once: the others are looked for. */
+const PEOPLE_AT_ONCE = 150;
 
 export default function AttendanceScreen() {
   const activityId = useIdParam("activityId");
@@ -85,6 +87,7 @@ function Sheet({ activityId }: { activityId: string }) {
   const [reason, setReason] = useState("");
   /** Guests added on this phone (shown until the sheet lists them). */
   const [guests, setGuests] = useState<PersonSummary[]>([]);
+  const [find, setFind] = useState("");
   const { data: stored } = sheet;
   // By the clock, not as it was when the sheet was fetched (P3.34).
   const data = stored && { ...stored, ...sheetAccess(stored, serverNow()) };
@@ -149,14 +152,23 @@ function Sheet({ activityId }: { activityId: string }) {
     setReason("");
   };
 
+  // A section's activity (P3.39 part B) may have a thousand: those looked for.
+  const many = data.participants.length > PEOPLE_AT_ONCE;
+  const sought = find.trim().toLowerCase();
+  const listed = many
+    ? data.participants
+        .filter((m) => personLabel(m.person).toLowerCase().includes(sought))
+        .slice(0, PEOPLE_AT_ONCE)
+    : data.participants;
+
   // By part of the group where it is divided (P3.23); those in none last.
   const parts = data.parts ?? [];
   const divided = [
-    ...parts.map((p) => ({ ...p, marks: data.participants.filter((m) => m.partId === p.id) })),
+    ...parts.map((p) => ({ ...p, marks: listed.filter((m) => m.partId === p.id) })),
     {
       id: "none",
       name: parts.length > 0 ? t("profiles.parts.others") : null,
-      marks: data.participants.filter((m) => !parts.some((p) => p.id === m.partId)),
+      marks: listed.filter((m) => !parts.some((p) => p.id === m.partId)),
     },
   ].filter((p) => p.marks.length > 0);
 
@@ -284,6 +296,9 @@ function Sheet({ activityId }: { activityId: string }) {
             headerRight: () => <HelpButton topic="attendance.take" />,
           }}
         />
+        {data.ownGroupsOnly ? (
+          <Muted testID="own-groups-only">{t("sectionActivity.mine")}</Muted>
+        ) : null}
         {data.hasProtected ? <Muted>{t("attendance.protectedNotice")}</Muted> : null}
         {!data.open ? <Body>{t("attendance.notOpen")}</Body> : null}
         {data.locked ? <Body>{t("attendance.locked")}</Body> : null}
@@ -309,6 +324,27 @@ function Sheet({ activityId }: { activityId: string }) {
           summary={summary(data.participants)}
           testID="attendance-participants"
         >
+          {many ? (
+            <View style={{ paddingVertical: theme.space(2), gap: theme.space(1) }}>
+              <TextInput
+                value={find}
+                onChangeText={setFind}
+                placeholder={t("sectionActivity.find")}
+                accessibilityLabel={t("sectionActivity.find")}
+                placeholderTextColor={theme.colors.muted}
+                testID="attendance-find"
+                style={{
+                  minHeight: theme.touch,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: 8,
+                  padding: theme.space(3),
+                  color: theme.colors.fg,
+                }}
+              />
+              <Muted>{t("sectionActivity.found", { count: listed.length })}</Muted>
+            </View>
+          ) : null}
           {divided.map((part) => (
             <View key={part.id} testID={`attendance-part-${part.id}`}>
               {part.name ? (
@@ -334,7 +370,7 @@ function Sheet({ activityId }: { activityId: string }) {
             {newGuests.map(row)}
           </Section>
         ) : null}
-        {editable ? (
+        {editable && !data.ownGroupsOnly ? (
           <GuestPicker
             activityId={activityId}
             exclude={new Set([...onSheet, ...guests.map((g) => g.id)])}

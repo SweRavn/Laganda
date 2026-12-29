@@ -407,12 +407,12 @@ export const FUNCTIONS = {
   groupActivityNew: {
     href: "/groups/[groupId]/activities/new",
     any: ["group.activities.manage"],
-    kinds: "teams",
+    kinds: "tree",
   },
   groupSeriesNew: {
     href: "/groups/[groupId]/series/new",
     any: ["group.activities.manage"],
-    kinds: "teams",
+    kinds: "tree",
   },
   groupAttendance: {
     href: "/groups/[groupId]/attendance",

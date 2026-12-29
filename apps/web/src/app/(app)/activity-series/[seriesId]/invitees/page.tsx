@@ -35,10 +35,11 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
   const [{ seriesId }, query] = await Promise.all([params, searchParams]);
   const cursor = typeof query.after === "string" ? query.after : undefined;
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 60) : "";
+  const people = typeof query.people === "string" ? query.people : undefined;
   const [t, series, grid] = await Promise.all([
     getTranslations(),
     getSeries(seriesId),
-    getSeriesInvitees(seriesId, cursor),
+    getSeriesInvitees(seriesId, cursor, people),
   ]);
   if (!grid) notFound();
   // Anybody in the club, as the leaders of the series' group may look for them.
@@ -54,9 +55,11 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
   const editable = series.canManage;
   const players = grid.people.filter((p) => !p.guest);
   const guests = grid.people.filter((p) => p.guest);
-  const list = (people: typeof grid.people) => (
+  // A large section: a page of people at a time (P3.39 part B).
+  const paged = people !== undefined || Boolean(grid.nextPersonCursor);
+  const list = (members: typeof grid.people) => (
     <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
-      {people.map((p) => (
+      {members.map((p) => (
         <li key={p.person.id} className="px-3 py-2">
           <label className="flex flex-wrap items-center gap-2">
             <input
@@ -85,6 +88,18 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
       <ActionForm action="set-series-invitees" className="space-y-4" testId="series-invitees-form">
         <input type="hidden" name="seriesId" value={series.id} />
         <p className="text-sm text-muted">{t("seriesInvitees.selectedHint")}</p>
+        {paged ? (
+          <>
+            <input
+              type="hidden"
+              name="offered"
+              value={grid.people.map((c) => c.person.id).join(",")}
+            />
+            <p className="text-sm text-muted">
+              {t("sectionActivity.page", { count: grid.people.length })}
+            </p>
+          </>
+        ) : null}
         {list(players)}
         {guests.length > 0 ? (
           <section aria-labelledby="series-guests" className="space-y-2">
@@ -122,6 +137,23 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
           </button>
         ) : null}
       </ActionForm>
+      {paged ? (
+        <p className="flex flex-wrap gap-3">
+          {grid.nextPersonCursor ? (
+            <LinkButton
+              href={`/activity-series/${series.id}/invitees?people=${grid.nextPersonCursor}`}
+              data-testid="invitees-next"
+            >
+              {t("sectionActivity.next")}
+            </LinkButton>
+          ) : null}
+          {people ? (
+            <LinkButton href={`/activity-series/${series.id}/invitees`}>
+              {t("sectionActivity.first")}
+            </LinkButton>
+          ) : null}
+        </p>
+      ) : null}
 
       {editable ? (
         <section aria-labelledby="series-others" className="space-y-3">
@@ -267,7 +299,9 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
           </table>
         </div>
         {grid.nextCursor ? (
-          <LinkButton href={`/activity-series/${series.id}/invitees?after=${grid.nextCursor}`}>
+          <LinkButton
+            href={`/activity-series/${series.id}/invitees?after=${grid.nextCursor}${people ? `&people=${people}` : ""}`}
+          >
             {t("seriesInvitees.more")}
           </LinkButton>
         ) : null}

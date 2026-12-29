@@ -712,6 +712,17 @@ describe("with the API", () => {
     ).json<{ rule: { kinds: string[] } | null; groups: { id: string }[] }>();
     expect(collection.rule?.kinds).toEqual(["team"]);
     expect(collection.groups.map((g) => g.id)).toEqual([id("svk-f2017")]);
+
+    // P3.39 part B: a day for everybody the section reaches, a meeting for its officials.
+    const span = `from=${new Date().toISOString()}&to=${new Date(Date.now() + 40 * 86_400_000).toISOString()}`;
+    const titles = async (viewer: string, groupId: string) =>
+      (await get(viewer, `/api/v1/groups/${groupId}/activities?${span}`))
+        .json<{ items: { title: string }[] }>()
+        .items.map((a) => a.title);
+    expect(await titles("mats", section)).toEqual(["Sektionsmöte", "Städdag för hela sektionen"]);
+    const team = await titles("erik", id("svk-f2017"));
+    expect(team).toContain("Städdag för hela sektionen");
+    expect(team).not.toContain("Sektionsmöte");
   });
 
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {

@@ -122,9 +122,11 @@ describe("what a person is shown", () => {
         group("g1", "F2015", manage),
         group("g2", "P2012", ["group.read"]),
         group("g3", "Sektionen", manage, { kind: "section" }),
+        group("g4", "Samlingen", manage, { kind: "collection" }),
       ],
     });
-    expect(placesOf(FUNCTIONS.groupActivityNew, [where])?.map((p) => p.id)).toEqual(["g1"]);
+    // A section plans for its teams, a collection for nobody (ADR 0101).
+    expect(placesOf(FUNCTIONS.groupActivityNew, [where])?.map((p) => p.id)).toEqual(["g1", "g3"]);
     expect(placesOf(FUNCTIONS.groupBadges, [where])).toEqual([]);
   });
 

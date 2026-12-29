@@ -168,6 +168,8 @@ export const ResponseSummarySchema = z
      * group's members; null otherwise (counts only).
      */
     attending: z.array(PersonSummarySchema).nullable(),
+    /** How many more are attending than `attending` lists (at most 200). */
+    attendingMore: z.number().int().optional(),
     /** The participants' answers per part of the groups (P3.23: voices, patrols, lines). */
     parts: z.array(PartCountsSchema).optional(),
     /** The viewer's own answer and their wards' (those on the roster). */
@@ -189,6 +191,8 @@ export const ResponseListSchema = z
     items: z.array(ResponseSchema),
     nextCursor: z.uuid().nullable(),
     counts: ResponseCountsSchema,
+    /** Only the people of the caller's own groups, who answer for themselves (a section's activity, ADR 0101). */
+    ownGroupsOnly: z.boolean().optional(),
   })
   .openapi("ResponseList");
 export type ResponseList = z.infer<typeof ResponseListSchema>;
@@ -215,6 +219,11 @@ const callUpChoice = {
   inviteesOnly: z.boolean(),
   /** Left out (with inviteesOnly): those called up now stay called up. */
   personIds: z.array(z.uuid()).max(INVITEES_MAX).optional(),
+  /**
+   * With personIds: whom the list held (a page of a large section's). All
+   * others stay as they are. Left out: the list held everybody.
+   */
+  offeredIds: z.array(z.uuid()).max(INVITEES_MAX).optional(),
   /**
    * With inviteesOnly: whether the call-up follows the groups, so that who
    * joins later is called up too, or only those picked are (ADR 0101
@@ -267,6 +276,8 @@ export type CallUpRevocation = z.infer<typeof CallUpRevocationSchema>;
 export const InviteesQuerySchema = z.object({
   /** Members of the club's other groups (ad hoc guests): part of a name. */
   q: z.string().trim().min(1).max(60).optional(),
+  /** The next page of candidates (INVITEES_MAX each), after this person. */
+  cursor: z.uuid().optional(),
 });
 
 const groupRef = z.object({ id: z.uuid(), name: z.string() });
@@ -292,7 +303,9 @@ export const InviteesSchema = z
         groups: z.array(groupRef).optional(),
       }),
     ),
-    /** How many are called up (protected members the viewer may not see included). */
+    /** More candidates after this one (a section's activity can reach a thousand people). */
+    nextCursor: z.uuid().nullable().optional(),
+    /** How many are called up, in all (protected members the viewer may not see included). */
     invitedCount: z.number().int(),
     /** With `q`: active members of the club found by name, not yet on the list. */
     others: z
@@ -332,6 +345,8 @@ export type SetSeriesInviteesInput = z.input<typeof SetSeriesInviteesSchema>;
 export const SeriesInviteesQuerySchema = z.object({
   /** The grid's page: sessions starting after this one (keyset by start). */
   cursor: z.uuid().optional(),
+  /** The next page of people (INVITEES_MAX each), after this person. */
+  personCursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(32).default(SERIES_GRID_SESSIONS),
 });
 
@@ -376,6 +391,8 @@ export const SeriesInviteesSchema = z
       }),
     ),
     nextCursor: z.uuid().nullable(),
+    /** More people after this one (a section's series can reach a thousand). */
+    nextPersonCursor: z.uuid().nullable().optional(),
   })
   .openapi("SeriesInvitees");
 export type SeriesInvitees = z.infer<typeof SeriesInviteesSchema>;
@@ -429,6 +446,11 @@ export const AttendanceMarkSchema = z
   .openapi("AttendanceMark");
 export type AttendanceMark = z.infer<typeof AttendanceMarkSchema>;
 
+export const AttendanceQuerySchema = z.object({
+  /** Only the people of this group and the groups below it (a section's activity, team by team). */
+  groupId: z.uuid().optional(),
+});
+
 export const AttendanceSchema = z
   .object({
     activityId: z.uuid(),
@@ -442,6 +464,11 @@ export const AttendanceSchema = z
     leaders: z.array(AttendanceMarkSchema),
     /** The groups' parts in order (P3.23), for lists divided by them. */
     parts: z.array(z.object({ id: z.uuid(), name: z.string() })).optional(),
+    /**
+     * The list holds only the people of the groups the viewer leads (a
+     * section's activity, ADR 0101 decision 8): nobody else can be marked.
+     */
+    ownGroupsOnly: z.boolean().optional(),
     /** Protected people on the list (the app blocks screenshots while it shows them). */
     hasProtected: z.boolean(),
     /** Grant rules the session does not meet, for the leaders (empty when none apply). */

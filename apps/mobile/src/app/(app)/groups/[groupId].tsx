@@ -26,6 +26,7 @@ import {
   assignmentField,
   byAssignment,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
+  GROUP_KINDS_WITHOUT_PLACES,
   isSport,
   SHARING_GROUP_KINDS,
   type ShownFunctionKey,
@@ -112,10 +113,12 @@ function Group({ groupId }: { groupId: string }) {
     : [];
   // The group's board (P2.3): pinned and the newest few.
   const board = useGroupAnnouncements(group.data?.clubId, groupId);
-  // Sections and collections (P3.20): no activities of their own; a
+  // Sections and collections (P3.20): a collection has no activities, and
+  // neither presence, places nor public posts are a section's own; a
   // section's groups from the club's (cached) list, a collection's from its rule.
   const kind = group.data?.kind;
   const noActivities = kind !== undefined && GROUP_KINDS_WITHOUT_ACTIVITIES.includes(kind);
+  const noPlaces = kind !== undefined && GROUP_KINDS_WITHOUT_PLACES.includes(kind);
   const clubGroups = useClubGroups(kind === "section" ? (group.data?.clubId ?? null) : null);
   const collection = useCollection(groupId, kind === "collection");
   // The coming four weeks (P2.7g): who manages them, "Skapa samåkning".
@@ -151,7 +154,7 @@ function Group({ groupId }: { groupId: string }) {
   // P3.10: "Budget" too.
   usePrefetchBudget(groupId, group.data?.canReadBudget === true);
   // P3.11: match reports and posts, where the club has public pages.
-  const publicPages = usePublicPages(group.data?.clubId) && !noActivities;
+  const publicPages = usePublicPages(group.data?.clubId) && !noPlaces;
   const posts = useGroupPosts(groupId, publicPages).data?.pages[0];
   const localPosts = useLocalPosts(groupId).posts;
   // The kind "Ny aktivitet" begins with, so that the form opens at once.
@@ -227,7 +230,7 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-new-activity",
         }
       : null,
-    calendar.data?.canReadAttendance
+    calendar.data?.canReadAttendance && !noPlaces
       ? {
           label: t("attendance.title"),
           href: `/attendance?groupId=${groupId}`,
@@ -297,7 +300,7 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-bookings",
         }
       : null,
-    canManage && has("duties")
+    canManage && !noPlaces && has("duties")
       ? {
           label: t("duties.title"),
           href: `/duties/${groupId}`,
@@ -653,7 +656,7 @@ function Group({ groupId }: { groupId: string }) {
             <Muted style={{ paddingTop: theme.space(2) }}>
               {t("group.memberCount", { count: total })}
             </Muted>
-            {noActivities || !has("parts") ? null : (
+            {noPlaces || !has("parts") ? null : (
               <Button
                 kind="secondary"
                 label={word("part") ?? t("profiles.parts.title")}

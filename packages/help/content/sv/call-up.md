@@ -22,6 +22,8 @@ Du väljer redan när du lägger till aktiviteten, eller efteråt:
 
 Bara de kallade har aktiviteten i sitt schema och kan svara. Ledarna är med som vanligt. I appen finns kallelsen på aktivitetens sida.
 
+Till en sektions aktivitet kallas alla den är för. Är de många visas en sida i taget. Spara innan du går vidare till nästa.
+
 ## Kalla någon annan i föreningen {#others}
 
 Skriv namnet i sökrutan, sök och välj ”Kalla”. Det går att söka också när du lägger till aktiviteten.

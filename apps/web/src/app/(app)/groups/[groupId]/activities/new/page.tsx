@@ -2,7 +2,7 @@
 // A new match, meeting or other single activity of a group (P1.4); with
 // other groups ticked, a joint activity (the API checks that the viewer
 // manages each). It starts with the kind the group added last, else its
-// profile's first (P3.33, P3.35); what is rarely changed is under "More choices". Works without
+// profile's first (P3.33, P3.35). A section's activity says whom it is for (ADR 0101); what is rarely changed is under "More choices". Works without
 // client JavaScript.
 import { groupTexts } from "@laganda/i18n";
 import { forbidden } from "next/navigation";
@@ -14,6 +14,7 @@ import { weekRange } from "../../../../../../components/agenda.tsx";
 import { CallUpList, callUpPeople } from "../../../../../../components/call-up-list.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { SectionReach } from "../../../../../../components/section-reach.tsx";
 import { activityValuesOfDraft } from "../../../../../../server/activity-draft.ts";
 import {
   formDraft,
@@ -48,11 +49,12 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
     getGroupCalendar(groupId, from, to),
   ]);
   if (!calendar.canManage) forbidden();
+  const section = group.kind === "section";
   const [club, groups, locations, members, defaults, draft] = await Promise.all([
     getClub(group.clubId),
     getClubGroups(group.clubId),
     getLocations(group.clubId),
-    getGroupMembers(group.id, 200),
+    section ? null : getGroupMembers(group.id, 200),
     getActivityDefaults(group.id),
     formDraft("create-activity", query),
   ]);
@@ -79,13 +81,15 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
           }
           more={query.findrows !== undefined}
         >
-          <CallUpList
-            {...callUpPeople(members?.items ?? [])}
-            count={groupTexts(group.profile).calledUp}
-            draft={draft}
-            searchIn={group.id}
-          />
-          {others.length > 0 ? (
+          {section ? null : (
+            <CallUpList
+              {...callUpPeople(members?.items ?? [])}
+              count={groupTexts(group.profile).calledUp}
+              draft={draft}
+              searchIn={group.id}
+            />
+          )}
+          {others.length > 0 && !section ? (
             <fieldset className="space-y-1">
               <legend className="text-sm">{t("activities.jointGroups")}</legend>
               <p className="text-xs text-muted">{t("activities.jointHint")}</p>
@@ -105,6 +109,7 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
             </fieldset>
           ) : null}
         </ActivityFields>
+        {section ? <SectionReach group={group} draft={draft} /> : null}
         <button type="submit" className={buttonClass} data-testid="activity-create">
           {t("activities.create")}
         </button>

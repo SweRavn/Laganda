@@ -107,6 +107,8 @@ function Activity({ activityId }: { activityId: string }) {
   const its = a?.groups ?? cached?.groups ?? [];
   const leads =
     a?.canManage === true ||
+    // Of a section's activity a team's leader marks their own players (ADR 0101).
+    a?.canTakeAttendance === true ||
     (myGroups.data?.groups ?? []).some(
       (g) =>
         its.some((x) => x.id === g.group.id) &&
@@ -462,7 +464,13 @@ function Activity({ activityId }: { activityId: string }) {
             />
           ))
         : null}
-      <Muted>{groups.map((g) => g.name).join(", ")}</Muted>
+      <Muted testID="activity-groups">
+        {a?.section && a.section.reach !== "chosen"
+          ? t(a.section.reach === "all" ? "sectionActivity.all" : "sectionActivity.own", {
+              section: a.section.name,
+            })
+          : groups.map((g) => g.name).join(", ")}
+      </Muted>
     </Screen>
   );
 }
@@ -476,7 +484,10 @@ function LeaderAnswers({ activityId }: { activityId: string }) {
   const list = useResponseList(activityId, true);
   const answer = useAnswer();
   const [answered, setAnswered] = useState<Record<string, "attending" | "not_attending">>({});
-  const items = list.data?.items ?? [];
+  const pages = list.data?.pages ?? [];
+  const items = pages.flatMap((page) => page.items);
+  // A section's activity (ADR 0101): a team's leader reads their own players' answers.
+  const reads = pages[0]?.ownGroupsOnly === true;
   if (items.length === 0) return null;
   const statusOf = (r: (typeof items)[number]) => answered[r.person.id] ?? r.status;
   const set = (personId: string, status: "attending" | "not_attending") => {
@@ -495,36 +506,62 @@ function LeaderAnswers({ activityId }: { activityId: string }) {
       })}
       testID="leader-answers"
     >
+      {reads ? (
+        <Row last={false} testID="own-groups-only">
+          <Muted>{t("sectionActivity.mine")}</Muted>
+        </Row>
+      ) : null}
       {items.map((r, index) => (
         <Row
           key={r.person.id}
-          last={index === items.length - 1}
-          actionsTitle={personLabel(r.person)}
-          actions={[
-            {
-              key: "attending",
-              label: t("responses.coming"),
-              onAction: () => set(r.person.id, "attending"),
-            },
-            {
-              key: "not_attending",
-              label: t("responses.notComing"),
-              onAction: () => set(r.person.id, "not_attending"),
-            },
-          ]}
+          last={index === items.length - 1 && !list.hasNextPage}
+          {...(reads
+            ? {}
+            : {
+                actionsTitle: personLabel(r.person),
+                actions: [
+                  {
+                    key: "attending",
+                    label: t("responses.coming"),
+                    onAction: () => set(r.person.id, "attending"),
+                  },
+                  {
+                    key: "not_attending",
+                    label: t("responses.notComing"),
+                    onAction: () => set(r.person.id, "not_attending"),
+                  },
+                ],
+              })}
           testID={`leader-answer-${r.person.id}`}
         >
           <PersonName avatar="xs" person={r.person} />
           {r.note ? <Muted>{r.note}</Muted> : null}
-          <ResponseButtons
-            activityId={activityId}
-            personId={r.person.id}
-            status={statusOf(r)}
-            deadlinePassed={false}
-            onAnswer={(status) => setAnswered({ ...answered, [r.person.id]: status })}
-          />
+          {reads ? (
+            <RoleBadge
+              label={r.status ? t(enumKey("responseStatus", r.status)) : t("responses.notAnswered")}
+            />
+          ) : (
+            <ResponseButtons
+              activityId={activityId}
+              personId={r.person.id}
+              status={statusOf(r)}
+              deadlinePassed={false}
+              onAnswer={(status) => setAnswered({ ...answered, [r.person.id]: status })}
+            />
+          )}
         </Row>
       ))}
+      {list.hasNextPage ? (
+        <Row last>
+          <Button
+            kind="secondary"
+            label={t("sectionActivity.next")}
+            busy={list.isFetchingNextPage}
+            onPress={() => void list.fetchNextPage()}
+            testID="leader-answers-more"
+          />
+        </Row>
+      ) : null}
     </Section>
   );
 }

@@ -7,7 +7,7 @@ permissions: activity.responses.read, activity.attendance.manage
 screens: /activities/[activityId]/attendance
 keywords: roll call, absence, guest, register, grant
 related: answer-activity, protected-identity
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 Attendance shows who was actually there. The club may need it when it applies for grants.
@@ -18,6 +18,8 @@ Attendance shows who was actually there. The club may need it when it applies fo
 2. Choose “Take attendance”.
 
 You can do this from one hour before the start.
+
+If the activity is for a whole section, you see those in your own groups. The section's leaders see everybody and can choose one group at a time.
 
 ## Mark who is there {#mark}
 

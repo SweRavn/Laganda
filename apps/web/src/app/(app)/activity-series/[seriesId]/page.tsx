@@ -22,11 +22,12 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { SeriesPlaceStatus } from "../../../../components/place-booking.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
+import { SectionAudience } from "../../../../components/section-reach.tsx";
 import { SeriesFields } from "../../../../components/series-fields.tsx";
 import { GroupBackLinks, PageHeader, seriesParts } from "../../../../components/thing-header.tsx";
 import {
   getActivity,
-  getGroupCalendar,
+  getGroupCalendarIfAllowed,
   getGroupProfile,
   getLocations,
   getSeries,
@@ -62,7 +63,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
   const [locations, calendar] = await Promise.all([
     withFields ? getLocations(series.clubId, true) : Promise.resolve([]),
     series.groups[0]
-      ? getGroupCalendar(
+      ? getGroupCalendarIfAllowed(
           series.groups[0].id,
           new Date().toISOString(),
           new Date(`${series.endsOn}T23:59:59Z`).getTime() > Date.now()
@@ -133,6 +134,9 @@ export default async function SeriesPage({ params, searchParams }: Props) {
       {query.restored ? <Notice>{t("series.dateRestored")}</Notice> : null}
       <FormError code={query.error} />
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2" data-testid="series-rules">
+        {series.section ? (
+          <SectionAudience section={series.section} groups={series.groups} />
+        ) : null}
         {series.profileKind ? (
           <>
             <dt className="text-muted">{t("activities.kind")}</dt>
@@ -251,20 +255,23 @@ export default async function SeriesPage({ params, searchParams }: Props) {
         </details>
       ) : null}
 
-      <section aria-labelledby="series-coming">
-        <h2 id="series-coming" className="mb-2 text-lg font-semibold">
-          {t("series.coming")}
-        </h2>
-        <Agenda
-          items={sessions.map((a) => ({
-            ...agendaItemOf(a),
-            // Each session can be cancelled or deleted from here (P2.7d).
-            ...(series.canManage ? { actions: <SessionActions activity={a} /> } : {}),
-          }))}
-          emptyText={t("series.noneComing")}
-          testId="series-agenda"
-        />
-      </section>
+      {/* In a section's series somebody of a team sees them in their own calendar. */}
+      {calendar ? (
+        <section aria-labelledby="series-coming">
+          <h2 id="series-coming" className="mb-2 text-lg font-semibold">
+            {t("series.coming")}
+          </h2>
+          <Agenda
+            items={sessions.map((a) => ({
+              ...agendaItemOf(a),
+              // Each session can be cancelled or deleted from here (P2.7d).
+              ...(series.canManage ? { actions: <SessionActions activity={a} /> } : {}),
+            }))}
+            emptyText={t("series.noneComing")}
+            testId="series-agenda"
+          />
+        </section>
+      ) : null}
 
       {series.canManage && split && splitDate ? (
         <section aria-labelledby="series-split" className="space-y-3">

@@ -14,7 +14,7 @@ import type {
   ResponseStatus,
 } from "@laganda/shared";
 
-import { givenNameSortKey } from "../people/index.ts";
+import { clubGivenNameKeys, givenNameSortKey } from "../people/index.ts";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 
@@ -57,11 +57,18 @@ export interface ResponseCountRow {
   notAttending: number;
 }
 
+export interface RosterOptions {
+  /** Also those of the groups who are not called up. */
+  wholeGroups?: boolean;
+  /**
+   * Only the people of these groups and the groups below them: whom a team's
+   * leader marks in a section's activity (ADR 0101 decision 8).
+   */
+  within?: readonly string[] | null;
+}
+
 /** The activity's roster: participants (members) and leaders of its groups on its start. */
-export function rosterQuery(
-  activityIds: readonly string[],
-  options: { wholeGroups?: boolean } = {},
-): SQL {
+export function rosterQuery(activityIds: readonly string[], options: RosterOptions = {}): SQL {
   // With a call-up (invitees_only, #19) only the people called up are
   // participants, without one the groups' players: a guest takes part only
   // when called up (ADR 0101); the leaders stay. wholeGroups: everyone who could be called
@@ -77,8 +84,20 @@ export function rosterQuery(
         WHERE i.club_id = x.club_id AND i.activity_id = x.id) END`;
   const calledUp = options.wholeGroups
     ? sql``
-    : sql`WHERE NOT gm.participates OR CASE WHEN a.invitees_only
-        THEN gm.person_id = ANY (a.invited) ELSE NOT gm.guest END`;
+    : sql`AND (NOT gm.participates OR CASE WHEN a.invitees_only
+        THEN gm.person_id = ANY (a.invited) ELSE NOT gm.guest END)`;
+  const within = options.within
+    ? sql`AND gm.group_id = ANY (ARRAY(SELECT ga.group_id FROM public.group_ancestors ga
+        WHERE ga.ancestor_id = ANY (${uuidArray(options.within)}::uuid[])))`
+    : sql``;
+  const fromElsewhere = options.within
+    ? sql``
+    : sql`UNION ALL
+      SELECT i.activity_id, i.person_id, true, false
+      FROM public.activities a
+      JOIN public.activity_invitees i ON i.club_id = a.club_id AND i.activity_id = a.id
+        AND i.guest
+      WHERE a.id = ANY (${uuidArray(activityIds)}::uuid[]) AND a.invitees_only`;
   // P2.10: called up from another group (ad hoc guests) are participants of
   // the activity only; a guest role of the group takes part without being a
   // member (permanent guests). `guest`: no ordinary participation.
@@ -87,23 +106,17 @@ export function rosterQuery(
       CASE WHEN bool_or(m.part) THEN 'participant' ELSE 'leader' END AS role,
       (bool_or(m.part) AND NOT bool_or(m.member)) AS guest
     FROM (
-      SELECT ag.activity_id, gm.person_id, gm.participates AS part,
+      SELECT gm.activity_id, gm.person_id, gm.participates AS part,
         gm.participates AND NOT gm.guest AS member
       FROM (
         SELECT x.id, x.starts_at, x.invitees_only, ${invited} AS invited
         FROM public.activities x
         WHERE x.id = ANY (${uuidArray(activityIds)}::uuid[]) OFFSET 0
       ) a
-      JOIN public.activity_groups ag ON ag.activity_id = a.id
-      JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
+      JOIN app.activity_members gm ON gm.activity_id = a.id
         AND gm.valid_from <= a.starts_at AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
-      ${calledUp}
-      UNION ALL
-      SELECT i.activity_id, i.person_id, true, false
-      FROM public.activities a
-      JOIN public.activity_invitees i ON i.club_id = a.club_id AND i.activity_id = a.id
-        AND i.guest
-      WHERE a.id = ANY (${uuidArray(activityIds)}::uuid[]) AND a.invitees_only
+      WHERE true ${calledUp} ${within}
+      ${fromElsewhere}
     ) m
     GROUP BY m.activity_id, m.person_id`;
 }
@@ -111,15 +124,28 @@ export function rosterQuery(
 export async function roster(
   tx: Tx,
   activityId: string,
-  options: { wholeGroups?: boolean } = {},
+  /** `unordered`: for counting; the names of a large section are many to read. */
+  options: RosterOptions & { unordered?: boolean } = {},
 ): Promise<RosterRow[]> {
   const { rows } = await tx.execute<{
     person_id: string;
     role: AttendanceRole;
     guest: boolean;
   }>(sql`
-    SELECT r.person_id, r.role, r.guest FROM (${rosterQuery([activityId], options)}) r
-    ORDER BY ${givenNameSortKey(sql`r.person_id`)}, r.person_id`);
+    WITH r AS MATERIALIZED (${rosterQuery([activityId], options)})
+    ${
+      options.unordered
+        ? sql`SELECT r.person_id, r.role, r.guest FROM r`
+        : // Put together by person, not joined: the planner takes a roster for a
+          // handful, and compared a thousand people with a thousand names.
+          sql`SELECT x.person_id, max(x.role) AS role, bool_or(x.guest) AS guest FROM (
+              SELECT r.person_id, r.role, r.guest, NULL AS given_key FROM r
+              UNION ALL
+              SELECT k.person_id, NULL, NULL, k.given_key
+              FROM (${clubGivenNameKeys(sql`SELECT r.person_id FROM r`)}) k) x
+            GROUP BY x.person_id
+            ORDER BY coalesce(max(x.given_key), ''), x.person_id`
+    }`);
   return rows.map((r) => ({ personId: r.person_id, role: r.role, guest: r.guest }));
 }
 
@@ -294,20 +320,22 @@ export async function groupPeopleOf(
     WITH a AS MATERIALIZED (
       SELECT id, starts_at FROM public.activities WHERE id = ANY (${uuidArray(activityIds)}::uuid[])
     ), ag AS MATERIALIZED (
-      SELECT activity_id, club_id, group_id FROM public.activity_groups
+      SELECT activity_id, club_id, group_id, reach FROM public.activity_groups
       WHERE activity_id = ANY (${uuidArray(activityIds)}::uuid[])
     ), gm AS MATERIALIZED (
       -- Each group's memberships once: a series' sessions share their groups.
-      SELECT m.group_id, m.person_id, m.participates, m.guest, m.valid_from, m.valid_to
-      FROM (SELECT DISTINCT club_id, group_id FROM ag) g
-      JOIN public.group_memberships m ON m.club_id = g.club_id AND m.group_id = g.group_id
+      SELECT g.group_id, g.reach, m.person_id, m.participates, m.guest, m.valid_from, m.valid_to
+      FROM (SELECT DISTINCT club_id, group_id, reach FROM ag) g
+      JOIN public.group_ancestors ga ON ga.club_id = g.club_id AND ga.ancestor_id = g.group_id
+      JOIN public.group_memberships m ON m.club_id = g.club_id AND m.group_id = ga.group_id
+        AND app.activity_reaches(g.reach, ga.depth, m.participates)
     )
     SELECT ag.activity_id, gm.person_id,
       CASE WHEN bool_or(gm.participates) THEN 'participant' ELSE 'leader' END AS role,
       NOT coalesce(bool_or(gm.participates AND NOT gm.guest), false) AS guest
     FROM a
     JOIN ag ON ag.activity_id = a.id
-    JOIN gm ON gm.group_id = ag.group_id AND gm.valid_from <= a.starts_at
+    JOIN gm ON gm.group_id = ag.group_id AND gm.reach = ag.reach AND gm.valid_from <= a.starts_at
       AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
     GROUP BY ag.activity_id, gm.person_id`);
   for (const r of rows) {
@@ -558,6 +586,7 @@ export async function eventSessions(tx: Tx, activityIds: readonly string[]): Pro
 export async function responseCounts(
   tx: Tx,
   activityIds: readonly string[],
+  options: RosterOptions = {},
 ): Promise<Map<string, ResponseCountRow>> {
   if (activityIds.length === 0) return new Map();
   const { rows } = await tx.execute<{
@@ -566,13 +595,22 @@ export async function responseCounts(
     attending: number;
     not_attending: number;
   }>(sql`
-    SELECT r.activity_id, count(*)::int AS roster,
-      count(*) FILTER (WHERE ar.status = 'attending')::int AS attending,
-      count(*) FILTER (WHERE ar.status = 'not_attending')::int AS not_attending
-    FROM (${rosterQuery(activityIds)}) r
-    LEFT JOIN public.activity_responses ar ON ar.activity_id = r.activity_id AND ar.person_id = r.person_id
-    WHERE r.role = 'participant'
-    GROUP BY r.activity_id`);
+    SELECT x.activity_id, count(*)::int AS roster,
+      count(*) FILTER (WHERE x.status = 'attending')::int AS attending,
+      count(*) FILTER (WHERE x.status = 'not_attending')::int AS not_attending
+    FROM (
+      -- Put together by person as in roster(): a join looked up a thousand answers one by one.
+      SELECT y.activity_id, y.person_id, max(y.status) AS status FROM (
+        SELECT r.activity_id, r.person_id, r.role, NULL AS status
+        FROM (${rosterQuery(activityIds, options)}) r
+        UNION ALL
+        SELECT ar.activity_id, ar.person_id, NULL, ar.status FROM public.activity_responses ar
+        WHERE ar.activity_id = ANY (${uuidArray(activityIds)}::uuid[])
+      ) y
+      GROUP BY y.activity_id, y.person_id
+      HAVING max(y.role) = 'participant'
+    ) x
+    GROUP BY x.activity_id`);
   return new Map(
     rows.map((r) => [
       r.activity_id,
@@ -594,6 +632,7 @@ export async function responseList(
   tx: Tx,
   activityId: string,
   page: { status: ResponseStatus | "none" | null; cursor: string | null; limit: number },
+  options: RosterOptions = {},
 ): Promise<(RosterRow & { response: ResponseRow | null })[]> {
   const { rows } = await tx.execute<{
     id: string | null;
@@ -605,17 +644,34 @@ export async function responseList(
     responded_by_person_id: string | null;
     responded_at: string | null;
   }>(sql`
+    WITH r AS MATERIALIZED (${rosterQuery([activityId], options)})
     SELECT * FROM (
-      SELECT ar.id, r.person_id, r.role, r.guest, ar.status, ar.note, ar.responded_by_person_id, ar.responded_at,
-        ${givenNameSortKey(sql`r.person_id`)} AS sort_key
-      FROM (${rosterQuery([activityId])}) r
-      LEFT JOIN public.activity_responses ar ON ar.activity_id = r.activity_id AND ar.person_id = r.person_id
-      WHERE true
-        ${page.status === "none" ? sql`AND ar.id IS NULL` : page.status ? sql`AND ar.status = ${page.status}` : sql``}
+      -- Put together by person as in roster(): at most one row of each kind.
+      SELECT y.person_id, max(y.role) AS role, bool_or(y.guest) AS guest,
+        coalesce(max(y.given_key), '') AS sort_key, max(y.id) AS id, max(y.status) AS status,
+        max(y.note) AS note, max(y.responded_by) AS responded_by_person_id,
+        max(y.responded_at) AS responded_at
+      FROM (
+        SELECT r.person_id, r.role, r.guest, NULL AS given_key, NULL AS id, NULL AS status,
+          NULL AS note, NULL AS responded_by, NULL::timestamptz AS responded_at
+        FROM r
+        UNION ALL
+        SELECT k.person_id, NULL, NULL, k.given_key, NULL, NULL, NULL, NULL, NULL
+        FROM (${clubGivenNameKeys(sql`SELECT r.person_id FROM r`)}) k
+        UNION ALL
+        SELECT ar.person_id, NULL, NULL, NULL, ar.id::text, ar.status, ar.note,
+          ar.responded_by_person_id::text, ar.responded_at
+        FROM public.activity_responses ar WHERE ar.activity_id = ${activityId}::uuid
+      ) y
+      GROUP BY y.person_id
+      -- An answer of somebody who is no longer on the roster is not listed.
+      HAVING max(y.role) IS NOT NULL
+        ${page.status === "none" ? sql`AND max(y.id) IS NULL` : page.status ? sql`AND max(y.status) = ${page.status}` : sql``}
     ) x
     ${
       page.cursor
-        ? sql`WHERE (x.sort_key, x.person_id) > (${givenNameSortKey(sql`${page.cursor}::uuid`)}, ${page.cursor}::uuid)`
+        ? sql`WHERE (x.sort_key, x.person_id) > (coalesce((SELECT rk.given_key
+            FROM (${clubGivenNameKeys(sql`SELECT ${page.cursor}::uuid`)}) rk), ''), ${page.cursor}::uuid)`
         : sql``
     }
     ORDER BY x.sort_key, x.person_id

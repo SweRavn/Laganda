@@ -804,7 +804,10 @@ schedule (Ola left two years ago).
   Mats (reached members, an announcement to the whole section), as Sara
   (the section's cash desk and its money summary) and as Erik (the channel
   and announcements, but not the roster), and the section in the app's
-  group list.
+  group list. The section has two activities (P3.39 part B, ADR 0101): in 23
+  days **"Städdag för hela sektionen"**, for everybody it reaches (it is in
+  F2017's calendar, and Erik marks only F2017 there), and in 12 days
+  **"Sektionsmöte"**, for its own members (Mats and Anna) only.
 - **Budgets** (P3.10, ADR 0076, `apps/api/src/seed/steps/budgets.ts`, after
   the sections): SVK's "Budget <this year>" on accounts, version 1 adopted by
   the annual meeting (linked to its decision) and version 2 by the board in

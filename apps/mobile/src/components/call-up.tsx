@@ -280,7 +280,8 @@ export function CallUpToggles({
   const invitees = useInvitees(activityId, true);
   const set = useSetInvitee(activityId);
   const mode = useSetCallUpMode(activityId);
-  const view = invitees.data;
+  const pages = invitees.data?.pages ?? [];
+  const view = pages[0];
   // Fetched before it is asked for: the series' sessions open at once.
   useSeriesInvitees(view?.seriesId ?? null);
   if (!view || view.editable === false) return null;
@@ -312,17 +313,30 @@ export function CallUpToggles({
         ) : null}
       </Row>
       <CallUpPeople
-        people={view.candidates.map((c) => ({
-          person: c.person,
-          on: isCalledUp(view.inviteesOnly, { listed: c.invited, guest: c.guest }),
-          guest: c.guest === true,
-        }))}
+        people={pages
+          .flatMap((page) => page.candidates)
+          .map((c) => ({
+            person: c.person,
+            on: isCalledUp(view.inviteesOnly, { listed: c.invited, guest: c.guest }),
+            guest: c.guest === true,
+          }))}
         groupId={groupId}
         announced={announced}
         busy={set.isPending}
         error={set.error ?? mode.error}
         onSet={set.mutate}
       />
+      {invitees.hasNextPage ? (
+        <Row last={false}>
+          <Button
+            kind="secondary"
+            label={t("sectionActivity.next")}
+            busy={invitees.isFetchingNextPage}
+            onPress={() => void invitees.fetchNextPage()}
+            testID="callup-more"
+          />
+        </Row>
+      ) : null}
       <Row last>
         <CallUpModeChoice
           follows={mode.isPending ? mode.variables : view.followsGroups !== false}

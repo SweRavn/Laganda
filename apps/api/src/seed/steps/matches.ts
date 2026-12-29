@@ -98,7 +98,7 @@ export const matchesDemoStep: DemoStep = {
         ahmed,
         matchId,
         { marks: players.map((personId) => ({ personId, status: "present" })) },
-        { leads: true, corrects: false },
+        { leads: true, corrects: false, within: null },
       );
       await s.matches.setMatch(ahmed, matchId, tools, {
         format: { key: "football_7" },

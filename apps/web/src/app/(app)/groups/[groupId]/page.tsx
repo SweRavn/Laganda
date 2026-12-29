@@ -5,6 +5,7 @@
 import { enumKey, groupTexts } from "@laganda/i18n";
 import {
   GROUP_KINDS_WITHOUT_ACTIVITIES,
+  GROUP_KINDS_WITHOUT_PLACES,
   type GroupDetail,
   type GroupTree,
   isForMeetings,
@@ -64,8 +65,9 @@ export default async function GroupPage({ params, searchParams }: Params) {
   const query = (await searchParams) ?? {};
   // The layout read the group already (one read per request).
   const group = await getGroup(groupId);
-  // Sections and collections have no activities of their own (P3.20): their groups do.
+  // A collection has no activities (ADR 0101); neither it nor a section has places or events.
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
+  const noPlaces = GROUP_KINDS_WITHOUT_PLACES.includes(group.kind);
   const hasTree = group.kind === "section" || group.kind === "collection";
   const range = weekRange(0, CALENDAR_WEEKS);
   const [t, calendar, tree, team, groups, me, myGroups, wards, tabs] = await Promise.all([
@@ -86,7 +88,8 @@ export default async function GroupPage({ params, searchParams }: Params) {
     getShownSponsors(group.clubId, group.id),
   ]);
   // Events (P1.6): for those who see the group's activities.
-  const events = calendar ? await getGroupEvents(group.id, new Date().toISOString()) : null;
+  const events =
+    calendar && !noPlaces ? await getGroupEvents(group.id, new Date().toISOString()) : null;
   // Joining or queueing is offered only for those not in the group yet (P2.7b).
   const inGroup = membersOfGroup(myGroups, me.personId, group.id);
   const candidates = [
@@ -95,7 +98,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
   ];
   const wardsInGroup = wards.wards.filter((w) => inGroup.has(w.person.id));
   const joins =
-    !noActivities &&
+    !noPlaces &&
     !group.archived &&
     shows(group.profile, "waitlist") &&
     group.admissionMode !== "closed" &&
@@ -149,12 +152,12 @@ export default async function GroupPage({ params, searchParams }: Params) {
         {t("waitlist.wardIsMember", { name: personLabel(w.person) })}
       </span>
     )),
-    group.waitingCount !== undefined && !noActivities && shows(profile, "waitlist") ? (
+    group.waitingCount !== undefined && !noPlaces && shows(profile, "waitlist") ? (
       <span key="waiting" className="text-muted" data-testid="group-waiting-count">
         {t("waitlist.groupWaiting", { count: group.waitingCount })}
       </span>
     ) : null,
-    !noActivities &&
+    !noPlaces &&
     shows(profile, "waitlist") &&
     group.admissionMode === "closed" &&
     !group.archived &&

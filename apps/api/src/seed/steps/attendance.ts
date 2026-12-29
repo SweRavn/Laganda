@@ -202,7 +202,7 @@ export const attendanceDemoStep: DemoStep = {
           ctx,
           activity.id,
           { marks: marks.map((m) => ({ ...m, recordedAt: taken.toISOString() })) },
-          { leads: true, corrects: false },
+          { leads: true, corrects: false, within: null },
         );
       });
     }
@@ -216,7 +216,7 @@ export const attendanceDemoStep: DemoStep = {
           marks: [{ personId: id("alva"), status: "present" }],
           correctedReason: "Fel markering",
         },
-        { leads: true, corrects: true },
+        { leads: true, corrects: true, within: null },
       );
     }
   },

@@ -178,7 +178,7 @@ export async function activityParts(activity: ActivityDetail): Promise<Parts> {
         t("attendance.summary"),
         "take-attendance",
       ],
-      Boolean(list) && ["invitees", t("invitees.title"), "invitees-link"],
+      Boolean(list && !list.ownGroupsOnly) && ["invitees", t("invitees.title"), "invitees-link"],
       Boolean(planned) && ["training-plan", t("training.plan.title"), "activity-plan-tab"],
       matches && ["match", t("matches.title"), "activity-match-link"],
       films && ["films", t("film.title"), "activity-films-tab"],

@@ -7,7 +7,7 @@ permissions: activity.responses.read, activity.attendance.manage
 screens: /activities/[activityId]/attendance
 keywords: närvarolista, frånvaro, gäst, upprop, LOK-stöd
 related: answer-activity, protected-identity
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 Närvaron visar vilka som faktiskt var med. Föreningen kan behöva den när den söker bidrag.
@@ -18,6 +18,8 @@ Närvaron visar vilka som faktiskt var med. Föreningen kan behöva den när den
 2. Välj ”Ta närvaro”.
 
 Det går från en timme före start.
+
+Är aktiviteten för en hel sektion ser du dem i dina egna grupper. Sektionens ledare ser alla och kan välja en grupp i taget.
 
 ## Markera vilka som är där {#mark}
 

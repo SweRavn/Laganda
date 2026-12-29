@@ -16,6 +16,17 @@ export function givenNameSortKey(personId: SQL): SQL {
     FROM public.people sk WHERE sk.id = ${personId}), '')`;
 }
 
+/**
+ * The same key for many people of the current club at once: a query of
+ * (person_id, given_key) that starts from them. Reading their names from
+ * `people` costs a visibility check for each; the register keeps the club's
+ * keys (migration 0083). Somebody who never was a member there has none.
+ */
+export function clubGivenNameKeys(personIds: SQL): SQL {
+  return sql`SELECT rk.person_id, rk.given_key FROM public.register_sort_keys rk
+    WHERE rk.club_id = app.current_club_id() AND rk.person_id = ANY (ARRAY(${personIds}))`;
+}
+
 export type PersonRow = typeof people.$inferSelect;
 export type NewPersonRow = typeof people.$inferInsert;
 

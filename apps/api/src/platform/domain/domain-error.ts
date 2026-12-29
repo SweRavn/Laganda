@@ -98,6 +98,9 @@ export const DOMAIN_ERRORS = {
   group_too_deep: "conflict",
   /** The endpoint does not apply to the group's kind (activities on a section, a collection's parent). */
   not_for_group_kind: "conflict",
+  // A section's activities (ADR 0101 decision 7).
+  section_groups_required: "conflict",
+  group_not_in_section: "conflict",
   /** A collection's picks must be groups of the club that are not collections. */
   collection_group_invalid: "validation",
   already_group_owner: "conflict",

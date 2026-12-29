@@ -3,7 +3,8 @@
 **Status:** Accepted (2026-12-17, the maintainer's decisions of
 2026-12-17); built in P3.20, 2026-12-17. Amends ADR 0019 (the group hierarchy),
 ADR 0025 (membership through the hierarchy), ADR 0049 (audiences), ADR 0063
-(cost centres in a tree) and ADR 0068 (a section's cash desk).
+(cost centres in a tree) and ADR 0068 (a section's cash desk). Decision 1 is amended
+by ADR 0101 decision 7 (2026-12-29): a section has activities of its own.
 
 **Context.** Clubs organise their groups above the team: a football
 section with all the football teams, a youth committee for every youth

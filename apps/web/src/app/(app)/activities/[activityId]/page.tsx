@@ -10,7 +10,7 @@
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
 import { activityKindName, enumKey, matchFormName } from "@laganda/i18n";
-import { fieldValues, localDate, localTime, showsTogether } from "@laganda/shared";
+import { fieldValues, isUuid, localDate, localTime, showsTogether } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -36,6 +36,7 @@ import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseForm } from "../../../../components/response-buttons.tsx";
+import { SectionAudience } from "../../../../components/section-reach.tsx";
 import { activityParts, GroupBackLinks, PageHeader } from "../../../../components/thing-header.tsx";
 import { ActivityPlanSummary } from "../../../../components/training-plans.tsx";
 import { WriteReportLink } from "../../../../components/write-post-link.tsx";
@@ -64,11 +65,13 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ActivityPage({ params, searchParams }: Props) {
   const [{ activityId }, query] = await Promise.all([params, searchParams]);
+  const answersAfter =
+    typeof query.answers === "string" && isUuid(query.answers) ? query.answers : undefined;
   const [t, activity, answers, list, carpool, duties, me, wards] = await Promise.all([
     getTranslations(),
     getActivity(activityId),
     getResponseSummary(activityId),
-    getResponseList(activityId),
+    getResponseList(activityId, answersAfter),
     getCarpool(activityId),
     getActivityDutyShifts(activityId),
     getMe(),
@@ -331,6 +334,9 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           </>
         ) : null}
         <DetailRows details={activity.fields ?? []} />
+        {activity.section ? (
+          <SectionAudience section={activity.section} groups={activity.groups} />
+        ) : null}
         {activity.recurrence ? (
           <>
             <dt className="text-muted">{t("series.rule")}</dt>
@@ -484,6 +490,11 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                       <PersonName avatar="xs" person={p} protectedLabel={protectedLabel} />
                     </li>
                   ))}
+                  {answers.attendingMore ? (
+                    <li className="px-2 py-0.5 text-sm text-muted">
+                      {t("sectionActivity.andMore", { count: answers.attendingMore })}
+                    </li>
+                  ) : null}
                 </ul>
               </div>
             )
@@ -491,6 +502,11 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           {list ? (
             <div className="space-y-2">
               <h3 className="text-sm font-semibold">{t("responses.leadersList")}</h3>
+              {list.ownGroupsOnly ? (
+                <p className="text-sm text-muted" data-testid="own-groups-only">
+                  {t("sectionActivity.mine")}
+                </p>
+              ) : null}
               <ul
                 className="divide-y divide-border rounded-lg border border-border"
                 data-testid="response-list"
@@ -518,7 +534,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                       </span>
                     ) : null}
                     {/* Leaders answer for participants, also after the deadline (P1.6b). */}
-                    {answers.open ? (
+                    {answers.open && !list.ownGroupsOnly ? (
                       <span className="ml-auto">
                         <ResponseButtons
                           activityId={activity.id}
@@ -531,6 +547,14 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                   </li>
                 ))}
               </ul>
+              {list.nextCursor ? (
+                <LinkButton
+                  href={`/activities/${activity.id}?answers=${list.nextCursor}#activity-responses`}
+                  data-testid="response-list-next"
+                >
+                  {t("sectionActivity.next")}
+                </LinkButton>
+              ) : null}
             </div>
           ) : null}
         </section>

@@ -46,8 +46,9 @@ import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
 import { DEMO_POST_IDS } from "./seed/steps/public-pages.ts";
 import { DEMO_CONCERT_ID } from "./seed/steps/repertoire.ts";
 import { SeedClock } from "./seed/time.ts";
+import { actor, buildClub, buildPerson } from "./testing/builders.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "./testing/oidc.ts";
-import { createCoreServices } from "./testing/services.ts";
+import { type CoreServices, createCoreServices } from "./testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "./testing/test-app.ts";
 
 const data = loadDemoData();
@@ -149,6 +150,8 @@ interface Case {
   route: string;
   /** null: a visitor who is not signed in (the public pages, P3.11). */
   persona: string | null;
+  /** Instead of the persona: one of the large section's people (P3.39 part B). */
+  who?: () => string;
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   url: () => string;
   body?: () => Record<string, unknown>;
@@ -5027,6 +5030,12 @@ const CASES: Case[] = [
     statements: 3,
     pages: 300,
   },
+  // A section with 40 teams and 1,000 people (P3.39 part B, ADR 0101): an
+  // activity for everybody it reaches, as a player, a team's coach and the
+  // section's leader. What a reader of one team pays must not follow the
+  // section's size; its leader's lists read a page of names, and the whole
+  // section only from the indexes of its groups.
+  ...sectionCases(),
   {
     route: "GET /api/v1/groups/{groupId}/money-summary",
     persona: "peter",
@@ -5802,7 +5811,7 @@ const NOT_HERE: Record<string, string> = {
 async function measure(c: Case): Promise<StatementCost> {
   const headers = c.persona
     ? {
-        authorization: `Bearer ${await devToken(key(c.persona), {
+        authorization: `Bearer ${await devToken(c.who?.() ?? key(c.persona), {
           sid: `budget-${c.persona}`,
           ...(c.mfa ? { mfa: true } : {}),
         })}`,
@@ -5952,6 +5961,222 @@ const cashDesk = {
 
 /** IK Norrbacka's collection of its youth groups (P3.20), made in the setup. */
 const sections = { collection: "" };
+
+/** A club with one section of 40 teams and 1,000 people (P3.39 part B), made in the setup. */
+const largeSection = {
+  section: "",
+  team: "",
+  activity: "",
+  leader: "",
+  coach: "",
+  player: "",
+};
+
+function sectionCases(): Case[] {
+  const activity = (path = "") => `/api/v1/activities/${largeSection.activity}${path}`;
+  const of = (
+    who: "leader" | "coach" | "player",
+    method: Case["method"],
+    route: string,
+    url: () => string,
+    statements: number,
+    pages: number,
+    more: Partial<Case> = {},
+  ): Case => ({
+    route: `${method} /api/v1/${route} (section of 1,000, ${who})`,
+    persona: `section-${who}`,
+    who: () => largeSection[who],
+    method,
+    url,
+    statements,
+    pages,
+    ...more,
+  });
+  return [
+    of("player", "GET", "activities/{activityId}", () => activity(), 9, 175),
+    of(
+      "player",
+      "GET",
+      "activities/{activityId}/responses/summary",
+      () => activity("/responses/summary"),
+      7,
+      1750,
+    ),
+    of("player", "GET", "me/schedule", () => `/api/v1/me/schedule?${range()}`, 6, 500),
+    of(
+      "player",
+      "GET",
+      "groups/{groupId}/activities",
+      () => `/api/v1/groups/${largeSection.team}/activities?${range()}`,
+      6,
+      90,
+    ),
+    of(
+      "player",
+      "PUT",
+      "activities/{activityId}/responses/{personId}",
+      () => activity(`/responses/${largeSection.player}`),
+      10,
+      2650,
+      { body: () => ({ status: "attending" }) },
+    ),
+    of(
+      "coach",
+      "GET",
+      "activities/{activityId}/responses",
+      () => activity("/responses?limit=200"),
+      6,
+      430,
+    ),
+    of("coach", "GET", "activities/{activityId}/attendance", () => activity("/attendance"), 9, 320),
+    of(
+      "leader",
+      "GET",
+      "activities/{activityId}/responses",
+      () => activity("/responses?limit=200"),
+      6,
+      2700,
+    ),
+    of(
+      "leader",
+      "GET",
+      "activities/{activityId}/attendance",
+      () => activity("/attendance"),
+      9,
+      4400,
+    ),
+    of(
+      "leader",
+      "GET",
+      "activities/{activityId}/attendance",
+      () => activity(`/attendance?groupId=${largeSection.team}`),
+      9,
+      300,
+    ),
+    of("leader", "GET", "activities/{activityId}/invitees", () => activity("/invitees"), 8, 1750),
+    of(
+      "leader",
+      "POST",
+      "groups/{groupId}/activities",
+      () => `/api/v1/groups/${largeSection.section}/activities`,
+      10,
+      210,
+      {
+        body: () => ({
+          kind: "other",
+          title: "budget",
+          startsAt: `${bookingWednesday()}T08:00:00Z`,
+          endsAt: `${bookingWednesday()}T09:00:00Z`,
+        }),
+        reset: async () => {
+          await t.query(
+            "admin",
+            "DELETE FROM activities WHERE title = 'budget' AND club_id = (SELECT club_id FROM groups WHERE id = $1)",
+            [largeSection.section],
+          );
+        },
+      },
+    ),
+    // The first one left out: from now on the call-up is a list of a thousand
+    // rows, each with its history. Written once, by those who lead the section.
+    of(
+      "leader",
+      "PUT",
+      "activities/{activityId}/invitees/{personId}",
+      () => activity(`/invitees/${largeSection.player}`),
+      25,
+      68000,
+      {
+        body: () => ({ calledUp: false }),
+        reset: async () => {
+          await t.query("admin", "DELETE FROM activity_invitees WHERE activity_id = $1", [
+            largeSection.activity,
+          ]);
+          await t.query(
+            "admin",
+            "UPDATE activities SET invitees_only = false, callup_follows_groups = true WHERE id = $1",
+            [largeSection.activity],
+          );
+          await t.query(
+            "admin",
+            "UPDATE schedule_entries SET invitees_only = false WHERE activity_id = $1",
+            [largeSection.activity],
+          );
+          await t.query("admin", "DELETE FROM activity_invitee_overrides WHERE activity_id = $1", [
+            largeSection.activity,
+          ]);
+        },
+      },
+    ),
+  ];
+}
+
+async function addLargeSection(services: CoreServices): Promise<void> {
+  const club = await buildClub(services);
+  const { groups, memberships } = services;
+  const join = async (groupId: string, role: "head_coach" | "member") => {
+    const person = await buildPerson(services);
+    await memberships.addMember(club.ctx, person.id);
+    await memberships.addToGroup(club.ctx, groupId, person.id, role);
+    return person.id;
+  };
+  const section = await groups.createGroup(club.ctx, { name: "Fotboll", kind: "section" });
+  largeSection.section = section.id;
+  for (let i = 1; i <= 40; i++) {
+    const team = await groups.createGroup(club.ctx, {
+      name: `Lag ${i}`,
+      kind: "team",
+      parentGroupId: section.id,
+    });
+    if (i === 1) largeSection.team = team.id;
+  }
+  largeSection.leader = await join(section.id, "head_coach");
+  largeSection.coach = await join(largeSection.team, "head_coach");
+  largeSection.player = await join(largeSection.team, "member");
+  // 25 in every team; two of three have answered.
+  // The highest member number first: a number that the club gives out itself
+  // rewrites the club's row, and a thousand at once would leave `clubs` full of
+  // empty pages for every other case.
+  await t.query(
+    "admin",
+    `WITH p AS (
+       INSERT INTO people (id, given_name, family_name, birth_date)
+       SELECT uuidv7(), 'Spelare', 'Nr ' || n, '2001-01-01' FROM generate_series(1, 1000) n
+       RETURNING id, substr(family_name, 4)::int AS n),
+     g AS (SELECT id, row_number() OVER (ORDER BY id) - 1 AS n FROM groups WHERE parent_group_id = $1),
+     c AS (INSERT INTO club_memberships (club_id, person_id, membership_type, status)
+       SELECT cm.club_id, p.id, cm.membership_type, cm.status FROM p, club_memberships cm
+       WHERE cm.person_id = $2),
+     cp AS (INSERT INTO club_profiles (club_id, person_id, member_number)
+       SELECT cm.club_id, p.id, 2000 - p.n FROM p, club_memberships cm WHERE cm.person_id = $2
+       ORDER BY p.n)
+     INSERT INTO group_memberships (club_id, group_id, person_id, function, role_id, participates)
+     SELECT gm.club_id, g.id, p.id, gm.function, gm.role_id, true
+     FROM p JOIN g ON g.n = p.n % 40, group_memberships gm WHERE gm.person_id = $2`,
+    [section.id, largeSection.player],
+  );
+  const made = await services.activities.createActivity(
+    actor(largeSection.leader, club.id),
+    section.id,
+    {
+      kind: "other",
+      title: "Städdag",
+      startsAt: new Date(RUN_STARTED + 30 * 60_000).toISOString(),
+      endsAt: new Date(RUN_STARTED + 90 * 60_000).toISOString(),
+      responseMode: "requested",
+    },
+  );
+  largeSection.activity = made.activity.id;
+  await t.query(
+    "admin",
+    `INSERT INTO activity_responses (club_id, activity_id, person_id, status, responded_by_person_id)
+     SELECT gm.club_id, $1, gm.person_id, 'attending', gm.person_id
+     FROM (SELECT gm.*, row_number() OVER (ORDER BY gm.id) AS n FROM group_memberships gm
+       JOIN groups g ON g.id = gm.group_id WHERE g.parent_group_id = $2 AND gm.participates) gm
+     WHERE gm.n % 3 > 0`,
+    [largeSection.activity, section.id],
+  );
+}
 
 /** The collection: Göran (club manager) makes it and picks P2012 and F2015. */
 async function addCollection(): Promise<void> {
@@ -6898,6 +7123,7 @@ beforeAll(async () => {
   await addCashDesk();
   await addCashDeskData(20, 20, 20);
   await addCollection();
+  await addLargeSection(env.services);
   await addBookings(1, 60);
   await addPayouts();
   await addPublicPosts(1, 20);

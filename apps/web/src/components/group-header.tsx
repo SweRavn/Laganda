@@ -7,6 +7,7 @@ import { enumKey, groupTexts, profileFieldName, profileName, profileWord } from 
 import {
   assignmentField,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
+  GROUP_KINDS_WITHOUT_PLACES,
   type GroupDetail,
   isForMeetings,
   PUBLIC_GROUP_KINDS,
@@ -99,6 +100,8 @@ async function filmSettingsOf(group: GroupDetail) {
 const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const group = await getGroup(groupId);
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
+  // A section's groups have what goes with places and presence; it has activities only.
+  const team = !GROUP_KINDS_WITHOUT_PLACES.includes(group.kind);
   const now = new Date();
   const mayHavePage = PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) && !group.archived;
   const [t, calendar, entitlements, blog, film] = await Promise.all([
@@ -113,7 +116,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ),
     mayHavePage ? getEntitlements(group.clubId) : null,
     group.kind === "collection" ? null : getGroupBlogGlance(group.id),
-    noActivities || group.archived ? null : filmSettingsOf(group),
+    !team || group.archived ? null : filmSettingsOf(group),
   ]);
   const onSite = entitlements?.features.public_pages === true;
   const posts = onSite ? await getGroupPosts(group.id, "limit=1") : null;
@@ -144,10 +147,10 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
       rows: [
         ...(calendar
           ? [
-              ...when(reads, () =>
+              ...when(team && reads, () =>
                 row("attendance", t("attendance.summary"), t("group.rows.attendance")),
               ),
-              ...when(plans && has("duties"), () =>
+              ...when(team && plans && has("duties"), () =>
                 row("duties", t("duties.title"), t("group.rows.duties")),
               ),
               ...when(plans, () =>
@@ -163,10 +166,10 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ...when(sharing, () =>
                 row("training-tips", t("workoutSharing.tips.title"), t("workoutSharing.tips.hint")),
               ),
-              ...when(has("programmes"), () =>
+              ...when(team && has("programmes"), () =>
                 row("programmes", t("programmes.title"), t("group.rows.programmes")),
               ),
-              ...when(has("carpools"), () =>
+              ...when(team && has("carpools"), () =>
                 row("carpools", t("carpool.stats"), t("group.rows.carpools")),
               ),
             ]
@@ -233,7 +236,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ...when(group.canReadDietary, () =>
           row("dietary", t("dietary.link"), t("group.rows.dietary")),
         ),
-        ...when(reads && has("consents"), () =>
+        ...when(team && reads && has("consents"), () =>
           row("consents", t("privacy.groupConsents"), t("group.rows.consents")),
         ),
         ...when(group.canReadReachedMembers, () =>

@@ -214,24 +214,15 @@ export class AuthorizationService {
     groupIds: readonly string[],
   ): Promise<(GroupRef & { archived: boolean; groupKind: GroupKind })[]> {
     return this.db.withActor(authorization.context, async (tx) => {
-      const refs = await Promise.all(
-        [...new Set(groupIds)].map(async (groupId) => {
-          const scope = await loadGroupScope(tx, groupId);
-          return scope?.clubId === clubId
-            ? [
-                {
-                  clubId,
-                  groupId,
-                  ancestorIds: scope.ancestorIds,
-                  leadingAncestorIds: scope.leadingAncestorIds,
-                  groupKind: scope.groupKind,
-                  archived: scope.archived,
-                },
-              ]
-            : [];
-        }),
-      );
-      return refs.flat();
+      const ids = [...new Set(groupIds)];
+      if (ids.length === 0) return [];
+      const scopes = await loadGroupScopes(tx, ids);
+      return ids.flatMap((groupId) => {
+        const scope = scopes.get(groupId);
+        if (scope?.clubId !== clubId) return [];
+        const { ancestorIds, leadingAncestorIds, groupKind, archived } = scope;
+        return [{ clubId, groupId, ancestorIds, leadingAncestorIds, groupKind, archived }];
+      });
     });
   }
 
@@ -835,7 +826,8 @@ export class AuthorizationService {
    * An activity or series with its groups and their ancestors. The scope is
    * read without the club's context (insider_read: people related to the
    * club; IDs only); groups the actor cannot see keep no ancestors, so only
-   * direct relations count.
+   * direct relations count. Groups it reaches without their leading it come
+   * apart (`reached`, ADR 0101 decision 8).
    */
   private async activityResource(
     authorization: RequestAuthorization,
@@ -855,14 +847,22 @@ export class AuthorizationService {
     return this.db.withActor(authorization.context, async (tx) => {
       const scope = await loadActivityScope(tx, key);
       if (!scope) throw new ProblemError("not-found");
-      const groups = await Promise.all(
-        scope.groupIds.map(async (groupId) => ({
-          clubId: scope.clubId,
-          groupId,
-          ...leadingRef(await loadGroupScope(tx, groupId)),
-        })),
-      );
-      return { kind: "activity" as const, clubId: scope.clubId, groups, calledUp: scope.calledUp };
+      const { clubId, groupIds, reachedIds, calledUp } = scope;
+      const ids = [...new Set([...groupIds, ...reachedIds])];
+      // One statement whatever the number of groups.
+      const scopes = await loadGroupScopes(tx, ids);
+      const ref = (groupId: string): GroupRef => ({
+        clubId,
+        groupId,
+        ...leadingRef(scopes.get(groupId) ?? null),
+      });
+      return {
+        kind: "activity" as const,
+        clubId,
+        groups: groupIds.map(ref),
+        reached: reachedIds.map(ref),
+        calledUp,
+      };
     });
   }
 

@@ -19,7 +19,7 @@ import {
   type CollectionRule,
   type CreateGroupInput,
   CreateGroupSchema,
-  GROUP_KINDS_WITHOUT_ACTIVITIES,
+  GROUP_KINDS_WITHOUT_PLACES,
   type MoveGroupInput,
   MoveGroupSchema,
   type PutCollectionInput,
@@ -787,7 +787,7 @@ export class GroupsService {
       const group = await this.requireVisibleGroup(tx, groupId);
       if (group.archivedAt) throw new DomainError("group_archived");
       // Places are per team; sections and collections have none (P3.20).
-      if (GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind) && settings.capacity != null) {
+      if (GROUP_KINDS_WITHOUT_PLACES.includes(group.kind) && settings.capacity != null) {
         throw new DomainError("not_for_group_kind");
       }
       // Seasons of other clubs are invisible (RLS).

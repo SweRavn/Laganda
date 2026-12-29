@@ -365,8 +365,9 @@ own action (`POST /groups/{groupId}/move`, audited `group.moved`).
   owners (`group.reached_members.read`). Roles go the other way: the group
   roles held in a section count on every group below it (except taking
   part), as ownership does; a collection gives no permission over its
-  groups. Sections have no activities, waiting list or places of their own
-  (`409 not_for_group_kind`).
+  groups. Sections have no waiting list or places of their own, and
+  collections no activities either (`409 not_for_group_kind`); a section's
+  activities are below (P3.39 part B).
 
 ### Activity profiles (P3.23, ADR 0073; migration 0089)
 What is special about what a group does, in one place: its words for a
@@ -468,8 +469,8 @@ one, whatever its kind. `shown.test.ts` checks both tables.
 
 What a group with the profile shows until its club says otherwise. "First
 activity" is what a new one is proposed as when the group has none; a
-profile's own kinds come beside "Kinds". Sections and collections have no
-activities of their own, whatever their profile says.
+profile's own kinds come beside "Kinds". A collection has no activities,
+whatever its profile says.
 
 | Profile | Members | Leaders | First activity | Kinds | Tools | Functions |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1055,8 +1056,20 @@ managers and registrars get the notice `membership.left`.
   (`opponent`, `home_away`, `competition`), `detached` (edited apart from its
   series: series changes leave it alone), `sequence` and `changed_at`
   (every change a calendar must show). Its groups are `activity_groups`
-  (one or more, same club; a joint training names each group, there is no
-  inheritance down the group tree).
+  (one or more, same club; a joint training names each group).
+- **A section's activities** (P3.39 part B, ADR 0101; migration 0208).
+  `reach` on `activity_groups`, `activity_series_groups` and
+  `schedule_entries` says who in a group's part of the tree an activity is
+  for: `own` (the group's own members: every activity but a section's),
+  `all` (the section and every group below it), `chosen` (a group picked by
+  the section above it, with what is below) and `lead` (the section's own row
+  of an activity for picked groups: its leaders come, its members do not).
+  Who that is, is worked out when it is read, by the views
+  `app.activity_members` and `app.series_members` over `group_ancestors`, so
+  a new team is in it at once. Every group but the `chosen` ones **leads** the
+  activity: only its leaders (and those above it) change it and call up. The
+  leaders of a group that is only reached read the answers and mark the
+  attendance of the people in their own groups and nobody else's.
 - `schedule_entries`: the read model of calendars and "My schedule", one
   row per activity and group with what they show (no people), written in
   the same transaction as the activity. "My schedule" is the entries of the
@@ -2294,7 +2307,7 @@ each role the permissions listed here.
 | `club.guardians.manage` | club | club managers, registrars; ending a full guardian's guardianship only a club manager with MFA and a reason |
 | `group.activities.read` | group | the group calendar (P1.4): club managers and registrars, owners, everyone in the group (any function), guardians of its members with `view_schedule` |
 | `group.activities.manage` | group (not archived) | adding activities and series: club managers, owners, head and assistant coaches, team managers |
-| `activity.read` | activity (`:activityId`, `:seriesId`) | readers of any of its groups (as `group.activities.read`); others in the club 403, outside it 404 |
+| `activity.read` | activity (`:activityId`, `:seriesId`) | readers of any of its groups (as `group.activities.read`), and members of a group a section's activity reaches; others in the club 403, outside it 404 |
 | `activity.manage` | activity | those who manage every one of its groups (as `group.activities.manage`) |
 | `club.activities.read` | club | the club calendar and double bookings: club managers, registrars, the board roles |
 | `club.locations.manage` | club | club managers |
@@ -2306,8 +2319,8 @@ each role the permissions listed here.
 | `booking_request.decide` | booking request | `club.bookings.decide`, not on behalf of someone; never a leader for their own group (P3.15) |
 | `booking_request.cancel` | booking request (`:bookingRequestId`, or that of `:bookingId`) | the renter, and `club.bookings.decide` (P3.15) |
 | `activity.respond` | activity | members of one of its groups and guardians with `sign_up` of one (P1.5); the controller limits whom (the caller, those wards), the service the roster |
-| `activity.responses.read` | activity | the leaders' list of answers: those who manage one of its groups and `other_leader`; not physios, members or guardians |
-| `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
+| `activity.responses.read` | activity | the leaders' list of answers: those who manage one of its groups and `other_leader`; the leaders of a group a section's activity reaches, of their own people; not physios, members or guardians |
+| `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read` (a reached group's leaders of their own people, without guests), club managers and registrars; after the lock only club managers and registrars (corrections) |
 | `group.attendance.read` | group | a group's attendance over a period, in numbers and as a grid (ADR 0102): its leaders and owners (also of parent groups), club managers, registrars |
 | `group.member_questions.answer` | group | derived: leads the group (also through a parent group) and reads its attendance: whether somebody the club asks about before invoicing is still in the group (P3.40); never about themselves or their own child |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |

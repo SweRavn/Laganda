@@ -7,6 +7,7 @@
 // with a reason the person and their guardians see. Those who plan the
 // activity change it; the other leaders see it. Works without client
 // JavaScript.
+import { isUuid } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
 import { BackLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -38,10 +39,11 @@ export async function generateMetadata() {
 export default async function InviteesPage({ params, searchParams }: Props) {
   const [{ activityId }, query] = await Promise.all([params, searchParams]);
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 60) : "";
+  const after = typeof query.after === "string" && isUuid(query.after) ? query.after : undefined;
   const [t, activity, invitees] = await Promise.all([
     getTranslations(),
     getActivity(activityId),
-    getInvitees(activityId, q || undefined),
+    getInvitees(activityId, q || undefined, after),
   ]);
   if (!invitees) notFound();
   const open =
@@ -55,6 +57,8 @@ export default async function InviteesPage({ params, searchParams }: Props) {
   const isOn = (c: Candidate) => (invitees.inviteesOnly ? c.invited : c.guest !== true);
   const players = invitees.candidates.filter((c) => c.guest !== true);
   const guests = invitees.candidates.filter((c) => c.guest === true);
+  // A large section: a page of people at a time (P3.39 part B).
+  const paged = after !== undefined || Boolean(invitees.nextCursor);
   const list = (people: readonly Candidate[]) => (
     <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
       {people.map((c) => (
@@ -153,6 +157,18 @@ export default async function InviteesPage({ params, searchParams }: Props) {
 
       <ActionForm action="set-invitees" className="space-y-6" testId="invitees-form">
         <input type="hidden" name="activityId" value={activity.id} />
+        {paged ? (
+          <>
+            <input
+              type="hidden"
+              name="offered"
+              value={invitees.candidates.map((c) => c.person.id).join(",")}
+            />
+            <p className="text-sm text-muted">
+              {t("sectionActivity.page", { count: invitees.candidates.length })}
+            </p>
+          </>
+        ) : null}
         <section aria-labelledby="invitees-players" className="space-y-2">
           <h2 id="invitees-players" className="text-lg font-semibold">
             {t("invitees.players")}
@@ -199,6 +215,23 @@ export default async function InviteesPage({ params, searchParams }: Props) {
           </button>
         ) : null}
       </ActionForm>
+      {paged ? (
+        <p className="flex flex-wrap gap-3">
+          {invitees.nextCursor ? (
+            <LinkButton
+              href={`/activities/${activity.id}/invitees?after=${invitees.nextCursor}`}
+              data-testid="invitees-next"
+            >
+              {t("sectionActivity.next")}
+            </LinkButton>
+          ) : null}
+          {after ? (
+            <LinkButton href={`/activities/${activity.id}/invitees`}>
+              {t("sectionActivity.first")}
+            </LinkButton>
+          ) : null}
+        </p>
+      ) : null}
 
       {editable ? (
         <section aria-labelledby="invitees-others" className="space-y-3">

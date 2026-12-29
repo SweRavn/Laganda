@@ -139,3 +139,44 @@ knows of the other.
   reached from the activity. The app makes no series, so a new series' standing
   call-up is chosen on the web; it is changed in both. The activity form has
   got the time the call-up goes out.
+
+## As implemented, part B (P3.39)
+
+- **One word per group says whom an activity is for** (`reach` on
+  `activity_groups`, `activity_series_groups` and `schedule_entries`,
+  migration 0208): `own`, the group's own members, as every activity until
+  now; `all`, the section and every group below it; `chosen`, a group picked
+  by the section above it, with what is below; `lead`, the section's own row
+  of an activity for picked groups. Who that is, is worked out when it is
+  read, by two views over the closure of the tree (`app.activity_members`,
+  `app.series_members`), so a new team is in it and a moved one is not.
+- **The groups that lead are all but the `chosen` ones.** The permissions to
+  change, cancel, call up and plan look at those only. A group that is only
+  reached gives its members the activity, their own answer and who comes, and
+  its leaders the answers and the attendance of the people in their own groups
+  (`ownGroupsOnly` in the answers). They add no guest, answer for nobody but
+  themselves and their children, and see no call-up. They may say that their
+  own list is done, which tells the parents of their own players only.
+- **The call-up follows the tree too.** The triggers of part A look at the
+  groups above as well, and moving a group (`groups_moved_callups`) takes its
+  people into and out of the call-ups of the sections it enters and leaves,
+  in the move's transaction.
+- **The API**: `reach` (`all`, `chosen`, `own`) when an activity or a series
+  is made for a section; with `chosen`, `groupIds` are groups below it (a group
+  below another picked one comes with it and is not stored). A section cannot
+  be planned jointly with groups outside it (`group_not_in_section`). The
+  answer has `section` with its reach. Whom it is for is not changed
+  afterwards: cancel it and make a new one.
+- **Pages.** The lists of a thousand are read 200 at a time: the answers, the
+  call-up (`cursor`; `offeredIds` in the `PUT` says who was on the page, and
+  the others stay as they are) and a series' call-up (`personCursor`). The
+  attendance is read by group (`groupId`). At most 200 names are given of those
+  who come, with the number of the rest.
+- **The form does not list the section's people.** It asks whom the activity
+  is for; everybody is called up, and who is left out is chosen on the
+  activity's page.
+- **Not changed.** Events with sign-up and programmes are for the members of
+  the group itself. A section has no attendance summary, waiting list,
+  duties or places of its own, and a team's attendance summary counts its
+  own sessions, not the section's. An activity that reaches below a section
+  is not filmed: who may see the film is decided per team.

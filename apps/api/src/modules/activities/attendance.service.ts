@@ -19,6 +19,7 @@ import {
   CALENDAR_MAX_DAYS,
   CLOCK_SKEW_MINUTES,
   type GrantHint,
+  INVITEES_MAX,
   NOTICE_HORIZON_DAYS,
   OFFLINE_MAX_AGE_DAYS,
   type PartCounts,
@@ -147,6 +148,11 @@ export interface AttendanceRights {
   leads: boolean;
   /** Club manager or registrar: corrects after the lock, with a reason. */
   corrects: boolean;
+  /**
+   * Leads only these groups, which a section's activity reaches: marks their
+   * people and nobody else (ADR 0101 decision 8). Null: everybody.
+   */
+  within: readonly string[] | null;
 }
 
 export interface GroupAttendanceView {
@@ -175,6 +181,12 @@ export interface AttendanceGridView {
   nextCursor: string | null;
 }
 
+/** Which of the people a call-up shows: from after `cursor`, and others found by name. */
+export interface InviteesPage {
+  q?: string | undefined;
+  cursor?: string | undefined;
+}
+
 export interface InviteesView {
   activity: repo.ActivityRow;
   candidates: {
@@ -183,6 +195,8 @@ export interface InviteesView {
     guest: boolean;
     groups: { id: string; name: string }[];
   }[];
+  /** More of them after this one. */
+  nextCursor: string | null;
   invitedCount: number;
   /** Found by name (`q`): active members not on the list. */
   others: { personId: string; groups: { id: string; name: string }[] }[];
@@ -209,6 +223,8 @@ export interface SeriesInviteesView {
     overrides: Map<string, records.OverrideKind>;
   }[];
   nextCursor: string | null;
+  /** More people after this one. */
+  nextPersonCursor: string | null;
 }
 
 /** The people of the groups, whom a call-up calls up now, and what it starts from. */
@@ -218,15 +234,25 @@ interface CallUpState {
   standing: Standing;
 }
 
-/** Whom a request to change a call-up wants called up; without people, those who are now. */
+/**
+ * Whom a request to change a call-up wants called up; without people, those
+ * who are now. Who was not on the list that was sent back stays as they are:
+ * `offeredIds` is what the list held, else all but the `hidden`.
+ */
 function wantedOf(
-  data: { inviteesOnly: boolean; personIds?: string[] | undefined },
+  data: {
+    inviteesOnly: boolean;
+    personIds?: string[] | undefined;
+    offeredIds?: string[] | undefined;
+  },
   state: CallUpState,
   hidden: ReadonlySet<string>,
 ): Set<string> {
   if (!data.inviteesOnly) return new Set(state.people.players);
   if (!data.personIds) return new Set(state.calledUp);
-  return new Set([...data.personIds, ...[...hidden].filter((id) => state.calledUp.has(id))]);
+  const offered = data.offeredIds && new Set(data.offeredIds);
+  const others = [...state.calledUp].filter((id) => (offered ? !offered.has(id) : hidden.has(id)));
+  return new Set([...data.personIds, ...others]);
 }
 
 /** The range of a group's attendance, at most as long as a calendar's. */
@@ -398,7 +424,7 @@ export class AttendanceService {
     return this.db.withTenant(context, async (tx) => {
       const activity = await repo.findActivity(tx, activityId);
       if (!activity) throw new DomainError("not_found");
-      const everyone = await records.roster(tx, activityId);
+      const everyone = await records.roster(tx, activityId, { unordered: true });
       const roster = everyone.filter((r) => r.role === "participant");
       const leaders = new Set(everyone.filter((r) => r.role === "leader").map((r) => r.personId));
       const onRoster = new Set(roster.map((r) => r.personId));
@@ -459,6 +485,8 @@ export class AttendanceService {
       cursor?: string | undefined;
       limit: number;
     },
+    /** Only the people of these groups (`AttendanceRights.within`). */
+    within: readonly string[] | null = null,
   ): Promise<{
     items: { personId: string; role: "participant" | "leader"; response: ResponseRow | null }[];
     nextCursor: string | null;
@@ -467,12 +495,17 @@ export class AttendanceService {
     return this.db.withTenant(context, async (tx) => {
       const activity = await repo.findActivity(tx, activityId);
       if (!activity) throw new DomainError("not_found");
-      const rows = await records.responseList(tx, activityId, {
-        status: query.status ?? null,
-        cursor: query.cursor ?? null,
-        limit: query.limit + 1,
-      });
-      const counts = (await records.responseCounts(tx, [activityId])).get(activityId);
+      const rows = await records.responseList(
+        tx,
+        activityId,
+        {
+          status: query.status ?? null,
+          cursor: query.cursor ?? null,
+          limit: query.limit + 1,
+        },
+        { within },
+      );
+      const counts = (await records.responseCounts(tx, [activityId], { within })).get(activityId);
       const items = rows.slice(0, query.limit);
       return {
         items: items.map((r) => ({ personId: r.personId, role: r.role, response: r.response })),
@@ -495,11 +528,16 @@ export class AttendanceService {
 
   // --- Attendance -------------------------------------------------------------------
 
-  async getAttendance(context: TenantContext, activityId: string): Promise<AttendanceView> {
+  /** `within`: only the people of these groups and those below them (`AttendanceRights`). */
+  async getAttendance(
+    context: TenantContext,
+    activityId: string,
+    within: readonly string[] | null = null,
+  ): Promise<AttendanceView> {
     const { view, inputs } = await this.db.withTenant(context, async (tx) => {
       const activity = await repo.findActivity(tx, activityId);
       if (!activity) throw new DomainError("not_found");
-      return this.attendanceView(tx, context, activity);
+      return this.attendanceView(tx, context, activity, within);
     });
     return this.withHints(context, view, inputs);
   }
@@ -583,8 +621,13 @@ export class AttendanceService {
       if (locked && !data.correctedReason) throw new DomainError("correction_reason_required");
 
       const roster = new Map(
-        (await records.roster(tx, activityId)).map((r) => [r.personId, r.role]),
+        (await records.roster(tx, activityId, { within: rights.within, unordered: true })).map(
+          (r) => [r.personId, r.role],
+        ),
       );
+      if (rights.within && data.marks.some((m) => !roster.has(m.personId))) {
+        throw new DomainError("not_on_roster");
+      }
       const existing = new Map((await records.marks(tx, activityId)).map((m) => [m.personId, m]));
       const guests = [
         ...new Set(
@@ -657,7 +700,7 @@ export class AttendanceService {
         }
         await outbox.publish(tx, "attendance.recorded", { clubId: context.clubId, activityId });
       }
-      const { view, inputs } = await this.attendanceView(tx, context, activity);
+      const { view, inputs } = await this.attendanceView(tx, context, activity, rights.within);
       return { view, inputs, stale: [...new Set(stale)] };
     });
     return {
@@ -682,7 +725,7 @@ export class AttendanceService {
       const activity = await repo.lockActivity(tx, activityId);
       if (!activity) throw new DomainError("not_found");
       if (activity.status === "cancelled") throw new DomainError("activity_cancelled");
-      const { view, inputs } = await this.attendanceView(tx, context, activity);
+      const { view, inputs } = await this.attendanceView(tx, context, activity, rights.within);
       if (!rights.leads || view.locked) throw new DomainError("attendance_locked");
       const notices = view.absenceNotices;
       if (!notices) throw new DomainError("absence_notices_off");
@@ -866,12 +909,12 @@ export class AttendanceService {
   invitees(
     context: TenantContext,
     activityId: string,
-    query: { q?: string | undefined } = {},
+    query: InviteesPage = {},
   ): Promise<InviteesView> {
     return this.db.withTenant(context, async (tx) => {
       const activity = await repo.findActivity(tx, activityId);
       if (!activity) throw new DomainError("not_found");
-      return this.inviteesView(tx, activity, query.q ?? null);
+      return this.inviteesView(tx, activity, query);
     });
   }
 
@@ -903,7 +946,7 @@ export class AttendanceService {
         wanted,
         reason: data.revocationReason,
       });
-      return this.inviteesView(tx, (await repo.findActivity(tx, activityId))!, null);
+      return this.inviteesView(tx, (await repo.findActivity(tx, activityId))!, {});
     });
   }
 
@@ -929,7 +972,7 @@ export class AttendanceService {
         wanted,
         reason: data.revocationReason,
       });
-      return this.inviteesView(tx, (await repo.findActivity(tx, activityId))!, null);
+      return this.inviteesView(tx, (await repo.findActivity(tx, activityId))!, {});
     });
   }
 
@@ -966,7 +1009,7 @@ export class AttendanceService {
   seriesInvitees(
     context: TenantContext,
     seriesId: string,
-    page: { cursor?: string | undefined; limit: number },
+    page: { cursor?: string | undefined; personCursor?: string | undefined; limit: number },
   ): Promise<SeriesInviteesView> {
     return this.db.withTenant(context, async (tx) => {
       const series = await repo.findSeries(tx, seriesId);
@@ -984,7 +1027,12 @@ export class AttendanceService {
       const invited = await records.inviteesOf(tx, ids);
       const overrides = await records.overridesOf(tx, ids);
       const extra = new Set([...listed, ...[...invited.values()].flatMap((s) => [...s])]);
-      const people = [...new Set([...group.players, ...group.guests, ...extra])];
+      const everyone = [...new Set([...group.players, ...group.guests, ...extra])];
+      // A large section's people come by name, a page at a time.
+      const sorted =
+        everyone.length > INVITEES_MAX ? await repo.byGivenName(tx, everyone) : everyone;
+      const from = page.personCursor ? sorted.indexOf(page.personCursor) + 1 : 0;
+      const people = sorted.slice(from, from + INVITEES_MAX);
       return {
         seriesId,
         ...modeOf(series),
@@ -1005,6 +1053,7 @@ export class AttendanceService {
           overrides: overrides.get(activity.id) ?? new Map(),
         })),
         nextCursor: rows.length > page.limit ? sessions.at(-1)!.id : null,
+        nextPersonCursor: from + INVITEES_MAX < sorted.length ? people.at(-1)! : null,
       };
     });
   }
@@ -1310,17 +1359,20 @@ export class AttendanceService {
     );
   }
 
+  /** A page of who can be called up, and who is: a section can reach a thousand (ADR 0101). */
   private async inviteesView(
     tx: Tx,
     activity: repo.ActivityRow,
-    q: string | null,
+    { q, cursor }: InviteesPage,
   ): Promise<InviteesView> {
     const whole = await records.roster(tx, activity.id, { wholeGroups: true });
     const roster = whole.filter((r) => r.role === "participant");
     const invited = new Set(await records.invitees(tx, activity.id));
     // Members first, then guests (ADR 0056: "Gäster" apart).
-    const ordered = [...roster.filter((r) => !r.guest), ...roster.filter((r) => r.guest)];
-    const onList = new Set(ordered.map((r) => r.personId));
+    const everyone = [...roster.filter((r) => !r.guest), ...roster.filter((r) => r.guest)];
+    const from = cursor ? everyone.findIndex((r) => r.personId === cursor) + 1 : 0;
+    const ordered = everyone.slice(from, from + INVITEES_MAX);
+    const onList = new Set(everyone.map((r) => r.personId));
     const leaders = new Set(whole.filter((r) => r.role === "leader").map((r) => r.personId));
     const found = q
       ? (await this.memberships.activeMembersMatchingInTx(tx, activity.clubId, q, 25)).filter(
@@ -1341,7 +1393,8 @@ export class AttendanceService {
         guest: r.guest,
         groups: groups.get(r.personId) ?? [],
       })),
-      invitedCount: ordered.filter((r) => invited.has(r.personId)).length,
+      nextCursor: from + INVITEES_MAX < everyone.length ? ordered.at(-1)!.personId : null,
+      invitedCount: everyone.filter((r) => invited.has(r.personId)).length,
       others: found.map((personId) => ({ personId, groups: groups.get(personId) ?? [] })),
       callUpSentAt: callUpSentAt(activity, now),
       callUpGoesOutAt: callUpGoesOutAt(activity, now),
@@ -1382,6 +1435,7 @@ export class AttendanceService {
     tx: Tx,
     context: TenantContext,
     activity: repo.ActivityRow,
+    within: readonly string[] | null,
   ): Promise<{ view: AttendanceView; inputs: HintInput[] }> {
     const club = await this.clubs.getClubInTx(tx, activity.clubId);
     const { open, locked } = attendanceWindow(
@@ -1389,7 +1443,7 @@ export class AttendanceService {
       club.attendanceLockDays,
       this.now().getTime(),
     );
-    const roster = await records.roster(tx, activity.id);
+    const roster = await records.roster(tx, activity.id, { within });
     const marks = new Map((await records.marks(tx, activity.id)).map((m) => [m.personId, m]));
     const answers = new Map(
       (await records.responses(tx, activity.id)).map((r) => [r.personId, r.status]),
@@ -1407,7 +1461,7 @@ export class AttendanceService {
     });
     const onRoster = new Set(roster.map((r) => r.personId));
     for (const mark of marks.values()) {
-      if (onRoster.has(mark.personId)) continue;
+      if (within || onRoster.has(mark.personId)) continue;
       entries.push({
         personId: mark.personId,
         role: mark.role,
@@ -1416,13 +1470,13 @@ export class AttendanceService {
         guest: true,
       });
     }
+    // The grant rules look at the whole group that met: not at a part of it.
     const present = [...marks.values()]
       .filter((m) => m.status === "present")
       .map((m) => ({ activityId: activity.id, personId: m.personId, role: m.role }));
-    const inputs = hintInputs(
-      [{ ...activity, activityId: activity.id, recorded: marks.size > 0 }],
-      present,
-    );
+    const inputs = within
+      ? []
+      : hintInputs([{ ...activity, activityId: activity.id, recorded: marks.size > 0 }], present);
     return {
       view: {
         activity,
@@ -1431,7 +1485,9 @@ export class AttendanceService {
         lockDays: club.attendanceLockDays,
         participants: entries.filter((e) => e.role === "participant"),
         leaders: entries.filter((e) => e.role === "leader"),
-        parts: await this.partsOfInTx(tx, activity.id),
+        parts: within
+          ? await this.groupParts.partsInTx(tx, within)
+          : await this.partsOfInTx(tx, activity.id),
         hints: [],
         absenceNotices:
           club.absenceNotices && open && !locked

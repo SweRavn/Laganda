@@ -21,6 +21,7 @@ import type { ChatResource } from "../../modules/authorization/index.ts";
 import { CashDesksService } from "../../modules/cash-desks/index.ts";
 import { FeesService } from "../../modules/fees/index.ts";
 import type { DemoStep } from "../environment.ts";
+import { DEMO_ACTIVITY_IDS } from "./activities.ts";
 import { demoPayments } from "./payments.ts";
 
 export const sectionsDemoStep: DemoStep = {
@@ -127,6 +128,30 @@ export const sectionsDemoStep: DemoStep = {
       amountMinor: 50_000,
       date: env.clock.day("-2d"),
       text: "F2017:s del av sektionens avslutning",
+    });
+
+    // The section's own activities (P3.39 part B, ADR 0101): one for everybody it
+    // reaches and one for its officials. A fixed number of days ahead, whatever
+    // the weekday, so that the request budgets measure the same every day.
+    const on = (days: number, time: string) => `${env.clock.day(`+${days}d`)}T${time}:00Z`;
+    await s.activities.createActivity(as("mats"), section.id, {
+      kind: "other",
+      kindLabel: "Städdag",
+      title: "Städdag för hela sektionen",
+      startsAt: on(23, "09:00"),
+      endsAt: on(23, "11:00"),
+      locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
+      responseMode: "optional",
+      reach: "all",
+      notes: "Vi städar hallen tillsammans, stora som små. Sektionen bjuder på korv.",
+    });
+    await s.activities.createActivity(as("mats"), section.id, {
+      kind: "meeting",
+      title: "Sektionsmöte",
+      startsAt: on(12, "18:00"),
+      endsAt: on(12, "19:00"),
+      locationId: DEMO_ACTIVITY_IDS.strandvikenSchool,
+      reach: "own",
     });
 
     // The collection "Ungdomslag": teams born 18 years ago or later, by rule.

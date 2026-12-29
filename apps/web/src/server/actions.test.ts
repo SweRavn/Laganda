@@ -120,6 +120,29 @@ describe("short forms (P3.33)", () => {
     );
   });
 
+  it("say whom a section's activity is for (ADR 0101)", () => {
+    const chosen = { sectionGroupId: ID };
+    expect(bodyOf(chosen)).not.toHaveProperty("reach");
+    expect(bodyOf({ ...chosen, reach: "chosen" })).toMatchObject({
+      reach: "chosen",
+      groupIds: [ID],
+    });
+    // Ticked before another choice was made.
+    expect(bodyOf({ ...chosen, reach: "all" })).toMatchObject({ reach: "all", groupIds: [] });
+    // The list of one of its groups: the marks and "done" are about that one.
+    const record = FORM_ACTIONS["record-attendance"]!;
+    const back = `/activities/${ID}/attendance?group=${ID}`;
+    expect(record.call(form({ activityId: ID, done: "1", back }))).toEqual({
+      path: `/api/v1/activities/${ID}/attendance/done?groupId=${ID}`,
+      method: "POST",
+    });
+    // A page of a long call-up changes only those on it.
+    const call = FORM_ACTIONS["set-invitees"]!;
+    expect(call.call(form({ activityId: ID, invite: ID, offered: ID }))).toMatchObject({
+      body: { personIds: [ID], offeredIds: [ID] },
+    });
+  });
+
   it("read only the chosen repetition", () => {
     const series = FORM_ACTIONS["create-series"]!;
     const call = series.call(

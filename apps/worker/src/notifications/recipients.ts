@@ -96,7 +96,9 @@ export async function activityFacts(
     SELECT a.id, a.club_id, a.series_id, a.title, a.status, a.starts_at, a.ends_at, a.sequence,
       a.response_mode, a.respond_by, coalesce(l.name, a.location_text) AS place, c.time_zone,
       (SELECT g.name FROM public.activity_groups ag JOIN public.groups g ON g.id = ag.group_id
-       WHERE ag.activity_id = a.id ORDER BY g.name LIMIT 1) AS group_name
+       WHERE ag.activity_id = a.id
+       -- A section's activity for some of its groups is the section's (ADR 0101).
+       ORDER BY ag.reach = 'chosen', g.name LIMIT 1) AS group_name
     FROM public.activities a
     JOIN public.clubs c ON c.id = a.club_id
     LEFT JOIN public.locations l ON l.club_id = a.club_id AND l.id = a.location_id
@@ -137,8 +139,7 @@ export const activityParams = (a: ActivityFacts) => ({
 export async function participants(tx: Tx, activityId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ person_id: string }>(sql`
     SELECT DISTINCT gm.person_id FROM public.activities a
-    JOIN public.activity_groups ag ON ag.activity_id = a.id
-    JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
+    JOIN app.activity_members gm ON gm.activity_id = a.id
       AND gm.participates AND gm.valid_from <= a.starts_at
       AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
     WHERE a.id = ${activityId}
@@ -160,9 +161,7 @@ export async function participants(tx: Tx, activityId: string): Promise<string[]
 export async function answerers(tx: Tx, activityId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ person_id: string }>(sql`
     SELECT DISTINCT gm.person_id FROM public.activities a
-    JOIN public.activity_groups ag ON ag.activity_id = a.id
-    JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
-      AND gm.valid_from <= a.starts_at
+    JOIN app.activity_members gm ON gm.activity_id = a.id AND gm.valid_from <= a.starts_at
       AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
     WHERE a.id = ${activityId}
       AND (NOT gm.participates OR (NOT a.invitees_only AND NOT gm.guest)
@@ -181,12 +180,14 @@ export async function answerers(tx: Tx, activityId: string): Promise<string[]> {
  * club-wide planners (`group.activities.manage` through a club role: club
  * managers), owners of its groups or their ancestors, and those holding
  * `group.activities.manage` or `activity.responses.read` in one of its
- * groups (coaches, team managers, other leaders).
+ * groups (coaches, team managers, other leaders). Of a section's activity
+ * for some of its groups, the section's (ADR 0101 decision 8).
  */
 export async function leaders(tx: Tx, clubId: string, activityId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ person_id: string }>(sql`
     WITH RECURSIVE g AS (
-      SELECT ag.group_id AS id FROM public.activity_groups ag WHERE ag.activity_id = ${activityId}
+      SELECT ag.group_id AS id FROM public.activity_groups ag
+      WHERE ag.activity_id = ${activityId} AND ag.reach <> 'chosen'
       UNION
       SELECT p.parent_group_id FROM public.groups p JOIN g ON p.id = g.id
       WHERE p.parent_group_id IS NOT NULL

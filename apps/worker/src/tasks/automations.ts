@@ -336,7 +336,7 @@ export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurre
       if (p.change !== "cancelled") return [];
       await useClub(tx, p.clubId);
       const { rows } = await tx.execute<{ group_ids: string[] | null; starts_at: string }>(sql`
-        SELECT (SELECT array_agg(ag.group_id::text ORDER BY ag.group_id)
+        SELECT (SELECT array_agg(ag.group_id::text ORDER BY ag.reach = 'chosen', ag.group_id)
                 FROM public.activity_groups ag WHERE ag.activity_id = a.id) AS group_ids,
           a.starts_at::text AS starts_at
         FROM public.activities a WHERE a.id = ${p.activityId}`);

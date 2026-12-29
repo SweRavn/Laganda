@@ -234,3 +234,52 @@ it("a new activity has the players ticked, not the guests, and finds others of t
     alsoCalledUp: ["Nora"],
   });
 });
+
+it("a section's new activity asks whom it is for, instead of a list of people (ADR 0101)", () => {
+  const onSubmit = jest.fn();
+  const titles = { training: "Träning", match: "Match", meeting: "Möte", other: "Övrigt" };
+  show(
+    <ActivityForm
+      clubId={GROUP}
+      initial={newActivityValues(new Date("2027-01-01T10:00:00Z"), "Europe/Stockholm", titles)}
+      timeZone="Europe/Stockholm"
+      locations={[]}
+      section={{ name: "Fotboll", groups: [{ id: "red", name: "Röd", depth: 1 }] }}
+      submitLabel="Skapa"
+      busy={false}
+      error={null}
+      onSubmit={onSubmit}
+    />,
+  );
+  expect(screen.getByText("Alla i Fotboll")).toBeTruthy();
+  expect(screen.queryByTestId("section-group-red")).toBeNull();
+  fireEvent.press(screen.getByTestId("section-reach-chosen"));
+  // Some of the groups, and none is ticked.
+  fireEvent.press(screen.getByTestId("activity-submit"));
+  expect(onSubmit).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByTestId("section-group-red"));
+  fireEvent.press(screen.getByTestId("activity-submit"));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ reach: "chosen", groupIds: ["red"] }),
+    {},
+  );
+});
+
+it("a large section's call-up comes a page at a time", async () => {
+  mockApi.GET.mockImplementation((path: string, options: { params: { query?: object } }) =>
+    Promise.resolve({
+      data: path.endsWith("/activities/{activityId}/invitees")
+        ? "cursor" in (options.params.query ?? {})
+          ? { ...invitees, candidates: [{ person: person("Nils"), invited: false, guest: false }] }
+          : { ...invitees, nextCursor: "Wilma" }
+        : answers[path],
+      response: { ok: true, status: 200 },
+    }),
+  );
+  show(<CallUpToggles activityId={FIRST} groupId={GROUP} timeZone="Europe/Stockholm" />);
+  fireEvent.press(await screen.findByText(/^Kallelse/));
+  fireEvent.press(await screen.findByTestId("callup-more"));
+  expect(await screen.findByTestId("callup-toggle-Nils")).toBeTruthy();
+  expect(screen.getByTestId("callup-toggle-Alva")).toBeTruthy();
+  expect(screen.queryByTestId("callup-more")).toBeNull();
+});

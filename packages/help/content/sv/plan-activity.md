@@ -30,6 +30,16 @@ Kan platsen bokas står det direkt om tiden är ledig, och den bokas när du spa
 
 Välj ”Ny träningsserie” om det är samma tid varje vecka eller månad. Du ser bara fälten för den upprepning du väljer. När du har förhandsgranskat datumen väljer du också vilka som kallas. Varje pass börjar med den kallelsen.
 
+## En aktivitet för hela sektionen {#section}
+
+En sektion har egna aktiviteter, till exempel en städdag eller en ledarträff. Öppna sektionen och välj ”Ny aktivitet”. Välj sedan vem den är för:
+
+- alla i sektionen, även alla grupper under
+- några av grupperna
+- bara de som är med direkt i sektionen, till exempel styrelsen
+
+Den syns i lagens kalendrar. Sektionens ledare ändrar den och kallar. Lagens ledare kan ta närvaro för sina egna spelare.
+
 ## Ändra {#change}
 
 Öppna aktiviteten. Tryck på ”Mer” vid rubriken och välj ”Ändra”. I appen finns knappen på aktivitetens sida, under ”Hantera aktiviteten”. Där finns också ”Ställ in”.

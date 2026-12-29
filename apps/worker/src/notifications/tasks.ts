@@ -115,7 +115,7 @@ async function seriesChanged(
       (SELECT min(a.starts_at) FROM public.activities a
        WHERE a.series_id = s.id AND a.status = 'scheduled' AND a.starts_at > ${at.toISOString()}::timestamptz) AS next_start,
       (SELECT g.name FROM public.activity_series_groups sg JOIN public.groups g ON g.id = sg.group_id
-       WHERE sg.series_id = s.id ORDER BY g.name LIMIT 1) AS group_name
+       WHERE sg.series_id = s.id ORDER BY sg.reach = 'chosen', g.name LIMIT 1) AS group_name
     FROM public.activity_series s JOIN public.clubs c ON c.id = s.club_id WHERE s.id = ${seriesId}`);
   const s = rows[0];
   if (!s?.next_start) return [];
@@ -131,10 +131,8 @@ async function seriesChanged(
     SELECT i.person_id FROM coming c
     JOIN public.activity_invitees i ON i.activity_id = c.id WHERE c.invitees_only
     UNION
-    SELECT gm.person_id FROM public.activity_series_groups sg
-    JOIN public.group_memberships gm ON gm.group_id = sg.group_id
-      AND gm.participates AND NOT gm.guest AND gm.valid_to IS NULL
-    WHERE sg.series_id = ${seriesId} AND EXISTS (SELECT 1 FROM coming WHERE NOT invitees_only)`);
+    SELECT gm.person_id FROM app.series_members gm
+    WHERE gm.series_id = ${seriesId} AND gm.participates AND NOT gm.guest AND EXISTS (SELECT 1 FROM coming WHERE NOT invitees_only)`);
   const people = await withGuardians(
     tx,
     members.map((m) => m.person_id),

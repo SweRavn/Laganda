@@ -7,7 +7,7 @@
 import {
   type EntitlementFeature,
   GROUP_KINDS_WITH_REACH,
-  GROUP_KINDS_WITHOUT_ACTIVITIES,
+  GROUP_KINDS_WITHOUT_PLACES,
   type MyGroupPermissions,
   shows,
 } from "@laganda/shared";
@@ -40,7 +40,7 @@ export interface ClubToSearch {
 const quietly = <T>(read: Promise<T>): Promise<T | null> => read.catch(() => null);
 
 export function kindFits(kinds: FunctionEntry["kinds"], kind: GroupItem["kind"]): boolean {
-  if (kinds === "teams") return !GROUP_KINDS_WITHOUT_ACTIVITIES.includes(kind);
+  if (kinds === "teams") return !GROUP_KINDS_WITHOUT_PLACES.includes(kind);
   if (kinds === "reach") return GROUP_KINDS_WITH_REACH.includes(kind);
   if (kinds === "collection") return kind === "collection";
   if (kinds === "tree") return kind !== "collection";

@@ -1163,19 +1163,27 @@ export const getResponseSummary = cache((activityId: string) =>
   required(`/api/v1/activities/${requireId(activityId)}/responses/summary`, ResponseSummarySchema),
 );
 /** The leaders' list of answers, or null if the viewer may not see it. */
-export const getResponseList = cache((activityId: string) =>
-  apiGet(`/api/v1/activities/${requireId(activityId)}/responses?limit=200`, ResponseListSchema, {
-    nullOn: [403],
-  }),
-);
-/** Who may be called up and who is (#19), or null if the viewer does not lead the activity. */
-export const getInvitees = cache((activityId: string, q?: string) =>
+export const getResponseList = cache((activityId: string, cursor?: string) =>
   apiGet(
-    `/api/v1/activities/${requireId(activityId)}/invitees${q ? `?q=${encodeURIComponent(q)}` : ""}`,
-    InviteesSchema,
+    `/api/v1/activities/${requireId(activityId)}/responses?limit=200${
+      cursor ? `&cursor=${requireId(cursor)}` : ""
+    }`,
+    ResponseListSchema,
     { nullOn: [403] },
   ),
 );
+/** Who may be called up and who is (#19), or null if the viewer does not lead the activity. */
+export const getInvitees = cache((activityId: string, q?: string, cursor?: string) => {
+  const query = new URLSearchParams({
+    ...(q ? { q } : {}),
+    ...(cursor ? { cursor: requireId(cursor) } : {}),
+  });
+  return apiGet(
+    `/api/v1/activities/${requireId(activityId)}/invitees${query.size > 0 ? `?${query}` : ""}`,
+    InviteesSchema,
+    { nullOn: [403] },
+  );
+});
 /** Members of the club a group's leaders may call up besides its own: by name, and those already ticked (ADR 0101). */
 export const getCallablePeople = (groupId: string, q: string, personIds: readonly string[]) => {
   const query = new URLSearchParams({
@@ -1189,12 +1197,18 @@ export const getCallablePeople = (groupId: string, q: string, personIds: readonl
   );
 };
 // A series' call-up and the grid of its coming sessions (P2.10).
-export const getSeriesInvitees = cache((seriesId: string, cursor?: string) =>
-  apiGet(
-    `/api/v1/activity-series/${requireId(seriesId)}/invitees${cursor ? `?cursor=${requireId(cursor)}` : ""}`,
-    SeriesInviteesSchema,
-    { nullOn: [403] },
-  ),
+export const getSeriesInvitees = cache(
+  (seriesId: string, cursor?: string, personCursor?: string) => {
+    const query = new URLSearchParams({
+      ...(cursor ? { cursor: requireId(cursor) } : {}),
+      ...(personCursor ? { personCursor: requireId(personCursor) } : {}),
+    });
+    return apiGet(
+      `/api/v1/activity-series/${requireId(seriesId)}/invitees${query.size > 0 ? `?${query}` : ""}`,
+      SeriesInviteesSchema,
+      { nullOn: [403] },
+    );
+  },
 );
 // Events with sign-up (P1.6).
 export const getClubEvents = cache((clubId: string, from: string) =>
@@ -1227,8 +1241,14 @@ export const getCancellation = cache((activityId: string) =>
 export const getActivityDefaults = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}/activity-defaults`, ActivityDefaultsSchema),
 );
-export const getAttendance = cache((activityId: string) =>
-  required(`/api/v1/activities/${requireId(activityId)}/attendance`, AttendanceSchema),
+/** With `groupId`: only that group's people (a section's activity). */
+export const getAttendance = cache((activityId: string, groupId?: string) =>
+  required(
+    `/api/v1/activities/${requireId(activityId)}/attendance${
+      groupId ? `?groupId=${requireId(groupId)}` : ""
+    }`,
+    AttendanceSchema,
+  ),
 );
 export const getGroupAttendance = cache(
   (groupId: string, from: string, to: string, cursor: string | null) =>

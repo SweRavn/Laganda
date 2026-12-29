@@ -9,7 +9,7 @@
 // a child who was expected and did not come (ADR 0035). Works without client JavaScript (one form, radio buttons
 // and a save button).
 import { enumKey } from "@laganda/i18n";
-import { ATTENDANCE_STATUSES, type AttendanceMark } from "@laganda/shared";
+import { ATTENDANCE_STATUSES, type AttendanceMark, isUuid } from "@laganda/shared";
 import { personLabel, PersonName } from "@laganda/ui";
 import { BackLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -29,7 +29,9 @@ import {
   getActivity,
   getAttendance,
   getGroupMembers,
+  getGroupTree,
   getMyGroups,
+  getResponseSummary,
   requireSession,
 } from "../../../../../server/data.ts";
 
@@ -39,6 +41,9 @@ const choice =
   "text-center text-sm leading-tight hover:bg-surface has-checked:border-accent has-checked:bg-accent " +
   "has-checked:text-accent-fg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 " +
   "has-focus-visible:outline-focus has-disabled:cursor-default has-disabled:opacity-60 sm:px-3";
+
+/** More than this are not marked in one list where there are groups to choose. */
+const PEOPLE_AT_ONCE = 150;
 
 type Props = {
   params: Promise<{ activityId: string }>;
@@ -51,15 +56,35 @@ export async function generateMetadata() {
 
 export default async function AttendancePage({ params, searchParams }: Props) {
   const [{ activityId }, query] = await Promise.all([params, searchParams]);
-  const [t, activity, sheet, myGroups, session] = await Promise.all([
+  const groupId = typeof query.group === "string" && isUuid(query.group) ? query.group : undefined;
+  const [t, activity, myGroups, session] = await Promise.all([
     getTranslations(),
     getActivity(activityId),
-    getAttendance(activityId),
     getMyGroups(),
     requireSession(),
   ]);
+  // A section's activity (P3.39 part B): its leaders take one group at a time
+  // when they like, and have to when it is for a great many: then the first
+  // group's list says what they may do, and nobody is shown until they choose.
+  const { section } = activity;
+  const groups =
+    !section || section.reach === "own"
+      ? []
+      : section.reach === "chosen"
+        ? activity.groups.filter((g) => g.id !== section.id)
+        : (await getGroupTree(section.id)).items;
+  const people =
+    groups.length > 1 && !groupId ? (await getResponseSummary(activityId)).counts.roster : 0;
+  const sheet = await getAttendance(
+    activityId,
+    groupId ?? (people > PEOPLE_AT_ONCE ? groups[0]!.id : undefined),
+  );
+  const below = sheet.ownGroupsOnly ? [] : groups;
+  const tooMany = below.length > 1 && people > PEOPLE_AT_ONCE ? people : null;
   const editable = sheet.canRecord || sheet.canCorrect;
   const protectedLabel = t("protected.tooltip");
+
+  const page = `/activities/${activity.id}/attendance${groupId ? `?group=${groupId}` : ""}`;
 
   // Guests: members of the viewer's other groups in the club (whose rosters they may read).
   const onSheet = new Set([...sheet.participants, ...sheet.leaders].map((m) => m.person.id));
@@ -70,9 +95,10 @@ export default async function AttendancePage({ params, searchParams }: Props) {
       (activity.inviteesOnly || !activity.groups.some((a) => a.id === g.group.id)) &&
       g.functions.some((f) => f !== "member"),
   );
-  const rosters = editable
-    ? await Promise.all(otherGroups.map((g) => getGroupMembers(g.group.id, 200)))
-    : [];
+  const rosters =
+    editable && !sheet.ownGroupsOnly && !groupId && tooMany === null
+      ? await Promise.all(otherGroups.map((g) => getGroupMembers(g.group.id, 200)))
+      : [];
   const guests = new Map(
     rosters
       .flatMap((r) => r?.items ?? [])
@@ -319,10 +345,41 @@ export default async function AttendancePage({ params, searchParams }: Props) {
         </ul>
       ) : null}
 
-      {sheet.canRecord ? (
+      {sheet.ownGroupsOnly ? (
+        <p className="text-sm text-muted" data-testid="own-groups-only">
+          {t("sectionActivity.mine")}
+        </p>
+      ) : null}
+      {tooMany !== null ? (
+        <p data-testid="attendance-too-many">{t("sectionActivity.many", { count: tooMany })}</p>
+      ) : null}
+      {below.length > 1 ? (
+        <form
+          method="get"
+          className="flex max-w-md flex-wrap items-end gap-2"
+          data-testid="attendance-groups"
+        >
+          <label className="block min-w-48 flex-1 space-y-1">
+            <span className="text-sm">{t("sectionActivity.one")}</span>
+            <select name="group" className={inputClass} defaultValue={groupId ?? ""} key={groupId}>
+              {tooMany === null ? <option value="">{t("sectionActivity.whole")}</option> : null}
+              {below.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className={secondaryButtonClass}>
+            {t("sectionActivity.show")}
+          </button>
+        </form>
+      ) : null}
+
+      {tooMany !== null ? null : sheet.canRecord ? (
         <AttendanceForm
           csrf={session.record.csrf}
-          back={`/activities/${activity.id}/attendance`}
+          back={page}
           activityId={activity.id}
           notSaved={t("attendance.notSaved")}
           severalNotSaved={t("attendance.severalNotSaved")}

@@ -24,7 +24,7 @@ import {
 import { emailAtOnce, nextDigest, quietUntil } from "./fanout.ts";
 import { notificationsHandler } from "./handler.ts";
 import { memoryPushProvider } from "./push.ts";
-import { answerers, participants } from "./recipients.ts";
+import { activityFacts, answerers, leaders, participants } from "./recipients.ts";
 import {
   dutyRemindersTask,
   eventRemindersTask,
@@ -871,6 +871,65 @@ describe("every type reaches the right people", () => {
     await t.query("admin", "UPDATE activities SET series_id = $1 WHERE id = $2", [series, called]);
     await run({ kind: "series", clubId: x.club, seriesId: series }, helpers);
     expect(await types(x.anna)).toEqual(["series.changed"]);
+  });
+
+  it("a section's activity reaches those it is for, and its own leaders lead it (ADR 0101)", async () => {
+    const x = await team();
+    // The team is below a section with a leader and a member of its board.
+    const [section, chief, board, trainer] = [uuidv7(), uuidv7(), uuidv7(), uuidv7()];
+    await t.query(
+      "admin",
+      `WITH g AS (INSERT INTO groups (id, club_id, kind, name) VALUES ($2, $1, 'section', 'Fotboll'))
+       INSERT INTO people (id, given_name, family_name) VALUES ($3, 'Siv', 'Chef'), ($4, 'Bo', 'Styrelse'),
+         ($5, 'Tor', 'Tränare')`,
+      [x.club, section, chief, board, trainer],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO group_memberships (club_id, group_id, person_id, function, valid_from) VALUES
+        ($1, $2, $3, 'head_coach', now() - interval '1 year'),
+        ($1, $2, $4, 'member', now() - interval '1 year'),
+        ($1, $5, $6, 'head_coach', now() - interval '1 year')`,
+      [x.club, section, chief, board, x.group, trainer],
+    );
+    await t.query("admin", "UPDATE groups SET parent_group_id = $2 WHERE id = $1", [
+      x.group,
+      section,
+    ]);
+    const id = await activity(x, 5 * DAY);
+    const rows = async (values: string, ...groups: string[]) => {
+      await t.query("admin", "DELETE FROM activity_groups WHERE activity_id = $1", [id]);
+      await t.query(
+        "admin",
+        `INSERT INTO activity_groups (club_id, activity_id, group_id, reach) VALUES ${values}`,
+        [x.club, id, ...groups],
+      );
+    };
+    const who = () =>
+      t.db.withSystem("test", { clubId: x.club }, async (tx) => ({
+        name: (await activityFacts(tx, x.club, id))?.group,
+        participants: (await participants(tx, id)).sort(),
+        answerers: (await answerers(tx, id)).sort(),
+        leaders: (await leaders(tx, x.club, id)).sort(),
+      }));
+    await rows("($1, $2, $3, 'all')", section);
+    expect(await who()).toEqual({
+      name: "Fotboll",
+      participants: [board, x.elsa].sort(),
+      answerers: [board, x.elsa, chief, x.coach, trainer].sort(),
+      // The team's coach only as the club's manager, its other one not at all.
+      leaders: [chief, x.coach].sort(),
+    });
+    await rows("($1, $2, $3, 'lead'), ($1, $2, $4, 'chosen')", section, x.group);
+    expect(await who()).toEqual({
+      name: "Fotboll",
+      participants: [x.elsa],
+      answerers: [x.elsa, chief, x.coach, trainer].sort(),
+      // The team's coach only as the club's manager, its other one not at all.
+      leaders: [chief, x.coach].sort(),
+    });
+    await rows("($1, $2, $3, 'own')", section);
+    expect(await who()).toMatchObject({ participants: [board], answerers: [board, chief].sort() });
   });
 
   it("callup.removed: those no longer called up, not the relative", async () => {

@@ -229,6 +229,23 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   page is cut, only announcements posted in the section itself as
   candidates for its tree, a few pages per level for the ancestor chain):
   [#43](https://github.com/SweRavn/Laganda/issues/43).
+- A section's activities (P3.39 part B, ADR 0101): who takes part is read
+  from the section's groups by their indexes, never from the club, so the
+  cost follows the section and not the rest of the club or the database.
+  A player and a team's coach pay for the team; what lists or counts the
+  whole section reads its thousand memberships (about 870 pages) once and
+  at most 200 names. The order by name comes from `register_sort_keys`:
+  the names on `people` cost a visibility check for each person (11,000
+  pages for a thousand). Rosters, names and answers are put together with
+  `GROUP BY`, not joined: the planner takes a roster for a handful of rows
+  and compared a thousand with a thousand (140 ms). The dear one is
+  leaving out the first person of a call-up that was for everybody, which
+  writes a thousand rows with their history, once.
+  "My schedule" looks for the groups above one's own as well; to stay
+  within its budget it reads the answers and events once for the page, not
+  once for each activity. Call-ups follow each new member of a group
+  (`app.callups_follow_member`): the person's own memberships are read once,
+  so that an import of thousands of members does not grow with the club.
 - "Download my data" (P1.8b): the export is read one part at a time (the
   platform's, then each club's, all by the person's indexes) and deflated
   into a multipart upload, so memory stays bounded by one club's rows; the
@@ -392,6 +409,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |
   | A section's reached members, its money summary (P3.20) | 3, 5 | budget 300, 200 |
+  | A section's activity for 1,000 people in 40 teams, as a player: the activity, who comes, my schedule, my team's calendar, answering (P3.39 B) | 9, 7, 6, 6, 10 | budget 175, 1750, 500, 90, 2650 |
+  | The same, as a team's coach: the answers, the attendance (P3.39 B) | 6, 9 | budget 430, 320 |
+  | The same, as the section's leader: the answers, the attendance, one team's, the call-up, a new activity, leaving out the first (P3.39 B) | 6, 9, 9, 8, 10, 25 | budget 2700, 4400, 300, 1750, 210, 68000 |
 
   The test runs `VACUUM (ANALYZE)` before both measurements, so neither
   depends on whether autovacuum has set the visibility map yet (index-only

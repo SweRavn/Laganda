@@ -622,7 +622,8 @@ export async function drives(
     km: string | null;
   }>(sql`
     SELECT o.id, a.id AS activity_id, a.title, a.created_by_person_id, a.starts_at,
-      ARRAY(SELECT ag.group_id FROM public.activity_groups ag WHERE ag.activity_id = a.id) AS group_ids,
+      ARRAY(SELECT ag.group_id FROM public.activity_groups ag
+        WHERE ag.activity_id = a.id AND ag.reach <> 'chosen') AS group_ids,
       o.direction, coalesce(o.distance_km, l.distance_km)::text AS km
     FROM public.carpool_offers o
     JOIN public.activities a ON a.id = o.activity_id

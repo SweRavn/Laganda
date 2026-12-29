@@ -276,16 +276,22 @@ export class EventsService {
       }
       const activityIds: string[] = [];
       for (const a of data.activities) {
-        const view = await this.deps.activities.createActivityInTx(tx, context, groupIds[0]!, {
-          kind: a.kind,
-          ...(a.kindLabel ? { kindLabel: a.kindLabel } : {}),
-          title: a.title,
-          startsAt: a.startsAt,
-          endsAt: a.endsAt,
-          locationId: a.locationId ?? null,
-          locationText: a.locationText ?? null,
-          groupIds: groupIds.slice(1),
-        });
+        const view = await this.deps.activities.createActivityInTx(
+          tx,
+          context,
+          groupIds[0]!,
+          {
+            kind: a.kind,
+            ...(a.kindLabel ? { kindLabel: a.kindLabel } : {}),
+            title: a.title,
+            startsAt: a.startsAt,
+            endsAt: a.endsAt,
+            locationId: a.locationId ?? null,
+            locationText: a.locationText ?? null,
+            groupIds: groupIds.slice(1),
+          },
+          { forEvent: true },
+        );
         activityIds.push(view.activity.id);
       }
       await repo.addEventActivities(tx, context.clubId, event.id, activityIds);

@@ -17,6 +17,7 @@ import { weekRange } from "../../../../../../components/agenda.tsx";
 import { CallUpList, callUpPeople } from "../../../../../../components/call-up-list.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { SectionReach } from "../../../../../../components/section-reach.tsx";
 import {
   SeriesFields,
   seriesValuesFromQuery,
@@ -55,10 +56,11 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
     getGroupCalendar(groupId, from, to),
   ]);
   if (!calendar.canManage) forbidden();
+  const section = group.kind === "section";
   const [club, locations, members, draft] = await Promise.all([
     getClub(group.clubId),
     getLocations(group.clubId),
-    getGroupMembers(group.id, 200),
+    section ? null : getGroupMembers(group.id, 200),
     formDraft("create-series", query),
   ]);
   const texts = groupTexts(group.profile);
@@ -127,13 +129,17 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
               values={values}
               profile={group.profile}
             />
-            <CallUpList
-              {...callUpPeople(members?.items ?? [])}
-              hint="callUp.seriesHint"
-              count={texts.calledUp}
-              draft={draft}
-              searchIn={group.id}
-            />
+            {section ? (
+              <SectionReach group={group} draft={draft} />
+            ) : (
+              <CallUpList
+                {...callUpPeople(members?.items ?? [])}
+                hint="callUp.seriesHint"
+                count={texts.calledUp}
+                draft={draft}
+                searchIn={group.id}
+              />
+            )}
             <button type="submit" className={buttonClass} data-testid="series-create">
               {t("series.create", { count: preview.sessions.length })}
             </button>
