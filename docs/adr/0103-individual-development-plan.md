@@ -1,8 +1,9 @@
 # 0103 — A plan for one person's development
 
 **Status:** Accepted (2026-12-29: the maintainer asked for it and accepted the
-proposals). To be built in P3.41, and nothing of it before a DPIA of its own is
-approved. Builds on ADR 0022 (person visibility), ADR 0047 (children and adults
+proposals). To be built in P3.41. Its
+[DPIA](../dpia-development-plan.md) was approved the same day and decides where
+the two differ. Builds on ADR 0022 (person visibility), ADR 0047 (children and adults
 in the chat), ADR 0073 (activity profiles), ADR 0082 (My training) and ADR 0100
 (training programmes).
 
@@ -22,7 +23,8 @@ child is doing is also among the most sensitive things we could store.
 1. **The person's tool, with the coach beside them.** The page is "Min
    utveckling" in the person's profile, with three parts: the plan, the
    training and the conversation. The person, a guardian or a leader may propose
-   a goal; it becomes one when the person has said yes (a guardian under 13).
+   a goal; it becomes one when the person has said yes (a guardian under 13). The
+   plan itself starts with the person's yes, from 13 to 15 also a guardian's.
    The person can close a goal, and end the plan.
 2. **The plan** has at most three goals at a time, in the person's own words.
    Under a goal: what one practises, as text, exercises from the training
@@ -57,7 +59,7 @@ child is doing is also among the most sensitive things we could store.
    question about anything.
    A child without a login has the conversation through the guardians.
 8. **Not a medical record.** The page asks everybody not to write diagnoses.
-   What is written is sealed, never in notices, logs or the record history. A
+   What is written, the conversation included, is sealed, never in search, notices, logs or the record history. A
    notice says "Det finns något nytt i din utvecklingsplan", no more.
 9. **Nobody has to.** The club turns the function on, with an assessment
    (`ASSESSED_FUNCTIONS`); a team chooses whether it uses it (a tool of its
@@ -68,12 +70,13 @@ child is doing is also among the most sensitive things we could store.
 10. **Words by profile.** "Spelare" and "tränare" come from the profile (ADR
     0073). For music the plan can point at works of the repertoire, for scouts
     at badges, each only where the group has the tool.
-11. **How long.** As long as the person is a member, and 12 months after. The
+11. **How long.** As long as the person is a member, and 12 months after;
+    nothing that is written longer than three years. The
     person can download it before that, also when they have left, and it is in
     "Download my data". The conversation is **closed when the person leaves and
     deleted with the plan** (_chosen here_: ADR 0047, decision 5, keeps other
     chats without a limit). A conversation that has been reported stays until
-    the report is settled. The DPIA decides whether that is enough.
+    the report is settled.
 
 **The manifesto's four questions.** _Easier for the club, and it decides?_ What
 was agreed is written down once, and the club and the team decide whether it is
@@ -82,7 +85,7 @@ phone is not left out. _Safe?_ Decisions 4 to 9; a parent is always there. _Chea
 to run?_ Text and chat only: no running cost of its own.
 
 **Consequences.**
-- The club is the controller of plan and conversation. The DPIA proposes the
+- The club is the controller of plan and conversation. The DPIA says the
   legal basis and a lawyer confirms it, as health may be written about.
 - The chat gets a kind whose members follow from something else than a group,
   and members who read from a day.

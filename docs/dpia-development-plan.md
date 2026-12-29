@@ -3,8 +3,9 @@
 Data protection impact assessment (GDPR Art. 35) for "Min utveckling" (ADR
 0103). Written 2026-12-29, before anything is built.
 
-**Status: a proposal for the maintainer to decide** (section 9). Nothing is built
-before that.
+**Status: approved by the maintainer on 2026-12-29, with U1 to U7** (section 9).
+It is built after sharing with leaders (P3.25 part D), and not turned on for a
+real club before section 10 is done, a lawyer's reading among it.
 
 **Who it is for.** Each club is the controller of the plans in its teams; the
 hosted-service operator is the processor (`gdpr.md`). The operator provides this
@@ -50,7 +51,7 @@ being told (R1). **A lawyer has to say whether this holds.**
 
 **Who says yes.** The digital-service age of 13 (Art. 8, Swedish act 2018:218)
 is about a person's own service, as My training. Here the club is responsible,
-and what counts is whether the young person understands. The proposal is
+and what counts is whether the young person understands. The rule is
 therefore stricter than for My training:
 
 | Age | Starts the plan and consents | Agrees to a goal |
@@ -122,12 +123,11 @@ usability test or beside it. What they say is written here.
 R1 to R5 stay high in severity. With the measures their likelihood is low, but
 for R1 and R2, where it is low to medium: technology cannot decide how a coach
 talks to a child. The draft's view is that the residual risk is not high and
-that prior consultation (Art. 36) is not needed. That is the approver's to
-decide.
+that prior consultation (Art. 36) is not needed.
 
-## 9. To decide
+## 9. Decided
 
-| # | Question | Proposal |
+| # | Question | Decided |
 |---|---|---|
 | U1 | Who says yes for somebody aged 13–15? | The person and a guardian. From 16 the person alone |
 | U2 | Do guardians read everything until 18? | Yes, both plan and conversation |

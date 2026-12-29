@@ -79,8 +79,8 @@
   (children's names read by everyone; ADR 0077). Approved by the
   maintainer, part by part (dates in the document).
 - A plan for one person's development (P3.41):
-  [`dpia-development-plan.md`](dpia-development-plan.md) (a proposal; nothing is
-  built)
+  [`dpia-development-plan.md`](dpia-development-plan.md) (approved by the
+  maintainer 2026-12-29, before anything is built; a lawyer has still to read it)
 - Live video and recordings (P4.1): [`dpia-video.md`](dpia-video.md) (moving
   pictures of children; ADR 0090). Approved by the maintainer 2026-12-28, before
   anything is built; a lawyer has still to read it.
