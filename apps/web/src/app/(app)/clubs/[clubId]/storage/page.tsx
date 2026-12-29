@@ -48,15 +48,12 @@ export default async function StoragePage({ params, searchParams }: Props) {
             limit: formatSize(storage.limitBytes, locale),
           })}
         </p>
-        <div
-          className="h-2 w-full max-w-md overflow-hidden rounded bg-border"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={share}
-        >
-          <div className="h-full bg-accent" style={{ width: `${share}%` }} />
-        </div>
+        <progress
+          className="block w-full max-w-md"
+          value={share}
+          max={100}
+          aria-label={t("documents.storage.title")}
+        />
         <p className="text-xs text-muted">
           {t("documents.storage.operator", {
             limit: formatSize(storage.operatorLimitBytes, locale),

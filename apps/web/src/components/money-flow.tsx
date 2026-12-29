@@ -20,8 +20,12 @@ const formatter = (locale: string, currency: string) => {
   return (minor: number) => format.format(Math.round(minor / 100) + 0);
 };
 
-/** How far in a group stands below its section (px), its line included. */
-const STEP = 17;
+/**
+ * What a bar leaves free at its end for each level that others stand farther
+ * in: 17 px, the list's padding and its line. Classes, since production's
+ * security policy drops styles in the markup.
+ */
+const ROOM = ["", "pe-[17px]", "pe-[34px]", "pe-[51px]", "pe-[68px]", "pe-[85px]"] as const;
 
 type Amounts = Pick<MoneyFlowPart, "incomeMinor" | "costMinor">;
 
@@ -74,7 +78,9 @@ export async function MoneyPicture({ flow }: { flow: MoneyFlow }) {
     return parent ? above(parent) + 1 : 0;
   };
   const deepest = Math.max(...flow.parts.map(above));
-  const amountWidth = `${Math.max(...flow.parts.flatMap((p) => [amount(p.incomeMinor).length, amount(p.costMinor).length]))}ch`;
+  const longestAmount = flow.parts
+    .flatMap((p) => [amount(p.incomeMinor), amount(p.costMinor)])
+    .reduce((a, b) => (b.length > a.length ? b : a), "");
   const smallest = moneyFlowSmallest(flow.parts);
   const list = new Intl.ListFormat(locale);
   const named = (parts: readonly MoneyFlowPart[]) => list.format(parts.map(name));
@@ -100,11 +106,15 @@ export async function MoneyPicture({ flow }: { flow: MoneyFlow }) {
             <div key={kind} className="contents">
               <dt className="text-muted">{t(`moneyFlow.${kind}`)}</dt>
               <dd className="contents">
-                <span style={{ paddingRight: `${(deepest - above(p)) * STEP}px` }}>
+                <span className={ROOM[Math.min(deepest - above(p), ROOM.length - 1)]}>
                   <Bar value={value} of={longest} className={className} />
                 </span>
-                <span className="text-right tabular-nums" style={{ minWidth: amountWidth }}>
-                  {amount(value)}
+                <span className="grid text-right tabular-nums">
+                  {/* As wide as the longest amount, on every row. */}
+                  <span className="invisible col-start-1 row-start-1" aria-hidden="true">
+                    {longestAmount}
+                  </span>
+                  <span className="col-start-1 row-start-1">{amount(value)}</span>
                 </span>
               </dd>
             </div>
@@ -115,12 +125,7 @@ export async function MoneyPicture({ flow }: { flow: MoneyFlow }) {
           {p.combined ? <span className="text-muted"> · {t("moneyFlow.combined")}</span> : null}
         </p>
         {below.length > 0 ? (
-          <ul
-            className="space-y-5 border-l border-border pt-2"
-            style={{ paddingLeft: `${STEP - 1}px` }}
-          >
-            {below.map(row)}
-          </ul>
+          <ul className="space-y-5 border-l border-border pl-4 pt-2">{below.map(row)}</ul>
         ) : null}
       </li>
     );

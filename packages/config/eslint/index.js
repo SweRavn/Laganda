@@ -12,6 +12,7 @@ import {
   NAVIGATION_LOOK_UNCONVERTED,
   navigationLook,
 } from "./navigation-look.js";
+import { noPageStyles } from "./no-page-styles.js";
 import { personNamesInPresenters } from "./person-names.js";
 import { noProfileKeys } from "./profile-keys.js";
 import { noRoleNames } from "./role-names.js";
@@ -26,6 +27,7 @@ export const lagandaPlugin = {
     "no-role-names": noRoleNames,
     "no-profile-keys": noProfileKeys,
     "navigation-look": navigationLook,
+    "no-page-styles": noPageStyles,
   },
 };
 
@@ -128,6 +130,12 @@ export function createConfig({ tsconfigRootDir }) {
         file.replace(/[[\]()]/g, "\\$&"),
       ),
       rules: { "laganda/navigation-look": "error" },
+    },
+    {
+      // The security policy drops styles in the markup, in production only.
+      files: ["apps/web/src/**/*.tsx", "packages/ui/src/**/*.tsx"],
+      ignores: ["**/*.test.tsx"],
+      rules: { "laganda/no-page-styles": "error" },
     },
     {
       // Plain JavaScript (config files, ESLint rules) is not type-checked.

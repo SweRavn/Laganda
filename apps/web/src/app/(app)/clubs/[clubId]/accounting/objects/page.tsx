@@ -25,6 +25,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { indentClass } from "../../../../../../components/indent.ts";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getAccountingObjects,
@@ -192,11 +193,7 @@ async function ForGroups({ clubId, groups }: { clubId: string; groups: GroupList
         <p className="max-w-prose text-sm text-muted">{t("forGroupsIntro")}</p>
         <div className="grid gap-x-4 sm:grid-cols-2">
           {treeOrder(groups, (g) => g.parentGroupId).map(({ object: g, level }) => (
-            <label
-              key={g.id}
-              className="flex min-h-9 items-center gap-2"
-              style={{ paddingInlineStart: `${level}rem` }}
-            >
+            <label key={g.id} className={`flex min-h-9 items-center gap-2 ${indentClass(level)}`}>
               <input type="checkbox" name="groupId" value={g.id} defaultChecked />
               <span className="min-w-0 break-words">{g.name}</span>
             </label>
@@ -302,10 +299,7 @@ async function ObjectRow({
       data-active={object.active}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div
-          className="min-w-0 flex-1 basis-56"
-          style={{ paddingInlineStart: `${level * 1.25}rem` }}
-        >
+        <div className={`min-w-0 flex-1 basis-56 ${indentClass(level)}`}>
           <p className={object.active ? "font-medium break-words" : "text-muted break-words"}>
             {objectLabel(object)}
             {object.active ? null : (

@@ -284,6 +284,10 @@ How one gets there and what its links and buttons look like: ADR 0055, rule 12
 (tabs in `sections.ts`, `group-header.tsx` or `thing-header.tsx`; the looks in
 `@laganda/ui/links`; lint rule `laganda/navigation-look`).
 
+No `style` attribute in what the server renders: production's security policy
+drops it, and development does not (lint rule `laganda/no-page-styles`). Use a
+class, `<progress>` or the attributes of an SVG.
+
 ## API and worker
 
 `pnpm dev` also starts the API (port 4000) and the worker in watch mode; they
