@@ -12,8 +12,9 @@ create its own roles (named at least in the club's language and English).
 A participant of a group is someone whose group role holds
 `group.participate`; a leader one whose role holds `group.lead`.
 Every club also has the group role **Gästspelare** (`guest_player`, from
-its club type, `group.participate` only): a guest takes part and answers
-but takes no place and is not a player for duty quotas (ADR 0056).
+its club type, `group.participate` only): a guest takes part in, sees and
+answers only what they are called up to (ADR 0101), takes no place and is
+not a player for duty quotas (ADR 0056).
 The club role **Klädansvarig** (`kit_manager`, from its club type,
 `club.sizes.read`) sees every active member's clothing sizes and exports
 them for ordering kit (ADR 0058).

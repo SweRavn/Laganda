@@ -59,8 +59,9 @@ export function rolesDoc(): string {
   out("A participant of a group is someone whose group role holds");
   out("`group.participate`; a leader one whose role holds `group.lead`.");
   out("Every club also has the group role **Gästspelare** (`guest_player`, from");
-  out("its club type, `group.participate` only): a guest takes part and answers");
-  out("but takes no place and is not a player for duty quotas (ADR 0056).");
+  out("its club type, `group.participate` only): a guest takes part in, sees and");
+  out("answers only what they are called up to (ADR 0101), takes no place and is");
+  out("not a player for duty quotas (ADR 0056).");
   out("The club role **Klädansvarig** (`kit_manager`, from its club type,");
   out("`club.sizes.read`) sees every active member's clothing sizes and exports");
   out("them for ordering kit (ADR 0058).");
