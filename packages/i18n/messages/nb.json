@@ -1617,6 +1617,19 @@
     "given_programme_text": "Teksten om programmet er endret. Les den igjen og svar på nytt.",
     "given_programmes_full": "Det finnes allerede så mange programmer som det er plass til. Ta tilbake et som ikke brukes.",
     "training_media_shows_person": "Den som er under 18 år, kan ikke gi andre et bilde eller en film der en person vises. Fjern det og prøv igjen.",
+    "development_plan_age": "En på denne alderen kan ikke svare her. Under 13 år svarer en foresatt, fra 16 år svarer personen selv.",
+    "development_plan_birth_date": "Fødselsdatoen må fylles inn først. Den avgjør hvem som sier ja til en utviklingsplan.",
+    "development_plan_text": "Teksten om utviklingsplanen er endret. Les den igjen og svar på nytt.",
+    "development_plan_child_not_asked": "Spør barnet først, og kryss av for at barnet vil ha en plan.",
+    "development_plan_exists": "Det finnes allerede en plan. Åpne den i stedet.",
+    "development_goals_active": "Planen har allerede tre mål. Merk ett som nådd eller avslutt det først.",
+    "development_goal_status": "Det går ikke med målet slik det er nå. Last inn siden på nytt og prøv igjen.",
+    "development_goal_not_yours": "Noen andre har foreslått målet. Bare den personen kan endre forslaget.",
+    "development_change_late": "Det kan endres i ett døgn, og et mål bare til noen har sagt ja til det. Skriv noe nytt i stedet.",
+    "development_followup_day": "Velg en dag som ikke er i fremtiden og høyst et år tilbake.",
+    "development_plan_full": "Planen har så mye som det er plass til. Svar på eller fjern et forslag først.",
+    "development_plan_programme": "Det programmet kan ikke legges til. Bare personens egne programmer kan ligge i planen.",
+    "development_plans_group": "Gruppen kan ikke bruke utviklingsplaner. Det kan lag og treningsgrupper som ikke er arkivert.",
     "cost_month_ahead": "Måneden ligger for langt fram. En kostnad kan skrives inn høyst ett år på forhånd, og penger først når de er satt inn.",
     "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
     "cost_entry_has_months": "Senere måneder er allerede skrevet inn. Velg en siste måned i stedet.",
@@ -3492,6 +3505,32 @@
         "title": "Noen har meldt fra om et treningsprogram",
         "body": "Se på det så snart du kan. {club}"
       }
+    },
+    "development_plan": {
+      "offered": {
+        "title": "Du har fått tilbud om en utviklingsplan",
+        "body": "Det er frivillig. Les hva det er, og svar om du vil. {club}"
+      },
+      "waiting": {
+        "title": "En utviklingsplan venter på svaret ditt",
+        "body": "Åpne den for å lese og svare. {club}"
+      },
+      "news": {
+        "title": "Noe nytt i en utviklingsplan",
+        "body": "Åpne planen for å lese. {club}"
+      },
+      "leader_news": {
+        "title": "Noe nytt i en utviklingsplan",
+        "body": "Åpne planen for å lese. {club}"
+      },
+      "new_leader": {
+        "title": "Noen ny kan lese en utviklingsplan",
+        "body": "Åpne planen for å se hvem som leser. {club}"
+      },
+      "turned_off": {
+        "title": "En utviklingsplan er stengt",
+        "body": "Du kan lese og laste den ned i 90 dager. Så slettes den. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3629,6 +3668,9 @@
     },
     "person_programme": {
       "v1": "Jeg legger til et treningsprogram som en leder i klubben har skrevet bare til meg (eller barnet mitt). Det er frivillig. Et slikt program kan si noe om helsen min, for eksempel at jeg har vært skadet. Jeg samtykker til at klubben lagrer det. Bare jeg, lederen som skrev det og, hvis jeg er under 18 år, mine foresatte kan lese det. Hvis noen melder fra om programmet, leses det også av den som tar seg av meldinger i klubben. Lederen ser at jeg har lagt det til, men ikke om jeg gjør øktene. Lederen kan lese programmet så lenge lederen leder gruppen og jeg er med i den, og lengst 12 måneder etter den siste planlagte økten. Jeg får en egen kopi i Min trening. Den endres ikke hvis jeg ikke selv velger det. Programmet er ikke helsehjelp. Jeg kan når som helst trekke samtykket tilbake ved å slette programmet. Da kan heller ikke lederen lese det lenger."
+    },
+    "development_plan": {
+      "v1": "Jeg samtykker til at det som skrives i utviklingsplanen, lagres, også når det sier noe om helsen min (eller barnets), for eksempel om en skade eller hvordan det føles. Det er frivillig. I planen står mål, hva jeg øver på, og hvordan det går. Jeg skriver i den, og det gjør også de som leder lagene jeg velger. Alle som leder de lagene, leser planen. Er jeg under 18 år, leser de foresatte mine den også. Ingen andre i klubben ser den. Den som sier nei, trenger ikke å forklare hvorfor, og lederen får ikke vite det. Planen skal ikke avgjøre hvem som får spille. Får laget en ny leder, kan den også lese, og jeg får vite det. Bytter jeg lag, velger jeg selv om lederne der skal få lese. Det som er skrevet, slettes senest etter tre år. Forlater jeg klubben, slettes hele planen etter 12 måneder. Jeg kan når som helst avslutte planen. Da kan ingen leder lese den lenger, og den slettes etter 30 dager. Det de allerede har lest, kan ikke tas tilbake."
     }
   },
   "privacyPolicy": {
@@ -4129,6 +4171,8 @@
       "workouts": "Øktene mine",
       "trainingProgrammes": "Treningsprogrammene mine",
       "trainingMedia": "Bilder og filmer i treningsprogrammer",
+      "developmentPlans": "Utviklingsplaner",
+      "developmentPlanTexts": "Hva du har skrevet som leder i andres utviklingsplaner",
       "films": "Filmer du har laget",
       "filmObjections": "Skal ikke filmes"
     },
@@ -4964,7 +5008,22 @@
       "given_programme_added": "{actor} la til et treningsprogram fra en leder",
       "given_programme_reported": "{actor} meldte fra om et treningsprogram",
       "given_programme_report_closed": "{actor} avsluttet en melding om et treningsprogram",
-      "club_person_programmes_changed": "{actor} endret om ledere kan gi treningsprogrammer til én person"
+      "club_person_programmes_changed": "{actor} endret om ledere kan gi treningsprogrammer til én person",
+      "development_plan_offered": "{actor} tilbød en utviklingsplan",
+      "development_plan_offer_declined": "{actor} sa nei til en utviklingsplan",
+      "development_plan_consented": "{actor} sa ja til en utviklingsplan",
+      "development_plan_ended": "{actor} avsluttet en utviklingsplan",
+      "development_plan_team_added": "{actor} lot et lags ledere lese en utviklingsplan",
+      "development_plan_team_removed": "{actor} lot ikke lenger et lags ledere lese en utviklingsplan",
+      "development_plan_goal_written": "{actor} skrev et mål i en utviklingsplan",
+      "development_plan_goal_decided": "{actor} svarte om et mål i en utviklingsplan",
+      "development_plan_goal_removed": "{actor} fjernet et foreslått mål i en utviklingsplan",
+      "development_plan_followup_written": "{actor} skrev en oppfølging i en utviklingsplan",
+      "development_plan_followup_changed": "{actor} endret en oppfølging i en utviklingsplan",
+      "development_plan_followup_removed": "{actor} fjernet en oppfølging i en utviklingsplan",
+      "development_plan_downloaded": "{actor} lastet ned en utviklingsplan",
+      "group_development_plans_changed": "{actor} endret om gruppen bruker utviklingsplaner",
+      "club_development_plans_changed": "{actor} endret om lagene kan bruke utviklingsplaner"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -5759,6 +5818,11 @@
         "name": "Se gruppens aktiviteter",
         "description": "Kan se gruppens aktiviteter også uten å være med i gruppen.",
         "example": "Kan for eksempel se treningstidene til alle lag."
+      },
+      "group_development_plans_lead": {
+        "name": "Ha utviklingsplaner med gruppens medlemmer",
+        "description": "Kan tilby en utviklingsplan, og lese og skrive i dem som medlemmene har valgt å ha med gruppen. Medlemmet, og de foresatte til den som er under 18 år, leser alt som skrives.",
+        "example": "Kan for eksempel foreslå et mål og skrive hvordan det går."
       },
       "group_activities_manage": {
         "name": "Planlegge gruppens aktiviteter",
@@ -14426,7 +14490,8 @@
         "public_squads_children": "Navn på barn på internett",
         "film_learning": "Film for lagenes egen læring",
         "workout_sharing": "Dele treningsøkter med lagets ledere",
-        "person_programmes": "Treningsprogram til én person"
+        "person_programmes": "Treningsprogram til én person",
+        "development_plans": "Utviklingsplaner i lagene"
       },
       "about": {
         "public_page": "Siden viser lag, tider og de kontaktene som har sagt ja. Alle kan lese den, også søkemotorer.",
@@ -14434,7 +14499,8 @@
         "public_squads_children": "Barn vises med fornavn i laget sitt når den foresatte har sagt ja. Et fornavn, et lag og et sted kan være nok til å finne et barn.",
         "film_learning": "Lagene filmer treninger og kamper. De som var med, og lederne ser filmene. Barn kan være med på dem, også barn fra andre klubber.",
         "workout_sharing": "Medlemmer kan velge å vise sine egne treningsøkter til dem som leder laget. Det kan være opplysninger om helse, og mange av dem er barn.",
-        "person_programmes": "Ledere som klubben har valgt, kan skrive treningsprogrammer til én person om gangen. Et slikt program kan si noe om helsen, og mange av dem som får det, er barn."
+        "person_programmes": "Ledere som klubben har valgt, kan skrive treningsprogrammer til én person om gangen. Et slikt program kan si noe om helsen, og mange av dem som får det, er barn.",
+        "development_plans": "Ledere og medlemmer skriver om hvordan en person utvikler seg. Det kan være opplysninger om helse, og mange av dem er barn."
       },
       "status": {
         "asked": "Slått på uten vurdering",
@@ -15707,6 +15773,26 @@
   "workoutSharingApp": {
     "audienceUnknown": "Koble til internett for å se om noen ledere kan lese økten.",
     "sharedOnline": "Delte økter vises bare når du er på nett. De lagres ikke på telefonen."
+  },
+  "developmentPlanFile": {
+    "title": "Utviklingsplan",
+    "started": "Startet {day}",
+    "you": "Du",
+    "goals": "Mål",
+    "practice": "Øver på:",
+    "followups": "Oppfølginger",
+    "none": "Ingenting ennå.",
+    "as": {
+      "person": "Personen",
+      "guardian": "Foresatt",
+      "leader": "Leder"
+    },
+    "status": {
+      "proposed": "Forslag",
+      "active": "Mål nå",
+      "reached": "Nådd",
+      "closed": "Avsluttet"
+    }
   },
   "film": {
     "title": "Film",

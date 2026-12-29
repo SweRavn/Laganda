@@ -332,6 +332,15 @@ export const NOTIFICATION_TYPES = {
   "given_programme.received": { category: "membership" },
   "given_programme.changed": { category: "membership" },
   "given_programme.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  // A plan for one person's development (P3.41): an offer; it waits for a yes;
+  // something new in it, to the person's side and to the leaders; somebody new
+  // reads it; it has been turned off. Fixed texts: never a name or what was written.
+  "development_plan.offered": { category: "membership" },
+  "development_plan.waiting": { category: "membership" },
+  "development_plan.news": { category: "membership" },
+  "development_plan.leader_news": { category: "leader" },
+  "development_plan.new_leader": { category: "membership" },
+  "development_plan.turned_off": { category: "membership" },
   // Where the money goes (D.2): the day the members first see it; to those who
   // read the club's budget, once. No amounts.
   "money_flow.opening": { category: "club_admin" },

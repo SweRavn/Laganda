@@ -102,3 +102,66 @@ to run?_ Text and chat only: no running cost of its own.
   is not in it.
 - *Scores per skill, with curves.* Compares children with numbers that look more
   exact than they are.
+
+## As built: part A, the server (2026-12-29, migration 0210)
+
+The approved DPIA decides where it differs from the decisions above (from 13 to
+15 both say yes, from 16 the person alone). What was left open, all _chosen here_:
+
+- **The switches have a table of their own**, `development_plan_switches`, and the
+  team's is not a tool of the activity profile (decision 9 said it was). It has to
+  know since when it is off, for the 90 days, and to be off until somebody
+  turns it on. The whole function is behind `FEATURE_DEVELOPMENT_PLANS`, off
+  until section 10 of the DPIA is done; off, every address answers 404.
+- **"Leads the team" is a role in that very group** with
+  `group.development_plans.lead`: coaches and team managers from the start. Not a
+  role of the club, not owning the group, not leading the section above. The rule
+  stands once in SQL (`app.development_plans_readable()`, which the policies of the
+  tables ask on top of the club's isolation) and once in TypeScript
+  (`developmentRights()`), and a test compares them.
+- **Only `team`, `training_group`, `age_group` and `other`** groups, not archived.
+- **From the 13th birthday until the person has said yes** the leaders read
+  nothing and nobody writes. The person is asked once, by a notice. The same
+  holds for a plan that waits for somebody else's yes.
+- **A missing birth date is not an adult's.** Nothing can be started or agreed to
+  before it is filled in (`development_plan_birth_date`), and a plan whose person loses
+  it counts as not agreed: no leader reads it and nobody writes. The person and the
+  parents or legal guardians read, download and can end it
+  (`app.development_people()`, which unlike `app.training_people()` counts a ward
+  without a birth date). An offer answers the leader as always; the notice goes to
+  the guardians, or to the person when there are none.
+- **An offer always gives the same answer**, also when the person has said no, ended
+  a plan, or has one with another team. Nothing is sent to somebody who said no
+  or ended a plan within 30 days. The leader sees their own offers for 30 days,
+  without a status. Only a leader who can read the plan anyway hears that there is one.
+- **Leaving the team ends that team's reading for good**, by a trigger. The person
+  adds the new team themselves.
+- **Ending** hides the plan at once and takes back the consent and the teams.
+  Starting again within 30 days brings back what was written, with a new yes and
+  a new choice of team.
+- **Goals:** whoever decides (the person from 13, a guardian below) writes one that
+  is active at once; everybody else proposes. Three active, ten proposed.
+  Changing the words of an active goal is for those who decide. When somebody else
+  than the proposer has changed the words, the goal says so from then on (`reworded`).
+- **A follow-up can be changed or removed by its writer for 24 hours**, which a
+  trigger holds as well. "By a guardian" is only for a child under 13: from 13
+  guardians read, and write in the conversation (part B).
+- **A programme under a goal** is one of the person's own. It is the person's,
+  also in the plan: a leader's answer leaves it out without saying so, and a
+  guardian of somebody from 13 sees only that there is one.
+- **The workouts beside the plan are not in the plan's answer.** A leader's page asks
+  `GET /groups/{groupId}/shared-workouts?personId=`, which gives what
+  `app.shared_workouts()` gives and nothing else.
+- **What a leader writes to a child follows the chat's rules**
+  (`requireMayWriteToInTx`): a background check where the club asks for one, and
+  nobody who is muted there.
+- **The club's log says only that a switch was changed.** Audit events about a
+  plan or an offer are recorded, and left out of the log the club's
+  administrators read: they would tell who has one.
+- **Notices** have fixed words and no names, and "something new" comes at most once a
+  day for each plan and reader.
+- **`chat_id`** comes with part B, as does "Anmäl"; reminders, templates, works and
+  badges come with part C.
+- **Merging duplicates:** where both have a plan in the same club, the kept person's
+  stays and the other is deleted 12 months later. What a merged leader wrote keeps
+  the name of the person it was written by.

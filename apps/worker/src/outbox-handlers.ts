@@ -28,6 +28,7 @@ import { automationsHandler } from "./tasks/automations.ts";
 import { budgetsHandler } from "./tasks/budgets.ts";
 import { cashDesksHandler } from "./tasks/cash-desks.ts";
 import { chatHandler } from "./tasks/chat.ts";
+import { developmentPlansHandler } from "./tasks/development-plans.ts";
 import { documentsHandler } from "./tasks/documents.ts";
 import { feesDocumentsHandler } from "./tasks/fees.ts";
 import { filmsHandler } from "./tasks/films.ts";
@@ -90,6 +91,7 @@ export function createOutboxHandlers(deps: {
     trainingPicturesHandler(),
     trainingMediaHandler(),
     workoutSharingHandler(),
+    developmentPlansHandler(),
     hostingHandler(),
     platformMessagesHandler(),
     matchNotesHandler(),

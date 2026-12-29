@@ -938,6 +938,17 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "which programmes show a picture or film: bookkeeping of the server",
   "public.given_programme_reports":
     "reported programmes: only to the safeguarding officers, but for the one a report is about",
+  // Plans for one person's development (P3.41).
+  "public.development_plan_switches":
+    "whether the club and its teams use plans: on their settings pages (club.development_plans.changed, group.development_plans.changed)",
+  "public.development_plans":
+    "that somebody has a plan is told to nobody at the club but its leaders",
+  "public.development_plan_groups": "the teams a plan is with: as the plan itself",
+  "public.development_plan_offers": "who was offered a plan: only them and whoever offered it",
+  "public.development_goals": "what is in a plan: with the plan, never in a history",
+  "public.development_goal_items": "what is in a plan: with the plan, never in a history",
+  "public.development_followups": "what is in a plan: with the plan, never in a history",
+  "public.development_drafts": "a leader's draft: for its writer alone",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",

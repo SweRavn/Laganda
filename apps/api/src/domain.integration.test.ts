@@ -5,6 +5,7 @@
 // a new club-owned table without a fixture row here fails the test.
 import { sql } from "@laganda/db";
 import { expectTenantIsolation } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { actor, buildClub, buildFamily, buildPerson } from "./testing/builders.ts";
@@ -783,6 +784,29 @@ describe("tenant isolation of club-owned tables", () => {
           reporter_person_id, reported_person_id, reason, written_at, sealed)
         SELECT ${a.id}, ${group.id}, id, false, ${member.id}, ${member.id}, 'other', now(), 'fixture'
         FROM given`);
+      // A plan for one person's development (P3.41): RETURNING would need a reader.
+      const [plan, goal] = [uuidv7(), uuidv7()];
+      for (const row of [
+        sql`INSERT INTO development_plan_switches (club_id, is_on) VALUES (${a.id}, true)`,
+        sql`INSERT INTO development_plans (id, club_id, person_id)
+          VALUES (${plan}, ${a.id}, ${member.id})`,
+        sql`INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id,
+            chosen_by_person_id)
+          VALUES (${a.id}, ${plan}, ${member.id}, ${group.id}, ${member.id})`,
+        sql`INSERT INTO development_plan_offers (club_id, group_id, person_id, offered_by_person_id)
+          VALUES (${a.id}, ${group.id}, ${member.id}, ${member.id})`,
+        sql`INSERT INTO development_goals (id, club_id, plan_id, status, sealed,
+            proposed_by_person_id, proposed_as)
+          VALUES (${goal}, ${a.id}, ${plan}, 'proposed', 'fixture', ${member.id}, 'person')`,
+        sql`INSERT INTO development_goal_items (club_id, plan_id, goal_id, position,
+            training_version_id) VALUES (${a.id}, ${plan}, ${goal}, 0, ${uuidv7()})`,
+        sql`INSERT INTO development_followups (club_id, plan_id, author_person_id, written_as, day,
+            sealed) VALUES (${a.id}, ${plan}, ${member.id}, 'person', '2030-03-01', 'fixture')`,
+        sql`INSERT INTO development_drafts (club_id, plan_id, author_person_id, sealed)
+          VALUES (${a.id}, ${plan}, ${member.id}, 'fixture')`,
+      ]) {
+        await tx.execute(row);
+      }
     });
     // A message from the operators (P3.26 part C), written by the worker.
     await c.t.db.withSystem("test:fixtures", {}, async (tx) => {

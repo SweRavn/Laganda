@@ -20,6 +20,7 @@ import {
   sharedKinds,
 } from "@laganda/shared";
 
+import { developmentRights, leadsDevelopmentPlans } from "./development-rights.ts";
 import {
   type ActivityResource,
   type AnnouncementResource,
@@ -2280,6 +2281,56 @@ export const POLICIES: readonly Policy[] = [
     readsSharedWorkout(actor, resource),
   ),
   definePolicy("club.workout_sharing.configure", "club", holdsInClub("club.settings.update")),
+  // A plan for one person's development (P3.41): development-rights.ts says who.
+  definePolicy("group.development_plans.lead", "group", ({ actor, resource }) =>
+    leadsDevelopmentPlans(actor, resource),
+  ),
+  definePolicy(
+    "development_plan.read",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).as !== null,
+  ),
+  definePolicy("development_plan.consent", "development_plan", ({ actor, resource }) => {
+    // Without a birth date the service says that it has to be filled in.
+    const { consent, needsBirthDate } = developmentRights(actor, resource);
+    return consent || needsBirthDate;
+  }),
+  definePolicy(
+    "development_plan.decide",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).decide,
+  ),
+  definePolicy(
+    "development_plan.teams",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).teams,
+  ),
+  definePolicy(
+    "development_plan.propose",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).propose,
+  ),
+  definePolicy(
+    "development_plan.write",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).writes !== null,
+  ),
+  definePolicy(
+    "development_plan.draft",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).writes === "leader",
+  ),
+  definePolicy(
+    "development_plan.end",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).end,
+  ),
+  definePolicy(
+    "development_plan.download",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).download,
+  ),
+  definePolicy("club.development_plans.configure", "club", holdsInClub("club.settings.update")),
   // Their programmes (P3.38, ADR 0100): from the consent age not even a
   // guardian opens one, and the pictures and films are added by whoever decides.
   definePolicy("training_programme.read", "training_programme", ({ actor, resource }) =>

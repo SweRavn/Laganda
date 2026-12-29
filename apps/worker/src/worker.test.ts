@@ -72,6 +72,7 @@ describe("worker", () => {
       "training:reports_retention",
       "training:clean_up_sharing",
       "training:clean_up_given",
+      "development_plans:clean_up",
       "matches:notes_retention",
       "films:daily",
       "films:metrics",

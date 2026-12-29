@@ -25,6 +25,7 @@ import { ClubLooksService } from "./modules/club-looks/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
 import { ClubTypesService } from "./modules/club-types/index.ts";
 import { ClubsService } from "./modules/clubs/index.ts";
+import { DevelopmentPlansService } from "./modules/development-plans/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { DocumentsService, GoverningService } from "./modules/documents/index.ts";
 import { DutiesService } from "./modules/duties/index.ts";
@@ -150,6 +151,7 @@ export interface CoreServices {
   trainingProgrammes: TrainingProgrammesService;
   givenProgrammes: GivenProgrammesService;
   givenProgrammeReports: GivenProgrammeReportsService;
+  developmentPlans: DevelopmentPlansService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
   checks: BackgroundChecksService;
@@ -355,6 +357,12 @@ export function createCoreServices(
     clubs,
     film: true,
     training: true,
+    development: true,
+  });
+  const trainingProgrammes = new TrainingProgrammesService(db, {
+    encryption,
+    storage: options.storage ?? null,
+    switchedOn: true,
   });
   const chat = new ChatService(db, {
     publisher: new RealtimePublisher(new RealtimeBus(undefined)),
@@ -467,9 +475,13 @@ export function createCoreServices(
     events,
     dietary: new DietaryService(db, { encryption, accounts, memberships, events }),
     myTraining: new MyTrainingService(db, { encryption, activities, switchedOn: true }),
-    trainingProgrammes: new TrainingProgrammesService(db, {
+    trainingProgrammes,
+    developmentPlans: new DevelopmentPlansService(db, {
       encryption,
-      storage: options.storage ?? null,
+      chat,
+      assessments: privacyAssessments,
+      library: trainingLibrary,
+      programmes: trainingProgrammes,
       switchedOn: true,
     }),
     givenProgrammes,

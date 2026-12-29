@@ -39,7 +39,13 @@ const ASSESSED_FUNCTION_STATE: Record<
   AssessedFunction,
   (
     club: Club,
-    now: { pageOn: boolean; filmOn: boolean; sharingOn: boolean; programmesOn: boolean },
+    now: {
+      pageOn: boolean;
+      filmOn: boolean;
+      sharingOn: boolean;
+      programmesOn: boolean;
+      plansOn: boolean;
+    },
   ) => boolean
 > = {
   public_page: (_club, now) => now.pageOn,
@@ -48,6 +54,7 @@ const ASSESSED_FUNCTION_STATE: Record<
   film_learning: (_club, now) => now.filmOn,
   workout_sharing: (_club, now) => now.sharingOn,
   person_programmes: (_club, now) => now.programmesOn,
+  development_plans: (_club, now) => now.plansOn,
 };
 
 export class PrivacyAssessmentsService {
@@ -57,23 +64,30 @@ export class PrivacyAssessmentsService {
   /** Functions that this installation does not have: nothing about them is asked of a club. */
   private readonly missing: ReadonlySet<AssessedFunction>;
 
-  /** `film`: FEATURE_FILM; `training`: FEATURE_MY_TRAINING. */
-  constructor(db: Database, deps: { clubs: ClubsService; film?: boolean; training?: boolean }) {
+  /**
+   * `film`: FEATURE_FILM; `training`: FEATURE_MY_TRAINING; `development`:
+   * FEATURE_DEVELOPMENT_PLANS.
+   */
+  constructor(
+    db: Database,
+    deps: { clubs: ClubsService; film?: boolean; training?: boolean; development?: boolean },
+  ) {
     this.db = db;
     this.clubs = deps.clubs;
     const missing: AssessedFunction[] = [];
     if (!deps.film) missing.push("film_learning");
     if (!deps.training) missing.push("workout_sharing", "person_programmes");
+    if (!deps.development) missing.push("development_plans");
     this.missing = new Set(missing);
   }
 
   private async statusInTx(tx: Tx, clubId: string): Promise<AssessmentStatus[]> {
     const club = await this.clubs.getClubInTx(tx, clubId);
     const pageOn = await isPublic(tx, club.slug);
-    const { filmOn, sharingOn, programmesOn } = await repo.functionsOn(tx, clubId);
+    const switches = await repo.functionsOn(tx, clubId);
     const states = await repo.states(tx, clubId);
     return ASSESSED_FUNCTION_KEYS.filter((fn) => !this.missing.has(fn)).map((fn) => {
-      const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, filmOn, sharingOn, programmesOn });
+      const on = ASSESSED_FUNCTION_STATE[fn](club, { pageOn, ...switches });
       const cleared = isCleared(states, fn);
       const waiting = states.get(fn)?.waiting ?? false;
       return { function: fn, on, cleared, waiting, asked: on && !cleared && !waiting };

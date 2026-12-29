@@ -98,6 +98,7 @@ import { PrivacyCasesService } from "./privacy-cases.service.ts";
           clubs,
           film: config.FEATURE_FILM,
           training: config.FEATURE_MY_TRAINING,
+          development: config.FEATURE_DEVELOPMENT_PLANS,
         }),
     },
     {

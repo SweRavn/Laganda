@@ -400,6 +400,21 @@ export const PERMISSIONS = [
   "given_programme.read",
   "given_programme.change",
   "given_programme.take_back",
+  // A plan for one person's development (P3.41 part A, ADR 0103): held in the
+  // very group (no role of the club, no section above, no owner). The rest
+  // follows from the plan: the person, the guardians of somebody under 18, and
+  // the leaders of the teams it is with. The switch is the club's.
+  "group.development_plans.lead",
+  "development_plan.read",
+  "development_plan.consent",
+  "development_plan.decide",
+  "development_plan.teams",
+  "development_plan.propose",
+  "development_plan.write",
+  "development_plan.draft",
+  "development_plan.end",
+  "development_plan.download",
+  "club.development_plans.configure",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.
   "ops.maintenance.read",
   "ops.maintenance.run",

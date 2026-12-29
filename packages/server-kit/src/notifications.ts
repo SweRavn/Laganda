@@ -346,6 +346,11 @@ export function noticeLink(input: NoticeInput): string {
       const group = str(input.params.groupId);
       return group && id ? `/groups/${group}/shared-workouts/${id}` : "/";
     }
+    // A plan for one person's development (P3.41), for whoever reads it.
+    case "development_plan":
+      return id ? `/development-plans/${id}` : "/me/development";
+    case "development_plan_offer":
+      return "/me/development";
     case "workout_comment_reports":
       return input.clubId ? `/clubs/${input.clubId}/safeguarding/workout-comments` : "/";
     case "training_tip":

@@ -594,6 +594,13 @@ schedule (Ola left two years ago).
   for Alva. Programmes for one person are off, as in every club from the start. Seen with `FEATURE_MY_TRAINING=true`: try
   `/me/training` as Anna (her own, "Mina övningar", and Oskar's without his note) and as Erik
   (the page before saying yes).
+- **A plan for one person's development** (P3.41,
+  `apps/api/src/seed/steps/development-plans.ts`, only with
+  `ENCRYPTION_MASTER_KEYS`): SVK and F2017 use plans, with a written reason why.
+  Elsa (9) has one with F2017 that Anna said yes to: one goal that is agreed,
+  one that Sara has proposed, and a follow-up by each of them. Erik has offered
+  Maja one, which nobody has answered. Seen with `FEATURE_DEVELOPMENT_PLANS=true`,
+  as Anna, Sara and Erik.
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):
   Anna, Erik, Sara and Karin have a common picture (abstract images in
   `docs/demodata/pictures/`), written only when the seed has object

@@ -4673,6 +4673,132 @@ const CASES: Case[] = [
     // Measured 25→39.
     pages: 50,
   },
+  // A plan for one person's development (P3.41): Elsa's with F2017, whose
+  // leaders Erik and Sara are; Anna decides for her, who is nine.
+  {
+    route: "GET /api/v1/me/development-plans",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/development-plans?personId=${key("elsa")}`,
+    statements: 4,
+    pages: 230,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}`,
+    statements: 7,
+    pages: 810,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/followups",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/followups?limit=50`,
+    statements: 3,
+    pages: 200,
+  },
+  {
+    route: "POST /api/v1/development-plans/{planId}/followups",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/followups`,
+    body: () => ({ text: "Budget" }),
+    statements: 12,
+    pages: 810,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/followups/{followupId}",
+    persona: "erik",
+    method: "PUT",
+    url: () =>
+      `/api/v1/development-plans/${developmentPlan.id}/followups/${developmentPlan.followup}`,
+    body: () => ({ text: "Budget" }),
+    statements: 5,
+    pages: 530,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/draft",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/draft`,
+    statements: 2,
+    pages: 40,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/draft",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/draft`,
+    body: () => ({ text: "Budget" }),
+    statements: 4,
+    pages: 500,
+  },
+  {
+    route: "POST /api/v1/development-plans/{planId}/goals",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/goals`,
+    body: () => ({ text: "Budget" }),
+    reset: resetDevelopmentPlan,
+    statements: 12,
+    pages: 780,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/goals/{goalId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/goals/${developmentPlan.goal}`,
+    body: () => ({ text: "Budget" }),
+    statements: 10,
+    pages: 550,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/goals/{goalId}/status",
+    persona: "anna",
+    method: "PUT",
+    url: () =>
+      `/api/v1/development-plans/${developmentPlan.id}/goals/${developmentPlan.goal}/status`,
+    body: () => ({ status: "reached" }),
+    reset: resetDevelopmentPlan,
+    statements: 7,
+    pages: 540,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/development-plans",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plans?limit=50`,
+    statements: 5,
+    pages: 310,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/development-plan-offers",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plan-offers`,
+    statements: 4,
+    pages: 60,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/development-plan-offers",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plan-offers`,
+    body: () => ({ personId: key("maja") }),
+    reset: resetDevelopmentPlan,
+    statements: 11,
+    pages: 490,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/development-plan-settings",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plan-settings`,
+    statements: 3,
+    pages: 60,
+  },
   // The gym (part C): a session of eight exercises, one's exercises with the
   // last time, and one exercise's progress.
   {
@@ -5638,6 +5764,93 @@ async function addGivenProgrammes(load: boolean): Promise<void> {
   );
 }
 
+/** Elsa's plan of the demo data (P3.41): with an active goal and a follow-up of Erik's. */
+const developmentPlan = { id: "", goal: "", followup: uuidv7() };
+/** A page of follow-ups in it, sealed as the service does it so that they can be read. */
+async function readDevelopmentPlan(services: ReturnType<typeof createCoreServices>): Promise<void> {
+  const { rows } = await t.query<{ id: string; goal: string }>(
+    "admin",
+    `SELECT p.id, g.id AS goal FROM development_plans p
+     JOIN development_goals g ON g.plan_id = p.id AND g.status = 'active' WHERE p.person_id = $1`,
+    [key("elsa")],
+  );
+  Object.assign(developmentPlan, rows[0]);
+  for (let n = 0; n < 50; n += 1) {
+    const id = n === 0 ? developmentPlan.followup : uuidv7();
+    const sealed = await t.db.withSystem("budget", { clubId: key("svk") }, (tx) =>
+      services.encryption.encrypt(tx, key("svk"), "Budget", `development_followups:${id}`),
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO development_followups (id, club_id, plan_id, author_person_id, written_as, day,
+         sealed) VALUES ($1, $2, $3, $4, 'leader', current_date, $5)`,
+      [id, key("svk"), developmentPlan.id, key("erik"), sealed],
+    );
+  }
+}
+/**
+ * Everybody in Elsa's team but Maja, who is offered one, has one from the start: a leader's request looks at
+ * those of the teams they lead, which is as many as a team has players.
+ */
+async function addTeamsPlans(teams: string): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO development_plans (club_id, person_id, person_yes_at, person_yes_text,
+         guardian_yes_at, guardian_yes_text, guardian_yes_by_person_id, opened_at)
+       SELECT DISTINCT gm.club_id, gm.person_id, now(), 1, now(), 1, gm.person_id, now()
+       FROM group_memberships gm WHERE gm.valid_to IS NULL AND gm.participates
+         AND gm.group_id IN (${teams}) AND gm.person_id <> '${key("maja")}'
+       ON CONFLICT DO NOTHING;
+     INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id, chosen_by_person_id)
+       SELECT DISTINCT p.club_id, p.id, p.person_id, gm.group_id, p.person_id
+       FROM development_plans p JOIN group_memberships gm ON gm.person_id = p.person_id
+         AND gm.club_id = p.club_id AND gm.valid_to IS NULL AND gm.participates
+       WHERE gm.group_id IN (${teams}) ON CONFLICT DO NOTHING;
+     COMMIT`,
+  );
+}
+/**
+ * Under load everybody in every team has one, with a year of follow-ups, and
+ * Elsa's is years old. Without triggers: their history would only fill the disk.
+ */
+async function addDevelopmentPlans(): Promise<void> {
+  const [club, elsa, erik] = ["svk", "elsa", "erik"].map((k) => `'${key(k)}'`);
+  await addTeamsPlans("SELECT id FROM groups WHERE kind = 'team'");
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO development_plan_switches (club_id, group_id, is_on)
+       SELECT id, NULL::uuid, true FROM clubs
+       UNION ALL SELECT club_id, id, true FROM groups WHERE kind = 'team'
+       ON CONFLICT DO NOTHING;
+     INSERT INTO development_goals (club_id, plan_id, status, sealed, proposed_by_person_id,
+         proposed_as, agreed_at)
+       SELECT p.club_id, p.id, 'active', 'load', p.person_id, 'person', now()
+       FROM development_plans p, generate_series(1, 3) WHERE p.person_id <> ${elsa};
+     INSERT INTO development_followups (club_id, plan_id, author_person_id, written_as, day, sealed)
+       SELECT p.club_id, p.id, p.person_id, 'person', current_date, 'load'
+       FROM development_plans p, generate_series(1, 12) WHERE p.person_id <> ${elsa};
+     INSERT INTO development_followups (id, club_id, plan_id, author_person_id, written_as, day,
+         sealed)
+       SELECT uuidv7(make_interval(days => -n)), ${club}, '${developmentPlan.id}', ${erik}, 'leader',
+         current_date - n, 'load' FROM generate_series(1, 800) n;
+     COMMIT`,
+  );
+}
+/** One proposal at a time, the goal active, Maja not asked. */
+async function resetDevelopmentPlan(): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM development_goals WHERE plan_id = '${developmentPlan.id}' AND status = 'proposed';
+     UPDATE development_goals SET status = 'active', closed_at = NULL
+       WHERE id = '${developmentPlan.goal}' AND status <> 'active';
+     DELETE FROM development_plan_offers WHERE person_id = '${key("maja")}';
+     COMMIT`,
+  );
+}
+
 const NOT_HERE: Record<string, string> = {
   // Programmes that a leader gives (P3.38 part B): seldom, by key, or as one measured above.
   "PUT /api/v1/given-programmes/{givenProgrammeId}":
@@ -5661,6 +5874,33 @@ const NOT_HERE: Record<string, string> = {
     "seldom: one case by key (given-programmes tests)",
   "POST /api/v1/clubs/{clubId}/safeguarding/given-programmes/{reportId}/close":
     "seldom: one case by key (given-programmes tests)",
+  // A plan for one person's development (P3.41): seldom, and by key.
+  "POST /api/v1/me/development-plans":
+    "once: the person's teams and plan, as the list measured above, and some rows",
+  "POST /api/v1/me/development-plan-offers/{offerId}/decline":
+    "once: one offer by key (development-plans tests)",
+  "POST /api/v1/development-plans/{planId}/consent":
+    "once: the plan by key, as reading it (measured above)",
+  "POST /api/v1/development-plans/{planId}/end":
+    "once: the plan by key, as reading it (measured above)",
+  "GET /api/v1/development-plans/{planId}/download":
+    "once or twice: the goals and the follow-ups of one plan, at most a thousand, by its index",
+  "PUT /api/v1/development-plans/{planId}/teams/{groupId}":
+    "seldom: the person's teams, as the list measured above, and one row",
+  "DELETE /api/v1/development-plans/{planId}/teams/{groupId}": "seldom: one row by key",
+  "DELETE /api/v1/development-plans/{planId}/goals/{goalId}":
+    "one goal by key, as changing it (measured above)",
+  "GET /api/v1/development-plans/{planId}/goals/{goalId}/exercises/{versionId}":
+    "the plan as reading it (measured above) and one version by key, as an activity's plan",
+  "DELETE /api/v1/development-plans/{planId}/followups/{followupId}":
+    "one follow-up by key, as changing it (measured above)",
+  "DELETE /api/v1/development-plans/{planId}/draft": "one's own draft by key (measured above)",
+  "PUT /api/v1/groups/{groupId}/development-plan-settings":
+    "once or twice in a team's life: one row by its key",
+  "GET /api/v1/clubs/{clubId}/development-plan-settings":
+    "a settings page: one row by the club's key",
+  "PUT /api/v1/clubs/{clubId}/development-plan-settings":
+    "once or twice in a club's life: one row by its key",
   // Sharing workouts with leaders (P3.25 part D): seldom, and by key or by the club.
   "DELETE /api/v1/me/workouts/{workoutId}/comments/{commentId}":
     "one comment by key, of a workout read as when it is answered (measured above)",
@@ -7272,6 +7512,8 @@ beforeAll(async () => {
   await addPublicPosts(1, 20);
   await addSharedWorkouts(false);
   await addGivenProgrammes(false);
+  await readDevelopmentPlan(env.services);
+  await addTeamsPlans(`'${key("svk-f2017")}'`);
   const { rows: postRows } = await t.query<{ id: string; picture: string }>(
     "admin",
     `SELECT p.id, i.id AS picture FROM public_posts p JOIN public_pictures i ON i.post_id = p.id
@@ -7317,6 +7559,7 @@ beforeAll(async () => {
   );
   await addSharedWorkouts(true);
   await addGivenProgrammes(true);
+  await addDevelopmentPlans();
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
   // what she wrote: nobody has more than TRAINING_PROGRAMME_LIMITS.perPerson.
   // Without triggers: their history would only fill the disk.

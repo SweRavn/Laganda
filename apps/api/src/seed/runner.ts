@@ -27,6 +27,7 @@ import { carpoolsDemoStep } from "./steps/carpools.ts";
 import { cashDesksDemoStep } from "./steps/cash-desks.ts";
 import { chatDemoStep } from "./steps/chat.ts";
 import { type DemoResult, seedCore } from "./steps/core.ts";
+import { developmentPlansDemoStep } from "./steps/development-plans.ts";
 import { dietaryDemoStep } from "./steps/dietary.ts";
 import { documentsDemoStep } from "./steps/documents.ts";
 import { dutiesDemoStep } from "./steps/duties.ts";
@@ -125,6 +126,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
     badgesDemoStep,
     // SVK's exercises and a session plan (P3.13).
     trainingLibraryDemoStep,
+    // A plan for one person's development (P3.41).
+    developmentPlansDemoStep,
   ],
   // Board and committee (P3.35): their assignments and meetings.
   associationDemoStep,

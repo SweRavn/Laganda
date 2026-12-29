@@ -708,6 +708,23 @@ export const AUDIT_ACTIONS = [
   "given_programme.report_closed",
   "training_media.removed",
   "club.person_programmes.changed",
+  // A plan for one person's development (P3.41 part A). Those of a plan and an
+  // offer are never in the club's own log: they would tell who has one.
+  "development_plan.offered",
+  "development_plan.offer_declined",
+  "development_plan.consented",
+  "development_plan.ended",
+  "development_plan.team_added",
+  "development_plan.team_removed",
+  "development_plan.goal_written",
+  "development_plan.goal_decided",
+  "development_plan.goal_removed",
+  "development_plan.followup_written",
+  "development_plan.followup_changed",
+  "development_plan.followup_removed",
+  "development_plan.downloaded",
+  "group.development_plans.changed",
+  "club.development_plans.changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

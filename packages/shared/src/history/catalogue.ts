@@ -160,6 +160,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "workout_share.",
       "workout_comment.",
       "given_programme.",
+      "development_plan.",
     ],
   ],
   [
@@ -545,7 +546,29 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "given_programme.reported",
   "given_programme.report_closed",
   "club.person_programmes.changed",
+  // A plan for one person's development (P3.41).
+  "development_plan.offered",
+  "development_plan.offer_declined",
+  "development_plan.consented",
+  "development_plan.ended",
+  "development_plan.team_added",
+  "development_plan.team_removed",
+  "development_plan.goal_written",
+  "development_plan.goal_decided",
+  "development_plan.goal_removed",
+  "development_plan.followup_written",
+  "development_plan.followup_changed",
+  "development_plan.followup_removed",
+  "development_plan.downloaded",
+  "group.development_plans.changed",
+  "club.development_plans.changed",
 ];
+
+/**
+ * Audit resources that the club's own log leaves out: that a member has a
+ * plan, or was offered one, is told to nobody at the club (DPIA R1).
+ */
+export const UNSHOWN_AUDIT_RESOURCES = ["development_plan", "development_plan_offer"] as const;
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */
 export const auditVerbOf = (action: string): string => action.slice(action.lastIndexOf(".") + 1);

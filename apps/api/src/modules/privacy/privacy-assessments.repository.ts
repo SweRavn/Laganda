@@ -12,13 +12,20 @@ import type {
 export async function functionsOn(
   tx: Tx,
   clubId: string,
-): Promise<{ filmOn: boolean; sharingOn: boolean; programmesOn: boolean }> {
-  const { rows } = await tx.execute<{ film: boolean; sharing: boolean; programmes: boolean }>(
+): Promise<{ filmOn: boolean; sharingOn: boolean; programmesOn: boolean; plansOn: boolean }> {
+  const { rows } = await tx.execute<{
+    film: boolean;
+    sharing: boolean;
+    programmes: boolean;
+    plans: boolean;
+  }>(
     sql`SELECT app.film_learning_on(${clubId}::uuid) AS film,
       app.workout_sharing_on(${clubId}::uuid) AS sharing,
-      app.person_programmes_on(${clubId}::uuid) AS programmes`,
+      app.person_programmes_on(${clubId}::uuid) AS programmes,
+      app.development_plans_on(${clubId}::uuid) AS plans`,
   );
-  return { filmOn: rows[0]!.film, sharingOn: rows[0]!.sharing, programmesOn: rows[0]!.programmes };
+  const { film, sharing, programmes, plans } = rows[0]!;
+  return { filmOn: film, sharingOn: sharing, programmesOn: programmes, plansOn: plans };
 }
 
 export interface AssessmentRow {

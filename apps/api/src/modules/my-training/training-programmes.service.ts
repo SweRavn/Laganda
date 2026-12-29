@@ -354,6 +354,28 @@ export class TrainingProgrammesService {
     return { programmes, media: personal ? await repo.mediaOfPerson(tx, personId) : [] };
   }
 
+  /**
+   * What these programmes of a person are called, for a plan that points at
+   * them (P3.41). Row-level security leaves the person's and their guardians';
+   * null without `personal`: that it is there is all one may know (DPIA of
+   * "Min träning", section 12).
+   */
+  async titlesInTx(
+    tx: Tx,
+    personId: string,
+    programmeIds: readonly string[],
+    options: { personal: boolean },
+  ): Promise<Map<string, string | null>> {
+    const titles = new Map<string, string | null>();
+    for (const row of await repo.sealedProgrammes(tx, personId, programmeIds)) {
+      titles.set(
+        row.id,
+        options.personal ? (await openProgramme(this.encryption, tx, row)).title : null,
+      );
+    }
+    return titles;
+  }
+
   private async subject(
     tx: Tx,
     context: ActorContext,

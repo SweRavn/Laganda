@@ -1617,6 +1617,19 @@
     "given_programme_text": "The text about the programme has changed. Read it again and answer anew.",
     "given_programmes_full": "There are already as many programmes as there is room for. Take back one that is not used.",
     "training_media_shows_person": "Somebody under 18 cannot give others a picture or film that shows a person. Remove it and try again.",
+    "development_plan_age": "Somebody of this age cannot answer here. Under 13 a guardian answers, from 16 the person does.",
+    "development_plan_birth_date": "The birth date has to be filled in first. It decides who says yes to a development plan.",
+    "development_plan_text": "The text about the development plan has changed. Read it again and answer anew.",
+    "development_plan_child_not_asked": "Ask the child first, and tick that the child wants a plan.",
+    "development_plan_exists": "There is a plan already. Open that one instead.",
+    "development_goals_active": "The plan has three goals already. Mark one as reached or close it first.",
+    "development_goal_status": "That cannot be done with the goal as it is now. Reload the page and try again.",
+    "development_goal_not_yours": "Somebody else proposed the goal. Only that person can change the proposal.",
+    "development_change_late": "It can be changed for a day, and a goal only until somebody has said yes to it. Write something new instead.",
+    "development_followup_day": "Choose a day that is not in the future and at most a year ago.",
+    "development_plan_full": "The plan has as much as there is room for. Answer or remove a proposal first.",
+    "development_plan_programme": "That programme cannot be added. Only the person’s own programmes can be in the plan.",
+    "development_plans_group": "The group cannot use development plans. Teams and training groups that are not archived can.",
     "cost_month_ahead": "The month is too far ahead. A cost can be entered a year in advance at most, and money only once it has been paid in.",
     "cost_month_outside": "The cost did not apply in that month.",
     "cost_entry_has_months": "Later months are already entered. Set a last month instead.",
@@ -3492,6 +3505,32 @@
         "title": "Somebody has reported a training programme",
         "body": "Look at it as soon as you can. {club}"
       }
+    },
+    "development_plan": {
+      "offered": {
+        "title": "You have been offered a development plan",
+        "body": "It is voluntary. Read what it is and answer if you like. {club}"
+      },
+      "waiting": {
+        "title": "A development plan is waiting for your answer",
+        "body": "Open it to read and answer. {club}"
+      },
+      "news": {
+        "title": "Something new in a development plan",
+        "body": "Open the plan to read it. {club}"
+      },
+      "leader_news": {
+        "title": "Something new in a development plan",
+        "body": "Open the plan to read it. {club}"
+      },
+      "new_leader": {
+        "title": "Somebody new can read a development plan",
+        "body": "Open the plan to see who reads it. {club}"
+      },
+      "turned_off": {
+        "title": "A development plan has been closed",
+        "body": "You can read and download it for 90 days. Then it is deleted. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3629,6 +3668,9 @@
     },
     "person_programme": {
       "v1": "I add a training programme that a leader in the club has written for me alone (or for my child). It is voluntary. Such a programme can say something about my health, for example that I have been injured. I agree that the club keeps it. Only I, the leader who wrote it and, if I am under 18, my guardians can read it. If somebody reports the programme, it is also read by whoever handles reports in the club. The leader sees that I have added it, but not whether I do the sessions. The leader can read the programme as long as the leader leads the group and I am in it, at most 12 months after the last planned session. I get a copy of my own in My training. It does not change unless I choose so myself. The programme is not health care. I can take back my consent at any time by deleting the programme. Then the leader can no longer read it either."
+    },
+    "development_plan": {
+      "v1": "I agree that what is written in the development plan is kept, also when it says something about my health (or my child’s), for example about an injury or how it feels. It is voluntary. The plan has goals, what I practise and how it goes. I write in it, and so do those who lead the teams I choose. Everybody who leads those teams reads the plan. If I am under 18, my guardians read it too. Nobody else in the club sees it. Whoever says no does not have to explain why, and the leader is not told. The plan must not decide who gets to play. If the team gets a new leader, that person can read it too, and I am told. If I change teams, I choose whether the leaders there may read it. What has been written is deleted after three years at the latest. If I leave the club, the whole plan is deleted after 12 months. I can end the plan at any time. Then no leader can read it any longer, and it is deleted after 30 days. What they have already read cannot be taken back."
     }
   },
   "privacyPolicy": {
@@ -4129,6 +4171,8 @@
       "workouts": "My workouts",
       "trainingProgrammes": "My training programmes",
       "trainingMedia": "Pictures and films in training programmes",
+      "developmentPlans": "Development plans",
+      "developmentPlanTexts": "What you have written as a leader in others’ development plans",
       "films": "Films you made",
       "filmObjections": "Not to be filmed"
     },
@@ -4964,7 +5008,22 @@
       "given_programme_added": "{actor} added a training programme from a leader",
       "given_programme_reported": "{actor} reported a training programme",
       "given_programme_report_closed": "{actor} closed a report about a training programme",
-      "club_person_programmes_changed": "{actor} changed whether leaders can give training programmes to one person"
+      "club_person_programmes_changed": "{actor} changed whether leaders can give training programmes to one person",
+      "development_plan_offered": "{actor} offered a development plan",
+      "development_plan_offer_declined": "{actor} said no to a development plan",
+      "development_plan_consented": "{actor} said yes to a development plan",
+      "development_plan_ended": "{actor} ended a development plan",
+      "development_plan_team_added": "{actor} let a team’s leaders read a development plan",
+      "development_plan_team_removed": "{actor} stopped letting a team’s leaders read a development plan",
+      "development_plan_goal_written": "{actor} wrote a goal in a development plan",
+      "development_plan_goal_decided": "{actor} answered about a goal in a development plan",
+      "development_plan_goal_removed": "{actor} removed a proposed goal in a development plan",
+      "development_plan_followup_written": "{actor} wrote a follow-up in a development plan",
+      "development_plan_followup_changed": "{actor} changed a follow-up in a development plan",
+      "development_plan_followup_removed": "{actor} removed a follow-up in a development plan",
+      "development_plan_downloaded": "{actor} downloaded a development plan",
+      "group_development_plans_changed": "{actor} changed whether the group uses development plans",
+      "club_development_plans_changed": "{actor} changed whether teams can use development plans"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -5759,6 +5818,11 @@
         "name": "See the group's activities",
         "description": "Can see the group's activities also without being in the group.",
         "example": "For example, can see every team's training times."
+      },
+      "group_development_plans_lead": {
+        "name": "Have development plans with the group’s members",
+        "description": "Can offer a development plan, and read and write in those that members have chosen to have with the group. The member, and the guardians of somebody under 18, read everything that is written.",
+        "example": "Can for example propose a goal and write how it goes."
       },
       "group_activities_manage": {
         "name": "Plan the group's activities",
@@ -14426,7 +14490,8 @@
         "public_squads_children": "Names of children on the internet",
         "film_learning": "Film for the teams’ own learning",
         "workout_sharing": "Sharing workouts with the team’s leaders",
-        "person_programmes": "Training programmes for one person"
+        "person_programmes": "Training programmes for one person",
+        "development_plans": "Development plans in the teams"
       },
       "about": {
         "public_page": "The page shows teams, times and the contacts who said yes. Everyone can read it, search engines too.",
@@ -14434,7 +14499,8 @@
         "public_squads_children": "Children are shown by first name in their team when the guardian has said yes. A first name, a team and a town can be enough to find a child.",
         "film_learning": "The teams film trainings and matches. Those who took part and the leaders see the films. Children can be in them, also children from other clubs.",
         "workout_sharing": "Members can choose to show their own workouts to those who lead the team. It can be data about health, and many of them are children.",
-        "person_programmes": "Leaders that the club has chosen can write training programmes for one person at a time. Such a programme can say something about health, and many of those who get one are children."
+        "person_programmes": "Leaders that the club has chosen can write training programmes for one person at a time. Such a programme can say something about health, and many of those who get one are children.",
+        "development_plans": "Leaders and members write about how a person develops. It can be data about health, and many of them are children."
       },
       "status": {
         "asked": "Turned on without an assessment",
@@ -15707,6 +15773,26 @@
   "workoutSharingApp": {
     "audienceUnknown": "Connect to the internet to see whether any leaders can read this workout.",
     "sharedOnline": "Shared workouts are shown only while you are online. They are not kept on the phone."
+  },
+  "developmentPlanFile": {
+    "title": "Development plan",
+    "started": "Started {day}",
+    "you": "You",
+    "goals": "Goals",
+    "practice": "Practises:",
+    "followups": "Follow-ups",
+    "none": "Nothing yet.",
+    "as": {
+      "person": "The person",
+      "guardian": "Guardian",
+      "leader": "Leader"
+    },
+    "status": {
+      "proposed": "Proposal",
+      "active": "Goal now",
+      "reached": "Reached",
+      "closed": "Closed"
+    }
   },
   "film": {
     "title": "Film",

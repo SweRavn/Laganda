@@ -35,6 +35,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     "cash-desks": ["data"],
     chat: ["data"],
     "club-profiles": ["data"],
+    "development-plans": ["data"],
     dietary: ["data"],
     documents: ["data"],
     duties: ["data"],
@@ -78,6 +79,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     my_training: ["data"],
     training_share: ["data"],
     person_programme: ["data"],
+    development_plan: ["data"],
   },
 
   /** Functions that an installation turns on and off (`FEATURE_*`). */
@@ -86,6 +88,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     FEATURE_AUTOMATIONS: "sends what the club could send by hand",
     FEATURE_CALENDAR_FEEDS: "a secret address for the person's own calendar, without names",
     FEATURE_CHAT: ["data"],
+    FEATURE_DEVELOPMENT_PLANS: ["data"],
     FEATURE_DOCUMENTS: ["data"],
     FEATURE_FACILITY_BOOKING: ["data", "recipients"],
     FEATURE_FILM: ["film"],

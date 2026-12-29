@@ -921,6 +921,27 @@ export async function loadTrainingScope(
     : null;
 }
 
+/** What decides who reads a plan (P3.41); null: there is none. */
+export async function loadDevelopmentPlanScope(
+  tx: Tx,
+  planId: string,
+): Promise<{
+  clubId: string;
+  personId: string;
+  birthDate: string | null;
+  ended: boolean;
+  closed: boolean;
+  personYes: boolean;
+  guardianYes: boolean;
+  guardianIds: string[];
+  teams: { groupId: string; on: boolean; participates: boolean }[];
+} | null> {
+  const { rows } = await tx.execute<{
+    facts: Awaited<ReturnType<typeof loadDevelopmentPlanScope>>;
+  }>(sql`SELECT app.development_plan_facts(${planId}::uuid) AS facts`);
+  return rows[0]?.facts ?? null;
+}
+
 /** What a person has chosen for a team and one of their workouts (P3.25 part D). */
 export interface SharedWorkoutScopeRow {
   clubId: string;

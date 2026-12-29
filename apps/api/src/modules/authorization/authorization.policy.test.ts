@@ -23,6 +23,7 @@ import {
 } from "../../testing/authorization.ts";
 import { policyFor, policyGaps, profileAccess, registerAccess } from "./authorization.policy.ts";
 import type {
+  DevelopmentPlanResource,
   FilmingResource,
   GivenProgrammeResource,
   PublicPostResource,
@@ -692,6 +693,102 @@ const WORKOUT_DECIDERS: Case[] = [
   { name: "a parent of a child", actor: parent, resource: workoutR(12), allowed: true },
   { name: "a parent of a teenager", actor: parent, resource: workoutR(13), allowed: false },
   { name: "a parent of a grown child", actor: parent, resource: workoutR(18), allowed: false },
+];
+
+// A plan for one person's development (P3.41): the ward's, with the team.
+const planR = (
+  age: number | null,
+  overrides: Partial<DevelopmentPlanResource> = {},
+): DevelopmentPlanResource => ({
+  kind: "development_plan",
+  planId: uuidv7(),
+  clubId: club,
+  personId: ward,
+  age,
+  guardianIds: [parent.personId],
+  ended: false,
+  closed: false,
+  yes: { person: true, guardian: true },
+  teams: [{ groupId: team, on: true, participates: true }],
+  ...overrides,
+});
+const planCases = (
+  resource: DevelopmentPlanResource,
+  allowed: { child: boolean; parent: boolean; coach: boolean },
+  what: string,
+): Case[] => [
+  { name: `the person, ${what}`, actor: childSelf, resource, allowed: allowed.child },
+  { name: `a parent, ${what}`, actor: parent, resource, allowed: allowed.parent },
+  { name: `a head coach, ${what}`, actor: coach, resource, allowed: allowed.coach },
+];
+/** Nobody else at the club, whatever they hold. */
+const NOBODY_ELSES_PLAN: Case[] = (
+  [
+    ["coach of another team", otherTeamCoach],
+    ["physio", physio],
+    ["owner of the section above", sectionOwner],
+    ["club manager", manager],
+    ["safeguarding officer", safeguardingOfficer],
+    ["team mate", teammate],
+    ["a relative who may act for the child", relativeActing],
+    ["platform operator", operatorWithoutGrant],
+    ["outsider", outsider],
+  ] as const
+).map(([name, actor]) => ({ name, actor, resource: planR(10), allowed: false }));
+const ALL = { child: true, parent: true, coach: true };
+const NONE = { child: false, parent: false, coach: false };
+const TURNED_OFF: Partial<DevelopmentPlanResource> = {
+  closed: true,
+  teams: [{ groupId: team, on: false, participates: true }],
+};
+/** What stops the leaders: a yes that is missing, an end, a switch, a team left. */
+const PLAN_READERS: Case[] = [
+  ...planCases(planR(10), ALL, "at 10"),
+  ...planCases(planR(15), ALL, "at 15"),
+  ...planCases(planR(17), ALL, "at 17"),
+  ...planCases(planR(18), { ...ALL, parent: false }, "at 18"),
+  // Perhaps a child: the guardian reads, and the leaders wait.
+  ...planCases(planR(null), { ...ALL, coach: false }, "without a birth date"),
+  ...planCases(
+    planR(13, { yes: { person: false, guardian: true } }),
+    { ...ALL, coach: false },
+    "turned 13 without a yes",
+  ),
+  ...planCases(
+    planR(15, { yes: { person: true, guardian: false } }),
+    { ...ALL, coach: false },
+    "without a guardian's yes",
+  ),
+  ...planCases(planR(15, { ended: true, closed: true }), { ...ALL, coach: false }, "ended"),
+  ...planCases(planR(15, TURNED_OFF), { ...ALL, coach: false }, "turned off"),
+  ...planCases(
+    planR(15, { teams: [{ groupId: team, on: true, participates: false }] }),
+    { ...ALL, coach: false },
+    "no longer in the team",
+  ),
+  ...planCases(
+    planR(15, { teams: [{ groupId: otherTeam, on: true, participates: true }] }),
+    { ...ALL, coach: false },
+    "with another team",
+  ),
+  { name: "a parent acting for the child", actor: onBehalf, resource: planR(10), allowed: true },
+  ...NOBODY_ELSES_PLAN,
+];
+/** The person from 13, and a guardian below. */
+const planDeciders = (what: string, overrides: Partial<DevelopmentPlanResource> = {}): Case[] => [
+  ...planCases(planR(12, overrides), { ...NONE, parent: true }, `at 12${what}`),
+  ...planCases(planR(13, overrides), { ...NONE, child: true }, `at 13${what}`),
+  ...planCases(planR(null, overrides), NONE, `without a birth date${what}`),
+  ...NOBODY_ELSES_PLAN,
+];
+/** Who says yes, or takes it back: the person from 13, a guardian under 16. */
+const PLAN_CONSENTERS: Case[] = [
+  ...planCases(planR(12), { ...NONE, parent: true }, "at 12"),
+  ...planCases(planR(15), { ...ALL, coach: false }, "at 15"),
+  ...planCases(planR(16), { ...NONE, child: true }, "at 16"),
+  // To end it; and to be told, when saying yes, that the date is missing.
+  ...planCases(planR(null), { ...ALL, coach: false }, "without a birth date"),
+  ...NOBODY_ELSES_PLAN,
 ];
 
 /** The training library (P3.13): leaders read and write it, nobody else in the club. */
@@ -3683,6 +3780,65 @@ const CASES: Record<Permission, Case[]> = {
     ...NOT_THEIRS,
   ],
   "club.workout_sharing.configure": [
+    { name: "manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  // A plan for one person's development (P3.41).
+  "group.development_plans.lead": teamLeaderCases(teamR),
+  "development_plan.read": PLAN_READERS,
+  "development_plan.consent": [
+    ...PLAN_CONSENTERS,
+    ...planCases(planR(15, { ended: true, closed: true }), NONE, "ended"),
+    ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
+  ],
+  "development_plan.end": [
+    ...PLAN_CONSENTERS,
+    ...planCases(planR(15, { ended: true, closed: true }), NONE, "ended"),
+    ...planCases(planR(15, TURNED_OFF), { ...ALL, coach: false }, "turned off"),
+  ],
+  "development_plan.decide": [
+    ...planDeciders(""),
+    ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
+    ...planCases(planR(15, { yes: { person: true, guardian: false } }), NONE, "waiting"),
+  ],
+  "development_plan.teams": [
+    ...planDeciders(""),
+    ...planDeciders(", turned off", TURNED_OFF),
+    ...planCases(planR(15, { ended: true, closed: true }), NONE, "ended"),
+  ],
+  "development_plan.propose": [
+    ...planCases(planR(10), ALL, "at 10"),
+    ...planCases(planR(17), ALL, "at 17"),
+    ...planCases(planR(null), NONE, "without a birth date"),
+    ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
+    ...planCases(planR(13, { yes: { person: false, guardian: true } }), NONE, "waiting"),
+    ...NOBODY_ELSES_PLAN,
+  ],
+  // A guardian writes for a child under 13 only.
+  "development_plan.write": [
+    ...planCases(planR(12), ALL, "at 12"),
+    ...planCases(planR(13), { ...ALL, parent: false }, "at 13"),
+    ...planCases(planR(null), NONE, "without a birth date"),
+    ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
+    ...planCases(planR(13, { yes: { person: false, guardian: true } }), NONE, "waiting"),
+    ...NOBODY_ELSES_PLAN,
+  ],
+  "development_plan.draft": [
+    ...planCases(planR(12), { ...NONE, coach: true }, "at 12"),
+    ...planCases(planR(null), NONE, "without a birth date"),
+    ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
+    ...NOBODY_ELSES_PLAN,
+  ],
+  "development_plan.download": [
+    ...planCases(planR(10), { ...ALL, coach: false }, "at 10"),
+    ...planCases(planR(18), { ...NONE, child: true }, "at 18"),
+    ...planCases(planR(null), { ...ALL, coach: false }, "without a birth date"),
+    ...planCases(planR(15, { ended: true, closed: true }), { ...ALL, coach: false }, "ended"),
+    ...NOBODY_ELSES_PLAN,
+  ],
+  "club.development_plans.configure": [
     { name: "manager", actor: manager, resource: clubR, allowed: true },
     { name: "head coach", actor: coach, resource: clubR, allowed: false },
     { name: "member", actor: plainMember, resource: clubR, allowed: false },

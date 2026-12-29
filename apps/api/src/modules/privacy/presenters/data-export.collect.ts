@@ -43,6 +43,7 @@ import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
 import type {
   GivenProgrammesExporter,
+  PlansExporter,
   ProgrammesExporter,
   SharingExporter,
   TrainingExporter,
@@ -110,6 +111,8 @@ export interface CollectDeps {
   /** Their programmes (P3.38), with their pictures and films, by the same rule. */
   trainingProgrammes: ProgrammesExporter;
   givenProgrammes: GivenProgrammesExporter;
+  /** Plans for one's development (P3.41), decrypted for the person and the guardians. */
+  developmentPlans: PlansExporter;
   /** The payout account (P3.9): in full in the person's own file only. */
   /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
   payouts: {
@@ -276,7 +279,8 @@ async function clubsOf(deps: CollectDeps, authz: RequestAuthorization, subjectId
     tx.execute<{ club_id: string }>(sql`
       SELECT club_id FROM public.club_memberships WHERE person_id = ${subjectId}
       UNION SELECT club_id FROM public.event_registrations WHERE person_id = ${subjectId}
-      UNION SELECT club_id FROM public.privacy_cases WHERE asked_by_person_id = ${subjectId}`),
+      UNION SELECT club_id FROM public.privacy_cases WHERE asked_by_person_id = ${subjectId}
+      UNION SELECT club_id FROM public.development_plans WHERE person_id = ${subjectId}`),
   );
   // Join requests and waiting lists are visible to the person and their guardians.
   const own = await deps.db.withActor(authz.context, (tx) =>
@@ -387,6 +391,53 @@ async function sharingSections(
           createdAt: c.createdAt.toISOString(),
         })),
       ],
+    },
+  ];
+}
+
+/**
+ * Plans for one's development (P3.41): all of it, a leader's words too; and
+ * what one has written as a leader in others' plans that one reads (not whose).
+ */
+async function developmentSections(
+  deps: CollectDeps,
+  tx: Tx,
+  clubId: string,
+  subjectId: string,
+  requesterId: string,
+): Promise<ExportSection[]> {
+  const found = await deps.developmentPlans.exportInTx(tx, clubId, subjectId, requesterId);
+  const iso = (date: Date | null) => date?.toISOString() ?? null;
+  return [
+    {
+      key: "developmentPlans",
+      rows: (found?.plans ?? []).map(({ goals, followups, ...p }) => ({
+        ...p,
+        personYesAt: iso(p.personYesAt),
+        guardianYesAt: iso(p.guardianYesAt),
+        createdAt: iso(p.createdAt),
+        goals: goals.map((g) => ({
+          id: g.id,
+          status: g.status,
+          text: g.text,
+          practice: g.practice,
+          proposedAs: g.proposedAs,
+          reworded: g.reworded,
+          createdAt: iso(g.createdAt),
+          closedAt: iso(g.closedAt),
+        })),
+        followups: followups.map((f) => ({
+          goalId: f.goalId,
+          day: f.day,
+          writtenAs: f.writtenAs,
+          text: f.text,
+          createdAt: iso(f.createdAt),
+        })),
+      })),
+    },
+    {
+      key: "developmentPlanTexts",
+      rows: (found?.written ?? []).map((w) => ({ ...w, createdAt: iso(w.createdAt) })),
     },
   ];
 }
@@ -685,6 +736,7 @@ async function clubPart(
   locale: Locale,
   clubId: string,
   subjectId: string,
+  requesterId: string,
   /** The subject asked for it themselves (not a guardian or the club for them). */
   own: boolean,
 ): Promise<{ part: ClubPart; facts: ClubFacts }> {
@@ -1031,6 +1083,7 @@ async function clubPart(
           WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId}
           ORDER BY m.id`),
       },
+      ...(await developmentSections(deps, tx, clubId, subjectId, requesterId)),
       // Tips from a team's leaders (P3.25 part D): those they wrote, and those
       // sent to them by name. Not how many did them.
       {
@@ -1517,6 +1570,7 @@ export async function* collectExport(
       locale,
       clubId,
       subjectId,
+      requesterId,
       authz.actor.personId === subjectId,
     );
     const shown = await presented(deps, authz, clubId, [

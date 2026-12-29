@@ -31,6 +31,7 @@ import {
   CLUB_PROFILE_PERSON_REFERENCES,
   type ClubProfilesService,
 } from "../club-profiles/index.ts";
+import { DEVELOPMENT_PLAN_PERSON_REFERENCES } from "../development-plans/index.ts";
 import { DIETARY_PERSON_REFERENCES } from "../dietary/index.ts";
 import { DOCUMENT_PERSON_REFERENCES } from "../documents/index.ts";
 import { DUTY_PERSON_REFERENCES } from "../duties/index.ts";
@@ -105,6 +106,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...TRAINING_PERSON_REFERENCES,
   ...TEST_SERVER_PERSON_REFERENCES,
   ...MY_TRAINING_PERSON_REFERENCES,
+  ...DEVELOPMENT_PLAN_PERSON_REFERENCES,
 ];
 
 export type PersonMerge = repo.MergeRow;

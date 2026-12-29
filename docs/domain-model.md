@@ -1216,6 +1216,25 @@ managers and registrars get the notice `membership.left`.
   club-owned, for the group or for those in `workout_tip_people`;
   `workout_tip_dismissals` are the person's own, and `workouts.tip_id` says that a
   workout was done from one, which the leader reads as a number from five people.
+- **A plan for one person's development** (P3.41 part A, ADR 0103; migration
+  0210). Club-owned: `development_plans` (one per person and club; `open` or
+  `ended`, the person's and a guardian's yes with the text's version, `opened_at`),
+  `development_plan_groups` (the teams whose leaders read it, who chose them, and
+  `known_leaders`, those the person has been told of), `development_goals`
+  (`proposed`, `active`, `reached`, `closed`), `development_goal_items` (an
+  exercise's version or one of the person's own programmes),
+  `development_followups`, `development_drafts` (one per plan and leader),
+  `development_plan_offers`, and `development_plan_switches` (the club's, with
+  `group_id` null, and each team's). All texts are sealed.
+  Who reads is asked by the tables' own policies on top of the club's isolation
+  (`app.development_plans_readable()`): the person, guardians until 18, and as a
+  leader whoever has a role in that very group with
+  `group.development_plans.lead`, while both switches are on, the person is in the
+  team and everybody needed has said yes (never without a birth date, when the
+  guardians still read). `developmentRights()` is the same rule in
+  the API, and a test compares them. A draft is read by its author alone. A trigger
+  removes the team when the membership ends (`app.team_left`), and another keeps a
+  follow-up from being changed after a day.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its
@@ -2306,6 +2325,13 @@ each role the permissions listed here.
 | `given_programme.read` / `.change` / `.take_back` | given_programme | one given programme. A team's: those who take part, their guardians, its leaders and the library's managers; changed by its writer, taken back by any of the leaders. One person's: that person, a child's guardians and the writer; every refusal is 404 for whoever does not open it |
 | `shared_workout.read` / `.comment` | shared_workout | one shared workout: the same, while the club has it on, the person is in the team and the choice covers it; every refusal is 404 |
 | `club.workout_sharing.configure` | club | the club's switch for it: holders of `club.settings.update`, not on behalf of someone |
+| `group.development_plans.lead` | group | the plans a team's leaders read, offers and the team's switch (P3.41): whoever has a role in that very group with this permission, not on behalf of someone; no club role, owner or section above |
+| `development_plan.read` / `.propose` | development_plan | the person, their guardians until 18, and the leaders of a team it is with while everybody needed has said yes; every refusal is 404 for whoever cannot read it |
+| `development_plan.consent` | development_plan | the person from 13, a guardian until 16 |
+| `development_plan.decide` / `.teams` | development_plan | goals, and the teams it is with: the person from 13, a guardian below |
+| `development_plan.write` / `.draft` | development_plan | follow-ups: whoever decides, and the leaders; drafts: the leaders alone |
+| `development_plan.end` / `.download` | development_plan | the person and their guardians until 18 |
+| `club.development_plans.configure` | club | the club's switch: holders of `club.settings.update`, not on behalf of someone |
 | `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |
 | `group.film.make` | filming | making a film of a training or a match: by the group's choice (leaders, those chosen, adults, everyone), never more than the club allows |
 | `activity.films.read` | filming | that there are films, and one's own: those who took part, the leaders, and those who may film. Guardians and guests never |

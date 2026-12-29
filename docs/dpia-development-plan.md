@@ -4,6 +4,7 @@ Data protection impact assessment (GDPR Art. 35) for "Min utveckling" (ADR
 0103). Written 2026-12-29, before anything is built.
 
 **Status: approved by the maintainer on 2026-12-29, with U1 to U7** (section 9).
+The server of part A is built (section 12).
 It is built after sharing with leaders (P3.25 part D), and not turned on for a
 real club before section 10 is done, a lawyer's reading among it.
 
@@ -153,3 +154,37 @@ that prior consultation (Art. 36) is not needed.
 Which teams use it and from what age; who is the safeguarding officer; that the
 leaders have read "Så här skriver du"; what the club's data protection contact
 advised; the decision and its date.
+
+## 12. Built (part A, the server; 2026-12-29)
+
+- Off for the whole installation (`FEATURE_DEVELOPMENT_PLANS`) until section 10 is
+  done, then for each club (which needs this assessment, or a written reason) and
+  for each team.
+- **The consent text is version 1** (`consentTexts.development_plan`). The plan keeps
+  which version, who and when, for the person and for the guardian. The lawyer
+  reads it.
+- Section 3 as decided. For a child under 13 the guardian confirms that the child was
+  asked; that is required, and not stored. From the 13th birthday until the
+  person's own yes, leaders read nothing and nobody writes.
+- **Without a birth date** nobody knows whose yes is needed, and the person may be a
+  child. No plan is started or agreed to before it is filled in. If it is taken away
+  later, the leaders read nothing and nobody writes, while the person and the
+  parents or legal guardians still read, download and can end the plan.
+- **A goal whose words somebody else than the proposer has changed says so**, for good, so
+  that no words are ascribed to a leader who did not write them.
+- R1: the answer to an offer is the same whatever the person has. The club's log
+  says nothing about plans or offers.
+- R3 and R6: a leader writes to a child only if they may write in the chat. The draft
+  is read by its writer alone: not by the person, the other leaders, an export or a job.
+- R7: `app.development_plans_readable()` is asked at every request, in the database as well.
+- R10: goals, follow-ups and drafts are sealed with the club's key; the record history
+  keeps only that a row changed.
+- **What was written by a leader who has been erased stays** in the plan, without the name:
+  it is about somebody else. It goes with the plan, or after three years.
+- Section 6 is a daily job (`development_plans:clean_up`). A goal is kept for three years
+  from when its words were last written.
+- The pages have to show what this document promises: who reads, "Så här skriver
+  du", "Behöver du prata med någon annan?", that selection does not depend on a
+  plan, and not to write diagnoses. The server cannot.
+- Not built: the conversation (part B), with it R3's other measures, "Anmäl" and the
+  retention of what is reported.

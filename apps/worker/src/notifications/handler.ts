@@ -39,6 +39,7 @@ import {
   assessmentPeople,
   bookingRequestFacts,
   breachPeople,
+  developmentPlanReaders,
   dutyShiftFacts,
   eventAudience,
   eventFacts,
@@ -47,6 +48,7 @@ import {
   groupLeaders,
   insidePostApprovers,
   insidePostReaders,
+  offeredDevelopmentPlan,
   participants,
   postReach,
   privacyCaseAsker,
@@ -57,6 +59,7 @@ import {
   RIGHTS,
   trainingPeople,
   useClub,
+  waitingDevelopmentPlan,
   withGuardians,
   workoutComment,
 } from "./recipients.ts";
@@ -283,6 +286,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "given_programme.given",
       "given_programme.changed",
       "given_programme.reported",
+      // Plans for one person's development (P3.41).
+      "development_plan.offered",
+      "development_plan.waiting",
+      "development_plan.written",
+      "development_plan.new_leader",
+      "development_plan.turned_off",
       // Where the money goes (D.2): the members see it in 30 days.
       "money_flow.announced",
       // Shared training content that an operator hid or shows again (P3.13).
@@ -2163,6 +2172,129 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: `given_programme_report:${reportId}`,
             })),
           );
+          return;
+        }
+        // Plans for one person's development (P3.41). Fixed texts: never a
+        // name, what was written or who asks.
+        case "development_plan.offered": {
+          const { clubId, offerId } = DOMAIN_EVENTS["development_plan.offered"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            [...(await offeredDevelopmentPlan(tx, offerId))].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "development_plan.offered" as const,
+              subjectType: "development_plan_offer",
+              subjectId: offerId,
+              about,
+              params: {},
+              dedupeKey: `development_plan_offer:${offerId}`,
+            })),
+          );
+          return;
+        }
+        case "development_plan.waiting": {
+          const { clubId, planId } = DOMAIN_EVENTS["development_plan.waiting"].parse(event.payload);
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await waitingDevelopmentPlan(tx, planId)).map(({ recipient, about }) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "development_plan.waiting" as const,
+              subjectType: "development_plan",
+              subjectId: planId,
+              about,
+              params: {},
+              dedupeKey: `development_plan:waiting:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // To everybody else who reads it, at most once a day for each plan.
+        case "development_plan.written": {
+          const { clubId, planId, byPersonId } = DOMAIN_EVENTS["development_plan.written"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const day = new Date().toISOString().slice(0, 10);
+          await notify(
+            tx,
+            (await developmentPlanReaders(tx, [planId]))
+              .filter((r) => r.recipient !== byPersonId)
+              .map(({ recipient, about, leader }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: leader
+                  ? ("development_plan.leader_news" as const)
+                  : ("development_plan.news" as const),
+                subjectType: "development_plan",
+                subjectId: planId,
+                about,
+                params: {},
+                dedupeKey: `development_plan:news:${planId}:${day}`,
+              })),
+          );
+          return;
+        }
+        case "development_plan.new_leader": {
+          const { clubId, planId } = DOMAIN_EVENTS["development_plan.new_leader"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await developmentPlanReaders(tx, [planId]))
+              .filter((r) => !r.leader)
+              .map(({ recipient, about }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: "development_plan.new_leader" as const,
+                subjectType: "development_plan",
+                subjectId: planId,
+                about,
+                params: {},
+                dedupeKey: `development_plan:new_leader:${event.idempotencyKey}`,
+              })),
+          );
+          return;
+        }
+        // 90 days to download it; only when nobody has turned it on again.
+        case "development_plan.turned_off": {
+          const { clubId, groupId } = DOMAIN_EVENTS["development_plan.turned_off"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ id: string }>(sql`
+            SELECT p.id FROM public.development_plans p
+            WHERE p.club_id = ${clubId} AND p.status = 'open'
+              AND app.development_plan_closed(p)
+              ${
+                groupId
+                  ? sql`AND EXISTS (SELECT 1 FROM public.development_plan_groups pg
+                      WHERE pg.plan_id = p.id AND pg.group_id = ${groupId})`
+                  : sql``
+              } ORDER BY p.id`);
+          for (const { id: planId } of rows) {
+            await notify(
+              tx,
+              (await developmentPlanReaders(tx, [planId]))
+                .filter((r) => !r.leader)
+                .map(({ recipient, about }) => ({
+                  recipientPersonId: recipient,
+                  clubId,
+                  type: "development_plan.turned_off" as const,
+                  subjectType: "development_plan",
+                  subjectId: planId,
+                  about,
+                  params: {},
+                  dedupeKey: `development_plan:turned_off:${event.idempotencyKey}`,
+                })),
+            );
+          }
           return;
         }
         // Where the money goes (D.2): the board sees the page 30 days before

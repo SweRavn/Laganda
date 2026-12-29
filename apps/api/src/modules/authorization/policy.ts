@@ -4,6 +4,7 @@
 // has allow and deny tests (authorization.policy.test.ts).
 
 import type {
+  DevelopmentYes,
   FilmFactsRow,
   FilmMakers,
   FilmStanding,
@@ -312,6 +313,27 @@ export interface SharedWorkoutResource {
 }
 
 /**
+ * A plan for one person's development (:planId; P3.41, ADR 0103), with what
+ * decides who reads it, asked anew at every request.
+ */
+export interface DevelopmentPlanResource {
+  kind: "development_plan";
+  planId: string;
+  clubId: string;
+  personId: string;
+  /** Null without a birth date: nothing is agreed, and the guardians read. */
+  age: number | null;
+  /** Parents and legal guardians now. */
+  guardianIds: readonly string[];
+  ended: boolean;
+  /** Ended, or turned off by the club or by every team it is with: read only. */
+  closed: boolean;
+  yes: DevelopmentYes;
+  /** The teams it is with: they use plans now, and the person takes part. */
+  teams: readonly { groupId: string; on: boolean; participates: boolean }[];
+}
+
+/**
  * A person's own training programme (:trainingProgrammeId), or a picture or
  * film for one (:trainingMediaId; P3.38, ADR 0100): whose, as a workout.
  */
@@ -397,6 +419,7 @@ export interface Resources {
   shared_workout: SharedWorkoutResource;
   training_programme: TrainingProgrammeResource;
   given_programme: GivenProgrammeResource;
+  development_plan: DevelopmentPlanResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

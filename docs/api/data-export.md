@@ -107,6 +107,8 @@ with two entries:
 | `cashDeskEntries` | The cash desk's entries that refer to the subject (their payments of a contribution): desk, number, date, kind, amount, text |
 | `pictures` | The club's own profile pictures of the subject (P3.3): status, type, size, who uploaded, `current`, `file` |
 | `chatMessages` | Chat messages the subject wrote (P2.1), hidden ones too: chat, text, reply to, edited, hidden and by whom (`sender` or `moderator`, never the moderator), `earlierVersions` (the texts before each edit) |
+| `developmentPlans` | Plans for one's development (P3.41): who has said yes, when and to which text, the teams it is with, the goals (`text`, `practice`, `status`, `reworded`: somebody else has changed the proposer's words) and the follow-ups, by whom as (`person`, `guardian` or `leader`). Decrypted for this file only; the same in a guardian's file of a child under 18. Not a leader's draft, which nobody but its writer reads |
+| `developmentPlanTexts` | What the person has written as a leader in others' plans that they still read, without whose |
 | `documents` | Document versions the subject uploaded (P2.2): document, folder, version, file name, size, type, scan status, uploaded, deleted, `file` |
 | `publicPosts` | Posts the subject wrote, for the club's public page (P3.11) or inside the club (P3.29): group, `reach` (who reads it), kind, title, text (mentioned people as `@{token}`), a change that waits, status, the message when returned, sent in, published |
 | `publicAppearances` | Posts that mention the subject and pictures they are in (P3.11, P3.29): `kind` (`mention`, `picture`), the post's title, `reach`, group and status, the picture's text and whether it is shown |

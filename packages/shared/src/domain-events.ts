@@ -529,6 +529,17 @@ export const DOMAIN_EVENTS = {
   "given_programme.changed": z.object({ clubId: id, givenProgrammeId: id }),
   /** Somebody reported one: to the safeguarding officers, but for the one it is about. */
   "given_programme.reported": z.object({ clubId: id, reportId: id }),
+  // A plan for one person's development (P3.41 part A).
+  /** A leader offers a plan: to the person and the guardians. */
+  "development_plan.offered": z.object({ clubId: id, offerId: id }),
+  /** It waits for somebody's yes: the person's from 13, a guardian's under 16. */
+  "development_plan.waiting": z.object({ clubId: id, planId: id }),
+  /** `byPersonId` wrote something in it: to everybody else who reads it. */
+  "development_plan.written": z.object({ clubId: id, planId: id, byPersonId: id }),
+  /** Somebody new leads a team that the plan is with. */
+  "development_plan.new_leader": z.object({ clubId: id, planId: id }),
+  /** The club (`groupId` null) or a team turned plans off: 90 days to download. */
+  "development_plan.turned_off": z.object({ clubId: id, groupId: id.nullable() }),
   /** A group films from now on: its members, and the children's guardians, may say no. */
   "film.turned_on": z.object({ clubId: id, groupId: id }),
   /** Another club asks a team (`clubId`, `groupId`: the asked one) to agree to a film. */

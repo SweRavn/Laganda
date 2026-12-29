@@ -297,6 +297,8 @@ export async function eligibleSigners(
       bool_or(a.role = 'club_manager') AS club_manager
     FROM public.club_role_assignments a
     JOIN public.role_permissions rp ON rp.club_id = a.club_id AND rp.role_id = a.role_id
+      AND rp.permission IN ('club.accounting.audit', 'club.accounting.close',
+        'club.accounting.sign_reopening')
     WHERE a.club_id = app.current_club_id() AND a.valid_to IS NULL
       AND (${personIds === null}::boolean
         OR a.person_id = ANY (${`{${(personIds ?? []).join(",")}}`}::uuid[]))
@@ -322,6 +324,7 @@ export async function hasSigningAuditor(tx: Tx): Promise<boolean> {
     SELECT EXISTS (
       SELECT 1 FROM public.club_role_assignments a
       JOIN public.role_permissions rp ON rp.club_id = a.club_id AND rp.role_id = a.role_id
+        AND rp.permission IN ('club.accounting.audit', 'club.accounting.sign_reopening')
       WHERE a.club_id = app.current_club_id() AND a.valid_to IS NULL
       GROUP BY a.person_id
       HAVING bool_or(rp.permission = 'club.accounting.audit')

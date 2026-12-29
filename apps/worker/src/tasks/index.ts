@@ -47,6 +47,7 @@ import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { databaseMetricsTask } from "./database-metrics.ts";
 import { databaseStatisticsTask } from "./database-statistics.ts";
+import { cleanUpDevelopmentPlansTask, newPlanLeadersTask } from "./development-plans.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import {
   cleanupTask,
@@ -342,6 +343,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "training:new_leaders": newWorkoutLeadersTask(deps.db),
     "training:clean_up_sharing": cleanUpWorkoutSharingTask(deps.db),
     "training:clean_up_given": cleanUpGivenProgrammesTask(deps.db),
+    // Plans for one person's development (P3.41).
+    "development_plans:new_leaders": newPlanLeadersTask(deps.db),
+    "development_plans:clean_up": cleanUpDevelopmentPlansTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
@@ -521,6 +525,7 @@ export const crontab = [
   "29 3 * * * training:reports_retention ?fill=2d",
   "43 3 * * * training:clean_up_sharing ?fill=2d",
   "51 3 * * * training:clean_up_given ?fill=2d",
+  "49 3 * * * development_plans:clean_up ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "14 3 * * * films:daily ?fill=2d",
   "*/15 * * * * films:metrics ?max=1",

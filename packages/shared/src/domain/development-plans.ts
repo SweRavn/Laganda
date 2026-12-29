@@ -1,0 +1,422 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// A plan for one person's development (P3.41 part A, ADR 0103;
+// docs/dpia-development-plan.md): the switches, the offer, who must say yes,
+// goals, follow-ups and who reads. No answer, count or error says that
+// somebody has no plan, has said no, or that something is held back.
+
+import { PersonSummarySchema } from "../auth/schemas.ts";
+import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
+import { z } from "../zod.ts";
+import { PageQuerySchema } from "./responses.ts";
+
+/** The text one says yes to when a plan starts (`consentTexts.development_plan`). */
+export const DEVELOPMENT_PLAN_TEXT_VERSION = 1;
+
+/**
+ * Who says yes (DPIA, U1): under `own` a guardian; under `alone` the person and
+ * a guardian; from then on the person. Under `adult` the guardians read. The
+ * same numbers are in app.development_plan_agreed(); a test compares them.
+ */
+export const DEVELOPMENT_PLAN_AGES = { own: 13, alone: 16, adult: 18 } as const;
+
+export const DEVELOPMENT_PLAN_LIMITS = {
+  activeGoals: 3,
+  /** Proposals that wait for an answer. */
+  proposedGoals: 10,
+  /** Of every status, in one plan. */
+  goals: 100,
+  goalText: 500,
+  practice: 2000,
+  exercisesPerGoal: 5,
+  programmesPerGoal: 5,
+  followup: 4000,
+  /** In one plan. */
+  followups: 1000,
+  /** How long the one who wrote something may change it. */
+  changeHours: 24,
+  draftDays: 14,
+  offerDays: 30,
+  /** After the person has ended it: time to download or change one's mind. */
+  endedDays: 30,
+  /** After the club or the team has turned the function off. */
+  offDays: 90,
+  /** From the day something was written. */
+  writtenYears: 3,
+  /** After the person has left the club. */
+  leftMonths: 12,
+} as const;
+
+export const DEVELOPMENT_ROLES = ["person", "guardian", "leader"] as const;
+export type DevelopmentRole = (typeof DEVELOPMENT_ROLES)[number];
+
+export const DEVELOPMENT_GOAL_STATUSES = ["proposed", "active", "reached", "closed"] as const;
+export type DevelopmentGoalStatus = (typeof DEVELOPMENT_GOAL_STATUSES)[number];
+
+/** Who has said yes to a plan. */
+export interface DevelopmentYes {
+  person: boolean;
+  guardian: boolean;
+}
+
+/** Whose yes is missing, or first of all the birth date that says whose is needed. */
+export type DevelopmentWaitsFor = "person" | "guardian" | "birth_date";
+
+/**
+ * What a plan still waits for: nothing, and it is open. Without a birth date it
+ * is never open: the person may be a child whose guardians have not been asked.
+ * The same rule as app.development_plan_agreed().
+ */
+export function developmentPlanWaitsFor(
+  age: number | null,
+  yes: DevelopmentYes,
+): DevelopmentWaitsFor[] {
+  if (age === null) return ["birth_date"];
+  return [
+    ...(age >= DEVELOPMENT_PLAN_AGES.own && !yes.person ? (["person"] as const) : []),
+    ...(age < DEVELOPMENT_PLAN_AGES.alone && !yes.guardian ? (["guardian"] as const) : []),
+  ];
+}
+
+const at = z.iso.datetime({ offset: true });
+const day = z.iso.date();
+const line = (max: number) => z.string().trim().min(1).max(max);
+
+// --- The switches -------------------------------------------------------------------------
+
+export const ClubDevelopmentSettingsSchema = z
+  .object({
+    /** Off, there are no plans in the club for anybody but those who have one. */
+    plansOn: z.boolean(),
+  })
+  .openapi("ClubDevelopmentPlanSettings");
+export type ClubDevelopmentSettings = z.infer<typeof ClubDevelopmentSettingsSchema>;
+
+export const UpdateClubDevelopmentSettingsSchema = z
+  .object({
+    plansOn: z.boolean(),
+    /** Why it is turned on without an assessment of the club's own. */
+    withoutAssessment: WithoutAssessmentSchema.optional(),
+  })
+  .strict()
+  .openapi("UpdateClubDevelopmentPlanSettingsRequest");
+export type UpdateClubDevelopmentSettingsInput = z.input<
+  typeof UpdateClubDevelopmentSettingsSchema
+>;
+
+export const TeamDevelopmentSettingsSchema = z
+  .object({ plansOn: z.boolean() })
+  .openapi("TeamDevelopmentPlanSettings");
+export type TeamDevelopmentSettings = z.infer<typeof TeamDevelopmentSettingsSchema>;
+
+export const UpdateTeamDevelopmentSettingsSchema = z
+  .object({ plansOn: z.boolean() })
+  .strict()
+  .openapi("UpdateTeamDevelopmentPlanSettingsRequest");
+export type UpdateTeamDevelopmentSettingsInput = z.input<
+  typeof UpdateTeamDevelopmentSettingsSchema
+>;
+
+// --- One's own: offers and plans, by club ----------------------------------------------------
+
+export const DevelopmentSubjectQuerySchema = z.object({
+  /** One's child under 18; left out: oneself. */
+  personId: z.uuid().optional(),
+});
+export type DevelopmentSubjectQuery = z.output<typeof DevelopmentSubjectQuerySchema>;
+
+export const DevelopmentOfferSchema = z
+  .object({
+    id: z.uuid(),
+    groupId: z.uuid(),
+    /** The leader; null when the reader may not see the name. */
+    offeredBy: PersonSummarySchema.nullable(),
+    createdAt: at,
+    /** It is gone after this. */
+    expiresAt: at,
+  })
+  .openapi("DevelopmentPlanOffer");
+
+export const DevelopmentPlanStateSchema = z
+  .object({
+    clubId: z.uuid(),
+    clubName: z.string(),
+    /** `none`, `waiting` (for somebody's yes), `open` or `ended`. */
+    state: z.string(),
+    planId: z.uuid().nullable(),
+    /**
+     * `person`, `guardian`: whose yes it waits for; `birth_date`: it has to be
+     * filled in first, and nobody can say yes before.
+     */
+    waitingFor: z.array(z.string()),
+    /** Nothing can be written: ended, or turned off by the club or the team. */
+    readOnly: z.boolean(),
+    /** An ended or turned off plan is deleted then. */
+    deletedOn: day.nullable(),
+    /** The person's teams that use plans: one to start with, or to add. */
+    teams: z.array(z.object({ groupId: z.uuid(), groupName: z.string(), chosen: z.boolean() })),
+    offers: z.array(DevelopmentOfferSchema),
+  })
+  .openapi("DevelopmentPlanState");
+export type DevelopmentPlanState = z.infer<typeof DevelopmentPlanStateSchema>;
+
+export const MyDevelopmentPlansSchema = z
+  .object({
+    personId: z.uuid(),
+    /** Who the caller is to the plan: `person` or `guardian`. */
+    as: z.string(),
+    /** May say yes: the person from 13, a guardian until 16. Nobody without a birth date. */
+    canConsent: z.boolean(),
+    /** The person has no birth date: it has to be filled in before a plan can be started. */
+    birthDateMissing: z.boolean(),
+    /** Under 13: the guardian says that the child has been asked. */
+    askChild: z.boolean(),
+    /** The clubs where there is something to show. */
+    items: z.array(DevelopmentPlanStateSchema),
+  })
+  .openapi("MyDevelopmentPlans");
+export type MyDevelopmentPlans = z.infer<typeof MyDevelopmentPlansSchema>;
+
+const yes = {
+  /** The version of the text that was shown. */
+  textVersion: z.number().int().positive(),
+  /** Needed for a child under 13: it has been asked, and wants this. */
+  childAsked: z.boolean().default(false),
+};
+
+export const StartDevelopmentPlanSchema = z
+  .object({
+    personId: z.uuid().optional(),
+    clubId: z.uuid(),
+    /** The team whose leaders will read it. */
+    groupId: z.uuid(),
+    ...yes,
+  })
+  .strict()
+  .openapi("StartDevelopmentPlanRequest");
+export type StartDevelopmentPlanInput = z.input<typeof StartDevelopmentPlanSchema>;
+
+export const DevelopmentPlanCreatedSchema = z
+  .object({ id: z.uuid() })
+  .openapi("DevelopmentPlanCreated");
+export type DevelopmentPlanCreated = z.infer<typeof DevelopmentPlanCreatedSchema>;
+
+export const DevelopmentOfferParamsSchema = z.object({ offerId: z.uuid() });
+
+export const ConsentToDevelopmentPlanSchema = z
+  .object(yes)
+  .strict()
+  .openapi("ConsentToDevelopmentPlanRequest");
+export type ConsentToDevelopmentPlanInput = z.input<typeof ConsentToDevelopmentPlanSchema>;
+
+// --- One plan ------------------------------------------------------------------------------
+
+export const DevelopmentPlanParamsSchema = z.object({ planId: z.uuid() });
+export const DevelopmentPlanTeamParamsSchema = z.object({ planId: z.uuid(), groupId: z.uuid() });
+export const DevelopmentGoalParamsSchema = z.object({ planId: z.uuid(), goalId: z.uuid() });
+export const DevelopmentGoalExerciseParamsSchema = z.object({
+  planId: z.uuid(),
+  goalId: z.uuid(),
+  versionId: z.uuid(),
+});
+export const DevelopmentFollowupParamsSchema = z.object({ planId: z.uuid(), followupId: z.uuid() });
+
+export const DevelopmentGoalSchema = z
+  .object({
+    id: z.uuid(),
+    /** One of DEVELOPMENT_GOAL_STATUSES. */
+    status: z.string(),
+    text: z.string(),
+    /** What one practises, in words. */
+    practice: z.string(),
+    /** From the training library, as they were when they were put here. */
+    exercises: z.array(z.object({ versionId: z.uuid(), itemId: z.uuid(), title: z.string() })),
+    /**
+     * The person's own programmes. `title` is null for a guardian who may only
+     * know that it is there. A leader gets none, and is not told.
+     */
+    programmes: z.array(z.object({ id: z.uuid(), title: z.string().nullable() })),
+    /** `person`, `guardian` or `leader`. */
+    proposedAs: z.string(),
+    /** Null when the reader may not see the name. */
+    proposedBy: PersonSummarySchema.nullable(),
+    /** Somebody else has changed the words since: they are not all the proposer's. */
+    reworded: z.boolean(),
+    mine: z.boolean(),
+    /** The caller may change its words now. */
+    canChange: z.boolean(),
+    createdAt: at,
+    agreedAt: at.nullable(),
+    closedAt: at.nullable(),
+  })
+  .openapi("DevelopmentGoal");
+export type DevelopmentGoal = z.infer<typeof DevelopmentGoalSchema>;
+
+export const DevelopmentReaderSchema = z.object({
+  person: PersonSummarySchema,
+  /** `person`, `guardian` or `leader`. */
+  as: z.string(),
+  /** A leader's team. */
+  groupId: z.uuid().nullable(),
+});
+
+export const DevelopmentPlanSchema = z
+  .object({
+    id: z.uuid(),
+    clubId: z.uuid(),
+    person: PersonSummarySchema,
+    /** Who the caller is to it: `person`, `guardian` or `leader`. */
+    as: z.string(),
+    /** `waiting`, `open` or `ended`; a leader only ever has an open one. */
+    state: z.string(),
+    /** `person`, `guardian` or `birth_date`, as in DevelopmentPlanState. */
+    waitingFor: z.array(z.string()),
+    readOnly: z.boolean(),
+    deletedOn: day.nullable(),
+    /** What the caller may do now. */
+    can: z.object({
+      consent: z.boolean(),
+      /** Say yes to a goal, reach or close one. */
+      decide: z.boolean(),
+      /** Choose which teams' leaders read it. */
+      teams: z.boolean(),
+      propose: z.boolean(),
+      writeFollowup: z.boolean(),
+      end: z.boolean(),
+      download: z.boolean(),
+    }),
+    /** The teams it is with. A leader gets those that they lead. */
+    teams: z.array(z.object({ groupId: z.uuid(), groupName: z.string() })),
+    /** Who can read it now: said on the page, to everybody who can. */
+    readers: z.array(DevelopmentReaderSchema),
+    /** Readers whose names the caller may not see. */
+    readersHidden: z.number().int(),
+    goals: z.array(DevelopmentGoalSchema),
+    createdAt: at,
+  })
+  .openapi("DevelopmentPlan");
+export type DevelopmentPlan = z.infer<typeof DevelopmentPlanSchema>;
+
+const GoalContentShape = {
+  text: line(DEVELOPMENT_PLAN_LIMITS.goalText),
+  practice: z.string().trim().max(DEVELOPMENT_PLAN_LIMITS.practice).default(""),
+  /** Versions of exercises in the training library. */
+  exercises: z.array(z.uuid()).max(DEVELOPMENT_PLAN_LIMITS.exercisesPerGoal).default([]),
+  /**
+   * The person's own programmes. Left out: as they are; a leader cannot
+   * change them.
+   */
+  programmes: z.array(z.uuid()).max(DEVELOPMENT_PLAN_LIMITS.programmesPerGoal).optional(),
+};
+
+export const WriteDevelopmentGoalSchema = z
+  .object(GoalContentShape)
+  .strict()
+  .openapi("WriteDevelopmentGoalRequest");
+export type WriteDevelopmentGoalInput = z.input<typeof WriteDevelopmentGoalSchema>;
+
+export const PutDevelopmentGoalStatusSchema = z
+  .object({ status: z.enum(["active", "reached", "closed"]) })
+  .strict()
+  .openapi("PutDevelopmentGoalStatusRequest");
+export type PutDevelopmentGoalStatusInput = z.input<typeof PutDevelopmentGoalStatusSchema>;
+
+export const DevelopmentIdSchema = z.object({ id: z.uuid() }).openapi("DevelopmentPlanItemCreated");
+export type DevelopmentId = z.infer<typeof DevelopmentIdSchema>;
+
+export const DevelopmentFollowupSchema = z
+  .object({
+    id: z.uuid(),
+    /** The day it is about. */
+    day,
+    goalId: z.uuid().nullable(),
+    text: z.string(),
+    /** `person`, `guardian` or `leader`, when it was written. */
+    writtenAs: z.string(),
+    /** Null when the reader may not see the name. */
+    author: PersonSummarySchema.nullable(),
+    mine: z.boolean(),
+    /** The caller wrote it, less than a day ago. */
+    canChange: z.boolean(),
+    createdAt: at,
+  })
+  .openapi("DevelopmentFollowup");
+export type DevelopmentFollowup = z.infer<typeof DevelopmentFollowupSchema>;
+
+export const DevelopmentFollowupQuerySchema = PageQuerySchema;
+export type DevelopmentFollowupQuery = z.output<typeof DevelopmentFollowupQuerySchema>;
+export const DevelopmentFollowupPageSchema = z
+  .object({ items: z.array(DevelopmentFollowupSchema), nextCursor: z.string().nullable() })
+  .openapi("DevelopmentFollowupPage");
+export type DevelopmentFollowupPage = z.infer<typeof DevelopmentFollowupPageSchema>;
+
+export const WriteDevelopmentFollowupSchema = z
+  .object({
+    /** Made by the client: the same again is the one that is there. */
+    clientId: z.uuid().optional(),
+    text: line(DEVELOPMENT_PLAN_LIMITS.followup),
+    /** The day it is about; left out: today. Never a day to come. */
+    day: day.optional(),
+    goalId: z.uuid().nullable().default(null),
+  })
+  .strict()
+  .openapi("WriteDevelopmentFollowupRequest");
+export type WriteDevelopmentFollowupInput = z.input<typeof WriteDevelopmentFollowupSchema>;
+
+export const ChangeDevelopmentFollowupSchema = z
+  .object({ text: line(DEVELOPMENT_PLAN_LIMITS.followup) })
+  .strict()
+  .openapi("ChangeDevelopmentFollowupRequest");
+export type ChangeDevelopmentFollowupInput = z.input<typeof ChangeDevelopmentFollowupSchema>;
+
+/** A leader's draft of a follow-up: for the writer alone, and gone when it is given. */
+export const DevelopmentDraftSchema = z
+  .object({
+    draft: z
+      .object({ text: z.string(), goalId: z.uuid().nullable(), savedAt: at, expiresAt: at })
+      .nullable(),
+  })
+  .openapi("DevelopmentFollowupDraft");
+export type DevelopmentDraft = z.infer<typeof DevelopmentDraftSchema>;
+export const PutDevelopmentDraftSchema = z
+  .object({
+    text: line(DEVELOPMENT_PLAN_LIMITS.followup),
+    goalId: z.uuid().nullable().default(null),
+  })
+  .strict()
+  .openapi("PutDevelopmentFollowupDraftRequest");
+export type PutDevelopmentDraftInput = z.input<typeof PutDevelopmentDraftSchema>;
+
+// --- A team's leader ---------------------------------------------------------------------------
+
+export const TeamDevelopmentPlansSchema = z
+  .object({
+    /** Those the team has a plan with. Nothing is said about others. */
+    items: z.array(
+      z.object({
+        id: z.uuid(),
+        person: PersonSummarySchema,
+        /** When something in it was last written. */
+        changedAt: at,
+      }),
+    ),
+    nextCursor: z.string().nullable(),
+  })
+  .openapi("TeamDevelopmentPlans");
+export type TeamDevelopmentPlans = z.infer<typeof TeamDevelopmentPlansSchema>;
+
+/** The caller's own offers the last 30 days: no answer looks like a no. */
+export const SentDevelopmentOffersSchema = z
+  .object({
+    items: z.array(
+      z.object({ id: z.uuid(), person: PersonSummarySchema, createdAt: at, expiresAt: at }),
+    ),
+    nextCursor: z.string().nullable(),
+  })
+  .openapi("SentDevelopmentPlanOffers");
+export type SentDevelopmentOffers = z.infer<typeof SentDevelopmentOffersSchema>;
+
+export const OfferDevelopmentPlanSchema = z
+  .object({ personId: z.uuid() })
+  .strict()
+  .openapi("OfferDevelopmentPlanRequest");
+export type OfferDevelopmentPlanInput = z.input<typeof OfferDevelopmentPlanSchema>;

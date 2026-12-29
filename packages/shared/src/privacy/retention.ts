@@ -360,6 +360,48 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // A plan for one person's development (P3.41, ADR 0103), after the person
+    // has left the club.
+    key: "development_plans",
+    period: { value: 12, unit: "months" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // What is written in one, also for somebody who stays.
+    key: "development_plan_texts",
+    period: { value: 3, unit: "years" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // One that the person has ended, or that never got the yes it needed.
+    key: "development_plans_ended",
+    period: { value: 30, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // After the club, or every team it is with, has turned plans off.
+    key: "development_plans_off",
+    period: { value: 90, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    key: "development_plan_offers",
+    period: { value: 30, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // A leader's draft of a follow-up, from the first word.
+    key: "development_plan_drafts",
+    period: { value: 14, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
     // Film for the team's own learning (P4.1 part A, ADR 0090): the club's own
     // number of days, at most these; a leader can keep one film longer, with a
     // date at most a year ahead.

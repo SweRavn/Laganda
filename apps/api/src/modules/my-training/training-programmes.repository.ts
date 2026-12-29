@@ -106,6 +106,18 @@ export async function originsOf(
   );
 }
 
+/** Some of a person's, by ID. */
+export async function sealedProgrammes(
+  tx: Tx,
+  personId: string,
+  ids: readonly string[],
+): Promise<{ id: string; sealed: string }[]> {
+  const { rows } = await tx.execute<{ id: string; sealed: string }>(sql`
+    SELECT id, sealed FROM public.training_programmes
+    WHERE id = ANY (${`{${ids.join(",")}}`}::uuid[]) AND person_id = ${personId}::uuid`);
+  return rows;
+}
+
 export async function findProgramme(
   tx: Tx,
   id: string,

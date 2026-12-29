@@ -31,6 +31,7 @@ export * from "./domain/chat.ts";
 export * from "./domain/club-setup.ts";
 export * from "./domain/club-types.ts";
 export * from "./domain/core.ts";
+export * from "./domain/development-plans.ts";
 export * from "./domain/dietary.ts";
 export * from "./domain/documents.ts";
 export * from "./domain/duties.ts";

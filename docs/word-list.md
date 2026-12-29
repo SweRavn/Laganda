@@ -24,6 +24,7 @@ in a message, a help page or an automation that comes with the product.
 | Saying yes to an expense or a trip | godkänna | godkjenne | approve | sv: attestera; nb: attestere; en: attest |
 | A person whose details are secret | skyddad identitet | beskyttet identitet | protected identity | sv: skyddade personuppgifter; nb: beskyttede or skjermede personopplysninger |
 | What a team does between matches | träning | trening | training | en: practice |
+| What one person wants to get better at, written down with the leaders | utvecklingsplan; the page: Min utveckling | utviklingsplan; Min utvikling | development plan; My development | |
 | Asking people to come to an activity | kallelse; kalla | innkalling; innkall | call-up; call up | nb: kall inn |
 | Somebody from another group who is in the group for longer (the built-in role) | gästspelare | gjestespiller | guest player | |
 | What a club or group does, and the words and tools it gets for it | idrott och verksamhet; verksamhetsprofil | idrett og virksomhet; aktivitetsprofil | sport and activities; activity profile | sv: only "Verksamhet" |

@@ -1154,6 +1154,31 @@ export const DOMAIN_ERRORS = {
   training_tip_people: "validation",
   /** The last day is before the first, has been, or is more than a year on. */
   training_tip_days: "validation",
+  // A plan for one person's development (P3.41 part A).
+  /** Under 13 only a guardian says yes; from 16 only the person. */
+  development_plan_age: "forbidden",
+  development_plan_birth_date: "conflict",
+  /** The text one says yes to has changed since it was shown. */
+  development_plan_text: "conflict",
+  /** The guardian of a child under 13 has not said that the child was asked. */
+  development_plan_child_not_asked: "validation",
+  development_plan_exists: "conflict",
+  /** Three goals are active: one is to be reached or closed first. */
+  development_goals_active: "conflict",
+  /** Only an active goal is reached or closed, and only a proposal is taken away. */
+  development_goal_status: "conflict",
+  /** Somebody else proposed it. */
+  development_goal_not_yours: "forbidden",
+  /** More than a day ago, or it has been agreed to: write a new one. */
+  development_change_late: "conflict",
+  /** A day to come, or more than a year ago. */
+  development_followup_day: "validation",
+  /** So many goals, proposals or follow-ups as there is room for. */
+  development_plan_full: "conflict",
+  /** Not one of the person's own programmes, or not the caller's to put there. */
+  development_plan_programme: "validation",
+  /** A section, a board or an archived group does not use plans. */
+  development_plans_group: "conflict",
   /** Changed on another device since it was opened. */
   training_programme_changed: "conflict",
   training_programmes_full: "conflict",
