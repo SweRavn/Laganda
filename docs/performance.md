@@ -171,7 +171,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   (`app.document_readable`, the audience functions) for the page's rows,
   not per row in code. "Mina dokument" (`app.my_documents`) reads the
   person's clubs one at a time by the published indexes, so its cost
-  follows the person's clubs and groups, not the club's files. Request
+  follows the person's clubs and groups, not the club's files; it asks once
+  for each audience, which the files of a folder share. Request
   budgets cover "Mina dokument", the club's and a group's folders, a
   folder, a file, a download link, a notice's documents and marking seen.
 - Match documentation (P3.22, ADR 0072): the app records on the phone and
