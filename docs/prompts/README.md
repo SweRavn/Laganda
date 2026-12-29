@@ -134,12 +134,13 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.35 Association work, and what a group shows](P3.35-association-work.md) | P3.23, P3.33 part D, P3.34 part C |
 | [P3.36 Invoicing in practice: the bank's payment file, and a single invoice](P3.36-invoicing-in-practice.md) (parts A–B) | P3.7, P3.9 |
 | [P3.37 One app for several servers](P3.37-one-app-several-servers.md) | after the launch |
-| [P3.38 Training programmes](P3.38-training-programmes.md) (parts A–D, A and the server of B built; E proposed) | P3.25 parts A and C; part B: P3.25 D; C: P3.25 E; D: P3.25 B |
+| [P3.38 Training programmes](P3.38-training-programmes.md) (parts A–D, A and the server and web of B built; E proposed) | P3.25 parts A and C; part B: P3.25 D; C: P3.25 E; D: P3.25 B |
 | [P3.39 Who is called up, activities of a section, and groups for one occasion](P3.39-call-ups-sections-and-occasions.md) (parts A–C) | P2.10, P3.20 |
 | [P3.40 Attendance as a grid, and a check before members are invoiced](P3.40-attendance-grid-and-invoice-check.md) (parts A–B; **built**) | P1.5, P3.10, P3.39 part A |
 | [P3.41 A plan for one person's development](P3.41-development-plan.md) (parts A–C) | P3.25 part D, P3.38 part A |
 | [P3.42 Clubs that find each other, forums, and moving a match](P3.42-clubs-nearby-and-forums.md) (parts A–D) | P3.26, P3.23 |
 | [P3.43 Matches from the federation's system, Profixio first](P3.43-matches-from-profixio.md) (parts A–C) | P3.22; B: a key; C: P3.42 part D |
+| [P3.44 Names in the chat: @Anna](P3.44-names-in-chat.md) | P2.1 |
 | [P4.1 Film for learning, live video and recordings](P4.1-live-video.md) (parts A–E) | P3.22, P3.31 parts A–B; film for learning (part A) is **built**, the trial (part B) before live |
 | [P4.2 The app on iPhone](P4.2-ios.md) (parts A–C) | the app in use on Android; an Apple Developer account |
 
