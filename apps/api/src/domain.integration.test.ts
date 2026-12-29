@@ -755,6 +755,19 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, ARRAY['team'] FROM ru)
         INSERT INTO group_collection_members (club_id, collection_id, group_id)
         SELECT ${a.id}, id, ${group.id} FROM pk`);
+      // Sharing workouts (P3.25 D): the club's own parts of it.
+      await tx.execute(sql`INSERT INTO club_training_settings (club_id) VALUES (${a.id})`);
+      await tx.execute(sql`
+        WITH tip AS (INSERT INTO workout_tips (club_id, group_id, author_person_id, everyone, form,
+                 title, from_day, until_day)
+               VALUES (${a.id}, ${group.id}, ${member.id}, false, 'running', 'Fixture',
+                 '2030-03-01', '2030-03-31') RETURNING id)
+        INSERT INTO workout_tip_people (club_id, tip_id, person_id)
+        SELECT ${a.id}, id, ${member.id} FROM tip`);
+      await tx.execute(sql`
+        INSERT INTO workout_comment_reports (club_id, group_id, reporter_person_id,
+          reported_person_id, reason, written_at, sealed)
+        VALUES (${a.id}, ${group.id}, ${member.id}, ${member.id}, 'other', now(), 'fixture')`);
     });
     // A message from the operators (P3.26 part C), written by the worker.
     await c.t.db.withSystem("test:fixtures", {}, async (tx) => {
