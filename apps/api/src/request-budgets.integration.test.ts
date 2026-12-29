@@ -179,6 +179,14 @@ const daysFromNow = (days: number) =>
 /** Facility booking (P3.15): a local date some days from now, and 57 Saturday mornings of a court. */
 const bookingDay = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+/**
+ * A Wednesday about three weeks from now: groups book the demo's hall directly
+ * from Monday to Saturday, but on a Sunday they ask, which costs less.
+ */
+const bookingWednesday = (() => {
+  const first = 20 + ((3 - new Date(Date.now() + 20 * 86_400_000).getUTCDay() + 7) % 7);
+  return (days = 0) => bookingDay(first + days);
+})();
 const bookingSeries = () => {
   const first = 7 + ((6 - new Date().getUTCDay() + 7) % 7);
   return {
@@ -2086,13 +2094,14 @@ const CASES: Case[] = [
     body: () => ({
       kind: "training",
       title: "budget",
-      startsAt: `${bookingDay(20)}T08:00:00Z`,
-      endsAt: `${bookingDay(20)}T09:00:00Z`,
+      startsAt: `${bookingWednesday()}T08:00:00Z`,
+      endsAt: `${bookingWednesday()}T09:00:00Z`,
       locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
     }),
-    // Measured 382→428 pages.
+    // Measured 616→674 pages: the hall is booked at once, six units with their
+    // indexes and foreign keys. (382→428 was a Sunday, when it is only asked for.)
     statements: 19,
-    pages: 560,
+    pages: 740,
     reset: () => forgetBudgetActivities(),
   },
   ...[60, 6].map((dates): Case => ({
@@ -2105,8 +2114,8 @@ const CASES: Case[] = [
       title: "budget",
       locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
       rule: { freq: "daily", interval: 1, startTime: "08:00", durationMinutes: 60 },
-      startsOn: bookingDay(20),
-      endsOn: bookingDay(20 + dates - 1),
+      startsOn: bookingWednesday(),
+      endsOn: bookingWednesday(dates - 1),
     }),
     // Measured 20500→22800 (60 dates of the whole hall: 60 activities, 60
     // bookings and 360 taken units with their history) pages.
