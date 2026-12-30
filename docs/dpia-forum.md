@@ -4,7 +4,8 @@ Data protection impact assessment (GDPR Art. 35) for the Laganda forum and
 forums on any subject (ADR 0104). Written 2026-12-29, before anything is built.
 
 **Status: approved by the maintainer 2026-12-30, with F1 to F7 in section 8.**
-Parts B and C may be built. Nothing is turned on for real users before section 9
+Parts B and C may be built, but for the chat of decision 12: section 10 is a
+proposal. Nothing is turned on for real users before section 9
 is done. It is not legal advice.
 
 **Who it is for.** Unlike what the clubs keep, the forums belong to no club: **the
@@ -84,3 +85,26 @@ read by somebody else than the one who hid it.
 2. The privacy notice and the terms get their additions, read by the maintainer.
 3. At least two moderators are named, and know what to do about a child at risk.
 4. A few clubs try it for a month.
+
+## 10. Proposed addition: a chat for a forum's members (P3.42 C2)
+**Status: a proposal, not approved. Nothing of it is built until it is.**
+
+A forum on a subject can have one chat for all its members (ADR 0104, decision
+12). What is new beside the posts: messages are quicker and less considered, and
+those who write in it are seen by the other members.
+
+| | Proposal |
+|---|---|
+| G1 | Only in forums by approval or by invitation. An open forum has none: nobody would know who reads. |
+| G2 | Off until a moderator turns it on, and each member joins the chat by their own choice. |
+| G3 | From 18, and nobody with a protected identity, as for writing in the forum. |
+| G4 | One sees a message's author as name and club. There is no list of who is in the chat, who has read or who is there now. |
+| G5 | Text only at first: no pictures, films or files. No messages to one person, and no way from a name to one. |
+| G6 | Every message can be reported, hidden and objected to, as a post. The same moderators, the same grounds. |
+| G7 | Messages are deleted after 12 months. One takes back one's own at any time, and they go with the account. |
+| G8 | Somebody who leaves the forum, or is taken away from it, reads nothing in the chat from that moment. |
+| G9 | Without a moderator it is closed for new messages at once, as the forum is. |
+
+Legal basis, controller and recipients as in sections 2 and 3: the recipients are
+the forum's members in the chat, its moderators for what is reported, and the
+operator for what sections 5 and 7 give them.
