@@ -27,6 +27,8 @@ export interface SubjectView {
   consentedAt: Date | null;
   audience: WorkoutAudience;
   rights: TrainingRights;
+  /** Nobody knows who decides: no yes is taken until it is filled in. */
+  birthDateMissing: boolean;
 }
 
 export const audienceOf = (age: number | null): WorkoutAudience =>
@@ -45,7 +47,18 @@ export async function trainingSubjects(
   return (await subjectsOf(tx, viewerId)).flatMap(({ personId, self, birthDate, consentedAt }) => {
     const age = trainingAge(birthDate, now);
     const rights = trainingRights({ self, guardian: !self, age });
-    return rights.read ? [{ personId, self, consentedAt, rights, audience: audienceOf(age) }] : [];
+    return rights.read
+      ? [
+          {
+            personId,
+            self,
+            consentedAt,
+            rights,
+            audience: audienceOf(age),
+            birthDateMissing: age === null,
+          },
+        ]
+      : [];
   });
 }
 
@@ -61,4 +74,13 @@ export function pickSubject(
   const subject = people.find((p) => p.personId === personId);
   if (!subject) throw new DomainError("not_found");
   return subject;
+}
+
+/**
+ * Only whoever decides may say yes, and without a birth date nobody knows who
+ * that is. Taking a yes back never needs one.
+ */
+export function assertMaySayYes(subject: SubjectView): void {
+  if (subject.birthDateMissing) throw new DomainError("training_birth_date");
+  if (!subject.rights.consent) throw new DomainError("training_consent_age");
 }

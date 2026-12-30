@@ -49,6 +49,9 @@ and the row says which version was agreed to.
 | 13–17 | The person | Reads the workouts **without how they felt, the pulse and the note**; changes nothing |
 | 18 and over | The person | Nothing: access ends on the birthday |
 
+Without a birth date nobody knows who decides, so no yes is taken (to the tool,
+to sharing, to a programme for one person) until it is filled in.
+
 Taking the consent back is as easy as giving it: on the same page, with a
 link to the export first. It deletes every workout at once.
 

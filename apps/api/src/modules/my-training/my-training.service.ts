@@ -37,6 +37,7 @@ import * as repo from "./my-training.repository.ts";
 import { openProgramme } from "./programme-content.ts";
 import { findProgramme, lockConsent } from "./training-programmes.repository.ts";
 import {
+  assertMaySayYes,
   audienceOf,
   pickSubject,
   type SubjectView,
@@ -181,7 +182,7 @@ export class MyTrainingService {
   ): Promise<void> {
     return this.db.withActor(context, async (tx) => {
       const subject = pickSubject(context, await this.people(tx, context), input.personId);
-      if (!subject.rights.consent) throw new DomainError("training_consent_age");
+      assertMaySayYes(subject);
       if (input.textVersion !== TRAINING_CONSENT_TEXT_VERSION) {
         throw new DomainError("training_consent_text");
       }

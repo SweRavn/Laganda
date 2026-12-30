@@ -55900,6 +55900,9 @@
           "canConsent": {
             "type": "boolean"
           },
+          "birthDateMissing": {
+            "type": "boolean"
+          },
           "canManage": {
             "type": "boolean"
           },
@@ -55912,6 +55915,7 @@
           "self",
           "consentedAt",
           "canConsent",
+          "birthDateMissing",
           "canManage",
           "audience"
         ]

@@ -269,6 +269,8 @@ export const TrainingPersonSchema = z
     consentedAt: at.nullable(),
     /** May say yes for them, or take it back (which deletes everything). */
     canConsent: z.boolean(),
+    /** No yes is taken until the birth date is filled in: it decides who gives it. */
+    birthDateMissing: z.boolean(),
     /** May add and change workouts. */
     canManage: z.boolean(),
     audience: z.string(),

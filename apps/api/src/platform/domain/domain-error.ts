@@ -1135,6 +1135,7 @@ export const DOMAIN_ERRORS = {
   training_consent_required: "conflict",
   /** The person decides from the consent age, a guardian below it. */
   training_consent_age: "forbidden",
+  training_birth_date: "conflict",
   /** The text has changed since it was shown. */
   training_consent_text: "conflict",
   /** A result of a session that the person did not take part in. */

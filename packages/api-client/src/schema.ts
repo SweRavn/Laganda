@@ -31980,6 +31980,7 @@ export interface components {
       /** Format: date-time */
       consentedAt: string | null;
       canConsent: boolean;
+      birthDateMissing: boolean;
       canManage: boolean;
       audience: string;
     };

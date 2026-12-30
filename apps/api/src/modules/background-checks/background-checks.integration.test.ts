@@ -361,6 +361,14 @@ describe("enforcement", () => {
       personId: parent.id,
     });
     expect(adult.statusCode, adult.body).toBeLessThan(300);
+    // Nobody knows that somebody without a birth date is an adult.
+    const unknown = await buildPerson(s);
+    await s.memberships.addMember(club.ctx, unknown.id);
+    await t.query("admin", "UPDATE people SET birth_date = NULL WHERE id = $1", [unknown.id]);
+    const res2 = await api(blocked.id, "POST", `/clubs/${club.id}/direct-chats`, {
+      personId: unknown.id,
+    });
+    expect(detail(res2)).toBe("chat_background_check");
   });
 
   it("a duty with children is not offered and is refused without a check; planners see who lacks one", async () => {

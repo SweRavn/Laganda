@@ -1591,6 +1591,7 @@
     "sponsor_agreement_invoiced": "En del av avtalet är redan fakturerad. Grupp kan inte ändras, och beloppet kan inte bli lägre än det som är fakturerat.",
     "training_consent_required": "Säg ja till att spara träningen först.",
     "training_consent_age": "Från 13 år bestämmer man själv om sin träning. För yngre barn gör en vårdnadshavare det.",
+    "training_birth_date": "Födelsedatumet måste fyllas i först. Det avgör vem som säger ja.",
     "training_consent_text": "Texten har ändrats. Läs den igen och svara på nytt.",
     "training_session_unknown": "Den träningen har du inte varit med på.",
     "training_programme_changed": "Programmet har ändrats på en annan enhet. Öppna det igen och gör om ändringen.",
@@ -15140,6 +15141,7 @@
       "giveWard": "Ja, spara träningen",
       "back": "Ångrar du dig tas alla pass och träningsprogram bort.",
       "guardianDecides": "Du är under 13 år. En av dina vårdnadshavare säger ja först, på sin egen sida ”Min träning”.",
+      "birthDate": "Fyll i ditt födelsedatum under Min profil först. Det avgör vem som säger ja.",
       "personDecides": "{name} bestämmer själv om träningen ska sparas och har inte sagt ja.",
       "given": "Nu kan du lägga till pass."
     },
