@@ -15,6 +15,8 @@ export interface OpenRowRule {
    * the duplicate (rows that cannot end, such as club profiles).
    */
   end: Readonly<Record<string, string>> | null;
+  /** The ended row stays with the duplicate: the table has one per person and key, ended or not. */
+  stays?: true;
   /** Columns to restore when a merge is undone. */
   restore: readonly string[];
 }

@@ -83,7 +83,9 @@ export async function moveReferences(
   const conflictIds = conflicts.map((r) => r.id);
   const end = ref.open?.end;
   const assignments = [
-    sql`${column} = ${toPersonId}`,
+    ref.open?.stays
+      ? sql`${column} = CASE WHEN d.id = ANY (${idArray(conflictIds)}) THEN d.${column} ELSE ${toPersonId}::uuid END`
+      : sql`${column} = ${toPersonId}`,
     ...Object.entries(end ?? {}).map(
       ([c, value]) =>
         sql`${raw(c)} = CASE WHEN d.id = ANY (${idArray(conflictIds)}) THEN ${raw(value)} ELSE d.${raw(c)} END`,
