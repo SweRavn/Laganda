@@ -32,8 +32,8 @@ async function as(
   return page;
 }
 
+// Not Erik: earlier files make him the administrator of a new club.
 for (const [name, sees] of [
-  ["erik", { write: 0, ask: 1 }],
   ["johan", { write: 0, ask: 1 }],
   ["anna", { write: 1, ask: 1 }],
   ["oskar", { write: 0, ask: 1 }],
@@ -58,7 +58,7 @@ for (const [name, sees] of [
 }
 
 test("the way to the administrators, and a search in the help", async ({ browser }) => {
-  const page = await as(browser, PERSONAS.erik, "/support");
+  const page = await as(browser, PERSONAS.johan, "/support");
   await page.getByTestId("help-support-ask").getByRole("link").first().click();
   await expect(page).toHaveURL(/\/clubs\/[^/]+#club-managers$/);
   await expect(page.locator("#club-managers")).toBeVisible();
@@ -70,7 +70,7 @@ test("the way to the administrators, and a search in the help", async ({ browser
 });
 
 test("the clubs nearby, the nearest first, without a script", async ({ browser }) => {
-  const page = await as(browser, PERSONAS.erik, NEARBY, {
+  const page = await as(browser, PERSONAS.johan, NEARBY, {
     phone: true,
     javaScriptEnabled: false,
   });

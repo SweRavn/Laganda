@@ -11,6 +11,7 @@ import type { ClubDetail, NearbyClubs } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { subscribeToFeatures } from "../../testing/billing.ts";
 import { buildClub, buildPerson, type BuiltClub } from "../../testing/builders.ts";
 import { auditActionsOf, historyOf } from "../../testing/core.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
@@ -81,6 +82,8 @@ async function clubAt(
   { profileKey = "volleyball", city = `${name}s ort` } = {},
 ): Promise<BuiltClub> {
   const club = await buildClub(s, { name });
+  // Before the first question: what a club has is kept for a while.
+  await subscribeToFeatures(t, [club.id], ["public_pages"]);
   const id = await place(club, at, city);
   const group = await s.groups.createGroup(club.ctx, { name: "Hemliga laget", kind: "team" });
   await admin("UPDATE groups SET profile_key = $2 WHERE id = $1", [group.id, profileKey]);
