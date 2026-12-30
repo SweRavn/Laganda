@@ -52,7 +52,39 @@ export interface HelpIndex {
     pages: string[];
   }[];
   pages: HelpIndexPage[];
+  /** What is most common first (P3.45). Missing on a server from before that. */
+  solutions?: HelpIndexSolution[] | undefined;
 }
+
+/** What the lists, the "?" and an error need to know of a solution. */
+export interface HelpIndexSolution {
+  id: string;
+  /** The problem in the reader's own words. */
+  title: string;
+  /** The help topics whose "?" shows it; a newer server may know more of them. */
+  topics: string[];
+  /** The codes of the errors it solves. */
+  errors: string[];
+  keywords: string[];
+  updated: string;
+}
+
+/** One solution to a problem (P3.45, ADR 0106): what to do, and how to see that it worked. */
+export interface HelpSolution extends HelpIndexSolution {
+  locale: Locale;
+  /** The help page it belongs to. */
+  help: { page: string; section: string | null; title: string };
+  blocks: HelpPageBlock[];
+}
+
+/** /help/<locale>/problems.json: one file, which the app keeps whole. */
+export interface HelpSolutions {
+  locale: Locale;
+  solutions: HelpSolution[];
+}
+
+/** All of them, as the build writes them (dist/solutions.json), in the order of the lists. */
+export type HelpSolutionsBuild = Record<Locale, HelpSolution[]>;
 
 /** Everything, as the build writes it (dist/help.json), with `{product}` where a text names the product. */
 export type HelpBuild = Record<Locale, { index: HelpIndex; pages: Record<string, HelpPage> }>;

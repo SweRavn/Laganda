@@ -7,21 +7,13 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { HelpBuild, HelpIndex, HelpPage } from "@laganda/help";
+import { type HelpBuild, type HelpIndex, type HelpPage, PROBLEMS } from "@laganda/help";
 import built from "@laganda/help/built" with { type: "json" };
 import { type Locale, SUPPORTED_LOCALES } from "@laganda/i18n";
 
 import { webProductName } from "./config.ts";
-
-/** Every text with the product's name filled in. */
-function named<T>(value: T, product: string): T {
-  if (typeof value === "string") return value.replaceAll("{product}", product) as T;
-  if (Array.isArray(value)) return value.map((v: unknown) => named(v, product)) as T;
-  if (value !== null && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, named(v, product)])) as T;
-  }
-  return value;
-}
+import { named } from "./product-texts.ts";
+import { solutions } from "./solutions.ts";
 
 let cached: { from: HelpBuild; help: HelpBuild } | undefined;
 function help(): HelpBuild {
@@ -59,10 +51,19 @@ function answer(request: Request, body: string | Uint8Array<ArrayBuffer>, type: 
   return new Response(body, { headers: { ...headers, "content-type": type } });
 }
 
-/** GET /help/<locale>/<page>.json and /help/<locale>/index.json. */
+const fileOf = (locale: Locale, file: string): object | null => {
+  if (file === "index") return helpIndex(locale);
+  if (file === PROBLEMS) return { locale, solutions: solutions(locale) };
+  return helpPage(locale, file);
+};
+
+/**
+ * GET /help/<locale>/<page>.json, /help/<locale>/index.json, and
+ * /help/<locale>/problems.json with every solution (P3.45).
+ */
 export function helpFile(request: Request, locale: string, file: string): Response {
   const known = helpLocale(locale);
-  const content = known ? (file === "index" ? helpIndex(known) : helpPage(known, file)) : null;
+  const content = known && fileOf(known, file);
   if (!content) return new Response(null, { status: 404 });
   return answer(request, JSON.stringify(content), "application/json; charset=utf-8");
 }

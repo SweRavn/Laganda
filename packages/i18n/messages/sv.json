@@ -12159,6 +12159,19 @@
       "body": "Du kan skriva till supporten för föreningen.",
       "write": "Skriv till supporten",
       "writeFor": "Skriv till supporten för {club}"
+    },
+    "problems": {
+      "title": "Problem och lösningar",
+      "intro": "Vad du gör när något inte fungerar. Det vanligaste står först.",
+      "common": "Vanliga problem",
+      "here": "Vanliga problem här",
+      "all": "Alla problem och lösningar",
+      "solve": "Så löser du det",
+      "choose": "Välj det som stämmer bäst.",
+      "back": "Tillbaka till där du var",
+      "didNotHelp": "Hjälpte det inte?",
+      "ask": "I Hjälp och support ser du vem du kan fråga. Kan du inte logga in? Fråga en administratör i din förening.",
+      "about": "En lösning om: {page}"
     }
   },
   "helpTopics": {

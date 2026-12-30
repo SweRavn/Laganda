@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs";
 
-import { buildHelp, readHelp } from "@laganda/help/build";
+import type { HelpSolutions } from "@laganda/help";
+import { buildHelp, buildSolutions, readHelp, readSolutions } from "@laganda/help/build";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built here, so that the test needs no build before it.
 vi.mock("@laganda/help/built", () => ({ default: buildHelp(readHelp()) }));
+vi.mock("@laganda/help/built-solutions", () => ({
+  default: buildSolutions(readSolutions(), readHelp()),
+}));
 
 import { helpFile, helpPage } from "./help.ts";
 import { helpLocaleInPath, isHelpPath } from "./help-path.ts";
@@ -24,6 +28,13 @@ describe("the help as JSON", () => {
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     expect(await res.json()).toMatchObject({ id: "take-attendance", locale: "sv" });
     expect(await get("nb", "index").json()).toMatchObject({ locale: "nb" });
+  });
+
+  it("has every solution in one file", async () => {
+    const { locale, solutions } = (await get("en", "problems").json()) as HelpSolutions;
+    expect(locale).toBe("en");
+    expect(solutions.length).toBeGreaterThanOrEqual(12);
+    expect(solutions[0]!.blocks.length).toBeGreaterThan(0);
   });
 
   it("answers 304 to its ETag", async () => {
@@ -83,12 +94,18 @@ describe("public pages", () => {
       "../app/help/page.tsx",
       "../app/help/[locale]/page.tsx",
       "../app/help/[locale]/[page]/page.tsx",
+      "../app/help/[locale]/problems/page.tsx",
+      "../app/help/[locale]/problems/[solution]/page.tsx",
       "../app/help-files/[locale]/[file]/route.ts",
+      "../components/help/back.tsx",
       "../components/help/blocks.tsx",
       "../components/help/frame.tsx",
       "../components/help/metadata.ts",
       "../components/help/page-details.tsx",
+      "../components/help/search-texts.ts",
       "./help.ts",
+      "./product-texts.ts",
+      "./solutions.ts",
     ];
     for (const file of files) {
       const source = readFileSync(new URL(file, import.meta.url), "utf8");

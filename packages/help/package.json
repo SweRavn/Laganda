@@ -17,6 +17,10 @@
       "types": "./src/built.d.ts",
       "default": "./dist/help.json"
     },
+    "./built-solutions": {
+      "types": "./src/solutions-built.d.ts",
+      "default": "./dist/solutions.json"
+    },
     "./manifesto": {
       "types": "./src/manifesto-built.d.ts",
       "default": "./dist/manifesto.json"
@@ -24,7 +28,7 @@
   },
   "scripts": {
     "build": "node scripts/build.ts",
-    "dev": "node --watch-path=content --watch-path=screenshots --watch-path=src scripts/build.ts",
+    "dev": "node --watch-path=content --watch-path=solutions --watch-path=screenshots --watch-path=src scripts/build.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

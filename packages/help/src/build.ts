@@ -20,6 +20,19 @@
 // The text is the shared Markdown with the help's additions
 // (packages/shared/src/markdown.ts). Words on buttons and headings of the
 // apps are quoted exactly, in the language's quotation marks (”…”, “…”, «…»).
+//
+// The solutions to problems (P3.45, ADR 0106) are written the same way in
+// solutions/<locale>/<solution>.md and keep the same rules for the text:
+//
+//   id: no-notifications         the file's name; the same in every language
+//   title: Jag får inga notiser  the problem, in the reader's own words
+//   topics: notifications.inbox  the "?" it is shown at; the first is what it is about,
+//                                and leads to its help page
+//   errors: email_code_expired   codes of errors it solves (optional): keys of `joinErrors`,
+//                                `fieldErrors` or `problem` in the catalogues
+//   place: 20                    its place in the lists, what is most common first
+//   keywords: push, tyst         other words people search for (optional)
+//   updated: 2026-12-30
 
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -33,9 +46,21 @@ import {
 } from "@laganda/shared";
 
 import { HELP_GUIDE_IDS, HELP_GUIDES, type HelpGuideId, isHelpGuide } from "./guides.ts";
-import type { HelpBuild, HelpIndex, HelpPage, HelpPageBlock } from "./types.ts";
+import { HELP_TOPICS, type HelpTopic } from "./topics.ts";
+import type {
+  HelpBuild,
+  HelpIndex,
+  HelpPage,
+  HelpPageBlock,
+  HelpSolution,
+  HelpSolutionsBuild,
+} from "./types.ts";
 
 export const CONTENT_DIR = new URL("../content/", import.meta.url);
+export const SOLUTIONS_DIR = new URL("../solutions/", import.meta.url);
+
+/** The address of the solutions, /help/<locale>/problems: no page may have it. */
+const RESERVED = "problems";
 
 /** Fields that say the same in every language; title, summary and keywords are translated. */
 const SHARED_FIELDS = [
@@ -59,6 +84,10 @@ const FIELDS: readonly string[] = [
   "unlisted",
   "updated",
 ];
+/** The same for a solution. */
+const SOLUTION_SHARED = ["topics", "errors", "place", "updated"] as const;
+const SOLUTION_REQUIRED = ["id", "title", "topics", "place", "updated"] as const;
+const SOLUTION_FIELDS: readonly string[] = [...SOLUTION_REQUIRED, "errors", "keywords"];
 
 export interface HelpSource {
   locale: Locale;
@@ -118,6 +147,9 @@ export function readHelp(directory: URL = CONTENT_DIR): HelpSources {
   return Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, read(l)])) as unknown as HelpSources;
 }
 
+/** The solutions, as sources of the same form as the pages. */
+export const readSolutions = (directory: URL = SOLUTIONS_DIR): HelpSources => readHelp(directory);
+
 const plainText = (nodes: readonly HelpInline[]): string =>
   nodes
     .map((n) => (n.type === "text" ? n.text : n.type === "break" ? " " : plainText(n.children)))
@@ -164,46 +196,38 @@ function permissionName(locale: Locale, permission: string): string | undefined 
 const QUOTES: Record<Locale, RegExp> = { sv: /”([^”]+)”/g, en: /“([^”]+)”/g, nb: /«([^»]+)»/g };
 const ALL_QUOTES: Record<Locale, RegExp> = { sv: /["“„«»]/, en: /["„«»]/, nb: /["“”„]/ };
 
-function problemsOf(source: HelpSource, sources: HelpSources, messages: Set<string>): string[] {
-  const { locale, fields, blocks } = source;
+/** The front matter's form, for a page and for a solution. */
+function formProblems(
+  { id, fields }: HelpSource,
+  known: readonly string[],
+  required: readonly string[],
+): string[] {
   const found: string[] = [];
   for (const name of Object.keys(fields)) {
-    if (!FIELDS.includes(name)) found.push(`unknown field: ${name}`);
+    if (!known.includes(name)) found.push(`unknown field: ${name}`);
   }
-  const unlisted = isUnlisted(source);
-  for (const name of REQUIRED_FIELDS) {
-    // A page that nothing leads to is in no guide.
-    if (!fields[name] && !(unlisted && name === "guides")) found.push(`${name} is missing`);
-  }
-  if (fields.unlisted !== undefined && !unlisted) found.push("unlisted is yes or left out");
-  if (unlisted && fields.guides) found.push("a page that is unlisted is in no guide");
-  if (fields.id !== source.id) found.push(`id is not the file's name: ${fields.id}`);
-  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(source.id)) found.push("not a page ID");
+  for (const name of required) if (!fields[name]) found.push(`${name} is missing`);
+  if (fields.id !== id) found.push(`id is not the file's name: ${fields.id}`);
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) found.push("not a page ID");
   if ((fields.title ?? "").length > 70) found.push("the title is over 70 characters");
-  if ((fields.summary ?? "").length > 160) found.push("the summary is over 160 characters");
   const day = new Date(`${fields.updated}T00:00:00Z`);
   if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== fields.updated) {
     found.push(`updated is not a day: ${fields.updated}`);
   }
-  for (const guide of guidesOf(source)) {
-    if (!isHelpGuide(guide.id)) found.push(`unknown guide: ${guide.id}`);
-    else if (Number.isNaN(guide.place)) found.push(`no place in the guide: ${guide.id}`);
-  }
-  for (const permission of listOf(fields.permissions)) {
-    if (!isPermission(permission)) found.push(`unknown permission: ${permission}`);
-    else if (permissionName(locale, permission) === undefined) {
-      found.push(`a permission that a club cannot give: ${permission}`);
-    }
-  }
+  return found;
+}
 
-  const page = (id: string) => sources[locale].find((s) => s.id === id);
-  for (const id of listOf(fields.related)) {
-    const other = page(id);
-    if (!other || id === source.id) found.push(`related: no other page ${id}`);
-    else if (isUnlisted(other) && !unlisted) found.push(`related: an unlisted page ${id}`);
-  }
+/** The text itself: links to `pages`, headings, quoted words, for a page and for a solution. */
+function textProblems(
+  source: HelpSource,
+  pages: readonly HelpSource[],
+  messages: Set<string>,
+): string[] {
+  const { locale, fields, blocks } = source;
+  const found: string[] = [];
+  const unlisted = isUnlisted(source);
   for (const link of linksOf(source)) {
-    const target = link.page === null ? source : page(link.page);
+    const target = link.page === null ? source : pages.find((s) => s.id === link.page);
     if (!target) found.push(`link to a page that does not exist: ${link.page}`);
     else if (isUnlisted(target) && !unlisted) found.push(`link to an unlisted page: ${target.id}`);
     else if (link.section && !sectionsOf(target).some((s) => s.id === link.section)) {
@@ -233,36 +257,81 @@ function problemsOf(source: HelpSource, sources: HelpSources, messages: Set<stri
   return found;
 }
 
-/** What is wrong with the texts, one line each ("sv/chat.md: …"). */
-export function helpProblems(sources: HelpSources): string[] {
-  const found: string[] = [];
-  for (const locale of SUPPORTED_LOCALES) {
-    // Without the help's own short texts: they would let any quotation pass.
-    const { helpTopics: _, ...catalogue } = templates[locale];
-    const messages = messagesOf(catalogue);
-    for (const source of sources[locale]) {
-      found.push(
-        ...problemsOf(source, sources, messages).map((p) => `${locale}/${source.id}.md: ${p}`),
-      );
-    }
-    const guides = new Map<string, string>();
-    for (const source of sources[locale]) {
-      for (const { id, place } of guidesOf(source)) {
-        const other = guides.get(`${id} ${place}`);
-        if (other) found.push(`${locale}/${source.id}.md: same place in ${id} as ${other}`);
-        guides.set(`${id} ${place}`, source.id);
-      }
+function problemsOf(source: HelpSource, sources: HelpSources, messages: Set<string>): string[] {
+  const { locale, fields } = source;
+  const unlisted = isUnlisted(source);
+  const found = formProblems(
+    source,
+    FIELDS,
+    // A page that nothing leads to is in no guide.
+    REQUIRED_FIELDS.filter((name) => !(unlisted && name === "guides")),
+  );
+  if (source.id === RESERVED) found.push("the address belongs to the solutions");
+  if (fields.unlisted !== undefined && !unlisted) found.push("unlisted is yes or left out");
+  if (unlisted && fields.guides) found.push("a page that is unlisted is in no guide");
+  if ((fields.summary ?? "").length > 160) found.push("the summary is over 160 characters");
+  for (const guide of guidesOf(source)) {
+    if (!isHelpGuide(guide.id)) found.push(`unknown guide: ${guide.id}`);
+    else if (Number.isNaN(guide.place)) found.push(`no place in the guide: ${guide.id}`);
+  }
+  for (const permission of listOf(fields.permissions)) {
+    if (!isPermission(permission)) found.push(`unknown permission: ${permission}`);
+    else if (permissionName(locale, permission) === undefined) {
+      found.push(`a permission that a club cannot give: ${permission}`);
     }
   }
-  // Every language has the same pages, facts, sections and pictures as Swedish.
-  const pages = new Set(SUPPORTED_LOCALES.flatMap((l) => sources[l].map((s) => s.id)));
-  for (const id of pages) {
+  for (const id of listOf(fields.related)) {
+    const other = sources[locale].find((s) => s.id === id);
+    if (!other || id === source.id) found.push(`related: no other page ${id}`);
+    else if (isUnlisted(other) && !unlisted) found.push(`related: an unlisted page ${id}`);
+  }
+  return [...found, ...textProblems(source, sources[locale], messages)];
+}
+
+/** Every code an error can have: what the web and the app translate one from. */
+const ERROR_CODES: ReadonlySet<string> = new Set(
+  [templates.en.joinErrors, templates.en.fieldErrors, templates.en.problem].flatMap((texts) =>
+    Object.keys(texts as Catalogue),
+  ),
+);
+
+function solutionProblemsOf(
+  source: HelpSource,
+  sources: HelpSources,
+  messages: Set<string>,
+): string[] {
+  const { locale, fields } = source;
+  const found = formProblems(source, SOLUTION_FIELDS, SOLUTION_REQUIRED);
+  if (!/^\d+$/.test(fields.place ?? "")) found.push(`place is not a number: ${fields.place}`);
+  for (const topic of listOf(fields.topics)) {
+    const target = Object.hasOwn(HELP_TOPICS, topic) ? HELP_TOPICS[topic as HelpTopic] : null;
+    if (!target) {
+      found.push(`unknown topic: ${topic}`);
+      continue;
+    }
+    // Everybody finds the solutions; nothing found may lead to such a page.
+    const page = sources[locale].find((s) => s.id === target.page);
+    if (page && isUnlisted(page)) found.push(`the topic of an unlisted page: ${topic}`);
+  }
+  for (const code of listOf(fields.errors)) {
+    if (!ERROR_CODES.has(code)) found.push(`unknown error code: ${code}`);
+  }
+  if (source.blocks.length === 0) found.push("no text");
+  if (picturesOf(source).length > 0) found.push("a solution has no pictures");
+  return [...found, ...textProblems(source, sources[locale], messages)];
+}
+
+/** Every language has the same files, facts, sections and pictures as Swedish. */
+function differences(sources: HelpSources, shared: readonly string[]): string[] {
+  const found: string[] = [];
+  const ids = new Set(SUPPORTED_LOCALES.flatMap((l) => sources[l].map((s) => s.id)));
+  for (const id of ids) {
     const [first, ...others] = SUPPORTED_LOCALES.map((l) => sources[l].find((s) => s.id === id));
     for (const [i, locale] of SUPPORTED_LOCALES.entries()) {
       if (!sources[locale].some((s) => s.id === id)) found.push(`${locale}/${id}.md is missing`);
       const other = i === 0 ? undefined : others[i - 1];
       if (!first || !other) continue;
-      for (const field of SHARED_FIELDS) {
+      for (const field of shared) {
         if (first.fields[field] !== other.fields[field]) {
           found.push(`${locale}/${id}.md: ${field} differs from ${first.locale}`);
         }
@@ -277,12 +346,92 @@ export function helpProblems(sources: HelpSources): string[] {
   return found;
 }
 
+/** What may be quoted: the messages without the help's own short texts, which would let any quotation pass. */
+function quotable(locale: Locale): Set<string> {
+  const { helpTopics: _, ...catalogue } = templates[locale];
+  return messagesOf(catalogue);
+}
+
+/** What is wrong with the solutions, one line each ("solutions/sv/no-notifications.md: …"). */
+export function solutionProblems(solutions: HelpSources, sources: HelpSources): string[] {
+  const found: string[] = [];
+  for (const locale of SUPPORTED_LOCALES) {
+    const messages = quotable(locale);
+    const places = new Map<string, string>();
+    for (const source of solutions[locale]) {
+      const name = `${locale}/${source.id}.md`;
+      found.push(...solutionProblemsOf(source, sources, messages).map((p) => `${name}: ${p}`));
+      const place = source.fields.place ?? "";
+      const other = places.get(place);
+      if (other) found.push(`${name}: same place as ${other}`);
+      places.set(place, source.id);
+    }
+  }
+  return [...found, ...differences(solutions, SOLUTION_SHARED)].map((p) => `solutions/${p}`);
+}
+
+/** What is wrong with the texts, one line each ("sv/chat.md: …"). */
+export function helpProblems(sources: HelpSources): string[] {
+  const found: string[] = [];
+  for (const locale of SUPPORTED_LOCALES) {
+    const messages = quotable(locale);
+    for (const source of sources[locale]) {
+      found.push(
+        ...problemsOf(source, sources, messages).map((p) => `${locale}/${source.id}.md: ${p}`),
+      );
+    }
+    const guides = new Map<string, string>();
+    for (const source of sources[locale]) {
+      for (const { id, place } of guidesOf(source)) {
+        const other = guides.get(`${id} ${place}`);
+        if (other) found.push(`${locale}/${source.id}.md: same place in ${id} as ${other}`);
+        guides.set(`${id} ${place}`, source.id);
+      }
+    }
+  }
+  return [...found, ...differences(sources, SHARED_FIELDS)];
+}
+
+/** The solutions in their order. One without a topic we know (`next dev` while it is written) waits. */
+export function buildSolutions(solutions: HelpSources, sources: HelpSources): HelpSolutionsBuild {
+  const build = (locale: Locale) =>
+    [...solutions[locale]]
+      .sort((a, b) => Number(a.fields.place) - Number(b.fields.place))
+      .flatMap((source): HelpSolution[] => {
+        const topics = listOf(source.fields.topics);
+        const about = topics[0] ?? "";
+        if (!Object.hasOwn(HELP_TOPICS, about)) return [];
+        const { page, section } = HELP_TOPICS[about as HelpTopic];
+        const solution = {
+          id: source.id,
+          locale,
+          title: source.fields.title!,
+          topics,
+          errors: listOf(source.fields.errors),
+          keywords: listOf(source.fields.keywords),
+          updated: source.fields.updated!,
+          help: {
+            page,
+            section,
+            title: sources[locale].find((s) => s.id === page)?.fields.title ?? page,
+          },
+          blocks: source.blocks.filter((b) => b.type !== "picture"),
+        };
+        return [solution];
+      });
+  return Object.fromEntries(
+    SUPPORTED_LOCALES.map((l) => [l, build(l)]),
+  ) as unknown as HelpSolutionsBuild;
+}
+
 export interface BuildOptions {
   /**
    * The size of a screenshot, undefined when there is none yet: the picture
    * is then left out of the page (part D of P3.14 takes the screenshots).
    */
   picture?: (locale: Locale, id: string) => { width: number; height: number } | undefined;
+  /** What the index says of the solutions (buildSolutions). */
+  solutions?: HelpSolutionsBuild;
 }
 
 /** The pages and indexes; the sources must be without problems. */
@@ -341,6 +490,16 @@ export function buildHelp(sources: HelpSources, options: BuildOptions = {}): Hel
             sections: sectionsOf(source),
             updated: source.fields.updated!,
           })),
+        solutions: (options.solutions?.[locale] ?? []).map(
+          ({ id, title, topics, errors, keywords, updated }) => ({
+            id,
+            title,
+            topics,
+            errors,
+            keywords,
+            updated,
+          }),
+        ),
       },
       pages: Object.fromEntries(pages.map((p) => [p.id, p])),
     };

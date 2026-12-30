@@ -3,8 +3,8 @@
 // the phone has is shown at once and fetched again after a day. No token, no
 // person and no search word is sent: the pages are public files.
 
-import { helpIndexJson, helpPageJson } from "@laganda/help";
-import { HelpIndexSchema, HelpPageSchema } from "@laganda/help/schemas";
+import { helpIndexJson, helpPageJson, helpSolutionsJson, PROBLEMS } from "@laganda/help";
+import { HelpIndexSchema, HelpPageSchema, HelpSolutionsSchema } from "@laganda/help/schemas";
 import type { Locale } from "@laganda/i18n";
 import type { z } from "@laganda/shared";
 import NetInfo, { NetInfoStateType } from "@react-native-community/netinfo";
@@ -57,9 +57,18 @@ export const helpIndexQuery = (locale: Locale) =>
 export const helpPageQuery = (locale: Locale, page: string) =>
   helpQuery(locale, page, helpPageJson(locale, page), HelpPageSchema);
 
+/** Every solution with its text (P3.45): one small file, so that all of them open without coverage. */
+export const helpSolutionsQuery = (locale: Locale) =>
+  helpQuery(locale, PROBLEMS, helpSolutionsJson(locale), HelpSolutionsSchema);
+
+/** The same solutions with the same dates. */
+const sameTexts = (a: readonly Dated[] | undefined, b: readonly Dated[]): boolean =>
+  a?.length === b.length && b.every((s, i) => a[i]?.id === s.id && a[i].updated === s.updated);
+type Dated = { id: string; updated: string };
+
 /**
  * On Wi-Fi: the pages of the reader's own guides, one at a time, those the
- * phone lacks or whose text has changed. The guides are chosen on the phone.
+ * phone lacks or whose text has changed, and the solutions. The guides are chosen on the phone.
  * Not while the app starts: reading what is kept would delay the first screen.
  */
 export function useKeepHelp(locale: Locale): void {
@@ -72,6 +81,13 @@ export function useKeepHelp(locale: Locale): void {
     const keep = async () => {
       if (stopped || (await NetInfo.fetch()).type !== NetInfoStateType.wifi) return;
       const index = await client.fetchQuery(helpIndexQuery(locale));
+      // A server from before P3.45 has none.
+      if (index.solutions) {
+        const query = helpSolutionsQuery(locale);
+        if (!sameTexts(query.initialData()?.solutions, index.solutions)) {
+          await client.fetchQuery({ ...query, staleTime: 0 });
+        }
+      }
       const held = new Set([
         ...permissions.permissions,
         ...permissions.groups.flatMap((g) => g.permissions),

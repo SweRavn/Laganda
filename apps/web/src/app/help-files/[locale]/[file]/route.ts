@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A help page or the index as JSON (P3.14), reached as /help/<locale>/<page>.json
 // and /help/<locale>/index.json (next.config.ts). For the app and the search.
+// problems.json holds the solutions (P3.45), for the app.
 import { helpFile } from "../../../../server/help.ts";
 
 export const dynamic = "force-dynamic";

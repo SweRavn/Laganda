@@ -3,7 +3,8 @@
 // first (worked out in the browser: this page is the same for everyone).
 // An address without a language (/help/chat, as before P3.14) leads to the
 // page in the reader's language.
-import { helpAddress } from "@laganda/help";
+import { helpAddress, PROBLEMS } from "@laganda/help";
+import { LinkButton } from "@laganda/ui/links";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -11,6 +12,7 @@ import { HelpFrame } from "../../../components/help/frame.tsx";
 import { HelpGuides } from "../../../components/help/guides.tsx";
 import { helpMetadata } from "../../../components/help/metadata.ts";
 import { HelpSearch } from "../../../components/help/search.tsx";
+import { helpSearchTexts } from "../../../components/help/search-texts.ts";
 import { helpIndex, helpLocale, helpPage } from "../../../server/help.ts";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +31,7 @@ export default async function HelpHomePage({ params }: Props) {
   const locale = helpLocale(segment);
   if (!locale) {
     const reader = await getLocale();
+    if (segment === PROBLEMS) redirect(helpAddress(reader, PROBLEMS));
     if (helpPage(reader, segment)) redirect(helpAddress(reader, segment));
     notFound();
   }
@@ -42,20 +45,12 @@ export default async function HelpHomePage({ params }: Props) {
           <h1 className="text-3xl font-semibold">{t("help.title")}</h1>
           <p className="text-lg">{t("help.intro")}</p>
         </div>
-        <HelpSearch
-          locale={locale}
-          texts={{
-            label: t("help.search.label"),
-            // One, none and several, so that no message formatting is sent along.
-            none: t("help.search.count", { count: 0 }),
-            one: t("help.search.count", { count: 1 }),
-            other: t("help.search.count", { count: 2 }).replace("2", "#"),
-            tryAnother: t("help.search.none"),
-            askClub: t("help.search.askClub"),
-            askAnyone: t("help.search.askAnyone"),
-            failed: t("help.search.failed"),
-          }}
-        />
+        <HelpSearch locale={locale} texts={await helpSearchTexts()} />
+        <p>
+          <LinkButton href={helpAddress(locale, PROBLEMS)} data-testid="help-open-problems">
+            {t("help.problems.title")}
+          </LinkButton>
+        </p>
         <HelpGuides
           locale={locale}
           guides={index.guides}

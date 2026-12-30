@@ -96,7 +96,7 @@ export default async function SearchPage({ searchParams }: Props) {
             {help.map(({ page, section }) => (
               <li key={page.id}>
                 <RowLink href={helpAddress(locale, page.id, section?.id)}>{page.title}</RowLink>
-                <p className="text-sm text-muted">{page.summary}</p>
+                {page.summary ? <p className="text-sm text-muted">{page.summary}</p> : null}
               </li>
             ))}
           </ul>

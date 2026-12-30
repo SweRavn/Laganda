@@ -77,3 +77,29 @@ bury the help. *A thread in the forum per error:* the answer would be deep in a
 conversation, closed to children and to those who cannot log in. *Votes that
 decide by themselves:* five friends could make a dangerous tip official.
 *A link at every error:* most errors ("fill in a name") say all there is.
+
+**As built (part A, 2026-12-30).**
+
+- A solution also has a `place`, a number: which are most common is a judgement
+  that somebody has to write down until part C counts. It decides the order of
+  the lists and which three a "?" shows.
+- Its first topic is what it is about. The help page of that topic is the one it
+  leads to, and that page lists it under "Vanliga problem". The section about
+  password managers in "Skydda din inloggning" became the first solution, so
+  that the steps exist once.
+- The topic of an unlisted page (the forum while it is closed) is refused:
+  solutions are public and searched.
+- The web's server knows all solutions, so an error or a "?" has its links in
+  the page itself. A code is only ever put in an address when a solution names
+  it; an unknown one in an address gives the whole list and is not repeated.
+- The app reads which errors and topics have a solution from the help's index
+  as it is kept on the phone: no request, and right for a server that is older
+  or newer than the app. Until the index has been kept once (on Wi-Fi, or when
+  the help is opened) the app shows errors as before. All texts are one small
+  file, `problems.json`, so one visit is enough for all of them offline.
+- "Back to where you were" is remembered in the browser's tab, never in an
+  address. "Hjälpte det inte?" leads to Hjälp och support, which each person,
+  a child too, sees with what they may do there; for somebody who cannot log
+  in it says to ask an administrator. The login page has a link to the list.
+- The pages for "not found" and "forbidden" are unchanged on the web: they look
+  the same for both on purpose (P3.33) and already say whom to ask.

@@ -17,6 +17,9 @@ export const helpPageJson = (locale: Locale, page: string): string =>
 /** Titles, summaries, sections and keywords of every page, and the guides. */
 export const helpIndexJson = (locale: Locale): string => `/help/${locale}/index.json`;
 
+/** All solutions with their texts as JSON, for the app (P3.45). */
+export const helpSolutionsJson = (locale: Locale): string => `/help/${locale}/problems.json`;
+
 /** A screenshot, by its ID. */
 export const helpPicture = (locale: Locale, id: string): string =>
   `/help/${locale}/pictures/${id}.webp`;

@@ -7,7 +7,13 @@ import { SUPPORTED_LOCALES } from "@laganda/i18n";
 import { type HelpInline, z } from "@laganda/shared";
 
 import { type HelpGuideId, isHelpGuide } from "./guides.ts";
-import type { HelpIndex, HelpPage, HelpPageBlock } from "./types.ts";
+import type {
+  HelpIndex,
+  HelpIndexSolution,
+  HelpPage,
+  HelpPageBlock,
+  HelpSolutions,
+} from "./types.ts";
 
 /** A list without the items that do not fit the schema. */
 const known = <T>(item: z.ZodType<T>) =>
@@ -75,6 +81,32 @@ export const HelpPageSchema: z.ZodType<HelpPage> = z.object({
   blocks: known(block),
 });
 
+const solution = {
+  // Part of an address in the app.
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string(),
+  topics: z.array(z.string()),
+  errors: z.array(z.string()),
+  keywords: z.array(z.string()),
+  updated: z.string(),
+};
+const solutions: z.ZodType<HelpIndexSolution[]> = known(z.object(solution));
+
+/** Only the solutions of an index, for what asks for nothing else of it. */
+export const HelpIndexSolutionsSchema = z.object({ solutions: solutions.optional() });
+
+export const HelpSolutionsSchema: z.ZodType<HelpSolutions> = z.object({
+  locale,
+  solutions: known(
+    z.object({
+      ...solution,
+      locale,
+      help: z.object({ page: z.string(), section: z.string().nullable(), title: z.string() }),
+      blocks: known(block),
+    }),
+  ),
+});
+
 export const HelpIndexSchema: z.ZodType<HelpIndex> = z.object({
   locale,
   guides: known(
@@ -96,4 +128,5 @@ export const HelpIndexSchema: z.ZodType<HelpIndex> = z.object({
       updated: z.string(),
     }),
   ),
+  solutions: solutions.optional(),
 });

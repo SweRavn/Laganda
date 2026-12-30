@@ -12,11 +12,14 @@ import { AskSupport } from "./ask-support.tsx";
 export async function HelpFrame({
   locale,
   page,
+  support = true,
   children,
 }: {
   locale: Locale;
   /** The same page in the other languages; null: the start page. */
   page: string | null;
+  /** False where the page itself says whom to ask. */
+  support?: boolean;
   children: ReactNode;
 }) {
   const t = await getTranslations();
@@ -59,14 +62,16 @@ export async function HelpFrame({
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
         {children}
-        <AskSupport
-          texts={{
-            title: t("help.support.title"),
-            body: t("help.support.body"),
-            write: t("help.support.write"),
-            writeFor: t("help.support.writeFor", { club: "#" }),
-          }}
-        />
+        {support ? (
+          <AskSupport
+            texts={{
+              title: t("help.support.title"),
+              body: t("help.support.body"),
+              write: t("help.support.write"),
+              writeFor: t("help.support.writeFor", { club: "#" }),
+            }}
+          />
+        ) : null}
       </main>
     </>
   );

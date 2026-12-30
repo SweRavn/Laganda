@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The build step (P3.14): writes dist/help.json, which the web serves page
-// by page. Its next.config.ts runs this before `next dev` and `next build`,
+// by page, and dist/solutions.json (P3.45). Its next.config.ts runs this before `next dev` and `next build`,
 // so there is nothing to remember; while writing texts, `pnpm dev` (the
 // package's `dev` script) runs it again on every change.
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
-import { buildHelp, helpProblems, readHelp } from "./build.ts";
+import {
+  buildHelp,
+  buildSolutions,
+  helpProblems,
+  readHelp,
+  readSolutions,
+  solutionProblems,
+} from "./build.ts";
 import { readManifesto } from "./manifesto.ts";
 import { pictureSize } from "./pictures.ts";
 
@@ -32,8 +39,11 @@ export function writeHelp({ force = false }: { force?: boolean } = {}): string[]
   // The About page's manifesto.
   write("manifesto.json", readManifesto());
   const sources = readHelp();
-  const problems = helpProblems(sources);
+  const solutionSources = readSolutions();
+  const problems = [...helpProblems(sources), ...solutionProblems(solutionSources, sources)];
   if (problems.length > 0 && !force) return problems;
-  write("help.json", buildHelp(sources, { picture: pictureSize }));
+  const solutions = buildSolutions(solutionSources, sources);
+  write("solutions.json", solutions);
+  write("help.json", buildHelp(sources, { picture: pictureSize, solutions }));
   return problems;
 }

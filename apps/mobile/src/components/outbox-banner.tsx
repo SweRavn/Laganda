@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 
 import { dismissOutboxFailures, useOutboxFailures, usePendingWrites } from "../api/outbox.ts";
+import { SolutionLink } from "./solutions.tsx";
 import { Banner, LinkButton } from "./ui.tsx";
 
 export function OutboxBanner() {
@@ -25,11 +26,14 @@ export function OutboxBanner() {
           tone="warning"
           testID="outbox-failed"
           action={
-            <LinkButton
-              label={t("mobile.outboxDismiss")}
-              onPress={() => dismissOutboxFailures(client)}
-              testID="outbox-dismiss"
-            />
+            <>
+              <SolutionLink codes={failures.map((f) => f.code)} />
+              <LinkButton
+                label={t("mobile.outboxDismiss")}
+                onPress={() => dismissOutboxFailures(client)}
+                testID="outbox-dismiss"
+              />
+            </>
           }
         >
           {[

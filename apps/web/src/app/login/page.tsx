@@ -2,11 +2,12 @@
 // Login page: the real login (Zitadel) and, with DEV_AUTH, the persona
 // picker grouped by club with the personas' descriptions and tags from
 // docs/demodata (GET /api/v1/dev/personas).
+import { helpAddress, PROBLEMS } from "@laganda/help";
 import { enumKey, localeOf } from "@laganda/i18n";
 import { type PersonaList, PersonaListSchema } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
 import { LinkButton, secondaryButtonClass, TextLink } from "@laganda/ui/links";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { WithEnglish } from "../../components/in-club-language.tsx";
 import { apiFetch } from "../../server/api.ts";
@@ -84,6 +85,15 @@ export default async function LoginPage({
       ) : (
         <p>{t("login.notConfigured")}</p>
       )}
+      {/* Whoever cannot log in finds what to do before the login (P3.45). */}
+      <p className="text-sm">
+        <TextLink
+          href={helpAddress(lang ?? (await getLocale()), PROBLEMS)}
+          data-testid="login-problems"
+        >
+          {t("help.problems.title")}
+        </TextLink>
+      </p>
       {config.DEV_AUTH ? (
         <section
           aria-labelledby="dev-login"

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Around a help page's text (P3.14): what one must be allowed to do, the
-// contents, what to read next and when it was last changed.
-import { helpAddress, type HelpPage } from "@laganda/help";
+// contents, the problems that belong to it (P3.45), what to read next and when it was last changed.
+import { helpAddress, type HelpPage, solutionPlace } from "@laganda/help";
 import { translate } from "@laganda/i18n";
 import { formatDateTime } from "@laganda/ui";
 import { RowLink, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+
+import { solutionsOfPage } from "../../server/solutions.ts";
 
 /** Contents only where there is something to choose between. */
 const CONTENTS_FROM = 3;
@@ -23,6 +25,8 @@ export async function HelpPageDetails({ page, children }: { page: HelpPage; chil
         ]
       : [],
   );
+  // Nothing leads from a page that is unlisted, and no solution belongs to one.
+  const problems = solutionsOfPage(page.locale, page.id);
   return (
     <>
       {page.permissions.length > 0 ? (
@@ -61,6 +65,24 @@ export async function HelpPageDetails({ page, children }: { page: HelpPage; chil
         </nav>
       ) : null}
       {children}
+      {problems.length > 0 ? (
+        <section
+          aria-labelledby="help-problems"
+          className="space-y-1 border-t border-border pt-4 print:hidden"
+          data-testid="help-page-problems"
+        >
+          <h2 id="help-problems" className="text-lg font-semibold">
+            {t("help.problems.common")}
+          </h2>
+          <ul>
+            {problems.map((p) => (
+              <li key={p.id}>
+                <RowLink href={helpAddress(page.locale, solutionPlace(p.id))}>{p.title}</RowLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {page.related.length > 0 ? (
         <section
           aria-labelledby="help-related"

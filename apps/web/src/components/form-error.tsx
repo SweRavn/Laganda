@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The translated error of a joining action (?error=<detail code>).
+// The translated error of a joining action (?error=<detail code>), and "Så
+// löser du det" when there is a solution for its code or for a marked
+// field's (P3.45): part of the page, so it needs no script and no request.
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { TextLink } from "@laganda/ui/links";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { webConfig } from "../server/config.ts";
 import { currentPath } from "../server/data.ts";
 import { loginAgainPath } from "../server/return-to.ts";
+import { errorPlace } from "../server/solutions.ts";
 import { ErrorAtButton } from "./error-at-button.tsx";
 import { SecondFactorLink } from "./second-factor-link.tsx";
 
@@ -19,15 +23,20 @@ export async function FormError({
   returnTo?: string | undefined;
 }) {
   if (typeof code !== "string" || code === "") return null;
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const key = enumKey("joinErrors", code);
   // Fields marked in the form (P2.7c): the summary says how many, the form
   // shows each next to its field.
-  const marked = (
+  const fields = (
     new URL(await currentPath(), "https://internal.invalid").searchParams.get("fields") ?? ""
   )
     .split(";")
-    .filter(Boolean).length;
+    .filter(Boolean);
+  const marked = fields.length;
+  const solved = errorPlace(locale, [
+    code,
+    ...fields.map((field) => field.slice(field.lastIndexOf(":") + 1)),
+  ]);
   const again = code === "reauthentication_required";
   const back = again ? new URL(await currentPath(), "https://internal.invalid") : null;
   back?.searchParams.delete("error");
@@ -59,6 +68,18 @@ export async function FormError({
           >
             {t("joinErrors.loginAgain")}
           </TextLink>
+        ) : null}
+        {solved ? (
+          <>
+            {" "}
+            <TextLink
+              href={helpAddress(locale, solved)}
+              className="mt-1 text-sm"
+              data-testid="error-solution"
+            >
+              {t("help.problems.solve")}
+            </TextLink>
+          </>
         ) : null}
       </p>
     </ErrorAtButton>

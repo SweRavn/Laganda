@@ -11,6 +11,7 @@ import { useTranslations } from "use-intl";
 import { errorSummary } from "../api/query-client.ts";
 import { isUnreachable } from "../api/server-status.ts";
 import { BUILD_VARIANT } from "../config.ts";
+import { SolutionLink } from "./solutions.tsx";
 import { StepUpPrompt } from "./step-up.tsx";
 import { Button, EmptyState, Muted } from "./ui.tsx";
 
@@ -21,15 +22,23 @@ export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => 
       case "not-found":
         return <EmptyState title={t("errors.notFound.title")} body={t("errors.notFound.text")} />;
       case "forbidden":
-        return <EmptyState title={t("errors.forbidden.title")} body={t("errors.forbidden.text")} />;
+        return (
+          <>
+            <EmptyState title={t("errors.forbidden.title")} body={t("errors.forbidden.text")} />
+            <SolutionLink codes={[error.type]} />
+          </>
+        );
       case "mfa-required":
       case "reauthentication-required":
         // Sign in again on the spot (ADR 0060), then load again.
         return (
-          <StepUpPrompt
-            need={error.type === "mfa-required" ? "mfa" : "recent"}
-            onDone={() => onRetry?.()}
-          />
+          <>
+            <StepUpPrompt
+              need={error.type === "mfa-required" ? "mfa" : "recent"}
+              onDone={() => onRetry?.()}
+            />
+            <SolutionLink codes={[error.type]} />
+          </>
         );
       case "rate-limited":
         return <EmptyState title={t("problem.rate-limited")} />;

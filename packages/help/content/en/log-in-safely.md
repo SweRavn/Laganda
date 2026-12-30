@@ -4,7 +4,7 @@ title: Protect your login
 summary: Add two-step verification, log out other devices and change your password.
 guides: member 72, administrator 20, treasurer 5
 screens: /me/second-factor, /me/sessions
-keywords: password, one-time code, authenticator, security key, log out, MFA, 2FA, passkey, password manager, NordPass, 1Password, Bitwarden, Android
+keywords: password, one-time code, authenticator, security key, log out, MFA, 2FA, passkey
 related: my-profile
 updated: 2026-12-30
 ---
@@ -28,13 +28,3 @@ Open “My profile” and choose “Where I am logged in”. If you do not recog
 ## Change your password {#password}
 
 Log out and start to log in again. Enter your email address and choose that you have forgotten your password. You get a code by email and choose a new password.
-
-## Android does not show my password manager {#password-manager}
-
-Have you saved your passkey in a password manager of your own, such as NordPass, but can only choose Google, Samsung or another device? Then the password manager is not turned on in the phone. It is not enough that it is installed.
-
-1. Open the phone’s settings and choose **Passwords, passkeys & accounts**. The menu may have another name on your phone. If so, search for passkeys.
-2. Turn on your password manager.
-3. Go back to the browser and log in again.
-
-It needs Android 14 or later.

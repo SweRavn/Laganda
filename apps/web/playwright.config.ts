@@ -26,6 +26,8 @@ const PROJECTS: Suite[] = [
   },
   // The public help and the "?" (P3.14): reads only.
   { name: "help", testMatch: /\/help\.spec\.ts/, dependencies: ["dev-auth"] },
+  // Problems and solutions (P3.45): reads only.
+  { name: "problems", testMatch: /\/problems\.spec\.ts/, dependencies: ["help"] },
   // The search in the top bar: reads only.
   {
     name: "function-search",

@@ -2,7 +2,7 @@
 // All the help (P3.14 part C): search over the index kept on the phone, and
 // the guides, the reader's own first. What is typed never leaves the phone.
 
-import { ownGuidesFirst, searchHelp } from "@laganda/help";
+import { ownGuidesFirst, PROBLEMS, searchHelp } from "@laganda/help";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
@@ -13,7 +13,16 @@ import { useMyPermissions } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { helpHref } from "../../../components/help.tsx";
 import { TextInput } from "../../../components/text.tsx";
-import { Body, Heading, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import {
+  Body,
+  Heading,
+  LinkButton,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
 import { useCurrentClub } from "../../../state/club.tsx";
 import { useTheme } from "../../../theme.ts";
 
@@ -85,7 +94,7 @@ export default function HelpScreen() {
                 testID={`help-hit-${page.id}`}
               >
                 <Body>{section ? `${page.title} · ${section.title}` : page.title}</Body>
-                <Muted>{page.summary}</Muted>
+                {page.summary ? <Muted>{page.summary}</Muted> : null}
               </Row>
             ))
           )}
@@ -93,6 +102,13 @@ export default function HelpScreen() {
       ) : null}
       {searched && hits.length > 0 ? null : (
         <>
+          {index.data.solutions?.length ? (
+            <LinkButton
+              label={t("help.problems.title")}
+              onPress={() => router.push(helpHref(PROBLEMS))}
+              testID="open-problems"
+            />
+          ) : null}
           {own.length > 0 ? <Heading level={2}>{t("help.forYou")}</Heading> : null}
           {[...own, ...others].map((guide, i) => (
             <Section

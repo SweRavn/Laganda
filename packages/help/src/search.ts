@@ -6,9 +6,11 @@
 // "medlemsavgift". Where it is found counts most: a page about reminders
 // comes before the pages that mention them.
 
+import { solutionPlace } from "./solutions.ts";
 import type { HelpIndex, HelpIndexPage } from "./types.ts";
 
 export interface HelpHit {
+  /** A page, or a solution (P3.45): its place as `id`, and no summary. */
   page: HelpIndexPage;
   /** The section whose heading matched, when the title did not. */
   section: { id: string; title: string } | null;
@@ -74,12 +76,23 @@ const fieldsOf = (page: HelpIndexPage) => ({
 });
 const FIELDS = Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[];
 
-/** The pages that hold every word of the query, the best first. */
-export function searchHelp(index: Pick<HelpIndex, "pages">, query: string): HelpHit[] {
+/** The pages and solutions that hold every word of the query, the best first. */
+export function searchHelp(
+  index: Pick<HelpIndex, "pages" | "solutions">,
+  query: string,
+): HelpHit[] {
   const words = plain(query).split(" ").filter(Boolean).slice(0, 8);
   if (words.length === 0) return [];
   const hits: (HelpHit & { score: number })[] = [];
-  for (const page of index.pages) {
+  const solutions = (index.solutions ?? []).map(({ id, title, keywords, updated }) => ({
+    id: solutionPlace(id),
+    title,
+    summary: "",
+    keywords,
+    sections: [],
+    updated,
+  }));
+  for (const page of [...index.pages, ...solutions]) {
     const fields = fieldsOf(page);
     let score = 0;
     let all = true;

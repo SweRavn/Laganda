@@ -84,7 +84,7 @@ export function HelpSearch({
                 {page.title}
                 {section ? ` · ${section.title}` : null}
               </RowLink>
-              <p>{page.summary}</p>
+              {page.summary ? <p>{page.summary}</p> : null}
             </li>
           ))}
         </ol>

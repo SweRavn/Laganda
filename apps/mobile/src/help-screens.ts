@@ -159,6 +159,8 @@ export const HELP_NOT_NEEDED: Record<string, string> = {
   "(tabs)/home": "has a row to all the help, and only leads on",
   "help/[page]": "the help itself",
   "help/index": "the help itself",
+  "help/problems/[id]": "the help itself",
+  "help/problems/index": "the help itself",
   "messages/[clubId]/[messageId]": "one message to read",
   "platform-messages/[messageId]": "one message to read",
   "settings/about": "is an explanation itself",

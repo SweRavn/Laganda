@@ -12159,6 +12159,19 @@
       "body": "You can write to the support for the club.",
       "write": "Write to the support",
       "writeFor": "Write to the support for {club}"
+    },
+    "problems": {
+      "title": "Problems and solutions",
+      "intro": "What to do when something does not work. The most common comes first.",
+      "common": "Common problems",
+      "here": "Common problems here",
+      "all": "All problems and solutions",
+      "solve": "How to solve it",
+      "choose": "Choose what fits best.",
+      "back": "Back to where you were",
+      "didNotHelp": "Did it not help?",
+      "ask": "Help and support shows whom you can ask. Can you not log in? Ask an administrator in your club.",
+      "about": "A solution about: {page}"
     }
   },
   "helpTopics": {

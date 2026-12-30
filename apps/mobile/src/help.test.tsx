@@ -14,7 +14,11 @@ import { IntlProvider } from "use-intl";
 import { KEEP_HELP_AFTER_MS, useKeepHelp } from "./api/help.ts";
 import HelpPageScreen from "./app/(app)/help/[page].tsx";
 import HelpScreen from "./app/(app)/help/index.tsx";
+import SolutionScreen from "./app/(app)/help/problems/[id].tsx";
+import ProblemsScreen from "./app/(app)/help/problems/index.tsx";
 import { keepHelp, readKeptHelp } from "./cache/help.ts";
+import { Field, FormError } from "./components/form.tsx";
+import { HelpButton } from "./components/help.tsx";
 
 let mockParams: Record<string, string> = {};
 const mockPush = jest.fn();
@@ -171,6 +175,110 @@ describe("all the help", () => {
   });
 });
 
+const SOLUTION = {
+  id: "no-permission",
+  title: "Jag har inte behörighet",
+  topics: ["attendance.take", "a.topic-of-a-newer-server"],
+  errors: ["forbidden"],
+  keywords: ["roll"],
+  updated: "2026-12-30",
+};
+const FULL = {
+  ...SOLUTION,
+  locale: "sv",
+  help: { page: "roles", section: null, title: "Roller" },
+  blocks: [{ type: "paragraph", children: text("Ladda om sidan.") }],
+};
+const other = (id: string, errors: string[] = []) => ({ ...SOLUTION, id, title: id, errors });
+const keepIndex = (solutions?: object[]) =>
+  keepHelp("sv/index", { at: Date.now(), content: solutions ? { ...INDEX, solutions } : INDEX });
+const noErrors = { form: null, fields: {} };
+
+describe("problems and solutions", () => {
+  it("are listed, searched and read without coverage once they have been opened", async () => {
+    served["/help/sv/problems.json"] = {
+      locale: "sv",
+      solutions: [FULL, { ...FULL, id: "other", title: "Bilden", keywords: [] }, { id: 1 }],
+    };
+    await show(<ProblemsScreen />);
+    expect(await screen.findByText("Jag har inte behörighet")).toBeTruthy();
+    fireEvent.changeText(screen.getByTestId("problems-query"), "roll");
+    expect(screen.queryByText("Bilden")).toBeNull();
+    fireEvent.press(screen.getByTestId("solution-no-permission"));
+    expect(mockPush).toHaveBeenCalledWith("/help/problems/no-permission");
+    screen.unmount();
+
+    onlineManager.setOnline(false);
+    mockFetch.mockClear();
+    mockParams = { id: "no-permission" };
+    await show(<SolutionScreen />);
+    expect(await screen.findByText("Ladda om sidan.")).toBeTruthy();
+    fireEvent.press(screen.getByTestId("open-help-support"));
+    expect(mockPush).toHaveBeenLastCalledWith("/support");
+    fireEvent.press(screen.getByTestId("solution-help"));
+    expect(mockPush).toHaveBeenLastCalledWith("/help/roles");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("lists those of an error, and all of them for a code nobody knows", async () => {
+    keepHelp("sv/problems", {
+      at: Date.now(),
+      content: { locale: "sv", solutions: [FULL, { ...FULL, id: "b", title: "B", errors: [] }] },
+    });
+    mockParams = { error: "forbidden" };
+    await show(<ProblemsScreen />);
+    expect(screen.getByText("Jag har inte behörighet")).toBeTruthy();
+    expect(screen.queryByText("B")).toBeNull();
+    screen.unmount();
+    mockParams = { error: "made_up" };
+    await show(<ProblemsScreen />);
+    expect(screen.getByText("B")).toBeTruthy();
+    expect(screen.queryByText(/made_up/)).toBeNull();
+  });
+
+  it("are at the question mark, at most three, and not where there is none", async () => {
+    keepIndex([other("a"), other("b"), other("c"), other("d")]);
+    await show(<HelpButton topic="attendance.take" />);
+    fireEvent.press(screen.getByTestId("open-help"));
+    expect(screen.getAllByTestId(/^help-problem-/)).toHaveLength(3);
+    fireEvent.press(screen.getByTestId("help-problem-b"));
+    expect(mockPush).toHaveBeenCalledWith("/help/problems/b");
+    screen.unmount();
+    await show(<HelpButton topic="chat.mine" />);
+    fireEvent.press(screen.getByTestId("open-help"));
+    expect(screen.getByTestId("help-text")).toBeTruthy();
+    expect(screen.queryByTestId("help-problems")).toBeNull();
+  });
+
+  it("are at an error that has one, with no request", async () => {
+    const errors = { form: "forbidden", fields: {} };
+    // An older server, whose index says nothing of them.
+    keepIndex();
+    await show(<FormError errors={errors} />);
+    expect(screen.getByTestId("form-error")).toBeTruthy();
+    expect(screen.queryByTestId("error-solution")).toBeNull();
+    screen.unmount();
+
+    keepIndex([SOLUTION, other("b", ["item_changed"]), other("c", ["item_changed"])]);
+    await show(<FormError errors={noErrors} />);
+    expect(screen.queryByTestId("error-solution")).toBeNull();
+    screen.unmount();
+    await show(<FormError errors={errors} />);
+    fireEvent.press(screen.getByTestId("error-solution"));
+    expect(mockPush).toHaveBeenLastCalledWith("/help/problems/no-permission");
+    screen.unmount();
+    // Several: the list of them.
+    await show(
+      <Field label="Titel" name="title" error="item_changed">
+        {null}
+      </Field>,
+    );
+    fireEvent.press(screen.getByTestId("error-solution"));
+    expect(mockPush).toHaveBeenLastCalledWith("/help/problems?error=item_changed");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
 describe("keeping the help", () => {
   const Keep = () => {
     useKeepHelp("sv");
@@ -204,6 +312,24 @@ describe("keeping the help", () => {
     served["/help/sv/take-attendance.json"] = page("take-attendance", "Så tar du närvaro");
     await showAndWait();
     expect(fetched()).toEqual(["/help/sv/index.json", "/help/sv/take-attendance.json"]);
+  });
+
+  it("fetches the solutions too, once until one changes", async () => {
+    jest.spyOn(NetInfo, "fetch").mockResolvedValue({ type: "wifi" } as never);
+    served["/help/sv/index.json"] = { ...INDEX, guides: [], solutions: [SOLUTION] };
+    served["/help/sv/problems.json"] = { locale: "sv", solutions: [FULL] };
+    keepHelp("sv/problems", {
+      at: Date.now(),
+      content: { locale: "sv", solutions: [{ ...FULL, updated: "2026-01-01" }] },
+    });
+    keepHelp("sv/index", { at: 0, content: INDEX });
+    await showAndWait();
+    expect(fetched()).toEqual(["/help/sv/index.json", "/help/sv/problems.json"]);
+    screen.unmount();
+    mockFetch.mockClear();
+    keepHelp("sv/index", { at: 0, content: INDEX });
+    await showAndWait();
+    expect(fetched()).toEqual(["/help/sv/index.json"]);
   });
 
   it("fetches nothing over the mobile network", async () => {

@@ -497,7 +497,13 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   (`e2e/help-screenshots.spec.ts`). The app has the short texts in its bundle
   and a "?" in each screen's header (`src/help-screens.ts` and its test); pages
   and the index are fetched as JSON, kept on the phone, and the reader's own
-  guides are fetched ahead on Wi-Fi. How to write help: [development.md](development.md#help-texts).
+  guides are fetched ahead on Wi-Fi. **Solutions to problems** (P3.45, ADR
+  0106, `packages/help/solutions`) are built to a file of their own
+  (`dist/solutions.json`), which the server reads for every "?" and `FormError`
+  (`src/server/solutions.ts`); they are on `/help/<locale>/problems`, in the
+  index without their texts, and whole in `problems.json`, which the app keeps.
+  The app knows from the kept index, without a request, which errors and
+  topics have one (`src/cache/solutions.ts`). How to write help: [development.md](development.md#help-texts).
 
 ## Mobile app (`apps/mobile`, P0.10)
 

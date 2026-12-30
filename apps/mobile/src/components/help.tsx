@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Help from the screen one is on (P3.14 part C): a question mark in the
 // header opens the short text, which is in the app, and "Read more" the help
-// page inside the app. Which text a screen has: help-screens.ts.
+// page inside the app. Which text a screen has: help-screens.ts. Below the
+// text the problems that are common there (P3.45), when there are any.
 
-import { HELP_TOPICS, type HelpTopic } from "@laganda/help";
+import { HELP_TOPICS, type HelpTopic, PROBLEMS, solutionPlace, solutionsAt } from "@laganda/help";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
@@ -12,11 +13,11 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
-import { Body, Button, LinkButton } from "./ui.tsx";
+import { helpHref } from "./help-href.ts";
+import { useSolutions } from "./solutions.tsx";
+import { Body, Button, Heading, LinkButton } from "./ui.tsx";
 
-/** A help page's address in the app. */
-export const helpHref = (page: string, section?: string | null) =>
-  `/help/${page}${section ? `?section=${section}` : ""}` as const;
+export { helpHref };
 
 export function HelpButton({ topic }: { topic: HelpTopic }) {
   const t = useTranslations();
@@ -60,6 +61,11 @@ function HelpSheet({ topic, onClose }: { topic: HelpTopic; onClose: () => void }
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { page, section } = HELP_TOPICS[topic];
+  const problems = solutionsAt(useSolutions(), topic);
+  const go = (place: string) => {
+    onClose();
+    router.push(helpHref(place));
+  };
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: "flex-end" }}>
@@ -94,6 +100,24 @@ function HelpSheet({ topic, onClose }: { topic: HelpTopic; onClose: () => void }
         >
           <ScrollView style={{ flexGrow: 0 }}>
             <Body>{t(`helpTopics.${topic}`)}</Body>
+            {problems.length > 0 ? (
+              <View style={{ paddingTop: theme.space(3) }} testID="help-problems">
+                <Heading level={2}>{t("help.problems.here")}</Heading>
+                {problems.map((problem) => (
+                  <LinkButton
+                    key={problem.id}
+                    label={problem.title}
+                    onPress={() => go(solutionPlace(problem.id))}
+                    testID={`help-problem-${problem.id}`}
+                  />
+                ))}
+                <LinkButton
+                  label={t("help.problems.all")}
+                  onPress={() => go(PROBLEMS)}
+                  testID="help-all-problems"
+                />
+              </View>
+            ) : null}
           </ScrollView>
           <Button
             label={t("help.more")}

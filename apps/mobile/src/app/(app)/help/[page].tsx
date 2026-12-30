@@ -2,20 +2,19 @@
 // One help page inside the app (P3.14 part C), from the phone when it is
 // kept there. `section` is where the reader wants to begin.
 
-import type { HelpPageBlock } from "@laganda/help";
-import { helpPicture } from "@laganda/help";
-import type { HelpInline } from "@laganda/shared";
+import { HELP_TOPICS, type HelpTopic } from "@laganda/help";
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Fragment, type ReactNode, useRef } from "react";
-import { Linking, ScrollView, View } from "react-native";
+import { useRef } from "react";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocale, useTranslations } from "use-intl";
 
 import { helpPageQuery, NoSuchHelp } from "../../../api/help.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { helpHref, HelpLink } from "../../../components/help.tsx";
+import { HelpBlock, useHelpText } from "../../../components/help-blocks.tsx";
+import { SolutionRows, useSolutions } from "../../../components/solutions.tsx";
 import { Text } from "../../../components/text.tsx";
 import {
   Body,
@@ -29,7 +28,6 @@ import {
 } from "../../../components/ui.tsx";
 import { useFormatter } from "../../../i18n/use-formatter.ts";
 import { useTheme } from "../../../theme.ts";
-import { webUrl } from "../../../web-url.ts";
 
 export default function HelpPageScreen() {
   const t = useTranslations();
@@ -37,7 +35,12 @@ export default function HelpPageScreen() {
   const locale = useLocale();
   const { page: id, section } = useLocalSearchParams<{ page: string; section?: string }>();
   const page = useQuery(helpPageQuery(locale, id));
+  // Those whose first topic is this page's: the ones that belong to it.
+  const problems = useSolutions().filter(
+    ({ topics }) => HELP_TOPICS[topics[0] as HelpTopic]?.page === id,
+  );
   const theme = useTheme();
+  const text = useHelpText();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollView>(null);
   const places = useRef(new Map<string, number>());
@@ -62,112 +65,6 @@ export default function HelpPageScreen() {
     return <Loading label={t("common.loading")} />;
   }
   const { title, summary, permissions, blocks, related, updated } = page.data;
-  const size = theme.type.body + 1;
-  const text = { color: theme.colors.fg, fontSize: size, lineHeight: size + 8 };
-
-  const inline = (nodes: readonly HelpInline[]): ReactNode =>
-    nodes.map((n, i) => {
-      switch (n.type) {
-        case "text":
-          return <Fragment key={i}>{n.text}</Fragment>;
-        case "break":
-          return <Fragment key={i}>{"\n"}</Fragment>;
-        case "strong":
-          return (
-            <Text key={i} style={{ fontWeight: "700" }}>
-              {inline(n.children)}
-            </Text>
-          );
-        case "em":
-          return (
-            <Text key={i} style={{ fontStyle: "italic" }}>
-              {inline(n.children)}
-            </Text>
-          );
-        case "link":
-        case "help":
-          return (
-            <Text
-              key={i}
-              accessibilityRole="link"
-              onPress={() => {
-                if (n.type === "link") void Linking.openURL(n.href);
-                else if (n.page) router.push(helpHref(n.page, n.section));
-                else if (n.section) go(n.section);
-              }}
-              style={{ color: theme.colors.accent, textDecorationLine: "underline" }}
-            >
-              {inline(n.children)}
-            </Text>
-          );
-      }
-    });
-
-  const block = (b: HelpPageBlock): ReactNode => {
-    switch (b.type) {
-      case "heading":
-        return (
-          <Text
-            accessibilityRole="header"
-            style={{
-              ...text,
-              fontSize: b.level === 3 ? theme.type.h2 : theme.type.title,
-              lineHeight: (b.level === 3 ? theme.type.h2 : theme.type.title) + 6,
-              fontWeight: "700",
-              paddingTop: theme.space(2),
-            }}
-          >
-            {inline(b.children)}
-          </Text>
-        );
-      case "paragraph":
-        return <Text style={text}>{inline(b.children)}</Text>;
-      case "list":
-        return (
-          <View style={{ gap: theme.space(1) }}>
-            {b.items.map((item, i) => (
-              <View key={i} style={{ flexDirection: "row", gap: theme.space(2) }}>
-                <Text style={text}>{b.ordered ? `${i + 1}.` : "•"}</Text>
-                <Text style={{ ...text, flex: 1 }}>{inline(item)}</Text>
-              </View>
-            ))}
-          </View>
-        );
-      case "note":
-        return (
-          <View
-            style={{
-              borderLeftWidth: 4,
-              borderLeftColor: theme.colors.accent,
-              backgroundColor: theme.colors.accentSoft,
-              borderRadius: 6,
-              padding: theme.space(3),
-              gap: theme.space(1),
-            }}
-          >
-            <Text style={{ ...text, fontWeight: "700" }}>{t("help.note")}</Text>
-            <Text style={text}>{inline(b.children)}</Text>
-          </View>
-        );
-      case "picture":
-        return (
-          <Image
-            source={webUrl(helpPicture(locale, b.id))}
-            alt={b.alt}
-            cachePolicy="disk"
-            contentFit="contain"
-            style={{
-              width: "100%",
-              maxWidth: b.width,
-              aspectRatio: b.width / b.height,
-              borderRadius: 6,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-            }}
-          />
-        );
-    }
-  };
 
   return (
     <ScrollView
@@ -203,9 +100,14 @@ export default function HelpPageScreen() {
               }
             : {})}
         >
-          {block(b)}
+          <HelpBlock block={b} onSection={go} />
         </View>
       ))}
+      <SolutionRows
+        title={t("help.problems.common")}
+        solutions={problems}
+        testID="help-page-problems"
+      />
       {related.length > 0 ? (
         <Section title={t("help.related")}>
           {related.map((r, i) => (

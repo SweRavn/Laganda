@@ -27,5 +27,11 @@ export function readKeptHelp(key: string): KeptHelp | null {
   }
 }
 
-export const keepHelp = (key: string, help: KeptHelp): void =>
+let version = 0;
+/** Another number when something has been kept since. */
+export const keptVersion = (): number => version;
+
+export function keepHelp(key: string, help: KeptHelp): void {
+  version += 1;
   kept().set(key, JSON.stringify(help));
+}

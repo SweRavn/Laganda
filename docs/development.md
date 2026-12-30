@@ -245,6 +245,30 @@ writes `packages/help/dist/help.json`). While writing, run
 shows after a reload. The help is public: write nothing about how abuse is
 found, thresholds or operators' addresses.
 
+### Solutions to problems
+
+What to do when something goes wrong (P3.45, ADR 0106) is
+`packages/help/solutions/<locale>/<id>.md`: one problem, as few steps as
+possible, and how to see that it worked. The rules for the text are the help
+pages' (links, quoted words, `{product}`), and so are the commands above. Only
+write what you have tried or read in the code. Never ask anybody to share a
+password or a code.
+
+| Field | Meaning |
+|---|---|
+| `id` | the file's name; the address is `/help/<locale>/problems/<id>` |
+| `title` | the problem in the reader's own words, not the function's name |
+| `topics` | the help topics whose "?" shows it. The first is what it is about: the solution leads to that topic's help page, and the page to the solution |
+| `errors` | the codes of the errors it solves (optional): keys of `joinErrors`, `fieldErrors` or `problem` in the catalogues. Look up in the code when each is given |
+| `place` | its place in the lists and at a "?", what is most common first; leave gaps |
+| `keywords` | other words people search for (optional) |
+| `updated` | the date of the last real change |
+
+`topics`, `errors`, `place` and `updated` are the same in every language. A
+"?" shows the first three of its topic and nothing when there are none. An
+error shows "Så löser du det" by itself when its code is in a solution: with
+one it leads there, with several to `/help/<locale>/problems?error=<code>`.
+
 ### Pictures
 
 `![Alt text](shot:<id>)` shows `packages/help/screenshots/<locale>/<id>.webp`.

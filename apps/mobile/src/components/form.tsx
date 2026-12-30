@@ -21,6 +21,7 @@ import { AccessibilityInfo, Platform, Pressable, Switch, View } from "react-nati
 import { useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
+import { SolutionLink } from "./solutions.tsx";
 import { Text, TextInput } from "./text.tsx";
 import { Body, Button, Muted } from "./ui.tsx";
 
@@ -76,13 +77,16 @@ export function FormError({ errors }: { errors: FormErrors }) {
         ? t("fieldErrors.summary", { count: marked })
         : t("joinErrors.failed");
   return (
-    <Text
-      accessibilityRole="alert"
-      testID="form-error"
-      style={{ color: theme.colors.danger, fontWeight: "600" }}
-    >
-      {text}
-    </Text>
+    <>
+      <Text
+        accessibilityRole="alert"
+        testID="form-error"
+        style={{ color: theme.colors.danger, fontWeight: "600" }}
+      >
+        {text}
+      </Text>
+      {errors.form ? <SolutionLink codes={[errors.form]} /> : null}
+    </>
   );
 }
 
@@ -109,9 +113,12 @@ export function Field({
       {children}
       {hint ? <Muted>{hint}</Muted> : null}
       {error ? (
-        <Text style={{ color: theme.colors.danger }} testID={`field-error-${name}`}>
-          {message(error)}
-        </Text>
+        <>
+          <Text style={{ color: theme.colors.danger }} testID={`field-error-${name}`}>
+            {message(error)}
+          </Text>
+          <SolutionLink codes={[error]} />
+        </>
       ) : null}
     </View>
   );

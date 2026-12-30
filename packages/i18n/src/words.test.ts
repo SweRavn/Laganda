@@ -111,14 +111,14 @@ describe.each(LOCALES)("words in %s", (locale) => {
     expect(found(locale, texts)).toEqual([]);
   });
 
-  it("help pages (their search words may have them)", () => {
-    const folder = new URL(`packages/help/content/${locale}/`, ROOT);
+  it.each(["content", "solutions"])("help: %s (their search words may have them)", (kind) => {
+    const folder = new URL(`packages/help/${kind}/${locale}/`, ROOT);
     const lines = readdirSync(folder).flatMap((file) =>
       readFileSync(new URL(file, folder), "utf8")
         .split("\n")
         .map((line, i) => [`${file}:${i + 1}`, line.replace(/\{#[^}]*\}/g, "")] as const)
         // Search words, and pages, screens and permissions by their names in the code.
-        .filter(([, line]) => !/^(id|keywords|permissions|screens):/.test(line)),
+        .filter(([, line]) => !/^(id|keywords|permissions|screens|topics|errors):/.test(line)),
     );
     expect(lines.length).toBeGreaterThan(100);
     expect(found(locale, lines)).toEqual([]);

@@ -45,6 +45,7 @@ import { HelpButton } from "../../../components/help.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useIdParam } from "../../../components/route-id.ts";
+import { SolutionLink } from "../../../components/solutions.tsx";
 import { Text, TextInput } from "../../../components/text.tsx";
 import {
   Banner,
@@ -503,11 +504,14 @@ function StateBar({
           tone="warning"
           testID="attendance-refused"
           action={
-            <LinkButton
-              label={t("mobile.outboxDismiss")}
-              onPress={() => dismissOutboxFailures(client, refusedFor(activityId))}
-              testID="attendance-refused-dismiss"
-            />
+            <>
+              <SolutionLink codes={refused.map((f) => f.code)} />
+              <LinkButton
+                label={t("mobile.outboxDismiss")}
+                onPress={() => dismissOutboxFailures(client, refusedFor(activityId))}
+                testID="attendance-refused-dismiss"
+              />
+            </>
           }
         >
           {t("attendanceMarks.refused", { reason: reasons.join(" ") })}
