@@ -610,6 +610,29 @@ describe("children", () => {
     expect(people.map((p) => p.person.id)).toEqual([x.relative.id]);
   });
 
+  it("without a birth date nobody says yes, until it is filled in", async () => {
+    const x = await family();
+    const born = (date: string | null) =>
+      t.query("admin", "UPDATE people SET birth_date = $2 WHERE id = $1", [x.teen.id, date]);
+    const yes = () =>
+      api(x.teen.id, "PUT", "/me/training/consent", {
+        textVersion: TRAINING_CONSENT_TEXT_VERSION,
+      });
+    await born(null);
+    expect((await overview(x.teen.id)).json<MyTraining>().people[0]).toMatchObject({
+      birthDateMissing: true,
+      consentedAt: null,
+    });
+    const refused = await yes();
+    expect(refused.statusCode).toBe(409);
+    expect(detail(refused)).toBe("training_birth_date");
+    await born(bornYearsAgo(15));
+    expect((await yes()).statusCode).toBeLessThan(300);
+    // One that is taken away later stops no one from stopping.
+    await born(null);
+    expect((await api(x.teen.id, "DELETE", "/me/training/consent")).statusCode).toBeLessThan(300);
+  });
+
   it("from 13: they decide, and a guardian reads what was done, not how it felt", async () => {
     const x = await family();
     const parent = await api(x.parent.id, "PUT", "/me/training/consent", {

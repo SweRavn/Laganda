@@ -171,7 +171,14 @@ async function Consent({ person, next }: { person: TrainingPerson; next: string 
       <p>{t("myTraining.consent.what")}</p>
       <p>{t("myTraining.consent.stored")}</p>
       <p>{who}</p>
-      {person.canConsent ? (
+      {person.birthDateMissing ? (
+        <>
+          <p className="font-medium" data-testid="training-birth-date">
+            {t("myTraining.consent.birthDate")}
+          </p>
+          <LinkButton href="/me/profile">{t("userMenu.profile")}</LinkButton>
+        </>
+      ) : person.canConsent ? (
         <ActionForm action="training-consent" className="space-y-3">
           <input type="hidden" name="personId" value={person.person.id} />
           {next ? <input type="hidden" name="next" value={next} /> : null}

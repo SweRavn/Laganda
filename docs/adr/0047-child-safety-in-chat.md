@@ -199,6 +199,7 @@ and models are decided when it is built.
 - **Background checks (rule 9):** the service calls a hook before a leader
   joins a children's chat or opens a direct message; it allows until P2.8
   tracks checks.
+  Somebody without a birth date counts as a child here (migration 0220).
 - **Old messages (DPIA):** nothing searches or exports chats to others yet;
   the three-year limit applies when such features come (part C documents it).
 - **Push (rule 13, part C):** per channel (`all`, `mentions`: replies to

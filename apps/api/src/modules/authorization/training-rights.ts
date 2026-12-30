@@ -25,7 +25,10 @@ export interface TrainingRights {
 
 const NOTHING: TrainingRights = { read: false, manage: false, consent: false, personal: false };
 
-/** The age for these rules; without a birth date the person is an adult. */
+/**
+ * The age for these rules. Without a birth date nobody can say yes to anything
+ * here (`birthDateMissing`); what a yes from before holds stays the person's own.
+ */
 export const trainingAge = (birthDate: string | null, now: Date = new Date()): number | null =>
   birthDate === null ? null : ageOn(birthDate, now);
 

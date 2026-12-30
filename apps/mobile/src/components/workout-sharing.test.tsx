@@ -153,7 +153,7 @@ beforeEach(() => {
   mockOnline = true;
   mockPerson = {
     ...{ person: person(ME, "Anna"), self: true, consentedAt: "2026-12-01T10:00:00Z" },
-    ...{ canConsent: true, canManage: true, audience: "self" },
+    ...{ canConsent: true, birthDateMissing: false, canManage: true, audience: "self" },
   };
   mockShares = { personId: ME, canChoose: true, items: [share()] };
   mockOne = { data: detail({ comments: [] }) };

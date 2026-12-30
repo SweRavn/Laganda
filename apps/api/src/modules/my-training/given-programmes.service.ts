@@ -49,7 +49,12 @@ import * as repo from "./given-programmes.repository.ts";
 import { openHead, openProgramme, sealHead, sealProgramme } from "./programme-content.ts";
 import { givenMediaView, trainingMediaView } from "./training-media-view.ts";
 import { lockConsent } from "./training-programmes.repository.ts";
-import { pickSubject, type SubjectView, trainingSubjects } from "./training-subjects.ts";
+import {
+  assertMaySayYes,
+  pickSubject,
+  type SubjectView,
+  trainingSubjects,
+} from "./training-subjects.ts";
 import { teamParticipants } from "./workout-sharing.repository.ts";
 
 export interface GivenHead extends repo.GivenRow {
@@ -315,6 +320,7 @@ export class GivenProgrammesService {
       if (!(toOne ? subject.rights.consent : subject.rights.manage)) {
         throw new DomainError("training_consent_age");
       }
+      if (toOne) assertMaySayYes(subject);
       if (toOne && input.textVersion !== PERSON_PROGRAMME_TEXT_VERSION) {
         throw new DomainError("given_programme_text");
       }

@@ -1591,6 +1591,7 @@
     "sponsor_agreement_invoiced": "A part of the agreement is already invoiced. The group cannot be changed, and the amount cannot be less than what is invoiced.",
     "training_consent_required": "Say yes to keeping the training first.",
     "training_consent_age": "From the age of 13 people decide about their own training. For younger children a guardian does.",
+    "training_birth_date": "The birth date has to be filled in first. It decides who says yes.",
     "training_consent_text": "The text has changed. Read it again and answer again.",
     "training_session_unknown": "You did not take part in that training session.",
     "training_programme_changed": "The programme has been changed on another device. Open it again and redo the change.",
@@ -15429,6 +15430,7 @@
       "giveWard": "Yes, keep the training",
       "back": "If you change your mind, all the workouts and training programmes are deleted.",
       "guardianDecides": "You are under 13. One of your guardians says yes first, on their own page “My training”.",
+      "birthDate": "Fill in your birth date under My profile first. It decides who says yes.",
       "personDecides": "{name} decides whether the training is kept and has not said yes.",
       "given": "Now you can add workouts."
     },

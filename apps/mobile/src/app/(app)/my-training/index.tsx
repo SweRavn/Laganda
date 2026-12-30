@@ -125,7 +125,11 @@ function Consent({ person, back }: { person: Person; back: boolean }) {
           ? t(person.audience === "self" ? "myTraining.consent.who" : "myTraining.consent.whoChild")
           : t("myTraining.consent.whoWard", { name })}
       </Body>
-      {person.canConsent ? (
+      {person.birthDateMissing ? (
+        <Body style={{ fontWeight: "600" }} testID="training-birth-date">
+          {t("myTraining.consent.birthDate")}
+        </Body>
+      ) : person.canConsent ? (
         <>
           <Muted>{t(`consentTexts.my_training.v${TRAINING_CONSENT_TEXT_VERSION}`)}</Muted>
           <Button

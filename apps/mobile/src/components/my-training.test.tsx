@@ -115,6 +115,7 @@ const person = (more: object = {}) => ({
   self: true,
   consentedAt: "2026-12-01T10:00:00Z",
   canConsent: true,
+  birthDateMissing: false,
   canManage: true,
   audience: "self",
   ...more,
@@ -177,6 +178,15 @@ describe("Min träning", () => {
     render(wrap(<MyTrainingScreen />));
     expect(screen.queryByTestId("training-consent-give")).toBeNull();
     expect(screen.getByTestId("training-consent-other")).toHaveTextContent(/vårdnadshavare/);
+  });
+
+  it("asks for the birth date before a yes", () => {
+    mockTraining = training({
+      people: [person({ consentedAt: null, birthDateMissing: true })],
+    });
+    render(wrap(<MyTrainingScreen />));
+    expect(screen.queryByTestId("training-consent-give")).toBeNull();
+    expect(screen.getByTestId("training-birth-date")).toHaveTextContent(/födelsedatum/);
   });
 
   it("shows own workouts, those waiting and the clubs' sessions, counted apart", () => {

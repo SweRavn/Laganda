@@ -110,6 +110,7 @@ export class MyTrainingController {
                 self: p.self,
                 consentedAt: p.consentedAt?.toISOString() ?? null,
                 canConsent: p.rights.consent,
+                birthDateMissing: p.birthDateMissing,
                 canManage: p.rights.manage,
                 audience: p.audience,
               },

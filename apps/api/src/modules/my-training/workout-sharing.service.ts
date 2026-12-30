@@ -45,6 +45,7 @@ import { guardiansSeeTraining, type WorkoutResource } from "../authorization/ind
 import type { ChatService } from "../chat/index.ts";
 import type { PrivacyAssessmentsService } from "../privacy/index.ts";
 import {
+  assertMaySayYes,
   pickSubject,
   type SubjectView,
   type TrainingAccess,
@@ -193,6 +194,7 @@ export class WorkoutSharingService {
         return;
       }
       if (!subject.consentedAt) throw new DomainError("training_consent_required");
+      assertMaySayYes(subject);
       if (!team.open) throw new DomainError("training_sharing_off");
       if (data.textVersion !== TRAINING_SHARE_TEXT_VERSION) {
         throw new DomainError("training_share_text");
