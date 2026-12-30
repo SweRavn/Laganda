@@ -10,6 +10,7 @@ import {
   GROUP_KINDS_WITHOUT_PLACES,
   type GroupDetail,
   isForMeetings,
+  playsMatches,
   PUBLIC_GROUP_KINDS,
   type ShownFunctionKey,
   shows,
@@ -27,6 +28,7 @@ import {
   getGroupCalendarIfAllowed,
   getGroupFilmSettings,
   getGroupPosts,
+  getMatchCalendars,
   getMe,
   getMyPermissions,
   getOccasion,
@@ -161,10 +163,17 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const when = (yes: unknown, item: () => RowItem) => (yes ? [item()] : []);
   // The leaders of this very group, where the club has it on (P3.25 part D).
   // So with the plans for one person's development (P3.41): null, not for the viewer or the club.
-  const [sharing, given, development] = await Promise.all([
+  // Matches come from a calendar link (ADR 0105) to groups that play matches; one that has a link keeps it.
+  const followsMatches = async () =>
+    plans &&
+    team &&
+    !group.archived &&
+    (playsMatches(group.profile) || (await getMatchCalendars(group.id)).items.length > 0);
+  const [sharing, given, development, follows] = await Promise.all([
     plans && !temporary && !group.archived && groupSharesWorkouts(group.id),
     !temporary && givesProgrammes(group, plans),
     plans && !temporary && !group.archived && team ? getTeamDevelopmentSettings(group.id) : null,
+    followsMatches(),
   ]);
   // What suits the group (ADR 0093); who may open it is the permissions' to say.
   const has = (key: ShownFunctionKey) => shows(group.profile, key);
@@ -183,7 +192,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ...when(team && reads, () =>
                 row("attendance", t("attendance.summary"), t("group.rows.attendance")),
               ),
-              ...when(team && plans && !group.archived && has("matches"), () =>
+              ...when(follows, () =>
                 row("match-calendars", t("matchCalendar.title"), t("group.rows.matchCalendars")),
               ),
               ...when(team && plans && has("duties"), () =>

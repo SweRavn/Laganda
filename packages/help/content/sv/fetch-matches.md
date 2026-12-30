@@ -7,10 +7,12 @@ permissions: group.activities.manage, club.activities.read
 screens: /groups/[groupId]/match-calendars, /clubs/[clubId]/match-calendars
 keywords: Profixio, seriematcher, spelschema, kalenderlänk, ics, importera matcher, flyttad match, cup
 related: plan-activity, calendar-in-phone, match-day
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 Seriens matcher ligger redan i förbundets system, till exempel Profixio. Ni behöver inte skriva av dem.
+
+Sidan finns för lag som spelar matcher, till exempel i handboll eller volleyboll. Det avgörs av vad gruppen har valt under ”Idrott och verksamhet”. Har gruppen redan en länk är den kvar.
 
 ## Hämta matcherna {#fetch}
 

@@ -316,6 +316,59 @@ describe("looking at a calendar", () => {
   });
 });
 
+describe("which groups are offered it", () => {
+  const profile = (group: string, key: string) =>
+    api(club.manager.id, "PUT", `/groups/${group}/profile`, { profile: { key } });
+  const list = async (group: string) =>
+    (await api<MatchCalendarList>(leader.id, "GET", `/groups/${group}/match-calendars`)).body;
+
+  it("those that play matches; a choir and a board are refused, also with a token", async () => {
+    const group = await team();
+    serve(three());
+    expect((await list(group)).offered).toBe(true);
+    const { token } = (await preview(group)).body;
+    for (const key of ["choir", "scout_troop", "general"]) {
+      expect((await profile(group, key)).status).toBe(200);
+      expect(await list(group)).toMatchObject({ items: [], offered: false });
+      const looked = await preview(group);
+      expect([looked.status, looked.code]).toEqual([409, "not_for_group_kind"]);
+      const said = await api(leader.id, "POST", `/groups/${group}/match-calendars`, {
+        token,
+        teamName: TEAM,
+      });
+      expect([said.status, said.code]).toEqual([409, "not_for_group_kind"]);
+    }
+    expect(await matchesOf(group)).toEqual([]);
+    expect((await profile(group, "handball")).status).toBe(200);
+    expect((await preview(group)).status).toBe(200);
+  });
+
+  it("not where the club has turned matches off; one with a link keeps it, and can change it", async () => {
+    const group = await team();
+    serve(three());
+    const calendar = await connect(group);
+    await profile(group, "choir");
+    const kept = await list(group);
+    expect(kept.items.map((c) => c.id)).toEqual([calendar.id]);
+    expect(kept.offered).toBe(true);
+    const path = `/groups/${group}/match-calendars/${calendar.id}`;
+    const entry = kept.items[0]!.entries[0]!;
+    const out = await api(leader.id, "POST", `${path}/entries/${entry.id}/decision`, {
+      action: "leave_out",
+    });
+    expect(out.status, out.raw).toBe(200);
+    // The new season's link in, then the old one away.
+    serve(three().slice(2), 2);
+    const next = await connect(group, { n: 2 });
+    expect((await api(leader.id, "DELETE", `${path}?matches=remove`)).status).toBe(204);
+    const last = `/groups/${group}/match-calendars/${next.id}?matches=remove`;
+    expect((await api(leader.id, "DELETE", last)).status).toBe(204);
+    // Without a link it is as any other choir.
+    expect((await list(group)).offered).toBe(false);
+    expect((await preview(group)).code).toBe("not_for_group_kind");
+  });
+});
+
 describe("saying yes", () => {
   it("makes the matches the team's, links the one that was there and leaves out the chosen", async () => {
     const group = await team();

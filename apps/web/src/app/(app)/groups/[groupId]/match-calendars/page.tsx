@@ -33,7 +33,7 @@ export default async function MatchCalendarsPage({ params, searchParams }: Props
     getTranslations("matchCalendar"),
   ]);
   const token = one(query.calendar);
-  const [{ items, timeZone }, preview] = await Promise.all([
+  const [{ items, timeZone, offered }, preview] = await Promise.all([
     getMatchCalendars(groupId),
     token ? previewMatchCalendar(groupId, token, one(query.team)) : null,
   ]);
@@ -55,7 +55,9 @@ export default async function MatchCalendarsPage({ params, searchParams }: Props
           {items.map((c) => (
             <MatchCalendarCard key={c.id} calendar={c} timeZone={timeZone} />
           ))}
-          {items.length === 0 ? (
+          {offered === false ? (
+            <p data-testid="match-calendar-not-offered">{t("notOffered")}</p>
+          ) : items.length === 0 ? (
             add
           ) : (
             <details open={preview !== null} data-testid="match-calendar-another">

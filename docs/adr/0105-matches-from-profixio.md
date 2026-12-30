@@ -105,6 +105,16 @@ following them: a moved match is what goes wrong today.
   counted and shown, and comes in when it has one.
 - **Offered to teams that have matches;** a section or a collection has no link of
   its own.
+- **Only team sports, for now** (2026-12-30, the maintainer's decision). The group's
+  activity profile decides (`playsMatches`): it shows matches and uses at least one tool
+  that documents them (playing time, score or notes). Of the shipped profiles that is every
+  sport, "another sport" included, and never a choir, a scout troop or a board. A club that
+  turns off matches, or all three tools, turns this off too, and one's own profile follows
+  what it is given. For other groups the entries on the web and in the app are not there,
+  the page says why, and the API refuses a new link (`not_for_group_kind`).
+- **A group that has a link keeps it,** whatever its profile becomes: its entries stay, and
+  its leaders decide about matches and remove it. They may also add a link while they have
+  one, as that is how a link is changed; without any it is as for other groups.
 - Club managers see the teams with a link and may take one away. Operators see
   the job among the others; the log has counts and codes, never an address.
 - **Left to try with a real link:** whether the UID survives a move, where the

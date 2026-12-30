@@ -151,6 +151,18 @@ describe("what a person is shown", () => {
     expect(ids(FUNCTIONS.groupActivityNew)).toEqual(["g1", "g2", "g3"]);
   });
 
+  it("offers the match calendar to those with a tool that documents matches", () => {
+    const may = ["group.activities.manage"];
+    const where = club({
+      groups: [
+        group("g1", "F2015", may, { tools: ["score", "training_plans"] }),
+        group("g2", "Kören", may, { tools: ["repertoire", "training_plans"] }),
+        group("g3", "Utan matcher", may, { tools: ["score"], shows: [] }),
+      ],
+    });
+    expect(placesOf(FUNCTIONS.groupMatchCalendars, [where])?.map((p) => p.id)).toEqual(["g1"]);
+  });
+
   it("puts the group and its club in the address", () => {
     expect(addressOf(FUNCTIONS.groupChannelNew, { id: "g1", clubId: "c1" })).toBe(
       "/clubs/c1/chats/new?groupId=g1",

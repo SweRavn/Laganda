@@ -44,6 +44,7 @@ import {
   type MatchLeftReason,
   matchSystemName,
   type OwnMatch as OwnMatchView,
+  playsMatches,
   type PreviewMatchCalendarInput,
   PreviewMatchCalendarSchema,
   type UpdateActivityInput,
@@ -62,6 +63,7 @@ import type {
   Holds,
   MatchCalendarLink,
 } from "../activities/index.ts";
+import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import { type CalendarFetch, fetchCalendar, type FetchedCalendar } from "./calendar-fetch.ts";
 import * as repo from "./match-calendars.repository.ts";
@@ -132,6 +134,7 @@ interface Applied {
 export interface MatchCalendarsDeps {
   activities: ActivitiesService;
   clubs: ClubsService;
+  profiles: ActivityProfilesService;
   encryption: FieldEncryption;
   fetch: CalendarFetch;
   now?: () => Date;
@@ -177,6 +180,7 @@ export class MatchCalendarsService {
     return this.db.withTenant(context, async (tx) => {
       const { timeZone } = await this.d.clubs.getClubInTx(tx, context.clubId);
       await this.requireTeam(tx, context.clubId, groupId);
+      await this.requireOffered(tx, context.clubId, groupId);
       const calendar = read.entries(timeZone);
       const team = data.teamName ?? guessTeam(calendar.entries);
       const names = teamNames(calendar.entries).slice(0, 20);
@@ -241,7 +245,7 @@ export class MatchCalendarsService {
         const { timeZone } = await this.d.clubs.getClubInTx(tx, clubId);
         await repo.lockGroup(tx, clubId, groupId);
         await this.requireTeam(tx, clubId, groupId);
-        const existing = await repo.calendarsOfGroup(tx, clubId, groupId);
+        const existing = await this.requireOffered(tx, clubId, groupId);
         if (existing.length >= MATCH_CALENDAR_LIMITS.perGroup) {
           throw new DomainError("match_calendar_limit");
         }
@@ -307,6 +311,7 @@ export class MatchCalendarsService {
       return {
         timeZone,
         items: await this.views(tx, context.clubId, groupId, calendars, timeZone),
+        offered: await this.offeredInTx(tx, groupId, calendars),
       };
     });
   }
@@ -1047,6 +1052,31 @@ export class MatchCalendarsService {
     if (!group) throw new DomainError("not_found");
     if (group.archived) throw new DomainError("group_archived");
     if (GROUP_KINDS_WITH_REACH.includes(group.kind)) throw new DomainError("not_for_group_kind");
+  }
+
+  /**
+   * For groups that play matches, by their activity profile (ADR 0105). One
+   * that has a link already may add another, which is how it is changed.
+   */
+  private async offeredInTx(
+    tx: Tx,
+    groupId: string,
+    calendars: readonly repo.CalendarRow[],
+  ): Promise<boolean> {
+    return calendars.length > 0 || playsMatches(await this.d.profiles.forGroupInTx(tx, groupId));
+  }
+
+  /** The links the group has, when it may add one. */
+  private async requireOffered(
+    tx: Tx,
+    clubId: string,
+    groupId: string,
+  ): Promise<repo.CalendarRow[]> {
+    const calendars = await repo.calendarsOfGroup(tx, clubId, groupId);
+    if (!(await this.offeredInTx(tx, groupId, calendars))) {
+      throw new DomainError("not_for_group_kind");
+    }
+    return calendars;
   }
 
   private hashOf(address: string): string {
