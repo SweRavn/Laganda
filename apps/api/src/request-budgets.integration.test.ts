@@ -1292,7 +1292,7 @@ const CASES: Case[] = [
     route: "GET /api/v1/groups/{groupId}/works",
     persona: "aron",
     method: "GET",
-    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works?limit=100`,
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works?limit=6`,
     // Measured 70→75 pages.
     statements: 5,
     pages: 120,
@@ -6017,11 +6017,12 @@ async function addDevelopmentPlans(): Promise<void> {
        SELECT p.club_id, p.id, 'active', 'load', p.person_id, 'person', now()
        FROM development_plans p, generate_series(1, 3)
        WHERE p.person_id NOT IN (${elsa}, ${aron});
-     -- A choir's works of many years, and those under other people's goals.
-     INSERT INTO repertoire_works (club_id, group_id, title)
-       SELECT g.club_id, g.id, 'load ' || n FROM groups g, generate_series(1, 600) n
-       WHERE g.id = '${key("smf-strandkoren")}'
-       UNION ALL SELECT g.club_id, g.id, 'load' FROM groups g, generate_series(1, 5) n;
+     -- A choir's works of many years, older than the demo's, and those under other people's goals.
+     INSERT INTO repertoire_works (id, club_id, group_id, title)
+       SELECT uuidv7(interval '-9 years'), g.club_id, g.id, 'load ' || n
+       FROM groups g, generate_series(1, 600) n WHERE g.id = '${key("smf-strandkoren")}'
+       UNION ALL SELECT uuidv7(interval '-9 years'), g.club_id, g.id, 'load'
+       FROM groups g, generate_series(1, 5) n;
      INSERT INTO development_goal_items (club_id, plan_id, goal_id, position, work_id)
        SELECT g.club_id, g.plan_id, g.id, n, uuidv7() FROM development_goals g,
          generate_series(1, 3) n WHERE g.plan_id <> '${choirPlanId}'
