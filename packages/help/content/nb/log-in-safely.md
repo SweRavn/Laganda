@@ -4,9 +4,9 @@ title: Beskytt innloggingen din
 summary: Legg til totrinnsbekreftelse, logg ut andre enheter og bytt passord.
 guides: member 72, administrator 20, treasurer 5
 screens: /me/second-factor, /me/sessions
-keywords: passord, engangskode, authenticator, sikkerhetsnøkkel, logge ut, MFA, 2FA
+keywords: passord, engangskode, authenticator, sikkerhetsnøkkel, logge ut, MFA, 2FA, passkey, tilgangsnøkkel, passordbehandler, NordPass, 1Password, Bitwarden, Android
 related: my-profile
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 ## Legg til totrinnsbekreftelse {#second-factor}
@@ -28,3 +28,13 @@ Legg gjerne til begge, så har du en i reserve.
 ## Bytt passord {#password}
 
 Logg ut og begynn å logge inn igjen. Skriv e-postadressen din og velg at du har glemt passordet. Du får en kode på e-post og velger et nytt passord.
+
+## Android viser ikke passordbehandleren min {#password-manager}
+
+Har du lagret tilgangsnøkkelen (passkey) i en egen passordbehandler, for eksempel NordPass, men kan bare velge Google, Samsung eller en annen enhet? Da er ikke passordbehandleren slått på i telefonen. Det er ikke nok at den er installert.
+
+1. Åpne innstillingene på telefonen og velg **Passord, tilgangsnøkler og kontoer**. Menyen kan hete noe annet på din telefon. Søk da etter tilgangsnøkler eller passkeys.
+2. Slå på passordbehandleren din.
+3. Gå tilbake til nettleseren og logg inn igjen.
+
+Det krever Android 14 eller nyere.
