@@ -21425,6 +21425,12 @@
           "body": {
             "type": "string"
           },
+          "mentions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShownMention"
+            }
+          },
           "event": {
             "type": [
               "object",
@@ -21540,6 +21546,34 @@
           "reactions"
         ]
       },
+      "ShownMention": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "personId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "length": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "personId",
+          "start",
+          "length"
+        ]
+      },
       "SendChatMessage": {
         "type": "object",
         "properties": {
@@ -21558,10 +21592,41 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "mentions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WrittenMention"
+            },
+            "maxItems": 50
           }
         },
         "required": [
           "body"
+        ],
+        "additionalProperties": false
+      },
+      "WrittenMention": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "personId",
+          "start",
+          "length"
         ],
         "additionalProperties": false
       },
@@ -21572,10 +21637,44 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4000
+          },
+          "mentions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditedMention"
+            },
+            "maxItems": 50
           }
         },
         "required": [
           "body"
+        ],
+        "additionalProperties": false
+      },
+      "EditedMention": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "start",
+          "length"
         ],
         "additionalProperties": false
       },

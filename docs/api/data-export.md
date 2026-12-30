@@ -106,7 +106,8 @@ with two entries:
 | `cashDeskContributions` | Team cash desk contributions (P3.8) asked of the subject: title, amount, due, the share's status, paid or cancelled (never a cancellation's reason; also removed from `history`) |
 | `cashDeskEntries` | The cash desk's entries that refer to the subject (their payments of a contribution): desk, number, date, kind, amount, text |
 | `pictures` | The club's own profile pictures of the subject (P3.3): status, type, size, who uploaded, `current`, `file` |
-| `chatMessages` | Chat messages the subject wrote (P2.1), hidden ones too: chat, text, reply to, edited, hidden and by whom (`sender` or `moderator`, never the moderator), `earlierVersions` (the texts before each edit) |
+| `chatMessages` | Chat messages the subject wrote (P2.1), hidden ones too: chat, text, reply to, edited, hidden and by whom (`sender` or `moderator`, never the moderator), `earlierVersions` (the texts before each edit); people named with @ by the name the requester may see |
+| `chatMentions` | Chats where others named the subject with @ (P3.44): chat and time, never the text or by whom |
 | `developmentPlans` | Plans for one's development (P3.41): who has said yes, when and to which text, the teams it is with, the goals (`text`, `practice`, `status`, `reworded`: somebody else has changed the proposer's words) and the follow-ups, by whom as (`person`, `guardian` or `leader`). Decrypted for this file only; the same in a guardian's file of a child under 18. Not a leader's draft, which nobody but its writer reads |
 | `developmentPlanTexts` | What the person has written as a leader in others' plans that they still read, without whose |
 | `documents` | Document versions the subject uploaded (P2.2): document, folder, version, file name, size, type, scan status, uploaded, deleted, `file` |

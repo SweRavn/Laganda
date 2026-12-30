@@ -15,16 +15,22 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 
 import {
   ApiRefusal,
+  isNotInChat,
   isTemporary,
   type OutgoingMessage,
   retryDelayMs,
   SEND_TIMEOUT_MS,
 } from "./chat-outbox.ts";
-import { EmojiPicker, type EmojiTexts } from "./emoji-picker.tsx";
+import { ChatText } from "./chat-text.tsx";
+import type * as ChatWriting from "./chat-writing.tsx";
+import { EmojiPicker } from "./emoji-picker.tsx";
 import { sameOriginRealtimeUrl } from "./realtime-url.ts";
 import { uuidv7 } from "./uuid.ts";
 
-export interface ChatRoomTexts {
+/** What is needed first when somebody writes, edits or reports (P3.44): not in the initial JavaScript. */
+type Writing = typeof ChatWriting;
+
+export interface ChatRoomTexts extends ChatWriting.WritingTexts {
   placeholder: string;
   send: string;
   sending: string;
@@ -38,32 +44,20 @@ export interface ChatRoomTexts {
   hiddenByModerator: string;
   reply: string;
   replyingTo: string;
-  cancel: string;
-  edit: string;
-  save: string;
   delete: string;
   deleteConfirm: string;
-  versions: string;
   typing: string;
   offline: string;
   /** The technical reason under the banner: "{reason}". */
   offlineReason: string;
-  /** The emoji panel (P2.7b). */
-  emoji: EmojiTexts;
-  /** The button that adds another reaction. */
-  addReaction: string;
   loadOlder: string;
   readBy: string;
-  someone: string;
   protectedPerson: string;
   formerMember: string;
   noMessages: string;
   system: Record<string, string>;
   /** Child safety (P2.1 part B). */
   report: string;
-  reportTitle: string;
-  reportReasons: Record<string, string>;
-  reportSend: string;
   reportSent: string;
   moderate: string;
   moderateConfirm: string;
@@ -88,6 +82,10 @@ interface Props {
   initialCursor: string | null;
   /** Names of the people the viewer may see, by ID (members and authors). */
   names: Record<string, string>;
+  /** Whom the viewer can name with "@": the active members they see, not themselves. */
+  people: { id: string; label: string }[];
+  /** Whose page a name in a message leads to. */
+  opens: string[];
   /** Each member's last read message (read receipts). */
   readPointers: Record<string, string | null>;
   locale: string;
@@ -99,8 +97,6 @@ interface Props {
 const OFFLINE_GRACE_MS = 5_000;
 /** How often the chat is fetched again without a connection of one's own. */
 const POLL_MS = 15_000;
-
-const REACTIONS = ["👍", "❤️", "😂", "🎉", "😮"];
 
 /** The UUID just below `id`, so `after` returns the message itself first. */
 function precedingId(id: string): string {
@@ -121,7 +117,8 @@ export function ChatRoom(props: Props) {
   const [pending, setPending] = useState<OutgoingMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
-  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const [writing, setWriting] = useState<Writing | null>(null);
   const [typing, setTyping] = useState<Record<string, number>>({});
   const [reads, setReads] = useState(props.readPointers);
   // Shown only when the connection has been down for a while (P2.7b).
@@ -134,7 +131,6 @@ export function ChatRoom(props: Props) {
     {},
   );
   const [reporting, setReporting] = useState<string | null>(null);
-  const [reason, setReason] = useState("bullying");
   const [notice, setNotice] = useState<string | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -316,18 +312,23 @@ export function ChatRoom(props: Props) {
 
   /** Sends a message, or sends it again; what is in the field is left alone. */
   const deliver = async (message: OutgoingMessage) => {
-    const { id, body, replyToId } = message;
+    const { id, body, mentions, replyToId } = message;
     const update = (state: OutgoingMessage["state"], attempts = message.attempts) =>
       setPending((p) => p.map((x) => (x.id === id ? { ...x, state, attempts } : x)));
     update("sending");
     try {
       const sent = (await call(`${base}/messages`, {
         method: "POST",
-        body: { id, body, ...(replyToId ? { replyToId } : {}) },
+        body: { id, body, ...(mentions ? { mentions } : {}), ...(replyToId ? { replyToId } : {}) },
         timeoutMs: SEND_TIMEOUT_MS,
       })) as ChatMessage;
       merge([sent]);
     } catch (error) {
+      // Somebody named cannot be named here (any more): the words are sent as they are.
+      if (mentions && isNotInChat(error)) {
+        const { mentions: _, ...plain } = message;
+        return deliver(plain);
+      }
       if (error instanceof Error && error.message === "chat_muted") {
         // Muted (P2.1 part B): the message is not queued for a resend.
         setPending((p) => p.filter((x) => x.id !== id));
@@ -339,21 +340,38 @@ export function ChatRoom(props: Props) {
     }
   };
 
-  const send = (body: string) => {
+  /** Null without a connection; asked for again the next time. */
+  const loadWriting = () =>
+    import("./chat-writing.tsx").then(
+      (m) => {
+        setWriting(m);
+        return m;
+      },
+      () => null,
+    );
+
+  const send = async (text: string) => {
+    const id = uuidv7();
+    setDraft("");
+    setReplyTo(null);
+    // Without the script for names (no connection since the page opened): words.
+    const names = text.includes("@") ? await loadWriting() : null;
+    const what = names ? names.toSend(text, props.people) : { body: text };
     const message: OutgoingMessage = {
-      id: uuidv7(),
-      body,
+      id,
+      ...what,
       replyToId: replyTo?.id ?? null,
       state: "sending",
       attempts: 0,
     };
     setPending((p) => [...p, message]);
-    setDraft("");
-    setReplyTo(null);
     void deliver(message);
   };
 
-  const report = async (messageId: string) => {
+  const change = (m: ChatMessage, body: object) =>
+    call(`${base}/messages/${m.id}`, { method: "PATCH", body }) as Promise<ChatMessage>;
+
+  const report = async (messageId: string, reason: string) => {
     await call(`${base}/reports`, { method: "POST", body: { messageId, reason } });
     setReporting(null);
     setNotice(texts.reportSent);
@@ -503,14 +521,15 @@ export function ChatRoom(props: Props) {
                     <button
                       type="button"
                       className={quietButtonClass}
-                      onClick={() =>
+                      onClick={() => {
+                        void loadWriting();
                         void call(`${base}/messages/${m.id}/versions`).then((v) =>
                           setVersions((all) => ({
                             ...all,
                             [m.id]: (v as { items: { body: string; writtenAt: string }[] }).items,
                           })),
-                        )
-                      }
+                        );
+                      }}
                     >
                       {texts.edited}
                     </button>
@@ -525,53 +544,28 @@ export function ChatRoom(props: Props) {
                   <p className="italic text-muted">
                     {m.hidden === "moderator" ? texts.hiddenByModerator : texts.hiddenBySender}
                   </p>
-                ) : editing?.id === m.id ? (
-                  <form
-                    className="mt-1 flex gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const body = editing.body.trim();
-                      setEditing(null);
-                      if (body) {
-                        void call(`${base}/messages/${m.id}`, { method: "PATCH", body: { body } })
-                          .then((updated) => merge([updated as ChatMessage]))
-                          .catch(() => undefined);
-                      }
-                    }}
-                  >
-                    <input
-                      className="flex-1 rounded-md border border-border px-2 py-1"
-                      value={editing.body}
-                      maxLength={4000}
-                      onChange={(e) => setEditing({ id: m.id, body: e.target.value })}
-                    />
-                    <button type="submit" className={quietButtonClass}>
-                      {texts.save}
-                    </button>
-                    <button
-                      type="button"
-                      className={quietButtonClass}
-                      onClick={() => setEditing(null)}
-                    >
-                      {texts.cancel}
-                    </button>
-                  </form>
+                ) : editing?.id === m.id && writing ? (
+                  <writing.EditMessage
+                    message={editing}
+                    people={props.people}
+                    texts={texts}
+                    save={(body) => change(m, body).then((saved) => merge([saved]))}
+                    onClose={() => setEditing(null)}
+                  />
                 ) : (
                   <p className="whitespace-pre-wrap break-words" data-testid="chat-body">
-                    {m.body}
+                    <ChatText
+                      text={m.body}
+                      mentions={m.mentions}
+                      meId={meId}
+                      clubId={clubId}
+                      opens={props.opens}
+                      you={texts.names.you}
+                    />
                   </p>
                 )}
-                {versions[m.id] ? (
-                  <details open className="mt-1 text-xs text-muted">
-                    <summary>{texts.versions}</summary>
-                    <ul>
-                      {versions[m.id]!.map((v) => (
-                        <li key={v.writtenAt}>
-                          <time dateTime={v.writtenAt}>{time(v.writtenAt)}</time>: {v.body}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
+                {writing && versions[m.id] ? (
+                  <writing.EarlierTexts texts={texts} items={versions[m.id]!} time={time} />
                 ) : null}
                 {!m.hidden ? (
                   <div className="mt-1 flex flex-wrap items-center gap-1 text-sm">
@@ -593,24 +587,15 @@ export function ChatRoom(props: Props) {
                       </button>
                     ))}
                     {props.canPost ? (
-                      <details className="relative">
+                      <details className="relative" onToggle={() => void loadWriting()}>
                         <summary className="cursor-pointer list-none px-1 text-muted">＋</summary>
-                        <div className="absolute z-10 flex items-center gap-1 rounded-md border border-border bg-bg p-1">
-                          {REACTIONS.map((emoji) => (
-                            <button key={emoji} type="button" onClick={() => react(m.id, emoji)}>
-                              {emoji}
-                            </button>
-                          ))}
-                          {/* Any other emoji: the same panel as the message field (P2.7b). */}
-                          <EmojiPicker
-                            texts={{ ...texts.emoji, open: texts.addReaction }}
+                        {writing ? (
+                          <writing.Reactions
+                            texts={texts}
                             locale={props.locale}
-                            align="start"
-                            trigger="…"
-                            testId="reaction-more"
                             onPick={(emoji) => react(m.id, emoji)}
                           />
-                        </div>
+                        ) : null}
                       </details>
                     ) : null}
                     {props.canPost ? (
@@ -626,7 +611,10 @@ export function ChatRoom(props: Props) {
                       <button
                         type="button"
                         className={quietButtonClass}
-                        onClick={() => setReporting(reporting === m.id ? null : m.id)}
+                        onClick={() => {
+                          void loadWriting();
+                          setReporting(reporting === m.id ? null : m.id);
+                        }}
                         data-testid="chat-report"
                       >
                         {texts.report}
@@ -648,39 +636,21 @@ export function ChatRoom(props: Props) {
                         {texts.moderate}
                       </button>
                     ) : null}
-                    {reporting === m.id ? (
-                      <span className="flex w-full flex-wrap items-center gap-2 text-sm">
-                        <label className="flex items-center gap-1">
-                          <span className="sr-only">{texts.reportTitle}</span>
-                          <select
-                            value={reason}
-                            onChange={(e) => setReason(e.target.value)}
-                            className="rounded border border-border bg-bg px-1 py-0.5"
-                            data-testid="chat-report-reason"
-                          >
-                            {Object.entries(texts.reportReasons).map(([key, label]) => (
-                              <option key={key} value={key}>
-                                {label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <button
-                          type="button"
-                          className={quietButtonClass}
-                          onClick={() => void report(m.id)}
-                          data-testid="chat-report-send"
-                        >
-                          {texts.reportSend}
-                        </button>
-                      </span>
+                    {reporting === m.id && writing ? (
+                      <writing.ReportMessage
+                        texts={texts}
+                        onSend={(reason) => void report(m.id, reason)}
+                      />
                     ) : null}
                     {mine && props.canPost ? (
                       <>
                         <button
                           type="button"
                           className={quietButtonClass}
-                          onClick={() => setEditing({ id: m.id, body: m.body })}
+                          onClick={() => {
+                            void loadWriting();
+                            setEditing(m);
+                          }}
                         >
                           {texts.edit}
                         </button>
@@ -745,7 +715,7 @@ export function ChatRoom(props: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             const body = draft.trim();
-            if (body) send(body);
+            if (body) void send(body);
           }}
         >
           {replyTo ? (
@@ -756,9 +726,18 @@ export function ChatRoom(props: Props) {
               </button>
             </p>
           ) : null}
-          <div className="flex gap-2">
+          <div className="relative flex gap-2">
+            {writing && draft.includes("@") ? (
+              <writing.NameSuggestions
+                field={input}
+                people={props.people}
+                label={texts.names.suggest}
+                onText={setDraft}
+              />
+            ) : null}
             <textarea
               ref={input}
+              onFocus={() => void loadWriting()}
               aria-label={texts.placeholder}
               placeholder={texts.placeholder}
               className="min-h-[2.5rem] flex-1 resize-y rounded-md border border-border px-3 py-2"
@@ -768,6 +747,7 @@ export function ChatRoom(props: Props) {
               data-testid="chat-input"
               onChange={(e) => {
                 setDraft(e.target.value);
+                if (!writing && e.target.value.includes("@")) void loadWriting();
                 if (socket.current?.readyState === WebSocket.OPEN) {
                   socket.current.send(JSON.stringify({ type: "typing", chatId }));
                 }
@@ -776,7 +756,7 @@ export function ChatRoom(props: Props) {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   const body = draft.trim();
-                  if (body) send(body);
+                  if (body) void send(body);
                 }
               }}
             />

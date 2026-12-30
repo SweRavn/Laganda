@@ -5,7 +5,7 @@ summary: What applies in chat for children, parents and leaders, how you report,
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: channel, message, report, safety
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 In chat you can talk with your team and your leaders. Here is what applies, so that everyone feels safe.
@@ -24,6 +24,10 @@ Under “Chats” on the child's card on the family page you see which chats you
 ## Write to the leaders {#write-to-leaders}
 
 The pages of a group and an activity have “Write to the leaders”. All the group's leaders get what you write, in one chat. If you open it again, it is the same chat. Someone who becomes a leader later can read what is already there. If you are a child, your parents are in it too. Is the button missing? Then the club has turned it off.
+
+## Mention someone with @ {#names}
+
+Type @ and choose a name in the list, and the person gets a notification that they were mentioned, also if they have chosen “Only when mentioned”. If they have chosen “Off”, there is none. It says in which chat, not who wrote or what. You can only mention someone who is in the chat and whose name you see. Someone who may not see a name reads “someone”. If you want everyone to see something, write an announcement.
 
 ## For leaders {#leaders}
 

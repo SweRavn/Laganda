@@ -24,7 +24,12 @@ import {
   type ChatSystemEvent,
   clipText,
   type CreateChannelInput,
+  type EditedMention,
+  mentionedIds,
+  placesFit,
   type UpdateChatInput,
+  uuidv7,
+  withTokensIn,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -53,6 +58,15 @@ export interface MessagePage {
   replies: Map<string, MessageRow>;
   reactions: Map<string, { emoji: string; count: number; mine: boolean }[]>;
   nextCursor: string | null;
+}
+
+/** Who a writer names in a text (P3.44). */
+export interface WrittenNames {
+  mentions: readonly EditedMention[];
+  /** Those of them whose name the writer may see (the presenter). */
+  seen: ReadonlySet<string>;
+  /** As for the list of members: whom the writer sees of those the channel reaches; null: everyone. */
+  shownOnly: readonly string[] | null;
 }
 
 /** What happened in a transaction, published after it committed. */
@@ -312,18 +326,20 @@ export class ChatService {
     });
   }
 
-  /** Earlier texts of an edited message (members only; hidden messages show none). */
+  /** Earlier texts of an edited message, and who they name (members only; hidden messages show none). */
   versions(
     context: TenantContext,
     chat: ChatResource,
     messageId: string,
-  ): Promise<{ body: string; writtenAt: Date }[]> {
+  ): Promise<{ items: { body: string; writtenAt: Date }[]; named: Map<string, string> }> {
     if (chat.membership !== "active") throw new DomainError("chat_not_a_member");
     return this.db.withTenant(context, async (tx) => {
       const message = await repo.findMessage(tx, messageId);
       if (!message || message.chatId !== chat.chatId) throw new DomainError("not_found");
-      if (message.hiddenAt) return [];
-      return repo.versions(tx, messageId);
+      if (message.hiddenAt) return { items: [], named: new Map() };
+      const items = await repo.versions(tx, messageId);
+      const names = items.some((v) => mentionedIds(v.body).length > 0);
+      return { items, named: names ? await repo.namedIn(tx, messageId) : new Map() };
     });
   }
 
@@ -849,10 +865,52 @@ export class ChatService {
 
   // --- Messages ------------------------------------------------------------------------
 
+  /**
+   * The text as it is kept, with an ID for each name, and who is new in it
+   * (P3.44). Refuses anybody who never was in the chat, or whom the writer
+   * does not see there: the answer is the same, so it tells nothing. Whoever
+   * has left since it was written (offline) is the word that was written.
+   */
+  private async keepNamesInTx(
+    tx: Tx,
+    chatId: string,
+    text: string,
+    written: WrittenNames,
+    before: { body: string; named: ReadonlyMap<string, string> } | null,
+  ): Promise<{ body: string; added: { id: string; personId: string }[] }> {
+    if (!placesFit(text, written.mentions)) throw new DomainError("invalid_input");
+    // One ID each: also somebody an earlier edit took away.
+    const ids = new Map<string, string | null>();
+    for (const [id, personId] of before?.named ?? []) {
+      if (!ids.has(personId)) ids.set(personId, id);
+    }
+    const asked = new Set(written.mentions.flatMap((m) => m.personId ?? []));
+    const people = [...asked].filter((personId) => !ids.has(personId));
+    const inChat = await repo.peopleToName(tx, chatId, people, written.shownOnly);
+    const added: { id: string; personId: string }[] = [];
+    for (const personId of people) {
+      const status = inChat.get(personId);
+      if (status === "active" && written.seen.has(personId)) {
+        const id = uuidv7();
+        ids.set(personId, id);
+        added.push({ id, personId });
+      } else if (status === "left") ids.set(personId, null);
+      else throw new DomainError("chat_name_not_in_chat");
+    }
+    const kept = new Set(before ? mentionedIds(before.body) : []);
+    const places = written.mentions.map(({ personId, id, start, length }) => ({
+      id: personId ? ids.get(personId)! : id && kept.has(id) ? id : null,
+      start,
+      length,
+    }));
+    return { body: withTokensIn(text, places), added };
+  }
+
   async send(
     context: TenantContext,
     chat: ChatResource,
     input: { id?: string | undefined; body: string; replyToId?: string | null | undefined },
+    written: WrittenNames | null = null,
   ): Promise<MessageRow> {
     const personId = actorPersonId(context);
     if (input.id) {
@@ -867,13 +925,16 @@ export class ChatService {
         const target = await repo.findMessage(tx, input.replyToId);
         if (!target || target.chatId !== chat.chatId) throw new DomainError("invalid_input");
       }
+      const { body, added } = written
+        ? await this.keepNamesInTx(tx, chat.chatId, input.body, written, null)
+        : { body: input.body, added: [] };
       const { message, created } = await repo.insertMessage(tx, {
         ...(input.id ? { id: input.id } : {}),
         clubId: context.clubId,
         chatId: chat.chatId,
         senderPersonId: personId,
         kind: "text",
-        body: input.body,
+        body,
         replyToMessageId: input.replyToId ?? null,
       });
       // A resent message with someone else's ID (or another chat's) is refused.
@@ -881,6 +942,7 @@ export class ChatService {
         throw new DomainError("chat_message_conflict");
       }
       if (created) {
+        await repo.insertNamed(tx, context.clubId, message.id, added);
         await repo.markRead(tx, chat.chatId, personId, message.id);
         // Push to the members (the worker; per their channel setting, P2.1 part C).
         await outbox.publish(tx, "chat.message.created", {
@@ -944,15 +1006,19 @@ export class ChatService {
     await this.publisher.toChat(chatId, { type: "message.created", clubId, chatId, messageId });
   }
 
-  /** Edits one's own message; the earlier text is kept (ADR 0047). */
+  /**
+   * Edits one's own message; the earlier text is kept (ADR 0047), and so is
+   * who it named. Only those named for the first time are told (P3.44).
+   */
   async edit(
     context: TenantContext,
     chat: ChatResource,
     messageId: string,
-    body: string,
-  ): Promise<MessageRow> {
+    text: string,
+    written: WrittenNames | null = null,
+  ): Promise<void> {
     const personId = actorPersonId(context);
-    const message = await this.db.withTenant(context, async (tx) => {
+    await this.db.withTenant(context, async (tx) => {
       await this.refuseMuted(tx, context.clubId, personId);
       const message = await repo.findMessage(tx, messageId);
       if (!message || message.chatId !== chat.chatId) throw new DomainError("not_found");
@@ -960,8 +1026,23 @@ export class ChatService {
         throw new DomainError("not_allowed");
       }
       if (message.hiddenAt) throw new DomainError("chat_message_hidden");
-      if (message.body === body) return message;
-      return repo.editMessage(tx, message, body);
+      const { body, added } = written
+        ? await this.keepNamesInTx(tx, chat.chatId, text, written, {
+            body: message.body,
+            named: await repo.namedIn(tx, messageId),
+          })
+        : { body: text, added: [] };
+      if (message.body === body) return;
+      await repo.editMessage(tx, message, body);
+      await repo.insertNamed(tx, context.clubId, messageId, added);
+      if (added.length > 0) {
+        await outbox.publish(tx, "chat.message.named", {
+          clubId: context.clubId,
+          chatId: chat.chatId,
+          messageId,
+          mentionIds: added.map((a) => a.id),
+        });
+      }
     });
     await this.publisher.toChat(chat.chatId, {
       type: "message.updated",
@@ -969,7 +1050,6 @@ export class ChatService {
       chatId: chat.chatId,
       messageId,
     });
-    return message;
   }
 
   /** Hides one's own message (deleting it): the text is kept, not shown (ADR 0047). */

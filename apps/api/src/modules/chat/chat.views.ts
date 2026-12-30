@@ -4,13 +4,16 @@
 // an erased person "former_member" (ADR 0047: the text stays, the author is
 // anonymised).
 
+import { negotiateLocale, translate } from "@laganda/i18n";
 import {
   type ChatMember,
   type ChatMessage,
   type ChatPerson,
   type ChatSummary,
   clipText,
+  personLabel,
   type PersonSummary,
+  withNamesIn,
 } from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../authorization/index.ts";
@@ -26,17 +29,21 @@ import type {
 const EXCERPT = 140;
 const iso = (d: Date) => d.toISOString();
 const isoOrNull = (d: Date | null) => (d ? d.toISOString() : null);
-const excerpt = (m: MessageRow) =>
-  m.kind === "text" && !m.hiddenAt ? clipText(m.body, EXCERPT) : "";
+const excerpt = (m: MessageRow, people: ChatPeople | undefined) =>
+  m.kind === "text" && !m.hiddenAt
+    ? clipText(people?.read(m.body, m.named).text ?? "", EXCERPT)
+    : "";
 
 /** People of one club as the viewer may see them. */
 export class ChatPeople {
   private readonly shown: Map<string, PersonSummary>;
   private readonly erased: Set<string>;
+  private readonly someone: string;
 
-  constructor(shown: Map<string, PersonSummary>, erased: Set<string>) {
+  constructor(shown: Map<string, PersonSummary>, erased: Set<string>, someone: string) {
     this.shown = shown;
     this.erased = erased;
+    this.someone = someone;
   }
 
   static async load(
@@ -45,6 +52,7 @@ export class ChatPeople {
     authz: RequestAuthorization,
     byClub: Map<string, Set<string>>,
   ): Promise<Map<string, ChatPeople>> {
+    const someone = translate(negotiateLocale(authz.language), "chat.someone");
     const all = [...new Set([...byClub.values()].flatMap((s) => [...s]))];
     const rows = all.length ? await people.chatPeople(all) : [];
     const byId = new Map(rows.map((r) => [r.id, r]));
@@ -57,7 +65,7 @@ export class ChatPeople {
         clubId,
         list.filter((r) => !r.erased),
       );
-      result.set(clubId, new ChatPeople(new Map(visible.map((p) => [p.id, p])), erased));
+      result.set(clubId, new ChatPeople(new Map(visible.map((p) => [p.id, p])), erased, someone));
     }
     return result;
   }
@@ -67,6 +75,21 @@ export class ChatPeople {
     if (this.erased.has(id)) return { kind: "former_member" };
     const person = this.shown.get(id);
     return person ? { kind: "person", person } : { kind: "protected" };
+  }
+
+  /**
+   * A text as the viewer reads it (P3.44): a name for each ID in it, "someone"
+   * for those they may not see, and where the names stand.
+   */
+  read(body: string, named: Readonly<Record<string, string>>) {
+    return withNamesIn(
+      body,
+      (id) => {
+        const person = this.shown.get(named[id] ?? "");
+        return person ? { personId: person.id, name: personLabel(person) } : null;
+      },
+      this.someone,
+    );
   }
 
   /** The ID when the viewer may see the person (else null). */
@@ -82,6 +105,7 @@ export function peopleOfList(rows: readonly ChatListRow[]): Map<string, Set<stri
     const set = byClub.get(r.chat.clubId) ?? new Set<string>();
     if (r.counterpartId) set.add(r.counterpartId);
     if (r.lastMessage?.senderPersonId) set.add(r.lastMessage.senderPersonId);
+    for (const id of Object.values(r.lastMessage?.named ?? {})) set.add(id);
     byClub.set(r.chat.clubId, set);
   }
   return byClub;
@@ -116,7 +140,7 @@ export function toChatSummary(
           id: last.id,
           sender: people?.person(last.senderPersonId) ?? null,
           kind: last.kind,
-          excerpt: excerpt(last),
+          excerpt: excerpt(last, people),
           createdAt: iso(last.createdAt),
         }
       : null,
@@ -159,13 +183,15 @@ export function toChatMessage(
   people: ChatPeople,
 ): ChatMessage {
   const reply = m.replyToMessageId ? page.replies.get(m.replyToMessageId) : undefined;
+  const { text, mentions } = people.read(m.hiddenAt ? "" : m.body, m.named);
   return {
     id: m.id,
     chatId: m.chatId,
     kind: m.kind,
     sender: people.person(m.senderPersonId),
     senderId: m.senderPersonId ? people.visibleId(m.senderPersonId) : null,
-    body: m.hiddenAt ? "" : m.body,
+    body: text,
+    ...(mentions.length > 0 ? { mentions } : {}),
     event: m.event
       ? {
           type: m.event.type,
@@ -175,7 +201,11 @@ export function toChatMessage(
         }
       : null,
     replyTo: reply
-      ? { id: reply.id, sender: people.person(reply.senderPersonId), excerpt: excerpt(reply) }
+      ? {
+          id: reply.id,
+          sender: people.person(reply.senderPersonId),
+          excerpt: excerpt(reply, people),
+        }
       : null,
     createdAt: iso(m.createdAt),
     editedAt: isoOrNull(m.editedAt),
@@ -184,12 +214,13 @@ export function toChatMessage(
   };
 }
 
-/** Everyone a page of messages mentions (senders, replied-to senders, system events). */
+/** Everyone a page of messages mentions (senders, replied-to senders, system events, names in the texts). */
 export function peopleOfMessages(page: Pick<MessagePage, "items" | "replies">): Set<string> {
   const ids = new Set<string>();
   for (const m of [...page.items, ...page.replies.values()]) {
     if (m.senderPersonId) ids.add(m.senderPersonId);
     for (const id of m.event?.personIds ?? []) ids.add(id);
+    for (const id of Object.values(m.named)) ids.add(id);
   }
   return ids;
 }

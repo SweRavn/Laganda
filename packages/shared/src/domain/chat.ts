@@ -5,6 +5,7 @@
 // the presenter (ADR 0022); real-time events carry IDs only.
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { MENTIONS_MAX } from "../mentions.ts";
 import { z } from "../zod.ts";
 
 export const CHAT_KINDS = ["channel", "direct"] as const;
@@ -192,6 +193,30 @@ export const ChatDetailSchema = z
   .openapi("ChatDetail");
 export type ChatDetail = z.infer<typeof ChatDetailSchema>;
 
+/**
+ * Whose page a name in a message leads to (P3.44): those who are in the chat
+ * through its group, which is what their page asks for too. A guardian, the
+ * one who writes to the leaders and the other in a direct chat are read by
+ * name here, but often have no page the reader may open.
+ */
+export const peopleToOpen = ({
+  chat,
+  members,
+}: {
+  chat: Pick<ChatDetail["chat"], "kind" | "leadersOfGroupId">;
+  members: readonly Pick<ChatDetail["members"][number], "personId" | "reason" | "status">[];
+}): string[] =>
+  chat.kind === "direct"
+    ? []
+    : members.flatMap((m) =>
+        m.personId &&
+        m.status === "active" &&
+        !m.reason.startsWith("guardian") &&
+        (!chat.leadersOfGroupId || m.reason === "group_leader")
+          ? m.personId
+          : [],
+      );
+
 /** Whether the caller may write to the group's leaders (P3.33, ADR 0047). */
 export const LeadersChatSchema = z
   .object({
@@ -262,6 +287,44 @@ export const ChatReactionSummarySchema = z.object({
   mine: z.boolean(),
 });
 
+/**
+ * Somebody named in a text (P3.44). `body` already has the names in it as the
+ * reader may see them, so a client that does not know this field shows names;
+ * the places count UTF-16 code units, as JavaScript's `length`.
+ */
+export const ShownMentionSchema = z
+  .object({
+    /** This naming's own ID: sent back when the text is edited. */
+    id: z.uuid(),
+    /** Null: somebody the reader may not see, or no longer there ("someone"). */
+    personId: z.uuid().nullable(),
+    start: z.number().int(),
+    length: z.number().int(),
+  })
+  .openapi("ShownMention");
+
+const place = {
+  /** Where the "@" stands in the text, which has no space at its ends. */
+  start: z.number().int().min(0),
+  /** The "@" and the name. */
+  length: z.number().int().min(2).max(200),
+};
+const WrittenMentionSchema = z
+  .object({ personId: z.uuid(), ...place })
+  .strict()
+  .openapi("WrittenMention");
+const EditedMentionSchema = z
+  .object({
+    personId: z.uuid().optional(),
+    /** Instead of `personId`: somebody the message already names (`ShownMention.id`). */
+    id: z.uuid().optional(),
+    ...place,
+  })
+  .strict()
+  .refine((m) => (m.personId === undefined) !== (m.id === undefined), "personId or id")
+  .openapi("EditedMention");
+export type EditedMention = z.infer<typeof EditedMentionSchema>;
+
 export const ChatMessageSchema = z
   .object({
     id: z.uuid(),
@@ -270,8 +333,10 @@ export const ChatMessageSchema = z
     /** Null for system messages. */
     sender: ChatPersonSchema.nullable(),
     senderId: z.uuid().nullable(),
-    /** Empty when hidden. */
+    /** With the names of the people named in it; empty when hidden. */
     body: z.string(),
+    /** Who is named where in `body`, in order; absent: nobody. */
+    mentions: z.array(ShownMentionSchema).optional(),
     /** System messages: what happened and to whom (IDs the viewer may see). */
     event: z.object({ type: z.enum(CHAT_SYSTEM_EVENTS), personIds: z.array(z.uuid()) }).nullable(),
     replyTo: z
@@ -316,13 +381,19 @@ export const SendChatMessageSchema = z
     id: z.uuid().optional(),
     body: z.string().trim().min(1).max(CHAT_MESSAGE_MAX_LENGTH),
     replyToId: z.uuid().nullish(),
+    /** The chat's members named in `body`, in order. Whoever has left since is only a word. */
+    mentions: z.array(WrittenMentionSchema).max(MENTIONS_MAX).optional(),
   })
   .strict()
   .openapi("SendChatMessage");
 export type SendChatMessageInput = z.infer<typeof SendChatMessageSchema>;
 
 export const EditChatMessageSchema = z
-  .object({ body: z.string().trim().min(1).max(CHAT_MESSAGE_MAX_LENGTH) })
+  .object({
+    body: z.string().trim().min(1).max(CHAT_MESSAGE_MAX_LENGTH),
+    /** As when sending; absent (older apps): the names already there are kept where they stand. */
+    mentions: z.array(EditedMentionSchema).max(MENTIONS_MAX).optional(),
+  })
   .strict()
   .openapi("EditChatMessage");
 export type EditChatMessageInput = z.infer<typeof EditChatMessageSchema>;

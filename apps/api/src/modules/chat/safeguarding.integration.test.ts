@@ -193,11 +193,23 @@ describe("safeguarding cases (two-person rule)", () => {
   });
 
   it("both may then read the chat, hidden texts included, and every read is logged", async () => {
+    // Who a message names is still a name there, also when it was taken back (P3.44).
+    const label = `@${kid.child.givenName} ${kid.child.familyName}`;
+    const sent = await api(coach.id, "POST", `${chatUrl(channelId)}/messages`, {
+      body: {
+        body: `${label}, svara!`,
+        mentions: [{ personId: kid.child.id, start: 0, length: label.length }],
+      },
+    });
+    expect(sent.statusCode).toBe(201);
+    const namingId = sent.json<{ id: string }>().id;
+    await api(coach.id, "DELETE", `${chatUrl(channelId)}/messages/${namingId}`);
     for (const p of [officer1.id, officer2.id]) {
       const res = await officer(p, "GET", `${caseUrl(reportId)}/messages`);
       expect(res.statusCode).toBe(200);
       const page = res.json<ChatReportMessages>();
       expect(page.items.some((m) => m.recordBody === "Snapchat me privately")).toBe(true);
+      expect(page.items.find((m) => m.id === namingId)?.recordBody).toMatch(/^@\S.*, svara!$/);
     }
     const { rows } = await t.query<{ n: number }>(
       "admin",

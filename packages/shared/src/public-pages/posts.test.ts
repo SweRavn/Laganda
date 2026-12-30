@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
+import { mentionedIds, mentionToken } from "../mentions.ts";
 import {
   contactDetails,
   heldReasonShown,
-  mentionedIds,
-  mentionToken,
   type NamedPerson,
   phoneKey,
   type PictureFacts,

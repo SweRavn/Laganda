@@ -12,7 +12,10 @@ import { enumKey } from "@laganda/i18n";
 import {
   CHAT_MESSAGE_MAX_LENGTH,
   CHAT_REPORT_REASONS,
+  peopleToOpen,
   type RealtimeServerEvent,
+  toDraft,
+  toSend,
 } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -30,6 +33,12 @@ import {
   useChatSafety,
 } from "../../../../api/queries.ts";
 import { useRealtime } from "../../../../api/realtime.ts";
+import {
+  ChatText,
+  NameSuggestions,
+  useNameable,
+  useNameActions,
+} from "../../../../components/chat-names.tsx";
 import { useChatPersonLabel, useChatTitle } from "../../../../components/chat-parts.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { FormError, formErrorsOf } from "../../../../components/form.tsx";
@@ -341,6 +350,12 @@ function Messages({
   const pendingWrites = usePendingWrites();
   const [reporting, setReporting] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [cursor, setCursor] = useState(0);
+  /** Where the cursor is put once a name is chosen; the field moves it itself after that. */
+  const [placed, setPlaced] = useState<number | null>(null);
+  const people = useNameable(detail, (id) => names[id] ?? "");
+  const opens = useMemo(() => peopleToOpen(detail), [detail]);
+  const nameActions = useNameActions(clubId, opens);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -386,7 +401,9 @@ function Messages({
     const body = text.trim();
     if (!body) return;
     if (editing) {
-      actions.edit.mutate({ messageId: editing.id, body });
+      const { mentions } = editing;
+      const edited = { body: editing.body, mentions, someone: t("chat.someone") };
+      actions.edit.mutate({ messageId: editing.id, ...toSend(body, people, edited) });
       setEditing(null);
     } else {
       outbox({
@@ -394,7 +411,7 @@ function Messages({
         clubId,
         chatId,
         messageId: messageId(),
-        body,
+        ...toSend(body, people),
         replyToId: replyTo?.id ?? null,
       });
       setReplyTo(null);
@@ -449,6 +466,7 @@ function Messages({
         onLongPress={() => setSelected(open ? null : m.id)}
         onPress={() => (open ? setSelected(null) : undefined)}
         accessibilityHint={t("chat.react")}
+        {...nameActions(m)}
         style={bubble(mine)}
         testID={`chat-message-${m.id}`}
       >
@@ -467,7 +485,7 @@ function Messages({
             {m.hidden === "moderator" ? t("chat.hiddenByModerator") : t("chat.hiddenBySender")}
           </Muted>
         ) : (
-          <Body>{m.body}</Body>
+          <ChatText message={m} clubId={clubId} opens={opens} />
         )}
         <Muted style={{ fontSize: theme.type.tiny }}>
           {format.dateTime(new Date(m.createdAt), { dateStyle: "medium", timeStyle: "short" })}
@@ -533,7 +551,7 @@ function Messages({
                   onPress={() => {
                     setEditing(m);
                     setReplyTo(null);
-                    setText(m.body);
+                    setText(toDraft(m.body, m.mentions ?? [], people, t("chat.someone")).text);
                     setSelected(null);
                   }}
                   testID="chat-edit"
@@ -676,10 +694,27 @@ function Messages({
               />
             </View>
           ) : null}
+          <NameSuggestions
+            text={text}
+            cursor={cursor}
+            people={people}
+            onChoose={(value, at) => {
+              setText(value);
+              setCursor(at);
+              setPlaced(at);
+            }}
+          />
           <View style={{ flexDirection: "row", alignItems: "flex-end", gap: theme.space(2) }}>
             <TextInput
               value={text}
+              {...(placed === null ? {} : { selection: { start: placed, end: placed } })}
+              onSelectionChange={(event) => {
+                setCursor(event.nativeEvent.selection.end);
+                setPlaced(null);
+              }}
               onChangeText={(value) => {
+                setCursor((at) => Math.max(0, at + value.length - text.length));
+                setPlaced(null);
                 setText(value);
                 const now = Date.now();
                 if (now - lastTyping.current > 3000) {

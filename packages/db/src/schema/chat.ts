@@ -181,6 +181,26 @@ export const chatMessageVersions = pgTable(
   (t) => [index("chat_message_versions_message_idx").on(t.messageId, t.writtenAt)],
 );
 
+/** Who a message names (P3.44): its text holds `@{id}`. A row outlives an edit. */
+export const chatMessageMentions = pgTable(
+  "chat_message_mentions",
+  {
+    id: id(),
+    clubId: clubRef(),
+    messageId: uuid()
+      .notNull()
+      .references(() => chatMessages.id, { onDelete: "cascade" }),
+    personId: uuid()
+      .notNull()
+      .references(() => people.id),
+    ...timestamps,
+  },
+  (t) => [
+    index("chat_message_mentions_message_idx").on(t.messageId),
+    index("chat_message_mentions_person_idx").on(t.personId, t.messageId),
+  ],
+);
+
 /** Prepared for files on messages; unused in the first revision (P2.1). */
 export const chatMessageAttachments = pgTable(
   "chat_message_attachments",

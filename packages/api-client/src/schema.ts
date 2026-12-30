@@ -23420,6 +23420,7 @@ export interface components {
       /** Format: uuid */
       senderId: string | null;
       body: string;
+      mentions?: components["schemas"]["ShownMention"][];
       event: {
         /** @enum {string} */
         type:
@@ -23451,15 +23452,39 @@ export interface components {
         mine: boolean;
       }[];
     };
+    ShownMention: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      personId: string | null;
+      start: number;
+      length: number;
+    };
     SendChatMessage: {
       /** Format: uuid */
       id?: string;
       body: string;
       /** Format: uuid */
       replyToId?: string | null;
+      mentions?: components["schemas"]["WrittenMention"][];
+    };
+    WrittenMention: {
+      /** Format: uuid */
+      personId: string;
+      start: number;
+      length: number;
     };
     EditChatMessage: {
       body: string;
+      mentions?: components["schemas"]["EditedMention"][];
+    };
+    EditedMention: {
+      /** Format: uuid */
+      personId?: string;
+      /** Format: uuid */
+      id?: string;
+      start: number;
+      length: number;
     };
     ModerateChatMessage: Record<string, never>;
     ChatReaction: {

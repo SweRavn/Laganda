@@ -25,6 +25,7 @@ import {
   DATA_EXPORT_SCHEMA_VERSION,
   DOCUMENT_MAX_BYTES,
   GENERAL_PROFILE,
+  personLabel,
   type PersonSummary,
   PICTURE_MAX_BYTES,
   pictureObjectKey,
@@ -33,6 +34,7 @@ import {
   TRAINING_MEDIA_LIMITS,
   trainingMediaFilmKey,
   trainingMediaPictureKey,
+  withNamesIn,
 } from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
@@ -1078,10 +1080,25 @@ async function clubPart(
             m.reply_to_message_id, m.edited_at, m.hidden_at, m.hidden_reason, m.created_at,
             (SELECT coalesce(jsonb_agg(jsonb_build_object('body', v.body,
                 'writtenAt', v.written_at) ORDER BY v.written_at), '[]'::jsonb)
-              FROM public.chat_message_versions v WHERE v.message_id = m.id) AS earlier_versions
+              FROM public.chat_message_versions v WHERE v.message_id = m.id) AS earlier_versions,
+            (SELECT array_agg(x.person_id ORDER BY x.id) FROM public.chat_message_mentions x
+              WHERE x.message_id = m.id) AS named_person_ids,
+            (SELECT array_agg(x.id ORDER BY x.id) FROM public.chat_message_mentions x
+              WHERE x.message_id = m.id) AS name_ids
           FROM public.chat_messages m JOIN public.chats c ON c.id = m.chat_id
           WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId}
           ORDER BY m.id`),
+      },
+      // Where others named them in a chat (P3.44): never the text or by whom.
+      {
+        key: "chatMentions",
+        rows: await of(sql`
+          SELECT m.chat_id, c.kind AS chat_kind, c.name AS chat_name, m.created_at
+          FROM public.chat_message_mentions x JOIN public.chat_messages m ON m.id = x.message_id
+          JOIN public.chats c ON c.id = m.chat_id
+          WHERE x.club_id = ${clubId} AND x.person_id = ${subjectId}
+            AND strpos(m.body, x.id::text) > 0 AND m.hidden_at IS NULL
+          ORDER BY x.id`),
       },
       ...(await developmentSections(deps, tx, clubId, subjectId, requesterId)),
       // Tips from a team's leaders (P3.25 part D): those they wrote, and those
@@ -1531,6 +1548,37 @@ function renderClubMessages(
   });
 }
 
+/** The names in chat messages (P3.44), as the requester may see them, in place of their IDs. */
+function renderChatNames(
+  section: ExportSection | undefined,
+  locale: Locale,
+  shown: readonly PersonSummary[],
+): void {
+  if (!section) return;
+  const people = new Map(shown.map((p) => [p.id, p]));
+  section.rows = section.rows.map(({ nameIds, namedPersonIds, body, earlierVersions, ...row }) => {
+    const persons = (namedPersonIds ?? []) as string[];
+    const named = new Map(((nameIds ?? []) as string[]).map((id, i) => [id, persons[i]!]));
+    const read = (text: string) =>
+      withNamesIn(
+        text,
+        (id) => {
+          const person = people.get(named.get(id) ?? "");
+          return person ? { personId: person.id, name: personLabel(person) } : null;
+        },
+        format(locale, "chat.someone"),
+      ).text;
+    return {
+      ...row,
+      body: read(body as string),
+      earlierVersions: (earlierVersions as { body: string }[]).map((v) => ({
+        ...v,
+        body: read(v.body),
+      })),
+    };
+  });
+}
+
 export function exportHeader(
   locale: Locale,
   subjectId: string,
@@ -1581,6 +1629,11 @@ export async function* collectExport(
       locale,
       facts,
       subjectId,
+      shown,
+    );
+    renderChatNames(
+      club.sections.find((s) => s.key === "chatMessages"),
+      locale,
       shown,
     );
     yield { part: club, names: namesFrom(shown) };

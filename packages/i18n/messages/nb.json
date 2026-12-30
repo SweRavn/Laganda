@@ -1163,6 +1163,7 @@
     "chat_self": "Du kan ikke sende en melding til deg selv.",
     "chat_not_in_club": "Personen hører ikke til klubben.",
     "chat_member_not_allowed": "Noen av dem du valgte kan ikke legges til i denne chatten.",
+    "chat_name_not_in_chat": "Noen du nevner er ikke med i chatten.",
     "chat_default_channel": "Chatten følger gruppen: hvem som er med og hva den heter, endres via gruppen.",
     "leaders_chat_off": "Klubben har slått av muligheten til å skrive til alle lederne på én gang. Skriv til en av dem i stedet.",
     "leaders_chat_no_leaders": "Gruppen har ingen leder du kan skrive til her. Kontakt klubben.",
@@ -3007,6 +3008,10 @@
         "title": "{direct, select, true {Ny direktemelding} other {Ny melding i {chatName}}}",
         "body": "Åpne chatten i {club} for å lese."
       },
+      "mention": {
+        "title": "{direct, select, true {Du ble nevnt i en direktemelding} other {Du ble nevnt i {chatName}}}",
+        "body": "Åpne chatten i {club} for å lese."
+      },
       "member": {
         "muted": {
           "title": "Du kan ikke skrive i chattene i {club} akkurat nå",
@@ -4139,6 +4144,7 @@
       "clothingSizes": "Klesstørrelser",
       "pictures": "Profilbilder",
       "chatMessages": "Chattemeldinger du har skrevet",
+      "chatMentions": "Chatter der du er nevnt",
       "documents": "Dokumenter du har lastet opp",
       "documentSignatures": "Signaturer",
       "carpoolOffers": "Samkjøring: biler du har tilbudt",
@@ -6548,6 +6554,11 @@
       "unsafe_contact": "En voksen vil ha privat kontakt, hemmeligheter eller gir gaver",
       "self_harm": "Noen kan skade seg selv",
       "other": "Noe annet"
+    },
+    "names": {
+      "suggest": "Personer å nevne",
+      "you": "(deg)",
+      "open": "Åpne {name}"
     },
     "pushOff": "Varsler av",
     "emoji": {

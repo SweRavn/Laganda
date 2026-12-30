@@ -1156,6 +1156,13 @@
       "when": 1807178400000,
       "tag": "0218_audit_events_by_club",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1807264800000,
+      "tag": "0219_names_in_chat",
+      "breakpoints": true
     }
   ]
 }

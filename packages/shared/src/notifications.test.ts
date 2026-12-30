@@ -79,6 +79,7 @@ describe("every notice has its place", () => {
       "platform.message.news",
       "platform.server.updated",
       "chat.message",
+      "chat.mention",
       "automation.message",
     ]);
   });

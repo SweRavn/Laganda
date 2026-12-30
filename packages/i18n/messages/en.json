@@ -1163,6 +1163,7 @@
     "chat_self": "You cannot send a message to yourself.",
     "chat_not_in_club": "The person does not belong to the club.",
     "chat_member_not_allowed": "Someone you chose cannot be added to this chat.",
+    "chat_name_not_in_chat": "Someone you mention is not in the chat.",
     "chat_default_channel": "The chat follows the group: who is in it and its name change with the group.",
     "leaders_chat_off": "The club has turned off writing to all the leaders at once. Write to one of them instead.",
     "leaders_chat_no_leaders": "The group has no leader you can write to here. Contact the club.",
@@ -3007,6 +3008,10 @@
         "title": "{direct, select, true {New direct message} other {New message in {chatName}}}",
         "body": "Open the chat in {club} to read it."
       },
+      "mention": {
+        "title": "{direct, select, true {You were mentioned in a direct message} other {You were mentioned in {chatName}}}",
+        "body": "Open the chat in {club} to read it."
+      },
       "member": {
         "muted": {
           "title": "You cannot write in the chats of {club} for now",
@@ -4139,6 +4144,7 @@
       "clothingSizes": "Clothing sizes",
       "pictures": "Profile pictures",
       "chatMessages": "Chat messages you wrote",
+      "chatMentions": "Chats where you were mentioned",
       "documents": "Documents you uploaded",
       "documentSignatures": "Signatures",
       "carpoolOffers": "Car pools: cars you offered",
@@ -6548,6 +6554,11 @@
       "unsafe_contact": "An adult wants private contact, secrets or gives gifts",
       "self_harm": "Someone may hurt themselves",
       "other": "Something else"
+    },
+    "names": {
+      "suggest": "People to mention",
+      "you": "(you)",
+      "open": "Open {name}"
     },
     "pushOff": "Notifications off",
     "emoji": {

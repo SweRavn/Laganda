@@ -247,7 +247,7 @@ export class SafeguardingController {
     return {
       items: page.items.map((m) => ({
         ...toChatMessage(m, page, people),
-        recordBody: m.body,
+        recordBody: people.read(m.body, m.named).text,
       })),
       nextCursor: page.nextCursor,
     };

@@ -5,7 +5,7 @@ summary: Vad gäller i chatten för barn, föräldrar och ledare, hur du anmäle
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: chatt, kanal, meddelande, anmäla, trygghet
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 I chatten kan du prata med ditt lag och dina ledare. Här står vad som gäller, så att alla känner sig trygga.
@@ -24,6 +24,10 @@ Under ”Chattar” på barnets kort på familjesidan ser du vilka chattar barne
 ## Skriv till ledarna {#write-to-leaders}
 
 På gruppens och aktivitetens sida finns ”Skriv till ledarna”. Då får alla gruppens ledare det du skriver, i en och samma chatt. Öppnar du den igen är det samma chatt. Den som blir ledare senare kan läsa det som redan står där. Är du barn är dina föräldrar med. Finns inte knappen? Då har föreningen stängt av den.
+
+## Nämn någon med @ {#names}
+
+Skriv @ och välj ett namn i listan, så får personen en notis om att hen nämndes, även om hen har valt ”Bara när jag nämns”. Har personen valt ”Av” kommer ingen notis. Notisen säger i vilken chatt, inte vem som skrev eller vad. Du kan bara nämna den som är med i chatten och vars namn du ser. Den som inte får se ett namn läser ”någon”. Vill du att alla ska se något skriver du ett anslag.
 
 ## För ledare {#leaders}
 

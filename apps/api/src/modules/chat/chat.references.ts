@@ -22,6 +22,7 @@ export const CHAT_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.chat_members", column: "removed_by_person_id", clubScoped: true },
   { table: "public.chat_messages", column: "sender_person_id", clubScoped: true },
   { table: "public.chat_messages", column: "hidden_by_person_id", clubScoped: true },
+  { table: "public.chat_message_mentions", column: "person_id", clubScoped: true },
   {
     table: "public.chat_reactions",
     column: "person_id",

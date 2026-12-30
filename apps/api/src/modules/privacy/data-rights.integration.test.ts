@@ -455,6 +455,18 @@ describe("download my data", () => {
       await tx.execute(sql`
         INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body)
         VALUES (${club.id}, ${chat.id}, ${other.id}, 'Någon annans meddelande')`);
+      // Vera names somebody, and is named by somebody (P3.44).
+      const nameIn = (messageId: string, personId: string) =>
+        tx.execute(sql`
+          WITH x AS (INSERT INTO chat_message_mentions (club_id, message_id, person_id)
+            VALUES (${club.id}, ${messageId}, ${personId}) RETURNING id)
+          UPDATE chat_messages SET body = 'Hej alla @{' || x.id || '}' FROM x
+          WHERE chat_messages.id = ${messageId}`);
+      await nameIn(message.id, vera.id);
+      const theirs = await one<{ id: string }>(sql`
+        INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body)
+        VALUES (${club.id}, ${chat.id}, ${other.id}, '-') RETURNING id`);
+      await nameIn(theirs.id, vera.id);
       await tx.execute(sql`
         INSERT INTO chat_reports (club_id, chat_id, message_id, reporter_person_id,
           reported_person_id, reason, note)
@@ -629,9 +641,17 @@ describe("download my data", () => {
       expect.objectContaining({
         id: ids.message,
         chatName: "Laget",
-        body: "Hej alla",
+        body: expect.stringMatching(/^Hej alla @Vera/) as string,
         earlierVersions: [expect.objectContaining({ body: "Hej" })],
       }),
+    ]);
+    // Where Vera is named: the chat and when, not the text or who wrote it.
+    expect(own.chatMentions).toHaveLength(2);
+    expect(Object.keys(own.chatMentions![0]!).sort()).toEqual([
+      "chatId",
+      "chatKind",
+      "chatName",
+      "createdAt",
     ]);
     const documentPath = `files/${club.id}/documents/${ids.version}/Årsmöte_2030.pdf`;
     expect(own.documents).toEqual([

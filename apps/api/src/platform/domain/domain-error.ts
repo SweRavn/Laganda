@@ -322,6 +322,8 @@ export const DOMAIN_ERRORS = {
   chat_not_in_club: "validation",
   /** Someone who is not of the channel's groups (or, for a child adding, not a child of them). */
   chat_member_not_allowed: "forbidden",
+  /** Somebody named with "@" who never was in the chat, or whom the writer does not see in it (P3.44). */
+  chat_name_not_in_chat: "forbidden",
   /** The group's channel follows the group: its members, name and archiving. */
   chat_default_channel: "conflict",
   leaders_chat_off: "forbidden",
