@@ -110,6 +110,18 @@ function HelpSheet({ topic, onClose }: { topic: HelpTopic; onClose: () => void }
   );
 }
 
+/** The help, the support and whom to ask (P3.42), as a row. */
+export function HelpAndSupportLink() {
+  const t = useTranslations();
+  return (
+    <LinkButton
+      label={t("helpSupport.title")}
+      onPress={() => router.push("/support")}
+      testID="open-help-support"
+    />
+  );
+}
+
 /** All the help, as a row. */
 export function HelpLink() {
   const t = useTranslations();

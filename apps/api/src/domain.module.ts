@@ -52,6 +52,7 @@ import { MembersModule } from "./modules/members/index.ts";
 import { MembershipsModule } from "./modules/memberships/index.ts";
 import { MoneyFlowModule } from "./modules/money-flow/index.ts";
 import { MyTrainingModule } from "./modules/my-training/index.ts";
+import { NearbyClubsModule } from "./modules/nearby-clubs/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OccasionsModule } from "./modules/occasions/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
@@ -126,6 +127,7 @@ const MODULES = [
   ProgrammesModule,
   SponsorsModule,
   MoneyFlowModule,
+  NearbyClubsModule,
   SizesModule,
   DietaryModule,
   AccountingModule,

@@ -32,6 +32,7 @@ const CLUB_PAGES: Record<string, MessageKey> = {
   managers: "managers.title",
   "match-calendars": "matchCalendar.club.title",
   "match-formats": "matches.admin.title",
+  nearby: "nearbyClubs.title",
   payments: "administration.payments",
   plugins: "plugins.title",
   privacy: "privacy.clubTitle",

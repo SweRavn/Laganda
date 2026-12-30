@@ -2,8 +2,10 @@
 // The club's settings that one tap turns on and off: on the settings page and
 // in the guide for new clubs.
 import { type ClubDetail, MATCH_NOTE_RETENTION_DAYS } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
+import { getLocations } from "../server/data.ts";
 import { ActionForm, buttonClass, secondaryButtonClass } from "./action-form.tsx";
 
 type Props = { club: ClubDetail; back: string };
@@ -52,6 +54,76 @@ export async function ClubMatchSettings({ club, back }: Props) {
           </ActionForm>
         </div>
       ))}
+    </section>
+  );
+}
+
+/** P3.42 (ADR 0104): whether other clubs find this one nearby, and its place on the map. */
+export async function ClubNearbySettings({ club, back }: Props) {
+  const saved = club.nearbySettings;
+  if (!saved) return null;
+  const [t, locations] = await Promise.all([
+    getTranslations("nearbyClubs.settings"),
+    getLocations(club.id),
+  ]);
+  // Without a choice of its own: as in "Find a club".
+  const shown = saved.shown ?? club.joinPolicy !== "invite_only";
+  const places = locations.filter((l) => l.latitude !== null && l.longitude !== null);
+  const chosen = places.some((p) => p.id === saved.locationId) ? saved.locationId : null;
+  return (
+    <section id="nearby" className="space-y-3" data-testid="club-nearby-settings">
+      <h2 className="text-lg font-semibold">{t("title")}</h2>
+      <p className="max-w-prose text-sm text-muted">{t("intro")}</p>
+      <ActionForm action="update-club-nearby" className="flex flex-wrap gap-2">
+        <input type="hidden" name="clubId" value={club.id} />
+        <input type="hidden" name="back" value={back} />
+        {([true, false] as const).map((value) => (
+          <button
+            key={String(value)}
+            type="submit"
+            name="nearbyShown"
+            value={String(value)}
+            aria-pressed={shown === value}
+            className={shown === value ? buttonClass : secondaryButtonClass}
+            data-testid={`nearby-${value ? "on" : "off"}`}
+          >
+            {t(value ? "on" : "off")}
+          </button>
+        ))}
+      </ActionForm>
+      <h3 className="font-medium">{t("place")}</h3>
+      {places.length === 0 ? (
+        <p className="text-sm">
+          {t("noPlaces")} <TextLink href={`/clubs/${club.id}/locations`}>{t("places")}</TextLink>
+        </p>
+      ) : (
+        <>
+          <p className="max-w-prose text-sm text-muted">{t("placeIntro")}</p>
+          <ActionForm
+            action="update-club-nearby"
+            className="flex flex-wrap gap-2"
+            testId="nearby-places"
+          >
+            <input type="hidden" name="clubId" value={club.id} />
+            <input type="hidden" name="back" value={back} />
+            {[{ id: "", name: t("auto") }, ...places].map((p) => {
+              const on = (chosen ?? "") === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="submit"
+                  name="nearbyLocationId"
+                  value={p.id}
+                  aria-pressed={on}
+                  className={on ? buttonClass : secondaryButtonClass}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </ActionForm>
+        </>
+      )}
     </section>
   );
 }

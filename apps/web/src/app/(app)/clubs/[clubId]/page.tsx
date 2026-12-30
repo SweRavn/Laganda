@@ -237,6 +237,17 @@ export default async function ClubPage({ params, searchParams }: Params) {
           />
         )}
       </section>
+      <LinkRows
+        testId="club-nearby"
+        items={[
+          {
+            key: "nearby",
+            href: `/clubs/${club.id}/nearby`,
+            label: t("nearbyClubs.title"),
+            hint: t("nearbyClubs.hint"),
+          },
+        ]}
+      />
       {permissions.includes("club.money_flow.read") && entitlements?.features.finance ? (
         <LinkRows
           testId="club-money"

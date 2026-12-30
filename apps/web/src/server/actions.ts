@@ -4630,6 +4630,22 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "updated", "1"),
   },
+  /** Clubs nearby (P3.42): whether the club is shown, or its place ("" is the usual one); one tap each. */
+  "update-club-nearby": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      if (!clubId) return null;
+      const path = `/api/v1/clubs/${clubId}/settings`;
+      const shown = text(form, "nearbyShown");
+      if (shown === "true" || shown === "false") {
+        return { path, method: "PATCH", body: { nearbyShown: shown === "true" } };
+      }
+      const location = form.get("nearbyLocationId");
+      if (location !== "" && !id(form, "nearbyLocationId")) return null;
+      return { path, method: "PATCH", body: { nearbyLocationId: location || null } };
+    },
+    done: (form) => withParam(back(form), "updated", "1"),
+  },
   /** Whether members and parents can write to all the leaders of a group at once (one tap). */
   "update-club-chat-settings": {
     call: (form) => {

@@ -6,7 +6,6 @@
 // the same elements, placed by @laganda/ui/frame.css. Data comes from /me, /me/clubs and /me/wards, read in
 // parallel.
 
-import { helpHome } from "@laganda/help";
 import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
 import { PhoneBar } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -132,7 +131,13 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     });
     const inMenu = sections.some((s) => s.section === here?.section);
     ofClub.push(
-      { key: "club", href: base, label: t("nav.club"), current: pathname === base },
+      {
+        key: "club",
+        href: base,
+        label: t("nav.club"),
+        // The clubs nearby are read from the club's page (P3.42).
+        current: pathname === base || path === "/nearby",
+      },
       {
         key: "groups",
         href: `${base}/groups`,
@@ -193,7 +198,14 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           },
         ]
       : []),
-    { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
+    // The help, the support and whom to ask (P3.42); on a phone also under "Mer".
+    {
+      kind: "link",
+      key: "help",
+      label: t("helpSupport.title"),
+      href: "/support",
+      ...(pathname === "/support" ? { current: true } : {}),
+    },
     {
       kind: "link",
       key: "about",
@@ -275,6 +287,16 @@ export async function AppFrame({ children }: { children: ReactNode }) {
                 </ul>
               ) : null,
             )}
+            {/* Only on a phone: elsewhere it is in the menu beside. */}
+            <div className="mainnav viewas">
+              <a
+                href="/support"
+                {...(pathname === "/support" ? { "aria-current": "page" } : {})}
+                data-testid="nav-help"
+              >
+                {t("helpSupport.title")}
+              </a>
+            </div>
             {actingFor.length > 0 ? (
               <div role="group" aria-label={t("viewingAs.label")} className="mainnav viewas">
                 {viewable.map((w) => (

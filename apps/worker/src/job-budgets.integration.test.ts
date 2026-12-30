@@ -82,6 +82,10 @@ const BUDGETS: Record<string, Partial<Budget> & { why: string }> = {
     perClub: { statements: 3, pages: 120 },
     why: "for each chat with children, whether every child's guardians are in it (190 a chat)",
   },
+  "clubs:nearby": {
+    perClub: { statements: 3, pages: 90 },
+    why: "each club's groups with what they do, and where its last year of activities was, once a night (86)",
+  },
   "notifications:size_checks": {
     statements: 20,
     pages: 120,

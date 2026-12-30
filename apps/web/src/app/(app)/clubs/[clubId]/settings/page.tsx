@@ -18,6 +18,7 @@ import {
   ClubAttendanceSettings,
   ClubChatSettings,
   ClubMatchSettings,
+  ClubNearbySettings,
   ClubPictureSettings,
   ClubPostSettings,
 } from "../../../../../components/club-switches.tsx";
@@ -234,6 +235,7 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
         </LinkButton>
       </p>
 
+      <ClubNearbySettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubMatchSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubPictureSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubChatSettings club={club} back={`/clubs/${club.id}/settings`} />

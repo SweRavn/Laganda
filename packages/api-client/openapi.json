@@ -9308,6 +9308,28 @@
                   "matchScore"
                 ]
               },
+              "nearbySettings": {
+                "type": "object",
+                "properties": {
+                  "shown": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "locationId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "shown",
+                  "locationId"
+                ]
+              },
               "sizeCheck": {
                 "type": "object",
                 "properties": {
@@ -32735,6 +32757,127 @@
           }
         },
         "additionalProperties": false
+      },
+      "NearbyClubs": {
+        "type": "object",
+        "properties": {
+          "ownActivities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearbyActivity"
+            }
+          },
+          "activity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "within": {
+            "type": "integer"
+          },
+          "placeKnown": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearbyClub"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ownActivities",
+          "activity",
+          "within",
+          "placeKnown",
+          "items",
+          "nextCursor"
+        ]
+      },
+      "NearbyActivity": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ]
+      },
+      "NearbyClub": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "town": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": "string"
+          },
+          "distance": {
+            "type": "string",
+            "enum": [
+              "under10",
+              "under25",
+              "under50",
+              "under100",
+              "town"
+            ]
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearbyActivity"
+            }
+          },
+          "publicPage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "town",
+          "country",
+          "distance",
+          "activities",
+          "publicPage",
+          "contactEmail"
+        ]
       },
       "Occasion": {
         "type": "object",
@@ -120105,6 +120248,149 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/nearby-clubs": {
+      "get": {
+        "operationId": "NearbyClubs_list",
+        "summary": "Clubs with one of the club's activities, the nearest first, in steps of distance; never where they are",
+        "tags": [
+          "clubs"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "activity",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "10",
+                "25",
+                "50",
+                "100"
+              ],
+              "default": "100"
+            },
+            "required": false,
+            "name": "within",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyClubs"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/occasions": {
       "post": {
         "operationId": "Occasions_create",
@@ -134223,6 +134509,19 @@
                     ],
                     "minimum": 13,
                     "maximum": 18
+                  },
+                  "nearbyShown": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "nearbyLocationId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
                   }
                 },
                 "additionalProperties": false

@@ -94,3 +94,38 @@ personal data, and no way to know who leads a team. A forum open to the world:
 adults' names beside their club, for everybody and for good. Forums for those
 under 18: adults and children who do not know each other, without a guardian.
 Letting the forum decide a move: nobody could tell what was agreed.
+
+## As built: part A (migration 0216)
+
+- **Kept ready.** `club_nearby_activities` has a row per club and activity
+  (`app.refresh_nearby_club()`): the club's name, town and country, and the
+  square of the map its place is in. The list starts from the squares around
+  one's own club, through the index on activity and square, so its cost follows
+  what is nearby and not the country. A change to the club itself (its name,
+  town, status, who may join, the switch, the place) is there at once, through
+  a trigger; the groups' activities and the usual place are read once a night
+  (`clubs:nearby`), so a new group counts from the next day.
+- **Squares, not points.** A square is 0.06 degrees of latitude, about 6.7 km,
+  and as wide. The step between two clubs is counted from the middles of their
+  squares: every club in a square gets the same answer, so asking from many
+  places with every distance tells the square and nothing closer. That is about
+  a town. In a large city it is a part of the city; the squares can be made
+  larger without changing the API.
+- **Steps:** under 10, 10-25, 25-50 and 50-100 km, then "same town" for clubs
+  where one of the two has no place with coordinates (same country, same name
+  of the town). Nothing further away than 100 km is listed.
+- **The place** is the one chosen, else the club's own with most activities in
+  the last year. Only the club's own places can be chosen; a place that is
+  removed counts no longer.
+- **The switch** has three states: not chosen (decision 4's rule about "Hitta en
+  förening" holds), shown, not shown. A club by invitation only can switch
+  itself on. Suspended and closed clubs are never there.
+- **The public page and the contact address** are there only while the club's
+  page is on (and in its plan), and the address only when the club shows it.
+- **Everybody in the club** may open the list, children's own accounts too: it
+  holds nothing about people. Changing the switch and the place needs
+  `club.settings.update`, with audit and history; there is no new permission.
+- **"Hjälp och support"** is `/support` on the web, in the menu beside and at the
+  end of "Mer" on a phone, and a screen under "Mer" in the app. Whom to ask in
+  one's club is the club's page with its administrators, each shown as the
+  reader may see them. The app opens the web to write to the support.

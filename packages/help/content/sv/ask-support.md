@@ -3,17 +3,19 @@ id: ask-support
 title: Så skriver du till supporten
 summary: Fråga när något inte fungerar, och bestäm själv om supporten får se något om föreningen.
 guides: administrator 95
-screens: /clubs/[clubId]/support, /clubs/[clubId]/support/new, /clubs/[clubId]/support/[caseId]
+screens: /support, /clubs/[clubId]/support, /clubs/[clubId]/support/new, /clubs/[clubId]/support/[caseId]
 keywords: hjälp, fråga, problem, fel, kontakta, tillgång, support, ärende
-related: find-functions, protected-identity
-updated: 2026-12-26
+related: find-functions, clubs-nearby, protected-identity
+updated: 2026-12-28
 ---
+
+Välj ”Hjälp och support” i menyn. Där finns hjälpen, supporten och vem du kan fråga i din förening.
 
 Du behöver få skriva till supporten för föreningen. Det får den som är föreningsadministratör, och den som har fått den behörigheten i en egen roll. Alla andra frågar någon i föreningen först.
 
 ## Skriv {#write}
 
-1. Välj ”Skriv till supporten” längst ner i hjälpen, eller ”Supporten” under ”Administration”.
+1. Välj ”Skriv till supporten” under ”Hjälp och support”, eller ”Supporten” under ”Administration”.
 2. Skriv vad det gäller, vad ni gjorde och vad som hände.
 3. Välj ”Skicka”.
 

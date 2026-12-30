@@ -80,7 +80,6 @@
     "notifications": "Notiser",
     "privacy": "Integritet och skydd",
     "calendar": "Kalenderprenumerationer",
-    "help": "Hjälp",
     "about": "Om"
   },
   "viewingAs": {
@@ -842,6 +841,66 @@
     "yourself": "Jag",
     "message": "Meddelande till föreningen (valfritt)",
     "send": "Skicka ansökan"
+  },
+  "helpSupport": {
+    "title": "Hjälp och support",
+    "intro": "Börja med hjälpen. Hittar du inte svaret ser du här vem du kan fråga.",
+    "help": "All hjälp",
+    "helpHint": "Guider för det du har hand om, och svar på hur du gör.",
+    "support": "Supporten",
+    "supportText": "Skriv till supporten när något inte fungerar eller är svårt att förstå.",
+    "cases": "Tidigare ärenden",
+    "casesFor": "Tidigare ärenden för {club}",
+    "club": "Fråga i din förening",
+    "clubText": "De som administrerar föreningen hjälper dig med medlemskap, grupper och uppgifter. Välj föreningen för att se vilka de är och skriva till dem.",
+    "clubs": "Föreningar",
+    "nearbyFor": "Föreningar nära {club}",
+    "find": "Hitta en förening att gå med i",
+    "noClub": "Du är inte med i någon förening här än.",
+    "web": "Skriv till supporten på webben"
+  },
+  "nearbyClubs": {
+    "title": "Föreningar i närheten",
+    "hint": "Andra föreningar som gör samma sak som ni",
+    "intro": "Här ser du föreningar som gör samma sak som {club}, de närmaste först.",
+    "activity": "Idrott och verksamhet",
+    "distance": "Avstånd",
+    "within": "Inom {km} km",
+    "steps": {
+      "under10": "Under 10 km",
+      "under25": "10–25 km",
+      "under50": "25–50 km",
+      "under100": "50–100 km",
+      "town": "Samma ort"
+    },
+    "count": "{count, plural, =0 {Inga föreningar hittades} one {# förening} other {# föreningar}}",
+    "common": "Gemensamt: {activities}",
+    "page": "Webbplats",
+    "pageOf": "Webbplatsen för {club}",
+    "write": "Mejla",
+    "writeTo": "Mejla {club}",
+    "contactHint": "Webbplats och e-post visas bara för föreningar som har valt att visa dem för alla.",
+    "more": "Visa fler",
+    "none": "Ingen annan förening med {activity} finns inom {km} km.",
+    "noneAtAll": "Ingen annan förening med {activity} finns i närheten ännu.",
+    "wider": "Sök inom 100 km",
+    "noPlace": "Föreningens plats är inte känd. Därför visas bara föreningar på samma ort.",
+    "noActivity": "Det är inte känt vad föreningen gör, så det finns inget att jämföra med. Nya grupper räknas med från nästa dag.",
+    "adjust": "Välj om ni syns, och er plats",
+    "choosePlace": "Välj föreningens plats",
+    "chooseActivity": "Välj idrott och verksamhet",
+    "askAdministrator": "En administratör i föreningen kan välja det.",
+    "settings": {
+      "title": "Föreningar i närheten",
+      "intro": "Andra föreningar som gör samma sak ser er i sin lista: namn, ort, vad ni har gemensamt och ungefär hur långt bort ni är. Er webbplats och e-postadress visas bara om de är öppna för alla. Adress, grupper och medlemmar visas aldrig.",
+      "on": "Visa föreningen",
+      "off": "Visa inte",
+      "place": "Platsen som avstånden räknas från",
+      "placeIntro": "Bara platser med en punkt på kartan går att välja. Andra föreningar ser inte vilken plats det är.",
+      "auto": "Där ni oftast har aktiviteter",
+      "noPlaces": "Ingen av föreningens platser har en punkt på kartan.",
+      "places": "Lägg till en plats"
+    }
   },
   "createClubForm": {
     "title": "Skapa en förening",
@@ -12324,6 +12383,12 @@
       "plan": "Alla som läser planen ser det du skriver. Skriv om vad man gör, inte om hur man är.",
       "team": "Ni läser planer som spelare har sagt ja till att ha med laget. Allt ni skriver läser spelaren.",
       "club": "Om lagen får använda utvecklingsplaner."
+    },
+    "clubs": {
+      "nearby": "Föreningar som gör samma sak som ni, de närmaste först. Avståndet är ungefärligt."
+    },
+    "support": {
+      "home": "Hjälpen, supporten och vem du kan fråga i din förening."
     }
   },
   "budgets": {
@@ -12954,6 +13019,10 @@
         "title": "Läsa i hjälpen",
         "words": "support fråga problem hur fungerar guide"
       },
+      "helpSupport": {
+        "title": "Hjälp och support",
+        "words": "fråga kontakta hjälp problem supporten"
+      },
       "findClub": {
         "title": "Hitta en förening att gå med i",
         "words": "söka klubb bli medlem ansöka anmäla förening"
@@ -12969,6 +13038,10 @@
       "clubHome": {
         "title": "Föreningens startsida och kontaktuppgifter",
         "words": "om klubben kontakt telefon adress styrelse föreningen ledning ansvariga vem bestämmer administratör"
+      },
+      "nearbyClubs": {
+        "title": "Föreningar i närheten",
+        "words": "andra klubbar samma idrott nära avstånd grannar samarbete"
       },
       "clubGroups": {
         "title": "Se föreningens grupper och lag",

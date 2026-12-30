@@ -216,6 +216,10 @@ export class ClubsService {
         if (normalized === null) throw new DomainError("invalid_organization_number");
         data.organizationNumber = normalized;
       }
+      // The place other clubs' distances are measured from (P3.42 A).
+      if (data.nearbyLocationId && !(await repo.nearbyPlaceUsable(tx, data.nearbyLocationId))) {
+        throw new DomainError("not_found");
+      }
       const changed = (Object.keys(data) as (keyof typeof data)[]).filter(
         (key) => JSON.stringify(data[key]) !== JSON.stringify(current[key]),
       );

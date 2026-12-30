@@ -80,7 +80,6 @@
     "notifications": "Varsler",
     "privacy": "Personvern og beskyttelse",
     "calendar": "Kalenderabonnementer",
-    "help": "Hjelp",
     "about": "Om"
   },
   "viewingAs": {
@@ -842,6 +841,66 @@
     "yourself": "Meg",
     "message": "Melding til klubben (valgfritt)",
     "send": "Send søknad"
+  },
+  "helpSupport": {
+    "title": "Hjelp og support",
+    "intro": "Begynn med hjelpen. Finner du ikke svaret, ser du her hvem du kan spørre.",
+    "help": "All hjelp",
+    "helpHint": "Guider for det du har ansvar for, og svar på hvordan du gjør ting.",
+    "support": "Supporten",
+    "supportText": "Skriv til supporten når noe ikke fungerer eller er vanskelig å forstå.",
+    "cases": "Tidligere saker",
+    "casesFor": "Tidligere saker for {club}",
+    "club": "Spør i klubben din",
+    "clubText": "De som administrerer klubben, hjelper deg med medlemskap, grupper og opplysninger. Velg klubben for å se hvem de er og skrive til dem.",
+    "clubs": "Klubber",
+    "nearbyFor": "Klubber nær {club}",
+    "find": "Finn en klubb å bli med i",
+    "noClub": "Du er ikke med i noen klubb her ennå.",
+    "web": "Skriv til supporten på nettet"
+  },
+  "nearbyClubs": {
+    "title": "Klubber i nærheten",
+    "hint": "Andre klubber som gjør det samme som dere",
+    "intro": "Her ser du klubber som gjør det samme som {club}, de nærmeste først.",
+    "activity": "Idrett og virksomhet",
+    "distance": "Avstand",
+    "within": "Innen {km} km",
+    "steps": {
+      "under10": "Under 10 km",
+      "under25": "10–25 km",
+      "under50": "25–50 km",
+      "under100": "50–100 km",
+      "town": "Samme sted"
+    },
+    "count": "{count, plural, =0 {Ingen klubber ble funnet} one {# klubb} other {# klubber}}",
+    "common": "Felles: {activities}",
+    "page": "Nettsted",
+    "pageOf": "Nettstedet til {club}",
+    "write": "Send e-post",
+    "writeTo": "Send e-post til {club}",
+    "contactHint": "Nettsted og e-post vises bare for klubber som har valgt å vise dem for alle.",
+    "more": "Vis flere",
+    "none": "Det finnes ingen annen klubb med {activity} innen {km} km.",
+    "noneAtAll": "Det finnes ingen annen klubb med {activity} i nærheten ennå.",
+    "wider": "Søk innen 100 km",
+    "noPlace": "Klubbens sted er ikke kjent. Derfor vises bare klubber på samme sted.",
+    "noActivity": "Det er ikke kjent hva klubben gjør, så det er ingenting å sammenligne med. Nye grupper teller med fra neste dag.",
+    "adjust": "Velg om dere vises, og stedet deres",
+    "choosePlace": "Velg klubbens sted",
+    "chooseActivity": "Velg idrett og virksomhet",
+    "askAdministrator": "En administrator i klubben kan velge det.",
+    "settings": {
+      "title": "Klubber i nærheten",
+      "intro": "Andre klubber som gjør det samme, ser dere i listen sin: navn, sted, hva dere har felles og omtrent hvor langt unna dere er. Nettstedet og e-postadressen vises bare hvis de er åpne for alle. Adresse, grupper og medlemmer vises aldri.",
+      "on": "Vis klubben",
+      "off": "Ikke vis",
+      "place": "Stedet avstandene regnes fra",
+      "placeIntro": "Bare steder med et punkt på kartet kan velges. Andre klubber ser ikke hvilket sted det er.",
+      "auto": "Der dere oftest har aktiviteter",
+      "noPlaces": "Ingen av klubbens steder har et punkt på kartet.",
+      "places": "Legg til et sted"
+    }
   },
   "createClubForm": {
     "title": "Opprett en klubb",
@@ -12324,6 +12383,12 @@
       "plan": "Alle som leser planen, ser det du skriver. Skriv om hva man gjør, ikke om hvordan man er.",
       "team": "Dere leser planer som spillere har sagt ja til å ha med laget. Alt dere skriver, leser spilleren.",
       "club": "Om lagene får bruke utviklingsplaner."
+    },
+    "clubs": {
+      "nearby": "Klubber som gjør det samme som dere, de nærmeste først. Avstanden er omtrentlig."
+    },
+    "support": {
+      "home": "Hjelpen, supporten og hvem du kan spørre i klubben din."
     }
   },
   "budgets": {
@@ -12954,6 +13019,10 @@
         "title": "Lese i hjelpen",
         "words": "support spørsmål problem hvordan fungerer veiledning"
       },
+      "helpSupport": {
+        "title": "Hjelp og support",
+        "words": "spørre kontakt hjelp problem supporten"
+      },
       "findClub": {
         "title": "Finne en klubb å bli med i",
         "words": "søke bli medlem melde inn forening"
@@ -12969,6 +13038,10 @@
       "clubHome": {
         "title": "Klubbens startside og kontaktopplysninger",
         "words": "om kontakt telefon adresse styre forening ledelse ansvarlige hvem bestemmer administrator"
+      },
+      "nearbyClubs": {
+        "title": "Klubber i nærheten",
+        "words": "andre klubber samme idrett nær avstand naboer samarbeid"
       },
       "clubGroups": {
         "title": "Se klubbens grupper og lag",
