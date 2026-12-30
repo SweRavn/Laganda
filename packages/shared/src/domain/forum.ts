@@ -13,15 +13,19 @@ export const FORUM_AGE = 18;
 /** Open for everyone only with this many who moderate (F7). */
 export const FORUM_MODERATORS_MIN = 2;
 
+/** In the forum about the product: what its list can be narrowed to. */
 export const FORUM_THREAD_KINDS = ["question", "wish", "news"] as const;
-export type ForumThreadKind = (typeof FORUM_THREAD_KINDS)[number];
+/** In a forum on another subject (part C1). */
+export const FORUM_SUBJECT_THREAD_KINDS = ["question", "conversation"] as const;
+const THREAD_KINDS = [...FORUM_THREAD_KINDS, "conversation"] as const;
+export type ForumThreadKind = (typeof THREAD_KINDS)[number];
 export const FORUM_REACHES = ["nobody", "clubs", "everyone"] as const;
 export type ForumReach = (typeof FORUM_REACHES)[number];
 /** What is wrong with a post; a child at risk goes first in the queue (R1). */
 export const FORUM_GROUNDS = ["child", "person", "hate", "illegal", "spam", "other"] as const;
 export type ForumGround = (typeof FORUM_GROUNDS)[number];
 /** What stops somebody from writing where they read. */
-export const FORUM_STOPS = ["protected", "shut_out", "no_club", "closed"] as const;
+export const FORUM_STOPS = ["protected", "shut_out", "no_club", "closed", "not_member"] as const;
 export type ForumStop = (typeof FORUM_STOPS)[number];
 export const FORUM_SORTS = ["latest", "votes"] as const;
 /** For how long somebody is shut out, in days; null: until further notice. */
@@ -67,7 +71,11 @@ const written = {
 };
 
 export const CreateForumThreadSchema = z
-  .object({ ...written, kind: z.enum(["question", "wish"]), title: text(FORUM_TITLE_MAX) })
+  .object({
+    ...written,
+    kind: z.enum(["question", "wish", "conversation"]),
+    title: text(FORUM_TITLE_MAX),
+  })
   .strict()
   .openapi("CreateForumThread");
 export type CreateForumThreadInput = z.input<typeof CreateForumThreadSchema>;
@@ -120,7 +128,7 @@ export const ForumReportParamsSchema = z.object({ reportId: z.uuid() });
 export const ForumHiddenAuthorParamsSchema = z.object({ hiddenAuthorId: z.uuid() });
 
 export const ForumThreadsQuerySchema = z.object({
-  kind: z.enum(FORUM_THREAD_KINDS).optional(),
+  kind: z.enum(THREAD_KINDS).optional(),
   /** `votes`: the wishes with the most votes first. */
   sort: z.enum(FORUM_SORTS).default("latest"),
   cursor: z.uuid().optional(),
@@ -212,7 +220,7 @@ export type ForumPost = z.infer<typeof ForumPostSchema>;
 export const ForumThreadSummarySchema = z
   .object({
     id: z.uuid(),
-    kind: z.enum(FORUM_THREAD_KINDS),
+    kind: z.enum(THREAD_KINDS),
     /** Null when the question itself is deleted, or its author is hidden by the reader. */
     title: z.string().nullable(),
     author: ForumAuthorSchema.nullable(),
@@ -249,7 +257,10 @@ export type ForumThread = z.infer<typeof ForumThreadSchema>;
 export const ForumDecisionSchema = z
   .object({
     id: z.uuid(),
-    kind: z.enum(["hidden", "shut_out"]),
+    /** `removed`: no longer a member of a forum on another subject. */
+    kind: z.enum(["hidden", "shut_out", "removed"]),
+    /** The name of the forum on another subject; null: the forum about the service. */
+    forumName: z.string().nullable().optional(),
     ground: z.enum(FORUM_GROUNDS),
     /** What the moderator wrote to the person. */
     reason: z.string().nullable(),
@@ -288,8 +299,9 @@ export const ForumsSchema = z.object({ items: z.array(ForumSchema) }).openapi("F
 export const OwnForumPostSchema = post
   .omit({ author: true, official: true, mine: true })
   .extend({
+    forumId: z.uuid().optional(),
     threadId: z.uuid(),
-    kind: z.enum(FORUM_THREAD_KINDS),
+    kind: z.enum(THREAD_KINDS),
     title: z.string().nullable(),
     opening: z.boolean(),
   })
@@ -339,6 +351,10 @@ export const OpsForumSchema = z
     objections: z.number().int(),
     /** Marked answers that nobody has looked through for a year. */
     answersToLookAt: z.number().int(),
+    /** Whether there are forums on other subjects, for those the forum is open to. */
+    subjects: z.boolean().optional(),
+    /** Those with nobody left who moderates, counted to 100 at most. */
+    subjectsWithoutModerator: z.number().int().optional(),
   })
   .openapi("OpsForum");
 export type OpsForum = z.infer<typeof OpsForumSchema>;
@@ -361,6 +377,7 @@ export const OpsForumClubChangeSchema = z
 export type OpsForumClubChange = z.infer<typeof OpsForumClubChangeSchema>;
 
 /** A post as the moderators read it, with the question it is under. */
+const inForum = z.object({ id: z.uuid(), name: z.string().nullable() }).optional();
 const moderated = ForumPostSchema.extend({
   threadId: z.uuid(),
   threadTitle: z.string().nullable(),
@@ -368,6 +385,8 @@ const moderated = ForumPostSchema.extend({
 export const OpsForumReportSchema = z
   .object({
     id: z.uuid(),
+    /** Where it is; without a name in the forum about the service. */
+    forum: inForum,
     ground: z.enum(FORUM_GROUNDS),
     /** What the one who reported wrote; who it was is shown to nobody. */
     body: z.string().nullable(),
@@ -408,6 +427,9 @@ export type ShutOutOfForumInput = z.infer<typeof ShutOutOfForumSchema>;
 
 export const OpsForumDecisionSchema = ForumDecisionSchema.extend({
   objection: z.string().nullable(),
+  forum: inForum,
+  /** Made by an operator: the moderators of the forum cannot change it. */
+  byOperator: z.boolean().optional(),
   /** The caller made it: somebody else answers the objection. */
   mine: z.boolean(),
   author: ForumAuthorSchema.nullable(),

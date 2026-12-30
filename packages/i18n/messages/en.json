@@ -1742,7 +1742,26 @@
     "forum_objection_closed": "You have already objected, or the decision is no longer in force.",
     "forum_other_moderator": "Somebody else needs to do this.",
     "forum_moderators_too_few": "At least two people must moderate before everyone can come in.",
-    "forum_no_author": "That is not possible with this post."
+    "forum_no_author": "That is not possible with this post.",
+    "forum_too_many": "You already look after five forums. Close one before you start another.",
+    "forum_name_protected": "Your name is protected. You can read in the forums, but not write or be a member.",
+    "forum_shut_out": "You cannot write in the forums right now, because you are shut out.",
+    "forum_not_open": "The forum is not open right now.",
+    "forum_person_unknown": "That person cannot be asked.",
+    "forum_asked_already": "That person is already asked, or moderates already.",
+    "forum_moderators_enough": "You cannot ask more people right now.",
+    "forum_taken_away": "You are no longer in the forum. The reason is under Mine in the forum.",
+    "forum_request_refused": "Those who moderate have said no this time.",
+    "forum_joined_many": "You are already in as many forums as possible.",
+    "forum_is_moderator": "Somebody who moderates cannot be taken away. They step down themselves.",
+    "forum_club_not_found": "That club cannot be invited.",
+    "forum_club_invited": "The club is already invited.",
+    "forum_club_declined": "The club has said no and is not asked again.",
+    "forum_invite_limit": "You have invited 20 clubs in a day. Continue tomorrow.",
+    "forum_has_posts": "Others have written in the forum. You can close it instead.",
+    "forum_written_for_members": "Members have already written here for each other. That is why the forum cannot become open to everyone.",
+    "forum_closed_by_operator": "Whoever runs the service has closed the forum.",
+    "forum_kind_not_here": "You cannot write that in this forum."
   },
   "memberExport": {
     "columns": {
@@ -3554,7 +3573,7 @@
       "forum": {
         "waiting": {
           "title": "Something is waiting in the forum",
-          "body": "A post has been reported, or somebody objects to a decision."
+          "body": "A post has been reported, somebody objects to a decision, or a forum has no moderator."
         }
       }
     },
@@ -3706,6 +3725,32 @@
           "title": "You have an answer about the decision in the forum",
           "body": "Somebody else has looked at it. Open it to read."
         }
+      },
+      "moderator": {
+        "asked": {
+          "title": "You are asked to moderate a forum",
+          "body": "Open to read about it and answer. The question is open for 30 days."
+        },
+        "needed": {
+          "title": "A forum needs one more moderator",
+          "body": "You are the only one who moderates. Open to ask somebody else."
+        }
+      },
+      "waiting": {
+        "title": "Something is waiting in a forum that you moderate",
+        "body": "Somebody wants to join, a post has been reported, or somebody objects to a decision."
+      },
+      "child_report": {
+        "title": "Read a report in the forum now",
+        "body": "It may be about a child being harmed."
+      },
+      "let_in": {
+        "title": "You are in a forum",
+        "body": "Those who moderate have said yes. Open to read and write."
+      },
+      "invited": {
+        "title": "Your club is invited to a forum",
+        "body": "Open to read about it. You can join it yourself, or say no for the club."
       }
     },
     "safeguarding": {
@@ -4369,7 +4414,10 @@
       "forumReports": "What I have reported in the forum",
       "forumDecisions": "Decisions about me in the forum",
       "forumHiddenAuthors": "How many people I have hidden in the forum",
-      "forumRules": "When I accepted the rules of the forum"
+      "forumRules": "When I accepted the rules of the forum",
+      "forumMemberships": "Forums I am in",
+      "forumRequests": "Forums I have asked to join",
+      "forumModeratorInvitations": "Forums I am asked to moderate"
     },
     "fields": {
       "givenName": "Given name",
@@ -5262,7 +5310,22 @@
       "forum_report_closed": "{actor} closed a report of a post in the forum",
       "forum_answer_looked_at": "{actor} looked through an answer in the forum",
       "forum_reach_changed": "{actor} changed who the forum is open to",
-      "forum_clubs_changed": "{actor} changed whether the club tries the forum"
+      "forum_clubs_changed": "{actor} changed whether the club tries the forum",
+      "forum_started": "{actor} started a forum",
+      "forum_changed": "{actor} changed a forum",
+      "forum_closed": "{actor} closed a forum",
+      "forum_opened": "{actor} opened a forum again",
+      "forum_deleted": "{actor} deleted a forum",
+      "forum_moderator_asked": "{actor} asked somebody to moderate a forum",
+      "forum_moderator_ask_withdrawn": "{actor} took back a question about moderating a forum",
+      "forum_moderator_accepted": "{actor} said yes to moderating a forum",
+      "forum_moderator_stepped_down": "{actor} stopped moderating a forum",
+      "forum_member_let_in": "{actor} let somebody in to a forum",
+      "forum_member_refused": "{actor} said no to somebody who wanted to join a forum",
+      "forum_member_taken_away": "{actor} took somebody away from a forum",
+      "forum_club_invited": "{actor} invited a club to a forum",
+      "forum_invitation_declined": "{actor} said no to a forum for the club",
+      "forum_subjects_changed": "{actor} changed whether there are forums on other subjects"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -6442,6 +6505,11 @@
         "name": "Share the training library with other clubs",
         "description": "Can share the club's exercises and training sessions with all clubs, choose what others may do with them, and stop sharing.",
         "example": "For example, the head coach can let other clubs copy a good training session."
+      },
+      "club_forums_start": {
+        "name": "Start forums",
+        "description": "Can start a forum for adults in several clubs, for example about a sport or a district, and sees which forums the club is invited to.",
+        "example": "For example, a leader can start a forum for coaches in the district."
       },
       "club_public_posts_publish": {
         "name": "Publish posts for the club",
@@ -14102,7 +14170,8 @@
       "suspensions_to_confirm": "{count, plural, one {# suspension} other {# suspensions}} of a club administrator to confirm",
       "forum_reports": "{count, plural, =100 {At least 100 reports} one {# report} other {# reports}} in the forum",
       "forum_objections": "{count, plural, =100 {At least 100 people object} one {# person objects} other {# people object}} to a decision in the forum",
-      "forum_answers": "{count, plural, =100 {At least 100 answers} one {# answer} other {# answers}} in the forum to look through"
+      "forum_answers": "{count, plural, =100 {At least 100 answers} one {# answer} other {# answers}} in the forum to look through",
+      "forums_unmoderated": "{count, plural, =100 {At least 100 forums} one {# forum} other {# forums}} without a moderator"
     },
     "fine": {
       "creation_requests": "new clubs",
@@ -14127,7 +14196,8 @@
       "suspensions_to_confirm": "suspensions",
       "forum_reports": "reports in the forum",
       "forum_objections": "decisions in the forum",
-      "forum_answers": "answers in the forum"
+      "forum_answers": "answers in the forum",
+      "forums_unmoderated": "forums without a moderator"
     },
     "accessStates": {
       "active": "Open",
@@ -14626,6 +14696,7 @@
         "emptyObjections": "Nobody is waiting for an answer.",
         "hidden": "A hidden post",
         "shut_out": "Stopped from writing",
+        "removed": "No longer a member of a forum",
         "reason": "Explanation",
         "objection": "The person writes",
         "yours": "You decided this. Somebody else answers.",
@@ -17091,7 +17162,8 @@
     "kinds": {
       "question": "Question",
       "wish": "Wish",
-      "news": "News"
+      "news": "News",
+      "conversation": "Conversation"
     },
     "answers": "{count, plural, =0 {No answer yet} one {# answer} other {# answers}}",
     "votes": "{count, plural, one {# vote} other {# votes}}",
@@ -17181,6 +17253,7 @@
       "shut_out": "You cannot write here at the moment.",
       "no_club": "You need to be in a club to write here.",
       "closed": "It is not possible to write right now, because no moderator is available.",
+      "not_member": "Join the forum to write here.",
       "why": "Read why"
     },
     "post": {
@@ -17225,6 +17298,7 @@
     "decision": {
       "hidden": "A moderator has hidden a post of yours",
       "shut_out": "You are stopped from writing in the forum",
+      "removed": "A moderator has removed you as a member of a forum",
       "until": "Until {date}",
       "noEnd": "Until further notice",
       "ended": "No longer in force",

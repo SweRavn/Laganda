@@ -6,6 +6,10 @@
 // - Row-level security shows no moderator a report or a decision about
 //   themselves; an objection is answered by somebody else than who decided.
 // - A person is meant by a post of theirs: no ID of a person comes in or out.
+// - A forum on another subject (part C1) is looked after by its own moderators
+//   with the same decisions: `subjectForumId` in the context makes the queue
+//   that forum's, and row-level security keeps it there. Without it the caller
+//   is an operator, and the queue is what is for the operators.
 // - The reason goes to the person and is on the decision only; the audit log
 //   and the operators' own log say that it was done.
 
@@ -44,9 +48,10 @@ import {
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import * as repo from "./forum.repository.ts";
-import { FORUM_POST, type ForumService } from "./forum.service.ts";
+import { FORUM_POST, type ForumContext, type ForumService, inForum } from "./forum.service.ts";
 
 const AS_MODERATOR = { moderates: true } as const;
+const queueOf = (context: ForumContext): repo.Queue => context.subjectForumId ?? null;
 
 export class ForumModerationService {
   private readonly db: Database;
@@ -59,28 +64,37 @@ export class ForumModerationService {
     this.switchedOn = deps.switchedOn;
   }
 
-  private run<T>(operator: ActorContext, act: (tx: Tx, me: string) => Promise<T>): Promise<T> {
+  private run<T>(context: ForumContext, act: (tx: Tx, me: string) => Promise<T>): Promise<T> {
     if (!this.switchedOn) throw new DomainError("not_found");
-    return this.db.withActor(operator, (tx) => act(tx, actorPersonId(operator)));
+    return inForum(this.db, context, (tx) => act(tx, actorPersonId(context)));
   }
 
+  /** The operators have a log of their own; in the others' forums the audit log is enough. */
   private async record(
     tx: Tx,
+    context: ForumContext,
     action: AuditAction,
     resourceType: string,
     resourceId: string,
     reason: string | null = null,
   ): Promise<void> {
     await audit.record(tx, { action, resourceType, resourceId });
-    await operatorActions.record(tx, { action, resourceType, resourceId, reason });
+    if (context.actorKind === "operator") {
+      await operatorActions.record(tx, { action, resourceType, resourceId, reason });
+    }
   }
 
   overview(operator: ActorContext): Promise<OpsForum> {
     return this.run(operator, async (tx) => {
       const forum = await repo.opsForum(tx);
       if (!forum) throw new DomainError("not_found");
-      const { urgent, answers, ...rest } = forum;
-      return { ...rest, urgentReports: urgent, answersToLookAt: answers };
+      const { urgent, answers, unmoderated, ...rest } = forum;
+      return {
+        ...rest,
+        urgentReports: urgent,
+        answersToLookAt: answers,
+        subjectsWithoutModerator: unmoderated,
+      };
     });
   }
 
@@ -92,7 +106,7 @@ export class ForumModerationService {
         throw new DomainError("forum_moderators_too_few");
       }
       if (await repo.setReach(tx, forum.id, reach)) {
-        await this.record(tx, "forum.reach.changed", "forum", forum.id, reason);
+        await this.record(tx, operator, "forum.reach.changed", "forum", forum.id, reason);
       }
     });
   }
@@ -150,11 +164,11 @@ export class ForumModerationService {
     );
   }
 
-  reports(operator: ActorContext, query: OpsForumReportsQuery): Promise<OpsForumReportPage> {
+  reports(operator: ForumContext, query: OpsForumReportsQuery): Promise<OpsForumReportPage> {
     return this.run(operator, async (tx, me) => {
       const { cursor, limit } = query;
       const closed = query.closed !== undefined;
-      const rows = await repo.reports(tx, { closed, cursor, limit: limit + 1 });
+      const rows = await repo.reports(tx, queueOf(operator), { closed, cursor, limit: limit + 1 });
       const items = rows.slice(0, limit);
       const posts = await this.moderated(
         tx,
@@ -172,9 +186,9 @@ export class ForumModerationService {
   }
 
   /** Nothing is wrong with the post, or it is gone already: every report of it is closed. */
-  closeReport(operator: ActorContext, reportId: string): Promise<void> {
+  closeReport(operator: ForumContext, reportId: string): Promise<void> {
     return this.run(operator, async (tx, me) => {
-      const report = await repo.reportPost(tx, reportId);
+      const report = await repo.reportPost(tx, queueOf(operator), reportId);
       if (!report) throw new DomainError("not_found");
       const post = report.postId ? await repo.postState(tx, me, report.postId) : null;
       const which = post ? { postId: post.id } : { reportId };
@@ -198,7 +212,13 @@ export class ForumModerationService {
 
   /** Somebody's post that is there: nobody decides about themselves. */
   private async somebodysPost(tx: Tx, me: string, postId: string): Promise<repo.PostState> {
-    const post = await repo.postState(tx, me, postId);
+    let post = await repo.postState(tx, me, postId);
+    if (!post) {
+      // An operator, about a post in an open forum that nobody has reported.
+      const forumId = await repo.forumOfPost(tx, postId);
+      if (forumId) await repo.aboutForum(tx, forumId);
+      post = await repo.postState(tx, me, postId);
+    }
     if (!post || post.deleted) throw new DomainError("not_found");
     if (post.official) throw new DomainError("forum_no_author");
     if (post.mine) throw new DomainError("forum_other_moderator");
@@ -207,7 +227,7 @@ export class ForumModerationService {
 
   private async decide(
     tx: Tx,
-    me: string,
+    context: ForumContext,
     postId: string,
     values: {
       kind: "hidden" | "shut_out";
@@ -217,9 +237,10 @@ export class ForumModerationService {
     },
   ): Promise<void> {
     const id = uuidv7();
-    await repo.insertDecision(tx, me, { id, postId, ...values });
+    await repo.insertDecision(tx, actorPersonId(context), { id, postId, ...values });
     await this.record(
       tx,
+      context,
       values.kind === "hidden" ? "forum.post.hidden" : "forum.person.shut_out",
       "forum_decision",
       id,
@@ -228,51 +249,65 @@ export class ForumModerationService {
   }
 
   /** At once, for everybody but its author and the moderators; what is reported about it is closed. */
-  hidePost(operator: ActorContext, postId: string, input: HideForumPostInput): Promise<void> {
+  hidePost(operator: ForumContext, postId: string, input: HideForumPostInput): Promise<void> {
     return this.run(operator, async (tx, me) => {
       const post = await this.somebodysPost(tx, me, postId);
       if (!post.hidden) {
-        await repo.setHidden(tx, postId, input.ground);
-        await this.decide(tx, me, postId, { kind: "hidden", ...input, days: null });
+        if (!(await repo.setHidden(tx, postId, input.ground))) throw new DomainError("not_found");
+        await this.decide(tx, operator, postId, { kind: "hidden", ...input, days: null });
       }
       await this.closed(tx, await repo.closeReports(tx, me, { postId }, "hidden"));
     });
   }
 
   /** Shows a hidden post again without an objection: a moderator sees that it was a mistake. */
-  showPost(operator: ActorContext, postId: string): Promise<void> {
+  showPost(operator: ForumContext, postId: string): Promise<void> {
     return this.run(operator, async (tx, me) => {
       const post = await this.somebodysPost(tx, me, postId);
       if (!post.hidden) return;
       const decisionId = await repo.hidingDecision(tx, postId);
-      await repo.setHidden(tx, postId, null);
+      // Without a decision that the caller sees it is an old one, which is gone,
+      // or one between the forum's own moderators and an operator: whoever hid it.
+      const theirs =
+        !decisionId &&
+        operator.subjectForumId === undefined &&
+        post.forumId !== (await repo.productForum(tx));
+      if (theirs || !(await repo.setHidden(tx, postId, null))) {
+        throw new DomainError("forum_other_moderator");
+      }
       if (decisionId) await repo.endDecision(tx, decisionId);
-      await this.record(tx, "forum.post.shown", FORUM_POST, postId);
+      await this.record(tx, operator, "forum.post.shown", FORUM_POST, postId);
     });
   }
 
-  /** The author of the post no longer writes or votes; they still read, and may object. */
-  shutOut(operator: ActorContext, postId: string, input: ShutOutOfForumInput): Promise<void> {
+  /** The author of the post no longer writes or votes there; they still read, and may object. */
+  shutOut(operator: ForumContext, postId: string, input: ShutOutOfForumInput): Promise<void> {
     return this.run(operator, async (tx, me) => {
       await this.somebodysPost(tx, me, postId);
-      await this.decide(tx, me, postId, { kind: "shut_out", ...input });
+      // A moderator among themselves: an operator decides about that.
+      if (operator.subjectForumId !== undefined && (await repo.byModerator(tx, postId))) {
+        throw new DomainError("forum_is_moderator");
+      }
+      await this.decide(tx, operator, postId, { kind: "shut_out", ...input });
     });
   }
 
-  letIn(operator: ActorContext, decisionId: string): Promise<void> {
+  letIn(operator: ForumContext, decisionId: string): Promise<void> {
     return this.run(operator, async (tx, me) => {
-      const decision = await repo.lockDecision(tx, me, decisionId);
-      if (decision?.kind !== "shut_out" || decision.ended) throw new DomainError("not_found");
+      const decision = await repo.lockDecision(tx, me, queueOf(operator), decisionId);
+      if (!decision || decision.kind === "hidden" || decision.ended)
+        throw new DomainError("not_found");
       await repo.endDecision(tx, decisionId);
-      await this.record(tx, "forum.person.let_in", "forum_decision", decisionId);
+      await this.record(tx, operator, "forum.person.let_in", "forum_decision", decisionId);
     });
   }
 
-  decisions(operator: ActorContext, query: OpsForumDecisionsQuery): Promise<OpsForumDecisionPage> {
+  decisions(operator: ForumContext, query: OpsForumDecisionsQuery): Promise<OpsForumDecisionPage> {
     return this.run(operator, async (tx, me) => {
       const { cursor, limit } = query;
       const objections = query.objections !== undefined;
-      const rows = await repo.decisions(tx, me, { objections, cursor, limit: limit + 1 });
+      const page = { objections, cursor, limit: limit + 1 };
+      const rows = await repo.decisions(tx, me, queueOf(operator), page);
       const items = rows.slice(0, limit);
       const posts = await this.moderated(
         tx,
@@ -291,12 +326,12 @@ export class ForumModerationService {
 
   /** By somebody else than the one who decided (section 7); undone, the post is shown again. */
   answerObjection(
-    operator: ActorContext,
+    operator: ForumContext,
     decisionId: string,
     { outcome, answer }: AnswerForumObjectionInput,
   ): Promise<void> {
     return this.run(operator, async (tx, me) => {
-      const decision = await repo.lockDecision(tx, me, decisionId);
+      const decision = await repo.lockDecision(tx, me, queueOf(operator), decisionId);
       if (!decision) throw new DomainError("not_found");
       if (!decision.objected || decision.answered) throw new DomainError("forum_objection_closed");
       if (decision.mine) throw new DomainError("forum_other_moderator");
@@ -305,7 +340,10 @@ export class ForumModerationService {
       if (undone && !decision.ended && decision.kind === "hidden" && decision.postId) {
         await repo.setHidden(tx, decision.postId, null);
       }
-      await this.record(tx, "forum.objection.answered", "forum_decision", decisionId);
+      if (undone && !decision.ended && decision.kind === "removed") {
+        await repo.restoreMember(tx, decisionId);
+      }
+      await this.record(tx, operator, "forum.objection.answered", "forum_decision", decisionId);
       await outbox.publish(tx, "forum.decision.answered", { decisionId });
     });
   }
@@ -345,7 +383,7 @@ export class ForumModerationService {
           ? await repo.lookedAt(tx, threadId)
           : await repo.clearHelped(tx, threadId);
       if (!done) throw new DomainError("not_found");
-      await this.record(tx, "forum.answer.looked_at", "forum_thread", threadId);
+      await this.record(tx, operator, "forum.answer.looked_at", "forum_thread", threadId);
     });
   }
 

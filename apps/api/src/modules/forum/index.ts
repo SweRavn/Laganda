@@ -5,3 +5,4 @@ export { FORUM_PERSON_REFERENCES } from "./forum.references.ts";
 export { FORUM_WAITING, type ForumWaiting } from "./forum.repository.ts";
 export { ForumService } from "./forum.service.ts";
 export { ForumModerationService } from "./forum-moderation.service.ts";
+export { SubjectForumService } from "./forum-subjects.service.ts";

@@ -1226,6 +1226,13 @@
       "when": 1807869600000,
       "tag": "0226_forum",
       "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1807956000000,
+      "tag": "0227_forum_subjects",
+      "breakpoints": true
     }
   ]
 }

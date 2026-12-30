@@ -13,6 +13,11 @@ export const FORUM_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.forum_muted_authors", column: "person_id", clubScoped: false },
   { table: "public.forum_muted_authors", column: "muted_person_id", clubScoped: false },
   { table: "public.forum_rule_acceptances", column: "person_id", clubScoped: false },
+  // Forums on other subjects (part C1, app.move_forum_members_at_merge): two in
+  // the same forum become one, which moderates if either did.
+  { table: "public.forum_members", column: "person_id", clubScoped: false },
+  { table: "public.forum_requests", column: "person_id", clubScoped: false },
+  { table: "public.forum_namings", column: "person_id", clubScoped: false },
   { table: "public.forum_reports", column: "about_person_id", clubScoped: false },
   { table: "public.forum_reports", column: "reporter_person_id", clubScoped: false },
   { table: "public.forum_reports", column: "closed_by_person_id", clubScoped: false },

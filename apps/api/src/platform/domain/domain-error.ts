@@ -1169,6 +1169,35 @@ export const DOMAIN_ERRORS = {
   forum_moderators_too_few: "conflict",
   /** News and answers from whoever runs the service have no author to hide or shut out. */
   forum_no_author: "conflict",
+  // Forums on other subjects (part C1).
+  /** Five that are not closed for each who moderates. */
+  forum_too_many: "conflict",
+  /** With a protected identity one reads the open ones, and is not a member. */
+  forum_name_protected: "conflict",
+  forum_shut_out: "conflict",
+  forum_not_open: "conflict",
+  /** Not an adult that the caller sees in the club, or a member: never which. */
+  forum_person_unknown: "validation",
+  forum_asked_already: "conflict",
+  forum_moderators_enough: "conflict",
+  /** The moderators have taken the caller away: the decision says why. */
+  forum_taken_away: "conflict",
+  forum_request_refused: "conflict",
+  forum_joined_many: "conflict",
+  /** Moderators do not take each other away, or shut each other out. */
+  forum_is_moderator: "conflict",
+  /** Not a club that can be found, or that has the forums: never which. */
+  forum_club_not_found: "validation",
+  forum_club_invited: "conflict",
+  forum_club_declined: "conflict",
+  forum_invite_limit: "rate-limited",
+  /** Deleted only while nobody else has written in it. */
+  forum_has_posts: "conflict",
+  /** Written for the members: not opened to everybody afterwards. */
+  forum_written_for_members: "conflict",
+  forum_closed_by_operator: "conflict",
+  /** Wishes are for the forum about the service, conversations for the others. */
+  forum_kind_not_here: "validation",
   // "Min träning" (P3.25, ADR 0082).
   /** A workout for somebody who has not said yes to keeping them. */
   training_consent_required: "conflict",

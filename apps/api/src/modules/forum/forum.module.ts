@@ -5,14 +5,23 @@ import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { PeopleModule } from "../people/index.ts";
 import { ForumController } from "./forum.controller.ts";
 import { ForumService } from "./forum.service.ts";
 import { ForumModerationService } from "./forum-moderation.service.ts";
+import { SubjectForumService } from "./forum-subjects.service.ts";
 import { OpsForumController } from "./ops-forum.controller.ts";
+import { OpsSubjectForumsController } from "./ops-subject-forums.controller.ts";
+import { SubjectForumsController } from "./subject-forums.controller.ts";
 
 @Module({
-  imports: [AuthorizationModule],
-  controllers: [ForumController, OpsForumController],
+  imports: [AuthorizationModule, PeopleModule],
+  controllers: [
+    ForumController,
+    SubjectForumsController,
+    OpsForumController,
+    OpsSubjectForumsController,
+  ],
   providers: [
     {
       provide: ForumService,
@@ -29,7 +38,13 @@ import { OpsForumController } from "./ops-forum.controller.ts";
           switchedOn: config.FEATURE_FORUM,
         }),
     },
+    {
+      provide: SubjectForumService,
+      inject: [DATABASE, API_CONFIG],
+      useFactory: (db: OptionalDatabase, config: ApiConfig) =>
+        new SubjectForumService(requireDatabase(db), { switchedOn: config.FEATURE_FORUM }),
+    },
   ],
-  exports: [ForumService, ForumModerationService],
+  exports: [ForumService, ForumModerationService, SubjectForumService],
 })
 export class ForumModule {}

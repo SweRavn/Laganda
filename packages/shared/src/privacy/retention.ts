@@ -142,6 +142,30 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Forums on other subjects (part C1): being asked for and not answered. An
+    // ended membership is deleted at once, and one's posts as in every forum.
+    key: "forum_requests",
+    period: { value: 90, unit: "days" },
+    task: "forum:retention",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Being asked to moderate, and a forum that nobody else said yes to.
+    key: "forum_namings",
+    period: { value: 30, unit: "days" },
+    task: "forum:retention",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // A closed forum where nothing is left.
+    key: "forum_closed",
+    period: { value: 12, unit: "months" },
+    task: "forum:retention",
+    status: "implemented",
+  },
+  {
     // Automations (P3.18, ADR 0066): the run log and the messages' texts.
     key: "automation_runs",
     period: { value: 90, unit: "days" },

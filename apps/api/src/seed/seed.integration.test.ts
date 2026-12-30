@@ -755,15 +755,37 @@ describe("with the API", () => {
          count(*) FILTER (WHERE p.protected_identity
            OR p.birth_date > now() - interval '18 years' OR p.birth_date IS NULL)::int AS refused,
          count(DISTINCT f.from_club_id)::int AS clubs
-       FROM forum_posts f JOIN people p ON p.id = f.author_person_id`,
+       FROM forum_posts f JOIN people p ON p.id = f.author_person_id
+       JOIN forums o ON o.id = f.forum_id AND o.kind = 'product'`,
     );
     expect(rows[0]).toEqual({ posts: 10, refused: 0, clubs: 1 });
     const { rows: threads } = await first.query<Record<string, number>>(
       "admin",
       `SELECT count(*)::int AS threads, sum(replies)::int AS replies, sum(votes)::int AS votes,
-         count(helped_post_id)::int AS helped FROM forum_threads`,
+         count(helped_post_id)::int AS helped FROM forum_threads t
+       JOIN forums o ON o.id = t.forum_id AND o.kind = 'product'`,
     );
     expect(threads[0]).toEqual({ threads: 6, replies: 5, votes: 5, helped: 1 });
+  });
+
+  it("has an open forum on another subject and one by approval, with adults only (P3.42 C1)", async () => {
+    const { rows } = await first.query<Record<string, number | string>>(
+      "admin",
+      `SELECT f.entry, f.members, f.moderators, count(DISTINCT p.id)::int AS posts,
+         (SELECT count(*)::int FROM forum_requests r WHERE r.forum_id = f.id) AS waiting
+       FROM forums f JOIN forum_posts p ON p.forum_id = f.id
+       WHERE f.kind = 'subject' AND f.opened_at IS NOT NULL GROUP BY f.id ORDER BY f.entry`,
+    );
+    expect(rows).toEqual([
+      { entry: "approval", members: 3, moderators: 2, posts: 2, waiting: 1 },
+      { entry: "open", members: 3, moderators: 2, posts: 3, waiting: 0 },
+    ]);
+    const { rows: refused } = await first.query<{ n: number }>(
+      "admin",
+      `SELECT count(*)::int AS n FROM forum_members m JOIN people p ON p.id = m.person_id
+       WHERE p.protected_identity OR p.birth_date IS NULL OR p.birth_date > now() - interval '18 years'`,
+    );
+    expect(refused[0]!.n).toBe(0);
   });
 
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {

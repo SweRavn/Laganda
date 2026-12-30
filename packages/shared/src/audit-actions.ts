@@ -763,6 +763,23 @@ export const AUDIT_ACTIONS = [
   "forum.answer.looked_at",
   "forum.reach.changed",
   "forum.clubs.changed",
+  // Forums on other subjects (part C1). That somebody joined, asked or left is
+  // not here: it would say who is a member.
+  "forum.started",
+  "forum.changed",
+  "forum.closed",
+  "forum.opened",
+  "forum.deleted",
+  "forum.moderator.asked",
+  "forum.moderator.ask_withdrawn",
+  "forum.moderator.accepted",
+  "forum.moderator.stepped_down",
+  "forum.member.let_in",
+  "forum.member.refused",
+  "forum.member.taken_away",
+  "forum.club.invited",
+  "forum.invitation.declined",
+  "forum.subjects.changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

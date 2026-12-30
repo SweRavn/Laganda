@@ -86,6 +86,11 @@ const BUDGETS: Record<string, Partial<Budget> & { why: string }> = {
     perClub: { statements: 3, pages: 90 },
     why: "each club's groups with what they do, and where its last year of activities was, once a night (86)",
   },
+  "forum:memberships": {
+    pages: 100,
+    perClub: { statements: 3, pages: 160 },
+    why: "each member of a forum on another subject and their club, once a night (3 a member, 50 members a club)",
+  },
   "notifications:size_checks": {
     statements: 20,
     pages: 120,
@@ -208,6 +213,26 @@ async function addDevelopmentPlans() {
   await t.query("admin", "VACUUM (ANALYZE) development_plans");
 }
 
+/** Forums on other subjects (P3.42 part C1): fifty, with up to fifty members from each club. */
+async function addForums() {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO forums (kind, name, description, entry, opened_at, created_at, members, moderators)
+       SELECT 'subject', 'Forum ' || n, 'Budget', 'open', now(), now() - interval '9 days', 50, 2
+       FROM generate_series(1, 50) n;
+     INSERT INTO forum_members (forum_id, person_id, from_club_id, moderator)
+       SELECT f.id, m.person_id, m.club_id, m.n <= 2
+       FROM (SELECT person_id, club_id, row_number() OVER (PARTITION BY club_id ORDER BY person_id) AS n
+         FROM club_memberships WHERE status = 'active' AND valid_to IS NULL) m
+       JOIN (SELECT id, row_number() OVER (ORDER BY id) AS n FROM forums WHERE kind = 'subject') f
+         ON f.n = 1 + m.n % 50
+       WHERE m.n <= 50 ON CONFLICT DO NOTHING;
+     COMMIT`,
+  );
+  await t.query("admin", "VACUUM (ANALYZE) forums, forum_members");
+}
+
 beforeAll(async () => {
   t = await createTestDatabase();
   await t.query("admin", "CREATE EXTENSION IF NOT EXISTS pg_stat_statements");
@@ -216,6 +241,7 @@ beforeAll(async () => {
   seed("--scenario", "demo");
   await measure("small");
   seed("--scenario", "load", "--size", String(LOAD_CLUBS), "--add");
+  await addForums();
   await measure("large");
 }, 900_000);
 

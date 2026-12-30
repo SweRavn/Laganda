@@ -655,9 +655,15 @@ export function seesCalledUp(actor: Actor, activity: { calledUp?: readonly strin
  * in the database too, by app.readable_forums().
  */
 export const readsForum = (actor: Actor, resource: ForumResource): boolean =>
-  !actor.onBehalfOf && (isForumAdult(resource) || actor.hasCapability("forum"));
-const isForumAdult = ({ age, reached }: ForumResource): boolean =>
-  reached && age !== null && age >= FORUM_AGE;
+  !actor.onBehalfOf && (isForumAdult(resource) || (resource.open && actor.hasCapability("forum")));
+const isForumAge = ({ age }: ForumResource): boolean => age !== null && age >= FORUM_AGE;
+const isForumAdult = (resource: ForumResource): boolean => resource.reached && isForumAge(resource);
+/**
+ * Sees that the forum is there (part C1): whoever reads it, and those who may
+ * ask to be let in, are invited, or are asked to moderate it.
+ */
+export const seesForum = (actor: Actor, resource: ForumResource): boolean =>
+  readsForum(actor, resource) || (!actor.onBehalfOf && resource.seen && isForumAge(resource));
 
 /**
  * Leads the team in a film's sense (P4.1): a leader of one of the activity's
@@ -2133,6 +2139,16 @@ export const POLICIES: readonly Policy[] = [
       (actor.holds("club.training_library.share", resource.clubId) ||
         actor.holdsInAnyGroup("club.training_library.share", resource.clubId)),
   ),
+  // Starting a forum (P3.42 part C1). That one is an adult whose club has the
+  // forums is decided in the database: for others there is nothing there.
+  definePolicy(
+    "club.forums.start",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.forums.start", resource.clubId) ||
+        actor.holdsInAnyGroup("club.forums.start", resource.clubId)),
+  ),
   // An activity's or a series' plan: whoever manages one of its groups'
   // activities, also when it is held with a group they do not lead.
   definePolicy(
@@ -2421,6 +2437,23 @@ export const POLICIES: readonly Policy[] = [
     "forum.own_posts",
     "forum",
     ({ actor, resource }) => !actor.onBehalfOf && resource.mine,
+  ),
+  // Forums on other subjects (part C1). Its own moderators have no second
+  // factor to give: they see a name and a club, as every member does.
+  definePolicy("forum.see", "forum", ({ actor, resource }) => seesForum(actor, resource), {
+    mfa: ({ resource }) => !(resource.seen && isForumAge(resource)),
+  }),
+  definePolicy(
+    "forum.join",
+    "forum",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && resource.subject && resource.seen && isForumAge(resource),
+  ),
+  definePolicy(
+    "forum.moderate",
+    "forum",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && resource.subject && resource.moderates && isForumAdult(resource),
   ),
   operatorPolicy("ops.forum.read", "platform"),
   operatorPolicy("ops.forum.manage", "platform"),

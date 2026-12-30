@@ -13,7 +13,13 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
-import { cleanUpForums, deleteForumPictureObjects, processForumPicture } from "./forum.ts";
+import {
+  cleanUpForums,
+  deleteForumPictureObjects,
+  endForumMemberships,
+  processForumPicture,
+  raiseForumWaiting,
+} from "./forum.ts";
 
 loadEnvFiles();
 const config = objectStorageConfig({
@@ -202,24 +208,24 @@ describe("forum:retention", () => {
   });
 });
 
-describe("notices", () => {
-  const handler = notificationsHandler({
-    channels: { email: true, push: true },
-    mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
-  });
-  async function told(type: string, payload: Record<string, string>, subjectId: string) {
-    const event = { id: uuidv7(), type, payload, idempotencyKey: uuidv7() };
-    // Twice, as a redelivered event: one notice.
-    for (let i = 0; i < 2; i += 1) {
-      await t.db.withSystem("test", {}, (tx) => handler.handle(event as never, tx));
-    }
-    return admin<{ to: string; type: string; params: unknown }>(
-      `SELECT recipient_person_id AS to, type, params FROM notifications
-       WHERE subject_id = $1 ORDER BY id`,
-      [subjectId],
-    );
+const handler = notificationsHandler({
+  channels: { email: true, push: true },
+  mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
+});
+async function told(type: string, payload: Record<string, string>, subjectId: string) {
+  const event = { id: uuidv7(), type, payload, idempotencyKey: uuidv7() };
+  // Twice, as a redelivered event: one notice.
+  for (let i = 0; i < 2; i += 1) {
+    await t.db.withSystem("test", {}, (tx) => handler.handle(event as never, tx));
   }
+  return admin<{ to: string; type: string; params: unknown }>(
+    `SELECT recipient_person_id AS to, type, params FROM notifications
+     WHERE subject_id = $1 ORDER BY id`,
+    [subjectId],
+  );
+}
 
+describe("notices", () => {
   it("tell whoever asked that there is an answer, and nobody else", async () => {
     const id = await thread();
     expect(await told("forum.post.written", { postId: id }, id)).toEqual([]);
@@ -287,5 +293,206 @@ describe("notices", () => {
       { to: moderator, type: "ops.forum.waiting", params: {} },
     ]);
     expect(await told("forum.decision.answered", { decisionId }, decisionId)).toHaveLength(3);
+  });
+});
+
+describe("forums on other subjects (part C1)", () => {
+  const [first, second, member, leader] = [uuidv7(), uuidv7(), uuidv7(), uuidv7()];
+  const [home, invited] = [uuidv7(), uuidv7()];
+  let forum: string;
+
+  /** A club with a manager, and members. */
+  async function club(id: string, manager: string, members: string[]): Promise<void> {
+    const session = await t.connect("admin");
+    try {
+      await session.query("BEGIN");
+      await session.query(
+        `INSERT INTO clubs (id, name, slug, country, default_locale, time_zone, currency)
+         VALUES ($1, 'Forum IF', $2, 'SE', 'sv-SE', 'Europe/Stockholm', 'SEK')`,
+        [id, `forum-${id.slice(-8)}`],
+      );
+      await session.query(
+        "INSERT INTO club_role_assignments (club_id, person_id, role) VALUES ($1, $2, 'club_manager')",
+        [id, manager],
+      );
+      for (const person of members) {
+        await session.query(
+          "INSERT INTO club_memberships (club_id, person_id, status) VALUES ($1, $2, 'active')",
+          [id, person],
+        );
+      }
+      await session.query("COMMIT");
+    } finally {
+      await session.end();
+    }
+  }
+  const row = async (statement: string, params: unknown[]) =>
+    (await admin<{ id: string }>(`${statement} RETURNING id`, params))[0]!.id;
+  const post = async (author: string) => {
+    const id = uuidv7();
+    await admin("INSERT INTO forum_threads (id, forum_id, kind) VALUES ($1, $2, 'conversation')", [
+      ...[id, forum],
+    ]);
+    return row(
+      `INSERT INTO forum_posts (id, forum_id, thread_id, author_person_id, title, body)
+       VALUES ($1, $2, $1, $3, 'Samtal', $4)`,
+      [id, forum, author, TEXT],
+    );
+  };
+  /** Past app.route_forum_report: whom it is for is said here. */
+  const report = async (about: string, ground = "spam") =>
+    row(
+      `INSERT INTO forum_reports (forum_id, post_id, about_person_id, reporter_person_id, ground)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [forum, await post(about), about, asker, ground],
+    );
+
+  beforeAll(async () => {
+    for (const person of [first, second, member, leader]) {
+      await admin(
+        "INSERT INTO people (id, given_name, family_name, birth_date) VALUES ($1, 'Test', 'Person', '1980-01-01')",
+        [person],
+      );
+      await admin(
+        "INSERT INTO accounts (person_id, email, email_verified_at, locale) VALUES ($1, $2, now(), 'sv')",
+        [person, `p-${person.slice(-12)}@example.test`],
+      );
+    }
+    await club(home, first, [second, member]);
+    await club(invited, leader, [asker]);
+    await admin("UPDATE forums SET subjects_on = true WHERE kind = 'product'");
+    forum = await row(
+      `INSERT INTO forums (kind, name, description, entry, opened_at)
+       VALUES ('subject', 'Kapten Kroks forum', 'Om krokar', 'invitation', now())`,
+      [],
+    );
+    for (const [person, moderates] of [
+      [first, true],
+      [second, true],
+      [member, false],
+    ]) {
+      await admin(
+        "INSERT INTO forum_members (forum_id, person_id, from_club_id, moderator) VALUES ($1, $2, $3, $4)",
+        [forum, person, home, moderates],
+      );
+    }
+    await admin("DELETE FROM notifications");
+  });
+
+  const to = async (type: string, payload: Record<string, string>, subjectId = forum) => {
+    const rows = await told(type, payload, subjectId);
+    await admin("DELETE FROM notifications");
+    for (const { params } of rows) expect(params).toEqual({});
+    return rows.map((r) => [r.to, r.type]).sort();
+  };
+  const all = (type: string, ...people: string[]) => people.map((p) => [p, type]).sort();
+
+  it("a report and a request tell its moderators; one about a child the operators too", async () => {
+    expect(await to("forum.report.written", { reportId: await report(member) })).toEqual(
+      all("forum.waiting", first, second),
+    );
+    const child = await report(member, "child");
+    expect(await to("forum.report.written", { reportId: child })).toEqual(
+      all("forum.child_report", first, second),
+    );
+    const again = await report(member, "child");
+    expect(await to("forum.report.written", { reportId: again }, again)).toEqual(
+      all("ops.forum.waiting", moderator, other),
+    );
+    // Never the one it is about: the other moderator, and the operators.
+    expect(await to("forum.report.written", { reportId: await report(first) })).toEqual(
+      all("forum.waiting", second),
+    );
+    const requestId = await row(
+      "INSERT INTO forum_requests (forum_id, person_id, from_club_id) VALUES ($1, $2, $3)",
+      [forum, asker, invited],
+    );
+    expect(await to("forum.request.written", { requestId })).toEqual(
+      all("forum.waiting", first, second),
+    );
+  });
+
+  it("whoever is asked to moderate or let in is told, and in an invited club its leaders", async () => {
+    const namingId = await row(
+      "INSERT INTO forum_namings (forum_id, person_id, from_club_id) VALUES ($1, $2, $3)",
+      [forum, member, home],
+    );
+    expect(await to("forum.moderator.asked", { namingId })).toEqual(
+      all("forum.moderator.asked", member),
+    );
+    const [joined] = await admin<{ id: string }>(
+      "SELECT id FROM forum_members WHERE person_id = $1",
+      [member],
+    );
+    expect(await to("forum.member.let_in", { memberId: joined!.id })).toEqual(
+      all("forum.let_in", member),
+    );
+    const invitationId = await row(
+      "INSERT INTO forum_invitations (forum_id, invited_club_id) VALUES ($1, $2)",
+      [forum, invited],
+    );
+    expect(await to("forum.club.invited", { invitationId })).toEqual(all("forum.invited", leader));
+    await admin("UPDATE people SET protected_identity = true WHERE id = $1", [leader]);
+    expect(await to("forum.club.invited", { invitationId })).toEqual([]);
+  });
+
+  it("an answer is told while whoever asked reads the forum", async () => {
+    const id = await post(member);
+    const reply = () =>
+      row(
+        "INSERT INTO forum_posts (forum_id, thread_id, author_person_id, body) VALUES ($1, $2, $3, $4)",
+        [forum, id, first, TEXT],
+      );
+    expect(await to("forum.post.written", { postId: await reply() }, id)).toEqual(
+      all("forum.answered", member),
+    );
+    await admin(
+      "UPDATE club_memberships SET valid_to = now(), status = 'left' WHERE person_id = $1",
+      [member],
+    );
+    expect(await to("forum.post.written", { postId: await reply() }, id)).toEqual([]);
+  });
+
+  it("forum:waiting brings what has waited three days to the operators, once", async () => {
+    const recent = await report(second);
+    await admin("UPDATE forum_reports SET to_operators = false WHERE forum_id = $1", [forum]);
+    await admin(
+      "UPDATE forum_reports SET created_at = now() - interval '73 hours' WHERE forum_id = $1 AND id <> $2",
+      [forum, recent],
+    );
+    expect(await raiseForumWaiting(t.db)).toBe(1);
+    expect(await raiseForumWaiting(t.db)).toBe(0);
+    const waits = await admin(
+      "SELECT id FROM forum_reports WHERE NOT to_operators AND forum_id = $1",
+      [forum],
+    );
+    expect(waits).toEqual([{ id: recent }]);
+    expect(await to("forum.waiting.raised", { forumId: forum })).toEqual(
+      all("ops.forum.waiting", moderator, other),
+    );
+  });
+
+  it("the one moderator left is asked to name another; with none, the operators are told", async () => {
+    await admin("DELETE FROM forum_members WHERE person_id = $1", [second]);
+    expect(await to("forum.moderator.left", { forumId: forum })).toEqual(
+      all("forum.moderator.needed", first),
+    );
+    await admin("DELETE FROM forum_members WHERE person_id = $1", [first]);
+    expect(await to("forum.moderator.left", { forumId: forum })).toEqual(
+      all("ops.forum.waiting", moderator, other),
+    );
+  });
+
+  it("forum:memberships ends the membership of whoever has left the club, batch by batch", async () => {
+    for (const person of [second, first]) {
+      await admin(
+        "INSERT INTO forum_members (forum_id, person_id, from_club_id) VALUES ($1, $2, $3)",
+        [forum, person, home],
+      );
+    }
+    // `member` left the club above.
+    expect(await endForumMemberships(t.db, 1)).toBe(1);
+    const rows = await admin<{ person_id: string }>("SELECT person_id FROM forum_members");
+    expect(rows.map((r) => r.person_id).sort()).toEqual([first, second].sort());
   });
 });

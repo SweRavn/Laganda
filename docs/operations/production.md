@@ -221,6 +221,13 @@ one nobody can write. The moderators get a notice when something waits, reports
 about a child first in the list. Its pictures are in the files bucket and
 therefore in the backups.
 
+Forums on other subjects (part C1) are a switch of their own on the same page,
+off from the start. On, club managers and leaders in the clubs that the forum is
+open to can start them and moderate them themselves. A report about a child or
+about a moderator, and what has waited for three days, comes to the operators:
+be sure that somebody looks every day before you turn it on. Turned off, nobody
+reads them and nothing is deleted before its time.
+
 **Pictures and films in training programmes** (P3.38, ADR 0100; with
 `FEATURE_MY_TRAINING`) are in the files bucket and therefore in the backups.
 The operators set how much they may take on the console's page about storage:

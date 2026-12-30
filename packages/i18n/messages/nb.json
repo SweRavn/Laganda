@@ -1742,7 +1742,26 @@
     "forum_objection_closed": "Du har allerede sagt imot, eller beslutningen gjelder ikke lenger.",
     "forum_other_moderator": "Noen andre må gjøre dette.",
     "forum_moderators_too_few": "Det må være minst to som modererer før alle kan komme inn.",
-    "forum_no_author": "Det går ikke med dette innlegget."
+    "forum_no_author": "Det går ikke med dette innlegget.",
+    "forum_too_many": "Du tar deg allerede av fem forum. Steng ett før du starter et nytt.",
+    "forum_name_protected": "Navnet ditt er beskyttet. Du kan lese i forumene, men ikke skrive eller være medlem.",
+    "forum_shut_out": "Du er utestengt fra å skrive i forumene akkurat nå.",
+    "forum_not_open": "Forumet er ikke åpent akkurat nå.",
+    "forum_person_unknown": "Den personen kan ikke spørres.",
+    "forum_asked_already": "Personen er allerede spurt eller modererer allerede.",
+    "forum_moderators_enough": "Du kan ikke spørre flere akkurat nå.",
+    "forum_taken_away": "Du er ikke lenger med i forumet. Under Mitt i forumet står det hvorfor.",
+    "forum_request_refused": "De som modererer har sagt nei denne gangen.",
+    "forum_joined_many": "Du er allerede med i så mange forum som mulig.",
+    "forum_is_moderator": "Den som modererer kan ikke fjernes. Personen slutter selv.",
+    "forum_club_not_found": "Den klubben kan ikke inviteres.",
+    "forum_club_invited": "Klubben er allerede invitert.",
+    "forum_club_declined": "Klubben har takket nei og får ikke samme spørsmål igjen.",
+    "forum_invite_limit": "Du har invitert 20 klubber på en dag. Fortsett i morgen.",
+    "forum_has_posts": "Andre har skrevet i forumet. Du kan stenge det i stedet.",
+    "forum_written_for_members": "Medlemmer har allerede skrevet her for hverandre. Derfor kan forumet ikke bli åpent for alle.",
+    "forum_closed_by_operator": "Den som driver tjenesten har stengt forumet.",
+    "forum_kind_not_here": "Det går ikke å skrive slik i dette forumet."
   },
   "memberExport": {
     "columns": {
@@ -3554,7 +3573,7 @@
       "forum": {
         "waiting": {
           "title": "Noe venter i forumet",
-          "body": "Et innlegg er rapportert, eller noen sier imot en beslutning."
+          "body": "Et innlegg er rapportert, noen sier imot en beslutning, eller et forum mangler moderator."
         }
       }
     },
@@ -3706,6 +3725,32 @@
           "title": "Du har fått svar om beslutningen i forumet",
           "body": "Noen andre har vurdert det. Åpne for å lese."
         }
+      },
+      "moderator": {
+        "asked": {
+          "title": "Du er spurt om å moderere et forum",
+          "body": "Åpne for å lese om det og svare. Spørsmålet gjelder i 30 dager."
+        },
+        "needed": {
+          "title": "Et forum trenger en moderator til",
+          "body": "Du er alene om å moderere. Åpne for å spørre noen til."
+        }
+      },
+      "waiting": {
+        "title": "Noe venter i et forum du modererer",
+        "body": "Noen vil være med, et innlegg er rapportert, eller noen sier imot en beslutning."
+      },
+      "child_report": {
+        "title": "Les en rapport i forumet nå",
+        "body": "Den kan gjelde at et barn har det vondt."
+      },
+      "let_in": {
+        "title": "Du er med i et forum",
+        "body": "De som modererer har sagt ja. Åpne for å lese og skrive."
+      },
+      "invited": {
+        "title": "Klubben din er invitert til et forum",
+        "body": "Åpne for å lese om det. Du kan bli med selv eller takke nei for klubben."
       }
     },
     "safeguarding": {
@@ -4369,7 +4414,10 @@
       "forumReports": "Det jeg har rapportert i forumet",
       "forumDecisions": "Beslutninger om meg i forumet",
       "forumHiddenAuthors": "Hvor mange jeg har skjult i forumet",
-      "forumRules": "Når jeg godtok reglene for forumet"
+      "forumRules": "Når jeg godtok reglene for forumet",
+      "forumMemberships": "Forum jeg er med i",
+      "forumRequests": "Forum jeg har bedt om å bli med i",
+      "forumModeratorInvitations": "Forum jeg er spurt om å moderere"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -5262,7 +5310,22 @@
       "forum_report_closed": "{actor} avsluttet en rapport om et innlegg i forumet",
       "forum_answer_looked_at": "{actor} så over et svar i forumet",
       "forum_reach_changed": "{actor} endret hvem forumet er åpent for",
-      "forum_clubs_changed": "{actor} endret om klubben prøver forumet"
+      "forum_clubs_changed": "{actor} endret om klubben prøver forumet",
+      "forum_started": "{actor} startet et forum",
+      "forum_changed": "{actor} endret et forum",
+      "forum_closed": "{actor} stengte et forum",
+      "forum_opened": "{actor} åpnet et forum igjen",
+      "forum_deleted": "{actor} slettet et forum",
+      "forum_moderator_asked": "{actor} spurte noen om å moderere et forum",
+      "forum_moderator_ask_withdrawn": "{actor} trakk tilbake et spørsmål om å moderere et forum",
+      "forum_moderator_accepted": "{actor} takket ja til å moderere et forum",
+      "forum_moderator_stepped_down": "{actor} sluttet å moderere et forum",
+      "forum_member_let_in": "{actor} slapp noen inn i et forum",
+      "forum_member_refused": "{actor} sa nei til noen som ville være med i et forum",
+      "forum_member_taken_away": "{actor} fjernet noen fra et forum",
+      "forum_club_invited": "{actor} inviterte en klubb til et forum",
+      "forum_invitation_declined": "{actor} takket nei til et forum for klubben",
+      "forum_subjects_changed": "{actor} endret om det finnes forum om annet"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -6442,6 +6505,11 @@
         "name": "Dele treningsbanken med andre klubber",
         "description": "Kan dele klubbens øvelser og treningsøkter med alle klubber, velge hva andre kan gjøre med dem, og slutte å dele.",
         "example": "For eksempel kan hovedtreneren la andre klubber kopiere en god treningsøkt."
+      },
+      "club_forums_start": {
+        "name": "Starte forum",
+        "description": "Kan starte et forum for voksne i flere klubber, for eksempel om en idrett eller et område, og ser hvilke forum klubben er invitert til.",
+        "example": "For eksempel kan en leder starte et forum for trenere i området."
       },
       "club_public_posts_publish": {
         "name": "Publisere innlegg for klubben",
@@ -14102,7 +14170,8 @@
       "suspensions_to_confirm": "{count, plural, one {# suspensjon} other {# suspensjoner}} av en administrator å bekrefte",
       "forum_reports": "{count, plural, =100 {Minst 100 rapporter} one {# rapport} other {# rapporter}} i forumet",
       "forum_objections": "{count, plural, =100 {Minst 100 personer} one {# person} other {# personer}} sier imot en beslutning i forumet",
-      "forum_answers": "{count, plural, =100 {Minst 100 svar} one {# svar} other {# svar}} i forumet å se over"
+      "forum_answers": "{count, plural, =100 {Minst 100 svar} one {# svar} other {# svar}} i forumet å se over",
+      "forums_unmoderated": "{count, plural, =100 {Minst 100 forum} one {# forum} other {# forum}} uten moderator"
     },
     "fine": {
       "creation_requests": "nye klubber",
@@ -14127,7 +14196,8 @@
       "suspensions_to_confirm": "suspensjoner",
       "forum_reports": "rapporter i forumet",
       "forum_objections": "beslutninger i forumet",
-      "forum_answers": "svar i forumet"
+      "forum_answers": "svar i forumet",
+      "forums_unmoderated": "forum uten moderator"
     },
     "accessStates": {
       "active": "Åpen",
@@ -14626,6 +14696,7 @@
         "emptyObjections": "Ingen venter på svar.",
         "hidden": "Et skjult innlegg",
         "shut_out": "Stengt ute fra å skrive",
+        "removed": "Ikke lenger medlem i et forum",
         "reason": "Begrunnelse",
         "objection": "Personen skriver",
         "yours": "Du bestemte dette. Noen andre svarer.",
@@ -17091,7 +17162,8 @@
     "kinds": {
       "question": "Spørsmål",
       "wish": "Ønske",
-      "news": "Nyhet"
+      "news": "Nyhet",
+      "conversation": "Samtale"
     },
     "answers": "{count, plural, =0 {Ingen svar ennå} one {# svar} other {# svar}}",
     "votes": "{count, plural, one {# stemme} other {# stemmer}}",
@@ -17181,6 +17253,7 @@
       "shut_out": "Du kan ikke skrive her akkurat nå.",
       "no_club": "Du må være med i en klubb for å skrive her.",
       "closed": "Det går ikke an å skrive akkurat nå, fordi ingen moderator er til stede.",
+      "not_member": "Bli med i forumet for å skrive her.",
       "why": "Les hvorfor"
     },
     "post": {
@@ -17225,6 +17298,7 @@
     "decision": {
       "hidden": "En moderator har skjult et innlegg fra deg",
       "shut_out": "Du er stengt ute fra å skrive i forumet",
+      "removed": "En moderator har fjernet deg som medlem i et forum",
       "until": "Til og med {date}",
       "noEnd": "Inntil videre",
       "ended": "Gjelder ikke lenger",

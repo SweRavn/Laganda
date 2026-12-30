@@ -2830,7 +2830,7 @@ Migration 0216, module `nearby-clubs`.
 - `GET /clubs/:clubId/nearby-clubs?activity=&within=10|25|50|100&cursor=`:
   `club.read`, so everybody in the club; pages by key.
 
-### The forum (P3.42 part B, ADR 0104, `docs/dpia-forum.md`)
+### The forum (P3.42 parts B and C1, ADR 0104, `docs/dpia-forum.md`)
 
 Migration 0226, module `forum`. Global tables without `club_id`, all with
 row-level security: nothing of it belongs to a club, and a club's own
@@ -2865,3 +2865,35 @@ transaction reaches nothing in it.
   so that a club that merges its members does not learn that one is in a forum.
 - Endpoints: `/me/forums`, `/forums/:forumId/…`, `/forum-threads/:threadId/…`,
   `/forum-posts/:postId/…`, `/me/forum-…` and, for moderators, `/ops/forum/…`.
+
+**Forums on other subjects** (part C1, migration 0227) are rows of the same
+`forums` with kind `subject`: a name, a description, an activity or none, a
+district in words or none, and the way in, `entry` (`open`, `approval` or
+`invitation`). `subjects_on` on the product's forum is the operators' switch.
+What a thread is, and everything under it, is the same.
+
+- `forum_members` (one for each person and forum, `moderator`, the club they are
+  there from), `forum_requests` (asked to be let in), `forum_namings` (asked to
+  moderate) and `forum_invitations` (a club, never a person). Changed only by the
+  database functions behind the endpoints (`app.join_forum()`,
+  `app.answer_forum_naming()` and the others), each for the caller.
+- A request says which forum it is about (`app.forum`, set by the API from the
+  address), and `app.readable_forums()` answers for that one: open to every adult
+  whose club has the forums, else to members. A member counts while they belong
+  to the club they are there from. Without `app.forum` it answers only for the
+  product's forum, as before.
+- `app.moderated_forums()` is what the caller moderates: a moderator who still
+  belongs to the club, is of age, not protected and not shut out. The row-level
+  security asks `app.moderates_here()`: only about the forum of the request.
+- **Members are reached by the moderators only**, through `app.forum_people()`
+  (name and club) and `PersonPresenter`. The answer has the membership's ID,
+  never the person's. The number of members is told to members only.
+- `concealed` marks somebody who is protected since they joined: they read on,
+  are in no list or number and moderate nothing. Triggers keep it, on `people`
+  and on `club_profiles`.
+- `to_operators` on reports and decisions, and `for_operators` on posts, are what
+  the operators see of a forum that is not open. The database sets them: a child,
+  a moderator, nobody left to look, or three days (`app.raise_forum_waiting()`).
+- Endpoints: `/forums`, `/forums/:forumId…`, `/clubs/:clubId/forums`,
+  `/clubs/:clubId/forum-moderators`, `/clubs/:clubId/forum-invitations…` and
+  `/ops/forum/subjects…`.

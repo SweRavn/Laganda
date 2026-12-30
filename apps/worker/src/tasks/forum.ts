@@ -6,9 +6,16 @@
 // - forum:retention (nightly): questions without a new post for three years,
 //   reports and decisions a year after they were closed, and pictures that
 //   were uploaded and never sent. Everything through indexes, in batches.
+//   For forums on other subjects (part C1) also unanswered requests,
+//   invitations and questions to moderate.
+// - forum:memberships (nightly): members of such a forum who have left the
+//   club they were there from are members no more.
+// - forum:waiting (hourly): what the moderators of a forum on another subject
+//   have left for three days, or that nobody is left to look at, comes to the
+//   operators.
 // IDs only in logs; never images or texts.
 
-import { type Database, type OutboxHandler, sql } from "@laganda/db";
+import { type Database, outbox, type OutboxHandler, sql } from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
 import {
@@ -131,6 +138,48 @@ export async function cleanUpForums(db: Database, batch = BATCH): Promise<number
     deleted += n;
     if (n === 0) return deleted;
   }
+}
+
+/** Ends the memberships of those who have left the club; returns how many. */
+export async function endForumMemberships(db: Database, batch = BATCH): Promise<number> {
+  let all = 0;
+  for (let after: string | null = null; ;) {
+    const { rows } = await db.withSystem("forum:memberships", {}, (tx) =>
+      tx.execute<{ next_id: string | null; ended: number }>(
+        sql`SELECT next_id, ended FROM app.end_forum_memberships(${after}::uuid, ${batch})`,
+      ),
+    );
+    const { next_id, ended } = rows[0]!;
+    all += ended;
+    if (next_id === null) return all;
+    after = next_id;
+  }
+}
+
+/** Brings what has waited too long to the operators; returns in how many forums. */
+export async function raiseForumWaiting(db: Database, batch = BATCH): Promise<number> {
+  return db.withSystem("forum:waiting", {}, async (tx) => {
+    const { rows } = await tx.execute<{ forum_id: string }>(
+      sql`SELECT forum_id FROM app.raise_forum_waiting(${batch})`,
+    );
+    for (const { forum_id: forumId } of rows)
+      await outbox.publish(tx, "forum.waiting.raised", { forumId });
+    return rows.length;
+  });
+}
+
+export function forumWaitingTask(db: Database): Task {
+  return async (_payload, helpers) => {
+    const forums = await raiseForumWaiting(db);
+    if (forums > 0) helpers.logger.info("reports of forums brought to the operators", { forums });
+  };
+}
+
+export function forumMembershipsTask(db: Database): Task {
+  return async (_payload, helpers) => {
+    const ended = await endForumMemberships(db);
+    if (ended > 0) helpers.logger.info("memberships in forums ended", { ended });
+  };
 }
 
 export function forumRetentionTask(db: Database): Task {

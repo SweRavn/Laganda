@@ -78,6 +78,9 @@ describe("every notice has its place", () => {
     // An answer to a question in the forum is there when one looks.
     expect(silent("important")).toEqual([
       "forum.answered",
+      // So is being let in to one, and an invitation to one's club.
+      "forum.let_in",
+      "forum.invited",
       "platform.message.news",
       "platform.server.updated",
       "chat.message",

@@ -656,6 +656,18 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   without its metadata.
 - **Limits**: posts, reports and pictures for each person and day, in the
   database, and for each address and minute.
+- **Forums on other subjects** (part C1) are off until an operator turns them on.
+  For somebody outside, one by invitation is the same 404 as one that does not
+  exist, with its threads, its search and the names that are alike. Row-level
+  security says so on its own, and a test asks for every route in each of the
+  three ways in (`forum-subjects.integration.test.ts`).
+- **Who is a member is told to the moderators and nobody else**: not as a list, a
+  number, an error, a notice, an audit event or history. Taking a member away is
+  audited with the decision's ID.
+- **A moderator reaches their own forum only**, and is one while they belong to
+  the club, are of age, not protected and not shut out. They do not decide about
+  another moderator; that is for the operators. Operators read what has come to
+  them from a forum that is not open, and nothing else in it.
 
 ### Film for the team's own learning (P4.1, ADR 0090)
 - **Off in three steps**: the service (`FEATURE_FILM`, false), the club, the

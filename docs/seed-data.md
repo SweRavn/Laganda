@@ -873,7 +873,10 @@ schedule (Ola left two years ago).
   only moderator, so it cannot be opened for everyone until you give one more
   operator the capability. Seen with `FEATURE_FORUM=true`, which local
   development has: try `/forum` as Erik, and `/ops/forum` as the operator. Peter
-  (IKN) and every child get 404.
+  (IKN) and every child get 404. Forums on other subjects are on (part C1):
+  "Volleybolledare i trakten", open, by Erik and Sara in SVK with Johan as a
+  member, and "Cuper för små föreningar", by approval, by Lars and Kari in FIL,
+  where Sara has been let in and Mats waits. Try `/forums` as Erik, Lars and Mats.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

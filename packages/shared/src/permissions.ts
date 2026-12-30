@@ -324,6 +324,9 @@ export const PERMISSIONS = [
   "club.training_library.manage",
   // Sharing outside the club (part C): club managers and head coaches.
   "club.training_library.share",
+  // Starting a forum on any subject (P3.42 part C1), and seeing what the club is
+  // invited to: club managers and every leader.
+  "club.forums.start",
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",
@@ -428,6 +431,11 @@ export const PERMISSIONS = [
   "forum.read",
   "forum.write",
   "forum.own_posts",
+  // Forums on other subjects (part C1): seeing the name and the description of
+  // one, joining it, and looking after one's own.
+  "forum.see",
+  "forum.join",
+  "forum.moderate",
   "ops.forum.read",
   "ops.forum.manage",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.

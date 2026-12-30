@@ -51,8 +51,18 @@ export interface ForumResource {
   kind: "forum";
   forumId: string;
   age: number | null;
-  /** It is open to everyone, or to a club of theirs. */
+  /** The forum about the service, or one on another subject (part C1). */
+  subject: boolean;
+  /** It is open to everyone, or to a club of theirs; they read what is written in it. */
   reached: boolean;
+  /** Its name and description are theirs to see, whether or not they read it. */
+  seen: boolean;
+  /** Operators who moderate read it. */
+  open: boolean;
+  /** A thread or a post in it is asked for: nothing is there for those who do not read it. */
+  within: boolean;
+  /** They are one of its own moderators. */
+  moderates: boolean;
   /** What stops them from writing there. */
   stop: ForumStop | null;
   /** They wrote the post, or the thread's first. */

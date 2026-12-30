@@ -42,6 +42,7 @@ import {
   policyFor,
   readsForum,
   sectionRef,
+  seesForum,
   workoutRights,
 } from "./authorization.policy.ts";
 import { permits } from "./authorization.policy.ts";
@@ -365,7 +366,10 @@ export class AuthorizationService {
       return sees ? "forbidden" : "not-found";
     }
     // A forum does not exist for those who do not read it (P3.42 part B).
-    if (resource.kind === "forum") return readsForum(actor, resource) ? "forbidden" : "not-found";
+    if (resource.kind === "forum") {
+      const knows = resource.within ? readsForum(actor, resource) : seesForum(actor, resource);
+      return knows ? "forbidden" : "not-found";
+    }
     // Whether there is a case at all is told to nobody else (P3.31).
     if (resource.kind === "privacy_case") return "not-found";
     // Nor whether there is a workout, except to those who may read it (P3.25).
@@ -468,15 +472,22 @@ export class AuthorizationService {
       threadId: param(request, "threadId"),
       postId: param(request, "postId"),
     };
+    // With a forum, a post is one in that forum.
     const given = Object.values(ids).filter((id) => id !== undefined);
-    if (!this.forum || given.length !== 1 || !isUuid(given[0]!)) {
+    if (!this.forum || given.length === 0 || !given.every(isUuid)) {
       throw new ProblemError("not-found");
     }
     return this.db.withActor(authorization.context, async (tx) => {
       const scope = await loadForumScope(tx, ids);
       if (!scope) throw new ProblemError("not-found");
-      const { birthDate, ...rest } = scope;
-      return { kind: "forum" as const, ...rest, age: trainingAge(birthDate) };
+      const { birthDate, kind, threadId, ...rest } = scope;
+      return {
+        ...rest,
+        kind: "forum" as const,
+        subject: kind === "subject",
+        within: threadId !== null,
+        age: trainingAge(birthDate),
+      };
     });
   }
 

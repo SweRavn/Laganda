@@ -733,11 +733,20 @@ const forumR = (overrides: Partial<ForumResource> = {}): ForumResource => ({
   kind: "forum",
   forumId: uuidv7(),
   age: 40,
+  subject: false,
   reached: true,
+  seen: true,
+  open: true,
+  within: false,
+  moderates: false,
   stop: null,
   mine: false,
   ...overrides,
 });
+/** A forum on another subject (part C1), to somebody who is not in it. */
+const byApproval = { subject: true, reached: false, open: false };
+const byInvitation = { ...byApproval, seen: false };
+const ownForum = { subject: true, moderates: true };
 const planR = (
   age: number | null,
   overrides: Partial<DevelopmentPlanResource> = {},
@@ -3451,6 +3460,15 @@ const CASES: Record<Permission, Case[]> = {
     { name: "parent acting on behalf", actor: onBehalf, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  "club.forums.start": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: clubR, allowed: true },
+    { name: "physio", actor: physio, resource: clubR, allowed: true },
+    { name: "player", actor: teammate, resource: clubR, allowed: false },
+    { name: "parent acting on behalf", actor: onBehalf, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "club.training_library.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },
     { name: "head coach", actor: coach, resource: clubR, allowed: false },
@@ -3803,6 +3821,81 @@ const CASES: Record<Permission, Case[]> = {
       resource: forumR({ reached: false }),
       allowed: false,
     },
+    // On another subject: members, and operators only where it is open.
+    { name: "by approval", actor: plainMember, resource: forumR(byApproval), allowed: false },
+    { name: "by invitation", actor: plainMember, resource: forumR(byInvitation), allowed: false },
+    {
+      name: "an operator, not open",
+      actor: operatorWithoutGrant,
+      resource: forumR(byApproval),
+      allowed: false,
+    },
+  ],
+  "forum.see": [
+    { name: "an adult", actor: plainMember, resource: forumR(), allowed: true },
+    { name: "by approval", actor: plainMember, resource: forumR(byApproval), allowed: true },
+    { name: "by invitation", actor: plainMember, resource: forumR(byInvitation), allowed: false },
+    { name: "at 17", actor: plainMember, resource: forumR({ age: 17 }), allowed: false },
+    {
+      name: "without a birth date",
+      actor: plainMember,
+      resource: forumR({ ...byApproval, age: null }),
+      allowed: false,
+    },
+    { name: "acting for a ward", actor: onBehalf, resource: forumR(), allowed: false },
+    {
+      name: "an operator, not open",
+      actor: operatorWithoutGrant,
+      resource: forumR(byInvitation),
+      allowed: false,
+    },
+  ],
+  "forum.join": [
+    { name: "open", actor: plainMember, resource: forumR({ subject: true }), allowed: true },
+    { name: "by approval", actor: plainMember, resource: forumR(byApproval), allowed: true },
+    { name: "by invitation", actor: plainMember, resource: forumR(byInvitation), allowed: false },
+    { name: "the forum about the service", actor: plainMember, resource: forumR(), allowed: false },
+    {
+      name: "at 17",
+      actor: plainMember,
+      resource: forumR({ ...byApproval, age: 17 }),
+      allowed: false,
+    },
+    {
+      name: "acting for a ward",
+      actor: onBehalf,
+      resource: forumR({ subject: true }),
+      allowed: false,
+    },
+  ],
+  "forum.moderate": [
+    { name: "its own moderator", actor: plainMember, resource: forumR(ownForum), allowed: true },
+    { name: "a member", actor: plainMember, resource: forumR({ subject: true }), allowed: false },
+    { name: "a club manager", actor: manager, resource: forumR(byApproval), allowed: false },
+    {
+      name: "an operator",
+      actor: operatorWithoutGrant,
+      resource: forumR({ subject: true }),
+      allowed: false,
+    },
+    {
+      name: "the forum about the service",
+      actor: operatorWithoutGrant,
+      resource: forumR(),
+      allowed: false,
+    },
+    {
+      name: "without a birth date",
+      actor: plainMember,
+      resource: forumR({ ...ownForum, age: null }),
+      allowed: false,
+    },
+    {
+      name: "acting for a ward",
+      actor: onBehalf,
+      resource: forumR(ownForum),
+      allowed: false,
+    },
   ],
   "forum.write": [
     { name: "an adult", actor: plainMember, resource: forumR(), allowed: true },
@@ -3813,7 +3906,7 @@ const CASES: Record<Permission, Case[]> = {
       resource: forumR({ age: null }),
       allowed: false,
     },
-    ...(["protected", "shut_out", "no_club", "closed"] as const).map((stop) => ({
+    ...(["protected", "shut_out", "no_club", "closed", "not_member"] as const).map((stop) => ({
       name: stop,
       actor: plainMember,
       resource: forumR({ stop, mine: true }),

@@ -66,8 +66,28 @@ export interface ForumDependencies {
   switchedOn: boolean;
 }
 
+/**
+ * The caller, and the forum on another subject that the request is about: with
+ * it row-level security shows one that is open to everybody, and lets a member
+ * write there. Nothing in another such forum is written or, unless they are a
+ * member, read (app.readable_forums, migration 0227).
+ */
+export type ForumContext = ActorContext & { subjectForumId?: string | undefined };
+/** Every transaction about a forum. */
+export function inForum<T>(
+  db: Database,
+  context: ForumContext,
+  act: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  const { subjectForumId } = context;
+  return db.withActor(context, async (tx) => {
+    if (subjectForumId !== undefined) await repo.aboutForum(tx, subjectForumId);
+    return act(tx);
+  });
+}
+
 type Page = { cursor?: string | undefined; limit: number };
-function pageOf<T extends { id: string }>(rows: readonly T[], limit: number) {
+export function pageOf<T extends { id: string }>(rows: readonly T[], limit: number) {
   const items = rows.slice(0, limit);
   return { items, nextCursor: rows.length > limit ? items.at(-1)!.id : null };
 }
@@ -105,11 +125,11 @@ export class ForumService {
   }
 
   threads(
-    context: ActorContext,
+    context: ForumContext,
     forumId: string,
     query: ForumThreadsQuery,
   ): Promise<ForumThreadPage> {
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const rows = await repo.threads(tx, actorPersonId(context), forumId, {
         ...query,
         limit: query.limit + 1,
@@ -120,13 +140,13 @@ export class ForumService {
   }
 
   search(
-    context: ActorContext,
+    context: ForumContext,
     forumId: string,
     query: ForumSearchQuery,
   ): Promise<ForumThreadPage> {
     const any = query.alike !== undefined;
     const words = any ? forumAlikeWords(query.q) : forumSearchWords(query.q);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const { limit } = query;
       const rows = await repo.search(tx, actorPersonId(context), forumId, words, { any, limit });
       return { items: rows.filter((r) => !r.muted).map(threadSummary), nextCursor: null };
@@ -134,13 +154,13 @@ export class ForumService {
   }
 
   thread(
-    context: ActorContext,
+    context: ForumContext,
     threadId: string,
     query: ForumPostsQuery,
     options: { moderates: boolean },
   ): Promise<ForumThread> {
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const row = await repo.thread(tx, me, threadId);
       if (!row) throw new DomainError("not_found");
       const first = [threadId, ...(row.helpedPostId ? [row.helpedPostId] : [])];
@@ -265,16 +285,20 @@ export class ForumService {
   }
 
   createThread(
-    context: ActorContext,
+    context: ForumContext,
     forumId: string,
     input: CreateForumThreadInput,
   ): Promise<ForumWritten> {
     const data = parseInput(CreateForumThreadSchema, input);
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const sent = await this.prepare(tx, me, data, { forumId });
       if (sent) return sent;
       const id = uuidv7();
+      const subject = context.subjectForumId !== undefined;
+      if (data.kind !== "question" && subject !== (data.kind === "conversation")) {
+        throw new DomainError("forum_kind_not_here");
+      }
       const { kind, title, body, clientId, clubId, pictures } = data;
       await repo.insertThread(tx, { id, forumId, kind });
       const author = { personId: me, clubId };
@@ -286,13 +310,13 @@ export class ForumService {
   }
 
   answer(
-    context: ActorContext,
+    context: ForumContext,
     threadId: string,
     input: CreateForumPostInput,
   ): Promise<ForumWritten> {
     const data = parseInput(CreateForumPostSchema, input);
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const sent = await this.prepare(tx, me, data, { threadId });
       if (sent) return sent;
       const { body, clientId, clubId, pictures } = data;
@@ -331,14 +355,14 @@ export class ForumService {
 
   /** One's own post, or one from whoever runs the service (`official`). */
   updatePost(
-    context: ActorContext,
+    context: ForumContext,
     postId: string,
     input: UpdateForumPostInput,
     options: { official?: boolean } = {},
   ): Promise<void> {
     const { title, body, pictures } = parseInput(UpdateForumPostSchema, input);
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const post = await this.changeable(tx, me, postId, options);
       await repo.updatePost(tx, postId, {
         title: post.threadId === postId ? title : undefined,
@@ -369,11 +393,11 @@ export class ForumService {
 
   /** At any time, also when it is hidden or the author no longer writes (R6). */
   deletePost(
-    context: ActorContext,
+    context: ForumContext,
     postId: string,
     options: { official?: boolean } = {},
   ): Promise<void> {
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       await this.changeable(tx, actorPersonId(context), postId, options);
       if (!(await repo.deletePost(tx, postId))) throw new DomainError("not_found");
       await audit.record(tx, {
@@ -384,9 +408,9 @@ export class ForumService {
     });
   }
 
-  vote(context: ActorContext, threadId: string, on: boolean): Promise<void> {
+  vote(context: ForumContext, threadId: string, on: boolean): Promise<void> {
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       if (!on) return repo.takeVoteBack(tx, me, threadId);
       const thread = await repo.openThread(tx, threadId);
       if (!thread) throw new DomainError("forum_post_gone");
@@ -396,8 +420,8 @@ export class ForumService {
   }
 
   /** Whoever asked says which answer helped (null: none after all); the policy knows who that is. */
-  markHelped(context: ActorContext, threadId: string, postId: string | null): Promise<void> {
-    return this.db.withActor(context, async (tx) => {
+  markHelped(context: ForumContext, threadId: string, postId: string | null): Promise<void> {
+    return inForum(this.db, context, async (tx) => {
       const changed = postId
         ? await repo.markHelped(tx, threadId, postId)
         : await repo.clearHelped(tx, threadId);
@@ -417,7 +441,7 @@ export class ForumService {
   // --- Pictures ---------------------------------------------------------------------------------------
 
   startPicture(
-    context: ActorContext,
+    context: ForumContext,
     forumId: string,
     input: StartForumPictureInput,
   ): Promise<PictureUploadStarted> {
@@ -425,7 +449,7 @@ export class ForumService {
     if (!storage) throw new DomainError("pictures_storage_unavailable");
     const { contentType, size } = parseInput(StartForumPictureSchema, input);
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       await repo.lockWriter(tx, me);
       if ((await repo.pictureUploadsToday(tx, me)) >= FORUM_DAILY.pictures) {
         throw new DomainError("picture_upload_limit");
@@ -446,9 +470,9 @@ export class ForumService {
   }
 
   /** The picture is uploaded: the worker checks it, takes place data away and makes its images. */
-  completePicture(context: ActorContext, pictureId: string): Promise<void> {
+  completePicture(context: ForumContext, pictureId: string): Promise<void> {
     this.assertOn();
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       const status = await repo.lockUpload(tx, actorPersonId(context), pictureId);
       if (!status) throw new DomainError("not_found");
       if (status === "processing" || status === "ready") return;
@@ -460,10 +484,10 @@ export class ForumService {
 
   // --- Reporting, and whose posts one does not want to see ------------------------------------------------
 
-  report(context: ActorContext, postId: string, input: ReportForumPostInput): Promise<void> {
+  report(context: ForumContext, postId: string, input: ReportForumPostInput): Promise<void> {
     const { ground, body } = parseInput(ReportForumPostSchema, input);
     const me = actorPersonId(context);
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       await repo.lockWriter(tx, me);
       const post = await repo.postState(tx, me, postId);
       if (!post) throw new DomainError("not_found");
@@ -476,15 +500,15 @@ export class ForumService {
     });
   }
 
-  hideAuthor(context: ActorContext, postId: string): Promise<void> {
-    return this.db.withActor(context, async (tx) => {
+  hideAuthor(context: ForumContext, postId: string): Promise<void> {
+    return inForum(this.db, context, async (tx) => {
       if (!(await repo.muteAuthor(tx, actorPersonId(context), postId))) {
         throw new DomainError("forum_no_author");
       }
     });
   }
 
-  hiddenAuthors(context: ActorContext, page: Page): Promise<ForumHiddenAuthorPage> {
+  hiddenAuthors(context: ForumContext, page: Page): Promise<ForumHiddenAuthorPage> {
     return this.own(context, async (tx, me) => {
       const { items, nextCursor } = pageOf(
         await repo.mutedAuthors(tx, me, { ...page, limit: page.limit + 1 }),
@@ -497,9 +521,9 @@ export class ForumService {
     });
   }
 
-  showAuthor(context: ActorContext, id: string): Promise<void> {
+  showAuthor(context: ForumContext, id: string): Promise<void> {
     this.assertOn();
-    return this.db.withActor(context, async (tx) => {
+    return inForum(this.db, context, async (tx) => {
       if (!(await repo.showAuthor(tx, actorPersonId(context), id)))
         throw new DomainError("not_found");
     });

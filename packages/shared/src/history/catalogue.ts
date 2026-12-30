@@ -600,6 +600,22 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "forum.answer.looked_at",
   "forum.reach.changed",
   "forum.clubs.changed",
+  // Forums on other subjects (part C1).
+  "forum.started",
+  "forum.changed",
+  "forum.closed",
+  "forum.opened",
+  "forum.deleted",
+  "forum.moderator.asked",
+  "forum.moderator.ask_withdrawn",
+  "forum.moderator.accepted",
+  "forum.moderator.stepped_down",
+  "forum.member.let_in",
+  "forum.member.refused",
+  "forum.member.taken_away",
+  "forum.club.invited",
+  "forum.invitation.declined",
+  "forum.subjects.changed",
 ];
 
 /**

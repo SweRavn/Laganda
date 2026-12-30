@@ -77,6 +77,9 @@ with two entries:
 | `forumDecisions` | What moderators decided about them: kind, ground, reason, until when, their objection and its answer; never who decided |
 | `forumHiddenAuthors` | Whose posts they have hidden: how many and since when, never whom |
 | `forumRules` | Which version of the forum's rules they accepted, and when |
+| `forumMemberships` | The forums on other subjects they are in (P3.42 part C1): the forum's name, the club they are there from, whether they moderate, since when |
+| `forumRequests` | Forums they have asked to join: the name, the club, when, and when it was refused |
+| `forumModeratorInvitations` | Forums they have been asked to moderate and have not answered: the name, the club, when |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
 | `guardianships` | Family links where the subject is the guardian or the child: kind, rights, status, period, the decision at the adult age |

@@ -52,11 +52,8 @@ import {
 import { Body, Controller, Header, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
-import {
-  CurrentAuthorization,
-  operatorActor,
-  type RequestAuthorization,
-} from "../authorization/index.ts";
+import { CurrentAuthorization, type RequestAuthorization } from "../authorization/index.ts";
+import { aboutForum, moderatesHere, reader } from "./forum.context.ts";
 import { ForumService } from "./forum.service.ts";
 
 const TAGS = ["forum"];
@@ -69,11 +66,6 @@ const ME = { authenticated: true } as const;
 /** Writing is done by hand: the limits of a day are in FORUM_DAILY. */
 const BY_HAND = { max: 20, timeWindowMs: 60_000 };
 const SEARCHES = { max: 60, timeWindowMs: 60_000 };
-
-/** With the capability and a second factor, a moderator reads as an operator. */
-const moderates = ({ actor }: RequestAuthorization) => actor.hasCapability("forum") && actor.mfa;
-const reader = (authz: RequestAuthorization) =>
-  moderates(authz) ? operatorActor(authz.context) : authz.context;
 
 @Controller()
 export class ForumController {
@@ -149,7 +141,7 @@ export class ForumController {
     @Param("forumId") forumId: string,
     @Body() body: CreateForumThreadInput,
   ): Promise<ForumWritten> {
-    return this.forum.createThread(authz.context, forumId, body);
+    return this.forum.createThread(aboutForum(authz), forumId, body);
   }
 
   @Endpoint({
@@ -167,7 +159,7 @@ export class ForumController {
     @Param("threadId") threadId: string,
     @Query() query: ForumPostsQuery,
   ): Promise<ForumThread> {
-    return this.forum.thread(reader(authz), threadId, query, { moderates: moderates(authz) });
+    return this.forum.thread(reader(authz), threadId, query, { moderates: moderatesHere(authz) });
   }
 
   @Endpoint({
@@ -186,7 +178,7 @@ export class ForumController {
     @Param("threadId") threadId: string,
     @Body() body: CreateForumPostInput,
   ): Promise<ForumWritten> {
-    return this.forum.answer(authz.context, threadId, body);
+    return this.forum.answer(aboutForum(authz), threadId, body);
   }
 
   @Endpoint({
@@ -203,7 +195,7 @@ export class ForumController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param("threadId") threadId: string,
   ): Promise<{ ok: true }> {
-    await this.forum.vote(authz.context, threadId, true);
+    await this.forum.vote(aboutForum(authz), threadId, true);
     return OK;
   }
 
@@ -221,7 +213,7 @@ export class ForumController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param("threadId") threadId: string,
   ): Promise<{ ok: true }> {
-    await this.forum.vote(authz.context, threadId, false);
+    await this.forum.vote(aboutForum(authz), threadId, false);
     return OK;
   }
 
@@ -239,7 +231,7 @@ export class ForumController {
     @Param("threadId") threadId: string,
     @Body() { postId }: { postId: string | null },
   ): Promise<{ ok: true }> {
-    await this.forum.markHelped(authz.context, threadId, postId);
+    await this.forum.markHelped(aboutForum(authz), threadId, postId);
     return OK;
   }
 
@@ -260,7 +252,7 @@ export class ForumController {
     @Param("postId") postId: string,
     @Body() body: UpdateForumPostInput,
   ): Promise<{ ok: true }> {
-    await this.forum.updatePost(authz.context, postId, body);
+    await this.forum.updatePost(aboutForum(authz), postId, body);
     return OK;
   }
 
@@ -277,7 +269,7 @@ export class ForumController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param("postId") postId: string,
   ): Promise<{ ok: true }> {
-    await this.forum.deletePost(authz.context, postId);
+    await this.forum.deletePost(aboutForum(authz), postId);
     return OK;
   }
 
@@ -297,7 +289,7 @@ export class ForumController {
     @Param("postId") postId: string,
     @Body() body: ReportForumPostInput,
   ): Promise<{ ok: true }> {
-    await this.forum.report(authz.context, postId, body);
+    await this.forum.report(aboutForum(authz), postId, body);
     return OK;
   }
 
@@ -314,7 +306,7 @@ export class ForumController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param("postId") postId: string,
   ): Promise<{ ok: true }> {
-    await this.forum.hideAuthor(authz.context, postId);
+    await this.forum.hideAuthor(aboutForum(authz), postId);
     return OK;
   }
 
@@ -336,7 +328,7 @@ export class ForumController {
     @Param("forumId") forumId: string,
     @Body() body: StartForumPictureInput,
   ): Promise<PictureUploadStarted> {
-    return this.forum.startPicture(authz.context, forumId, body);
+    return this.forum.startPicture(aboutForum(authz), forumId, body);
   }
 
   @Endpoint({

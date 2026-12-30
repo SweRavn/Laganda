@@ -42,7 +42,11 @@ import {
   FeesService,
 } from "./modules/fees/index.ts";
 import { FilmsService } from "./modules/films/index.ts";
-import { ForumModerationService, ForumService } from "./modules/forum/index.ts";
+import {
+  ForumModerationService,
+  ForumService,
+  SubjectForumService,
+} from "./modules/forum/index.ts";
 import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
@@ -155,6 +159,7 @@ export interface CoreServices {
   /** The forum (P3.42 part B): on here whatever FEATURE_FORUM says. */
   forum: ForumService;
   forumModeration: ForumModerationService;
+  subjectForums: SubjectForumService;
   workoutSharing: WorkoutSharingService;
   trainingProgrammes: TrainingProgrammesService;
   givenProgrammes: GivenProgrammesService;
@@ -504,6 +509,7 @@ export function createCoreServices(
     myTraining: new MyTrainingService(db, { encryption, activities, switchedOn: true }),
     forum,
     forumModeration: new ForumModerationService(db, { forum, switchedOn: true }),
+    subjectForums: new SubjectForumService(db, { switchedOn: true }),
     trainingProgrammes,
     developmentConversation,
     developmentPlans: new DevelopmentPlansService(db, {

@@ -83,6 +83,12 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "whose posts somebody has hidden for themselves (P3.42 part B): told to nobody, and written once",
   "public.forum_reports":
     "a report of a post (P3.42 part B): history would say who reported, which is shown to nobody; closing one is audited",
+  "public.forum_members":
+    "who is in a forum on another subject (P3.42 part C1): told to its moderators and nobody else, and gone at once when it ends",
+  "public.forum_requests":
+    "who has asked to join such a forum: gone when it is answered or after 90 days; history would keep who asked",
+  "public.forum_namings":
+    "who has been asked to moderate such a forum: gone when it is answered or after 30 days; asking is audited on the forum",
   "public.club_plugin_secrets":
     "a plugin's encrypted secrets per club (P2.7): only that one was set or changed matters, which the audit log records by name",
   "public.plugin_secret_state":

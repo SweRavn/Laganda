@@ -69,6 +69,10 @@ let forumId: string;
 let forumThreadId: string;
 let disposableForumThreadId: string;
 let forumWishId: string;
+let subjectForumId: string;
+let leavingForumId: string;
+let disposableForumId: string;
+let subjectPostId: string;
 let workoutCommentId: string;
 /** The member's plan with team T (P3.41), and an active goal in it. */
 let developmentPlanId: string;
@@ -436,6 +440,28 @@ beforeAll(async () => {
   forumThreadId = await ask("question");
   disposableForumThreadId = await ask("question");
   forumWishId = await ask("wish");
+  // Forums on other subjects (part C1), by the manager and the coach.
+  await t.query("admin", "UPDATE forums SET subjects_on = true WHERE kind = 'product'");
+  const startForum = async (name: string) => {
+    const { id } = await s.subjectForums.start(actor(m.manager.id), m.clubA.id, {
+      ...{ name, description: "Matrix", entry: "open", moderatorPersonId: m.coach.id },
+    });
+    await s.subjectForums.answerQuestion(actor(m.coach.id), id, true);
+    return id;
+  };
+  subjectForumId = await startForum("Matrix ett");
+  leavingForumId = await startForum("Matrix två");
+  disposableForumId = await startForum("Matrix tre");
+  await s.subjectForums.join(actor(m.member.id), subjectForumId, m.clubA.id);
+  const { id: subjectPost } = await s.forum.createThread(
+    { ...actor(m.member.id), subjectForumId },
+    subjectForumId,
+    {
+      ...{ clientId: uuidv7(), clubId: m.clubA.id, kind: "conversation", title: "Matrix" },
+      ...{ body: "Matrix", pictures: [] },
+    },
+  );
+  subjectPostId = subjectPost;
   // A question about personal data (P3.31), which the member asked.
   const question = await s.privacyCases.ask(actor(m.member.id, m.clubA.id), m.member.id, {
     kind: "question",
@@ -515,6 +541,15 @@ describe("permission matrix", () => {
       operator: 403,
     }) as Record<MatrixPersona, number>;
   const FORUM_OWN = { ...ALL_FORBIDDEN, outsider: 404, member: 200 };
+  /** A forum's own moderators (part C1): an open one, so the others in club A read it. */
+  const OWN_FORUM = (status: number): Record<MatrixPersona, number> => ({
+    ...ALL_FORBIDDEN,
+    outsider: 404,
+    manager: status,
+    coach: status,
+  });
+  /** Deleted by the first of them: nothing is there any more. */
+  const GONE_AFTER_MANAGER = { ...ALL_NOT_FOUND, manager: 200 };
   // Club insiders without the permission: 403; outsiders and the operator (no grant): 404.
   const CLUB_FORBIDDEN = { ...ALL_FORBIDDEN, outsider: 404, operator: 404 };
   /** A programme given to team T (P3.38 part B): for those it is for, and those who lead it. */
@@ -3669,6 +3704,170 @@ describe("permission matrix", () => {
       url: () => `/api/v1/forums/${forumId}/pictures`,
       expected: FORUM_WRITERS(201),
       body: { contentType: "image/png", size: 1000 },
+    },
+    // Forums on other subjects (part C1): started in club A by its manager,
+    // who moderates them with the coach.
+    "GET /api/v1/forums/:forumId": {
+      url: () => `/api/v1/forums/${subjectForumId}`,
+      expected: FORUM,
+    },
+    "PUT /api/v1/forums/:forumId/membership": {
+      url: () => `/api/v1/forums/${subjectForumId}/membership`,
+      expected: { ...FORUM_WRITERS(200) },
+      body: () => ({ clubId: m.clubA.id }),
+    },
+    "POST /api/v1/forums/:forumId/moderators/answer": {
+      url: () => `/api/v1/forums/${subjectForumId}/moderators/answer`,
+      expected: { ...ALL_NOT_FOUND, operator: 403 },
+      body: { accept: true },
+    },
+    "POST /api/v1/clubs/:clubId/forums": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/forums`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201, coach: 201 },
+      body: { name: "Matrix", description: "Matrix", entry: "open" },
+    },
+    "GET /api/v1/clubs/:clubId/forum-moderators": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/forum-moderators`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/forum-invitations": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/forum-invitations`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/forum-invitations/:invitationId/decline": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/forum-invitations/${SOME_ID}/decline`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
+    },
+    "PATCH /api/v1/forums/:forumId": {
+      url: () => `/api/v1/forums/${subjectForumId}`,
+      expected: OWN_FORUM(200),
+      body: { description: "Matrix igen" },
+    },
+    "POST /api/v1/forums/:forumId/close": {
+      url: () => `/api/v1/forums/${subjectForumId}/close`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/open": {
+      url: () => `/api/v1/forums/${subjectForumId}/open`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/moderators": {
+      url: () => `/api/v1/forums/${subjectForumId}/moderators`,
+      expected: OWN_FORUM(400),
+      body: { memberId: SOME_ID },
+    },
+    "DELETE /api/v1/forums/:forumId/namings/:namingId": {
+      url: () => `/api/v1/forums/${subjectForumId}/namings/${SOME_ID}`,
+      expected: OWN_FORUM(404),
+    },
+    "GET /api/v1/forums/:forumId/moderation": {
+      url: () => `/api/v1/forums/${subjectForumId}/moderation`,
+      expected: OWN_FORUM(200),
+    },
+    "GET /api/v1/forums/:forumId/members": {
+      url: () => `/api/v1/forums/${subjectForumId}/members`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/members/:memberId/take-away": {
+      url: () => `/api/v1/forums/${subjectForumId}/members/${SOME_ID}/take-away`,
+      expected: OWN_FORUM(404),
+      body: { ground: "other", reason: "Matrix" },
+    },
+    "GET /api/v1/forums/:forumId/requests": {
+      url: () => `/api/v1/forums/${subjectForumId}/requests`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/requests/:forumRequestId/answer": {
+      url: () => `/api/v1/forums/${subjectForumId}/requests/${SOME_ID}/answer`,
+      expected: OWN_FORUM(404),
+      body: { letIn: true },
+    },
+    "GET /api/v1/forums/:forumId/invitations": {
+      url: () => `/api/v1/forums/${subjectForumId}/invitations`,
+      expected: OWN_FORUM(200),
+    },
+    "GET /api/v1/forums/:forumId/clubs": {
+      url: () => `/api/v1/forums/${subjectForumId}/clubs?q=matrix`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/invitations": {
+      url: () => `/api/v1/forums/${subjectForumId}/invitations`,
+      expected: OWN_FORUM(400),
+      body: { clubId: SOME_ID },
+    },
+    "GET /api/v1/forums/:forumId/reports": {
+      url: () => `/api/v1/forums/${subjectForumId}/reports`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/reports/:reportId/close": {
+      url: () => `/api/v1/forums/${subjectForumId}/reports/${SOME_ID}/close`,
+      expected: OWN_FORUM(404),
+    },
+    "POST /api/v1/forums/:forumId/posts/:postId/hide": {
+      url: () => `/api/v1/forums/${subjectForumId}/posts/${subjectPostId}/hide`,
+      expected: OWN_FORUM(200),
+      body: { ground: "spam", reason: "Matrix" },
+    },
+    "POST /api/v1/forums/:forumId/posts/:postId/show": {
+      url: () => `/api/v1/forums/${subjectForumId}/posts/${subjectPostId}/show`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/posts/:postId/shut-out": {
+      url: () => `/api/v1/forums/${subjectForumId}/posts/${subjectPostId}/shut-out`,
+      expected: OWN_FORUM(200),
+      body: { ground: "spam", reason: "Matrix", days: 7 },
+    },
+    "GET /api/v1/forums/:forumId/decisions": {
+      url: () => `/api/v1/forums/${subjectForumId}/decisions`,
+      expected: OWN_FORUM(200),
+    },
+    "POST /api/v1/forums/:forumId/decisions/:decisionId/answer": {
+      url: () => `/api/v1/forums/${subjectForumId}/decisions/${SOME_ID}/answer`,
+      expected: OWN_FORUM(404),
+      body: { outcome: "stands", answer: "Matrix" },
+    },
+    "POST /api/v1/forums/:forumId/decisions/:decisionId/end": {
+      url: () => `/api/v1/forums/${subjectForumId}/decisions/${SOME_ID}/end`,
+      expected: OWN_FORUM(404),
+    },
+    "POST /api/v1/forums/:forumId/moderators/step-down": {
+      url: () => `/api/v1/forums/${leavingForumId}/moderators/step-down`,
+      expected: OWN_FORUM(200),
+    },
+    "DELETE /api/v1/forums/:forumId/membership": {
+      url: () => `/api/v1/forums/${leavingForumId}/membership`,
+      expected: FORUM,
+    },
+    "DELETE /api/v1/forums/:forumId": {
+      url: () => `/api/v1/forums/${disposableForumId}`,
+      expected: { ...OWN_FORUM(200), ...GONE_AFTER_MANAGER },
+    },
+    "PUT /api/v1/ops/forum/subjects": {
+      url: () => `/api/v1/ops/forum/subjects`,
+      expected: ALL_FORBIDDEN,
+      body: { on: true, reason: "Matrix" },
+    },
+    "GET /api/v1/ops/forum/subjects": {
+      url: () => `/api/v1/ops/forum/subjects`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/subjects/:forumId/close": {
+      url: () => `/api/v1/ops/forum/subjects/${subjectForumId}/close`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix" },
+    },
+    "POST /api/v1/ops/forum/subjects/:forumId/open": {
+      url: () => `/api/v1/ops/forum/subjects/${subjectForumId}/open`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/forum/subjects/:forumId/members": {
+      url: () => `/api/v1/ops/forum/subjects/${subjectForumId}/members`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/subjects/:forumId/moderators": {
+      url: () => `/api/v1/ops/forum/subjects/${subjectForumId}/moderators`,
+      expected: ALL_FORBIDDEN,
+      body: { memberId: SOME_ID },
     },
     "GET /api/v1/ops/forum": {
       url: () => `/api/v1/ops/forum`,

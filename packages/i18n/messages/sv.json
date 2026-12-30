@@ -1742,7 +1742,26 @@
     "forum_objection_closed": "Du har redan sagt emot, eller så gäller beslutet inte längre.",
     "forum_other_moderator": "Någon annan behöver göra det här.",
     "forum_moderators_too_few": "Det behövs minst två som modererar innan alla kan komma in.",
-    "forum_no_author": "Det går inte med det här inlägget."
+    "forum_no_author": "Det går inte med det här inlägget.",
+    "forum_too_many": "Du tar redan hand om fem forum. Stäng ett innan du startar ett nytt.",
+    "forum_name_protected": "Ditt namn är skyddat. Därför kan du läsa i forumen, men inte skriva eller vara medlem.",
+    "forum_shut_out": "Du är avstängd från att skriva i forumen just nu.",
+    "forum_not_open": "Forumet är inte öppet just nu.",
+    "forum_person_unknown": "Den personen går inte att fråga.",
+    "forum_asked_already": "Personen är redan tillfrågad eller modererar redan.",
+    "forum_moderators_enough": "Fler går inte att fråga just nu.",
+    "forum_taken_away": "Du är inte längre med i forumet. Under Mitt i forumet står varför.",
+    "forum_request_refused": "De som modererar har sagt nej den här gången.",
+    "forum_joined_many": "Du är redan med i så många forum som går.",
+    "forum_is_moderator": "Den som modererar kan inte tas bort. Hen slutar själv.",
+    "forum_club_not_found": "Den föreningen går inte att bjuda in.",
+    "forum_club_invited": "Föreningen är redan inbjuden.",
+    "forum_club_declined": "Föreningen har tackat nej och får inte samma fråga igen.",
+    "forum_invite_limit": "Du har bjudit in 20 föreningar på en dag. Fortsätt i morgon.",
+    "forum_has_posts": "Andra har skrivit i forumet. Du kan stänga det i stället.",
+    "forum_written_for_members": "Medlemmar har redan skrivit här för varandra. Därför kan forumet inte bli öppet för alla.",
+    "forum_closed_by_operator": "Den som driver tjänsten har stängt forumet.",
+    "forum_kind_not_here": "Det går inte att skriva så i det här forumet."
   },
   "memberExport": {
     "columns": {
@@ -3554,7 +3573,7 @@
       "forum": {
         "waiting": {
           "title": "Något väntar i forumet",
-          "body": "Ett inlägg är rapporterat, eller så säger någon emot ett beslut."
+          "body": "Ett inlägg är rapporterat, någon säger emot ett beslut eller ett forum saknar moderator."
         }
       }
     },
@@ -3706,6 +3725,32 @@
           "title": "Du har fått svar om beslutet i forumet",
           "body": "Någon annan har prövat det. Öppna för att läsa."
         }
+      },
+      "moderator": {
+        "asked": {
+          "title": "Du är tillfrågad att moderera ett forum",
+          "body": "Öppna för att läsa om det och svara. Frågan gäller i 30 dagar."
+        },
+        "needed": {
+          "title": "Ett forum behöver en moderator till",
+          "body": "Du är ensam om att moderera. Öppna för att fråga någon till."
+        }
+      },
+      "waiting": {
+        "title": "Något väntar i ett forum som du modererar",
+        "body": "Någon vill vara med, ett inlägg är rapporterat eller någon säger emot ett beslut."
+      },
+      "child_report": {
+        "title": "Läs en rapport i forumet nu",
+        "body": "Den kan gälla att ett barn far illa."
+      },
+      "let_in": {
+        "title": "Du är med i ett forum",
+        "body": "De som modererar har sagt ja. Öppna för att läsa och skriva."
+      },
+      "invited": {
+        "title": "Din förening är inbjuden till ett forum",
+        "body": "Öppna för att läsa om det. Du kan gå med själv eller tacka nej för föreningen."
       }
     },
     "safeguarding": {
@@ -4369,7 +4414,10 @@
       "forumReports": "Det jag har rapporterat i forumet",
       "forumDecisions": "Beslut om mig i forumet",
       "forumHiddenAuthors": "Hur många jag har dolt i forumet",
-      "forumRules": "När jag godkände forumets regler"
+      "forumRules": "När jag godkände forumets regler",
+      "forumMemberships": "Forum jag är med i",
+      "forumRequests": "Forum jag har bett att få vara med i",
+      "forumModeratorInvitations": "Forum jag är tillfrågad att moderera"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -5262,7 +5310,22 @@
       "forum_report_closed": "{actor} avslutade en rapport om ett inlägg i forumet",
       "forum_answer_looked_at": "{actor} såg över ett svar i forumet",
       "forum_reach_changed": "{actor} ändrade vilka forumet är öppet för",
-      "forum_clubs_changed": "{actor} ändrade om föreningen provar forumet"
+      "forum_clubs_changed": "{actor} ändrade om föreningen provar forumet",
+      "forum_started": "{actor} startade ett forum",
+      "forum_changed": "{actor} ändrade ett forum",
+      "forum_closed": "{actor} stängde ett forum",
+      "forum_opened": "{actor} öppnade ett forum igen",
+      "forum_deleted": "{actor} tog bort ett forum",
+      "forum_moderator_asked": "{actor} frågade någon om att moderera ett forum",
+      "forum_moderator_ask_withdrawn": "{actor} tog tillbaka en fråga om att moderera ett forum",
+      "forum_moderator_accepted": "{actor} tackade ja till att moderera ett forum",
+      "forum_moderator_stepped_down": "{actor} slutade moderera ett forum",
+      "forum_member_let_in": "{actor} släppte in någon i ett forum",
+      "forum_member_refused": "{actor} sa nej till någon som ville vara med i ett forum",
+      "forum_member_taken_away": "{actor} tog bort någon från ett forum",
+      "forum_club_invited": "{actor} bjöd in en förening till ett forum",
+      "forum_invitation_declined": "{actor} tackade nej till ett forum för föreningen",
+      "forum_subjects_changed": "{actor} ändrade om det finns forum om annat"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"
@@ -6442,6 +6505,11 @@
         "name": "Dela träningsbanken med andra föreningar",
         "description": "Kan dela föreningens övningar och träningspass med alla föreningar, välja vad andra får göra med dem och sluta dela.",
         "example": "Till exempel kan huvudtränaren låta andra föreningar kopiera ett bra träningspass."
+      },
+      "club_forums_start": {
+        "name": "Starta forum",
+        "description": "Kan starta ett forum för vuxna i flera föreningar, till exempel om en idrott eller en trakt, och ser vilka forum föreningen är inbjuden till.",
+        "example": "Till exempel kan en ledare starta ett forum för tränare i trakten."
       },
       "club_public_posts_publish": {
         "name": "Publicera inlägg för föreningen",
@@ -14102,7 +14170,8 @@
       "suspensions_to_confirm": "{count, plural, one {# avstängning} other {# avstängningar}} av en föreningsadministratör att bekräfta",
       "forum_reports": "{count, plural, =100 {Minst 100 rapporter} one {# rapport} other {# rapporter}} i forumet",
       "forum_objections": "{count, plural, =100 {Minst 100 personer} one {# person} other {# personer}} säger emot ett beslut i forumet",
-      "forum_answers": "{count, plural, =100 {Minst 100 svar} one {# svar} other {# svar}} i forumet att se över"
+      "forum_answers": "{count, plural, =100 {Minst 100 svar} one {# svar} other {# svar}} i forumet att se över",
+      "forums_unmoderated": "{count, plural, =100 {Minst 100 forum} one {# forum} other {# forum}} utan moderator"
     },
     "fine": {
       "creation_requests": "nya föreningar",
@@ -14127,7 +14196,8 @@
       "suspensions_to_confirm": "avstängningar",
       "forum_reports": "rapporter i forumet",
       "forum_objections": "beslut i forumet",
-      "forum_answers": "svar i forumet"
+      "forum_answers": "svar i forumet",
+      "forums_unmoderated": "forum utan moderator"
     },
     "accessStates": {
       "active": "Öppen",
@@ -14626,6 +14696,7 @@
         "emptyObjections": "Ingen väntar på svar.",
         "hidden": "Ett dolt inlägg",
         "shut_out": "Avstängd från att skriva",
+        "removed": "Inte längre medlem i ett forum",
         "reason": "Motivering",
         "objection": "Personen skriver",
         "yours": "Du bestämde det här. Någon annan svarar.",
@@ -17091,7 +17162,8 @@
     "kinds": {
       "question": "Fråga",
       "wish": "Önskemål",
-      "news": "Nyhet"
+      "news": "Nyhet",
+      "conversation": "Samtal"
     },
     "answers": "{count, plural, =0 {Inget svar än} one {# svar} other {# svar}}",
     "votes": "{count, plural, one {# röst} other {# röster}}",
@@ -17181,6 +17253,7 @@
       "shut_out": "Du kan inte skriva här just nu.",
       "no_club": "Du behöver vara med i en förening för att skriva här.",
       "closed": "Det går inte att skriva just nu, för ingen moderator är på plats.",
+      "not_member": "Gå med i forumet för att skriva här.",
       "why": "Läs varför"
     },
     "post": {
@@ -17225,6 +17298,7 @@
     "decision": {
       "hidden": "En moderator har dolt ett inlägg av dig",
       "shut_out": "Du är avstängd från att skriva i forumet",
+      "removed": "En moderator har tagit bort dig som medlem i ett forum",
       "until": "Till och med {date}",
       "noEnd": "Tills vidare",
       "ended": "Gäller inte längre",

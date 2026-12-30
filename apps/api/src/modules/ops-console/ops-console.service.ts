@@ -118,6 +118,7 @@ export class OpsConsoleService {
         say("forum_reports", "decision", forum.reports);
         say("forum_objections", "decision", forum.objections);
         say("forum_answers", "decision", forum.answers);
+        say("forums_unmoderated", "decision", forum.unmoderated);
       }
       if (may("messages")) {
         say("messages_to_approve", "decision", waiting.messagesToApprove);

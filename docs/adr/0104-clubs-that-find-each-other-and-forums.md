@@ -187,3 +187,50 @@ The assessment decides wherever it and this ADR differ.
   again it is the same post, and is changed if the text was.
 - **Not built**: moving a good answer into the open help (decision 8) is done by
   hand by whoever writes the help.
+
+## As built: part C1 (migration 0227), the server
+
+Forums on any subject, behind `FEATURE_FORUM` and a switch of the operators'
+own that is off from the start. The chat (C2) is not built.
+
+- **The same tables.** A forum on another subject is a row in `forums` of kind
+  `subject`; threads, posts, pictures, reports and decisions are those of part B
+  and go through the same services. The existing endpoints answer as before for
+  the Laganda forum.
+- **The request says which forum it is about.** The API sets `app.forum` for the
+  transaction, and `app.readable_forums()` answers for the Laganda forum and that
+  one only. Nothing goes through all the forums a person could read, so the cost
+  does not follow how many there are, and a query that forgets it reads nothing
+  of the others.
+- **Every change of who is in a forum is a function in the database** for the
+  caller themselves (`app.join_forum()`, `app.answer_forum_request()` and the
+  others). They answer with a word; `not_found` wherever the caller is not to
+  know more. Row-level security lets the application write no membership itself.
+- **A moderator is one while they are**: of age, not protected, belonging to the
+  club they are there from, and not shut out. It is asked each time and not kept,
+  so nothing has to be cleaned up before it is right.
+- **Protected later**: a trigger marks the membership at once. The person reads
+  on, is in no list or number, and stops moderating. Unprotected again they are
+  counted again, and do not moderate until somebody asks them.
+- **What operators see of a forum that is not open** is what the database has
+  passed on: a report about a child or a moderator, what no moderator is left to
+  look at, and what has waited three days (`forum:waiting`, hourly). They read
+  that post and no other. They see every forum's name and description, since they
+  answer for the service and can close one.
+- **A moderator does not take away or shut out another.** An operator does.
+  Otherwise two who disagree would be a race.
+- **Being taken away is a decision** with a reason, an objection and an answer,
+  as a hidden post is. While it holds the person cannot join again.
+- **The way in is never opened wider once somebody has written**: what was
+  written for members would be read by everybody.
+- **Asking, joining and leaving have no audit event.** Members, requests and
+  namings have no history (`history-exclusions.ts`). Letting in, taking away,
+  naming and inviting are audited with IDs that lead to no person once the row is
+  gone.
+- **Limits** (`FORUM_LIMITS`): five forums that are not closed for each
+  moderator who starts or opens one, twenty invitations a day over all the forums
+  somebody moderates, a hundred memberships, ten moderators in a forum.
+- **An invitation reaches those in the club with `club.forums.start`** now, not
+  those who had it when it was sent.
+- **The search** has the forum as one of a post's words, so that searching a
+  small forum does not go through what is written in the others.

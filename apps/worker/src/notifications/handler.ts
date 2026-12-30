@@ -32,6 +32,7 @@ import { clubHolders } from "../holders.ts";
 import { mailHandler, type MailHandlerOptions, memoryMailProvider } from "../mail.ts";
 import { fiscalYearPurgeDate } from "../tasks/accounting.ts";
 import { type Channels, createNotices, debounce, type Notice } from "./fanout.ts";
+import { forumNotices } from "./forum.ts";
 import {
   type ActivityFacts,
   activityFacts,
@@ -434,6 +435,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "forum.decision.answered",
       "forum.report.written",
       "forum.decision.objected",
+      "forum.moderator.asked",
+      "forum.moderator.left",
+      "forum.waiting.raised",
+      "forum.request.written",
+      "forum.member.let_in",
+      "forum.club.invited",
       "club.privacy_policy.published",
       // The money for running the installation (D.1).
       "ops.costs.low",
@@ -3015,40 +3022,18 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           );
           return;
         }
+        // To those who moderate a forum, those they ask or let in, and the
+        // clubs they invite: never which forum it is, or who.
         case "forum.report.written":
-        case "forum.decision.objected": {
-          // To those who moderate: never the one it is about, and an objection
-          // not to the one who decided (F1, R7).
-          const report = event.type === "forum.report.written";
-          const id = report
-            ? DOMAIN_EVENTS["forum.report.written"].parse(event.payload).reportId
-            : DOMAIN_EVENTS["forum.decision.objected"].parse(event.payload).decisionId;
-          const { rows } = await tx.execute<{ person_id: string }>(sql`
-            SELECT o.person_id FROM public.platform_operators o
-            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
-            WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'forum'
-              AND ${
-                report
-                  ? sql`EXISTS (SELECT 1 FROM public.forum_reports r WHERE r.id = ${id}::uuid
-                      AND r.closed_at IS NULL AND r.about_person_id IS DISTINCT FROM o.person_id)`
-                  : sql`EXISTS (SELECT 1 FROM public.forum_decisions d WHERE d.id = ${id}::uuid
-                      AND d.person_id IS DISTINCT FROM o.person_id AND d.made_by_person_id <> o.person_id)`
-              }`);
-          await notify(
-            tx,
-            rows.map((r) => ({
-              recipientPersonId: r.person_id,
-              clubId: null,
-              type: "ops.forum.waiting" as const,
-              subjectType: "ops_forum",
-              subjectId: id,
-              about: [],
-              params: {},
-              dedupeKey: `ops.forum.waiting:${id}`,
-            })),
-          );
+        case "forum.decision.objected":
+        case "forum.waiting.raised":
+        case "forum.request.written":
+        case "forum.moderator.asked":
+        case "forum.member.let_in":
+        case "forum.moderator.left":
+        case "forum.club.invited":
+          await notify(tx, await forumNotices(tx, event));
           return;
-        }
         case "ops.costs.low": {
           // To the operators with `billing` (D.1): how many months are left
           // and when the limit is reached; never an amount.

@@ -363,6 +363,8 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.training_library.manage": role("club", "activities"),
   // Held in a group (head coaches), it is for the whole library: items are the club's.
   "club.training_library.share": role("group", "activities"),
+  // P3.42 C1: held in a group it is for the club, which every leader starts one from.
+  "club.forums.start": role("group", "communication"),
   "activity.training_plans.manage": derived("group.activities.manage"),
   // P4.1 (ADR 0090): the club's switch with its settings; the rest follows
   // leading the group, and what the group has said about who films.
@@ -445,6 +447,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "forum.read": builtIn,
   "forum.write": builtIn,
   "forum.own_posts": builtIn,
+  "forum.see": builtIn,
+  "forum.join": builtIn,
+  "forum.moderate": builtIn,
   "ops.forum.read": builtIn,
   "ops.forum.manage": builtIn,
   "ops.maintenance.read": builtIn,
@@ -616,6 +621,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.training_library.manage",
       "club.training_library.share",
       "club.support.manage",
+      "club.forums.start",
     ],
   },
   registrar: {
@@ -784,6 +790,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.cash_desk.read",
       "club.training_library.share",
       "group.development_plans.lead",
+      "club.forums.start",
     ],
   },
   assistant_coach: {
@@ -802,6 +809,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.dietary.read",
       "group.jersey_numbers.manage",
       "group.development_plans.lead",
+      "club.forums.start",
     ],
   },
   team_manager: {
@@ -824,10 +832,14 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.cash_desk.read",
       "group.cash_desk.manage",
       "group.development_plans.lead",
+      "club.forums.start",
     ],
   },
-  physio: { scope: "group", permissions: LEADER },
-  other_leader: { scope: "group", permissions: [...LEADER, "activity.responses.read"] },
+  physio: { scope: "group", permissions: [...LEADER, "club.forums.start"] },
+  other_leader: {
+    scope: "group",
+    permissions: [...LEADER, "activity.responses.read", "club.forums.start"],
+  },
 };
 
 /** The permissions of a template role (by key), for tests and the seed. */
@@ -886,6 +898,8 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   // P3.13 C: owners appoint head coaches, who share from the training library;
   // owning a group does not itself give it.
   "club.training_library.share",
+  // P3.42 C1: owners appoint leaders, who may start a forum for adults of other clubs.
+  "club.forums.start",
   "group.public_posts.publish",
   // P3.41: owners appoint leaders who have a plan with somebody; owning a
   // group does not itself show one.

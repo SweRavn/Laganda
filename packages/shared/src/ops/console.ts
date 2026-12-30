@@ -109,6 +109,7 @@ export const OPS_ISSUES = [
   "forum_reports",
   "forum_objections",
   "forum_answers",
+  "forums_unmoderated",
 ] as const;
 export type OpsIssue = (typeof OPS_ISSUES)[number];
 

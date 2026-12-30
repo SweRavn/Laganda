@@ -267,6 +267,13 @@ export const NOTIFICATION_TYPES = {
   "forum.decided": { category: "account", mandatoryEmail: true, immediate: true },
   "forum.objection.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "ops.forum.waiting": { category: "club_admin", immediate: true },
+  // Forums on other subjects (part C1): never which forum or who.
+  "forum.moderator.asked": { category: "club_admin" },
+  "forum.moderator.needed": { category: "club_admin" },
+  "forum.waiting": { category: "club_admin" },
+  "forum.child_report": { category: "club_admin", immediate: true },
+  "forum.let_in": { category: "platform_news" },
+  "forum.invited": { category: "platform_news" },
   "platform.message.operations": { category: "club_admin", immediate: true },
   "platform.message.news": { category: "platform_news", immediate: true },
   // Support cases (P3.26 part D): that something is new, never what.

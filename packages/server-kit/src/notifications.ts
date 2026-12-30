@@ -409,6 +409,11 @@ export function noticeLink(input: NoticeInput): string {
       return id ? `/forum/${id}` : "/forum";
     case "forum_decision":
       return "/forum/mine";
+    // Forums on other subjects (part C1): the forum; what waits for its moderators.
+    case "forum":
+      return id ? `/forums/${id}` : "/forums";
+    case "forum_moderation":
+      return id ? `/forums/${id}/moderate` : "/forums";
     case "ops_forum":
       return "/ops/forum";
     // An update of the server (P3.26 part E).

@@ -311,7 +311,8 @@ async function dietaryRows(deps: CollectDeps, tx: Tx, subjectId: string): Promis
 }
 
 /**
- * What somebody wrote, voted for and was told in the forum (P3.42 part B). Row
+ * What somebody wrote, voted for and was told in the forum (P3.42 part B), and
+ * the forums on other subjects they are in or asked about (part C1). Row
  * level security gives it to the person alone: whoever asks for somebody else
  * gets empty lists.
  */
@@ -335,6 +336,14 @@ async function forumSections(
       maxBytes: 10 * 1024 * 1024,
     });
   }
+  const mine = (table: "forum_members" | "forum_requests" | "forum_namings", columns: SQL) =>
+    rows(
+      tx,
+      sql`
+        SELECT (SELECT f.name FROM public.forums f WHERE f.id = m.forum_id) AS forum,
+          (SELECT c.name FROM public.clubs c WHERE c.id = m.from_club_id) AS club, ${columns}
+        FROM public.${sql.identifier(table)} m WHERE m.person_id = ${subjectId} ORDER BY m.id`,
+    );
   return [
     {
       key: "forumPosts",
@@ -397,6 +406,9 @@ async function forumSections(
           WHERE a.person_id = ${subjectId} ORDER BY a.version`,
       ),
     },
+    { key: "forumMemberships", rows: await mine("forum_members", sql`m.moderator, m.created_at`) },
+    { key: "forumRequests", rows: await mine("forum_requests", sql`m.refused_at, m.created_at`) },
+    { key: "forumModeratorInvitations", rows: await mine("forum_namings", sql`m.created_at`) },
   ];
 }
 

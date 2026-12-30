@@ -983,7 +983,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.support_case_messages": "encrypted messages of a support case: on the case's page",
   "public.support_case_notes": "the operators' own notes on a support case; never shown to clubs",
   // The forum (P3.42 part B): of no club, and redacted.
-  "public.forums": "whom the forum is open for (operators; forum.reach.changed)",
+  "public.forums":
+    "whom the forum is open for (operators; forum.reach.changed), and the forums on other subjects (part C1): of people, not of a club",
+  "public.forum_invitations":
+    "that a forum's moderators invited a club (forum.club.invited): on the club's own page for invitations",
   "public.forum_clubs": "which clubs try the forum (operators; forum.clubs.changed)",
   "public.forum_threads": "questions, wishes and news in the forum; no club has them",
   "public.forum_posts": "what somebody wrote in the forum: their own, and no club's",

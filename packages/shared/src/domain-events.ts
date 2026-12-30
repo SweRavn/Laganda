@@ -686,6 +686,13 @@ export const DOMAIN_EVENTS = {
   "forum.decision.made": z.object({ decisionId: id }),
   "forum.decision.objected": z.object({ decisionId: id }),
   "forum.decision.answered": z.object({ decisionId: id }),
+  /** Forums on other subjects (part C1); `forum.moderator.left` by a trigger, whatever the cause. */
+  "forum.moderator.asked": z.object({ namingId: id }),
+  "forum.moderator.left": z.object({ forumId: id }),
+  "forum.waiting.raised": z.object({ forumId: id }),
+  "forum.request.written": z.object({ requestId: id }),
+  "forum.member.let_in": z.object({ memberId: id }),
+  "forum.club.invited": z.object({ invitationId: id }),
   /** A picture for a post waits for the worker; or is gone, and its images go too (a trigger). */
   "forum.picture.uploaded": z.object({ pictureId: id }),
   "forum.picture.deleted": z.object({ pictureId: id }),

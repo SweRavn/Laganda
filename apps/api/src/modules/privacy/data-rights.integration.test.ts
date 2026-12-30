@@ -335,6 +335,21 @@ describe("download my data", () => {
          SELECT '${picture}', forum_id, id, '${me.id}', 'image/webp', 4, 'ready', 1600, 900
          FROM forum_posts WHERE id = '${thread}'`,
     );
+    // Forums on other subjects (part C1): in one, asked in another, asked to moderate a third.
+    for (const [table, name] of [
+      ["forum_members", "Kajaker"],
+      ["forum_requests", "Tält"],
+      ["forum_namings", "Kartor"],
+    ]) {
+      await t.query(
+        "admin",
+        `WITH forum AS (INSERT INTO forums (kind, name, description, entry, opened_at)
+           VALUES ('subject', $1, 'Om det', 'open', now()) RETURNING id)
+         INSERT INTO ${table} (forum_id, person_id, from_club_id)
+         SELECT forum.id, p, $2 FROM forum, unnest($3::uuid[]) p`,
+        [name, club.id, [me.id, someone.id]],
+      );
+    }
     await storage.putObject(
       forumPictureObjectKey(picture, "large"),
       Buffer.from("RIFF"),
@@ -354,6 +369,13 @@ describe("download my data", () => {
     expect(sections.forumVotes).toEqual([expect.objectContaining({ wish: "Mörkt läge" })]);
     expect(sections.forumRules).toHaveLength(1);
     expect(sections.forumHiddenAuthors).toHaveLength(1);
+    expect(sections.forumMemberships).toEqual([
+      expect.objectContaining({ forum: "Kajaker", club: club.name, moderator: false }),
+    ]);
+    expect(sections.forumRequests).toEqual([expect.objectContaining({ forum: "Tält" })]);
+    expect(sections.forumModeratorInvitations).toEqual([
+      expect.objectContaining({ forum: "Kartor" }),
+    ]);
     expect(sections.forumPictures).toEqual([
       expect.objectContaining({ file: `files/forum/${picture}.webp` }),
     ]);

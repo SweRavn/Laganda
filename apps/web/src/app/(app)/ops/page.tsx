@@ -37,6 +37,7 @@ const ISSUE_PAGES: Record<OpsIssue, string> = {
   forum_reports: "/ops/forum",
   forum_objections: "/ops/forum/decisions",
   forum_answers: "/ops/forum/answers",
+  forums_unmoderated: "/ops/forum",
 };
 
 export async function generateMetadata() {

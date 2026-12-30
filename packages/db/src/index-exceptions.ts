@@ -102,15 +102,10 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.support_cases(handled_by_person_id)": WHO_DID_IT,
   "public.support_cases(first_handled_by_person_id)": WHO_DID_IT,
   "public.support_case_notes(author_person_id)": WHO_DID_IT,
-  // The forum (P3.42 part B): what has a post is found by the post, and
-  // forums are few and stay.
+  // The forum (P3.42 part B): what has a post is found by the post.
   "public.forum_decisions(answered_by_person_id)": WHO_DID_IT,
   "public.forum_decisions(made_by_person_id)": WHO_DID_IT,
   "public.forum_reports(closed_by_person_id)": WHO_DID_IT,
-  "public.forum_decisions(forum_id)": PARENT_STAYS,
-  "public.forum_pictures(forum_id)": PARENT_STAYS,
-  "public.forum_reports(forum_id)": PARENT_STAYS,
-  "public.forum_threads(forum_id)": PARENT_STAYS,
 
   // Groups.
   "public.announcements(club_id, group_id)": GROUP_NEVER_USED,
