@@ -5,7 +5,12 @@
 // push setting, and for managers rename, archive and add or remove members.
 import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
-import { CHAT_PUSH_SETTINGS, CHAT_REPORT_REASONS, type ChatMember } from "@laganda/shared";
+import {
+  CHAT_PUSH_SETTINGS,
+  CHAT_REPORT_REASONS,
+  type ChatMember,
+  peopleToOpen,
+} from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
 import { openerClass, quietButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -83,6 +88,17 @@ export default async function ChatPage({ params, searchParams }: Params) {
   const readPointers: Record<string, string | null> = {};
   for (const m of members) if (m.personId) readPointers[m.personId] = m.lastReadMessageId;
 
+  // Whom one can name with "@" (P3.44): never protected people, whose name is not to be seen.
+  const people = members.flatMap((m) =>
+    m.status === "active" &&
+    m.personId &&
+    m.personId !== me.personId &&
+    m.person?.kind === "person" &&
+    !m.person.person.protected
+      ? { id: m.personId, label: personLabel(m.person.person) }
+      : [],
+  );
+
   const label = (m: ChatMember) => chatPersonLabel(labels, m.person);
   // A guardian can be in the chat for a child who is not in it.
   const childrenOf = (m: ChatMember) =>
@@ -127,6 +143,7 @@ export default async function ChatPage({ params, searchParams }: Params) {
     moderate: t("chat.moderate"),
     moderateConfirm: t("chat.moderateConfirm"),
     muted: t("joinErrors.chat_muted"),
+    names: { suggest: t("chat.names.suggest"), you: t("chat.names.you") },
     system: Object.fromEntries(
       (
         [
@@ -234,6 +251,8 @@ export default async function ChatPage({ params, searchParams }: Params) {
             initial={page.items}
             initialCursor={page.nextCursor}
             names={names}
+            people={people}
+            opens={peopleToOpen(detail)}
             readPointers={readPointers}
             locale={locale}
             timeZone={timeZone}

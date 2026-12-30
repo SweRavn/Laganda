@@ -2,6 +2,7 @@
 // Posts and pictures on the public pages (P3.11 part B, ADR 0077, decisions
 // 8 to 18), as pure functions: whether a post is published or waits, whether
 // a picture is shown or held back, and names and contact details in free text.
+import { MENTION_TOKEN, mentionToken } from "../mentions.ts";
 
 export const PUBLIC_POST_KINDS = ["match_report", "blog", "news"] as const;
 export type PublicPostKind = (typeof PUBLIC_POST_KINDS)[number];
@@ -171,16 +172,6 @@ export const heldReasonShown = (reason: PublicHeldReason): PublicHeldShown =>
 
 // --- Mentions --------------------------------------------------------------------------
 
-const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
-/** Somebody written about: `@{id}`; `@{}` is somebody taken away. */
-export const mentionToken = (id: string): string => `@{${id}}`;
-
-/** The people a text mentions, each once. */
-export function mentionedIds(body: string): string[] {
-  const ids = body.toLowerCase().matchAll(new RegExp(`@\\{(${UUID})\\}`, "g"));
-  return [...new Set([...ids].map((m) => m[1]!))];
-}
-
 /** A name inside Markdown: without what would be read as markup. */
 const plainName = (name: string) =>
   name
@@ -329,7 +320,7 @@ export const phoneKey = (phone: string): string => phone.replace(/\D/g, "").slic
 /** Email addresses (lower case) and phone numbers (phoneKey) in a text. */
 export function contactDetails(written: string): { emails: string[]; phones: string[] } {
   // The digits of a mention's ID are no phone number.
-  const text = written.replace(new RegExp(`@\\{${UUID}\\}`, "gi"), "@{}");
+  const text = written.replace(new RegExp(MENTION_TOKEN, "gi"), "@{}");
   const emails = [...text.matchAll(EMAIL)].map((m) => m[0].toLowerCase().replace(/[.!?]+$/, ""));
   const phones = [...text.matchAll(PHONE)]
     .map((m) => m[0].replace(/\D/g, ""))

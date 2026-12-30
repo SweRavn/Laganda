@@ -16,6 +16,7 @@ import {
 import { useMemo } from "react";
 
 import { useSession } from "../state/session.tsx";
+import { isNotInChat } from "./outbox.ts";
 import { data } from "./response.ts";
 import { serverNow } from "./server-clock.ts";
 
@@ -988,11 +989,24 @@ export function useChatActions(clubId: string, chatId: string) {
       onSuccess: refresh,
     }),
     edit: useMutation({
-      mutationFn: async (input: { messageId: string; body: string }) =>
-        api.PATCH("/api/v1/clubs/{clubId}/chats/{chatId}/messages/{messageId}", {
-          params: { path: { ...path, messageId: input.messageId } },
-          body: { body: input.body },
-        }),
+      mutationFn: async ({
+        messageId,
+        ...body
+      }: {
+        messageId: string;
+        body: string;
+        mentions: { personId?: string; id?: string; start: number; length: number }[];
+      }) => {
+        const save = (sent: { body: string; mentions?: typeof body.mentions }) =>
+          api.PATCH("/api/v1/clubs/{clubId}/chats/{chatId}/messages/{messageId}", {
+            params: { path: { ...path, messageId } },
+            body: sent,
+          });
+        return save(body).catch((error: unknown) => {
+          if (isNotInChat(error)) return save({ body: body.body });
+          throw error;
+        });
+      },
       onSuccess: refresh,
     }),
     hide: useMutation({

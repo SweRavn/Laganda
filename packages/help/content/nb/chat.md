@@ -5,7 +5,7 @@ summary: Hva som gjelder i chatten for barn, foreldre og ledere, hvordan du meld
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: kanal, melding, melde, trygghet
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 I chatten kan du snakke med laget ditt og lederne dine. Her står det hva som gjelder, slik at alle føler seg trygge.
@@ -24,6 +24,10 @@ Under «Chatter» på barnets kort på familiesiden ser du hvilke chatter barnet
 ## Skriv til lederne {#write-to-leaders}
 
 På gruppens og aktivitetens side finner du «Skriv til lederne». Da får alle gruppens ledere det du skriver, i én og samme chat. Åpner du den igjen, er det samme chat. Den som blir leder senere, kan lese det som allerede står der. Er du barn, er foreldrene dine med. Finner du ikke knappen? Da har klubben slått den av.
+
+## Nevn noen med @ {#names}
+
+Skriv @ og velg et navn i listen, så får personen et varsel om å ha blitt nevnt, også med «Bare når jeg nevnes» valgt. Med «Av» kommer det ikke noe varsel. Varselet sier i hvilken chat, ikke hvem som skrev eller hva. Du kan bare nevne noen som er med i chatten og hvis navn du ser. Den som ikke får se et navn, leser «noen». Vil du at alle skal se noe, skriver du en kunngjøring.
 
 ## For ledere {#leaders}
 

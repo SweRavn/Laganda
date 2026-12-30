@@ -16,11 +16,19 @@ const { chats, chatGroups, chatMembers, chatMessages, chatMessageVersions } = sc
 
 export type ChatRow = typeof chats.$inferSelect;
 export type ChatMemberRow = typeof chatMembers.$inferSelect;
-export type MessageRow = typeof chatMessages.$inferSelect;
+/** A message, with who its text names (P3.44): the ID in the text, and the person. */
+export type MessageRow = typeof chatMessages.$inferSelect & {
+  named: Readonly<Record<string, string>>;
+};
 
 /** A uuid[] parameter (IDs only; validated as UUIDs where they enter). */
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 const NIL = "00000000-0000-0000-0000-000000000000";
+
+/** A message's columns; those named are looked up only for a text that names somebody. */
+const MESSAGE = sql`m.*, CASE WHEN strpos(m.body, '@{') > 0 THEN (
+  SELECT jsonb_object_agg(x.id, x.person_id) FROM public.chat_message_mentions x
+  WHERE x.message_id = m.id) END AS named`;
 
 /** A chat as lists show it, with the reader's membership and counts. */
 export interface ChatListRow {
@@ -85,7 +93,7 @@ async function listColumns(tx: Tx, chatRows: ChatRow[], personId: string): Promi
     WHERE c.id = ANY(${uuidArray(ids)}::uuid[])`);
   const last = lastIds.length
     ? await tx.execute<MessageRowSql>(sql`
-        SELECT * FROM public.chat_messages WHERE id = ANY(${uuidArray(lastIds)}::uuid[])`)
+        SELECT ${MESSAGE} FROM public.chat_messages m WHERE m.id = ANY(${uuidArray(lastIds)}::uuid[])`)
     : { rows: [] as MessageRowSql[] };
   const lastById = new Map(last.rows.map((r) => [r.id, toMessage(r)]));
   const byId = new Map(rows.map((r) => [r.chat_id, r]));
@@ -121,6 +129,7 @@ type MessageRowSql = {
   hidden_reason: "sender" | "moderator" | null;
   created_at: Date | string;
   updated_at: Date | string;
+  named: Record<string, string> | null;
 };
 
 const date = (v: Date | string) => (v instanceof Date ? v : new Date(v));
@@ -142,6 +151,7 @@ function toMessage(r: MessageRowSql): MessageRow {
     hiddenReason: r.hidden_reason,
     createdAt: date(r.created_at),
     updatedAt: date(r.updated_at),
+    named: r.named ?? {},
   };
 }
 
@@ -652,21 +662,21 @@ export async function messages(
 ): Promise<MessageRow[]> {
   const { rows } = page.after
     ? await tx.execute<MessageRowSql>(sql`
-        SELECT * FROM public.chat_messages
-        WHERE chat_id = ${chatId}::uuid AND id > ${page.after}::uuid
-        ORDER BY id LIMIT ${page.limit}`)
+        SELECT ${MESSAGE} FROM public.chat_messages m
+        WHERE m.chat_id = ${chatId}::uuid AND m.id > ${page.after}::uuid
+        ORDER BY m.id LIMIT ${page.limit}`)
     : await tx.execute<MessageRowSql>(sql`
-        SELECT * FROM public.chat_messages
-        WHERE chat_id = ${chatId}::uuid
-          AND (${page.cursor}::uuid IS NULL OR id < ${page.cursor}::uuid)
-        ORDER BY id DESC LIMIT ${page.limit}`);
+        SELECT ${MESSAGE} FROM public.chat_messages m
+        WHERE m.chat_id = ${chatId}::uuid
+          AND (${page.cursor}::uuid IS NULL OR m.id < ${page.cursor}::uuid)
+        ORDER BY m.id DESC LIMIT ${page.limit}`);
   return rows.map(toMessage);
 }
 
 export async function findMessages(tx: Tx, ids: readonly string[]): Promise<MessageRow[]> {
   if (ids.length === 0) return [];
   const { rows } = await tx.execute<MessageRowSql>(sql`
-    SELECT * FROM public.chat_messages WHERE id = ANY(${uuidArray(ids)}::uuid[])`);
+    SELECT ${MESSAGE} FROM public.chat_messages m WHERE m.id = ANY(${uuidArray(ids)}::uuid[])`);
   return rows.map(toMessage);
 }
 
@@ -736,7 +746,7 @@ export async function insertMessage(
       .where(
         sql`${chats.id} = ${row.chatId} AND (${chats.lastMessageId} IS NULL OR ${chats.lastMessageId} < ${inserted[0].id}::uuid)`,
       );
-    return { message: inserted[0], created: true };
+    return { message: { ...inserted[0], named: {} }, created: true };
   }
   const existing = await findMessage(tx, row.id!);
   return { message: existing!, created: false };
@@ -762,19 +772,59 @@ export async function systemMessage(
 }
 
 /** Keeps the earlier text and stores the new one (ADR 0047: every version is kept). */
-export async function editMessage(tx: Tx, message: MessageRow, body: string): Promise<MessageRow> {
+export async function editMessage(tx: Tx, message: MessageRow, body: string): Promise<void> {
   await tx.insert(chatMessageVersions).values({
     clubId: message.clubId,
     messageId: message.id,
     body: message.body,
     writtenAt: message.editedAt ?? message.createdAt,
   });
-  const [row] = await tx
+  await tx
     .update(chatMessages)
     .set({ body, editedAt: sql`now()` })
-    .where(eq(chatMessages.id, message.id))
-    .returning();
-  return row!;
+    .where(eq(chatMessages.id, message.id));
+}
+
+// --- Names in messages (P3.44) -------------------------------------------------------
+
+/** Everybody the message names or has named (an edit keeps the row): the ID in the text, and the person. */
+export async function namedIn(tx: Tx, messageId: string): Promise<Map<string, string>> {
+  const { chatMessageMentions: named } = schema;
+  const rows = await tx
+    .select({ id: named.id, personId: named.personId })
+    .from(named)
+    .where(eq(named.messageId, messageId))
+    .orderBy(named.id);
+  return new Map(rows.map((r) => [r.id, r.personId]));
+}
+
+export async function insertNamed(
+  tx: Tx,
+  clubId: string,
+  messageId: string,
+  named: readonly { id: string; personId: string }[],
+): Promise<void> {
+  if (named.length === 0) return;
+  await tx
+    .insert(schema.chatMessageMentions)
+    .values(named.map((n) => ({ ...n, clubId, messageId })));
+}
+
+/** Who of these is or was in the chat, and is not hidden from the writer (`shownOnly`: see `members`). */
+export async function peopleToName(
+  tx: Tx,
+  chatId: string,
+  people: readonly string[],
+  shownOnly: readonly string[] | null,
+): Promise<Map<string, ChatMemberStatus>> {
+  if (people.length === 0) return new Map();
+  const { rows } = await tx.execute<{
+    person_id: string;
+    status: ChatMemberStatus;
+    hidden: boolean;
+  }>(sql`SELECT person_id, status, hidden FROM app.chat_people_to_name(${chatId}::uuid,
+      ${uuidArray(people)}::uuid[], ${shownOnly && uuidArray(shownOnly)}::uuid[])`);
+  return new Map(rows.filter((r) => !r.hidden).map((r) => [r.person_id, r.status]));
 }
 
 export async function hideMessage(
@@ -782,13 +832,11 @@ export async function hideMessage(
   messageId: string,
   by: string,
   reason: "sender" | "moderator",
-): Promise<MessageRow> {
-  const [row] = await tx
+): Promise<void> {
+  await tx
     .update(chatMessages)
     .set({ hiddenAt: sql`now()`, hiddenByPersonId: by, hiddenReason: reason })
-    .where(eq(chatMessages.id, messageId))
-    .returning();
-  return row!;
+    .where(eq(chatMessages.id, messageId));
 }
 
 export async function versions(

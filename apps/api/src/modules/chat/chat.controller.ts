@@ -42,9 +42,12 @@ import {
   DirectChatAccessSchema,
   type EditChatMessageInput,
   EditChatMessageSchema,
+  type EditedMention,
+  findNames,
   GroupParamsSchema,
   type LeadersChat,
   LeadersChatSchema,
+  MENTIONS_MAX,
   ModerateChatMessageSchema,
   type PageQuery,
   PageQuerySchema,
@@ -52,6 +55,7 @@ import {
   ReportChatSchema,
   type SendChatMessageInput,
   SendChatMessageSchema,
+  type ShownMention,
   type UpdateChatInput,
   UpdateChatSchema,
   WardParamsSchema,
@@ -78,7 +82,7 @@ import {
 } from "../authorization/index.ts";
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { type ChatListRow, ChatService } from "./chat.service.ts";
+import { type ChatListRow, ChatService, type WrittenNames } from "./chat.service.ts";
 import {
   ChatPeople,
   peopleOfList,
@@ -587,6 +591,40 @@ export class ChatController {
 
   // --- Messages ----------------------------------------------------------------------
 
+  /** Who is named in what somebody writes (P3.44), and whom of them they may see. */
+  private async writtenNames(
+    authz: RequestAuthorization,
+    clubId: string,
+    mentions: readonly EditedMention[],
+  ): Promise<WrittenNames> {
+    const ids = new Set(mentions.flatMap((m) => m.personId ?? []));
+    const people = ids.size
+      ? await ChatPeople.load(this.people, this.presenter, authz, new Map([[clubId, ids]]))
+      : null;
+    return {
+      mentions,
+      seen: new Set([...ids].filter((id) => people?.get(clubId)?.visibleId(id))),
+      shownOnly: this.reachedShownOnly(authz, resourceOf(authz, "chat")),
+    };
+  }
+
+  /**
+   * An app from before P3.44 sends an edit without saying who is named: the
+   * names it was shown are still them, not words that never change again.
+   */
+  private async namesStillThere(
+    authz: RequestAuthorization,
+    params: { clubId: string; chatId: string; messageId: string },
+    body: string,
+  ): Promise<EditedMention[]> {
+    const shown = await this.presentOne(authz, params, params.messageId);
+    if (!shown?.mentions) return [];
+    const labels = shown.mentions
+      .filter((m: ShownMention) => m.personId)
+      .map((m) => ({ id: m.id, label: shown.body.slice(m.start + 1, m.start + m.length) }));
+    return findNames(body, labels).slice(0, MENTIONS_MAX);
+  }
+
   private async presentMessages(
     authz: RequestAuthorization,
     clubId: string,
@@ -650,8 +688,9 @@ export class ChatController {
       tenantContext(authz, params.clubId),
       resourceOf(authz, "chat"),
       body,
+      body.mentions?.length ? await this.writtenNames(authz, params.clubId, body.mentions) : null,
     );
-    return this.presentOne(authz, params, message.id);
+    return (await this.presentOne(authz, params, message.id))!;
   }
 
   /** One message as the caller sees it (after sending or editing). */
@@ -659,14 +698,14 @@ export class ChatController {
     authz: RequestAuthorization,
     params: { clubId: string; chatId: string },
     messageId: string,
-  ): Promise<ChatMessage> {
+  ): Promise<ChatMessage | undefined> {
     const chat = resourceOf(authz, "chat");
     const page = await this.chats.messages(tenantContext(authz, params.clubId), chat, {
       after: precedingId(messageId),
       limit: 1,
     });
     const [message] = await this.presentMessages(authz, params.clubId, page);
-    return message!;
+    return message?.id === messageId ? message : undefined;
   }
 
   @Endpoint({
@@ -684,13 +723,15 @@ export class ChatController {
     @Param() params: { clubId: string; chatId: string; messageId: string },
     @Body() body: EditChatMessageInput,
   ): Promise<ChatMessage> {
+    const mentions = body.mentions ?? (await this.namesStillThere(authz, params, body.body));
     await this.chats.edit(
       tenantContext(authz, params.clubId),
       resourceOf(authz, "chat"),
       params.messageId,
       body.body,
+      mentions.length > 0 ? await this.writtenNames(authz, params.clubId, mentions) : null,
     );
-    return this.presentOne(authz, params, params.messageId);
+    return (await this.presentOne(authz, params, params.messageId))!;
   }
 
   @Endpoint({
@@ -729,12 +770,24 @@ export class ChatController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; chatId: string; messageId: string },
   ): Promise<ChatMessageVersions> {
-    const rows = await this.chats.versions(
+    const { items, named } = await this.chats.versions(
       tenantContext(authz, params.clubId),
       resourceOf(authz, "chat"),
       params.messageId,
     );
-    return { items: rows.map((r) => ({ body: r.body, writtenAt: r.writtenAt.toISOString() })) };
+    const people = await ChatPeople.load(
+      this.people,
+      this.presenter,
+      authz,
+      new Map([[params.clubId, new Set(named.values())]]),
+    );
+    const names = Object.fromEntries(named);
+    return {
+      items: items.map((r) => ({
+        body: people.get(params.clubId)!.read(r.body, names).text,
+        writtenAt: r.writtenAt.toISOString(),
+      })),
+    };
   }
 
   @Endpoint({
@@ -759,7 +812,7 @@ export class ChatController {
       body.emoji,
       body.on,
     );
-    return this.presentOne(authz, params, params.messageId);
+    return (await this.presentOne(authz, params, params.messageId))!;
   }
 
   @Endpoint({

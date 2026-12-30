@@ -977,6 +977,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "messages (texts redacted in history): the chat itself is the record; hiding is in the audit log",
   "public.chat_message_versions":
     "the earlier texts of edited messages: shown with the message to the chat's members",
+  "public.chat_message_mentions":
+    "who a message names (IDs only): in the message, shown to the chat's members",
   "public.chat_message_attachments": "prepared for files on messages; unused (P2.1)",
   "public.chat_reactions": "reactions: shown with the message to the chat's members",
   // Child safety (P2.1 part B): only the club's safeguarding officers see a

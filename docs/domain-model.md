@@ -1723,12 +1723,18 @@ their own and their wards' memberships and those chats, for "Mina chattar"):
   (`owner` | `member`), `push` (`all` | `mentions` | `off`), the read
   pointer (`last_read_message_id`, no record history).
 - `chat_messages`: partitioned by month on the UUIDv7 `id`; `kind` (`text`
-  | `system`: an event with IDs, e.g. guardians added), `body` (≤ 4000,
+  | `system`: an event with IDs, e.g. guardians added), `body` (written ≤ 4000,
   redacted in record history), `reply_to_message_id`, `edited_at`,
   `hidden_at`/`hidden_by_person_id`/`hidden_reason` (`sender` |
   `moderator`): a deleted message is hidden, never removed (ADR 0047).
   A client may choose a message's UUIDv7 (± 7 days) so a resend is safe.
 - `chat_message_versions`: every earlier text of an edited message.
+- `chat_message_mentions` (P3.44): who a message names with `@`: message and
+  person. The text holds `@{id}`, the row's ID, never a name; the name is
+  written when somebody reads it. A row outlives an edit that takes the name
+  away (earlier texts and reported messages show who was named; put back, it
+  gives no new notice) and goes with the message, or when the person is
+  erased: the text then says "någon".
 - `chat_message_attachments`: prepared for files; unused in the first
   revision. `chat_reactions`: one row per message, person and emoji.
 - Child safety (P2.1 part B, migration 0040): `chat_reports` (a chat or one

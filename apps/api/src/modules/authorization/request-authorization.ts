@@ -28,6 +28,8 @@ export interface RequestAuthorization {
   pictureRules?: Map<string, Promise<PictureRules>>;
   /** The caller's authorization version (x-authz-version, P1.15 A2). */
   authzVersion?: string;
+  /** The reader's languages (Accept-Language), for a word that stands for somebody in a text. */
+  language?: string | undefined;
 }
 
 declare module "fastify" {

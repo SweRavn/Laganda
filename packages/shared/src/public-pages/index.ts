@@ -3,7 +3,6 @@ export * from "./colours.ts";
 export * from "./indexing.ts";
 export * from "./items.ts";
 export * from "./masks.ts";
-export * from "./mentions.ts";
 export * from "./people.ts";
 export * from "./post-schemas.ts";
 export * from "./posts.ts";
