@@ -16539,7 +16539,7 @@ export interface paths {
     };
     get?: never;
     /**
-     * Fill in a member's missing birth date for the club (club.people.contact.edit, second factor); one that is there is never changed
+     * Fill in a member's missing birth date for the club (club.people.contact.edit, second factor), or correct one the same club filled in at most 14 days ago; any other is never changed
      * @description Requires permission `club.people.contact.edit` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["PersonProfiles_addBirthDate"];
@@ -33939,6 +33939,8 @@ export interface components {
       /** @enum {string} */
       contactEditable?: "self" | "club";
       birthDateMissing?: boolean;
+      /** Format: date-time */
+      birthDateCorrectableUntil?: string;
       protection?: components["schemas"]["ProtectionState"];
       viewsLogged?: boolean;
     };

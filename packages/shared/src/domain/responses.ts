@@ -405,6 +405,11 @@ export const PersonProfileSchema = z
      */
     birthDateMissing: z.boolean().optional(),
     /**
+     * Until when the caller may correct the birth date the same way: their
+     * club filled it in, and nobody has changed it since (ADR 0057).
+     */
+    birthDateCorrectableUntil: z.iso.datetime().optional(),
+    /**
      * P1.12: the protection state, for the person, full guardians and (with
      * `clubId`) club managers; absent for everyone else.
      */

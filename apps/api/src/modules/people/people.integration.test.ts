@@ -37,7 +37,7 @@ describe("people", () => {
     expect(removed.address).toBeNull();
   });
 
-  it("lets the club fill in a missing birth date once, and says so without the date", async () => {
+  it("lets the club fill in a missing birth date, and says so without the date", async () => {
     const club = await buildClub(c.s);
     const p = await buildPerson(c.s);
     await c.s.memberships.addMember(club.ctx, p.id);
@@ -47,7 +47,6 @@ describe("people", () => {
       await expect(add(wrong)).rejects.toSatisfy((e) => isDomainError(e, "birth_date_impossible"));
     }
     await add("2015-03-02");
-    await expect(add("2014-03-02")).rejects.toSatisfy((e) => isDomainError(e, "birth_date_exists"));
     const { rows } = await c.t.query<{ birth_date: string }>(
       "admin",
       "SELECT birth_date::text FROM people WHERE id = $1",
@@ -64,6 +63,40 @@ describe("people", () => {
     expect(told).toEqual([
       { payload: { clubId: club.id, personId: p.id }, changed_fields: ["birthDate"] },
     ]);
+  });
+
+  it("lets the same club correct its own birth date for two weeks, until somebody else changes it", async () => {
+    const [club, other] = [await buildClub(c.s), await buildClub(c.s)];
+    const p = await buildPerson(c.s);
+    for (const k of [club, other]) await c.s.memberships.addMember(k.ctx, p.id);
+    const admin = (sql: string) => c.t.query<{ d: string }>("admin", sql, [p.id]);
+    await admin("UPDATE people SET birth_date = NULL WHERE id = $1");
+    const put = (k: typeof club, birthDate: string, days = 0) =>
+      c.s.people.addBirthDate(k.ctx, p.id, { birthDate }, new Date(Date.now() + days * 86_400_000));
+    const now = async () =>
+      (await admin("SELECT birth_date::text AS d FROM people WHERE id = $1")).rows[0]?.d;
+    const refused = (e: unknown) => isDomainError(e, "birth_date_exists");
+    await put(club, "2005-03-02");
+    await expect(put(other, "2015-03-02")).rejects.toSatisfy(refused);
+    await put(club, "2016-03-02", 10);
+    // Twice, and counted from the first time.
+    await put(club, "2015-03-02", 13);
+    expect(await now()).toBe("2015-03-02");
+    await expect(put(club, "2014-03-02", 15)).rejects.toSatisfy(refused);
+    const { rows } = await c.t.query(
+      "admin",
+      `SELECT action, count(*)::int AS n FROM audit.events
+        WHERE resource_id = $1 AND action LIKE 'person.birth_date.%' GROUP BY 1 ORDER BY 1`,
+      [p.id],
+    );
+    expect(rows).toEqual([
+      { action: "person.birth_date.added", n: 1 },
+      { action: "person.birth_date.corrected", n: 2 },
+    ]);
+    // The person's own change is theirs, and the club's mark is gone.
+    await admin("UPDATE people SET birth_date = '2015-03-03' WHERE id = $1");
+    await expect(put(club, "2015-03-02", 1)).rejects.toSatisfy(refused);
+    expect(await now()).toBe("2015-03-03");
   });
 
   it("stores the personal identity number encrypted, with a blind index, and redacts it in history", async () => {

@@ -38,7 +38,13 @@ and nothing let a person change their own phone, address or email.
    factor, `PUT /api/v1/people/:personId/birth-date?clubId=`, only while there
    is none: one that is there is the person's to change. The audit event is
    `person.birth_date.added`; the person, or the guardians, are told without
-   the date (`birth_date.added`).
+   the date (`birth_date.added`). A typing mistake would otherwise lock a
+   child without a login into the wrong age, so the club that filled the date
+   in may correct it the same way for 14 days from the first time
+   (`person.birth_date.corrected`, the same notice). That ends as soon as
+   anybody else changes the date or a personal identity number is stored
+   (a trigger, migration 0223); no other club can correct it, and none can
+   change a date that it did not fill in.
 4. **The person changes their own.** `PATCH /api/v1/people/:personId/contact`
    (`person.profile.update`: the person or a guardian acting on their
    behalf), on "Min profil" (`/me/profile`, the user menu) and on a ward's

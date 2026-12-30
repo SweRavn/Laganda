@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 ## Endre et medlem {#profile}
 
-Åpne personen. Der kan du endre kontaktopplysninger og se grupper, roller, foresatte og samtykker. Under «Medlemskap» bytter du medlemstype eller setter medlemskapet på vent.
+Åpne personen. Der kan du endre kontaktopplysninger og se grupper, roller, foresatte og samtykker. Under «Medlemskap» bytter du medlemstype eller setter medlemskapet på vent. Mangler fødselsdatoen, kan du fylle den inn og rette en skrivefeil i 14 dager. Etterpå kan bare personen selv endre den.
 
 Slutter noen, skriver du siste dag og velger «Avslutt medlemskapet». Da slutter personen også i gruppene og vervene sine.
 

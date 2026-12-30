@@ -6,7 +6,7 @@ import { enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {
   ActionForm,
@@ -278,10 +278,25 @@ export default async function PersonPage({ params, searchParams }: Props) {
         </details>
       ) : null}
 
-      {profile.birthDateMissing && birthDateClub ? (
+      {birthDateClub && (profile.birthDateMissing || profile.birthDateCorrectableUntil) ? (
         <details className="space-y-3" data-testid="add-birth-date">
-          <summary className={openerClass}>{t("contact.birthDate.title")}</summary>
-          <BirthDateForm personId={personId} clubId={birthDateClub} />
+          <summary className={openerClass}>
+            {t(profile.birthDateMissing ? "contact.birthDate.title" : "contact.birthDate.correct")}
+          </summary>
+          <BirthDateForm
+            personId={personId}
+            clubId={birthDateClub}
+            current={profile.birthDate}
+            until={
+              profile.birthDateCorrectableUntil
+                ? formatDateTime(profile.birthDateCorrectableUntil, {
+                    locale,
+                    timeZone: await getTimeZone(),
+                    dateStyle: "medium",
+                  })
+                : undefined
+            }
+          />
         </details>
       ) : null}
 

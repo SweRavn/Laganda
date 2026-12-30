@@ -226,6 +226,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "account.email.change_requested",
   "person.contact.updated",
   "person.birth_date.added",
+  "person.birth_date.corrected",
   "club.phone_numbers.updated",
   "guardianship.ward.adult",
   "guardianship.adult.decided",

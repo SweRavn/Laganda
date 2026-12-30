@@ -8,6 +8,7 @@ import { audit, type Database, outbox, type TenantContext, type Tx } from "@laga
 import {
   type AddBirthDateInput,
   AddBirthDateSchema,
+  BIRTH_DATE_CORRECTION_DAYS,
   type CreatePersonInput,
   CreatePersonSchema,
   type ProfileViewSurface,
@@ -49,6 +50,26 @@ export interface Person {
   anonymizedAt: Date | null;
   mergedIntoPersonId: string | null;
   createdByPersonId: string | null;
+  /** The club that filled in the birth date when it was missing, and when. */
+  birthDateFilledByClubId: string | null;
+  birthDateFilledAt: Date | null;
+}
+
+/** Until when the club may correct a birth date it filled in itself (ADR 0057). */
+export function birthDateCorrectableUntil(
+  person: Pick<
+    Person,
+    "birthDateFilledByClubId" | "birthDateFilledAt" | "hasPersonalIdentityNumber"
+  >,
+  clubId: string,
+  now = new Date(),
+): Date | null {
+  if (person.birthDateFilledByClubId !== clubId || !person.birthDateFilledAt) return null;
+  if (person.hasPersonalIdentityNumber) return null;
+  const until = new Date(
+    person.birthDateFilledAt.getTime() + BIRTH_DATE_CORRECTION_DAYS * 86_400_000,
+  );
+  return now < until ? until : null;
 }
 
 const PIN_PURPOSE = "personal_identity_number";
@@ -70,6 +91,8 @@ function toPerson(row: repo.PersonRow): Person {
     anonymizedAt: row.anonymizedAt,
     mergedIntoPersonId: row.mergedIntoPersonId,
     createdByPersonId: row.createdByPersonId,
+    birthDateFilledByClubId: row.birthDateFilledByClubId,
+    birthDateFilledAt: row.birthDateFilledAt,
   };
 }
 
@@ -558,9 +581,11 @@ export class PeopleService {
   /**
    * Fills in a birth date that is missing (ADR 0057): a member registered
    * without one, often a child without a login. The caller checked
-   * club.people.contact.edit in the club. One that is there is never changed
+   * club.people.contact.edit in the club. The same club may correct its own
+   * mistake for `BIRTH_DATE_CORRECTION_DAYS`, counted from the first time,
+   * until anybody else changes the date. Any other date is never changed
    * here, and never told: the answer is the same conflict. The person or the
-   * guardians are told that it was filled in, without the date.
+   * guardians are told each time, without the date.
    */
   addBirthDate(
     context: TenantContext,
@@ -575,10 +600,17 @@ export class PeopleService {
       }
       const current = await repo.lockPerson(tx, personId);
       if (!current) throw new DomainError("not_found");
-      if (current.birthDate) throw new DomainError("birth_date_exists");
+      const correcting = birthDateCorrectableUntil(toPerson(current), context.clubId, now) !== null;
+      if (current.birthDate && !correcting) throw new DomainError("birth_date_exists");
+      if (current.birthDate === birthDate) return;
       await repo.updatePerson(tx, personId, { birthDate });
+      // Afterwards: a change of the date forgets who filled it in (migration 0223).
+      await repo.updatePerson(tx, personId, {
+        birthDateFilledByClubId: context.clubId,
+        birthDateFilledAt: correcting ? current.birthDateFilledAt : now,
+      });
       await audit.record(tx, {
-        action: "person.birth_date.added",
+        action: correcting ? "person.birth_date.corrected" : "person.birth_date.added",
         resourceType: "person",
         resourceId: personId,
         changedFields: ["birthDate"],

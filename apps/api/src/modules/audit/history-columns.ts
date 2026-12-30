@@ -85,6 +85,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       // Name columns are not listed (name_only): names reach the API only through
       // PersonPresenter (ADR 0022); the person's current name is in "about".
       birth_date: date("birth_date", "profileForm.birthDate"),
+      birth_date_filled_by_club_id: "hidden",
+      birth_date_filled_at: "hidden",
       gender: { kind: "shared", field: "gender", format: { enum: "genders" }, label: c("gender") },
       phone: { kind: "shared", field: "phone", format: "text", label: c("phone") },
       address: "name_only",
