@@ -606,6 +606,8 @@ describe("how long it is kept", () => {
       [oldId, then.toISOString(), await chatOf(x)],
     );
     const chatId = await chatOf(x);
+    // The conversation is as old as its first message.
+    await admin("UPDATE chats SET created_at = $2 WHERE id = $1", [chatId, then.toISOString()]);
     expect(await count("chat_messages", "chat_id = $1", chatId)).toBe(2);
     await cleanUp();
     expect(await texts(x.coach.id, x)).toEqual(["Nytt"]);
