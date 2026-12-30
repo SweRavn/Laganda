@@ -145,9 +145,11 @@ overrides:
   # fixed in 5.12.6); 12.2.0 depends on 5.12.7. Remove once 12.2.0 is installed.
   "@nestjs/platform-fastify>fastify": 5.12.7
   # @expo/cli pins node-forge 1.4.0 (eleven advisories fixed in 1.4.1, four more
-  # in 1.4.3, GHSA-w73w-hhm4-q25p in 1.4.4); remove once @expo/cli depends on
-  # 1.4.4 or later.
-  "node-forge@1.4.0": 1.4.4
+  # in 1.4.3, GHSA-w73w-hhm4-q25p in 1.4.4, nine more in 1.4.5); remove once
+  # @expo/cli depends on 1.4.5 or later.
+  "node-forge@1.4.0": 1.4.5
+  # expo-device resolved ua-parser-js 0.7.41 (GHSA-xmcr-vgrj-vxj8, fixed in 0.7.42).
+  "ua-parser-js@<0.7.42": 0.7.42
   # cross-spawn before 7.1.2 (GHSA-ghv9-86vm-4v8m, critical: command injection
   # through cmd.exe on Windows, fixed in 7.1.0; GHSA-w3gc-668g-rf8f, high, fixed
   # in 7.1.1); remove once the parents depend on 7.1.2 or later.
