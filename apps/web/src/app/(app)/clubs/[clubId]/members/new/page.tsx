@@ -24,7 +24,7 @@ import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getAdultMembers,
   getClub,
-  getClubGroups,
+  getLastingGroups,
   getMyClubs,
 } from "../../../../../../server/data.ts";
 
@@ -42,7 +42,7 @@ export default async function AddMemberPage({ params, searchParams }: Props) {
   const [t, club, mine] = await Promise.all([getTranslations(), getClub(clubId), getMyClubs()]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   if (!permissions.includes("club.members.add")) forbidden();
-  const [groups, adults] = await Promise.all([getClubGroups(club.id), getAdultMembers(club.id)]);
+  const [groups, adults] = await Promise.all([getLastingGroups(club.id), getAdultMembers(club.id)]);
   const guardianCount = Math.min(
     Math.max(Number(query.guardians) || 0, 0),
     ADD_MEMBER_FORM_MAX_GUARDIANS,

@@ -12042,7 +12042,9 @@
       "home": "Gruppens side: hva som skjer, hvem som er med, og det dere deler.",
       "members": "Legg til, endre oppgaver og fjern.",
       "parts": "Del gruppen i mindre deler, for eksempel til en trening.",
-      "sections": "En seksjon leder lagene sine. En samling når flere lag på en gang."
+      "sections": "En seksjon leder lagene sine. En samling når flere lag på en gang.",
+      "occasion": "Lag som gjør noe sammen, for eksempel drar på cup. Gruppen avsluttes av seg selv etter den siste dagen.",
+      "occasion-answer": "Si ja eller nei for laget. Laget kan gå ut av gruppen når dere vil."
     },
     "places": {
       "map": "Trykk på kartet der stedet er, og lagre. Alle som ser en aktivitet der, kan så åpne kartet."
@@ -13034,6 +13036,10 @@
         "title": "Opprette en gruppe eller et lag",
         "words": "ny treningsgruppe seksjon legge til"
       },
+      "clubOccasionNew": {
+        "title": "Opprette en midlertidig gruppe for en cup eller leir",
+        "words": "flere lag sammen samarbeid ny gruppe turnering reise"
+      },
       "clubMatchFormats": {
         "title": "Kampformer og lagoppstillinger",
         "words": "spillform oppstilling formasjon regler idrett"
@@ -13329,6 +13335,14 @@
       "groupArchive": {
         "title": "Arkivere en gruppe",
         "words": "fjerne slette avslutte legge ned lag"
+      },
+      "groupOccasion": {
+        "title": "Velge hvilke lag som er med i en midlertidig gruppe",
+        "words": "spørre lag siste dag cup leir avslutte"
+      },
+      "groupOccasions": {
+        "title": "Svare på om laget vil være med i en midlertidig gruppe",
+        "words": "spørsmål cup leir gå ut midlertidige grupper"
       },
       "groupProfile": {
         "title": "Koble et lag eller en gruppe til idrett, spilleform og nivå",
@@ -16588,6 +16602,60 @@
       "coming": "{count, plural, =0 {Ingen kommende kamper} one {1 kommende kamp} other {# kommende kamper}} fra {name}",
       "failing": "Kan ikke leses siden {when}",
       "more": "Vis flere"
+    }
+  },
+  "occasions": {
+    "new": "Ny midlertidig gruppe",
+    "hint": "For lag som gjør noe sammen, for eksempel drar på cup. Gruppen avsluttes av seg selv.",
+    "name": "Navn",
+    "lastDay": "Siste dag",
+    "lastDayHint": "To uker etter den dagen avsluttes gruppen. Dagen kan flyttes frem til da.",
+    "teams": "Hvilke lag er med?",
+    "teamsHint": "Lag du leder er med med en gang. For andre lag spør vi lagets ledere.",
+    "create": "Opprett gruppen",
+    "noTeams": "Det finnes ingen flere lag å spørre.",
+    "title": "Midlertidige grupper",
+    "rowTeam": "Spørsmål om å være med, og det laget er med i",
+    "groupTitle": "Lag og siste dag",
+    "rowOccasion": "Hvilke lag som er med, og hvor lenge gruppen finnes",
+    "until": "Til og med {day}",
+    "asks": "{name} spør om {group} vil være med i {occasion}, til og med {day}.",
+    "asksNoName": "{group} får spørsmål om å være med i {occasion}, til og med {day}.",
+    "means": "Hvis du sier ja, ser lederne for {occasion} hvilke spillere som er innkalt, hva de svarer og hvem som var der, så lenge gruppen finnes. De ser ikke medlemslisten, kontaktopplysninger eller notater. Dere kan gå ut når dere vil.",
+    "yes": "Ja, vi er med",
+    "no": "Nei takk",
+    "answerBefore": "Svar senest {day}.",
+    "already": "Allerede med: {groups}",
+    "inIt": "Med i",
+    "earlier": "Tidligere",
+    "leave": "Gå ut av gruppen",
+    "leaveConfirm": "Lagets spillere mister gruppen og alt som er planlagt i den.",
+    "remove": "Fjern laget",
+    "takeBack": "Trekk tilbake spørsmålet",
+    "ended": "Den siste dagen er passert. Gruppen avsluttes {day}.",
+    "archived": "Gruppen er avsluttet. Chatten kan leses, men ikke skrives i.",
+    "noLeader": "Ingen leder gruppen akkurat nå. En klubbadministrator kan legge til en leder.",
+    "noQuestions": "Ingen spørsmål akkurat nå.",
+    "changeLastDay": "Flytt den siste dagen",
+    "saveLastDay": "Lagre den siste dagen",
+    "add": "Spør flere lag",
+    "addButton": "Legg til lagene",
+    "peopleHint": "Her er gruppens egne ledere og gjester. Lagenes spillere ser du i innkallingen til hver aktivitet.",
+    "archiveIntro": "Gruppen avsluttes for alle lag og kan ikke åpnes igjen. Chatten kan leses, men ikke skrives i.",
+    "made": "Gruppen er opprettet. Lederne for lagene du ikke leder, har fått et spørsmål.",
+    "asked": "Lagene er lagt til. Lederne for lagene du ikke leder, har fått et spørsmål.",
+    "removed": "Laget er fjernet.",
+    "takenBack": "Spørsmålet er trukket tilbake.",
+    "lastDaySaved": "Den siste dagen er lagret.",
+    "answeredYes": "Laget er med i gruppen.",
+    "answeredNo": "Du har takket nei.",
+    "hasLeft": "Laget har gått ut av gruppen.",
+    "status": {
+      "asked": "Har ikke svart",
+      "in": "Med",
+      "declined": "Takket nei",
+      "left": "Har gått ut",
+      "ended": "Var med"
     }
   }
 }

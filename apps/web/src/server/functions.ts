@@ -8,6 +8,7 @@ import {
   type EntitlementFeature,
   GROUP_KINDS_OUTSIDE_THE_TREE,
   GROUP_KINDS_WITH_REACH,
+  GROUP_KINDS_WITHOUT_ACTIVITIES,
   GROUP_KINDS_WITHOUT_PLACES,
   type MyGroupPermissions,
   shows,
@@ -43,7 +44,9 @@ const quietly = <T>(read: Promise<T>): Promise<T | null> => read.catch(() => nul
 export function kindFits(kinds: FunctionEntry["kinds"], kind: GroupItem["kind"]): boolean {
   if (kinds === "teams") return !GROUP_KINDS_WITHOUT_PLACES.includes(kind);
   if (kinds === "reach") return GROUP_KINDS_WITH_REACH.includes(kind);
-  if (kinds === "collection") return kind === "collection";
+  if (kinds === "collection" || kinds === "occasion") return kind === kinds;
+  if (kinds === "lasting") return kind !== "occasion";
+  if (kinds === "activities") return !GROUP_KINDS_WITHOUT_ACTIVITIES.includes(kind);
   if (kinds === "tree") return !GROUP_KINDS_OUTSIDE_THE_TREE.includes(kind);
   return true;
 }

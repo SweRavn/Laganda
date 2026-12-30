@@ -43,6 +43,10 @@ export function appRoute(link: string): string {
   // A team's matches from a calendar link (P3.43): one has moved, or an answer is needed.
   const matches = /^\/groups\/([0-9a-f-]{36})\/match-calendars$/.exec(path);
   if (matches) return `/match-calendars/${matches[1]}`;
+  // Temporary groups (P3.39 part C): the question to a team, and the group itself.
+  const occasions = /^\/groups\/([0-9a-f-]{36})\/occasions$/.exec(path);
+  if (occasions) return `/group-occasions/${occasions[1]}`;
+  if (/^\/groups\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/film") return "/settings/film";
   // A request for a place of the club (P3.15).
   if (/^\/booking-requests\/[0-9a-f-]{36}$/.test(path)) return path;

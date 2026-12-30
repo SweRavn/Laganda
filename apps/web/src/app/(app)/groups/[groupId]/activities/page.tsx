@@ -12,9 +12,10 @@ import {
   groupReadsCalendar,
   NewActivityButtons,
 } from "../../../../../components/group-header.tsx";
+import { OccasionNotices } from "../../../../../components/occasion.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { SubscribeCalendar } from "../../../../../components/subscribe-calendar.tsx";
-import { getGroup } from "../../../../../server/data.ts";
+import { getGroup, getOccasion } from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ groupId: string }>;
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">) {
 export default async function GroupActivitiesPage({ params, searchParams }: Props) {
   const [{ groupId }, query, t] = await Promise.all([params, searchParams, getTranslations()]);
   const [group, reads] = await Promise.all([getGroup(groupId), groupReadsCalendar(groupId)]);
+  const occasion = group.kind === "occasion" ? await getOccasion(group.id) : null;
   const week = weekOffset(query.week);
   const weeks = (offset: number) => `/groups/${group.id}/activities?week=${offset}#group-calendar`;
   return (
@@ -79,6 +81,7 @@ export default async function GroupActivitiesPage({ params, searchParams }: Prop
           <NewActivityButtons groupId={groupId} />
         </div>
       </div>
+      {occasion ? <OccasionNotices occasion={occasion} link /> : null}
     </GroupPart>
   );
 }

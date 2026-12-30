@@ -4,6 +4,7 @@
 // role) and a permission's texts from the message catalogue.
 import { enumKey, groupFunctionName, ownRoleName } from "@laganda/i18n";
 import {
+  type GroupKind,
   type GroupProfile,
   PERMISSION_AREAS,
   PERMISSION_CATALOGUE,
@@ -51,6 +52,17 @@ export const groupRoleOptions = (
           ? groupFunctionName(t as never, profile, r.templateKey)
           : roleName(t, locale, { ...r, scope: "group" }),
     }));
+
+/** A temporary group takes leaders and guests only: its players come with their teams (ADR 0101). */
+export const rolesGivenIn = <
+  T extends { guest?: boolean | undefined; permissions: readonly string[] },
+>(
+  kind: GroupKind,
+  roles: readonly T[],
+): T[] =>
+  roles.filter(
+    (r) => kind !== "occasion" || r.guest === true || !r.permissions.includes("group.participate"),
+  );
 
 const keyOf = (permission: string) => permission.replaceAll(".", "_");
 

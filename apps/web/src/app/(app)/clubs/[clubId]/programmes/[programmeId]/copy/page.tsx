@@ -12,7 +12,7 @@ import {
 } from "../../../../../../../components/programme-layout.tsx";
 import {
   getClub,
-  getClubGroups,
+  getLastingGroups,
   getLocations,
   getProgramme,
   previewProgramme,
@@ -36,7 +36,7 @@ export default async function CopyProgrammePage({ params, searchParams }: Props)
     getTranslations(),
   ]);
   const [club, programme] = await Promise.all([getClub(clubId), getProgramme(clubId, programmeId)]);
-  const [groups, active] = await Promise.all([getClubGroups(club.id), getLocations(club.id)]);
+  const [groups, active] = await Promise.all([getLastingGroups(club.id), getLocations(club.id)]);
   // Copying keeps the groups: each slot is one of the programme's groups, by its ID.
   const slots = programme.groups.map((g) => ({ key: g.id, label: g.name, defaultGroupId: g.id }));
   const places = programme.places.flatMap((p) =>

@@ -27,9 +27,9 @@ import { isTestServer, webConfig } from "../../../../../server/config.ts";
 import { INVITATION_SECRET_COOKIE } from "../../../../../server/cookies.ts";
 import {
   getClub,
-  getClubGroups,
   getClubInvitations,
   getInvitationOptions,
+  getLastingGroups,
   getMyClubs,
   requireSession,
 } from "../../../../../server/data.ts";
@@ -58,7 +58,7 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
   if (!permissions.includes("club.invitations.manage")) forbidden();
   const [invitations, groups, options] = await Promise.all([
     getClubInvitations(club.id),
-    getClubGroups(club.id),
+    getLastingGroups(club.id),
     getInvitationOptions(club.id),
   ]);
   const groupName = new Map(groups.map((g) => [g.id, g.name]));

@@ -190,6 +190,7 @@ import {
   GroupListSchema,
   GroupMatchFormatsSchema,
   GroupMemberListSchema,
+  GroupOccasionsSchema,
   GroupPartsSchema,
   GroupPostListSchema,
   GroupPostsNewSchema,
@@ -276,6 +277,7 @@ import {
   NoticeAttachmentListSchema,
   NotificationListSchema,
   NotificationSettingsResponseSchema,
+  OccasionSchema,
   OpenCostsSchema,
   OpenGroupsSchema,
   OperatorActionPageSchema,
@@ -932,6 +934,22 @@ export const getPublicMark = cache((clubId: string, item: PublicMarkItem, source
     { nullOn: [402, 403, 404, 409] },
   ),
 );
+
+/** A temporary group's teams and last day (ADR 0101); null for those who do not see its activities. */
+export const getOccasion = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/occasion`, OccasionSchema, {
+    nullOn: [403, 404],
+  }),
+);
+/** The temporary groups a team is in or is asked to be in, for its leaders. */
+export const getGroupOccasions = (teamId: string) =>
+  required(`/api/v1/groups/${requireId(teamId)}/occasions`, GroupOccasionsSchema);
+/**
+ * The club's groups without the temporary ones: for what those cannot have
+ * (money, places, sizes, programmes).
+ */
+export const getLastingGroups = async (clubId: string): Promise<GroupList["items"]> =>
+  (await getClubGroups(clubId)).filter((g) => g.kind !== "occasion");
 
 /** All of a club's groups (for the tree; clubs have tens, rarely hundreds). */
 export const getClubGroups = cache(async (clubId: string): Promise<GroupList["items"]> => {

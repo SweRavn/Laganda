@@ -16,6 +16,8 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "set-club-phone-numbers",
   "update-club-group-settings",
   "update-group",
+  "occasion-last-day",
+  "occasion-rename",
   "set-group-season",
   "update-membership",
   "update-waitlist-entry",
