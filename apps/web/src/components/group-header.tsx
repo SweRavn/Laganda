@@ -29,8 +29,8 @@ import {
   getGroupPosts,
   getMe,
   getMyPermissions,
-  getTeamDevelopmentSettings,
   getOccasion,
+  getTeamDevelopmentSettings,
   groupSharesWorkouts,
 } from "../server/data.ts";
 import { answersOccasions } from "./occasion.tsx";
