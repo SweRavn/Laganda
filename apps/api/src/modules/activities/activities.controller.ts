@@ -92,6 +92,7 @@ import {
   type SeriesChange,
   type SeriesView,
 } from "./activities.service.ts";
+import type { MatchCalendarLink } from "./activity-hooks.ts";
 import { AttendanceService } from "./attendance.service.ts";
 import { callUpGoesOutAt } from "./call-ups.ts";
 import { calledUpOnly, schedulePeopleOf } from "./people-scope.ts";
@@ -245,6 +246,10 @@ function toSeriesResponse(view: SeriesView, canManage: boolean): Series {
     canManage,
   };
 }
+
+/** Everyone sees where a match comes from; only those who plan it can unlink it. */
+const calendarFor = ({ entry, ...link }: MatchCalendarLink, canManage: boolean) =>
+  canManage ? { ...link, entry } : link;
 
 /** The groups that lead an activity: not those chosen by a section above them. */
 const leadingOf = (view: ActivityView) => view.groups.filter((g) => g.reach !== "chosen");
@@ -553,8 +558,9 @@ export class ActivitiesController {
     );
     const byId = new Map(shown.map((p) => [p.id, p]));
     const leaders = shown.filter((p) => leaderIds.includes(p.id));
+    const canManage = this.managesAll(authz, resource.groups);
     return {
-      ...toActivityResponse(view, this.managesAll(authz, resource.groups)),
+      ...toActivityResponse(view, canManage),
       leaders,
       recurrence: view.recurrence ?? null,
       fields: readableFields(
@@ -564,6 +570,7 @@ export class ActivitiesController {
         resource.groups.some((g) => canManageGroupActivities(authz.actor, g)),
       ),
       tools: view.tools ?? [],
+      ...(view.matchCalendar ? { matchCalendar: calendarFor(view.matchCalendar, canManage) } : {}),
       canPlan: permits(authz.actor, "activity.training_plans.manage", resource),
       canTakeAttendance: permits(authz.actor, "activity.attendance.manage", resource),
       // My and my wards' call-ups taken back (P2.10), with the reason.

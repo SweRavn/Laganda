@@ -24,6 +24,7 @@
     "./virus-scan": "./src/virus-scan.ts",
     "./safe-fetch": "./src/safe-fetch.ts",
     "./feeds": "./src/feeds.ts",
+    "./calendar-reader": "./src/calendar-reader.ts",
     "./security-metrics": "./src/security-metrics.ts"
   },
   "scripts": {

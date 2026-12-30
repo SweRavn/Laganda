@@ -1013,6 +1013,50 @@ export async function groupActivitiesInRange(
   );
 }
 
+/** The scheduled matches of a group in a range, its own and joint ones (P3.43). */
+export async function groupMatchesInRange(
+  tx: Tx,
+  groupId: string,
+  range: { from: Date; to: Date },
+): Promise<{ id: string; title: string; startsAt: Date; opponent: string | null }[]> {
+  const { rows } = await tx.execute<{
+    id: string;
+    title: string;
+    starts_at: string;
+    opponent: string | null;
+  }>(sql`
+    SELECT a.id, a.title, a.starts_at::text AS starts_at, a.opponent
+    FROM public.schedule_entries se JOIN public.activities a ON a.id = se.activity_id
+    WHERE se.group_id = ${groupId} AND se.kind = 'match' AND se.status = 'scheduled'
+      AND se.starts_at >= ${range.from.toISOString()}::timestamptz
+      AND se.starts_at < ${range.to.toISOString()}::timestamptz
+    ORDER BY se.starts_at, a.id LIMIT 500`);
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    startsAt: new Date(r.starts_at),
+    opponent: r.opponent,
+  }));
+}
+
+/** The names and points of the club's places in use, to recognise one (P3.43). */
+export async function knownPlaces(
+  tx: Tx,
+  clubId: string,
+): Promise<{ id: string; name: string; latitude: number | null; longitude: number | null }[]> {
+  return tx
+    .select({
+      id: locations.id,
+      name: locations.name,
+      latitude: locations.latitude,
+      longitude: locations.longitude,
+    })
+    .from(locations)
+    .where(and(eq(locations.clubId, clubId), isNull(locations.archivedAt)))
+    .orderBy(locations.name)
+    .limit(1000);
+}
+
 /** Puts activities that belong to no programme in this one. */
 export async function setProgramme(
   tx: Tx,

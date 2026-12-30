@@ -22,6 +22,7 @@ export const HELP_TOPICS = {
   "activities.answer": { page: "answer-activity", section: "answer" },
   "activities.callup": { page: "call-up", section: null },
   "activities.create": { page: "plan-activity", section: "new" },
+  "activities.matches": { page: "fetch-matches", section: null },
   "activities.series": { page: "plan-activity", section: "series" },
   "announcements.read": { page: "news-and-notifications", section: "announcements" },
   "announcements.write": { page: "write-announcement", section: null },

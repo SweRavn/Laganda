@@ -316,7 +316,8 @@
       "publicPosts": "Write about a match or a trip",
       "subgroup": "A group below this one",
       "move": "To another place among the groups",
-      "archive": "When the group has ended"
+      "archive": "When the group has ended",
+      "matchCalendars": "From the federation’s system, and follow when they move"
     }
   },
   "protected": {
@@ -1623,7 +1624,20 @@
     "film_keep_agreed": "The other club has said yes to fewer days.",
     "film_maker_not_in_group": "Everybody you choose needs to be in the group.",
     "film_requests_full": "The club has received many of these. Try again later.",
-    "film_look_again": "There are more people to look for than when you opened the page. Watch the film again."
+    "film_look_again": "There are more people to look for than when you opened the page. Watch the film again.",
+    "match_from_calendar": "The time, place and opponent come from the match’s calendar and are changed there. Unlink the match if you want to decide yourselves.",
+    "match_calendar_invalid": "That does not look like a link to a calendar. Copy the whole link and paste it.",
+    "match_calendar_not_https": "The link must start with https://.",
+    "match_calendar_not_public": "The link leads to an address that is not open on the internet. Copy the link from the federation’s system again.",
+    "match_calendar_not_a_calendar": "The link does not lead to a calendar. Copy the link to the calendar, not to the team’s page.",
+    "match_calendar_too_large": "The calendar is too large. Choose the link to your team only.",
+    "match_calendar_empty": "There are no matches for the team to fetch in the calendar right now.",
+    "match_calendar_unreachable": "The calendar did not answer. Try again in a while.",
+    "match_calendar_expired": "That took too long. Paste the link again.",
+    "match_calendar_exists": "The team already fetches matches from that link.",
+    "match_calendar_limit": "The team has as many links as it can. Remove one first.",
+    "match_calendar_entry_changed": "The match has changed since you opened the page. See how it is now.",
+    "match_calendar_asked_recently": "The calendar was read a moment ago. Try again in a few minutes."
   },
   "memberExport": {
     "columns": {
@@ -3470,6 +3484,20 @@
         "title": "You have a training tip",
         "body": "It is a suggestion. Do it if and when you like. {club}"
       }
+    },
+    "match_calendar": {
+      "changed": {
+        "title": "{count, plural, one {A match was added or changed in {from}} other {# matches were added or changed in {from}}}",
+        "body": "The calendar is up to date. {club} · {group}"
+      },
+      "asked": {
+        "title": "{count, plural, one {A match from {from} needs your answer} other {# matches from {from} need your answer}}",
+        "body": "Nothing changes until you have decided. {club} · {group}"
+      },
+      "failing": {
+        "title": "The matches from {from} cannot be fetched",
+        "body": "It has not worked for two days. The matches stay as they are. {club} · {group}"
+      }
     }
   },
   "notifyCategories": {
@@ -4493,7 +4521,8 @@
       "training": "drills and sessions",
       "waitlists": "waiting lists",
       "watches": "watches",
-      "films": "films"
+      "films": "films",
+      "match_calendars": "the matches’ calendar"
     },
     "sources": {
       "self": "the person",
@@ -4932,7 +4961,11 @@
       "workout_comment_report_closed": "{actor} closed a report about a comment",
       "training_tip_sent": "{actor} sent a training tip",
       "training_tip_removed": "{actor} removed a training tip",
-      "club_workout_sharing_changed": "{actor} changed whether members can share workouts with leaders"
+      "club_workout_sharing_changed": "{actor} changed whether members can share workouts with leaders",
+      "match_calendar_connected": "{actor} fetched matches to a group from a calendar",
+      "match_calendar_disconnected": "{actor} removed a group’s calendar of matches",
+      "match_calendar_match_linked": "{actor} linked a match to the calendar it comes from",
+      "match_calendar_match_unlinked": "{actor} unlinked a match from the calendar it came from"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -7460,7 +7493,8 @@
     "activities": "Activities and places",
     "money": "Money",
     "tools": "Tools",
-    "support": "Support"
+    "support": "Support",
+    "matchCalendars": "Teams that fetch matches"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -11811,7 +11845,8 @@
       "answer": "Answer whether you or your child is coming. You can change the answer until the deadline.",
       "create": "What it is, the day, the time and the place are enough. The rest is under More choices.",
       "series": "A series is the same session every day, week or month. Each one can be changed or cancelled on its own.",
-      "callup": "Choose who is to take part. They are told when you send."
+      "callup": "Choose who is to take part. They are told when you send.",
+      "matches": "Paste the link to the team’s calendar at the federation. The matches come in by themselves and follow when they are moved."
     },
     "attendance": {
       "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come.",
@@ -13438,6 +13473,14 @@
       "myFilm": {
         "title": "Say no to being filmed",
         "words": "film video objection no not filmed child"
+      },
+      "groupMatchCalendars": {
+        "title": "Fetch a team’s matches from the federation",
+        "words": "profixio league fixtures calendar link ics import matches series"
+      },
+      "clubMatchCalendars": {
+        "title": "Teams that fetch matches",
+        "words": "profixio calendar link league fixtures"
       }
     }
   },
@@ -15792,6 +15835,106 @@
       "share": "Send a link",
       "tooBig": "The film is too big to send. Film for a shorter time, or choose a lower quality in the camera.",
       "openSettings": "Open the settings"
+    }
+  },
+  "matchCalendar": {
+    "title": "Fetch matches",
+    "intro": "Paste the link to the team’s calendar at the federation. Then the matches come in by themselves, and when they are moved there they are moved here.",
+    "guide": "How to find the link in {name}",
+    "guides": {
+      "profixio": {
+        "1": "Open the team’s page in Profixio. Search for the club and choose the team.",
+        "2": "Choose “Add the matches to your calendar”.",
+        "3": "Choose “Copy to clipboard”, not one of the calendars.",
+        "4": "Paste the link below."
+      }
+    },
+    "otherSystems": "A calendar link from another system works too.",
+    "address": "Link to the calendar",
+    "addressHint": "Only you who plan the team’s activities can enter it, and it is never shown again.",
+    "show": "Show the matches",
+    "another": "Add another link",
+    "anotherHint": "For example to a cup.",
+    "preview": {
+      "title": "Matches from {name}",
+      "nothingYet": "Nothing is saved yet.",
+      "team": "What is your team called in the calendar?",
+      "teamHint": "The name tells which matches are yours, and which are at home.",
+      "matches": "{count, plural, =0 {No coming matches} one {1 match} other {# matches}}",
+      "leaveOutHint": "Untick the matches you do not want.",
+      "new": "New",
+      "existing": "Already there: {title} {when}. It gets the calendar’s time and place.",
+      "left": "{count, plural, one {1 is left out} other {# are left out}}",
+      "untitled": "Without a name",
+      "connect": "Fetch the matches",
+      "back": "Cancel",
+      "told": "The players are told as when you add a match yourself."
+    },
+    "reasons": {
+      "no_time": "Has no time yet",
+      "repeats": "Repeats, which a match does not",
+      "not_understood": "Cannot be understood",
+      "no_teams": "Is not a match between two teams",
+      "other_team": "Is other teams’ match",
+      "played": "Has already begun",
+      "already": "Is there already from another link"
+    },
+    "connected": "The matches are fetched. When they change in {name} they change here.",
+    "connectedShort": "The matches are fetched.",
+    "calledThere": "The team is called {team} there.",
+    "checked": "Read {when}. The calendar is read by itself several times a day.",
+    "failing": "The calendar has not been readable since {when}. The matches stay as they are. If waiting does not help, remove the link and paste it again.",
+    "notUnderstood": "{count, plural, one {1 entry in the calendar could not be understood.} other {# entries in the calendar could not be understood.}}",
+    "checkNow": "Fetch now",
+    "checkedNow": "The calendar has been read.",
+    "asks": {
+      "title": "Needs your answer",
+      "missing": "The match is no longer in {name}. Here it is still there.",
+      "same_day": "Is it the same match as {title} {when}?",
+      "same_day_gone": "The team had another match the same day.",
+      "begun": "The match got a new time after it had begun here."
+    },
+    "actions": {
+      "keep": "Keep the match",
+      "cancel": "Cancel the match",
+      "link": "Yes, the same match",
+      "addOther": "No, add it",
+      "add": "Take it in",
+      "leaveOut": "Leave it out"
+    },
+    "moves": {
+      "title": "Moved lately",
+      "time": "Moved from {from}",
+      "place": "Was at {place}",
+      "both": "Moved from {from}, {place}"
+    },
+    "coming": "Coming matches",
+    "leftOut": "Matches left out",
+    "pageThere": "See in {name}",
+    "remove": {
+      "title": "Remove the link",
+      "question": "What should happen to the coming matches?",
+      "keep": "Keep them",
+      "keepHint": "They stay, and you change them yourselves.",
+      "remove": "Remove them too",
+      "removeHint": "Matches that somebody has answered are cancelled, so that everyone is told."
+    },
+    "removed": "The link is removed.",
+    "activity": {
+      "from": "The time and opponent come from {name}. When they change there they change here.",
+      "fromPlace": "The time, place and opponent come from {name}. When they change there they change here.",
+      "rest": "Everything else is yours to decide.",
+      "unlink": "Unlink the match",
+      "unlinkHint": "Then you decide the time and place yourselves, and are not told if the match is moved in {name}.",
+      "unlinked": "The match is unlinked. Now you decide everything yourselves."
+    },
+    "club": {
+      "title": "Teams that fetch matches",
+      "intro": "The teams’ leaders enter the links. You can remove a link on the team’s page.",
+      "none": "No team fetches matches yet. The leaders do it from the team’s activities, under “Fetch matches”.",
+      "coming": "{count, plural, =0 {No coming matches} one {1 coming match} other {# coming matches}} from {name}",
+      "failing": "Cannot be read since {when}",
+      "more": "Show more"
     }
   }
 }

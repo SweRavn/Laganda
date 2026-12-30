@@ -27,6 +27,7 @@ import type { PayoutsService } from "../../modules/expenses/index.ts";
 import type { FeeRunsService } from "../../modules/fees/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
 import type { IntegrationsService } from "../../modules/integrations/index.ts";
+import type { MatchCalendarsService } from "../../modules/match-calendars/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
 import type { PaymentsService } from "../../modules/payments/index.ts";
 import {
@@ -192,6 +193,17 @@ export function automationTasks(
   };
 }
 
+export function matchCalendarTasks(calendars: MatchCalendarsService, logger: Logger): TaskList {
+  return {
+    // Matches from the federation's system (P3.43): the calendars due, each
+    // address once whatever number of teams follow it.
+    "match_calendars:check": async () => {
+      const pass = await calendars.checkDue();
+      if (pass.sources > 0) logger.info(pass, "match calendars checked");
+    },
+  };
+}
+
 export function watchTasks(fetcher: WatchesFetcher, logger: Logger): TaskList {
   return {
     // Watches (P3.19): the sources due (each hourly, failing ones backed
@@ -223,7 +235,8 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
  * through a plugin (P3.9); automations' runs whose
  * wait has passed (P3.18; the worker wakes it for new runs), and the
  * connections to systems outside that are due (P3.15 part D). Every 15
- * minutes: watched sources that are due (P3.19). Every six hours: the
+ * minutes: watched sources that are due (P3.19), and between them the
+ * calendars of the teams' matches (P3.43). Every six hours: the
  * automations' seasons and grant deadlines (P3.10). Every ten minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
  * reminders (P2.8).
@@ -236,6 +249,7 @@ export const API_CRONTAB = [
   "* * * * * integrations:sync ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
   "*/15 * * * * watches:fetch ?max=1",
+  "7,22,37,52 * * * * match_calendars:check ?max=1",
   "*/15 * * * * bookings:due ?max=1",
   "17 3,9,15,21 * * * automations:dates ?max=1",
   "23 2 * * * activities:extend_series ?max=1",
@@ -271,6 +285,7 @@ export function startApiJobs(options: {
   automations: AutomationsRunner;
   automationTriggers: AutomationsTriggers;
   watches: WatchesFetcher;
+  matchCalendars: MatchCalendarsService;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
   logger: Logger;
@@ -294,6 +309,7 @@ export function startApiJobs(options: {
       ...feeRunTasks(options.feeRuns),
       ...automationTasks(options.automations, options.automationTriggers),
       ...watchTasks(options.watches, options.logger),
+      ...matchCalendarTasks(options.matchCalendars, options.logger),
       ...privacyTasks(options.exports, options.erasure),
     },
     crontab: API_CRONTAB,

@@ -1639,7 +1639,7 @@ export function useGroupMembers(groupId: string | null) {
 }
 
 /** After an activity changes: the activity, the schedule and the group's lists. */
-function useActivityRefresh() {
+export function useActivityRefresh() {
   const queryClient = useQueryClient();
   return () => {
     for (const key of [

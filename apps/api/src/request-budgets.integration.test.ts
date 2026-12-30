@@ -4009,6 +4009,24 @@ const CASES: Case[] = [
     statements: 3,
     pages: 30,
   },
+  // A team's matches from a calendar link (P3.43): the demo's Herr senior. By
+  // the group's index, and each link's entries by the link's; never from all.
+  {
+    route: "GET /api/v1/groups/{groupId}/match-calendars",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-herr")}/match-calendars`,
+    statements: 6,
+    pages: 150,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/match-calendars",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/match-calendars`,
+    statements: 2,
+    pages: 60,
+  },
   // Watches (P3.19): the club's sources and watches, the inbox (keyset)
   // with its unread count, marking an item read or handled, forwarding it
   // as a draft, and the operators' source list. Each starts from the club's
@@ -5523,6 +5541,18 @@ async function addSharedWorkouts(load: boolean): Promise<void> {
 }
 
 const NOT_HERE: Record<string, string> = {
+  // A team's matches from a calendar link (P3.43): a few times a season, and
+  // the calendar is read from outside.
+  "POST /api/v1/groups/{groupId}/match-calendars/preview":
+    "once or twice a season; waits for another system. Reads the team's coming matches and the club's places in one statement each (match-calendars tests)",
+  "POST /api/v1/groups/{groupId}/match-calendars":
+    "once or twice a season: makes a season's matches, written together (match-calendars tests)",
+  "POST /api/v1/groups/{groupId}/match-calendars/{calendarId}/check":
+    "at most every five minutes; waits for another system (match-calendars tests)",
+  "POST /api/v1/groups/{groupId}/match-calendars/{calendarId}/entries/{entryId}/decision":
+    "seldom: one match by key, and the list measured above (match-calendars tests)",
+  "DELETE /api/v1/groups/{groupId}/match-calendars/{calendarId}":
+    "once or twice a season: the link's coming matches, by its index (match-calendars tests)",
   // Sharing workouts with leaders (P3.25 part D): seldom, and by key or by the club.
   "DELETE /api/v1/me/workouts/{workoutId}/comments/{commentId}":
     "one comment by key, of a workout read as when it is answered (measured above)",

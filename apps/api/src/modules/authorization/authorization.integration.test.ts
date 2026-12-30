@@ -1501,6 +1501,40 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/programmes`,
       expected: ADMINS(200),
     },
+    // A team's calendar links (P3.43). None is there: whoever may plan the
+    // team's activities learns that, the others only that they may not.
+    "GET /api/v1/groups/:groupId/match-calendars": {
+      url: () => `/api/v1/groups/${m.team.id}/match-calendars`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/groups/:groupId/match-calendars/preview": {
+      url: () => `/api/v1/groups/${m.team.id}/match-calendars/preview`,
+      expected: TEAM_MANAGERS(400),
+      body: { address: "not an address" },
+    },
+    "POST /api/v1/groups/:groupId/match-calendars": {
+      url: () => `/api/v1/groups/${m.team.id}/match-calendars`,
+      expected: TEAM_MANAGERS(409),
+      body: { token: "not-a-token", teamName: "Team" },
+    },
+    "POST /api/v1/groups/:groupId/match-calendars/:calendarId/check": {
+      url: () => `/api/v1/groups/${m.team.id}/match-calendars/${uuidv7()}/check`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "POST /api/v1/groups/:groupId/match-calendars/:calendarId/entries/:entryId/decision": {
+      url: () =>
+        `/api/v1/groups/${m.team.id}/match-calendars/${uuidv7()}/entries/${uuidv7()}/decision`,
+      expected: TEAM_MANAGERS(404),
+      body: { action: "keep" },
+    },
+    "DELETE /api/v1/groups/:groupId/match-calendars/:calendarId": {
+      url: () => `/api/v1/groups/${m.team.id}/match-calendars/${uuidv7()}?matches=keep`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "GET /api/v1/clubs/:clubId/match-calendars": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-calendars`,
+      expected: ADMINS(200),
+    },
     "GET /api/v1/groups/:groupId/programmes": {
       url: () => `/api/v1/groups/${m.team.id}/programmes`,
       expected: INSIDERS,

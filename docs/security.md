@@ -514,6 +514,17 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   which are refused in production. Tests cover private addresses,
   redirects to them, mixed DNS answers, sizes, compression bombs and
   timeouts.
+- A team's calendar link (P3.43) goes the same way, from the API and its job.
+  The address is a secret that opens the team's calendar: sealed with the
+  installation's key and found again by a keyed hash, in a table that only the
+  system reads, so no club learns that another has the same one. It is in no
+  answer, log, audit event, record history or export (a test looks for it);
+  what is shown is the name of its host. Between the preview and the yes it is
+  a sealed token, bound to the leader and the team, for half an hour. The
+  calendar's own reader takes title, time, place, point and link as plain text
+  with limits, links only by https to the calendar's own host, at most 500
+  entries. Leaders fetch at most as often as the routes' rate limits allow,
+  and one link again after five minutes.
 - Feeds are parsed without DTD entities (documents that declare any are
   refused). Only plain text is kept: a title, a summary of at most 500
   characters and an http(s) link. A forwarded item becomes inert text in

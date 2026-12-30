@@ -58,6 +58,7 @@ export async function PlaceFields({
   locationId,
   spaceId,
   locationText,
+  fixed = false,
   testId,
 }: {
   clubId: string;
@@ -66,11 +67,18 @@ export async function PlaceFields({
   locationText?: string | null | undefined;
   /** The part of a bookable place; null: all of it. */
   spaceId?: string | null | undefined;
+  /** The place is decided elsewhere (P3.43): only which part of it is chosen here. */
+  fixed?: boolean;
   /** "activity" or "series". */
   testId: "activity" | "series";
 }) {
   const t = await getTranslations("activities");
-  const offered = locations.filter((l) => !l.archived || l.id === locationId);
+  if (fixed && !locationId) {
+    return <input type="hidden" name="locationText" value={locationText ?? ""} />;
+  }
+  const offered = locations.filter((l) =>
+    fixed ? l.id === locationId : !l.archived || l.id === locationId,
+  );
   const [options, booking, session, locale, tAll] = await Promise.all([
     placeOptions(clubId, offered),
     offered.length > 0 ? getBookingPlaces(clubId) : null,
@@ -100,6 +108,15 @@ export async function PlaceFields({
       />
     </>
   );
+  // A place without parts: nothing to choose.
+  if (fixed && options.length < 2) {
+    return (
+      <>
+        <input type="hidden" name="placeChoice" value="1" />
+        <input type="hidden" name="locationId" value={chosen || (locationId ?? "")} />
+      </>
+    );
+  }
   if (offered.length === 0)
     return <label className="block space-y-1">{other(t("location"))}</label>;
   return (
@@ -116,18 +133,20 @@ export async function PlaceFields({
           defaultValue={chosen || (locationText ? "other" : "")}
           data-testid={`${testId}-locationId`}
         >
-          <option value="">{t("notGiven")}</option>
+          {fixed ? null : <option value="">{t("notGiven")}</option>}
           {options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
-          <option value="other">{t("anotherPlace")}</option>
+          {fixed ? null : <option value="other">{t("anotherPlace")}</option>}
         </select>
       </label>
-      <label className="block space-y-1 group-has-[option:not([value=other]):checked]/place:hidden">
-        {other(t("whichPlace"))}
-      </label>
+      {fixed ? null : (
+        <label className="block space-y-1 group-has-[option:not([value=other]):checked]/place:hidden">
+          {other(t("whichPlace"))}
+        </label>
+      )}
       {booking && booking.items.length > 0 ? (
         <PlaceCheck
           clubId={clubId}

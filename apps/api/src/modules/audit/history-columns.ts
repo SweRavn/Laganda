@@ -1055,6 +1055,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "who asked for a space and the answer, with a note only the two sides read: on the request's page (booking_request.*)",
   "public.bookings": "the times of a request: on the request's page (booking.*, booking_request.*)",
   // Integrations (P3.15 part D): the state on the plugins page.
+  "public.group_match_calendars":
+    "a team's calendar link (P3.43), its address in no history: on the team's own page (match_calendar.*)",
+  "public.match_calendar_entries":
+    "what the federation's calendar says about a match; what it changes shows in the activity's history",
   "public.integration_connections":
     "a club's connection to a system outside, the webhook's token redacted: on the plugins page (integration.*)",
   // Paying claims (P3.9): the account is the person's own, and nobody else

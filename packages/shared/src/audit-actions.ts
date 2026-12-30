@@ -525,6 +525,11 @@ export const AUDIT_ACTIONS = [
   "integration.disconnected",
   "booking_place.source_changed",
   "booking.displaced",
+  // A team's matches from the federation's system (P3.43, ADR 0105): never the address.
+  "match_calendar.connected",
+  "match_calendar.disconnected",
+  "match_calendar.match.linked",
+  "match_calendar.match.unlinked",
   "match_format.created",
   "match_format.changed",
   "match_formation.created",

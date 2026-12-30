@@ -38,6 +38,7 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import { FilmsButton } from "../../../components/films-button.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { HelpButton } from "../../../components/help.tsx";
+import { MatchPageLink } from "../../../components/match-calendars.tsx";
 import { MatchReportButton } from "../../../components/match-report.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
@@ -355,6 +356,9 @@ function Activity({ activityId }: { activityId: string }) {
               </Body>
             ) : null}
             {a.competition ? <Muted>{a.competition}</Muted> : null}
+            {a.matchCalendar ? (
+              <MatchPageLink link={a.matchCalendar.link} name={a.matchCalendar.name} />
+            ) : null}
           </Row>
         </Section>
       ) : null}

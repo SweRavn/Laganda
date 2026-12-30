@@ -47,6 +47,7 @@ import {
   groupLeaders,
   insidePostApprovers,
   insidePostReaders,
+  matchCalendar,
   participants,
   postReach,
   privacyCaseAsker,
@@ -55,6 +56,7 @@ import {
   publicPostPeople,
   registrants,
   RIGHTS,
+  toldOfActivities,
   trainingPeople,
   useClub,
   withGuardians,
@@ -265,6 +267,10 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking.displaced",
       "booking.missing",
       "integration.stopped",
+      // A team's calendar link (P3.43): new and changed matches, questions, a stop.
+      "match_calendar.changed",
+      "match_calendar.asked",
+      "match_calendar.failing",
       // Sponsors (P3.12): an agreement ends soon.
       "sponsor_agreement.ending",
       // Film for the team's own learning (P4.1).
@@ -1760,6 +1766,69 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               params: {},
               dedupeKey: `${event.idempotencyKey}:${r.person_id}`,
             })),
+          );
+          return;
+        }
+        // A team's matches from a calendar link (P3.43): its leaders, once for
+        // each check, about the matches nobody else has told them of. Who
+        // takes part, or has a child who does, hears of each as always.
+        case "match_calendar.changed": {
+          const { clubId, calendarId, addedIds, changedIds, byPersonId } = DOMAIN_EVENTS[
+            "match_calendar.changed"
+          ].parse(event.payload);
+          const link = await matchCalendar(tx, clubId, calendarId);
+          if (!link) return;
+          const matches = [...addedIds, ...changedIds];
+          const told = await toldOfActivities(tx, clubId, matches, at);
+          const people = (await groupLeaders(tx, clubId, [link.groupId])).filter(
+            (id) => id !== byPersonId,
+          );
+          await notify(
+            tx,
+            people
+              .map((recipient) => ({
+                recipient,
+                count: matches.length - (told.get(recipient) ?? 0),
+              }))
+              .filter(({ count }) => count > 0)
+              .map(({ recipient, count }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: "match_calendar.changed" as const,
+                subjectType: "group_match_calendars",
+                subjectId: link.groupId,
+                about: [],
+                params: { from: link.name, group: link.groupName, count },
+                dedupeKey: `match_calendar:${calendarId}:${event.idempotencyKey}`,
+              })),
+          );
+          return;
+        }
+        case "match_calendar.asked":
+        case "match_calendar.failing": {
+          const p =
+            event.type === "match_calendar.asked"
+              ? DOMAIN_EVENTS["match_calendar.asked"].parse(event.payload)
+              : { ...DOMAIN_EVENTS["match_calendar.failing"].parse(event.payload), entryIds: [] };
+          const byPersonId = "byPersonId" in p ? p.byPersonId : null;
+          const link = await matchCalendar(tx, p.clubId, p.calendarId);
+          if (!link) return;
+          const type =
+            event.type === "match_calendar.asked" ? event.type : "match_calendar.failing";
+          await notify(
+            tx,
+            (await groupLeaders(tx, p.clubId, [link.groupId]))
+              .filter((id) => id !== byPersonId)
+              .map((recipient) => ({
+                recipientPersonId: recipient,
+                clubId: p.clubId,
+                type,
+                subjectType: "group_match_calendars",
+                subjectId: link.groupId,
+                about: [],
+                params: { from: link.name, group: link.groupName, count: p.entryIds.length },
+                dedupeKey: `match_calendar:${p.calendarId}:${event.idempotencyKey}`,
+              })),
           );
           return;
         }

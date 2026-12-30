@@ -84,6 +84,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "join/find": "joining.find",
   "match/[activityId]": "matches.record",
   "match-formation/[activityId]": "matches.formats",
+  "match-calendars/[groupId]": "activities.matches",
   "match-log/[activityId]": "matches.record",
   "match-rules/[groupId]": "matches.rules",
   "me/applications": "waitlists.mine",

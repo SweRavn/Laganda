@@ -316,7 +316,8 @@
       "publicPosts": "Skriv om en match eller en resa",
       "subgroup": "En grupp under den här",
       "move": "Till en annan plats bland grupperna",
-      "archive": "När gruppen har slutat"
+      "archive": "När gruppen har slutat",
+      "matchCalendars": "Från förbundets system, och följ när de flyttas"
     }
   },
   "protected": {
@@ -1623,7 +1624,20 @@
     "film_keep_agreed": "Den andra föreningen har sagt ja till färre dagar.",
     "film_maker_not_in_group": "Alla du väljer behöver vara med i gruppen.",
     "film_requests_full": "Föreningen har fått många sådana. Försök igen senare.",
-    "film_look_again": "Det finns fler att titta efter än när du öppnade sidan. Titta på filmen igen."
+    "film_look_again": "Det finns fler att titta efter än när du öppnade sidan. Titta på filmen igen.",
+    "match_from_calendar": "Tid, plats och motståndare kommer från matchens kalender och ändras där. Ta bort kopplingen om ni vill bestämma själva.",
+    "match_calendar_invalid": "Det där ser inte ut som en länk till en kalender. Kopiera hela länken och klistra in den.",
+    "match_calendar_not_https": "Länken måste börja med https://.",
+    "match_calendar_not_public": "Länken går till en adress som inte är öppen på internet. Kopiera länken från förbundets system igen.",
+    "match_calendar_not_a_calendar": "Länken går inte till en kalender. Kopiera länken till kalendern, inte till lagets sida.",
+    "match_calendar_too_large": "Kalendern är för stor. Välj länken till bara ert lag.",
+    "match_calendar_empty": "Det finns inga matcher för laget att hämta i kalendern just nu.",
+    "match_calendar_unreachable": "Kalendern svarade inte. Försök igen om en stund.",
+    "match_calendar_expired": "Det tog för lång tid. Klistra in länken igen.",
+    "match_calendar_exists": "Laget hämtar redan matcher från den länken.",
+    "match_calendar_limit": "Laget har så många länkar som går. Ta bort en först.",
+    "match_calendar_entry_changed": "Matchen har ändrats sedan du öppnade sidan. Se hur det ser ut nu.",
+    "match_calendar_asked_recently": "Kalendern lästes nyss. Försök igen om några minuter."
   },
   "memberExport": {
     "columns": {
@@ -3470,6 +3484,20 @@
         "title": "Du har fått ett träningstips",
         "body": "Det är ett förslag. Gör det om och när du vill. {club}"
       }
+    },
+    "match_calendar": {
+      "changed": {
+        "title": "{count, plural, one {En match har kommit eller ändrats i {from}} other {# matcher har kommit eller ändrats i {from}}}",
+        "body": "Kalendern är uppdaterad. {club} · {group}"
+      },
+      "asked": {
+        "title": "{count, plural, one {En match från {from} behöver ditt svar} other {# matcher från {from} behöver ditt svar}}",
+        "body": "Inget ändras förrän du har bestämt. {club} · {group}"
+      },
+      "failing": {
+        "title": "Matcherna från {from} går inte att hämta",
+        "body": "Det har inte gått på två dygn. Matcherna finns kvar som de är. {club} · {group}"
+      }
     }
   },
   "notifyCategories": {
@@ -4493,7 +4521,8 @@
       "training": "övningar och pass",
       "waitlists": "köer",
       "watches": "bevakningar",
-      "films": "filmer"
+      "films": "filmer",
+      "match_calendars": "matchernas kalender"
     },
     "sources": {
       "self": "personen själv",
@@ -4932,7 +4961,11 @@
       "workout_comment_report_closed": "{actor} avslutade en anmälan om en kommentar",
       "training_tip_sent": "{actor} skickade ett träningstips",
       "training_tip_removed": "{actor} tog bort ett träningstips",
-      "club_workout_sharing_changed": "{actor} ändrade om medlemmar kan dela träningspass med ledare"
+      "club_workout_sharing_changed": "{actor} ändrade om medlemmar kan dela träningspass med ledare",
+      "match_calendar_connected": "{actor} hämtade matcher till en grupp från en kalender",
+      "match_calendar_disconnected": "{actor} tog bort en grupps kalender med matcher",
+      "match_calendar_match_linked": "{actor} kopplade en match till kalendern den kommer från",
+      "match_calendar_match_unlinked": "{actor} tog bort en matchs koppling till kalendern den kom från"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"
@@ -7460,7 +7493,8 @@
     "activities": "Aktiviteter och platser",
     "money": "Ekonomi",
     "tools": "Verktyg",
-    "support": "Supporten"
+    "support": "Supporten",
+    "matchCalendars": "Lag som hämtar matcher"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -11811,7 +11845,8 @@
       "answer": "Svara om du eller ditt barn kommer. Du kan ändra svaret tills svarstiden går ut.",
       "create": "Vad det är, dag, tid och plats räcker. Resten finns under Fler val.",
       "series": "En serie är samma pass varje dag, vecka eller månad. Varje tillfälle kan ändras eller ställas in för sig.",
-      "callup": "Välj vilka som ska vara med. De får veta det när du skickar."
+      "callup": "Välj vilka som ska vara med. De får veta det när du skickar.",
+      "matches": "Klistra in länken till lagets kalender hos förbundet. Matcherna kommer in av sig själva och följer med när de flyttas."
     },
     "attendance": {
       "take": "Tryck på det som gäller för var och en. Varje tryck sparas direkt. Välj ”Alla som svarat Kommer är här” först och ändra sedan dem som inte kom.",
@@ -13438,6 +13473,14 @@
       "myFilm": {
         "title": "Säga nej till att vara med på film",
         "words": "film video inte filmas invändning nej barn"
+      },
+      "groupMatchCalendars": {
+        "title": "Hämta ett lags matcher från förbundet",
+        "words": "profixio seriematcher kalenderlänk ics importera matcher serie spelschema"
+      },
+      "clubMatchCalendars": {
+        "title": "Lag som hämtar matcher",
+        "words": "profixio kalenderlänk seriematcher lagens länkar"
       }
     }
   },
@@ -15792,6 +15835,106 @@
       "share": "Skicka en länk",
       "tooBig": "Filmen är för stor för att skickas. Filma kortare, eller välj lägre kvalitet i kameran.",
       "openSettings": "Öppna inställningarna"
+    }
+  },
+  "matchCalendar": {
+    "title": "Hämta matcher",
+    "intro": "Klistra in länken till lagets kalender hos förbundet. Då kommer matcherna in av sig själva, och flyttas de där flyttas de här.",
+    "guide": "Så hittar du länken i {name}",
+    "guides": {
+      "profixio": {
+        "1": "Öppna lagets sida i Profixio. Sök på föreningen och välj laget.",
+        "2": "Välj att lägga till matcherna i din kalender. På engelska står det ”Add the matches to your calendar”.",
+        "3": "Välj att kopiera länken (”Copy to clipboard”), inte en av kalendrarna.",
+        "4": "Klistra in länken här nedanför."
+      }
+    },
+    "otherSystems": "En kalenderlänk från ett annat system går också bra.",
+    "address": "Länk till kalendern",
+    "addressHint": "Bara ni som planerar lagets aktiviteter kan lägga in den, och den visas aldrig igen.",
+    "show": "Visa matcherna",
+    "another": "Lägg till en länk till",
+    "anotherHint": "Till exempel till en cup.",
+    "preview": {
+      "title": "Matcher från {name}",
+      "nothingYet": "Inget är sparat än.",
+      "team": "Vad heter ert lag i kalendern?",
+      "teamHint": "Av namnet ser vi vilka matcher som är era, och vilka som är hemma.",
+      "matches": "{count, plural, =0 {Inga kommande matcher} one {1 match} other {# matcher}}",
+      "leaveOutHint": "Avmarkera de matcher ni inte vill ha med.",
+      "new": "Ny",
+      "existing": "Finns redan: {title} {when}. Den får kalenderns tid och plats.",
+      "left": "{count, plural, one {1 tas inte med} other {# tas inte med}}",
+      "untitled": "Utan namn",
+      "connect": "Hämta matcherna",
+      "back": "Avbryt",
+      "told": "Spelarna får besked som när du själv lägger till en match."
+    },
+    "reasons": {
+      "no_time": "Har ingen tid än",
+      "repeats": "Upprepas, och det gör inte en match",
+      "not_understood": "Går inte att förstå",
+      "no_teams": "Är inte en match mellan två lag",
+      "other_team": "Är andra lags match",
+      "played": "Har redan börjat",
+      "already": "Finns redan från en annan länk"
+    },
+    "connected": "Matcherna är hämtade. Ändras de i {name} ändras de här.",
+    "connectedShort": "Matcherna är hämtade.",
+    "calledThere": "Laget heter {team} där.",
+    "checked": "Läst {when}. Kalendern läses av sig själv flera gånger om dagen.",
+    "failing": "Kalendern har inte gått att läsa sedan {when}. Matcherna finns kvar som de är. Hjälper det inte att vänta tar du bort länken och klistrar in den på nytt.",
+    "notUnderstood": "{count, plural, one {1 rad i kalendern gick inte att förstå.} other {# rader i kalendern gick inte att förstå.}}",
+    "checkNow": "Hämta nu",
+    "checkedNow": "Kalendern är läst.",
+    "asks": {
+      "title": "Behöver ditt svar",
+      "missing": "Matchen finns inte längre i {name}. Här står den kvar.",
+      "same_day": "Är det samma match som {title} {when}?",
+      "same_day_gone": "Laget hade en annan match samma dag.",
+      "begun": "Matchen har fått en ny tid efter att den började här."
+    },
+    "actions": {
+      "keep": "Behåll matchen",
+      "cancel": "Ställ in matchen",
+      "link": "Ja, samma match",
+      "addOther": "Nej, lägg till den",
+      "add": "Ta med",
+      "leaveOut": "Ta inte med"
+    },
+    "moves": {
+      "title": "Flyttat den senaste tiden",
+      "time": "Flyttad från {from}",
+      "place": "Var i {place}",
+      "both": "Flyttad från {from}, {place}"
+    },
+    "coming": "Kommande matcher",
+    "leftOut": "Matcher som inte är med",
+    "pageThere": "Se i {name}",
+    "remove": {
+      "title": "Ta bort länken",
+      "question": "Vad ska hända med de kommande matcherna?",
+      "keep": "Behåll dem",
+      "keepHint": "De ligger kvar, och ni ändrar dem själva.",
+      "remove": "Ta bort dem också",
+      "removeHint": "Matcher som någon har svarat på ställs in, så att alla får besked."
+    },
+    "removed": "Länken är borttagen.",
+    "activity": {
+      "from": "Tid och motståndare kommer från {name}. Ändras de där ändras de här.",
+      "fromPlace": "Tid, plats och motståndare kommer från {name}. Ändras de där ändras de här.",
+      "rest": "Allt annat bestämmer ni.",
+      "unlink": "Ta bort kopplingen",
+      "unlinkHint": "Då bestämmer ni tid och plats själva, och får inte veta om matchen flyttas i {name}.",
+      "unlinked": "Kopplingen är borttagen. Nu bestämmer ni allt själva."
+    },
+    "club": {
+      "title": "Lag som hämtar matcher",
+      "intro": "Lagens ledare lägger in länkarna. Du kan ta bort en länk på lagets sida.",
+      "none": "Inget lag hämtar matcher än. Ledarna gör det från lagets aktiviteter, under ”Hämta matcher”.",
+      "coming": "{count, plural, =0 {Inga kommande matcher} one {1 kommande match} other {# kommande matcher}} från {name}",
+      "failing": "Går inte att läsa sedan {when}",
+      "more": "Visa fler"
     }
   }
 }

@@ -101,6 +101,7 @@ import {
   ClubFilmSettingsSchema,
   ClubGuardiansSchema,
   ClubLookSettingsSchema,
+  ClubMatchCalendarPageSchema,
   ClubPaymentPageSchema,
   ClubPaymentSchema,
   ClubPlansSchema,
@@ -211,6 +212,8 @@ import {
   type LocationList,
   LocationListSchema,
   ManagerListSchema,
+  MatchCalendarListSchema,
+  MatchCalendarPreviewSchema,
   MatchDocumentationSchema,
   MatchFormatListSchema,
   MatchNoteListSchema,
@@ -2342,6 +2345,25 @@ export const getAppletReview = cache((appletId: string) =>
 
 // Watches (P3.19): the club's sources and watches, the inbox (keyset) and its
 // unread count; the operators' source list (null for everyone else).
+/** A team's calendar links (P3.43), for those who plan its activities. */
+export const getMatchCalendars = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/match-calendars`, MatchCalendarListSchema),
+);
+/** What a calendar holds, from the sealed token of a preview; or the API's error code. */
+export const previewMatchCalendar = cache((groupId: string, token: string, teamName: string) =>
+  previewPost(
+    `/api/v1/groups/${requireId(groupId)}/match-calendars/preview`,
+    { token, ...(teamName ? { teamName } : {}) },
+    MatchCalendarPreviewSchema,
+  ),
+);
+/** The club's teams that have one. */
+export const getClubMatchCalendars = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/match-calendars${cursor ? `?cursor=${requireId(cursor)}` : ""}`,
+    ClubMatchCalendarPageSchema,
+  ),
+);
 export const getWatchSources = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/watch-sources`, WatchSourceListSchema),
 );

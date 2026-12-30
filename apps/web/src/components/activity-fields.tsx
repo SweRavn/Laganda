@@ -124,6 +124,7 @@ export async function ActivityFields({
   addPlaceHref,
   profile,
   more = false,
+  decided = null,
   children,
 }: {
   /** The form's action: what was wrong in it opens "More choices". */
@@ -138,6 +139,12 @@ export async function ActivityFields({
   profile?: (KindsOfProfile & { fields: readonly ProfileField[] }) | undefined;
   /** "More choices" is open whatever is in it: what one came for is there. */
   more?: boolean;
+  /**
+   * A match from the federation's system (P3.43): its kind, time and opponent
+   * are decided there, and its place if the calendar says it. They are said
+   * above the fields and sent as they are.
+   */
+  decided?: { place: boolean; note: ReactNode } | null;
   /** More of the form's own, last under "More choices". */
   children?: ReactNode;
 }) {
@@ -175,76 +182,103 @@ export async function ActivityFields({
   return (
     <div className="group/fields space-y-3">
       <input type="hidden" name="timeZone" value={timeZone} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
-          <label className="block space-y-1">
-            <span className="text-sm">{t("activities.kind")}</span>
-            <select
-              name="kind"
-              className={inputClass}
-              defaultValue={chosenKind}
-              data-kind=""
-              data-testid="activity-kind"
-            >
-              {kinds.map((k) => (
-                <option
-                  key={k.value}
-                  value={k.value}
-                  {...(k.base === "match" ? { "data-match": "" } : {})}
-                >
-                  {k.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {/* "Other": what it is (P1.6b); shown when "Other" is chosen. */}
-          <label className="block space-y-1 group-has-[[data-kind]_option:not([value=other]):checked]/fields:hidden">
-            <span className="text-sm">{t("activities.kindLabel")}</span>
-            <input
-              name="kindLabel"
-              className={inputClass}
-              defaultValue={values.profileKind ? "" : (values.kindLabel ?? "")}
-              maxLength={60}
-              data-testid="activity-kindLabel"
+      {decided ? (
+        <>
+          {decided.note}
+          <input type="hidden" name="kind" value={chosenKind} />
+          <input type="hidden" name="matchFields" value="1" />
+          {(["date", "startTime", "endTime", "opponent", "homeAway"] as const).map((name) => (
+            <input key={name} type="hidden" name={name} value={values[name] ?? ""} />
+          ))}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <PlaceFields
+              clubId={clubId}
+              spaceId={values.spaceId}
+              locations={locations}
+              locationId={values.locationId}
+              locationText={values.locationText}
+              fixed={decided.place}
+              testId="activity"
             />
-          </label>
-        </div>
-        {input("date", t("activities.date"), { type: "date", required: true })}
-        <div className="space-y-1">
-          <div className="grid grid-cols-2 gap-3">
-            {input("startTime", t("activities.startTime"), { type: "time", required: true })}
-            {input("endTime", t("activities.endTime"), { type: "time", required: true })}
+            {input("competition", t("activities.competition"), { maxLength: 120 })}
           </div>
-          <p className="text-xs text-muted">{t("activities.timeZoneHint", { zone: timeZone })}</p>
-        </div>
-        <PlaceFields
-          clubId={clubId}
-          spaceId={values.spaceId}
-          locations={locations}
-          locationId={values.locationId}
-          locationText={values.locationText}
-          testId="activity"
-        />
-      </div>
-      <div
-        className={`grid gap-3 sm:grid-cols-3 ${matchWritten ? "" : "group-has-[[data-kind]_option:not([data-match]):checked]/fields:hidden"}`}
-        data-testid="activity-match-fields"
-      >
-        {matchWritten ? <input type="hidden" name="matchFields" value="1" /> : null}
-        {input("opponent", t("activities.opponent"), { maxLength: 120 })}
-        <label className="block space-y-1">
-          <span className="text-sm">{t("activities.homeAway")}</span>
-          <select name="homeAway" className={inputClass} defaultValue={values.homeAway ?? ""}>
-            <option value="">{t("activities.notGiven")}</option>
-            {HOME_AWAY.map((h) => (
-              <option key={h} value={h}>
-                {t(enumKey("homeAway", h))}
-              </option>
-            ))}
-          </select>
-        </label>
-        {input("competition", t("activities.competition"), { maxLength: 120 })}
-      </div>
+        </>
+      ) : (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label className="block space-y-1">
+                <span className="text-sm">{t("activities.kind")}</span>
+                <select
+                  name="kind"
+                  className={inputClass}
+                  defaultValue={chosenKind}
+                  data-kind=""
+                  data-testid="activity-kind"
+                >
+                  {kinds.map((k) => (
+                    <option
+                      key={k.value}
+                      value={k.value}
+                      {...(k.base === "match" ? { "data-match": "" } : {})}
+                    >
+                      {k.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {/* "Other": what it is (P1.6b); shown when "Other" is chosen. */}
+              <label className="block space-y-1 group-has-[[data-kind]_option:not([value=other]):checked]/fields:hidden">
+                <span className="text-sm">{t("activities.kindLabel")}</span>
+                <input
+                  name="kindLabel"
+                  className={inputClass}
+                  defaultValue={values.profileKind ? "" : (values.kindLabel ?? "")}
+                  maxLength={60}
+                  data-testid="activity-kindLabel"
+                />
+              </label>
+            </div>
+            {input("date", t("activities.date"), { type: "date", required: true })}
+            <div className="space-y-1">
+              <div className="grid grid-cols-2 gap-3">
+                {input("startTime", t("activities.startTime"), { type: "time", required: true })}
+                {input("endTime", t("activities.endTime"), { type: "time", required: true })}
+              </div>
+              <p className="text-xs text-muted">
+                {t("activities.timeZoneHint", { zone: timeZone })}
+              </p>
+            </div>
+            <PlaceFields
+              clubId={clubId}
+              spaceId={values.spaceId}
+              locations={locations}
+              locationId={values.locationId}
+              locationText={values.locationText}
+              testId="activity"
+            />
+          </div>
+          <div
+            className={`grid gap-3 sm:grid-cols-3 ${matchWritten ? "" : "group-has-[[data-kind]_option:not([data-match]):checked]/fields:hidden"}`}
+            data-testid="activity-match-fields"
+          >
+            {matchWritten ? <input type="hidden" name="matchFields" value="1" /> : null}
+            {input("opponent", t("activities.opponent"), { maxLength: 120 })}
+            <label className="block space-y-1">
+              <span className="text-sm">{t("activities.homeAway")}</span>
+              <select name="homeAway" className={inputClass} defaultValue={values.homeAway ?? ""}>
+                <option value="">{t("activities.notGiven")}</option>
+                {HOME_AWAY.map((h) => (
+                  <option key={h} value={h}>
+                    {t(enumKey("homeAway", h))}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {input("competition", t("activities.competition"), { maxLength: 120 })}
+          </div>
+        </>
+      )}
       <details
         open={open}
         className="rounded-lg border border-border p-3"
@@ -257,7 +291,7 @@ export async function ActivityFields({
             maxLength: 120,
             ...(values.title ? {} : { defaultValue: kindTitles[chosenKind] ?? "" }),
           })}
-          <TitleFromKind titles={kindTitles} />
+          {decided ? null : <TitleFromKind titles={kindTitles} />}
           {kinds.map((k) => (
             <input key={k.value} type="hidden" name={`kindTitle.${k.value}`} value={k.label} />
           ))}

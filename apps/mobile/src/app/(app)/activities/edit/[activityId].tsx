@@ -14,6 +14,7 @@ import { useActivity, useLocations, useUpdateActivity } from "../../../../api/qu
 import { ActivityForm } from "../../../../components/activity-form.tsx";
 import { activityValuesOf } from "../../../../components/activity-logic.ts";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { DecidedElsewhere, UnlinkMatch } from "../../../../components/match-calendars.tsx";
 import { detailTexts } from "../../../../components/profile-details.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { EmptyState, Loading, Muted, Screen } from "../../../../components/ui.tsx";
@@ -55,10 +56,14 @@ function EditActivity({ activityId }: { activityId: string }) {
     <Screen testID="edit-activity-screen">
       <Stack.Screen options={{ title: t("activities.edit") }} />
       {a.seriesId ? <Muted>{t("mobile.seriesSessionOnly")}</Muted> : null}
+      <DecidedElsewhere activity={a} />
       <ActivityForm
+        // Let go of its calendar, the form has all its fields again.
+        key={a.matchCalendar ? "decided" : "own"}
         clubId={a.clubId}
         activityId={activityId}
         edit
+        decided={a.matchCalendar ? { place: a.matchCalendar.place } : undefined}
         initial={initial}
         profile={profile}
         details={detailTexts(fieldValues(a.fields ?? []))}
@@ -76,6 +81,15 @@ function EditActivity({ activityId }: { activityId: string }) {
           })
         }
       />
+      {a.matchCalendar ? (
+        <UnlinkMatch
+          link={a.matchCalendar}
+          onDone={() => {
+            AccessibilityInfo.announceForAccessibility(t("matchCalendar.activity.unlinked"));
+            router.back();
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

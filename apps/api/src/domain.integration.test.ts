@@ -172,6 +172,12 @@ describe("tenant isolation of club-owned tables", () => {
        SELECT id, 'fixture', 'Fixture', now() FROM src RETURNING id AS item, source_id AS source`,
       [a.id],
     );
+    // A calendar's address (P3.43), a global row only the system reads.
+    const { rows: calendar } = await c.t.query<{ id: string }>(
+      "admin",
+      `INSERT INTO match_calendar_sources (address_sealed, address_hash)
+       VALUES ('ciphertext', repeat('a', 64)) RETURNING id`,
+    );
     await c.t.db.withTenant(a.ctx, async (tx) => {
       await tx.execute(sql`
         INSERT INTO event_activities (club_id, event_id, activity_id)
@@ -358,6 +364,16 @@ describe("tenant isolation of club-owned tables", () => {
       await tx.execute(sql`
         INSERT INTO background_check_club_requirements (club_id, plugin_id, category, check_type, recheck_months)
         VALUES (${a.id}, 'se.test.fixture', 'board', 'extract', 24)`);
+      // A team's matches from a calendar link (P3.43), and one that is left out.
+      await tx.execute(sql`
+        WITH c AS (INSERT INTO group_match_calendars (club_id, group_id, source_id, host, team_name,
+                created_by_person_id)
+              VALUES (${a.id}, ${group.id}, ${calendar[0]!.id}, 'matches.example.org', 'Fixture',
+                ${member.id}) RETURNING id)
+        INSERT INTO match_calendar_entries (club_id, calendar_id, uid_hash, state, home, away,
+          starts_at, ends_at)
+        SELECT ${a.id}, id, repeat('b', 64), 'left_out', 'Fixture', 'Other',
+          '2030-07-01T10:00Z', '2030-07-01T11:00Z' FROM c`);
       // Programmes (P2.9): a group template with a slot and an item, and a
       // programme for the group.
       await tx.execute(sql`

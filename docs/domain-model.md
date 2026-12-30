@@ -1559,6 +1559,36 @@ links `GET/POST /calendar-answers/:token` (public). `schedule_entries`
 gained `sequence`, `meet_place`, `address`, `latitude` and `longitude` for
 the feeds.
 
+### A team's matches from a calendar link (P3.43 part A, ADR 0105)
+- `match_calendar_sources` (global, only the system reads it): an address,
+  sealed, with a keyed hash that finds it again, and the state of fetching it
+  (next check, failures, ETag). One row however many teams follow it; a
+  trigger counts `followers`, and without one the row goes.
+- `group_match_calendars`: a team's link: the host it is shown as, what the
+  team is called there, when it was last read, since when it fails.
+- `match_calendar_entries`: what the calendar last said about each match (the
+  two teams, time, place, point, page) and what became of it: `linked` to an
+  activity, `left_out`, or `waiting` for a leader (`same_day`: the team may
+  have it already; `begun`: it got a new time after it began here).
+  `missing_since` is set when the calendar no longer has it. An entry is known
+  by its identity (hashed), else by its page.
+
+Module `match-calendars` uses `activities` through its service: a move is made
+as when a leader makes one, with the same notices, answers, car pools and
+booked places, and the system's job as the actor. It registers a hook there:
+while a match is linked, a change of its kind, time, opponent, home or away,
+or a place that the calendar gives is refused (`match_from_calendar`), and an
+activity that is deleted lets go of its entry, which stays out. A cancelled
+match stays cancelled, one that has begun is not touched, and only what the
+calendar changed is written: a title or a gathering that a leader wrote stays.
+A calendar that is empty or cannot be read changes nothing. Events:
+`match_calendar.changed`, `match_calendar.asked` and `match_calendar.failing`,
+to the team's leaders. Endpoints: `GET`, `POST /groups/:groupId/match-calendars`,
+`POST …/preview`, `POST …/:calendarId/check`, `POST
+…/:calendarId/entries/:entryId/decision`, `DELETE …/:calendarId?matches=keep|remove`
+(`group.activities.manage`) and `GET /clubs/:clubId/match-calendars`
+(`club.activities.read`).
+
 ### Record history (ADR 0017)
 Every table has a trigger writing to `history.record_changes`: table, record
 id, operation, changed columns with old/new values, actor, on-behalf-of,

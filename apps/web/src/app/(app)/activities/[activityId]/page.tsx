@@ -29,6 +29,7 @@ import { ClubTime } from "../../../../components/club-time.tsx";
 import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { DecidedElsewhere, UnlinkMatch } from "../../../../components/match-calendars.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { ActivityPlaceStatus } from "../../../../components/place-booking.tsx";
 import { PlaceMap } from "../../../../components/place-map.tsx";
@@ -146,6 +147,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
       {query.answered ? <Notice>{t("responses.saved")}</Notice> : null}
       {query.updated ? <Notice>{t("activities.updated")}</Notice> : null}
       {query.booked ? <Notice>{t("carpool.booked")}</Notice> : null}
+      {query.unlinked ? <Notice>{t("matchCalendar.activity.unlinked")}</Notice> : null}
       <FormError code={query.error} />
       {cancelled ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-protected-soft px-3 py-2">
@@ -181,6 +183,14 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             addPlaceHref={`/clubs/${activity.clubId}/locations#new-location`}
             profile={profile}
             more={query.more === "1"}
+            decided={
+              activity.matchCalendar
+                ? {
+                    place: activity.matchCalendar.place,
+                    note: <DecidedElsewhere activity={activity} />,
+                  }
+                : null
+            }
             values={{
               kind: activity.kind,
               kindLabel: activity.kindLabel ?? null,
@@ -222,6 +232,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           </div>
         </ActionForm>
       ) : null}
+      {editing ? <UnlinkMatch activity={activity} /> : null}
       {activity.canManage && !cancelled && query.cancel === "1" ? (
         <CancelActivity activityId={activity.id} />
       ) : null}
@@ -324,6 +335,17 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             <dd>
               {activity.opponent}
               {activity.homeAway ? ` (${t(enumKey("homeAway", activity.homeAway))})` : null}
+              {activity.matchCalendar?.link ? (
+                <TextLink
+                  href={activity.matchCalendar.link}
+                  className="block text-sm"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  data-testid="activity-match-page"
+                >
+                  {t("matchCalendar.pageThere", { name: activity.matchCalendar.name })}
+                </TextLink>
+              ) : null}
             </dd>
           </>
         ) : null}

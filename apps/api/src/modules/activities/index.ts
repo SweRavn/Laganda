@@ -11,6 +11,7 @@ export {
 export { ACTIVITY_PERSON_REFERENCES } from "./activities.references.ts";
 export { type ActivityRow, type TrainingSessionRow } from "./activities.repository.ts";
 export {
+  type ActingInClub,
   ActivitiesService,
   type ActivityView,
   type Location,
@@ -22,6 +23,7 @@ export {
   type ActivityHook,
   ActivityHooks,
   type Holds,
+  type MatchCalendarLink,
   type PlaceBookings,
   type SeriesSplit,
 } from "./activity-hooks.ts";
