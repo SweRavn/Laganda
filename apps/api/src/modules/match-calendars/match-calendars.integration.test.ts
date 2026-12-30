@@ -118,6 +118,8 @@ beforeAll(async () => {
     now: () => new Date(Date.now() + clock),
   });
   club = await buildClub(s);
+  // At once: what a club has is remembered from the first question.
+  await subscribeToFeatures(t, [club.id], ["facility_booking"]);
   other = await buildClub(s);
   outsider = await buildPerson(s);
   await s.memberships.addMember(club.ctx, outsider.id);
@@ -450,7 +452,6 @@ describe("following the calendar", () => {
   });
 
   it("keeps the answers, the cars and the booked place as when a leader moves a match", async () => {
-    await subscribeToFeatures(t, [club.id], ["facility_booking"]);
     const hall = await s.activities.createLocation(club.ctx, { name: `Matchhallen ${teams}` });
     const setup = await api(
       club.manager.id,
