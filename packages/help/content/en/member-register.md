@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 ## Change a member {#profile}
 
-Open the person. There you can change contact details and see groups, roles, guardians and consents. Under “Membership” you change the membership type or pause the membership.
+Open the person. There you can change contact details and see groups, roles, guardians and consents. Under “Membership” you change the membership type or pause the membership. If the birth date is missing you can fill it in, and correct a mistake for 14 days. After that, only the person can change it.
 
 If someone leaves, enter the last day and choose “End membership”. Then the person also leaves their groups and tasks.
 

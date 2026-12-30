@@ -2,4 +2,4 @@
 // Public interface of the people module.
 export { PeopleModule } from "./people.module.ts";
 export { clubGivenNameKeys, givenNameSortKey } from "./people.repository.ts";
-export { PeopleService, type Person } from "./people.service.ts";
+export { birthDateCorrectableUntil, PeopleService, type Person } from "./people.service.ts";

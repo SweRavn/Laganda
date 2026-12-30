@@ -30,7 +30,7 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { GuardianshipsService } from "../guardianships/index.ts";
-import { PeopleService } from "../people/index.ts";
+import { birthDateCorrectableUntil, PeopleService } from "../people/index.ts";
 import { ConsentsService } from "../privacy/index.ts";
 import { ProtectionService } from "../protection/index.ts";
 
@@ -130,11 +130,16 @@ export class PersonProfilesController {
     const protection = await this.protection.state(authz, resource, person);
     const pictureRemoval = pictureRemovalOf(authz, resource);
     const withContact = await this.withContact(authz, access, resource, profile);
+    const correctableUntil =
+      withContact.contactEditable === "club" && resource.clubId
+        ? birthDateCorrectableUntil(person, resource.clubId)
+        : null;
     return {
       ...withContact,
       ...(withContact.contactEditable === "club" && !person.birthDate
         ? { birthDateMissing: true }
         : {}),
+      ...(correctableUntil ? { birthDateCorrectableUntil: correctableUntil.toISOString() } : {}),
       ...(protection ? { protection } : {}),
       ...(pictureRemoval ? { pictureRemoval } : {}),
       ...(viewsLogged ? { viewsLogged: true } : {}),
@@ -250,7 +255,7 @@ export class PersonProfilesController {
     method: "PUT",
     path: ":personId/birth-date",
     summary:
-      "Fill in a member's missing birth date for the club (club.people.contact.edit, second factor); one that is there is never changed",
+      "Fill in a member's missing birth date for the club (club.people.contact.edit, second factor), or correct one the same club filled in at most 14 days ago; any other is never changed",
     tags: ["people"],
     access: { permission: "club.people.contact.edit", resource: "person" },
     request: {

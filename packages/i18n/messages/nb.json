@@ -3215,8 +3215,8 @@
     },
     "birth_date": {
       "added": {
-        "title": "Fødselsdatoen er fylt inn i {club}",
-        "body": "Den medlemsansvarlige fylte inn en fødselsdato som manglet. Sjekk at den stemmer."
+        "title": "Sjekk fødselsdatoen i {club}",
+        "body": "Den medlemsansvarlige har fylt inn eller rettet en fødselsdato. Sjekk at den stemmer."
       }
     },
     "accounting": {
@@ -4845,6 +4845,7 @@
       "account_email_change_requested": "{actor} ba om å bytte e-postadresse for innlogging",
       "person_contact_updated": "{actor} endret kontaktopplysningene til en person",
       "person_birth_date_added": "{actor} fylte inn en persons fødselsdato",
+      "person_birth_date_corrected": "{actor} rettet en fødselsdato som klubben hadde fylt inn",
       "club_phone_numbers_updated": "{actor} endret klubbens telefonnumre",
       "guardianship_ward_adult": "Et barn ble myndig",
       "guardianship_adult_decided": "{actor} bestemte om foreldreansvar etter myndighetsdagen",
@@ -7762,9 +7763,11 @@
     "clubNote": "Du endrer opplysningene på vegne av klubben. Endringen logges. Bare personen selv kan bytte e-postadressen for innlogging.",
     "birthDate": {
       "title": "Fyll inn fødselsdato",
-      "text": "Fødselsdato mangler. Den trengs for regler som avhenger av alder. Når den er fylt inn, kan bare personen selv endre den. Personen eller de foresatte får et varsel.",
+      "text": "Fødselsdato mangler. Den trengs for regler som avhenger av alder. Klubben kan rette den i 14 dager, etterpå kan bare personen selv endre den. Personen eller de foresatte får et varsel.",
       "save": "Lagre fødselsdatoen",
-      "saved": "Fødselsdatoen er lagret."
+      "saved": "Fødselsdatoen er lagret.",
+      "correct": "Rett fødselsdatoen",
+      "correctText": "Klubben fylte inn fødselsdatoen og kan rette den til og med {until}. Etterpå kan bare personen selv endre den. Personen eller de foresatte får et varsel."
     },
     "protectedNoAddress": "Personen har beskyttet identitet: ingen adresse lagres.",
     "email": "E-post",

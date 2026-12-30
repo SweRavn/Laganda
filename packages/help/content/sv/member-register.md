@@ -18,7 +18,7 @@ updated: 2026-12-28
 
 ## Ändra en medlem {#profile}
 
-Öppna personen. Där kan du ändra kontaktuppgifter och se grupper, roller, vårdnadshavare och samtycken. Under ”Medlemskap” byter du medlemstyp eller gör medlemskapet vilande.
+Öppna personen. Där kan du ändra kontaktuppgifter och se grupper, roller, vårdnadshavare och samtycken. Under ”Medlemskap” byter du medlemstyp eller gör medlemskapet vilande. Saknas födelsedatumet kan du fylla i det, och rätta en felskrivning i 14 dagar. Sedan kan bara personen själv ändra det.
 
 Slutar någon skriver du sista dag och väljer ”Avsluta medlemskapet”. Då slutar personen också i sina grupper och uppdrag.
 

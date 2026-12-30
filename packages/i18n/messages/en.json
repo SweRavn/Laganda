@@ -3215,8 +3215,8 @@
     },
     "birth_date": {
       "added": {
-        "title": "The birth date is filled in at {club}",
-        "body": "The club’s registrar filled in a birth date that was missing. Check that it is right."
+        "title": "Check the birth date at {club}",
+        "body": "The club’s registrar filled in or corrected a birth date. Check that it is right."
       }
     },
     "accounting": {
@@ -4845,6 +4845,7 @@
       "account_email_change_requested": "{actor} asked to change the login email",
       "person_contact_updated": "{actor} changed a person's contact details",
       "person_birth_date_added": "{actor} filled in a person’s birth date",
+      "person_birth_date_corrected": "{actor} corrected a birth date that the club had filled in",
       "club_phone_numbers_updated": "{actor} changed the club's phone numbers",
       "guardianship_ward_adult": "A ward came of age",
       "guardianship_adult_decided": "{actor} decided on a guardianship after coming of age",
@@ -7762,9 +7763,11 @@
     "clubNote": "You change the details on behalf of the club. The change is logged. Only the person can change their login email.",
     "birthDate": {
       "title": "Fill in the birth date",
-      "text": "The birth date is missing. Rules that depend on age need it. Once it is filled in, only the person can change it. The person or the guardians get a notification.",
+      "text": "The birth date is missing. Rules that depend on age need it. The club can correct it for 14 days; after that, only the person can change it. The person or the guardians get a notification.",
       "save": "Save the birth date",
-      "saved": "The birth date is saved."
+      "saved": "The birth date is saved.",
+      "correct": "Correct the birth date",
+      "correctText": "The club filled in the birth date and can correct it until {until}. After that, only the person can change it. The person or the guardians get a notification."
     },
     "protectedNoAddress": "The person has protected identity: no address is stored.",
     "email": "Email",

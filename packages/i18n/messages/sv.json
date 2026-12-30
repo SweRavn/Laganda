@@ -3215,8 +3215,8 @@
     },
     "birth_date": {
       "added": {
-        "title": "Födelsedatumet är ifyllt i {club}",
-        "body": "Den som är medlemsansvarig fyllde i ett födelsedatum som saknades. Kontrollera att det stämmer."
+        "title": "Kontrollera födelsedatumet i {club}",
+        "body": "Den som är medlemsansvarig har fyllt i eller rättat ett födelsedatum. Kontrollera att det stämmer."
       }
     },
     "accounting": {
@@ -4845,6 +4845,7 @@
       "account_email_change_requested": "{actor} bad om att byta e-postadress för inloggning",
       "person_contact_updated": "{actor} ändrade en persons kontaktuppgifter",
       "person_birth_date_added": "{actor} fyllde i en persons födelsedatum",
+      "person_birth_date_corrected": "{actor} rättade ett födelsedatum som föreningen hade fyllt i",
       "club_phone_numbers_updated": "{actor} ändrade föreningens telefonnummer",
       "guardianship_ward_adult": "Ett barn blev myndigt",
       "guardianship_adult_decided": "{actor} beslutade om vårdnad efter myndighetsdagen",
@@ -7762,9 +7763,11 @@
     "clubNote": "Du ändrar uppgifterna för föreningens räkning. Ändringen loggas. E-postadressen för inloggning kan bara personen själv byta.",
     "birthDate": {
       "title": "Fyll i födelsedatum",
-      "text": "Födelsedatum saknas. Det behövs för regler som beror på ålder. När det är ifyllt kan bara personen själv ändra det. Personen eller vårdnadshavarna får en notis.",
+      "text": "Födelsedatum saknas. Det behövs för regler som beror på ålder. Föreningen kan rätta det i 14 dagar, sedan kan bara personen själv ändra det. Personen eller vårdnadshavarna får en notis.",
       "save": "Spara födelsedatum",
-      "saved": "Födelsedatumet är sparat."
+      "saved": "Födelsedatumet är sparat.",
+      "correct": "Rätta födelsedatumet",
+      "correctText": "Föreningen fyllde i födelsedatumet och kan rätta det till och med {until}. Sedan kan bara personen själv ändra det. Personen eller vårdnadshavarna får en notis."
     },
     "protectedNoAddress": "Personen har skyddad identitet: ingen adress sparas.",
     "email": "E-post",

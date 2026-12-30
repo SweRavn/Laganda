@@ -65596,6 +65596,10 @@
           "birthDateMissing": {
             "type": "boolean"
           },
+          "birthDateCorrectableUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
           "protection": {
             "$ref": "#/components/schemas/ProtectionState"
           },
@@ -185025,7 +185029,7 @@
     "/api/v1/people/{personId}/birth-date": {
       "put": {
         "operationId": "PersonProfiles_addBirthDate",
-        "summary": "Fill in a member's missing birth date for the club (club.people.contact.edit, second factor); one that is there is never changed",
+        "summary": "Fill in a member's missing birth date for the club (club.people.contact.edit, second factor), or correct one the same club filled in at most 14 days ago; any other is never changed",
         "x-second-factor": true,
         "tags": [
           "people"

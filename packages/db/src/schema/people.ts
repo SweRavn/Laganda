@@ -56,6 +56,14 @@ export const people = pgTable(
     familyName: text().notNull(),
     /** Unknown for people who signed up themselves until they complete their profile (P1.1). */
     birthDate: date({ mode: "string" }),
+    /**
+     * The club that filled in the date when it was missing, and when: it may
+     * correct it for a while (ADR 0057). The reference is in the migration
+     * (clubs are defined after people); a trigger forgets both when anybody
+     * else changes the date.
+     */
+    birthDateFilledByClubId: uuid(),
+    birthDateFilledAt: timestamp(tz),
     gender: text(),
     /** Ciphertext (envelope encryption, @laganda/server-kit/crypto). */
     personalIdentityNumber: text(),
@@ -93,6 +101,9 @@ export const people = pgTable(
     // Duplicate candidates: same birth date and family name.
     index("people_duplicate_idx").on(t.birthDate, sql`lower(${t.familyName})`),
     index("people_created_by_idx").on(t.createdByPersonId),
+    index("people_birth_date_filled_by_club_idx")
+      .on(t.birthDateFilledByClubId)
+      .where(sql`${t.birthDateFilledByClubId} IS NOT NULL`),
     // Protected sets per club (PersonVisibility, ADR 0022): few rows.
     index("people_protected_identity_set_by_idx")
       .on(t.protectedIdentitySetByPersonId)

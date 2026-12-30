@@ -97,9 +97,13 @@ export const UpdateNameSchema = z
   .openapi("UpdateNameRequest");
 export type UpdateNameInput = z.infer<typeof UpdateNameSchema>;
 
+/** How long a club may correct a birth date that it filled in itself (ADR 0057). */
+export const BIRTH_DATE_CORRECTION_DAYS = 14;
+
 /**
- * A member's missing birth date, filled in by the club's registrars (ADR 0057):
- * once it is there only the person changes it.
+ * A member's missing birth date, filled in by the club's registrars (ADR 0057),
+ * who may correct their own for `BIRTH_DATE_CORRECTION_DAYS`. After that, and
+ * for every other date, only the person changes it.
  */
 export const AddBirthDateSchema = z
   .object({ birthDate: z.iso.date() })
