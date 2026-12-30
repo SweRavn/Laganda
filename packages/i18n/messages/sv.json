@@ -3679,6 +3679,10 @@
       "officer_needed": {
         "title": "{club} behöver en trygghetsansvarig till",
         "body": "En anmälan väntar. Utse en trygghetsansvarig till under Roller och behörigheter. Den du utser får veta vad som väntar."
+      },
+      "ask_for_officer": {
+        "title": "{club} behöver en trygghetsansvarig till",
+        "body": "En anmälan väntar. Be föreningens administratör att utse en trygghetsansvarig till. Den som utses får veta vad som väntar."
       }
     }
   },

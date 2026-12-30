@@ -290,6 +290,12 @@ export const NOTIFICATION_TYPES = {
     mandatoryEmail: true,
     immediate: true,
   },
+  // The same to the chair, when nobody who appoints officers can be told.
+  "safeguarding.ask_for_officer": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+  },
   "chat.message.moderated": { category: "membership", immediate: true },
   "chat.member.muted": { category: "membership", immediate: true },
   // A new message in a chat (P2.1 part C): one per chat until it is read,

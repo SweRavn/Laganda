@@ -3679,6 +3679,10 @@
       "officer_needed": {
         "title": "{club} trenger en trygghetsansvarlig til",
         "body": "En melding venter. Utnevn en trygghetsansvarlig til under Roller og tillatelser. Den du utnevner, får vite hva som venter."
+      },
+      "ask_for_officer": {
+        "title": "{club} trenger en trygghetsansvarlig til",
+        "body": "En melding venter. Be klubbens administrator om å utnevne en trygghetsansvarlig til. Den som utnevnes, får vite hva som venter."
       }
     }
   },

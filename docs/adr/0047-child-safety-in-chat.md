@@ -309,8 +309,13 @@ or none, could therefore have a report that nobody was told of.
   in a club with one can guess whom the report is about. The notice does not
   say that nobody can handle it, and a club needs two officers anyway to read
   a chat.
-- **The only manager is also the only officer, and reported:** nobody is told.
-  The report waits, and the next manager is told when there is one. The chair
-  can become a manager (`club.managers.claim`), but is not told of the report.
+- **The only manager is also the only officer, and reported:** the chair
+  (`club.managers.claim`) gets a notice of their own
+  (`safeguarding.ask_for_officer`, decided by the maintainer 2026-12-30), in
+  words as fixed: a report waits, ask the club's administrator to appoint
+  another officer. It leads to the page with the club's administrators. The
+  chair can take over the administration only when the club has no manager
+  (ADR 0018), so not here. Is the chair an officer, or is there none, nobody is
+  told: the report waits, and the next manager is told when there is one.
 - Notices are kept for 90 days. A report that has been open for longer is told
   of once more when somebody's role changes.

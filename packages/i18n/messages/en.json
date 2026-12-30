@@ -3679,6 +3679,10 @@
       "officer_needed": {
         "title": "{club} needs another safeguarding officer",
         "body": "A report is waiting. Appoint another safeguarding officer under Roles and permissions. The one you appoint is told what is waiting."
+      },
+      "ask_for_officer": {
+        "title": "{club} needs another safeguarding officer",
+        "body": "A report is waiting. Ask the club’s administrator to appoint another safeguarding officer. The one who is appointed is told what is waiting."
       }
     }
   },

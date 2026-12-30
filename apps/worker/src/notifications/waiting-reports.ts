@@ -3,7 +3,8 @@
 // message in a development plan, a comment on a workout, a training programme
 // or a film. Never to the one a report is about. When nobody may handle one,
 // those who appoint officers are told that a report waits, in words that are
-// the same whatever it is about; whoever is appointed is then told of it.
+// the same whatever it is about; whoever is appointed is then told of it. When
+// there is none of them either, the chair is asked to have one appointed.
 
 import { sql, type Tx } from "@laganda/db";
 
@@ -95,6 +96,7 @@ export async function reportNotices(
   const { rows: managers } = await tx.execute<{ person_id: string }>(sql`
     ${clubHolders(clubId, "club.roles.manage")}
     EXCEPT ${clubHolders(clubId, "club.safeguarding.handle")}`);
+  const chairs = managers.length > 0 ? [] : await chairsOf(tx, clubId);
   for (const { id } of waiting) {
     for (const { person_id: recipientPersonId } of managers) {
       notices.push({
@@ -108,6 +110,26 @@ export async function reportNotices(
         dedupeKey: `safeguarding.officer_needed:${id}`,
       });
     }
+    for (const recipientPersonId of chairs) {
+      notices.push({
+        recipientPersonId,
+        clubId,
+        type: "safeguarding.ask_for_officer",
+        subjectType: "club_administrators",
+        subjectId: clubId,
+        about: [],
+        params: {},
+        dedupeKey: `safeguarding.ask_for_officer:${id}`,
+      });
+    }
   }
   return notices;
+}
+
+/** The chair, unless they are an officer: then the report is about them. */
+async function chairsOf(tx: Tx, clubId: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    ${clubHolders(clubId, "club.managers.claim")}
+    EXCEPT ${clubHolders(clubId, "club.safeguarding.handle")}`);
+  return rows.map((r) => r.person_id);
 }

@@ -231,6 +231,45 @@ describe("a report that no safeguarding officer may handle", () => {
     expect(await noticesOf(x.sara)).toEqual([]);
   });
 
+  it("asks the chair to have one appointed when no manager can be told", async () => {
+    const x = await setUp(1);
+    await x.appoint(x.sara);
+    await x.appoint(x.karin, "chair");
+    const reportId = await x.report("chat", x.sara);
+    await x.changed(x.karin);
+    expect(await noticesOf(x.karin)).toEqual([
+      {
+        type: "safeguarding.ask_for_officer",
+        category: "club_admin",
+        club_id: x.club,
+        subject_type: "club_administrators",
+        subject_id: x.club,
+        about_person_ids: [],
+        params: {},
+      },
+    ]);
+    for (const p of [x.sara, x.oskar, x.elsa]) expect(await noticesOf(p)).toEqual([]);
+    await x.appoint(x.nils);
+    await x.changed(x.nils);
+    expect(await noticesOf(x.nils)).toMatchObject([{ subject_id: reportId }]);
+    expect(await noticesOf(x.karin)).toHaveLength(1);
+  });
+
+  it("leaves the chair out when a manager is told, and when they are an officer", async () => {
+    const x = await setUp();
+    await x.appoint(x.sara);
+    await x.appoint(x.karin, "chair");
+    await x.report("chat", x.sara);
+    expect(await typesOf(x.oskar)).toEqual([NEEDED]);
+    expect(await noticesOf(x.karin)).toEqual([]);
+
+    const y = await setUp(1);
+    await y.appoint(y.sara);
+    await y.appoint(y.sara, "chair");
+    await y.report("chat", y.sara);
+    expect(await noticesOf(y.sara)).toEqual([]);
+  });
+
   it("tells two who are appointed at once of each report that waits, and of no other", async () => {
     const x = await setUp();
     await x.report("chat", x.sara);
