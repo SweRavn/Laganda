@@ -10,10 +10,11 @@ import { data, useActivityRefresh, useScope } from "./queries.ts";
 
 const PATH = "/api/v1/groups/{groupId}/match-calendars";
 
-export function useMatchCalendars(groupId: string) {
+export function useMatchCalendars(groupId: string, enabled = true) {
   const { api } = useSession();
   return useQuery({
     queryKey: ["matchCalendars", groupId, ...useScope()],
+    enabled,
     queryFn: async () => data(await api.GET(PATH, { params: { path: { groupId } } })),
   });
 }

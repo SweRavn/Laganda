@@ -7,10 +7,12 @@ permissions: group.activities.manage, club.activities.read
 screens: /groups/[groupId]/match-calendars, /clubs/[clubId]/match-calendars
 keywords: Profixio, seriekamper, terminliste, kalenderlenke, ics, importere kamper, flyttet kamp, cup
 related: plan-activity, calendar-in-phone, match-day
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 Seriens kamper ligger allerede i forbundets system, for eksempel Profixio. Dere trenger ikke å skrive dem av.
+
+Siden finnes for lag som spiller kamper, for eksempel i håndball eller volleyball. Det avgjøres av hva gruppen har valgt under «Idrett og virksomhet». Har gruppen allerede en lenke, blir den stående.
 
 ## Hent kampene {#fetch}
 

@@ -289,6 +289,19 @@ export const NOTIFICATION_TYPES = {
   // person whose message was hidden or who was muted.
   "chat.report.received": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "chat.report.read_requested": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  // A report waits that nobody may handle: to those who appoint officers, in
+  // the same words whatever it is about (ADR 0047, amendment).
+  "safeguarding.officer_needed": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+  },
+  // The same to the chair, when nobody who appoints officers can be told.
+  "safeguarding.ask_for_officer": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+  },
   "chat.message.moderated": { category: "membership", immediate: true },
   "chat.member.muted": { category: "membership", immediate: true },
   // A new message in a chat (P2.1 part C): one per chat until it is read,

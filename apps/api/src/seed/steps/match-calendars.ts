@@ -73,6 +73,7 @@ export const matchCalendarsDemoStep: DemoStep = {
     const calendars = new MatchCalendarsService(env.db, {
       activities: env.services.activities,
       clubs: env.services.clubs,
+      profiles: env.services.activityProfiles,
       encryption: env.services.encryption,
       fetch: () => Promise.resolve({ status: 200, headers: {}, body: Buffer.from(body) }),
       now: () => new Date(now),

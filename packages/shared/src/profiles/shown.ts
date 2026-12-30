@@ -188,10 +188,28 @@ export function withContents(
 // --- What pages and the app ask -------------------------------------------------------
 
 type Shown = { shows?: readonly string[] | undefined } | null | undefined;
+type WithTools =
+  | { shows?: readonly string[] | undefined; tools?: readonly string[] | undefined }
+  | null
+  | undefined;
 
 /** Whether the group shows the function. Not said (an older API, or kept from it): yes, as it was. */
 export const shows = (profile: Shown, key: ShownFunctionKey): boolean =>
   profile?.shows?.includes(key) ?? true;
+
+/** The tools that document a match. */
+export const MATCH_DOCUMENTATION_TOOLS: readonly string[] = ACTIVITY_TOOL_KEYS.filter(
+  (tool) => ACTIVITY_TOOLS[tool].attachesTo === "match",
+);
+
+/**
+ * Whether the group plays matches as a team does: it shows them and has a tool
+ * that documents them. Such a group is offered the match calendar (ADR 0105).
+ * A choir can have a match among its activities, but no tool for it.
+ */
+export const playsMatches = (profile: WithTools): boolean =>
+  shows(profile, "matches") &&
+  (profile?.tools?.some((tool) => MATCH_DOCUMENTATION_TOOLS.includes(tool)) ?? true);
 
 /** What any of these groups shows, for an activity they have together. */
 export const showsTogether = (profiles: readonly Shown[]): string[] | undefined => {

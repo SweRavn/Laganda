@@ -8,7 +8,12 @@
 // A new page: add it here with its texts in sv, en and nb, or to
 // NOT_FUNCTIONS with the reason (function-catalogue.test.ts fails otherwise).
 
-import type { EntitlementFeature, Permission, ShownFunctionKey } from "@laganda/shared";
+import {
+  type EntitlementFeature,
+  MATCH_DOCUMENTATION_TOOLS,
+  type Permission,
+  type ShownFunctionKey,
+} from "@laganda/shared";
 
 import { ADMINISTRATION_PERMISSIONS } from "../components/administration.ts";
 
@@ -19,8 +24,8 @@ export interface FunctionEntry {
   any?: readonly Permission[] | ReadonlySet<string>;
   /** What the installation or the club's plan must have; "billing": BILLING_ENABLED. */
   feature?: EntitlementFeature | "billing";
-  /** A tool of the group's activity profile. */
-  tool?: string;
+  /** A tool of the group's activity profile, or any of several. */
+  tool?: string | readonly string[];
   /** A function that the group shows, or any of several (ADR 0093). */
   shows?: ShownFunctionKey | readonly ShownFunctionKey[];
   /**
@@ -525,6 +530,7 @@ export const FUNCTIONS = {
     any: ["group.activities.manage"],
     kinds: "teams",
     shows: "matches",
+    tool: MATCH_DOCUMENTATION_TOOLS,
   },
   groupCarpools: {
     href: "/groups/[groupId]/carpools",

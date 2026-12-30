@@ -3707,6 +3707,16 @@
           "body": "Somebody else has looked at it. Open it to read."
         }
       }
+    },
+    "safeguarding": {
+      "officer_needed": {
+        "title": "{club} needs another safeguarding officer",
+        "body": "A report is waiting. Appoint another safeguarding officer under Roles and permissions. The one you appoint is told what is waiting."
+      },
+      "ask_for_officer": {
+        "title": "{club} needs another safeguarding officer",
+        "body": "A report is waiting. Ask the club’s administrator to appoint another safeguarding officer. The one who is appointed is told what is waiting."
+      }
     }
   },
   "notifyCategories": {
@@ -16986,7 +16996,8 @@
       "coming": "{count, plural, =0 {No coming matches} one {1 coming match} other {# coming matches}} from {name}",
       "failing": "Cannot be read since {when}",
       "more": "Show more"
-    }
+    },
+    "notOffered": "This page is for teams that play matches. What the group has chosen under Sport and activities decides it."
   },
   "occasions": {
     "new": "New temporary group",

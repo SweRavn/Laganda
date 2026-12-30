@@ -5,7 +5,7 @@ summary: Hva en tillatelse og en rolle er, og hva som skjer når du gir noen en 
 guides: administrator 30, start 40
 screens: /me/roles, /clubs/[clubId]/roles, /clubs/[clubId]/roles/[roleId]
 keywords: tillatelse, rettigheter, tilgang, administrator
-updated: 2026-12-27
+updated: 2026-12-30
 ---
 
 {product} bestemmer hvilke tillatelser som finnes. Klubben bestemmer hvilke roller den har og hva hver rolle får gjøre.
@@ -27,6 +27,10 @@ Klubbadministratorer ser alltid hvilke medlemmer som har beskyttet identitet, me
 ## Har driften invitert en ny administrator? {#operator-invitation}
 
 Styret kan be driften om hjelp når den siste administratoren er borte. Er du der fortsatt, får du en e-post og et varsel. Invitasjonen kan tidligst godtas etter en uke. Forklaringen fra driften står i klubbens logg. Stemmer det ikke? Åpne Invitasjoner, velg «Trekk tilbake» og skriv til driften.
+
+## Trenger klubben en trygghetsansvarlig til? {#safeguarding}
+
+Får du et varsel om det, venter en melding. Gi noen rollen trygghetsansvarlig. Den personen får da vite hva som venter. Klubben bør alltid ha minst to.
 
 ## Hvem som kan gi roller {#giving}
 

@@ -7,6 +7,7 @@ import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/fi
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { APP_LOGGER } from "../../platform/logging/app-logger.ts";
 import { ActivitiesModule, ActivitiesService } from "../activities/index.ts";
+import { ActivityProfilesModule, ActivityProfilesService } from "../activity-profiles/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { calendarFetch } from "./calendar-fetch.ts";
@@ -14,16 +15,25 @@ import { MatchCalendarsController } from "./match-calendars.controller.ts";
 import { MatchCalendarsService } from "./match-calendars.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, ActivitiesModule, ClubsModule],
+  imports: [AuthorizationModule, ActivitiesModule, ActivityProfilesModule, ClubsModule],
   controllers: [MatchCalendarsController],
   providers: [
     {
       provide: MatchCalendarsService,
-      inject: [DATABASE, ActivitiesService, ClubsService, FIELD_ENCRYPTION, API_CONFIG, APP_LOGGER],
+      inject: [
+        DATABASE,
+        ActivitiesService,
+        ClubsService,
+        ActivityProfilesService,
+        FIELD_ENCRYPTION,
+        API_CONFIG,
+        APP_LOGGER,
+      ],
       useFactory: (
         db: OptionalDatabase,
         activities: ActivitiesService,
         clubs: ClubsService,
+        profiles: ActivityProfilesService,
         encryption: FieldEncryption,
         config: ApiConfig,
         logger: Logger,
@@ -31,6 +41,7 @@ import { MatchCalendarsService } from "./match-calendars.service.ts";
         new MatchCalendarsService(requireDatabase(db), {
           activities,
           clubs,
+          profiles,
           encryption,
           fetch: calendarFetch(config.WATCH_FETCH_PRIVATE_HOSTS),
           log: (fields, message) => logger.info(fields, message),

@@ -67,6 +67,7 @@ import {
   withGuardians,
   workoutComment,
 } from "./recipients.ts";
+import { reportNotices } from "./waiting-reports.ts";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -294,6 +295,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "occasion.group.answered",
       // Club-defined roles (P1.15 A2).
       "roles.manager_split",
+      "role.changed",
       "role.updated",
       "role.self_assigned",
       "role.unassigned",
@@ -769,10 +771,23 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           );
           return;
         }
-        case "role.updated": {
-          const { clubId, roleId, removed } = DOMAIN_EVENTS["role.updated"].parse(event.payload);
-          if (removed.length === 0) return;
+        // Somebody got or lost a role: a report may have waited for them, or
+        // waits for somebody from now on.
+        case "role.changed": {
+          const { clubId } = DOMAIN_EVENTS["role.changed"].parse(event.payload);
           await useClub(tx, clubId);
+          await notify(tx, await reportNotices(tx, clubId));
+          return;
+        }
+        case "role.updated": {
+          const { clubId, roleId, added, removed } = DOMAIN_EVENTS["role.updated"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          if ([...added, ...removed].includes("club.safeguarding.handle")) {
+            await notify(tx, await reportNotices(tx, clubId));
+          }
+          if (removed.length === 0) return;
           const { rows } = await tx.execute<{ person_id: string }>(sql`
             SELECT person_id FROM public.club_role_assignments
             WHERE club_id = ${clubId} AND role_id = ${roleId} AND valid_to IS NULL
@@ -856,48 +871,42 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // Child safety in chat (P2.1 part B): the safeguarding officers get a
         // report at once and a request to read (another officer must
-        // confirm); never who reported or what was written.
-        case "chat.report.created":
+        // confirm); never who reported or what was written, and never the one
+        // it is about. When nobody else is an officer: see waiting-reports.ts.
+        case "chat.report.created": {
+          const { clubId, reportId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          await notify(tx, await reportNotices(tx, clubId, reportId));
+          return;
+        }
         case "chat.report.read_requested": {
           const type = event.type;
-          const payload =
-            type === "chat.report.read_requested"
-              ? DOMAIN_EVENTS[type].parse(event.payload)
-              : { ...DOMAIN_EVENTS[type].parse(event.payload), readId: null };
-          await useClub(tx, payload.clubId);
+          const { clubId, reportId, readId } = DOMAIN_EVENTS[type].parse(event.payload);
+          await useClub(tx, clubId);
           const { rows } = await tx.execute<{
             reason: string;
             has_children: boolean;
-            requested_by: string | null;
-            told_not: string | null;
+            person_id: string;
           }>(sql`
-            SELECT r.reason, c.has_children,
-              -- In a plan's conversation (P3.41): never the one it is about.
-              CASE WHEN c.kind = 'development' THEN r.reported_person_id END AS told_not,
-              (SELECT x.requested_by_person_id FROM public.chat_report_reads x
-               WHERE x.id = ${payload.readId}::uuid) AS requested_by
+            SELECT r.reason, c.has_children, h.person_id
             FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
-            WHERE r.id = ${payload.reportId}::uuid`);
-          const report = rows[0];
-          if (!report) return;
-          const officers = await tx.execute<{ person_id: string }>(
-            clubHolders(payload.clubId, "club.safeguarding.handle"),
-          );
+            CROSS JOIN (${clubHolders(clubId, "club.safeguarding.handle")}) h
+            WHERE r.id = ${reportId}::uuid
+              AND h.person_id IS DISTINCT FROM r.reported_person_id
+              AND h.person_id IS DISTINCT FROM (SELECT x.requested_by_person_id
+                FROM public.chat_report_reads x WHERE x.id = ${readId}::uuid)`);
           await notify(
             tx,
-            officers.rows
-              .map((r) => r.person_id)
-              .filter((id) => id !== report.requested_by && id !== report.told_not)
-              .map((recipient) => ({
-                recipientPersonId: recipient,
-                clubId: payload.clubId,
-                type: type === "chat.report.created" ? "chat.report.received" : type,
-                subjectType: "chat_report",
-                subjectId: payload.reportId,
-                about: [],
-                params: { reportReason: report.reason, children: report.has_children },
-                dedupeKey: `${type}:${payload.readId ?? payload.reportId}`,
-              })),
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type,
+              subjectType: "chat_report",
+              subjectId: reportId,
+              about: [],
+              params: { reportReason: r.reason, children: r.has_children },
+              dedupeKey: `${type}:${readId}`,
+            })),
           );
           return;
         }
@@ -2095,14 +2104,15 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         case "film.requested": {
           const { clubId, requestId } = DOMAIN_EVENTS["film.requested"].parse(event.payload);
           await useClub(tx, clubId);
+          await notify(tx, await reportNotices(tx, clubId, requestId));
           const { rows } = await tx.execute<{ person_id: string }>(sql`
             SELECT DISTINCT h.person_id FROM public.film_removal_requests r
             CROSS JOIN LATERAL (
               SELECT x.person_id FROM (${clubHolders(clubId, "club.safeguarding.handle")}) x
               UNION
-              SELECT y.person_id FROM (${clubHolders(clubId, "club.settings.update")}) y
-              WHERE r.kind = 'removal') h
+              SELECT y.person_id FROM (${clubHolders(clubId, "club.settings.update")}) y) h
             WHERE r.club_id = ${clubId} AND r.id = ${requestId} AND r.closed_at IS NULL
+              AND r.kind = 'removal'
               AND h.person_id IS DISTINCT FROM r.asked_by_person_id`);
           await notify(
             tx,
@@ -2216,28 +2226,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // To the safeguarding officers, never to the one it is about.
         case "workout_comment.reported": {
-          const { clubId, reportId } = DOMAIN_EVENTS["workout_comment.reported"].parse(
-            event.payload,
-          );
+          const { clubId, reportId } = DOMAIN_EVENTS[event.type].parse(event.payload);
           await useClub(tx, clubId);
-          const { rows } = await tx.execute<{ person_id: string }>(sql`
-            SELECT h.person_id FROM public.workout_comment_reports r
-            CROSS JOIN (${clubHolders(clubId, "club.safeguarding.handle")}) h
-            WHERE r.id = ${reportId} AND r.status = 'open'
-              AND h.person_id NOT IN (r.reported_person_id, r.reporter_person_id)`);
-          await notify(
-            tx,
-            rows.map((r) => ({
-              recipientPersonId: r.person_id,
-              clubId,
-              type: "workout_comment.reported" as const,
-              subjectType: "workout_comment_reports",
-              subjectId: reportId,
-              about: [],
-              params: {},
-              dedupeKey: `workout_comment_report:${reportId}`,
-            })),
-          );
+          await notify(tx, await reportNotices(tx, clubId, reportId));
           return;
         }
         case "training_tip.sent": {
@@ -2309,28 +2300,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // To the safeguarding officers, never to the one it is about.
         case "given_programme.reported": {
-          const { clubId, reportId } = DOMAIN_EVENTS["given_programme.reported"].parse(
-            event.payload,
-          );
+          const { clubId, reportId } = DOMAIN_EVENTS[event.type].parse(event.payload);
           await useClub(tx, clubId);
-          const { rows } = await tx.execute<{ person_id: string }>(sql`
-            SELECT h.person_id FROM public.given_programme_reports r
-            CROSS JOIN (${clubHolders(clubId, "club.safeguarding.handle")}) h
-            WHERE r.id = ${reportId} AND r.status = 'open'
-              AND h.person_id NOT IN (r.reported_person_id, r.reporter_person_id)`);
-          await notify(
-            tx,
-            rows.map((r) => ({
-              recipientPersonId: r.person_id,
-              clubId,
-              type: "given_programme.reported" as const,
-              subjectType: "given_programme_reports",
-              subjectId: reportId,
-              about: [],
-              params: {},
-              dedupeKey: `given_programme_report:${reportId}`,
-            })),
-          );
+          await notify(tx, await reportNotices(tx, clubId, reportId));
           return;
         }
         // Plans for one person's development (P3.41). Fixed texts: never a

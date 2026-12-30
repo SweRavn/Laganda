@@ -109,7 +109,9 @@ function MatchCalendars({ groupId }: { groupId: string }) {
               onActivity={(id) => router.push(`/activities/${id}`)}
             />
           ))}
-          {items.length === 0 ? (
+          {calendars.data.offered === false ? (
+            <Muted>{t("notOffered")}</Muted>
+          ) : items.length === 0 ? (
             add
           ) : (
             <Section title={t("another")} collapsible initiallyCollapsed>

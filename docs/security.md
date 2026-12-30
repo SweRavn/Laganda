@@ -846,7 +846,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   end (moderation and safeguarding review must stay possible).
 - **Safeguarding cases (P2.1 part B).** Reports go to the club's
   safeguarding officers only (`club.safeguarding.handle`, second factor);
-  the reported person never sees a report. Reading a reported chat needs a
+  the reported person never sees a report, also when they are an officer. When
+  no officer may handle it, those who appoint officers are told that a report
+  waits, and nothing about it (ADR 0047). Reading a reported chat needs a
   second officer's confirmation (two-person rule, 24 hours), and each page
   read is an audit event; hiding, muting and closing are audited too, and
   the person concerned is told. Reporting is limited per account (20 an
