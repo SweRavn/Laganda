@@ -40,7 +40,11 @@ export default async function PrivacyPage() {
       {SECTIONS.map((section) => (
         <section key={section} id={section} className="space-y-2">
           <h2 className="text-lg font-semibold">{t(`publicPrivacy.sections.${section}.title`)}</h2>
-          <p>{t(`publicPrivacy.sections.${section}.body`)}</p>
+          {t(`publicPrivacy.sections.${section}.body`)
+            .split("\n\n")
+            .map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           {section === "deletion" ? (
             <p>
               <LinkButton href="/me/privacy/delete">{t("publicPrivacy.open")}</LinkButton>
