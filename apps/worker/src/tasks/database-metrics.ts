@@ -60,8 +60,12 @@ export async function readDatabaseMetrics(db: Database): Promise<DatabaseMetrics
         (SELECT coalesce(max(s.n_dead_tup / (
              current_setting('autovacuum_vacuum_threshold')::float8
              + current_setting('autovacuum_vacuum_scale_factor')::float8
-               * greatest(c.reltuples, 0))), 0)::float8
-         FROM pg_stat_user_tables s JOIN pg_class c ON c.oid = s.relid
+               * greatest(s.reltuples, 0))), 0)::float8
+         -- As pg_stat_user_tables, which also adds up every table's indexes to say it.
+         FROM (SELECT reltuples, pg_stat_get_dead_tuples(oid) AS n_dead_tup FROM pg_class
+               WHERE relkind IN ('r', 'm') AND relnamespace NOT IN
+                 (SELECT oid FROM pg_namespace
+                  WHERE nspname IN ('pg_catalog', 'information_schema'))) AS s
          WHERE s.n_dead_tup >= ${DEAD_ROWS_THAT_MATTER}) AS backlog,
         (SELECT max(greatest(age(datfrozenxid), mxid_age(datminmxid)))::float8
          FROM pg_database) AS age,
