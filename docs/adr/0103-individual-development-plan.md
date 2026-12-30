@@ -300,3 +300,4 @@ goal: `PUT /development-plans/{id}/next-followup`, `GET …/followup-templates`,
   coverage. The day needs the network, as other choices do. The templates are written on the web.
 - **Left out:** a day that comes back by itself, a reminder before the day, templates for
   goals, and the works' sheet music from the plan (the group's own page has it).
+- **Known gap:** the nightly clean-up asks every plan whether its time is over ([issue 67](https://github.com/SweRavn/Laganda/issues/67)).
