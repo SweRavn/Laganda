@@ -26,7 +26,7 @@ export function ChatText({
     if (!mention?.personId) return part;
     if (mention.personId === meId) {
       return (
-        <strong key={i} className="rounded border border-current px-0.5" data-testid="chat-me">
+        <strong key={i} className="rounded border px-1" data-testid="chat-me">
           {part}
           <span className="sr-only"> {you}</span>
         </strong>
