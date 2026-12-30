@@ -221,3 +221,25 @@ knows of the other.
 - **Known limits.** A group that is made or moved below a team in it later sees
   the coming activities, but not events that were already made. Whom it is for
   is not chosen per activity: leave somebody out of the call-up instead.
+
+### Its pages, on the web and in the app
+
+- **"Temporary group"** is what the pages say. It is made from the club's groups
+  or from a team one leads; that team is then already chosen. The web and the
+  app use the same words (namespace `occasions`).
+- **One page for its teams and last day** (`/groups/[id]/occasion`). Whoever
+  manages it moves the day, asks more teams, takes a question back with one tap
+  and takes a team out after a question. The leaders of a team in it let their
+  own team leave there. Others see the day and the teams, nothing else.
+- **One page for a team's questions** (`/groups/[id]/occasions`), which the
+  notice opens. What a yes means stands before the buttons. The answer is one
+  tap and is shown in place.
+- **The group's page leaves out what the server refuses**: money, places,
+  the blog, seasons, parts, automations, film, programmes, the match tools, the
+  public page and moving it in the tree. The list of a group's pages
+  (`group-header.tsx`) decides it in one place, from the kind of the group.
+- **Lists of groups to choose from** for money, places, programmes and
+  invitations leave temporary groups out. Announcements, documents and
+  the calendar keep them.
+- **After the last day** the pages say when it closes and offer to move the
+  day, and no longer offer to plan. Archived, it is read only.

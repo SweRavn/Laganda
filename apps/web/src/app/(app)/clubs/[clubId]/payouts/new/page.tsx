@@ -24,7 +24,7 @@ import { ClaimFor, MaskedAccount } from "../../../../../../components/expenses.t
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { payoutAccess, PayoutNotes } from "../../../../../../components/payouts.tsx";
-import { getClubGroups, previewPayoutBatch } from "../../../../../../server/data.ts";
+import { getLastingGroups, previewPayoutBatch } from "../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -54,7 +54,7 @@ export default async function NewPayoutPage({ params, searchParams }: Props) {
   const [t, locale, groups, preview] = await Promise.all([
     getTranslations(),
     getLocale(),
-    getClubGroups(clubId),
+    getLastingGroups(clubId),
     previewPayoutBatch(clubId, {
       method,
       payOn,

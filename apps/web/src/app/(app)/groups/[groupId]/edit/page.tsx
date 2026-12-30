@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import {
   ActionForm,
   buttonClass,
+  inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { DetailFields } from "../../../../../components/activity-profiles.tsx";
@@ -35,6 +36,7 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
   ]);
   if (!group.canManage) forbidden();
   const [groups, mine] = await Promise.all([getClubGroups(group.clubId), getMyClubs()]);
+  const temporary = group.kind === "occasion";
   const isManager =
     mine.clubs
       .find((c) => c.club.id === group.clubId)
@@ -49,8 +51,27 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
       </div>
       {group.archived ? (
         <p className="rounded-md bg-notice px-3 py-2 text-notice-fg">
-          {t("groupForm.archivedHint")}
+          {t(temporary ? "occasions.archived" : "groupForm.archivedHint")}
         </p>
+      ) : temporary ? (
+        // Its last day and its teams have a page of their own (ADR 0101).
+        <ActionForm action="occasion-rename" className="space-y-4" testId="edit-group-form">
+          <input type="hidden" name="groupId" value={group.id} />
+          <label className="block max-w-md space-y-1">
+            <span className="text-sm">{t("occasions.name")}</span>
+            <input
+              name="name"
+              required
+              maxLength={100}
+              defaultValue={group.name}
+              className={inputClass}
+              data-testid="group-name-field"
+            />
+          </label>
+          <button type="submit" className={buttonClass} data-testid="group-save">
+            {t("groupForm.save")}
+          </button>
+        </ActionForm>
       ) : (
         <ActionForm action="update-group" className="space-y-4" testId="edit-group-form">
           <input type="hidden" name="groupId" value={group.id} />
@@ -71,30 +92,35 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
         </ActionForm>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">
-          {group.archived ? t("groupForm.restoreTitle") : t("groupForm.archiveTitle")}
-        </h2>
-        <p className="text-sm text-muted">
-          {group.archived ? t("groupForm.restoreHint") : t("groupForm.archiveHint")}
-        </p>
-        {group.archived ? (
-          <p className="text-sm text-muted">{t("groupAdmin.archiveRestoreNote")}</p>
-        ) : null}
-        {!group.archived ? (
-          <LinkButton href={`/groups/${group.id}/archive`} data-testid="group-archive">
-            {t("groupAdmin.archiveLink")}
-          </LinkButton>
-        ) : isManager ? (
-          <ActionForm action="archive-group">
-            <input type="hidden" name="groupId" value={group.id} />
-            <input type="hidden" name="what" value="restore" />
-            <button type="submit" className={secondaryButtonClass} data-testid="group-restore">
-              {t("groupForm.restore")}
-            </button>
-          </ActionForm>
-        ) : null}
-      </section>
+      {/* A temporary group that has ended is not opened again. */}
+      {temporary && group.archived ? null : (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">
+            {group.archived ? t("groupForm.restoreTitle") : t("groupForm.archiveTitle")}
+          </h2>
+          <p className="text-sm text-muted">
+            {group.archived
+              ? t("groupForm.restoreHint")
+              : t(temporary ? "occasions.archiveIntro" : "groupForm.archiveHint")}
+          </p>
+          {group.archived ? (
+            <p className="text-sm text-muted">{t("groupAdmin.archiveRestoreNote")}</p>
+          ) : null}
+          {!group.archived ? (
+            <LinkButton href={`/groups/${group.id}/archive`} data-testid="group-archive">
+              {t("groupAdmin.archiveLink")}
+            </LinkButton>
+          ) : isManager ? (
+            <ActionForm action="archive-group">
+              <input type="hidden" name="groupId" value={group.id} />
+              <input type="hidden" name="what" value="restore" />
+              <button type="submit" className={secondaryButtonClass} data-testid="group-restore">
+                {t("groupForm.restore")}
+              </button>
+            </ActionForm>
+          ) : null}
+        </section>
+      )}
 
       {group.deletable ? (
         <section className="space-y-3" data-testid="group-delete-section">

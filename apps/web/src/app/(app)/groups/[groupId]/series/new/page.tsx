@@ -16,6 +16,7 @@ import {
 import { weekRange } from "../../../../../../components/agenda.tsx";
 import { CallUpList, callUpPeople } from "../../../../../../components/call-up-list.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { OccasionNotices } from "../../../../../../components/occasion.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { SectionReach } from "../../../../../../components/section-reach.tsx";
 import {
@@ -30,6 +31,7 @@ import {
   getGroupCalendar,
   getGroupMembers,
   getLocations,
+  getOccasion,
   previewSeries,
 } from "../../../../../../server/data.ts";
 
@@ -57,10 +59,14 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
   ]);
   if (!calendar.canManage) forbidden();
   const section = group.kind === "section";
+  // It ends with the temporary group, and is for all the teams in it (ADR 0101).
+  const temporary = group.kind === "occasion";
+  const occasion = temporary ? await getOccasion(group.id) : null;
+  const lastDay = temporary ? (group.lastDay ?? undefined) : undefined;
   const [club, locations, members, draft] = await Promise.all([
     getClub(group.clubId),
     getLocations(group.clubId),
-    section ? null : getGroupMembers(group.id, 200),
+    section || temporary ? null : getGroupMembers(group.id, 200),
     formDraft("create-series", query),
   ]);
   const texts = groupTexts(group.profile);
@@ -94,6 +100,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
       <PageHeading helpTopic="activities.series">{t(texts.newSeries)}</PageHeading>
       <p>{t(texts.seriesIntro)}</p>
       <FormError code={preview && "error" in preview ? preview.error : query.error} />
+      {occasion ? <OccasionNotices occasion={occasion} link /> : null}
 
       {preview && !("error" in preview) ? (
         <>
@@ -128,9 +135,12 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
               locations={locations}
               values={values}
               profile={group.profile}
+              lastDay={lastDay}
             />
             {section ? (
               <SectionReach group={group} draft={draft} />
+            ) : temporary ? (
+              <p className="text-sm text-muted">{t("sectionActivity.callUp")}</p>
             ) : (
               <CallUpList
                 {...callUpPeople(members?.items ?? [])}
@@ -154,6 +164,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
             locations={locations}
             values={values}
             profile={group.profile}
+            lastDay={lastDay}
           />
           <button
             type="submit"

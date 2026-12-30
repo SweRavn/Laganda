@@ -19,8 +19,8 @@ import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { placeOptions } from "../../../../../../components/place-fields.tsx";
 import {
   getClub,
-  getClubGroups,
   getDutyTypes,
+  getLastingGroups,
   getLocations,
   getProgrammeTemplate,
 } from "../../../../../../server/data.ts";
@@ -57,7 +57,7 @@ export default async function TemplatePage({ params, searchParams }: Props) {
     getProgrammeTemplate(clubId, templateId),
   ]);
   const [groups, locations, dutyTypes] = await Promise.all([
-    getClubGroups(club.id),
+    getLastingGroups(club.id),
     getLocations(club.id),
     template.canManage ? getDutyTypes(club.id) : null,
   ]);

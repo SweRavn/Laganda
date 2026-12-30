@@ -4,7 +4,7 @@
 // the club sees it). The viewer's own groups and their wards' come first
 // ("Mina grupper", P2.7b), the rest as the tree ("Andra grupper").
 import { enumKey } from "@laganda/i18n";
-import type { GroupResponse } from "@laganda/shared";
+import { GROUP_KINDS_OUTSIDE_THE_TREE, type GroupResponse } from "@laganda/shared";
 import { EmptyState, RoleBadge } from "@laganda/ui";
 import { foldClass, GoLink, LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -39,9 +39,9 @@ export default async function GroupsPage({ params, searchParams }: Params) {
       .map((g) => g.group.id),
   );
   const ownGroups = groups.filter((g) => own.has(g.id));
-  const canCreate =
-    mine.clubs.find((c) => c.club.id === club.id)?.permissions.includes("club.groups.create") ??
-    false;
+  const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
+  const canCreate = permissions.includes("club.groups.create");
+  const canGather = permissions.includes("club.occasions.create");
   const children = new Map<string | null, GroupResponse[]>();
   const byId = new Map(groups.map((g) => [g.id, g]));
   for (const group of groups) {
@@ -64,7 +64,9 @@ export default async function GroupsPage({ params, searchParams }: Params) {
     </span>
   );
   const tree = (parent: string | null, level: number) => {
-    const items = (children.get(parent) ?? []).filter((g) => g.kind !== "collection");
+    const items = (children.get(parent) ?? []).filter(
+      (g) => !GROUP_KINDS_OUTSIDE_THE_TREE.includes(g.kind),
+    );
     if (items.length === 0) return null;
     return (
       // Nested lists: screen readers announce the nesting level; links are the only stops.
@@ -93,28 +95,42 @@ export default async function GroupsPage({ params, searchParams }: Params) {
   };
   // Collections cut across the tree (ADR 0069): listed on their own.
   const collections = groups.filter((g) => g.kind === "collection" && !own.has(g.id));
+  // So do the temporary groups (ADR 0101).
+  const occasions = groups.filter((g) => g.kind === "occasion" && !own.has(g.id));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PageHeading helpTopic="groups.club">{t("groups.title", { club: club.name })}</PageHeading>
-        {canCreate ? (
+        {canCreate || canGather ? (
           <span className="flex flex-wrap gap-2">
-            <LinkButton href={`/clubs/${club.id}/groups/new`} data-testid="groups-new">
-              {t("groupForm.newTitle")}
-            </LinkButton>
-            <LinkButton
-              href={`/clubs/${club.id}/groups/new?kind=section`}
-              data-testid="groups-new-section"
-            >
-              {t("sections.newSection")}
-            </LinkButton>
-            <LinkButton
-              href={`/clubs/${club.id}/groups/new?kind=collection`}
-              data-testid="groups-new-collection"
-            >
-              {t("sections.newCollection")}
-            </LinkButton>
+            {canCreate ? (
+              <>
+                <LinkButton href={`/clubs/${club.id}/groups/new`} data-testid="groups-new">
+                  {t("groupForm.newTitle")}
+                </LinkButton>
+                <LinkButton
+                  href={`/clubs/${club.id}/groups/new?kind=section`}
+                  data-testid="groups-new-section"
+                >
+                  {t("sections.newSection")}
+                </LinkButton>
+                <LinkButton
+                  href={`/clubs/${club.id}/groups/new?kind=collection`}
+                  data-testid="groups-new-collection"
+                >
+                  {t("sections.newCollection")}
+                </LinkButton>
+              </>
+            ) : null}
+            {canGather ? (
+              <LinkButton
+                href={`/clubs/${club.id}/groups/new-occasion`}
+                data-testid="groups-new-occasion"
+              >
+                {t("occasions.new")}
+              </LinkButton>
+            ) : null}
           </span>
         ) : null}
       </div>
@@ -142,7 +158,7 @@ export default async function GroupsPage({ params, searchParams }: Params) {
         ) : null}
         <div data-testid="groups-tree">
           {tree(null, 0) ??
-            (ownGroups.length > 0 || collections.length > 0 ? null : (
+            (ownGroups.length > 0 || collections.length > 0 || occasions.length > 0 ? null : (
               <EmptyState title={t("groups.empty")} />
             ))}
         </div>
@@ -155,6 +171,19 @@ export default async function GroupsPage({ params, searchParams }: Params) {
           <p className="text-sm text-muted">{t("sections.collectionsHint")}</p>
           <ul className="space-y-1" data-testid="groups-collections">
             {collections.map((group) => (
+              <li key={group.id}>{row(group)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {occasions.length > 0 ? (
+        <section aria-labelledby="club-occasions" className="space-y-2">
+          <h2 id="club-occasions" className="text-lg font-semibold">
+            {t("occasions.title")}
+          </h2>
+          <p className="text-sm text-muted">{t("occasions.hint")}</p>
+          <ul className="space-y-1" data-testid="groups-occasions">
+            {occasions.map((group) => (
               <li key={group.id}>{row(group)}</li>
             ))}
           </ul>

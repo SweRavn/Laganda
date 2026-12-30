@@ -75,7 +75,14 @@ function GroupRoles({ groupId }: { groupId: string }) {
   if (!roster.data || !group.data) return <Loading label={t("common.loading")} />;
   const roles = assignable.data?.items ?? [];
   const { profile } = group.data;
-  const offered = roles.filter((r) => roleSuits(profile, r));
+  // A temporary group takes leaders and guests; its players come with their teams (ADR 0101).
+  const offered = roles.filter(
+    (r) =>
+      roleSuits(profile, r) &&
+      (group.data.kind !== "occasion" ||
+        r.guest === true ||
+        !r.permissions.includes("group.participate")),
+  );
   const roleLabel = (entry: RosterEntry, m: { roleId?: string; function: string }, i: number) => {
     const role = roles.find((r) => r.id === m.roleId);
     return role

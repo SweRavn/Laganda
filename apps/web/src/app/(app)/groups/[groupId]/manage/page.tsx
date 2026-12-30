@@ -21,7 +21,7 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../components/live-search.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { groupRoleOptions } from "../../../../../components/roles.ts";
+import { groupRoleOptions, rolesGivenIn } from "../../../../../components/roles.ts";
 import { SeasonForm } from "../../../../../components/season-form.tsx";
 import {
   getAssignableRoles,
@@ -65,18 +65,21 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
   const memberQ = one(query.memberQ);
   // The club's group roles the caller may give here (P1.15 A2); the old
   // function names stand for the template roles.
-  const assignable = group.canManageMembers ? await getAssignableRoles(group.id) : null;
+  const temporary = group.kind === "occasion";
+  const given = group.canManageMembers ? await getAssignableRoles(group.id) : null;
+  const assignable = given ? { ...given, items: rolesGivenIn(group.kind, given.items) } : null;
   const roleParam = one(query.role);
   // "Lägg till gäst" (P2.10): the club's guest role.
   const chosen =
     assignable?.items.find((r) => r.id === roleParam) ??
-    (one(query.guest) === "1" ? assignable?.items.find((r) => r.guest) : undefined);
+    (one(query.guest) === "1" ? assignable?.items.find((r) => r.guest) : undefined) ??
+    (temporary ? assignable?.items[0] : undefined);
   const fnParam = chosen ? (chosen.templateKey ?? "") : one(query.function);
   const fn = (GROUP_FUNCTIONS as readonly string[]).includes(fnParam) ? fnParam : "member";
   const [members, seasons, groupSeasons, ownerMatches, memberMatches] = await Promise.all([
     getGroupMembers(group.id, 200),
-    group.canManage && !group.archived ? getClubSeasons(group.clubId) : null,
-    group.canManage && !group.archived ? getGroupSeasons(group.id) : null,
+    group.canManage && !group.archived && !temporary ? getClubSeasons(group.clubId) : null,
+    group.canManage && !group.archived && !temporary ? getGroupSeasons(group.id) : null,
     group.canManageOwners && !group.archived && ownerQ.length >= 2
       ? getGroupCandidates(group.id, ownerQ, null)
       : null,
@@ -120,10 +123,12 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
         {query.season === "created" ? <Notice>{t("groupAdmin.seasonCreated")}</Notice> : null}
         {group.archived ? (
           <p className="rounded-md bg-notice px-3 py-2 text-notice-fg">
-            {t("groupForm.archivedHint")}
+            {t(temporary ? "occasions.archived" : "groupForm.archivedHint")}
           </p>
         ) : null}
-        {group.occupied !== undefined ? (
+        {temporary ? (
+          <p className="text-sm text-muted">{t("occasions.peopleHint")}</p>
+        ) : group.occupied !== undefined ? (
           <p data-testid="group-places">
             {group.effectiveCapacity === null || group.effectiveCapacity === undefined
               ? isSport(group.profile)

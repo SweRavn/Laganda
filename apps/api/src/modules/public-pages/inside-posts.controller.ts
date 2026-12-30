@@ -173,7 +173,9 @@ export class InsidePostsController {
     const publishes = publishesAs(authz.actor, group.clubId, group) !== null;
     const context = tenantContext(authz, group.clubId);
     const { canWrite, ...rest } = await this.posts.glance(context, group.groupId, publishes);
-    return { ...rest, canWrite: canWrite && !authz.actor.onBehalfOf };
+    // A temporary group has no blog (ADR 0101).
+    const blog = group.groupKind !== "occasion";
+    return { ...rest, canWrite: canWrite && blog && !authz.actor.onBehalfOf };
   }
 
   @Endpoint({

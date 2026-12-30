@@ -30,6 +30,12 @@ import {
 import { CALENDAR_WEEKS, GroupCalendar } from "../../../../components/group-calendar.tsx";
 import { groupTabs } from "../../../../components/group-header.tsx";
 import { membersOfGroup } from "../../../../components/group-membership.ts";
+import {
+  answersOccasions,
+  dayText,
+  OccasionNotices,
+  OccasionTeams,
+} from "../../../../components/occasion.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { SponsorRow } from "../../../../components/sponsors.tsx";
 import { PageHeader } from "../../../../components/thing-header.tsx";
@@ -46,6 +52,7 @@ import {
   getMe,
   getMyGroups,
   getMyWards,
+  getOccasion,
   getShownSponsors,
 } from "../../../../server/data.ts";
 
@@ -68,9 +75,11 @@ export default async function GroupPage({ params, searchParams }: Params) {
   // A collection has no activities (ADR 0101); neither it nor a section has places or events.
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   const noPlaces = GROUP_KINDS_WITHOUT_PLACES.includes(group.kind);
+  // A temporary group (ADR 0101) has events, and says how long it exists.
+  const temporary = group.kind === "occasion";
   const hasTree = group.kind === "section" || group.kind === "collection";
   const range = weekRange(0, CALENDAR_WEEKS);
-  const [t, calendar, tree, team, groups, me, myGroups, wards, tabs] = await Promise.all([
+  const [t, calendar, tree, team, groups, me, myGroups, wards, tabs, occasion] = await Promise.all([
     getTranslations(),
     noActivities ? null : getGroupCalendarIfAllowed(groupId, range.from, range.to),
     hasTree ? getGroupTree(groupId) : null,
@@ -80,16 +89,19 @@ export default async function GroupPage({ params, searchParams }: Params) {
     getMyGroups(),
     getMyWards(),
     groupTabs(group),
+    temporary ? getOccasion(group.id) : null,
     // Read by the sections below: fetched with the rest, so that the page
     // arrives whole without waiting for them in turn (ADR 0055, rule 8).
     getGroupChatsIfAllowed(group.clubId, group.id),
     getLeadersChatIfAllowed(group.clubId, group.id),
-    group.canReadCashDesk ? null : getCashDeskSummary(group.clubId, group.id),
+    group.canReadCashDesk || temporary ? null : getCashDeskSummary(group.clubId, group.id),
     getShownSponsors(group.clubId, group.id),
   ]);
   // Events (P1.6): for those who see the group's activities.
   const events =
-    calendar && !noPlaces ? await getGroupEvents(group.id, new Date().toISOString()) : null;
+    calendar && (temporary || !noPlaces)
+      ? await getGroupEvents(group.id, new Date().toISOString())
+      : null;
   // Joining or queueing is offered only for those not in the group yet (P2.7b).
   const inGroup = membersOfGroup(myGroups, me.personId, group.id);
   const candidates = [
@@ -106,7 +118,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
   const joinHref = `/clubs/find/${group.clubId}?group=${group.id}`;
   const parent = groups.find((g) => g.id === group.parentGroupId) ?? null;
   const subgroups = groups.filter((g) => g.parentGroupId === group.id && !g.archived);
-  const plans = calendar?.canManage === true;
+  const plans = calendar?.canManage === true && !occasion?.ended && !occasion?.archived;
   const profile = group.profile;
   const texts = groupTexts(profile);
   const details = withValues(profile?.fields ?? [], "group", group.fieldValues);
@@ -115,6 +127,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
   const drafts = events?.items.filter((e) => e.status === "draft") ?? [];
   const facts: ReactNode[] = [
     t(enumKey("kinds", group.kind)),
+    group.lastDay ? t("occasions.until", { day: await dayText(group.lastDay) }) : null,
     parent ? (
       <>
         {t("group.partOf")} <TextLink href={`/groups/${parent.id}`}>{parent.name}</TextLink>
@@ -122,6 +135,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
     ) : null,
     profile &&
     group.kind !== "collection" &&
+    !temporary &&
     profile.source !== "kind" &&
     (profile.source !== "none" || choosesActivity(group, team)) ? (
       <GroupActivityText group={group} team={team} />
@@ -220,6 +234,13 @@ export default async function GroupPage({ params, searchParams }: Params) {
               label: t(texts.newSeries),
               testId: "new-series",
             },
+            answersOccasions(group) &&
+              !group.archived && {
+                key: "occasion",
+                href: `/clubs/${group.clubId}/groups/new-occasion?groupId=${group.id}`,
+                label: t("occasions.new"),
+                testId: "group-new-occasion",
+              },
             eventsUnderMore && {
               key: "event",
               href: `/clubs/${group.clubId}/events/new?groupId=${group.id}`,
@@ -241,6 +262,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
           ],
         }}
       />
+      {occasion ? <OccasionNotices occasion={occasion} link /> : null}
       {query.saved ? <Notice>{t("groupForm.saved")}</Notice> : null}
       {query.updated ? <Notice>{t("groupForm.updated")}</Notice> : null}
       {query.archived ? <Notice>{t("groupAdmin.archived")}</Notice> : null}
@@ -255,7 +277,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
         </dl>
       ) : null}
       {/* The team cash desk's summary for the families when shared (P3.8). */}
-      {group.canReadCashDesk ? null : <CashDeskSummary group={group} />}
+      {group.canReadCashDesk || temporary ? null : <CashDeskSummary group={group} />}
       {/* Chat (P2.1). */}
       <GroupChats clubId={group.clubId} groupId={group.id} archived={group.archived} />
       {calendar ? (
@@ -311,6 +333,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
           ) : null}
         </section>
       ) : null}
+      {occasion ? <OccasionTeams occasion={occasion} /> : null}
       {tree ? (
         <GroupTreeList group={group} tree={tree} />
       ) : subgroups.length > 0 ? (

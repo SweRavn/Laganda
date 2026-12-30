@@ -27,6 +27,7 @@ import { SeriesFields } from "../../../../components/series-fields.tsx";
 import { GroupBackLinks, PageHeader, seriesParts } from "../../../../components/thing-header.tsx";
 import {
   getActivity,
+  getGroup,
   getGroupCalendarIfAllowed,
   getGroupProfile,
   getLocations,
@@ -87,6 +88,11 @@ export default async function SeriesPage({ params, searchParams }: Props) {
   const profiles = withFields
     ? await Promise.all(series.groups.map((g) => getGroupProfile(g.id).catch(() => null)))
     : [];
+  // A temporary group's series ends by its last day (ADR 0101).
+  const lastDay =
+    withFields && series.groups[0]
+      ? ((await getGroup(series.groups[0].id)).lastDay ?? undefined)
+      : undefined;
   const kinds = profiles
     .flatMap((p) => p?.kinds ?? [])
     .filter((k, i, all) => all.findIndex((x) => x.key === k.key) === i);
@@ -283,6 +289,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
             <input type="hidden" name="seriesId" value={series.id} />
             <input type="hidden" name="activityId" value={split.id} />
             <SeriesFields
+              lastDay={lastDay}
               clubId={series.clubId}
               timeZone={zone}
               locations={locations}
@@ -324,6 +331,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               <span className="text-xs text-muted">{t("series.fromHint")}</span>
             </label>
             <SeriesFields
+              lastDay={lastDay}
               clubId={series.clubId}
               timeZone={zone}
               locations={locations}

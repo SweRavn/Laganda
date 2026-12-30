@@ -23,8 +23,11 @@ export interface FunctionEntry {
   tool?: string;
   /** A function that the group shows, or any of several (ADR 0093). */
   shows?: ShownFunctionKey | readonly ShownFunctionKey[];
-  /** Only groups with activities, below others in the tree, that reach others, or collections. */
-  kinds?: "teams" | "tree" | "reach" | "collection";
+  /**
+   * Only groups with places, below others in the tree, that reach others, collections,
+   * temporary groups, all but those, or groups with activities.
+   */
+  kinds?: "teams" | "tree" | "reach" | "collection" | "occasion" | "lasting" | "activities";
   operator?: true;
   /** What the server must have switched on for the person (`GET /me`). */
   mine?: "myTraining" | "developmentPlans";
@@ -128,6 +131,10 @@ export const FUNCTIONS = {
     feature: "chat",
   },
   clubGroupNew: { href: "/clubs/[clubId]/groups/new", any: ["club.groups.create"] },
+  clubOccasionNew: {
+    href: "/clubs/[clubId]/groups/new-occasion",
+    any: ["club.occasions.create"],
+  },
   clubMatchFormats: { href: "/clubs/[clubId]/match-formats", any: ["club.match_formats.read"] },
   // Members.
   clubMembers: { href: "/clubs/[clubId]/members", any: ["club.members.read"] },
@@ -431,12 +438,12 @@ export const FUNCTIONS = {
   groupActivityNew: {
     href: "/groups/[groupId]/activities/new",
     any: ["group.activities.manage"],
-    kinds: "tree",
+    kinds: "activities",
   },
   groupSeriesNew: {
     href: "/groups/[groupId]/series/new",
     any: ["group.activities.manage"],
-    kinds: "tree",
+    kinds: "activities",
   },
   groupAttendance: {
     href: "/groups/[groupId]/attendance",
@@ -458,10 +465,21 @@ export const FUNCTIONS = {
   },
   groupMove: { href: "/groups/[groupId]/move", any: ["group.move"], kinds: "tree" },
   groupArchive: { href: "/groups/[groupId]/archive", any: ["group.update"] },
+  groupOccasion: {
+    href: "/groups/[groupId]/occasion",
+    any: ["group.occasion.manage"],
+    kinds: "occasion",
+  },
+  groupOccasions: {
+    href: "/groups/[groupId]/occasions",
+    any: ["group.occasions.answer"],
+    kinds: "teams",
+  },
   groupProfile: {
     href: "/groups/[groupId]/profile",
     // The coaches choose the forms they play.
     any: ["group.update", "group.playing_time.manage"],
+    kinds: "lasting",
   },
   groupParts: {
     href: "/groups/[groupId]/parts",
@@ -569,14 +587,20 @@ export const FUNCTIONS = {
     any: ["group.playing_time.manage"],
     tool: "playing_time",
   },
-  groupRules: { href: "/groups/[groupId]/rules", any: ["group.read"], tool: "rules" },
+  groupRules: {
+    href: "/groups/[groupId]/rules",
+    any: ["group.read"],
+    kinds: "lasting",
+    tool: "rules",
+  },
   groupWorks: {
     href: "/groups/[groupId]/works",
     any: ["group.activities.read"],
+    kinds: "lasting",
     tool: "repertoire",
   },
   groupBadges: { href: "/groups/[groupId]/badges", any: ["group.badges.award"], tool: "badges" },
-  groupBlog: { href: "/groups/[groupId]/blog", any: ["group.read"] },
+  groupBlog: { href: "/groups/[groupId]/blog", any: ["group.read"], kinds: "lasting" },
   groupPublicPage: {
     href: "/groups/[groupId]/public-page",
     any: ["group.public_page.manage"],

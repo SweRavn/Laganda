@@ -13,24 +13,27 @@ const MANY = 6;
 export async function CheckList({
   name,
   legend,
+  hint,
   options,
   testId,
 }: {
   name: string;
   legend: string;
-  options: readonly { value: string; label: string }[];
+  hint?: string;
+  options: readonly { value: string; label: string; checked?: boolean }[];
   testId?: string;
 }) {
   const t = await getTranslations("checkList");
   return (
     <fieldset className="max-w-md space-y-1" data-testid={testId}>
       <legend className="text-sm text-muted">{legend}</legend>
+      {hint ? <p className="text-sm text-muted">{hint}</p> : null}
       {options.length > MANY ? <CheckListSearch label={t("search")} none={t("none")} /> : null}
       <ul className="max-h-72 overflow-y-auto rounded-md border border-border">
         {options.map((o) => (
           <li key={o.value}>
             <label className="flex min-h-11 items-center gap-3 px-3 py-1 hover:bg-surface">
-              <input type="checkbox" name={name} value={o.value} />
+              <input type="checkbox" name={name} value={o.value} defaultChecked={o.checked} />
               {o.label}
             </label>
           </li>

@@ -5,6 +5,7 @@
 // and deny cases.
 
 import {
+  GROUP_KINDS_NOT_IN_OCCASIONS,
   MATCH_TOOL_KEYS,
   MATCH_TOOL_PERMISSIONS,
   MATCH_TOOLS,
@@ -1082,7 +1083,7 @@ export const POLICIES: readonly Policy[] = [
     "group",
     ({ actor, resource }) =>
       !actor.onBehalfOf &&
-      resource.groupKind !== "occasion" &&
+      !(resource.groupKind && GROUP_KINDS_NOT_IN_OCCASIONS.includes(resource.groupKind)) &&
       !resource.archived &&
       canManageGroupActivities(actor, resource),
   ),

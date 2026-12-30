@@ -53,7 +53,9 @@ export default async function ClubPage({ params, searchParams }: Params) {
   const canHistory = permissions.includes("club.history.read");
   // What the club does (P3.23): chosen, or a way there for those who choose.
   const activity = profiles.defaultProfile ? clubProfile(profiles).profile : null;
-  const topLevel = groups.filter((g) => g.parentGroupId === null && !g.archived);
+  const topLevel = groups.filter(
+    (g) => g.parentGroupId === null && !g.archived && g.kind !== "occasion",
+  );
   // The administrator state (P1.15 A3) for those who read the roles.
   const canReadRoles = permissions.includes("club.roles.read");
   const administrators = canReadRoles ? await getAdministrators(club.id) : null;

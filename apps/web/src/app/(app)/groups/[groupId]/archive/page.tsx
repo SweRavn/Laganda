@@ -41,28 +41,34 @@ export default async function ArchiveGroupPage({ params, searchParams }: Props) 
         </p>
       ) : (
         <>
-          <div className="space-y-2" data-testid="archive-preview">
-            <p>{t("groupAdmin.archiveIntro")}</p>
-            <ul className="ml-5 list-disc">
-              <li>
-                {t(coached ? "groupAdmin.archiveMembers" : "groupAdmin.archivePeople", {
-                  count: preview.members,
-                })}
-              </li>
-              {coached || preview.leaders > 0 ? (
+          {group.kind === "occasion" ? (
+            <p className="max-w-prose" data-testid="archive-preview">
+              {t("occasions.archiveIntro")}
+            </p>
+          ) : (
+            <div className="space-y-2" data-testid="archive-preview">
+              <p>{t("groupAdmin.archiveIntro")}</p>
+              <ul className="ml-5 list-disc">
                 <li>
-                  {t(coached ? "groupAdmin.archiveLeaders" : "groupAdmin.archiveInCharge", {
-                    count: preview.leaders,
+                  {t(coached ? "groupAdmin.archiveMembers" : "groupAdmin.archivePeople", {
+                    count: preview.members,
                   })}
                 </li>
-              ) : null}
-              {shows(group.profile, "waitlist") || preview.waitlist > 0 ? (
-                <li>{t("groupAdmin.archiveWaitlist", { count: preview.waitlist })}</li>
-              ) : null}
-            </ul>
-            <p className="text-sm text-muted">{t("groupAdmin.archiveStay")}</p>
-            <p className="text-sm text-muted">{t("groupAdmin.archiveRestoreNote")}</p>
-          </div>
+                {coached || preview.leaders > 0 ? (
+                  <li>
+                    {t(coached ? "groupAdmin.archiveLeaders" : "groupAdmin.archiveInCharge", {
+                      count: preview.leaders,
+                    })}
+                  </li>
+                ) : null}
+                {shows(group.profile, "waitlist") || preview.waitlist > 0 ? (
+                  <li>{t("groupAdmin.archiveWaitlist", { count: preview.waitlist })}</li>
+                ) : null}
+              </ul>
+              <p className="text-sm text-muted">{t("groupAdmin.archiveStay")}</p>
+              <p className="text-sm text-muted">{t("groupAdmin.archiveRestoreNote")}</p>
+            </div>
+          )}
           <ActionForm action="archive-group">
             <input type="hidden" name="groupId" value={group.id} />
             <input type="hidden" name="what" value="archive" />
