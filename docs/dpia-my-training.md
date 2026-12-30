@@ -402,5 +402,6 @@ high and that prior consultation (Art. 36) is not needed.
 - A share ends for good when the person leaves the team, and is chosen anew by
   whoever comes back.
 - A reported comment goes to those who handle safeguarding in the club. A club
-  whose only such person is the one it is about has nobody to read it: that
-  limitation is the same as for reports in the chat.
+  whose only such person is the one it is about has nobody to read it until
+  another is appointed. The club's managers are told that a report waits, and
+  nothing about it (ADR 0047, amendment 2026-12-30), as for reports in the chat.

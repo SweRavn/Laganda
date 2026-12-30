@@ -287,6 +287,51 @@ describe("safeguarding cases (two-person rule)", () => {
   });
 });
 
+describe("a report about an officer (ADR 0047, amendment)", () => {
+  it("is not theirs to see, read, confirm or close; the other officer handles it", async () => {
+    const chatId = (
+      await api(officer1.id, "POST", `${base()}/direct-chats`, {
+        body: { personId: coach.id },
+      })
+    ).json<{ id: string }>().id;
+    const messageId = (
+      await api(officer1.id, "POST", `${chatUrl(chatId)}/messages`, { body: { body: "Hm" } })
+    ).json<{ id: string }>().id;
+    const res = await api(coach.id, "POST", `${chatUrl(chatId)}/reports`, {
+      body: { messageId, reason: "bullying" },
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const { id } = res.json<{ id: string }>();
+
+    const listed = async (p: string) =>
+      (await officer(p, "GET", `${base()}/safeguarding/reports`))
+        .json<ChatReportPage>()
+        .items.map((r) => r.id);
+    expect(await listed(officer1.id)).not.toContain(id);
+    expect(await listed(officer2.id)).toContain(id);
+    const asked = await officer(officer2.id, "POST", `${caseUrl(id)}/reads`, {});
+    const readId = asked.json<{ id: string }>().id;
+    const tries = [
+      await officer(officer1.id, "GET", caseUrl(id)),
+      await officer(officer1.id, "GET", `${caseUrl(id)}/messages`),
+      await officer(officer1.id, "POST", `${caseUrl(id)}/reads`, {}),
+      await officer(officer1.id, "POST", `${caseUrl(id)}/close`, { outcome: "no_action" }),
+    ];
+    expect(tries.map((r) => r.statusCode)).toEqual([404, 404, 404, 404]);
+    const confirmed = await officer(
+      officer1.id,
+      "POST",
+      `${caseUrl(id)}/reads/${readId}/confirm`,
+      {},
+    );
+    expect(detail(confirmed)).toBe("chat_read_not_confirmable");
+    const closed = await officer(officer2.id, "POST", `${caseUrl(id)}/close`, {
+      outcome: "no_action",
+    });
+    expect(closed.statusCode).toBe(201);
+  });
+});
+
 describe("moderation by a chat's managers (rule 11)", () => {
   it("the creator hides someone's message; a member cannot", async () => {
     const created = await api(coach.id, "POST", `${base()}/groups/${groupId}/chats`, {
