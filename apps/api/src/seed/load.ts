@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The `load` scenario: volume for the performance tests (docs/performance.md).
-// The documented exception to "write through the services" (P0.8): one
-// set-based transaction as superuser, recorded in history as a system job
-// (the history queries' budgets need the volume).
+// The documented exception to "write through the services" (P0.8):
+// set-based transactions as superuser, recorded in history as a system job
+// (the history queries' budgets need the volume). The clubs have nothing in
+// common, so they are written in four parts side by side.
 // Per club: 200 people (120 children with a parent each, 40 adult members,
 // 40 parents who are not members), 8 teams with two leaders each, and a
 // club manager, and 32 trainings per team (P1.4) with attendance for the
@@ -16,6 +17,7 @@
 // teams, half with photo consent, some paused, a few protected. It charges a
 // membership fee and a training fee (P3.10: a fee run for 10,000 members).
 
+import { concurrently } from "./concurrently.ts";
 import type { SeedEnvironment } from "./environment.ts";
 
 const GIVEN = [
@@ -56,14 +58,31 @@ const SYSTEM_JOB = `SELECT set_config('app.actor_kind', 'system_job', true),
 
 const list = (values: readonly string[]) => `ARRAY[${values.map((v) => `'${v}'`).join(", ")}]`;
 
+/** Parts written at the same time: as many as CI's runners have processors. */
+const PARTS = 4;
+
 export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<void> {
   if (!Number.isInteger(clubs) || clubs < 1) throw new Error("--size must be a positive integer");
-  await timed(env, "clubs", () =>
-    env.admin(`
+  await timed(env, "clubs", async () => {
+    const size = Math.ceil(clubs / PARTS);
+    const starts = Array.from({ length: Math.ceil(clubs / size) }, (_, part) => 1 + part * size);
+    await concurrently(
+      [...starts.map((first) => smallClubs(first, Math.min(first + size - 1, clubs))), LARGE_CLUB],
+      (sql) => env.admin(sql),
+      PARTS,
+    );
+    await env.admin("ANALYZE");
+  });
+  if (env.billingEnabled) await timed(env, "billing", () => seedLoadBilling(env));
+  await timed(env, "chat", () => seedLoadChat(env));
+}
+
+/** The load clubs numbered from `first` to `last`, in one transaction. */
+const smallClubs = (first: number, last: number) => `
     BEGIN;
     ${SYSTEM_JOB}
     CREATE TEMP TABLE lc ON COMMIT DROP AS
-      SELECT i, uuidv7() AS id FROM generate_series(1, ${clubs}) AS i;
+      SELECT i, uuidv7() AS id FROM generate_series(${first}, ${last}) AS i;
     -- A grace period for a second administrator (P1.15 A3): the load clubs' managers have no login.
     INSERT INTO clubs (id, name, slug, country, default_locale, time_zone, currency, join_policy, next_member_number,
                        administrators_grace_until)
@@ -90,6 +109,9 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
       SELECT c.id AS club_id, g, uuidv7() AS id FROM lc AS c CROSS JOIN generate_series(1, 8) AS g;
     INSERT INTO groups (id, club_id, name, kind, admission_mode)
       SELECT id, club_id, 'Lag ' || g, 'team', 'direct' FROM lg;
+    -- Who is called up is worked out as each joins, before anything is planned
+    -- (as in a real club), not at the end for everybody and every activity.
+    SET CONSTRAINTS group_memberships_callups_on_insert IMMEDIATE;
     -- In their teams since last year (so past activities have them on the roster, P1.5).
     INSERT INTO group_memberships (club_id, group_id, person_id, function, valid_from)
       SELECT p.club_id, g.id, p.id, 'member', now() - interval '1 year'
@@ -211,7 +233,13 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
       SELECT id, ch.channel, 'sent', ch.channel = 'email', created_at, created_at + interval '1 minute', created_at, created_at
       FROM ln CROSS JOIN (VALUES ('push'), ('email')) AS ch(channel)
       WHERE k <= 1;
-    -- The large club.
+    COMMIT;
+`;
+
+/** Storklubben: one club with 10,000 members. */
+const LARGE_CLUB = `
+    BEGIN;
+    ${SYSTEM_JOB}
     CREATE TEMP TABLE bc ON COMMIT DROP AS SELECT uuidv7() AS id;
     INSERT INTO clubs (id, name, slug, country, default_locale, time_zone, currency, join_policy, next_member_number,
                        administrators_grace_until)
@@ -254,12 +282,7 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
       SELECT bc.id, 'Träningsavgift', 'training', '{}', (SELECT array_agg(id) FROM bg),
              'calendar_year', 180000, 'SEK', 'se.exempt', 30, 25 FROM bc;
     COMMIT;
-    ANALYZE;
-  `),
-  );
-  if (env.billingEnabled) await timed(env, "billing", () => seedLoadBilling(env));
-  await timed(env, "chat", () => seedLoadChat(env));
-}
+`;
 
 /** Logs how long a part of the load scenario took (the nightly budget, #36). */
 async function timed(env: SeedEnvironment, name: string, run: () => Promise<void>) {

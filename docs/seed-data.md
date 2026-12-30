@@ -16,8 +16,8 @@ pnpm db:reset --scenario minimal     # one club, one group, three people
 
 `pnpm dev` seeds the demo scenario on its first start (`db:seed --if-empty`).
 `db:reset` takes about 14 seconds with the demo scenario (budget 20 s since P2.11; the seed logs each step's time; steps and rows that do not depend on each other run side by side, `apps/api/src/seed/concurrently.ts`); the full
-`load` scenario about 2 minutes (budget 10 minutes; CI seeds `--size 10`, the
-nightly workflow the full size).
+`load` scenario takes minutes (budget 10 minutes; its clubs are written in four
+parts side by side; CI seeds `--size 10`, the nightly workflow the full size).
 
 The demo content below is stored as JSON data files in `docs/demodata/`
 (personas with fixed IDs, clubs, groups, relationships, history to replay;
