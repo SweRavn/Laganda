@@ -5,6 +5,7 @@
 // and deny cases.
 
 import {
+  FORUM_AGE,
   GROUP_KINDS_NOT_IN_OCCASIONS,
   MATCH_TOOL_KEYS,
   MATCH_TOOL_PERMISSIONS,
@@ -33,6 +34,7 @@ import {
   type EventResource,
   type FilmingResource,
   type FolderResource,
+  type ForumResource,
   type GivenProgrammeResource,
   type PersonResource,
   type Policy,
@@ -646,6 +648,16 @@ export function seesCalledUp(actor: Actor, activity: { calledUp?: readonly strin
       ),
   );
 }
+
+/**
+ * Reads a forum (P3.42 part B, F2): from 18, where it is open to one of their
+ * clubs, never for somebody else; and the operators who moderate it. Decided
+ * in the database too, by app.readable_forums().
+ */
+export const readsForum = (actor: Actor, resource: ForumResource): boolean =>
+  !actor.onBehalfOf && (isForumAdult(resource) || actor.hasCapability("forum"));
+const isForumAdult = ({ age, reached }: ForumResource): boolean =>
+  reached && age !== null && age >= FORUM_AGE;
 
 /**
  * Leads the team in a film's sense (P4.1): a leader of one of the activity's
@@ -2394,6 +2406,24 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) => developmentRights(actor, resource).download,
   ),
   definePolicy("club.development_plans.configure", "club", holdsInClub("club.settings.update")),
+  // The forum (P3.42 part B). A moderator who does not read it as themselves
+  // does so with a second factor, as everything an operator does.
+  definePolicy("forum.read", "forum", ({ actor, resource }) => readsForum(actor, resource), {
+    mfa: ({ resource }) => !isForumAdult(resource),
+  }),
+  definePolicy(
+    "forum.write",
+    "forum",
+    ({ actor, resource }) => !actor.onBehalfOf && isForumAdult(resource) && resource.stop === null,
+  ),
+  // One's own can always be changed and deleted (docs/dpia-forum.md, section 7).
+  definePolicy(
+    "forum.own_posts",
+    "forum",
+    ({ actor, resource }) => !actor.onBehalfOf && resource.mine,
+  ),
+  operatorPolicy("ops.forum.read", "platform"),
+  operatorPolicy("ops.forum.manage", "platform"),
   // Their programmes (P3.38, ADR 0100): from the consent age not even a
   // guardian opens one, and the pictures and films are added by whoever decides.
   definePolicy("training_programme.read", "training_programme", ({ actor, resource }) =>

@@ -1731,7 +1731,18 @@
     "match_calendar_exists": "Laget henter allerede kamper fra den lenken.",
     "match_calendar_limit": "Laget har så mange lenker som mulig. Fjern en først.",
     "match_calendar_entry_changed": "Kampen er endret siden du åpnet siden. Se hvordan det er nå.",
-    "match_calendar_asked_recently": "Kalenderen ble lest nettopp. Prøv igjen om noen minutter."
+    "match_calendar_asked_recently": "Kalenderen ble lest nettopp. Prøv igjen om noen minutter.",
+    "forum_rules_required": "Les reglene og kryss av for at du følger dem.",
+    "forum_club_unknown": "Velg en klubb du er med i.",
+    "forum_daily_limit": "Det ble mye på én dag. Fortsett i morgen.",
+    "forum_picture_unknown": "Et av bildene kom ikke med. Fjern det og legg det til igjen.",
+    "forum_post_gone": "Det du svarer på, finnes ikke lenger.",
+    "forum_not_a_wish": "Du kan bare stemme på ønsker.",
+    "forum_not_an_answer": "Du kan bare markere et svar på ditt eget spørsmål.",
+    "forum_objection_closed": "Du har allerede sagt imot, eller beslutningen gjelder ikke lenger.",
+    "forum_other_moderator": "Noen andre må gjøre dette.",
+    "forum_moderators_too_few": "Det må være minst to som modererer før alle kan komme inn.",
+    "forum_no_author": "Det går ikke med dette innlegget."
   },
   "memberExport": {
     "columns": {
@@ -3539,6 +3550,12 @@
           "title": "{storageFull, select, true {Plassen til bilder og filmer i treningsprogram er full} other {{percent} % av plassen til bilder og filmer i treningsprogram er brukt}}",
           "body": "{storageFull, select, true {Ingen kan legge til flere før det er plass. Ingenting blir slettet.} other {Når den er full, kan ingen legge til flere.}} Åpne siden for å se grensene."
         }
+      },
+      "forum": {
+        "waiting": {
+          "title": "Noe venter i forumet",
+          "body": "Et innlegg er rapportert, eller noen sier imot en beslutning."
+        }
       }
     },
     "film": {
@@ -3673,6 +3690,22 @@
       "failing": {
         "title": "Kampene fra {from} kan ikke hentes",
         "body": "Det har ikke gått på to døgn. Kampene står som de er. {club} · {group}"
+      }
+    },
+    "forum": {
+      "answered": {
+        "title": "Du har fått et svar i forumet",
+        "body": "Åpne spørsmålet ditt for å lese det."
+      },
+      "decided": {
+        "title": "En moderator har tatt en beslutning som gjelder deg",
+        "body": "Det gjelder forumet. Åpne for å lese hvorfor og hva du kan gjøre."
+      },
+      "objection": {
+        "answered": {
+          "title": "Du har fått svar om beslutningen i forumet",
+          "body": "Noen andre har vurdert det. Åpne for å lese."
+        }
       }
     }
   },
@@ -4319,7 +4352,14 @@
       "developmentPlanTexts": "Hva du har skrevet som leder i andres utviklingsplaner",
       "developmentPlanMessages": "Hva du har skrevet i samtalene i andres utviklingsplaner",
       "films": "Filmer du har laget",
-      "filmObjections": "Skal ikke filmes"
+      "filmObjections": "Skal ikke filmes",
+      "forumPosts": "Det jeg har skrevet i forumet",
+      "forumPictures": "Bilder i forumet",
+      "forumVotes": "Ønsker jeg har stemt på",
+      "forumReports": "Det jeg har rapportert i forumet",
+      "forumDecisions": "Beslutninger om meg i forumet",
+      "forumHiddenAuthors": "Hvor mange jeg har skjult i forumet",
+      "forumRules": "Når jeg godtok reglene for forumet"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -4717,7 +4757,8 @@
       "waitlists": "ventelister",
       "watches": "overvåkinger",
       "films": "filmer",
-      "match_calendars": "kampenes kalender"
+      "match_calendars": "kampenes kalender",
+      "forum": "forumet"
     },
     "sources": {
       "self": "personen selv",
@@ -5196,7 +5237,22 @@
       "match_calendar_connected": "{actor} hentet kamper til en gruppe fra en kalender",
       "match_calendar_disconnected": "{actor} fjernet en gruppes kalender med kamper",
       "match_calendar_match_linked": "{actor} koblet en kamp til kalenderen den kommer fra",
-      "match_calendar_match_unlinked": "{actor} fjernet koblingen mellom en kamp og kalenderen den kom fra"
+      "match_calendar_match_unlinked": "{actor} fjernet koblingen mellom en kamp og kalenderen den kom fra",
+      "forum_rules_accepted": "{actor} godtok reglene for forumet",
+      "forum_post_created": "{actor} skrev i forumet",
+      "forum_post_changed": "{actor} endret et innlegg i forumet",
+      "forum_post_deleted": "{actor} slettet et innlegg i forumet",
+      "forum_answer_marked": "{actor} markerte svaret som hjalp i forumet",
+      "forum_objection_made": "{actor} sa imot en beslutning i forumet",
+      "forum_post_hidden": "{actor} skjulte et innlegg i forumet",
+      "forum_post_shown": "{actor} viste et innlegg i forumet igjen",
+      "forum_person_shut_out": "{actor} stengte noen ute fra å skrive i forumet",
+      "forum_person_let_in": "{actor} lot noen skrive i forumet igjen",
+      "forum_objection_answered": "{actor} svarte den som sa imot en beslutning i forumet",
+      "forum_report_closed": "{actor} avsluttet en rapport om et innlegg i forumet",
+      "forum_answer_looked_at": "{actor} så over et svar i forumet",
+      "forum_reach_changed": "{actor} endret hvem forumet er åpent for",
+      "forum_clubs_changed": "{actor} endret om klubben prøver forumet"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -12258,7 +12314,8 @@
       "messages": "Skriv til klubbenes administratorer. Du ser hvor mange som har lest, aldri hvem.",
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender.",
       "support": "Klubbenes spørsmål. Du ser ingenting om en klubb før den har gitt deg tilgang, og alt du åpner, vises i loggen dens.",
-      "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer."
+      "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer.",
+      "forum": "Ta hånd om det som er rapportert, og skriv alltid hvorfor til den det gjelder."
     },
     "data-protection": {
       "cases": "Spørsmål om personopplysninger fra medlemmer og andre. Svar senest den dagen som står ved spørsmålet.",
@@ -12429,6 +12486,9 @@
     },
     "support": {
       "home": "Hjelpen, supporten og hvem du kan spørre i klubben din."
+    },
+    "forum": {
+      "home": "Spør og svar andre som bruker {product}, og stem på ønsker. Navnet ditt og klubben din vises."
     }
   },
   "budgets": {
@@ -13790,6 +13850,34 @@
       "clubMatchCalendars": {
         "title": "Lag som henter kamper",
         "words": "profixio kalenderlenke seriekamper"
+      },
+      "forum": {
+        "title": "Forum",
+        "words": "spør andre ønske forslag idé tips nyheter om appen stemme diskusjon"
+      },
+      "forumMine": {
+        "title": "Mitt i forumet",
+        "words": "mine innlegg spørsmål svar slette skjulte personer beslutninger utestengt"
+      },
+      "opsForum": {
+        "title": "Forumet: rapporter",
+        "words": "operatør moderere rapportert skjule innlegg"
+      },
+      "opsForumDecisions": {
+        "title": "Forumet: beslutninger",
+        "words": "operatør moderator utestengt innvending si imot"
+      },
+      "opsForumAnswers": {
+        "title": "Forumet: svar å se over",
+        "words": "operatør svar som hjalp årlig gjennomgang"
+      },
+      "opsForumWrite": {
+        "title": "Forumet: skriv en nyhet",
+        "words": "operatør nyheter publisere"
+      },
+      "opsForumSettings": {
+        "title": "Forumet: hvem det er åpent for",
+        "words": "operatør klubber som prøver åpne stenge"
       }
     }
   },
@@ -13920,7 +14008,8 @@
         "content": "Delt innhold",
         "operators": "Operatører",
         "messages": "Utsendinger",
-        "support": "Support"
+        "support": "Support",
+        "forum": "Forum"
       },
       "links": {
         "clubs": "Alle klubber",
@@ -13947,7 +14036,12 @@
         "hosting": "Hvem som driver tjenesten",
         "messages": "Meldinger til klubbene",
         "support": "Supportsaker",
-        "suspensions": "Suspensjoner"
+        "suspensions": "Suspensjoner",
+        "forum": "Rapporter",
+        "forumDecisions": "Beslutninger",
+        "forumAnswers": "Svar å se over",
+        "forumWrite": "Skriv en nyhet",
+        "forumSettings": "Åpent for"
       }
     },
     "reason": {
@@ -13982,7 +14076,10 @@
       "messages_to_approve": "{count, plural, one {# melding} other {# meldinger}} til medlemmene å godkjenne",
       "messages_unconfirmed": "{count, plural, one {# klubb} other {# klubber}} har ikke bekreftet en sikkerhetsmelding",
       "support_cases": "{count, plural, one {# supportsak} other {# supportsaker}} venter på svar",
-      "suspensions_to_confirm": "{count, plural, one {# suspensjon} other {# suspensjoner}} av en administrator å bekrefte"
+      "suspensions_to_confirm": "{count, plural, one {# suspensjon} other {# suspensjoner}} av en administrator å bekrefte",
+      "forum_reports": "{count, plural, =100 {Minst 100 rapporter} one {# rapport} other {# rapporter}} i forumet",
+      "forum_objections": "{count, plural, =100 {Minst 100 personer} one {# person} other {# personer}} sier imot en beslutning i forumet",
+      "forum_answers": "{count, plural, =100 {Minst 100 svar} one {# svar} other {# svar}} i forumet å se over"
     },
     "fine": {
       "creation_requests": "nye klubber",
@@ -14004,7 +14101,10 @@
       "messages_to_approve": "meldinger å godkjenne",
       "messages_unconfirmed": "bekreftelser fra klubbene",
       "support_cases": "supportsaker",
-      "suspensions_to_confirm": "suspensjoner"
+      "suspensions_to_confirm": "suspensjoner",
+      "forum_reports": "rapporter i forumet",
+      "forum_objections": "beslutninger i forumet",
+      "forum_answers": "svar i forumet"
     },
     "accessStates": {
       "active": "Åpen",
@@ -14241,7 +14341,8 @@
       "billing": "Fakturering",
       "messages": "Utsendinger",
       "maintenance": "Drift",
-      "operators": "Operatører"
+      "operators": "Operatører",
+      "forum": "Forum"
     },
     "capabilityHelp": {
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
@@ -14249,7 +14350,8 @@
       "billing": "Abonnementer, fakturaer, betalinger og hva driften koster.",
       "messages": "Skrive til klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",
-      "operators": "Utnevne andre operatører og se hva alle har gjort."
+      "operators": "Utnevne andre operatører og se hva alle har gjort.",
+      "forum": "Moderere forumet: skjule innlegg, stenge noen ute fra å skrive, svare den som sier imot og skrive nyheter."
     },
     "log": {
       "title": "Dette har operatører gjort",
@@ -14455,6 +14557,108 @@
       "compromised": "Personen logges ut overalt.",
       "confirm": "Bekreft suspensjonen",
       "done": "Suspensjonen er bekreftet."
+    },
+    "forum": {
+      "title": "Forumet",
+      "intro": "Det som er rapportert, ligger her. Noe om et barn ligger alltid først. Du ser aldri hvem som rapporterte, og aldri noe som gjelder deg selv.",
+      "moderators": "{count, plural, one {# person modererer} other {# personer modererer}}. Det trengs minst to for å åpne for alle.",
+      "reports": {
+        "open": "Venter",
+        "closed": "Avsluttet",
+        "empty": "Ingenting er rapportert.",
+        "emptyClosed": "Ingen avsluttede rapporter.",
+        "urgent": "Haster",
+        "said": "Den som rapporterte, skrev",
+        "gone": "Innlegget er slettet av den som skrev det.",
+        "keep": "Ikke noe galt, avslutt",
+        "in": "Under: {title}",
+        "see": "Åpne hele tråden"
+      },
+      "outcomes": {
+        "hidden": "Skjult",
+        "kept": "Fikk bli",
+        "gone": "Slettet av den som skrev"
+      },
+      "hide": {
+        "title": "Skjul innlegget",
+        "ground": "Årsak",
+        "reason": "Til den som skrev",
+        "reasonHelp": "Personen leser dette og kan si imot. Skriv hva som er galt, uten å nevne noen.",
+        "button": "Skjul nå"
+      },
+      "shutOut": {
+        "title": "Steng ute den som skrev",
+        "text": "Personen kan lese, men ikke skrive eller stemme. Egne innlegg kan endres og slettes som før.",
+        "length": "Hvor lenge?",
+        "days": "{count} dager",
+        "noEnd": "Inntil videre",
+        "button": "Steng ute"
+      },
+      "show": "Vis innlegget igjen",
+      "decisions": {
+        "title": "Beslutninger",
+        "objections": "Noen sier imot",
+        "all": "Alle beslutninger",
+        "empty": "Ingen beslutninger ennå.",
+        "emptyObjections": "Ingen venter på svar.",
+        "hidden": "Et skjult innlegg",
+        "shut_out": "Stengt ute fra å skrive",
+        "reason": "Begrunnelse",
+        "objection": "Personen skriver",
+        "yours": "Du bestemte dette. Noen andre svarer.",
+        "answer": "Svar til personen",
+        "stands": "Beslutningen gjelder",
+        "undone": "Endre beslutningen",
+        "end": "La personen skrive igjen",
+        "answered": "Besvart {when}"
+      },
+      "answers": {
+        "title": "Svar å se over",
+        "intro": "Svar som hjalp, ses over én gang i året, slik at de fortsatt stemmer.",
+        "empty": "Ingen svar trenger å ses over.",
+        "right": "Stemmer",
+        "outdated": "Stemmer ikke lenger"
+      },
+      "write": {
+        "title": "Skriv som {product}",
+        "intro": "Skriv en nyhet. Navnet ditt vises ikke, bare {product}.",
+        "answerIntro": "Svaret ditt vises fra {product}, uten navnet ditt.",
+        "heading": "Overskrift",
+        "body": "Tekst",
+        "send": "Publiser"
+      },
+      "settings": {
+        "title": "Hvem forumet er åpent for",
+        "reach": "Åpent for",
+        "save": "Lagre",
+        "clubs": "Klubber som prøver",
+        "noClubs": "Ingen klubb er valgt.",
+        "find": "Finn en klubb",
+        "findButton": "Søk",
+        "none": "Ingen klubb heter det.",
+        "add": "La klubben prøve",
+        "remove": "Slutt å prøve",
+        "addReason": "Klubben har sagt ja til å prøve forumet",
+        "addTold": "Klubben deres prøver forumet, som dere har sagt ja til.",
+        "removeReason": "Klubben prøver ikke forumet lenger",
+        "removeTold": "Klubben deres prøver ikke forumet lenger."
+      },
+      "reach": {
+        "nobody": "Ingen",
+        "clubs": "Klubbene nedenfor",
+        "everyone": "Alle klubber"
+      },
+      "done": {
+        "hidden": "Innlegget er skjult.",
+        "kept": "Rapporten er avsluttet.",
+        "shown": "Innlegget vises igjen.",
+        "shutOut": "Personen kan ikke skrive nå.",
+        "ended": "Personen kan skrive igjen.",
+        "answered": "Svaret er sendt.",
+        "looked": "Ferdig.",
+        "published": "Publisert.",
+        "saved": "Lagret."
+      }
     }
   },
   "serverUpdates": {
@@ -16836,6 +17040,177 @@
       "declined": "Takket nei",
       "left": "Har gått ut",
       "ended": "Var med"
+    }
+  },
+  "forum": {
+    "title": "Forum",
+    "hint": "Spør andre som bruker {product}, eller ønsk deg noe",
+    "intro": "Spør andre som bruker {product}, ønsk deg noe eller les om det som er nytt. Alle som leser, er voksne i en av klubbene her.",
+    "support": "Ikke skriv om medlemmer her. Gjelder det noen i klubben din, er det supporten eller klubbens administratorer som kan hjelpe deg.",
+    "supportLink": "Hjelp og support",
+    "list": {
+      "all": "Alt",
+      "question": "Spørsmål",
+      "wish": "Ønsker",
+      "news": "Nyheter",
+      "latest": "Siste",
+      "votes": "Flest stemmer",
+      "empty": "Her er det ingenting ennå.",
+      "more": "Vis flere"
+    },
+    "search": {
+      "label": "Søk i forumet",
+      "submit": "Søk",
+      "none": "Vi fant ingenting med de ordene. Prøv andre ord, eller still et spørsmål.",
+      "found": "{count, plural, one {# treff} other {# treff}} på «{words}»"
+    },
+    "kinds": {
+      "question": "Spørsmål",
+      "wish": "Ønske",
+      "news": "Nyhet"
+    },
+    "answers": "{count, plural, =0 {Ingen svar ennå} one {# svar} other {# svar}}",
+    "votes": "{count, plural, one {# stemme} other {# stemmer}}",
+    "hasHelped": "Har et svar som hjalp",
+    "noTitle": "Et slettet innlegg",
+    "byline": "{name}, {club}",
+    "noName": "Noen i en av klubbene her",
+    "you": "Du",
+    "official": "{product}",
+    "edited": "endret",
+    "state": {
+      "deleted": "Et slettet innlegg",
+      "hidden": "En moderator har skjult innlegget. Årsak: {ground}.",
+      "muted": "Du har skjult den som skrev dette.",
+      "hiddenMine": "Andre ser ikke dette innlegget. Hvorfor står under Mitt i forumet."
+    },
+    "helped": {
+      "title": "Svaret som hjalp",
+      "mark": "Dette hjalp",
+      "unmark": "Hjelper ikke lenger"
+    },
+    "vote": {
+      "give": "Stem på dette",
+      "take": "Ta tilbake stemmen din",
+      "help": "Stemmene er et råd om hva som trengs mest, ikke et løfte. Ingen ser hvem som har stemt."
+    },
+    "threadAnswers": "Svar",
+    "moreAnswers": "Vis flere svar",
+    "new": {
+      "title": "Skriv i forumet",
+      "question": "Still et spørsmål",
+      "wish": "Ønsk deg noe",
+      "kind": "Hva vil du gjøre?",
+      "heading": "Hva gjelder det?",
+      "headingHelp": "Skriv en kort setning, som en overskrift. Så viser vi om svaret allerede finnes.",
+      "next": "Fortsett",
+      "change": "Endre overskriften"
+    },
+    "alike": {
+      "title": "Finnes svaret allerede?",
+      "help": "I hjelpen",
+      "threads": "I forumet",
+      "none": "Vi fant ingenting som ligner på dette. Skriv videre."
+    },
+    "write": {
+      "body": "Fortell mer",
+      "answer": "Svaret ditt",
+      "club": "Skriv fra",
+      "shown": "Alle som leser, ser navnet ditt og {club}. Du kan endre eller slette det du har skrevet når du vil.",
+      "shownChosen": "Alle som leser, ser navnet ditt og klubben du velger. Du kan endre eller slette det du har skrevet når du vil.",
+      "careful": "Ikke skriv noe om andre personer, og ikke noe sensitivt som helse, religion eller politikk, heller ikke om deg selv.",
+      "pictureRule": "Ikke vis personer eller opplysninger om medlemmer, heller ikke i et skjermbilde.",
+      "sendQuestion": "Still spørsmålet",
+      "sendWish": "Send ønsket",
+      "sendAnswer": "Svar",
+      "addPicture": "Legg til et bilde",
+      "removePicture": "Fjern bildet",
+      "kept": "Det du skriver, blir på telefonen til du har sendt det.",
+      "picturesOnWeb": "Vil du vise et bilde? Skriv på nettet i stedet."
+    },
+    "mine": {
+      "onWeb": "Åpnes på nettet. Der endrer og sletter du det du har skrevet.",
+      "title": "Mitt i forumet",
+      "intro": "Bare du ser denne siden.",
+      "posts": "Det jeg har skrevet",
+      "noPosts": "Du har ikke skrevet noe ennå.",
+      "answerTo": "Svar",
+      "hidden": "Skjult av en moderator",
+      "decisions": "Beslutninger om meg",
+      "authors": "Personer jeg har skjult",
+      "showAuthor": "Vis igjen",
+      "authorGone": "Noen som har et slettet innlegg"
+    },
+    "rules": {
+      "title": "Regler for forumet",
+      "accept": "Jeg har lest reglene og følger dem.",
+      "about": "Skriv om {product}, ikke om medlemmer eller andre personer.",
+      "kind": "Vær grei. Ingen trusler, ikke noe hat og ingen personangrep.",
+      "sensitive": "Ikke skriv noe sensitivt, for eksempel om helse, religion eller politikk. Det gjelder også deg selv.",
+      "pictures": "Ikke vis personer eller personopplysninger på bilder.",
+      "legal": "Ingen reklame og ikke noe ulovlig.",
+      "moderators": "En moderator kan skjule et innlegg eller stenge ute den som bryter reglene. Du får vite hvorfor og kan be noen andre vurdere det.",
+      "name": "Navnet ditt og klubben din vises ved det du skriver. Du kan endre og slette det når du vil."
+    },
+    "stops": {
+      "protected": "Du har beskyttet identitet. Du kan lese alt her, men ikke skrive eller stemme, slik at navnet ditt aldri vises.",
+      "shut_out": "Du kan ikke skrive her akkurat nå.",
+      "no_club": "Du må være med i en klubb for å skrive her.",
+      "closed": "Det går ikke an å skrive akkurat nå, fordi ingen moderator er til stede.",
+      "why": "Les hvorfor"
+    },
+    "post": {
+      "actions": "Mer",
+      "edit": "Endre",
+      "save": "Lagre",
+      "delete": "Slett",
+      "deleteText": "Teksten, bildene og navnet ditt slettes helt. Andres svar blir værende.",
+      "deleteNow": "Slett innlegget",
+      "hideAuthor": "Skjul den som skrev",
+      "hideAuthorText": "Du slipper å se det personen skriver. Ingen får vite det, og du kan angre."
+    },
+    "report": {
+      "title": "Rapporter",
+      "text": "Trykk på hva som er galt. En moderator ser på det. Ingen får vite at det var deg.",
+      "more": "Vil du fortelle mer? (ikke nødvendig)"
+    },
+    "grounds": {
+      "child": "Et barn kan ha det vondt",
+      "person": "Det handler om en enkeltperson",
+      "hate": "Trusler, hat eller personangrep",
+      "illegal": "Noe ulovlig",
+      "spam": "Reklame eller søppel",
+      "other": "Noe annet"
+    },
+    "pictures": {
+      "processing": "Bildet gjøres klart. Last siden på nytt om en stund.",
+      "failed": "Bildet kunne ikke vises.",
+      "open": "Åpne bildet i full størrelse",
+      "none": "Bilde"
+    },
+    "done": {
+      "asked": "Spørsmålet ditt ligger nå i forumet. Du får et varsel når noen svarer.",
+      "answered": "Svaret ditt ligger nå her.",
+      "changed": "Innlegget er endret.",
+      "deleted": "Innlegget er slettet.",
+      "reported": "Takk. En moderator ser på det.",
+      "hidden": "Du ser ikke lenger det personen skriver. Angre under Mitt i forumet.",
+      "objected": "Sendt. Noen andre enn den som bestemte, leser det.",
+      "shown": "Du ser personens innlegg igjen."
+    },
+    "decision": {
+      "hidden": "En moderator har skjult et innlegg fra deg",
+      "shut_out": "Du er stengt ute fra å skrive i forumet",
+      "until": "Til og med {date}",
+      "noEnd": "Inntil videre",
+      "ended": "Gjelder ikke lenger",
+      "why": "Årsak: {ground}",
+      "object": "Si imot beslutningen",
+      "objectText": "Noen andre enn den som bestemte, leser det og svarer deg her.",
+      "objectLabel": "Hvorfor er det feil?",
+      "objectSend": "Send",
+      "objected": "Du sa imot beslutningen {date}. Du får et varsel når noen har svart.",
+      "answer": "Svar på det du skrev"
     }
   }
 }

@@ -32,6 +32,7 @@ import {
 import type {
   DevelopmentPlanResource,
   FilmingResource,
+  ForumResource,
   GivenProgrammeResource,
   PublicPostResource,
   Resource,
@@ -727,6 +728,15 @@ const planTeam = (
   on: true,
   participates: true,
   ...now,
+});
+const forumR = (overrides: Partial<ForumResource> = {}): ForumResource => ({
+  kind: "forum",
+  forumId: uuidv7(),
+  age: 40,
+  reached: true,
+  stop: null,
+  mine: false,
+  ...overrides,
 });
 const planR = (
   age: number | null,
@@ -3762,6 +3772,82 @@ const CASES: Record<Permission, Case[]> = {
     { name: "operator with support", actor: supportVolunteer, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  // The forum (P3.42 part B): a missing birth date is not 18, and a child is told nothing.
+  "forum.read": [
+    { name: "an adult", actor: plainMember, resource: forumR(), allowed: true },
+    { name: "at 18", actor: plainMember, resource: forumR({ age: 18 }), allowed: true },
+    { name: "shut out", actor: plainMember, resource: forumR({ stop: "shut_out" }), allowed: true },
+    { name: "at 17", actor: plainMember, resource: forumR({ age: 17 }), allowed: false },
+    {
+      name: "without a birth date",
+      actor: plainMember,
+      resource: forumR({ age: null }),
+      allowed: false,
+    },
+    {
+      name: "in a club without it",
+      actor: manager,
+      resource: forumR({ reached: false }),
+      allowed: false,
+    },
+    { name: "acting for a ward", actor: onBehalf, resource: forumR(), allowed: false },
+    {
+      name: "a moderator",
+      actor: operatorWithoutGrant,
+      resource: forumR({ reached: false }),
+      allowed: true,
+    },
+    {
+      name: "a support volunteer",
+      actor: supportVolunteer,
+      resource: forumR({ reached: false }),
+      allowed: false,
+    },
+  ],
+  "forum.write": [
+    { name: "an adult", actor: plainMember, resource: forumR(), allowed: true },
+    { name: "at 17", actor: plainMember, resource: forumR({ age: 17 }), allowed: false },
+    {
+      name: "without a birth date",
+      actor: plainMember,
+      resource: forumR({ age: null }),
+      allowed: false,
+    },
+    ...(["protected", "shut_out", "no_club", "closed"] as const).map((stop) => ({
+      name: stop,
+      actor: plainMember,
+      resource: forumR({ stop, mine: true }),
+      allowed: false,
+    })),
+    { name: "acting for a ward", actor: onBehalf, resource: forumR(), allowed: false },
+    {
+      name: "a moderator who does not read it",
+      actor: operatorWithoutGrant,
+      resource: forumR({ reached: false }),
+      allowed: false,
+    },
+  ],
+  "forum.own_posts": [
+    { name: "the author", actor: plainMember, resource: forumR({ mine: true }), allowed: true },
+    {
+      name: "the author, shut out",
+      actor: plainMember,
+      resource: forumR({ mine: true, stop: "shut_out" }),
+      allowed: true,
+    },
+    { name: "somebody else", actor: plainMember, resource: forumR(), allowed: false },
+    { name: "a moderator", actor: operatorWithoutGrant, resource: forumR(), allowed: false },
+  ],
+  "ops.forum.read": [
+    { name: "a moderator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
+  "ops.forum.manage": [
+    { name: "a moderator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "a support volunteer", actor: supportVolunteer, resource: platformR, allowed: false },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+  ],
   "ops.support.read": [
     { name: "volunteer", actor: supportVolunteer, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },
@@ -4082,6 +4168,15 @@ describe("policies", () => {
     expect(policyFor("club.managers.claim")!.requiresMfa({ actor: chair, resource: clubR })).toBe(
       true,
     );
+  });
+
+  it("requires a second factor of a moderator who does not read the forum themselves", () => {
+    const read = policyFor("forum.read")!;
+    const mfaFor = (resource: Resource) =>
+      read.requiresMfa({ actor: operatorWithoutGrant, resource });
+    expect(mfaFor(forumR())).toBe(false);
+    expect(mfaFor(forumR({ reached: false }))).toBe(true);
+    expect(mfaFor(forumR({ age: 17 }))).toBe(true);
   });
 
   it("requires a second factor for club administration", () => {

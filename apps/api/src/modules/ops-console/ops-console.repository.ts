@@ -8,6 +8,7 @@ import { sql, type Tx } from "@laganda/db";
 import type { FailureCause, OperatorCapability } from "@laganda/shared";
 
 import { suspensionsInClub, suspensionsToConfirm } from "../administrators/index.ts";
+import { FORUM_WAITING, type ForumWaiting } from "../forum/index.ts";
 import { costsMargin } from "../open-costs/index.ts";
 import { messagesFollowUp, unconfirmedInClub } from "../platform-messages/index.ts";
 import { supportCasesInClub, supportCasesOpen } from "../support/index.ts";
@@ -72,6 +73,8 @@ export async function overviewNumbers(
   status: SystemStatusRow | null;
   /** In tenths of a month; `margin` null when no cost is known. */
   costs: { margin: number | null; warn: number } | null;
+  /** What waits in the forum (P3.42 part B); null without `forum`. */
+  forum: ForumWaiting | null;
 }> {
   const { rows } = await tx.execute<{
     at: string | null;
@@ -82,13 +85,14 @@ export async function overviewNumbers(
     suspensions: number;
     status: StatusDb | null;
     costs: { margin: number | null; warn: number } | null;
+    forum: ForumWaiting | null;
   }>(sql`
     SELECT (SELECT first_started_at::text FROM ops.app_versions WHERE version = ${version}) AS at,
       (SELECT count(*)::int FROM ops.clubs_with_operator_invitation()) AS n,
       ${messagesFollowUp.toApprove} AS to_approve, ${messagesFollowUp.unconfirmed} AS unconfirmed,
       ${supportCasesOpen} AS support_cases, ${suspensionsToConfirm} AS suspensions,
       (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status,
-      ${costsMargin} AS costs`);
+      ${costsMargin} AS costs, ${FORUM_WAITING} AS forum`);
   const row = rows[0]!;
   return {
     versionStartedAt: date(row.at),
@@ -99,6 +103,7 @@ export async function overviewNumbers(
     suspensions: row.suspensions,
     status: statusRow(row.status),
     costs: row.costs,
+    forum: row.forum,
   };
 }
 

@@ -140,12 +140,29 @@ describe("the rules for help texts", () => {
   });
 });
 
+describe("the pages that are unlisted", () => {
+  it("are those of the forum, and no index, guide or other page leads to them", () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const { index, pages } = built[locale];
+      const unlisted = Object.values(pages).filter((p) => p.unlisted);
+      expect(unlisted.map((p) => p.id)).toEqual(["forum", "moderate-forum"]);
+      const listed = Object.values(pages).filter((p) => !p.unlisted);
+      const rest = JSON.stringify([index, listed]);
+      // A child's account sees no sign that there is a forum (docs/dpia-forum.md).
+      expect(rest).not.toMatch(/forum/i);
+    }
+  });
+});
+
 describe("the topics", () => {
   it.each(Object.entries(HELP_TOPICS))("%s leads to a page and section", (_topic, target) => {
     for (const locale of SUPPORTED_LOCALES) {
+      const page = built[locale].pages[target.page];
+      expect(page, `${locale}/${target.page}`).toBeDefined();
       const entry = built[locale].index.pages.find((p) => p.id === target.page);
-      expect(entry, `${locale}/${target.page}`).toBeDefined();
-      if (target.section) expect(entry!.sections.map((s) => s.id)).toContain(target.section);
+      expect(entry === undefined, `${locale}/${target.page}`).toBe(page!.unlisted === true);
+      const sections = page!.blocks.flatMap((b) => (b.type === "heading" ? [b.section] : []));
+      if (target.section) expect(sections).toContain(target.section);
     }
   });
 

@@ -24,6 +24,7 @@ import {
   type ConsentPurpose,
   DATA_EXPORT_SCHEMA_VERSION,
   DOCUMENT_MAX_BYTES,
+  forumPictureObjectKey,
   GENERAL_PROFILE,
   personLabel,
   type PersonSummary,
@@ -307,6 +308,96 @@ async function dietaryRows(deps: CollectDeps, tx: Tx, subjectId: string): Promis
         },
       ]
     : [];
+}
+
+/**
+ * What somebody wrote, voted for and was told in the forum (P3.42 part B). Row
+ * level security gives it to the person alone: whoever asks for somebody else
+ * gets empty lists.
+ */
+async function forumSections(
+  tx: Tx,
+  subjectId: string,
+  files: ExportFile[],
+): Promise<ExportSection[]> {
+  const pictures = await rows(
+    tx,
+    sql`
+      SELECT f.id, f.post_id, f.alt FROM public.forum_pictures f
+      WHERE f.uploaded_by_person_id = ${subjectId} AND f.status = 'ready' ORDER BY f.id`,
+  );
+  for (const picture of pictures) {
+    const path = `files/forum/${String(picture.id)}.webp`;
+    picture.file = path;
+    files.push({
+      path,
+      objectKey: forumPictureObjectKey(String(picture.id), "large"),
+      maxBytes: 10 * 1024 * 1024,
+    });
+  }
+  return [
+    {
+      key: "forumPosts",
+      rows: await rows(
+        tx,
+        sql`
+          SELECT p.id, p.thread_id, (SELECT t.kind FROM public.forum_threads t WHERE t.id = p.thread_id)
+              AS kind,
+            p.title, p.body, (SELECT c.name FROM public.clubs c WHERE c.id = p.from_club_id) AS club,
+            p.hidden_at, p.hidden_ground, p.edited_at, p.created_at
+          FROM public.forum_posts p WHERE p.author_person_id = ${subjectId} ORDER BY p.id`,
+      ),
+    },
+    { key: "forumPictures", rows: pictures },
+    {
+      key: "forumVotes",
+      rows: await rows(
+        tx,
+        sql`
+          SELECT v.thread_id, (SELECT p.title FROM public.forum_posts p WHERE p.id = v.thread_id) AS wish,
+            v.created_at
+          FROM public.forum_votes v WHERE v.person_id = ${subjectId} ORDER BY v.id`,
+      ),
+    },
+    {
+      key: "forumReports",
+      rows: await rows(
+        tx,
+        sql`
+          SELECT r.post_id, r.ground, r.body, r.outcome, r.closed_at, r.created_at
+          FROM public.forum_reports r WHERE r.reporter_person_id = ${subjectId} ORDER BY r.id`,
+      ),
+    },
+    {
+      key: "forumDecisions",
+      rows: await rows(
+        tx,
+        sql`
+          SELECT d.kind, d.post_id, d.ground, d.reason, d.until, d.objection, d.objected_at, d.answer,
+            d.answered_at, d.ended_at, d.created_at
+          FROM public.forum_decisions d WHERE d.person_id = ${subjectId} ORDER BY d.id`,
+      ),
+    },
+    {
+      // Never whom: that is their name.
+      key: "forumHiddenAuthors",
+      rows: await rows(
+        tx,
+        sql`
+          SELECT m.post_id, m.created_at FROM public.forum_muted_authors m
+          WHERE m.person_id = ${subjectId} ORDER BY m.id`,
+      ),
+    },
+    {
+      key: "forumRules",
+      rows: await rows(
+        tx,
+        sql`
+          SELECT a.version, a.created_at FROM public.forum_rule_acceptances a
+          WHERE a.person_id = ${subjectId} ORDER BY a.version`,
+      ),
+    },
+  ];
 }
 
 /** Own workouts and their consent (P3.25), as the requester may read them. */
@@ -626,6 +717,8 @@ async function platformPart(
       ...(await trainingSections(deps, tx, subjectId, requesterId)),
       ...(await sharingSections(deps, tx, subjectId, requesterId)),
       ...(await programmeSections(deps, tx, subjectId, requesterId, files)),
+      // The forum (P3.42 part B): their own, and nobody else's name or text.
+      ...(await forumSections(tx, subjectId, files)),
       // Clothing sizes (P2.11): one row, shared by the person's clubs.
       {
         key: "clothingSizes",

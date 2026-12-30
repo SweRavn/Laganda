@@ -57,7 +57,12 @@ export async function storePicture(
   call: ApiCall,
   path: string,
   file: FormDataEntryValue | null,
-  options: { start?: Record<string, string>; uploadedInBody?: boolean } = {},
+  options: {
+    start?: Record<string, string>;
+    uploadedInBody?: boolean;
+    /** Where uploads that are begun elsewhere are ended. */
+    uploads?: string;
+  } = {},
 ): Promise<{ id: string } | { error: string }> {
   const wrong = pictureProblem(file);
   if (wrong || !(file instanceof File)) return { error: wrong ?? "invalid_input" };
@@ -79,6 +84,6 @@ export async function storePicture(
   if (!put?.ok) return { error: "picture_upload_failed" };
   const uploaded = await (options.uploadedInBody
     ? call("POST", `${path}/uploaded`, { pictureId })
-    : call("POST", `${path}/${pictureId}/uploaded`));
+    : call("POST", `${options.uploads ?? path}/${pictureId}/uploaded`));
   return uploaded.ok ? { id: pictureId } : { error: uploaded.code };
 }

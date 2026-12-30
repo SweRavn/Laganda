@@ -42,6 +42,7 @@ import {
   FeesService,
 } from "./modules/fees/index.ts";
 import { FilmsService } from "./modules/films/index.ts";
+import { ForumModerationService, ForumService } from "./modules/forum/index.ts";
 import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
@@ -151,6 +152,9 @@ export interface CoreServices {
   dietary: DietaryService;
   /** "Min träning" (P3.25): on here, whatever the installation has chosen. */
   myTraining: MyTrainingService;
+  /** The forum (P3.42 part B): on here whatever FEATURE_FORUM says. */
+  forum: ForumService;
+  forumModeration: ForumModerationService;
   workoutSharing: WorkoutSharingService;
   trainingProgrammes: TrainingProgrammesService;
   givenProgrammes: GivenProgrammesService;
@@ -340,6 +344,7 @@ export function createCoreServices(
     entitlements: { has: () => Promise.resolve(true) },
     publicApiUrl: "https://api.laganda.localhost",
   });
+  const forum = new ForumService(db, { storage: options.storage ?? null, switchedOn: true });
   const payments = new PaymentsService(db, {
     plugins,
     registry,
@@ -497,6 +502,8 @@ export function createCoreServices(
     events,
     dietary: new DietaryService(db, { encryption, accounts, memberships, events }),
     myTraining: new MyTrainingService(db, { encryption, activities, switchedOn: true }),
+    forum,
+    forumModeration: new ForumModerationService(db, { forum, switchedOn: true }),
     trainingProgrammes,
     developmentConversation,
     developmentPlans: new DevelopmentPlansService(db, {

@@ -188,6 +188,19 @@ export const keptWrites = (): unknown[] =>
     .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown)
     .filter((write) => write !== null);
 
+// --- What one writes in the forum until it is sent (P3.42 part B) --------------------------
+
+const FORUM = "forum-draft:";
+
+export function keepForumDraft(key: string, draft: unknown): void {
+  open?.mmkv.set(FORUM + key, JSON.stringify(draft));
+}
+export const keptForumDraft = (key: string): unknown =>
+  JSON.parse(open?.mmkv.getString(FORUM + key) ?? "null") as unknown;
+export const dropForumDraft = (key: string): void => {
+  open?.mmkv.remove(FORUM + key);
+};
+
 // --- A workout at the gym that is not saved yet (P3.25 part C) -----------------------------
 
 /** An hour of sets: kept while the phone is in a pocket and the app is closed by it. */

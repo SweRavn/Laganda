@@ -8,6 +8,7 @@ import type {
   FilmFactsRow,
   FilmMakers,
   FilmStanding,
+  ForumStop,
   GivenProgrammeFacts,
   GroupKind,
   Permission,
@@ -40,6 +41,22 @@ export interface PersonResource {
   inClub: PersonInClubRow | null;
   /** Their open group memberships in that club, with ancestors. */
   groups: PersonGroupRow[];
+}
+
+/**
+ * A forum (:forumId), or that of a thread (:threadId) or a post (:postId), as
+ * it is to the caller (P3.42 part B). Whole years old: null without a birth date.
+ */
+export interface ForumResource {
+  kind: "forum";
+  forumId: string;
+  age: number | null;
+  /** It is open to everyone, or to a club of theirs. */
+  reached: boolean;
+  /** What stops them from writing there. */
+  stop: ForumStop | null;
+  /** They wrote the post, or the thread's first. */
+  mine: boolean;
 }
 
 /** Who may create clubs in this installation (CLUB_CREATION, ADR 0018). */
@@ -422,6 +439,7 @@ export interface Resources {
   training_programme: TrainingProgrammeResource;
   given_programme: GivenProgrammeResource;
   development_plan: DevelopmentPlanResource;
+  forum: ForumResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

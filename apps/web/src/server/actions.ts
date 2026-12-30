@@ -102,6 +102,7 @@ import { DATA_PROTECTION_ACTIONS } from "./data-protection-actions.ts";
 import { DEVELOPMENT_ACTIONS } from "./development-actions.ts";
 import { FILM_ACTIONS } from "./film-actions.ts";
 import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
+import { FORUM_ACTIONS, OPS_FORUM_ACTIONS } from "./forum-actions.ts";
 import { MONEY_FLOW_ACTIONS } from "./money-flow-actions.ts";
 import { MY_TRAINING_ACTIONS } from "./my-training-actions.ts";
 import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
@@ -4687,6 +4688,8 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...OPS_STORAGE_ACTIONS,
   ...OPS_ACTIONS,
   ...SUPPORT_ACTIONS,
+  ...FORUM_ACTIONS,
+  ...OPS_FORUM_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
   ...CLUB_LOOK_ACTIONS,
   ...PUBLIC_POST_ACTIONS,

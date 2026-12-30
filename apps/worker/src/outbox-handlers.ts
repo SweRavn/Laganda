@@ -32,6 +32,7 @@ import { developmentPlansHandler } from "./tasks/development-plans.ts";
 import { documentsHandler } from "./tasks/documents.ts";
 import { feesDocumentsHandler } from "./tasks/fees.ts";
 import { filmsHandler } from "./tasks/films.ts";
+import { forumPicturesHandler } from "./tasks/forum.ts";
 import { grantsHandler } from "./tasks/grants.ts";
 import { hostingHandler } from "./tasks/hosting.ts";
 import { matchNotesHandler } from "./tasks/match-notes.ts";
@@ -89,6 +90,7 @@ export function createOutboxHandlers(deps: {
     picturesHandler(),
     publicPagesHandler(),
     trainingPicturesHandler(),
+    forumPicturesHandler(),
     trainingMediaHandler(),
     workoutSharingHandler(),
     developmentPlansHandler(),

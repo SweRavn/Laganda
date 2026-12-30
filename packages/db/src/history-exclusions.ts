@@ -77,6 +77,12 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "how far an operators' message has come per club (P3.26 part C): counts and times, rewritten while it is sent and read; confirmations are in the club's audit log",
   "public.platform_message_receipts":
     "who got, read and confirmed an operators' message (P3.26 part C): written once per person, IDs and times only",
+  "public.forum_votes":
+    "one person's vote for a wish (P3.42 part B): history would say who voted, which is shown to nobody; the number is on the wish",
+  "public.forum_muted_authors":
+    "whose posts somebody has hidden for themselves (P3.42 part B): told to nobody, and written once",
+  "public.forum_reports":
+    "a report of a post (P3.42 part B): history would say who reported, which is shown to nobody; closing one is audited",
   "public.club_plugin_secrets":
     "a plugin's encrypted secrets per club (P2.7): only that one was set or changed matters, which the audit log records by name",
   "public.plugin_secret_state":

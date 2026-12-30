@@ -639,6 +639,24 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - A leader's draft cannot be read by any job, export or other person. Goals,
   follow-ups and drafts are sealed with the club's key, bound to the row's ID.
 
+### The forum (P3.42 part B, ADR 0104)
+- **Off, too young and not invited look the same**: 404 for all three, and no
+  sign of it in the menus, the help's lists or the server's list of features.
+- **One way from a post to a person** (`app.forum_authors`): a name and a club,
+  for posts one may read. No answer has an author's ID, there is nothing to
+  search by, and one's own list is for oneself.
+- **Nobody decides in their own case**: constraints in the database, not only the
+  API, stop a decision about oneself and an answer to an objection against one's
+  own decision. Reports about a moderator are not in that moderator's queue.
+- **What nobody is to know is not written down**: who voted, who reported and who
+  hid whom have no audit event, and no history. No text is in a log, a notice,
+  an event, the audit or the history.
+- **Links** are shown with `rel="nofollow ugc"` and pictures come as signed
+  addresses that last a short while. What is uploaded is scanned and drawn again
+  without its metadata.
+- **Limits**: posts, reports and pictures for each person and day, in the
+  database, and for each address and minute.
+
 ### Film for the team's own learning (P4.1, ADR 0090)
 - **Off in three steps**: the service (`FEATURE_FILM`, false), the club, the
   group. Without the first every route answers 404.

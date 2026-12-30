@@ -81,6 +81,7 @@
   "ops.requests",
   "ops.sessions",
   "ops.support",
+  "ops.forum",
   "ops.suspensions",
   "ops.testUsers",
   "payments.club",

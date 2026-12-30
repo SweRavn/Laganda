@@ -8,6 +8,7 @@ import { loadEnvFiles } from "@laganda/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 import {
   DEVELOPMENT_PLAN_TEXT_VERSION,
+  forumPictureObjectKey,
   TRAINING_CONSENT_TEXT_VERSION,
   trainingMediaFilmKey,
   trainingMediaPictureKey,
@@ -305,6 +306,63 @@ describe("download my data", () => {
     expect(files["index.html"]).toContain("Mina träningsprogram");
     await storage.deleteObject(trainingMediaPictureKey(picture, "large"));
     await storage.deleteObject(trainingMediaFilmKey(film));
+  });
+
+  it("has what the person wrote in the forum, and never whom they have hidden (P3.42)", async () => {
+    const club = await buildClub(s);
+    const me = await buildPerson(s);
+    const someone = await buildPerson(s, { givenName: "Hemlige", familyName: "Haraldsson" });
+    const [thread, theirs, picture] = [uuidv7(), uuidv7(), uuidv7()];
+    await t.query(
+      "admin",
+      `WITH forum AS (SELECT id FROM forums LIMIT 1),
+         thread AS (INSERT INTO forum_threads (id, forum_id, kind)
+           SELECT $1, id, 'wish' FROM forum RETURNING forum_id)
+       INSERT INTO forum_posts (id, thread_id, forum_id, author_person_id, from_club_id, client_id, title, body)
+       SELECT v.id, $1, forum_id, v.author, $5, uuidv7(), v.title, v.body
+       FROM thread, (VALUES ($1::uuid, $3::uuid, 'Mörkt läge', 'Mitt önskemål'),
+         ($2::uuid, $4::uuid, NULL, 'Någon annans svar')) v (id, author, title, body)`,
+      [thread, theirs, me.id, someone.id, club.id],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO forum_votes (thread_id, person_id) VALUES ('${thread}', '${me.id}');
+       INSERT INTO forum_muted_authors (person_id, muted_person_id, post_id)
+         VALUES ('${me.id}', '${someone.id}', '${theirs}');
+       INSERT INTO forum_rule_acceptances (person_id, version) VALUES ('${me.id}', 1);
+       INSERT INTO forum_pictures (id, forum_id, post_id, uploaded_by_person_id, content_type, size,
+           status, width, height)
+         SELECT '${picture}', forum_id, id, '${me.id}', 'image/webp', 4, 'ready', 1600, 900
+         FROM forum_posts WHERE id = '${thread}'`,
+    );
+    await storage.putObject(
+      forumPictureObjectKey(picture, "large"),
+      Buffer.from("RIFF"),
+      "image/webp",
+    );
+    const request = await s.dataExports.request(actor(me.id), me.id, "sv");
+    expect(await runDataExport(exportDeps, request.id)).toBe("ready");
+    const [listed] = await s.dataExports.list(actor(me.id), { after: null, limit: 10 });
+    const files = await readZip(listed!.objectKey!);
+    const [platform] = (
+      JSON.parse(files["data.json"]!) as { parts: { sections: Record<string, unknown[]> }[] }
+    ).parts;
+    const { sections } = platform!;
+    expect(sections.forumPosts).toEqual([
+      expect.objectContaining({ title: "Mörkt läge", body: "Mitt önskemål", club: club.name }),
+    ]);
+    expect(sections.forumVotes).toEqual([expect.objectContaining({ wish: "Mörkt läge" })]);
+    expect(sections.forumRules).toHaveLength(1);
+    expect(sections.forumHiddenAuthors).toHaveLength(1);
+    expect(sections.forumPictures).toEqual([
+      expect.objectContaining({ file: `files/forum/${picture}.webp` }),
+    ]);
+    expect(files[`files/forum/${picture}.webp`]).toBe("RIFF");
+    expect(files["index.html"]).toContain("Det jag har skrivit i forumet");
+    for (const text of ["Haraldsson", someone.id, "Någon annans svar"]) {
+      expect(JSON.stringify(files)).not.toContain(text);
+    }
+    await storage.deleteObject(forumPictureObjectKey(picture, "large"));
   });
 
   it("has a child's development plan in the club's part, for the guardian (P3.41)", async () => {

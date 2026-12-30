@@ -1146,6 +1146,29 @@ export const DOMAIN_ERRORS = {
   support_case_yours: "conflict",
   /** The club has not given the caller access in this case, or it has ended. */
   support_access_missing: "forbidden",
+  // The forum (P3.42 part B, ADR 0104).
+  /** The rules, or their newest version, are accepted with the first post. */
+  forum_rules_required: "conflict",
+  /** Not one of the clubs that the writer belongs to. */
+  forum_club_unknown: "validation",
+  /** Written so much, reported so much or added so many pictures in a day. */
+  forum_daily_limit: "rate-limited",
+  /** Not the writer's own, or in another post already. */
+  forum_picture_unknown: "validation",
+  /** Hidden, deleted, or a thread without its question: nothing is added to it. */
+  forum_post_gone: "conflict",
+  /** Only wishes have votes. */
+  forum_not_a_wish: "conflict",
+  /** Only a question has an answer that helped, and it is one of its own. */
+  forum_not_an_answer: "conflict",
+  /** Objected already, or no longer in force. */
+  forum_objection_closed: "conflict",
+  /** Whoever decided does not answer the objection. */
+  forum_other_moderator: "conflict",
+  /** Open for everyone only when at least two moderate (F7). */
+  forum_moderators_too_few: "conflict",
+  /** News and answers from whoever runs the service have no author to hide or shut out. */
+  forum_no_author: "conflict",
   // "Min träning" (P3.25, ADR 0082).
   /** A workout for somebody who has not said yes to keeping them. */
   training_consent_required: "conflict",

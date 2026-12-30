@@ -125,6 +125,23 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // The forum (P3.42 part B, docs/dpia-forum.md section 6): a thread after its
+    // last post, unless an answer is marked as the one that helped.
+    key: "forum_threads",
+    period: { value: 3, unit: "years" },
+    task: "forum:retention",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Reports, hidden posts and being shut out, once closed or over.
+    key: "forum_decisions",
+    period: { value: 12, unit: "months" },
+    task: "forum:retention",
+    owner: "person",
+    status: "implemented",
+  },
+  {
     // Automations (P3.18, ADR 0066): the run log and the messages' texts.
     key: "automation_runs",
     period: { value: 90, unit: "days" },

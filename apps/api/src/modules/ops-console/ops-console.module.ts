@@ -75,6 +75,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
           sharedContent,
           version: config.APP_VERSION,
           billingEnabled: config.BILLING_ENABLED,
+          forumEnabled: config.FEATURE_FORUM,
         }),
     },
   ],

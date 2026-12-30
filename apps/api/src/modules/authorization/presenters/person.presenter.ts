@@ -5,7 +5,7 @@
 // viewer may see. The lint rule laganda/person-names-in-presenters keeps
 // name fields out of every other file.
 
-import type { ActorReference, PersonPicture, PersonSummary } from "@laganda/shared";
+import type { ActorReference, ForumAuthor, PersonPicture, PersonSummary } from "@laganda/shared";
 
 import { type PersonVisibility, type ResolveOptions } from "../person-visibility.service.ts";
 import type { RequestAuthorization } from "../request-authorization.ts";
@@ -22,6 +22,17 @@ export interface PresentablePerson {
   pictureId?: string | null;
   /** For a club that keeps children's pictures from other members (P3.3). */
   birthDate?: string | null;
+}
+
+/**
+ * What app.forum_authors answers about the author of a post that the caller
+ * may read (P3.42 part B): these three and nothing else, and no ID. The
+ * database has left out protected identities, wherever they are protected.
+ */
+export interface ForumAuthorRow {
+  givenName: string;
+  familyName: string;
+  club: string | null;
 }
 
 function summary(
@@ -95,6 +106,15 @@ export class PersonPresenter {
       if (pictureId) result.set(personId, links.link(pictureId));
     }
     return result;
+  }
+
+  /**
+   * The author of a post in the forum, to people of other clubs: a name and a
+   * club (docs/domain-model.md, "The forum"). Null: not shown.
+   */
+  static forumAuthor(author: ForumAuthorRow | null | undefined): ForumAuthor | null {
+    if (!author) return null;
+    return { name: `${author.givenName} ${author.familyName}`.trim(), club: author.club };
   }
 
   /** One person, or null if the viewer may not see them. */

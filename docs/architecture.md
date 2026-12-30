@@ -114,7 +114,7 @@ Planned modules (see `roadmap.md` for order):
 `events` · `calendar` (iCal feeds since P1.11; email invitations later) · `carpool` · `messaging` (email/board) · `chat` · `documents` ·
 `clearances` (background checks) · `grants` (LOK-stöd, country packs) ·
 `plans` (training plans/library) · `finance` (team cash desk, fees) ·
-`money-flow` (where the money goes, D.2) · `nearby-clubs` (P3.42) · `sponsors` · `streaming` · `staff` (time/salary) · `billing` · `entitlements`
+`money-flow` (where the money goes, D.2) · `nearby-clubs` (P3.42) · `forum` (P3.42) · `sponsors` · `streaming` · `staff` (time/salary) · `billing` · `entitlements`
 
 ## Multi-tenancy
 
@@ -732,6 +732,9 @@ shutdown with the API through `@laganda/server-kit`.
 | `development_plans:followup_days` | daily 06:21 UTC | Publishes `development_plan.followup_day` for every open plan whose next follow-up is today where the club is, and forgets the days that have passed. With `FEATURE_DEVELOPMENT_PLANS` off it publishes nothing (P3.41 part C) |
 | `films:daily` | daily 03:14 UTC | Deletes films past their day, the other clubs' answers and closed requests, and queues films that were never looked at again, club by club, only the clubs that have some |
 | `films:metrics` | every 15 minutes | Reads how many films should have been gone and how many wait, for two gauges with alarms |
+| `forum:process_picture` | per uploaded picture in the forum (outbox handler `forum-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.42 part B) |
+| `forum:delete_picture_objects` | per deleted one (trigger on `forum_pictures`) | Deletes its files from the files bucket |
+| `forum:retention` | daily 03:57 UTC | Deletes threads three years after their last post, but for those with a marked answer; reports and decisions 12 months after they were closed; pictures never sent, after a day |
 | `training:process_media` | per uploaded picture or film of a training programme (outbox handler `training-media`) | A picture becomes two images without metadata. A film is cleaned as a team's film is, in the same queue (one at a time), at most two minutes; one that is larger than its share of the operators' limit (`app.training_storage()`: 25 MB for two minutes from the start) is made again as H.264 with at most 720 lines, upright, on one core, and refused if it is still too large. The upload is deleted either way (P3.38, ADR 0100) |
 | `training:delete_media` | per deleted one (trigger on `training_media`) | Deletes its files and its upload from the files bucket |
 | `training:cleanup_media` | daily 03:09 UTC | Deletes pictures and films nobody saved in a programme for 7 days, uploads that never came and refused ones after a day, queues those that were never looked at again, and forgets deleted ones after 13 months |

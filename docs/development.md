@@ -216,6 +216,7 @@ To add a page:
    | `screens` | the web pages it is about, written as in `src/app`: `/me/tasks` |
    | `keywords` | other words people search for (optional) |
    | `related` | pages worth reading next (optional) |
+   | `unlisted` | `yes` for a page about something most installations do not have on: it is reached from its "?" and from links, not from the help's lists, search or a search engine (optional) |
    | `updated` | the date of the last real change |
 
    In the text: headings `## Rubrik {#section}` (the same `section` in every

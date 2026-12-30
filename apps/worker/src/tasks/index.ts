@@ -68,6 +68,11 @@ import {
   filmsDailyTask,
   processFilmTask,
 } from "./films.ts";
+import {
+  deleteForumPictureObjectsTask,
+  forumRetentionTask,
+  processForumPictureTask,
+} from "./forum.ts";
 import { cleanUpGivenProgrammesTask } from "./given-programmes.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
@@ -328,6 +333,14 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "training:delete_picture_objects": deleteTrainingPictureObjectsTask(deps.storage ?? null),
     "training:cleanup_pictures": cleanupTrainingPicturesTask(deps.db),
+    // The forum (P3.42 part B).
+    "forum:process_picture": processForumPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "forum:delete_picture_objects": deleteForumPictureObjectsTask(deps.storage ?? null),
+    "forum:retention": forumRetentionTask(deps.db),
     // Training programmes' pictures and films (P3.38): in the files bucket.
     "training:process_media": processTrainingMediaTask({
       db: deps.db,
@@ -533,6 +546,7 @@ export const crontab = [
   "31 * * * * pictures:cleanup ?max=1",
   "33 * * * * public_pages:cleanup ?max=1",
   "19 3 * * * training:cleanup_pictures ?fill=2d",
+  "57 3 * * * forum:retention ?fill=2d",
   "9 3 * * * training:cleanup_media ?fill=2d",
   "*/15 * * * * training:count_storage ?max=1",
   "* * * * * public_posts:due ?max=1",

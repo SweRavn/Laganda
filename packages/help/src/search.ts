@@ -65,24 +65,26 @@ function match(text: string, asked: string): number {
   return best;
 }
 
+/** What is searched in a page, in plain words. */
+const fieldsOf = (page: HelpIndexPage) => ({
+  title: plain(page.title),
+  keywords: plain(page.keywords.join(" ")),
+  sections: plain(page.sections.map((s) => s.title).join(" ")),
+  summary: plain(page.summary),
+});
+const FIELDS = Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[];
+
 /** The pages that hold every word of the query, the best first. */
 export function searchHelp(index: Pick<HelpIndex, "pages">, query: string): HelpHit[] {
   const words = plain(query).split(" ").filter(Boolean).slice(0, 8);
   if (words.length === 0) return [];
   const hits: (HelpHit & { score: number })[] = [];
   for (const page of index.pages) {
-    const fields = {
-      title: plain(page.title),
-      keywords: plain(page.keywords.join(" ")),
-      sections: plain(page.sections.map((s) => s.title).join(" ")),
-      summary: plain(page.summary),
-    };
+    const fields = fieldsOf(page);
     let score = 0;
     let all = true;
     for (const word of words) {
-      const found = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).map(
-        (field) => match(fields[field], word) * WEIGHTS[field],
-      );
+      const found = FIELDS.map((field) => match(fields[field], word) * WEIGHTS[field]);
       const best = Math.max(...found);
       if (best === 0) all = false;
       // Mostly where it is found best; the other places only decide between equals.
@@ -95,7 +97,44 @@ export function searchHelp(index: Pick<HelpIndex, "pages">, query: string): Help
       : page.sections.find((s) => words.some((w) => match(plain(s.title), w) > 0));
     hits.push({ page, section: section ?? null, score });
   }
-  return hits
-    .sort((a, b) => b.score - a.score || a.page.title.localeCompare(b.page.title))
-    .map(({ page, section }) => ({ page, section }));
+  return byScore(hits).map(({ page, section }) => ({ page, section }));
+}
+
+const byScore = <T extends { score: number; page: HelpIndexPage }>(hits: T[]): T[] =>
+  hits.sort((a, b) => b.score - a.score || a.page.title.localeCompare(b.page.title));
+
+/**
+ * The pages a question in somebody's own words may be answered by, the best
+ * first (P3.42): those with some of its words, at least one of them at the
+ * start of a word in the title, a section or the keywords. A compound also counts by
+ * how it begins: "träningsserie" finds "träning".
+ */
+export function helpLike(
+  index: Pick<HelpIndex, "pages">,
+  words: readonly string[],
+): HelpIndexPage[] {
+  const asked = words.map(plain).filter(Boolean).slice(0, 12);
+  const start = (text: string, word: string) =>
+    text.split(" ").some((w) => w.length >= 5 && word.length > w.length && word.startsWith(w))
+      ? 3
+      : 0;
+  const found = index.pages.map((page) => {
+    const fields = fieldsOf(page);
+    return asked.map((word) =>
+      Math.max(
+        ...FIELDS.map((f) => Math.max(match(fields[f], word), start(fields[f], word)) * WEIGHTS[f]),
+      ),
+    );
+  });
+  // A word that many pages have says little about which one it is.
+  const rare = asked.map((_, i) =>
+    Math.log2(1 + index.pages.length / (1 + found.filter((f) => f[i]! > 0).length)),
+  );
+  const hits = index.pages.flatMap((page, n) =>
+    // The start of a word in a section's heading or better.
+    found[n]!.some((best) => best >= 3 * WEIGHTS.sections)
+      ? [{ page, score: found[n]!.reduce((sum, best, i) => sum + best * rare[i]!, 0) }]
+      : [],
+  );
+  return byScore(hits).map(({ page }) => page);
 }

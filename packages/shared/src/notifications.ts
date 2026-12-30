@@ -261,6 +261,12 @@ export const NOTIFICATION_TYPES = {
     immediate: true,
     mandatoryPush: true,
   },
+  // The forum (P3.42 part B): an answer to one's question; a decision about
+  // oneself; to those who moderate, that something waits. Never what or who.
+  "forum.answered": { category: "platform_news" },
+  "forum.decided": { category: "account", mandatoryEmail: true, immediate: true },
+  "forum.objection.answered": { category: "account", mandatoryEmail: true, immediate: true },
+  "ops.forum.waiting": { category: "club_admin", immediate: true },
   "platform.message.operations": { category: "club_admin", immediate: true },
   "platform.message.news": { category: "platform_news", immediate: true },
   // Support cases (P3.26 part D): that something is new, never what.

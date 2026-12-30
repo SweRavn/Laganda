@@ -426,6 +426,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // A case with the support (P3.26 part D): something new for the other side.
       "support.case.changed",
       "platform.server.updated",
+      // The forum (P3.42 part B): never what was written, or by whom.
+      "forum.post.written",
+      "forum.decision.made",
+      "forum.decision.answered",
+      "forum.report.written",
+      "forum.decision.objected",
       "club.privacy_policy.published",
       // The money for running the installation (D.1).
       "ops.costs.low",
@@ -2989,6 +2995,84 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { kind: r.server, number: r.version, status: r.result },
               dedupeKey: `platform.server.updated:${updateId}`,
+            })),
+          );
+          return;
+        }
+        case "forum.post.written": {
+          // An answer, to whoever asked: not their own, nor from somebody
+          // whose posts they have hidden, nor once they no longer read it.
+          const { postId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          const { rows } = await tx.execute<{ person_id: string; thread_id: string }>(sql`
+            SELECT person_id, thread_id FROM app.forum_answered(${postId}::uuid)`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "forum.answered" as const,
+              subjectType: "forum_thread",
+              subjectId: r.thread_id,
+              about: [],
+              params: {},
+              dedupeKey: `forum.answered:${postId}`,
+            })),
+          );
+          return;
+        }
+        case "forum.decision.made":
+        case "forum.decision.answered": {
+          // To the person it is about, who reads the reason and the answer there.
+          const { decisionId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT person_id FROM public.forum_decisions
+            WHERE id = ${decisionId}::uuid AND person_id IS NOT NULL`);
+          const made = event.type === "forum.decision.made";
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: made ? ("forum.decided" as const) : ("forum.objection.answered" as const),
+              subjectType: "forum_decision",
+              subjectId: decisionId,
+              about: [],
+              params: {},
+              dedupeKey: `${event.type}:${decisionId}`,
+            })),
+          );
+          return;
+        }
+        case "forum.report.written":
+        case "forum.decision.objected": {
+          // To those who moderate: never the one it is about, and an objection
+          // not to the one who decided (F1, R7).
+          const report = event.type === "forum.report.written";
+          const id = report
+            ? DOMAIN_EVENTS["forum.report.written"].parse(event.payload).reportId
+            : DOMAIN_EVENTS["forum.decision.objected"].parse(event.payload).decisionId;
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT o.person_id FROM public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'forum'
+              AND ${
+                report
+                  ? sql`EXISTS (SELECT 1 FROM public.forum_reports r WHERE r.id = ${id}::uuid
+                      AND r.closed_at IS NULL AND r.about_person_id IS DISTINCT FROM o.person_id)`
+                  : sql`EXISTS (SELECT 1 FROM public.forum_decisions d WHERE d.id = ${id}::uuid
+                      AND d.person_id IS DISTINCT FROM o.person_id AND d.made_by_person_id <> o.person_id)`
+              }`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "ops.forum.waiting" as const,
+              subjectType: "ops_forum",
+              subjectId: id,
+              about: [],
+              params: {},
+              dedupeKey: `ops.forum.waiting:${id}`,
             })),
           );
           return;

@@ -193,7 +193,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
   ["families", ["guardianship.", "person.merged", "person.merge."]],
   ["groups", ["group."]],
   ["members", ["membership.", "members.", "join_request.", "person.", "club.profile."]],
-  ["settings", ["club.", "billing."]],
+  ["settings", ["club.", "billing.", "forum."]],
 ];
 
 export function auditCategoryOf(action: string): AuditCategory {
@@ -584,6 +584,22 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "development_followup_template.deleted",
   "group.development_plans.changed",
   "club.development_plans.changed",
+  // The forum (P3.42 part B): in no club's log, but in a person's own export.
+  "forum.rules.accepted",
+  "forum.post.created",
+  "forum.post.changed",
+  "forum.post.deleted",
+  "forum.answer.marked",
+  "forum.objection.made",
+  "forum.post.hidden",
+  "forum.post.shown",
+  "forum.person.shut_out",
+  "forum.person.let_in",
+  "forum.objection.answered",
+  "forum.report.closed",
+  "forum.answer.looked_at",
+  "forum.reach.changed",
+  "forum.clubs.changed",
 ];
 
 /**

@@ -1,0 +1,394 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Whoever runs the service looks after the forum (P3.42 part B,
+// docs/dpia-forum.md R1, R4, R7, R8): what is reported, hiding a post,
+// shutting somebody out, objections, news, whom it is open for and the yearly
+// look at the answers that helped.
+// - Row-level security shows no moderator a report or a decision about
+//   themselves; an objection is answered by somebody else than who decided.
+// - A person is meant by a post of theirs: no ID of a person comes in or out.
+// - The reason goes to the person and is on the decision only; the audit log
+//   and the operators' own log say that it was done.
+
+import {
+  type ActorContext,
+  audit,
+  type Database,
+  operatorActions,
+  outbox,
+  type TenantContext,
+  type Tx,
+} from "@laganda/db";
+import {
+  type AnswerForumObjectionInput,
+  type AuditAction,
+  FORUM_MODERATORS_MIN,
+  type ForumWritten,
+  type HideForumPostInput,
+  type OpsForum,
+  type OpsForumAnswerPage,
+  type OpsForumClubChange,
+  type OpsForumClubs,
+  type OpsForumDecisionPage,
+  type OpsForumDecisionsQuery,
+  type OpsForumReportPage,
+  type OpsForumReportsQuery,
+  type OpsForumUpdate,
+  type PictureUploadStarted,
+  type ShutOutOfForumInput,
+  type StartForumPictureInput,
+  uuidv7,
+  type WriteForumNewsInput,
+  WriteForumNewsSchema,
+} from "@laganda/shared";
+
+import { DomainError } from "../../platform/domain/domain-error.ts";
+import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import * as repo from "./forum.repository.ts";
+import { FORUM_POST, type ForumService } from "./forum.service.ts";
+
+const AS_MODERATOR = { moderates: true } as const;
+
+export class ForumModerationService {
+  private readonly db: Database;
+  private readonly forum: ForumService;
+  private readonly switchedOn: boolean;
+
+  constructor(db: Database, deps: { forum: ForumService; switchedOn: boolean }) {
+    this.db = db;
+    this.forum = deps.forum;
+    this.switchedOn = deps.switchedOn;
+  }
+
+  private run<T>(operator: ActorContext, act: (tx: Tx, me: string) => Promise<T>): Promise<T> {
+    if (!this.switchedOn) throw new DomainError("not_found");
+    return this.db.withActor(operator, (tx) => act(tx, actorPersonId(operator)));
+  }
+
+  private async record(
+    tx: Tx,
+    action: AuditAction,
+    resourceType: string,
+    resourceId: string,
+    reason: string | null = null,
+  ): Promise<void> {
+    await audit.record(tx, { action, resourceType, resourceId });
+    await operatorActions.record(tx, { action, resourceType, resourceId, reason });
+  }
+
+  overview(operator: ActorContext): Promise<OpsForum> {
+    return this.run(operator, async (tx) => {
+      const forum = await repo.opsForum(tx);
+      if (!forum) throw new DomainError("not_found");
+      const { urgent, answers, ...rest } = forum;
+      return { ...rest, urgentReports: urgent, answersToLookAt: answers };
+    });
+  }
+
+  update(operator: ActorContext, { reach, reason }: OpsForumUpdate): Promise<void> {
+    return this.run(operator, async (tx) => {
+      const forum = await repo.opsForum(tx);
+      if (!forum) throw new DomainError("not_found");
+      if (reach === "everyone" && forum.moderators < FORUM_MODERATORS_MIN) {
+        throw new DomainError("forum_moderators_too_few");
+      }
+      if (await repo.setReach(tx, forum.id, reach)) {
+        await this.record(tx, "forum.reach.changed", "forum", forum.id, reason);
+      }
+    });
+  }
+
+  findClubs(operator: ActorContext, q: string): Promise<OpsForumClubs> {
+    return this.run(operator, async (tx) => ({
+      items: await repo.findClubs(tx, await repo.productForum(tx), q),
+    }));
+  }
+
+  /** In the club's own log too, with the explanation. */
+  async changeClub(operator: TenantContext, change: OpsForumClubChange): Promise<void> {
+    if (!this.switchedOn) throw new DomainError("not_found");
+    const { tries, reason, explanation } = change;
+    await this.db.withTenant(operator, async (tx) => {
+      const forumId = await repo.productForum(tx);
+      await operatorActions.explain(tx, change);
+      if (!(await repo.setClub(tx, forumId, operator.clubId, tries))) return;
+      const done = {
+        action: "forum.clubs.changed",
+        resourceType: "forum",
+        resourceId: forumId,
+      } as const;
+      await audit.record(tx, done);
+      await operatorActions.record(tx, { ...done, reason, explanation });
+    });
+  }
+
+  // --- Reports ------------------------------------------------------------------------------
+
+  /** Posts as the moderators read them, with the question they are under. */
+  private async moderated(tx: Tx, me: string, ids: readonly (string | null)[]) {
+    const rows = await repo.postsById(
+      tx,
+      me,
+      ids.filter((id) => id !== null),
+    );
+    const titles = new Map(
+      (await repo.postsById(tx, me, [...new Set(rows.map((r) => r.threadId))])).map((t) => [
+        t.id,
+        t.title,
+      ]),
+    );
+    return new Map(
+      rows
+        .filter((r) => !r.deleted)
+        .map((r) => [
+          r.id,
+          {
+            ...this.forum.post(r, AS_MODERATOR),
+            threadId: r.threadId,
+            threadTitle: titles.get(r.threadId) ?? null,
+          },
+        ]),
+    );
+  }
+
+  reports(operator: ActorContext, query: OpsForumReportsQuery): Promise<OpsForumReportPage> {
+    return this.run(operator, async (tx, me) => {
+      const { cursor, limit } = query;
+      const closed = query.closed !== undefined;
+      const rows = await repo.reports(tx, { closed, cursor, limit: limit + 1 });
+      const items = rows.slice(0, limit);
+      const posts = await this.moderated(
+        tx,
+        me,
+        items.map((r) => r.postId),
+      );
+      return {
+        items: items.map(({ postId, ...r }) => ({
+          ...r,
+          post: (postId && posts.get(postId)) || null,
+        })),
+        nextCursor: rows.length > limit ? items.at(-1)!.id : null,
+      };
+    });
+  }
+
+  /** Nothing is wrong with the post, or it is gone already: every report of it is closed. */
+  closeReport(operator: ActorContext, reportId: string): Promise<void> {
+    return this.run(operator, async (tx, me) => {
+      const report = await repo.reportPost(tx, reportId);
+      if (!report) throw new DomainError("not_found");
+      const post = report.postId ? await repo.postState(tx, me, report.postId) : null;
+      const which = post ? { postId: post.id } : { reportId };
+      const outcome = !post || post.deleted ? "gone" : post.hidden ? "hidden" : "kept";
+      await this.closed(tx, await repo.closeReports(tx, me, which, outcome));
+    });
+  }
+  private async closed(tx: Tx, reportIds: readonly string[]): Promise<void> {
+    await audit.recordMany(
+      tx,
+      reportIds.map((resourceId) => ({
+        action: "forum.report.closed" as const,
+        resourceType: "forum_report",
+        resourceId,
+        changedFields: ["outcome"],
+      })),
+    );
+  }
+
+  // --- Decisions ---------------------------------------------------------------------------------
+
+  /** Somebody's post that is there: nobody decides about themselves. */
+  private async somebodysPost(tx: Tx, me: string, postId: string): Promise<repo.PostState> {
+    const post = await repo.postState(tx, me, postId);
+    if (!post || post.deleted) throw new DomainError("not_found");
+    if (post.official) throw new DomainError("forum_no_author");
+    if (post.mine) throw new DomainError("forum_other_moderator");
+    return post;
+  }
+
+  private async decide(
+    tx: Tx,
+    me: string,
+    postId: string,
+    values: {
+      kind: "hidden" | "shut_out";
+      ground: HideForumPostInput["ground"];
+      reason: string;
+      days: number | null;
+    },
+  ): Promise<void> {
+    const id = uuidv7();
+    await repo.insertDecision(tx, me, { id, postId, ...values });
+    await this.record(
+      tx,
+      values.kind === "hidden" ? "forum.post.hidden" : "forum.person.shut_out",
+      "forum_decision",
+      id,
+    );
+    await outbox.publish(tx, "forum.decision.made", { decisionId: id });
+  }
+
+  /** At once, for everybody but its author and the moderators; what is reported about it is closed. */
+  hidePost(operator: ActorContext, postId: string, input: HideForumPostInput): Promise<void> {
+    return this.run(operator, async (tx, me) => {
+      const post = await this.somebodysPost(tx, me, postId);
+      if (!post.hidden) {
+        await repo.setHidden(tx, postId, input.ground);
+        await this.decide(tx, me, postId, { kind: "hidden", ...input, days: null });
+      }
+      await this.closed(tx, await repo.closeReports(tx, me, { postId }, "hidden"));
+    });
+  }
+
+  /** Shows a hidden post again without an objection: a moderator sees that it was a mistake. */
+  showPost(operator: ActorContext, postId: string): Promise<void> {
+    return this.run(operator, async (tx, me) => {
+      const post = await this.somebodysPost(tx, me, postId);
+      if (!post.hidden) return;
+      const decisionId = await repo.hidingDecision(tx, postId);
+      await repo.setHidden(tx, postId, null);
+      if (decisionId) await repo.endDecision(tx, decisionId);
+      await this.record(tx, "forum.post.shown", FORUM_POST, postId);
+    });
+  }
+
+  /** The author of the post no longer writes or votes; they still read, and may object. */
+  shutOut(operator: ActorContext, postId: string, input: ShutOutOfForumInput): Promise<void> {
+    return this.run(operator, async (tx, me) => {
+      await this.somebodysPost(tx, me, postId);
+      await this.decide(tx, me, postId, { kind: "shut_out", ...input });
+    });
+  }
+
+  letIn(operator: ActorContext, decisionId: string): Promise<void> {
+    return this.run(operator, async (tx, me) => {
+      const decision = await repo.lockDecision(tx, me, decisionId);
+      if (decision?.kind !== "shut_out" || decision.ended) throw new DomainError("not_found");
+      await repo.endDecision(tx, decisionId);
+      await this.record(tx, "forum.person.let_in", "forum_decision", decisionId);
+    });
+  }
+
+  decisions(operator: ActorContext, query: OpsForumDecisionsQuery): Promise<OpsForumDecisionPage> {
+    return this.run(operator, async (tx, me) => {
+      const { cursor, limit } = query;
+      const objections = query.objections !== undefined;
+      const rows = await repo.decisions(tx, me, { objections, cursor, limit: limit + 1 });
+      const items = rows.slice(0, limit);
+      const posts = await this.moderated(
+        tx,
+        me,
+        items.map((d) => d.postId),
+      );
+      return {
+        items: items.map((d) => {
+          const post = (d.postId && posts.get(d.postId)) || null;
+          return { ...d, post, author: post?.author ?? null };
+        }),
+        nextCursor: rows.length > limit ? items.at(-1)!.id : null,
+      };
+    });
+  }
+
+  /** By somebody else than the one who decided (section 7); undone, the post is shown again. */
+  answerObjection(
+    operator: ActorContext,
+    decisionId: string,
+    { outcome, answer }: AnswerForumObjectionInput,
+  ): Promise<void> {
+    return this.run(operator, async (tx, me) => {
+      const decision = await repo.lockDecision(tx, me, decisionId);
+      if (!decision) throw new DomainError("not_found");
+      if (!decision.objected || decision.answered) throw new DomainError("forum_objection_closed");
+      if (decision.mine) throw new DomainError("forum_other_moderator");
+      const undone = outcome === "undone";
+      await repo.answerObjection(tx, me, decisionId, { answer, undone });
+      if (undone && !decision.ended && decision.kind === "hidden" && decision.postId) {
+        await repo.setHidden(tx, decision.postId, null);
+      }
+      await this.record(tx, "forum.objection.answered", "forum_decision", decisionId);
+      await outbox.publish(tx, "forum.decision.answered", { decisionId });
+    });
+  }
+
+  // --- The answers that helped, looked through each year (F3, section 6) ---------------------------
+
+  answers(
+    operator: ActorContext,
+    page: { cursor?: string | undefined; limit: number },
+  ): Promise<OpsForumAnswerPage> {
+    return this.run(operator, async (tx, me) => {
+      const rows = await repo.answersToLookAt(tx, { ...page, limit: page.limit + 1 });
+      const items = rows.slice(0, page.limit);
+      const posts = new Map(
+        (
+          await repo.postsById(
+            tx,
+            me,
+            items.map((r) => r.postId),
+          )
+        ).map((p) => [p.id, this.forum.post(p, AS_MODERATOR)]),
+      );
+      return {
+        items: items.flatMap(({ postId, ...row }) => {
+          const post = posts.get(postId);
+          return post ? [{ ...row, post }] : [];
+        }),
+        nextCursor: rows.length > page.limit ? items.at(-1)!.threadId : null,
+      };
+    });
+  }
+
+  lookedAt(operator: ActorContext, threadId: string, outcome: "right" | "outdated"): Promise<void> {
+    return this.run(operator, async (tx) => {
+      const done =
+        outcome === "right"
+          ? await repo.lookedAt(tx, threadId)
+          : await repo.clearHelped(tx, threadId);
+      if (!done) throw new DomainError("not_found");
+      await this.record(tx, "forum.answer.looked_at", "forum_thread", threadId);
+    });
+  }
+
+  // --- News, and answers from whoever runs the service -------------------------------------------------
+
+  write(operator: ActorContext, input: WriteForumNewsInput): Promise<ForumWritten> {
+    const { clientId, threadId, title, body, pictures } = parseInput(WriteForumNewsSchema, input);
+    return this.run(operator, async (tx, me) => {
+      await repo.lockWriter(tx, clientId);
+      const sent = await repo.officialSent(tx, clientId);
+      if (sent) return sent;
+      if (threadId !== undefined) {
+        return this.forum.writeAnswer(tx, me, threadId, { author: null, clientId, body, pictures });
+      }
+      const forumId = await repo.productForum(tx);
+      const id = uuidv7();
+      await repo.insertThread(tx, { id, forumId, kind: "news" });
+      await repo.insertPost(tx, {
+        id,
+        forumId,
+        threadId: id,
+        author: null,
+        clientId,
+        title: title ?? null,
+        body,
+      });
+      if (!(await repo.setPictures(tx, me, { postId: id, forumId }, pictures))) {
+        throw new DomainError("forum_picture_unknown");
+      }
+      await audit.record(tx, {
+        action: "forum.post.created",
+        resourceType: FORUM_POST,
+        resourceId: id,
+      });
+      return { id, threadId: id };
+    });
+  }
+
+  async startPicture(
+    operator: ActorContext,
+    input: StartForumPictureInput,
+  ): Promise<PictureUploadStarted> {
+    const forumId = await this.run(operator, (tx) => repo.productForum(tx));
+    return this.forum.startPicture(operator, forumId, input);
+  }
+}

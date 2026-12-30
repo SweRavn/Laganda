@@ -2821,3 +2821,39 @@ Migration 0216, module `nearby-clubs`.
   step, never with a square, a coordinate or a place.
 - `GET /clubs/:clubId/nearby-clubs?activity=&within=10|25|50|100&cursor=`:
   `club.read`, so everybody in the club; pages by key.
+
+### The forum (P3.42 part B, ADR 0104, `docs/dpia-forum.md`)
+
+Migration 0226, module `forum`. Global tables without `club_id`, all with
+row-level security: nothing of it belongs to a club, and a club's own
+transaction reaches nothing in it.
+
+- `forums` (kind, reach `nobody`, `clubs` or `everyone`) and `forum_clubs`, the
+  clubs that try it.
+- `forum_threads` (kind `question`, `wish` or `news`; the numbers of answers and
+  votes, kept by triggers; the answer that helped and when it was last looked
+  through) and `forum_posts`. A thread's first post has the thread's ID and the
+  title. `from_club_id` is the club the author wrote from. A deleted post keeps
+  only that it was there; a thread without other posts goes with it.
+- `forum_votes`, `forum_muted_authors` (whom one has hidden, with the post it
+  began with) and `forum_rule_acceptances` (which version of the rules): one's
+  own rows, seen by nobody else.
+- `forum_reports` and `forum_decisions` (a hidden post, or being shut out; the
+  reason, the objection and its answer). `forum_pictures`: images without
+  metadata in the files bucket, deleted with the post.
+- `app.readable_forums()` is the way in: a person of 18 by birth date with a club
+  that the forum is open to. `app.forum_stop(forum)` says what stops them from
+  writing: a protected identity, being shut out, no club, or no moderator.
+- **The access path to an author.** `app.forum_authors(post ids)` is the only way
+  from a post to a person in another club. It answers for posts that the caller
+  may read (or moderates), with the display name, and the club's name while the
+  author belongs to it. Nothing else of the person or the club can be reached,
+  not their ID; a person who is protected, erased or not shown for another
+  reason has no name. The answer passes `PersonPresenter`. A test
+  (`forum.integration.test.ts`) shows that no other row of the author's is
+  readable. There is no function, route or index to find a person's posts, but
+  for one's own.
+- Merging people is done by a trigger on `people` (`app.move_forum_at_merge()`),
+  so that a club that merges its members does not learn that one is in a forum.
+- Endpoints: `/me/forums`, `/forums/:forumId/…`, `/forum-threads/:threadId/…`,
+  `/forum-posts/:postId/…`, `/me/forum-…` and, for moderators, `/ops/forum/…`.

@@ -677,6 +677,18 @@ export const DOMAIN_EVENTS = {
   "privacy_breach.recorded": z.object({ clubId: id, breachId: id }),
   "privacy_breach.due_soon": z.object({ clubId: id, breachId: id }),
   "privacy_breach.overdue": z.object({ clubId: id, breachId: id }),
+  /**
+   * The forum (P3.42 part B): an answer to a question, a report, a decision
+   * about somebody or what an objection led to; never a word of what it says.
+   */
+  "forum.post.written": z.object({ postId: id }),
+  "forum.report.written": z.object({ reportId: id }),
+  "forum.decision.made": z.object({ decisionId: id }),
+  "forum.decision.objected": z.object({ decisionId: id }),
+  "forum.decision.answered": z.object({ decisionId: id }),
+  /** A picture for a post waits for the worker; or is gone, and its images go too (a trigger). */
+  "forum.picture.uploaded": z.object({ pictureId: id }),
+  "forum.picture.deleted": z.object({ pictureId: id }),
   /** Pictures of the public page are gone: their files go too. */
   "public_pictures.deleted": z.object({
     clubId: id,

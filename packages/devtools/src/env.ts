@@ -61,6 +61,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "Film for the teams' own learning; off unless set (docs/dpia-video.md)",
       },
       {
+        key: "FEATURE_FORUM",
+        value: "true",
+        comment: "The forum; off unless set (docs/dpia-forum.md)",
+      },
+      {
         key: "INVITATION_TOKEN_KEY",
         value: () => hex(32),
         comment: "Derives the tokens of email invitations (API and worker, ADR 0032)",

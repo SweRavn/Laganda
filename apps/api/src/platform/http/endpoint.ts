@@ -46,6 +46,7 @@ export type EndpointResource =
   | "workout"
   | "shared_workout"
   | "given_programme"
+  | "forum"
   | "filming";
 
 /** Metadata of @RequireMfa() (identity module). */

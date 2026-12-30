@@ -210,6 +210,17 @@ with 200 to 400 MB for ten minutes of film, 4 to 8 GB for a team that keeps 20.
 The clubs then find the switch under Administration; each does its assessment
 first.
 
+**The forum** (P3.42 part B, ADR 0104) is off. Before `FEATURE_FORUM=true`:
+section 9 of [the DPIA](../dpia-forum.md) is done. A lawyer has read the
+assessment, the rules and the duties of a hosting service; the privacy notice and
+the terms have their additions; and at least two operators have the capability
+"Forum" (`/ops/operators`) and know what to do about a child at risk. Then
+choose the clubs that try it (`/ops/forum/settings`): until you do nobody sees
+it. With fewer than two moderators it cannot be opened for everyone, and without
+one nobody can write. The moderators get a notice when something waits, reports
+about a child first in the list. Its pictures are in the files bucket and
+therefore in the backups.
+
 **Pictures and films in training programmes** (P3.38, ADR 0100; with
 `FEATURE_MY_TRAINING`) are in the files bucket and therefore in the backups.
 The operators set how much they may take on the console's page about storage:

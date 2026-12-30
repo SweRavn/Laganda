@@ -13,6 +13,8 @@
 //   screens: /me/tasks           the web's pages it is about, as in src/app
 //   keywords: lista, frånvaro    other words people search for (optional)
 //   related: answer-activity     pages worth reading next (optional)
+//   unlisted: yes                left out of the index, the guides and the search, and not
+//                                for search engines: read from a page's "?" only (optional)
 //   updated: 2026-12-24
 //
 // The text is the shared Markdown with the help's additions
@@ -36,7 +38,14 @@ import type { HelpBuild, HelpIndex, HelpPage, HelpPageBlock } from "./types.ts";
 export const CONTENT_DIR = new URL("../content/", import.meta.url);
 
 /** Fields that say the same in every language; title, summary and keywords are translated. */
-const SHARED_FIELDS = ["guides", "permissions", "screens", "related", "updated"] as const;
+const SHARED_FIELDS = [
+  "guides",
+  "permissions",
+  "screens",
+  "related",
+  "unlisted",
+  "updated",
+] as const;
 const REQUIRED_FIELDS = ["id", "title", "summary", "guides", "screens", "updated"] as const;
 const FIELDS: readonly string[] = [
   "id",
@@ -47,6 +56,7 @@ const FIELDS: readonly string[] = [
   "screens",
   "keywords",
   "related",
+  "unlisted",
   "updated",
 ];
 
@@ -74,6 +84,10 @@ const guidesOf = (source: HelpSource): { id: string; place: number }[] =>
     const [, id = entry, place = "NaN"] = /^(\S+)\s+(\d+)$/.exec(entry) ?? [];
     return { id, place: Number(place) };
   });
+
+/** Read from the "?" of the pages it is about, and found nowhere else. */
+export const isUnlisted = (source: Pick<HelpSource, "fields">): boolean =>
+  source.fields.unlisted === "yes";
 
 export const screensOf = (source: HelpSource): string[] => listOf(source.fields.screens);
 
@@ -156,7 +170,13 @@ function problemsOf(source: HelpSource, sources: HelpSources, messages: Set<stri
   for (const name of Object.keys(fields)) {
     if (!FIELDS.includes(name)) found.push(`unknown field: ${name}`);
   }
-  for (const name of REQUIRED_FIELDS) if (!fields[name]) found.push(`${name} is missing`);
+  const unlisted = isUnlisted(source);
+  for (const name of REQUIRED_FIELDS) {
+    // A page that nothing leads to is in no guide.
+    if (!fields[name] && !(unlisted && name === "guides")) found.push(`${name} is missing`);
+  }
+  if (fields.unlisted !== undefined && !unlisted) found.push("unlisted is yes or left out");
+  if (unlisted && fields.guides) found.push("a page that is unlisted is in no guide");
   if (fields.id !== source.id) found.push(`id is not the file's name: ${fields.id}`);
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(source.id)) found.push("not a page ID");
   if ((fields.title ?? "").length > 70) found.push("the title is over 70 characters");
@@ -178,11 +198,14 @@ function problemsOf(source: HelpSource, sources: HelpSources, messages: Set<stri
 
   const page = (id: string) => sources[locale].find((s) => s.id === id);
   for (const id of listOf(fields.related)) {
-    if (!page(id) || id === source.id) found.push(`related: no other page ${id}`);
+    const other = page(id);
+    if (!other || id === source.id) found.push(`related: no other page ${id}`);
+    else if (isUnlisted(other) && !unlisted) found.push(`related: an unlisted page ${id}`);
   }
   for (const link of linksOf(source)) {
     const target = link.page === null ? source : page(link.page);
     if (!target) found.push(`link to a page that does not exist: ${link.page}`);
+    else if (isUnlisted(target) && !unlisted) found.push(`link to an unlisted page: ${target.id}`);
     else if (link.section && !sectionsOf(target).some((s) => s.id === link.section)) {
       found.push(`link to a section that does not exist: ${target.id}#${link.section}`);
     }
@@ -279,6 +302,7 @@ export function buildHelp(sources: HelpSources, options: BuildOptions = {}): Hel
       })),
       related: listOf(source.fields.related).map((id) => ({ id, title: title(id) })),
       updated: source.fields.updated!,
+      ...(isUnlisted(source) ? { unlisted: true as const } : {}),
       blocks: source.blocks.flatMap((block): HelpPageBlock[] => {
         if (block.type !== "picture") return [block];
         const size = options.picture?.(locale, block.id);
@@ -307,14 +331,16 @@ export function buildHelp(sources: HelpSources, options: BuildOptions = {}): Hel
       index: {
         locale,
         guides,
-        pages: all.map((source) => ({
-          id: source.id,
-          title: source.fields.title!,
-          summary: source.fields.summary!,
-          keywords: listOf(source.fields.keywords),
-          sections: sectionsOf(source),
-          updated: source.fields.updated!,
-        })),
+        pages: all
+          .filter((source) => !isUnlisted(source))
+          .map((source) => ({
+            id: source.id,
+            title: source.fields.title!,
+            summary: source.fields.summary!,
+            keywords: listOf(source.fields.keywords),
+            sections: sectionsOf(source),
+            updated: source.fields.updated!,
+          })),
       },
       pages: Object.fromEntries(pages.map((p) => [p.id, p])),
     };

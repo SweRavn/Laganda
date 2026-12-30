@@ -170,6 +170,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     }
   }
 
+  // The forum is reached from the help and support (P3.42).
+  const inHelp = pathname === "/support" || /^\/forum(\/|$)/.test(pathname);
   // What is about oneself is a submenu of its own; the same list as on /me/profile.
   const myPage = myPageOf(pathname);
   const userMenu: MenuItem[] = [
@@ -204,7 +206,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       key: "help",
       label: t("helpSupport.title"),
       href: "/support",
-      ...(pathname === "/support" ? { current: true } : {}),
+      ...(inHelp ? { current: true } : {}),
     },
     {
       kind: "link",
@@ -291,7 +293,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
             <div className="mainnav viewas">
               <a
                 href="/support"
-                {...(pathname === "/support" ? { "aria-current": "page" } : {})}
+                {...(inHelp ? { "aria-current": "page" } : {})}
                 data-testid="nav-help"
               >
                 {t("helpSupport.title")}

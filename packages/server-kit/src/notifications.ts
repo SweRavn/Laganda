@@ -404,6 +404,13 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId && id ? `/clubs/${input.clubId}/support/${id}` : "/";
     case "ops_support_case":
       return id ? `/ops/support/${id}` : "/ops/support";
+    // The forum (P3.42 part B): the question; what was decided about one; the queue.
+    case "forum_thread":
+      return id ? `/forum/${id}` : "/forum";
+    case "forum_decision":
+      return "/forum/mine";
+    case "ops_forum":
+      return "/ops/forum";
     // An update of the server (P3.26 part E).
     case "server_update":
       return "/ops/updates";

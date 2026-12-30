@@ -220,6 +220,8 @@ export const apiConfigSchema = z
      * belongs to the person. Off until docs/dpia-my-training.md is approved.
      */
     FEATURE_MY_TRAINING: envBoolean(false),
+    /** The forum (P3.42 part B, ADR 0104). Off until section 9 of docs/dpia-forum.md is done. */
+    FEATURE_FORUM: envBoolean(false),
     /** Backups are configured (infra/backup); otherwise GET /ops/backup-status warns. */
     BACKUP_ENABLED: envBoolean(false),
     /** Backup status warnings: database backup older than this many hours. */

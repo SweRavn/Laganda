@@ -37,6 +37,7 @@ import { ExpensesModule } from "./modules/expenses/index.ts";
 import { FamiliesModule } from "./modules/families/index.ts";
 import { FeesModule } from "./modules/fees/index.ts";
 import { FilmsModule } from "./modules/films/index.ts";
+import { ForumModule } from "./modules/forum/index.ts";
 import { GrantsModule } from "./modules/grants/index.ts";
 import { GroupsModule } from "./modules/groups/index.ts";
 import { GuardianshipsModule } from "./modules/guardianships/index.ts";
@@ -159,6 +160,7 @@ const MODULES = [
   ServerUpdatesModule,
   SupportModule,
   MyTrainingModule,
+  ForumModule,
   DevelopmentPlansModule,
 ];
 

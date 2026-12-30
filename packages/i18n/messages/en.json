@@ -1731,7 +1731,18 @@
     "match_calendar_exists": "The team already fetches matches from that link.",
     "match_calendar_limit": "The team has as many links as it can. Remove one first.",
     "match_calendar_entry_changed": "The match has changed since you opened the page. See how it is now.",
-    "match_calendar_asked_recently": "The calendar was read a moment ago. Try again in a few minutes."
+    "match_calendar_asked_recently": "The calendar was read a moment ago. Try again in a few minutes.",
+    "forum_rules_required": "Read the rules and tick that you will follow them.",
+    "forum_club_unknown": "Choose a club that you are in.",
+    "forum_daily_limit": "That was a lot in one day. Carry on tomorrow.",
+    "forum_picture_unknown": "One of the pictures did not come along. Remove it and add it again.",
+    "forum_post_gone": "What you are answering is no longer there.",
+    "forum_not_a_wish": "You can only vote for wishes.",
+    "forum_not_an_answer": "You can only mark an answer to your own question.",
+    "forum_objection_closed": "You have already objected, or the decision is no longer in force.",
+    "forum_other_moderator": "Somebody else needs to do this.",
+    "forum_moderators_too_few": "At least two people must moderate before everyone can come in.",
+    "forum_no_author": "That is not possible with this post."
   },
   "memberExport": {
     "columns": {
@@ -3539,6 +3550,12 @@
           "title": "{storageFull, select, true {The space for pictures and films in training programmes is full} other {{percent}% of the space for pictures and films in training programmes is used}}",
           "body": "{storageFull, select, true {Nobody can add more until there is room. Nothing is deleted.} other {When it is full, nobody can add more.}} Open the page to see the limits."
         }
+      },
+      "forum": {
+        "waiting": {
+          "title": "Something is waiting in the forum",
+          "body": "A post has been reported, or somebody objects to a decision."
+        }
       }
     },
     "film": {
@@ -3673,6 +3690,22 @@
       "failing": {
         "title": "The matches from {from} cannot be fetched",
         "body": "It has not worked for two days. The matches stay as they are. {club} · {group}"
+      }
+    },
+    "forum": {
+      "answered": {
+        "title": "You have an answer in the forum",
+        "body": "Open your question to read it."
+      },
+      "decided": {
+        "title": "A moderator has made a decision about you",
+        "body": "It is about the forum. Open it to read why and what you can do."
+      },
+      "objection": {
+        "answered": {
+          "title": "You have an answer about the decision in the forum",
+          "body": "Somebody else has looked at it. Open it to read."
+        }
       }
     }
   },
@@ -4319,7 +4352,14 @@
       "developmentPlanTexts": "What you have written as a leader in others’ development plans",
       "developmentPlanMessages": "What you have written in the conversations of others’ development plans",
       "films": "Films you made",
-      "filmObjections": "Not to be filmed"
+      "filmObjections": "Not to be filmed",
+      "forumPosts": "What I have written in the forum",
+      "forumPictures": "Pictures in the forum",
+      "forumVotes": "Wishes I have voted for",
+      "forumReports": "What I have reported in the forum",
+      "forumDecisions": "Decisions about me in the forum",
+      "forumHiddenAuthors": "How many people I have hidden in the forum",
+      "forumRules": "When I accepted the rules of the forum"
     },
     "fields": {
       "givenName": "Given name",
@@ -4717,7 +4757,8 @@
       "waitlists": "waiting lists",
       "watches": "watches",
       "films": "films",
-      "match_calendars": "the matches’ calendar"
+      "match_calendars": "the matches’ calendar",
+      "forum": "the forum"
     },
     "sources": {
       "self": "the person",
@@ -5196,7 +5237,22 @@
       "match_calendar_connected": "{actor} fetched matches to a group from a calendar",
       "match_calendar_disconnected": "{actor} removed a group’s calendar of matches",
       "match_calendar_match_linked": "{actor} linked a match to the calendar it comes from",
-      "match_calendar_match_unlinked": "{actor} unlinked a match from the calendar it came from"
+      "match_calendar_match_unlinked": "{actor} unlinked a match from the calendar it came from",
+      "forum_rules_accepted": "{actor} accepted the rules of the forum",
+      "forum_post_created": "{actor} wrote in the forum",
+      "forum_post_changed": "{actor} changed a post in the forum",
+      "forum_post_deleted": "{actor} deleted a post in the forum",
+      "forum_answer_marked": "{actor} marked the answer that helped in the forum",
+      "forum_objection_made": "{actor} objected to a decision in the forum",
+      "forum_post_hidden": "{actor} hid a post in the forum",
+      "forum_post_shown": "{actor} showed a post in the forum again",
+      "forum_person_shut_out": "{actor} stopped somebody from writing in the forum",
+      "forum_person_let_in": "{actor} let somebody write in the forum again",
+      "forum_objection_answered": "{actor} answered an objection to a decision in the forum",
+      "forum_report_closed": "{actor} closed a report of a post in the forum",
+      "forum_answer_looked_at": "{actor} looked through an answer in the forum",
+      "forum_reach_changed": "{actor} changed who the forum is open to",
+      "forum_clubs_changed": "{actor} changed whether the club tries the forum"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"
@@ -12258,7 +12314,8 @@
       "messages": "Write to those who manage the clubs. You see how many have read it, never who.",
       "message": "Everything that is sent goes to real people. Read the preview before you send.",
       "support": "The clubs' questions. You see nothing of a club until it has given you access, and all you open shows in its log.",
-      "suspensions": "In a club with two administrators you can be the second person to confirm. First check by other means that it is right."
+      "suspensions": "In a club with two administrators you can be the second person to confirm. First check by other means that it is right.",
+      "forum": "Handle what has been reported, and always tell the person why."
     },
     "data-protection": {
       "cases": "Questions about personal data from members and others. Answer by the day shown with the question.",
@@ -12429,6 +12486,9 @@
     },
     "support": {
       "home": "The help, the support and whom to ask in your club."
+    },
+    "forum": {
+      "home": "Ask and answer others who use {product}, and vote for wishes. Your name and your club are shown."
     }
   },
   "budgets": {
@@ -13790,6 +13850,34 @@
       "clubMatchCalendars": {
         "title": "Teams that fetch matches",
         "words": "profixio calendar link league fixtures"
+      },
+      "forum": {
+        "title": "Forum",
+        "words": "ask others wish suggestion idea tips news about the app vote discussion"
+      },
+      "forumMine": {
+        "title": "Mine in the forum",
+        "words": "my posts questions answers delete hidden people decisions stopped"
+      },
+      "opsForum": {
+        "title": "The forum: reports",
+        "words": "operator moderate reported hide posts"
+      },
+      "opsForumDecisions": {
+        "title": "The forum: decisions",
+        "words": "operator moderator stopped objection"
+      },
+      "opsForumAnswers": {
+        "title": "The forum: answers to look through",
+        "words": "operator answers that helped yearly"
+      },
+      "opsForumWrite": {
+        "title": "The forum: write news",
+        "words": "operator news publish"
+      },
+      "opsForumSettings": {
+        "title": "The forum: who it is open to",
+        "words": "operator clubs that try open close"
       }
     }
   },
@@ -13920,7 +14008,8 @@
         "content": "Shared content",
         "operators": "Operators",
         "messages": "Messages",
-        "support": "Support"
+        "support": "Support",
+        "forum": "Forum"
       },
       "links": {
         "clubs": "All clubs",
@@ -13947,7 +14036,12 @@
         "hosting": "Who runs the service",
         "messages": "Messages to the clubs",
         "support": "Support cases",
-        "suspensions": "Suspensions"
+        "suspensions": "Suspensions",
+        "forum": "Reports",
+        "forumDecisions": "Decisions",
+        "forumAnswers": "Answers to look through",
+        "forumWrite": "Write news",
+        "forumSettings": "Open to"
       }
     },
     "reason": {
@@ -13982,7 +14076,10 @@
       "messages_to_approve": "{count, plural, one {# message} other {# messages}} to the members to approve",
       "messages_unconfirmed": "{count, plural, one {# club has} other {# clubs have}} not confirmed a security message",
       "support_cases": "{count, plural, one {# support case is} other {# support cases are}} waiting for an answer",
-      "suspensions_to_confirm": "{count, plural, one {# suspension} other {# suspensions}} of a club administrator to confirm"
+      "suspensions_to_confirm": "{count, plural, one {# suspension} other {# suspensions}} of a club administrator to confirm",
+      "forum_reports": "{count, plural, =100 {At least 100 reports} one {# report} other {# reports}} in the forum",
+      "forum_objections": "{count, plural, =100 {At least 100 people object} one {# person objects} other {# people object}} to a decision in the forum",
+      "forum_answers": "{count, plural, =100 {At least 100 answers} one {# answer} other {# answers}} in the forum to look through"
     },
     "fine": {
       "creation_requests": "new clubs",
@@ -14004,7 +14101,10 @@
       "messages_to_approve": "messages to approve",
       "messages_unconfirmed": "confirmations from the clubs",
       "support_cases": "support cases",
-      "suspensions_to_confirm": "suspensions"
+      "suspensions_to_confirm": "suspensions",
+      "forum_reports": "reports in the forum",
+      "forum_objections": "decisions in the forum",
+      "forum_answers": "answers in the forum"
     },
     "accessStates": {
       "active": "Open",
@@ -14241,7 +14341,8 @@
       "billing": "Billing",
       "messages": "Announcements",
       "maintenance": "Maintenance",
-      "operators": "Operators"
+      "operators": "Operators",
+      "forum": "Forum"
     },
     "capabilityHelp": {
       "support": "Help a club that has given access itself.",
@@ -14249,7 +14350,8 @@
       "billing": "Subscriptions, invoices, payments and what running the service costs.",
       "messages": "Write to the clubs. You see how many have read it, never who.",
       "maintenance": "Jobs, backups, the database, automations and add-ons.",
-      "operators": "Appoint other operators and see what everyone has done."
+      "operators": "Appoint other operators and see what everyone has done.",
+      "forum": "Moderate the forum: hide posts, stop somebody from writing, answer objections and write news."
     },
     "log": {
       "title": "What operators have done",
@@ -14455,6 +14557,108 @@
       "compromised": "The person is logged out everywhere.",
       "confirm": "Confirm the suspension",
       "done": "The suspension is confirmed."
+    },
+    "forum": {
+      "title": "The forum",
+      "intro": "What has been reported is here. Anything about a child is always first. You never see who reported, and never anything about yourself.",
+      "moderators": "{count, plural, one {# person moderates} other {# people moderate}}. At least two are needed to open it to everyone.",
+      "reports": {
+        "open": "Waiting",
+        "closed": "Closed",
+        "empty": "Nothing has been reported.",
+        "emptyClosed": "No closed reports.",
+        "urgent": "Urgent",
+        "said": "Whoever reported it wrote",
+        "gone": "The post was deleted by whoever wrote it.",
+        "keep": "Nothing wrong, close",
+        "in": "Under: {title}",
+        "see": "Open the whole thread"
+      },
+      "outcomes": {
+        "hidden": "Hidden",
+        "kept": "Kept",
+        "gone": "Deleted by its author"
+      },
+      "hide": {
+        "title": "Hide the post",
+        "ground": "Reason",
+        "reason": "To whoever wrote it",
+        "reasonHelp": "The person reads this and can object. Write what is wrong, without naming anybody.",
+        "button": "Hide now"
+      },
+      "shutOut": {
+        "title": "Stop whoever wrote it from writing",
+        "text": "The person can read but not write or vote. They can still change and delete their own posts.",
+        "length": "For how long?",
+        "days": "{count} days",
+        "noEnd": "Until further notice",
+        "button": "Stop them"
+      },
+      "show": "Show the post again",
+      "decisions": {
+        "title": "Decisions",
+        "objections": "Objections",
+        "all": "All decisions",
+        "empty": "No decisions yet.",
+        "emptyObjections": "Nobody is waiting for an answer.",
+        "hidden": "A hidden post",
+        "shut_out": "Stopped from writing",
+        "reason": "Explanation",
+        "objection": "The person writes",
+        "yours": "You decided this. Somebody else answers.",
+        "answer": "Answer to the person",
+        "stands": "The decision stands",
+        "undone": "Change the decision",
+        "end": "Let them write again",
+        "answered": "Answered {when}"
+      },
+      "answers": {
+        "title": "Answers to look through",
+        "intro": "Answers that helped are looked through once a year, so that they are still right.",
+        "empty": "No answer needs looking through.",
+        "right": "Still right",
+        "outdated": "No longer right"
+      },
+      "write": {
+        "title": "Write as {product}",
+        "intro": "Write some news. Your name is not shown, only {product}.",
+        "answerIntro": "Your answer is shown as from {product}, without your name.",
+        "heading": "Heading",
+        "body": "Text",
+        "send": "Publish"
+      },
+      "settings": {
+        "title": "Who the forum is open to",
+        "reach": "Open to",
+        "save": "Save",
+        "clubs": "Clubs that try it",
+        "noClubs": "No club has been chosen.",
+        "find": "Find a club",
+        "findButton": "Search",
+        "none": "No club has that name.",
+        "add": "Let the club try it",
+        "remove": "Stop trying it",
+        "addReason": "The club has agreed to try the forum",
+        "addTold": "Your club is trying the forum, as you agreed.",
+        "removeReason": "The club no longer tries the forum",
+        "removeTold": "Your club no longer tries the forum."
+      },
+      "reach": {
+        "nobody": "Nobody",
+        "clubs": "The clubs below",
+        "everyone": "All clubs"
+      },
+      "done": {
+        "hidden": "The post is hidden.",
+        "kept": "The report is closed.",
+        "shown": "The post is shown again.",
+        "shutOut": "The person can no longer write.",
+        "ended": "The person can write again.",
+        "answered": "The answer is sent.",
+        "looked": "Done.",
+        "published": "Published.",
+        "saved": "Saved."
+      }
     }
   },
   "serverUpdates": {
@@ -16836,6 +17040,177 @@
       "declined": "Said no",
       "left": "Has left",
       "ended": "Was in it"
+    }
+  },
+  "forum": {
+    "title": "Forum",
+    "hint": "Ask others who use {product}, or wish for something",
+    "intro": "Ask others who use {product}, wish for something or read about what is new. Everyone who reads this is an adult in one of the clubs here.",
+    "support": "Do not write about members here. If it is about somebody in your club, the support or the club’s administrators can help you.",
+    "supportLink": "Help and support",
+    "list": {
+      "all": "Everything",
+      "question": "Questions",
+      "wish": "Wishes",
+      "news": "News",
+      "latest": "Latest",
+      "votes": "Most votes",
+      "empty": "There is nothing here yet.",
+      "more": "Show more"
+    },
+    "search": {
+      "label": "Search the forum",
+      "submit": "Search",
+      "none": "We found nothing with those words. Try other words, or ask a question.",
+      "found": "{count, plural, one {# result} other {# results}} for “{words}”"
+    },
+    "kinds": {
+      "question": "Question",
+      "wish": "Wish",
+      "news": "News"
+    },
+    "answers": "{count, plural, =0 {No answer yet} one {# answer} other {# answers}}",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "hasHelped": "Has an answer that helped",
+    "noTitle": "A deleted post",
+    "byline": "{name}, {club}",
+    "noName": "Somebody in one of the clubs here",
+    "you": "You",
+    "official": "{product}",
+    "edited": "changed",
+    "state": {
+      "deleted": "A deleted post",
+      "hidden": "A moderator has hidden this post. Reason: {ground}.",
+      "muted": "You have hidden whoever wrote this.",
+      "hiddenMine": "Others do not see this post. You can read why under Mine in the forum."
+    },
+    "helped": {
+      "title": "The answer that helped",
+      "mark": "This helped",
+      "unmark": "No longer helps"
+    },
+    "vote": {
+      "give": "Vote for this",
+      "take": "Take back your vote",
+      "help": "The votes are advice on what is needed most, not a promise. Nobody sees who has voted."
+    },
+    "threadAnswers": "Answers",
+    "moreAnswers": "Show more answers",
+    "new": {
+      "title": "Write in the forum",
+      "question": "Ask a question",
+      "wish": "Wish for something",
+      "kind": "What do you want to do?",
+      "heading": "What is it about?",
+      "headingHelp": "Write a short sentence, like a heading. Then we show whether the answer is already here.",
+      "next": "Continue",
+      "change": "Change the heading"
+    },
+    "alike": {
+      "title": "Is the answer already here?",
+      "help": "In the help",
+      "threads": "In the forum",
+      "none": "We found nothing like this. Carry on writing."
+    },
+    "write": {
+      "body": "Tell us more",
+      "answer": "Your answer",
+      "club": "Write from",
+      "shown": "Everyone who reads this sees your name and {club}. You can change or delete what you have written whenever you like.",
+      "shownChosen": "Everyone who reads this sees your name and the club you choose. You can change or delete what you have written whenever you like.",
+      "careful": "Write nothing about other people, and nothing sensitive such as health, religion or politics, not even about yourself.",
+      "pictureRule": "Show no people and no details about members, not in a screenshot either.",
+      "sendQuestion": "Ask the question",
+      "sendWish": "Send the wish",
+      "sendAnswer": "Answer",
+      "addPicture": "Add a picture",
+      "removePicture": "Remove the picture",
+      "kept": "What you write stays on your phone until you have sent it.",
+      "picturesOnWeb": "Do you want to show a picture? Write on the web instead."
+    },
+    "mine": {
+      "onWeb": "Opens on the web. There you change and delete what you have written.",
+      "title": "Mine in the forum",
+      "intro": "Only you see this page.",
+      "posts": "What I have written",
+      "noPosts": "You have not written anything yet.",
+      "answerTo": "Answer",
+      "hidden": "Hidden by a moderator",
+      "decisions": "Decisions about me",
+      "authors": "People I have hidden",
+      "showAuthor": "Show again",
+      "authorGone": "Somebody whose post is deleted"
+    },
+    "rules": {
+      "title": "Rules of the forum",
+      "accept": "I have read the rules and will follow them.",
+      "about": "Write about {product}, not about members or other people.",
+      "kind": "Be decent. No threats, no hate and no personal attacks.",
+      "sensitive": "Write nothing sensitive, for example about health, religion or politics. That goes for yourself too.",
+      "pictures": "Show no people and no personal details in pictures.",
+      "legal": "No advertising and nothing illegal.",
+      "moderators": "A moderator can hide a post, or stop somebody who breaks the rules from writing. You are told why, and can ask somebody else to look at it again.",
+      "name": "Your name and your club are shown with what you write. You can change and delete it whenever you like."
+    },
+    "stops": {
+      "protected": "You have a protected identity. You can read everything here but not write or vote, so that your name is never shown.",
+      "shut_out": "You cannot write here at the moment.",
+      "no_club": "You need to be in a club to write here.",
+      "closed": "It is not possible to write right now, because no moderator is available.",
+      "why": "Read why"
+    },
+    "post": {
+      "actions": "More",
+      "edit": "Change",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteText": "The text, the pictures and your name are deleted completely. Other people’s answers stay.",
+      "deleteNow": "Delete the post",
+      "hideAuthor": "Hide whoever wrote this",
+      "hideAuthorText": "You will not see what this person writes. Nobody is told, and you can undo it."
+    },
+    "report": {
+      "title": "Report",
+      "text": "Tap what is wrong. A moderator will look at it. Nobody is told that it was you.",
+      "more": "Do you want to tell us more? (not needed)"
+    },
+    "grounds": {
+      "child": "A child may be at risk",
+      "person": "It is about a particular person",
+      "hate": "Threats, hate or personal attacks",
+      "illegal": "Something illegal",
+      "spam": "Advertising or spam",
+      "other": "Something else"
+    },
+    "pictures": {
+      "processing": "The picture is being prepared. Reload the page in a while.",
+      "failed": "The picture could not be shown.",
+      "open": "Open the picture in full size",
+      "none": "Picture"
+    },
+    "done": {
+      "asked": "Your question is now in the forum. You will get a notification when somebody answers.",
+      "answered": "Your answer is now here.",
+      "changed": "The post is changed.",
+      "deleted": "The post is deleted.",
+      "reported": "Thank you. A moderator will look at it.",
+      "hidden": "You no longer see what this person writes. You can undo it under Mine in the forum.",
+      "objected": "Sent. Somebody other than the one who decided will read it.",
+      "shown": "You see this person’s posts again."
+    },
+    "decision": {
+      "hidden": "A moderator has hidden a post of yours",
+      "shut_out": "You are stopped from writing in the forum",
+      "until": "Until {date}",
+      "noEnd": "Until further notice",
+      "ended": "No longer in force",
+      "why": "Reason: {ground}",
+      "object": "Object to the decision",
+      "objectText": "Somebody other than the one who decided reads it and answers you here.",
+      "objectLabel": "Why is it wrong?",
+      "objectSend": "Send",
+      "objected": "You objected on {date}. You will get a notification when somebody has answered.",
+      "answer": "Answer to what you wrote"
     }
   }
 }

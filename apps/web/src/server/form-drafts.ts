@@ -25,6 +25,8 @@ export const KEEP_VALUES_ACTIONS = new Set([
   "accounting-voucher-update",
   "accounting-reopening-request",
   "booking-setup",
+  "forum-ask",
+  "forum-answer",
 ]);
 
 const TTL_SECONDS = 600;

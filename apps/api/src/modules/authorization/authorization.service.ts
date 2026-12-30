@@ -40,6 +40,7 @@ import {
   opensGivenProgramme,
   opensTrainingProgramme,
   policyFor,
+  readsForum,
   sectionRef,
   workoutRights,
 } from "./authorization.policy.ts";
@@ -56,6 +57,7 @@ import {
   loadEventScope,
   loadFamilyResourcePerson,
   loadFilmScope,
+  loadForumScope,
   loadGivenProgrammeScope,
   loadGroupScope,
   loadGroupScopes,
@@ -90,6 +92,7 @@ import type {
   EventResource,
   FilmingResource,
   FolderResource,
+  ForumResource,
   GivenProgrammeResource,
   GroupResource,
   HandoverResource,
@@ -141,11 +144,13 @@ export class AuthorizationService {
 
   /** FEATURE_FILM: off, no film and nothing about filming exists for anybody. */
   private readonly films: boolean;
+  /** FEATURE_FORUM: off, no forum exists for anybody. */
+  private readonly forum: boolean;
 
   constructor(
     db: Database,
     cache: AuthorizationCache,
-    options: { clubCreation: ClubCreationMode; films?: boolean } = {
+    options: { clubCreation: ClubCreationMode; films?: boolean; forum?: boolean } = {
       clubCreation: "operators_only",
     },
   ) {
@@ -153,6 +158,7 @@ export class AuthorizationService {
     this.cache = cache;
     this.clubCreation = options.clubCreation;
     this.films = options.films ?? false;
+    this.forum = options.forum ?? false;
   }
 
   /** The person's relationship set: Valkey (current version) or one query. */
@@ -358,6 +364,8 @@ export class AuthorizationService {
         resource.film !== null ? canReadFilms(actor, resource) : canReadActivity(actor, resource);
       return sees ? "forbidden" : "not-found";
     }
+    // A forum does not exist for those who do not read it (P3.42 part B).
+    if (resource.kind === "forum") return readsForum(actor, resource) ? "forbidden" : "not-found";
     // Whether there is a case at all is told to nobody else (P3.31).
     if (resource.kind === "privacy_case") return "not-found";
     // Nor whether there is a workout, except to those who may read it (P3.25).
@@ -445,7 +453,31 @@ export class AuthorizationService {
         return this.givenProgrammeResource(authorization, request);
       case "development_plan":
         return this.developmentPlanResource(request);
+      case "forum":
+        return this.forumResource(authorization, request);
     }
+  }
+
+  /** The forum (P3.42 part B): nothing is there for whoever is not an adult it is open to. */
+  private forumResource(
+    authorization: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<ForumResource> {
+    const ids = {
+      forumId: param(request, "forumId"),
+      threadId: param(request, "threadId"),
+      postId: param(request, "postId"),
+    };
+    const given = Object.values(ids).filter((id) => id !== undefined);
+    if (!this.forum || given.length !== 1 || !isUuid(given[0]!)) {
+      throw new ProblemError("not-found");
+    }
+    return this.db.withActor(authorization.context, async (tx) => {
+      const scope = await loadForumScope(tx, ids);
+      if (!scope) throw new ProblemError("not-found");
+      const { birthDate, ...rest } = scope;
+      return { kind: "forum" as const, ...rest, age: trainingAge(birthDate) };
+    });
   }
 
   /** A person's own workout (P3.25): whose it is and who their guardians are. */

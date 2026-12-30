@@ -865,6 +865,15 @@ schedule (Ola left two years ago).
   VBK has switched itself off. Vera Hedlund and Tore Bergdahl, who have no
   login, run them. Try `/support` and `/clubs/<svk>/nearby` as Erik, and
   `/clubs/<svk>/settings#nearby` as Anna.
+- **The forum** (P3.42 part B, `apps/api/src/seed/steps/forum.ts`): SVK and FIL
+  try it. Erik, Sara, Johan, Mats and Anna have asked three questions and made two
+  wishes with votes; Sara's answer to Erik is marked as the one that helped, one
+  of Mats's answers is reported, and the operator has written one piece of news.
+  Nobody with a protected identity and no child has written. The operator is its
+  only moderator, so it cannot be opened for everyone until you give one more
+  operator the capability. Seen with `FEATURE_FORUM=true`, which local
+  development has: try `/forum` as Erik, and `/ops/forum` as the operator. Peter
+  (IKN) and every child get 404.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

@@ -16,6 +16,7 @@ import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import {
   DEVELOPMENT_PLAN_TEXT_VERSION,
+  FORUM_RULES_VERSION,
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
   relationshipSetKey,
@@ -64,6 +65,10 @@ let bookingRequestId = "";
 let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
 let workoutId: string;
+let forumId: string;
+let forumThreadId: string;
+let disposableForumThreadId: string;
+let forumWishId: string;
 let workoutCommentId: string;
 /** The member's plan with team T (P3.41), and an active goal in it. */
 let developmentPlanId: string;
@@ -412,6 +417,25 @@ beforeAll(async () => {
   );
   bookingRequestId = booking.request.id;
   bookingId = booking.bookings[0]!.id;
+  // The forum (P3.42 part B): club A tries it; the member asked and wished.
+  const { rows: forums } = await t.query<{ id: string }>(
+    "admin",
+    `WITH opened AS (UPDATE forums SET reach = 'clubs' RETURNING id)
+     INSERT INTO forum_clubs (forum_id, open_to_club_id) SELECT id, $1 FROM opened
+     RETURNING forum_id AS id`,
+    [m.clubA.id],
+  );
+  forumId = forums[0]!.id;
+  const ask = async (kind: "question" | "wish") =>
+    (
+      await s.forum.createThread(actor(m.member.id), forumId, {
+        ...{ clientId: uuidv7(), clubId: m.clubA.id, kind, title: "Matrix", body: "Matrix" },
+        ...{ acceptRules: FORUM_RULES_VERSION, pictures: [] },
+      })
+    ).id;
+  forumThreadId = await ask("question");
+  disposableForumThreadId = await ask("question");
+  forumWishId = await ask("wish");
   // A question about personal data (P3.31), which the member asked.
   const question = await s.privacyCases.ask(actor(m.member.id, m.clubA.id), m.member.id, {
     kind: "question",
@@ -455,6 +479,7 @@ async function get(
 const personaId = (persona: MatrixPersona): string => m[persona].id;
 /** An ID nothing has (the policy refuses before the service looks). */
 const SOME_ID = "01900000-0000-7000-8000-000000000000";
+const OTHER_ID = "01900000-0000-7000-8000-000000000001";
 const dayFromNow = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
@@ -481,6 +506,15 @@ describe("permission matrix", () => {
     MatrixPersona,
     number
   >;
+  /** Club A tries the forum (P3.42 part B), club B does not. */
+  const FORUM: Record<MatrixPersona, number> = { ...ALL_OK, outsider: 404, operator: 403 };
+  const FORUM_WRITERS = (status: number) =>
+    ({
+      ...Object.fromEntries(MATRIX_PERSONAS.map((p) => [p, status])),
+      outsider: 404,
+      operator: 403,
+    }) as Record<MatrixPersona, number>;
+  const FORUM_OWN = { ...ALL_FORBIDDEN, outsider: 404, member: 200 };
   // Club insiders without the permission: 403; outsiders and the operator (no grant): 404.
   const CLUB_FORBIDDEN = { ...ALL_FORBIDDEN, outsider: 404, operator: 404 };
   /** A programme given to team T (P3.38 part B): for those it is for, and those who lead it. */
@@ -3562,6 +3596,160 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/budget-settings`,
       expected: CLUB_FORBIDDEN,
       body: { adoptingBody: "board" },
+    },
+    // The forum (P3.42 part B): adults of a club that it is open for. Others
+    // are told nothing; an operator reads it with a second factor (none here).
+    "GET /api/v1/forums/:forumId/threads": {
+      url: () => `/api/v1/forums/${forumId}/threads`,
+      expected: FORUM,
+    },
+    "GET /api/v1/forums/:forumId/search": {
+      url: () => `/api/v1/forums/${forumId}/search?q=matrix`,
+      expected: FORUM,
+    },
+    "POST /api/v1/forums/:forumId/threads": {
+      url: () => `/api/v1/forums/${forumId}/threads`,
+      expected: FORUM_WRITERS(201),
+      body: () => ({
+        clientId: SOME_ID,
+        clubId: m.clubA.id,
+        body: "Matrix",
+        acceptRules: FORUM_RULES_VERSION,
+        kind: "question",
+        title: "Matrix",
+      }),
+    },
+    "GET /api/v1/forum-threads/:threadId": {
+      url: () => `/api/v1/forum-threads/${forumThreadId}`,
+      expected: FORUM,
+    },
+    "POST /api/v1/forum-threads/:threadId/posts": {
+      url: () => `/api/v1/forum-threads/${forumThreadId}/posts`,
+      expected: FORUM_WRITERS(201),
+      body: () => ({
+        clientId: OTHER_ID,
+        clubId: m.clubA.id,
+        body: "Matrix",
+        acceptRules: FORUM_RULES_VERSION,
+      }),
+    },
+    "PUT /api/v1/forum-threads/:threadId/vote": {
+      url: () => `/api/v1/forum-threads/${forumWishId}/vote`,
+      expected: FORUM,
+    },
+    "DELETE /api/v1/forum-threads/:threadId/vote": {
+      url: () => `/api/v1/forum-threads/${forumWishId}/vote`,
+      expected: FORUM,
+    },
+    "PUT /api/v1/forum-threads/:threadId/helped": {
+      url: () => `/api/v1/forum-threads/${forumThreadId}/helped`,
+      expected: FORUM_OWN,
+      body: { postId: null },
+    },
+    "PATCH /api/v1/forum-posts/:postId": {
+      url: () => `/api/v1/forum-posts/${forumThreadId}`,
+      expected: FORUM_OWN,
+      body: { title: "Matrix", body: "Matrix" },
+    },
+    "DELETE /api/v1/forum-posts/:postId": {
+      url: () => `/api/v1/forum-posts/${disposableForumThreadId}`,
+      // Those who ask after the member find that it is gone.
+      expected: { ...FORUM_OWN, parent: 404, relative: 404, operator: 404 },
+    },
+    "POST /api/v1/forum-posts/:postId/reports": {
+      url: () => `/api/v1/forum-posts/${forumThreadId}/reports`,
+      expected: FORUM_WRITERS(201),
+      body: { ground: "spam" },
+    },
+    "PUT /api/v1/forum-posts/:postId/hidden-author": {
+      url: () => `/api/v1/forum-posts/${forumThreadId}/hidden-author`,
+      expected: { ...FORUM, member: 409 },
+    },
+    "POST /api/v1/forums/:forumId/pictures": {
+      url: () => `/api/v1/forums/${forumId}/pictures`,
+      expected: FORUM_WRITERS(201),
+      body: { contentType: "image/png", size: 1000 },
+    },
+    "GET /api/v1/ops/forum": {
+      url: () => `/api/v1/ops/forum`,
+      expected: ALL_FORBIDDEN,
+    },
+    "PATCH /api/v1/ops/forum": {
+      url: () => `/api/v1/ops/forum`,
+      expected: ALL_FORBIDDEN,
+      body: { reach: "clubs", reason: "Matrix" },
+    },
+    "GET /api/v1/ops/forum/clubs": {
+      url: () => `/api/v1/ops/forum/clubs?q=x`,
+      expected: ALL_FORBIDDEN,
+    },
+    "PUT /api/v1/ops/forum/clubs/:clubId": {
+      url: () => `/api/v1/ops/forum/clubs/${m.clubA.id}`,
+      expected: ALL_FORBIDDEN,
+      body: { tries: true, reason: "Matrix", explanation: "Matrix" },
+    },
+    "GET /api/v1/ops/forum/reports": {
+      url: () => `/api/v1/ops/forum/reports`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/reports/:reportId/close": {
+      url: () => `/api/v1/ops/forum/reports/${SOME_ID}/close`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/posts/:postId/hide": {
+      url: () => `/api/v1/ops/forum/posts/${forumThreadId}/hide`,
+      expected: ALL_FORBIDDEN,
+      body: { ground: "spam", reason: "Matrix" },
+    },
+    "POST /api/v1/ops/forum/posts/:postId/show": {
+      url: () => `/api/v1/ops/forum/posts/${forumThreadId}/show`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/posts/:postId/shut-out": {
+      url: () => `/api/v1/ops/forum/posts/${forumThreadId}/shut-out`,
+      expected: ALL_FORBIDDEN,
+      body: { ground: "spam", reason: "Matrix", days: 7 },
+    },
+    "GET /api/v1/ops/forum/decisions": {
+      url: () => `/api/v1/ops/forum/decisions`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/decisions/:decisionId/answer": {
+      url: () => `/api/v1/ops/forum/decisions/${SOME_ID}/answer`,
+      expected: ALL_FORBIDDEN,
+      body: { outcome: "kept", answer: "Matrix" },
+    },
+    "POST /api/v1/ops/forum/decisions/:decisionId/end": {
+      url: () => `/api/v1/ops/forum/decisions/${SOME_ID}/end`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/forum/answers": {
+      url: () => `/api/v1/ops/forum/answers`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/answers/:threadId": {
+      url: () => `/api/v1/ops/forum/answers/${forumThreadId}`,
+      expected: ALL_FORBIDDEN,
+      body: { outcome: "right" },
+    },
+    "POST /api/v1/ops/forum/posts": {
+      url: () => `/api/v1/ops/forum/posts`,
+      expected: ALL_FORBIDDEN,
+      body: { clientId: SOME_ID, title: "Matrix", body: "Matrix" },
+    },
+    "PATCH /api/v1/ops/forum/posts/:postId": {
+      url: () => `/api/v1/ops/forum/posts/${forumThreadId}`,
+      expected: ALL_FORBIDDEN,
+      body: { body: "Matrix" },
+    },
+    "DELETE /api/v1/ops/forum/posts/:postId": {
+      url: () => `/api/v1/ops/forum/posts/${forumThreadId}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/forum/pictures": {
+      url: () => `/api/v1/ops/forum/pictures`,
+      expected: ALL_FORBIDDEN,
+      body: { contentType: "image/png", size: 1000 },
     },
     // Clubs nearby (P3.42): about clubs, so for everyone in the club.
     "GET /api/v1/clubs/:clubId/nearby-clubs": {

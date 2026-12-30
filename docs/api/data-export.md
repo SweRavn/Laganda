@@ -16,7 +16,8 @@ with two entries:
   (`files/pictures/<pictureId>.webp`, a club's own under
   `files/<clubId>/pictures/`, the largest size), the pictures and films of
   their own training programmes (`files/training/<id>.webp` or `.mp4`, as
-  they are kept) and the document versions
+  they are kept), their pictures in the forum
+  (`files/forum/<id>.webp`) and the document versions
   they uploaded (`files/<clubId>/documents/<versionId>/<file name>`), as
   stored. A row's `file` names its path; `null` when there is none (a
   picture not ready, a document deleted or refused by the virus scan). A
@@ -69,6 +70,13 @@ with two entries:
 | `trainingProgrammes` | The person's own training programmes (P3.38): `title`, `description`, `sessions` with their exercises (decrypted for this file only). A guardian's file of a child from 13 says only that there are some, and when they were changed. A copy of what a leader gave has `givenByLeaderIn` (the club) and `givenToMeAlone`, and is whole in a guardian's file; its pictures and films are the leader's and are not in it |
 | `givenProgrammeAnswers` | What the person answered to programmes from leaders (P3.38 part B): which, `added` or `put_aside`, which text was agreed to for one meant for them alone, and when |
 | `trainingMedia` | Their pictures and films (P3.38): the programme, `kind`, status, `shows` (who is in it), type, size, length, `file`. Not in a guardian's file of a child from 13 |
+| `forumPosts` | What the person has written in the forum (P3.42 part B): the thread, its kind, `title` (when it began the thread), `body`, the club it was written from, and whether and why it is hidden |
+| `forumPictures` | Their pictures in those posts: the post, `alt`, `file` |
+| `forumVotes` | The wishes they have voted for: the thread, its title, when |
+| `forumReports` | What they have reported: the post's ID, ground, what they wrote, how it ended and when |
+| `forumDecisions` | What moderators decided about them: kind, ground, reason, until when, their objection and its answer; never who decided |
+| `forumHiddenAuthors` | Whose posts they have hidden: how many and since when, never whom |
+| `forumRules` | Which version of the forum's rules they accepted, and when |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
 | `guardianships` | Family links where the subject is the guardian or the child: kind, rights, status, period, the decision at the adult age |

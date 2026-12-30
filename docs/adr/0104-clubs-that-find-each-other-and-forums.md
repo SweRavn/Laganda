@@ -129,3 +129,61 @@ Letting the forum decide a move: nobody could tell what was agreed.
   end of "Mer" on a phone, and a screen under "Mer" in the app. Whom to ask in
   one's club is the club's page with its administrators, each shown as the
   reader may see them. The app opens the web to write to the support.
+
+## As built: part B (migration 0226)
+
+Switched off (`FEATURE_FORUM`) until section 9 of `docs/dpia-forum.md` is done.
+The assessment decides wherever it and this ADR differ.
+
+- **The rules' text has not been read by the maintainer yet.** It is in the
+  catalogues (`forum.rules.*`, sv, en and nb) with a version,
+  `FORUM_RULES_VERSION`: a change of the text that matters raises it, and
+  everybody accepts the rules again before the next post. The additions to the
+  privacy notice are not in the product; they are proposed beside the change.
+- **Tables for more than one forum.** `forums` has a kind (`product` is the only
+  one) and a reach: nobody, the clubs in `forum_clubs`, or everyone. Every
+  thread, post, picture, report and decision has its `forum_id`, so part C adds
+  kinds, moderators and members without moving anything.
+- **A thread's first post has the thread's ID.** Title and text are on posts
+  only. The numbers of answers and votes are on the thread, kept by triggers.
+- **Who reads is decided twice**: `app.readable_forums()` in the row-level
+  security (18 by birth date, a club that the forum is open to) and the policies
+  `forum.*` in the API. The answer to a child, to somebody whose clubs are not
+  among the chosen and with the switch off is the same 404. It is not among the
+  server's public features, and `GET /me` says nothing of it: the few pages that
+  lead there ask `GET /me/forums`.
+- **While a few clubs try it one writes from those clubs only**, also when one
+  belongs to others.
+- **The author's name and club** come from `app.forum_authors(posts)` alone, for
+  posts that the caller may read, and pass `PersonPresenter`
+  (`docs/domain-model.md`, "The forum"). A person whose row is protected has no
+  name there from the moment they are, on old posts too.
+- **Moderators are operators** with the capability `forum`, given in `/ops`.
+  Without one nobody can write; with fewer than two it cannot be opened for
+  everyone (a trigger). The database refuses a decision about oneself, and an
+  answer to an objection from whoever made the decision. Moderators do not see
+  reports about themselves, nor who reported anything.
+- **Neither votes, reports nor hidden authors have an audit event or a history
+  of who**: either would say what nobody is to know. Votes and hidden authors
+  have none at all. What moderators do is audited with IDs and the ground.
+- **The reason a moderator writes** is on the decision only, for the author and
+  the moderators; everybody else sees the ground, one of six.
+- **Marked answers are kept until they are looked through**: an operator says
+  each year "still right" or "no longer", and in the latter case the thread is
+  kept as long as the others. Nothing is deleted because nobody looked.
+- **Only the one who asked is told of answers.** Notices say that there is
+  something to read, never what or by whom.
+- **The operator writes as the product**, not with a name.
+- **Before a question is sent**: the help pages that share its less common words
+  (`helpLike`, in the browser's page from the server and on the phone), and
+  threads through the search index. The index gives at most some hundred posts
+  to choose from, however common a word is.
+- **The help pages about the forum are unlisted** (`unlisted: yes`): reached from
+  the "?" of its pages, not from the help's lists, its search or a search engine,
+  so that they do not tell of something that is not there.
+- **The app** reads, asks, answers, votes, reports and hides an author. One's own
+  posts are changed, decisions objected to and pictures added on the web. A post
+  is a draft on the phone until the server has it. It has an ID made there: sent
+  again it is the same post, and is changed if the text was.
+- **Not built**: moving a good answer into the open help (decision 8) is done by
+  hand by whoever writes the help.

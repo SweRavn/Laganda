@@ -15,7 +15,8 @@ export interface OperatorActionRecord {
   resourceId?: string | null;
   /**
    * For the operators only. Missing only from two endpoints older than the
-   * console, and from the bookkeeping of the installation's own costs (D.1).
+   * console, from the bookkeeping of the installation's own costs (D.1), and
+   * from the forum's decisions, which carry the reason themselves (P3.42).
    */
   reason: string | null | undefined;
   /** For the club's managers: everything that touches a club has one. */

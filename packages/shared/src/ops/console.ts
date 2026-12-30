@@ -16,6 +16,7 @@ export const OPERATOR_CAPABILITIES = [
   "messages",
   "maintenance",
   "operators",
+  "forum",
 ] as const;
 export type OperatorCapability = (typeof OPERATOR_CAPABILITIES)[number];
 
@@ -64,6 +65,8 @@ export const OPERATOR_PERMISSIONS = {
   "ops.support.read": "support",
   "ops.support.handle": "support",
   "ops.suspensions.confirm": "clubs",
+  "ops.forum.read": "forum",
+  "ops.forum.manage": "forum",
 } as const satisfies Partial<Record<Permission, OperatorCapability>>;
 export type OperatorPermission = keyof typeof OPERATOR_PERMISSIONS;
 
@@ -103,6 +106,9 @@ export const OPS_ISSUES = [
   "messages_unconfirmed",
   "support_cases",
   "suspensions_to_confirm",
+  "forum_reports",
+  "forum_objections",
+  "forum_answers",
 ] as const;
 export type OpsIssue = (typeof OPS_ISSUES)[number];
 
@@ -110,6 +116,8 @@ export const OpsOverviewSchema = z
   .object({
     capabilities: z.array(capability),
     billingEnabled: z.boolean(),
+    /** FEATURE_FORUM: the pages for those who moderate it. */
+    forumEnabled: z.boolean().optional(),
     /** Waits for a decision, or is wrong; empty when all is well. */
     issues: z.array(
       z.object({

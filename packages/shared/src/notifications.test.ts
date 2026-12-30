@@ -75,7 +75,9 @@ describe("every notice has its place", () => {
   it("what 'the important' leaves out waits for nobody", () => {
     // That an update of the server went well is in the app, for whoever looks.
     expect(silent("everything")).toEqual(["platform.server.updated"]);
+    // An answer to a question in the forum is there when one looks.
     expect(silent("important")).toEqual([
+      "forum.answered",
       "platform.message.news",
       "platform.server.updated",
       "chat.message",

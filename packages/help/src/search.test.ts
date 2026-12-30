@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { searchHelp } from "./search.ts";
+import { helpLike, searchHelp } from "./search.ts";
 import type { HelpIndexPage } from "./types.ts";
 
 const page = (id: string, title: string, rest: Partial<HelpIndexPage> = {}): HelpIndexPage => ({
@@ -59,5 +59,19 @@ describe("searching the help", () => {
     expect(found("")).toEqual([]);
     expect(found(" ?! ")).toEqual([]);
     expect(found("xyz")).toEqual([]);
+  });
+});
+
+describe("the pages a question may be answered by", () => {
+  const like = (title: string) => helpLike({ pages }, title.split(" ")).map((p) => p.id);
+
+  it("finds pages by some of its words, and by how a compound begins", () => {
+    expect(like("betala chatten")).toContain("fees");
+    expect(like("närvarolistan försvann")).toContain("attendance");
+  });
+
+  it("finds nothing when no word is there", () => {
+    expect(like("xyz")).toEqual([]);
+    expect(helpLike({ pages }, [])).toEqual([]);
   });
 });

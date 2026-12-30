@@ -12,12 +12,15 @@ export function helpMetadata(
   page: string | null,
   title: string,
   description: string,
+  /** Not for search engines. */
+  unlisted = false,
 ): Metadata {
   const address = (l: Locale) =>
     new URL(page ? helpAddress(l, page) : helpHome(l), webConfig().PUBLIC_WEB_URL).toString();
   return {
     title,
     description,
+    ...(unlisted ? { robots: { index: false } } : {}),
     alternates: {
       canonical: address(locale),
       languages: Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, address(l)])),

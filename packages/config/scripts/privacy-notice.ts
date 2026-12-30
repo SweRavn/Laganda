@@ -43,6 +43,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     expenses: ["data", "phone"],
     fees: ["data", "recipients"],
     films: ["film", "phone"],
+    forum: "off; the notice says it before it is turned on (docs/dpia-forum.md, section 9; P3.42)",
     groups: ["data"],
     guardianships: ["children"],
     "match-calendars":
@@ -96,6 +97,8 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     FEATURE_FACILITY_BOOKING: ["data", "recipients"],
     FEATURE_FILM: ["film"],
     FEATURE_FINANCE: ["data"],
+    FEATURE_FORUM:
+      "off; the notice says it before it is turned on (docs/dpia-forum.md, section 9; P3.42)",
     FEATURE_MEMBER_FEES: ["data"],
     FEATURE_MY_TRAINING: ["data"],
     FEATURE_PAYMENTS: ["data", "recipients"],

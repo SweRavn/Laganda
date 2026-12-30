@@ -422,6 +422,14 @@ export const PERMISSIONS = [
   "development_plan.end",
   "development_plan.download",
   "club.development_plans.configure",
+  // The forum (P3.42 part B, ADR 0104): from 18, where it is open for one's
+  // club; one's own posts are changed and deleted whatever stops one from
+  // writing. Moderating and news are the operators'.
+  "forum.read",
+  "forum.write",
+  "forum.own_posts",
+  "ops.forum.read",
+  "ops.forum.manage",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.
   "ops.maintenance.read",
   "ops.maintenance.run",

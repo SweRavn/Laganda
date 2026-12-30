@@ -15,6 +15,8 @@ interface OpsLink {
   href: string;
   /** Only with BILLING_ENABLED. */
   billing?: boolean;
+  /** Only with FEATURE_FORUM. */
+  forum?: boolean;
 }
 
 export const OPS_NAVIGATION: readonly {
@@ -26,6 +28,17 @@ export const OPS_NAVIGATION: readonly {
     key: "support",
     capability: "support",
     links: [{ key: "support", href: "/ops/support" }],
+  },
+  {
+    key: "forum",
+    capability: "forum",
+    links: [
+      { key: "forum", href: "/ops/forum", forum: true },
+      { key: "forumDecisions", href: "/ops/forum/decisions", forum: true },
+      { key: "forumAnswers", href: "/ops/forum/answers", forum: true },
+      { key: "forumWrite", href: "/ops/forum/write", forum: true },
+      { key: "forumSettings", href: "/ops/forum/settings", forum: true },
+    ],
   },
   {
     key: "clubs",
@@ -90,18 +103,21 @@ export const OPS_NAVIGATION: readonly {
   },
 ];
 
+type OpsSwitches = Pick<OpsOverview, "capabilities" | "billingEnabled" | "forumEnabled">;
+
 /** Only the groups the operator's capabilities open, with their pages. */
-export const opsPages = (overview: Pick<OpsOverview, "capabilities" | "billingEnabled">) =>
+export const opsPages = (overview: OpsSwitches) =>
   OPS_NAVIGATION.filter((g) => overview.capabilities.includes(g.capability))
-    .map((g) => ({ ...g, links: g.links.filter((l) => !l.billing || overview.billingEnabled) }))
+    .map((g) => ({
+      ...g,
+      links: g.links.filter(
+        (l) => (!l.billing || overview.billingEnabled) && (!l.forum || overview.forumEnabled),
+      ),
+    }))
     .filter((g) => g.links.length > 0);
 
 /** The console's parts, and below them the pages of the one that is open. */
-export async function OpsNavigation({
-  overview,
-}: {
-  overview: Pick<OpsOverview, "capabilities" | "billingEnabled">;
-}) {
+export async function OpsNavigation({ overview }: { overview: OpsSwitches }) {
   const [t, path] = await Promise.all([getTranslations(), currentPath()]);
   const here = new URL(path, "https://internal.invalid").pathname;
   const groups = opsPages(overview);

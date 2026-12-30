@@ -165,6 +165,11 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  ForumDecisionPageSchema,
+  ForumHiddenAuthorPageSchema,
+  ForumsSchema,
+  ForumThreadPageSchema,
+  ForumThreadSchema,
   GivenMediaPageSchema,
   GivenProgrammePageSchema,
   GivenProgrammeReportDetailSchema,
@@ -291,6 +296,11 @@ import {
   OpsClubPageSchema,
   OpsClubSchema,
   OpsDatabaseReportSchema,
+  OpsForumAnswerPageSchema,
+  OpsForumClubsSchema,
+  OpsForumDecisionPageSchema,
+  OpsForumReportPageSchema,
+  OpsForumSchema,
   OpsHostingOrganizationSchema,
   OpsJobsSchema,
   OpsMessageClubListSchema,
@@ -299,6 +309,7 @@ import {
   OpsSupportCaseSchema,
   OpsSuspensionListSchema,
   OpsWatchSourcePageSchema,
+  OwnForumPostPageSchema,
   parseChallengeSolution,
   PaymentPageSchema,
   PaymentRequestSchema,
@@ -3390,6 +3401,94 @@ export const findOpsMessageClubs = cache((q: string) =>
   apiGet(
     `/api/v1/ops/platform-message-clubs${page(new URLSearchParams({ q: q.slice(0, 80) }))}`,
     OpsMessageClubListSchema,
+    { nullOn: [403] },
+  ),
+);
+// The forum (P3.42 part B). Not there (404) while it is off, and for whoever may not read it.
+/** The forum, or null: then nothing says that there is one. */
+export const findForum = cache(async () => {
+  const forums = await apiGet("/api/v1/me/forums", ForumsSchema, { nullOn: [403, 404] });
+  return forums?.items[0] ?? null;
+});
+export const getForum = cache(async () => (await findForum()) ?? notFound());
+export const getForumThreads = cache(
+  (forumId: string, kind: string, sort: string, cursor: string | null) =>
+    required(
+      `/api/v1/forums/${requireId(forumId)}/threads${page(
+        new URLSearchParams({ ...(kind ? { kind } : {}), sort, ...cursorOf(cursor) }),
+      )}`,
+      ForumThreadPageSchema,
+    ),
+);
+/** `alike`: threads that share some word with a question that is being written. */
+export const searchForum = cache((forumId: string, q: string, alike: boolean) =>
+  required(
+    `/api/v1/forums/${requireId(forumId)}/search${page(
+      new URLSearchParams({ q, ...(alike ? { alike: "1", limit: "5" } : {}) }),
+    )}`,
+    ForumThreadPageSchema,
+  ),
+);
+export const getForumThread = cache((threadId: string, cursor: string | null) =>
+  required(
+    `/api/v1/forum-threads/${requireId(threadId)}${page(new URLSearchParams(cursorOf(cursor)))}`,
+    ForumThreadSchema,
+  ),
+);
+export const getMyForumPosts = cache((cursor: string | null) =>
+  required(
+    `/api/v1/me/forum-posts${page(new URLSearchParams(cursorOf(cursor)))}`,
+    OwnForumPostPageSchema,
+  ),
+);
+export const getMyForumPost = cache(async (postId: string) => {
+  const own = await required(
+    `/api/v1/me/forum-posts?postId=${requireId(postId)}`,
+    OwnForumPostPageSchema,
+  );
+  return own.items[0] ?? notFound();
+});
+export const getMyForumDecisions = cache(() =>
+  required("/api/v1/me/forum-decisions", ForumDecisionPageSchema),
+);
+export const getMyForumHiddenAuthors = cache((cursor: string | null) =>
+  required(
+    `/api/v1/me/forum-hidden-authors${page(new URLSearchParams(cursorOf(cursor)))}`,
+    ForumHiddenAuthorPageSchema,
+  ),
+);
+export const getOpsForum = cache(() =>
+  apiGet("/api/v1/ops/forum", OpsForumSchema, { nullOn: [403] }),
+);
+export const findOpsForumClubs = cache((q: string) =>
+  apiGet(
+    `/api/v1/ops/forum/clubs${page(new URLSearchParams({ q: q.slice(0, 80) }))}`,
+    OpsForumClubsSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsForumReports = cache((closed: boolean, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/forum/reports${page(
+      new URLSearchParams({ ...(closed ? { closed: "1" } : {}), ...cursorOf(cursor) }),
+    )}`,
+    OpsForumReportPageSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsForumDecisions = cache((objections: boolean, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/forum/decisions${page(
+      new URLSearchParams({ ...(objections ? { objections: "1" } : {}), ...cursorOf(cursor) }),
+    )}`,
+    OpsForumDecisionPageSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsForumAnswers = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/forum/answers${page(new URLSearchParams(cursorOf(cursor)))}`,
+    OpsForumAnswerPageSchema,
     { nullOn: [403] },
   ),
 );

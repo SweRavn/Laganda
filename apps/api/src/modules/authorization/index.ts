@@ -79,6 +79,7 @@ export type {
   EventResource,
   FilmingResource,
   FolderResource,
+  ForumResource,
   GivenProgrammeResource,
   GroupResource,
   PersonResource,
@@ -96,7 +97,11 @@ export {
   type GuardianPerson,
 } from "./presenters/family.presenter.ts";
 export { MemberImportPresenter } from "./presenters/member-import.presenter.ts";
-export { PersonPresenter, type PresentablePerson } from "./presenters/person.presenter.ts";
+export {
+  type ForumAuthorRow,
+  PersonPresenter,
+  type PresentablePerson,
+} from "./presenters/person.presenter.ts";
 export { PersonProfilePresenter } from "./presenters/person-profile.presenter.ts";
 export { PublicPersonPresenter } from "./presenters/public-person.presenter.ts";
 export {

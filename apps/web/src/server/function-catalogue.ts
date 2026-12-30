@@ -29,8 +29,8 @@ export interface FunctionEntry {
    */
   kinds?: "teams" | "tree" | "reach" | "collection" | "occasion" | "lasting" | "activities";
   operator?: true;
-  /** What the server must have switched on for the person (`GET /me`). */
-  mine?: "myTraining" | "developmentPlans";
+  /** What the server must have switched on for the person (`GET /me`, and `GET /me/forums`). */
+  mine?: "myTraining" | "developmentPlans" | "forum";
 }
 
 export const FUNCTIONS = {
@@ -76,6 +76,8 @@ export const FUNCTIONS = {
   about: { href: "/about" },
   help: { href: "/help" },
   helpSupport: { href: "/support" },
+  forum: { href: "/forum", mine: "forum" },
+  forumMine: { href: "/forum/mine", mine: "forum" },
   findClub: { href: "/clubs/find" },
   joinCode: { href: "/join" },
   createClub: { href: "/clubs/new" },
@@ -643,6 +645,11 @@ export const FUNCTIONS = {
   opsSupport: { href: "/ops/support", operator: true },
   opsSuspensions: { href: "/ops/suspensions", operator: true },
   opsMessageNew: { href: "/ops/messages/new", operator: true },
+  opsForum: { href: "/ops/forum", operator: true },
+  opsForumDecisions: { href: "/ops/forum/decisions", operator: true },
+  opsForumAnswers: { href: "/ops/forum/answers", operator: true },
+  opsForumWrite: { href: "/ops/forum/write", operator: true },
+  opsForumSettings: { href: "/ops/forum/settings", operator: true },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
 
@@ -742,6 +749,9 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/ops/support/[caseId]": "one case",
   "/ops/support/[caseId]/[view]": "what a club lets the support read, from its case",
   "/clubs/[clubId]/support/[caseId]": "one case",
+  "/forum/[threadId]": "one thread of the forum",
+  "/forum/new": "a new question or wish, from the forum",
+  "/forum/mine/[postId]": "one's own post in the forum, to change it",
   "/clubs/[clubId]/support/new": "a new case, from the support's page and the help",
   "/me/platform-messages/[messageId]": "one message",
 };

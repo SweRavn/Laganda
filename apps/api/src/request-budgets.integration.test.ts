@@ -455,7 +455,606 @@ const resetPostPicture = (status: "uploading" | "ready") => async () => {
   ]);
 };
 
+/**
+ * The forum (P3.42 part B): a question of somebody else's with many answers, a
+ * wish, and Erik's own question with an answer of his and one of Sara's.
+ */
+const FORUM = {
+  id: "",
+  ...{ thread: uuidv7(), theirs: uuidv7(), wish: uuidv7(), asked: uuidv7(), answer: uuidv7() },
+  ...{ mine: uuidv7(), hidden: uuidv7(), report: uuidv7(), picture: uuidv7(), news: uuidv7() },
+  ...{ decision: uuidv7(), objection: uuidv7(), shutOut: uuidv7(), muted: uuidv7() },
+};
+const FORUM_TEXT = "Hur ser man vilka som har svarat på en träning?";
+const forumPost = (over: object = {}) => ({
+  clientId: uuidv7(),
+  clubId: key("svk"),
+  body: FORUM_TEXT,
+  ...over,
+});
+const forumGround = { ground: "person", reason: "Den nämner en medlem." };
+/** What the cases below wrote, deleted or decided: as it was. */
+const forgetForumWrites = async () => {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     ${["posts", "threads", "votes", "reports", "decisions", "muted_authors", "pictures"]
+       .map((x) => `DELETE FROM forum_${x} WHERE created_at > '${measuringSince}';`)
+       .join("\n")}
+     DELETE FROM forum_votes WHERE thread_id = '${FORUM.wish}' AND person_id = '${key("erik")}';
+     UPDATE forum_threads SET helped_post_id = NULL, helped_at = NULL, looked_at = NULL, replies = 2
+       WHERE id = '${FORUM.asked}';
+     UPDATE forum_threads SET votes = 0 WHERE id = '${FORUM.wish}';
+     UPDATE forum_threads SET looked_at = NULL WHERE id = '${FORUM.thread}';
+     UPDATE forum_posts SET deleted_at = NULL, hidden_at = NULL, hidden_ground = NULL,
+         body = 'Budget', author_person_id = '${key("erik")}', from_club_id = '${key("svk")}'
+       WHERE id = '${FORUM.mine}';
+     UPDATE forum_posts SET hidden_at = NULL, hidden_ground = NULL WHERE id = '${FORUM.theirs}';
+     UPDATE forum_posts SET hidden_at = now(), hidden_ground = 'person' WHERE id = '${FORUM.hidden}';
+     DELETE FROM forum_posts WHERE id = '${FORUM.news}';
+     DELETE FROM forum_threads WHERE id = '${FORUM.news}';
+     INSERT INTO forum_threads (id, forum_id, kind, created_at, last_post_at)
+       VALUES ('${FORUM.news}', '${FORUM.id}', 'news', '2026-01-01', '2026-01-01');
+     INSERT INTO forum_posts (id, thread_id, forum_id, by_operator, client_id, title, body, created_at)
+       VALUES ('${FORUM.news}', '${FORUM.news}', '${FORUM.id}', true, uuidv7(), 'Budget', 'Budget',
+         '2026-01-01');
+     UPDATE forum_reports SET outcome = NULL, closed_at = NULL, closed_by_person_id = NULL
+       WHERE id = '${FORUM.report}';
+     UPDATE forum_decisions SET ended_at = NULL, answered_at = NULL, answer = NULL,
+         answered_by_person_id = NULL WHERE id IN ('${FORUM.objection}', '${FORUM.shutOut}');
+     UPDATE forum_decisions SET objected_at = NULL, objection = NULL WHERE id = '${FORUM.decision}';
+     UPDATE forum_pictures SET status = 'uploading' WHERE id = '${FORUM.picture}';
+     INSERT INTO forum_muted_authors (id, person_id, muted_person_id, created_at)
+       VALUES ('${FORUM.muted}', '${key("erik")}', '${key("mats")}', '2026-01-01')
+       ON CONFLICT DO NOTHING;
+     DELETE FROM forum_clubs WHERE open_to_club_id = '${key("ikn")}';
+     DELETE FROM audit.events WHERE action LIKE 'forum.%' AND created_at > '${measuringSince}';
+     DELETE FROM ops.operator_actions WHERE action LIKE 'forum.%' AND created_at > '${measuringSince}';
+     DELETE FROM history.record_changes
+       WHERE table_name LIKE 'public.forum%' AND changed_at > '${measuringSince}';
+     WITH e AS (DELETE FROM outbox.events
+       WHERE type LIKE 'forum.%' AND created_at > '${measuringSince}' RETURNING id)
+     DELETE FROM graphile_worker._private_jobs WHERE payload->>'eventId' IN (SELECT id::text FROM e);
+     COMMIT`,
+  );
+};
+/**
+ * `threads` more in the forum, the long one's `answers`, and as many of Erik's
+ * own, of what he hides and of what waits for the moderators. Without triggers
+ * (the numbers are written here), and long ago: a day has its limits.
+ */
+async function addForumData(threads: number, answers: number, own: number): Promise<void> {
+  const [erik, svk] = [key("erik"), key("svk")];
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     CREATE TEMP TABLE forum_people ON COMMIT DROP AS
+       SELECT person_id AS id, club_id, row_number() OVER (ORDER BY person_id)::int AS n
+       FROM (SELECT DISTINCT ON (person_id) person_id, club_id FROM club_memberships
+         WHERE status = 'active' AND person_id <> '${erik}' ORDER BY person_id) p LIMIT 2000;
+     CREATE TEMP TABLE forum_new ON COMMIT DROP AS
+       SELECT uuidv7(make_interval(mins => -(5000 + g.n))) AS id, uuidv7(make_interval(mins => -(4900 + g.n))) AS answer, g.n,
+         CASE g.n % 3 WHEN 0 THEN 'wish' ELSE 'question' END AS kind,
+         now() - make_interval(mins => 5000 + g.n) AS at, p.id AS person, p.club_id
+       FROM generate_series(1, ${threads}) g(n)
+       JOIN forum_people p ON p.n = 1 + g.n % (SELECT count(*) FROM forum_people);
+     INSERT INTO forum_threads (id, forum_id, kind, replies, votes, last_post_at, created_at,
+         helped_post_id, helped_at)
+       SELECT id, '${FORUM.id}', kind, 1, CASE kind WHEN 'wish' THEN n % 97 ELSE 0 END, at, at,
+         CASE n % 3 WHEN 1 THEN answer END, CASE n % 3 WHEN 1 THEN at - interval '2 years' END
+       FROM forum_new;
+     INSERT INTO forum_posts (id, thread_id, forum_id, author_person_id, from_club_id, client_id,
+         title, body, created_at)
+       SELECT id, id, '${FORUM.id}'::uuid, person, club_id, uuidv7(), 'Träning ' || n, 'Budget', at
+       FROM forum_new
+       UNION ALL SELECT answer, id, '${FORUM.id}', person, club_id, uuidv7(), NULL, 'Budget svar', at
+       FROM forum_new
+       UNION ALL SELECT uuidv7(make_interval(mins => -(4320 + g.n))), '${FORUM.thread}', '${FORUM.id}',
+         p.id, p.club_id, uuidv7(), NULL, 'Budget svar', now() - interval '3 days'
+       FROM generate_series(1, ${answers}) g(n)
+       JOIN forum_people p ON p.n = 1 + g.n % (SELECT count(*) FROM forum_people)
+       UNION ALL SELECT uuidv7(make_interval(days => -n)), '${FORUM.thread}', '${FORUM.id}',
+         '${erik}', '${svk}', uuidv7(), NULL, 'Budget mitt', now() - make_interval(days => n)
+       FROM generate_series(3, ${own + 2}) n;
+     INSERT INTO forum_votes (thread_id, person_id, created_at)
+       SELECT f.id, p.id, f.at FROM forum_new f JOIN forum_people p ON p.n <= f.n % 97
+       WHERE f.kind = 'wish' AND f.n <= 600;
+     INSERT INTO forum_votes (thread_id, person_id, created_at)
+       SELECT id, '${erik}', at FROM forum_new WHERE kind = 'wish' LIMIT ${own};
+     INSERT INTO forum_muted_authors (person_id, muted_person_id, post_id, created_at)
+       SELECT '${erik}', p.id, f.id, f.at FROM forum_people p JOIN forum_new f ON f.n = p.n
+       WHERE p.id NOT IN ('${key("sara")}', '${key("mats")}') ORDER BY p.n DESC LIMIT ${own}
+       ON CONFLICT DO NOTHING;
+     INSERT INTO forum_reports (id, forum_id, post_id, about_person_id, reporter_person_id, ground,
+         outcome, closed_at, closed_by_person_id, created_at)
+       SELECT uuidv7(make_interval(mins => -(5000 + n))), '${FORUM.id}', id, person, '${erik}', CASE n % 9 WHEN 0 THEN 'child' ELSE 'other' END,
+         CASE WHEN n % 2 = 0 THEN 'kept' END, CASE WHEN n % 2 = 0 THEN at END,
+         CASE WHEN n % 2 = 0 THEN '${key("operator")}'::uuid END, at
+       FROM forum_new WHERE n <= ${own * 4};
+     INSERT INTO forum_decisions (forum_id, kind, post_id, person_id, ground, reason,
+         made_by_person_id, objection, objected_at, created_at)
+       SELECT '${FORUM.id}'::uuid, 'hidden', id, person, 'other', 'Budget', '${key("volunteer")}'::uuid,
+         CASE WHEN n % 2 = 0 THEN 'Budget' END, CASE WHEN n % 2 = 0 THEN at END, at
+       FROM forum_new WHERE n <= ${own * 4}
+       UNION ALL SELECT '${FORUM.id}', 'hidden', id, '${erik}', 'other', 'Budget',
+         '${key("volunteer")}', NULL, NULL, at
+       FROM forum_new WHERE n <= ${own};
+     UPDATE forum_threads SET replies = (SELECT count(*) - 1 FROM forum_posts WHERE thread_id = '${FORUM.thread}')
+       WHERE id = '${FORUM.thread}';
+     COMMIT`,
+  );
+}
+/** What the cases are about, then as much as fills a page. */
+async function addForum(): Promise<void> {
+  const [erik, sara, svk] = [key("erik"), key("sara"), key("svk")];
+  const { rows } = await t.query<{ id: string }>("admin", "SELECT id FROM forums");
+  FORUM.id = rows[0]!.id;
+  const post = (id: string, thread: string, by: string | null, title: string | null) =>
+    `('${id}'::uuid, '${thread}'::uuid, '${FORUM.id}'::uuid, ${by ? `'${by}'::uuid, '${svk}'::uuid` : "NULL, NULL"},
+      ${by === null}, uuidv7(), ${title ? `'${title}'` : "NULL"}, 'Budget', now() - interval '9 days')`;
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO forum_threads (id, forum_id, kind, votes, last_post_at, created_at)
+       SELECT id::uuid, '${FORUM.id}', kind, 0, now() - interval '9 days', now() - interval '9 days'
+       FROM (VALUES ('${FORUM.thread}', 'question'), ('${FORUM.wish}', 'wish'),
+         ('${FORUM.asked}', 'question'), ('${FORUM.news}', 'news')) v (id, kind);
+     INSERT INTO forum_posts (id, thread_id, forum_id, author_person_id, from_club_id, by_operator,
+         client_id, title, body, created_at) VALUES
+       ${[
+         post(FORUM.thread, FORUM.thread, sara, "Budget"),
+         post(FORUM.theirs, FORUM.thread, sara, null),
+         post(FORUM.hidden, FORUM.thread, sara, null),
+         post(FORUM.wish, FORUM.wish, sara, "Budget"),
+         post(FORUM.asked, FORUM.asked, erik, "Budget"),
+         post(FORUM.answer, FORUM.asked, sara, null),
+         post(FORUM.mine, FORUM.asked, erik, null),
+         post(FORUM.news, FORUM.news, null, "Budget"),
+       ].join(",\n")};
+     UPDATE forum_threads SET replies = 2, helped_post_id = '${FORUM.theirs}',
+         helped_at = now() - interval '3 years' WHERE id = '${FORUM.thread}';
+     UPDATE forum_threads SET replies = 2 WHERE id = '${FORUM.asked}';
+     INSERT INTO forum_reports (id, forum_id, post_id, about_person_id, reporter_person_id, ground, created_at)
+       VALUES ('${FORUM.report}', '${FORUM.id}', '${FORUM.theirs}', '${sara}', '${key("johan")}', 'other',
+         now() - interval '9 days');
+     INSERT INTO forum_decisions (id, forum_id, kind, post_id, person_id, ground, reason,
+         made_by_person_id, objection, objected_at, until, created_at)
+       SELECT id::uuid, '${FORUM.id}', kind, post::uuid, person::uuid, 'other', 'Budget',
+         '${key("volunteer")}', objection, CASE WHEN objection IS NOT NULL THEN now() END, NULL,
+         now() - interval '9 days'
+       FROM (VALUES
+         ('${FORUM.decision}', 'hidden', '${FORUM.mine}', '${erik}', NULL),
+         ('${FORUM.objection}', 'hidden', '${FORUM.hidden}', '${sara}', 'Budget'),
+         ('${FORUM.shutOut}', 'shut_out', NULL, '${key("petra")}', NULL)) v (id, kind, post, person, objection);
+     INSERT INTO forum_pictures (id, forum_id, uploaded_by_person_id, content_type, size, created_at)
+       VALUES ('${FORUM.picture}', '${FORUM.id}', '${erik}', 'image/webp', 1000, now() - interval '9 days');
+     COMMIT`,
+  );
+  await addForumData(200, 60, 30);
+}
+
+/**
+ * The forum (P3.42 part B): from the forum's own indexes and the post, never
+ * from all that is written; the numbers of answers and votes are kept.
+ */
+const FORUM_CASES: Case[] = [
+  {
+    route: "GET /api/v1/me/forums",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/me/forums`,
+    statements: 1,
+    pages: 250,
+  },
+  {
+    route: "GET /api/v1/forums/{forumId}/threads",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${FORUM.id}/threads`,
+    statements: 2,
+    pages: 1030,
+  },
+  {
+    route: "GET /api/v1/forums/{forumId}/threads (wishes by votes)",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${FORUM.id}/threads?kind=wish&sort=votes`,
+    statements: 2,
+    pages: 1220,
+  },
+  {
+    route: "GET /api/v1/forums/{forumId}/search",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${FORUM.id}/search?q=budget`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    statements: 2,
+    pages: 1060,
+  },
+  {
+    route: "GET /api/v1/forums/{forumId}/search (alike)",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${FORUM.id}/search?alike=1&q=${encodeURIComponent(FORUM_TEXT)}`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    statements: 2,
+    pages: 1000,
+  },
+  {
+    route: "GET /api/v1/forum-threads/{threadId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forum-threads/${FORUM.thread}`,
+    statements: 5,
+    pages: 1380,
+  },
+  {
+    route: "GET /api/v1/me/forum-posts",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/me/forum-posts`,
+    statements: 1,
+    pages: 340,
+  },
+  {
+    route: "GET /api/v1/me/forum-decisions",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/me/forum-decisions`,
+    statements: 1,
+    pages: 140,
+  },
+  {
+    route: "GET /api/v1/me/forum-hidden-authors",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/me/forum-hidden-authors`,
+    statements: 1,
+    pages: 980,
+  },
+  {
+    route: "POST /api/v1/forums/{forumId}/threads",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/forums/${FORUM.id}/threads`,
+    body: () => forumPost({ kind: "question", title: "Budget" }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 7,
+    pages: 420,
+  },
+  {
+    route: "POST /api/v1/forum-threads/{threadId}/posts",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/forum-threads/${FORUM.thread}/posts`,
+    body: () => forumPost(),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 8,
+    pages: 460,
+  },
+  {
+    route: "PUT /api/v1/forum-threads/{threadId}/vote",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/forum-threads/${FORUM.wish}/vote`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 3,
+    pages: 270,
+  },
+  {
+    route: "DELETE /api/v1/forum-threads/{threadId}/vote",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/forum-threads/${FORUM.wish}/vote`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 2,
+    pages: 90,
+  },
+  {
+    route: "PUT /api/v1/forum-threads/{threadId}/helped",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/forum-threads/${FORUM.asked}/helped`,
+    body: () => ({ postId: FORUM.answer }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 250,
+  },
+  {
+    route: "PATCH /api/v1/forum-posts/{postId}",
+    persona: "erik",
+    method: "PATCH",
+    url: () => `/api/v1/forum-posts/${FORUM.mine}`,
+    body: () => ({ body: "Budget igen" }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 5,
+    pages: 200,
+  },
+  {
+    route: "DELETE /api/v1/forum-posts/{postId}",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/forum-posts/${FORUM.mine}`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 190,
+  },
+  {
+    route: "POST /api/v1/forum-posts/{postId}/reports",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/forum-posts/${FORUM.theirs}/reports`,
+    body: () => ({ ground: "other" }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 6,
+    pages: 290,
+  },
+  {
+    route: "PUT /api/v1/forum-posts/{postId}/hidden-author",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/forum-posts/${FORUM.theirs}/hidden-author`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 2,
+    pages: 150,
+  },
+  {
+    route: "DELETE /api/v1/me/forum-hidden-authors/{hiddenAuthorId}",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/me/forum-hidden-authors/${FORUM.muted}`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "POST /api/v1/me/forum-decisions/{decisionId}/objection",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/me/forum-decisions/${FORUM.decision}/objection`,
+    body: () => ({ body: "Budget" }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 3,
+    pages: 100,
+  },
+  {
+    route: "POST /api/v1/forums/{forumId}/pictures",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/forums/${FORUM.id}/pictures`,
+    body: () => ({ contentType: "image/webp", size: 1000 }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 180,
+  },
+  {
+    route: "POST /api/v1/forum-pictures/{forumPictureId}/uploaded",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/forum-pictures/${FORUM.picture}/uploaded`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetForumWrites,
+    statements: 3,
+    pages: 60,
+  },
+  {
+    route: "GET /api/v1/ops/forum",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum`,
+    mfa: true,
+    statements: 1,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/ops/forum/clubs",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum/clubs?q=load`,
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "PUT /api/v1/ops/forum/clubs/{clubId}",
+    persona: "operator",
+    method: "PUT",
+    url: () => `/api/v1/ops/forum/clubs/${key("ikn")}`,
+    body: () => ({ ...supportNote, tries: true }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 80,
+  },
+  {
+    route: "PATCH /api/v1/ops/forum",
+    persona: "operator",
+    method: "PATCH",
+    url: () => `/api/v1/ops/forum`,
+    body: () => ({ reach: "clubs", reason: supportNote.reason }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 2,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/ops/forum/reports",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum/reports`,
+    mfa: true,
+    statements: 3,
+    pages: 1790,
+  },
+  {
+    route: "GET /api/v1/ops/forum/reports (closed)",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum/reports?closed=1`,
+    mfa: true,
+    statements: 3,
+    pages: 1530,
+  },
+  {
+    route: "POST /api/v1/ops/forum/reports/{reportId}/close",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/reports/${FORUM.report}/close`,
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 90,
+  },
+  {
+    route: "POST /api/v1/ops/forum/posts/{postId}/hide",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/posts/${FORUM.theirs}/hide`,
+    body: () => forumGround,
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 9,
+    pages: 230,
+  },
+  {
+    route: "POST /api/v1/ops/forum/posts/{postId}/show",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/posts/${FORUM.hidden}/show`,
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 7,
+    pages: 120,
+  },
+  {
+    route: "POST /api/v1/ops/forum/posts/{postId}/shut-out",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/posts/${FORUM.theirs}/shut-out`,
+    body: () => ({ ...forumGround, days: 7 }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 6,
+    pages: 150,
+  },
+  {
+    route: "GET /api/v1/ops/forum/decisions",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum/decisions`,
+    mfa: true,
+    statements: 3,
+    pages: 2040,
+  },
+  {
+    route: "GET /api/v1/ops/forum/decisions (objections)",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum/decisions?objections=1`,
+    mfa: true,
+    statements: 3,
+    pages: 1580,
+  },
+  {
+    route: "POST /api/v1/ops/forum/decisions/{decisionId}/answer",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/decisions/${FORUM.objection}/answer`,
+    body: () => ({ outcome: "undone", answer: "Budget" }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 7,
+    pages: 160,
+  },
+  {
+    route: "POST /api/v1/ops/forum/decisions/{decisionId}/end",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/decisions/${FORUM.shutOut}/end`,
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/ops/forum/answers",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/forum/answers`,
+    mfa: true,
+    statements: 2,
+    pages: 1460,
+  },
+  {
+    route: "POST /api/v1/ops/forum/answers/{threadId}",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/answers/${FORUM.thread}`,
+    body: () => ({ outcome: "right" }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "POST /api/v1/ops/forum/posts",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/posts`,
+    body: () => ({ clientId: uuidv7(), title: "Budget", body: "Budget" }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 7,
+    pages: 110,
+  },
+  {
+    route: "PATCH /api/v1/ops/forum/posts/{postId}",
+    persona: "operator",
+    method: "PATCH",
+    url: () => `/api/v1/ops/forum/posts/${FORUM.news}`,
+    body: () => ({ title: "Budget", body: "Budget igen" }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 100,
+  },
+  {
+    route: "DELETE /api/v1/ops/forum/posts/{postId}",
+    persona: "operator",
+    method: "DELETE",
+    url: () => `/api/v1/ops/forum/posts/${FORUM.news}`,
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 5,
+    pages: 170,
+  },
+  {
+    route: "POST /api/v1/ops/forum/pictures",
+    persona: "operator",
+    method: "POST",
+    url: () => `/api/v1/ops/forum/pictures`,
+    body: () => ({ contentType: "image/webp", size: 1000 }),
+    mfa: true,
+    reset: forgetForumWrites,
+    statements: 4,
+    pages: 60,
+  },
+];
+
 const CASES: Case[] = [
+  ...FORUM_CASES,
   // Grant reports (P2.7): SVK's LOK report for this half-year, evaluated
   // again (a draft): the club's held sessions by its date index, who was
   // present, the people's data and memberships by key, one upsert.
@@ -7927,6 +8526,7 @@ beforeAll(async () => {
   );
   filmedActivityId = filmed[0]!.id;
   await addWatchData(1, 150, 60);
+  await addForum();
   // Before IKN's books: its budget follows the modules.
   await addClubBudgets();
   await addCashDesk();
@@ -7964,6 +8564,7 @@ beforeAll(async () => {
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
+  await addForumData(6000, 1500, 600);
   await addCashDeskData(600, 30, 600);
   await addBookings(61, 1800);
   await addPayoutData(100);

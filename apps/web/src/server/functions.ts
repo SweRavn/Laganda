@@ -18,6 +18,7 @@ import { getTranslations } from "next-intl/server";
 import type { FunctionIndex } from "../components/function-search/match.ts";
 import { opsPages } from "../components/ops.tsx";
 import {
+  findForum,
   getClub,
   getEntitlements,
   getMe,
@@ -148,7 +149,13 @@ async function operatorPages(): Promise<ReadonlySet<string>> {
 }
 
 export async function functionIndex(clubId: string | null): Promise<FunctionIndex> {
-  const [t, clubs, me] = await Promise.all([getTranslations(), clubsToSearch(clubId), getMe()]);
+  const [t, clubs, me, forum] = await Promise.all([
+    getTranslations(),
+    clubsToSearch(clubId),
+    getMe(),
+    quietly(findForum()),
+  ]);
+  const own = { ...me, forum: forum !== null };
   const operator = await operatorPages();
   const places: { id: string; name: string }[] = [];
   const numbers = new Map<string, number>();
@@ -168,7 +175,7 @@ export async function functionIndex(clubId: string | null): Promise<FunctionInde
     const id = key as FunctionKey;
     const entry: FunctionEntry = value;
     if (entry.operator && !operator.has(entry.href)) continue;
-    if (entry.mine && !me[entry.mine]) continue;
+    if (entry.mine && !own[entry.mine]) continue;
     const where = placesOf(entry, clubs);
     if (where?.length === 0) continue;
     const text = {

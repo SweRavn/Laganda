@@ -26,7 +26,13 @@ async function load({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const found = await load(props);
   return found
-    ? helpMetadata(found.locale, found.page.id, found.page.title, found.page.summary)
+    ? helpMetadata(
+        found.locale,
+        found.page.id,
+        found.page.title,
+        found.page.summary,
+        found.page.unlisted,
+      )
     : {};
 }
 

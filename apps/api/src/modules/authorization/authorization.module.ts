@@ -30,6 +30,7 @@ import { RoleNames } from "./role-names.service.ts";
         new AuthorizationService(requireDatabase(db), cache, {
           clubCreation: clubCreationMode(config),
           films: config.FEATURE_FILM,
+          forum: config.FEATURE_FORUM,
         }),
     },
     {

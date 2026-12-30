@@ -78,6 +78,8 @@ export function appRoute(link: string): string {
   if (/^\/public-posts\/[0-9a-f-]{36}$/.test(path)) return path;
   // A post inside the club (P3.29).
   if (/^\/posts\/[0-9a-f-]{36}$/.test(path)) return path;
+  // The forum (P3.42): a question that was answered.
+  if (/^\/forum\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/privacy") return "/settings/privacy";
   // Sharing workouts with a team's leaders (P3.25 part D).
   if (path === "/me/training" || path === "/me/training/sharing")
@@ -101,11 +103,16 @@ export function appRoute(link: string): string {
 
 /**
  * Opens what a notice is about. A reported comment on a workout (P3.25 part D)
- * or programme (P3.38 part B) is handled on the web only, and opens there.
+ * or programme (P3.38 part B) is handled on the web only, and opens there; so is
+ * what a moderator of the forum has decided about oneself (P3.42).
  */
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
-  if (/^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|given-programmes)$/.test(path)) {
+  if (
+    /^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|given-programmes)$/.test(path) ||
+    path === "/forum/mine" ||
+    path === "/ops/forum"
+  ) {
     void Linking.openURL(webUrl(path));
   } else {
     router.push(appRoute(link));

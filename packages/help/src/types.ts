@@ -26,6 +26,8 @@ export interface HelpPage {
   related: { id: string; title: string }[];
   /** The day the content was last changed (YYYY-MM-DD). */
   updated: string;
+  /** Not in the index: read from the "?" of its pages, and not for search engines. */
+  unlisted?: true | undefined;
   blocks: HelpPageBlock[];
 }
 

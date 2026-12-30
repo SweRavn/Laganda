@@ -10,18 +10,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../components/action-form.tsx";
 import { PageHeading } from "../../../components/page-heading.tsx";
-import { getMyClubs, getMyWards } from "../../../server/data.ts";
+import { findForum, getMyClubs, getMyWards } from "../../../server/data.ts";
 
 export async function generateMetadata() {
   return { title: (await getTranslations())("helpSupport.title") };
 }
 
 export default async function HelpAndSupportPage() {
-  const [t, locale, mine, wards] = await Promise.all([
+  const [t, locale, mine, wards, forum] = await Promise.all([
     getTranslations(),
     getLocale(),
     getMyClubs(),
     getMyWards(),
+    findForum(),
   ]);
   const mayWrite = mine.clubs
     .filter((c) => c.permissions.includes("club.support.manage"))
@@ -97,6 +98,24 @@ export default async function HelpAndSupportPage() {
                     : t("helpSupport.casesFor", { club: club.name }),
               },
             ])}
+          />
+        </section>
+      ) : null}
+
+      {forum ? (
+        <section aria-labelledby="the-forum" className="space-y-2">
+          <h2 id="the-forum" className="text-lg font-semibold">
+            {t("forum.title")}
+          </h2>
+          <LinkRows
+            items={[
+              {
+                key: "forum",
+                href: "/forum",
+                label: t("forum.hint"),
+                testId: "help-support-forum",
+              },
+            ]}
           />
         </section>
       ) : null}

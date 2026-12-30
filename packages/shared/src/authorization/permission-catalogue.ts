@@ -442,6 +442,11 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "development_plan.download": builtIn,
   "club.development_plans.configure": derived("club.settings.update"),
   // Updates of the server (P3.26 part E).
+  "forum.read": builtIn,
+  "forum.write": builtIn,
+  "forum.own_posts": builtIn,
+  "ops.forum.read": builtIn,
+  "ops.forum.manage": builtIn,
   "ops.maintenance.read": builtIn,
   "ops.maintenance.run": builtIn,
 };

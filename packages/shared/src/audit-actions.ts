@@ -746,6 +746,23 @@ export const AUDIT_ACTIONS = [
   "development_followup_template.deleted",
   "group.development_plans.changed",
   "club.development_plans.changed",
+  // The forum (P3.42 part B): never a text, and in no club's log. That somebody
+  // voted, reported or hid an author is not here: nobody is shown it.
+  "forum.rules.accepted",
+  "forum.post.created",
+  "forum.post.changed",
+  "forum.post.deleted",
+  "forum.answer.marked",
+  "forum.objection.made",
+  "forum.post.hidden",
+  "forum.post.shown",
+  "forum.person.shut_out",
+  "forum.person.let_in",
+  "forum.objection.answered",
+  "forum.report.closed",
+  "forum.answer.looked_at",
+  "forum.reach.changed",
+  "forum.clubs.changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

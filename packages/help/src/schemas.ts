@@ -71,6 +71,7 @@ export const HelpPageSchema: z.ZodType<HelpPage> = z.object({
   permissions: z.array(z.object({ id: z.string(), name: z.string() })),
   related: z.array(z.object({ id: z.string(), title: z.string() })),
   updated: z.string(),
+  unlisted: z.literal(true).optional(),
   blocks: known(block),
 });
 

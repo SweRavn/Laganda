@@ -105,7 +105,7 @@ describe("demo scenario", () => {
          WHERE c.person_id = o.person_id) AS n FROM platform_operators o ORDER BY o.label`,
     );
     expect(operators.rows).toEqual([
-      { label: "Drift", volunteer: false, n: 6 },
+      { label: "Drift", volunteer: false, n: 7 },
       { label: "Support (ideell)", volunteer: true, n: 1 },
     ]);
     const failed = await first.query(
@@ -746,6 +746,24 @@ describe("with the API", () => {
       items: { status: string; occasion: { name: string } }[];
     }>();
     expect(asked.items).toMatchObject([{ status: "asked", occasion: { name: "Strandcupen" } }]);
+  });
+
+  it("has a forum with posts by SVK's adults, none by a child or a protected person (P3.42)", async () => {
+    const { rows } = await first.query<Record<string, number>>(
+      "admin",
+      `SELECT count(*)::int AS posts,
+         count(*) FILTER (WHERE p.protected_identity
+           OR p.birth_date > now() - interval '18 years' OR p.birth_date IS NULL)::int AS refused,
+         count(DISTINCT f.from_club_id)::int AS clubs
+       FROM forum_posts f JOIN people p ON p.id = f.author_person_id`,
+    );
+    expect(rows[0]).toEqual({ posts: 10, refused: 0, clubs: 1 });
+    const { rows: threads } = await first.query<Record<string, number>>(
+      "admin",
+      `SELECT count(*)::int AS threads, sum(replies)::int AS replies, sum(votes)::int AS votes,
+         count(helped_post_id)::int AS helped FROM forum_threads`,
+    );
+    expect(threads[0]).toEqual({ threads: 6, replies: 5, votes: 5, helped: 1 });
   });
 
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {

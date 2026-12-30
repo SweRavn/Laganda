@@ -7,6 +7,7 @@
 import { sql, type Tx } from "@laganda/db";
 import type {
   FilmFactsRow,
+  ForumStop,
   GivenProgrammeFacts,
   GroupFunction,
   GroupKind,
@@ -874,6 +875,31 @@ export async function loadPublicPostScope(
         reported: row.reported,
       }
     : null;
+}
+
+/** A forum, and that of a thread or a post, to the caller (P3.42 part B): app.forum_facts. */
+export async function loadForumScope(
+  tx: Tx,
+  ids: Record<"forumId" | "threadId" | "postId", string | undefined>,
+): Promise<{
+  forumId: string;
+  birthDate: string | null;
+  reached: boolean;
+  mine: boolean;
+  stop: ForumStop | null;
+} | null> {
+  const { rows } = await tx.execute<{
+    scope: {
+      forumId: string;
+      birthDate: string | null;
+      reached: boolean;
+      mine: boolean;
+      stop: ForumStop | null;
+    } | null;
+  }>(sql`
+    SELECT app.forum_facts(${ids.forumId ?? null}::uuid, ${ids.threadId ?? null}::uuid,
+      ${ids.postId ?? null}::uuid) AS scope`);
+  return rows[0]?.scope ?? null;
 }
 
 /** An activity's or a film's facts for the caller (P4.1): app.film_scope. */

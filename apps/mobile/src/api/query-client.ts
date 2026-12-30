@@ -77,6 +77,8 @@ export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =
   query.queryKey[0] !== GIVEN_PROGRAMMES &&
   // A leader's draft in a development plan is on the server, for its 14 days (P3.41).
   !(query.queryKey[0] === DEVELOPMENT && query.queryKey[1] === "draft") &&
+  // What somebody has searched for in the forum, or is about to ask (P3.42).
+  !(query.queryKey[0] === "forum" && query.queryKey[1] === "search") &&
   // An invitation's lookup has its secret in the key (P3.2): never stored.
   !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation");
 

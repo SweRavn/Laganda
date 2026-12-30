@@ -1731,7 +1731,18 @@
     "match_calendar_exists": "Laget hämtar redan matcher från den länken.",
     "match_calendar_limit": "Laget har så många länkar som går. Ta bort en först.",
     "match_calendar_entry_changed": "Matchen har ändrats sedan du öppnade sidan. Se hur det ser ut nu.",
-    "match_calendar_asked_recently": "Kalendern lästes nyss. Försök igen om några minuter."
+    "match_calendar_asked_recently": "Kalendern lästes nyss. Försök igen om några minuter.",
+    "forum_rules_required": "Läs reglerna och kryssa för att du följer dem.",
+    "forum_club_unknown": "Välj en förening som du är med i.",
+    "forum_daily_limit": "Det blev mycket på en dag. Fortsätt i morgon.",
+    "forum_picture_unknown": "Någon av bilderna kom inte med. Ta bort den och lägg till den igen.",
+    "forum_post_gone": "Det du svarar på finns inte kvar.",
+    "forum_not_a_wish": "Det går bara att rösta på önskemål.",
+    "forum_not_an_answer": "Det går bara att markera ett svar på din egen fråga.",
+    "forum_objection_closed": "Du har redan sagt emot, eller så gäller beslutet inte längre.",
+    "forum_other_moderator": "Någon annan behöver göra det här.",
+    "forum_moderators_too_few": "Det behövs minst två som modererar innan alla kan komma in.",
+    "forum_no_author": "Det går inte med det här inlägget."
   },
   "memberExport": {
     "columns": {
@@ -3539,6 +3550,12 @@
           "title": "{storageFull, select, true {Utrymmet för träningsprogrammens bilder och filmer är fullt} other {{percent} % av utrymmet för träningsprogrammens bilder och filmer är använt}}",
           "body": "{storageFull, select, true {Ingen kan lägga till fler förrän det finns plats. Inget tas bort.} other {När det är fullt kan ingen lägga till fler.}} Öppna sidan för att se gränserna."
         }
+      },
+      "forum": {
+        "waiting": {
+          "title": "Något väntar i forumet",
+          "body": "Ett inlägg är rapporterat, eller så säger någon emot ett beslut."
+        }
       }
     },
     "film": {
@@ -3673,6 +3690,22 @@
       "failing": {
         "title": "Matcherna från {from} går inte att hämta",
         "body": "Det har inte gått på två dygn. Matcherna finns kvar som de är. {club} · {group}"
+      }
+    },
+    "forum": {
+      "answered": {
+        "title": "Du har fått ett svar i forumet",
+        "body": "Öppna din fråga för att läsa det."
+      },
+      "decided": {
+        "title": "En moderator har fattat ett beslut som gäller dig",
+        "body": "Det gäller forumet. Öppna för att läsa varför och vad du kan göra."
+      },
+      "objection": {
+        "answered": {
+          "title": "Du har fått svar om beslutet i forumet",
+          "body": "Någon annan har prövat det. Öppna för att läsa."
+        }
       }
     }
   },
@@ -4319,7 +4352,14 @@
       "developmentPlanTexts": "Vad du har skrivit som ledare i andras utvecklingsplaner",
       "developmentPlanMessages": "Vad du har skrivit i samtalen i andras utvecklingsplaner",
       "films": "Filmer du gjort",
-      "filmObjections": "Ska inte filmas"
+      "filmObjections": "Ska inte filmas",
+      "forumPosts": "Det jag har skrivit i forumet",
+      "forumPictures": "Bilder i forumet",
+      "forumVotes": "Önskemål jag har röstat på",
+      "forumReports": "Det jag har rapporterat i forumet",
+      "forumDecisions": "Beslut om mig i forumet",
+      "forumHiddenAuthors": "Hur många jag har dolt i forumet",
+      "forumRules": "När jag godkände forumets regler"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -4717,7 +4757,8 @@
       "waitlists": "köer",
       "watches": "bevakningar",
       "films": "filmer",
-      "match_calendars": "matchernas kalender"
+      "match_calendars": "matchernas kalender",
+      "forum": "forumet"
     },
     "sources": {
       "self": "personen själv",
@@ -5196,7 +5237,22 @@
       "match_calendar_connected": "{actor} hämtade matcher till en grupp från en kalender",
       "match_calendar_disconnected": "{actor} tog bort en grupps kalender med matcher",
       "match_calendar_match_linked": "{actor} kopplade en match till kalendern den kommer från",
-      "match_calendar_match_unlinked": "{actor} tog bort en matchs koppling till kalendern den kom från"
+      "match_calendar_match_unlinked": "{actor} tog bort en matchs koppling till kalendern den kom från",
+      "forum_rules_accepted": "{actor} godkände forumets regler",
+      "forum_post_created": "{actor} skrev i forumet",
+      "forum_post_changed": "{actor} ändrade ett inlägg i forumet",
+      "forum_post_deleted": "{actor} tog bort ett inlägg i forumet",
+      "forum_answer_marked": "{actor} markerade svaret som hjälpte i forumet",
+      "forum_objection_made": "{actor} sa emot ett beslut i forumet",
+      "forum_post_hidden": "{actor} dolde ett inlägg i forumet",
+      "forum_post_shown": "{actor} visade ett inlägg i forumet igen",
+      "forum_person_shut_out": "{actor} stängde av någon från att skriva i forumet",
+      "forum_person_let_in": "{actor} lät någon skriva i forumet igen",
+      "forum_objection_answered": "{actor} svarade den som sa emot ett beslut i forumet",
+      "forum_report_closed": "{actor} avslutade en rapport om ett inlägg i forumet",
+      "forum_answer_looked_at": "{actor} såg över ett svar i forumet",
+      "forum_reach_changed": "{actor} ändrade vilka forumet är öppet för",
+      "forum_clubs_changed": "{actor} ändrade om föreningen provar forumet"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"
@@ -12258,7 +12314,8 @@
       "messages": "Skriv till föreningarnas administratörer. Du ser hur många som har läst, aldrig vilka.",
       "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar.",
       "support": "Föreningarnas frågor. Du ser ingenting om en förening förrän den har gett dig tillgång, och allt du öppnar syns i dess logg.",
-      "suspensions": "I en förening med två administratörer kan du vara den andra som bekräftar. Kontrollera först på ett annat sätt att det stämmer."
+      "suspensions": "I en förening med två administratörer kan du vara den andra som bekräftar. Kontrollera först på ett annat sätt att det stämmer.",
+      "forum": "Ta hand om det som är rapporterat, och skriv alltid varför till den det gäller."
     },
     "data-protection": {
       "cases": "Frågor om personuppgifter från medlemmar och andra. Svara senast den dag som står vid frågan.",
@@ -12429,6 +12486,9 @@
     },
     "support": {
       "home": "Hjälpen, supporten och vem du kan fråga i din förening."
+    },
+    "forum": {
+      "home": "Fråga och svara andra som använder {product}, och rösta på önskemål. Ditt namn och din förening syns."
     }
   },
   "budgets": {
@@ -13790,6 +13850,34 @@
       "clubMatchCalendars": {
         "title": "Lag som hämtar matcher",
         "words": "profixio kalenderlänk seriematcher lagens länkar"
+      },
+      "forum": {
+        "title": "Forum",
+        "words": "fråga andra önskemål förslag idé tips nyheter om appen rösta diskussion"
+      },
+      "forumMine": {
+        "title": "Mitt i forumet",
+        "words": "mina inlägg frågor svar ta bort dolda personer beslut avstängd"
+      },
+      "opsForum": {
+        "title": "Forumet: rapporter",
+        "words": "operatör moderera rapporterat dölja inlägg"
+      },
+      "opsForumDecisions": {
+        "title": "Forumet: beslut",
+        "words": "operatör moderator avstängd invändning säga emot"
+      },
+      "opsForumAnswers": {
+        "title": "Forumet: svar att se över",
+        "words": "operatör svar som hjälpte årlig genomgång"
+      },
+      "opsForumWrite": {
+        "title": "Forumet: skriv en nyhet",
+        "words": "operatör nyheter publicera"
+      },
+      "opsForumSettings": {
+        "title": "Forumet: vilka det är öppet för",
+        "words": "operatör föreningar som provar öppna stäng"
       }
     }
   },
@@ -13920,7 +14008,8 @@
         "content": "Delat innehåll",
         "operators": "Operatörer",
         "messages": "Utskick",
-        "support": "Support"
+        "support": "Support",
+        "forum": "Forum"
       },
       "links": {
         "clubs": "Alla föreningar",
@@ -13947,7 +14036,12 @@
         "hosting": "Vem som driver tjänsten",
         "messages": "Meddelanden till föreningarna",
         "support": "Supportärenden",
-        "suspensions": "Avstängningar"
+        "suspensions": "Avstängningar",
+        "forum": "Rapporter",
+        "forumDecisions": "Beslut",
+        "forumAnswers": "Svar att se över",
+        "forumWrite": "Skriv en nyhet",
+        "forumSettings": "Öppet för"
       }
     },
     "reason": {
@@ -13982,7 +14076,10 @@
       "messages_to_approve": "{count, plural, one {# meddelande} other {# meddelanden}} till medlemmarna att godkänna",
       "messages_unconfirmed": "{count, plural, one {# förening} other {# föreningar}} har inte bekräftat ett säkerhetsmeddelande",
       "support_cases": "{count, plural, one {# supportärende} other {# supportärenden}} väntar på svar",
-      "suspensions_to_confirm": "{count, plural, one {# avstängning} other {# avstängningar}} av en föreningsadministratör att bekräfta"
+      "suspensions_to_confirm": "{count, plural, one {# avstängning} other {# avstängningar}} av en föreningsadministratör att bekräfta",
+      "forum_reports": "{count, plural, =100 {Minst 100 rapporter} one {# rapport} other {# rapporter}} i forumet",
+      "forum_objections": "{count, plural, =100 {Minst 100 personer} one {# person} other {# personer}} säger emot ett beslut i forumet",
+      "forum_answers": "{count, plural, =100 {Minst 100 svar} one {# svar} other {# svar}} i forumet att se över"
     },
     "fine": {
       "creation_requests": "nya föreningar",
@@ -14004,7 +14101,10 @@
       "messages_to_approve": "meddelanden att godkänna",
       "messages_unconfirmed": "bekräftelser från föreningarna",
       "support_cases": "supportärenden",
-      "suspensions_to_confirm": "avstängningar"
+      "suspensions_to_confirm": "avstängningar",
+      "forum_reports": "rapporter i forumet",
+      "forum_objections": "beslut i forumet",
+      "forum_answers": "svar i forumet"
     },
     "accessStates": {
       "active": "Öppen",
@@ -14241,7 +14341,8 @@
       "billing": "Fakturering",
       "messages": "Utskick",
       "maintenance": "Drift",
-      "operators": "Operatörer"
+      "operators": "Operatörer",
+      "forum": "Forum"
     },
     "capabilityHelp": {
       "support": "Hjälpa en förening som själv har gett tillgång.",
@@ -14249,7 +14350,8 @@
       "billing": "Abonnemang, fakturor, betalningar och vad driften kostar.",
       "messages": "Skriva till föreningarna. Du ser hur många som har läst, aldrig vilka.",
       "maintenance": "Jobb, säkerhetskopior, databasen, automatiseringar och tillägg.",
-      "operators": "Utse andra operatörer och se vad alla har gjort."
+      "operators": "Utse andra operatörer och se vad alla har gjort.",
+      "forum": "Moderera forumet: dölja inlägg, stänga av någon från att skriva, svara den som säger emot och skriva nyheter."
     },
     "log": {
       "title": "Det här har operatörer gjort",
@@ -14455,6 +14557,108 @@
       "compromised": "Personen loggas ut överallt.",
       "confirm": "Bekräfta avstängningen",
       "done": "Avstängningen är bekräftad."
+    },
+    "forum": {
+      "title": "Forumet",
+      "intro": "Det som är rapporterat ligger här. Något om ett barn ligger alltid först. Du ser aldrig vem som rapporterade, och aldrig något som gäller dig själv.",
+      "moderators": "{count, plural, one {# person modererar} other {# personer modererar}}. Det behövs minst två för att öppna för alla.",
+      "reports": {
+        "open": "Väntar",
+        "closed": "Avslutade",
+        "empty": "Inget är rapporterat.",
+        "emptyClosed": "Inga avslutade rapporter.",
+        "urgent": "Bråttom",
+        "said": "Den som rapporterade skrev",
+        "gone": "Inlägget är borttaget av den som skrev det.",
+        "keep": "Inget fel, avsluta",
+        "in": "Under: {title}",
+        "see": "Öppna hela tråden"
+      },
+      "outcomes": {
+        "hidden": "Doldes",
+        "kept": "Fick vara kvar",
+        "gone": "Borttaget av den som skrev"
+      },
+      "hide": {
+        "title": "Dölj inlägget",
+        "ground": "Skäl",
+        "reason": "Till den som skrev",
+        "reasonHelp": "Personen läser det här och kan säga emot. Skriv vad som är fel, utan att nämna någon.",
+        "button": "Dölj nu"
+      },
+      "shutOut": {
+        "title": "Stäng av den som skrev",
+        "text": "Personen kan läsa, men inte skriva eller rösta. Egna inlägg kan ändras och tas bort som vanligt.",
+        "length": "Hur länge?",
+        "days": "{count} dagar",
+        "noEnd": "Tills vidare",
+        "button": "Stäng av"
+      },
+      "show": "Visa inlägget igen",
+      "decisions": {
+        "title": "Beslut",
+        "objections": "Någon säger emot",
+        "all": "Alla beslut",
+        "empty": "Inga beslut än.",
+        "emptyObjections": "Ingen väntar på svar.",
+        "hidden": "Ett dolt inlägg",
+        "shut_out": "Avstängd från att skriva",
+        "reason": "Motivering",
+        "objection": "Personen skriver",
+        "yours": "Du bestämde det här. Någon annan svarar.",
+        "answer": "Svar till personen",
+        "stands": "Beslutet gäller",
+        "undone": "Ändra beslutet",
+        "end": "Avsluta avstängningen",
+        "answered": "Besvarat {when}"
+      },
+      "answers": {
+        "title": "Svar att se över",
+        "intro": "Svar som hjälpte ses över en gång om året, så att de fortfarande stämmer.",
+        "empty": "Inget svar behöver ses över.",
+        "right": "Stämmer",
+        "outdated": "Stämmer inte längre"
+      },
+      "write": {
+        "title": "Skriv som {product}",
+        "intro": "Skriv en nyhet. Ditt namn visas inte, bara {product}.",
+        "answerIntro": "Ditt svar visas från {product}, utan ditt namn.",
+        "heading": "Rubrik",
+        "body": "Text",
+        "send": "Publicera"
+      },
+      "settings": {
+        "title": "Vilka forumet är öppet för",
+        "reach": "Öppet för",
+        "save": "Spara",
+        "clubs": "Föreningar som provar",
+        "noClubs": "Ingen förening är vald.",
+        "find": "Hitta en förening",
+        "findButton": "Sök",
+        "none": "Ingen förening heter så.",
+        "add": "Låt föreningen prova",
+        "remove": "Sluta prova",
+        "addReason": "Föreningen har sagt ja till att prova forumet",
+        "addTold": "Er förening provar forumet, som ni har sagt ja till.",
+        "removeReason": "Föreningen provar inte forumet längre",
+        "removeTold": "Er förening provar inte forumet längre."
+      },
+      "reach": {
+        "nobody": "Ingen",
+        "clubs": "Föreningarna här under",
+        "everyone": "Alla föreningar"
+      },
+      "done": {
+        "hidden": "Inlägget är dolt.",
+        "kept": "Rapporten är avslutad.",
+        "shown": "Inlägget syns igen.",
+        "shutOut": "Personen kan inte skriva nu.",
+        "ended": "Personen kan skriva igen.",
+        "answered": "Svaret är skickat.",
+        "looked": "Klart.",
+        "published": "Publicerat.",
+        "saved": "Sparat."
+      }
     }
   },
   "serverUpdates": {
@@ -16836,6 +17040,177 @@
       "declined": "Tackade nej",
       "left": "Har lämnat",
       "ended": "Var med"
+    }
+  },
+  "forum": {
+    "title": "Forum",
+    "hint": "Fråga andra som använder {product}, eller önska dig något",
+    "intro": "Fråga andra som använder {product}, önska dig något eller läs om vad som är nytt. Alla som läser är vuxna och finns i någon av föreningarna här.",
+    "support": "Skriv inte om medlemmar här. Gäller det någon i din förening är det supporten eller föreningens administratörer som kan hjälpa dig.",
+    "supportLink": "Hjälp och support",
+    "list": {
+      "all": "Allt",
+      "question": "Frågor",
+      "wish": "Önskemål",
+      "news": "Nyheter",
+      "latest": "Senaste",
+      "votes": "Flest röster",
+      "empty": "Här finns inget än.",
+      "more": "Visa fler"
+    },
+    "search": {
+      "label": "Sök i forumet",
+      "submit": "Sök",
+      "none": "Vi hittade inget med de orden. Prova andra ord, eller ställ en fråga.",
+      "found": "{count, plural, one {# träff} other {# träffar}} på ”{words}”"
+    },
+    "kinds": {
+      "question": "Fråga",
+      "wish": "Önskemål",
+      "news": "Nyhet"
+    },
+    "answers": "{count, plural, =0 {Inget svar än} one {# svar} other {# svar}}",
+    "votes": "{count, plural, one {# röst} other {# röster}}",
+    "hasHelped": "Har ett svar som hjälpte",
+    "noTitle": "Ett borttaget inlägg",
+    "byline": "{name}, {club}",
+    "noName": "Någon i en förening här",
+    "you": "Du",
+    "official": "{product}",
+    "edited": "ändrat",
+    "state": {
+      "deleted": "Ett borttaget inlägg",
+      "hidden": "En moderator har dolt inlägget. Skäl: {ground}.",
+      "muted": "Du har dolt den som skrev det här.",
+      "hiddenMine": "Andra ser inte det här inlägget. Varför står under Mitt i forumet."
+    },
+    "helped": {
+      "title": "Svaret som hjälpte",
+      "mark": "Det här hjälpte",
+      "unmark": "Hjälpte inte längre"
+    },
+    "vote": {
+      "give": "Rösta på det här",
+      "take": "Ta tillbaka din röst",
+      "help": "Rösterna är ett råd om vad som behövs mest, inget löfte. Ingen ser vem som har röstat."
+    },
+    "threadAnswers": "Svar",
+    "moreAnswers": "Visa fler svar",
+    "new": {
+      "title": "Skriv i forumet",
+      "question": "Ställ en fråga",
+      "wish": "Önska dig något",
+      "kind": "Vad vill du göra?",
+      "heading": "Vad gäller det?",
+      "headingHelp": "Skriv en kort mening, som en rubrik. Sedan visar vi om svaret redan finns.",
+      "next": "Fortsätt",
+      "change": "Ändra rubriken"
+    },
+    "alike": {
+      "title": "Finns svaret redan?",
+      "help": "I hjälpen",
+      "threads": "I forumet",
+      "none": "Vi hittade inget som liknar det här. Skriv vidare."
+    },
+    "write": {
+      "body": "Berätta mer",
+      "answer": "Ditt svar",
+      "club": "Skriv från",
+      "shown": "Alla som läser ser ditt namn och {club}. Du kan ändra eller ta bort det du har skrivit när du vill.",
+      "shownChosen": "Alla som läser ser ditt namn och den förening du väljer. Du kan ändra eller ta bort det du har skrivit när du vill.",
+      "careful": "Skriv inget om andra personer, och inget känsligt som hälsa, religion eller politik, inte heller om dig själv.",
+      "pictureRule": "Visa inga personer och inga uppgifter om medlemmar, inte heller i en skärmbild.",
+      "sendQuestion": "Ställ frågan",
+      "sendWish": "Skicka önskemålet",
+      "sendAnswer": "Svara",
+      "addPicture": "Lägg till en bild",
+      "removePicture": "Ta bort bilden",
+      "kept": "Det du skriver finns kvar i telefonen tills du har skickat det.",
+      "picturesOnWeb": "Vill du visa en bild? Skriv på webben i stället."
+    },
+    "mine": {
+      "onWeb": "Öppnas på webben. Där ändrar och tar du bort det du har skrivit.",
+      "title": "Mitt i forumet",
+      "intro": "Bara du ser den här sidan.",
+      "posts": "Det jag har skrivit",
+      "noPosts": "Du har inte skrivit något än.",
+      "answerTo": "Svar",
+      "hidden": "Dolt av en moderator",
+      "decisions": "Beslut om mig",
+      "authors": "Personer jag har dolt",
+      "showAuthor": "Visa igen",
+      "authorGone": "Någon vars inlägg är borttaget"
+    },
+    "rules": {
+      "title": "Regler för forumet",
+      "accept": "Jag har läst reglerna och följer dem.",
+      "about": "Skriv om {product}, inte om medlemmar eller andra personer.",
+      "kind": "Var schysst. Inga hot, inget hat och inga personangrepp.",
+      "sensitive": "Skriv inget känsligt, till exempel om hälsa, religion eller politik. Det gäller också dig själv.",
+      "pictures": "Visa inga personer och inga personuppgifter på bilder.",
+      "legal": "Ingen reklam och inget olagligt.",
+      "moderators": "En moderator kan dölja ett inlägg eller stänga av den som bryter mot reglerna. Du får veta varför och kan be någon annan pröva det.",
+      "name": "Ditt namn och din förening syns vid det du skriver. Du kan ändra och ta bort det när du vill."
+    },
+    "stops": {
+      "protected": "Du har skyddad identitet. Du kan läsa allt här, men inte skriva eller rösta, så att ditt namn aldrig syns.",
+      "shut_out": "Du kan inte skriva här just nu.",
+      "no_club": "Du behöver vara med i en förening för att skriva här.",
+      "closed": "Det går inte att skriva just nu, för ingen moderator är på plats.",
+      "why": "Läs varför"
+    },
+    "post": {
+      "actions": "Mer",
+      "edit": "Ändra",
+      "save": "Spara",
+      "delete": "Ta bort",
+      "deleteText": "Texten, bilderna och ditt namn tas bort helt. Andras svar finns kvar.",
+      "deleteNow": "Ta bort inlägget",
+      "hideAuthor": "Dölj den som skrev",
+      "hideAuthorText": "Du slipper se det personen skriver. Ingen får veta det, och du kan ångra dig."
+    },
+    "report": {
+      "title": "Rapportera",
+      "text": "Tryck på vad som är fel. En moderator tittar på det. Ingen får veta att det var du.",
+      "more": "Vill du berätta mer? (behövs inte)"
+    },
+    "grounds": {
+      "child": "Ett barn kan fara illa",
+      "person": "Det handlar om en enskild person",
+      "hate": "Hot, hat eller personangrepp",
+      "illegal": "Något olagligt",
+      "spam": "Reklam eller skräp",
+      "other": "Något annat"
+    },
+    "pictures": {
+      "processing": "Bilden görs i ordning. Ladda om sidan om en stund.",
+      "failed": "Bilden gick inte att visa.",
+      "open": "Öppna bilden i full storlek",
+      "none": "Bild"
+    },
+    "done": {
+      "asked": "Din fråga finns nu i forumet. Du får en notis när någon svarar.",
+      "answered": "Ditt svar finns nu här.",
+      "changed": "Inlägget är ändrat.",
+      "deleted": "Inlägget är borttaget.",
+      "reported": "Tack. En moderator tittar på det.",
+      "hidden": "Du ser inte längre det personen skriver. Ångra dig under Mitt i forumet.",
+      "objected": "Skickat. Någon annan än den som bestämde läser det.",
+      "shown": "Du ser personens inlägg igen."
+    },
+    "decision": {
+      "hidden": "En moderator har dolt ett inlägg av dig",
+      "shut_out": "Du är avstängd från att skriva i forumet",
+      "until": "Till och med {date}",
+      "noEnd": "Tills vidare",
+      "ended": "Gäller inte längre",
+      "why": "Skäl: {ground}",
+      "object": "Säg emot beslutet",
+      "objectText": "Någon annan än den som bestämde läser det och svarar dig här.",
+      "objectLabel": "Varför är det fel?",
+      "objectSend": "Skicka",
+      "objected": "Du sa emot beslutet {date}. Du får en notis när någon har svarat.",
+      "answer": "Svar på det du skrev"
     }
   }
 }

@@ -61,6 +61,7 @@ export interface OpsConsoleDependencies {
   sharedContent: SharedContentService;
   version: string;
   billingEnabled: boolean;
+  forumEnabled: boolean;
 }
 
 /** The numbers are written every five minutes; older than this the worker has stopped. */
@@ -110,9 +111,14 @@ export class OpsConsoleService {
     };
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
-      const { versionStartedAt, invitedClubs, status, costs, ...waiting } =
+      const { versionStartedAt, invitedClubs, status, costs, forum, ...waiting } =
         await repo.overviewNumbers(tx, this.deps.version);
       if (may("support")) say("support_cases", "decision", waiting.supportCases);
+      if (forum) {
+        say("forum_reports", "decision", forum.reports);
+        say("forum_objections", "decision", forum.objections);
+        say("forum_answers", "decision", forum.answers);
+      }
       if (may("messages")) {
         say("messages_to_approve", "decision", waiting.messagesToApprove);
         say("messages_unconfirmed", "problem", waiting.clubsUnconfirmed);
@@ -178,6 +184,7 @@ export class OpsConsoleService {
     return {
       capabilities: [...capabilities],
       billingEnabled: this.deps.billingEnabled,
+      ...(this.deps.forumEnabled ? { forumEnabled: true } : {}),
       issues,
       fine,
       system: { version: this.deps.version, updatedAt: updatedAt ? iso(updatedAt) : null },
