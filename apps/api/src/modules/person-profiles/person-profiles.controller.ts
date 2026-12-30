@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  type AddBirthDateInput,
+  AddBirthDateSchema,
   ClubContactQuerySchema,
   OkSchema,
   PersonParamsSchema,
@@ -127,8 +129,12 @@ export class PersonProfilesController {
     if (!profile) throw new ProblemError("not-found");
     const protection = await this.protection.state(authz, resource, person);
     const pictureRemoval = pictureRemovalOf(authz, resource);
+    const withContact = await this.withContact(authz, access, resource, profile);
     return {
-      ...(await this.withContact(authz, access, resource, profile)),
+      ...withContact,
+      ...(withContact.contactEditable === "club" && !person.birthDate
+        ? { birthDateMissing: true }
+        : {}),
       ...(protection ? { protection } : {}),
       ...(pictureRemoval ? { pictureRemoval } : {}),
       ...(viewsLogged ? { viewsLogged: true } : {}),
@@ -237,6 +243,30 @@ export class PersonProfilesController {
       resource.personId,
       body,
     );
+    return { ok: true };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: ":personId/birth-date",
+    summary:
+      "Fill in a member's missing birth date for the club (club.people.contact.edit, second factor); one that is there is never changed",
+    tags: ["people"],
+    access: { permission: "club.people.contact.edit", resource: "person" },
+    request: {
+      params: PersonParamsSchema,
+      query: ClubContactQuerySchema,
+      body: AddBirthDateSchema,
+    },
+    response: OkSchema,
+    rateLimit: WRITE_LIMIT,
+  })
+  async addBirthDate(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: AddBirthDateInput,
+  ): Promise<{ ok: true }> {
+    const resource = resourceOf(authz, "person");
+    await this.people.addBirthDate(tenantContext(authz, resource.clubId!), resource.personId, body);
     return { ok: true };
   }
 }

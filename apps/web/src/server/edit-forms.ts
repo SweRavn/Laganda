@@ -35,6 +35,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   // About a person.
   "update-name",
   "update-contact",
+  "add-birth-date",
   "complete-profile",
   "update-guardian-rights",
   "set-dietary",

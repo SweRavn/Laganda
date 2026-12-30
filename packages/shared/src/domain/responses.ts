@@ -400,6 +400,11 @@ export const PersonProfileSchema = z
       .optional(),
     contactEditable: z.enum(["self", "club"]).optional(),
     /**
+     * Present (true) when no birth date is known and the caller may fill it in
+     * through PUT /people/:personId/birth-date with the clubId (ADR 0057).
+     */
+    birthDateMissing: z.boolean().optional(),
+    /**
      * P1.12: the protection state, for the person, full guardians and (with
      * `clubId`) club managers; absent for everyone else.
      */

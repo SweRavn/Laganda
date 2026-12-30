@@ -60,6 +60,8 @@ export const DOMAIN_ERRORS = {
   privacy_breaches_full: "conflict",
   // people
   protected_address: "validation",
+  birth_date_exists: "conflict",
+  birth_date_impossible: "validation",
   invalid_personal_identity_number: "validation",
   personal_identity_number_mismatch: "validation",
   encryption_unavailable: "unavailable",

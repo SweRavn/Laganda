@@ -499,6 +499,8 @@ export const DOMAIN_EVENTS = {
    * the setting for children's pictures): the cached rules are read again.
    */
   "club.pictures.changed": z.object({ clubId: id }),
+  /** The club filled in a birth date that was missing: the person (or their guardians) is told. */
+  "person.birth_date.added": z.object({ clubId: id, personId: id }),
   /** A leader took a person's picture away in a club: the person (or their guardians) is told. */
   "person.picture.removed": z.object({
     clubId: id,

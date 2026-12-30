@@ -5280,6 +5280,11 @@ describe("permission matrix", () => {
       expected: { ...ALL_NOT_FOUND, manager: 403, registrar: 403 },
       body: { phone: "070-111 22 33" },
     },
+    "PUT /api/v1/people/:personId/birth-date": {
+      url: () => `/api/v1/people/${m.child.id}/birth-date?clubId=${m.clubA.id}`,
+      expected: { ...ALL_NOT_FOUND, manager: 403, registrar: 403 },
+      body: { birthDate: "2015-03-02" },
+    },
     "GET /api/v1/people/:personId/access-log": {
       url: () => `/api/v1/people/${m.child.id}/access-log`,
       expected: { ...ALL_NOT_FOUND, parent: 200 },

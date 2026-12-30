@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = [
   "person.created",
   "person.updated",
   "person.contact.updated",
+  "person.birth_date.added",
   "person.profile.completed",
   "person.protection.changed",
   "person.protection.removal_refused",

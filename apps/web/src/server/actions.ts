@@ -4735,6 +4735,22 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "saved", "contact"),
   },
+  // A missing birth date, filled in by the club's registrars (ADR 0057).
+  "add-birth-date": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      const clubId = id(form, "clubId");
+      const birthDate = text(form, "birthDate");
+      return personId && clubId && birthDate
+        ? {
+            path: `/api/v1/people/${personId}/birth-date?clubId=${clubId}`,
+            method: "PUT",
+            body: { birthDate },
+          }
+        : null;
+    },
+    done: (form) => withParam(back(form), "saved", "birth-date"),
+  },
   "update-name": {
     call: (form) => {
       const personId = id(form, "personId");

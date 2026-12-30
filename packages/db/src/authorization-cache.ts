@@ -37,6 +37,7 @@ const AUTHORIZATION_TYPES = [
   "guardianship.changed",
   "person.protection.changed",
   "person.merged",
+  "person.birth_date.added",
   "club.pictures.changed",
   "platform.operator.changed",
 ] as const satisfies readonly DomainEventType[];
@@ -158,6 +159,13 @@ export async function invalidatedKeysOf(
       }
       case "platform.operator.changed": {
         people.add((event.payload as Payload<"platform.operator.changed">).personId);
+        break;
+      }
+      case "person.birth_date.added": {
+        // Ages decide what guardians may do.
+        const { personId } = event.payload as Payload<"person.birth_date.added">;
+        people.add(personId);
+        withGuardians.add(personId);
         break;
       }
       case "administrator.suspended": {

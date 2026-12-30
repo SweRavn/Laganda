@@ -37,6 +37,35 @@ describe("people", () => {
     expect(removed.address).toBeNull();
   });
 
+  it("lets the club fill in a missing birth date once, and says so without the date", async () => {
+    const club = await buildClub(c.s);
+    const p = await buildPerson(c.s);
+    await c.s.memberships.addMember(club.ctx, p.id);
+    await c.t.query("admin", "UPDATE people SET birth_date = NULL WHERE id = $1", [p.id]);
+    const add = (birthDate: string) => c.s.people.addBirthDate(club.ctx, p.id, { birthDate });
+    for (const wrong of ["1899-12-31", "2999-01-01"]) {
+      await expect(add(wrong)).rejects.toSatisfy((e) => isDomainError(e, "birth_date_impossible"));
+    }
+    await add("2015-03-02");
+    await expect(add("2014-03-02")).rejects.toSatisfy((e) => isDomainError(e, "birth_date_exists"));
+    const { rows } = await c.t.query<{ birth_date: string }>(
+      "admin",
+      "SELECT birth_date::text FROM people WHERE id = $1",
+      [p.id],
+    );
+    expect(rows[0]?.birth_date).toBe("2015-03-02");
+    const { rows: told } = await c.t.query<{ payload: unknown; changed_fields: string[] }>(
+      "admin",
+      `SELECT e.payload, a.changed_fields FROM outbox.events e, audit.events a
+        WHERE e.type = 'person.birth_date.added' AND e.payload->>'personId' = $1
+          AND a.action = 'person.birth_date.added' AND a.resource_id = $1::uuid`,
+      [p.id],
+    );
+    expect(told).toEqual([
+      { payload: { clubId: club.id, personId: p.id }, changed_fields: ["birthDate"] },
+    ]);
+  });
+
   it("stores the personal identity number encrypted, with a blind index, and redacts it in history", async () => {
     const parent = await buildPerson(c.s);
     const { child } = await c.s.guardianships.addChild(actor(parent.id), {
