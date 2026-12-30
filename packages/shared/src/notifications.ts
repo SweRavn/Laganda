@@ -288,6 +288,8 @@ export const NOTIFICATION_TYPES = {
   // A new message in a chat (P2.1 part C): one per chat until it is read,
   // never with the message's text or the sender's name (ADR 0047 rule 13).
   "chat.message": { category: "chat" },
+  // Somebody was named in a chat (P3.44): which chat, never by whom or the text.
+  "chat.mention": { category: "chat" },
   // Documents (P2.2 part B): never the file's or folder's name (free text).
   "document.added": { category: "documents" },
   "document.deletion_soon": { category: "documents" },

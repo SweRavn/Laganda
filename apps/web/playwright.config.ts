@@ -170,9 +170,11 @@ const PROJECTS: Suite[] = [
   // contribution, which Anna pays.
   { name: "cash-desks", testMatch: /cash-desks\.spec\.ts/, dependencies: ["challenges"] },
   { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["cash-desks"] },
+  // Naming people with "@" (P3.44): Erik names Anna in the same channel.
+  { name: "naming", testMatch: /naming\.spec\.ts/, dependencies: ["chat"] },
   // Sections and collections (P3.20): Anna creates a section and moves a new team
   // into it, a collection by rule; Mats sends an announcement to Volleybollsektionen.
-  { name: "sections", testMatch: /sections\.spec\.ts/, dependencies: ["chat"] },
+  { name: "sections", testMatch: /sections\.spec\.ts/, dependencies: ["naming"] },
   // Match documentation (P3.22): Göran adds a sport and a formation to IK Norrbacka,
   // Ahmed one for P2012.
   { name: "matches", testMatch: /matches\.spec\.ts/, dependencies: ["sections"] },

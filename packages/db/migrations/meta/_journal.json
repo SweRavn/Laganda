@@ -1179,6 +1179,13 @@
       "breakpoints": true
     },
     {
+      "idx": 219,
+      "version": "7",
+      "when": 1807264800000,
+      "tag": "0219_names_in_chat",
+      "breakpoints": true
+    },
+    {
       "idx": 220,
       "version": "7",
       "when": 1807351200000,

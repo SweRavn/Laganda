@@ -244,3 +244,34 @@ said nothing.
 - **"Send message"** on a person's page follows
   `GET /clubs/{clubId}/direct-chats/{personId}` (`canWrite`): the same checks as opening the chat, so the button is there exactly when it
   works. It says nothing about why not.
+
+## Amendment (P3.44, 2026-12-29): naming people with "@"
+
+In every chat a message can name people who are in it. The rules above are
+unchanged.
+
+- **Whom:** only those who are, or were, in the chat and whose name the writer
+  may see. Anybody else is refused with one answer (`chat_name_not_in_chat`),
+  whether they are outside the chat, in another club, protected, or among those
+  a section's channel only counts for the writer, so it tells nothing. People
+  with protected identity are not suggested. Somebody who has left when a
+  message written offline arrives is the word that was written; an app or
+  browser that is refused sends the same message again as plain words.
+- **It opens nothing:** nobody is added or may read more, and a child's
+  guardians get no notice of their own for it.
+- **The name is written when somebody reads it** (`PersonPresenter`, ADR 0022):
+  the text holds the ID of a row in `chat_message_mentions`. A reader who may
+  not see the person reads "någon" in their own language; so does everybody
+  when the person is erased. `body` in the API has the names in it, so older
+  apps never show an ID; the new `mentions` says who and where. An edit from an
+  older app keeps the names that still stand in the text.
+- **The notice** (`chat.mention`, push only, rule 13): that one was named and in
+  which chat, never by whom or the text. To whoever is named and has not turned
+  the chat's notices off, also when an ordinary notice is unread; one per chat
+  until they have read what it was about, and one per message: whoever is named
+  gets no ordinary notice of it. An edit tells only those the message has not
+  named before.
+- **The record:** the row of a name stays when an edit takes it away, so earlier
+  texts, reported messages and the officers' view show who was named.
+- **No "@alla":** whoever wants everybody to see something writes an
+  announcement.

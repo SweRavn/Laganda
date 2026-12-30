@@ -120,6 +120,61 @@ export async function movedEmails(
   return new Map(capture.sent.map((m) => [m.messageId.slice(m.messageId.lastIndexOf(".") + 1), m]));
 }
 
+/**
+ * Whether the member (`cm`) has a notice of being named in the chat after what
+ * they have read: its key holds the message (notifications_dedupe_unique).
+ */
+const toldOfUnreadName = (chatId: string) => sql`EXISTS (
+  SELECT 1 FROM public.notifications n WHERE n.recipient_person_id = cm.person_id
+    AND n.dedupe_key > (${`chat.mention:${chatId}:`}::text || coalesce(cm.last_read_message_id::text, ''))
+    AND n.dedupe_key < ${`chat.mention:${chatId}:g`})`;
+
+/**
+ * Notices to those a message names with "@" (P3.44): unless they have turned
+ * the chat's notices off, also when an earlier notice from the chat is unread,
+ * but one of these per chat until they have read what it was about. Which
+ * chat, never by whom or what was written (ADR 0047 rule 13). With
+ * `mentionIds` only those: an edit names somebody new, maybe in a message they
+ * have read; then one until they read further.
+ */
+async function namedInChat(
+  tx: Tx,
+  event: { clubId: string; chatId: string; messageId: string; mentionIds?: string[] },
+): Promise<Notice[]> {
+  const { clubId, chatId, messageId, mentionIds } = event;
+  // Two messages at once must not both find that nothing has been told.
+  await tx.execute(sql`
+    SELECT pg_advisory_xact_lock(hashtextextended(${`chat.mention:${chatId}`}, 0))
+    WHERE EXISTS (SELECT 1 FROM public.chat_message_mentions WHERE message_id = ${messageId}::uuid)`);
+  const { rows } = await tx.execute<{
+    person_id: string;
+    about: string;
+    name: string | null;
+    kind: string;
+  }>(sql`
+    SELECT cm.person_id, greatest(m.id::text, cm.last_read_message_id::text) AS about, c.name, c.kind
+    FROM public.chat_messages m
+    JOIN public.chats c ON c.id = m.chat_id
+    JOIN public.chat_members cm ON cm.chat_id = m.chat_id AND cm.person_id IN (
+      SELECT x.person_id FROM public.chat_message_mentions x WHERE x.message_id = m.id
+        ${mentionIds ? sql`AND x.id = ANY (${`{${mentionIds.join(",")}}`}::uuid[])` : sql``})
+    WHERE m.id = ${messageId}::uuid AND m.chat_id = ${chatId}::uuid AND m.hidden_at IS NULL
+      AND cm.status = 'active' AND cm.push <> 'off'
+      AND cm.person_id IS DISTINCT FROM m.sender_person_id
+      ${mentionIds ? sql`` : sql`AND (cm.last_read_message_id IS NULL OR cm.last_read_message_id < m.id)`}
+      AND NOT ${toldOfUnreadName(chatId)}`);
+  return rows.map((r) => ({
+    recipientPersonId: r.person_id,
+    clubId,
+    type: "chat.mention" as const,
+    subjectType: "chat",
+    subjectId: chatId,
+    about: [],
+    params: { chatName: r.kind === "direct" ? null : r.name, direct: r.kind === "direct" },
+    dedupeKey: `chat.mention:${chatId}:${r.about}`,
+  }));
+}
+
 /** The person's time zone for dates in notices (the account's, else Stockholm). */
 async function accountTimeZone(tx: Tx, personId: string): Promise<string> {
   const { rows } = await tx.execute<{ time_zone: string | null }>(
@@ -253,6 +308,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "chat.message.moderated",
       "chat.member.muted",
       "chat.message.created",
+      "chat.message.named",
       // Documents (P2.2 part B).
       "document.published",
       "document.deletion_soon",
@@ -834,7 +890,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         }
         // A new message (P2.1 part C): the chat's active members other than the
         // sender, per their push setting ("mentions": replies to their own
-        // messages until mentions exist). One notice per chat until the member
+        // messages, and being named, which `namedInChat` tells whoever has
+        // not turned the chat off). One notice per chat until the member
         // reads further (the dedupe key holds their read pointer). A leader
         // with protected identity, offered what is written to the group's
         // leaders, is told too (P3.33). Never the
@@ -844,6 +901,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             event.payload,
           );
           await useClub(tx, clubId);
+          await notify(tx, await namedInChat(tx, { clubId, chatId, messageId }));
           const { rows } = await tx.execute<{
             person_id: string;
             last_read: string | null;
@@ -864,7 +922,10 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               AND (cm.status = 'active' OR (cm.status = 'offered' AND cm.reason = 'group_leader'))
               AND cm.person_id IS DISTINCT FROM msg.sender_person_id
               AND (cm.push = 'all' OR (cm.push = 'mentions' AND cm.person_id = msg.replied_to))
-              AND (cm.last_read_message_id IS NULL OR cm.last_read_message_id < ${messageId}::uuid)`);
+              AND (cm.last_read_message_id IS NULL OR cm.last_read_message_id < ${messageId}::uuid)
+              AND NOT EXISTS (SELECT 1 FROM public.chat_message_mentions x
+                WHERE x.message_id = ${messageId}::uuid AND x.person_id = cm.person_id)
+              AND NOT ${toldOfUnreadName(chatId)}`);
           await notify(
             tx,
             rows.map((r) => ({
@@ -882,6 +943,13 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: `chat.message:${chatId}:${r.last_read ?? "none"}`,
             })),
           );
+          return;
+        }
+        // An edit named somebody new (P3.44).
+        case "chat.message.named": {
+          const named = DOMAIN_EVENTS["chat.message.named"].parse(event.payload);
+          await useClub(tx, named.clubId);
+          await notify(tx, await namedInChat(tx, named));
           return;
         }
         // The sender of a hidden message and a muted member are told (ADR 0047 rule 11).

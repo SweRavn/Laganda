@@ -1410,6 +1410,93 @@ describe("privacy notices (P1.8a)", () => {
     expect(await noticesOf(ids.anna)).toHaveLength(2);
   });
 
+  it("chat.mention: whoever is named, once per chat until they have read it, unless off (P3.44)", async () => {
+    const ids = await team();
+    const chat = uuidv7();
+    await t.query(
+      "admin",
+      `INSERT INTO chats (id, club_id, kind, name, visibility, has_children)
+       VALUES ($2, $1, 'channel', 'F2016', 'open', true)`,
+      [ids.club, chat],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO chat_members (club_id, chat_id, person_id, reason, push) VALUES
+         ($1, $2, $3, 'group', 'all'), ($1, $2, $4, 'group', 'all'),
+         ($1, $2, $5, 'group', 'off'), ($1, $2, $6, 'group', 'mentions')`,
+      [ids.club, chat, ids.coach, ids.anna, ids.mikael, ids.nils],
+    );
+    const name = async (message: string, person: string) => {
+      const { rows } = await t.query<{ id: string }>(
+        "admin",
+        `INSERT INTO chat_message_mentions (club_id, message_id, person_id)
+         VALUES ($1, $2, $3) RETURNING id`,
+        [ids.club, message, person],
+      );
+      return rows[0]!.id;
+    };
+    const send = async (named: string[] = []) => {
+      const { rows } = await t.query<{ id: string }>(
+        "admin",
+        `INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body)
+         VALUES ($1, $2, $3, 'Hemlig text') RETURNING id`,
+        [ids.club, chat, ids.coach],
+      );
+      const messageId = rows[0]!.id;
+      for (const person of named) await name(messageId, person);
+      const event = await publish(ids.club, "chat.message.created", {
+        clubId: ids.club,
+        chatId: chat,
+        messageId,
+      });
+      await outbox.dispatch(t.db, event, [handler()]);
+      return messageId;
+    };
+    const types = async (person: string) => (await noticesOf(person)).map((n) => n.type).sort();
+    const read = (person: string, message: string) =>
+      t.query(
+        "admin",
+        "UPDATE chat_members SET last_read_message_id = $3 WHERE chat_id = $1 AND person_id = $2",
+        [chat, person, message],
+      );
+
+    await send();
+    expect(await types(ids.anna)).toEqual(["chat.message"]);
+    expect(await types(ids.nils)).toEqual([]);
+    // Named: told although an earlier notice is unread; the writer never, nor who is off.
+    await send([ids.anna, ids.nils, ids.mikael, ids.coach]);
+    expect(await types(ids.anna)).toEqual(["chat.mention", "chat.message"]);
+    expect(await types(ids.nils)).toEqual(["chat.mention"]);
+    expect(await types(ids.mikael)).toEqual([]);
+    expect(await types(ids.coach)).toEqual([]);
+    expect(JSON.stringify(await noticesOf(ids.nils))).not.toMatch(/Hemlig/);
+    // Again before they have read it: nothing more, of either kind.
+    const last = await send([ids.nils]);
+    expect(await types(ids.nils)).toEqual(["chat.mention"]);
+    await read(ids.nils, last);
+    await read(ids.anna, last);
+    // One notice per message: named, so not the ordinary one too.
+    await send([ids.anna, ids.nils]);
+    expect(await types(ids.nils)).toEqual(["chat.mention", "chat.mention"]);
+    expect(await types(ids.anna)).toEqual(["chat.mention", "chat.mention", "chat.message"]);
+
+    // An edit names somebody new in a message they have read: once.
+    const fourth = await send();
+    await read(ids.nils, fourth);
+    const named = {
+      clubId: ids.club,
+      chatId: chat,
+      messageId: fourth,
+      mentionIds: [await name(fourth, ids.nils)],
+    };
+    const edited = await publish(ids.club, "chat.message.named", named);
+    await outbox.dispatch(t.db, edited, [handler()]);
+    expect(await types(ids.nils)).toHaveLength(3);
+    const again = await publish(ids.club, "chat.message.named", named);
+    await outbox.dispatch(t.db, again, [handler()]);
+    expect(await types(ids.nils)).toHaveLength(3);
+  });
+
   it("document.added reaches the file's audience with guardians who receive messages, not the uploader (P2.2 B)", async () => {
     const ids = await team();
     const { rows: audience } = await t.query<{ id: string }>(

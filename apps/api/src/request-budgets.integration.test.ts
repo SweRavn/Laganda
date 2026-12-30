@@ -3373,6 +3373,29 @@ const CASES: Case[] = [
     pages: 155,
   },
   {
+    // With somebody named (P3.44): who they are to the writer, that they are in
+    // the chat, and the row of the name.
+    route: "POST /api/v1/clubs/{clubId}/chats/{chatId}/messages",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/chats/${ids.chat}/messages`,
+    body: () => ({
+      body: "@Anna, budget",
+      mentions: [{ personId: key("anna"), start: 0, length: 5 }],
+    }),
+    statements: 13,
+    pages: 190,
+  },
+  {
+    // The messages with the names in them: no statement more than without.
+    route: "GET /api/v1/clubs/{clubId}/chats/{chatId}/messages",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/chats/${ids.chat}/messages`,
+    statements: 7,
+    pages: 65,
+  },
+  {
     route: "POST /api/v1/clubs/{clubId}/chats/{chatId}/read",
     persona: "anna",
     method: "POST",

@@ -118,6 +118,55 @@ describe("merging duplicate people", () => {
     expect(left.rows).toEqual([{ person_id: f.elsa.id, what: "listed" }]);
   });
 
+  it("is one member of a chat both were in, and undone it is as before", async () => {
+    const f = await duplicateChild();
+    const { rows } = await c.t.query<{ id: string }>(
+      "admin",
+      `INSERT INTO chats (club_id, kind, name, visibility, has_children)
+       VALUES ($1, 'channel', 'Båda', 'open', true), ($1, 'channel', 'Den ena', 'open', true)
+       RETURNING id`,
+      [f.clubB.id],
+    );
+    const [both, one] = rows.map((r) => r.id);
+    await c.t.query(
+      "admin",
+      `INSERT INTO chat_members (club_id, chat_id, person_id, reason) VALUES
+         ($1, $2, $4, 'group'), ($1, $2, $5, 'group'), ($1, $3, $5, 'group')`,
+      [f.clubB.id, both, one, f.elsa.id, f.duplicate.id],
+    );
+    const said = await c.t.query<{ id: string }>(
+      "admin",
+      "INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body) VALUES ($1, $2, $3, 'Hej') RETURNING id",
+      [f.clubB.id, both, f.anna.id],
+    );
+    await c.t.query(
+      "admin",
+      `INSERT INTO chat_reactions (club_id, message_id, person_id, emoji)
+       SELECT $1, $2, p, '👍' FROM unnest($3::uuid[]) AS p`,
+      [f.clubB.id, said.rows[0]!.id, [f.elsa.id, f.duplicate.id]],
+    );
+    const members = async () =>
+      (
+        await c.t.query<{ chat_id: string; person_id: string; status: string }>(
+          "admin",
+          `SELECT chat_id, person_id, status FROM chat_members
+           WHERE chat_id = ANY ($1) ORDER BY chat_id, person_id`,
+          [[both, one]],
+        )
+      ).rows;
+    const before = await members();
+    const merge = await c.s.merge.merge(actor(f.anna.id), f.elsa.id, f.duplicate.id);
+    const after = (await members()).filter((m) => m.status !== "left");
+    expect(after.map((m) => [m.chat_id, m.person_id]).sort()).toEqual(
+      [
+        [both, f.elsa.id],
+        [one, f.elsa.id],
+      ].sort(),
+    );
+    await c.s.merge.undo(actor(f.anna.id), merge.id);
+    expect(await members()).toEqual(before);
+  });
+
   it("can be undone within 30 days, restoring every relationship", async () => {
     const f = await duplicateChild();
     const before = await c.s.memberships.myClubsAndGroups(actor(f.anna.id), f.duplicate.id);

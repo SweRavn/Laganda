@@ -1226,6 +1226,7 @@
     "chat_self": "Du kan inte skicka ett meddelande till dig själv.",
     "chat_not_in_club": "Personen hör inte till föreningen.",
     "chat_member_not_allowed": "Någon av dem du valde kan inte läggas till i den här chatten.",
+    "chat_name_not_in_chat": "Någon du nämner är inte med i chatten.",
     "chat_default_channel": "Chatten följer gruppen: vilka som är med och vad den heter ändras via gruppen.",
     "leaders_chat_off": "Föreningen har stängt av att skriva till alla ledare på en gång. Skriv till en av dem i stället.",
     "leaders_chat_no_leaders": "Gruppen har ingen ledare som du kan skriva till här. Kontakta föreningen.",
@@ -3090,6 +3091,10 @@
         "title": "{direct, select, true {Nytt direktmeddelande} other {Nytt meddelande i {chatName}}}",
         "body": "Öppna chatten i {club} för att läsa."
       },
+      "mention": {
+        "title": "{direct, select, true {Du nämndes i ett direktmeddelande} other {Du nämndes i {chatName}}}",
+        "body": "Öppna chatten i {club} för att läsa."
+      },
       "member": {
         "muted": {
           "title": "Du kan inte skriva i chattarna i {club} just nu",
@@ -4262,6 +4267,7 @@
       "clothingSizes": "Klädstorlekar",
       "pictures": "Profilbilder",
       "chatMessages": "Chattmeddelanden du skrivit",
+      "chatMentions": "Chattar där du nämnts",
       "documents": "Dokument du laddat upp",
       "documentSignatures": "Underskrifter",
       "carpoolOffers": "Samåkning: bilar du erbjudit",
@@ -6691,6 +6697,11 @@
       "unsafe_contact": "Någon vuxen vill ha privat kontakt, hemligheter eller ger gåvor",
       "self_harm": "Någon kan skada sig själv",
       "other": "Något annat"
+    },
+    "names": {
+      "suggest": "Personer att nämna",
+      "you": "(du)",
+      "open": "Öppna {name}"
     },
     "pushOff": "Notiser av",
     "emoji": {

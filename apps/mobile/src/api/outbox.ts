@@ -69,6 +69,8 @@ export type OutboxWrite =
       chatId: string;
       messageId: string;
       body: string;
+      /** Who is named where in `body` (P3.44); left out by earlier versions. */
+      mentions?: { personId: string; start: number; length: number }[];
       replyToId?: string | null;
       key: string;
       madeAt: string;
@@ -98,6 +100,10 @@ export type NewOutboxWrite =
   | WorkoutWrite
   | FollowupWrite;
 
+/** Somebody named cannot be named in the chat (any more): the text is then sent as words. */
+export const isNotInChat = (error: unknown): boolean =>
+  error instanceof ApiError && error.problem?.detail === "chat_name_not_in_chat";
+
 /** Sends one write (also when the outbox replays it after a restart). */
 export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unknown> {
   const headers = { "idempotency-key": write.key };
@@ -106,15 +112,23 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
   if (write.kind === "workout") return sendWorkout(api, write);
   if (write.kind === "developmentFollowup") return sendFollowup(api, write);
   if (write.kind === "chatMessage") {
-    const result = await api.POST("/api/v1/clubs/{clubId}/chats/{chatId}/messages", {
-      params: { path: { clubId: write.clubId, chatId: write.chatId } },
-      body: {
-        id: write.messageId,
-        body: write.body,
-        ...(write.replyToId ? { replyToId: write.replyToId } : {}),
-      },
-    });
-    return result.data;
+    const { clubId, chatId, messageId: id, body, mentions, replyToId } = write;
+    const post = (named: typeof mentions) =>
+      api.POST("/api/v1/clubs/{clubId}/chats/{chatId}/messages", {
+        params: { path: { clubId, chatId } },
+        body: {
+          id,
+          body,
+          ...(named?.length ? { mentions: named } : {}),
+          ...(replyToId ? { replyToId } : {}),
+        },
+      });
+    try {
+      return (await post(mentions)).data;
+    } catch (error) {
+      if (!isNotInChat(error)) throw error;
+      return (await post(undefined)).data;
+    }
   }
   if (write.kind === "attendance") {
     const offset = noteSentWith(write);

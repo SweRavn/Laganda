@@ -98,6 +98,8 @@ export * from "./look/index.ts";
 export * from "./markdown.ts";
 export * from "./markdown-write.ts";
 export * from "./matches/index.ts";
+export * from "./mention-parts.ts";
+export * from "./mentions.ts";
 export * from "./notifications.ts";
 export * from "./ops/backup-status.ts";
 export * from "./ops/console.ts";

@@ -217,6 +217,9 @@ describe("tenant isolation of club-owned tables", () => {
                 SELECT ${a.id}, id, ${member.id}, 'Hej' FROM c RETURNING id),
         v AS (INSERT INTO chat_message_versions (club_id, message_id, body, written_at)
               SELECT ${a.id}, id, 'Hj', now() FROM msg),
+        -- Somebody named in it (P3.44).
+        nam AS (INSERT INTO chat_message_mentions (club_id, message_id, person_id)
+                SELECT ${a.id}, id, ${a.manager.id} FROM msg),
         f AS (INSERT INTO chat_message_attachments (club_id, message_id, object_key, file_name, content_type, size_bytes)
               SELECT ${a.id}, id, 'chat/fixture', 'a.txt', 'text/plain', 1 FROM msg),
         r AS (INSERT INTO chat_reactions (club_id, message_id, person_id, emoji)

@@ -111,6 +111,13 @@ export const DOMAIN_EVENTS = {
   "chat.report.created": z.object({ clubId: id, reportId: id }),
   /** A message was sent (P2.1 part C): push to the members per their channel setting. */
   "chat.message.created": z.object({ clubId: id, chatId: id, messageId: id }),
+  /** An edit named people who were not named in the message before (P3.44): they are told. */
+  "chat.message.named": z.object({
+    clubId: id,
+    chatId: id,
+    messageId: id,
+    mentionIds: z.array(id).min(1),
+  }),
   "chat.report.read_requested": z.object({ clubId: id, reportId: id, readId: id }),
   "chat.message.moderated": z.object({ clubId: id, chatId: id, messageId: id, personId: id }),
   "chat.member.muted": z.object({ clubId: id, muteId: id, personId: id }),

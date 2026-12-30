@@ -121,6 +121,35 @@ describe("outbox", () => {
     }
   });
 
+  it("sends who a message names, and as words when somebody cannot be named (P3.44)", async () => {
+    const refused = new ApiError(
+      403,
+      {
+        type: "https://laganda.example/problems#forbidden",
+        title: "Forbidden",
+        status: 403,
+        detail: "chat_name_not_in_chat",
+        requestId: "0199d2a0-0000-7000-8000-0000000000ff",
+      },
+      undefined,
+    );
+    const POST = jest.fn().mockRejectedValueOnce(refused).mockResolvedValue({ data: {} });
+    const mentions = [{ personId: PERSON, start: 0, length: 5 }];
+    await sendWrite({ POST } as unknown as ApiClient, {
+      kind: "chatMessage",
+      clubId: "0199d2a0-0000-7000-8000-00000000000c",
+      chatId: "0199d2a0-0000-7000-8000-00000000000d",
+      messageId: "0199d2a0-0000-7000-8000-00000000000e",
+      body: "@Anna kom",
+      mentions,
+      key: "k5",
+      madeAt: "2026-10-20T17:08:00.000Z",
+    });
+    const bodies = (POST.mock.calls as [string, { body: object }][]).map(([, init]) => init.body);
+    const plain = { id: "0199d2a0-0000-7000-8000-00000000000e", body: "@Anna kom" };
+    expect(bodies).toEqual([{ ...plain, mentions }, plain]);
+  });
+
   it("keeps a refused write as a failure with its reason, without retrying it", async () => {
     const refused = new ApiError(
       409,
