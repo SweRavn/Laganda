@@ -54,7 +54,10 @@ function Club({ clubId }: { clubId: string }) {
       );
     return <Loading label={t("common.loading")} />;
   }
-  const topLevel = (groups.data ?? []).filter((g) => !g.parentGroupId && !g.archived);
+  // Temporary groups come and go: they are on the page with all groups (ADR 0101).
+  const topLevel = (groups.data ?? []).filter(
+    (g) => !g.parentGroupId && !g.archived && g.kind !== "occasion",
+  );
   return (
     <Screen
       refreshing={club.isRefetching}

@@ -18,6 +18,9 @@ describe("appRoute", () => {
     expect(appRoute(`/activities/${id}/films`)).toBe(`/films/${id}`);
     expect(appRoute(`/groups/${id}/film`)).toBe(`/film-questions/${id}`);
     expect(appRoute(`/groups/${id}/member-questions`)).toBe(`/member-questions/${id}`);
+    // Temporary groups (P3.39 part C): the question to a team, and an answer.
+    expect(appRoute(`/groups/${id}/occasions`)).toBe(`/group-occasions/${id}`);
+    expect(appRoute(`/groups/${id}`)).toBe(`/groups/${id}`);
     expect(appRoute("/me/film")).toBe("/settings/film");
     expect(appRoute(`/clubs/${id}/film/requests`)).toBe("/notifications");
     expect(appRoute("/me/sizes")).toBe("/settings/sizes");

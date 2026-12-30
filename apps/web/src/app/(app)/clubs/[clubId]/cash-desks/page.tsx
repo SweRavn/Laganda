@@ -21,7 +21,7 @@ import {
 import { amount, calendarDate, cashDeskAccess } from "../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getCashDeskOverview, getClubGroups } from "../../../../../server/data.ts";
+import { getCashDeskOverview, getLastingGroups } from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -49,7 +49,7 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
   const cursor = isUuid(one(query.cursor)) ? one(query.cursor) : null;
   const [overview, groups] = await Promise.all([
     getCashDeskOverview(clubId, from, to, cursor),
-    access.manage ? getClubGroups(clubId) : Promise.resolve([]),
+    access.manage ? getLastingGroups(clubId) : Promise.resolve([]),
   ]);
   if (overview === null) {
     return (

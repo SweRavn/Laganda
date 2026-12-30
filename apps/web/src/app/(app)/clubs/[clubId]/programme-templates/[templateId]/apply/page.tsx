@@ -12,7 +12,7 @@ import {
 } from "../../../../../../../components/programme-layout.tsx";
 import {
   getClub,
-  getClubGroups,
+  getLastingGroups,
   getLocations,
   getProgrammeTemplate,
   previewProgramme,
@@ -40,7 +40,7 @@ export default async function ApplyTemplatePage({ params, searchParams }: Props)
     getProgrammeTemplate(clubId, templateId),
   ]);
   const [groups, active, archived] = await Promise.all([
-    getClubGroups(club.id),
+    getLastingGroups(club.id),
     getLocations(club.id),
     getLocations(club.id, true),
   ]);

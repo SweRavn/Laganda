@@ -31,7 +31,7 @@ import {
   PlacementPreview,
   sponsorAccess,
 } from "../../../../../../../components/sponsors.tsx";
-import { getClubGroups, getSponsor, requireSession } from "../../../../../../../server/data.ts";
+import { getLastingGroups, getSponsor, requireSession } from "../../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string; sponsorId: string }>;
@@ -60,7 +60,7 @@ export default async function AgreementPage({ params, searchParams }: Props) {
   const [{ club, canManage }, sponsor, groups, session] = await Promise.all([
     sponsorAccess(clubId),
     getSponsor(clubId, sponsorId),
-    getClubGroups(clubId),
+    getLastingGroups(clubId),
     requireSession(),
   ]);
   if (!canManage) forbidden();

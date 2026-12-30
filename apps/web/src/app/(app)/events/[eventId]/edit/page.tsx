@@ -9,7 +9,7 @@ import { ActionForm, buttonClass } from "../../../../../components/action-form.t
 import { EventFields } from "../../../../../components/event-fields.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { formDraft, getEvent, getLocations } from "../../../../../server/data.ts";
+import { formDraft, getClubGroups, getEvent, getLocations } from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -24,8 +24,9 @@ export default async function EditEventPage({ params, searchParams }: Props) {
   const [{ eventId }, query] = await Promise.all([params, searchParams]);
   const [t, event] = await Promise.all([getTranslations(), getEvent(eventId)]);
   if (!event.canManage) forbidden();
-  const [locations, draft] = await Promise.all([
+  const [locations, groups, draft] = await Promise.all([
     getLocations(event.clubId),
+    getClubGroups(event.clubId),
     formDraft("update-event", query),
   ]);
 
@@ -41,6 +42,9 @@ export default async function EditEventPage({ params, searchParams }: Props) {
           values={{ ...event, locationId: event.location?.id ?? null }}
           draft={draft}
           questionRows={query.qrows}
+          free={event.groups.some((e) =>
+            groups.some((g) => g.id === e.id && g.kind === "occasion"),
+          )}
           error={query.error}
         />
         <button type="submit" className={buttonClass} data-testid="event-save">

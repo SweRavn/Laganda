@@ -40,6 +40,10 @@ export function appRoute(link: string): string {
   // The club asks whether somebody is still in the group (P3.40).
   const members = /^\/groups\/([0-9a-f-]{36})\/member-questions$/.exec(path);
   if (members) return `/member-questions/${members[1]}`;
+  // Temporary groups (P3.39 part C): the question to a team, and the group itself.
+  const occasions = /^\/groups\/([0-9a-f-]{36})\/occasions$/.exec(path);
+  if (occasions) return `/group-occasions/${occasions[1]}`;
+  if (/^\/groups\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/film") return "/settings/film";
   // A request for a place of the club (P3.15).
   if (/^\/booking-requests\/[0-9a-f-]{36}$/.test(path)) return path;

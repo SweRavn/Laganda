@@ -110,6 +110,8 @@ export const HELP_TOPICS = {
   "groups.edit": { page: "manage-group", section: "edit" },
   "groups.home": { page: "club-pages", section: "group" },
   "groups.members": { page: "manage-group", section: "add" },
+  "groups.occasion": { page: "temporary-groups", section: "create" },
+  "groups.occasion-answer": { page: "temporary-groups", section: "answer" },
   "groups.parts": { page: "manage-group", section: "parts" },
   "groups.profile": { page: "group-activity", section: null },
   "groups.sections": { page: "sections", section: "sections" },

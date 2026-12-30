@@ -17,6 +17,7 @@ export const KEEP_VALUES_ACTIONS = new Set([
   "create-series",
   "update-event",
   "create-group",
+  "occasion-create",
   "update-group",
   "update-club-settings",
   "set-club-phone-numbers",

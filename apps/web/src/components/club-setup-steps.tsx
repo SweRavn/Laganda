@@ -13,10 +13,10 @@ import type { ReactNode } from "react";
 import {
   getActivityProfiles,
   getAdministrators,
-  getClubGroups,
   getClubSeasons,
   getDocumentSeries,
   getEntitlements,
+  getLastingGroups,
   getMyClubs,
 } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -206,7 +206,7 @@ const FIRST_KINDS = ["team", "training_group", "board", "committee", "section", 
 async function GroupsStep({ club, here, permissions }: StepProps) {
   const [t, groups, profiles] = await Promise.all([
     getTranslations(),
-    getClubGroups(club.id),
+    getLastingGroups(club.id),
     permissions.has("club.groups.create") ? getActivityProfiles(club.id, false) : null,
   ]);
   const active = groups.filter((g) => !g.archived);
@@ -281,7 +281,7 @@ async function OrganisationStep({ club, here, permissions }: StepProps) {
   const [t, series, groups] = await Promise.all([
     getTranslations(),
     getDocumentSeries(club.id, null),
-    getClubGroups(club.id),
+    getLastingGroups(club.id),
   ]);
   const board = groups.find((g) => g.kind === "board" && !g.archived);
   const boardSeries = board ? await getDocumentSeries(club.id, board.id) : null;

@@ -36,7 +36,7 @@ import {
   getAccountingSettings,
   getClub,
   getClubEvents,
-  getClubGroups,
+  getLastingGroups,
 } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -66,7 +66,7 @@ export default async function AccountingObjectsPage({ params, searchParams }: Pr
   const today = new Date(Math.floor(Date.now() / 86_400_000) * 86_400_000);
   const [objects, groups, events] = await Promise.all([
     on ? getAccountingObjects(club.id) : { items: [] },
-    on && access.manage ? getClubGroups(club.id) : [],
+    on && access.manage ? getLastingGroups(club.id) : [],
     on && access.manage
       ? getClubEvents(club.id, new Date(today.getTime() - EVENTS_BACK_MS).toISOString())
       : { items: [] },

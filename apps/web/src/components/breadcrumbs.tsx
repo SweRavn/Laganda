@@ -83,6 +83,8 @@ const GROUP_PAGES: Record<string, MessageKey> = {
   manage: "groupAdmin.title",
   match: "group.tabs.match",
   "member-details": "profiles.memberDetails.title",
+  occasion: "occasions.groupTitle",
+  occasions: "occasions.title",
   members: "group.members",
   money: "group.tabs.money",
   move: "sections.moveTitle",

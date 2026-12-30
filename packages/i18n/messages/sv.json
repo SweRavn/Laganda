@@ -11991,7 +11991,9 @@
       "home": "Gruppens sida: vad som händer, vilka som är med och allt ni delar.",
       "members": "Lägg till, ändra uppdrag och ta bort.",
       "parts": "Dela gruppen i mindre delar, till exempel för ett träningspass.",
-      "sections": "En sektion leder sina lag. En samling når flera lag på en gång."
+      "sections": "En sektion leder sina lag. En samling når flera lag på en gång.",
+      "occasion": "Lag som gör något ihop, till exempel åker på en cup. Gruppen avslutas av sig själv efter den sista dagen.",
+      "occasion-answer": "Säg ja eller nej för laget. Laget kan lämna gruppen när ni vill."
     },
     "places": {
       "map": "Tryck på kartan där platsen är och spara. Alla som ser en aktivitet där kan sedan öppna kartan."
@@ -12977,6 +12979,10 @@
         "title": "Skapa en grupp eller ett lag",
         "words": "ny träningsgrupp sektion lägga till"
       },
+      "clubOccasionNew": {
+        "title": "Skapa en tillfällig grupp för en cup eller ett läger",
+        "words": "flera lag ihop samarbete ny grupp turnering resa"
+      },
       "clubMatchFormats": {
         "title": "Matchformer och laguppställningar",
         "words": "spelform uppställning formation regler idrott sport"
@@ -13272,6 +13278,14 @@
       "groupArchive": {
         "title": "Arkivera en grupp",
         "words": "ta bort radera avsluta lägga ner lag"
+      },
+      "groupOccasion": {
+        "title": "Välja vilka lag som är med i en tillfällig grupp",
+        "words": "fråga lag sista dag cup läger avsluta"
+      },
+      "groupOccasions": {
+        "title": "Svara på om laget vill vara med i en tillfällig grupp",
+        "words": "fråga cup läger lämna tillfälliga grupper"
       },
       "groupProfile": {
         "title": "Koppla ett lag eller en grupp till idrott, spelform och nivå",
@@ -16141,5 +16155,59 @@
     "leaderOnline": "Programmen visas bara när du är uppkopplad. De sparas inte i telefonen.",
     "draftNotKept": "Det du ändrar här sparas inte i telefonen. Stänger du appen innan du är klar försvinner det.",
     "updateApp": "Uppdatera appen för att kunna lägga till programmet."
+  },
+  "occasions": {
+    "new": "Ny tillfällig grupp",
+    "hint": "För lag som gör något ihop, till exempel åker på en cup. Gruppen avslutas av sig själv.",
+    "name": "Namn",
+    "lastDay": "Sista dag",
+    "lastDayHint": "Två veckor efter den dagen avslutas gruppen. Dagen går att flytta fram till dess.",
+    "teams": "Vilka lag är med?",
+    "teamsHint": "Lag som du leder är med direkt. För andra lag frågar vi lagets ledare.",
+    "create": "Skapa gruppen",
+    "noTeams": "Det finns inga fler lag att fråga.",
+    "title": "Tillfälliga grupper",
+    "rowTeam": "Frågor om att vara med, och det laget är med i",
+    "groupTitle": "Lag och sista dag",
+    "rowOccasion": "Vilka lag som är med, och hur länge gruppen finns",
+    "until": "Till och med {day}",
+    "asks": "{name} frågar om {group} vill vara med i {occasion}, till och med {day}.",
+    "asksNoName": "{group} får frågan om att vara med i {occasion}, till och med {day}.",
+    "means": "Säger du ja ser ledarna för {occasion} vilka spelare som är kallade, vad de svarar och vilka som var där, så länge gruppen finns. De ser inte er medlemslista, kontaktuppgifter eller anteckningar. Ni kan lämna när ni vill.",
+    "yes": "Ja, vi är med",
+    "no": "Nej tack",
+    "answerBefore": "Svara senast {day}.",
+    "already": "Redan med: {groups}",
+    "inIt": "Med i",
+    "earlier": "Tidigare",
+    "leave": "Lämna gruppen",
+    "leaveConfirm": "Lagets spelare blir av med gruppen och allt som är planerat i den.",
+    "remove": "Ta bort laget",
+    "takeBack": "Ta tillbaka frågan",
+    "ended": "Sista dagen har varit. Gruppen avslutas {day}.",
+    "archived": "Gruppen är avslutad. Chatten går att läsa men inte att skriva i.",
+    "noLeader": "Ingen leder gruppen just nu. En föreningsadministratör kan lägga till en ledare.",
+    "noQuestions": "Inga frågor just nu.",
+    "changeLastDay": "Flytta sista dagen",
+    "saveLastDay": "Spara sista dagen",
+    "add": "Fråga fler lag",
+    "addButton": "Lägg till lagen",
+    "peopleHint": "Här finns gruppens egna ledare och gäster. Lagens spelare ser du i kallelsen till varje aktivitet.",
+    "archiveIntro": "Gruppen avslutas för alla lag och går inte att öppna igen. Chatten går att läsa men inte att skriva i.",
+    "made": "Gruppen är skapad. Ledarna för de lag du inte leder har fått en fråga.",
+    "asked": "Lagen är tillagda. Ledarna för de lag du inte leder har fått en fråga.",
+    "removed": "Laget är borttaget.",
+    "takenBack": "Frågan är tillbakatagen.",
+    "lastDaySaved": "Sista dagen är sparad.",
+    "answeredYes": "Laget är med i gruppen.",
+    "answeredNo": "Du har tackat nej.",
+    "hasLeft": "Laget har lämnat gruppen.",
+    "status": {
+      "asked": "Har inte svarat",
+      "in": "Med",
+      "declined": "Tackade nej",
+      "left": "Har lämnat",
+      "ended": "Var med"
+    }
   }
 }

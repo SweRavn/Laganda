@@ -86,6 +86,7 @@ export async function EventFields({
   draft = null,
   questionRows,
   error,
+  free = false,
 }: {
   timeZone: string;
   locations: readonly Location[];
@@ -96,6 +97,8 @@ export async function EventFields({
   questionRows?: unknown;
   /** ?error, shown next to the end when it is about the period. */
   error?: unknown;
+  /** A temporary group has no money (ADR 0101): nothing is asked about a price. */
+  free?: boolean;
 }) {
   const t = await getTranslations();
   const field = (
@@ -217,23 +220,27 @@ export async function EventFields({
       <input type="hidden" name="timeZone" value={timeZone} />
       <div className="grid gap-3 sm:grid-cols-2">
         {field("title", t("events.titleField"), values.title, { required: true, maxLength: 200 })}
-        {field("priceText", t("events.priceText"), values.priceText, { maxLength: 100 })}
+        {free
+          ? null
+          : field("priceText", t("events.priceText"), values.priceText, { maxLength: 100 })}
         {/* The fee per place (P3.6): paid once the place is confirmed. */}
-        <label className="block space-y-1">
-          <span className="text-sm">{t("payments.price")}</span>
-          <input
-            name="price"
-            inputMode="decimal"
-            maxLength={12}
-            className={inputClass}
-            defaultValue={fromDraft(draft, "price", priceText(values.priceMinor))}
-            aria-describedby="event-price-hint"
-            data-testid="event-price"
-          />
-          <span id="event-price-hint" className="block text-sm text-muted">
-            {t("payments.priceHint")}
-          </span>
-        </label>
+        {free ? null : (
+          <label className="block space-y-1">
+            <span className="text-sm">{t("payments.price")}</span>
+            <input
+              name="price"
+              inputMode="decimal"
+              maxLength={12}
+              className={inputClass}
+              defaultValue={fromDraft(draft, "price", priceText(values.priceMinor))}
+              aria-describedby="event-price-hint"
+              data-testid="event-price"
+            />
+            <span id="event-price-hint" className="block text-sm text-muted">
+              {t("payments.priceHint")}
+            </span>
+          </label>
+        )}
         <label className="block space-y-1 sm:col-span-2">
           <span className="text-sm">{t("events.description")}</span>
           <textarea

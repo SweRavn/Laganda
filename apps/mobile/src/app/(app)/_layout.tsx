@@ -87,6 +87,9 @@ export default function SignedInLayout() {
           name="group-attendance/[groupId]"
           options={{ title: t("attendance.title"), orientation: "default" }}
         />
+        <Stack.Screen name="group-occasions/[groupId]" options={{ title: t("occasions.title") }} />
+        <Stack.Screen name="occasion/[groupId]" options={{ title: t("occasions.groupTitle") }} />
+        <Stack.Screen name="occasion-new/[clubId]" options={{ title: t("occasions.new") }} />
         <Stack.Screen
           name="member-questions/[groupId]"
           options={{ title: t("fees.memberQuestions.title") }}

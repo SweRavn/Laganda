@@ -68,7 +68,13 @@ export default async function GroupMembersPage({ params, searchParams }: Props) 
       </div>
       {query.member === "changed" ? <Notice>{t("groupAdmin.roleChanged")}</Notice> : null}
       <FormError code={query.error} />
-      {guests ? <p className="max-w-prose text-sm text-muted">{t("group.guestHint")}</p> : null}
+      {group.kind === "occasion" ? (
+        <p className="max-w-prose text-sm text-muted" data-testid="occasion-people-hint">
+          {t("occasions.peopleHint")}
+        </p>
+      ) : guests ? (
+        <p className="max-w-prose text-sm text-muted">{t("group.guestHint")}</p>
+      ) : null}
     </GroupPart>
   );
 }

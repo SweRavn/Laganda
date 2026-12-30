@@ -25,7 +25,7 @@ import { date, feeAccess } from "../../../../../../components/fees.tsx";
 import { fieldCodesOf } from "../../../../../../components/field-errors.ts";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
-import { getClubGroups, getFeeExemptions, getFeePlans } from "../../../../../../server/data.ts";
+import { getFeeExemptions, getFeePlans, getLastingGroups } from "../../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -55,7 +55,7 @@ export default async function FeePlansPage({ params, searchParams }: Props) {
   if (!permissions.includes("club.fees.manage")) notFound();
   const [plans, groups, exemptions] = await Promise.all([
     getFeePlans(club.id),
-    getClubGroups(club.id),
+    getLastingGroups(club.id),
     getFeeExemptions(club.id, "limit=50"),
   ]);
   const typedQuery = new URLSearchParams(

@@ -299,6 +299,8 @@ const PROJECTS: Suite[] = [
   { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["money-flow"] },
   // Film for the team's own learning (P4.1): Sara's no is taken back; the other club has answered.
   { name: "films", testMatch: /films\.spec\.ts/, dependencies: ["maps"] },
+  // Temporary groups (P3.39 part C): the one Erik makes is closed again.
+  { name: "occasions", testMatch: /occasions\.spec\.ts/, dependencies: ["films"] },
 ];
 
 /**
