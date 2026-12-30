@@ -39,6 +39,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { useBookingPlaces } from "../../../api/bookings.ts";
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
+import { useTeamPlans } from "../../../api/development-plans.ts";
 import { useGroupFiles } from "../../../api/group-files.ts";
 import { useTeamForms } from "../../../api/match-rules.ts";
 import { useGroupPosts, useLocalPosts, usePublicPages } from "../../../api/public-posts.ts";
@@ -143,6 +144,19 @@ function Group({ groupId }: { groupId: string }) {
       (g) => g.groupId === groupId && g.permissions.includes(permission),
     );
   const leadsTeam = holdsHere("group.activities.manage");
+  // P3.41: whoever leads this very team; asked once the server has plans, and
+  // only shown where the club and the team use them.
+  const mayLeadPlans =
+    me.data?.developmentPlans === true &&
+    !viewingAs &&
+    kind !== undefined &&
+    !group.data?.archived &&
+    SHARING_GROUP_KINDS.includes(kind) &&
+    (permissions.data?.groups ?? []).some(
+      (g) => g.groupId === groupId && g.permissions.includes("group.development_plans.lead"),
+    );
+  const teamPlans = useTeamPlans(groupId, mayLeadPlans);
+  const development = mayLeadPlans && !teamPlans.isError && teamPlans.data?.pages[0] != null;
   const tips = useGroupTips(groupId, leadsTeam);
   const sharing = leadsTeam && !tips.isError && tips.data?.pages[0]?.open === true;
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
@@ -250,6 +264,13 @@ function Group({ groupId }: { groupId: string }) {
   ].filter((a) => a !== null);
   // The rest, folded under "Hantera laget".
   const manageActions = [
+    development
+      ? {
+          label: t("developmentPlans.leader.title"),
+          href: `/group-development/${groupId}`,
+          testID: "group-development",
+        }
+      : null,
     sharing
       ? {
           label: t("workoutSharing.leader.title"),

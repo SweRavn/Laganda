@@ -19,6 +19,7 @@ export interface ClubReaders {
   bookingRequest: (id: string) => Promise<{ clubId: string }>;
   publicPost: (id: string) => Promise<{ clubId: string }>;
   post: (id: string) => Promise<{ clubId: string }>;
+  developmentPlan: (id: string) => Promise<{ clubId: string }>;
 }
 
 type Rule =
@@ -38,6 +39,7 @@ export const CLUB_OF_PAGE: Readonly<Record<string, Rule>> = {
   "/booking-requests/[id]": "bookingRequest",
   "/public-posts/[id]": "publicPost",
   "/posts/[id]": "post",
+  "/development-plans/[id]": "developmentPlan",
   "/people/[id]": "query",
   "/me/fees/[id]": "club",
   "/me/messages/[id]": "club",

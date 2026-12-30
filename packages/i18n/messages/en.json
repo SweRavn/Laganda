@@ -3915,7 +3915,7 @@
       },
       "data": {
         "title": "What we keep",
-        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. If you use My training, you can choose to show workouts to the leaders of a team. You choose team by team and can stop at any time. For children under 13 a guardian chooses. The club’s leaders then see what you have chosen, never your notes. A club can choose to be reminded, before it sends fees, if somebody has come less often than a limit the club has set. Whoever handles the fees then sees the name, the group and that the person is below the limit, but never how often anybody has come. The group’s leaders may be asked whether the person is still there. A person always decides, and nobody loses their membership because of this. The information is deleted when the fees are sent or the preview is removed. If somebody was left out, that is kept, with the leaders’ answer, for as long as the invoicing run. When several teams do something together, such as going to a cup, they can have a temporary group. If the team’s leader says yes, the leaders of that group see which players are called up, what they answer and who was there. They see nothing else about the players, and only while the group exists and the team is in it. The data is used to run the club. It is never sold, nor used for advertising or tracking."
+        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, attendance, messages, fees and payments and what you enter yourself. That can be allergies, clothing sizes, receipts or your own training. You choose that yourself, and only those who need it see it. If you use My training, you can choose to show workouts to the leaders of a team. You choose team by team and can stop at any time. For children under 13 a guardian chooses. The club’s leaders then see what you have chosen, never your notes. A club can choose to be reminded, before it sends fees, if somebody has come less often than a limit the club has set. Whoever handles the fees then sees the name, the group and that the person is below the limit, but never how often anybody has come. The group’s leaders may be asked whether the person is still there. A person always decides, and nobody loses their membership because of this. The information is deleted when the fees are sent or the preview is removed. If somebody was left out, that is kept, with the leaders’ answer, for as long as the invoicing run. If your team uses development plans, you can choose to have one. In it you and the team’s leaders write about your goals and how it goes. You, everybody who leads the teams you choose and, if you are under 18, your guardians read it. Nobody else in the club does. Under 13 a guardian says yes, and from 13 to 15 both you and a guardian. You can end the plan at any time. It is then deleted after 30 days. Otherwise what has been written is deleted after three years at the latest, and the whole plan 12 months after you have left the club. When several teams do something together, such as going to a cup, they can have a temporary group. If the team’s leader says yes, the leaders of that group see which players are called up, what they answer and who was there. They see nothing else about the players, and only while the group exists and the team is in it. The data is used to run the club. It is never sold, nor used for advertising or tracking."
       },
       "phone": {
         "title": "What the app may use on your phone",
@@ -12267,6 +12267,12 @@
     },
     "member": {
       "questions": "The club wonders whether someone is still in the group. The answer ends no membership."
+    },
+    "development": {
+      "mine": "The plan is yours. Nobody has to have one, and it does not decide who gets to play.",
+      "plan": "Everybody who reads the plan sees what you write. Write about what one does, not about how one is.",
+      "team": "You read the plans that players have said yes to having with the team. The player reads all that you write.",
+      "club": "Whether the teams may use development plans."
     }
   },
   "budgets": {
@@ -13596,6 +13602,10 @@
       "myFilm": {
         "title": "Say no to being filmed",
         "words": "film video objection no not filmed child"
+      },
+      "clubDevelopmentPlans": {
+        "title": "Let the teams use development plans",
+        "words": "development plan goals player turn on setting"
       }
     }
   },
@@ -16141,5 +16151,283 @@
     "leaderOnline": "The programmes are shown only when you are online. They are not kept on the phone.",
     "draftNotKept": "What you change here is not kept on the phone. If you close the app before you are done, it is lost.",
     "updateApp": "Update the app to be able to add the programme."
+  },
+  "developmentPlans": {
+    "title": "My development",
+    "titleOf": "Development plan for {name}",
+    "intro": {
+      "own": "Here you write what you want to get better at and how it goes. The plan is first of all yours.",
+      "ward": "Here is what {name} wants to get better at and how it goes. The plan is first of all the child’s own."
+    },
+    "free": "Nobody has to have a plan, and it does not decide who gets to play.",
+    "people": "Whose plan?",
+    "open": "Open the plan",
+    "create": "Create a plan",
+    "again": {
+      "open": "Start again",
+      "text": "What has already been written comes back. You choose the team again."
+    },
+    "offer": {
+      "from": "{name} asks whether you want a development plan together with {group}.",
+      "fromUnknown": "A leader asks whether you want a development plan together with {group}.",
+      "fromWard": "{name} asks whether {ward} wants a development plan together with {group}.",
+      "fromUnknownWard": "A leader asks whether {ward} wants a development plan together with {group}.",
+      "until": "The offer is there until {date}.",
+      "read": "Read more and answer",
+      "toPlan": "Read more in the plan",
+      "decline": "No, thank you",
+      "declineText": "The leader is not told that you have said no. A plan can be started at any time."
+    },
+    "answers": {
+      "askGuardian": "Under 13 it is a guardian who says yes. Ask one of your guardians to look here.",
+      "personAlone": "From the age of 16 {name} answers alone."
+    },
+    "birthDate": {
+      "text": "The birth date has to be filled in first. It decides who says yes.",
+      "link": "Fill in the birth date",
+      "ask": "The club’s registrar can help with that."
+    },
+    "state": {
+      "waitingYou": "The plan is waiting for your answer.",
+      "waitingPerson": "The plan is waiting for {name} to say yes.",
+      "waitingGuardian": "The plan is waiting for a guardian to say yes.",
+      "meanwhile": "Until then no leader reads it, and nobody can write in it.",
+      "ended": "The plan has ended. No leader can read it.",
+      "readOnly": "The plan can be read and downloaded, but nobody can write in it.",
+      "deletedOn": "It is deleted on {date}. Download it before then if you want to keep it."
+    },
+    "start": {
+      "title": "Create a development plan",
+      "again": "Start the plan again",
+      "what": "The plan has at most three goals at a time, what one practises and how it goes.",
+      "team": "Which team should the plan be with?",
+      "reads": "Everybody who leads the team reads the whole plan. You see who they are in the plan, at any time.",
+      "readsTeam": "Everybody who leads {group} reads the whole plan. You see who they are in the plan, at any time.",
+      "both": "From 13 to 15 both the young person and a guardian have to say yes. No leader reads the plan before that.",
+      "textTitle": "This is what you say yes to",
+      "childAsked": "I have asked {name}, who wants a plan.",
+      "yes": "Yes, create the plan",
+      "yesAgain": "Yes, start again",
+      "yesGoOn": "Yes, I agree",
+      "notNow": "Not now"
+    },
+    "readers": {
+      "open": "Who reads this?",
+      "as": {
+        "person": "the plan is about this person",
+        "guardian": "guardian",
+        "leader": "leader",
+        "other": "reads the plan"
+      },
+      "leaderOf": "leads {group}",
+      "more": "{count, plural, one {and # more whose name you cannot see} other {and # more whose names you cannot see}}",
+      "only": "Nobody else in the club can read the plan.",
+      "new": "If the team gets a new leader, that person can read it too. A notification then comes."
+    },
+    "before": {
+      "leader": {
+        "guardians": "{name} and the guardians read what you write, at once.",
+        "maybe": "{name} reads what you write, at once. If {name} is under 18, so do the guardians.",
+        "alone": "{name} reads what you write, at once."
+      },
+      "leaderAll": "The team’s other leaders read it too. Nothing here is for leaders only.",
+      "person": {
+        "guardians": "Your guardians read everything in the plan until you turn 18. The leaders read it too.",
+        "maybe": "The leaders read everything in the plan. If you are under 18, so do your guardians.",
+        "alone": "The leaders read everything in the plan."
+      },
+      "guardianWrites": "{name} reads what you write, and so do the leaders.",
+      "guardianReads": "You can read everything and propose a goal. {name} and the leaders write how it goes.",
+      "noDiagnoses": "Do not write diagnoses. The plan is not a medical record."
+    },
+    "howTo": {
+      "title": "How to write",
+      "text": "Write about what one does, not about how one is. Write to the person, so that they understand what the next step is.",
+      "good": "Write like this",
+      "bad": "Not like this",
+      "good1": "You look up before you pass. Try to do it a little earlier.",
+      "good2": "You managed ten in a row yesterday. The next step is to do it in play.",
+      "bad1": "You are unfocused.",
+      "bad2": "You are worse at this than the others."
+    },
+    "talk": {
+      "title": "Do you need to talk to somebody else?",
+      "text": "Several people read what you write in the plan. If there is something they should not read, tell somebody you trust instead.",
+      "club": "The club has a safeguarding officer. Ask somebody you trust in the club who it is.",
+      "child": "{country, select, SE {If you are under 18, you can call Bris on 116 111. It is free, and you do not have to say who you are.} NO {If you are under 18, you can call Alarmtelefonen for barn og unge on 116 111. It is free, and you do not have to say who you are.} other {If you are under 18, you can call a helpline for children. In many countries in Europe the number is 116 111.}}",
+      "now": "Is somebody in danger now? Call 112."
+    },
+    "goals": {
+      "title": "Goals",
+      "none": "No goals yet.",
+      "three": "The plan has three goals. That is as many as there can be at a time.",
+      "write": "Write a goal",
+      "propose": "Propose a goal",
+      "proposals": "Proposals",
+      "proposalHint": {
+        "decides": "A proposal becomes a goal when you say yes.",
+        "waits": "A proposal becomes a goal only when {name} says yes.",
+        "guardian": "A proposal becomes a goal only when a guardian says yes.",
+        "waitsYoung": "A proposal becomes a goal only when {name} says yes. For a child under 13 a guardian says yes."
+      },
+      "finished": "Reached and closed goals",
+      "by": "Proposed by {name}",
+      "byChanged": "Proposed by {name}, changed since then",
+      "byYou": "Proposed by you",
+      "byYouChanged": "Proposed by you, changed since then",
+      "practice": "Practises",
+      "exercises": "Exercises",
+      "programmes": "Training programmes",
+      "hiddenProgramme": "A training programme of their own",
+      "yes": "Yes, make it a goal",
+      "no": "No, remove the proposal",
+      "remove": "Remove the proposal",
+      "change": "Change",
+      "reach": "The goal is reached",
+      "close": "Close the goal",
+      "reopen": "Take up the goal again",
+      "reachedOn": "Reached {date}",
+      "closedOn": "Closed {date}",
+      "since": "A goal since {date}"
+    },
+    "goalForm": {
+      "changeTitle": "Change the goal",
+      "changeProposal": "Change the proposal",
+      "own": "What do you want to get better at?",
+      "other": "What should {name} get better at?",
+      "hint": "For example: Dare to shoot more often",
+      "practice": "How does one practise it? (optional)",
+      "practiceHint": "For example: Ten shots from the left after every training",
+      "exercises": "Exercises from the training library (optional)",
+      "exercisesHint": "At most five. Untick an exercise to remove it.",
+      "addExercise": "Add an exercise",
+      "noExercise": "None chosen",
+      "programmes": "One’s own training programmes (optional)",
+      "programmesHint": "The leaders do not see the programmes.",
+      "set": "Save the goal",
+      "send": "Send the proposal",
+      "save": "Save"
+    },
+    "exercise": {
+      "back": "To the plan"
+    },
+    "followups": {
+      "title": "How it goes",
+      "none": "Nothing has been written yet.",
+      "write": "Write how it goes",
+      "text": "How is it going?",
+      "day": "Which day is it about? (optional)",
+      "dayHint": "Empty: today",
+      "goal": "What is it about?",
+      "whole": "The whole plan",
+      "save": "Save",
+      "give": "Send to {name}",
+      "changeHint": "You can change or remove what you have written for a day.",
+      "about": "About the goal: {goal}",
+      "you": "You",
+      "by": {
+        "person": "The person with the plan",
+        "guardian": "A guardian",
+        "leader": "A leader",
+        "other": "Somebody who reads the plan"
+      },
+      "change": "Change",
+      "remove": "Remove",
+      "removeText": "What you wrote is removed for everybody and cannot be brought back.",
+      "removeConfirm": "Remove what I wrote",
+      "older": "Show older",
+      "latest": "Show the latest"
+    },
+    "draft": {
+      "save": "Save as a draft",
+      "hint": "Only you see the draft. It is kept for 14 days.",
+      "until": "This is your draft. Only you see the draft. It is deleted on {date}.",
+      "remove": "Remove the draft"
+    },
+    "training": {
+      "title": "The training",
+      "own": "Your own training. The leaders only see what you have chosen to show.",
+      "toOwn": "Open My training",
+      "shared": "Workouts that {name} has chosen to show to the team’s leaders.",
+      "all": "Show all the workouts"
+    },
+    "teams": {
+      "title": "Teams the plan is with",
+      "none": "The plan is not with any team now. No leader reads it.",
+      "add": "Let the leaders of {group} read it",
+      "addText": "Everybody who leads the team reads the whole plan, also what has already been written.",
+      "addConfirm": "Yes, let them read it",
+      "remove": "Stop showing the plan to {group}",
+      "removeText": "The team’s leaders can read nothing more from now on. What they have already read cannot be taken back.",
+      "removeConfirm": "Stop showing the plan"
+    },
+    "download": {
+      "open": "Download the plan",
+      "text": "You get a text file with everything in the plan."
+    },
+    "end": {
+      "open": "End the plan",
+      "text": "The leaders can read nothing more at once. The plan is deleted after 30 days. Until then it can be downloaded or started again.",
+      "confirm": "Yes, end the plan"
+    },
+    "done": {
+      "started": "Your answer has been saved.",
+      "declined": "The offer is gone. The leader is not told why.",
+      "ended": "The plan has ended.",
+      "goal": "The goal has been saved.",
+      "proposed": "The proposal has been sent.",
+      "goalRemoved": "The proposal has been removed.",
+      "followup": "What you wrote has been saved.",
+      "followupRemoved": "What you wrote has been removed.",
+      "draft": "The draft has been saved.",
+      "draftRemoved": "The draft has been removed.",
+      "team": "The team’s leaders can now read the plan.",
+      "teamRemoved": "The team’s leaders can no longer read the plan.",
+      "offered": "The offer has been sent."
+    },
+    "leader": {
+      "title": "Development plans",
+      "hint": "Goals and how it goes, with those who have chosen to have a plan with the team",
+      "rule": "Having a plan is voluntary. Selection must not depend on it.",
+      "plans": "Plans with the team",
+      "changed": "Last written {date}",
+      "empty": "The plans that are with the team are shown here.",
+      "more": "Show more",
+      "offerTitle": "Offer a plan",
+      "offerText": "Whoever gets the offer chooses for themselves. For a child under 13 a guardian answers. Nobody gets a reminder.",
+      "offerTo": "To whom?",
+      "choose": "Choose a person",
+      "offerSend": "Send the offer",
+      "sentTitle": "Your offers in the last 30 days",
+      "sentText": "You are not told whether somebody has said no.",
+      "sentOn": "Sent {date}"
+    },
+    "switch": {
+      "title": "{on, select, true {The team uses development plans} other {The team does not use development plans}}",
+      "onText": "Nobody gets a plan because you turn it on. Everybody chooses for themselves.",
+      "turnOn": "Use development plans",
+      "offOpen": "Stop using development plans",
+      "offText": "You who lead the team can no longer read the plans, at once. Those who have a plan can read and download it for 90 days. Then the plans are deleted. If you turn it on again before that, everything comes back.",
+      "turnOff": "Yes, stop using them"
+    },
+    "club": {
+      "title": "Development plans in the teams",
+      "short": "Development plans",
+      "intro": "In a development plan a member and the team’s leaders write what the member wants to get better at and how it goes. Here you choose whether the teams may use them.",
+      "onTitle": "{on, select, true {The teams may use development plans} other {The teams do not use development plans}}",
+      "onText": "Nobody gets a plan because you turn it on. The team’s leaders choose whether the team uses plans, and every member chooses for themselves.",
+      "offText": "If you turn it off, the leaders can no longer read the plans, at once. Those who have a plan can read and download it for 90 days. Then the plans are deleted. If you turn it on again before that, everything comes back.",
+      "turnOn": "Let the teams use plans",
+      "offOpen": "Turn off development plans",
+      "turnOff": "Yes, turn off",
+      "whoTitle": "Who reads the plans?",
+      "who": "The person with the plan, those who lead the team and the guardians of somebody under 18. You who run the club see no plans, nor who has one.",
+      "selection": "Tell the leaders that having a plan is voluntary and that selection must not depend on it."
+    }
+  },
+  "developmentPlansApp": {
+    "waiting": "Saved on the phone. It is sent when you have a connection.",
+    "refused": "What you wrote could not be sent. The text is still here, so that you can change it or try again.",
+    "forget": "Remove the text"
   }
 }

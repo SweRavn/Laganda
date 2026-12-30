@@ -136,9 +136,15 @@ const PROJECTS: Suite[] = [
     testMatch: /leader-programme\.spec\.ts/,
     dependencies: ["workout-sharing"],
   },
+  // A plan for one person's development (P3.41): Elsa's and Maja's with SVK F2017.
+  {
+    name: "development-plans",
+    testMatch: /development-plans\.spec\.ts/,
+    dependencies: ["workout-sharing"],
+  },
   // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
   // reopening signed by Mikael, FIL's year closed and adopted.
-  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["leader-programme"] },
+  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["development-plans"] },
   // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
   { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
   // Member fees (P3.7): Anna pays Elsa's training fee; Sara adds a fee, sends its

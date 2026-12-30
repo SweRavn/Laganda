@@ -82,6 +82,9 @@ export function appRoute(link: string): string {
   if (workout) return `/my-training/${workout[1]}`;
   const shared = /^\/groups\/([0-9a-f-]{36})\/shared-workouts\/([0-9a-f-]{36})$/.exec(path);
   if (shared) return `/shared-workouts/${shared[1]}/${shared[2]}`;
+  // A development plan (P3.41): one's own and one's children's, and one of them.
+  if (path === "/me/development") return "/development";
+  if (/^\/development-plans\/[0-9a-f-]{36}$/.test(path)) return path;
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
 }

@@ -51,5 +51,8 @@
   "givenProgrammes.media",
   "givenProgrammes.club",
   "givenProgrammes.cases",
-  "opsStorage"
+  "opsStorage",
+  "developmentPlanFile",
+  "developmentPlans.switch",
+  "developmentPlans.club"
 ]

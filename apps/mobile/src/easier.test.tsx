@@ -489,3 +489,52 @@ describe("help", () => {
     expect(mockPush).toHaveBeenCalledWith("/help");
   });
 });
+
+describe("plans for one's development (P3.41)", () => {
+  const MINE = "/api/v1/me/development-plans";
+  const TEAM = "/api/v1/groups/{groupId}/development-plans";
+  const on = () => {
+    answers["/api/v1/me"] = { ...(answers["/api/v1/me"] as object), developmentPlans: true };
+  };
+  const asked = (path: string) => mockGET.mock.calls.some(([called]) => called === path);
+
+  it("are under Mer only where there is something to show", async () => {
+    answers[MINE] = { personId: ME, as: "person", items: [{ clubId: CLUB, offers: [] }] };
+    await open("more");
+    expect(asked(MINE)).toBe(false);
+    expect(screen.queryByTestId("open-development")).toBeNull();
+    screen.unmount();
+    on();
+    await open("more");
+    await press("open-development");
+    expect(mockPush).toHaveBeenCalledWith("/development");
+    screen.unmount();
+    answers[MINE] = { personId: ME, as: "person", items: [] };
+    await open("more");
+    expect(screen.queryByTestId("open-development")).toBeNull();
+  });
+
+  it("are on the team's page for whoever leads that very team, where it uses them", async () => {
+    on();
+    answers[TEAM] = { items: [], nextCursor: null };
+    await open("group");
+    expect(asked(TEAM)).toBe(false);
+    screen.unmount();
+    answers["/api/v1/me/permissions"] = permissions("group.development_plans.lead");
+    await open("group");
+    await press("group-manage-toggle");
+    await press("group-development");
+    expect(mockPush).toHaveBeenCalledWith(`/group-development/${GROUP}`);
+    screen.unmount();
+    // The club or the team does not use them: a 404, and nothing is said.
+    delete answers[TEAM];
+    await open("group");
+    expect(screen.queryByTestId("group-development")).toBeNull();
+    screen.unmount();
+    // Never as the child one acts for.
+    answers[TEAM] = { items: [], nextCursor: null };
+    mockViewingAs = ELSA;
+    await open("group");
+    expect(screen.queryByTestId("group-development")).toBeNull();
+  });
+});

@@ -27,7 +27,7 @@ export interface FunctionEntry {
   kinds?: "teams" | "tree" | "reach" | "collection";
   operator?: true;
   /** What the server must have switched on for the person (`GET /me`). */
-  mine?: "myTraining";
+  mine?: "myTraining" | "developmentPlans";
 }
 
 export const FUNCTIONS = {
@@ -197,6 +197,12 @@ export const FUNCTIONS = {
     href: "/groups/[groupId]/training-tips",
     any: ["group.training_tips.send"],
     mine: "myTraining",
+  },
+  // Plans for one person's development (P3.41): the club's switch.
+  clubDevelopmentPlans: {
+    href: "/clubs/[clubId]/development-plans",
+    any: ["club.settings.update"],
+    mine: "developmentPlans",
   },
   clubFilmSign: {
     href: "/clubs/[clubId]/film/sign",
@@ -666,6 +672,10 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/training/[workoutId]/sharing/[groupId]": "one workout and one team",
   "/me/training/sharing/[groupId]": "one team, from what one shares",
   "/me/training/tips/[tipId]": "one tip",
+  "/me/development": "only when there is something to show: from one's profile and the notices",
+  "/me/development/new": "from one's development, for a team that uses plans",
+  "/groups/[groupId]/development-plans":
+    "only where the club uses plans, which the search does not know: from the group's page",
   "/groups/[groupId]/shared-workouts/[workoutId]": "one workout",
   "/groups/[groupId]/training-tips/new": "from the tips",
   "/me/training/given/[givenProgrammeId]": "one programme, from the notice and one's training",

@@ -45,6 +45,9 @@ describe("appRoute", () => {
     expect(appRoute("/me/training/given/x")).toBe("/notifications");
     expect(appRoute(`/me/training/${id}`)).toBe(`/my-training/${id}`);
     expect(appRoute(`/groups/${id}/shared-workouts/${id}`)).toBe(`/shared-workouts/${id}/${id}`);
+    // Development plans (P3.41).
+    expect(appRoute("/me/development")).toBe("/development");
+    expect(appRoute(`/development-plans/${id}`)).toBe(`/development-plans/${id}`);
   });
 
   it("opens what was reported on the web, where it is handled", () => {

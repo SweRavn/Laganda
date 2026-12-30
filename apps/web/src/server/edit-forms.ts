@@ -41,6 +41,8 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "workout-update",
   "training-programme-save",
   "given-programme-save",
+  "development-goal-update",
+  "development-followup-update",
   "set-sizes",
   "carpool-age",
   "carpool-defaults",

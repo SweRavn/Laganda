@@ -6,6 +6,7 @@ jest.mock("expo-crypto", () => ({
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 37) % 256),
 }));
 const mockDeleted: string[] = [];
+jest.mock("expo-sharing", () => ({ shareAsync: jest.fn() }));
 jest.mock("expo-file-system", () => ({
   Paths: { cache: { uri: "file:///cache/" } },
   Directory: class {
@@ -60,6 +61,7 @@ describe("account cache", () => {
       "training-pictures/liam",
       "films/liam",
       "programme-media/liam",
+      "plan-copies",
     ]);
   });
 });

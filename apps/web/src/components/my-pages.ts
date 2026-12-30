@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The pages about oneself: the submenu "Min profil" in the user menu and the
-// links on /me/profile, so both have the same. A new page about oneself: here.
+// links on /me/profile, from one list. A new page about oneself: here.
 import type { MessageKey } from "@laganda/i18n";
 
 /** Page: key, address below /me, name. In the menu a line separates the groups. */
@@ -16,6 +16,7 @@ export const MY_PAGES: readonly {
       ["sizes", "sizes", "sizes.title"],
       ["dietary", "dietary", "dietary.title"],
       ["training", "training", "myTraining.title"],
+      ["development", "development", "developmentPlans.title"],
       ["payments", "payments", "payments.title"],
       ["roles", "roles", "rolesAdmin.myRoles"],
       ["background-checks", "background-checks", "account.backgroundChecks"],
@@ -39,14 +40,23 @@ export const MY_PAGES: readonly {
   },
 ];
 
-/** The pages this person has: "Min träning" only where the server has it switched on. */
-export const myPagesOf = (me: { myTraining?: boolean | undefined }): typeof MY_PAGES =>
-  me.myTraining
-    ? MY_PAGES
-    : MY_PAGES.map((group) => ({
-        ...group,
-        pages: group.pages.filter(([key]) => key !== "training"),
-      }));
+/**
+ * The pages this person has: "Min träning" only where the server has it
+ * switched on. "Min utveckling" only when there is something to show, which
+ * takes a question to the API: /me/profile asks, the menu of every page does
+ * not and leaves it out.
+ */
+export const myPagesOf = (
+  me: { myTraining?: boolean | undefined },
+  development = false,
+): typeof MY_PAGES =>
+  MY_PAGES.map((group) => ({
+    ...group,
+    pages: group.pages.filter(
+      ([key]) =>
+        (key !== "training" || me.myTraining === true) && (key !== "development" || development),
+    ),
+  }));
 
 /** The page an address belongs to, also pages below it (/me/family/<id>); undefined: none of them. */
 export const myPageOf = (pathname: string): string | undefined =>

@@ -69,6 +69,9 @@ describe("authorizedFetch", () => {
     // And a new workout; the list of them is the ward's.
     await fetchAs("https://api.example/api/v1/me/workouts", { method: "POST" });
     await fetchAs("https://api.example/api/v1/me/workouts");
+    // So does a follow-up that waited; the plan is read as the ward's (P3.41).
+    await fetchAs("https://api.example/api/v1/development-plans/1/followups", { method: "POST" });
+    await fetchAs("https://api.example/api/v1/development-plans/1/followups");
     expect(base.mock.calls.map(([r]) => r.headers.get("x-on-behalf-of"))).toEqual([
       "ward-1",
       null,
@@ -78,6 +81,8 @@ describe("authorizedFetch", () => {
       "ward-1",
       null,
       null,
+      null,
+      "ward-1",
       null,
       "ward-1",
     ]);

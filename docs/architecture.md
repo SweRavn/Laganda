@@ -531,8 +531,8 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
 - **Offline:** the query cache is persisted to MMKV, encrypted per account,
   and shown at once on start; requests pause while offline (NetInfo) and run
   when the app returns to the foreground. Data older than 15 minutes shows
-  its age. Writes (answers, attendance) go through the offline outbox
-  (P1.5, ADR 0035): paused mutations persisted with the cache, sent in
+  its age. Writes (answers, attendance, a follow-up in a development plan) go
+  through the offline outbox (P1.5, ADR 0035): paused mutations persisted with the cache, sent in
   order when online with an Idempotency-Key; refused ones are shown with
   the reason.
 - **Locale:** the same chains as the web: language from the user's

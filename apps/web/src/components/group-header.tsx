@@ -29,6 +29,7 @@ import {
   getGroupPosts,
   getMe,
   getMyPermissions,
+  getTeamDevelopmentSettings,
   groupSharesWorkouts,
 } from "../server/data.ts";
 import { historyItem, type Parts, pathBelow, SubPageHeader } from "./thing-header.tsx";
@@ -59,6 +60,7 @@ const TAB_OF: Record<string, string> = {
   "shared-workouts": "activities",
   "training-tips": "activities",
   "given-programmes": "activities",
+  "development-plans": "members",
   members: "members",
   manage: "members",
   parts: "members",
@@ -149,9 +151,11 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   ): RowItem => ({ key, href: path, label, hint, testId: `group-row-${key}` });
   const when = (yes: unknown, item: () => RowItem) => (yes ? [item()] : []);
   // The leaders of this very group, where the club has it on (P3.25 part D).
-  const [sharing, given] = await Promise.all([
+  // So with the plans for one person's development (P3.41): null, not for the viewer or the club.
+  const [sharing, given, development] = await Promise.all([
     plans && !group.archived && groupSharesWorkouts(group.id),
     givesProgrammes(group, plans),
+    plans && !group.archived && team ? getTeamDevelopmentSettings(group.id) : null,
   ]);
   // What suits the group (ADR 0093); who may open it is the permissions' to say.
   const has = (key: ShownFunctionKey) => shows(group.profile, key);
@@ -250,6 +254,13 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               assignment ? profileFieldName(t, assignment) : t("profiles.memberDetails.title"),
               t(assignment ? "group.rows.assignment" : "group.rows.memberDetails"),
             ),
+        ),
+        ...when(development, () =>
+          row(
+            "development-plans",
+            t("developmentPlans.leader.title"),
+            t("developmentPlans.leader.hint"),
+          ),
         ),
         ...when(group.canManageWaitlist && has("waitlist"), () =>
           row("waitlist", t("waitlist.tab"), t("group.rows.waitlist")),

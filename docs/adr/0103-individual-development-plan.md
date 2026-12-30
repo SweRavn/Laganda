@@ -165,3 +165,53 @@ The approved DPIA decides where it differs from the decisions above (from 13 to
 - **Merging duplicates:** where both have a plan in the same club, the kept person's
   stays and the other is deleted 12 months later. What a merged leader wrote keeps
   the name of the person it was written by.
+
+## As built: part A, the web (2026-12-29)
+
+Pages: `/me/development` and its `/new`, `/development-plans/{id}` with its goals and
+exercises, `/groups/{id}/development-plans` and `/clubs/{id}/development-plans`. No
+address of the API was missing or changed. _Chosen here_:
+
+- **"Min utveckling" is a row in "Min profil"** (with the person's children as a choice at
+  the top), only when there is something to show, and the page answers 404 otherwise. The
+  user menu leaves it out: asking whether there is something would cost every page a
+  request. The search of functions lists the club's switch only.
+- **One line says who reads, before the first word**, and follows from the readers: with
+  guardians among them, with none, or "if under 18" when a reader's name is
+  hidden. The leader's own way to the names is the same button as the person's.
+- **"Så här skriver du"** has two good and two bad examples about what one does, and
+  for the person **"Behöver du prata med någon annan?"**: what is not for all readers has
+  another place. The numbers follow the club's country (Sweden, Norway,
+  else the European 116 111) and are texts, not settings.
+- **The leader chooses whom to offer among all who take part**, also those who have a plan:
+  leaving them out would make a list of the rest.
+- **The training beside it** has no heading at all when there is nothing to show.
+- **A child's missing birth date** is filled in by the club: the page says whom to ask.
+  Nobody can fill it in on the web for a child who is already registered.
+- **Help:** a page for the person and the parents, one for leaders ("Så här skriver
+  du") and one for the club's switch.
+
+## As built: part A, the app (2026-12-29)
+
+The same as the web for the person, a guardian and a leader, in the same words
+(`developmentPlans`), except the club's and the team's switches, which are on the web.
+No address of the API was missing or changed. _Chosen here_:
+
+- **"Min utveckling" stands under "Min familj"**, only when somebody has something to show;
+  "Utvecklingsplaner" stands under "Hantera laget" for whoever leads that very team, only
+  where the club and the team use plans. Both are asked for in the background.
+- **The phone keeps the plan read last** and its follow-ups, encrypted as the rest of the
+  account's cache: reading another plan removes the one before it. A 404 is an answer, so
+  it empties what was kept. Without coverage the page says how old it is. All of it goes
+  at logout.
+- **A follow-up written without coverage waits in the outbox** with a `clientId`, so it is
+  there once however often it is sent. One that is refused is back in the field with its
+  words, unless the plan is not there for the writer any more: then nothing is kept.
+  It is always the writer's own, never sent on behalf of a child.
+- **Everything else needs the network and says so**: a yes, a no, a goal, a team, an end
+  is never sent hours later.
+- **A leader's draft is never on the phone**, nor in memory after the page, and the page
+  does not show one whose 14 days are over.
+- **The copy to take along** is a file that the phone's own sheet saves or sends, called
+  `plan.txt`. It is deleted before the next copy, at the next start and at logout.
+- **Screenshots are blocked** when somebody shown is protected, as elsewhere in the app.

@@ -97,6 +97,7 @@ import {
   ClaimableDrivesSchema,
   ClubCreationRequestListSchema,
   ClubDetailSchema,
+  ClubDevelopmentSettingsSchema,
   ClubDuplicatesSchema,
   ClubFilmSettingsSchema,
   ClubGuardiansSchema,
@@ -119,6 +120,9 @@ import {
   ConsentTextVersionsSchema,
   DataExportsPageSchema,
   DecisionsPageSchema,
+  DevelopmentDraftSchema,
+  DevelopmentFollowupPageSchema,
+  DevelopmentPlanSchema,
   DietaryListSchema,
   DirectChatAccessSchema,
   DocumentDetailSchema,
@@ -237,6 +241,7 @@ import {
   MyClubCreationRequestsSchema,
   MyClubsSchema,
   MyConsentsSchema,
+  MyDevelopmentPlansSchema,
   MyDietarySchema,
   MyDocumentPageSchema,
   MyDutiesSchema,
@@ -342,6 +347,7 @@ import {
   RolePreviewSchema,
   SchedulePageSchema,
   SeasonListSchema,
+  SentDevelopmentOffersSchema,
   SeriesInviteesSchema,
   type SeriesPreviewInput,
   SeriesPreviewResultSchema,
@@ -374,6 +380,8 @@ import {
   type SupportView,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
+  TeamDevelopmentPlansSchema,
+  TeamDevelopmentSettingsSchema,
   TestServerUserPageSchema,
   TrainingItemListSchema,
   TrainingItemSchema,
@@ -381,6 +389,7 @@ import {
   TrainingProgrammesSchema,
   TrainingSharesSchema,
   TrainingTipPageSchema,
+  TrainingVersionSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnconfirmedClubsSchema,
@@ -2175,6 +2184,70 @@ export const getGivenProgrammeReport = (clubId: string, reportId: string) =>
   historyGet(
     `/api/v1/clubs/${requireId(clubId)}/safeguarding/given-programmes/${requireId(reportId)}`,
     GivenProgrammeReportDetailSchema,
+  );
+// Plans for one person's development (P3.41). 404 means "not here", and nothing is said about why.
+/** Mine, or my child's; null: nothing for the viewer to see. */
+export const getMyDevelopmentPlans = cache(async (personId: string | null) =>
+  (await getMe()).developmentPlans === true
+    ? apiGet(
+        `/api/v1/me/development-plans${personId ? `?personId=${requireId(personId)}` : ""}`,
+        MyDevelopmentPlansSchema,
+        { nullOn: [403, 404] },
+      )
+    : null,
+);
+export const getDevelopmentPlan = cache((planId: string) =>
+  required(`/api/v1/development-plans/${requireId(planId)}`, DevelopmentPlanSchema),
+);
+export const getDevelopmentFollowups = (planId: string, cursor: string | null) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/followups?limit=20${cursor ? `&cursor=${cursor}` : ""}`,
+    DevelopmentFollowupPageSchema,
+  );
+/** The viewer's own draft, for a leader. */
+export const getDevelopmentDraft = (planId: string) =>
+  apiGet(`/api/v1/development-plans/${requireId(planId)}/draft`, DevelopmentDraftSchema, {
+    nullOn: [403, 404],
+  });
+export const getDevelopmentExercise = cache((planId: string, goalId: string, versionId: string) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/goals/${requireId(goalId)}/exercises/${requireId(versionId)}`,
+    TrainingVersionSchema,
+  ),
+);
+/** What the person has chosen to show the team's leaders; null: nothing, and nothing is said. */
+export const getWorkoutsBesidePlan = async (groupId: string, personId: string) =>
+  (await getMe()).myTraining === true
+    ? apiGet(
+        `/api/v1/groups/${requireId(groupId)}/shared-workouts?limit=3&personId=${requireId(personId)}`,
+        SharedWorkoutPageSchema,
+        { nullOn: [402, 403, 404] },
+      )
+    : null;
+/** Null: not a leader of the team, or the club does not use plans. */
+export const getTeamDevelopmentSettings = cache(async (groupId: string) =>
+  (await getMe()).developmentPlans === true
+    ? apiGet(
+        `/api/v1/groups/${requireId(groupId)}/development-plan-settings`,
+        TeamDevelopmentSettingsSchema,
+        { nullOn: [402, 403, 404] },
+      )
+    : null,
+);
+export const getTeamDevelopmentPlans = (groupId: string, cursor: string | null) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/development-plans?limit=50${cursor ? `&cursor=${cursor}` : ""}`,
+    TeamDevelopmentPlansSchema,
+  );
+export const getSentDevelopmentOffers = (groupId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/development-plan-offers?limit=50`,
+    SentDevelopmentOffersSchema,
+  );
+export const getClubDevelopmentSettings = (clubId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/development-plan-settings`,
+    ClubDevelopmentSettingsSchema,
   );
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
 // Payments (P3.6): mine and my wards', one request with its receipt, the

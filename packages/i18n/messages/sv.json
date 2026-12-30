@@ -3915,7 +3915,7 @@
       },
       "data": {
         "title": "Vad vi sparar",
-        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. En förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen. När flera lag gör något ihop, till exempel åker på en cup, kan de ha en tillfällig grupp. Säger lagets ledare ja ser den gruppens ledare vilka spelare som är kallade, vad de svarar och vilka som var där. De ser inget annat om spelarna, och bara så länge gruppen finns och laget är med. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, närvaro, meddelanden, avgifter och betalningar och det du själv lägger in. Det kan vara allergier, klädstorlekar, kvitton eller din egen träning. Sådant väljer du själv, och bara de som behöver det ser det. Använder du Min träning kan du välja att visa pass för ledarna i ett lag. Du väljer lag för lag och kan sluta när som helst. För barn under 13 år väljer en vårdnadshavare. Föreningens ledare ser då det du har valt, aldrig dina anteckningar. En förening kan välja att få en påminnelse innan den skickar avgifter, om någon har kommit mer sällan än en gräns som föreningen har satt. Den som sköter avgifterna ser då namnet, gruppen och att personen ligger under gränsen, men aldrig hur ofta någon har kommit. Gruppens ledare kan få frågan om personen är kvar. Det är alltid en människa som bestämmer, och ingen förlorar sitt medlemskap av det här. Uppgiften tas bort när avgifterna skickas eller förslaget tas bort. Om någon lämnades utanför sparas det, med ledarnas svar, lika länge som faktureringen. Använder ditt lag utvecklingsplaner kan du välja att ha en. I den skriver du och lagets ledare om dina mål och hur det går. Du, alla som leder de lag du väljer och, om du är under 18 år, dina vårdnadshavare läser den. Ingen annan i föreningen gör det. Under 13 år är det en vårdnadshavare som säger ja, och från 13 till 15 år både du och en vårdnadshavare. Du kan avsluta planen när som helst. Då tas den bort efter 30 dagar. Annars tas det som har skrivits bort senast efter tre år, och hela planen 12 månader efter att du har lämnat föreningen. När flera lag gör något ihop, till exempel åker på en cup, kan de ha en tillfällig grupp. Säger lagets ledare ja ser den gruppens ledare vilka spelare som är kallade, vad de svarar och vilka som var där. De ser inget annat om spelarna, och bara så länge gruppen finns och laget är med. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
       },
       "phone": {
         "title": "Vad appen får använda i telefonen",
@@ -12267,6 +12267,12 @@
     },
     "member": {
       "questions": "Föreningen undrar om någon fortfarande är med i gruppen. Svaret avslutar inget medlemskap."
+    },
+    "development": {
+      "mine": "Planen är din. Ingen måste ha en, och den avgör inte vem som får spela.",
+      "plan": "Alla som läser planen ser det du skriver. Skriv om vad man gör, inte om hur man är.",
+      "team": "Ni läser planer som spelare har sagt ja till att ha med laget. Allt ni skriver läser spelaren.",
+      "club": "Om lagen får använda utvecklingsplaner."
     }
   },
   "budgets": {
@@ -13596,6 +13602,10 @@
       "myFilm": {
         "title": "Säga nej till att vara med på film",
         "words": "film video inte filmas invändning nej barn"
+      },
+      "clubDevelopmentPlans": {
+        "title": "Låta lagen använda utvecklingsplaner",
+        "words": "utvecklingsplan mål spelare utveckling slå på inställning"
       }
     }
   },
@@ -16141,5 +16151,283 @@
     "leaderOnline": "Programmen visas bara när du är uppkopplad. De sparas inte i telefonen.",
     "draftNotKept": "Det du ändrar här sparas inte i telefonen. Stänger du appen innan du är klar försvinner det.",
     "updateApp": "Uppdatera appen för att kunna lägga till programmet."
+  },
+  "developmentPlans": {
+    "title": "Min utveckling",
+    "titleOf": "Utvecklingsplan för {name}",
+    "intro": {
+      "own": "Här skriver du vad du vill bli bättre på och hur det går. Planen är först och främst din.",
+      "ward": "Här står vad {name} vill bli bättre på och hur det går. Planen är först och främst barnets egen."
+    },
+    "free": "Ingen måste ha en plan, och den avgör inte vem som får spela.",
+    "people": "Vems plan?",
+    "open": "Öppna planen",
+    "create": "Skapa en plan",
+    "again": {
+      "open": "Starta igen",
+      "text": "Det som redan är skrivet kommer tillbaka. Du väljer lag på nytt."
+    },
+    "offer": {
+      "from": "{name} undrar om du vill ha en utvecklingsplan tillsammans med {group}.",
+      "fromUnknown": "En ledare undrar om du vill ha en utvecklingsplan tillsammans med {group}.",
+      "fromWard": "{name} undrar om {ward} vill ha en utvecklingsplan tillsammans med {group}.",
+      "fromUnknownWard": "En ledare undrar om {ward} vill ha en utvecklingsplan tillsammans med {group}.",
+      "until": "Erbjudandet finns kvar till {date}.",
+      "read": "Läs mer och svara",
+      "toPlan": "Läs mer i planen",
+      "decline": "Nej tack",
+      "declineText": "Ledaren får inte veta att du har sagt nej. Det går att starta en plan när som helst."
+    },
+    "answers": {
+      "askGuardian": "Under 13 år är det en vårdnadshavare som säger ja. Be en av dina vårdnadshavare titta här.",
+      "personAlone": "Från 16 år svarar {name} själv."
+    },
+    "birthDate": {
+      "text": "Födelsedatumet måste fyllas i först. Det avgör vem som säger ja.",
+      "link": "Fyll i födelsedatumet",
+      "ask": "Den som är medlemsansvarig i föreningen kan hjälpa till med det."
+    },
+    "state": {
+      "waitingYou": "Planen väntar på ditt svar.",
+      "waitingPerson": "Planen väntar på att {name} ska säga ja.",
+      "waitingGuardian": "Planen väntar på att en vårdnadshavare ska säga ja.",
+      "meanwhile": "Till dess läser ingen ledare den, och ingen kan skriva i den.",
+      "ended": "Planen är avslutad. Ingen ledare kan läsa den.",
+      "readOnly": "Planen går att läsa och ladda ner, men ingen kan skriva i den.",
+      "deletedOn": "Den tas bort {date}. Ladda ner den före dess om du vill ha den kvar."
+    },
+    "start": {
+      "title": "Skapa en utvecklingsplan",
+      "again": "Starta planen igen",
+      "what": "I planen står högst tre mål i taget, vad man övar på och hur det går.",
+      "team": "Vilket lag ska planen vara med?",
+      "reads": "Alla som leder laget läser hela planen. Vilka de är ser du i planen, när som helst.",
+      "readsTeam": "Alla som leder {group} läser hela planen. Vilka de är ser du i planen, när som helst.",
+      "both": "Från 13 till 15 år behöver både den unga och en vårdnadshavare säga ja. Ingen ledare läser planen före det.",
+      "textTitle": "Det här säger du ja till",
+      "childAsked": "Jag har frågat {name}, som vill ha en plan.",
+      "yes": "Ja, skapa planen",
+      "yesAgain": "Ja, starta igen",
+      "yesGoOn": "Ja, jag går med på det",
+      "notNow": "Inte nu"
+    },
+    "readers": {
+      "open": "Vem läser det här?",
+      "as": {
+        "person": "planen är om den här personen",
+        "guardian": "vårdnadshavare",
+        "leader": "ledare",
+        "other": "läser planen"
+      },
+      "leaderOf": "leder {group}",
+      "more": "{count, plural, one {och # till vars namn du inte kan se} other {och # till vars namn du inte kan se}}",
+      "only": "Ingen annan i föreningen kan läsa planen.",
+      "new": "Får laget en ny ledare kan den också läsa. Då kommer en notis."
+    },
+    "before": {
+      "leader": {
+        "guardians": "{name} och vårdnadshavarna läser det du skriver, direkt.",
+        "maybe": "{name} läser det du skriver, direkt. Är {name} under 18 år gör vårdnadshavarna det också.",
+        "alone": "{name} läser det du skriver, direkt."
+      },
+      "leaderAll": "Lagets andra ledare läser det också. Här finns inget som bara ledare ser.",
+      "person": {
+        "guardians": "Dina vårdnadshavare läser allt som står i planen tills du fyller 18. Ledarna läser det också.",
+        "maybe": "Ledarna läser allt som står i planen. Är du under 18 år gör dina vårdnadshavare det också.",
+        "alone": "Ledarna läser allt som står i planen."
+      },
+      "guardianWrites": "{name} läser det du skriver, och det gör ledarna också.",
+      "guardianReads": "Du kan läsa allt och föreslå ett mål. Hur det går skriver {name} och ledarna.",
+      "noDiagnoses": "Skriv inte diagnoser. Planen är ingen journal."
+    },
+    "howTo": {
+      "title": "Så här skriver du",
+      "text": "Skriv om vad man gör, inte om hur man är. Skriv till personen, så att den förstår vad nästa steg är.",
+      "good": "Skriv så här",
+      "bad": "Inte så här",
+      "good1": "Du tittar upp innan du passar. Prova att göra det lite tidigare.",
+      "good2": "Ni klarade tio i rad i går. Nästa steg är att göra det i spel.",
+      "bad1": "Du är okoncentrerad.",
+      "bad2": "Du är sämre än de andra på det här."
+    },
+    "talk": {
+      "title": "Behöver du prata med någon annan?",
+      "text": "Det du skriver i planen läses av flera. Är det något som de inte ska läsa, berätta det för någon du litar på i stället.",
+      "club": "Föreningen har någon som är trygghetsansvarig. Fråga någon du litar på i föreningen vem det är.",
+      "child": "{country, select, SE {Är du under 18 år kan du ringa Bris på 116 111. Det kostar inget, och du behöver inte säga vem du är.} NO {Är du under 18 år kan du ringa Alarmtelefonen for barn og unge på 116 111. Det kostar inget, och du behöver inte säga vem du är.} other {Är du under 18 år kan du ringa en hjälptelefon för barn. I många länder i Europa är numret 116 111.}}",
+      "now": "Är någon i fara nu? Ring 112."
+    },
+    "goals": {
+      "title": "Mål",
+      "none": "Inga mål än.",
+      "three": "Planen har tre mål. Det är så många som går på en gång.",
+      "write": "Skriv ett mål",
+      "propose": "Föreslå ett mål",
+      "proposals": "Förslag",
+      "proposalHint": {
+        "decides": "Ett förslag blir ett mål när du säger ja.",
+        "waits": "Ett förslag blir ett mål först när {name} säger ja.",
+        "guardian": "Ett förslag blir ett mål först när en vårdnadshavare säger ja.",
+        "waitsYoung": "Ett förslag blir ett mål först när {name} säger ja. För ett barn under 13 år är det en vårdnadshavare som säger ja."
+      },
+      "finished": "Klara och avslutade mål",
+      "by": "Föreslaget av {name}",
+      "byChanged": "Föreslaget av {name}, ändrat sedan dess",
+      "byYou": "Föreslaget av dig",
+      "byYouChanged": "Föreslaget av dig, ändrat sedan dess",
+      "practice": "Övar på",
+      "exercises": "Övningar",
+      "programmes": "Träningsprogram",
+      "hiddenProgramme": "Ett eget träningsprogram",
+      "yes": "Ja, det blir ett mål",
+      "no": "Nej, ta bort förslaget",
+      "remove": "Ta bort förslaget",
+      "change": "Ändra",
+      "reach": "Målet är klart",
+      "close": "Avsluta målet",
+      "reopen": "Ta upp målet igen",
+      "reachedOn": "Klart {date}",
+      "closedOn": "Avslutat {date}",
+      "since": "Mål sedan {date}"
+    },
+    "goalForm": {
+      "changeTitle": "Ändra målet",
+      "changeProposal": "Ändra förslaget",
+      "own": "Vad vill du bli bättre på?",
+      "other": "Vad ska {name} få bli bättre på?",
+      "hint": "Till exempel: Våga skjuta oftare",
+      "practice": "Hur övar man på det? (valfritt)",
+      "practiceHint": "Till exempel: Tio skott från vänster efter varje träning",
+      "exercises": "Övningar ur träningsbanken (valfritt)",
+      "exercisesHint": "Högst fem. Avmarkera en övning för att ta bort den.",
+      "addExercise": "Lägg till en övning",
+      "noExercise": "Ingen vald",
+      "programmes": "Egna träningsprogram (valfritt)",
+      "programmesHint": "Ledarna ser inte programmen.",
+      "set": "Spara målet",
+      "send": "Skicka förslaget",
+      "save": "Spara"
+    },
+    "exercise": {
+      "back": "Till planen"
+    },
+    "followups": {
+      "title": "Hur det går",
+      "none": "Inget är skrivet än.",
+      "write": "Skriv hur det går",
+      "text": "Hur går det?",
+      "day": "Vilken dag gäller det? (valfritt)",
+      "dayHint": "Tomt: i dag",
+      "goal": "Vad handlar det om?",
+      "whole": "Hela planen",
+      "save": "Spara",
+      "give": "Skicka till {name}",
+      "changeHint": "Du kan ändra eller ta bort det du har skrivit i ett dygn.",
+      "about": "Om målet: {goal}",
+      "you": "Du",
+      "by": {
+        "person": "Den som har planen",
+        "guardian": "En vårdnadshavare",
+        "leader": "En ledare",
+        "other": "Någon som läser planen"
+      },
+      "change": "Ändra",
+      "remove": "Ta bort",
+      "removeText": "Det du skrev tas bort för alla och går inte att hämta tillbaka.",
+      "removeConfirm": "Ta bort det jag skrev",
+      "older": "Visa äldre",
+      "latest": "Visa de senaste"
+    },
+    "draft": {
+      "save": "Spara som utkast",
+      "hint": "Bara du ser utkastet. Det finns kvar i 14 dagar.",
+      "until": "Det här är ditt utkast. Bara du ser utkastet. Det tas bort {date}.",
+      "remove": "Ta bort utkastet"
+    },
+    "training": {
+      "title": "Träningen",
+      "own": "Din egen träning. Ledarna ser bara det du har valt att visa.",
+      "toOwn": "Öppna Min träning",
+      "shared": "Pass som {name} har valt att visa för lagets ledare.",
+      "all": "Visa alla passen"
+    },
+    "teams": {
+      "title": "Lag som planen är med",
+      "none": "Planen är inte med något lag nu. Ingen ledare läser den.",
+      "add": "Låt ledarna i {group} läsa",
+      "addText": "Alla som leder laget läser hela planen, också det som redan är skrivet.",
+      "addConfirm": "Ja, låt dem läsa",
+      "remove": "Sluta visa planen för {group}",
+      "removeText": "Ledarna i laget kan inte läsa något mer från och med nu. Det de redan har läst går inte att ta tillbaka.",
+      "removeConfirm": "Sluta visa planen"
+    },
+    "download": {
+      "open": "Ladda ner planen",
+      "text": "Du får en textfil med allt som står i planen."
+    },
+    "end": {
+      "open": "Avsluta planen",
+      "text": "Ledarna kan genast inte läsa något mer. Planen tas bort efter 30 dagar. Till dess går det att ladda ner den eller starta igen.",
+      "confirm": "Ja, avsluta planen"
+    },
+    "done": {
+      "started": "Ditt svar är sparat.",
+      "declined": "Erbjudandet är borta. Ledaren får inte veta varför.",
+      "ended": "Planen är avslutad.",
+      "goal": "Målet är sparat.",
+      "proposed": "Förslaget är skickat.",
+      "goalRemoved": "Förslaget är borttaget.",
+      "followup": "Det du skrev är sparat.",
+      "followupRemoved": "Det du skrev är borttaget.",
+      "draft": "Utkastet är sparat.",
+      "draftRemoved": "Utkastet är borttaget.",
+      "team": "Nu kan ledarna i laget läsa planen.",
+      "teamRemoved": "Ledarna i laget kan inte läsa planen längre.",
+      "offered": "Erbjudandet är skickat."
+    },
+    "leader": {
+      "title": "Utvecklingsplaner",
+      "hint": "Mål och hur det går, med dem som har valt att ha en plan med laget",
+      "rule": "Det är frivilligt att ha en plan. Uttagningar får inte bero på det.",
+      "plans": "Planer med laget",
+      "changed": "Senast skrivet {date}",
+      "empty": "Här visas de planer som är med laget.",
+      "more": "Visa fler",
+      "offerTitle": "Erbjud en plan",
+      "offerText": "Den som får erbjudandet väljer själv. För ett barn under 13 år svarar en vårdnadshavare. Ingen får en påminnelse.",
+      "offerTo": "Till vem?",
+      "choose": "Välj en person",
+      "offerSend": "Skicka erbjudandet",
+      "sentTitle": "Dina erbjudanden de senaste 30 dagarna",
+      "sentText": "Du får inte veta om någon har tackat nej.",
+      "sentOn": "Skickat {date}"
+    },
+    "switch": {
+      "title": "{on, select, true {Laget använder utvecklingsplaner} other {Laget använder inte utvecklingsplaner}}",
+      "onText": "Ingen får en plan av att du slår på det. Var och en väljer själv.",
+      "turnOn": "Använd utvecklingsplaner",
+      "offOpen": "Sluta använda utvecklingsplaner",
+      "offText": "Ni som leder laget kan genast inte läsa planerna längre. De som har en plan kan läsa och ladda ner den i 90 dagar. Sedan tas planerna bort. Slår du på det igen före dess kommer allt tillbaka.",
+      "turnOff": "Ja, sluta använda dem"
+    },
+    "club": {
+      "title": "Utvecklingsplaner i lagen",
+      "short": "Utvecklingsplaner",
+      "intro": "I en utvecklingsplan skriver en medlem och lagets ledare vad medlemmen vill bli bättre på och hur det går. Här väljer ni om lagen får använda dem.",
+      "onTitle": "{on, select, true {Lagen får använda utvecklingsplaner} other {Lagen använder inte utvecklingsplaner}}",
+      "onText": "Ingen får en plan av att ni slår på det. Lagets ledare väljer om laget använder planer, och varje medlem väljer själv.",
+      "offText": "Slår ni av det kan ledarna genast inte läsa planerna längre. De som har en plan kan läsa och ladda ner den i 90 dagar. Sedan tas planerna bort. Slår ni på det igen före dess kommer allt tillbaka.",
+      "turnOn": "Låt lagen använda planer",
+      "offOpen": "Slå av utvecklingsplaner",
+      "turnOff": "Ja, slå av",
+      "whoTitle": "Vem läser planerna?",
+      "who": "Den som har planen, de som leder laget och vårdnadshavarna till den som är under 18 år. Ni som sköter föreningen ser inga planer och inte heller vem som har en.",
+      "selection": "Säg till ledarna att det är frivilligt att ha en plan och att uttagningar inte får bero på det."
+    }
+  },
+  "developmentPlansApp": {
+    "waiting": "Sparat i telefonen. Det skickas när du har nät.",
+    "refused": "Det gick inte att skicka det du skrev. Texten finns kvar här, så att du kan ändra den eller försöka igen.",
+    "forget": "Ta bort texten"
   }
 }

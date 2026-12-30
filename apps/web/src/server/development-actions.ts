@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Form actions of a plan for one person's development (P3.41, ADR 0103):
+// starting and answering, goals, follow-ups with a leader's draft, which teams
+// read it, offers and the two switches. The API checks everything again.
+
+import {
+  DEVELOPMENT_PLAN_LIMITS,
+  DEVELOPMENT_PLAN_TEXT_VERSION,
+  isUuid,
+  type StartDevelopmentPlanInput,
+  type WriteDevelopmentGoalInput,
+} from "@laganda/shared";
+
+import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
+import { safeReturnTo } from "./return-to.ts";
+
+const HOME = "/me/development";
+
+const text = (form: FormData, name: string): string => {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
+};
+const id = (form: FormData, name: string): string | null => {
+  const value = text(form, name);
+  return isUuid(value) ? value : null;
+};
+const ids = (form: FormData, name: string): string[] => [
+  ...new Set(form.getAll(name).filter((v): v is string => typeof v === "string" && isUuid(v))),
+];
+/** `?told=<what>` on the way back: the page says what was done. */
+const told = (path: string, what: string) => `${path}${path.includes("?") ? "&" : "?"}told=${what}`;
+const home = (form: FormData) => safeReturnTo(text(form, "next"), HOME);
+const plan = (form: FormData) => `/development-plans/${text(form, "planId")}`;
+const api = (planId: string) => `/api/v1/development-plans/${planId}`;
+
+/** The version that the page showed: another one is read and answered anew. */
+const yes = (form: FormData) => ({
+  textVersion: Number(text(form, "textVersion")) || DEVELOPMENT_PLAN_TEXT_VERSION + 1,
+  childAsked: text(form, "childAsked") === "1",
+});
+
+function goal(form: FormData): WriteDevelopmentGoalInput | InvalidForm {
+  const words = text(form, "text");
+  if (!words) return { invalid: "invalid_input", fields: { text: "required" } };
+  return {
+    text: words,
+    practice: text(form, "practice"),
+    exercises: [...ids(form, "exercise"), ...ids(form, "addExercise")].slice(
+      0,
+      DEVELOPMENT_PLAN_LIMITS.exercisesPerGoal,
+    ),
+    // Only where the form shows them: left out, they stay as they are.
+    ...(text(form, "programmesShown") === "1" ? { programmes: ids(form, "programme") } : {}),
+  };
+}
+
+/** A call below a plan, with one more ID of the form in its address. */
+const below =
+  (field: string, make: (path: string, form: FormData) => ApiCall | InvalidForm, part: string) =>
+  (form: FormData) => {
+    const [planId, itemId] = [id(form, "planId"), id(form, field)];
+    return planId && itemId ? make(`${api(planId)}/${part}/${itemId}`, form) : null;
+  };
+const remove = (path: string): ApiCall => ({ path, method: "DELETE" });
+
+export const DEVELOPMENT_ACTIONS: Record<string, FormAction> = {
+  // --- The person, or a guardian for a child ---
+  "development-start": {
+    call: (form) => {
+      const [clubId, groupId] = [id(form, "clubId"), id(form, "groupId")];
+      if (!clubId) return null;
+      if (!groupId) return { invalid: "invalid_input", fields: { groupId: "required" } };
+      const personId = id(form, "personId");
+      const body: StartDevelopmentPlanInput = {
+        ...(personId ? { personId } : {}),
+        clubId,
+        groupId,
+        ...yes(form),
+      };
+      return { path: "/api/v1/me/development-plans", method: "POST", body };
+    },
+    done: (_form, result) => {
+      const planId = (result as { id?: unknown } | null)?.id;
+      return told(typeof planId === "string" ? `/development-plans/${planId}` : HOME, "started");
+    },
+  },
+  "development-decline": {
+    call: (form) => {
+      const offerId = id(form, "offerId");
+      return offerId
+        ? { path: `/api/v1/me/development-plan-offers/${offerId}/decline`, method: "POST" }
+        : null;
+    },
+    done: (form) => told(home(form), "declined"),
+  },
+  "development-consent": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      return planId ? { path: `${api(planId)}/consent`, method: "POST", body: yes(form) } : null;
+    },
+    done: (form) => told(plan(form), "started"),
+  },
+  "development-end": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      return planId ? { path: `${api(planId)}/end`, method: "POST" } : null;
+    },
+    done: (form) => told(plan(form), "ended"),
+  },
+  "development-team-add": {
+    call: below("groupId", (path) => ({ path, method: "PUT" }), "teams"),
+    done: (form) => told(plan(form), "team"),
+  },
+  "development-team-remove": {
+    call: below("groupId", remove, "teams"),
+    done: (form) => told(plan(form), "teamRemoved"),
+  },
+  // --- Goals ---
+  "development-goal-add": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      if (!planId) return null;
+      const body = goal(form);
+      return "invalid" in body ? body : { path: `${api(planId)}/goals`, method: "POST", body };
+    },
+    done: (form) => told(plan(form), text(form, "decides") === "1" ? "goal" : "proposed"),
+  },
+  "development-goal-update": {
+    call: below(
+      "goalId",
+      (path, form) => {
+        const body = goal(form);
+        return "invalid" in body ? body : { path, method: "PUT", body };
+      },
+      "goals",
+    ),
+    done: (form) => told(plan(form), "goal"),
+  },
+  "development-goal-status": {
+    call: (form) => {
+      const [planId, goalId, status] = [
+        id(form, "planId"),
+        id(form, "goalId"),
+        text(form, "status"),
+      ];
+      return planId && goalId && ["active", "reached", "closed"].includes(status)
+        ? { path: `${api(planId)}/goals/${goalId}/status`, method: "PUT", body: { status } }
+        : null;
+    },
+    done: (form) => told(plan(form), "goal"),
+  },
+  "development-goal-remove": {
+    call: below("goalId", remove, "goals"),
+    done: (form) => told(plan(form), "goalRemoved"),
+  },
+  // --- Follow-ups; a leader's draft is for the writer alone ---
+  "development-followup-add": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      if (!planId) return null;
+      const words = text(form, "text");
+      if (!words) return { invalid: "invalid_input", fields: { text: "required" } };
+      const day = text(form, "day");
+      const body = { text: words, goalId: id(form, "goalId") };
+      return text(form, "as") === "draft"
+        ? { path: `${api(planId)}/draft`, method: "PUT", body }
+        : {
+            path: `${api(planId)}/followups`,
+            method: "POST",
+            body: { ...body, ...(day ? { day } : {}) },
+          };
+    },
+    done: (form) => told(plan(form), text(form, "as") === "draft" ? "draft" : "followup"),
+  },
+  "development-draft-remove": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      return planId ? remove(`${api(planId)}/draft`) : null;
+    },
+    done: (form) => told(plan(form), "draftRemoved"),
+  },
+  "development-followup-update": {
+    call: below(
+      "followupId",
+      (path, form) => {
+        const words = text(form, "text");
+        return words
+          ? { path, method: "PUT", body: { text: words } }
+          : { invalid: "invalid_input", fields: { text: "required" } };
+      },
+      "followups",
+    ),
+    done: (form) => told(plan(form), "followup"),
+  },
+  "development-followup-remove": {
+    call: below("followupId", remove, "followups"),
+    done: (form) => told(plan(form), "followupRemoved"),
+  },
+  // --- A team's leaders, and the club ---
+  "development-offer": {
+    call: (form) => {
+      const [groupId, personId] = [id(form, "groupId"), id(form, "personId")];
+      if (!groupId) return null;
+      return personId
+        ? {
+            path: `/api/v1/groups/${groupId}/development-plan-offers`,
+            method: "POST",
+            body: { personId },
+          }
+        : { invalid: "invalid_input", fields: { personId: "required" } };
+    },
+    done: (form) => told(`/groups/${text(form, "groupId")}/development-plans`, "offered"),
+  },
+  "development-team-plans": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      return groupId
+        ? {
+            path: `/api/v1/groups/${groupId}/development-plan-settings`,
+            method: "PUT",
+            body: { plansOn: text(form, "on") === "true" },
+          }
+        : null;
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/development-plans`,
+  },
+  "development-club-plans": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const reason = text(form, "withoutAssessment");
+      return clubId
+        ? {
+            path: `/api/v1/clubs/${clubId}/development-plan-settings`,
+            method: "PUT",
+            body: {
+              plansOn: text(form, "on") === "true",
+              ...(reason ? { withoutAssessment: { reason } } : {}),
+            },
+          }
+        : null;
+    },
+    done: (form) => `/clubs/${text(form, "clubId")}/development-plans`,
+  },
+};
