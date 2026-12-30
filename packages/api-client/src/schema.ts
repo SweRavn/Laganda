@@ -16510,6 +16510,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/people/{personId}/birth-date": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Fill in a member's missing birth date for the club (club.people.contact.edit, second factor); one that is there is never changed
+     * @description Requires permission `club.people.contact.edit` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["PersonProfiles_addBirthDate"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/people/{personId}/club-contact": {
     parameters: {
       query?: never;
@@ -33843,6 +33863,7 @@ export interface components {
           };
       /** @enum {string} */
       contactEditable?: "self" | "club";
+      birthDateMissing?: boolean;
       protection?: components["schemas"]["ProtectionState"];
       viewsLogged?: boolean;
     };
@@ -33866,6 +33887,10 @@ export interface components {
         /** Format: date */
         awardedOn: string;
       }[];
+    };
+    AddBirthDateRequest: {
+      /** Format: date */
+      birthDate: string;
     };
     UpdateContactRequest: {
       phone?: string | null;
@@ -112853,6 +112878,88 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PersonBadges"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PersonProfiles_addBirthDate: {
+    parameters: {
+      query: {
+        clubId: string;
+      };
+      header?: never;
+      path: {
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddBirthDateRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Ok"];
         };
       };
       /** @description Invalid request */

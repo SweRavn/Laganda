@@ -1032,6 +1032,8 @@
     "import_limit_reached": "The club has started many imports today. Try again tomorrow.",
     "import_upload_failed": "The file could not be uploaded. Try again.",
     "protected_address": "A protected person has no address stored.",
+    "birth_date_exists": "There is already a birth date. Only the person can change it.",
+    "birth_date_impossible": "That date cannot be right. Enter the birth date again.",
     "location_name_taken": "There is already a place with that name.",
     "location_archived": "The place is archived.",
     "invalid_recurrence": "Check the weekdays and dates (one time per weekday).",
@@ -3119,6 +3121,12 @@
         "body": "A leader removed the picture ({reason, select, offensive {it was found offensive} not_a_portrait {it is not a portrait} shows_others {it shows other people} other {other}}). You can upload another one."
       }
     },
+    "birth_date": {
+      "added": {
+        "title": "The birth date is filled in at {club}",
+        "body": "The club’s registrar filled in a birth date that was missing. Check that it is right."
+      }
+    },
     "accounting": {
       "reopening_requested": {
         "title": "A reopening of the books waits for your signature",
@@ -4661,6 +4669,7 @@
       "account_email_changed": "{actor} changed the login email",
       "account_email_change_requested": "{actor} asked to change the login email",
       "person_contact_updated": "{actor} changed a person's contact details",
+      "person_birth_date_added": "{actor} filled in a person’s birth date",
       "club_phone_numbers_updated": "{actor} changed the club's phone numbers",
       "guardianship_ward_adult": "A ward came of age",
       "guardianship_adult_decided": "{actor} decided on a guardianship after coming of age",
@@ -7530,6 +7539,12 @@
     "saved": "The contact details are saved.",
     "edit": "Change contact details",
     "clubNote": "You change the details on behalf of the club. The change is logged. Only the person can change their login email.",
+    "birthDate": {
+      "title": "Fill in the birth date",
+      "text": "The birth date is missing. Rules that depend on age need it. Once it is filled in, only the person can change it. The person or the guardians get a notification.",
+      "save": "Save the birth date",
+      "saved": "The birth date is saved."
+    },
     "protectedNoAddress": "The person has protected identity: no address is stored.",
     "email": "Email",
     "emailTitle": "Login email",

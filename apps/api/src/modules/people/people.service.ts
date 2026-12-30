@@ -6,6 +6,8 @@
 import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
+  type AddBirthDateInput,
+  AddBirthDateSchema,
   type CreatePersonInput,
   CreatePersonSchema,
   type ProfileViewSurface,
@@ -550,6 +552,38 @@ export class PeopleService {
         });
       }
       return this.getPersonInTx(tx, personId);
+    });
+  }
+
+  /**
+   * Fills in a birth date that is missing (ADR 0057): a member registered
+   * without one, often a child without a login. The caller checked
+   * club.people.contact.edit in the club. One that is there is never changed
+   * here, and never told: the answer is the same conflict. The person or the
+   * guardians are told that it was filled in, without the date.
+   */
+  addBirthDate(
+    context: TenantContext,
+    personId: string,
+    input: AddBirthDateInput,
+    now = new Date(),
+  ): Promise<void> {
+    return runAs(this.db, context, async (tx) => {
+      const { birthDate } = parseInput(AddBirthDateSchema, input);
+      if (birthDate < "1900-01-01" || birthDate > now.toISOString().slice(0, 10)) {
+        throw new DomainError("birth_date_impossible");
+      }
+      const current = await repo.lockPerson(tx, personId);
+      if (!current) throw new DomainError("not_found");
+      if (current.birthDate) throw new DomainError("birth_date_exists");
+      await repo.updatePerson(tx, personId, { birthDate });
+      await audit.record(tx, {
+        action: "person.birth_date.added",
+        resourceType: "person",
+        resourceId: personId,
+        changedFields: ["birthDate"],
+      });
+      await outbox.publish(tx, "person.birth_date.added", { clubId: context.clubId, personId });
     });
   }
 

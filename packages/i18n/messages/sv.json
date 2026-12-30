@@ -1032,6 +1032,8 @@
     "import_limit_reached": "Föreningen har startat många importer i dag. Försök igen i morgon.",
     "import_upload_failed": "Filen kunde inte laddas upp. Försök igen.",
     "protected_address": "För en person med skyddad identitet sparas ingen adress.",
+    "birth_date_exists": "Det finns redan ett födelsedatum. Bara personen själv kan ändra det.",
+    "birth_date_impossible": "Datumet kan inte stämma. Skriv födelsedatumet igen.",
     "location_name_taken": "Det finns redan en plats med det namnet.",
     "location_archived": "Platsen är arkiverad.",
     "invalid_recurrence": "Kontrollera veckodagar och datum (en tid per veckodag).",
@@ -3119,6 +3121,12 @@
         "body": "En ledare tog bort bilden ({reason, select, offensive {den uppfattades som stötande} not_a_portrait {den är inte ett porträtt} shows_others {den visar andra personer} other {annat}}). Du kan ladda upp en ny."
       }
     },
+    "birth_date": {
+      "added": {
+        "title": "Födelsedatumet är ifyllt i {club}",
+        "body": "Den som är medlemsansvarig fyllde i ett födelsedatum som saknades. Kontrollera att det stämmer."
+      }
+    },
     "accounting": {
       "reopening_requested": {
         "title": "En återöppning av bokföringen väntar på din signatur",
@@ -4661,6 +4669,7 @@
       "account_email_changed": "{actor} ändrade e-postadressen för inloggning",
       "account_email_change_requested": "{actor} bad om att byta e-postadress för inloggning",
       "person_contact_updated": "{actor} ändrade en persons kontaktuppgifter",
+      "person_birth_date_added": "{actor} fyllde i en persons födelsedatum",
       "club_phone_numbers_updated": "{actor} ändrade föreningens telefonnummer",
       "guardianship_ward_adult": "Ett barn blev myndigt",
       "guardianship_adult_decided": "{actor} beslutade om vårdnad efter myndighetsdagen",
@@ -7530,6 +7539,12 @@
     "saved": "Kontaktuppgifterna är sparade.",
     "edit": "Ändra kontaktuppgifter",
     "clubNote": "Du ändrar uppgifterna för föreningens räkning. Ändringen loggas. E-postadressen för inloggning kan bara personen själv byta.",
+    "birthDate": {
+      "title": "Fyll i födelsedatum",
+      "text": "Födelsedatum saknas. Det behövs för regler som beror på ålder. När det är ifyllt kan bara personen själv ändra det. Personen eller vårdnadshavarna får en notis.",
+      "save": "Spara födelsedatum",
+      "saved": "Födelsedatumet är sparat."
+    },
     "protectedNoAddress": "Personen har skyddad identitet: ingen adress sparas.",
     "email": "E-post",
     "emailTitle": "E-post för inloggning",

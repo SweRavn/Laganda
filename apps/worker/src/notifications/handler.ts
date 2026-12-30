@@ -361,6 +361,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "person.protection.changed",
       // Profile pictures (P3.3): a leader took one away.
       "person.picture.removed",
+      "person.birth_date.added",
       // Billing (P1.13; published only with billing on).
       "billing.invoice.issued",
       "billing.invoice.overdue",
@@ -2985,6 +2986,28 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             }
           }
           await notify(tx, notices);
+          return;
+        }
+        // The club filled in a missing birth date (ADR 0057): never which.
+        case "person.birth_date.added": {
+          const { clubId, personId } = DOMAIN_EVENTS["person.birth_date.added"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const guardians = await withGuardians(tx, [personId], RIGHTS.messages);
+          await notify(
+            tx,
+            [...guardians.keys()].map((recipient) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "birth_date.added",
+              subjectType: "person",
+              subjectId: personId,
+              about: recipient === personId ? [] : [personId],
+              params: {},
+              dedupeKey: `birth_date.added:${event.idempotencyKey}:${recipient}`,
+            })),
+          );
           return;
         }
         // Profile pictures (P3.3, ADR 0061): the person and the guardians who

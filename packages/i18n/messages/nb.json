@@ -1032,6 +1032,8 @@
     "import_limit_reached": "Klubben har startet mange importer i dag. Prøv igjen i morgen.",
     "import_upload_failed": "Filen kunne ikke lastes opp. Prøv igjen.",
     "protected_address": "For en person med skjermet identitet lagres ingen adresse.",
+    "birth_date_exists": "Det finnes allerede en fødselsdato. Bare personen selv kan endre den.",
+    "birth_date_impossible": "Datoen kan ikke stemme. Skriv fødselsdatoen på nytt.",
     "location_name_taken": "Det finnes allerede et sted med det navnet.",
     "location_archived": "Stedet er arkivert.",
     "invalid_recurrence": "Kontroller ukedager og datoer (én tid per ukedag).",
@@ -3119,6 +3121,12 @@
         "body": "En leder fjernet bildet ({reason, select, offensive {det ble oppfattet som støtende} not_a_portrait {det er ikke et portrett} shows_others {det viser andre personer} other {annet}}). Du kan laste opp et nytt."
       }
     },
+    "birth_date": {
+      "added": {
+        "title": "Fødselsdatoen er fylt inn i {club}",
+        "body": "Den medlemsansvarlige fylte inn en fødselsdato som manglet. Sjekk at den stemmer."
+      }
+    },
     "accounting": {
       "reopening_requested": {
         "title": "En gjenåpning av regnskapet venter på din signatur",
@@ -4661,6 +4669,7 @@
       "account_email_changed": "{actor} endret e-postadressen for innlogging",
       "account_email_change_requested": "{actor} ba om å bytte e-postadresse for innlogging",
       "person_contact_updated": "{actor} endret kontaktopplysningene til en person",
+      "person_birth_date_added": "{actor} fylte inn en persons fødselsdato",
       "club_phone_numbers_updated": "{actor} endret klubbens telefonnumre",
       "guardianship_ward_adult": "Et barn ble myndig",
       "guardianship_adult_decided": "{actor} bestemte om foreldreansvar etter myndighetsdagen",
@@ -7530,6 +7539,12 @@
     "saved": "Kontaktopplysningene er lagret.",
     "edit": "Endre kontaktopplysninger",
     "clubNote": "Du endrer opplysningene på vegne av klubben. Endringen logges. Bare personen selv kan bytte e-postadressen for innlogging.",
+    "birthDate": {
+      "title": "Fyll inn fødselsdato",
+      "text": "Fødselsdato mangler. Den trengs for regler som avhenger av alder. Når den er fylt inn, kan bare personen selv endre den. Personen eller de foresatte får et varsel.",
+      "save": "Lagre fødselsdatoen",
+      "saved": "Fødselsdatoen er lagret."
+    },
     "protectedNoAddress": "Personen har beskyttet identitet: ingen adresse lagres.",
     "email": "E-post",
     "emailTitle": "E-post for innlogging",

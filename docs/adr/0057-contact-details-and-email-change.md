@@ -32,6 +32,13 @@ and nothing let a person change their own phone, address or email.
    audit event `person.contact.updated` names the fields, never the values;
    the record history keeps the change. They never change a login email:
    that would hand over the account.
+   **And fill in a missing birth date** (2026-12-30): a member can be
+   registered without one, often a child without a login, and then nobody can
+   say yes to a function that depends on age. The same permission and second
+   factor, `PUT /api/v1/people/:personId/birth-date?clubId=`, only while there
+   is none: one that is there is the person's to change. The audit event is
+   `person.birth_date.added`; the person, or the guardians, are told without
+   the date (`birth_date.added`).
 4. **The person changes their own.** `PATCH /api/v1/people/:personId/contact`
    (`person.profile.update`: the person or a guardian acting on their
    behalf), on "Min profil" (`/me/profile`, the user menu) and on a ward's

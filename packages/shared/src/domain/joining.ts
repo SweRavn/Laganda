@@ -97,6 +97,16 @@ export const UpdateNameSchema = z
   .openapi("UpdateNameRequest");
 export type UpdateNameInput = z.infer<typeof UpdateNameSchema>;
 
+/**
+ * A member's missing birth date, filled in by the club's registrars (ADR 0057):
+ * once it is there only the person changes it.
+ */
+export const AddBirthDateSchema = z
+  .object({ birthDate: z.iso.date() })
+  .strict()
+  .openapi("AddBirthDateRequest");
+export type AddBirthDateInput = z.infer<typeof AddBirthDateSchema>;
+
 /** The registrar's change names the club (P2.7d). */
 export const ClubContactQuerySchema = z.object({ clubId: z.uuid() });
 

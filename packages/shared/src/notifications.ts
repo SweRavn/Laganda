@@ -183,6 +183,8 @@ export const NOTIFICATION_TYPES = {
   "sizes.check": { category: "family" },
   // P3.3: a leader took one's (or one's child's) picture away, with the reason.
   "picture.removed": { category: "family" },
+  // The club filled in one's (or one's child's) missing birth date (ADR 0057).
+  "birth_date.added": { category: "family" },
   "response.reminder": { category: "responses" },
   // The answer request a chosen time before a session (P1.14).
   "response.requested": { category: "responses" },

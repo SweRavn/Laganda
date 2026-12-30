@@ -656,6 +656,23 @@ describe("email changes", () => {
   });
 });
 
+describe("a birth date the club filled in", () => {
+  it("is told to the person, without the date", async () => {
+    const x = await team();
+    const event = await publish(x.club, "person.birth_date.added", {
+      clubId: x.club,
+      personId: x.mikael,
+    });
+    await outbox.dispatch(t.db, event, [handler()]);
+    const { rows } = await t.query<{ recipient_person_id: string; params: unknown }>(
+      "admin",
+      "SELECT recipient_person_id, params FROM notifications WHERE type = 'birth_date.added' AND club_id = $1",
+      [x.club],
+    );
+    expect(rows).toEqual([{ recipient_person_id: x.mikael, params: {} }]);
+  });
+});
+
 // --- Every type: who gets it, and who does not (P1.7 acceptance) -------------------
 
 async function event(

@@ -16,6 +16,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "accounting-reopening-request",
   "accounting-reopening-sign",
   "accounting-reopening-withdraw",
+  "add-birth-date",
   "appoint-manager",
   "assign-club-role",
   "background-check-delete",

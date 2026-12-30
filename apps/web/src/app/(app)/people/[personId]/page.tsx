@@ -14,6 +14,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
+import { BirthDateForm } from "../../../../components/birth-date-form.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { Copy } from "../../../../components/copy.tsx";
 import { GuardianRow, RightsFields } from "../../../../components/family.tsx";
@@ -168,6 +169,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
       value: t(enumKey("membershipStatus", profile.club.membership.status)),
     });
 
+  const birthDateClub = clubId ?? profile.club?.clubId;
   return (
     <div className="space-y-8" data-testid="person-profile">
       <PageHeading helpTopic="members.profile">
@@ -215,6 +217,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           </ActionForm>
         </details>
       ) : null}
+      {query.saved === "birth-date" ? <Notice>{t("contact.birthDate.saved")}</Notice> : null}
       {query.saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
       {query.picture === "takenAway" ? <Notice>{t("pictures.takeAway.done")}</Notice> : null}
       {/* Protected identity (P1.12): the viewer is told that views are logged. */}
@@ -272,6 +275,13 @@ export default async function PersonPage({ params, searchParams }: Props) {
             clubId={profile.contactEditable === "club" ? (clubId ?? profile.club?.clubId) : null}
             protectedIdentity={profile.person.protected === true}
           />
+        </details>
+      ) : null}
+
+      {profile.birthDateMissing && birthDateClub ? (
+        <details className="space-y-3" data-testid="add-birth-date">
+          <summary className={openerClass}>{t("contact.birthDate.title")}</summary>
+          <BirthDateForm personId={personId} clubId={birthDateClub} />
         </details>
       ) : null}
 
