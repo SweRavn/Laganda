@@ -15,6 +15,7 @@ import {
   inheritedProfile,
   isForMeetings,
   offeredKinds,
+  playsMatches,
   proposedKind,
   roleSuits,
   SHIPPED_MATCH_FORMATS,
@@ -172,6 +173,22 @@ describe("what a profile's groups show", () => {
     const { reference } = inheritedProfile(kind, null, null);
     return "key" in reference ? reference.key : "";
   };
+});
+
+describe("which groups are offered the match calendar (ADR 0105)", () => {
+  it("those of a team sport, of the shipped profiles", () => {
+    const offered = SHIPPED_PROFILES.map((p) => p.key).filter((key) => playsMatches(shown(key)));
+    expect(offered.sort()).toEqual([...SPORTS].sort());
+  });
+  it("not when the club has turned matches off, or every tool that documents them", () => {
+    expect(playsMatches({ tools: ["score"], shows: [] })).toBe(false);
+    expect(playsMatches({ tools: ["training_plans", "rules"], shows: ["matches"] })).toBe(false);
+    expect(playsMatches({ tools: ["notes"], shows: ["matches"] })).toBe(true);
+  });
+  it("as before when the server has not said", () => {
+    expect(playsMatches(null)).toBe(true);
+    expect(playsMatches({})).toBe(true);
+  });
 });
 
 describe("the club's switches and what there is", () => {

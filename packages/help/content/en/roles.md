@@ -5,7 +5,7 @@ summary: What a permission and a role are, and what happens when you give someon
 guides: administrator 30, start 40
 screens: /me/roles, /clubs/[clubId]/roles, /clubs/[clubId]/roles/[roleId]
 keywords: permission, rights, access, administrator
-updated: 2026-12-27
+updated: 2026-12-30
 ---
 
 {product} decides which permissions exist. The club decides which roles it has and what each role may do.
@@ -27,6 +27,10 @@ Club administrators always see which members have protected identity, but not th
 ## Have the operators invited a new administrator? {#operator-invitation}
 
 The board can ask the operators for help when the last administrator is gone. If you are still there, you get an email and a notification. The invitation can be accepted after a week at the earliest. The operators’ explanation is in the club’s log. Is it wrong? Open Invitations, choose “Revoke” and write to the operators.
+
+## Does the club need another safeguarding officer? {#safeguarding}
+
+If you get a notification about it, a report is waiting. Give somebody the role of safeguarding officer. That person is then told what is waiting. The club should always have at least two.
 
 ## Who can give roles {#giving}
 

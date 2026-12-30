@@ -1673,7 +1673,9 @@ to the team's leaders. Endpoints: `GET`, `POST /groups/:groupId/match-calendars`
 `POST …/preview`, `POST …/:calendarId/check`, `POST
 …/:calendarId/entries/:entryId/decision`, `DELETE …/:calendarId?matches=keep|remove`
 (`group.activities.manage`) and `GET /clubs/:clubId/match-calendars`
-(`club.activities.read`).
+(`club.activities.read`). A link can be added by groups that play matches by
+their profile (`playsMatches`, ADR 0105) or have one already: `offered` in the
+list, `not_for_group_kind` otherwise.
 
 ### Record history (ADR 0017)
 Every table has a trigger writing to `history.record_changes`: table, record
@@ -1830,7 +1832,13 @@ their own and their wards' memberships and those chats, for "Mina chattar"):
   reported chat for 24 hours; never the same person); `chat_mutes` (a
   member who may not write in the club's chats until `until`, or lifted).
   Only `club.safeguarding.handle` (the safeguarding officer's template role)
-  reads them; the reported person never learns who reported.
+  reads them; the reported person never learns who reported, and an officer
+  never has a case about themselves. Reports of chats, comments, programmes and
+  films that no officer may handle are told to holders of `club.roles.manage`
+  (`safeguarding.officer_needed`, nothing about the report), and to whoever is
+  then appointed; when none of them can be told, to the chair
+  (`safeguarding.ask_for_officer`) (ADR 0047, amendment 2026-12-30;
+  `apps/worker/src/notifications/waiting-reports.ts`).
 
 The child-safety rules are SQL functions (migration 0037) the service and
 the worker call: the **guardian rule** (`app.chat_enforce_guardians`: in a

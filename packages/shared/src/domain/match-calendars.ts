@@ -180,7 +180,12 @@ export const MatchCalendarSchema = z
 export type MatchCalendar = z.infer<typeof MatchCalendarSchema>;
 
 export const MatchCalendarListSchema = z
-  .object({ timeZone: z.string(), items: z.array(MatchCalendarSchema) })
+  .object({
+    timeZone: z.string(),
+    items: z.array(MatchCalendarSchema),
+    /** Whether a link can be added: the group plays matches, or has a link already. */
+    offered: z.boolean().optional(),
+  })
   .openapi("MatchCalendarList");
 export type MatchCalendarList = z.infer<typeof MatchCalendarListSchema>;
 

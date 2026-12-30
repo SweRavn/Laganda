@@ -74,7 +74,7 @@ export function placesOf(
             (g) =>
               may(g.permissions) &&
               kindFits(entry.kinds, g.kind) &&
-              (!entry.tool || g.tools.includes(entry.tool)) &&
+              (!entry.tool || [entry.tool].flat().some((tool) => g.tools.includes(tool))) &&
               (!entry.shows || [entry.shows].flat().some((key) => shows(g, key))),
           )
           .map((g) => ({ id: g.groupId, clubId: club.id, name: g.name })),

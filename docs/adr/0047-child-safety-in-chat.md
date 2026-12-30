@@ -275,3 +275,47 @@ unchanged.
   texts, reported messages and the officers' view show who was named.
 - **No "@alla":** whoever wants everybody to see something writes an
   announcement.
+
+## Amendment (2026-12-30): a report that no officer may handle
+
+An officer never handles a report about themselves. A club with one officer,
+or none, could therefore have a report that nobody was told of.
+
+- **In every chat** the officer whom a report is about is not told of it, does
+  not find it, and cannot ask to read, confirm or close it. This was so in a
+  development plan's conversation and for comments, programmes and their
+  copies. In an ordinary chat a reported officer still got the notice and the
+  case, against rule 7. A film report names nobody, so every officer may
+  handle it.
+- **When no officer may handle a report**, those who appoint officers
+  (`club.roles.manage`) get one notice for it (`safeguarding.officer_needed`,
+  an email that cannot be turned off): a report waits, and the club needs
+  another safeguarding officer. The words are fixed: not what kind of report,
+  who it is about, who made it, or which chat, team or plan. It leads to the
+  roles page, which says nothing about reports. It gives no right to read.
+- **It holds for all five:** chats, a plan's conversation, comments on
+  workouts, programmes from leaders and films. It holds from the moment the
+  last officer leaves too, not only when the report is made.
+- **When somebody is appointed**, or a role gets the permission, the waiting
+  reports are theirs by the ordinary rules, with the ordinary notice about
+  each, once. One appointed later, when an officer has been told, gets none.
+- **A manager who is reported gets the notice as the others do**: leaving them
+  out would tell the others, who can compare. The exception is a manager who
+  is an officer themselves. When nobody may handle a report, an officer who is
+  there is the one it is about, and the notice would tell them. They are left
+  out for being an officer, which everybody can see that they are; the others
+  learn nothing more than the notice itself already lets them guess.
+- **What it cannot hide:** a manager who reads that another officer is needed
+  in a club with one can guess whom the report is about. The notice does not
+  say that nobody can handle it, and a club needs two officers anyway to read
+  a chat.
+- **The only manager is also the only officer, and reported:** the chair
+  (`club.managers.claim`) gets a notice of their own
+  (`safeguarding.ask_for_officer`, decided by the maintainer 2026-12-30), in
+  words as fixed: a report waits, ask the club's administrator to appoint
+  another officer. It leads to the page with the club's administrators. The
+  chair can take over the administration only when the club has no manager
+  (ADR 0018), so not here. Is the chair an officer, or is there none, nobody is
+  told: the report waits, and the next manager is told when there is one.
+- Notices are kept for 90 days. A report that has been open for longer is told
+  of once more when somebody's role changes.

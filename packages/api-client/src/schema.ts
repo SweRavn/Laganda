@@ -31209,6 +31209,7 @@ export interface components {
     MatchCalendarList: {
       timeZone: string;
       items: components["schemas"]["MatchCalendar"][];
+      offered?: boolean;
     };
     MatchCalendar: {
       /** Format: uuid */

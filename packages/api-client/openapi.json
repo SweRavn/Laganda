@@ -50098,6 +50098,9 @@
             "items": {
               "$ref": "#/components/schemas/MatchCalendar"
             }
+          },
+          "offered": {
+            "type": "boolean"
           }
         },
         "required": [

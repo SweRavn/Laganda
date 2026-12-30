@@ -29,6 +29,7 @@ import {
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   GROUP_KINDS_WITHOUT_PLACES,
   isSport,
+  playsMatches,
   SHARING_GROUP_KINDS,
   type ShownFunctionKey,
   shows,
@@ -42,6 +43,7 @@ import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import { useTeamPlans } from "../../../api/development-plans.ts";
 import { useGroupFiles } from "../../../api/group-files.ts";
+import { useMatchCalendars } from "../../../api/match-calendars.ts";
 import { useTeamForms } from "../../../api/match-rules.ts";
 import { useOccasion } from "../../../api/occasions.ts";
 import { useGroupPosts, useLocalPosts, usePublicPages } from "../../../api/public-posts.ts";
@@ -168,6 +170,17 @@ function Group({ groupId }: { groupId: string }) {
   const development = mayLeadPlans && !teamPlans.isError && teamPlans.data?.pages[0] != null;
   const tips = useGroupTips(groupId, leadsTeam);
   const sharing = leadsTeam && !tips.isError && tips.data?.pages[0]?.open === true;
+  // P3.43: a team that plays matches is offered the match calendar; another
+  // group keeps the link it has.
+  const offersMatches = kind === "team" && playsMatches(group.data?.profile);
+  const followed = useMatchCalendars(
+    groupId,
+    group.data !== undefined &&
+      !group.data.archived &&
+      !noPlaces &&
+      !offersMatches &&
+      calendar.data?.canManage === true,
+  );
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
   const coming = (calendar.data?.items ?? []).filter(
     (a) => a.status === "scheduled" && Date.parse(a.startsAt) > Date.now(),
@@ -243,6 +256,7 @@ function Group({ groupId }: { groupId: string }) {
   );
   // After its last day nothing new is planned.
   const canManage = calendar.data?.canManage === true && !occasion?.ended && !occasion?.archived;
+  const followsMatches = canManage && (offersMatches || (followed.data?.items.length ?? 0) > 0);
   const publishes =
     publicPages &&
     (holds(permissions.data, "group.public_posts.publish", groupId) ||
@@ -283,7 +297,7 @@ function Group({ groupId }: { groupId: string }) {
         }
       : null,
     // P3.43: the matches come from the federation's calendar.
-    canManage && kind === "team" && has("matches")
+    followsMatches
       ? {
           label: t("matchCalendar.title"),
           href: `/match-calendars/${groupId}`,

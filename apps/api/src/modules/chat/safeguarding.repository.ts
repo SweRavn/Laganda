@@ -89,9 +89,8 @@ const toReport = (r: ReportSql): ReportRow => ({
   hasChildren: r.has_children,
 });
 
-/** A plan's conversation: an officer who is reported there has no such case (DPIA R3). */
-const NOT_ABOUT_ME = sql`(c.kind <> 'development'
-  OR r.reported_person_id IS DISTINCT FROM app.current_person_id())`;
+/** An officer has no case about themselves, in any chat (ADR 0047, amendment on waiting reports). */
+const NOT_ABOUT_ME = sql`r.reported_person_id IS DISTINCT FROM app.current_person_id()`;
 
 const REPORT_COLUMNS = sql`
   r.id, r.club_id, r.chat_id, r.message_id, r.reporter_person_id, r.reported_person_id,
@@ -146,8 +145,8 @@ export async function findReport(tx: Tx, reportId: string): Promise<ReportRow | 
 
 export async function lockReport(tx: Tx, reportId: string): Promise<{ status: string } | null> {
   const { rows } = await tx.execute<{ status: string }>(sql`
-    SELECT r.status FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
-    WHERE r.id = ${reportId}::uuid AND ${NOT_ABOUT_ME} FOR UPDATE OF r`);
+    SELECT r.status FROM public.chat_reports r
+    WHERE r.id = ${reportId}::uuid AND ${NOT_ABOUT_ME} FOR UPDATE`);
   return rows[0] ?? null;
 }
 
@@ -221,7 +220,7 @@ export async function confirmRead(
     WHERE id = ${readId}::uuid AND report_id = ${reportId}::uuid
       AND confirmed_at IS NULL AND requested_by_person_id <> ${by}::uuid
       AND created_at > now() - make_interval(hours => ${requestHours})
-      AND EXISTS (SELECT 1 FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
+      AND EXISTS (SELECT 1 FROM public.chat_reports r
         WHERE r.id = ${reportId}::uuid AND ${NOT_ABOUT_ME})
     RETURNING id`);
   return rows.length > 0;

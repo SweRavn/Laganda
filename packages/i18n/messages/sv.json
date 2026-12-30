@@ -3674,6 +3674,16 @@
         "title": "Matcherna från {from} går inte att hämta",
         "body": "Det har inte gått på två dygn. Matcherna finns kvar som de är. {club} · {group}"
       }
+    },
+    "safeguarding": {
+      "officer_needed": {
+        "title": "{club} behöver en trygghetsansvarig till",
+        "body": "En anmälan väntar. Utse en trygghetsansvarig till under Roller och behörigheter. Den du utser får veta vad som väntar."
+      },
+      "ask_for_officer": {
+        "title": "{club} behöver en trygghetsansvarig till",
+        "body": "En anmälan väntar. Be föreningens administratör att utse en trygghetsansvarig till. Den som utses får veta vad som väntar."
+      }
     }
   },
   "notifyCategories": {
@@ -16782,7 +16792,8 @@
       "coming": "{count, plural, =0 {Inga kommande matcher} one {1 kommande match} other {# kommande matcher}} från {name}",
       "failing": "Går inte att läsa sedan {when}",
       "more": "Visa fler"
-    }
+    },
+    "notOffered": "Den här sidan är för lag som spelar matcher. Det avgörs av vad gruppen har valt under Idrott och verksamhet."
   },
   "occasions": {
     "new": "Ny tillfällig grupp",

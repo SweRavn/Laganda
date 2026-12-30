@@ -7,10 +7,12 @@ permissions: group.activities.manage, club.activities.read
 screens: /groups/[groupId]/match-calendars, /clubs/[clubId]/match-calendars
 keywords: Profixio, league fixtures, match schedule, calendar link, ics, import matches, moved match, cup
 related: plan-activity, calendar-in-phone, match-day
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 The matches of the league are already in the federation’s system, for example Profixio. You do not have to copy them by hand.
+
+The page is there for teams that play matches, for example in handball or volleyball. What the group has chosen under “Sport and activities” decides it. A group that already has a link keeps it.
 
 ## Fetch the matches {#fetch}
 

@@ -3674,6 +3674,16 @@
         "title": "Kampene fra {from} kan ikke hentes",
         "body": "Det har ikke gått på to døgn. Kampene står som de er. {club} · {group}"
       }
+    },
+    "safeguarding": {
+      "officer_needed": {
+        "title": "{club} trenger en trygghetsansvarlig til",
+        "body": "En melding venter. Utnevn en trygghetsansvarlig til under Roller og tillatelser. Den du utnevner, får vite hva som venter."
+      },
+      "ask_for_officer": {
+        "title": "{club} trenger en trygghetsansvarlig til",
+        "body": "En melding venter. Be klubbens administrator om å utnevne en trygghetsansvarlig til. Den som utnevnes, får vite hva som venter."
+      }
     }
   },
   "notifyCategories": {
@@ -16782,7 +16792,8 @@
       "coming": "{count, plural, =0 {Ingen kommende kamper} one {1 kommende kamp} other {# kommende kamper}} fra {name}",
       "failing": "Kan ikke leses siden {when}",
       "more": "Vis flere"
-    }
+    },
+    "notOffered": "Denne siden er for lag som spiller kamper. Det avgjøres av hva gruppen har valgt under Idrett og virksomhet."
   },
   "occasions": {
     "new": "Ny midlertidig gruppe",

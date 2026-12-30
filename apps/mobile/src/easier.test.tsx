@@ -490,6 +490,40 @@ describe("help", () => {
   });
 });
 
+describe("the match calendar (ADR 0105)", () => {
+  const CALENDARS = "/api/v1/groups/{groupId}/match-calendars";
+  const asked = () => mockGET.mock.calls.some(([path]) => path === CALENDARS);
+  const having = (key: string) => {
+    const { content } = shippedProfile(key)!;
+    answers["/api/v1/groups/{groupId}"] = {
+      ...(answers["/api/v1/groups/{groupId}"] as object),
+      profile: { ...content, key, id: null, source: "group", shows: ["matches"] },
+    };
+  };
+  const manage = async () => {
+    await open("group");
+    await press("group-manage-toggle");
+    return screen.queryByTestId("group-match-calendars");
+  };
+
+  it("is offered to a team that plays matches, and not to a choir", async () => {
+    mockGET.mockClear();
+    having("handball");
+    expect(await manage()).toBeTruthy();
+    expect(asked()).toBe(false);
+    screen.unmount();
+    having("choir");
+    answers[CALENDARS] = { timeZone: "Europe/Stockholm", items: [], offered: false };
+    expect(await manage()).toBeNull();
+  });
+
+  it("stays for a group that has a link already", async () => {
+    having("choir");
+    answers[CALENDARS] = { timeZone: "Europe/Stockholm", items: [{ id: CHAT }], offered: true };
+    expect(await manage()).toBeTruthy();
+  });
+});
+
 describe("plans for one's development (P3.41)", () => {
   const MINE = "/api/v1/me/development-plans";
   const TEAM = "/api/v1/groups/{groupId}/development-plans";

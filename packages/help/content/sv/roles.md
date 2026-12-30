@@ -5,7 +5,7 @@ summary: Vad en behörighet och en roll är, och vad som händer när du ger nå
 guides: administrator 30, start 40
 screens: /me/roles, /clubs/[clubId]/roles, /clubs/[clubId]/roles/[roleId]
 keywords: behörighet, rättigheter, administratör, ansvarig
-updated: 2026-12-27
+updated: 2026-12-30
 ---
 
 {product} bestämmer vilka behörigheter som finns. Föreningen bestämmer vilka roller den har och vad varje roll får göra.
@@ -27,6 +27,10 @@ Föreningsadministratörer ser alltid vilka medlemmar som har skyddad identitet,
 ## Har driften bjudit in en ny administratör? {#operator-invitation}
 
 Styrelsen kan be driften om hjälp när den sista administratören är borta. Är du kvar får du ett mejl och en notis. Inbjudan kan tas emot tidigast efter en vecka. Driftens förklaring står i föreningens logg. Stämmer det inte? Öppna Inbjudningar, välj ”Återkalla” och skriv till driften.
+
+## Behöver föreningen en trygghetsansvarig till? {#safeguarding}
+
+Får du en notis om det väntar en anmälan. Ge någon rollen trygghetsansvarig. Den personen får då veta vad som väntar. Föreningen bör alltid ha minst två.
 
 ## Vem som kan ge roller {#giving}
 
