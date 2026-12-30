@@ -675,6 +675,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     last 3 KB are [#64](https://github.com/SweRavn/Laganda/issues/64).
     The club's mark in the header is a picture with an address
     (`/club-look/<variant>-<colour>.svg`), not a drawing in every page.
+  - Every module of the web's build has a number, and the numbers have four
+    digits (`shortModuleNumbers` in `next.config.ts`). Left to itself
+    webpack goes over to five digits for all of them above 5,000 modules,
+    which happened with P3.45 and made every page 1.6 KB heavier without a
+    line of new code in it. The build stops at 9,000 modules.
   - Lighthouse CI (`pnpm --filter @laganda/web lighthouse`,
     `apps/web/lighthouserc.json`): home and a group page, three runs each on
     the mobile profile (simulated 4G, 4× CPU slowdown); medians must meet

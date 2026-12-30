@@ -27,6 +27,47 @@ function correctSheetAddresses(rules: unknown): number {
   return corrected;
 }
 
+/** Four digits hold ten thousand modules; near that, finding a free number never ends. */
+const MOST_MODULES = 9000;
+
+interface Compilation {
+  modules: { size: number };
+  hooks: { beforeModuleIds: { tap(name: string, check: () => void): void } };
+}
+interface Compiler {
+  hooks: { compilation: { tap(name: string, each: (compilation: Compilation) => void): void } };
+}
+interface Webpack {
+  ids: { DeterministicModuleIdsPlugin: new (options: object) => unknown };
+}
+interface WebpackConfig {
+  module: { rules: unknown };
+  optimization: { moduleIds?: unknown };
+  plugins: unknown[];
+}
+
+/**
+ * Module numbers of four digits. webpack goes over to five digits for all of
+ * them when there are more than 5,000, and that alone made every page 1.6 KB
+ * heavier (docs/performance.md).
+ */
+function shortModuleNumbers(webpackConfig: WebpackConfig, webpack: Webpack): void {
+  webpackConfig.optimization.moduleIds = false;
+  webpackConfig.plugins.push(
+    {
+      apply: (compiler: Compiler) => {
+        compiler.hooks.compilation.tap("MostModules", (compilation) => {
+          compilation.hooks.beforeModuleIds.tap("MostModules", () => {
+            if (compilation.modules.size > MOST_MODULES)
+              throw new Error("Too many modules for shortModuleNumbers (next.config.ts)");
+          });
+        });
+      },
+    },
+    new webpack.ids.DeterministicModuleIdsPlugin({ maxLength: 4, fixedLength: true }),
+  );
+}
+
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -51,7 +92,8 @@ const config: NextConfig = {
   experimental: { inlineCss: true, authInterrupts: true, optimizePackageImports: ["@laganda/ui"] },
   // A help page and the index as JSON beside the page itself (P3.14): one
   // address cannot be both a page and a file, so the files have a route of their own.
-  webpack(webpackConfig: { module: { rules: unknown } }, { dev, isServer }) {
+  webpack(webpackConfig: WebpackConfig, { dev, isServer, webpack }) {
+    if (!dev && !isServer) shortModuleNumbers(webpackConfig, webpack as Webpack);
     if (correctSheetAddresses(webpackConfig.module.rules) === 0 && !dev && !isServer)
       throw new Error("inlineCss: no address to correct; is correctSheetAddresses still needed?");
     return webpackConfig;
