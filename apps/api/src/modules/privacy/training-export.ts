@@ -125,6 +125,7 @@ export interface PlansExporter {
       guardianYesAt: Date | null;
       guardianYesText: number | null;
       createdAt: Date;
+      nextFollowupOn: string | null;
       groupIds: string[];
       goals: {
         id: string;
@@ -135,6 +136,8 @@ export interface PlansExporter {
         reworded: boolean;
         createdAt: Date;
         closedAt: Date | null;
+        works: string[];
+        badges: string[];
       }[];
       followups: {
         goalId: string | null;

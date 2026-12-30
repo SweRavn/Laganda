@@ -6,7 +6,7 @@ guides: member 53, young 44
 screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/conversation, /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
 keywords: goal, development, individual plan, get better, leader, child
 related: share-workouts, my-training, privacy-choices
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 A development plan says what you want to get better at, what you practise and how it goes. The plan is first of all yours. Nobody has to have a plan, and it does not decide who gets to play.
@@ -38,7 +38,7 @@ You choose which teams the plan is with. Choose “Stop showing the plan” if a
 
 The plan has at most three goals at a time. You write goals of your own, and your guardians and the leaders can propose. A proposal becomes a goal only when you say yes. If you are under 13, a guardian says yes.
 
-You can put exercises from the training library and your own training programmes under a goal. The leaders do not see the programmes.
+You can put exercises from the training library and your own training programmes under a goal. The leaders do not see the programmes. If your group uses works or badges, you can add those too. Everybody who reads the plan sees them.
 
 ## How to write {#write}
 
@@ -47,6 +47,14 @@ Write how it goes when you want to. Write about what one does, not about how one
 You can change or remove what you have written for 24 hours.
 
 Is there something that leaders or guardians should not read? Tell somebody you trust instead.
+
+## The next follow-up {#next}
+
+Choose “Choose a day for the next follow-up” if you want to remember to write. On that day everybody who reads the plan gets a notification. You can change or remove the day at any time.
+
+If somebody has already written how it goes, the day is removed. You can then choose a new one. Nobody has to choose a day.
+
+If the club has written templates, you can start from one. The questions are put in the text, and you change it as you like.
 
 ## The conversation {#conversation}
 

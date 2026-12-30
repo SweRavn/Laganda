@@ -6,7 +6,7 @@ guides: leader 39
 screens: /groups/[groupId]/development-plans
 keywords: goal, development talk, player, feedback, offer, propose, draft
 related: development-plan, read-shared-workouts, take-attendance
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 A player can have a plan together with you who lead the team. The plan is first of all the player's. It is voluntary, and selection must not depend on it.
@@ -39,6 +39,14 @@ You can put exercises from the training library under the goal.
 - Do not write diagnoses. The plan is not a medical record.
 
 Do you need to think? Choose “Save as a draft”. Only you see the draft, and it is kept for 14 days.
+
+## Day and template {#next}
+
+You can choose a day for the next follow-up in the plan. On that day everybody who reads the plan gets a notification. It is voluntary, and no list shows which plans have no day.
+
+If the club has written templates, you see them when you write how it goes. Choose one, and then change the text so that it suits the player.
+
+## If you are worried {#worried}
 
 Are you worried about a child? Do not write it in the plan. Talk to the club's safeguarding officer.
 

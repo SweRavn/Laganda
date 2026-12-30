@@ -6,7 +6,7 @@ guides: member 53, young 44
 screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/conversation, /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
 keywords: mål, utvikling, utviklingssamtale, individuell plan, bli bedre, leder, barn
 related: share-workouts, my-training, privacy-choices
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 I en utviklingsplan står det hva du vil bli bedre til, hva du øver på, og hvordan det går. Planen er først og fremst din. Ingen må ha en plan, og den avgjør ikke hvem som får spille.
@@ -38,7 +38,7 @@ Du velger hvilke lag planen er med. Velg «Slutt å vise planen» hvis lederne i
 
 Planen har høyst tre mål om gangen. Du skriver egne mål, og de foresatte dine og lederne kan foreslå. Et forslag blir et mål først når du sier ja. Er du under 13 år, er det en foresatt som sier ja.
 
-Du kan legge øvelser fra treningsbanken og dine egne treningsprogrammer under et mål. Lederne ser ikke programmene.
+Du kan legge øvelser fra treningsbanken og dine egne treningsprogrammer under et mål. Lederne ser ikke programmene. Bruker gruppen din verk eller merker, kan du legge til slike også. Dem ser alle som leser planen.
 
 ## Slik skriver du {#write}
 
@@ -47,6 +47,14 @@ Skriv hvordan det går når du selv vil. Skriv om hva man gjør, ikke om hvordan
 Du kan endre eller fjerne det du har skrevet, i ett døgn.
 
 Er det noe som ledere eller foresatte ikke skal lese? Fortell det til noen du stoler på i stedet.
+
+## Neste oppfølging {#next}
+
+Velg «Velg en dag for neste oppfølging» hvis dere vil huske å skrive. Den dagen får alle som leser planen, et varsel. Dere kan endre eller fjerne dagen når som helst.
+
+Har noen allerede skrevet hvordan det går, fjernes dagen. Da kan dere velge en ny. Ingen må velge en dag.
+
+Har klubben skrevet maler, kan du begynne med en. Da legges spørsmålene i teksten, og du endrer den som du vil.
 
 ## Samtalen {#conversation}
 

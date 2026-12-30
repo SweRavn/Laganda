@@ -1692,8 +1692,11 @@
     "development_goal_not_yours": "Noen andre har foreslått målet. Bare den personen kan endre forslaget.",
     "development_change_late": "Det kan endres i ett døgn, og et mål bare til noen har sagt ja til det. Skriv noe nytt i stedet.",
     "development_followup_day": "Velg en dag som ikke er i fremtiden og høyst et år tilbake.",
+    "development_next_day": "Velg en dag fra i morgen og høyst ett år fram.",
     "development_plan_full": "Planen har så mye som det er plass til. Svar på eller fjern et forslag først.",
     "development_plan_programme": "Det programmet kan ikke legges til. Bare personens egne programmer kan ligge i planen.",
+    "development_goal_choice": "Det går ikke å legge til. Velg et verk eller et merke i listen.",
+    "development_templates_full": "Dere har så mange maler som det er plass til. Slett en først.",
     "development_plans_group": "Gruppen kan ikke bruke utviklingsplaner. Det kan lag og treningsgrupper som ikke er arkivert.",
     "cost_month_ahead": "Måneden ligger for langt fram. En kostnad kan skrives inn høyst ett år på forhånd, og penger først når de er satt inn.",
     "cost_month_outside": "Kostnaden gjaldt ikke den måneden.",
@@ -3628,6 +3631,14 @@
       "adult": {
         "title": "Du har fylt 18 år, og utviklingsplanen din er bare din",
         "body": "De foresatte kan ikke lenger lese planen eller samtalen i den. {club}"
+      },
+      "followup": {
+        "title": "En oppfølging i en utviklingsplan er planlagt i dag",
+        "body": "Åpne planen hvis du vil lese eller skrive. {club}"
+      },
+      "leader_followup": {
+        "title": "En oppfølging i en utviklingsplan er planlagt i dag",
+        "body": "Åpne planen hvis du vil lese eller skrive. {club}"
       }
     },
     "occasion": {
@@ -5167,10 +5178,14 @@
       "development_plan_followup_written": "{actor} skrev en oppfølging i en utviklingsplan",
       "development_plan_followup_changed": "{actor} endret en oppfølging i en utviklingsplan",
       "development_plan_followup_removed": "{actor} fjernet en oppfølging i en utviklingsplan",
+      "development_plan_followup_planned": "{actor} valgte eller fjernet dagen for neste oppfølging i en utviklingsplan",
       "development_plan_message_written": "{actor} skrev i samtalen i en utviklingsplan",
       "development_plan_message_changed": "{actor} endret en melding i en utviklingsplan",
       "development_plan_message_removed": "{actor} fjernet en melding i en utviklingsplan",
       "development_plan_downloaded": "{actor} lastet ned en utviklingsplan",
+      "development_followup_template_created": "{actor} skrev en mal for oppfølginger",
+      "development_followup_template_changed": "{actor} endret en mal for oppfølginger",
+      "development_followup_template_deleted": "{actor} slettet en mal for oppfølginger",
       "group_development_plans_changed": "{actor} endret om gruppen bruker utviklingsplaner",
       "club_development_plans_changed": "{actor} endret om lagene kan bruke utviklingsplaner",
       "group_occasion_asked": "{actor} spurte om en gruppe vil være med i en midlertidig gruppe",
@@ -16449,6 +16464,8 @@
       "practice": "Øver på",
       "exercises": "Øvelser",
       "programmes": "Treningsprogrammer",
+      "works": "Verk fra repertoaret",
+      "badges": "Merker",
       "hiddenProgramme": "Et eget treningsprogram",
       "yes": "Ja, det blir et mål",
       "no": "Nei, fjern forslaget",
@@ -16475,6 +16492,14 @@
       "noExercise": "Ingen valgt",
       "programmes": "Egne treningsprogrammer (valgfritt)",
       "programmesHint": "Lederne ser ikke programmene.",
+      "works": "Verk fra repertoaret (valgfritt)",
+      "addWork": "Legg til et verk",
+      "noWork": "Ingen valgt",
+      "badges": "Merker (valgfritt)",
+      "addBadge": "Legg til et merke",
+      "noBadge": "Ingen valgt",
+      "chosenHint": "Høyst fem. Fjern merkingen for det du vil ta bort.",
+      "moreWorks": "Vis flere verk",
       "set": "Lagre målet",
       "send": "Send forslaget",
       "save": "Lagre"
@@ -16508,6 +16533,21 @@
       "removeConfirm": "Fjern det jeg skrev",
       "older": "Vis eldre",
       "latest": "Vis de siste"
+    },
+    "next": {
+      "title": "Neste oppfølging",
+      "on": "Planlagt til {date}",
+      "told": "Den dagen får alle som leser planen, et varsel.",
+      "choose": "Velg en dag for neste oppfølging",
+      "change": "Endre dagen",
+      "day": "Hvilken dag?",
+      "hint": "Den dagen får alle som leser planen, et varsel. Skriver noen hvordan det går før det, fjernes dagen, og dere kan velge en ny.",
+      "save": "Lagre dagen",
+      "remove": "Fjern dagen"
+    },
+    "templates": {
+      "title": "Begynn med en mal (valgfritt)",
+      "hint": "Spørsmålene legges til i teksten. Deretter endrer du den som du vil."
     },
     "draft": {
       "save": "Lagre som utkast",
@@ -16550,6 +16590,10 @@
       "goalRemoved": "Forslaget er fjernet.",
       "followup": "Det du skrev, er lagret.",
       "followupRemoved": "Det du skrev, er fjernet.",
+      "next": "Dagen er lagret.",
+      "nextRemoved": "Dagen er fjernet.",
+      "template": "Malen er lagret.",
+      "templateRemoved": "Malen er slettet.",
       "draft": "Utkastet er lagret.",
       "draftRemoved": "Utkastet er fjernet.",
       "messageChanged": "Meldingen er endret.",
@@ -16596,7 +16640,21 @@
       "turnOff": "Ja, slå av",
       "whoTitle": "Hvem leser planene?",
       "who": "Den som har planen, de som leder laget, og de foresatte til den som er under 18 år. Dere som driver klubben, ser ingen planer og heller ikke hvem som har en.",
-      "selection": "Si til lederne at det er frivillig å ha en plan, og at laguttak ikke skal avhenge av det."
+      "selection": "Si til lederne at det er frivillig å ha en plan, og at laguttak ikke skal avhenge av det.",
+      "templates": {
+        "title": "Maler for oppfølginger",
+        "intro": "En mal er overskrifter og spørsmål som den som skriver, kan begynne med. Ingen må bruke en mal.",
+        "words": "Spør om hva man gjør og vil, for eksempel: Hva har gått bra? Ikke be om diagnoser, karakterer eller sammenligninger med andre.",
+        "copy": "Det som allerede er skrevet, endres ikke når dere endrer eller sletter en mal.",
+        "new": "Ny mal",
+        "name": "Navn på malen",
+        "questions": "Overskrifter og spørsmål, ett på hver linje",
+        "questionsHint": "Høyst ti linjer med 150 tegn på hver.",
+        "add": "Legg til malen",
+        "change": "Endre",
+        "save": "Lagre",
+        "remove": "Slett malen"
+      }
     }
   },
   "developmentConversation": {

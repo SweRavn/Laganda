@@ -17,6 +17,7 @@ import { runDueAnnouncements } from "../tasks/announcements.ts";
 import {
   askTheThirteen,
   cleanUpDevelopmentPlans,
+  publishFollowupDays,
   publishNewPlanLeaders,
   tellTheAdults,
 } from "../tasks/development-plans.ts";
@@ -2260,6 +2261,7 @@ describe("plans for one person's development (P3.41)", () => {
         | "written"
         | "message_written"
         | "adult"
+        | "followup_day"
         | "new_leader"
         | "turned_off",
       payload: Record<string, string | null>,
@@ -2399,6 +2401,111 @@ describe("plans for one person's development (P3.41)", () => {
     await x.send("adult", { planId: x.plan });
     expect(await x.typesOf(x.elsa)).toEqual(["adult"]);
     for (const p of [x.anna, x.mikael, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+  });
+
+  describe("the day for the next follow-up (part C)", () => {
+    const choose = (x: Awaited<ReturnType<typeof planned>>, days: number) =>
+      x.admin(
+        `UPDATE development_plans SET next_chosen_on = d - 9, next_on = d FROM
+           (SELECT (now() AT TIME ZONE 'Europe/Stockholm')::date + $2::int AS d) t WHERE id = $1`,
+        [x.plan, days],
+      );
+    /** The daily job, and what it has published for this club. */
+    const daily = async (x: Awaited<ReturnType<typeof planned>>, tell = true) => {
+      await x.admin("DELETE FROM outbox.events WHERE type = $2 AND payload->>'clubId' = $1", [
+        x.club,
+        `${PLAN}.followup_day`,
+      ]);
+      await publishFollowupDays(t.db, tell);
+      const due = await x.events("followup_day");
+      for (const { planId, day } of due)
+        await x.send("followup_day", { planId: planId!, day: day! });
+      return due.length;
+    };
+
+    it("is told once to both sides on that day, in fixed words about nothing in the plan", async () => {
+      const x = await planned();
+      await choose(x, 1);
+      expect(await daily(x)).toBe(0);
+      await choose(x, 0);
+      expect(await daily(x)).toBe(1);
+      expect(await daily(x)).toBe(1);
+      for (const p of [x.anna, x.mikael]) {
+        expect(await noticesOf(p)).toMatchObject([
+          { type: "development_plan.followup", subject_id: x.plan, about_person_ids: [x.elsa] },
+        ]);
+      }
+      expect(await x.typesOf(x.elsa)).toEqual(["followup"]);
+      expect(await noticesOf(x.coach)).toMatchObject([
+        { type: "development_plan.leader_followup", about_person_ids: [] },
+      ]);
+      for (const p of [x.gunilla, x.nils]) expect(await x.typesOf(p)).toEqual([]);
+      const { rows } = await x.admin<{ found: boolean }>(
+        `SELECT bool_or(n::text LIKE '%Lindqvist%' OR params::text <> '{}') AS found
+         FROM notifications n WHERE type LIKE 'development_plan.%' AND club_id = $1`,
+        [x.club],
+      );
+      expect(rows[0]!.found).toBe(false);
+    });
+
+    it("is not told of when it was moved, or the follow-up done, before the notice", async () => {
+      const x = await planned();
+      await choose(x, 0);
+      await publishFollowupDays(t.db, true);
+      const [due] = await x.events("followup_day");
+      await choose(x, 5);
+      await x.send("followup_day", { planId: x.plan, day: due!.day! });
+      await x.admin(
+        "UPDATE development_plans SET next_on = NULL, next_chosen_on = NULL WHERE id = $1",
+        [x.plan],
+      );
+      await x.send("followup_day", { planId: x.plan, day: due!.day! });
+      expect(await daily(x)).toBe(0);
+      for (const p of [x.elsa, x.anna, x.mikael, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+    });
+
+    it("reaches nobody who does not read the plan now", async () => {
+      // From 18 the guardians do not, and a leader who has stopped does not.
+      const grown = await planned(18);
+      await choose(grown, 0);
+      await grown.admin(
+        "UPDATE group_memberships SET valid_to = now() WHERE person_id = $1 AND group_id = $2",
+        [grown.coach, grown.group],
+      );
+      expect(await daily(grown)).toBe(1);
+      expect(await grown.typesOf(grown.elsa)).toEqual(["followup"]);
+      for (const p of [grown.anna, grown.mikael, grown.coach])
+        expect(await grown.typesOf(p)).toEqual([]);
+
+      // Turned off by the team, by the club, or waiting for a yes: nobody.
+      const x = await planned();
+      await choose(x, 0);
+      for (const [off, on] of [
+        [
+          "UPDATE development_plan_switches SET is_on = false, off_since = now() WHERE club_id = $1 AND group_id IS NOT NULL",
+          "UPDATE development_plan_switches SET is_on = true, off_since = NULL WHERE club_id = $1",
+        ],
+        [
+          "UPDATE development_plan_switches SET is_on = false, off_since = now() WHERE club_id = $1 AND group_id IS NULL",
+          "UPDATE development_plan_switches SET is_on = true, off_since = NULL WHERE club_id = $1",
+        ],
+        [
+          "UPDATE development_plans SET status = 'ended', ended_at = now() WHERE club_id = $1",
+          "UPDATE development_plans SET status = 'open', ended_at = NULL WHERE club_id = $1",
+        ],
+      ]) {
+        await x.admin(off!, [x.club]);
+        expect(await daily(x)).toBe(0);
+        await x.admin(on!, [x.club]);
+      }
+      await x.setAge(14);
+      expect(await daily(x)).toBe(0);
+      await x.setAge(10);
+      // And where the installation has plans off.
+      expect(await daily(x, false)).toBe(0);
+      for (const p of [x.elsa, x.anna, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+      expect(await daily(x)).toBe(1);
+    });
   });
 
   it("asks those whose yes is missing, and nobody else", async () => {

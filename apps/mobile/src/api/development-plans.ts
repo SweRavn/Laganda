@@ -14,7 +14,9 @@ import {
   type DevelopmentConversation,
   type DevelopmentDraft,
   type DevelopmentFollowupPage,
+  type DevelopmentGoalChoices,
   type DevelopmentPlan,
+  type DevelopmentTemplates,
   isFullGuardianshipKind,
   type MyDevelopmentPlans,
   type PersonSummary,
@@ -63,7 +65,7 @@ async function here<T>(answer: () => Promise<{ data?: unknown }>): Promise<T | n
 
 // --- What the phone keeps ---------------------------------------------------------------------
 
-const partsOf = ["followups", "conversation", "exercise", "draft"] as const;
+const partsOf = ["followups", "conversation", "exercise", "draft", "templates", "choices"] as const;
 const refusals = ["refused", "refusedMessage"] as const;
 const planOf = (key: readonly unknown[]) => (key[0] === DEVELOPMENT ? key[2] : undefined);
 const isPart = (key: readonly unknown[]) =>
@@ -300,6 +302,47 @@ export function useGoalExercise(planId: string, goalId: string, versionId: strin
   });
 }
 
+/**
+ * The club's templates for a follow-up (part C), asked for with the plan, so
+ * that one can be begun without coverage too. Empty where there are none.
+ */
+export function useFollowupTemplates(planId: string, enabled: boolean) {
+  const { api } = useSession();
+  const query = useQuery({
+    queryKey: [DEVELOPMENT, "templates", planId, ...useScope()],
+    queryFn: () =>
+      here<DevelopmentTemplates>(() =>
+        api.GET("/api/v1/development-plans/{planId}/followup-templates", {
+          params: { path: { planId } },
+        }),
+      ),
+    enabled,
+    ...ASKED_AGAIN,
+  });
+  return (enabled && query.data?.items) || [];
+}
+
+/** Works and badges to put under a goal, asked for when one is about to choose. */
+export function useGoalChoices(planId: string, enabled: boolean) {
+  const { api } = useSession();
+  return useInfiniteQuery({
+    queryKey: [DEVELOPMENT, "choices", planId, ...useScope()],
+    queryFn: ({ pageParam }) =>
+      here<DevelopmentGoalChoices>(() =>
+        api.GET("/api/v1/development-plans/{planId}/goal-choices", {
+          params: {
+            path: { planId },
+            query: { limit: 50, ...(pageParam ? { cursor: pageParam } : {}) },
+          },
+        }),
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page?.nextCursor ?? null,
+    enabled,
+    ...ASKED_AGAIN,
+  });
+}
+
 export type PlanChange =
   | { consent: ConsentToDevelopmentPlanInput }
   | { end: true }
@@ -311,6 +354,8 @@ export type PlanChange =
   | { removeGoal: string }
   | { followupId: string; text: string }
   | { removeFollowup: string }
+  /** The day for the next one, or none. */
+  | { nextFollowup: string | null }
   | { messageId: string; text: string }
   | { removeMessage: string }
   | ({ reportMessage: string } & ReportDevelopmentMessageInput);
@@ -361,6 +406,11 @@ export function useChangePlan(planId: string) {
       } else if ("removeFollowup" in change) {
         await api.DELETE("/api/v1/development-plans/{planId}/followups/{followupId}", {
           params: { path: { planId, followupId: change.removeFollowup } },
+        });
+      } else if ("nextFollowup" in change) {
+        await api.PUT("/api/v1/development-plans/{planId}/next-followup", {
+          params: { path },
+          body: { day: change.nextFollowup },
         });
       } else if ("messageId" in change) {
         await api.PUT("/api/v1/development-plans/{planId}/conversation/messages/{messageId}", {

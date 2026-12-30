@@ -905,6 +905,11 @@ export class MembershipsService {
     return membership?.status === "active" || membership?.status === "paused";
   }
 
+  /** The groups in the club that the person belongs to now. */
+  groupIdsOfPersonInTx(tx: Tx, clubId: string, personId: string): Promise<string[]> {
+    return repo.groupIdsOfPerson(tx, clubId, personId);
+  }
+
   /** Clubs where the person has an open membership (as visible to the transaction). */
   async clubIdsOfPersonInTx(tx: Tx, personId: string): Promise<string[]> {
     return (await repo.clubsOfPersonQuery(tx, personId)).map((c) => c.clubId);

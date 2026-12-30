@@ -10,6 +10,7 @@ import {
   type DevelopmentPlan,
   localDate,
   personLabel,
+  withDevelopmentTemplate,
 } from "@laganda/shared";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
@@ -21,6 +22,7 @@ import {
   useChangePlan,
   useDraft,
   useFollowups,
+  useFollowupTemplates,
   useRefusedFollowup,
 } from "../api/development-plans.ts";
 import { useOutbox, usePendingWrites } from "../api/outbox.ts";
@@ -74,6 +76,8 @@ export function PlanFollowups({ plan }: { plan: DevelopmentPlan }) {
     return goal ? t("followups.about", { goal: goal.text }) : null;
   };
   const mayWrite = plan.can.writeFollowup;
+  // Asked for with the plan: a template can be used without coverage too.
+  useFollowupTemplates(plan.id, mayWrite);
   const open = () => {
     change.reset();
     setDone(null);
@@ -107,6 +111,7 @@ export function PlanFollowups({ plan }: { plan: DevelopmentPlan }) {
           <LinkButton label={app("forget")} onPress={forget} testID="followup-forget" />
         </View>
       ) : null}
+      <NextFollowup plan={plan} />
       {plan.as === "person" ? <SomebodyElse clubId={plan.clubId} /> : null}
       {waiting.map(({ followup }) => (
         <Card key={followup.clientId} testID={`followup-waiting-${followup.clientId}`}>
@@ -176,6 +181,107 @@ export function PlanFollowups({ plan }: { plan: DevelopmentPlan }) {
           busy={list.isFetchingNextPage}
           onPress={() => void list.fetchNextPage()}
           testID="followups-older"
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * The day for the next one: everybody who reads the plan sees it, and whoever
+ * may write chooses it. Nothing is said when there is none.
+ */
+function NextFollowup({ plan }: { plan: DevelopmentPlan }) {
+  const t = useTranslations("developmentPlans");
+  const cancel = useTranslations("mobile")("cancel");
+  const theme = useTheme();
+  const online = useOnline();
+  const dates = usePlanDates();
+  const change = useChangePlan(plan.id);
+  const zone = useMyClubs().data?.clubs.find((c) => c.club.id === plan.clubId)?.club.timeZone;
+  /** The day being chosen; null: not choosing. */
+  const [day, setDay] = useState<string | null>(null);
+  const [error, setError] = useState<string>();
+  const [done, setDone] = useState<string | null>(null);
+  // Not in a plan that the phone kept from before, and gone once the day has passed.
+  const kept = plan.nextFollowupOn ?? null;
+  const today = dayIn(zone);
+  const next = kept && kept >= today ? kept : null;
+  const mayWrite = plan.can.writeFollowup;
+  if (!next && !mayWrite) return null;
+  const save = (to: string | null) => {
+    if (to !== null && (to <= today || to > addDays(today, DEVELOPMENT_PLAN_LIMITS.nextDays)))
+      return setError(to === "" ? "required" : "development_next_day");
+    change.mutate(
+      { nextFollowup: to },
+      {
+        onSuccess: () => {
+          setDay(null);
+          setDone(t(to ? "done.next" : "done.nextRemoved"));
+        },
+      },
+    );
+  };
+  return (
+    <View style={{ gap: theme.space(2) }} testID="next-followup">
+      {next ? (
+        <View>
+          <Body style={{ fontWeight: "600" }}>{t("next.title")}</Body>
+          <Body testID="next-followup-on">{t("next.on", { date: dates.day(next) })}</Body>
+          {mayWrite ? null : <Muted>{t("next.told")}</Muted>}
+        </View>
+      ) : null}
+      <Done text={done} />
+      {mayWrite && day !== null ? (
+        <>
+          <DateTimeField
+            label={t("next.day")}
+            hint={t("next.hint")}
+            name="next-followup-day"
+            mode="date"
+            value={day}
+            onChange={(value) => {
+              setError(undefined);
+              setDay(value);
+            }}
+            error={error}
+          />
+          <Button
+            label={t("next.save")}
+            disabled={!online}
+            busy={change.isPending}
+            onPress={() => save(day)}
+            testID="next-followup-save"
+          />
+          {next ? (
+            <Button
+              kind="secondary"
+              label={t("next.remove")}
+              disabled={!online}
+              busy={change.isPending}
+              onPress={() => save(null)}
+              testID="next-followup-remove"
+            />
+          ) : null}
+          <NeedsConnection />
+          <LinkButton label={cancel} onPress={() => setDay(null)} testID="next-followup-cancel" />
+        </>
+      ) : mayWrite ? (
+        <LinkButton
+          label={t(next ? "next.change" : "next.choose")}
+          onPress={() => {
+            change.reset();
+            setDone(null);
+            setError(undefined);
+            setDay(next ?? "");
+          }}
+          testID="next-followup-open"
+        />
+      ) : null}
+      {change.error ? (
+        <PlanError
+          error={change.error}
+          retry={() => change.variables && change.mutate(change.variables)}
         />
       ) : null}
     </View>
@@ -289,6 +395,7 @@ function FollowupForm({
   const leads = plan.as === "leader";
   const { draft, asked } = useDraft(plan.id, leads);
   const changeDraft = useChangeDraft(plan.id);
+  const templates = useFollowupTemplates(plan.id, true);
   const goals = plan.goals.filter((g) => g.status !== "proposed");
   /** Null: not touched yet; then it is what was refused, or the draft. */
   const [typed, setTyped] = useState<{ text: string; goalId: string | null } | null>(null);
@@ -362,6 +469,23 @@ function FollowupForm({
             }
             testID="followup-draft-remove"
           />
+        </View>
+      ) : null}
+      {templates.length > 0 ? (
+        <View testID="followup-templates">
+          <Body style={{ fontWeight: "600" }}>{tt("templates.title")}</Body>
+          <Muted>{tt("templates.hint")}</Muted>
+          {templates.map((template) => (
+            <LinkButton
+              key={template.id}
+              label={template.name}
+              onPress={() => {
+                setFound({});
+                setTyped({ text: withDevelopmentTemplate(now.text, template), goalId });
+              }}
+              testID={`followup-template-${template.id}`}
+            />
+          ))}
         </View>
       ) : null}
       <TextField

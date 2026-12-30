@@ -1257,7 +1257,7 @@ managers and registrars get the notice `membership.left`.
   `development_plan_groups` (the teams whose leaders read it, who chose them, and
   `known_leaders`, those the person has been told of), `development_goals`
   (`proposed`, `active`, `reached`, `closed`), `development_goal_items` (an
-  exercise's version or one of the person's own programmes),
+  exercise's version, one of the person's own programmes, a work or a badge),
   `development_followups`, `development_drafts` (one per plan and leader),
   `development_plan_offers`, and `development_plan_switches` (the club's, with
   `group_id` null, and each team's). All texts are sealed.
@@ -1276,6 +1276,12 @@ managers and registrars get the notice `membership.left`.
   leader from which day, is `app.development_conversation_readers()` for a plan and
   `app.development_conversations()` for a person, which the tables' policies ask.
   `development_plan_reads` says how far each has read; only they read it.
+  **Follow-ups on time** (part C, migration 0224): `development_plans.next_on`, the day of
+  the next one, with `next_chosen_on`; both go when a follow-up is written, when the plan ends and
+  when the day has passed. `development_followup_templates` (club-owned: a name and one to
+  ten questions) is copied into a text, so nothing points at it. `development_goal_items`
+  has `work_id` and `badge_id`, which go with the work or the badge; who may see them is
+  asked when the plan is read.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its
@@ -2410,10 +2416,10 @@ each role the permissions listed here.
 | `development_plan.read` / `.propose` | development_plan | the person, their guardians until 18, and the leaders of a team it is with while everybody needed has said yes; every refusal is 404 for whoever cannot read it |
 | `development_plan.consent` | development_plan | the person from 13, a guardian until 16 |
 | `development_plan.decide` / `.teams` | development_plan | goals, and the teams it is with: the person from 13, a guardian below |
-| `development_plan.write` / `.draft` | development_plan | follow-ups: whoever decides, and the leaders; drafts: the leaders alone |
+| `development_plan.write` / `.draft` | development_plan | follow-ups and the day of the next one: whoever decides, and the leaders; drafts: the leaders alone |
 | `development_plan.converse` | development_plan | writing in the conversation: the person, their guardians until 18, and the leaders, while it is open (never without a guardian under 18) |
 | `development_plan.end` / `.download` | development_plan | the person and their guardians until 18 |
-| `club.development_plans.configure` | club | the club's switch: holders of `club.settings.update`, not on behalf of someone |
+| `club.development_plans.configure` | club | the club's switch and its templates for a follow-up: holders of `club.settings.update`, not on behalf of someone |
 | `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |
 | `group.film.make` | filming | making a film of a training or a match: by the group's choice (leaders, those chosen, adults, everyone), never more than the club allows |
 | `activity.films.read` | filming | that there are films, and one's own: those who took part, the leaders, and those who may film. Guardians and guests never |

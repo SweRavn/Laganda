@@ -1692,8 +1692,11 @@
     "development_goal_not_yours": "Någon annan har föreslagit målet. Bara den personen kan ändra förslaget.",
     "development_change_late": "Det går att ändra i ett dygn, och ett mål bara tills någon har sagt ja till det. Skriv något nytt i stället.",
     "development_followup_day": "Välj en dag som inte är i framtiden och högst ett år tillbaka.",
+    "development_next_day": "Välj en dag från i morgon och högst ett år framåt.",
     "development_plan_full": "Planen har så mycket som får plats. Svara på eller ta bort ett förslag först.",
     "development_plan_programme": "Det programmet går inte att lägga till. Bara personens egna program kan ligga i planen.",
+    "development_goal_choice": "Det går inte att lägga till. Välj ett verk eller ett märke i listan.",
+    "development_templates_full": "Ni har så många mallar som får plats. Ta bort en först.",
     "development_plans_group": "Gruppen kan inte använda utvecklingsplaner. Det går i lag och träningsgrupper som inte är arkiverade.",
     "cost_month_ahead": "Månaden ligger för långt fram. En kostnad kan skrivas in högst ett år i förväg, och pengar först när de har satts in.",
     "cost_month_outside": "Kostnaden gällde inte den månaden.",
@@ -3628,6 +3631,14 @@
       "adult": {
         "title": "Du har fyllt 18 år och din utvecklingsplan är bara din",
         "body": "Dina vårdnadshavare kan inte längre läsa planen eller samtalet i den. {club}"
+      },
+      "followup": {
+        "title": "En uppföljning i en utvecklingsplan är planerad i dag",
+        "body": "Öppna planen om du vill läsa eller skriva. {club}"
+      },
+      "leader_followup": {
+        "title": "En uppföljning i en utvecklingsplan är planerad i dag",
+        "body": "Öppna planen om du vill läsa eller skriva. {club}"
       }
     },
     "occasion": {
@@ -5167,10 +5178,14 @@
       "development_plan_followup_written": "{actor} skrev en uppföljning i en utvecklingsplan",
       "development_plan_followup_changed": "{actor} ändrade en uppföljning i en utvecklingsplan",
       "development_plan_followup_removed": "{actor} tog bort en uppföljning i en utvecklingsplan",
+      "development_plan_followup_planned": "{actor} valde eller tog bort dagen för nästa uppföljning i en utvecklingsplan",
       "development_plan_message_written": "{actor} skrev i samtalet i en utvecklingsplan",
       "development_plan_message_changed": "{actor} ändrade ett meddelande i en utvecklingsplan",
       "development_plan_message_removed": "{actor} tog bort ett meddelande i en utvecklingsplan",
       "development_plan_downloaded": "{actor} laddade ner en utvecklingsplan",
+      "development_followup_template_created": "{actor} skrev en mall för uppföljningar",
+      "development_followup_template_changed": "{actor} ändrade en mall för uppföljningar",
+      "development_followup_template_deleted": "{actor} tog bort en mall för uppföljningar",
       "group_development_plans_changed": "{actor} ändrade om gruppen använder utvecklingsplaner",
       "club_development_plans_changed": "{actor} ändrade om lagen kan använda utvecklingsplaner",
       "group_occasion_asked": "{actor} frågade om en grupp vill vara med i en tillfällig grupp",
@@ -16449,6 +16464,8 @@
       "practice": "Övar på",
       "exercises": "Övningar",
       "programmes": "Träningsprogram",
+      "works": "Verk ur repertoaren",
+      "badges": "Märken",
       "hiddenProgramme": "Ett eget träningsprogram",
       "yes": "Ja, det blir ett mål",
       "no": "Nej, ta bort förslaget",
@@ -16475,6 +16492,14 @@
       "noExercise": "Ingen vald",
       "programmes": "Egna träningsprogram (valfritt)",
       "programmesHint": "Ledarna ser inte programmen.",
+      "works": "Verk ur repertoaren (valfritt)",
+      "addWork": "Lägg till ett verk",
+      "noWork": "Inget valt",
+      "badges": "Märken (valfritt)",
+      "addBadge": "Lägg till ett märke",
+      "noBadge": "Inget valt",
+      "chosenHint": "Högst fem. Avmarkera det du vill ta bort.",
+      "moreWorks": "Visa fler verk",
       "set": "Spara målet",
       "send": "Skicka förslaget",
       "save": "Spara"
@@ -16508,6 +16533,21 @@
       "removeConfirm": "Ta bort det jag skrev",
       "older": "Visa äldre",
       "latest": "Visa de senaste"
+    },
+    "next": {
+      "title": "Nästa uppföljning",
+      "on": "Planerad till {date}",
+      "told": "Den dagen får alla som läser planen en notis.",
+      "choose": "Välj en dag för nästa uppföljning",
+      "change": "Ändra dagen",
+      "day": "Vilken dag?",
+      "hint": "Den dagen får alla som läser planen en notis. Skriver någon hur det går före dess tas dagen bort, och ni kan välja en ny.",
+      "save": "Spara dagen",
+      "remove": "Ta bort dagen"
+    },
+    "templates": {
+      "title": "Börja med en mall (valfritt)",
+      "hint": "Frågorna läggs till i texten. Sedan ändrar du den som du vill."
     },
     "draft": {
       "save": "Spara som utkast",
@@ -16550,6 +16590,10 @@
       "goalRemoved": "Förslaget är borttaget.",
       "followup": "Det du skrev är sparat.",
       "followupRemoved": "Det du skrev är borttaget.",
+      "next": "Dagen är sparad.",
+      "nextRemoved": "Dagen är borttagen.",
+      "template": "Mallen är sparad.",
+      "templateRemoved": "Mallen är borttagen.",
       "draft": "Utkastet är sparat.",
       "draftRemoved": "Utkastet är borttaget.",
       "messageChanged": "Meddelandet är ändrat.",
@@ -16596,7 +16640,21 @@
       "turnOff": "Ja, slå av",
       "whoTitle": "Vem läser planerna?",
       "who": "Den som har planen, de som leder laget och vårdnadshavarna till den som är under 18 år. Ni som sköter föreningen ser inga planer och inte heller vem som har en.",
-      "selection": "Säg till ledarna att det är frivilligt att ha en plan och att uttagningar inte får bero på det."
+      "selection": "Säg till ledarna att det är frivilligt att ha en plan och att uttagningar inte får bero på det.",
+      "templates": {
+        "title": "Mallar för uppföljningar",
+        "intro": "En mall är rubriker och frågor som den som skriver kan börja med. Ingen måste använda en mall.",
+        "words": "Fråga om vad man gör och vill, till exempel: Vad har gått bra? Be inte om diagnoser, betyg eller jämförelser med andra.",
+        "copy": "Det som redan är skrivet ändras inte när ni ändrar eller tar bort en mall.",
+        "new": "Ny mall",
+        "name": "Mallens namn",
+        "questions": "Rubriker och frågor, en på varje rad",
+        "questionsHint": "Högst tio rader med 150 tecken på varje.",
+        "add": "Lägg till mallen",
+        "change": "Ändra",
+        "save": "Spara",
+        "remove": "Ta bort mallen"
+      }
     }
   },
   "developmentConversation": {

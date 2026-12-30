@@ -599,9 +599,9 @@ schedule (Ola left two years ago).
   `ENCRYPTION_MASTER_KEYS`): SVK and F2017 use plans, with a written reason why.
   Elsa (9) has one with F2017 that Anna said yes to: one goal that is agreed,
   one that Sara has proposed, and a follow-up by each of them. In its conversation
-  Anna asks something and Sara answers. Erik has offered
-  Maja one, which nobody has answered. Seen with `FEATURE_DEVELOPMENT_PLANS=true`,
-  as Anna, Sara and Erik.
+  Anna asks something and Sara answers. The next follow-up is in two weeks, and SVK has two
+  templates. Erik has offered Maja one, which nobody has answered. Seen with
+  `FEATURE_DEVELOPMENT_PLANS=true`, as Anna, Sara and Erik.
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):
   Anna, Erik, Sara and Karin have a common picture (abstract images in
   `docs/demodata/pictures/`), written only when the seed has object

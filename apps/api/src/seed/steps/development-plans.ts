@@ -3,9 +3,9 @@
 // the service: SVK and F2017 use plans, with a written reason. Sara, who
 // manages the team, offered Elsa (9) one; Anna said yes after asking her.
 // There is an agreed goal, a proposed one, a follow-up by each, and a question
-// with an answer in the conversation. Erik has
-// offered Maja one that nobody has answered. Seen only with
-// FEATURE_DEVELOPMENT_PLANS=true.
+// with an answer in the conversation. The next follow-up is in two weeks, and
+// the club has written two templates (part C). Erik has offered Maja one that
+// nobody has answered. Seen only with FEATURE_DEVELOPMENT_PLANS=true.
 
 import type { ActorContext } from "@laganda/db";
 import { DEVELOPMENT_PLAN_TEXT_VERSION } from "@laganda/shared";
@@ -16,6 +16,16 @@ import type {
   GroupResource,
 } from "../../modules/authorization/index.ts";
 import type { DemoStep } from "../environment.ts";
+
+const DAY = 86_400_000;
+/** The club's own headings and questions: about what one does and wants. */
+const TEMPLATES = [
+  [
+    "Samtal under säsongen",
+    ["Vad har gått bra?", "Vad vill du öva mer på?", "Hur hjälper vi dig?"],
+  ],
+  ["Kort avstämning", ["Vad har du övat på?", "Vad blir nästa steg?"]],
+] as const;
 
 export const developmentPlansDemoStep: DemoStep = {
   name: "development-plans",
@@ -112,6 +122,12 @@ export const developmentPlansDemoStep: DemoStep = {
       text: "Ja! Vi börjar med det efter uppvärmningen, och övar passningen där.",
       goalId,
     });
+    await plans.putNextFollowup(atClub("sara"), sara, {
+      day: new Date(env.clock.now.getTime() + 14 * DAY).toISOString().slice(0, 10),
+    });
+    for (const [name, questions] of TEMPLATES) {
+      await plans.createTemplate(atClub("anna"), { name, questions: [...questions] });
+    }
     await plans.offer(atClub("erik"), groupId, id("maja"));
   },
 };

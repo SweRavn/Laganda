@@ -38,6 +38,10 @@ export function planFile(
     for (const { title } of [...goal.exercises, ...goal.programmes]) {
       if (title) lines.push(`- ${title}`);
     }
+    for (const { title, composer } of goal.works) {
+      lines.push(`- ${[title, composer].filter(Boolean).join(", ")}`);
+    }
+    for (const { name } of goal.badges) lines.push(`- ${name}`);
   }
   if (plan.goals.length === 0) lines.push("", t("none"));
   lines.push("", t("followups"));

@@ -24,5 +24,6 @@ import { RepertoireService } from "./repertoire.service.ts";
       ) => new RepertoireService(requireDatabase(db), { documents, groups, profiles }),
     },
   ],
+  exports: [RepertoireService],
 })
 export class RepertoireModule {}

@@ -194,3 +194,10 @@ advised; the decision and its date.
   R10: the messages are sealed, and are in no search, log, event or history.
   Section 6: deleted with the plan, a message after three years, but nothing while
   something in it is reported and the case is open.
+- **Follow-ups on time** (part C, 2026-12-30). New is one day in the plan, and which of the
+  works and badges that the person sees already are under a goal; the purpose and the readers are the
+  same. R1: no list or notice says who has a day, had one or lacks one, and nothing is late.
+  R4: the notice on the day has fixed words, without the goal or a text; the
+  page where the club writes templates says not to ask for diagnoses or grades. R7: the notice
+  goes only to those who read the plan when it is sent. A leader is not
+  offered works or badges of groups they do not lead.

@@ -202,6 +202,25 @@ export function groupsOfPersonQuery(tx: Tx, personId: string) {
     .orderBy(groupMemberships.groupId);
 }
 
+/** The groups in the club that the person belongs to now, whatever they do there. */
+export async function groupIdsOfPerson(
+  tx: Tx,
+  clubId: string,
+  personId: string,
+): Promise<string[]> {
+  const rows = await tx
+    .selectDistinct({ groupId: groupMemberships.groupId })
+    .from(groupMemberships)
+    .where(
+      and(
+        eq(groupMemberships.personId, personId),
+        eq(groupMemberships.clubId, clubId),
+        isNull(groupMemberships.validTo),
+      ),
+    );
+  return rows.map((r) => r.groupId);
+}
+
 export async function activeMemberIds(tx: Tx, clubId: string): Promise<string[]> {
   const rows = await tx
     .select({ personId: clubMemberships.personId })

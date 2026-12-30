@@ -634,6 +634,8 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - **Nothing tells who has said no or has no plan**: the answer to an offer, the
   codes and the club's audit log are the same. How long an answer takes is not
   evened out.
+- **The notice on the day of a follow-up** has fixed words, and who reads the plan is asked
+  when it is made, not when the day was chosen. The day is not in the history or the log.
 - A leader's draft cannot be read by any job, export or other person. Goals,
   follow-ups and drafts are sealed with the club's key, bound to the row's ID.
 

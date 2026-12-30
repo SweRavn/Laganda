@@ -346,6 +346,9 @@ export const NOTIFICATION_TYPES = {
   "development_plan.new_leader": { category: "membership" },
   "development_plan.turned_off": { category: "membership" },
   "development_plan.adult": { category: "membership" },
+  // The day somebody chose for the next follow-up (part C), to both sides.
+  "development_plan.followup": { category: "membership" },
+  "development_plan.leader_followup": { category: "leader" },
   // Where the money goes (D.2): the day the members first see it; to those who
   // read the club's budget, once. No amounts.
   "money_flow.opening": { category: "club_admin" },

@@ -5,12 +5,15 @@ import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { BadgesModule, BadgesService } from "../badges/index.ts";
 import { ChatModule, ChatService, SafeguardingService } from "../chat/index.ts";
 import { EntitlementsModule, EntitlementsService } from "../entitlements/index.ts";
+import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { MyTrainingModule, TrainingProgrammesService } from "../my-training/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
 import { RealtimeModule, RealtimePublisher } from "../realtime/index.ts";
+import { RepertoireModule, RepertoireService } from "../repertoire/index.ts";
 import { TrainingLibraryModule, TrainingLibraryService } from "../training-library/index.ts";
 import { DevelopmentConversationController } from "./development-conversation.controller.ts";
 import { DevelopmentConversationService } from "./development-conversation.service.ts";
@@ -28,6 +31,9 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
     PrivacyModule,
     TrainingLibraryModule,
     MyTrainingModule,
+    MembershipsModule,
+    RepertoireModule,
+    BadgesModule,
   ],
   controllers: [
     DevelopmentPlansController,
@@ -71,6 +77,9 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
         TrainingLibraryService,
         TrainingProgrammesService,
         DevelopmentConversationService,
+        MembershipsService,
+        RepertoireService,
+        BadgesService,
         API_CONFIG,
       ],
       useFactory: (
@@ -81,6 +90,9 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
         library: TrainingLibraryService,
         programmes: TrainingProgrammesService,
         conversation: DevelopmentConversationService,
+        memberships: MembershipsService,
+        repertoire: RepertoireService,
+        badges: BadgesService,
         config: ApiConfig,
       ) =>
         new DevelopmentPlansService(requireDatabase(db), {
@@ -90,6 +102,9 @@ import { TeamDevelopmentPlansController } from "./team-development-plans.control
           library,
           programmes,
           conversation,
+          memberships,
+          repertoire,
+          badges,
           switchedOn: config.FEATURE_DEVELOPMENT_PLANS,
         }),
     },

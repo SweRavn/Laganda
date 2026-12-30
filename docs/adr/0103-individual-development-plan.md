@@ -160,8 +160,8 @@ The approved DPIA decides where it differs from the decisions above (from 13 to
   administrators read: they would tell who has one.
 - **Notices** have fixed words and no names, and "something new" comes at most once a
   day for each plan and reader.
-- **`chat_id`** comes with part B, as does "Anmäl"; reminders, templates, works and
-  badges come with part C.
+- **`chat_id`** came with part B, as did "Anmäl"; follow-ups on time, templates, works and
+  badges with part C.
 - **Merging duplicates:** where both have a plan in the same club, the kept person's
   stays and the other is deleted 12 months later. What a merged leader wrote keeps
   the name of the person it was written by.
@@ -262,3 +262,41 @@ tab beside it. _Chosen here_:
   that is refused is back in the field. Changing, taking back and reporting need the network.
 - **The web** says how far one has read with JavaScript only: without it the count of new
   messages stays until one writes.
+
+## As built: part C, follow-ups on time (2026-12-30, migration 0224)
+
+A day for the next follow-up, templates that the club writes, and works and badges under a
+goal: `PUT /development-plans/{id}/next-followup`, `GET …/followup-templates`,
+`GET …/goal-choices` and `/clubs/{id}/development-followup-templates`. _Chosen here_:
+
+- **One day at most, on the plan** (`next_on`), chosen, moved or taken away by whoever may
+  write a follow-up: the person from 13, a guardian under 13, the leaders. From tomorrow to a
+  year ahead, by the club's time. Choosing it tells nobody; all who read the plan see it.
+- **One notice on the day**, with the plan's fixed words and its club: to the person, the guardians
+  until 18 and the leaders of its teams. The daily job `development_plans:followup_days`
+  (06:21 UTC) publishes `development_plan.followup_day` with IDs and the day, and the notice is
+  made only if that is still the plan's day, the plan is open and agreed, and for those who read
+  it at that moment. The day is in the notice's key, so it comes once.
+- **Writing a follow-up takes the day away**, whoever writes it: it is done, and no notice comes. One
+  about a day before the day was chosen (written without coverage and sent late) does not.
+- **Nothing is late.** A day that has passed is not in any answer, and the job forgets it. No
+  list, count or text says who has a day, had one or lacks one.
+- **Templates belong to the club** and are written by whoever has its switch
+  (`club.development_plans.configure`; no new permission): at most twenty, with a name and one to ten
+  headings or questions. The page says not to ask for diagnoses, grades or comparisons;
+  the server cannot tell. They are no personal data: not sealed, but kept out of the history.
+- **A template is copied into the text field**, after what is written there. Nothing says
+  afterwards that one was used, so changing or deleting it changes nothing. It is offered,
+  never chosen beforehand.
+- **Works and badges** (at most five of each) are those that the person sees now: works that
+  the person's groups use, badges of the club when one of those groups uses badges. That is asked each time the
+  plan is read, so one that is deleted, archived or out of sight is left out, and nothing
+  says so. One that is only out of sight stays under the goal and comes back.
+- **A leader chooses only among what the person has in the groups that leader leads**: the
+  others would tell them what else the person does. What the person puts there is
+  read by all who read the plan, as the goal's text is. Somebody else's badge is not shown:
+  a badge under a goal says nothing about having it.
+- **The app** has the templates with the plan read last, so a follow-up can begin with one without
+  coverage. The day needs the network, as other choices do. The templates are written on the web.
+- **Left out:** a day that comes back by itself, a reminder before the day, templates for
+  goals, and the works' sheet music from the plan (the group's own page has it).

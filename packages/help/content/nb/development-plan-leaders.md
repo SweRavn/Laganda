@@ -6,7 +6,7 @@ guides: leader 39
 screens: /groups/[groupId]/development-plans
 keywords: mål, utviklingssamtale, spiller, tilbakemelding, tilby, foreslå, utkast
 related: development-plan, read-shared-workouts, take-attendance
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 En spiller kan ha en plan sammen med dere som leder laget. Planen er først og fremst spillerens. Det er frivillig, og laguttak skal ikke avhenge av det.
@@ -39,6 +39,14 @@ Du kan legge øvelser fra treningsbanken under målet.
 - Ikke skriv diagnoser. Planen er ingen journal.
 
 Trenger du å tenke? Velg «Lagre som utkast». Bare du ser utkastet, og det finnes i 14 dager.
+
+## Dag og mal {#next}
+
+Dere kan velge en dag for neste oppfølging i planen. Den dagen får alle som leser planen, et varsel. Det er frivillig, og ingen liste viser hvilke planer som mangler en dag.
+
+Har klubben skrevet maler, ser du dem når du skriver hvordan det går. Velg en, og endre så teksten slik at den passer spilleren.
+
+## Hvis du er bekymret {#worried}
 
 Er du bekymret for et barn? Ikke skriv det i planen. Snakk med den som er trygghetsansvarlig i klubben.
 

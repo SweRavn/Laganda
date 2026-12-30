@@ -9,6 +9,7 @@ import {
   isUuid,
   type StartDevelopmentPlanInput,
   type WriteDevelopmentGoalInput,
+  type WriteDevelopmentTemplateInput,
 } from "@laganda/shared";
 
 import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
@@ -24,8 +25,12 @@ const id = (form: FormData, name: string): string | null => {
   const value = text(form, name);
   return isUuid(value) ? value : null;
 };
-const ids = (form: FormData, name: string): string[] => [
-  ...new Set(form.getAll(name).filter((v): v is string => typeof v === "string" && isUuid(v))),
+const ids = (form: FormData, ...names: string[]): string[] => [
+  ...new Set(
+    names
+      .flatMap((name) => form.getAll(name))
+      .filter((v): v is string => typeof v === "string" && isUuid(v)),
+  ),
 ];
 /** `?told=<what>` on the way back: the page says what was done. */
 const told = (path: string, what: string) => `${path}${path.includes("?") ? "&" : "?"}told=${what}`;
@@ -45,14 +50,42 @@ function goal(form: FormData): WriteDevelopmentGoalInput | InvalidForm {
   return {
     text: words,
     practice: text(form, "practice"),
-    exercises: [...ids(form, "exercise"), ...ids(form, "addExercise")].slice(
+    exercises: ids(form, "exercise", "add-exercise").slice(
       0,
       DEVELOPMENT_PLAN_LIMITS.exercisesPerGoal,
     ),
     // Only where the form shows them: left out, they stay as they are.
+    ...(text(form, "workShown") === "1"
+      ? { works: ids(form, "work", "add-work").slice(0, DEVELOPMENT_PLAN_LIMITS.worksPerGoal) }
+      : {}),
+    ...(text(form, "badgeShown") === "1"
+      ? { badges: ids(form, "badge", "add-badge").slice(0, DEVELOPMENT_PLAN_LIMITS.badgesPerGoal) }
+      : {}),
     ...(text(form, "programmesShown") === "1" ? { programmes: ids(form, "programme") } : {}),
   };
 }
+
+/** A template as the club wrote it: a question on each line, empty lines left out. */
+function template(form: FormData): WriteDevelopmentTemplateInput | InvalidForm {
+  const name = text(form, "name");
+  const questions = text(form, "questions")
+    .split(/\r?\n/)
+    .map((question) => question.trim())
+    .filter(Boolean);
+  if (name && questions.length > 0) return { name, questions };
+  return {
+    invalid: "invalid_input",
+    fields: {
+      ...(name ? {} : { name: "required" }),
+      ...(questions.length > 0 ? {} : { questions: "required" }),
+    },
+  };
+}
+const templates = (form: FormData): string | null => {
+  const clubId = id(form, "clubId");
+  return clubId ? `/api/v1/clubs/${clubId}/development-followup-templates` : null;
+};
+const clubPage = (form: FormData) => `/clubs/${text(form, "clubId")}/development-plans`;
 
 /** A call below a plan, with one more ID of the form in its address. */
 const below =
@@ -195,6 +228,52 @@ export const DEVELOPMENT_ACTIONS: Record<string, FormAction> = {
     call: below("followupId", remove, "followups"),
     done: (form) => told(plan(form), "followupRemoved"),
   },
+  // --- The day for the next one, and the club's templates (part C) ---
+  "development-next-followup": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      if (!planId) return null;
+      const day = text(form, "day");
+      return day
+        ? { path: `${api(planId)}/next-followup`, method: "PUT", body: { day } }
+        : { invalid: "invalid_input", fields: { day: "required" } };
+    },
+    done: (form) => told(plan(form), "next"),
+  },
+  "development-next-followup-remove": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      return planId
+        ? { path: `${api(planId)}/next-followup`, method: "PUT", body: { day: null } }
+        : null;
+    },
+    done: (form) => told(plan(form), "nextRemoved"),
+  },
+  "development-template-add": {
+    call: (form) => {
+      const path = templates(form);
+      if (!path) return null;
+      const body = template(form);
+      return "invalid" in body ? body : { path, method: "POST", body };
+    },
+    done: (form) => told(clubPage(form), "template"),
+  },
+  "development-template-update": {
+    call: (form) => {
+      const [path, templateId] = [templates(form), id(form, "templateId")];
+      if (!path || !templateId) return null;
+      const body = template(form);
+      return "invalid" in body ? body : { path: `${path}/${templateId}`, method: "PUT", body };
+    },
+    done: (form) => told(clubPage(form), "template"),
+  },
+  "development-template-remove": {
+    call: (form) => {
+      const [path, templateId] = [templates(form), id(form, "templateId")];
+      return path && templateId ? remove(`${path}/${templateId}`) : null;
+    },
+    done: (form) => told(clubPage(form), "templateRemoved"),
+  },
   // --- The conversation (part B) ---
   "development-message-add": {
     call: (form) => {
@@ -277,6 +356,6 @@ export const DEVELOPMENT_ACTIONS: Record<string, FormAction> = {
           }
         : null;
     },
-    done: (form) => `/clubs/${text(form, "clubId")}/development-plans`,
+    done: clubPage,
   },
 };

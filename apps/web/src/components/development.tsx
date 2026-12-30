@@ -9,8 +9,11 @@ import {
   type DevelopmentFollowup,
   type DevelopmentGoal,
   type DevelopmentPlan,
+  type DevelopmentTemplate,
+  type DevelopmentWork,
   localDate,
   type PersonSummary,
+  withDevelopmentTemplate,
 } from "@laganda/shared";
 import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import {
@@ -24,6 +27,7 @@ import {
 
 import { resolveTimeZone } from "../server/context.ts";
 import {
+  getDevelopmentGoalChoices,
   getMe,
   getMyClubs,
   getMyTraining,
@@ -34,6 +38,7 @@ import {
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { trainingLabels } from "./training-labels.ts";
 
+const DAY_MS = 86_400_000;
 export const DEVELOPMENT = "/me/development";
 export const cardClass = "space-y-3 rounded-lg border border-border bg-raised p-4";
 /** `person`: whose, when it is not one's own. */
@@ -50,6 +55,10 @@ const DONE = [
   "goalRemoved",
   "followup",
   "followupRemoved",
+  "next",
+  "nextRemoved",
+  "template",
+  "templateRemoved",
   "draft",
   "draftRemoved",
   "messageChanged",
@@ -353,6 +362,31 @@ export async function GoalCard({ plan, goal }: { plan: DevelopmentPlan; goal: De
           </ul>
         </div>
       ) : null}
+      {goal.works.length > 0 ? (
+        <div data-testid="goal-works">
+          <p className="text-sm font-medium">{t("developmentPlans.goals.works")}</p>
+          <ul>
+            {goal.works.map((w) => (
+              <li key={w.id}>{workLabel(w)}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {goal.badges.length > 0 ? (
+        <div data-testid="goal-badges">
+          <p className="text-sm font-medium">{t("developmentPlans.goals.badges")}</p>
+          <ul>
+            {goal.badges.map((b) => (
+              <li key={b.id}>
+                {b.name}
+                {b.description ? (
+                  <span className="block text-sm text-muted">{b.description}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {plan.can.decide || goal.canChange ? (
         <div className="flex flex-wrap items-center gap-3">
           {plan.can.decide ? (
@@ -399,6 +433,72 @@ export async function GoalCard({ plan, goal }: { plan: DevelopmentPlan; goal: De
   );
 }
 
+const workLabel = ({ title, composer }: DevelopmentWork) =>
+  [title, composer].filter(Boolean).join(", ");
+
+/** What is under a goal, to untick, and one more to choose; nothing where there is neither. */
+function Picker({
+  name,
+  legend,
+  add,
+  none,
+  hint,
+  chosen,
+  choices,
+  max,
+}: {
+  /** The field of those that are there; `add…` is the new one. */
+  name: "exercise" | "work" | "badge";
+  legend: string;
+  add: string;
+  none: string;
+  hint: string;
+  chosen: readonly { id: string; label: string }[];
+  choices: readonly { id: string; label: string }[];
+  max: number;
+}) {
+  const more =
+    chosen.length < max ? choices.filter((c) => !chosen.some((has) => has.id === c.id)) : [];
+  if (chosen.length === 0 && more.length === 0) return null;
+  return (
+    <fieldset className="space-y-2">
+      <legend className="block text-sm font-medium">{legend}</legend>
+      <input type="hidden" name={`${name}Shown`} value="1" />
+      {chosen.map((c) => (
+        <label key={c.id} className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name={name}
+            value={c.id}
+            defaultChecked
+            className="mt-1 size-5 shrink-0"
+          />
+          <span>{c.label}</span>
+        </label>
+      ))}
+      {more.length > 0 ? (
+        <label className="block space-y-1 text-sm">
+          <span>{add}</span>
+          <select
+            name={`add-${name}`}
+            defaultValue=""
+            className={inputClass}
+            data-testid={`goal-${name}`}
+          >
+            <option value="">{none}</option>
+            {more.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {chosen.length > 0 ? <p className="text-sm text-muted">{hint}</p> : null}
+    </fieldset>
+  );
+}
+
 /** Writes a goal, proposes one, or changes the words of one that is there. */
 export async function GoalForm({ plan, goal }: { plan: DevelopmentPlan; goal?: DevelopmentGoal }) {
   const [{ t }, me, mine] = await Promise.all([developmentLabels(), getMe(), getMyClubs()]);
@@ -408,7 +508,8 @@ export async function GoalForm({ plan, goal }: { plan: DevelopmentPlan; goal?: D
   const chosen = goal?.exercises ?? [];
   // The person's own programmes: the person, and a guardian while they decide.
   const personal = plan.as === "person" || (plan.as === "guardian" && plan.can.decide);
-  const [library, programmes] = await Promise.all([
+  const [choices, library, programmes] = await Promise.all([
+    getDevelopmentGoalChoices(plan.id),
     permissions.includes("club.training_library.read") && chosen.length < max.exercisesPerGoal
       ? getTrainingItems(plan.clubId, "limit=100&kind=exercise").then((l) => l.items)
       : [],
@@ -470,44 +571,36 @@ export async function GoalForm({ plan, goal }: { plan: DevelopmentPlan; goal?: D
           {t("developmentPlans.goalForm.practiceHint")}
         </span>
       </label>
-      {chosen.length > 0 || library.length > 0 ? (
-        <fieldset className="space-y-2">
-          <legend className={label}>{t("developmentPlans.goalForm.exercises")}</legend>
-          {chosen.map((e) => (
-            <label key={e.versionId} className={box}>
-              <input
-                type="checkbox"
-                name="exercise"
-                value={e.versionId}
-                defaultChecked
-                className="mt-1 size-5 shrink-0"
-              />
-              <span>{e.title}</span>
-            </label>
-          ))}
-          {library.length > 0 ? (
-            <label className="block space-y-1 text-sm">
-              <span>{t("developmentPlans.goalForm.addExercise")}</span>
-              <select
-                name="addExercise"
-                defaultValue=""
-                className={inputClass}
-                data-testid="goal-exercise"
-              >
-                <option value="">{t("developmentPlans.goalForm.noExercise")}</option>
-                {library.map((i) => (
-                  <option key={i.id} value={i.versionId}>
-                    {i.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {chosen.length > 0 ? (
-            <p className="text-sm text-muted">{t("developmentPlans.goalForm.exercisesHint")}</p>
-          ) : null}
-        </fieldset>
-      ) : null}
+      <Picker
+        name="exercise"
+        legend={t("developmentPlans.goalForm.exercises")}
+        add={t("developmentPlans.goalForm.addExercise")}
+        none={t("developmentPlans.goalForm.noExercise")}
+        hint={t("developmentPlans.goalForm.exercisesHint")}
+        chosen={chosen.map((e) => ({ id: e.versionId, label: e.title }))}
+        choices={library.map((i) => ({ id: i.versionId, label: i.title }))}
+        max={max.exercisesPerGoal}
+      />
+      <Picker
+        name="work"
+        legend={t("developmentPlans.goalForm.works")}
+        add={t("developmentPlans.goalForm.addWork")}
+        none={t("developmentPlans.goalForm.noWork")}
+        hint={t("developmentPlans.goalForm.chosenHint")}
+        chosen={(goal?.works ?? []).map((w) => ({ id: w.id, label: workLabel(w) }))}
+        choices={choices.works.map((w) => ({ id: w.id, label: workLabel(w) }))}
+        max={max.worksPerGoal}
+      />
+      <Picker
+        name="badge"
+        legend={t("developmentPlans.goalForm.badges")}
+        add={t("developmentPlans.goalForm.addBadge")}
+        none={t("developmentPlans.goalForm.noBadge")}
+        hint={t("developmentPlans.goalForm.chosenHint")}
+        chosen={(goal?.badges ?? []).map((b) => ({ id: b.id, label: b.name }))}
+        choices={choices.badges.map((b) => ({ id: b.id, label: b.name }))}
+        max={max.badgesPerGoal}
+      />
       {own.length > 0 ? (
         <fieldset className="space-y-2">
           <legend className={label}>{t("developmentPlans.goalForm.programmes")}</legend>
@@ -545,19 +638,28 @@ export async function GoalForm({ plan, goal }: { plan: DevelopmentPlan; goal?: D
 
 // --- Follow-ups ----------------------------------------------------------------------
 
-/** How it goes: by the person, a guardian of a child under 13 or a leader, who can keep a draft. */
+/**
+ * How it goes: by the person, a guardian of a child under 13 or a leader, who
+ * can keep a draft. `template`: the one chosen, copied after what is in the
+ * draft; from then on it is the writer's text.
+ */
 export async function WriteFollowup({
   plan,
   draft,
+  templates,
+  template,
 }: {
   plan: DevelopmentPlan;
+  templates: readonly DevelopmentTemplate[];
+  template: DevelopmentTemplate | null;
   draft: { text: string; goalId: string | null; expiresAt: string } | null;
 }) {
   const { t, date, timeZone } = await developmentLabels();
   const leader = plan.as === "leader";
   const goals = plan.goals.filter((g) => g.status === "active");
+  const text = draft?.text ?? "";
   return (
-    <details {...(draft ? { open: true } : {})}>
+    <details id="plan-write" {...(draft || template ? { open: true } : {})}>
       <summary className={openerClass} data-testid="followup-open">
         {t("developmentPlans.followups.write")}
       </summary>
@@ -568,7 +670,25 @@ export async function WriteFollowup({
             {t("developmentPlans.draft.until", { date: date(draft.expiresAt) })}
           </p>
         ) : null}
+        {templates.length > 0 ? (
+          <div className="space-y-2" data-testid="followup-templates">
+            <p className="text-sm font-medium">{t("developmentPlans.templates.title")}</p>
+            <div className="flex flex-wrap gap-3">
+              {templates.map((choice) => (
+                <LinkButton
+                  key={choice.id}
+                  href={`${planHref(plan.id)}?template=${choice.id}#plan-write`}
+                  {...(choice.id === template?.id ? { "aria-current": "true" as const } : {})}
+                >
+                  {choice.name}
+                </LinkButton>
+              ))}
+            </div>
+            <p className="text-sm text-muted">{t("developmentPlans.templates.hint")}</p>
+          </div>
+        ) : null}
         <ActionForm
+          key={template?.id ?? "own"}
           action="development-followup-add"
           className="max-w-prose space-y-4"
           guard
@@ -581,10 +701,10 @@ export async function WriteFollowup({
             </span>
             <textarea
               name="text"
-              rows={4}
+              rows={template ? 10 : 4}
               required
               maxLength={DEVELOPMENT_PLAN_LIMITS.followup}
-              defaultValue={draft?.text ?? ""}
+              defaultValue={template ? withDevelopmentTemplate(text, template) : text}
               className={inputClass}
               data-testid="followup-text"
             />
@@ -656,6 +776,77 @@ export async function WriteFollowup({
         ) : null}
       </div>
     </details>
+  );
+}
+
+/**
+ * The day for the next one: everybody who reads the plan sees it, and whoever
+ * may write chooses it. Nothing is said when there is none.
+ */
+export async function NextFollowup({ plan }: { plan: DevelopmentPlan }) {
+  const { t, day, timeZone } = await developmentLabels();
+  const { nextFollowupOn: next } = plan;
+  if (!next && !plan.can.writeFollowup) return null;
+  const planId = <input type="hidden" name="planId" value={plan.id} />;
+  const today = Date.parse(`${localDate(new Date(), timeZone)}T00:00:00Z`);
+  const ahead = (days: number) => new Date(today + days * DAY_MS).toISOString().slice(0, 10);
+  return (
+    <div className="space-y-2" data-testid="next-followup">
+      {next ? (
+        <div>
+          <h3 className="font-semibold">{t("developmentPlans.next.title")}</h3>
+          <p data-testid="next-followup-on">{t("developmentPlans.next.on", { date: day(next) })}</p>
+          {plan.can.writeFollowup ? null : (
+            <p className="text-sm text-muted">{t("developmentPlans.next.told")}</p>
+          )}
+        </div>
+      ) : null}
+      {plan.can.writeFollowup ? (
+        <details>
+          <summary className={foldClass} data-testid="next-followup-open">
+            {t(next ? "developmentPlans.next.change" : "developmentPlans.next.choose")}
+          </summary>
+          <div className="mt-3 space-y-3">
+            <ActionForm
+              action="development-next-followup"
+              className="max-w-prose space-y-3"
+              testId="next-followup-form"
+            >
+              {planId}
+              <label className="block space-y-1">
+                <span className="block text-sm font-medium">{t("developmentPlans.next.day")}</span>
+                <input
+                  type="date"
+                  name="day"
+                  required
+                  min={ahead(1)}
+                  max={ahead(DEVELOPMENT_PLAN_LIMITS.nextDays)}
+                  defaultValue={next ?? ""}
+                  className={inputClass}
+                  data-testid="next-followup-day"
+                />
+                <span className="block text-sm text-muted">{t("developmentPlans.next.hint")}</span>
+              </label>
+              <button type="submit" className={buttonClass} data-testid="next-followup-save">
+                {t("developmentPlans.next.save")}
+              </button>
+            </ActionForm>
+            {next ? (
+              <ActionForm action="development-next-followup-remove">
+                {planId}
+                <button
+                  type="submit"
+                  className={quietButtonClass}
+                  data-testid="next-followup-remove"
+                >
+                  {t("developmentPlans.next.remove")}
+                </button>
+              </ActionForm>
+            ) : null}
+          </div>
+        </details>
+      ) : null}
+    </div>
   );
 }
 
@@ -742,7 +933,6 @@ export async function FollowupRow({
 
 // --- The training beside it --------------------------------------------------------------
 
-const DAY_MS = 86_400_000;
 const SHOWN = 3;
 
 /**

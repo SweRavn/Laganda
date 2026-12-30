@@ -30,9 +30,18 @@ export const DEVELOPMENT_PLAN_LIMITS = {
   practice: 2000,
   exercisesPerGoal: 5,
   programmesPerGoal: 5,
+  worksPerGoal: 5,
+  badgesPerGoal: 5,
   followup: 4000,
   /** In one plan. */
   followups: 1000,
+  /** How far ahead the next follow-up may be. */
+  nextDays: 366,
+  /** The club's own templates for a follow-up, and what is in one. */
+  templates: 20,
+  templateName: 80,
+  templateQuestions: 10,
+  templateQuestion: 150,
   /** A message in the conversation. */
   message: 4000,
   /** How long the one who wrote something may change it. */
@@ -249,6 +258,15 @@ export const DevelopmentGoalExerciseParamsSchema = z.object({
 });
 export const DevelopmentFollowupParamsSchema = z.object({ planId: z.uuid(), followupId: z.uuid() });
 
+export const DevelopmentWorkSchema = z
+  .object({ id: z.uuid(), title: z.string(), composer: z.string().nullable() })
+  .openapi("DevelopmentGoalWork");
+export type DevelopmentWork = z.infer<typeof DevelopmentWorkSchema>;
+export const DevelopmentBadgeSchema = z
+  .object({ id: z.uuid(), name: z.string(), description: z.string().nullable() })
+  .openapi("DevelopmentGoalBadge");
+export type DevelopmentBadge = z.infer<typeof DevelopmentBadgeSchema>;
+
 export const DevelopmentGoalSchema = z
   .object({
     id: z.uuid(),
@@ -264,6 +282,12 @@ export const DevelopmentGoalSchema = z
      * know that it is there. A leader gets none, and is not told.
      */
     programmes: z.array(z.object({ id: z.uuid(), title: z.string().nullable() })),
+    /**
+     * Works of the repertoire and badges of the club, those that the person
+     * may see now. Nothing says that one is left out.
+     */
+    works: z.array(DevelopmentWorkSchema),
+    badges: z.array(DevelopmentBadgeSchema),
     /** `person`, `guardian` or `leader`. */
     proposedAs: z.string(),
     /** Null when the reader may not see the name. */
@@ -320,6 +344,11 @@ export const DevelopmentPlanSchema = z
     /** Readers whose names the caller may not see. */
     readersHidden: z.number().int(),
     goals: z.array(DevelopmentGoalSchema),
+    /**
+     * The day somebody has chosen for the next follow-up. Null when there is
+     * none, and once it has passed: no plan is late.
+     */
+    nextFollowupOn: day.nullable(),
     createdAt: at,
   })
   .openapi("DevelopmentPlan");
@@ -335,7 +364,23 @@ const GoalContentShape = {
    * change them.
    */
   programmes: z.array(z.uuid()).max(DEVELOPMENT_PLAN_LIMITS.programmesPerGoal).optional(),
+  /** From DevelopmentGoalChoices, or there already. Left out: as they are. */
+  works: z.array(z.uuid()).max(DEVELOPMENT_PLAN_LIMITS.worksPerGoal).optional(),
+  badges: z.array(z.uuid()).max(DEVELOPMENT_PLAN_LIMITS.badgesPerGoal).optional(),
 };
+
+/** What the caller may put under a goal besides exercises and programmes (part C). */
+export const DevelopmentGoalChoicesSchema = z
+  .object({
+    /** Works of the person's groups, the newest first. */
+    works: z.array(DevelopmentWorkSchema),
+    /** The club's badges by name, on the first page. */
+    badges: z.array(DevelopmentBadgeSchema),
+    /** Of the works. */
+    nextCursor: z.string().nullable(),
+  })
+  .openapi("DevelopmentGoalChoices");
+export type DevelopmentGoalChoices = z.infer<typeof DevelopmentGoalChoicesSchema>;
 
 export const WriteDevelopmentGoalSchema = z
   .object(GoalContentShape)
@@ -414,6 +459,55 @@ export const PutDevelopmentDraftSchema = z
   .strict()
   .openapi("PutDevelopmentFollowupDraftRequest");
 export type PutDevelopmentDraftInput = z.input<typeof PutDevelopmentDraftSchema>;
+
+// --- Follow-ups on time (part C) --------------------------------------------------------------
+
+export const PutNextDevelopmentFollowupSchema = z
+  .object({
+    /** From tomorrow, at the club, to a year ahead. Null: no day. */
+    day: day.nullable(),
+  })
+  .strict()
+  .openapi("PutNextDevelopmentFollowupRequest");
+export type PutNextDevelopmentFollowupInput = z.input<typeof PutNextDevelopmentFollowupSchema>;
+
+/** Headings and questions that the club writes, to begin a follow-up with. */
+export const DevelopmentTemplateSchema = z
+  .object({ id: z.uuid(), name: z.string(), questions: z.array(z.string()) })
+  .openapi("DevelopmentFollowupTemplate");
+export type DevelopmentTemplate = z.infer<typeof DevelopmentTemplateSchema>;
+/** All of them: at most DEVELOPMENT_PLAN_LIMITS.templates. */
+export const DevelopmentTemplatesSchema = z
+  .object({ items: z.array(DevelopmentTemplateSchema) })
+  .openapi("DevelopmentFollowupTemplates");
+export type DevelopmentTemplates = z.infer<typeof DevelopmentTemplatesSchema>;
+export const WriteDevelopmentTemplateSchema = z
+  .object({
+    name: line(DEVELOPMENT_PLAN_LIMITS.templateName),
+    questions: z
+      .array(line(DEVELOPMENT_PLAN_LIMITS.templateQuestion))
+      .min(1)
+      .max(DEVELOPMENT_PLAN_LIMITS.templateQuestions),
+  })
+  .strict()
+  .openapi("WriteDevelopmentFollowupTemplateRequest");
+export type WriteDevelopmentTemplateInput = z.input<typeof WriteDevelopmentTemplateSchema>;
+export const DevelopmentTemplateParamsSchema = z.object({
+  clubId: z.uuid(),
+  templateId: z.uuid(),
+});
+
+/**
+ * The text with the template after it: a copy, which is the writer's own from
+ * then on. What the club changes in the template later changes nothing here.
+ */
+export function withDevelopmentTemplate(
+  text: string,
+  { questions }: Pick<DevelopmentTemplate, "questions">,
+): string {
+  const copied = questions.map((question) => `${question}\n`).join("\n");
+  return text.trim() === "" ? copied : `${text.trimEnd()}\n\n${copied}`;
+}
 
 // --- The conversation (part B) ------------------------------------------------------------------
 

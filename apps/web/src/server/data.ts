@@ -124,7 +124,9 @@ import {
   DevelopmentConversationSchema,
   DevelopmentDraftSchema,
   DevelopmentFollowupPageSchema,
+  DevelopmentGoalChoicesSchema,
   DevelopmentPlanSchema,
+  DevelopmentTemplatesSchema,
   DietaryListSchema,
   DirectChatAccessSchema,
   DocumentDetailSchema,
@@ -2240,6 +2242,30 @@ export const getDevelopmentFollowups = (planId: string, cursor: string | null) =
     `/api/v1/development-plans/${requireId(planId)}/followups?limit=20${cursor ? `&cursor=${cursor}` : ""}`,
     DevelopmentFollowupPageSchema,
   );
+/** The club's templates to begin one with (part C), for whoever may write. */
+export const getDevelopmentTemplates = (planId: string) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/followup-templates`,
+    DevelopmentTemplatesSchema,
+  );
+export const getClubDevelopmentTemplates = (clubId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/development-followup-templates`,
+    DevelopmentTemplatesSchema,
+  );
+/** The works and badges to put under a goal: a select has the newest 300 works. */
+export const getDevelopmentGoalChoices = async (planId: string) => {
+  const path = `/api/v1/development-plans/${requireId(planId)}/goal-choices?limit=100`;
+  const all = await required(path, DevelopmentGoalChoicesSchema);
+  const works = [...all.works];
+  let { nextCursor } = all;
+  for (let pages = 1; nextCursor && pages < 3; pages++) {
+    const next = await required(`${path}&cursor=${nextCursor}`, DevelopmentGoalChoicesSchema);
+    works.push(...next.works);
+    ({ nextCursor } = next);
+  }
+  return { works, badges: all.badges };
+};
 /** Its conversation, newest first (P3.41 part B). */
 export const getDevelopmentConversation = (planId: string, cursor: string | null, limit = 20) =>
   required(

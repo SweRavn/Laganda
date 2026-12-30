@@ -23,5 +23,6 @@ import { BadgesService } from "./badges.service.ts";
       ) => new BadgesService(requireDatabase(db), { members, profiles }),
     },
   ],
+  exports: [BadgesService],
 })
 export class BadgesModule {}

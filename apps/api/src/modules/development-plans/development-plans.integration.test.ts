@@ -16,8 +16,11 @@ import {
   type DevelopmentConversation,
   type DevelopmentDraft,
   type DevelopmentFollowupPage,
+  type DevelopmentGoalChoices,
   type DevelopmentPlan,
   developmentPlanWaitsFor,
+  type DevelopmentTemplates,
+  localDate,
   type MyDevelopmentPlans,
   ON_BEHALF_OF_HEADER,
   type SentDevelopmentOffers,
@@ -25,6 +28,7 @@ import {
   TRAINING_CONSENT_TEXT_VERSION,
   type TrainingItem,
   uuidv7,
+  withDevelopmentTemplate,
 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -75,7 +79,7 @@ afterAll(async () => {
   await t?.drop();
 });
 
-type Method = "GET" | "PUT" | "DELETE" | "POST";
+type Method = "GET" | "PUT" | "DELETE" | "POST" | "PATCH";
 
 async function api(
   personId: string,
@@ -347,6 +351,7 @@ describe("the switches", () => {
 });
 
 const SOME_ID = uuidv7();
+const TEMPLATE = { name: "Samtal", questions: ["Vad har gått bra?", "Vad vill du öva på?"] };
 /** Every address, with somebody who may call it for the adult's plan with the team. */
 function everyAddress(
   x: World,
@@ -388,6 +393,13 @@ function everyAddress(
     [me, "DELETE", `${plan}/conversation/messages/${SOME_ID}`],
     [me, "PUT", `${plan}/conversation/read`, { messageId: SOME_ID }],
     [me, "POST", `${plan}/conversation/messages/${SOME_ID}/report`, { reason: "other" }],
+    [me, "GET", `${plan}/goal-choices`],
+    [me, "PUT", `${plan}/next-followup`, { day: null }],
+    [me, "GET", `${plan}/followup-templates`],
+    [manager, "GET", `/clubs/${x.club.id}/development-followup-templates`],
+    [manager, "POST", `/clubs/${x.club.id}/development-followup-templates`, TEMPLATE],
+    [manager, "PUT", `/clubs/${x.club.id}/development-followup-templates/${SOME_ID}`, TEMPLATE],
+    [manager, "DELETE", `/clubs/${x.club.id}/development-followup-templates/${SOME_ID}`],
     [coach, "GET", `${plan}/draft`],
     [coach, "PUT", `${plan}/draft`, { text: "Utkast" }],
     [coach, "DELETE", `${plan}/draft`],
@@ -1022,6 +1034,333 @@ describe("follow-ups", () => {
   });
 });
 
+describe("the next follow-up (part C)", () => {
+  /** This many days from today where the clubs of the tests are. */
+  const ahead = (days: number) =>
+    localDate(new Date(Date.now() + days * 86_400_000), "Europe/Stockholm");
+  const put = (by: string, planId: string, day: string | null) =>
+    status(by, "PUT", `/development-plans/${planId}/next-followup`, { day });
+
+  it("is chosen by whoever may write, from tomorrow to a year ahead, and seen by all who read", async () => {
+    const x = await world();
+    const id = await teenPlan(x);
+    expect((await view(x.teen.id, id)).nextFollowupOn).toBeNull();
+    // A guardian of somebody from 13 reads it, and writes nothing about how it goes.
+    expect(await put(x.parent.id, id, ahead(7))).toBe(403);
+    for (const [by, days] of [
+      [x.teen.id, 7],
+      [x.coach.id, 21],
+      [x.teen.id, 1],
+      [x.coach.id, DEVELOPMENT_PLAN_LIMITS.nextDays],
+    ] as const) {
+      expect(await put(by, id, ahead(days))).toBe(204);
+      for (const reader of [x.teen.id, x.parent.id, x.coach.id]) {
+        expect((await view(reader, id)).nextFollowupOn).toBe(ahead(days));
+      }
+    }
+    for (const days of [-1, 0, DEVELOPMENT_PLAN_LIMITS.nextDays + 1]) {
+      expect(
+        await refused(x.teen.id, "PUT", `/development-plans/${id}/next-followup`, {
+          day: ahead(days),
+        }),
+      ).toBe("development_next_day");
+    }
+    expect(await put(x.coach.id, id, null)).toBe(204);
+    expect((await view(x.teen.id, id)).nextFollowupOn).toBeNull();
+    // Nobody is told that it was chosen or moved: only that the plan was opened, and the day itself.
+    expect(await events(x.club.id, "written")).toHaveLength(1);
+    expect(await events(x.club.id, "followup_day")).toEqual([]);
+    // A guardian decides and writes for a child under 13.
+    expect(await put(x.parent.id, await childPlan(x), ahead(3))).toBe(204);
+  });
+
+  it("goes when somebody has written how it goes, but not for what was written before it", async () => {
+    const x = await world();
+    const id = await adultPlan(x);
+    await put(x.coach.id, id, ahead(14));
+    // Written yesterday without coverage, and sent now.
+    await ok(x.adult.id, "POST", `/development-plans/${id}/followups`, {
+      text: "Från i går",
+      day: ahead(-1),
+    });
+    expect((await view(x.adult.id, id)).nextFollowupOn).toBe(ahead(14));
+    await write(x.adult.id, id);
+    expect((await view(x.adult.id, id)).nextFollowupOn).toBeNull();
+    // A leader's draft is nobody's news.
+    await put(x.coach.id, id, ahead(14));
+    await ok(x.coach.id, "PUT", `/development-plans/${id}/draft`, { text: "Utkast" });
+    expect((await view(x.adult.id, id)).nextFollowupOn).toBe(ahead(14));
+  });
+
+  it("is not there once it has passed, nor in a plan that is closed: nothing is late", async () => {
+    const x = await world();
+    const id = await adultPlan(x);
+    await put(x.adult.id, id, ahead(5));
+    await admin("UPDATE development_plans SET next_chosen_on = $2, next_on = $3 WHERE id = $1", [
+      id,
+      ahead(-9),
+      ahead(-1),
+    ]);
+    expect((await view(x.adult.id, id)).nextFollowupOn).toBeNull();
+    await put(x.adult.id, id, ahead(5));
+    await ok(x.adult.id, "POST", `/development-plans/${id}/end`);
+    expect((await view(x.adult.id, id)).nextFollowupOn).toBeNull();
+    expect(await put(x.adult.id, id, ahead(5))).toBe(403);
+    const { rows } = await admin("SELECT next_on FROM development_plans WHERE id = $1", [id]);
+    expect(rows).toEqual([{ next_on: null }]);
+    // The team's list says nothing of days, had or not.
+    const y = await world();
+    await put(y.adult.id, await adultPlan(y), ahead(5));
+    expect((await teamPlans(y.coach.id, y.groupId)).map((p) => Object.keys(p).sort())).toEqual([
+      ["changedAt", "id", "person"],
+    ]);
+  });
+
+  it("is due on its own day at the club, for plans that are open and agreed", async () => {
+    const x = await world();
+    const [due, moved, off] = [await adultPlan(x), await start(x, x.mate.id), await teenPlan(x)];
+    const set = (id: string, day: string) =>
+      admin("UPDATE development_plans SET next_chosen_on = $2, next_on = $3 WHERE id = $1", [
+        ...[id, ahead(-9), day],
+      ]);
+    await set(due, ahead(0));
+    await set(moved, ahead(1));
+    await set(off, ahead(0));
+    const found = async () =>
+      (
+        await t.db.withSystem("test", {}, (tx) =>
+          tx.execute<{ plan_id: string; day: string }>(
+            sql`SELECT plan_id, followup_day::text AS day FROM app.development_followups_due()
+              WHERE club_id = ${x.club.id}`,
+          ),
+        )
+      ).rows;
+    expect(await found()).toEqual(
+      expect.arrayContaining([due, off].map((id) => ({ plan_id: id, day: ahead(0) }))),
+    );
+    expect(await found()).toHaveLength(2);
+    // The teenager has become 13 and has not said yes; the team has turned plans off.
+    await admin(
+      "UPDATE development_plans SET person_yes_at = NULL, person_yes_text = NULL WHERE id = $1",
+      [off],
+    );
+    expect((await found()).map((r) => r.plan_id)).toEqual([due]);
+    await switchTeam(x.coach.id, x.groupId, false);
+    expect(await found()).toEqual([]);
+    // Only the system asks, and what has passed is forgotten.
+    await set(due, ahead(-3));
+    await found();
+    const { rows } = await admin("SELECT next_on FROM development_plans WHERE id = $1", [due]);
+    expect(rows).toEqual([{ next_on: null }]);
+    await set(due, ahead(0));
+    await switchTeam(x.coach.id, x.groupId, true);
+    const asked = await t.db.withTenant({ ...actor(x.coach.id), clubId: x.club.id }, (tx) =>
+      tx.execute(sql`SELECT * FROM app.development_followups_due()`),
+    );
+    expect(asked.rows).toEqual([]);
+  });
+});
+
+describe("templates for a follow-up (part C)", () => {
+  const items = async (by: string, url: string) =>
+    (await ok<DevelopmentTemplates>(by, "GET", url)).items;
+
+  it("are the club managers' to write, and read by whoever may write in a plan", async () => {
+    const x = await world();
+    const id = await teenPlan(x);
+    const club = `/clubs/${x.club.id}/development-followup-templates`;
+    const plan = `/development-plans/${id}/followup-templates`;
+    expect(await items(x.teen.id, plan)).toEqual([]);
+    const template = await ok<{ id: string }>(x.club.manager.id, "POST", club, TEMPLATE);
+    expect(await items(x.club.manager.id, club)).toEqual([{ id: template.id, ...TEMPLATE }]);
+    for (const by of [x.teen.id, x.coach.id]) {
+      expect(await items(by, plan)).toEqual([{ id: template.id, ...TEMPLATE }]);
+    }
+    // Nobody else's: a guardian from 13 writes no follow-up.
+    expect(await status(x.parent.id, "GET", plan)).toBe(403);
+    for (const by of [x.coach.id, x.teen.id, x.parent.id]) {
+      for (const [method, url] of [
+        ["GET", club],
+        ["POST", club],
+        ["PUT", `${club}/${template.id}`],
+        ["DELETE", `${club}/${template.id}`],
+      ] as [Method, string][]) {
+        const body = method === "GET" || method === "DELETE" ? undefined : TEMPLATE;
+        expect([403, 404], `${method} ${url}`).toContain(await status(by, method, url, body));
+      }
+    }
+    // Another club's managers, with the ID in hand, at both clubs' addresses.
+    const y = await world();
+    for (const url of [club, `/clubs/${y.club.id}/development-followup-templates`]) {
+      expect(await status(y.club.manager.id, "PUT", `${url}/${template.id}`, TEMPLATE)).toBe(404);
+      expect(await status(y.club.manager.id, "DELETE", `${url}/${template.id}`)).toBe(404);
+    }
+    expect(await items(x.club.manager.id, club)).toHaveLength(1);
+  });
+
+  it("change nothing that is written, when they are changed or deleted", async () => {
+    const x = await world();
+    const id = await adultPlan(x);
+    const club = `/clubs/${x.club.id}/development-followup-templates`;
+    const template = await ok<{ id: string }>(x.club.manager.id, "POST", club, TEMPLATE);
+    const text = withDevelopmentTemplate("", TEMPLATE).trim();
+    await write(x.coach.id, id, text);
+    await ok(x.club.manager.id, "PUT", `${club}/${template.id}`, {
+      name: "Nytt namn",
+      questions: ["Något annat?"],
+    });
+    expect(await items(x.club.manager.id, club)).toEqual([
+      { id: template.id, name: "Nytt namn", questions: ["Något annat?"] },
+    ]);
+    await ok(x.club.manager.id, "DELETE", `${club}/${template.id}`);
+    expect(await status(x.club.manager.id, "DELETE", `${club}/${template.id}`)).toBe(404);
+    expect((await followups(x.adult.id, id)).map((f) => f.text)).toEqual([text]);
+  });
+
+  it("are at most twenty, and not there while the club has plans off", async () => {
+    const x = await world();
+    const club = `/clubs/${x.club.id}/development-followup-templates`;
+    for (let n = 0; n < DEVELOPMENT_PLAN_LIMITS.templates; n++)
+      await ok(x.club.manager.id, "POST", club, { ...TEMPLATE, name: `Mall ${n}` });
+    expect(await refused(x.club.manager.id, "POST", club, TEMPLATE)).toBe(
+      "development_templates_full",
+    );
+    await switchClub(x.club, false);
+    expect(await status(x.club.manager.id, "GET", club)).toBe(404);
+    expect(await status(x.club.manager.id, "POST", club, TEMPLATE)).toBe(404);
+  });
+});
+
+describe("works and badges under a goal (part C)", () => {
+  /** The adult sings in a choir and is a scout; the coach leads neither, and the choir has works. */
+  async function busy() {
+    const x = await world();
+    const [choir, troop] = [
+      await s.groups.createGroup(x.club.ctx, { name: "Kören", kind: "training_group" }),
+      await s.groups.createGroup(x.club.ctx, { name: "Scouterna", kind: "training_group" }),
+    ];
+    const conductor = await buildPerson(s);
+    await s.memberships.addMember(x.club.ctx, conductor.id);
+    for (const [group, key] of [
+      [choir, "choir"],
+      [troop, "scout_troop"],
+    ] as const) {
+      await ok(x.club.manager.id, "PUT", `/groups/${group.id}/profile`, { profile: { key } });
+      await s.memberships.addToGroup(x.club.ctx, group.id, x.adult.id, "member");
+      await s.memberships.addToGroup(x.club.ctx, group.id, conductor.id, "head_coach");
+    }
+    const addWork = async (title: string, more = {}) =>
+      (
+        await ok<{ id: string }>(conductor.id, "POST", `/groups/${choir.id}/works`, {
+          title,
+          ...more,
+        })
+      ).id;
+    const badge = await ok<{ id: string }>(
+      x.club.manager.id,
+      "POST",
+      `/clubs/${x.club.id}/badges`,
+      {
+        name: "Elden",
+        description: "Gör upp eld",
+      },
+    );
+    const planId = await adultPlan(x);
+    const choices = (by: string, query = "") =>
+      ok<DevelopmentGoalChoices>(by, "GET", `/development-plans/${planId}/goal-choices${query}`);
+    return { ...x, choir, troop, conductor, addWork, badgeId: badge.id, planId, choices };
+  }
+
+  it("are those that the person sees, for whoever may write a goal", async () => {
+    const x = await busy();
+    const first = await x.addWork("Aftonen", { composer: "Hugo Alfvén" });
+    const second = await x.addWork("Locus iste");
+    expect(await x.choices(x.adult.id)).toEqual({
+      works: [
+        { id: second, title: "Locus iste", composer: null },
+        { id: first, title: "Aftonen", composer: "Hugo Alfvén" },
+      ],
+      badges: [{ id: x.badgeId, name: "Elden", description: "Gör upp eld" }],
+      nextCursor: null,
+    });
+    const page = await x.choices(x.adult.id, "?limit=1");
+    expect(page).toMatchObject({ works: [{ id: second }], badges: [{ id: x.badgeId }] });
+    expect(await x.choices(x.adult.id, `?limit=1&cursor=${page.nextCursor}`)).toMatchObject({
+      works: [{ id: first }],
+      badges: [],
+      nextCursor: null,
+    });
+    // A leader is not told what the person does in groups they do not lead.
+    expect(await x.choices(x.coach.id)).toEqual({ works: [], badges: [], nextCursor: null });
+    const goals = `/development-plans/${x.planId}/goals`;
+    for (const more of [{ works: [first] }, { badges: [x.badgeId] }]) {
+      expect(await refused(x.coach.id, "POST", goals, { text: "Mål", ...more })).toBe(
+        "development_goal_choice",
+      );
+    }
+    expect(await refused(x.adult.id, "POST", goals, { text: "Mål", works: [uuidv7()] })).toBe(
+      "development_goal_choice",
+    );
+    // Nor is one from another club, though it is there.
+    const y = await busy();
+    const others = await y.addWork("Någon annans");
+    for (const more of [{ works: [others] }, { badges: [y.badgeId] }]) {
+      expect(await refused(x.adult.id, "POST", goals, { text: "Mål", ...more })).toBe(
+        "development_goal_choice",
+      );
+    }
+    await goal(x.adult.id, x.planId, { works: [first], badges: [x.badgeId] });
+    for (const by of [x.adult.id, x.coach.id]) {
+      expect((await view(by, x.planId)).goals).toMatchObject([
+        { works: [{ id: first, title: "Aftonen" }], badges: [{ id: x.badgeId, name: "Elden" }] },
+      ]);
+    }
+    const copy = await api(x.adult.id, "GET", `/development-plans/${x.planId}/download`);
+    for (const word of ["Aftonen", "Elden"]) expect(copy.body).toContain(word);
+    const file = await t.db.withSystem("test", { clubId: x.club.id }, (tx) =>
+      s.developmentPlans.exportInTx(tx, x.club.id, x.adult.id, x.adult.id),
+    );
+    expect(file!.plans[0]!.goals).toMatchObject([{ works: ["Aftonen"], badges: ["Elden"] }]);
+  });
+
+  it("disappear without a gap when they are taken away or not seen any more", async () => {
+    const x = await busy();
+    const [kept, deleted] = [await x.addWork("Kvar"), await x.addWork("Borttaget")];
+    const goalId = await goal(x.adult.id, x.planId, {
+      works: [kept, deleted],
+      badges: [x.badgeId],
+    });
+    const shown = async () => {
+      const res = await api(x.adult.id, "GET", `/development-plans/${x.planId}`);
+      const [only] = res.json<DevelopmentPlan>().goals;
+      return { body: res.body, works: only!.works.map((w) => w.id), badges: only!.badges.length };
+    };
+    await ok(x.conductor.id, "DELETE", `/groups/${x.choir.id}/works/${deleted}`);
+    await ok(x.club.manager.id, "PATCH", `/clubs/${x.club.id}/badges/${x.badgeId}`, {
+      archived: true,
+    });
+    const after = await shown();
+    expect(after).toMatchObject({ works: [kept], badges: 0 });
+    for (const gone of [deleted, "Borttaget", x.badgeId, "Elden"])
+      expect(after.body).not.toContain(gone);
+
+    // Out of the choir for a while: hidden, and a change of the words does not lose it.
+    await admin(
+      "UPDATE group_memberships SET valid_to = now() WHERE person_id = $1 AND group_id = $2",
+      [...[x.adult.id, x.choir.id]],
+    );
+    expect(await shown()).toMatchObject({ works: [], badges: 0 });
+    const url = `/development-plans/${x.planId}/goals/${goalId}`;
+    await ok(x.adult.id, "PUT", url, { text: "Nya ord" });
+    await ok(x.adult.id, "PUT", url, { text: "Nya ord igen", works: [] });
+    await s.memberships.addToGroup(x.club.ctx, x.choir.id, x.adult.id, "member");
+    expect(await shown()).toMatchObject({ works: [kept] });
+    // Seen, and unticked: gone.
+    await ok(x.adult.id, "PUT", url, { text: "Nya ord", works: [] });
+    expect(await shown()).toMatchObject({ works: [] });
+  });
+});
+
 describe("who reads", () => {
   it("is said to everybody who does, a leader without other teams' names", async () => {
     const x = await world();
@@ -1329,6 +1668,20 @@ describe("what is kept where", () => {
     await goal(x.teen.id, id, { text: "Hemligtord" });
     await write(x.coach.id, id, "Hemligtord");
     await ok(x.coach.id, "PUT", `/development-plans/${id}/draft`, { text: "Hemligtord" });
+    const nextDay = localDate(new Date(Date.now() + 9 * 86_400_000), "Europe/Stockholm");
+    await ok(x.teen.id, "PUT", `/development-plans/${id}/next-followup`, { day: nextDay });
+    await ok(x.club.manager.id, "POST", `/clubs/${x.club.id}/development-followup-templates`, {
+      name: "Hemligmall",
+      questions: ["Hemligfråga?"],
+    });
+    const { rows: told } = await admin<{ found: boolean }>(
+      `SELECT bool_or(v LIKE '%Hemlig%' OR (v LIKE '%development_plan%' AND v LIKE $1)) AS found FROM (
+         SELECT h::text AS v FROM history.record_changes h WHERE club_id = $2
+         UNION ALL SELECT e::text FROM audit.events e WHERE club_id = $2
+         UNION ALL SELECT payload::text FROM outbox.events WHERE payload->>'clubId' = $2::text) x`,
+      [`%"next_on": "${nextDay}%`, x.club.id],
+    );
+    expect(told[0]!.found).toBe(false);
     const { rows } = await admin<Record<string, boolean>>(
       `SELECT (SELECT bool_or(g::text LIKE '%Hemligtord%') FROM development_goals g) AS goals,
         (SELECT bool_or(f::text LIKE '%Hemligtord%') FROM development_followups f) AS followups,
@@ -1353,6 +1706,7 @@ describe("what is kept where", () => {
     );
     expect(recorded.map((r) => r.action)).toEqual([
       "development_plan.consented",
+      "development_plan.followup_planned",
       "development_plan.followup_written",
       "development_plan.goal_written",
       "development_plan.team_added",

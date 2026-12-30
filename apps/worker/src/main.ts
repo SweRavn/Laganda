@@ -143,6 +143,7 @@ const runner = await run({
     storage,
     auditStreamStorage: auditStreamBucket ? new ObjectStorage(auditStreamBucket) : null,
     filmStorage,
+    developmentPlans: config.FEATURE_DEVELOPMENT_PLANS,
     ...(config.FILM_WORK_DIR ? { filmWorkDir: config.FILM_WORK_DIR } : {}),
     scanner: virusScanner(config),
     billing: billing

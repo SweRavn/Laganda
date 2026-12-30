@@ -168,6 +168,20 @@ export async function ancestorIds(tx: Tx, groupId: string): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
+/** These groups and everything above them. */
+export async function withAncestorIds(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
+  if (groupIds.length === 0) return [];
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    WITH RECURSIVE up AS (
+      SELECT id, parent_group_id FROM public.groups
+      WHERE id = ANY (${`{${groupIds.join(",")}}`}::uuid[])
+      UNION
+      SELECT g.id, g.parent_group_id FROM public.groups g JOIN up ON g.id = up.parent_group_id
+    )
+    SELECT id FROM up`);
+  return rows.map((r) => r.id);
+}
+
 export async function insertOwner(
   tx: Tx,
   values: typeof groupOwners.$inferInsert,

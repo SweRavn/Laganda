@@ -111,6 +111,117 @@ test("an exercise of the training library is put under a goal and read there", a
   await expect(goal).toHaveCount(0);
 });
 
+test("the next follow-up has a day, chosen by either side and gone when somebody has written", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.sara, { returnTo: plan });
+  // The demo's day went with the follow-ups that were written above.
+  await expect(page.getByTestId("next-followup-on")).toHaveCount(0);
+  await page.getByTestId("next-followup-open").click();
+  await page
+    .getByTestId("next-followup-day")
+    .fill((await page.getByTestId("next-followup-day").getAttribute("max"))!);
+  await page.getByTestId("next-followup-save").click();
+  await expect(page.getByTestId("next-followup-on")).toBeVisible();
+  await page.getByTestId("next-followup-open").click();
+  await page.getByTestId("next-followup-remove").click();
+  await expect(page.getByTestId("notice")).toContainText("Dagen är borttagen");
+  await expect(page.getByTestId("next-followup-on")).toHaveCount(0);
+
+  await loginAs(page, PERSONAS.elsa, { returnTo: plan });
+  // Nothing says that a day is missing.
+  await expect(page.getByTestId("next-followup")).toHaveText(/^Välj en dag/);
+  await page.getByTestId("next-followup-open").click();
+  const day = page.getByTestId("next-followup-day");
+  await day.fill((await day.getAttribute("min"))!);
+  await page.getByTestId("next-followup-save").click();
+  await expect(page.getByTestId("notice")).toContainText("Dagen är sparad");
+  await loginAs(page, PERSONAS.anna, { returnTo: plan });
+  await expect(page.getByTestId("next-followup-on")).toBeVisible();
+});
+
+test("the club writes a template, and a follow-up begins as a copy of it", async ({ page }) => {
+  await loginAs(page, PERSONAS.anna, { returnTo: CLUB });
+  await expect(page.getByTestId("plan-template")).toHaveCount(2);
+  await page.getByTestId("plan-template-new").click();
+  const form = page.getByTestId("plan-template-form");
+  await form.getByLabel("Mallens namn").fill("Före sommaren");
+  await form.getByLabel("Rubriker och frågor").fill("Vad minns du bäst?\nVad vill du öva på?");
+  await page.getByTestId("plan-template-add").click();
+  await expect(page.getByTestId("notice")).toContainText("Mallen är sparad");
+  const mine = page.getByTestId("plan-template").filter({ hasText: "Före sommaren" });
+  await expect(mine).toContainText("Vad minns du bäst?");
+
+  await loginAs(page, PERSONAS.elsa, { returnTo: plan });
+  await page.getByTestId("followup-open").click();
+  await page.getByTestId("followup-templates").getByRole("link", { name: "Före sommaren" }).click();
+  const text = page.getByTestId("followup-text");
+  await expect(text).toHaveValue(/^Vad minns du bäst\?\n\nVad vill du öva på\?\n$/);
+  // Again if the page came alive in the middle of it.
+  await expect(async () => {
+    await text.fill("Vad minns du bäst?\nCupen i maj!");
+    await expect(text).toHaveValue("Vad minns du bäst?\nCupen i maj!", { timeout: 1000 });
+  }).toPass();
+  await page.getByTestId("followup-save").click();
+  await expect(page.getByTestId("followups")).toContainText("Cupen i maj!");
+  await expect(page.getByTestId("followups")).not.toContainText("Vad vill du öva på?");
+  await expect(page.getByTestId("next-followup-on")).toHaveCount(0);
+
+  await loginAs(page, PERSONAS.anna, { returnTo: CLUB });
+  await mine.getByTestId("plan-template-change").click();
+  await mine.getByLabel("Rubriker och frågor").fill("Något annat?");
+  await mine.getByTestId("plan-template-save").click();
+  await expect(mine).toContainText("Något annat?");
+  await mine.getByTestId("plan-template-change").click();
+  await mine.getByTestId("plan-template-remove").click();
+  await expect(mine).toHaveCount(0);
+  await page.goto(plan);
+  await expect(page.getByTestId("followups")).toContainText("Vad minns du bäst?");
+});
+
+test("a scout has a badge of the troop under a goal, and changes which", async ({ page }) => {
+  // The troop uses plans, and Camilla makes one for Sofie.
+  await loginAs(page, PERSONAS.aron, { returnTo: `/clubs/${CLUBS.sjs}/development-plans` });
+  const gate = page.getByTestId("gate-development_plans");
+  await gate.locator("summary").click();
+  await gate.getByTestId("gate-reason").fill("Styrelsen provar planerna i en patrull.");
+  await gate.getByTestId("gate-anyway").click();
+  await expect(page.getByTestId("club-plans-state")).toContainText("Lagen får använda");
+  // The troop's owner, who has no leader's role in it yet.
+  await page.goto(`/groups/${GROUPS.spejarna}/manage`);
+  const members = page.getByTestId("group-members-admin");
+  await members.locator("select[name=role]").selectOption({ label: "Ledare" });
+  await page.getByTestId("member-search").fill("Aron");
+  await page
+    .locator("#member-matches li")
+    .filter({ hasText: PERSONAS.aron.name })
+    .getByTestId("add-member")
+    .click();
+  await expect(page.getByText("Tillagd i gruppen.")).toBeVisible();
+  await page.goto(`/groups/${GROUPS.spejarna}/development-plans`);
+  await page.getByTestId("team-plans-on").click();
+  await expect(page.getByTestId("team-plans-off-open")).toBeVisible();
+
+  await loginAs(page, PERSONAS.camilla, { returnTo: MINE });
+  await page.getByTestId("development-create").click();
+  await page.getByTestId("plan-child-asked").check();
+  await page.getByTestId("plan-yes").click();
+  await page.getByTestId("goal-new").click();
+  await page.getByTestId("goal-text").fill("Klara mig själv en natt i skogen");
+  await expect(page.getByTestId("goal-work")).toHaveCount(0);
+  await page.getByTestId("goal-badge").selectOption({ label: "Elden" });
+  await page.getByTestId("goal-save").click();
+  const goal = page.getByTestId("goal-active-card");
+  await expect(goal.getByTestId("goal-badges")).toContainText("Gör upp eld med ett tändstift");
+  await goal.getByTestId("goal-change").click();
+  const form = page.getByTestId("goal-form");
+  await form.getByLabel("Elden").uncheck();
+  await form.getByTestId("goal-badge").selectOption({ label: "Naturen" });
+  await page.getByTestId("goal-save").click();
+  await expect(goal.getByTestId("goal-badges")).toContainText("Naturen");
+  await expect(goal.getByTestId("goal-badges")).not.toContainText("Elden");
+});
+
 test("whoever does not read the plan gets the page that does not exist", async ({ page }) => {
   await loginAs(page, PERSONAS.karin);
   expect((await page.goto(plan))?.status()).toBe(404);
@@ -222,6 +333,15 @@ test.describe("without JavaScript", () => {
     await page.getByTestId("followup-text").fill("Skrivet utan skript");
     await page.getByTestId("followup-save").click();
     await expect(page.getByTestId("followups")).toContainText("Skrivet utan skript");
+
+    await page.getByTestId("followup-open").click();
+    await page.getByTestId("followup-templates").getByRole("link").first().click();
+    await expect(page.getByTestId("followup-text")).toHaveValue(/Vad har du övat på\?/);
+    await page.getByTestId("next-followup-open").click();
+    const day = page.getByTestId("next-followup-day");
+    await day.fill((await day.getAttribute("min"))!);
+    await page.getByTestId("next-followup-save").click();
+    await expect(page.getByTestId("next-followup-on")).toBeVisible();
 
     await page.getByTestId("plan-conversation").click();
     await page.getByTestId("message-text").fill("Också utan skript");

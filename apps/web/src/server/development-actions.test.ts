@@ -6,6 +6,7 @@ import {
   DEVELOPMENT_PLAN_TEXT_VERSION,
   StartDevelopmentPlanSchema,
   WriteDevelopmentGoalSchema,
+  WriteDevelopmentTemplateSchema,
 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
@@ -89,7 +90,7 @@ describe("a goal", () => {
     const { body } = call("development-goal-add", {
       ...goal,
       exercise: [id(10)],
-      addExercise: id(11),
+      "add-exercise": id(11),
     });
     expect(WriteDevelopmentGoalSchema.parse(body)).toMatchObject({
       text: "Våga skjuta",
@@ -107,6 +108,15 @@ describe("a goal", () => {
     expect(call("development-goal-update", { ...change, programmesShown: "1" }).body).toMatchObject(
       { programmes: [] },
     );
+  });
+
+  it("says nothing about works and badges either where the form did not show them", () => {
+    expect(call("development-goal-add", goal).body).not.toHaveProperty("works");
+    expect(call("development-goal-add", goal).body).not.toHaveProperty("badges");
+    const shown = { ...goal, workShown: "1", badgeShown: "1" };
+    expect(
+      call("development-goal-add", { ...shown, work: [id(30)], "add-work": id(31) }).body,
+    ).toMatchObject({ works: [id(30), id(31)], badges: [] });
   });
 
   it("is a goal or a proposal, and has only the states there are", () => {
@@ -135,6 +145,46 @@ describe("how it goes", () => {
       body: { text: "Bra i går", goalId: null },
     });
     expect(done("development-followup-add", { ...words, as: "draft" })).toContain("told=draft");
+  });
+});
+
+describe("the next follow-up and the templates", () => {
+  it("has a day, or none", () => {
+    const path = `/api/v1/development-plans/${PLAN}/next-followup`;
+    expect(call("development-next-followup", { planId: PLAN, day: "2027-02-01" })).toEqual({
+      ...{ method: "PUT", path, body: { day: "2027-02-01" } },
+    });
+    expect(call("development-next-followup", { planId: PLAN, day: "" })).toMatchObject({
+      fields: { day: "required" },
+    });
+    expect(call("development-next-followup-remove", { planId: PLAN })).toMatchObject({
+      body: { day: null },
+    });
+  });
+
+  it("takes a question from each line, and needs a name and a question", () => {
+    const words = {
+      clubId: CLUB,
+      name: " Samtal ",
+      questions: " Vad är kul?\r\n\r\nVad vill du?\n",
+    };
+    const { body } = call("development-template-add", words);
+    expect(WriteDevelopmentTemplateSchema.parse(body)).toEqual({
+      name: "Samtal",
+      questions: ["Vad är kul?", "Vad vill du?"],
+    });
+    expect(
+      call("development-template-add", { clubId: CLUB, name: " ", questions: "\n" }),
+    ).toMatchObject({ fields: { name: "required", questions: "required" } });
+    const one = `/api/v1/clubs/${CLUB}/development-followup-templates/${ITEM}`;
+    expect(call("development-template-update", { ...words, templateId: ITEM }).path).toBe(one);
+    expect(call("development-template-remove", { clubId: CLUB, templateId: ITEM })).toMatchObject({
+      method: "DELETE",
+      path: one,
+    });
+    expect(done("development-template-remove", { clubId: CLUB })).toBe(
+      `/clubs/${CLUB}/development-plans?told=templateRemoved`,
+    );
   });
 });
 

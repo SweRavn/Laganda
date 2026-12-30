@@ -47,7 +47,11 @@ import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { databaseMetricsTask } from "./database-metrics.ts";
 import { databaseStatisticsTask } from "./database-statistics.ts";
-import { cleanUpDevelopmentPlansTask, newPlanLeadersTask } from "./development-plans.ts";
+import {
+  cleanUpDevelopmentPlansTask,
+  followupDaysTask,
+  newPlanLeadersTask,
+} from "./development-plans.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import {
   cleanupTask,
@@ -148,6 +152,8 @@ export interface TaskDependencies {
   delivery?: Omit<DeliveryDependencies, "db"> | undefined;
   /** Privacy jobs (P1.8a): the retention handle and the installation's periods. */
   privacy?: PrivacyJobOptions | undefined;
+  /** FEATURE_DEVELOPMENT_PLANS: whether anybody is told of a follow-up's day (P3.41). */
+  developmentPlans?: boolean;
   /** Billing on (P1.13): the ledger's settings and the invoice email; without it no billing jobs. */
   billing?:
     | {
@@ -350,6 +356,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Plans for one person's development (P3.41).
     "development_plans:new_leaders": newPlanLeadersTask(deps.db),
     "development_plans:clean_up": cleanUpDevelopmentPlansTask(deps.db),
+    "development_plans:followup_days": followupDaysTask(deps.db, deps.developmentPlans ?? false),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "test_server:retention": testServerRetentionTask(deps.db),
@@ -476,7 +483,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
  * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
  * console's numbers per club and applet at 00:37 UTC; the 72 hours of
- * personal data breaches, and assessments (P3.31), hourly at :43.
+ * personal data breaches, and assessments (P3.31), hourly at :43; the
+ * follow-ups of today in the development plans (P3.41) daily at 06:21 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -533,6 +541,8 @@ export const crontab = [
   "43 3 * * * training:clean_up_sharing ?fill=2d",
   "51 3 * * * training:clean_up_given ?fill=2d",
   "49 3 * * * development_plans:clean_up ?fill=2d",
+  // In the morning where the clubs are; a day that was missed is not told of later.
+  "21 6 * * * development_plans:followup_days ?fill=12h",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "14 3 * * * films:daily ?fill=2d",
   "*/15 * * * * films:metrics ?max=1",

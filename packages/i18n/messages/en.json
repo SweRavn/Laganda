@@ -1692,8 +1692,11 @@
     "development_goal_not_yours": "Somebody else proposed the goal. Only that person can change the proposal.",
     "development_change_late": "It can be changed for a day, and a goal only until somebody has said yes to it. Write something new instead.",
     "development_followup_day": "Choose a day that is not in the future and at most a year ago.",
+    "development_next_day": "Choose a day from tomorrow to one year ahead.",
     "development_plan_full": "The plan has as much as there is room for. Answer or remove a proposal first.",
     "development_plan_programme": "That programme cannot be added. Only the person’s own programmes can be in the plan.",
+    "development_goal_choice": "That cannot be added. Choose a work or a badge in the list.",
+    "development_templates_full": "You have as many templates as there is room for. Delete one first.",
     "development_plans_group": "The group cannot use development plans. Teams and training groups that are not archived can.",
     "cost_month_ahead": "The month is too far ahead. A cost can be entered a year in advance at most, and money only once it has been paid in.",
     "cost_month_outside": "The cost did not apply in that month.",
@@ -3628,6 +3631,14 @@
       "adult": {
         "title": "You have turned 18 and your development plan is yours alone",
         "body": "Your guardians can no longer read the plan or its conversation. {club}"
+      },
+      "followup": {
+        "title": "A follow-up in a development plan is planned for today",
+        "body": "Open the plan if you want to read or write. {club}"
+      },
+      "leader_followup": {
+        "title": "A follow-up in a development plan is planned for today",
+        "body": "Open the plan if you want to read or write. {club}"
       }
     },
     "occasion": {
@@ -5167,10 +5178,14 @@
       "development_plan_followup_written": "{actor} wrote a follow-up in a development plan",
       "development_plan_followup_changed": "{actor} changed a follow-up in a development plan",
       "development_plan_followup_removed": "{actor} removed a follow-up in a development plan",
+      "development_plan_followup_planned": "{actor} chose or removed the day for the next follow-up in a development plan",
       "development_plan_message_written": "{actor} wrote in the conversation of a development plan",
       "development_plan_message_changed": "{actor} changed a message in a development plan",
       "development_plan_message_removed": "{actor} removed a message in a development plan",
       "development_plan_downloaded": "{actor} downloaded a development plan",
+      "development_followup_template_created": "{actor} wrote a template for follow-ups",
+      "development_followup_template_changed": "{actor} changed a template for follow-ups",
+      "development_followup_template_deleted": "{actor} deleted a template for follow-ups",
       "group_development_plans_changed": "{actor} changed whether the group uses development plans",
       "club_development_plans_changed": "{actor} changed whether teams can use development plans",
       "group_occasion_asked": "{actor} asked whether a group wants to be in a temporary group",
@@ -16449,6 +16464,8 @@
       "practice": "Practises",
       "exercises": "Exercises",
       "programmes": "Training programmes",
+      "works": "Works from the repertoire",
+      "badges": "Badges",
       "hiddenProgramme": "A training programme of their own",
       "yes": "Yes, make it a goal",
       "no": "No, remove the proposal",
@@ -16475,6 +16492,14 @@
       "noExercise": "None chosen",
       "programmes": "One’s own training programmes (optional)",
       "programmesHint": "The leaders do not see the programmes.",
+      "works": "Works from the repertoire (optional)",
+      "addWork": "Add a work",
+      "noWork": "None chosen",
+      "badges": "Badges (optional)",
+      "addBadge": "Add a badge",
+      "noBadge": "None chosen",
+      "chosenHint": "At most five. Untick what you want to remove.",
+      "moreWorks": "Show more works",
       "set": "Save the goal",
       "send": "Send the proposal",
       "save": "Save"
@@ -16508,6 +16533,21 @@
       "removeConfirm": "Remove what I wrote",
       "older": "Show older",
       "latest": "Show the latest"
+    },
+    "next": {
+      "title": "Next follow-up",
+      "on": "Planned for {date}",
+      "told": "On that day everybody who reads the plan gets a notification.",
+      "choose": "Choose a day for the next follow-up",
+      "change": "Change the day",
+      "day": "Which day?",
+      "hint": "On that day everybody who reads the plan gets a notification. If somebody writes how it goes before then, the day is removed and you can choose a new one.",
+      "save": "Save the day",
+      "remove": "Remove the day"
+    },
+    "templates": {
+      "title": "Start from a template (optional)",
+      "hint": "The questions are added to the text. Then you change it as you like."
     },
     "draft": {
       "save": "Save as a draft",
@@ -16550,6 +16590,10 @@
       "goalRemoved": "The proposal has been removed.",
       "followup": "What you wrote has been saved.",
       "followupRemoved": "What you wrote has been removed.",
+      "next": "The day is saved.",
+      "nextRemoved": "The day is removed.",
+      "template": "The template is saved.",
+      "templateRemoved": "The template is deleted.",
       "draft": "The draft has been saved.",
       "draftRemoved": "The draft has been removed.",
       "messageChanged": "The message is changed.",
@@ -16596,7 +16640,21 @@
       "turnOff": "Yes, turn off",
       "whoTitle": "Who reads the plans?",
       "who": "The person with the plan, those who lead the team and the guardians of somebody under 18. You who run the club see no plans, nor who has one.",
-      "selection": "Tell the leaders that having a plan is voluntary and that selection must not depend on it."
+      "selection": "Tell the leaders that having a plan is voluntary and that selection must not depend on it.",
+      "templates": {
+        "title": "Templates for follow-ups",
+        "intro": "A template is headings and questions that whoever writes can start from. Nobody has to use one.",
+        "words": "Ask about what one does and wants, for example: What has gone well? Do not ask for diagnoses, grades or comparisons with others.",
+        "copy": "What is already written does not change when you change or delete a template.",
+        "new": "New template",
+        "name": "The template’s name",
+        "questions": "Headings and questions, one on each line",
+        "questionsHint": "At most ten lines with 150 characters on each.",
+        "add": "Add the template",
+        "change": "Change",
+        "save": "Save",
+        "remove": "Delete the template"
+      }
     }
   },
   "developmentConversation": {

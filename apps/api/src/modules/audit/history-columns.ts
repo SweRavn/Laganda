@@ -971,6 +971,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.development_goals": "what is in a plan: with the plan, never in a history",
   "public.development_goal_items": "what is in a plan: with the plan, never in a history",
   "public.development_followups": "what is in a plan: with the plan, never in a history",
+  "public.development_followup_templates":
+    "the club's templates for a follow-up: on the page where they are written (development_followup_template.*)",
   "public.development_drafts": "a leader's draft: for its writer alone",
   "public.development_plan_reads": "how far each has read a plan's conversation: for them alone",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",

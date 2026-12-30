@@ -4,6 +4,7 @@
 // said before the first word; nothing about anybody without a plan, and no
 // count, score or reminder; what needs the network says so.
 import { withFallback } from "@laganda/i18n";
+import { addDays, localDate } from "@laganda/shared";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Alert } from "react-native";
@@ -118,6 +119,9 @@ const mockRead = jest.fn<void, [string, unknown]>();
 let mockRefused: unknown;
 const mockForget = jest.fn();
 let mockDraft: unknown = null;
+let mockTemplates: unknown[] = [];
+let mockChoices: unknown;
+const mockMore = jest.fn();
 let mockTeam: unknown = null;
 let mockSent: unknown[] = [];
 jest.mock("../api/development-plans.ts", () => ({
@@ -137,6 +141,12 @@ jest.mock("../api/development-plans.ts", () => ({
   useReadConversation: (planId: string, page: unknown) => mockRead(planId, page),
   useRefusedMessage: () => ({ refused: mockRefusedMessage, forget: mockForgetMessage }),
   useRefusedFollowup: () => ({ refused: mockRefused, forget: mockForget }),
+  useFollowupTemplates: (_planId: string, on: boolean) => (on ? mockTemplates : []),
+  useGoalChoices: () => ({
+    data: mockChoices ? { pages: [mockChoices] } : undefined,
+    hasNextPage: true,
+    fetchNextPage: mockMore,
+  }),
   useDraft: () => ({ asked: true, draft: mockDraft }),
   useChangeDraft: () => mockChanging("draft"),
   useChangePlan: () => mockChanging("plan"),
@@ -199,6 +209,7 @@ const CAN = {
 };
 const goal = (id: string, more: object = {}) => ({
   ...{ id, status: "active", text: `Mål ${id}`, practice: "", exercises: [], programmes: [] },
+  ...{ works: [], badges: [] },
   ...{ proposedAs: "person", proposedBy: vera, reworded: false, mine: false, canChange: false },
   ...{ agreedAt: "2026-12-01T10:00:00Z", closedAt: null, createdAt: "2026-12-01T10:00:00Z" },
   ...more,
@@ -212,7 +223,8 @@ const plan = (as: string, can: object, more: object = {}) => ({
     { person: person("g1", "Maria"), as: "guardian", groupId: null },
     { person: karin, as: "leader", groupId: TEAM },
   ],
-  ...{ readersHidden: 0, goals: [], createdAt: "2026-12-01T10:00:00Z" },
+  ...{ readersHidden: 0, goals: [], nextFollowupOn: null },
+  ...{ createdAt: "2026-12-01T10:00:00Z" },
   ...more,
 });
 const talk = (items: unknown[], more: object = {}) => ({
@@ -245,6 +257,8 @@ beforeEach(() => {
   mockRefusedMessage = undefined;
   mockTalk = talk([]);
   mockDraft = null;
+  mockTemplates = [];
+  mockChoices = undefined;
   mockTeam = { items: [], nextCursor: null };
   mockSent = [];
   mockShared = {};
@@ -436,6 +450,54 @@ describe("one plan", () => {
     expect(last()[0]).toMatchObject({ plan: { goal: { programmes: ["pr1"] } } });
   });
 
+  it("has works and badges under a goal, one more at a time, at most five", () => {
+    const work = (id: string, title: string, composer: string | null = null) => ({
+      ...{ id, title, composer },
+    });
+    mockPlan = plan("person", PERSON, {
+      goals: [
+        goal("a", {
+          canChange: true,
+          works: [work("w1", "Sonat", "Clara Schumann")],
+          badges: [{ id: "b1", name: "Simborgare", description: "200 meter" }],
+        }),
+      ],
+    });
+    mockChoices = {
+      works: [work("w1", "Sonat"), work("w2", "Vals")],
+      badges: [{ id: "b1", name: "Simborgare", description: null }],
+      nextCursor: "w2",
+    };
+    show(<DevelopmentPlanScreen />);
+    for (const w of ["Sonat, Clara Schumann", "Simborgare", "200 meter"])
+      expect(words()).toContain(w);
+    press("goal-change");
+    // Untouched, they are not mentioned.
+    press("goal-save");
+    const sent = () => (last()[0] as { plan: { goal: object } }).plan.goal;
+    expect(sent()).not.toHaveProperty("works");
+    expect(sent()).not.toHaveProperty("badges");
+    expect(screen.queryByTestId("goal-add-badge")).toBeNull();
+    press("goal-add-work");
+    expect(screen.queryByTestId("goal-add-w1")).toBeNull();
+    press("goal-more-works");
+    expect(mockMore).toHaveBeenCalled();
+    press("goal-add-w2");
+    fireEvent(screen.getByTestId("goal-has-b1"), "valueChange", false);
+    press("goal-save");
+    expect(sent()).toMatchObject({ works: ["w1", "w2"], badges: [] });
+  });
+
+  it("reads a plan that the phone kept from before there were works, badges and days", () => {
+    const { works: _w, badges: _b, ...old } = goal("a");
+    const { nextFollowupOn: _n, ...kept } = plan("leader", { ...LEADER }, { goals: [old] });
+    mockPlan = kept;
+    show(<DevelopmentPlanScreen />);
+    expect(words()).toContain("Mål a");
+    expect(screen.queryByTestId("goal-works")).toBeNull();
+    expect(screen.queryByTestId("next-followup-on")).toBeNull();
+  });
+
   it("a leader proposes, and is told nothing of programmes or of what is not shared", () => {
     mockProgrammes = [{ id: "pr1", title: "Hemma" }];
     mockPlan = plan("leader", LEADER, {
@@ -597,6 +659,81 @@ describe("how it goes", () => {
     expect(words()).toContain("Skicka till Vera Ek");
     press("followup-keep-draft");
     expect(last()[0]).toEqual({ draft: { text: "Tänker", goalId: null } });
+  });
+
+  it("begins with a template, without coverage too: a copy after what is written", () => {
+    mockOnline = false;
+    mockTemplates = [
+      { id: "m1", name: "Samtal", questions: ["Vad har gått bra?", "Vad vill du?"] },
+    ];
+    show(<DevelopmentPlanScreen />);
+    press("followup-new");
+    const field = () => screen.getByTestId("field-followup-text").props.value as string;
+    expect(field()).toBe("");
+    fireEvent.changeText(screen.getByTestId("field-followup-text"), "Bra vecka");
+    press("followup-template-m1");
+    expect(field()).toBe("Bra vecka\n\nVad har gått bra?\n\nVad vill du?\n");
+    press("followup-send");
+    expect(mockSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        followup: expect.objectContaining({
+          text: "Bra vecka\n\nVad har gått bra?\n\nVad vill du?",
+        }) as object,
+      }),
+    );
+  });
+
+  it("says nothing of templates or a day where there are none", () => {
+    mockPlan = plan("guardian", { propose: true });
+    show(<DevelopmentPlanScreen />);
+    expect(screen.queryByTestId("next-followup")).toBeNull();
+    mockPlan = plan("person", PERSON);
+    show(<DevelopmentPlanScreen />);
+    press("followup-new");
+    expect(screen.queryByTestId("followup-templates")).toBeNull();
+    expect(words()).not.toMatch(/försenad|saknar/i);
+  });
+
+  it("has a day for the next one, from tomorrow, that can be moved and taken away", () => {
+    const today = localDate(new Date(), "Europe/Stockholm");
+    const day = addDays(today, 14);
+    show(<DevelopmentPlanScreen />);
+    press("next-followup-open");
+    press("next-followup-save");
+    expect(screen.getByTestId("field-error-next-followup-day")).toBeTruthy();
+    expect(mockChange).not.toHaveBeenCalled();
+    screen.unmount();
+
+    mockPlan = plan("person", PERSON, { nextFollowupOn: today });
+    show(<DevelopmentPlanScreen />);
+    press("next-followup-open");
+    press("next-followup-save");
+    expect(screen.getByTestId("field-error-next-followup-day")).toBeTruthy();
+    expect(mockChange).not.toHaveBeenCalled();
+    screen.unmount();
+
+    mockPlan = plan("person", PERSON, { nextFollowupOn: day });
+    show(<DevelopmentPlanScreen />);
+    expect(screen.getByTestId("next-followup-on")).toBeTruthy();
+    press("next-followup-open");
+    press("next-followup-save");
+    expect(last()[0]).toEqual({ plan: { nextFollowup: day } });
+    press("next-followup-remove");
+    expect(last()[0]).toEqual({ plan: { nextFollowup: null } });
+    act(() => last()[1]!.onSuccess!(null));
+    expect(words()).toContain("Dagen är borttagen.");
+  });
+
+  it("a day that has passed is not there, and whoever only reads sees the one to come", () => {
+    const today = localDate(new Date(), "Europe/Stockholm");
+    mockPlan = plan("guardian", { propose: true }, { nextFollowupOn: addDays(today, -1) });
+    show(<DevelopmentPlanScreen />);
+    expect(screen.queryByTestId("next-followup")).toBeNull();
+    screen.unmount();
+    mockPlan = plan("guardian", { propose: true }, { nextFollowupOn: addDays(today, 1) });
+    show(<DevelopmentPlanScreen />);
+    expect(words()).toContain("Den dagen får alla som läser planen en notis.");
+    expect(screen.queryByTestId("next-followup-open")).toBeNull();
   });
 
   it("nobody but a leader has a draft", () => {

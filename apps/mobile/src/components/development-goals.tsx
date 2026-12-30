@@ -8,6 +8,7 @@ import {
   DEVELOPMENT_PLAN_LIMITS,
   type DevelopmentGoal,
   type DevelopmentPlan,
+  type DevelopmentWork,
   personLabel,
   type WriteDevelopmentGoalInput,
 } from "@laganda/shared";
@@ -16,7 +17,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { useChangePlan } from "../api/development-plans.ts";
+import { useChangePlan, useGoalChoices } from "../api/development-plans.ts";
 import { useMe, useMyClubs } from "../api/queries.ts";
 import { useTrainingItems } from "../api/training.ts";
 import { useProgrammes } from "../api/training-programmes.ts";
@@ -31,6 +32,9 @@ import {
 } from "./development-parts.tsx";
 import { formErrorsOf, SwitchField, TextField, useOnline } from "./form.tsx";
 import { Body, Button, Heading, LinkButton, Muted, Row, Section } from "./ui.tsx";
+
+const workLabel = ({ title, composer }: DevelopmentWork) =>
+  [title, composer].filter(Boolean).join(", ");
 
 type Change = ReturnType<typeof useChangePlan>;
 /** "En ledare" in the middle of a sentence. */
@@ -263,6 +267,26 @@ function Goal({
           )}
         </View>
       ) : null}
+      {/* `?? []`: not in a plan that the phone kept from before. */}
+      {(goal.works ?? []).length > 0 ? (
+        <View testID="goal-works">
+          <Muted>{t("goals.works")}</Muted>
+          {goal.works.map((w) => (
+            <Body key={w.id}>{workLabel(w)}</Body>
+          ))}
+        </View>
+      ) : null}
+      {(goal.badges ?? []).length > 0 ? (
+        <View testID="goal-badges">
+          <Muted>{t("goals.badges")}</Muted>
+          {goal.badges.map((b) => (
+            <View key={b.id}>
+              <Body>{b.name}</Body>
+              {b.description ? <Muted>{b.description}</Muted> : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
       {decide && status === "proposed" ? (
         <>
           {button(t("goals.yes"), "goal-yes", () => set("active"), "primary", full)}
@@ -319,6 +343,10 @@ function GoalForm({
   );
   /** Null: not touched, and then nothing is said of them. */
   const [programmes, setProgrammes] = useState<string[] | null>(null);
+  const [works, setWorks] = useState<Thing[] | null>(null);
+  const [badges, setBadges] = useState<Thing[] | null>(null);
+  const choices = useGoalChoices(plan.id, online);
+  const pages = choices.data?.pages ?? [];
   const [missing, setMissing] = useState(false);
   const errors = formErrorsOf(change.error).fields;
   // The person's own, for them and for a guardian who decides for the child.
@@ -330,6 +358,8 @@ function GoalForm({
       practice: practice.trim(),
       exercises: exercises.map((e) => e.versionId),
       ...(choosesProgrammes && programmes ? { programmes } : {}),
+      ...(works ? { works: works.map((w) => w.id) } : {}),
+      ...(badges ? { badges: badges.map((b) => b.id) } : {}),
     };
     change.mutate({ goalId: goal?.id ?? null, goal: words }, { onSuccess: onSaved });
   };
@@ -373,6 +403,27 @@ function GoalForm({
           onChange={setProgrammes}
         />
       ) : null}
+      <Things
+        name="work"
+        label={tt("works")}
+        add={tt("addWork")}
+        chosen={works ?? (goal?.works ?? []).map((w) => ({ id: w.id, label: workLabel(w) }))}
+        choices={pages.flatMap((p) =>
+          (p?.works ?? []).map((w) => ({ id: w.id, label: workLabel(w) })),
+        )}
+        max={DEVELOPMENT_PLAN_LIMITS.worksPerGoal}
+        onChange={setWorks}
+        {...(choices.hasNextPage ? { more: () => void choices.fetchNextPage() } : {})}
+      />
+      <Things
+        name="badge"
+        label={tt("badges")}
+        add={tt("addBadge")}
+        chosen={badges ?? (goal?.badges ?? []).map((b) => ({ id: b.id, label: b.name }))}
+        choices={(pages[0]?.badges ?? []).map((b) => ({ id: b.id, label: b.name }))}
+        max={DEVELOPMENT_PLAN_LIMITS.badgesPerGoal}
+        onChange={setBadges}
+      />
       <PlanError error={change.error} retry={save} />
       <Button
         label={goal ? tt("save") : tt(plan.can.decide ? "set" : "send")}
@@ -465,6 +516,78 @@ function Exercises({
           onPress={() => setAdding(true)}
           testID="goal-add-exercise"
         />
+      ) : null}
+    </View>
+  );
+}
+
+interface Thing {
+  id: string;
+  label: string;
+}
+
+/** Works or badges under a goal: those that are there, and one more at a time. */
+function Things({
+  name,
+  label,
+  add,
+  chosen,
+  choices,
+  max,
+  onChange,
+  more,
+}: {
+  name: "work" | "badge";
+  label: string;
+  add: string;
+  chosen: Thing[];
+  choices: readonly Thing[];
+  max: number;
+  onChange: (chosen: Thing[]) => void;
+  /** Asks for more to choose from. */
+  more?: () => void;
+}) {
+  const t = useTranslations("developmentPlans.goalForm");
+  const theme = useTheme();
+  const [adding, setAdding] = useState(false);
+  const others =
+    chosen.length < max ? choices.filter((c) => !chosen.some((has) => has.id === c.id)) : [];
+  if (chosen.length === 0 && others.length === 0) return null;
+  return (
+    <View style={{ gap: theme.space(1) }} testID={`goal-form-${name}s`}>
+      <Body style={{ fontWeight: "600" }}>{label}</Body>
+      {chosen.length > 0 ? <Muted>{t("chosenHint")}</Muted> : null}
+      {chosen.map((c) => (
+        <SwitchField
+          key={c.id}
+          label={c.label}
+          value
+          onChange={() => onChange(chosen.filter((has) => has.id !== c.id))}
+          name={`goal-has-${c.id}`}
+        />
+      ))}
+      {adding && others.length > 0 ? (
+        <>
+          {others.map((c, i) => (
+            <Row
+              key={c.id}
+              last={i === others.length - 1}
+              accessibilityLabel={`${add}: ${c.label}`}
+              onPress={() => {
+                onChange([...chosen, c]);
+                setAdding(false);
+              }}
+              testID={`goal-add-${c.id}`}
+            >
+              <Body>{c.label}</Body>
+            </Row>
+          ))}
+          {more ? (
+            <LinkButton label={t("moreWorks")} onPress={more} testID={`goal-more-${name}s`} />
+          ) : null}
+        </>
+      ) : others.length > 0 ? (
+        <LinkButton label={add} onPress={() => setAdding(true)} testID={`goal-add-${name}`} />
       ) : null}
     </View>
   );

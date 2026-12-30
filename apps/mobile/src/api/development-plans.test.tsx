@@ -17,6 +17,7 @@ import {
   useDownloadPlan,
   useDraft,
   useFollowups,
+  useFollowupTemplates,
   useMyDevelopment,
   useReadConversation,
 } from "./development-plans.ts";
@@ -126,6 +127,20 @@ describe("the plan read last", () => {
     expect(kept().sort()).toEqual([`followups ${PLAN}`, `plan ${PLAN}`]);
     await read(OTHER);
     expect(kept().sort()).toEqual([`followups ${OTHER}`, `plan ${OTHER}`]);
+  });
+
+  it("has the club's templates with it, so that a follow-up can be begun without coverage", async () => {
+    const items = [{ id: "m1", name: "Samtal", questions: ["Vad har gått bra?"] }];
+    mockCall.mockResolvedValue({ data: { items } });
+    const { wrapper, kept } = setup();
+    const { result } = renderHook(() => useFollowupTemplates(PLAN, true), { wrapper });
+    await waitFor(() => expect(result.current).toEqual(items));
+    expect(kept()).toEqual([`templates ${PLAN}`]);
+    // An older server has none.
+    mockCall.mockRejectedValue(problem(404, "not-found"));
+    const old = renderHook(() => useFollowupTemplates(OTHER, true), { wrapper });
+    await waitFor(() => expect(mockCall).toHaveBeenCalledTimes(2));
+    expect(old.result.current).toEqual([]);
   });
 
   it("is emptied when it is not there for the reader any more", async () => {

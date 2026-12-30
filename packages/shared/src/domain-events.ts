@@ -584,6 +584,8 @@ export const DOMAIN_EVENTS = {
   }),
   /** The person turned 18: the guardians read it no longer. */
   "development_plan.adult": z.object({ clubId: id, planId: id }),
+  /** The next follow-up is `day` (part C), at the club: to everybody who reads it, once. */
+  "development_plan.followup_day": z.object({ clubId: id, planId: id, day: z.iso.date() }),
   /** Somebody new leads a team that the plan is with. */
   "development_plan.new_leader": z.object({ clubId: id, planId: id }),
   /** The club (`groupId` null) or a team turned plans off: 90 days to download. */

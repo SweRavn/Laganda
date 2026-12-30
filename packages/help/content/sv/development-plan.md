@@ -6,7 +6,7 @@ guides: member 53, young 44
 screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/conversation, /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
 keywords: mål, utveckling, utvecklingssamtal, individuell plan, bli bättre, ledare, barn
 related: share-workouts, my-training, privacy-choices
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 I en utvecklingsplan står vad du vill bli bättre på, vad du övar på och hur det går. Planen är först och främst din. Ingen måste ha en plan, och den avgör inte vem som får spela.
@@ -38,7 +38,7 @@ Du väljer vilka lag planen är med. Välj ”Sluta visa planen” om ett lags l
 
 Planen har högst tre mål i taget. Du skriver egna mål, och dina vårdnadshavare och ledarna kan föreslå. Ett förslag blir ett mål först när du säger ja. Är du under 13 år är det en vårdnadshavare som säger ja.
 
-Du kan lägga övningar ur träningsbanken och dina egna träningsprogram under ett mål. Ledarna ser inte programmen.
+Du kan lägga övningar ur träningsbanken och dina egna träningsprogram under ett mål. Ledarna ser inte programmen. Använder din grupp verk eller märken kan du lägga till sådana också. Dem ser alla som läser planen.
 
 ## Så här skriver du {#write}
 
@@ -47,6 +47,14 @@ Skriv hur det går när du själv vill. Skriv om vad man gör, inte om hur man �
 Du kan ändra eller ta bort det du har skrivit i ett dygn.
 
 Är det något som ledare eller vårdnadshavare inte ska läsa? Berätta det för någon du litar på i stället.
+
+## Nästa uppföljning {#next}
+
+Välj ”Välj en dag för nästa uppföljning” om ni vill komma ihåg att skriva. Den dagen får alla som läser planen en notis. Ni kan ändra eller ta bort dagen när som helst.
+
+Har någon redan skrivit hur det går tas dagen bort. Då kan ni välja en ny. Ingen måste välja en dag.
+
+Har föreningen skrivit mallar kan du börja med en. Då läggs frågorna i texten, och du ändrar den som du vill.
 
 ## Samtalet {#conversation}
 

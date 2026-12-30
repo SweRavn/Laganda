@@ -7,8 +7,10 @@ import {
   developmentConversationClosed,
   developmentPlanWaitsFor,
   StartDevelopmentPlanSchema,
+  withDevelopmentTemplate,
   WriteDevelopmentFollowupSchema,
   WriteDevelopmentGoalSchema,
+  WriteDevelopmentTemplateSchema,
 } from "./development-plans.ts";
 
 describe("whose yes a plan waits for", () => {
@@ -78,5 +80,37 @@ describe("what is sent", () => {
     expect(
       WriteDevelopmentFollowupSchema.safeParse({ text: "a".repeat(followup + 1) }).success,
     ).toBe(false);
+  });
+});
+
+describe("a template for a follow-up", () => {
+  const template = { questions: ["Vad har gått bra?", "Vad vill du öva på?"] };
+
+  it("is copied after what is written, which stays as it is", () => {
+    const copy = "Vad har gått bra?\n\nVad vill du öva på?\n";
+    expect(withDevelopmentTemplate("", template)).toBe(copy);
+    expect(withDevelopmentTemplate(" \n", template)).toBe(copy);
+    expect(withDevelopmentTemplate("Bra vecka\n", template)).toBe(`Bra vecka\n\n${copy}`);
+  });
+
+  it("fits in a follow-up however long it is", () => {
+    const { followup, templateQuestion, templateQuestions } = DEVELOPMENT_PLAN_LIMITS;
+    const longest = {
+      questions: Array.from({ length: templateQuestions }, () => "x".repeat(templateQuestion)),
+    };
+    expect(withDevelopmentTemplate("", longest).length).toBeLessThanOrEqual(followup);
+  });
+
+  it("has a name and one to ten questions of one line", () => {
+    const name = "Samtal";
+    const good = { name, ...template };
+    expect(WriteDevelopmentTemplateSchema.parse(good)).toEqual(good);
+    for (const bad of [
+      { name: " ", ...template },
+      { name, questions: [] },
+      { name, questions: Array(DEVELOPMENT_PLAN_LIMITS.templateQuestions + 1).fill("Hur?") },
+      { name, questions: ["Hur?", " "] },
+    ])
+      expect(WriteDevelopmentTemplateSchema.safeParse(bad).success).toBe(false);
   });
 });

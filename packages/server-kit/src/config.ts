@@ -108,6 +108,11 @@ export const baseConfigShape = {
    * service until whoever runs it has done section 9 of docs/dpia-video.md.
    */
   FEATURE_FILM: envBoolean(false),
+  /**
+   * Plans for one person's development (P3.41), until its DPIA's section 10 is
+   * done. The worker reads it too: off, nobody is told of a day for a follow-up.
+   */
+  FEATURE_DEVELOPMENT_PLANS: envBoolean(false),
   USER_SIGNUP: z.enum(["open", "invite_only"]).default("open"),
   CLUB_CREATION: z.enum(["open", "approval", "operators_only"]).optional(),
   /** Derives the tokens of email invitations (api and worker; at least 32 characters, ADR 0032). */

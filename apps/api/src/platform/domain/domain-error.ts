@@ -1192,6 +1192,12 @@ export const DOMAIN_ERRORS = {
   development_followup_day: "validation",
   /** So many goals, proposals or follow-ups as there is room for. */
   development_plan_full: "conflict",
+  /** The next follow-up: not after today, or more than a year on. */
+  development_next_day: "validation",
+  /** So many templates for a follow-up as a club has room for. */
+  development_templates_full: "conflict",
+  /** A work or a badge that the person does not see, or that is no longer used. */
+  development_goal_choice: "validation",
   /** Not one of the person's own programmes, or not the caller's to put there. */
   development_plan_programme: "validation",
   /** A section, a board or an archived group does not use plans. */

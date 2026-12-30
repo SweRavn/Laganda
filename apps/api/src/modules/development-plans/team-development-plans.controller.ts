@@ -8,6 +8,11 @@ import {
   ClubDevelopmentSettingsSchema,
   ClubParamsSchema,
   DEVELOPMENT_PLAN_LIMITS,
+  type DevelopmentId,
+  DevelopmentIdSchema,
+  DevelopmentTemplateParamsSchema,
+  type DevelopmentTemplates,
+  DevelopmentTemplatesSchema,
   GroupParamsSchema,
   type OfferDevelopmentPlanInput,
   OfferDevelopmentPlanSchema,
@@ -23,9 +28,11 @@ import {
   UpdateClubDevelopmentSettingsSchema,
   type UpdateTeamDevelopmentSettingsInput,
   UpdateTeamDevelopmentSettingsSchema,
+  type WriteDevelopmentTemplateInput,
+  WriteDevelopmentTemplateSchema,
   z,
 } from "@laganda/shared";
-import { Body, Controller, Query } from "@nestjs/common";
+import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
@@ -43,6 +50,7 @@ import { DevelopmentPlansService } from "./development-plans.service.ts";
 const TAGS = ["development-plans"];
 const LEAD = { permission: "group.development_plans.lead", resource: "group" } as const;
 const CLUB = { permission: "club.development_plans.configure", resource: "club" } as const;
+type TemplateParams = z.infer<typeof DevelopmentTemplateParamsSchema>;
 const OFFER_MS = DEVELOPMENT_PLAN_LIMITS.offerDays * 86_400_000;
 
 @Controller()
@@ -86,6 +94,81 @@ export class TeamDevelopmentPlansController {
     const context = tenantContext(authz, resourceOf(authz, "club").clubId);
     await this.plans.updateClubSettings(context, body);
     return this.plans.clubSettings(context);
+  }
+
+  // --- The club's templates for a follow-up (part C) ------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/development-followup-templates",
+    summary: "The club's templates for a follow-up",
+    tags: TAGS,
+    access: CLUB,
+    request: { params: ClubParamsSchema },
+    response: DevelopmentTemplatesSchema,
+  })
+  async templates(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<DevelopmentTemplates> {
+    return { items: await this.plans.clubTemplates(this.club(authz)) };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/development-followup-templates",
+    summary: "Write a template: headings and questions, copied into a follow-up when it is chosen",
+    tags: TAGS,
+    access: CLUB,
+    request: { params: ClubParamsSchema, body: WriteDevelopmentTemplateSchema },
+    response: DevelopmentIdSchema,
+    status: 201,
+  })
+  async createTemplate(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: WriteDevelopmentTemplateInput,
+  ): Promise<DevelopmentId> {
+    return { id: await this.plans.createTemplate(this.club(authz), body) };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "clubs/:clubId/development-followup-templates/:templateId",
+    summary: "Change a template; what is written already stays as it is",
+    tags: TAGS,
+    access: CLUB,
+    request: { params: DevelopmentTemplateParamsSchema, body: WriteDevelopmentTemplateSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async changeTemplate(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() { templateId }: TemplateParams,
+    @Body() body: WriteDevelopmentTemplateInput,
+  ): Promise<null> {
+    await this.plans.changeTemplate(this.club(authz), templateId, body);
+    return null;
+  }
+
+  @Endpoint({
+    method: "DELETE",
+    path: "clubs/:clubId/development-followup-templates/:templateId",
+    summary: "Delete a template; what is written already stays as it is",
+    tags: TAGS,
+    access: CLUB,
+    request: { params: DevelopmentTemplateParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async removeTemplate(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() { templateId }: TemplateParams,
+  ): Promise<null> {
+    await this.plans.removeTemplate(this.club(authz), templateId);
+    return null;
+  }
+
+  private club(authz: RequestAuthorization) {
+    return tenantContext(authz, resourceOf(authz, "club").clubId);
   }
 
   @Endpoint({

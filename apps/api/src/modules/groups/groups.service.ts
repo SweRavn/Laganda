@@ -746,6 +746,11 @@ export class GroupsService {
     return repo.ancestorIds(tx, groupId);
   }
 
+  /** These groups and everything above them, in one statement. */
+  withAncestorIdsInTx(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
+    return repo.withAncestorIds(tx, groupIds);
+  }
+
   /** Owner of the group itself or of one of its parent groups. */
   async isOwnerInTx(tx: Tx, groupId: string, personId: string): Promise<boolean> {
     return repo.isOwnerOfAny(tx, await repo.ancestorIds(tx, groupId), personId);

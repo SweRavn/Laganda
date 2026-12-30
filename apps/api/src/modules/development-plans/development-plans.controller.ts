@@ -16,6 +16,8 @@ import {
   DevelopmentFollowupParamsSchema,
   type DevelopmentFollowupQuery,
   DevelopmentFollowupQuerySchema,
+  type DevelopmentGoalChoices,
+  DevelopmentGoalChoicesSchema,
   DevelopmentGoalExerciseParamsSchema,
   DevelopmentGoalParamsSchema,
   type DevelopmentId,
@@ -29,13 +31,19 @@ import {
   DevelopmentPlanTeamParamsSchema,
   type DevelopmentSubjectQuery,
   DevelopmentSubjectQuerySchema,
+  type DevelopmentTemplates,
+  DevelopmentTemplatesSchema,
   type DevelopmentWaitsFor,
   type MyDevelopmentPlans,
   MyDevelopmentPlansSchema,
+  type PageQuery,
+  PageQuerySchema,
   type PutDevelopmentDraftInput,
   PutDevelopmentDraftSchema,
   type PutDevelopmentGoalStatusInput,
   PutDevelopmentGoalStatusSchema,
+  type PutNextDevelopmentFollowupInput,
+  PutNextDevelopmentFollowupSchema,
   type StartDevelopmentPlanInput,
   StartDevelopmentPlanSchema,
   type TrainingVersion,
@@ -215,6 +223,7 @@ export class DevelopmentPlansController {
         agreedAt: agreedAt?.toISOString() ?? null,
         closedAt: closedAt?.toISOString() ?? null,
       })),
+      nextFollowupOn: view.nextFollowupOn,
       createdAt: view.createdAt.toISOString(),
     };
   }
@@ -405,6 +414,22 @@ export class DevelopmentPlansController {
     return this.plans.exercise(...of(authz), goalId, versionId);
   }
 
+  @Endpoint({
+    method: "GET",
+    path: "development-plans/:planId/goal-choices",
+    summary: "Works of the person's repertoire and the club's badges, to put under a goal",
+    tags: TAGS,
+    access: plan("propose"),
+    request: { params: DevelopmentPlanParamsSchema, query: PageQuerySchema },
+    response: DevelopmentGoalChoicesSchema,
+  })
+  goalChoices(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: PageQuery,
+  ): Promise<DevelopmentGoalChoices> {
+    return this.plans.goalChoices(...of(authz), query);
+  }
+
   // --- Follow-ups --------------------------------------------------------------------------------------
 
   @Endpoint({
@@ -490,6 +515,42 @@ export class DevelopmentPlansController {
   ): Promise<null> {
     await this.plans.removeFollowup(...of(authz), followupId);
     return null;
+  }
+
+  // --- Follow-ups on time (part C) -----------------------------------------------------------------------
+
+  @Endpoint({
+    method: "PUT",
+    path: "development-plans/:planId/next-followup",
+    summary:
+      "Choose the day for the next follow-up, or none; on it everybody who reads is told once",
+    tags: TAGS,
+    access: plan("write"),
+    request: { params: DevelopmentPlanParamsSchema, body: PutNextDevelopmentFollowupSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async putNextFollowup(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: PutNextDevelopmentFollowupInput,
+  ): Promise<null> {
+    await this.plans.putNextFollowup(...of(authz), body);
+    return null;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "development-plans/:planId/followup-templates",
+    summary: "The club's templates to begin a follow-up with; none has to be used",
+    tags: TAGS,
+    access: plan("write"),
+    request: { params: DevelopmentPlanParamsSchema },
+    response: DevelopmentTemplatesSchema,
+  })
+  async templates(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<DevelopmentTemplates> {
+    return { items: await this.plans.planTemplates(...of(authz)) };
   }
 
   // --- A leader's draft ------------------------------------------------------------------------------------

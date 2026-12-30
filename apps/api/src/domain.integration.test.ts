@@ -831,6 +831,8 @@ describe("tenant isolation of club-owned tables", () => {
             training_version_id) VALUES (${a.id}, ${plan}, ${goal}, 0, ${uuidv7()})`,
         sql`INSERT INTO development_followups (club_id, plan_id, author_person_id, written_as, day,
             sealed) VALUES (${a.id}, ${plan}, ${member.id}, 'person', '2030-03-01', 'fixture')`,
+        sql`INSERT INTO development_followup_templates (club_id, name, questions)
+          VALUES (${a.id}, 'Fixture', ARRAY['Fixture?'])`,
         sql`INSERT INTO development_drafts (club_id, plan_id, author_person_id, sealed)
           VALUES (${a.id}, ${plan}, ${member.id}, 'fixture')`,
         sql`INSERT INTO development_plan_reads (club_id, plan_id, person_id, last_read_message_id)

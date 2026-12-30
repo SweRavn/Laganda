@@ -97,10 +97,14 @@ export interface PlanRow {
   guardianYes: boolean;
   birthDate: string | null;
   createdAt: Date;
+  /** The day chosen for the next follow-up, while it has not passed where the club is. */
+  nextOn: string | null;
 }
 const PLAN = sql`p.id, p.person_id AS "personId", p.status = 'ended' AS ended,
   p.person_yes_at IS NOT NULL AS "personYes", p.guardian_yes_at IS NOT NULL AS "guardianYes",
-  p.created_at AS "createdAt"`;
+  p.created_at AS "createdAt",
+  (SELECT p.next_on::text FROM public.clubs k WHERE k.id = p.club_id
+    AND p.next_on >= (now() AT TIME ZONE k.time_zone)::date) AS "nextOn"`;
 
 export async function findPlan(
   tx: Tx,
@@ -172,14 +176,96 @@ export async function endPlan(tx: Tx, planId: string): Promise<void> {
   await tx.execute(sql`
     UPDATE public.development_plans SET status = 'ended', ended_at = now(), person_yes_at = NULL,
       person_yes_text = NULL, guardian_yes_at = NULL, guardian_yes_text = NULL,
-      guardian_yes_by_person_id = NULL, asked_at = NULL
+      guardian_yes_by_person_id = NULL, asked_at = NULL, next_on = NULL, next_chosen_on = NULL
     WHERE id = ${planId}::uuid`);
 }
 
-/** Something in it was written now. */
-export async function touchPlan(tx: Tx, planId: string): Promise<void> {
+// --- The next follow-up (part C) ---------------------------------------------------------------
+
+/** Whether the day could be chosen: after today, where the club is, and at most `ahead` days on. */
+export async function chooseNextFollowup(
+  tx: Tx,
+  planId: string,
+  day: string,
+  ahead: number,
+): Promise<boolean> {
+  const { rowCount } = await tx.execute(sql`
+    UPDATE public.development_plans p SET next_on = ${day}::date, next_chosen_on = t.today
+    FROM (SELECT id, (now() AT TIME ZONE time_zone)::date AS today FROM public.clubs) t
+    WHERE p.id = ${planId}::uuid AND t.id = p.club_id
+      AND ${day}::date > t.today AND ${day}::date <= t.today + ${ahead}::int`);
+  return (rowCount ?? 0) > 0;
+}
+
+export async function clearNextFollowup(tx: Tx, planId: string): Promise<void> {
   await tx.execute(sql`
-    UPDATE public.development_plans SET changed_at = now() WHERE id = ${planId}::uuid`);
+    UPDATE public.development_plans SET next_on = NULL, next_chosen_on = NULL
+    WHERE id = ${planId}::uuid AND next_on IS NOT NULL`);
+}
+
+export interface TemplateRow {
+  id: string;
+  name: string;
+  questions: string[];
+}
+/** The club's templates for a follow-up, by name. */
+export async function templates(tx: Tx, clubId: string, limit: number): Promise<TemplateRow[]> {
+  const { rows } = await tx.execute<TemplateRow & Record<string, unknown>>(sql`
+    SELECT id, name, questions FROM public.development_followup_templates
+    WHERE club_id = ${clubId}::uuid ORDER BY lower(name), id LIMIT ${limit}`);
+  return rows;
+}
+
+const questionArray = (questions: readonly string[]): SQL =>
+  sql`ARRAY(SELECT q FROM jsonb_array_elements_text(${JSON.stringify(questions)}::jsonb)
+    WITH ORDINALITY AS x(q, n) ORDER BY n)`;
+
+export async function insertTemplate(
+  tx: Tx,
+  clubId: string,
+  { id, name, questions }: TemplateRow,
+): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.development_followup_templates (id, club_id, name, questions)
+    VALUES (${id}::uuid, ${clubId}::uuid, ${name}, ${questionArray(questions)})`);
+}
+
+export async function updateTemplate(
+  tx: Tx,
+  clubId: string,
+  { id, name, questions }: TemplateRow,
+): Promise<boolean> {
+  const { rowCount } = await tx.execute(sql`
+    UPDATE public.development_followup_templates
+    SET name = ${name}, questions = ${questionArray(questions)}
+    WHERE id = ${id}::uuid AND club_id = ${clubId}::uuid`);
+  return (rowCount ?? 0) > 0;
+}
+
+export async function deleteTemplate(tx: Tx, clubId: string, id: string): Promise<boolean> {
+  const { rowCount } = await tx.execute(sql`
+    DELETE FROM public.development_followup_templates
+    WHERE id = ${id}::uuid AND club_id = ${clubId}::uuid`);
+  return (rowCount ?? 0) > 0;
+}
+
+/** Something in it was written now. */
+/**
+ * Something was written in it. `followedUpOn`: the day of a follow-up, which
+ * takes away the day of the next one unless that was chosen later.
+ */
+export async function touchPlan(
+  tx: Tx,
+  planId: string,
+  followedUpOn: string | null = null,
+): Promise<void> {
+  // Null while no day is chosen: then both stay null.
+  const waits = sql`${followedUpOn}::date IS NULL OR ${followedUpOn}::date < next_chosen_on`;
+  await tx.execute(sql`
+    UPDATE public.development_plans SET changed_at = now(),
+      next_on = CASE WHEN ${waits} THEN next_on END,
+      next_chosen_on = CASE WHEN ${waits} THEN next_chosen_on END
+    WHERE id = ${planId}::uuid`);
 }
 
 /** Whether the team was added; false: it is there already. */
@@ -503,10 +589,15 @@ export async function deleteGoal(tx: Tx, goalId: string): Promise<void> {
   await tx.execute(sql`DELETE FROM public.development_goals WHERE id = ${goalId}::uuid`);
 }
 
-export interface GoalItemRow {
-  goalId: string;
+/** What is under a goal: one of the four. */
+export interface GoalItem {
   versionId: string | null;
   programmeId: string | null;
+  workId: string | null;
+  badgeId: string | null;
+}
+export interface GoalItemRow extends GoalItem {
+  goalId: string;
 }
 export async function goalItems(
   tx: Tx,
@@ -514,7 +605,7 @@ export async function goalItems(
 ): Promise<GoalItemRow[]> {
   const { rows } = await tx.execute<GoalItemRow & Record<string, unknown>>(sql`
     SELECT i.goal_id AS "goalId", i.training_version_id AS "versionId",
-      i.programme_id AS "programmeId"
+      i.programme_id AS "programmeId", i.work_id AS "workId", i.badge_id AS "badgeId"
     FROM public.development_goal_items i
     WHERE i.club_id = app.current_club_id() AND ${
       "planId" in where
@@ -527,7 +618,7 @@ export async function goalItems(
 export async function putGoalItems(
   tx: Tx,
   ref: { clubId: string; planId: string; goalId: string },
-  items: readonly { versionId: string | null; programmeId: string | null }[],
+  items: readonly Partial<GoalItem>[],
 ): Promise<void> {
   await tx.execute(sql`
     DELETE FROM public.development_goal_items
@@ -535,16 +626,19 @@ export async function putGoalItems(
   if (items.length === 0) return;
   await tx.execute(sql`
     INSERT INTO public.development_goal_items
-      (club_id, plan_id, goal_id, position, training_version_id, programme_id)
+      (club_id, plan_id, goal_id, position, training_version_id, programme_id, work_id, badge_id)
     SELECT ${ref.clubId}::uuid, ${ref.planId}::uuid, ${ref.goalId}::uuid, x.position,
-      x.version_id, x.programme_id
+      x.version_id, x.programme_id, x.work_id, x.badge_id
     FROM jsonb_to_recordset(${JSON.stringify(
       items.map((i, position) => ({
         position,
         version_id: i.versionId,
         programme_id: i.programmeId,
+        work_id: i.workId,
+        badge_id: i.badgeId,
       })),
-    )}::jsonb) AS x (position integer, version_id uuid, programme_id uuid)`);
+    )}::jsonb) AS x (position integer, version_id uuid, programme_id uuid, work_id uuid,
+      badge_id uuid)`);
 }
 
 // --- Follow-ups --------------------------------------------------------------------------------
@@ -707,6 +801,7 @@ export interface ExportPlanRow {
   createdAt: Date;
   groupIds: string[];
   chatId: string | null;
+  nextFollowupOn: string | null;
 }
 export async function exportPlans(
   tx: Tx,
@@ -717,7 +812,7 @@ export async function exportPlans(
     SELECT p.id, p.club_id AS "clubId", p.status = 'ended' AS ended,
       p.person_yes_at AS "personYesAt", p.person_yes_text AS "personYesText",
       p.guardian_yes_at AS "guardianYesAt", p.guardian_yes_text AS "guardianYesText",
-      p.created_at AS "createdAt", p.chat_id AS "chatId",
+      p.created_at AS "createdAt", p.chat_id AS "chatId", p.next_on::text AS "nextFollowupOn",
       ARRAY(SELECT pg.group_id FROM public.development_plan_groups pg
         WHERE pg.plan_id = p.id) AS "groupIds"
     FROM public.development_plans p

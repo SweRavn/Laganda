@@ -32,6 +32,7 @@ import {
   type DevelopmentWaitsFor,
   type PutDevelopmentDraftInput,
   type PutDevelopmentGoalStatusInput,
+  type PutNextDevelopmentFollowupInput,
   SHARING_GROUP_KINDS,
   type StartDevelopmentPlanInput,
   type TrainingVersion,
@@ -39,6 +40,7 @@ import {
   uuidv7,
   type WriteDevelopmentFollowupInput,
   type WriteDevelopmentGoalInput,
+  type WriteDevelopmentTemplateInput,
 } from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
@@ -49,9 +51,12 @@ import {
   type GroupResource,
   trainingAge,
 } from "../authorization/index.ts";
+import type { BadgesService } from "../badges/index.ts";
 import type { ChatService, OpenedMessage } from "../chat/index.ts";
+import type { MembershipsService } from "../memberships/index.ts";
 import type { TrainingProgrammesService } from "../my-training/index.ts";
 import type { PrivacyAssessmentsService } from "../privacy/index.ts";
+import type { RepertoireService, SeenWork } from "../repertoire/index.ts";
 import type { TrainingLibraryService } from "../training-library/index.ts";
 import type { DevelopmentConversationService } from "./development-conversation.service.ts";
 import * as repo from "./development-plans.repository.ts";
@@ -61,9 +66,16 @@ interface GoalWords {
   text: string;
   practice: string;
 }
+export interface GoalBadge {
+  id: string;
+  name: string;
+  description: string | null;
+}
 export interface GoalView extends Omit<repo.GoalRow, "sealed" | "fresh">, GoalWords {
   exercises: { versionId: string; itemId: string; title: string }[];
   programmes: { id: string; title: string | null }[];
+  works: SeenWork[];
+  badges: GoalBadge[];
   mine: boolean;
   canChange: boolean;
 }
@@ -91,10 +103,16 @@ export interface PlanView {
   teams: { groupId: string; groupName: string }[];
   readers: repo.ReaderRow[];
   goals: GoalView[];
+  nextFollowupOn: string | null;
 }
+type GoalParts = "exercises" | "programmes" | "works" | "badges";
 export interface PlansExport {
   plans: (Omit<repo.ExportPlanRow, "chatId"> & {
-    goals: Omit<GoalView, "mine" | "canChange" | "exercises" | "programmes">[];
+    /** With the titles of the works and the badges that the person may see. */
+    goals: (Omit<GoalView, "mine" | "canChange" | GoalParts> & {
+      works: string[];
+      badges: string[];
+    })[];
     followups: Omit<FollowupView, "mine" | "canChange">[];
     /** What others have taken back is not in it. */
     conversation: OpenedMessage[];
@@ -108,6 +126,10 @@ const goalAad = (id: string) => `development_goals:${id}`;
 const followupAad = (id: string) => `development_followups:${id}`;
 const draftAad = (id: string) => `development_drafts:${id}`;
 const PLAN = "development_plan";
+const TEMPLATE = "development_followup_template";
+const goalBadge = ({ id, name, description }: GoalBadge): GoalBadge => ({ id, name, description });
+const idsOf = (items: readonly repo.GoalItemRow[], key: "workId" | "badgeId") =>
+  items.flatMap((i) => i[key] ?? []);
 
 /** May give a yes that a plan needs: the person from 13, a guardian under 16; nobody without a birth date. */
 const saysYes = (self: boolean, age: number | null): boolean =>
@@ -133,6 +155,9 @@ export class DevelopmentPlansService {
   private readonly library: TrainingLibraryService;
   private readonly programmes: TrainingProgrammesService;
   private readonly conversation: DevelopmentConversationService;
+  private readonly memberships: MembershipsService;
+  private readonly repertoire: RepertoireService;
+  private readonly badges: BadgesService;
   /** FEATURE_DEVELOPMENT_PLANS: off until section 10 of the DPIA is done. */
   readonly switchedOn: boolean;
 
@@ -145,6 +170,9 @@ export class DevelopmentPlansService {
       library: TrainingLibraryService;
       programmes: TrainingProgrammesService;
       conversation: DevelopmentConversationService;
+      memberships: MembershipsService;
+      repertoire: RepertoireService;
+      badges: BadgesService;
       switchedOn: boolean;
     },
   ) {
@@ -155,6 +183,9 @@ export class DevelopmentPlansService {
     this.library = deps.library;
     this.programmes = deps.programmes;
     this.conversation = deps.conversation;
+    this.memberships = deps.memberships;
+    this.repertoire = deps.repertoire;
+    this.badges = deps.badges;
     this.switchedOn = deps.switchedOn;
   }
 
@@ -452,6 +483,7 @@ export class DevelopmentPlansService {
           groupId: known(r.groupId) ? r.groupId : null,
         })),
         goals: await this.goalViews(tx, context, { plan, rights }),
+        nextFollowupOn: plan.closed ? null : row.nextOn,
       };
     });
   }
@@ -480,6 +512,7 @@ export class DevelopmentPlansService {
             personal: me === plan.personId || asksChild(plan.age),
           })
         : new Map<string, string | null>();
+    const seen = await this.seenInTx(tx, plan, items);
     const views: GoalView[] = [];
     for (const { sealed, fresh, ...row } of rows) {
       const mine = row.proposedBy === me;
@@ -497,11 +530,70 @@ export class DevelopmentPlansService {
           const title = id ? titles.get(id) : undefined;
           return id && title !== undefined ? [{ id, title }] : [];
         }),
+        works: idsOf(under, "workId").flatMap((id) => seen.works.get(id) ?? []),
+        badges: idsOf(under, "badgeId").flatMap((id) => seen.badges.get(id) ?? []),
         mine,
         canChange: rights.decide || (rights.propose && mine && fresh && row.status === "proposed"),
       });
     }
     return views;
+  }
+
+  /**
+   * The works and badges under the goals that the person may see now, by ID.
+   * One that is not here is left out of the plan, and nothing says so.
+   */
+  private async seenInTx(
+    tx: Tx,
+    plan: { clubId: string; personId: string },
+    items: readonly repo.GoalItemRow[],
+  ): Promise<{ works: Map<string, SeenWork>; badges: Map<string, GoalBadge> }> {
+    const workIds = idsOf(items, "workId");
+    const badgeIds = new Set(idsOf(items, "badgeId"));
+    const groupIds =
+      workIds.length + badgeIds.size > 0
+        ? await this.memberships.groupIdsOfPersonInTx(tx, plan.clubId, plan.personId)
+        : [];
+    const works = await this.repertoire.theseSeenInGroupsInTx(tx, groupIds, workIds);
+    const badges =
+      badgeIds.size > 0 ? await this.badges.seenInGroupsInTx(tx, plan.clubId, groupIds) : [];
+    return {
+      works: new Map(works.map((w) => [w.id, w])),
+      badges: new Map(
+        badges.filter((b) => badgeIds.has(b.id)).map((b) => [b.id, goalBadge(b)] as const),
+      ),
+    };
+  }
+
+  /**
+   * The groups whose works and badges the caller may put under a goal: the
+   * person's; to a leader only those they lead, the others are not told.
+   */
+  private async choiceGroupsInTx(tx: Tx, { plan, rights }: PlanAccess): Promise<string[]> {
+    const own = await this.memberships.groupIdsOfPersonInTx(tx, plan.clubId, plan.personId);
+    return rights.as === "leader" ? own.filter((id) => rights.leads.includes(id)) : own;
+  }
+
+  /** What may be put under a goal: the person's works, and the club's badges on the first page. */
+  goalChoices(
+    context: TenantContext,
+    access: PlanAccess,
+    page: { cursor?: string | undefined; limit: number },
+  ): Promise<{ works: SeenWork[]; badges: GoalBadge[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      const groupIds = await this.choiceGroupsInTx(tx, access);
+      const { items: works, nextCursor } = paged(
+        await this.repertoire.seenInGroupsInTx(tx, groupIds, {
+          cursor: page.cursor,
+          limit: page.limit + 1,
+        }),
+        page.limit,
+      );
+      const badges = page.cursor
+        ? []
+        : await this.badges.seenInGroupsInTx(tx, access.plan.clubId, groupIds);
+      return { works, badges: badges.map(goalBadge), nextCursor };
+    });
   }
 
   /** An exercise under a goal, whole, for those who read the plan. */
@@ -657,11 +749,12 @@ export class DevelopmentPlansService {
   private async putItems(
     tx: Tx,
     context: TenantContext,
-    { plan }: PlanAccess,
+    access: PlanAccess,
     goalId: string,
     input: WriteDevelopmentGoalInput,
     before: readonly repo.GoalItemRow[],
   ): Promise<void> {
+    const { plan } = access;
     const exercises = [...new Set(input.exercises ?? [])];
     const there = new Set(before.flatMap((i) => i.versionId ?? []));
     const added = exercises.filter((id) => !there.has(id));
@@ -690,9 +783,61 @@ export class DevelopmentPlansService {
       }
     }
     await repo.putGoalItems(tx, { clubId: plan.clubId, planId: plan.planId, goalId }, [
-      ...exercises.map((versionId) => ({ versionId, programmeId: null })),
-      ...programmes.map((programmeId) => ({ versionId: null, programmeId })),
+      ...exercises.map((versionId) => ({ versionId })),
+      ...programmes.map((programmeId) => ({ programmeId })),
+      ...(await this.worksAndBadges(tx, access, input, before)),
     ]);
+  }
+
+  /**
+   * As the writer left them. A new one is one of theirs to choose; one that is
+   * there may stay. One that the person does not see now stays too, as long as
+   * there is room: the writer was not shown it, and it may come back.
+   */
+  private async worksAndBadges(
+    tx: Tx,
+    access: PlanAccess,
+    input: WriteDevelopmentGoalInput,
+    before: readonly repo.GoalItemRow[],
+  ): Promise<Partial<repo.GoalItem>[]> {
+    const had = { works: idsOf(before, "workId"), badges: idsOf(before, "badgeId") };
+    const wanted = {
+      works: [...new Set(input.works ?? had.works)],
+      badges: [...new Set(input.badges ?? had.badges)],
+    };
+    const added = {
+      works: wanted.works.filter((id) => !had.works.includes(id)),
+      badges: wanted.badges.filter((id) => !had.badges.includes(id)),
+    };
+    if (added.works.length + added.badges.length > 0) {
+      const groupIds = await this.choiceGroupsInTx(tx, access);
+      const works = await this.repertoire.theseSeenInGroupsInTx(tx, groupIds, added.works);
+      const badges =
+        added.badges.length > 0
+          ? await this.badges.seenInGroupsInTx(tx, access.plan.clubId, groupIds)
+          : [];
+      if (
+        works.length < added.works.length ||
+        added.badges.some((id) => !badges.some((b) => b.id === id))
+      ) {
+        throw new DomainError("development_goal_choice");
+      }
+    }
+    const shown =
+      input.works || input.badges ? await this.seenInTx(tx, access.plan, before) : undefined;
+    const unseen = {
+      works: input.works ? had.works.filter((id) => !shown?.works.has(id)) : [],
+      badges: input.badges ? had.badges.filter((id) => !shown?.badges.has(id)) : [],
+    };
+    const { worksPerGoal, badgesPerGoal } = DEVELOPMENT_PLAN_LIMITS;
+    return [
+      ...[...new Set([...wanted.works, ...unseen.works])]
+        .slice(0, worksPerGoal)
+        .map((workId) => ({ workId })),
+      ...[...new Set([...wanted.badges, ...unseen.badges])]
+        .slice(0, badgesPerGoal)
+        .map((badgeId) => ({ badgeId })),
+    ];
   }
 
   // --- Follow-ups ------------------------------------------------------------------------------------
@@ -758,7 +903,7 @@ export class DevelopmentPlansService {
       if (!written) throw new DomainError("not_found");
       if (rights.writes === "leader") await repo.deleteDraft(tx, plan.planId, me);
       await this.record(tx, "development_plan.followup_written", plan.planId);
-      await this.written(tx, context, plan);
+      await this.written(tx, context, plan, day);
       return id;
     });
   }
@@ -796,6 +941,95 @@ export class DevelopmentPlansService {
     if (!row || row.authorId !== actorPersonId(context)) throw new DomainError("not_found");
     if (!row.fresh) throw new DomainError("development_change_late");
     return row;
+  }
+
+  // --- Follow-ups on time (part C) ----------------------------------------------------------------------
+
+  /**
+   * The day for the next one, by whoever may write one. Choosing it tells
+   * nobody; on the day itself everybody who reads the plan then is told once.
+   */
+  putNextFollowup(
+    context: TenantContext,
+    access: PlanAccess,
+    { day }: PutNextDevelopmentFollowupInput,
+  ): Promise<void> {
+    const { plan, rights } = access;
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireMayWrite(tx, context, access, rights.writes);
+      if (day === ((await repo.findPlan(tx, { id: plan.planId }, true))?.nextOn ?? null)) return;
+      if (day === null) await repo.clearNextFollowup(tx, plan.planId);
+      else if (
+        !(await repo.chooseNextFollowup(tx, plan.planId, day, DEVELOPMENT_PLAN_LIMITS.nextDays))
+      ) {
+        throw new DomainError("development_next_day");
+      }
+      await this.record(tx, "development_plan.followup_planned", plan.planId);
+    });
+  }
+
+  /** The club's templates, for those who may write in the plan. */
+  planTemplates(context: TenantContext, { plan }: PlanAccess): Promise<repo.TemplateRow[]> {
+    return this.db.withTenant(context, (tx) =>
+      repo.templates(tx, plan.clubId, DEVELOPMENT_PLAN_LIMITS.templates),
+    );
+  }
+
+  /** The same, for those who write them. Not there while the club's switch is off. */
+  clubTemplates(context: TenantContext): Promise<repo.TemplateRow[]> {
+    return this.templatesInTx(context, (tx) =>
+      repo.templates(tx, context.clubId, DEVELOPMENT_PLAN_LIMITS.templates),
+    );
+  }
+
+  createTemplate(context: TenantContext, input: WriteDevelopmentTemplateInput): Promise<string> {
+    const { templates: max } = DEVELOPMENT_PLAN_LIMITS;
+    return this.templatesInTx(context, async (tx) => {
+      if ((await repo.templates(tx, context.clubId, max)).length >= max) {
+        throw new DomainError("development_templates_full");
+      }
+      const id = uuidv7();
+      await repo.insertTemplate(tx, context.clubId, { id, ...input });
+      await this.recordTemplate(tx, "development_followup_template.created", id);
+      return id;
+    });
+  }
+
+  /** What is written from it already stays as it is: that was a copy. */
+  changeTemplate(
+    context: TenantContext,
+    id: string,
+    input: WriteDevelopmentTemplateInput,
+  ): Promise<void> {
+    return this.templatesInTx(context, async (tx) => {
+      if (!(await repo.updateTemplate(tx, context.clubId, { id, ...input }))) {
+        throw new DomainError("not_found");
+      }
+      await this.recordTemplate(tx, "development_followup_template.changed", id);
+    });
+  }
+
+  removeTemplate(context: TenantContext, id: string): Promise<void> {
+    return this.templatesInTx(context, async (tx) => {
+      if (!(await repo.deleteTemplate(tx, context.clubId, id))) throw new DomainError("not_found");
+      await this.recordTemplate(tx, "development_followup_template.deleted", id);
+    });
+  }
+
+  private templatesInTx<T>(context: TenantContext, run: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireClubOn(tx, context.clubId);
+      return run(tx);
+    });
+  }
+
+  private recordTemplate(tx: Tx, action: AuditAction, resourceId: string): Promise<void> {
+    return audit.record(tx, {
+      action,
+      resourceType: TEMPLATE,
+      resourceId,
+      changedFields: ["name", "questions"],
+    });
   }
 
   // --- A leader's draft ---------------------------------------------------------------------------------
@@ -962,8 +1196,16 @@ export class DevelopmentPlansService {
     const plans: PlansExport["plans"] = [];
     for (const { chatId, ...plan } of await repo.exportPlans(tx, clubId, personId)) {
       const goals: PlansExport["plans"][number]["goals"] = [];
+      const items = await repo.goalItems(tx, { planId: plan.id });
+      const seen = await this.seenInTx(tx, { clubId, personId }, items);
       for (const { sealed, fresh: _, ...goal } of await repo.goals(tx, plan.id)) {
-        goals.push({ ...goal, ...(await this.goalWords(tx, goal.id, sealed)) });
+        const under = items.filter((i) => i.goalId === goal.id);
+        goals.push({
+          ...goal,
+          ...(await this.goalWords(tx, goal.id, sealed)),
+          works: idsOf(under, "workId").flatMap((id) => seen.works.get(id)?.title ?? []),
+          badges: idsOf(under, "badgeId").flatMap((id) => seen.badges.get(id)?.name ?? []),
+        });
       }
       const followups: PlansExport["plans"][number]["followups"] = [];
       for (const { sealed, fresh: _, ...f } of await repo.followups(tx, plan.id, {
@@ -1042,8 +1284,9 @@ export class DevelopmentPlansService {
     tx: Tx,
     context: ActorContext,
     { clubId, planId }: { clubId: string; planId: string },
+    followedUpOn: string | null = null,
   ): Promise<void> {
-    await repo.touchPlan(tx, planId);
+    await repo.touchPlan(tx, planId, followedUpOn);
     await outbox.publish(tx, "development_plan.written", {
       clubId,
       planId,

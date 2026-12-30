@@ -6,7 +6,7 @@ guides: administrator 56
 screens: /clubs/[clubId]/development-plans
 keywords: development plan, setting, assessment, goal, player
 related: development-plan-leaders, data-protection-assessment, turn-on-workout-sharing
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 In a development plan a member and the team's leaders write what the member wants to get better at. The club chooses whether the teams may use plans. It is off from the start.
@@ -21,6 +21,14 @@ Whoever may change the club's settings opens “Administration” and then “De
 Nobody gets a plan because of that. The team's leaders choose whether the team uses plans, and every member chooses for themselves. For a child under 13 a guardian answers, and from 13 to 15 both have to say yes.
 
 Tell the leaders that it is voluntary and that selection must not depend on it.
+
+## Templates for follow-ups {#templates}
+
+A template is headings and questions that whoever writes can start from. Choose “New template”, write a name and one question on each line. Nobody has to use a template.
+
+Ask about what one does and wants, for example: What has gone well? Do not ask for diagnoses, grades or comparisons with others.
+
+You can change or delete a template at any time. What is already written does not change.
 
 ## Who reads the plans? {#who}
 

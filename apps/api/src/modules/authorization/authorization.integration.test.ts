@@ -821,6 +821,24 @@ describe("permission matrix", () => {
       body: { plansOn: true },
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
     },
+    "GET /api/v1/clubs/:clubId/development-followup-templates": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/development-followup-templates": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates`,
+      body: { name: "Matrix", questions: ["Matrix?"] },
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+    },
+    "PUT /api/v1/clubs/:clubId/development-followup-templates/:templateId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates/${SOME_ID}`,
+      body: { name: "Matrix", questions: ["Matrix?"] },
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/development-followup-templates/:templateId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
     "GET /api/v1/groups/:groupId/development-plan-settings": {
       url: () => `/api/v1/groups/${m.team.id}/development-plan-settings`,
       expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
@@ -864,6 +882,19 @@ describe("permission matrix", () => {
     "DELETE /api/v1/development-plans/:planId/followups/:followupId": {
       url: () => `/api/v1/development-plans/${developmentPlanId}/followups/${SOME_ID}`,
       expected: ALL_NOT_FOUND,
+    },
+    "GET /api/v1/development-plans/:planId/goal-choices": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/goal-choices`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "GET /api/v1/development-plans/:planId/followup-templates": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/followup-templates`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "PUT /api/v1/development-plans/:planId/next-followup": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/next-followup`,
+      body: { day: null },
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 204 },
     },
     "GET /api/v1/development-plans/:planId/conversation": {
       url: () => `/api/v1/development-plans/${developmentPlanId}/conversation`,

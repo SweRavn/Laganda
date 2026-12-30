@@ -435,6 +435,8 @@ async function developmentSections(
           practice: g.practice,
           proposedAs: g.proposedAs,
           reworded: g.reworded,
+          works: g.works,
+          badges: g.badges,
           createdAt: iso(g.createdAt),
           closedAt: iso(g.closedAt),
         })),

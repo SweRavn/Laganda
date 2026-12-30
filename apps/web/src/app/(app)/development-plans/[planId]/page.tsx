@@ -21,6 +21,7 @@ import {
   FollowupRow,
   GoalCard,
   guardiansRead,
+  NextFollowup,
   planHref,
   PlanReaders,
   PlanYes,
@@ -35,6 +36,7 @@ import {
   getDevelopmentDraft,
   getDevelopmentFollowups,
   getDevelopmentPlan,
+  getDevelopmentTemplates,
   getMyDevelopmentPlans,
 } from "../../../../server/data.ts";
 
@@ -57,11 +59,13 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const plan = await getDevelopmentPlan(planId);
   const cursor = typeof query.cursor === "string" && isUuid(query.cursor) ? query.cursor : null;
   const leader = plan.as === "leader";
-  const [followups, draft, talk] = await Promise.all([
+  const [followups, draft, talk, templates] = await Promise.all([
     getDevelopmentFollowups(planId, cursor),
     leader && plan.can.writeFollowup ? getDevelopmentDraft(planId) : null,
     getDevelopmentConversation(planId, null, 1),
+    plan.can.writeFollowup ? getDevelopmentTemplates(planId).then((l) => l.items) : [],
   ]);
+  const template = templates.find((choice) => choice.id === query.template) ?? null;
   const name = personLabel(plan.person);
   const done = told(query.told);
   const goals = (...status: string[]) => plan.goals.filter((g) => status.includes(g.status));
@@ -198,7 +202,15 @@ export default async function PlanPage({ params, searchParams }: Props) {
         <h2 id="plan-followups" className="text-xl font-semibold">
           {t("developmentPlans.followups.title")}
         </h2>
-        {plan.can.writeFollowup ? <WriteFollowup plan={plan} draft={draft?.draft ?? null} /> : null}
+        {plan.can.writeFollowup ? (
+          <WriteFollowup
+            plan={plan}
+            draft={draft?.draft ?? null}
+            templates={templates}
+            template={template}
+          />
+        ) : null}
+        <NextFollowup plan={plan} />
         {followups.items.length > 0 ? (
           <ul className="space-y-4" data-testid="followups">
             {followups.items.map((f) => (

@@ -4772,6 +4772,47 @@ const CASES: Case[] = [
     statements: 5,
     pages: 530,
   },
+  // Follow-ups on time (part C): Aron's, in the choir, has works to choose and under a goal.
+  {
+    route: "GET /api/v1/development-plans/{planId} (works)",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${choirPlanId}`,
+    statements: 12,
+    pages: 530,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/goal-choices",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${choirPlanId}/goal-choices?limit=50`,
+    statements: 6,
+    pages: 200,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/followup-templates",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/followup-templates`,
+    statements: 2,
+    pages: 60,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/next-followup",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/next-followup`,
+    body: () => ({ day: new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10) }),
+    reset: async () => {
+      await t.query(
+        "admin",
+        "UPDATE development_plans SET next_on = NULL, next_chosen_on = NULL WHERE id = $1",
+        [developmentPlan.id],
+      );
+    },
+    statements: 7,
+    pages: 590,
+  },
   // Its conversation (part B): the first message is there from the start.
   {
     route: "GET /api/v1/development-plans/{planId}/conversation",
@@ -5860,6 +5901,8 @@ async function addGivenProgrammes(load: boolean): Promise<void> {
 
 /** Elsa's plan of the demo data (P3.41): with an active goal and a follow-up of Erik's. */
 const developmentPlan = { id: "", goal: "", followup: uuidv7(), message: uuidv7() };
+/** Aron's in Strandkören, with a work of its repertoire under his goal. */
+const choirPlanId = uuidv7();
 /** A page of follow-ups and one of messages in it, sealed as the service does it so that they can be read. */
 async function readDevelopmentPlan(services: ReturnType<typeof createCoreServices>): Promise<void> {
   const { rows } = await t.query<{ id: string; goal: string }>(
@@ -5869,6 +5912,46 @@ async function readDevelopmentPlan(services: ReturnType<typeof createCoreService
     [key("elsa")],
   );
   Object.assign(developmentPlan, rows[0]);
+  // Not in the demo data: one more plan there is read each night by the job that cleans up.
+  const goalId = uuidv7();
+  const sealedGoal = await t.db.withSystem("budget", { clubId: key("smf") }, (tx) =>
+    services.encryption.encrypt(
+      tx,
+      key("smf"),
+      JSON.stringify({ text: "Budget", practice: "" }),
+      `development_goals:${goalId}`,
+    ),
+  );
+  const choir = [key("smf"), choirPlanId, key("aron")];
+  for (const [text, values] of [
+    [
+      `INSERT INTO development_plan_switches (club_id, group_id, is_on)
+       VALUES ($1, NULL, true), ($1, $2, true)`,
+      [key("smf"), key("smf-strandkoren")],
+    ],
+    [
+      `INSERT INTO development_plans (club_id, id, person_id, person_yes_at, person_yes_text, opened_at)
+       VALUES ($1, $2, $3, now(), 1, now())`,
+      choir,
+    ],
+    [
+      `INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id, chosen_by_person_id)
+       VALUES ($1, $2, $3, $4, $3)`,
+      [...choir, key("smf-strandkoren")],
+    ],
+    [
+      `INSERT INTO development_goals (club_id, plan_id, proposed_by_person_id, id, status, sealed,
+         proposed_as, agreed_at) VALUES ($1, $2, $3, $4, 'active', $5, 'person', now())`,
+      [...choir, goalId, sealedGoal],
+    ],
+    [
+      `INSERT INTO development_goal_items (club_id, plan_id, goal_id, position, work_id)
+       SELECT $1, $2, $3, 0, id FROM repertoire_works WHERE club_id = $1 AND title = 'Aftonen'`,
+      [key("smf"), choirPlanId, goalId],
+    ],
+  ] as const) {
+    await t.query("admin", text, [...values]);
+  }
   for (let n = 0; n < 50; n += 1) {
     const id = n === 0 ? developmentPlan.followup : uuidv7();
     const sealed = await t.db.withSystem("budget", { clubId: key("svk") }, (tx) =>
@@ -5920,7 +6003,7 @@ async function addTeamsPlans(teams: string): Promise<void> {
  * Elsa's is years old. Without triggers: their history would only fill the disk.
  */
 async function addDevelopmentPlans(): Promise<void> {
-  const [club, elsa, erik] = ["svk", "elsa", "erik"].map((k) => `'${key(k)}'`);
+  const [club, elsa, erik, aron] = ["svk", "elsa", "erik", "aron"].map((k) => `'${key(k)}'`);
   await addTeamsPlans("SELECT id FROM groups WHERE kind = 'team'");
   await t.query(
     "admin",
@@ -5932,7 +6015,21 @@ async function addDevelopmentPlans(): Promise<void> {
      INSERT INTO development_goals (club_id, plan_id, status, sealed, proposed_by_person_id,
          proposed_as, agreed_at)
        SELECT p.club_id, p.id, 'active', 'load', p.person_id, 'person', now()
-       FROM development_plans p, generate_series(1, 3) WHERE p.person_id <> ${elsa};
+       FROM development_plans p, generate_series(1, 3)
+       WHERE p.person_id NOT IN (${elsa}, ${aron});
+     -- A choir's works of many years, and those under other people's goals.
+     INSERT INTO repertoire_works (club_id, group_id, title)
+       SELECT g.club_id, g.id, 'load ' || n FROM groups g, generate_series(1, 600) n
+       WHERE g.id = '${key("smf-strandkoren")}'
+       UNION ALL SELECT g.club_id, g.id, 'load' FROM groups g, generate_series(1, 5) n;
+     INSERT INTO development_goal_items (club_id, plan_id, goal_id, position, work_id)
+       SELECT g.club_id, g.plan_id, g.id, n, uuidv7() FROM development_goals g,
+         generate_series(1, 3) n WHERE g.plan_id <> '${choirPlanId}'
+         AND g.plan_id <> '${developmentPlan.id}';
+     INSERT INTO development_followup_templates (club_id, name, questions)
+       SELECT id, 'load ' || n, ARRAY['load?'] FROM clubs, generate_series(1, 18) n;
+     UPDATE development_plans SET next_on = current_date + 20, next_chosen_on = current_date
+       WHERE next_on IS NULL;
      INSERT INTO development_followups (club_id, plan_id, author_person_id, written_as, day, sealed)
        SELECT p.club_id, p.id, p.person_id, 'person', current_date, 'load'
        FROM development_plans p, generate_series(1, 12) WHERE p.person_id <> ${elsa};
@@ -6022,6 +6119,14 @@ const NOT_HERE: Record<string, string> = {
   "DELETE /api/v1/development-plans/{planId}/followups/{followupId}":
     "one follow-up by key, as changing it (measured above)",
   "DELETE /api/v1/development-plans/{planId}/draft": "one's own draft by key (measured above)",
+  "GET /api/v1/clubs/{clubId}/development-followup-templates":
+    "a settings page: at most twenty, as those of a plan (measured above)",
+  "POST /api/v1/clubs/{clubId}/development-followup-templates":
+    "a few times in a club's life: the list and one row",
+  "PUT /api/v1/clubs/{clubId}/development-followup-templates/{templateId}":
+    "seldom: one row by its key",
+  "DELETE /api/v1/clubs/{clubId}/development-followup-templates/{templateId}":
+    "seldom: one row by its key",
   "PUT /api/v1/groups/{groupId}/development-plan-settings":
     "once or twice in a team's life: one row by its key",
   "GET /api/v1/clubs/{clubId}/development-plan-settings":

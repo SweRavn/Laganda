@@ -359,6 +359,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "development_plan.written",
       "development_plan.message_written",
       "development_plan.adult",
+      "development_plan.followup_day",
       "development_plan.new_leader",
       "development_plan.turned_off",
       // Where the money goes (D.2): the members see it in 30 days.
@@ -2435,6 +2436,37 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: {},
               dedupeKey: `development_plan:adult:${planId}`,
+            })),
+          );
+          return;
+        }
+        // The day chosen for the next follow-up, once to everybody who reads the
+        // plan now. Not when it was moved, done or taken away meanwhile.
+        case "development_plan.followup_day": {
+          const { clubId, planId, day } = DOMAIN_EVENTS["development_plan.followup_day"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute(sql`
+            SELECT 1 FROM public.development_plans p JOIN public.people pe ON pe.id = p.person_id
+            WHERE p.id = ${planId}::uuid AND p.next_on = ${day}::date
+              AND NOT app.development_plan_closed(p)
+              AND app.development_plan_agreed(pe.birth_date, p.person_yes_at IS NOT NULL,
+                p.guardian_yes_at IS NOT NULL)`);
+          if (rows.length === 0) return;
+          await notify(
+            tx,
+            (await developmentPlanReaders(tx, [planId])).map(({ recipient, about, leader }) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: leader
+                ? ("development_plan.leader_followup" as const)
+                : ("development_plan.followup" as const),
+              subjectType: "development_plan",
+              subjectId: planId,
+              about,
+              params: {},
+              dedupeKey: `development_plan:followup:${planId}:${day}`,
             })),
           );
           return;

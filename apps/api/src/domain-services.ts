@@ -382,6 +382,8 @@ export function createCoreServices(
     publisher: new RealtimePublisher(new RealtimeBus(undefined)),
     encryption,
   });
+  const badges = new BadgesService(db, { members: groupParts, profiles: activityProfiles });
+  const repertoire = new RepertoireService(db, { documents, groups, profiles: activityProfiles });
   const developmentConversation = new DevelopmentConversationService(db, {
     encryption,
     chat,
@@ -461,7 +463,7 @@ export function createCoreServices(
     duties,
     activityProfiles,
     groupParts,
-    badges: new BadgesService(db, { members: groupParts, profiles: activityProfiles }),
+    badges,
     trainingLibrary,
     trainingSharing,
     sharedContent: new SharedContentService(db, {
@@ -470,7 +472,7 @@ export function createCoreServices(
       webUrl: options.webUrl ?? "https://laganda.localhost",
     }),
     trainingPlans,
-    repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
+    repertoire,
     matches,
     matchNotes: new MatchNotesService(db, {
       matches,
@@ -499,6 +501,9 @@ export function createCoreServices(
     developmentConversation,
     developmentPlans: new DevelopmentPlansService(db, {
       conversation: developmentConversation,
+      memberships,
+      repertoire,
+      badges,
       encryption,
       chat,
       assessments: privacyAssessments,
