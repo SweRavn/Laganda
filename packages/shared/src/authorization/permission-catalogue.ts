@@ -145,6 +145,11 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.move": derived("group.update"),
   "group.reached_members.read": derived("group.lead"),
   "group.money_summary.read": derived("group.cash_desk.read"),
+  // P3.39 part C (ADR 0101): whoever plans a team's activities answers for it.
+  "club.occasions.create": derived("group.activities.manage"),
+  "group.occasion.read": derived("group.activities.read"),
+  "group.occasion.manage": derived("group.activities.manage"),
+  "group.occasions.answer": derived("group.activities.manage"),
   "group.members.manage": role("group", "groups"),
   "group.waitlist.manage": role("group", "groups"),
   "group.people.details": role("group", "members", true),
@@ -414,6 +419,28 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "shared_workout.read": builtIn,
   "shared_workout.comment": builtIn,
   "club.workout_sharing.configure": derived("club.settings.update"),
+  // Programmes that a leader gives (P3.38 part B). Writing for one person is in
+  // no built-in role: the club decides who may, and turns the function on.
+  "group.given_programmes.read": builtIn,
+  "group.given_programmes.give": builtIn,
+  "group.person_programmes.write": role("group", "activities", true),
+  "given_programme.read": builtIn,
+  "given_programme.change": builtIn,
+  "given_programme.take_back": builtIn,
+  // A plan for one person's development (P3.41): what adults write about a
+  // member, health perhaps among it. Read through the role in the team itself.
+  "group.development_plans.lead": role("group", "members", true),
+  "development_plan.read": builtIn,
+  "development_plan.consent": builtIn,
+  "development_plan.decide": builtIn,
+  "development_plan.teams": builtIn,
+  "development_plan.propose": builtIn,
+  "development_plan.write": builtIn,
+  "development_plan.converse": builtIn,
+  "development_plan.draft": builtIn,
+  "development_plan.end": builtIn,
+  "development_plan.download": builtIn,
+  "club.development_plans.configure": derived("club.settings.update"),
   // Updates of the server (P3.26 part E).
   "ops.maintenance.read": builtIn,
   "ops.maintenance.run": builtIn,
@@ -751,6 +778,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.fees.read",
       "group.cash_desk.read",
       "club.training_library.share",
+      "group.development_plans.lead",
     ],
   },
   assistant_coach: {
@@ -768,6 +796,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.sizes.read",
       "group.dietary.read",
       "group.jersey_numbers.manage",
+      "group.development_plans.lead",
     ],
   },
   team_manager: {
@@ -789,6 +818,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.fees.read",
       "group.cash_desk.read",
       "group.cash_desk.manage",
+      "group.development_plans.lead",
     ],
   },
   physio: { scope: "group", permissions: LEADER },
@@ -852,6 +882,9 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   // owning a group does not itself give it.
   "club.training_library.share",
   "group.public_posts.publish",
+  // P3.41: owners appoint leaders who have a plan with somebody; owning a
+  // group does not itself show one.
+  "group.development_plans.lead",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

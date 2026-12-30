@@ -7,6 +7,7 @@ import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { loadEnvFiles } from "@laganda/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 import {
+  DEVELOPMENT_PLAN_TEXT_VERSION,
   TRAINING_CONSENT_TEXT_VERSION,
   trainingMediaFilmKey,
   trainingMediaPictureKey,
@@ -71,6 +72,8 @@ beforeAll(async () => {
     myTraining: s.myTraining,
     workoutSharing: s.workoutSharing,
     trainingProgrammes: s.trainingProgrammes,
+    givenProgrammes: s.givenProgrammes,
+    developmentPlans: s.developmentPlans,
     payouts: s.payouts,
     support: s.support,
     privacyCases: s.privacyCases,
@@ -302,6 +305,40 @@ describe("download my data", () => {
     expect(files["index.html"]).toContain("Mina träningsprogram");
     await storage.deleteObject(trainingMediaPictureKey(picture, "large"));
     await storage.deleteObject(trainingMediaFilmKey(film));
+  });
+
+  it("has a child's development plan in the club's part, for the guardian (P3.41)", async () => {
+    const club = await buildClub(s);
+    const { guardian, child } = await buildFamily(s, { club });
+    await t.query("admin", "UPDATE people SET birth_date = current_date - 4000 WHERE id = $1", [
+      child.id,
+    ]);
+    const team = await s.groups.createGroup(club.ctx, { name: "F2016", kind: "team" });
+    await s.memberships.addToGroup(club.ctx, team.id, child.id, "member");
+    await t.query(
+      "admin",
+      `INSERT INTO development_plan_switches (club_id, group_id, is_on)
+       VALUES ($1, NULL, true), ($1, $2, true)`,
+      [club.id, team.id],
+    );
+    const planId = await s.developmentPlans.start(actor(guardian.id), {
+      personId: child.id,
+      clubId: club.id,
+      groupId: team.id,
+      textVersion: DEVELOPMENT_PLAN_TEXT_VERSION,
+      childAsked: true,
+    });
+    const request = await s.dataExports.request(actor(guardian.id), child.id, "sv");
+    expect(await runDataExport(exportDeps, request.id)).toBe("ready");
+    const files = await readZip(`data-exports/${request.id}.zip`);
+    const { parts } = JSON.parse(files["data.json"]!) as {
+      parts: { sections: Record<string, unknown[]> }[];
+    };
+    expect(parts[0]!.sections).not.toHaveProperty("developmentPlans");
+    expect(parts[1]!.sections.developmentPlans).toEqual([
+      expect.objectContaining({ id: planId, guardianYesText: 1, goals: [], followups: [] }),
+    ]);
+    expect(files["index.html"]).toContain("Utvecklingsplaner");
   });
 
   it("has the later modules' sections and the files the person gave, never the club's notes (#41)", async () => {

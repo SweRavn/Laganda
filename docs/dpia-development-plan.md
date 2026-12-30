@@ -4,6 +4,7 @@ Data protection impact assessment (GDPR Art. 35) for "Min utveckling" (ADR
 0103). Written 2026-12-29, before anything is built.
 
 **Status: approved by the maintainer on 2026-12-29, with U1 to U7** (section 9).
+The server of part A is built (section 12).
 It is built after sharing with leaders (P3.25 part D), and not turned on for a
 real club before section 10 is done, a lawyer's reading among it.
 
@@ -143,7 +144,8 @@ that prior consultation (Art. 36) is not needed.
    in section 3, the ages, whether the club may be seen as giving health care,
    and what applies in Norway.
 2. The consent text, the privacy notice and the help page for children are
-   written and read by the maintainer.
+   written and read by the maintainer. (The consent text and the privacy
+   notice, with the conversation, were approved 2026-12-30.)
 3. Section 7 is done.
 4. The assessment is in the clubs' list of functions that need one
    (`ASSESSED_FUNCTIONS`), and My training's section 13 is built.
@@ -153,3 +155,50 @@ that prior consultation (Art. 36) is not needed.
 Which teams use it and from what age; who is the safeguarding officer; that the
 leaders have read "Så här skriver du"; what the club's data protection contact
 advised; the decision and its date.
+
+## 12. Built (part A, the server; 2026-12-29)
+
+- Off for the whole installation (`FEATURE_DEVELOPMENT_PLANS`) until section 10 is
+  done, then for each club (which needs this assessment, or a written reason) and
+  for each team.
+- **The consent text is version 1** (`consentTexts.development_plan`). The plan keeps
+  which version, who and when, for the person and for the guardian. The lawyer
+  reads it.
+- Section 3 as decided. For a child under 13 the guardian confirms that the child was
+  asked; that is required, and not stored. From the 13th birthday until the
+  person's own yes, leaders read nothing and nobody writes.
+- **Without a birth date** nobody knows whose yes is needed, and the person may be a
+  child. No plan is started or agreed to before it is filled in. If it is taken away
+  later, the leaders read nothing and nobody writes, while the person and the
+  parents or legal guardians still read, download and can end the plan.
+- **A goal whose words somebody else than the proposer has changed says so**, for good, so
+  that no words are ascribed to a leader who did not write them.
+- R1: the answer to an offer is the same whatever the person has. The club's log
+  says nothing about plans or offers.
+- R3 and R6: a leader writes to a child only if they may write in the chat. The draft
+  is read by its writer alone: not by the person, the other leaders, an export or a job.
+- R7: `app.development_plans_readable()` is asked at every request, in the database as well.
+- R10: goals, follow-ups and drafts are sealed with the club's key; the record history
+  keeps only that a row changed.
+- **What was written by a leader who has been erased stays** in the plan, without the name:
+  it is about somebody else. It goes with the plan, or after three years.
+- Section 6 is a daily job (`development_plans:clean_up`). A goal is kept for three years
+  from when its words were last written.
+- The pages have to show what this document promises: who reads, "Så här skriver
+  du", "Behöver du prata med någon annan?", that selection does not depend on a
+  plan, and not to write diagnoses. The server cannot.
+- **The conversation** (part B, 2026-12-30). R3: who reads is asked at every request, so the
+  guardians and all the team's leaders are always there, and without a guardian nobody can write
+  to or from somebody under 18; whoever writes to a child may write in the chat; "Anmäl" goes
+  to the safeguarding officers, two of whom must agree before one of them reads it, and never to
+  the one it is about. R7: a leader reads from the day they began to lead the team.
+  R10: the messages are sealed, and are in no search, log, event or history.
+  Section 6: deleted with the plan, a message after three years, but nothing while
+  something in it is reported and the case is open.
+- **Follow-ups on time** (part C, 2026-12-30). New is one day in the plan, and which of the
+  works and badges that the person sees already are under a goal; the purpose and the readers are the
+  same. R1: no list or notice says who has a day, had one or lacks one, and nothing is late.
+  R4: the notice on the day has fixed words, without the goal or a text; the
+  page where the club writes templates says not to ask for diagnoses or grades. R7: the notice
+  goes only to those who read the plan when it is sent. A leader is not
+  offered works or badges of groups they do not lead.

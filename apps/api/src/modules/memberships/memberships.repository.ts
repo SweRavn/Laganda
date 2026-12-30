@@ -202,6 +202,25 @@ export function groupsOfPersonQuery(tx: Tx, personId: string) {
     .orderBy(groupMemberships.groupId);
 }
 
+/** The groups in the club that the person belongs to now, whatever they do there. */
+export async function groupIdsOfPerson(
+  tx: Tx,
+  clubId: string,
+  personId: string,
+): Promise<string[]> {
+  const rows = await tx
+    .selectDistinct({ groupId: groupMemberships.groupId })
+    .from(groupMemberships)
+    .where(
+      and(
+        eq(groupMemberships.personId, personId),
+        eq(groupMemberships.clubId, clubId),
+        isNull(groupMemberships.validTo),
+      ),
+    );
+  return rows.map((r) => r.groupId);
+}
+
 export async function activeMemberIds(tx: Tx, clubId: string): Promise<string[]> {
   const rows = await tx
     .select({ personId: clubMemberships.personId })
@@ -296,6 +315,16 @@ export function groupMembersPageQuery(
 // --- P1.10a: group administration ------------------------------------------------------
 
 /** Ends every open membership of the group (archiving); the ended rows. */
+/** Whether a group still has an activity or event that is planned. */
+export async function hasComing(tx: Tx, groupId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ coming: boolean }>(sql`
+    SELECT EXISTS (SELECT 1 FROM public.schedule_entries se
+        WHERE se.group_id = ${groupId} AND se.status = 'scheduled' AND se.ends_at > now())
+      OR EXISTS (SELECT 1 FROM public.event_groups eg JOIN public.events e ON e.id = eg.event_id
+        WHERE eg.group_id = ${groupId} AND e.status <> 'cancelled' AND e.ends_at > now()) AS coming`);
+  return rows[0]!.coming;
+}
+
 export async function endOpenMembershipsOfGroup(
   tx: Tx,
   groupId: string,

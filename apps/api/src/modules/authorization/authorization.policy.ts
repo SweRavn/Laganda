@@ -5,19 +5,24 @@
 // and deny cases.
 
 import {
+  GROUP_KINDS_NOT_IN_OCCASIONS,
   MATCH_TOOL_KEYS,
   MATCH_TOOL_PERMISSIONS,
   MATCH_TOOLS,
   type MatchToolKey,
   mayFilmIn,
+  OCCASION_PERMISSIONS,
+  opensGiven,
   OPERATOR_PERMISSIONS,
   type OperatorPermission,
   type Permission,
   PERMISSIONS,
   type RegisterAccess,
+  type RolePermission,
   sharedKinds,
 } from "@laganda/shared";
 
+import { developmentRights, leadsDevelopmentPlans } from "./development-rights.ts";
 import {
   type ActivityResource,
   type AnnouncementResource,
@@ -28,9 +33,11 @@ import {
   type EventResource,
   type FilmingResource,
   type FolderResource,
+  type GivenProgrammeResource,
   type PersonResource,
   type Policy,
   type ProgrammeResource,
+  type Resource,
   type ResourceKind,
   type Resources,
   type SharedWorkoutResource,
@@ -63,13 +70,68 @@ export const workoutRights = (
  * app.team_leaders(); a test compares them.
  */
 export const leadsTeam = (actor: Actor, team: { clubId: string; groupId: string }): boolean =>
+  holdsInThisTeam(actor, team, "group.activities.manage");
+
+const holdsInThisTeam = (
+  actor: Actor,
+  team: { clubId: string; groupId: string },
+  permission: RolePermission,
+): boolean =>
   actor.onBehalfOf === null &&
   actor.relationships.groups.some(
     (g) =>
-      g.clubId === team.clubId &&
-      g.groupId === team.groupId &&
-      g.permissions.includes("group.activities.manage"),
+      g.clubId === team.clubId && g.groupId === team.groupId && g.permissions.includes(permission),
   );
+
+/** Reads what a team's leaders have given it, as the club's training library (P3.38 part B). */
+const managesTrainingLibrary = (actor: Actor, clubId: string): boolean =>
+  actor.onBehalfOf === null && actor.holds("club.training_library.manage", clubId);
+
+/** Those of the caller and their children that a given programme is for, and who may answer. */
+export const givenPeople = (
+  actor: Actor,
+  programme: GivenProgrammeResource,
+): { personId: string; rights: TrainingRights }[] =>
+  programme.people.flatMap(({ personId, age }) => {
+    if (actor.onBehalfOf !== null && actor.onBehalfOf !== personId) return [];
+    const self = actor.principalPersonId === personId;
+    const rights = trainingRights({ self, guardian: !self, age });
+    return rights.read ? [{ personId, rights }] : [];
+  });
+
+/** Whether the caller opens a given programme, now (P3.38 part B). */
+export const opensGivenProgramme = (actor: Actor, programme: GivenProgrammeResource): boolean =>
+  opensGiven(programme.facts, {
+    recipient: givenPeople(actor, programme).length > 0,
+    author: actor.onBehalfOf === null && actor.principalPersonId === programme.authorId,
+    leads: leadsTeam(actor, programme),
+    manages: managesTrainingLibrary(actor, programme.clubId),
+  });
+
+/** Its writer changes it, while they lead the team or may write for one person. */
+export const changesGivenProgramme = (actor: Actor, programme: GivenProgrammeResource): boolean =>
+  opensGivenProgramme(actor, programme) &&
+  actor.onBehalfOf === null &&
+  actor.principalPersonId === programme.authorId &&
+  (programme.facts.toOne ? !programme.facts.expired : leadsTeam(actor, programme));
+
+/** Taken back by its writer, and a team's by any of its leaders. */
+export const takesBackGivenProgramme = (
+  actor: Actor,
+  programme: GivenProgrammeResource,
+): boolean =>
+  programme.facts.toOne
+    ? changesGivenProgramme(actor, programme)
+    : opensGivenProgramme(actor, programme) && leadsTeam(actor, programme);
+
+/** Opens a programme of a person's: their own, or a copy of what a leader gave. */
+export const opensTrainingProgramme = (
+  actor: Actor,
+  programme: TrainingProgrammeResource,
+): boolean => {
+  const rights = workoutRights(actor, programme);
+  return !programme.hidden && (rights.personal || (programme.given && rights.read));
+};
 
 /** Whether the caller gets a workout as the team's leader, now. */
 const readsSharedWorkout = (actor: Actor, workout: SharedWorkoutResource): boolean =>
@@ -312,9 +374,18 @@ export function canReadGroupActivities(actor: Actor, group: GroupRef): boolean {
     actor.holds("group.activities.read", group) ||
     actor.ownsGroup(group) ||
     actor.isGroupMember(group.groupId) ||
-    actor.isGuardianOfGroupMember(group.groupId, "view_schedule")
+    actor.isGuardianOfGroupMember(group.groupId, "view_schedule") ||
+    seesThroughGroupsIn(actor, group)
   );
 }
+
+/**
+ * Sees a group for one occasion as somebody in one of its groups does (ADR
+ * 0101 decision 11): who sees all of a team's activities sees those it does
+ * with others. A guest of the team sees only what they are called up to.
+ */
+const seesThroughGroupsIn = (actor: Actor, group: GroupRef): boolean =>
+  (group.includes ?? []).some((g) => canReadAllGroupActivities(actor, g));
 
 /**
  * Who sees all of a group's activities: as `canReadGroupActivities`, but a
@@ -326,7 +397,8 @@ export function canReadAllGroupActivities(actor: Actor, group: GroupRef): boolea
     actor.holds("group.activities.read", group) ||
     actor.ownsGroup(group) ||
     actor.belongsToGroup(group.groupId) ||
-    actor.isGuardianOfGroupsOwn(group.groupId, "view_schedule")
+    actor.isGuardianOfGroupsOwn(group.groupId, "view_schedule") ||
+    seesThroughGroupsIn(actor, group)
   );
 }
 
@@ -389,7 +461,8 @@ export const attendanceWithin = (actor: Actor, activity: ActivityResource): stri
 export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
   return (
     actor.holds("group.participate", group) ||
-    actor.isGuardianOfGroupMember(group.groupId, "sign_up")
+    actor.isGuardianOfGroupMember(group.groupId, "sign_up") ||
+    (group.includes ?? []).some((g) => canRespondAsGroupsOwn(actor, g))
   );
 }
 
@@ -400,7 +473,8 @@ export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
 export function canRespondAsGroupsOwn(actor: Actor, group: GroupRef): boolean {
   return (
     (actor.holds("group.participate", group) && actor.belongsToGroup(group.groupId)) ||
-    actor.isGuardianOfGroupsOwn(group.groupId, "sign_up")
+    actor.isGuardianOfGroupsOwn(group.groupId, "sign_up") ||
+    (group.includes ?? []).some((g) => canRespondAsGroupsOwn(actor, g))
   );
 }
 
@@ -881,7 +955,8 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) =>
       actor.holds("club.events.create", resource.clubId) ||
-      actor.managesAnyGroupActivities(resource.clubId),
+      actor.managesAnyGroupActivities(resource.clubId) ||
+      actor.managesAnyOccasion(resource.clubId),
   ),
   definePolicy("event.read", "event", ({ actor, resource }) => canReadEvent(actor, resource)),
   definePolicy("event.manage", "event", ({ actor, resource }) => canManageEvent(actor, resource)),
@@ -971,6 +1046,46 @@ export const POLICIES: readonly Policy[] = [
         (resource.groupKind !== "collection" &&
           (actor.holds("group.cash_desk.read", resource) ||
             actor.holds("group.cash_desk.manage", resource)))),
+  ),
+  // Groups for one occasion (P3.39 part C, ADR 0101 decisions 10-14).
+  // Whoever plans a group's activities somewhere in the club makes one; the
+  // service adds the groups they lead and asks about the others.
+  definePolicy(
+    "club.occasions.create",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("group.activities.manage", resource.clubId) ||
+        actor.managesAnyGroupActivities(resource.clubId)),
+  ),
+  definePolicy(
+    "group.occasion.read",
+    "group",
+    ({ actor, resource }) =>
+      resource.groupKind === "occasion" &&
+      (resource.archived
+        ? actor.holds("club.groups.archived.read", resource.clubId)
+        : canReadGroupActivities(actor, resource)),
+  ),
+  definePolicy(
+    "group.occasion.manage",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.groupKind === "occasion" &&
+      !resource.archived &&
+      canManageGroupActivities(actor, resource),
+  ),
+  // The team's side: whoever plans its activities says yes or no for it, and
+  // lets it leave. The leaders of the occasion never answer for a team.
+  definePolicy(
+    "group.occasions.answer",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      !(resource.groupKind && GROUP_KINDS_NOT_IN_OCCASIONS.includes(resource.groupKind)) &&
+      !resource.archived &&
+      canManageGroupActivities(actor, resource),
   ),
   // Waiting lists (P1.10b, ADR 0043): holders of `group.waitlist.manage`
   // (club managers), and owners of the group or a parent group while it is
@@ -1291,7 +1406,9 @@ export const POLICIES: readonly Policy[] = [
       !actor.onBehalfOf &&
       !resource.archived &&
       (actor.isGroupMember(resource.groupId) || actor.isGuardianOfGroupMember(resource.groupId)) &&
-      !actor.groupsHolding("group.lead", resource.clubId).includes(resource.groupId),
+      !actor
+        .groupsHolding("group.lead", resource.clubId, { occasions: true })
+        .includes(resource.groupId),
   ),
   definePolicy("chat.read", "chat", ({ actor, resource }) => canReadChat(actor, resource)),
   definePolicy("chat.join", "chat", ({ actor, resource }) => canJoinChat(actor, resource)),
@@ -2222,21 +2339,96 @@ export const POLICIES: readonly Policy[] = [
     readsSharedWorkout(actor, resource),
   ),
   definePolicy("club.workout_sharing.configure", "club", holdsInClub("club.settings.update")),
+  // A plan for one person's development (P3.41): development-rights.ts says who.
+  definePolicy("group.development_plans.lead", "group", ({ actor, resource }) =>
+    leadsDevelopmentPlans(actor, resource),
+  ),
+  definePolicy(
+    "development_plan.read",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).as !== null,
+  ),
+  definePolicy("development_plan.consent", "development_plan", ({ actor, resource }) => {
+    // Without a birth date the service says that it has to be filled in.
+    const { consent, needsBirthDate } = developmentRights(actor, resource);
+    return consent || needsBirthDate;
+  }),
+  definePolicy(
+    "development_plan.decide",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).decide,
+  ),
+  definePolicy(
+    "development_plan.teams",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).teams,
+  ),
+  definePolicy(
+    "development_plan.propose",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).propose,
+  ),
+  definePolicy(
+    "development_plan.write",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).writes !== null,
+  ),
+  definePolicy(
+    "development_plan.converse",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).converse !== null,
+  ),
+  definePolicy(
+    "development_plan.draft",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).writes === "leader",
+  ),
+  definePolicy(
+    "development_plan.end",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).end,
+  ),
+  definePolicy(
+    "development_plan.download",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).download,
+  ),
+  definePolicy("club.development_plans.configure", "club", holdsInClub("club.settings.update")),
   // Their programmes (P3.38, ADR 0100): from the consent age not even a
   // guardian opens one, and the pictures and films are added by whoever decides.
-  definePolicy(
-    "training_programme.read",
-    "training_programme",
-    ({ actor, resource }) => workoutRights(actor, resource).personal,
+  definePolicy("training_programme.read", "training_programme", ({ actor, resource }) =>
+    opensTrainingProgramme(actor, resource),
   ),
   definePolicy("training_programme.manage", "training_programme", ({ actor, resource }) => {
     const rights = workoutRights(actor, resource);
-    return rights.personal && rights.manage;
+    return !resource.hidden && rights.personal && rights.manage;
   }),
   definePolicy(
     "training_media.manage",
     "training_programme",
-    ({ actor, resource }) => workoutRights(actor, resource).consent,
+    ({ actor, resource }) => !resource.hidden && workoutRights(actor, resource).consent,
+  ),
+  // Programmes that a leader gives (P3.38 part B).
+  definePolicy(
+    "group.given_programmes.read",
+    "group",
+    ({ actor, resource }) =>
+      leadsTeam(actor, resource) || managesTrainingLibrary(actor, resource.clubId),
+  ),
+  definePolicy("group.given_programmes.give", "group", ({ actor, resource }) =>
+    leadsTeam(actor, resource),
+  ),
+  definePolicy("group.person_programmes.write", "group", ({ actor, resource }) =>
+    holdsInThisTeam(actor, resource, "group.person_programmes.write"),
+  ),
+  definePolicy("given_programme.read", "given_programme", ({ actor, resource }) =>
+    opensGivenProgramme(actor, resource),
+  ),
+  definePolicy("given_programme.change", "given_programme", ({ actor, resource }) =>
+    changesGivenProgramme(actor, resource),
+  ),
+  definePolicy("given_programme.take_back", "given_programme", ({ actor, resource }) =>
+    takesBackGivenProgramme(actor, resource),
   ),
   // Updates of the server (P3.26 part E).
   operatorPolicy("ops.maintenance.read", "platform"),
@@ -2260,8 +2452,18 @@ export function permits<K extends ResourceKind>(
   resource: Resources[K],
 ): boolean {
   const policy = policyFor(permission);
-  return policy?.resource === resource.kind && (policy as Policy<K>).allows({ actor, resource });
+  return (
+    policy?.resource === resource.kind &&
+    !notForOccasion(permission, resource) &&
+    (policy as Policy<K>).allows({ actor, resource })
+  );
 }
+
+/** A group for one occasion has only what is said of it (ADR 0101, OCCASION_PERMISSIONS). */
+export const notForOccasion = (permission: Permission, resource: Resource): boolean =>
+  resource.kind === "group" &&
+  resource.groupKind === "occasion" &&
+  !OCCASION_PERMISSIONS.has(permission);
 
 /**
  * The club-level permissions (policies on the club resource) the actor holds
@@ -2280,7 +2482,9 @@ export function clubPermissions(actor: Actor, clubId: string): Permission[] {
 export function groupPermissions(actor: Actor, resource: Resources["group"]): Permission[] {
   return POLICIES.filter(
     (p): p is Policy<"group"> =>
-      p.resource === "group" && (p as Policy<"group">).allows({ actor, resource }),
+      p.resource === "group" &&
+      !notForOccasion(p.permission, resource) &&
+      (p as Policy<"group">).allows({ actor, resource }),
   ).map((p) => p.permission);
 }
 

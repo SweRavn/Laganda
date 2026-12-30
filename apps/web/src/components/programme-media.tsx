@@ -24,8 +24,12 @@ const FRESH_MS = 4 * 60_000;
 const isWaiting = (media: TrainingMedia | null) =>
   media?.state === "uploading" || media?.state === "processing";
 
-/** What there is of it now; null: it is gone. `fresh` asks for new addresses. */
-export function useTrainingMedia(first: TrainingMedia | null) {
+/**
+ * What there is of it now; null: it is gone. `fresh` asks for new addresses,
+ * at `from` when it is somebody else's: whoever got it with a programme (P3.38
+ * part B) opens it only through what it stands in, which has it in `media`.
+ */
+export function useTrainingMedia(first: TrainingMedia | null, from?: string) {
   const [media, setMedia] = useState(first);
   const asked = useRef(0);
   useEffect(() => {
@@ -34,16 +38,17 @@ export function useTrainingMedia(first: TrainingMedia | null) {
   const id = first?.id;
   const fresh = useCallback(async (): Promise<TrainingMedia | null> => {
     if (!id) return null;
-    const res = await fetch(`/api/v1/me/training-media/${id}`, { cache: "no-store" });
+    const res = await fetch(from ?? `/api/v1/me/training-media/${id}`, { cache: "no-store" });
     if (!res.ok) {
       if (res.status === 404) setMedia(null);
       return null;
     }
-    const now = (await res.json()) as TrainingMedia;
+    const answer = (await res.json()) as TrainingMedia | { media: TrainingMedia[] };
+    const now = "media" in answer ? (answer.media.find((m) => m.id === id) ?? null) : answer;
     asked.current = Date.now();
     setMedia(now);
     return now;
-  }, [id]);
+  }, [id, from]);
   const waiting = isWaiting(media);
   useEffect(() => {
     if (!waiting) return;
@@ -74,6 +79,7 @@ export function ProgrammeMedia({
   alt,
   name,
   texts,
+  from,
 }: {
   first: TrainingMedia | null;
   /** What it shows, in the writer's words. */
@@ -81,8 +87,10 @@ export function ProgrammeMedia({
   /** What it is called when nobody has written that. */
   name: string;
   texts: MediaTexts;
+  /** Where new addresses are asked for, when it is somebody else's. */
+  from?: string;
 }) {
-  const { media, fresh, askedAt } = useTrainingMedia(first);
+  const { media, fresh, askedAt } = useTrainingMedia(first, from);
   return <MediaView media={media} label={alt || name} {...{ fresh, askedAt, texts }} />;
 }
 

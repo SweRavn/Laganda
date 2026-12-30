@@ -6,6 +6,7 @@ import {
   ADMISSION_MODES,
   GENDER_CATEGORIES,
   GROUP_KINDS,
+  GROUP_KINDS_OUTSIDE_THE_TREE,
   type GroupProfile,
   type GroupResponse,
   shows,
@@ -117,7 +118,7 @@ export async function GroupFields({
   const parentOptions = [
     { value: "", label: t("groupForm.noParent") },
     ...parents
-      .filter((g) => !g.archived && g.kind !== "collection")
+      .filter((g) => !g.archived && !GROUP_KINDS_OUTSIDE_THE_TREE.includes(g.kind))
       .map((g) => ({ value: g.id, label: g.name })),
   ];
   if (only) {
@@ -143,7 +144,7 @@ export async function GroupFields({
           data-kinds=""
           data-testid="group-kind"
         >
-          {GROUP_KINDS.map((k) => (
+          {GROUP_KINDS.filter((k) => k !== "occasion").map((k) => (
             <option
               key={k}
               value={k}

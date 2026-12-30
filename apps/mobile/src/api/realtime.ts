@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
 import { useSession } from "../state/session.tsx";
+import { DEVELOPMENT } from "./development-outbox.ts";
 
 type Listener = (event: RealtimeServerEvent) => void;
 
@@ -103,6 +104,7 @@ class Connection {
         this.setOpen(true);
         // Whatever happened while disconnected.
         this.invalidateChats();
+        this.invalidateConversations();
       };
       ws.onmessage = (message) => {
         let event: RealtimeServerEvent;
@@ -126,6 +128,11 @@ class Connection {
     if (chatId) void this.client.invalidateQueries({ queryKey: ["chat", this.personId, chatId] });
   }
 
+  /** Those of development plans (P3.41): the one that is on the screen is asked for again. */
+  private invalidateConversations(): void {
+    void this.client.invalidateQueries({ queryKey: [DEVELOPMENT, "conversation"] });
+  }
+
   private handle(event: RealtimeServerEvent): void {
     switch (event.type) {
       case "message.created":
@@ -138,6 +145,9 @@ class Connection {
         break;
       case "chats.changed":
         this.invalidateChats();
+        break;
+      case "development_plan.changed":
+        this.invalidateConversations();
         break;
       case "match.changed":
         void this.client.invalidateQueries({ queryKey: ["match", event.activityId] });

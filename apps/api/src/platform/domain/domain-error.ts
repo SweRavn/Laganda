@@ -103,6 +103,18 @@ export const DOMAIN_ERRORS = {
   // A section's activities (ADR 0101 decision 7).
   section_groups_required: "conflict",
   group_not_in_section: "conflict",
+  // Groups for one occasion (P3.39 part C, ADR 0101)
+  /** The last day has passed: nothing new is planned. */
+  occasion_ended: "conflict",
+  /** What is planned must end on the last day at the latest. */
+  occasion_after_last_day: "conflict",
+  /** A last day in the past, too far ahead, or before something already planned. */
+  occasion_last_day_invalid: "conflict",
+  /** The team is in it already, or its leaders have not answered yet. */
+  occasion_group_already: "conflict",
+  occasion_too_many_groups: "conflict",
+  /** It is not archived while something is still planned. */
+  occasion_has_activities: "conflict",
   /** A collection's picks must be groups of the club that are not collections. */
   collection_group_invalid: "validation",
   already_group_owner: "conflict",
@@ -1159,6 +1171,37 @@ export const DOMAIN_ERRORS = {
   training_tip_people: "validation",
   /** The last day is before the first, has been, or is more than a year on. */
   training_tip_days: "validation",
+  // A plan for one person's development (P3.41 part A).
+  /** Under 13 only a guardian says yes; from 16 only the person. */
+  development_plan_age: "forbidden",
+  development_plan_birth_date: "conflict",
+  /** The text one says yes to has changed since it was shown. */
+  development_plan_text: "conflict",
+  /** The guardian of a child under 13 has not said that the child was asked. */
+  development_plan_child_not_asked: "validation",
+  development_plan_exists: "conflict",
+  /** Three goals are active: one is to be reached or closed first. */
+  development_goals_active: "conflict",
+  /** Only an active goal is reached or closed, and only a proposal is taken away. */
+  development_goal_status: "conflict",
+  /** Somebody else proposed it. */
+  development_goal_not_yours: "forbidden",
+  /** More than a day ago, or it has been agreed to: write a new one. */
+  development_change_late: "conflict",
+  /** A day to come, or more than a year ago. */
+  development_followup_day: "validation",
+  /** So many goals, proposals or follow-ups as there is room for. */
+  development_plan_full: "conflict",
+  /** The next follow-up: not after today, or more than a year on. */
+  development_next_day: "validation",
+  /** So many templates for a follow-up as a club has room for. */
+  development_templates_full: "conflict",
+  /** A work or a badge that the person does not see, or that is no longer used. */
+  development_goal_choice: "validation",
+  /** Not one of the person's own programmes, or not the caller's to put there. */
+  development_plan_programme: "validation",
+  /** A section, a board or an archived group does not use plans. */
+  development_plans_group: "conflict",
   /** Changed on another device since it was opened. */
   training_programme_changed: "conflict",
   training_programmes_full: "conflict",
@@ -1172,6 +1215,23 @@ export const DOMAIN_ERRORS = {
   training_media_age: "conflict",
   training_media_not_sent: "conflict",
   training_media_unavailable: "conflict",
+  // Programmes that a leader gives (P3.38 part B).
+  /** A copy of what a leader gave is not changed, only deleted. */
+  training_programme_given: "conflict",
+  /** The club has not turned on programmes for one person. */
+  person_programmes_off: "conflict",
+  /** Not somebody who takes part in the group, or oneself. */
+  given_programme_people: "validation",
+  /** Not a group that leaders train. */
+  given_programme_group: "conflict",
+  /** Changed since it was read: open it again. */
+  given_programme_changed: "conflict",
+  /** The text about a programme for one person has changed, or was not agreed to. */
+  given_programme_text: "conflict",
+  /** The team has as many as fit, or the person from this leader. */
+  given_programmes_full: "conflict",
+  /** Somebody under 18 does not give what shows a person. */
+  training_media_shows_person: "conflict",
   // Matches from the federation's system (P3.43, ADR 0105)
   /** Time, place and opponent of a linked match are changed there, not here. */
   match_from_calendar: "conflict",

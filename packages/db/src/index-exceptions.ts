@@ -40,8 +40,10 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
     "within a club by (club_id, person_id); erasure reads some thousand rows, at night",
   "public.club_setting_decisions(recorded_by_person_id)": WITHIN_CLUB,
   "public.workout_comment_reports(closed_by_person_id)": WITHIN_CLUB,
+  "public.development_goals(agreed_by_person_id)": WITHIN_CLUB,
   "public.consent_texts(published_by_person_id)": WITHIN_CLUB,
   "public.grant_reports(locked_by_person_id)": WITHIN_CLUB,
+  "public.given_programme_reports(closed_by_person_id)": WITHIN_CLUB,
   "public.club_role_assignments(person_id)":
     "open and ended assignments each have an index by person; only merging needs both, on some ten rows per club",
   "public.group_owners(person_id)": SMALL,
@@ -63,6 +65,8 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.erasure_requests(cancelled_by_person_id)": WHO_DID_IT,
   "public.erasure_requests(person_id)":
     "open requests have an index by person; the closed ones are only counted and deleted by date",
+  "public.group_occasion_groups(answered_by_person_id)": WHO_DID_IT,
+  "public.group_occasion_groups(asked_by_person_id)": WHO_DID_IT,
   "public.group_owners(assigned_by_person_id)": WHO_DID_IT,
   "public.group_waitlist_entries(decided_by_person_id)": WHO_DID_IT,
   "public.group_waitlist_entries(offered_by_person_id)": WHO_DID_IT,

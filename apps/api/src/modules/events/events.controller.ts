@@ -125,7 +125,9 @@ function inAudience(
             MEMBER_STATUSES.includes(m.status),
         );
   }
-  const groups = new Set(event.groups.map((g) => g.groupId));
+  const groups = new Set(
+    event.groups.flatMap((g) => [g.groupId, ...(g.includes ?? []).map((i) => i.groupId)]),
+  );
   return personId === actor.personId
     ? r.groups.some(
         (g) =>
@@ -229,7 +231,9 @@ export class EventsController {
       }
     } else {
       const groupIds = [...new Set(body.groupIds ?? [])];
-      const refs = await this.authorization.groupRefs(authz, params.clubId, groupIds);
+      const refs = await this.authorization.groupRefs(authz, params.clubId, groupIds, {
+        occasions: true,
+      });
       if (refs.length !== groupIds.length) throw new DomainError("not_found");
       if (refs.some((r) => r.archived)) throw new DomainError("group_archived");
       if (!refs.every((r) => canManageGroupActivities(actor, r))) {
@@ -714,7 +718,9 @@ export class EventsController {
           ],
           ownedGroupIds: r.ownedGroups.filter((g) => g.clubId === clubId).map((g) => g.groupId),
           drafts:
-            actor.holds("club.events.create", clubId) || actor.managesAnyGroupActivities(clubId),
+            actor.holds("club.events.create", clubId) ||
+            actor.managesAnyGroupActivities(clubId) ||
+            actor.managesAnyOccasion(clubId),
         };
     const context = tenantContext(authz, clubId);
     const page = await this.events.listEvents(context, { groupId, scope, query });
@@ -744,7 +750,9 @@ export class EventsController {
     const refs = new Map<string, GroupRef>();
     for (const [clubId, ids] of byClub) {
       if (ids.size === 0) continue;
-      for (const ref of await this.authorization.groupRefs(authz, clubId, [...ids])) {
+      for (const ref of await this.authorization.groupRefs(authz, clubId, [...ids], {
+        occasions: true,
+      })) {
         refs.set(ref.groupId, ref);
       }
     }

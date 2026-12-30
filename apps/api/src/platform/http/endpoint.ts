@@ -42,8 +42,10 @@ export type EndpointResource =
   | "public_post"
   | "privacy_case"
   | "training_programme"
+  | "development_plan"
   | "workout"
   | "shared_workout"
+  | "given_programme"
   | "filming";
 
 /** Metadata of @RequireMfa() (identity module). */

@@ -81,9 +81,13 @@ export async function sessionGroups(
     SELECT s.id AS activity_id, g.id AS group_id, sports.sport, g.adapted
     FROM unnest(${uuidArray([...new Set(activityIds)])}::uuid[]) AS s(id)
     CROSS JOIN LATERAL (
+      -- A group for one occasion has no sport of its own: a team in it has.
       SELECT ag.group_id FROM public.activity_groups ag
       WHERE ag.club_id = app.current_club_id() AND ag.activity_id = s.id
-      ORDER BY ag.reach = 'chosen', ag.group_id LIMIT 1) first
+      ORDER BY
+        ag.group_id = ANY (ARRAY(SELECT o.id FROM public.groups o
+          WHERE o.club_id = app.current_club_id() AND o.kind = 'occasion')),
+        ag.reach = 'chosen', ag.group_id LIMIT 1) first
     JOIN public.groups g ON g.id = first.group_id
     LEFT JOIN app.group_sports(app.current_club_id()) sports ON sports.group_id = g.id`);
   return new Map(

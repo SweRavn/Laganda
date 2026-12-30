@@ -9,9 +9,10 @@ import { redirect } from "next/navigation";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
-import { trainingLabels, WorkoutFields } from "../../../../../components/my-training.tsx";
+import { WorkoutFields } from "../../../../../components/my-training.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { PROGRAMMES } from "../../../../../components/training-programmes.tsx";
+import { PROGRAMMES } from "../../../../../components/programme-labels.ts";
+import { trainingLabels } from "../../../../../components/training-labels.ts";
 import { resolveTimeZone } from "../../../../../server/context.ts";
 import {
   getMyTraining,

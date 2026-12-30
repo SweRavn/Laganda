@@ -89,9 +89,12 @@ export class PersonVisibility {
    * May the viewer see every protected member of this group (and so the
    * whole roster)? Holders of `club.people.protected` (P1.15: club managers
    * always, registrars by default), owners, and holders of
-   * `group.people.details` in the group (its leaders).
+   * `group.people.details` in the group (its leaders). Leading a group for
+   * one occasion shows nobody protected, as in a joint activity: those who
+   * lead the person's own team see them (ADR 0101 decision 12).
    */
   privilegedForGroup(viewer: Actor, group: GroupResource): boolean {
+    if (group.groupKind === "occasion") return viewer.holds("club.people.protected", group.clubId);
     return (
       viewer.holds("club.people.protected", group.clubId) ||
       viewer.ownsGroup(group) ||
@@ -110,7 +113,9 @@ export class PersonVisibility {
     const result = new Map<string, Visibility>();
     const undecided: string[] = [];
     for (const id of personIds) {
-      if (!protectedIds.has(id) && options.flags?.get(id) !== true) {
+      if (authorization.withheld?.has(id) && !this.isFamily(viewer, id)) {
+        result.set(id, "hidden");
+      } else if (!protectedIds.has(id) && options.flags?.get(id) !== true) {
         result.set(id, "full");
       } else if (this.isFamily(viewer, id) || options.alsoVisible?.has(id)) {
         result.set(id, "protected_visible");
@@ -129,8 +134,7 @@ export class PersonVisibility {
     // Owners and leaders see protected members of their groups.
     const leads =
       clubId !== null &&
-      (viewer.relationships.ownedGroups.some((o) => o.clubId === clubId) ||
-        viewer.holdsInAnyGroup("group.people.details", clubId));
+      (viewer.ownsAnyGroup(clubId) || viewer.holdsInAnyGroup("group.people.details", clubId));
     const visible = new Set<string>();
     if (leads && clubId) {
       const groups = await this.db.withSystem(JOB, { clubId }, (tx) =>
@@ -221,8 +225,7 @@ export class PersonVisibility {
     if (children.length === 0) return result;
     // The leaders of the children's groups see their pictures.
     const leads =
-      viewer.relationships.ownedGroups.some((o) => o.clubId === clubId) ||
-      viewer.holdsInAnyGroup("group.people.details", clubId);
+      viewer.ownsAnyGroup(clubId) || viewer.holdsInAnyGroup("group.people.details", clubId);
     const visible = new Set<string>();
     if (leads) {
       const groups = await this.db.withSystem(JOB, { clubId }, (tx) =>

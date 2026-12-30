@@ -202,6 +202,8 @@ export const GroupSchema = z
     adapted: z.boolean(),
     /** Guests are in the group's default chat channel (P2.10). */
     guestsInChannel: z.boolean().optional(),
+    /** The last day of a group for one occasion (ADR 0101); null for every other kind. */
+    lastDay: z.iso.date().nullable().optional(),
   })
   .openapi("Group");
 export type GroupResponse = z.infer<typeof GroupSchema>;
@@ -273,12 +275,17 @@ export const GroupDetailSchema = GroupSchema.extend({
   canReadReachedMembers: z.boolean().optional(),
   /** The viewer sees a section's or collection's money summary (P3.20). */
   canReadMoneySummary: z.boolean().optional(),
+  /** The viewer moves the last day of a group for one occasion, and its groups (P3.39 part C). */
+  canManageOccasion: z.boolean().optional(),
+  /** The viewer answers for the group when it is asked to be in one, and lets it leave. */
+  canAnswerOccasions: z.boolean().optional(),
 }).openapi("GroupDetail");
 export type GroupDetail = z.infer<typeof GroupDetailSchema>;
 
 const MyGroupSchema = z.object({
   group: GroupSchema,
   club: z.object({ id: z.uuid(), name: z.string() }),
+  /** None: a group for one occasion that a team of theirs is in (ADR 0101). */
   functions: z.array(z.enum(GROUP_FUNCTIONS)),
   /** The club's own names, in the order of `functions`. */
   roleNames: OwnRoleNamesSchema,

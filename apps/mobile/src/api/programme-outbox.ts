@@ -15,6 +15,7 @@
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import {
+  type GivenProgramme,
   type ProgrammeContent,
   programmeMediaIds,
   type TrainingMedia,
@@ -35,7 +36,7 @@ import {
 } from "../cache/programme-media.ts";
 import { isFreeNetwork } from "./films-outbox.ts";
 import { setUnsent } from "./match-unsent.ts";
-import { retryDelay, shouldRetry } from "./query-client.ts";
+import { GIVEN_PROGRAMMES, retryDelay, shouldRetry } from "./query-client.ts";
 import { data } from "./response.ts";
 
 const PROGRAMMES_OUTBOX_KEY = ["programmesOutbox"] as const;
@@ -78,6 +79,8 @@ export interface UnsentMedia {
   /** The person has said that mobile data may be used. */
   mobile: boolean;
   refused: string | null;
+  /** In this programme, given to others: kept until it is sent, whatever is on the phone. */
+  given?: string;
 }
 
 interface Unsent<T> {
@@ -94,6 +97,13 @@ export const programmeKey = (me: string, id: string) =>
   ["myTraining", "programme", id, me] as const;
 export const mediaKey = (me: string, id: string) =>
   ["myTraining", "programmeMedia", id, me] as const;
+
+/** One that a leader gave, as it is read at the leader's address: in the memory only (part B). */
+export const givenKey = (me: string, id: string, viewing: string | null) =>
+  [GIVEN_PROGRAMMES, "one", id, me, viewing] as const;
+/** What is being written of one for one person: in the memory only. */
+export const givenDraftKey = (key?: string) =>
+  [GIVEN_PROGRAMMES, "draft", ...(key === undefined ? [] : [key])] as const;
 
 export const unsentProgrammes = (client: QueryClient, me: string): UnsentProgramme[] =>
   client.getQueryData<Unsent<UnsentProgramme>>(localProgrammesKey(me))?.unsent ?? [];
@@ -157,7 +167,7 @@ export const cachedProgramme = (client: QueryClient, me: string, id: string) =>
   cachedProgrammes(client, me).find((p) => p.id === id || p.clientId === id);
 
 /** Puts what the server answered with where the screens read it. */
-function storeProgramme(client: QueryClient, me: string, saved: TrainingProgramme): void {
+export function storeProgramme(client: QueryClient, me: string, saved: TrainingProgramme): void {
   client.setQueryData(programmeKey(me, saved.id), saved);
   client.setQueryData<TrainingProgrammes>(programmesKey(me, saved.personId), (list) => {
     if (!list) return list;
@@ -168,6 +178,7 @@ function storeProgramme(client: QueryClient, me: string, saved: TrainingProgramm
       title,
       sessions: sessions.length,
       updatedAt: saved.updatedAt,
+      given: saved.given,
     };
     return { ...list, items: [item, ...list.items.filter((i) => i.id !== saved.id)] };
   });
@@ -195,6 +206,13 @@ export function dropProgrammesNotIn(
   tidyProgrammeMedia(client, me);
 }
 
+/** A programme that somebody gave is not shown any more: neither are the copies of it. */
+export function forgetCopiesOf(client: QueryClient, me: string, givenId: string): void {
+  for (const p of cachedProgrammes(client, me)) {
+    if (p.given && p.clientId === givenId) removeCached(client, me, p.id);
+  }
+}
+
 /** The consent is taken back: what waits for the person goes too. */
 export function forgetProgrammesOf(client: QueryClient, me: string, personId: string): void {
   updateProgrammes(client, me, (all) => all.filter((p) => p.personId !== personId));
@@ -204,13 +222,25 @@ export function forgetProgrammesOf(client: QueryClient, me: string, personId: st
 
 /** Pictures and films that nothing on the phone has any more go, sent or not. */
 export function tidyProgrammeMedia(client: QueryClient, me: string): void {
-  const wanted = new Set(
-    [
-      ...cachedProgrammes(client, me).map((p) => p.content),
+  const programmes = cachedProgrammes(client, me);
+  const inMemory = (what: "one" | "draft") =>
+    client
+      .getQueriesData<unknown>({ queryKey: [GIVEN_PROGRAMMES, what] })
+      .flatMap(([, found]) => found ?? []);
+  const wanted = new Set([
+    ...[
+      ...programmes.filter((p) => !p.given).map((p) => p.content),
       ...unsentProgrammes(client, me).map((p) => p.content),
-      ...(keptWorkoutDrafts(PROGRAMME_DRAFT) as { typed: ProgrammeContent }[]).map((d) => d.typed),
+      ...[...keptWorkoutDrafts(PROGRAMME_DRAFT), ...inMemory("draft")].map(
+        (d) => (d as { typed: ProgrammeContent }).typed,
+      ),
     ].flatMap(programmeMediaIds),
-  );
+    // Of what others gave only what they still show.
+    ...[...programmes.filter((p) => p.given), ...(inMemory("one") as GivenProgramme[])].flatMap(
+      (p) => p.media.map((m) => m.id),
+    ),
+    ...unsentMedia(client, me).flatMap((m) => (m.given ? [m.id] : [])),
+  ]);
   if (unsentMedia(client, me).some((m) => !wanted.has(m.id))) {
     updateMedia(client, me, (all) => all.filter((m) => wanted.has(m.id)));
   }
@@ -339,18 +369,18 @@ async function tellMedia(client: QueryClient, api: ApiClient, me: string, media:
       body: { id, personId, kind, contentType, size, shows, keepSound },
     }),
   );
-  patchMedia(client, me, id, { told: true });
+  patchMedia(client, me, id, { told: true, refused: null });
   return answer;
 }
 
-/** Sends one version; what the server has now. */
-async function sendProgramme(
+/** Before what refers to them is sent: the server has to know of its pictures and films. */
+export async function tellMediaOf(
   client: QueryClient,
   api: ApiClient,
   me: string,
-  unsent: UnsentProgramme,
-): Promise<TrainingProgramme> {
-  const wanted = new Set(programmeMediaIds(unsent.content));
+  content: ProgrammeContent,
+): Promise<void> {
+  const wanted = new Set(programmeMediaIds(content));
   for (const media of unsentMedia(client, me)) {
     if (!wanted.has(media.id) || media.told) continue;
     try {
@@ -361,6 +391,16 @@ async function sendProgramme(
       throw error;
     }
   }
+}
+
+/** Sends one version; what the server has now. */
+async function sendProgramme(
+  client: QueryClient,
+  api: ApiClient,
+  me: string,
+  unsent: UnsentProgramme,
+): Promise<TrainingProgramme> {
+  await tellMediaOf(client, api, me, unsent.content);
   if (unsent.id === null || unsent.base === null) {
     return data(
       await api.POST("/api/v1/me/training-programmes", {
@@ -539,6 +579,8 @@ async function sendOneMedia(client: QueryClient, api: ApiClient, me: string, med
   await settleSentMedia(me, { id: media.id, name, kind: media.kind });
   client.setQueryData(mediaKey(me, media.id), state);
   updateMedia(client, me, (all) => all.filter((m) => m.id !== media.id));
+  // What others have been given is not on the giver's phone for its own sake.
+  if (media.given) tidyProgrammeMedia(client, me);
 }
 
 /** Sends what may be sent on this network, in order. */

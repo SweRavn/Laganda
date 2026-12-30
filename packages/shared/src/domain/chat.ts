@@ -10,6 +10,12 @@ import { z } from "../zod.ts";
 
 export const CHAT_KINDS = ["channel", "direct"] as const;
 export type ChatKind = (typeof CHAT_KINDS)[number];
+/**
+ * With the conversation in a plan for somebody's development (P3.41 part B),
+ * which has its own addresses and is never in a list of chats.
+ */
+export const STORED_CHAT_KINDS = [...CHAT_KINDS, "development"] as const;
+export type StoredChatKind = (typeof STORED_CHAT_KINDS)[number];
 
 export const CHAT_VISIBILITIES = ["open", "closed"] as const;
 export type ChatVisibility = (typeof CHAT_VISIBILITIES)[number];
@@ -450,6 +456,8 @@ export type RealtimeServerEvent =
   | { type: "typing"; clubId: string; chatId: string; personId: string }
   /** A match's events changed (P3.22): fetch its documentation again. */
   | { type: "match.changed"; clubId: string; activityId: string }
+  /** Something was written in the conversation of a plan the caller reads (P3.41): fetch it again. */
+  | { type: "development_plan.changed"; clubId: string; planId: string }
   /** The caller's chats changed (added, removed): refresh the list. */
   | { type: "chats.changed" }
   /** What the caller may do changed (P1.15 A2): refresh permissions. */

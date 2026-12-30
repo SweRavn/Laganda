@@ -68,16 +68,23 @@ export async function consentOf(
  * (their files through a trigger). False when there was nothing.
  */
 export async function removeAll(tx: Tx, personId: string): Promise<boolean> {
+  // First, and for everybody who has them by a programme that was given; one
+  // that a report holds goes when it has been judged (part B of P3.38).
+  const media = await tx.execute(sql`
+    DELETE FROM public.training_media
+    WHERE person_id = ${personId}::uuid AND id <> ALL (app.training_media_held()) RETURNING 1`);
   const { rows } = await tx.execute<{ gone: boolean }>(sql`
     WITH w AS (DELETE FROM public.workouts WHERE person_id = ${personId}::uuid RETURNING 1),
-      m AS (DELETE FROM public.training_media WHERE person_id = ${personId}::uuid RETURNING 1),
       p AS (DELETE FROM public.training_programmes WHERE person_id = ${personId}::uuid RETURNING 1),
       s AS (DELETE FROM public.workout_shares WHERE person_id = ${personId}::uuid RETURNING 1),
       d AS (DELETE FROM public.workout_tip_dismissals WHERE person_id = ${personId}::uuid),
       c AS (DELETE FROM public.training_consents WHERE person_id = ${personId}::uuid RETURNING 1)
-    SELECT EXISTS (SELECT 1 FROM w) OR EXISTS (SELECT 1 FROM s) OR EXISTS (SELECT 1 FROM m) OR EXISTS (SELECT 1 FROM p)
+    SELECT EXISTS (SELECT 1 FROM w) OR EXISTS (SELECT 1 FROM s) OR EXISTS (SELECT 1 FROM p)
       OR EXISTS (SELECT 1 FROM c) AS gone`);
-  return rows[0]?.gone ?? false;
+  // The copies that went have left an answer behind (a trigger).
+  await tx.execute(sql`
+    DELETE FROM public.given_programme_answers WHERE person_id = ${personId}::uuid`);
+  return media.rows.length > 0 || (rows[0]?.gone ?? false);
 }
 
 /** Which session of which programme it was (P3.38). */

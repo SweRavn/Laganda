@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   ClubParamsSchema,
+  COLLECTION_RULE_KINDS,
   type CollectionResponse,
   type CollectionRule,
   CollectionSchema,
@@ -9,6 +10,7 @@ import {
   type CreateSeasonInput,
   CreateSeasonSchema,
   fieldValues,
+  GROUP_KINDS_NOT_IN_OCCASIONS,
   type GroupDetail,
   GroupDetailSchema,
   type GroupList,
@@ -100,6 +102,7 @@ export function toGroupResponse(group: GroupWithSport): GroupResponse {
     archived: group.archivedAt !== null,
     adapted: group.adapted,
     guestsInChannel: group.guestsInChannel,
+    lastDay: group.lastDay,
   };
 }
 
@@ -107,7 +110,7 @@ function toCollectionResponse(view: CollectionView): CollectionResponse {
   const r = view.rule;
   const rule: CollectionRule | null = r
     ? {
-        ...(r.kinds ? { kinds: r.kinds.filter((k) => k !== "collection") } : {}),
+        ...(r.kinds ? { kinds: COLLECTION_RULE_KINDS.filter((k) => r.kinds!.includes(k)) } : {}),
         ...(r.sport !== null ? { sport: r.sport } : {}),
         ...(r.genderCategory !== null ? { genderCategory: r.genderCategory } : {}),
         ...(r.birthYearFrom !== null ? { birthYearFrom: r.birthYearFrom } : {}),
@@ -221,6 +224,8 @@ export class GroupsController {
     });
     const canManage =
       authz.actor.holds("group.update", resource) || authz.actor.ownsGroup(resource);
+    // No money of its own (ADR 0101 decision 14).
+    const occasion = resource.groupKind === "occasion";
     const { group, ownerIds, capacity, deletable, waitingCount, profile } =
       await this.groups.getGroupWithOwners(context, resource.groupId, { manage: canManage });
     // Without the feature there is nothing to link to (the snapshot the guard has read).
@@ -254,12 +259,14 @@ export class GroupsController {
       canAnswerMemberQuestions: permits(authz.actor, "group.member_questions.answer", resource),
       // The team cash desk (P3.8): whether the group has one, its page says.
       canReadCashDesk:
+        !occasion &&
         !authz.actor.onBehalfOf &&
         (authz.actor.holds("group.cash_desk.read", resource) ||
           authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.read", resource.clubId) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
       canManageCashDesk:
+        !occasion &&
         !authz.actor.onBehalfOf &&
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
@@ -275,6 +282,10 @@ export class GroupsController {
         profile.tools.includes("badges") && permits(authz.actor, "group.badges.award", resource),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
       // Sections and collections (P3.20).
+      canManageOccasion: permits(authz.actor, "group.occasion.manage", resource),
+      canAnswerOccasions:
+        !GROUP_KINDS_NOT_IN_OCCASIONS.includes(group.kind) &&
+        permits(authz.actor, "group.occasions.answer", resource),
       canMove: group.kind !== "collection" && permits(authz.actor, "group.move", resource),
       canReadReachedMembers:
         (group.kind === "section" || group.kind === "collection") &&

@@ -89,6 +89,8 @@ export const MeResponseSchema = z
     testServer: z.boolean().optional(),
     /** "Min träning" is on at this installation (P3.25): show the way to it. */
     myTraining: z.boolean().optional(),
+    /** Plans for one's development are on at this installation (P3.41). */
+    developmentPlans: z.boolean().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

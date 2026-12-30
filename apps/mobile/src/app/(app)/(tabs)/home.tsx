@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useLocale, useTimeZone, useTranslations } from "use-intl";
 
+import { useMyDevelopment } from "../../../api/development-plans.ts";
 import { usePrefetchTraining } from "../../../api/my-training.ts";
 import {
   useClientInfo,
@@ -93,6 +94,7 @@ export default function Home() {
 
   usePrefetchTraining(me.data?.myTraining === true, useTimeZone() ?? "UTC", todayDate());
   usePrefetchProgrammes(me.data?.myTraining === true);
+  const development = useMyDevelopment();
 
   const refreshing = me.isRefetching || clubs.isRefetching || groups.isRefetching;
   const refresh = () => {
@@ -101,6 +103,7 @@ export default function Home() {
     void groups.refetch();
     void wards.refetch();
     void unread.refetch();
+    development.refetch();
   };
 
   const settingsLink = (
@@ -173,6 +176,16 @@ export default function Home() {
           // Own workouts (P3.25), only where the server has it switched on.
           ...(me.data?.myTraining
             ? [{ label: t("myTraining.title"), href: "/my-training", testID: "open-my-training" }]
+            : []),
+          // Plans for one's development (P3.41), only where there is something to show.
+          ...(development.items.length > 0
+            ? [
+                {
+                  label: t("developmentPlans.title"),
+                  href: "/development" as const,
+                  testID: "open-development",
+                },
+              ]
             : []),
           { label: t("payments.title"), href: "/settings/payments", testID: "open-payments" },
           { label: t("family.title"), href: "/settings/family", testID: "open-family" },

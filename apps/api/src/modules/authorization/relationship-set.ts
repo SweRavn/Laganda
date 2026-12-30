@@ -39,6 +39,8 @@ export interface GroupAssignment {
   permissions: RolePermission[];
   /** Through a guest role (ADR 0101); absent in a set cached before it was read. */
   guest?: boolean;
+  /** From when the person has it; absent for a ward's, and in a set cached before it was read. */
+  since?: string;
 }
 
 export interface RelationshipSet {
@@ -54,6 +56,12 @@ export interface RelationshipSet {
   groups: GroupAssignment[];
   /** Groups the person owns directly; ownership of a parent includes its children. */
   ownedGroups: { clubId: string; groupId: string }[];
+  /**
+   * The groups for one occasion in the clubs where the person is in a
+   * group or owns one (ADR 0101): leading one counts nowhere else in the club. Absent
+   * in a set cached before it was read.
+   */
+  occasions?: string[];
   employments: { clubId: string; startsOn: string; endsOn: string | null }[];
   /** Active guardianships where the person is the guardian. */
   wards: { personId: string; kind: GuardianshipKind; rights: GuardianshipRight[] }[];
@@ -93,6 +101,12 @@ export interface GroupRef {
    * below it). Left out by references that do not need it: no inheritance.
    */
   leadingAncestorIds?: readonly string[] | undefined;
+  /**
+   * Of a group for one occasion (ADR 0101): the groups in it, and those below
+   * them. Their people take part in it as in a team of their own; nobody
+   * leads it through one of them, and it leads none of them.
+   */
+  includes?: readonly GroupRef[] | undefined;
 }
 
 /** Group permissions a section's roles never pass down (taking part is the group's own). */
@@ -126,6 +140,7 @@ export class Actor {
   readonly relationships: RelationshipSet;
   private readonly now: () => Date;
   private readonly owned: Set<string>;
+  private readonly occasions: ReadonlySet<string>;
   /** Permissions held through club roles, per club. */
   private readonly clubPermissions: Map<string, Set<RolePermission>>;
   /** Permissions held through group roles, per group. */
@@ -143,6 +158,7 @@ export class Actor {
     this.mfa = options.mfa;
     this.now = options.now ?? (() => new Date());
     this.owned = new Set(relationships.ownedGroups.map((o) => o.groupId));
+    this.occasions = new Set(relationships.occasions ?? []);
     this.clubPermissions = new Map();
     for (const r of relationships.roles) {
       const set = this.clubPermissions.get(r.clubId) ?? new Set<RolePermission>();
@@ -255,19 +271,28 @@ export class Actor {
     );
   }
 
-  /** Holds the permission through a role held in some group of the club. */
+  /**
+   * Holds the permission through a role held in some group of the club. Not
+   * in a group for one occasion: what its leaders may do ends with it.
+   */
   holdsInAnyGroup(permission: RolePermission, clubId: string): boolean {
-    return this.relationships.groups.some(
-      (g) => g.clubId === clubId && g.permissions.includes(permission),
-    );
+    return this.groupsHolding(permission, clubId).length > 0;
   }
 
-  /** The groups of the club where a role the person holds there grants the permission. */
-  groupsHolding(permission: RolePermission, clubId: string): string[] {
+  /**
+   * The groups of the club where a role the person holds there grants the
+   * permission; those for one occasion only with `occasions`.
+   */
+  groupsHolding(
+    permission: RolePermission,
+    clubId: string,
+    options: { occasions?: boolean } = {},
+  ): string[] {
     return [
       ...new Set(
         this.relationships.groups
           .filter((g) => g.clubId === clubId && g.permissions.includes(permission))
+          .filter((g) => options.occasions || !this.occasions.has(g.groupId))
           .map((g) => g.groupId),
       ),
     ];
@@ -351,9 +376,23 @@ export class Actor {
     );
   }
 
-  /** Owns at least one group of the club. */
+  /** Owns at least one group of the club, other than one for an occasion. */
   ownsAnyGroup(clubId: string): boolean {
-    return this.relationships.ownedGroups.some((o) => o.clubId === clubId);
+    return this.relationships.ownedGroups.some(
+      (o) => o.clubId === clubId && !this.occasions.has(o.groupId),
+    );
+  }
+
+  /** Plans the activities of a group for one occasion in the club (ADR 0101). */
+  managesAnyOccasion(clubId: string): boolean {
+    return (
+      this.relationships.ownedGroups.some(
+        (o) => o.clubId === clubId && this.occasions.has(o.groupId),
+      ) ||
+      this.groupsHolding("group.activities.manage", clubId, { occasions: true }).some((id) =>
+        this.occasions.has(id),
+      )
+    );
   }
 
   /**
@@ -361,10 +400,7 @@ export class Actor {
    * (may create group events and places, P1.6).
    */
   managesAnyGroupActivities(clubId: string): boolean {
-    return (
-      this.relationships.ownedGroups.some((o) => o.clubId === clubId) ||
-      this.holdsInAnyGroup("group.activities.manage", clubId)
-    );
+    return this.ownsAnyGroup(clubId) || this.holdsInAnyGroup("group.activities.manage", clubId);
   }
 
   /** Guardian (with the right) of someone in the group. */

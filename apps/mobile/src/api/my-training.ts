@@ -20,6 +20,7 @@ import { useEffect } from "react";
 import { dropWorkoutDrafts } from "../cache/account-cache.ts";
 import { PREFETCH_FRESH_MS } from "../state/prefetch.ts";
 import { useSession } from "../state/session.tsx";
+import { offersQuery } from "./given-programmes.ts";
 import { forgetProgrammesOf } from "./programme-outbox.ts";
 import { data, type Schemas, useScope } from "./queries.ts";
 import { trainingTipsQuery } from "./workout-sharing.ts";
@@ -150,6 +151,11 @@ export function usePrefetchTraining(enabled: boolean, timeZone: string, today: s
     // Leaders' tips stand first on that page (part D).
     void client.prefetchQuery({
       ...trainingTipsQuery(api, [viewer, viewing], null),
+      staleTime: PREFETCH_FRESH_MS,
+    });
+    // And before them what leaders have given (P3.38 part B).
+    void client.prefetchQuery({
+      ...offersQuery(api, [viewer, viewing], null),
       staleTime: PREFETCH_FRESH_MS,
     });
   }, [api, client, enabled, timeZone, today, viewer, viewing]);

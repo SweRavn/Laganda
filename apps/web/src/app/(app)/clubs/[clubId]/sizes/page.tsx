@@ -16,7 +16,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getClub, getClubGroups, getClubSizes, getMyClubs } from "../../../../../server/data.ts";
+import { getClub, getClubSizes, getLastingGroups, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -39,7 +39,7 @@ export default async function ClubSizesPage({ params, searchParams }: Props) {
     getTranslations(),
     getLocale(),
     getClub(clubId),
-    getClubGroups(clubId),
+    getLastingGroups(clubId),
     getClubSizes(clubId, groupId, cursor),
     getMyClubs(),
   ]);

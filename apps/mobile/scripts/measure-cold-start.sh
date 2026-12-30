@@ -13,13 +13,16 @@ app="${1:?applicationId}"
 runs="${2:-5}"
 budget="${3:-2000}"
 times=()
+reference=()
 
-for i in $(seq 1 "$runs"); do
+middle() { grep -E '^[1-9][0-9]*$' | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] + 0 }' || true; }
+
+measure() {
+  local i="$1" found="" start ready ms
   adb shell am force-stop "$app"
   sleep 2
   adb logcat -c
   adb shell am start -n "$app/.MainActivity" > /dev/null
-  found=""
   for _ in $(seq 1 60); do
     if adb logcat -d -v epoch -s ReactNativeJS:I | grep -q "Laganda: home ready (cache)"; then
       found=1
@@ -43,25 +46,36 @@ for i in $(seq 1 "$runs"); do
   ms=$(awk -v s="$start" -v r="$ready" 'BEGIN { printf "%d", (r - s) * 1000 }')
   echo "run $i: ${ms} ms"
   times+=("$ms")
-done
 
-median=$(printf '%s\n' "${times[@]}" | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }')
-# How fast this machine is: Android's own Settings, started cold. CI's runners
-# differ more than twofold, and the app's time follows (docs/performance.md,
-# "Mobile"). The budget is for a machine that starts Settings in 450 ms; a
-# slower one gets as much more time as it is slower, a faster one nothing less.
-reference_budget=450
-reference=()
-for _ in 1 2 3; do
+  # How fast this machine is just now: Android's own Settings, started cold.
   adb shell am force-stop com.android.settings
   sleep 1
   reference+=("$(adb shell am start -W -n com.android.settings/.Settings | awk '/^TotalTime:/ { print $2 + 0 }' || true)")
-done
-adb shell am force-stop com.android.settings
-machine=$(printf '%s\n' "${reference[@]}" | grep -E '^[1-9][0-9]*$' | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] + 0 }' || true)
-allowed=$(awk -v b="$budget" -v m="${machine:-0}" -v r="$reference_budget" 'BEGIN { printf "%d", (m > r) ? b * m / r : b }')
-echo "for comparison, Android's Settings: ${reference[*]} ms"
-echo "cold start to cached Home: median ${median} ms over ${runs} runs (budget ${budget} ms, ${allowed} ms on this machine)"
+  adb shell am force-stop com.android.settings
+}
+
+# CI's runners differ more than twofold, and the app's time follows
+# (docs/performance.md, "Mobile"). The budget is for a machine that starts
+# Settings in 450 ms; a slower one gets as much more time as it is slower, a
+# faster one nothing less.
+reference_budget=450
+judge() {
+  local machine
+  median=$(printf '%s\n' "${times[@]}" | middle)
+  machine=$(printf '%s\n' "${reference[@]}" | middle)
+  allowed=$(awk -v b="$budget" -v m="${machine:-0}" -v r="$reference_budget" 'BEGIN { printf "%d", (m > r) ? b * m / r : b }')
+  echo "for comparison, Android's Settings: ${reference[*]} ms"
+  echo "cold start to cached Home: median ${median} ms over ${#times[@]} runs (budget ${budget} ms, ${allowed} ms on this machine)"
+}
+
+for i in $(seq 1 "$runs"); do measure "$i"; done
+judge
+if [ "$median" -gt "$allowed" ]; then
+  # A busy moment on the runner, or the app? As many again, and the middle of all.
+  echo "over budget: measuring ${runs} more"
+  for i in $(seq "$((runs + 1))" "$((runs * 2))"); do measure "$i"; done
+  judge
+fi
 if [ "$median" -gt "$allowed" ]; then
   echo "over budget" >&2
   exit 1

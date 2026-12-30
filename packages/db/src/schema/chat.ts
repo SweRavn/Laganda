@@ -5,19 +5,19 @@
 // prepared attachments, and reactions.
 
 import {
-  CHAT_KINDS,
   CHAT_MEMBER_REASONS,
   CHAT_MEMBER_STATUSES,
   CHAT_MESSAGE_KINDS,
   CHAT_PUSH_SETTINGS,
   CHAT_VISIBILITIES,
-  type ChatKind,
   type ChatMemberReason,
   type ChatMemberStatus,
   type ChatMessageKind,
   type ChatPushSetting,
   type ChatSystemEvent,
   type ChatVisibility,
+  STORED_CHAT_KINDS,
+  type StoredChatKind,
 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
@@ -45,7 +45,7 @@ export const chats = pgTable(
   {
     id: id(),
     clubId: clubRef(),
-    kind: text().$type<ChatKind>().notNull(),
+    kind: text().$type<StoredChatKind>().notNull(),
     name: text(),
     description: text(),
     visibility: text().$type<ChatVisibility>(),
@@ -62,7 +62,7 @@ export const chats = pgTable(
   },
   (t) => [
     unique("chats_club_id_unique").on(t.clubId, t.id),
-    check("chats_kind", oneOf(t.kind, CHAT_KINDS)),
+    check("chats_kind", oneOf(t.kind, STORED_CHAT_KINDS)),
     check("chats_visibility", oneOf(t.visibility, CHAT_VISIBILITIES)),
     uniqueIndex("chats_default_for_group_unique")
       .on(t.defaultForGroupId)
@@ -147,6 +147,8 @@ export const chatMessages = pgTable(
     senderPersonId: uuid().references(() => people.id),
     kind: text().$type<ChatMessageKind>().notNull().default("text"),
     body: text().notNull().default(""),
+    /** Instead of `body` in a plan's conversation (P3.41, migration 0221). */
+    sealed: text(),
     event: jsonb().$type<{ type: ChatSystemEvent; personIds: string[] }>(),
     replyToMessageId: uuid(),
     editedAt: timestamp(tz),
@@ -175,6 +177,7 @@ export const chatMessageVersions = pgTable(
       .notNull()
       .references(() => chatMessages.id),
     body: text().notNull(),
+    sealed: text(),
     writtenAt: timestamp(tz).notNull(),
     ...timestamps,
   },

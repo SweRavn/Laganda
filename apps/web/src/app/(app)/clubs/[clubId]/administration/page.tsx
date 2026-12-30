@@ -40,8 +40,8 @@ export default async function AdministrationPage({ params }: Props) {
   const sections = administrationFor(permissions, (feature) =>
     feature === "billing"
       ? entitlements?.billingEnabled === true
-      : feature === "myTraining"
-        ? me.myTraining === true
+      : feature === "myTraining" || feature === "developmentPlans"
+        ? me[feature] === true
         : entitlements?.features[feature] === true,
   );
   // Watches (P3.19): the unread news as a badge on its entry.

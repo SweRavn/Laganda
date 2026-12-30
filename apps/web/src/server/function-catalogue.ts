@@ -23,11 +23,14 @@ export interface FunctionEntry {
   tool?: string;
   /** A function that the group shows, or any of several (ADR 0093). */
   shows?: ShownFunctionKey | readonly ShownFunctionKey[];
-  /** Only groups with activities, below others in the tree, that reach others, or collections. */
-  kinds?: "teams" | "tree" | "reach" | "collection";
+  /**
+   * Only groups with places, below others in the tree, that reach others, collections,
+   * temporary groups, all but those, or groups with activities.
+   */
+  kinds?: "teams" | "tree" | "reach" | "collection" | "occasion" | "lasting" | "activities";
   operator?: true;
   /** What the server must have switched on for the person (`GET /me`). */
-  mine?: "myTraining";
+  mine?: "myTraining" | "developmentPlans";
 }
 
 export const FUNCTIONS = {
@@ -65,6 +68,7 @@ export const FUNCTIONS = {
   mySizes: { href: "/me/sizes" },
   myDietary: { href: "/me/dietary" },
   myTraining: { href: "/me/training", mine: "myTraining" },
+  myTrainingGivenMedia: { href: "/me/training/given-media", mine: "myTraining" },
   myTrainingSharing: { href: "/me/training/sharing", mine: "myTraining" },
   myBackgroundChecks: { href: "/me/background-checks" },
   myWaitlists: { href: "/me/waitlists" },
@@ -127,6 +131,10 @@ export const FUNCTIONS = {
     feature: "chat",
   },
   clubGroupNew: { href: "/clubs/[clubId]/groups/new", any: ["club.groups.create"] },
+  clubOccasionNew: {
+    href: "/clubs/[clubId]/groups/new-occasion",
+    any: ["club.occasions.create"],
+  },
   clubMatchFormats: { href: "/clubs/[clubId]/match-formats", any: ["club.match_formats.read"] },
   // Members.
   clubMembers: { href: "/clubs/[clubId]/members", any: ["club.members.read"] },
@@ -187,10 +195,27 @@ export const FUNCTIONS = {
     any: ["group.shared_workouts.read"],
     mine: "myTraining",
   },
+  // Programmes a leader gives a group or one person (P3.38 part B).
+  groupGivenProgrammes: {
+    href: "/groups/[groupId]/given-programmes",
+    any: ["group.given_programmes.read", "group.person_programmes.write"],
+    mine: "myTraining",
+  },
+  clubGivenProgrammeReports: {
+    href: "/clubs/[clubId]/safeguarding/given-programmes",
+    any: ["club.safeguarding.handle"],
+    mine: "myTraining",
+  },
   groupTrainingTips: {
     href: "/groups/[groupId]/training-tips",
     any: ["group.training_tips.send"],
     mine: "myTraining",
+  },
+  // Plans for one person's development (P3.41): the club's switch.
+  clubDevelopmentPlans: {
+    href: "/clubs/[clubId]/development-plans",
+    any: ["club.settings.update"],
+    mine: "developmentPlans",
   },
   clubFilmSign: {
     href: "/clubs/[clubId]/film/sign",
@@ -413,12 +438,12 @@ export const FUNCTIONS = {
   groupActivityNew: {
     href: "/groups/[groupId]/activities/new",
     any: ["group.activities.manage"],
-    kinds: "tree",
+    kinds: "activities",
   },
   groupSeriesNew: {
     href: "/groups/[groupId]/series/new",
     any: ["group.activities.manage"],
-    kinds: "tree",
+    kinds: "activities",
   },
   groupAttendance: {
     href: "/groups/[groupId]/attendance",
@@ -440,10 +465,21 @@ export const FUNCTIONS = {
   },
   groupMove: { href: "/groups/[groupId]/move", any: ["group.move"], kinds: "tree" },
   groupArchive: { href: "/groups/[groupId]/archive", any: ["group.update"] },
+  groupOccasion: {
+    href: "/groups/[groupId]/occasion",
+    any: ["group.occasion.manage"],
+    kinds: "occasion",
+  },
+  groupOccasions: {
+    href: "/groups/[groupId]/occasions",
+    any: ["group.occasions.answer"],
+    kinds: "teams",
+  },
   groupProfile: {
     href: "/groups/[groupId]/profile",
     // The coaches choose the forms they play.
     any: ["group.update", "group.playing_time.manage"],
+    kinds: "lasting",
   },
   groupParts: {
     href: "/groups/[groupId]/parts",
@@ -551,14 +587,20 @@ export const FUNCTIONS = {
     any: ["group.playing_time.manage"],
     tool: "playing_time",
   },
-  groupRules: { href: "/groups/[groupId]/rules", any: ["group.read"], tool: "rules" },
+  groupRules: {
+    href: "/groups/[groupId]/rules",
+    any: ["group.read"],
+    kinds: "lasting",
+    tool: "rules",
+  },
   groupWorks: {
     href: "/groups/[groupId]/works",
     any: ["group.activities.read"],
+    kinds: "lasting",
     tool: "repertoire",
   },
   groupBadges: { href: "/groups/[groupId]/badges", any: ["group.badges.award"], tool: "badges" },
-  groupBlog: { href: "/groups/[groupId]/blog", any: ["group.read"] },
+  groupBlog: { href: "/groups/[groupId]/blog", any: ["group.read"], kinds: "lasting" },
   groupPublicPage: {
     href: "/groups/[groupId]/public-page",
     any: ["group.public_page.manage"],
@@ -666,8 +708,17 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/training/[workoutId]/sharing/[groupId]": "one workout and one team",
   "/me/training/sharing/[groupId]": "one team, from what one shares",
   "/me/training/tips/[tipId]": "one tip",
+  "/me/development": "only when there is something to show: from one's profile and the notices",
+  "/me/development/new": "from one's development, for a team that uses plans",
+  "/groups/[groupId]/development-plans":
+    "only where the club uses plans, which the search does not know: from the group's page",
   "/groups/[groupId]/shared-workouts/[workoutId]": "one workout",
   "/groups/[groupId]/training-tips/new": "from the tips",
+  "/me/training/given/[givenProgrammeId]": "one programme, from the notice and one's training",
+  "/groups/[groupId]/given-programmes/new": "from the group's programmes",
+  "/groups/[groupId]/given-programmes/[givenProgrammeId]": "one programme",
+  "/groups/[groupId]/given-programmes/[givenProgrammeId]/edit": "one programme",
+  "/clubs/[clubId]/safeguarding/given-programmes/[reportId]": "one report",
   "/me/training/exercises": "from one's training",
   "/me/training/exercises/[exerciseId]": "one exercise over time",
   "/me/training/new": "from one's training, once it is kept",

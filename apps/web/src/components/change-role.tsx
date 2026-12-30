@@ -10,7 +10,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { getAssignableRoles } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
-import { groupRoleOptions } from "./roles.ts";
+import { groupRoleOptions, rolesGivenIn } from "./roles.ts";
 
 type Entry = GroupMemberList["items"][number];
 type Membership = NonNullable<Entry["memberships"]>[number];
@@ -63,7 +63,7 @@ export async function ChangeRole({
     );
   }
   const roles = await getAssignableRoles(group.id);
-  const items = roles?.items ?? [];
+  const items = rolesGivenIn(group.kind, roles?.items ?? []);
   const now = items.some((r) => r.id === membership.roleId) ? membership.roleId! : "";
   const full = group.effectiveCapacity != null && (group.occupied ?? 0) >= group.effectiveCapacity;
   const waiting = group.waitingCount ?? 0;

@@ -531,8 +531,8 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
 - **Offline:** the query cache is persisted to MMKV, encrypted per account,
   and shown at once on start; requests pause while offline (NetInfo) and run
   when the app returns to the foreground. Data older than 15 minutes shows
-  its age. Writes (answers, attendance) go through the offline outbox
-  (P1.5, ADR 0035): paused mutations persisted with the cache, sent in
+  its age. Writes (answers, attendance, a follow-up in a development plan) go
+  through the offline outbox (P1.5, ADR 0035): paused mutations persisted with the cache, sent in
   order when online with an Idempotency-Key; refused ones are shown with
   the reason.
 - **Locale:** the same chains as the web: language from the user's
@@ -726,6 +726,10 @@ shutdown with the API through `@laganda/server-kit`.
 | `films:delete_objects` | per deleted film (trigger on `films`) | Deletes the film's files from `S3_BUCKET_FILMS`, and gives up a half-sent upload |
 | `training:new_leaders` | 20 seconds after a membership or a role changed, once per club (outbox handler `workout-sharing`) | Publishes `workout_share.new_leader` for everybody who shares workouts with a team that somebody new leads (P3.25 part D) |
 | `training:clean_up_sharing` | daily 03:43 UTC | Deletes leaders' tips 12 months after their last day and reported comments 12 months after the report was closed, and looks for new leaders in every club (P3.25 part D) |
+| `training:clean_up_given` | daily 03:51 UTC | Deletes programmes given to a team after 12 months, those given to one person after 30 days without an answer, on the writer's last day and when either has left the group, and reports of them 12 months after they were closed. Copies stay (P3.38 part B) |
+| `development_plans:new_leaders` | 20 seconds after a membership or a role changed, once per club (outbox handler `development-plans`) | Publishes `development_plan.new_leader` for every plan that somebody new reads (P3.41) |
+| `development_plans:clean_up` | daily 03:49 UTC | Deletes plans, texts, offers and drafts after their periods (`docs/gdpr.md`), looks for new leaders in every club, and asks those who have turned 13 whether their plan goes on (P3.41) |
+| `development_plans:followup_days` | daily 06:21 UTC | Publishes `development_plan.followup_day` for every open plan whose next follow-up is today where the club is, and forgets the days that have passed. With `FEATURE_DEVELOPMENT_PLANS` off it publishes nothing (P3.41 part C) |
 | `films:daily` | daily 03:14 UTC | Deletes films past their day, the other clubs' answers and closed requests, and queues films that were never looked at again, club by club, only the clubs that have some |
 | `films:metrics` | every 15 minutes | Reads how many films should have been gone and how many wait, for two gauges with alarms |
 | `training:process_media` | per uploaded picture or film of a training programme (outbox handler `training-media`) | A picture becomes two images without metadata. A film is cleaned as a team's film is, in the same queue (one at a time), at most two minutes; one that is larger than its share of the operators' limit (`app.training_storage()`: 25 MB for two minutes from the start) is made again as H.264 with at most 720 lines, upright, on one core, and refused if it is still too large. The upload is deleted either way (P3.38, ADR 0100) |

@@ -48,6 +48,12 @@
   "trainingProgrammes.web",
   "workoutSharing.club",
   "workoutSharing.cases",
+  "givenProgrammes.media",
+  "givenProgrammes.club",
+  "givenProgrammes.cases",
   "opsStorage",
+  "developmentPlanFile",
+  "developmentPlans.switch",
+  "developmentPlans.club",
   "nearbyClubs.settings"
 ]

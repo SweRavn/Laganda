@@ -882,6 +882,7 @@ export class ActivitiesController {
           authz,
           clubId,
           views.flatMap((v) => leadingOf(v).map((g) => g.id)),
+          { occasions: true },
         )
       ).map((r) => [r.groupId, r]),
     );

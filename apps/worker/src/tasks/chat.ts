@@ -210,7 +210,7 @@ export async function runChatMaintenance(
     const { rows: chats } = await db.withSystem("chat:maintenance", { clubId }, (tx) =>
       tx.execute<{ id: string }>(sql`
         SELECT id FROM public.chats WHERE club_id = ${clubId} AND has_children
-          AND archived_at IS NULL ORDER BY id LIMIT ${BATCH * 10}`),
+          AND kind <> 'development' AND archived_at IS NULL ORDER BY id LIMIT ${BATCH * 10}`),
     );
     const changed: string[] = [];
     for (const { id } of chats) {

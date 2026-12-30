@@ -96,7 +96,7 @@ function WorkoutOfProgramme({
   sessionId: string;
 }) {
   const t = useTranslations();
-  const { view, isPending, isError } = useProgramme(programmeId);
+  const { view, fresh, isPending, isError } = useProgramme(programmeId);
   const found = view?.content.sessions.find((s) => s.id === sessionId);
   // As it was when it was started, whatever happens to the programme meanwhile.
   const [session, setSession] = useState(found);
@@ -109,7 +109,7 @@ function WorkoutOfProgramme({
   const guide = (exerciseId: string) => {
     const exercise = session.exercises.find((e) => e.id === exerciseId);
     return exercise && hasGuide(exercise) ? (
-      <ExerciseGuide exercise={exercise} media={view?.server?.media ?? []} />
+      <ExerciseGuide exercise={exercise} media={view?.server?.media ?? []} fresh={fresh} />
     ) : null;
   };
   return <NewWorkout programme={{ programmeId, session, guide }} />;

@@ -54,9 +54,35 @@ export async function insertEventGroups(
   clubId: string,
   eventId: string,
   groupIds: readonly string[],
+  /** Brought by a group for one occasion (ADR 0101): they read the event and do not lead it. */
+  reached = false,
 ): Promise<void> {
   if (groupIds.length === 0) return;
-  await tx.insert(eventGroups).values(groupIds.map((groupId) => ({ clubId, eventId, groupId })));
+  await tx
+    .insert(eventGroups)
+    .values(groupIds.map((groupId) => ({ clubId, eventId, groupId, reached })));
+}
+
+/** People with an open registration to a coming event of the group whom it does not reach any more. */
+export async function registeredOutside(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+  now: Date,
+): Promise<{ eventId: string; personId: string }[]> {
+  const { rows } = await tx.execute<{ event_id: string; person_id: string }>(sql`
+    SELECT r.event_id, r.person_id
+    FROM public.event_groups eg
+    JOIN public.events e ON e.id = eg.event_id AND e.ends_at > ${now} AND e.status <> 'cancelled'
+    JOIN public.event_registrations r ON r.event_id = e.id
+      AND r.status IN ('confirmed', 'waitlisted', 'offered')
+    WHERE eg.club_id = ${clubId} AND eg.group_id = ${groupId} AND NOT eg.reached
+      AND NOT EXISTS (SELECT 1 FROM public.event_groups x
+        JOIN public.group_memberships gm ON gm.club_id = x.club_id AND gm.group_id = x.group_id
+          AND gm.valid_to IS NULL AND gm.participates
+        WHERE x.event_id = e.id AND gm.person_id = r.person_id)
+    ORDER BY r.event_id, r.person_id`);
+  return rows.map((r) => ({ eventId: r.event_id, personId: r.person_id }));
 }
 
 /** The people a group event is sent to (P2.7e). */
@@ -104,7 +130,7 @@ export async function groupsOfEvents(
   const rows = await tx
     .select({ eventId: eventGroups.eventId, groupId: eventGroups.groupId })
     .from(eventGroups)
-    .where(inArray(eventGroups.eventId, [...eventIds]));
+    .where(and(inArray(eventGroups.eventId, [...eventIds]), eq(eventGroups.reached, false)));
   for (const r of rows) map.set(r.eventId, [...(map.get(r.eventId) ?? []), r.groupId]);
   return map;
 }

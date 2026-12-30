@@ -302,6 +302,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       profile_id: "hidden",
       profile_fields: "name_only",
       archived_at: datetime("archived_at"),
+      last_day: date("last_day"),
     },
   },
   // Collections (P3.20, ADR 0069): the groups picked, or the rule.
@@ -316,6 +317,26 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
     columns: {
       collection_id: "hidden",
       group_id: ref("group_id", "group"),
+    },
+  },
+  // Groups for one occasion (P3.39 part C): which groups are asked and in it.
+  {
+    table: "public.group_occasion_groups",
+    resource: "group_occasion_group",
+    link: { kind: "group", column: "occasion_id" },
+    about: [
+      { column: "occasion_id", kind: "group" },
+      { column: "group_id", kind: "group" },
+    ],
+    columns: {
+      occasion_id: ref("occasion_id", "group"),
+      group_id: ref("group_id", "group"),
+      status: enumOf("status", STATUS),
+      asked_by_person_id: "hidden",
+      asked_at: datetime("asked_at"),
+      answered_by_person_id: "hidden",
+      answered_at: datetime("answered_at"),
+      left_at: datetime("left_at"),
     },
   },
   {
@@ -620,7 +641,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       { column: "event_id", kind: "event" },
       { column: "group_id", kind: "group" },
     ],
-    columns: { event_id: "hidden", group_id: "hidden" },
+    columns: { event_id: "hidden", group_id: "hidden", reached: "hidden" },
   },
   {
     table: "public.event_activities",
@@ -931,6 +952,29 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.workout_tips": "a leader's tips to a team: on the team's page (training_tip.*)",
   "public.workout_tip_people": "to whom a tip was sent: with the tip",
   "public.workout_tip_dismissals": 'a person\'s own "Not now"; no leader is told',
+  // Programmes that a leader gives (P3.38 part B).
+  "public.given_programmes":
+    "what a leader gave a team or one person: on its own page; the second is nobody else's to know of",
+  "public.given_programme_answers":
+    "whether somebody added a programme or put it aside: their own, never told to the club",
+  "public.training_media_uses":
+    "which programmes show a picture or film: bookkeeping of the server",
+  "public.given_programme_reports":
+    "reported programmes: only to the safeguarding officers, but for the one a report is about",
+  // Plans for one person's development (P3.41).
+  "public.development_plan_switches":
+    "whether the club and its teams use plans: on their settings pages (club.development_plans.changed, group.development_plans.changed)",
+  "public.development_plans":
+    "that somebody has a plan is told to nobody at the club but its leaders",
+  "public.development_plan_groups": "the teams a plan is with: as the plan itself",
+  "public.development_plan_offers": "who was offered a plan: only them and whoever offered it",
+  "public.development_goals": "what is in a plan: with the plan, never in a history",
+  "public.development_goal_items": "what is in a plan: with the plan, never in a history",
+  "public.development_followups": "what is in a plan: with the plan, never in a history",
+  "public.development_followup_templates":
+    "the club's templates for a follow-up: on the page where they are written (development_followup_template.*)",
+  "public.development_drafts": "a leader's draft: for its writer alone",
+  "public.development_plan_reads": "how far each has read a plan's conversation: for them alone",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",

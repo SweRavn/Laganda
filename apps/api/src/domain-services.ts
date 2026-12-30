@@ -25,6 +25,10 @@ import { ClubLooksService } from "./modules/club-looks/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
 import { ClubTypesService } from "./modules/club-types/index.ts";
 import { ClubsService } from "./modules/clubs/index.ts";
+import {
+  DevelopmentConversationService,
+  DevelopmentPlansService,
+} from "./modules/development-plans/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { DocumentsService, GoverningService } from "./modules/documents/index.ts";
 import { DutiesService } from "./modules/duties/index.ts";
@@ -55,10 +59,13 @@ import {
 } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
 import {
+  GivenProgrammeReportsService,
+  GivenProgrammesService,
   MyTrainingService,
   TrainingProgrammesService,
   WorkoutSharingService,
 } from "./modules/my-training/index.ts";
+import { OccasionsService } from "./modules/occasions/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
@@ -146,6 +153,11 @@ export interface CoreServices {
   myTraining: MyTrainingService;
   workoutSharing: WorkoutSharingService;
   trainingProgrammes: TrainingProgrammesService;
+  givenProgrammes: GivenProgrammesService;
+  givenProgrammeReports: GivenProgrammeReportsService;
+  developmentPlans: DevelopmentPlansService;
+  /** Its conversation (P3.41 part B); real-time events stay in this process. */
+  developmentConversation: DevelopmentConversationService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
   checks: BackgroundChecksService;
@@ -193,6 +205,7 @@ export interface CoreServices {
   leaving: LeavingService;
   /** The clubs' cases with the support (P3.26 part D). */
   support: SupportService;
+  occasions: OccasionsService;
   dataExports: DataExportsService;
   erasure: ErasureService;
 }
@@ -288,6 +301,7 @@ export function createCoreServices(
   trainingPlans.registerWithActivities();
   const attendance = new AttendanceService(db, { clubs, people, memberships, groupParts });
   const events = new EventsService(db, { clubs, activities, attendance, encryption });
+  const occasions = new OccasionsService(db, { activities, clubs, events, groups, memberships });
   const consents = new ConsentsService(db, { clubs });
   const clubPrivacy = new ClubPrivacyService(db, { clubs });
   const governing = new GoverningService(db, {
@@ -351,6 +365,12 @@ export function createCoreServices(
     clubs,
     film: true,
     training: true,
+    development: true,
+  });
+  const trainingProgrammes = new TrainingProgrammesService(db, {
+    encryption,
+    storage: options.storage ?? null,
+    switchedOn: true,
   });
   const chat = new ChatService(db, {
     publisher: new RealtimePublisher(new RealtimeBus(undefined)),
@@ -358,10 +378,33 @@ export function createCoreServices(
     groups,
     checks,
   });
+  const safeguarding = new SafeguardingService(db, {
+    publisher: new RealtimePublisher(new RealtimeBus(undefined)),
+    encryption,
+  });
+  const badges = new BadgesService(db, { members: groupParts, profiles: activityProfiles });
+  const repertoire = new RepertoireService(db, { documents, groups, profiles: activityProfiles });
+  const developmentConversation = new DevelopmentConversationService(db, {
+    encryption,
+    chat,
+    safeguarding,
+    publisher: new RealtimePublisher(new RealtimeBus(undefined)),
+    hasChat: () => true,
+  });
+  const givenProgrammes = new GivenProgrammesService(db, {
+    encryption,
+    storage: options.storage ?? null,
+    chat,
+    library: trainingLibrary,
+    assessments: privacyAssessments,
+    switchedOn: true,
+  });
+
   return {
     checks,
     encryption,
     carpools,
+    occasions,
     programmes: new ProgrammesService(db, { clubs, activities, duties, events, carpools }),
     // Seed and tests: every feature is entitled (the API checks the plan).
     bookings: new BookingsService(db, {
@@ -420,7 +463,7 @@ export function createCoreServices(
     duties,
     activityProfiles,
     groupParts,
-    badges: new BadgesService(db, { members: groupParts, profiles: activityProfiles }),
+    badges,
     trainingLibrary,
     trainingSharing,
     sharedContent: new SharedContentService(db, {
@@ -429,7 +472,7 @@ export function createCoreServices(
       webUrl: options.webUrl ?? "https://laganda.localhost",
     }),
     trainingPlans,
-    repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
+    repertoire,
     matches,
     matchNotes: new MatchNotesService(db, {
       matches,
@@ -454,10 +497,25 @@ export function createCoreServices(
     events,
     dietary: new DietaryService(db, { encryption, accounts, memberships, events }),
     myTraining: new MyTrainingService(db, { encryption, activities, switchedOn: true }),
-    trainingProgrammes: new TrainingProgrammesService(db, {
+    trainingProgrammes,
+    developmentConversation,
+    developmentPlans: new DevelopmentPlansService(db, {
+      conversation: developmentConversation,
+      memberships,
+      repertoire,
+      badges,
+      encryption,
+      chat,
+      assessments: privacyAssessments,
+      library: trainingLibrary,
+      programmes: trainingProgrammes,
+      switchedOn: true,
+    }),
+    givenProgrammes,
+    givenProgrammeReports: new GivenProgrammeReportsService(db, {
       encryption,
       storage: options.storage ?? null,
-      switchedOn: true,
+      given: givenProgrammes,
     }),
     chat,
     workoutSharing: new WorkoutSharingService(db, {
@@ -466,9 +524,7 @@ export function createCoreServices(
       assessments: privacyAssessments,
       switchedOn: true,
     }),
-    safeguarding: new SafeguardingService(db, {
-      publisher: new RealtimePublisher(new RealtimeBus(undefined)),
-    }),
+    safeguarding,
     announcements: new AnnouncementsService(db, { emailsPerClubDay: 0 }),
     documents,
     consents,

@@ -26,6 +26,12 @@ export interface RequestAuthorization {
   protectedSets: Map<string, Promise<ReadonlySet<string>>>;
   /** Picture rules per club (P3.3), loaded at most once per request; absent in older callers. */
   pictureRules?: Map<string, Promise<PictureRules>>;
+  /**
+   * People whose names the caller does not get although they were there: the
+   * players of a team that has left a group for one occasion (ADR 0101
+   * decision 12). Set with the resource; hidden by PersonVisibility.
+   */
+  withheld?: ReadonlySet<string>;
   /** The caller's authorization version (x-authz-version, P1.15 A2). */
   authzVersion?: string;
   /** The reader's languages (Accept-Language), for a word that stands for somebody in a text. */

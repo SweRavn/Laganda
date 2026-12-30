@@ -46,7 +46,7 @@ export type SendTip = Schemas["SendTrainingTipRequest"];
 export type ReportReason = (typeof CHAT_REPORT_REASONS)[number];
 
 /** At once or not at all: a choice about who reads is never sent hours later. */
-const AT_ONCE = { networkMode: "always", retry: false } as const;
+export const AT_ONCE = { networkMode: "always", retry: false } as const;
 
 const of = (personId: string | null) => (personId ? { personId } : {});
 
@@ -213,10 +213,10 @@ export function useChangeComments(workoutId: string) {
 // --- What a leader gets ----------------------------------------------------------------------
 
 /** Never old, never kept, and no second attempt behind what is shown. */
-const ONLY_NOW = { staleTime: 0, gcTime: 0, retry: false } as const;
+export const ONLY_NOW = { staleTime: 0, gcTime: 0, retry: false } as const;
 
 /** Asked again when the screen is shown again (the first time, the query asks itself). */
-function useAskAgain(refetch: () => unknown) {
+export function useAskAgain(refetch: () => unknown) {
   const shown = useRef(false);
   const ask = useRef(refetch);
   useEffect(() => {

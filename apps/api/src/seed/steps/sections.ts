@@ -11,6 +11,8 @@
 //   messages; Sara opens the section's own cash desk and moves 500 kr from
 //   F2017's desk to it. The collection "Ungdomslag" by the rule "teams born
 //   18 years ago or later" (F2017 today; a new youth team the day it is made).
+//   "Strandcupen", a group for one occasion (P3.39 part C): F2017 and
+//   Minivolley go to a cup together in 44 days.
 // - IKN keeps its two sport sections without a collection; FIL, LBTK and
 //   ESK stay flat (clubs without sections see no change).
 // After the cash desks step (F2017's desk).
@@ -152,6 +154,38 @@ export const sectionsDemoStep: DemoStep = {
       endsAt: on(12, "19:00"),
       locationId: DEMO_ACTIVITY_IDS.strandvikenSchool,
       reach: "own",
+    });
+
+    // A cup together (P3.39 part C, ADR 0101): Erik makes the group for it, his
+    // own F2017 is in it at once, Mats says yes for Minivolley, and the
+    // question to Herr senior (who could help) waits for an answer.
+    const cup = await s.occasions.create(
+      as("erik"),
+      {
+        name: "Strandcupen",
+        lastDay: env.clock.day("+44d"),
+        groupIds: [id("svk-f2017"), id("svk-minivolley"), id("svk-herr")],
+      },
+      new Set([id("svk-f2017")]),
+    );
+    core.ids.set("svk-cup", cup.groupId);
+    await s.occasions.answer(as("mats"), id("svk-minivolley"), cup.groupId, { answer: "yes" });
+    await s.activities.createActivity(as("erik"), cup.groupId, {
+      kind: "training",
+      title: "Vi tränar ihop inför cupen",
+      startsAt: on(37, "09:00"),
+      endsAt: on(37, "10:30"),
+      locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
+      responseMode: "requested",
+    });
+    await s.activities.createActivity(as("erik"), cup.groupId, {
+      kind: "match",
+      title: "Strandcupen",
+      startsAt: on(44, "07:00"),
+      endsAt: on(44, "14:00"),
+      locationText: "Strandviken",
+      responseMode: "requested",
+      notes: "Vi samlas vid entrén. Ta med matsäck.",
     });
 
     // The collection "Ungdomslag": teams born 18 years ago or later, by rule.

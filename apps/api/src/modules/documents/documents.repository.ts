@@ -1006,7 +1006,7 @@ export async function noticeReaders(
     SELECT e.audience,
       (SELECT jsonb_agg(jsonb_build_object('id', g.id, 'name', g.name) ORDER BY g.name)
        FROM public.event_groups eg JOIN public.groups g ON g.id = eg.group_id
-       WHERE eg.event_id = e.id) AS groups
+       WHERE eg.event_id = e.id AND NOT eg.reached) AS groups
     FROM public.events e WHERE e.id = ${notice.eventId}::uuid`);
   const row = rows[0];
   return { club: row?.audience === "club", groups: row?.groups ?? [], calledUp: null };
@@ -1071,6 +1071,13 @@ export async function insertNoticesFolder(
   return rows[0]?.id ?? null;
 }
 
+/** Whom a group's folder is for unless something else is chosen: one for an occasion has its groups' people (ADR 0101). */
+export async function groupAudienceKind(tx: Tx, groupId: string): Promise<"group" | "group_tree"> {
+  const { rows } = await tx.execute<{ occasion: boolean }>(sql`
+    SELECT kind = 'occasion' AS occasion FROM public.groups WHERE id = ${groupId}::uuid`);
+  return rows[0]?.occasion ? "group_tree" : "group";
+}
+
 /** The first group of an activity or event (by name), or null (none: the club's). */
 export async function noticeGroup(tx: Tx, notice: Notice): Promise<string | null> {
   const { rows } = await tx.execute<{ group_id: string }>(
@@ -1078,7 +1085,7 @@ export async function noticeGroup(tx: Tx, notice: Notice): Promise<string | null
       ? sql`SELECT ag.group_id FROM public.activity_groups ag JOIN public.groups g ON g.id = ag.group_id
             WHERE ag.activity_id = ${notice.activityId}::uuid ORDER BY ag.reach = 'chosen', g.name, g.id LIMIT 1`
       : sql`SELECT eg.group_id FROM public.event_groups eg JOIN public.groups g ON g.id = eg.group_id
-            WHERE eg.event_id = ${notice.eventId}::uuid ORDER BY g.name, g.id LIMIT 1`,
+            WHERE eg.event_id = ${notice.eventId}::uuid AND NOT eg.reached ORDER BY g.name, g.id LIMIT 1`,
   );
   return rows[0]?.group_id ?? null;
 }

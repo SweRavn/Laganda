@@ -20,7 +20,7 @@ const GroupRowSchema = z
   .object({
     slug: z.string(),
     name: z.string(),
-    kind: z.enum(GROUP_KINDS),
+    kind: z.enum(GROUP_KINDS).exclude(["occasion"]),
     section: z.string().nullable(),
     sport: z.string().nullable(),
     birthYearFrom: z.number().nullable(),

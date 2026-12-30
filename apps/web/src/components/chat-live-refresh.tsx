@@ -9,7 +9,16 @@ import { useEffect } from "react";
 
 import { sameOriginRealtimeUrl } from "./realtime-url.ts";
 
-export function ChatLiveRefresh({ csrf }: { csrf: string }) {
+const CHAT_EVENTS = ["message.created", "chats.changed", "chat.updated", "message.updated"];
+
+export function ChatLiveRefresh({
+  csrf,
+  on = CHAT_EVENTS,
+}: {
+  csrf: string;
+  /** The events that refresh the page; the same array each time. */
+  on?: readonly string[];
+}) {
   const router = useRouter();
   useEffect(() => {
     let closed = false;
@@ -35,14 +44,7 @@ export function ChatLiveRefresh({ csrf }: { csrf: string }) {
         };
         ws.onmessage = (message) => {
           const type = (JSON.parse(String(message.data)) as { type?: string }).type;
-          if (
-            type === "message.created" ||
-            type === "chats.changed" ||
-            type === "chat.updated" ||
-            type === "message.updated"
-          ) {
-            schedule();
-          }
+          if (type && on.includes(type)) schedule();
         };
         ws.onclose = () => {
           if (closed) return;
@@ -62,6 +64,6 @@ export function ChatLiveRefresh({ csrf }: { csrf: string }) {
       if (retry) clearTimeout(retry);
       ws?.close();
     };
-  }, [csrf, router]);
+  }, [csrf, on, router]);
   return null;
 }

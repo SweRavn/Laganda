@@ -17,6 +17,7 @@ import {
 import { AppState, type AppStateStatus } from "react-native";
 
 import { BUILD_VARIANT } from "../config.ts";
+import { DEVELOPMENT } from "./development-outbox.ts";
 import { noteResult } from "./server-status.ts";
 
 let wired = false;
@@ -62,6 +63,9 @@ export function retryDelay(attempt: number, error: unknown): number {
 /** The first part of the keys of others' workouts, as a leader gets them (workout-sharing.ts). */
 export const SHARED_WITH_ME = "sharedWorkouts";
 
+/** The first part of the keys of what a leader reads and writes of given programmes (given-programmes.ts). */
+export const GIVEN_PROGRAMMES = "givenProgrammes";
+
 /** Which answers are written to the account's cache on the phone. */
 export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =>
   query.state.status === "success" &&
@@ -69,6 +73,10 @@ export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =
   query.queryKey[0] !== "help" &&
   // Others' workouts are there only while a leader looks (P3.25 part D).
   query.queryKey[0] !== SHARED_WITH_ME &&
+  // So is what a leader reads of a programme for one person (P3.38 part B).
+  query.queryKey[0] !== GIVEN_PROGRAMMES &&
+  // A leader's draft in a development plan is on the server, for its 14 days (P3.41).
+  !(query.queryKey[0] === DEVELOPMENT && query.queryKey[1] === "draft") &&
   // An invitation's lookup has its secret in the key (P3.2): never stored.
   !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation");
 

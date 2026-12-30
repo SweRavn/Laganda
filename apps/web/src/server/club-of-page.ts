@@ -19,6 +19,7 @@ export interface ClubReaders {
   bookingRequest: (id: string) => Promise<{ clubId: string }>;
   publicPost: (id: string) => Promise<{ clubId: string }>;
   post: (id: string) => Promise<{ clubId: string }>;
+  developmentPlan: (id: string) => Promise<{ clubId: string }>;
 }
 
 type Rule =
@@ -38,6 +39,7 @@ export const CLUB_OF_PAGE: Readonly<Record<string, Rule>> = {
   "/booking-requests/[id]": "bookingRequest",
   "/public-posts/[id]": "publicPost",
   "/posts/[id]": "post",
+  "/development-plans/[id]": "developmentPlan",
   "/people/[id]": "query",
   "/me/fees/[id]": "club",
   "/me/messages/[id]": "club",
@@ -55,6 +57,7 @@ export const CHOSEN: Readonly<Record<string, string>> = {
   "/me/training/tips/[id]": "to the person, from any club",
   "/me/training/exercises/[id]": "the person's own exercise, of no club",
   "/me/training/programmes/[id]": "the person's own programme, of no club",
+  "/me/training/given/[id]": "to the person, from any club",
   "/ops/applet-reviews/[id]": "for the operator, about all clubs",
   "/ops/billing/clubs/[id]": "for the operator, who is not in the club",
   "/ops/clubs/[id]": "for the operator, who is not in the club",

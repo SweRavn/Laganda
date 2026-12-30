@@ -4,9 +4,11 @@
 // has allow and deny tests (authorization.policy.test.ts).
 
 import type {
+  DevelopmentYes,
   FilmFactsRow,
   FilmMakers,
   FilmStanding,
+  GivenProgrammeFacts,
   GroupKind,
   Permission,
   PostReach,
@@ -311,6 +313,29 @@ export interface SharedWorkoutResource {
 }
 
 /**
+ * A plan for one person's development (:planId; P3.41, ADR 0103), with what
+ * decides who reads it, asked anew at every request.
+ */
+export interface DevelopmentPlanResource {
+  kind: "development_plan";
+  planId: string;
+  clubId: string;
+  personId: string;
+  /** Null without a birth date: nothing is agreed, and the guardians read. */
+  age: number | null;
+  /** Parents and legal guardians now. */
+  guardianIds: readonly string[];
+  ended: boolean;
+  /** Ended, or turned off by the club or by every team it is with: read only. */
+  closed: boolean;
+  yes: DevelopmentYes;
+  /** Its conversation; null until something is written there (part B). */
+  chatId: string | null;
+  /** The teams it is with, since when, and whether they use plans now and the person takes part. */
+  teams: readonly { groupId: string; chosenAt: string; on: boolean; participates: boolean }[];
+}
+
+/**
  * A person's own training programme (:trainingProgrammeId), or a picture or
  * film for one (:trainingMediaId; P3.38, ADR 0100): whose, as a workout.
  */
@@ -321,6 +346,25 @@ export interface TrainingProgrammeResource {
   personId: string;
   age: number | null;
   guardianIds: readonly string[];
+  /** A copy of what a leader gave (part B): guardians read it whole. */
+  given: boolean;
+  /** Reported, and not judged yet: it is not there for anybody. */
+  hidden: boolean;
+}
+
+/**
+ * A programme that a leader gave (:givenProgrammeId; P3.38 part B), and for
+ * whom of the caller and their children it is: asked anew at every request.
+ */
+export interface GivenProgrammeResource {
+  kind: "given_programme";
+  id: string;
+  clubId: string;
+  groupId: string;
+  authorId: string;
+  facts: GivenProgrammeFacts;
+  /** Null as an age: no birth date is known. */
+  people: readonly { personId: string; age: number | null }[];
 }
 
 /**
@@ -376,6 +420,8 @@ export interface Resources {
   workout: WorkoutResource;
   shared_workout: SharedWorkoutResource;
   training_programme: TrainingProgrammeResource;
+  given_programme: GivenProgrammeResource;
+  development_plan: DevelopmentPlanResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

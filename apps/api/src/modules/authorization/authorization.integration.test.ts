@@ -15,6 +15,7 @@ import {
 import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import {
+  DEVELOPMENT_PLAN_TEXT_VERSION,
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
   relationshipSetKey,
@@ -64,10 +65,18 @@ let bookingId = "";
 /** A post of the coach in team T on the public page (P3.11 part B), with a picture. */
 let workoutId: string;
 let workoutCommentId: string;
+/** The member's plan with team T (P3.41), and an active goal in it. */
+let developmentPlanId: string;
+let developmentGoalId: string;
 let trainingProgrammeId: string;
 let disposableProgrammeId: string;
 let trainingMediaId: string;
+let disposableMediaId: string;
 let disposableWorkoutId: string;
+/** Given to team T by its coach (P3.38 part B). */
+let givenProgrammeId: string;
+let reportedGivenId: string;
+let disposableGivenId: string;
 let publicPostId = "";
 let insidePostId = "";
 /** A film the coach sent from team T's match (P4.1). */
@@ -293,6 +302,40 @@ beforeAll(async () => {
       s.encryption.encrypt(tx, null, "Matrix", `workout_comments:${workoutCommentId}`),
     ),
   ]);
+  // The member's development plan with the team (P3.41).
+  const plansOn = { plansOn: true, withoutAssessment: { reason: "Matrix" } };
+  await s.developmentPlans.updateClubSettings(m.clubA.ctx, plansOn);
+  await s.developmentPlans.updateTeamSettings(
+    m.clubA.ctx,
+    {
+      ...{ kind: "group", clubId: m.clubA.id, groupId: m.team.id, ancestorIds: [] },
+      ...{ archived: false, ownersCanAppointCoOwners: false },
+    },
+    true,
+  );
+  developmentPlanId = await s.developmentPlans.start(actor(m.member.id), {
+    clubId: m.clubA.id,
+    groupId: m.team.id,
+    textVersion: DEVELOPMENT_PLAN_TEXT_VERSION,
+  });
+  developmentGoalId = uuidv7();
+  await t.query(
+    "admin",
+    `INSERT INTO development_goals (id, club_id, plan_id, status, sealed, proposed_by_person_id,
+       proposed_as, agreed_at) VALUES ($1, $2, $3, 'active', $4, $5, 'person', now())`,
+    [
+      ...[developmentGoalId, m.clubA.id, developmentPlanId],
+      await t.db.withSystem("test", { clubId: m.clubA.id }, (tx) =>
+        s.encryption.encrypt(
+          tx,
+          m.clubA.id,
+          JSON.stringify({ text: "Matrix", practice: "" }),
+          `development_goals:${developmentGoalId}`,
+        ),
+      ),
+      m.member.id,
+    ],
+  );
   // Their training programmes (P3.38), and a picture for one.
   const addProgramme = async () =>
     (
@@ -306,10 +349,37 @@ beforeAll(async () => {
   const { rows: trainingMedia } = await t.query<{ id: string }>(
     "admin",
     `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size)
-     VALUES (uuidv7(), $1, 'picture', 'processing', 'nobody', 'image/png', 1000) RETURNING id`,
+     SELECT uuidv7(), $1, 'picture', 'processing', 'nobody', 'image/png', 1000
+     FROM generate_series(1, 2) RETURNING id`,
     [m.member.id],
   );
   trainingMediaId = trainingMedia[0]!.id;
+  disposableMediaId = trainingMedia[1]!.id;
+  // Three that the team's coach gave (part B). The matrix's team has children,
+  // and its coach no background check: written as the service writes them.
+  const giveTeam = async () => {
+    const id = uuidv7();
+    const content = { title: "Matrix", text: "", sessions: [] };
+    const [sealed, head] = await t.db.withSystem("test", {}, async (tx) => [
+      await s.encryption.encrypt(tx, null, JSON.stringify(content), `given_programmes:${id}`),
+      await s.encryption.encrypt(
+        tx,
+        null,
+        JSON.stringify({ title: "Matrix", sessions: 0 }),
+        `given_programmes:${id}:head`,
+      ),
+    ]);
+    await t.query(
+      "admin",
+      `INSERT INTO given_programmes (id, club_id, group_id, author_person_id, client_id, sealed,
+         sealed_head) VALUES ($1, $2, $3, $4, $1, $5, $6)`,
+      [id, m.clubA.id, m.team.id, m.coach.id, sealed, head],
+    );
+    return id;
+  };
+  givenProgrammeId = await giveTeam();
+  reportedGivenId = await giveTeam();
+  disposableGivenId = await giveTeam();
   // Facility booking (P3.15): a place and a request of the team, withdrawn.
   const { setup } = await s.bookings.updateSetup(m.clubA.ctx, m.locationId, {
     active: true,
@@ -385,6 +455,8 @@ async function get(
 const personaId = (persona: MatrixPersona): string => m[persona].id;
 /** An ID nothing has (the policy refuses before the service looks). */
 const SOME_ID = "01900000-0000-7000-8000-000000000000";
+const dayFromNow = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 describe("permission matrix", () => {
   const ALL_OK = Object.fromEntries(MATRIX_PERSONAS.map((p) => [p, 200])) as Record<
@@ -411,6 +483,14 @@ describe("permission matrix", () => {
   >;
   // Club insiders without the permission: 403; outsiders and the operator (no grant): 404.
   const CLUB_FORBIDDEN = { ...ALL_FORBIDDEN, outsider: 404, operator: 404 };
+  /** A programme given to team T (P3.38 part B): for those it is for, and those who lead it. */
+  const GIVEN_READERS = (status: number) => ({
+    ...ALL_NOT_FOUND,
+    manager: status,
+    coach: status,
+    member: status,
+    parent: status,
+  });
   /** A film (P4.1): only those who took part know that it is there. */
   const FILM_HIDDEN = { ...ALL_NOT_FOUND, member: 403 };
   /**
@@ -729,6 +809,181 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { outcome: "no_action" },
     },
+    // A plan for one person's development (P3.41): the member's, with team T.
+    // The team's addresses are its coach's alone; to everybody else at the
+    // club, the managers too, the plan is not there.
+    "GET /api/v1/clubs/:clubId/development-plan-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-plan-settings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/development-plan-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-plan-settings`,
+      body: { plansOn: true },
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/development-followup-templates": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/development-followup-templates": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates`,
+      body: { name: "Matrix", questions: ["Matrix?"] },
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+    },
+    "PUT /api/v1/clubs/:clubId/development-followup-templates/:templateId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates/${SOME_ID}`,
+      body: { name: "Matrix", questions: ["Matrix?"] },
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/development-followup-templates/:templateId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/development-followup-templates/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/groups/:groupId/development-plan-settings": {
+      url: () => `/api/v1/groups/${m.team.id}/development-plan-settings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "PUT /api/v1/groups/:groupId/development-plan-settings": {
+      url: () => `/api/v1/groups/${m.team.id}/development-plan-settings`,
+      body: { plansOn: true },
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/development-plans": {
+      url: () => `/api/v1/groups/${m.team.id}/development-plans`,
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/development-plan-offers": {
+      url: () => `/api/v1/groups/${m.team.id}/development-plan-offers`,
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/development-plan-offers": {
+      url: () => `/api/v1/groups/${m.team.id}/development-plan-offers`,
+      body: () => ({ personId: m.member.id }),
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 409 },
+    },
+    "GET /api/v1/development-plans/:planId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "GET /api/v1/development-plans/:planId/followups": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/followups`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "POST /api/v1/development-plans/:planId/followups": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/followups`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, member: 201, coach: 201 },
+    },
+    "PUT /api/v1/development-plans/:planId/followups/:followupId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/followups/${SOME_ID}`,
+      body: { text: "Matrix" },
+      expected: ALL_NOT_FOUND,
+    },
+    "DELETE /api/v1/development-plans/:planId/followups/:followupId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/followups/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "GET /api/v1/development-plans/:planId/goal-choices": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/goal-choices`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "GET /api/v1/development-plans/:planId/followup-templates": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/followup-templates`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "PUT /api/v1/development-plans/:planId/next-followup": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/next-followup`,
+      body: { day: null },
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 204 },
+    },
+    "GET /api/v1/development-plans/:planId/conversation": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "POST /api/v1/development-plans/:planId/conversation/messages": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/messages`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, member: 201, coach: 201 },
+    },
+    "PUT /api/v1/development-plans/:planId/conversation/messages/:messageId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/messages/${SOME_ID}`,
+      body: { text: "Matrix" },
+      expected: ALL_NOT_FOUND,
+    },
+    "DELETE /api/v1/development-plans/:planId/conversation/messages/:messageId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/messages/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "POST /api/v1/development-plans/:planId/conversation/messages/:messageId/report": {
+      url: () =>
+        `/api/v1/development-plans/${developmentPlanId}/conversation/messages/${SOME_ID}/report`,
+      body: { reason: "other" },
+      expected: ALL_NOT_FOUND,
+    },
+    "PUT /api/v1/development-plans/:planId/conversation/read": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/read`,
+      body: { messageId: SOME_ID },
+      expected: ALL_NOT_FOUND,
+    },
+    "GET /api/v1/development-plans/:planId/draft": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/draft`,
+      expected: { ...ALL_NOT_FOUND, member: 403, coach: 200 },
+    },
+    "PUT /api/v1/development-plans/:planId/draft": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/draft`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, member: 403, coach: 204 },
+    },
+    "DELETE /api/v1/development-plans/:planId/draft": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/draft`,
+      expected: { ...ALL_NOT_FOUND, member: 403, coach: 204 },
+    },
+    "POST /api/v1/development-plans/:planId/goals": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/goals`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, member: 201, coach: 201 },
+    },
+    "PUT /api/v1/development-plans/:planId/goals/:goalId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/goals/${developmentGoalId}`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 403 },
+    },
+    "PUT /api/v1/development-plans/:planId/goals/:goalId/status": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/goals/${developmentGoalId}/status`,
+      body: { status: "active" },
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 403 },
+    },
+    "DELETE /api/v1/development-plans/:planId/goals/:goalId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/goals/${developmentGoalId}`,
+      expected: { ...ALL_NOT_FOUND, member: 409, coach: 403 },
+    },
+    "GET /api/v1/development-plans/:planId/goals/:goalId/exercises/:versionId": {
+      url: () =>
+        `/api/v1/development-plans/${developmentPlanId}/goals/${developmentGoalId}/exercises/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "PUT /api/v1/development-plans/:planId/teams/:groupId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/teams/${m.team.id}`,
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 403 },
+    },
+    "POST /api/v1/development-plans/:planId/consent": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/consent`,
+      body: { textVersion: DEVELOPMENT_PLAN_TEXT_VERSION },
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 403 },
+    },
+    "GET /api/v1/development-plans/:planId/download": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/download`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 403 },
+    },
+    "DELETE /api/v1/development-plans/:planId/teams/:groupId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/teams/${m.team.id}`,
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 403 },
+    },
+    "POST /api/v1/development-plans/:planId/end": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/end`,
+      // The team was taken away above: to its coach it is not there any more.
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
     // And their own training programmes (P3.38), by the same rule. The picture
     // is sent already: no storage is asked here.
     "GET /api/v1/me/training-programmes/:trainingProgrammeId": {
@@ -751,6 +1006,82 @@ describe("permission matrix", () => {
     "POST /api/v1/me/training-media/:trainingMediaId/sent": {
       url: () => `/api/v1/me/training-media/${trainingMediaId}/sent`,
       expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/me/training-programmes/:trainingProgrammeId/report": {
+      url: () => `/api/v1/me/training-programmes/${trainingProgrammeId}/report`,
+      body: { reason: "other" },
+      // Their own, not a copy of a leader's: there is nothing to report.
+      expected: ALL_NOT_FOUND,
+    },
+    "DELETE /api/v1/me/training-media/:trainingMediaId": {
+      url: () => `/api/v1/me/training-media/${disposableMediaId}`,
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    // Programmes that a leader gives (P3.38 part B): to team T, for its member
+    // and its child's parent, its coach and whoever keeps the club's training
+    // library. One for one person is walked in given-programmes' own tests;
+    // no role may write one from the start.
+    "GET /api/v1/groups/:groupId/given-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/given-programmes`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/given-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/given-programmes`,
+      body: () => ({ clientId: givenProgrammeId, content: { title: "Matrix" } }),
+      expected: { ...CLUB_FORBIDDEN, manager: 403, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/person-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/person-programmes`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/groups/:groupId/person-programmes": {
+      url: () => `/api/v1/groups/${m.team.id}/person-programmes`,
+      body: () => ({ clientId: SOME_ID, personId: m.member.id, content: { title: "Matrix" } }),
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/given-programmes/:givenProgrammeId": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}`,
+      expected: GIVEN_READERS(200),
+    },
+    "PUT /api/v1/given-programmes/:givenProgrammeId": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}`,
+      // Only its writer comes as far as the empty body.
+      body: {},
+      expected: { ...GIVEN_READERS(403), coach: 400 },
+    },
+    "DELETE /api/v1/given-programmes/:givenProgrammeId": {
+      url: () => `/api/v1/given-programmes/${disposableGivenId}`,
+      // Those asked after the coach find that it is gone.
+      expected: { ...ALL_NOT_FOUND, manager: 403, coach: 204 },
+    },
+    "POST /api/v1/given-programmes/:givenProgrammeId/add": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}/add`,
+      body: { revision: 1 },
+      // Only for whom it is: a parent adds it for the child, which is another body.
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "POST /api/v1/given-programmes/:givenProgrammeId/put-aside": {
+      url: () => `/api/v1/given-programmes/${givenProgrammeId}/put-aside`,
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    "POST /api/v1/given-programmes/:givenProgrammeId/report": {
+      url: () => `/api/v1/given-programmes/${reportedGivenId}/report`,
+      body: { reason: "other" },
+      // Hidden by the first who does: after that nobody finds it.
+      expected: { ...ALL_NOT_FOUND, manager: 204 },
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/given-programmes": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/given-programmes`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/given-programmes/:reportId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/given-programmes/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/safeguarding/given-programmes/:reportId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/given-programmes/${SOME_ID}/close`,
+      body: { outcome: "no_action" },
+      expected: CLUB_FORBIDDEN,
     },
     // Profile pictures (P3.3): club managers and registrars take a member's
     // picture away in the club, a group's leaders (and owners) in their group;
@@ -804,6 +1135,45 @@ describe("permission matrix", () => {
     "GET /api/v1/groups/:groupId/reached-members": {
       url: () => `/api/v1/groups/${m.section.id}/reached-members`,
       expected: { ...CLUB_FORBIDDEN, manager: 200, registrar: 200, owner: 200 },
+    },
+    // A group for one occasion (P3.39 part C): O is the manager's, with T in
+    // it. T's people read it; T's leaders answer for T and change nothing in O.
+    "POST /api/v1/clubs/:clubId/occasions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/occasions`,
+      // Allowed, and nothing made: the day has passed.
+      expected: TEAM_MANAGERS(409),
+      body: () => ({ name: "Matrix", lastDay: dayFromNow(-3) }),
+    },
+    "GET /api/v1/groups/:groupId/occasion": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion`,
+      expected: INSIDERS,
+    },
+    "PATCH /api/v1/groups/:groupId/occasion": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: () => ({ lastDay: dayFromNow(61) }),
+    },
+    "POST /api/v1/groups/:groupId/occasion/groups": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion/groups`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+      body: () => ({ groupIds: [m.team.id] }),
+    },
+    "DELETE /api/v1/groups/:groupId/occasion/groups/:memberGroupId": {
+      url: () => `/api/v1/groups/${m.occasionId}/occasion/groups/${m.otherTeam.id}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/groups/:groupId/occasions": {
+      url: () => `/api/v1/groups/${m.team.id}/occasions`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/groups/:groupId/occasions/:occasionId": {
+      url: () => `/api/v1/groups/${m.team.id}/occasions/${m.occasionId}`,
+      expected: TEAM_MANAGERS(200),
+      body: { answer: "yes" },
+    },
+    "DELETE /api/v1/groups/:groupId/occasions/:occasionId": {
+      url: () => `/api/v1/groups/${m.team.id}/occasions/${SOME_ID}`,
+      expected: TEAM_MANAGERS(404),
     },
     "GET /api/v1/groups/:groupId/money-summary": {
       url: () => `/api/v1/groups/${m.section.id}/money-summary`,
@@ -5385,13 +5755,24 @@ describe("reads", () => {
         club: expect.objectContaining({ id: m.clubA.id }) as unknown,
         functions: ["head_coach"],
       }),
+      // The group for one occasion that the team is in (ADR 0101).
+      expect.objectContaining({
+        group: expect.objectContaining({ id: m.occasionId }) as unknown,
+        functions: [],
+      }),
     ]);
     expect(coach.wards).toEqual([]);
 
     const parent = (await get(m.parent.id, "/api/v1/me/groups")).json<MyGroups>();
     expect(parent.groups).toEqual([]);
     expect(parent.wards).toEqual([
-      { personId: m.child.id, groups: [expect.objectContaining({ functions: ["member"] })] },
+      {
+        personId: m.child.id,
+        groups: [
+          expect.objectContaining({ functions: ["member"] }),
+          expect.objectContaining({ functions: [] }),
+        ],
+      },
     ]);
     expect(parent.wards[0]!.groups[0]!.group.id).toBe(m.team.id);
 
@@ -5399,7 +5780,7 @@ describe("reads", () => {
     const asChild = (
       await get(m.parent.id, "/api/v1/me/groups", { headers: { "x-on-behalf-of": m.child.id } })
     ).json<MyGroups>();
-    expect(asChild.groups.map((g) => g.group.id)).toEqual([m.team.id]);
+    expect(asChild.groups.map((g) => g.group.id)).toEqual([m.team.id, m.occasionId]);
     expect(asChild.wards).toEqual([]);
   });
 
@@ -5471,13 +5852,14 @@ describe("reads", () => {
     expect((await names(m.member.id)).items.map((g) => g.name)).toEqual([
       "F2016",
       "Fotboll",
+      "Matrixcupen",
       "P2014",
     ]);
     expect((await names(m.manager.id)).items.map((g) => g.name)).toContain("Old");
     const first = await names(m.member.id, "?limit=2");
     expect(first.items).toHaveLength(2);
     const second = await names(m.member.id, `?limit=2&cursor=${first.nextCursor}`);
-    expect(second.items.map((g) => g.name)).toEqual(["P2014"]);
+    expect(second.items.map((g) => g.name)).toEqual(["Matrixcupen", "P2014"]);
     expect(second.nextCursor).toBeNull();
     const bad = await get(m.member.id, `/api/v1/clubs/${m.clubA.id}/groups?cursor=${uuidv7()}`);
     expect(bad.statusCode).toBe(400);

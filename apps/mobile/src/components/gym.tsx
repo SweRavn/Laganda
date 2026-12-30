@@ -516,8 +516,11 @@ const PAUSE_MS = 300;
 export function ExercisePicker({
   known,
   onPick,
+  clubId = null,
 }: {
   known: readonly KnownExercise[];
+  /** Only this club's library: a programme that a leader gives in it. */
+  clubId?: string | null;
   onPick: (name: string, library?: LibraryRef) => void;
 }) {
   const t = useTranslations();
@@ -533,8 +536,10 @@ export function ExercisePicker({
   const key = exerciseNameKey(name);
   const matches = known.filter((k) => exerciseNameKey(k.name).includes(key)).slice(0, LISTED);
   const exact = known.some((k) => exerciseNameKey(k.name) === key);
-  const libraries = (clubs.data?.clubs ?? []).filter((c) =>
-    c.permissions.includes("club.training_library.read"),
+  const libraries = (clubs.data?.clubs ?? []).filter(
+    (c) =>
+      c.permissions.includes("club.training_library.read") &&
+      (clubId === null || c.club.id === clubId),
   );
   return (
     <View testID="exercise-picker">

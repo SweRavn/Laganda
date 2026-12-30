@@ -6,7 +6,7 @@
 // moves and is never a parent; the group itself and its subtree are not
 // offered.
 import { enumKey } from "@laganda/i18n";
-import type { GroupResponse } from "@laganda/shared";
+import { GROUP_KINDS_OUTSIDE_THE_TREE, type GroupResponse } from "@laganda/shared";
 import { RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -32,7 +32,7 @@ export default async function MoveGroupPage({ params, searchParams }: Props) {
   const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
   if (!group.canMove || group.archived) forbidden();
   const groups = (await getClubGroups(group.clubId)).filter(
-    (g) => !g.archived && g.kind !== "collection",
+    (g) => !g.archived && !GROUP_KINDS_OUTSIDE_THE_TREE.includes(g.kind),
   );
   const children = new Map<string | null, GroupResponse[]>();
   for (const g of groups) {

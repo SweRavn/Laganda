@@ -10,6 +10,7 @@ import type {
   AccountKind,
   AttestationSettings,
   FiscalYearStatus,
+  GroupKind,
   PostingRules,
   VatPeriod,
   VoucherStatus,
@@ -649,8 +650,8 @@ export async function objectOfGroup(tx: Tx, groupId: string): Promise<ObjectRow 
 export async function groupsUpwards(
   tx: Tx,
   groupIds: readonly string[],
-): Promise<{ id: string; kind: string; hasCentre: boolean }[]> {
-  const { rows } = await tx.execute<{ id: string; kind: string; hasCentre: boolean }>(sql`
+): Promise<{ id: string; kind: GroupKind; hasCentre: boolean }[]> {
+  const { rows } = await tx.execute<{ id: string; kind: GroupKind; hasCentre: boolean }>(sql`
     WITH RECURSIVE up AS (
       SELECT g.id, g.parent_group_id, g.kind FROM public.groups g
       WHERE g.id = ANY (${uuidArray(groupIds)}::uuid[]) AND g.club_id = app.current_club_id()

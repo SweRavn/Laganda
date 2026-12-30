@@ -332,6 +332,12 @@ export function noticeLink(input: NoticeInput): string {
     // Before invoicing (P3.40): whom the club asks the group's leaders about.
     case "group_member_questions":
       return id ? `/groups/${id}/member-questions` : "/";
+    // Groups for one occasion (P3.39 part C): the group itself, and a team's
+    // questions to answer.
+    case "group":
+      return id ? `/groups/${id}` : "/";
+    case "group_occasions":
+      return id ? `/groups/${id}/occasions` : "/";
     case "film_requests":
       return input.clubId ? `/clubs/${input.clubId}/film/requests` : "/";
     case "my_film_objections":
@@ -346,10 +352,23 @@ export function noticeLink(input: NoticeInput): string {
       const group = str(input.params.groupId);
       return group && id ? `/groups/${group}/shared-workouts/${id}` : "/";
     }
+    // A plan for one person's development (P3.41), for whoever reads it.
+    case "development_plan":
+      return id ? `/development-plans/${id}` : "/me/development";
+    case "development_conversation":
+      return id ? `/development-plans/${id}/conversation` : "/me/development";
+    case "development_plan_offer":
+      return "/me/development";
     case "workout_comment_reports":
       return input.clubId ? `/clubs/${input.clubId}/safeguarding/workout-comments` : "/";
     case "training_tip":
       return "/me/training";
+    // Programmes that a leader gives (P3.38 part B): the same page for the
+    // person and for a child's guardians; the officers' reports.
+    case "given_programme":
+      return id ? `/me/training/given/${id}` : "/me/training/programmes";
+    case "given_programme_reports":
+      return input.clubId ? `/clubs/${input.clubId}/safeguarding/given-programmes` : "/";
     // Where the money goes (D.2): the page the members will see.
     case "money_flow":
       return input.clubId ? `/clubs/${input.clubId}/money` : "/";

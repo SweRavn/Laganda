@@ -198,6 +198,22 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     task: "expenses:retention",
     status: "implemented",
   },
+  {
+    // Groups for one occasion (P3.39 part C): unanswered questions to the
+    // leaders of a group.
+    key: "occasion_questions",
+    period: { value: 30, unit: "days" },
+    task: "occasions:daily",
+    status: "implemented",
+  },
+  {
+    // After the last day: archived, and its leaders' access to the other
+    // groups' players ends.
+    key: "occasion_access",
+    period: { value: 14, unit: "days" },
+    task: "occasions:daily",
+    status: "implemented",
+  },
   { key: "chat_messages", period: { value: 24, unit: "months" }, status: "planned" },
   {
     // Sponsors (P3.12): a private donor, after the last agreement ended.
@@ -334,6 +350,79 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     key: "workout_comment_reports",
     period: { value: 12, unit: "months" },
     task: "training:clean_up_sharing",
+    status: "implemented",
+  },
+  {
+    // Programmes a leader has given to a team (P3.38 part B); whoever added one
+    // has a copy of their own, which follows `training_programmes`.
+    key: "given_programmes",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_given",
+    status: "implemented",
+  },
+  {
+    // To one person, not answered. One that was added: until the writer or the
+    // person has left the group, at most 12 months after its last planned session.
+    key: "given_programmes_unanswered",
+    period: { value: 30, unit: "days" },
+    task: "training:clean_up_given",
+    status: "implemented",
+  },
+  {
+    // Reported programmes, with what was in them, once closed.
+    key: "given_programme_reports",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_given",
+    status: "implemented",
+  },
+  {
+    // A plan for one person's development (P3.41, ADR 0103), after the person
+    // has left the club.
+    key: "development_plans",
+    period: { value: 12, unit: "months" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // What is written in one, also for somebody who stays.
+    key: "development_plan_texts",
+    period: { value: 3, unit: "years" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // The messages in its conversation (part B): deleted with the plan, but not
+    // while something in it is reported and the case is open.
+    key: "development_plan_messages",
+    period: { value: 3, unit: "years" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // One that the person has ended, or that never got the yes it needed.
+    key: "development_plans_ended",
+    period: { value: 30, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // After the club, or every team it is with, has turned plans off.
+    key: "development_plans_off",
+    period: { value: 90, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    key: "development_plan_offers",
+    period: { value: 30, unit: "days" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
+    // A leader's draft of a follow-up, from the first word.
+    key: "development_plan_drafts",
+    period: { value: 14, unit: "days" },
+    task: "development_plans:clean_up",
     status: "implemented",
   },
   {

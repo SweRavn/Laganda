@@ -8,6 +8,7 @@ import { router, Stack } from "expo-router";
 import { useMemo } from "react";
 import { useTranslations } from "use-intl";
 
+import { useOccasion } from "../../../../api/occasions.ts";
 import {
   useActivityDefaults,
   useClub,
@@ -23,6 +24,7 @@ import { newActivityValues, startKind } from "../../../../components/activity-lo
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { groupTree, subtreeOf } from "../../../../components/group-tree.ts";
 import { HelpButton } from "../../../../components/help.tsx";
+import { OccasionNotices } from "../../../../components/occasions.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { EmptyState, Loading, Muted, Screen } from "../../../../components/ui.tsx";
@@ -48,6 +50,10 @@ function NewActivity({ groupId }: { groupId: string }) {
   const create = useCreateActivity(groupId);
   // A section (ADR 0101): whom it is for, of the groups below it; nobody is listed.
   const isSection = group.data?.kind === "section";
+  // A temporary group's is for all the teams in it (ADR 0101): who is left out
+  // is chosen in the call-up afterwards.
+  const temporary = group.data?.kind === "occasion";
+  const occasion = useOccasion(groupId, temporary).data;
   const clubGroups = useClubGroups(isSection ? (group.data?.clubId ?? null) : null);
   const section =
     isSection && group.data
@@ -116,12 +122,14 @@ function NewActivity({ groupId }: { groupId: string }) {
         }}
       />
       <Muted>{group.data.name}</Muted>
+      {occasion ? <OccasionNotices occasion={occasion} link /> : null}
+      {temporary ? <Muted>{t("sectionActivity.callUp")}</Muted> : null}
       <ActivityForm
         clubId={group.data.clubId}
         initial={initial}
         timeZone={zone}
         locations={locations.data ?? []}
-        {...(section ? { section } : { players, guests, groupId })}
+        {...(section ? { section } : temporary ? {} : { players, guests, groupId })}
         profile={group.data.profile}
         submitLabel={t("activities.create")}
         busy={create.isPending}

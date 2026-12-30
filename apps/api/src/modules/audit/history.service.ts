@@ -47,6 +47,7 @@ import {
   type HistoryScalar,
   type HistoryValue,
   isHistoryResource,
+  UNSHOWN_AUDIT_RESOURCES,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -312,7 +313,10 @@ export class HistoryService {
             ...(query.resourceType ? { resourceType: query.resourceType } : {}),
             ...(query.resourceId ? { resourceId: query.resourceId } : {}),
             ...range,
-            except: hiddenPrivacyCases(authz, clubId),
+            except: [
+              ...hiddenPrivacyCases(authz, clubId),
+              { resourceTypes: [...UNSHOWN_AUDIT_RESOURCES] },
+            ],
           },
           { before, limit: query.limit + 1 },
         );

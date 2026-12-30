@@ -31,7 +31,9 @@ export {
   canRespondInGroup,
   canSendAnnouncements,
   canWritePublicPosts,
+  changesGivenProgramme,
   clubPermissions,
+  givenPeople,
   groupPermissions,
   isBookingRenter,
   leadsActivity,
@@ -53,10 +55,16 @@ export {
   sectionRef,
   seesClubContact,
   seesPrivateRenters,
+  takesBackGivenProgramme,
   workoutRights,
 } from "./authorization.policy.ts";
 export { AuthorizationService } from "./authorization.service.ts";
 export { AuthorizationCache, type ClubRoleNames } from "./authorization-cache.ts";
+export {
+  type DevelopmentRights,
+  developmentRights,
+  leadsDevelopmentPlans,
+} from "./development-rights.ts";
 export { EndpointPolicyCheck, endpointPolicyProblems } from "./endpoint-policies.ts";
 export { PersonVisibility, type Visibility } from "./person-visibility.service.ts";
 export type {
@@ -66,10 +74,12 @@ export type {
   CashDeskResource,
   ChatResource,
   ClubResource,
+  DevelopmentPlanResource,
   DocumentResource,
   EventResource,
   FilmingResource,
   FolderResource,
+  GivenProgrammeResource,
   GroupResource,
   PersonResource,
   ProgrammeResource,

@@ -19,9 +19,11 @@ import {
   type CollectionRule,
   type CreateGroupInput,
   CreateGroupSchema,
+  GROUP_KINDS_OUTSIDE_THE_TREE,
   GROUP_KINDS_WITHOUT_PLACES,
   type MoveGroupInput,
   MoveGroupSchema,
+  OCCASION_GROUP_FIELDS,
   type PutCollectionInput,
   PutCollectionSchema,
   type PutProfileChoiceInput,
@@ -61,7 +63,10 @@ function translateWriteError(error: unknown): never {
   if (
     isCheckViolation(error, "groups_collection_nested") ||
     isCheckViolation(error, "groups_collection_kind") ||
-    isCheckViolation(error, "group_collection_kind")
+    isCheckViolation(error, "group_collection_kind") ||
+    // A group for one occasion stands outside the tree and stays one (ADR 0101).
+    isCheckViolation(error, "groups_occasion_nested") ||
+    isCheckViolation(error, "groups_occasion_kind")
   ) {
     throw new DomainError("not_for_group_kind");
   }
@@ -106,6 +111,12 @@ export class GroupsService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
   private readonly profiles: ActivityProfilesService;
+  private occasionLeft: (
+    tx: Tx,
+    context: TenantContext,
+    occasionId: string,
+    groupId: string,
+  ) => Promise<void> = () => Promise.resolve();
   /** Waiting-list entries (P1.10b): status changes with their audit and outbox events. */
   readonly waitlist = new GroupWaitlist();
 
@@ -124,6 +135,8 @@ export class GroupsService {
     return this.db.withTenant(context, async (tx) => {
       // `sport` comes from the profile (ADR 0073); older apps still send it.
       const { profile, sport: _sport, ...data } = definedOnly(parseInput(CreateGroupSchema, input));
+      // One for an occasion has a last day and is made with its groups (OccasionsService).
+      if (data.kind === "occasion") throw new DomainError("not_for_group_kind");
       if (data.parentGroupId) await this.requireVisibleGroup(tx, data.parentGroupId);
       const choice = await this.profiles.choiceInTx(tx, context.clubId, profile ?? null);
       const group = await repo
@@ -149,6 +162,32 @@ export class GroupsService {
         });
       }
       return this.groupWithSportInTx(tx, group.id);
+    });
+  }
+
+  /** A group for one occasion (ADR 0101): the occasions module says who is in it. */
+  async createOccasionInTx(
+    tx: Tx,
+    context: TenantContext,
+    values: { id: string; name: string; lastDay: string },
+  ): Promise<void> {
+    await repo.insertGroup(tx, { ...values, clubId: context.clubId, kind: "occasion" });
+    await audit.record(tx, {
+      action: "group.created",
+      resourceType: "group",
+      resourceId: values.id,
+      changedFields: ["name", "kind", "last_day"],
+    });
+  }
+
+  /** Another last day for a group for one occasion (its caller has checked the day). */
+  async setLastDayInTx(tx: Tx, groupId: string, lastDay: string): Promise<void> {
+    await repo.updateGroup(tx, groupId, { lastDay });
+    await audit.record(tx, {
+      action: "group.updated",
+      resourceType: "group",
+      resourceId: groupId,
+      changedFields: ["last_day"],
     });
   }
 
@@ -199,6 +238,14 @@ export class GroupsService {
     groupIds: readonly string[],
   ): Promise<GroupWithSport[]> {
     return this.db.withTenant(context, (tx) => repo.findGroupsWithSports(tx, groupIds));
+  }
+
+  /** As above, with the groups for one occasion that they are in, and through which of them. */
+  findGroupsAndOccasions(
+    context: TenantContext,
+    groupIds: readonly string[],
+  ): Promise<(GroupWithSport & { through: string[] })[]> {
+    return this.db.withTenant(context, (tx) => repo.findGroupsAndOccasions(tx, groupIds));
   }
 
   /** Groups of the club by ID. */
@@ -346,6 +393,12 @@ export class GroupsService {
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
       if (current.archivedAt) throw new DomainError("group_archived");
+      if (
+        current.kind === "occasion" &&
+        (fields || Object.keys(data).some((k) => !OCCASION_GROUP_FIELDS.includes(k)))
+      ) {
+        throw new DomainError("not_for_group_kind");
+      }
       if (data.parentGroupId) await this.requireVisibleGroup(tx, data.parentGroupId);
       const changed: string[] = (Object.keys(data) as (keyof typeof data)[]).filter(
         (k) => data[k] !== current[k],
@@ -527,12 +580,14 @@ export class GroupsService {
    * module ends the memberships in the same transaction); refused while it
    * has child groups that are not archived. False if it was archived already.
    */
-  async archiveGroupInTx(tx: Tx, groupId: string): Promise<boolean> {
+  async archiveGroupInTx(tx: Tx, context: TenantContext, groupId: string): Promise<boolean> {
     const current = await repo.lockGroup(tx, groupId);
     if (!current) throw new DomainError("not_found");
     if (current.archivedAt) return false;
     if (await repo.hasActiveChildren(tx, groupId)) throw new DomainError("group_has_children");
+    const occasions = await repo.openOccasionLinks(tx, groupId);
     await repo.updateGroup(tx, groupId, { archivedAt: new Date() });
+    await this.occasionsLeftInTx(tx, context, groupId, occasions);
     await audit.record(tx, {
       action: "group.archived",
       resourceType: "group",
@@ -540,6 +595,33 @@ export class GroupsService {
       changedFields: ["archived_at"],
     });
     return true;
+  }
+
+  /** What else follows when a group leaves one for an occasion (the occasions module). */
+  onOccasionLeft(follow: typeof this.occasionLeft): void {
+    this.occasionLeft = follow;
+  }
+
+  /**
+   * An archived group is in no occasion and answers none (ADR 0101): the
+   * trigger has moved the rows; here the audit events, the notices and what
+   * other modules do.
+   */
+  private async occasionsLeftInTx(
+    tx: Tx,
+    context: TenantContext,
+    groupId: string,
+    links: Awaited<ReturnType<typeof repo.openOccasionLinks>>,
+  ): Promise<void> {
+    for (const link of links) {
+      await audit.record(tx, {
+        action: link.status === "in" ? "group.occasion.left" : "group.occasion.withdrawn",
+        resourceType: "group_occasion_group",
+        resourceId: link.id,
+        ...(link.status === "in" ? { changedFields: ["status", "left_at"] } : {}),
+      });
+      if (link.status === "in") await this.occasionLeft(tx, context, link.occasionId, groupId);
+    }
   }
 
   /**
@@ -595,6 +677,8 @@ export class GroupsService {
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
       if (!current.archivedAt) return this.groupWithSportInTx(tx, groupId);
+      // Its leaders had others' children for a time that is over (ADR 0101).
+      if (current.kind === "occasion") throw new DomainError("not_for_group_kind");
       await repo.updateGroup(tx, groupId, { archivedAt: null });
       await audit.record(tx, {
         action: "group.restored",
@@ -660,6 +744,11 @@ export class GroupsService {
   /** The group and its ancestors, nearest first (ownership of a parent includes its children). */
   ancestorIdsInTx(tx: Tx, groupId: string): Promise<string[]> {
     return repo.ancestorIds(tx, groupId);
+  }
+
+  /** These groups and everything above them, in one statement. */
+  withAncestorIdsInTx(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
+    return repo.withAncestorIds(tx, groupIds);
   }
 
   /** Owner of the group itself or of one of its parent groups. */
@@ -818,10 +907,14 @@ export class GroupsService {
     current: Group,
     parentGroupId: string | null,
   ): Promise<string[]> {
-    if (current.kind === "collection") throw new DomainError("not_for_group_kind");
+    if (GROUP_KINDS_OUTSIDE_THE_TREE.includes(current.kind)) {
+      throw new DomainError("not_for_group_kind");
+    }
     if (parentGroupId) {
       const parent = await this.requireVisibleGroup(tx, parentGroupId);
-      if (parent.kind === "collection") throw new DomainError("not_for_group_kind");
+      if (GROUP_KINDS_OUTSIDE_THE_TREE.includes(parent.kind)) {
+        throw new DomainError("not_for_group_kind");
+      }
       if (parent.archivedAt) throw new DomainError("group_parent_invalid");
     }
     return repo.reachAffectedByMove(tx, current.id, parentGroupId);

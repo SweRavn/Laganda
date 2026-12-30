@@ -331,6 +331,24 @@ export const NOTIFICATION_TYPES = {
   "workout_comment.answered": { category: "leader" },
   "workout_comment.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "training_tip.received": { category: "membership" },
+  // Programmes that a leader gives (P3.38 part B). Fixed texts: never which
+  // programme, why, or that it is for one person alone.
+  "given_programme.received": { category: "membership" },
+  "given_programme.changed": { category: "membership" },
+  "given_programme.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  // A plan for one person's development (P3.41): an offer; it waits for a yes;
+  // something new in it, to the person's side and to the leaders; somebody new
+  // reads it; it has been turned off. Fixed texts: never a name or what was written.
+  "development_plan.offered": { category: "membership" },
+  "development_plan.waiting": { category: "membership" },
+  "development_plan.news": { category: "membership" },
+  "development_plan.leader_news": { category: "leader" },
+  "development_plan.new_leader": { category: "membership" },
+  "development_plan.turned_off": { category: "membership" },
+  "development_plan.adult": { category: "membership" },
+  // The day somebody chose for the next follow-up (part C), to both sides.
+  "development_plan.followup": { category: "membership" },
+  "development_plan.leader_followup": { category: "leader" },
   // Where the money goes (D.2): the day the members first see it; to those who
   // read the club's budget, once. No amounts.
   "money_flow.opening": { category: "club_admin" },
@@ -478,6 +496,12 @@ export const NOTIFICATION_TYPES = {
   "family.protection.removed": { category: "family", mandatoryEmail: true, immediate: true },
   // Calendar subscriptions (P1.11, decision 10): the system revoked a feed.
   "calendar.feed.revoked": { category: "account", mandatoryEmail: true, immediate: true },
+  // Groups for one occasion (P3.39 part C): a question to a team's leaders, the
+  // answer to those who asked, and that a team is no longer in it.
+  "occasion.group.asked": { category: "leader", immediate: true },
+  "occasion.group.joined": { category: "leader" },
+  "occasion.group.declined": { category: "leader" },
+  "occasion.group.left": { category: "leader", immediate: true },
   // Waiting lists (P1.10a, P1.10b, ADR 0043). The offer's email cannot be
   // turned off (a deadline); the others follow the category's settings.
   "waitlist.entry.created": { category: "waitlist" },

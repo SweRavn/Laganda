@@ -14,6 +14,8 @@ import {
 } from "../../../../api/training-programmes.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { Offers, useFrom } from "../../../../components/given-programmes.tsx";
+import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import {
   Body,
   Button,
@@ -33,8 +35,13 @@ export default function ProgrammesScreen() {
   const params = useLocalSearchParams<{ personId?: string }>();
   const chosen = isUuid(params.personId ?? "") ? params.personId! : null;
   const personId = useProgrammeOwner(chosen);
-  const { personId: me } = useSession();
+  const { personId: me, viewingAs } = useSession();
+  const from = useFrom();
   const found = useProgrammes(personId);
+  useProtectScreen(
+    found.data?.items.some((i) => i.given?.author?.protected) === true,
+    `programmes-${personId}`,
+  );
   const waiting = useUnsentProgrammes().filter((p) => p.personId === personId);
   if (!found.data && waiting.length === 0) {
     if (found.isError)
@@ -46,6 +53,9 @@ export default function ProgrammesScreen() {
     return <Loading label={t("common.loading")} />;
   }
   const items = found.data?.items ?? [];
+  const canManage = found.data?.canManage ?? true;
+  const underReview = found.data?.underReview ?? 0;
+  const ward = viewingAs || personId === me ? null : personId;
   const lastDone = (at: string | null) =>
     at
       ? t("trainingProgrammes.lastDone", {
@@ -65,6 +75,8 @@ export default function ProgrammesScreen() {
     key,
     open: item?.canOpen ?? true,
     title: unsent?.content.title ?? item?.title ?? t("trainingProgrammes.own"),
+    from: item?.given ? from(item.given) : null,
+    newer: item?.given?.newer === true,
     text: [
       ...(unsent || (item && item.sessions !== null)
         ? [
@@ -73,7 +85,8 @@ export default function ProgrammesScreen() {
             }),
           ]
         : []),
-      ...(item?.canOpen ? [lastDone(item.lastDoneAt)] : []),
+      // When it was done is not a guardian's to know from 13.
+      ...(item?.canOpen && canManage ? [lastDone(item.lastDoneAt)] : []),
     ].join(" · "),
     state: !unsent
       ? null
@@ -81,7 +94,6 @@ export default function ProgrammesScreen() {
         ? t("trainingProgrammes.app.needsYou")
         : t("trainingProgrammes.app.waiting"),
   }));
-  const canManage = found.data?.canManage ?? true;
   return (
     <Screen
       testID="programmes-screen"
@@ -98,6 +110,12 @@ export default function ProgrammesScreen() {
               : "trainingProgrammes.introLimited",
         )}
       </Muted>
+      <Offers personId={ward} state="new" />
+      {underReview > 0 ? (
+        <Muted testID="programmes-under-review">
+          {t("givenProgrammes.mine.underReview", { count: underReview })}
+        </Muted>
+      ) : null}
       {canManage ? (
         <Button
           label={t("trainingProgrammes.new")}
@@ -123,12 +141,17 @@ export default function ProgrammesScreen() {
               testID="programme-row"
             >
               <Body style={{ fontWeight: "600" }}>{row.title}</Body>
+              {row.from ? <Muted testID="programme-row-from">{row.from}</Muted> : null}
               {row.text ? <Muted>{row.text}</Muted> : null}
+              {row.newer ? (
+                <Muted testID="programme-row-newer">{t("givenProgrammes.newer.title")}</Muted>
+              ) : null}
               {row.state ? <Muted testID="programme-row-state">{row.state}</Muted> : null}
             </Row>
           ))}
         </Section>
       )}
+      <Offers personId={ward} state="put_aside" />
     </Screen>
   );
 }

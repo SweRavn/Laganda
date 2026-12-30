@@ -19,9 +19,9 @@ import { getLocale } from "next-intl/server";
 
 import {
   getClubFolders,
-  getClubGroups,
   getClubRoles,
   getFolder,
+  getLastingGroups,
   getWatchesIfAllowed,
 } from "../server/data.ts";
 import { inputClass } from "./action-form.tsx";
@@ -91,7 +91,7 @@ export async function ParameterFields({
     : manifest.parameters;
   const kinds = new Set(parameters.map((p) => p.kind));
   const [groups, roles, documents, watches] = await Promise.all([
-    kinds.has("group") ? getClubGroups(clubId) : Promise.resolve([]),
+    kinds.has("group") ? getLastingGroups(clubId) : Promise.resolve([]),
     kinds.has("role") ? getClubRoles(clubId).then((r) => r.items) : Promise.resolve([]),
     kinds.has("documents") ? clubDocuments(clubId) : Promise.resolve([]),
     kinds.has("watch_source") ? getWatchesIfAllowed(clubId) : Promise.resolve([]),

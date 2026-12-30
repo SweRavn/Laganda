@@ -61,9 +61,22 @@ describe("content security policy", () => {
   it("lets only the pages where a training programme is written send to the storage (P3.38)", () => {
     const id = "0199a000-0000-7000-8001-000000000001";
     const programmes = "/me/training/programmes";
-    for (const path of [`${programmes}/new`, `${programmes}/${id}/edit`])
+    const given = `/groups/${id}/given-programmes`;
+    for (const path of [
+      `${programmes}/new`,
+      `${programmes}/${id}/edit`,
+      `${given}/new`,
+      `${given}/${id}/edit`,
+    ])
       expect(sendsToStorage(path), path).toBe(true);
-    for (const path of ["/", programmes, `${programmes}/${id}`, `/activities/${id}/edit`])
+    for (const path of [
+      "/",
+      programmes,
+      `${programmes}/${id}`,
+      given,
+      `${given}/${id}`,
+      `/activities/${id}/edit`,
+    ])
       expect(sendsToStorage(path), path).toBe(false);
   });
 

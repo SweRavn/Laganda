@@ -7,6 +7,7 @@
 import { sql, type Tx } from "@laganda/db";
 import type {
   FilmFactsRow,
+  GivenProgrammeFacts,
   GroupFunction,
   GroupKind,
   MembershipStatus,
@@ -15,6 +16,7 @@ import type {
   PostReach,
   ShareFacts,
   ShareKind,
+  StoredChatKind,
 } from "@laganda/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
@@ -77,7 +79,8 @@ export function relationshipSetQuery(personId: string) {
       ), '[]'),
       'groups', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', gm.club_id, 'groupId', gm.group_id, 'roleId', gm.role_id,
-          'function', gm.function, 'permissions', ${rolePermissions("gm")}, 'guest', gm.guest)
+          'function', gm.function, 'permissions', ${rolePermissions("gm")}, 'guest', gm.guest,
+          'since', gm.valid_from)
           ORDER BY gm.function)
         FROM public.group_memberships gm WHERE gm.person_id = ${personId} AND gm.valid_to IS NULL
       ), '[]'),
@@ -85,6 +88,14 @@ export function relationshipSetQuery(personId: string) {
         SELECT jsonb_agg(jsonb_build_object('clubId', o.club_id, 'groupId', o.group_id))
         FROM public.group_owners o WHERE o.person_id = ${personId} AND o.valid_to IS NULL
       ), '[]'),
+      -- Only for those who are in some group or own one.
+      'occasions', (SELECT CASE WHEN c.ids IS NULL THEN '[]' ELSE app.open_occasions(c.ids) END FROM (
+        SELECT array_agg(DISTINCT x.club_id) AS ids FROM (
+          SELECT gm.club_id FROM public.group_memberships gm
+          WHERE gm.person_id = ${personId} AND gm.valid_to IS NULL
+          UNION ALL
+          SELECT o.club_id FROM public.group_owners o
+          WHERE o.person_id = ${personId} AND o.valid_to IS NULL) x) c),
       'employments', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on))
         FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date)
@@ -118,7 +129,37 @@ export interface GroupScopeRow {
   groupKind: GroupKind;
   archived: boolean;
   ownersCanAppointCoOwners: boolean;
+  /** A group for one occasion: the groups in it and below those (ADR 0101). */
+  includes?: IncludedGroupRow[];
 }
+
+interface IncludedGroupRow {
+  clubId: string;
+  groupId: string;
+  ancestorIds: string[];
+  leadingAncestorIds: string[];
+}
+
+/**
+ * The groups that take part in a group for one occasion, with what is above
+ * each. Only asked for that kind: every other group pays nothing.
+ */
+const includedGroups = sql.raw(`CASE WHEN s.kind = 'occasion' THEN (
+        SELECT coalesce(jsonb_agg(jsonb_build_object('clubId', s.club_id, 'groupId', y.group_id,
+          'ancestorIds', y.ancestors, 'leadingAncestorIds', y.leading)), '[]')
+        FROM (
+          -- One pass over the ancestors: a subquery per group runs the row policies for each.
+          SELECT x.group_id,
+            coalesce(array_agg(u.ancestor_id ORDER BY u.depth)
+              FILTER (WHERE u.ancestor_id IS NOT NULL), '{}') AS ancestors,
+            coalesce(array_agg(u.ancestor_id ORDER BY u.depth)
+              FILTER (WHERE ug.kind = 'section'), '{}') AS leading
+          FROM (SELECT DISTINCT ga.group_id FROM public.group_occasion_groups o
+            JOIN public.group_ancestors ga ON ga.club_id = o.club_id AND ga.ancestor_id = o.group_id
+            WHERE o.occasion_id = s.id AND o.status = 'in') x
+          LEFT JOIN public.group_ancestors u ON u.group_id = x.group_id AND u.depth > 0
+          LEFT JOIN public.groups ug ON ug.id = u.ancestor_id
+          GROUP BY x.group_id) y) END AS includes`);
 
 /**
  * The group above, by its key. LIMIT 1 keeps PostgreSQL from joining the whole
@@ -141,6 +182,7 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
     leading_ids: string[];
     archived: boolean;
     owners_can_appoint: boolean | null;
+    includes: IncludedGroupRow[] | null;
   }>(sql`
     WITH RECURSIVE up AS (
       SELECT g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth FROM public.groups g WHERE g.id = ${groupId}
@@ -152,7 +194,8 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a WHERE a.depth > 0), '{}') AS ancestor_ids,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
                 WHERE a.depth > 0 AND a.kind = 'section'), '{}') AS leading_ids,
-      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint
+      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint,
+      ${includedGroups}
     FROM up s WHERE s.depth = 0`);
   const row = rows[0];
   if (!row) return null;
@@ -163,6 +206,7 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
     groupKind: row.kind,
     archived: row.archived,
     ownersCanAppointCoOwners: row.owners_can_appoint === true,
+    ...(row.includes ? { includes: row.includes } : {}),
   };
 }
 
@@ -183,6 +227,7 @@ export async function loadGroupScopes(
     leading_ids: string[];
     archived: boolean;
     owners_can_appoint: boolean | null;
+    includes: IncludedGroupRow[] | null;
   }>(sql`
     WITH RECURSIVE up AS (
       SELECT g.id AS start_id, g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth
@@ -196,7 +241,8 @@ export async function loadGroupScopes(
                 WHERE a.start_id = s.start_id AND a.depth > 0), '{}') AS ancestor_ids,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
                 WHERE a.start_id = s.start_id AND a.depth > 0 AND a.kind = 'section'), '{}') AS leading_ids,
-      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint
+      (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint,
+      ${includedGroups}
     FROM up s WHERE s.depth = 0`);
   return new Map(
     rows.map((row) => [
@@ -208,6 +254,7 @@ export async function loadGroupScopes(
         groupKind: row.kind,
         archived: row.archived,
         ownersCanAppointCoOwners: row.owners_can_appoint === true,
+        ...(row.includes ? { includes: row.includes } : {}),
       },
     ]),
   );
@@ -223,7 +270,11 @@ export interface PersonGroupRow {
   leadingAncestorIds?: string[];
 }
 
-/** Open group memberships of the people in the transaction's club, with each group's ancestors. */
+/**
+ * Open group memberships of the people in the transaction's club, with each
+ * group's ancestors. Not in a group for one occasion: being called up there
+ * together gives nobody access to a profile (ADR 0101 decision 12).
+ */
 export async function loadGroupsOfPeople(
   tx: Tx,
   clubId: string,
@@ -241,6 +292,7 @@ export async function loadGroupsOfPeople(
     WITH RECURSIVE m AS (
       SELECT gm.person_id, gm.group_id, gm.function, gm.role_id FROM public.group_memberships gm
       WHERE gm.club_id = ${clubId} AND gm.valid_to IS NULL AND gm.person_id = ANY (${uuidArray(personIds)})
+        AND NOT EXISTS (SELECT 1 FROM public.groups o WHERE o.id = gm.group_id AND o.kind = 'occasion')
     ), up AS (
       SELECT g.id AS start_id, g.parent_group_id AS next_id, NULL::uuid AS id, NULL::text AS kind
       FROM public.groups g
@@ -588,7 +640,7 @@ export async function loadChatScope(
   members: { personId: string; status: "active" | "offered" }[];
 } | null> {
   const { rows } = await tx.execute<{
-    kind: "channel" | "direct";
+    kind: StoredChatKind;
     visibility: "open" | "closed" | null;
     archived: boolean;
     created_by_person_id: string | null;
@@ -607,7 +659,8 @@ export async function loadChatScope(
          AND cm.person_id = ANY(${uuidArray(personIds)})) AS members
     FROM app.chat_scope(${chatId}::uuid) s`);
   const row = rows[0];
-  if (!row) return null;
+  // A development plan's conversation has its own addresses: here there is none (P3.41).
+  if (!row || row.kind === "development") return null;
   return {
     chatKind: row.kind,
     visibility: row.visibility,
@@ -872,6 +925,14 @@ const OWN_TRAINING = {
   media: sql`public.training_media`,
 };
 
+/** A copy of what a leader gave (P3.38 part B), and whether a report hides it. */
+const GIVEN_TRAINING = {
+  workout: sql`false AS given, false AS hidden`,
+  programme: sql`w.given_origin_id IS NOT NULL AS given,
+    coalesce(w.given_origin_id = ANY (app.given_origins_held()), false) AS hidden`,
+  media: sql`false AS given, w.id = ANY (app.training_media_held()) AS hidden`,
+};
+
 /**
  * Whose workout, programme, or picture or film for one it is, their birth
  * date and their parents and legal guardians now (P3.25, P3.38).
@@ -880,8 +941,16 @@ export async function loadTrainingScope(
   tx: Tx,
   what: keyof typeof OWN_TRAINING,
   id: string,
-): Promise<{ personId: string; birthDate: string | null; guardianIds: string[] } | null> {
+): Promise<{
+  personId: string;
+  birthDate: string | null;
+  guardianIds: string[];
+  given: boolean;
+  hidden: boolean;
+} | null> {
   const { rows } = await tx.execute<{
+    given: boolean;
+    hidden: boolean;
     person_id: string;
     birth_date: string | null;
     guardian_ids: string[];
@@ -889,13 +958,41 @@ export async function loadTrainingScope(
     SELECT w.person_id, p.birth_date::text AS birth_date, ARRAY(
       SELECT g.guardian_person_id FROM public.guardianships g
       WHERE g.ward_person_id = w.person_id AND g.status = 'active' AND g.valid_to IS NULL
-        AND g.kind IN ('parent', 'legal_guardian')) AS guardian_ids
+        AND g.kind IN ('parent', 'legal_guardian')) AS guardian_ids, ${GIVEN_TRAINING[what]}
     FROM ${OWN_TRAINING[what]} w JOIN public.people p ON p.id = w.person_id
     WHERE w.id = ${id}::uuid`);
   const row = rows[0];
   return row
-    ? { personId: row.person_id, birthDate: row.birth_date, guardianIds: row.guardian_ids }
+    ? {
+        personId: row.person_id,
+        birthDate: row.birth_date,
+        guardianIds: row.guardian_ids,
+        given: row.given,
+        hidden: row.hidden,
+      }
     : null;
+}
+
+/** What decides who reads a plan (P3.41); null: there is none. */
+export async function loadDevelopmentPlanScope(
+  tx: Tx,
+  planId: string,
+): Promise<{
+  clubId: string;
+  personId: string;
+  birthDate: string | null;
+  ended: boolean;
+  closed: boolean;
+  personYes: boolean;
+  guardianYes: boolean;
+  guardianIds: string[];
+  chatId: string | null;
+  teams: { groupId: string; chosenAt: string; on: boolean; participates: boolean }[];
+} | null> {
+  const { rows } = await tx.execute<{
+    facts: Awaited<ReturnType<typeof loadDevelopmentPlanScope>>;
+  }>(sql`SELECT app.development_plan_facts(${planId}::uuid) AS facts`);
+  return rows[0]?.facts ?? null;
 }
 
 /** What a person has chosen for a team and one of their workouts (P3.25 part D). */
@@ -937,4 +1034,33 @@ export async function loadSharedWorkoutScope(
       choice,
     },
   };
+}
+
+/** A programme that a leader gave, and whom of the viewer and their children it is for (P3.38 part B). */
+export interface GivenProgrammeScopeRow extends GivenProgrammeFacts {
+  clubId: string;
+  groupId: string;
+  authorId: string;
+  people: { personId: string; birthDate: string | null }[];
+}
+
+export async function loadGivenProgrammeScope(
+  tx: Tx,
+  id: string,
+  viewerId: string,
+): Promise<GivenProgrammeScopeRow | null> {
+  const { rows } = await tx.execute<{ facts: GivenProgrammeScopeRow | null }>(
+    sql`SELECT app.given_programme_facts(${id}::uuid, ${viewerId}::uuid) AS facts`,
+  );
+  return rows[0]?.facts ?? null;
+}
+
+/** Whose names the leaders of these groups for one occasion no longer get, with the groups they left through. */
+export async function loadWithheld(
+  tx: Tx,
+  occasionIds: readonly string[],
+): Promise<{ personId: string; groupIds: string[] }[]> {
+  const { rows } = await tx.execute<{ person_id: string; group_ids: string[] }>(sql`
+    SELECT person_id, group_ids FROM app.occasion_withheld(${uuidArray(occasionIds)})`);
+  return rows.map((r) => ({ personId: r.person_id, groupIds: r.group_ids }));
 }

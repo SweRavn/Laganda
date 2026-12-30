@@ -40,6 +40,7 @@ import type { ClubsService } from "../clubs/index.ts";
 import type { GroupsService } from "../groups/index.ts";
 import type { RealtimePublisher } from "../realtime/index.ts";
 import * as repo from "./chat.repository.ts";
+import { uuidv7Time } from "./message-id.ts";
 import { activeMute } from "./safeguarding.repository.ts";
 
 export type ChatListRow = repo.ChatListRow;
@@ -86,13 +87,6 @@ const effects = (clubId: string, chatId: string): Effects => ({
   chatUpdated: false,
   messages: [],
 });
-
-/** The UUIDv7 timestamp (ms) of an ID, or null for another version. */
-export function uuidv7Time(id: string): number | null {
-  const hex = id.replace(/-/g, "");
-  if (hex.length !== 32 || hex[12] !== "7") return null;
-  return Number.parseInt(hex.slice(0, 12), 16);
-}
 
 export class ChatService {
   private readonly db: Database;
@@ -1033,7 +1027,7 @@ export class ChatService {
           })
         : { body: text, added: [] };
       if (message.body === body) return;
-      await repo.editMessage(tx, message, body);
+      await repo.editMessage(tx, message, { body });
       await repo.insertNamed(tx, context.clubId, messageId, added);
       if (added.length > 0) {
         await outbox.publish(tx, "chat.message.named", {

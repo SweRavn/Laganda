@@ -59,6 +59,8 @@ describe("permission catalogue (P1.15)", () => {
 
   it("every role permission is held by some template role (nothing unreachable)", () => {
     const held = new Set(Object.values(BUILT_IN_ROLE_TEMPLATE).flatMap((t) => t.permissions));
-    expect(ROLE_PERMISSIONS.filter((p) => !held.has(p))).toEqual([]);
+    // The club chooses who may write a programme for one person (P3.38 part B,
+    // docs/dpia-my-training.md, R9 and R17): no role has it from the start.
+    expect(ROLE_PERMISSIONS.filter((p) => !held.has(p))).toEqual(["group.person_programmes.write"]);
   });
 });

@@ -33,8 +33,12 @@ import {
   canReadDocuments,
   canReadEvent,
   canReadFilms,
+  canReadGroupActivities,
   canReadPost,
   canReadProgramme,
+  notForOccasion,
+  opensGivenProgramme,
+  opensTrainingProgramme,
   policyFor,
   sectionRef,
   workoutRights,
@@ -47,10 +51,12 @@ import {
   loadBookingRequestScope,
   loadCashDeskScope,
   loadChatScope,
+  loadDevelopmentPlanScope,
   loadDocumentScope,
   loadEventScope,
   loadFamilyResourcePerson,
   loadFilmScope,
+  loadGivenProgrammeScope,
   loadGroupScope,
   loadGroupScopes,
   loadGroupsOfPeople,
@@ -67,8 +73,10 @@ import {
   loadSharedWorkoutScope,
   loadSuspensionScope,
   loadTrainingScope,
+  loadWithheld,
 } from "./authorization.repository.ts";
 import type { AuthorizationCache } from "./authorization-cache.ts";
+import { developmentRights } from "./development-rights.ts";
 import type {
   ActivityResource,
   AnnouncementResource,
@@ -77,10 +85,12 @@ import type {
   ChatResource,
   ClubCreationMode,
   ClubResource,
+  DevelopmentPlanResource,
   DocumentResource,
   EventResource,
   FilmingResource,
   FolderResource,
+  GivenProgrammeResource,
   GroupResource,
   HandoverResource,
   InvoiceResource,
@@ -106,6 +116,7 @@ import { TRAINING_AGES, trainingAge } from "./training-rights.ts";
 const leadingRef = (scope: GroupScopeRow | null) => ({
   ancestorIds: scope?.ancestorIds ?? [],
   leadingAncestorIds: scope?.leadingAncestorIds ?? [],
+  ...(scope?.includes ? { includes: scope.includes } : {}),
 });
 
 const header = (request: FastifyRequest, name: string): string | undefined => {
@@ -207,12 +218,14 @@ export class AuthorizationService {
    * Groups of a club as policy references (with ancestors and whether they
    * are archived), for decisions about more groups than the route's resource
    * (a joint activity names several). Groups outside the club, or that the
-   * actor cannot see, are left out.
+   * actor cannot see, are left out, and so are groups for one occasion
+   * unless the caller asks for them (`occasions`).
    */
   groupRefs(
     authorization: RequestAuthorization,
     clubId: string,
     groupIds: readonly string[],
+    options: { occasions?: boolean } = {},
   ): Promise<(GroupRef & { archived: boolean; groupKind: GroupKind })[]> {
     return this.db.withActor(authorization.context, async (tx) => {
       const ids = [...new Set(groupIds)];
@@ -221,8 +234,11 @@ export class AuthorizationService {
       return ids.flatMap((groupId) => {
         const scope = scopes.get(groupId);
         if (scope?.clubId !== clubId) return [];
-        const { ancestorIds, leadingAncestorIds, groupKind, archived } = scope;
-        return [{ clubId, groupId, ancestorIds, leadingAncestorIds, groupKind, archived }];
+        // A group for one occasion only where it is asked for: what is not
+        // written with it in mind does not find it.
+        if (scope.groupKind === "occasion" && !options.occasions) return [];
+        const { groupKind, archived } = scope;
+        return [{ clubId, groupId, ...leadingRef(scope), groupKind, archived }];
       });
     });
   }
@@ -249,7 +265,43 @@ export class AuthorizationService {
     if (policy.requiresMfa(context) && !authorization.actor.mfa) {
       throw new ProblemError("mfa-required", { detail: "mfa_required" });
     }
+    if (notForOccasion(permission, resource)) {
+      throw new ProblemError("conflict", { detail: "not_for_group_kind" });
+    }
+    if (resource.kind === "activity" || resource.kind === "event") {
+      await this.withhold(authorization, resource);
+    }
     authorization.resource = resource;
+  }
+
+  /**
+   * The people of a team that has left a group for one occasion are no longer
+   * named to those who are there through that group (ADR 0101 decision 12):
+   * not to its leaders, who saw them only while it lasted. Whoever is in one
+   * of the groups that left, or leads it, sees what they always do; so do the
+   * club's own readers of members. Only an occasion's activities ask at all.
+   */
+  private async withhold(
+    authorization: RequestAuthorization,
+    resource: ActivityResource | EventResource,
+  ): Promise<void> {
+    const occasions = resource.groups.filter((g) => g.includes).map((g) => g.groupId);
+    const { actor } = authorization;
+    const { clubId } = resource;
+    if (occasions.length === 0 || actor.holds("club.members.read", clubId)) return;
+    const { gone, scopes } = await this.db.withSystem("authz:occasions", { clubId }, async (tx) => {
+      const gone = await loadWithheld(tx, occasions);
+      const ids = [...new Set(gone.flatMap((g) => g.groupIds))];
+      return { gone, scopes: await loadGroupScopes(tx, ids) };
+    });
+    const own = new Set(
+      [...scopes].flatMap(([groupId, scope]) =>
+        canReadGroupActivities(actor, { clubId, groupId, ...leadingRef(scope) }) ? [groupId] : [],
+      ),
+    );
+    authorization.withheld = new Set(
+      gone.filter((g) => !g.groupIds.some((id) => own.has(id))).map((g) => g.personId),
+    );
   }
 
   private denial(actor: Actor, resource: Resource): "not-found" | "forbidden" {
@@ -314,9 +366,17 @@ export class AuthorizationService {
     }
     // A team's leader is not told whether it is not shared or not there (P3.25 part D).
     if (resource.kind === "shared_workout") return "not-found";
+    // Nor whether somebody has a plan, except to those who read it (P3.41).
+    if (resource.kind === "development_plan") {
+      return developmentRights(actor, resource).as !== null ? "forbidden" : "not-found";
+    }
     // A guardian who may only know that there is a programme does not open it (P3.38).
     if (resource.kind === "training_programme") {
-      return workoutRights(actor, resource).personal ? "forbidden" : "not-found";
+      return opensTrainingProgramme(actor, resource) ? "forbidden" : "not-found";
+    }
+    // What a leader gave does not exist for those it is not for (P3.38 part B).
+    if (resource.kind === "given_programme") {
+      return opensGivenProgramme(actor, resource) ? "forbidden" : "not-found";
     }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
@@ -381,6 +441,10 @@ export class AuthorizationService {
         return this.sharedWorkoutResource(request);
       case "training_programme":
         return this.trainingProgrammeResource(request);
+      case "given_programme":
+        return this.givenProgrammeResource(authorization, request);
+      case "development_plan":
+        return this.developmentPlanResource(request);
     }
   }
 
@@ -423,6 +487,24 @@ export class AuthorizationService {
     });
   }
 
+  /** A plan for one person's development (P3.41): who reads it, as it is now. */
+  private developmentPlanResource(request: FastifyRequest): Promise<DevelopmentPlanResource> {
+    const planId = param(request, "planId");
+    if (!planId || !isUuid(planId)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:development_plans", {}, async (tx) => {
+      const scope = await loadDevelopmentPlanScope(tx, planId);
+      if (!scope) throw new ProblemError("not-found");
+      const { birthDate, personYes, guardianYes, ...rest } = scope;
+      return {
+        kind: "development_plan" as const,
+        planId,
+        ...rest,
+        age: trainingAge(birthDate),
+        yes: { person: personYes, guardian: guardianYes },
+      };
+    });
+  }
+
   /** A person's own programme, or a picture or film for one (P3.38). */
   private trainingProgrammeResource(request: FastifyRequest): Promise<TrainingProgrammeResource> {
     const programmeId = param(request, "trainingProgrammeId");
@@ -437,6 +519,32 @@ export class AuthorizationService {
         personId: scope.personId,
         age: trainingAge(scope.birthDate),
         guardianIds: scope.guardianIds,
+        given: scope.given,
+        hidden: scope.hidden,
+      };
+    });
+  }
+
+  /** A programme that a leader gave (P3.38 part B), as it is to the caller now. */
+  private givenProgrammeResource(
+    authorization: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<GivenProgrammeResource> {
+    const id = param(request, "givenProgrammeId");
+    if (!id || !isUuid(id)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:given_programmes", {}, async (tx) => {
+      const viewer = authorization.actor.principalPersonId;
+      const scope = await loadGivenProgrammeScope(tx, id, viewer);
+      if (!scope) throw new ProblemError("not-found");
+      const { clubId, groupId, authorId, people, ...facts } = scope;
+      return {
+        kind: "given_programme" as const,
+        id,
+        clubId,
+        groupId,
+        authorId,
+        facts,
+        people: people.map((p) => ({ personId: p.personId, age: trainingAge(p.birthDate) })),
       };
     });
   }

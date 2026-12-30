@@ -43,7 +43,14 @@ import type { EventsService } from "../../events/index.ts";
 import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
-import type { ProgrammesExporter, SharingExporter, TrainingExporter } from "../training-export.ts";
+import type {
+  GivenProgrammesExporter,
+  PlanMessage,
+  PlansExporter,
+  ProgrammesExporter,
+  SharingExporter,
+  TrainingExporter,
+} from "../training-export.ts";
 
 /** A uuid[] parameter (IDs only, validated where they enter). */
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
@@ -106,6 +113,9 @@ export interface CollectDeps {
   workoutSharing: SharingExporter;
   /** Their programmes (P3.38), with their pictures and films, by the same rule. */
   trainingProgrammes: ProgrammesExporter;
+  givenProgrammes: GivenProgrammesExporter;
+  /** Plans for one's development (P3.41), decrypted for the person and the guardians. */
+  developmentPlans: PlansExporter;
   /** The payout account (P3.9): in full in the person's own file only. */
   /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
   payouts: {
@@ -272,7 +282,8 @@ async function clubsOf(deps: CollectDeps, authz: RequestAuthorization, subjectId
     tx.execute<{ club_id: string }>(sql`
       SELECT club_id FROM public.club_memberships WHERE person_id = ${subjectId}
       UNION SELECT club_id FROM public.event_registrations WHERE person_id = ${subjectId}
-      UNION SELECT club_id FROM public.privacy_cases WHERE asked_by_person_id = ${subjectId}`),
+      UNION SELECT club_id FROM public.privacy_cases WHERE asked_by_person_id = ${subjectId}
+      UNION SELECT club_id FROM public.development_plans WHERE person_id = ${subjectId}`),
   );
   // Join requests and waiting lists are visible to the person and their guardians.
   const own = await deps.db.withActor(authz.context, (tx) =>
@@ -388,6 +399,66 @@ async function sharingSections(
 }
 
 /**
+ * Plans for one's development (P3.41): all of it, a leader's words too; and
+ * what one has written as a leader in others' plans that one reads (not whose).
+ */
+async function developmentSections(
+  deps: CollectDeps,
+  tx: Tx,
+  clubId: string,
+  subjectId: string,
+  requesterId: string,
+): Promise<ExportSection[]> {
+  const found = await deps.developmentPlans.exportInTx(tx, clubId, subjectId, requesterId);
+  const iso = (date: Date | null) => date?.toISOString() ?? null;
+  const message = (m: PlanMessage) => ({
+    writtenAs: m.as,
+    text: m.text,
+    goalId: m.goalId,
+    earlier: m.earlier.map((v) => ({ text: v.text, writtenAt: iso(v.writtenAt) })),
+    hidden: m.hidden,
+    createdAt: iso(m.createdAt),
+    editedAt: iso(m.editedAt),
+  });
+  return [
+    {
+      key: "developmentPlans",
+      rows: (found?.plans ?? []).map(({ goals, followups, conversation, ...p }) => ({
+        ...p,
+        personYesAt: iso(p.personYesAt),
+        guardianYesAt: iso(p.guardianYesAt),
+        createdAt: iso(p.createdAt),
+        goals: goals.map((g) => ({
+          id: g.id,
+          status: g.status,
+          text: g.text,
+          practice: g.practice,
+          proposedAs: g.proposedAs,
+          reworded: g.reworded,
+          works: g.works,
+          badges: g.badges,
+          createdAt: iso(g.createdAt),
+          closedAt: iso(g.closedAt),
+        })),
+        followups: followups.map((f) => ({
+          goalId: f.goalId,
+          day: f.day,
+          writtenAs: f.writtenAs,
+          text: f.text,
+          createdAt: iso(f.createdAt),
+        })),
+        conversation: conversation.map(message),
+      })),
+    },
+    {
+      key: "developmentPlanTexts",
+      rows: (found?.written ?? []).map((w) => ({ ...w, createdAt: iso(w.createdAt) })),
+    },
+    { key: "developmentPlanMessages", rows: (found?.wrote ?? []).map(message) },
+  ];
+}
+
+/**
  * Own programmes (P3.38): what is in them, and each finished picture (its
  * largest image) and film in the ZIP, named in `file`. A guardian's file of a
  * child from 13 says only that there are some.
@@ -400,7 +471,13 @@ async function programmeSections(
   files: ExportFile[],
 ): Promise<ExportSection[]> {
   const own = await deps.trainingProgrammes.exportInTx(tx, subjectId, requesterId);
+  const answers = await deps.givenProgrammes.exportAnswersInTx(tx, subjectId, requesterId);
   return [
+    // What they answered to programmes that leaders gave them (part B).
+    {
+      key: "givenProgrammeAnswers",
+      rows: (answers ?? []).map((a) => ({ ...a, at: a.at.toISOString() })),
+    },
     {
       key: "trainingProgrammes",
       rows: (own?.programmes ?? []).map(({ content, ...p }) => ({
@@ -408,6 +485,8 @@ async function programmeSections(
         ...(content ? { title: content.title, description: content.text } : {}),
         createdAt: p.createdAt.toISOString(),
         updatedAt: p.updatedAt.toISOString(),
+        // A copy of what a leader gave: its pictures and films are the leader's.
+        ...(p.given ? { givenByLeaderIn: p.given.clubName, givenToMeAlone: p.given.toOne } : {}),
         ...(content ? { sessions: content.sessions } : {}),
       })),
     },
@@ -673,6 +752,7 @@ async function clubPart(
   locale: Locale,
   clubId: string,
   subjectId: string,
+  requesterId: string,
   /** The subject asked for it themselves (not a guardian or the club for them). */
   own: boolean,
 ): Promise<{ part: ClubPart; facts: ClubFacts }> {
@@ -1020,7 +1100,7 @@ async function clubPart(
             (SELECT array_agg(x.id ORDER BY x.id) FROM public.chat_message_mentions x
               WHERE x.message_id = m.id) AS name_ids
           FROM public.chat_messages m JOIN public.chats c ON c.id = m.chat_id
-          WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId}
+          WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId} AND m.sealed IS NULL
           ORDER BY m.id`),
       },
       // Where others named them in a chat (P3.44): never the text or by whom.
@@ -1034,6 +1114,7 @@ async function clubPart(
             AND strpos(m.body, x.id::text) > 0 AND m.hidden_at IS NULL
           ORDER BY x.id`),
       },
+      ...(await developmentSections(deps, tx, clubId, subjectId, requesterId)),
       // Tips from a team's leaders (P3.25 part D): those they wrote, and those
       // sent to them by name. Not how many did them.
       {
@@ -1046,6 +1127,30 @@ async function clubPart(
             SELECT 1 FROM public.workout_tip_people p
             WHERE p.tip_id = t.id AND p.person_id = ${subjectId}))
           ORDER BY t.id`),
+      },
+      // Programmes they gave as a leader (P3.38 part B), only in their own
+      // file: they were written for others. Never to whom, or who added them.
+      {
+        key: "givenProgrammes",
+        rows: own
+          ? (await deps.givenProgrammes.exportInTx(tx, clubId, subjectId)).map(
+              ({ content, givenAt, ...p }) => ({
+                ...p,
+                givenAt: givenAt.toISOString(),
+                title: content.title,
+                description: content.text,
+                sessions: content.sessions,
+              }),
+            )
+          : [],
+      },
+      // Reports about programmes that they have made; who handled them is not told.
+      {
+        key: "givenProgrammeReports",
+        rows: await of(sql`
+          SELECT r.id, r.reason, r.note, r.status, r.created_at, r.closed_at
+          FROM public.given_programme_reports r
+          WHERE r.club_id = ${clubId} AND r.reporter_person_id = ${subjectId} ORDER BY r.id`),
       },
       // Documents (P2.2, P2.4): the versions the person uploaded (the file
       // itself while the document is kept and the scan passed) and their
@@ -1527,6 +1632,7 @@ export async function* collectExport(
       locale,
       clubId,
       subjectId,
+      requesterId,
       authz.actor.personId === subjectId,
     );
     const shown = await presented(deps, authz, clubId, [

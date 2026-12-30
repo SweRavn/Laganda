@@ -39,15 +39,19 @@ import {
   assessmentPeople,
   bookingRequestFacts,
   breachPeople,
+  developmentConversationToTell,
+  developmentPlanReaders,
   dutyShiftFacts,
   eventAudience,
   eventFacts,
   eventParams,
   filmAudience,
   groupLeaders,
+  groupPlanners,
   insidePostApprovers,
   insidePostReaders,
   matchCalendar,
+  offeredDevelopmentPlan,
   participants,
   postReach,
   privacyCaseAsker,
@@ -59,6 +63,7 @@ import {
   toldOfActivities,
   trainingPeople,
   useClub,
+  waitingDevelopmentPlan,
   withGuardians,
   workoutComment,
 } from "./recipients.ts";
@@ -284,6 +289,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "account.email.changed",
       "membership.left",
       "assignment.ended",
+      // Groups for one occasion (P3.39 part C).
+      "occasion.group.asked",
+      "occasion.group.answered",
       // Club-defined roles (P1.15 A2).
       "roles.manager_split",
       "role.updated",
@@ -341,6 +349,19 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "workout_comment.written",
       "workout_comment.reported",
       "training_tip.sent",
+      // Programmes that a leader gives (P3.38 part B).
+      "given_programme.given",
+      "given_programme.changed",
+      "given_programme.reported",
+      // Plans for one person's development (P3.41).
+      "development_plan.offered",
+      "development_plan.waiting",
+      "development_plan.written",
+      "development_plan.message_written",
+      "development_plan.adult",
+      "development_plan.followup_day",
+      "development_plan.new_leader",
+      "development_plan.turned_off",
       // Where the money goes (D.2): the members see it in 30 days.
       "money_flow.announced",
       // Shared training content that an operator hid or shows again (P3.13).
@@ -842,8 +863,11 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             reason: string;
             has_children: boolean;
             requested_by: string | null;
+            told_not: string | null;
           }>(sql`
             SELECT r.reason, c.has_children,
+              -- In a plan's conversation (P3.41): never the one it is about.
+              CASE WHEN c.kind = 'development' THEN r.reported_person_id END AS told_not,
               (SELECT x.requested_by_person_id FROM public.chat_report_reads x
                WHERE x.id = ${payload.readId}::uuid) AS requested_by
             FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
@@ -857,7 +881,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             tx,
             officers.rows
               .map((r) => r.person_id)
-              .filter((id) => id !== report.requested_by)
+              .filter((id) => id !== report.requested_by && id !== report.told_not)
               .map((recipient) => ({
                 recipientPersonId: recipient,
                 clubId: payload.clubId,
@@ -941,13 +965,17 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             "chat.message.moderated"
           ].parse(event.payload);
           await useClub(tx, clubId);
+          // In a plan's conversation (P3.41) there is no chat to open.
+          const { rows: plans } = await tx.execute<{ id: string }>(sql`
+            SELECT id FROM public.development_plans
+            WHERE club_id = ${clubId}::uuid AND chat_id = ${chatId}::uuid`);
           await notify(tx, [
             {
               recipientPersonId: personId,
               clubId,
               type: "chat.message.moderated",
-              subjectType: "chat",
-              subjectId: chatId,
+              subjectType: plans[0] ? "development_conversation" : "chat",
+              subjectId: plans[0]?.id ?? chatId,
               about: [],
               params: {},
               dedupeKey: `chat.message.moderated:${messageId}`,
@@ -2232,6 +2260,274 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           );
           return;
         }
+        // That there is one, never which, from whom or why. A change is not told
+        // to those who put it aside, and at most once a day.
+        case "given_programme.given":
+        case "given_programme.changed": {
+          const { clubId, givenProgrammeId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string; author_person_id: string }>(sql`
+            SELECT r.person_id, r.author_person_id
+            FROM app.given_programme_recipients(${givenProgrammeId}) r
+            WHERE r.person_id <> r.author_person_id AND NOT EXISTS (
+              SELECT 1 FROM public.given_programme_answers a
+              WHERE a.given_programme_id = ${givenProgrammeId} AND a.person_id = r.person_id
+                AND a.answer = 'put_aside')`);
+          const type =
+            event.type === "given_programme.given"
+              ? ("given_programme.received" as const)
+              : ("given_programme.changed" as const);
+          const people = await trainingPeople(
+            tx,
+            rows.map((r) => r.person_id),
+          );
+          // A leader who gave it to a team where their own child plays knows.
+          if (rows[0]) people.delete(rows[0].author_person_id);
+          await notify(
+            tx,
+            [...people].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type,
+              subjectType: "given_programme",
+              subjectId: givenProgrammeId,
+              about,
+              params: {},
+              dedupeKey:
+                type === "given_programme.changed"
+                  ? `${type}:${givenProgrammeId}:${new Date().toISOString().slice(0, 10)}`
+                  : `${type}:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // To the safeguarding officers, never to the one it is about.
+        case "given_programme.reported": {
+          const { clubId, reportId } = DOMAIN_EVENTS["given_programme.reported"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT h.person_id FROM public.given_programme_reports r
+            CROSS JOIN (${clubHolders(clubId, "club.safeguarding.handle")}) h
+            WHERE r.id = ${reportId} AND r.status = 'open'
+              AND h.person_id NOT IN (r.reported_person_id, r.reporter_person_id)`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "given_programme.reported" as const,
+              subjectType: "given_programme_reports",
+              subjectId: reportId,
+              about: [],
+              params: {},
+              dedupeKey: `given_programme_report:${reportId}`,
+            })),
+          );
+          return;
+        }
+        // Plans for one person's development (P3.41). Fixed texts: never a
+        // name, what was written or who asks.
+        case "development_plan.offered": {
+          const { clubId, offerId } = DOMAIN_EVENTS["development_plan.offered"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            [...(await offeredDevelopmentPlan(tx, offerId))].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "development_plan.offered" as const,
+              subjectType: "development_plan_offer",
+              subjectId: offerId,
+              about,
+              params: {},
+              dedupeKey: `development_plan_offer:${offerId}`,
+            })),
+          );
+          return;
+        }
+        case "development_plan.waiting": {
+          const { clubId, planId } = DOMAIN_EVENTS["development_plan.waiting"].parse(event.payload);
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await waitingDevelopmentPlan(tx, planId)).map(({ recipient, about }) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "development_plan.waiting" as const,
+              subjectType: "development_plan",
+              subjectId: planId,
+              about,
+              params: {},
+              dedupeKey: `development_plan:waiting:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        // To everybody else who reads it, at most once a day for each plan.
+        case "development_plan.written": {
+          const { clubId, planId, byPersonId } = DOMAIN_EVENTS["development_plan.written"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const day = new Date().toISOString().slice(0, 10);
+          await notify(
+            tx,
+            (await developmentPlanReaders(tx, [planId]))
+              .filter((r) => r.recipient !== byPersonId)
+              .map(({ recipient, about, leader }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: leader
+                  ? ("development_plan.leader_news" as const)
+                  : ("development_plan.news" as const),
+                subjectType: "development_plan",
+                subjectId: planId,
+                about,
+                params: {},
+                dedupeKey: `development_plan:news:${planId}:${day}`,
+              })),
+          );
+          return;
+        }
+        // Its conversation: the same words, once until the reader has read further.
+        case "development_plan.message_written": {
+          const { clubId, planId, messageId, byPersonId } = DOMAIN_EVENTS[
+            "development_plan.message_written"
+          ].parse(event.payload);
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await developmentConversationToTell(tx, planId, messageId))
+              .filter((r) => r.recipient !== byPersonId)
+              .map(({ recipient, about, leader, lastRead }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: leader
+                  ? ("development_plan.leader_news" as const)
+                  : ("development_plan.news" as const),
+                subjectType: "development_conversation",
+                subjectId: planId,
+                about,
+                params: {},
+                dedupeKey: `development_plan:talk:${planId}:${lastRead ?? "none"}`,
+              })),
+          );
+          return;
+        }
+        // Turned 18: the guardians read it no longer. To the person alone.
+        case "development_plan.adult": {
+          const { clubId, planId } = DOMAIN_EVENTS["development_plan.adult"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT person_id FROM public.development_plans
+            WHERE id = ${planId}::uuid AND status = 'open'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "development_plan.adult" as const,
+              subjectType: "development_plan",
+              subjectId: planId,
+              about: [],
+              params: {},
+              dedupeKey: `development_plan:adult:${planId}`,
+            })),
+          );
+          return;
+        }
+        // The day chosen for the next follow-up, once to everybody who reads the
+        // plan now. Not when it was moved, done or taken away meanwhile.
+        case "development_plan.followup_day": {
+          const { clubId, planId, day } = DOMAIN_EVENTS["development_plan.followup_day"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute(sql`
+            SELECT 1 FROM public.development_plans p JOIN public.people pe ON pe.id = p.person_id
+            WHERE p.id = ${planId}::uuid AND p.next_on = ${day}::date
+              AND NOT app.development_plan_closed(p)
+              AND app.development_plan_agreed(pe.birth_date, p.person_yes_at IS NOT NULL,
+                p.guardian_yes_at IS NOT NULL)`);
+          if (rows.length === 0) return;
+          await notify(
+            tx,
+            (await developmentPlanReaders(tx, [planId])).map(({ recipient, about, leader }) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: leader
+                ? ("development_plan.leader_followup" as const)
+                : ("development_plan.followup" as const),
+              subjectType: "development_plan",
+              subjectId: planId,
+              about,
+              params: {},
+              dedupeKey: `development_plan:followup:${planId}:${day}`,
+            })),
+          );
+          return;
+        }
+        case "development_plan.new_leader": {
+          const { clubId, planId } = DOMAIN_EVENTS["development_plan.new_leader"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await developmentPlanReaders(tx, [planId]))
+              .filter((r) => !r.leader)
+              .map(({ recipient, about }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: "development_plan.new_leader" as const,
+                subjectType: "development_plan",
+                subjectId: planId,
+                about,
+                params: {},
+                dedupeKey: `development_plan:new_leader:${event.idempotencyKey}`,
+              })),
+          );
+          return;
+        }
+        // 90 days to download it; only when nobody has turned it on again.
+        case "development_plan.turned_off": {
+          const { clubId, groupId } = DOMAIN_EVENTS["development_plan.turned_off"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ id: string }>(sql`
+            SELECT p.id FROM public.development_plans p
+            WHERE p.club_id = ${clubId} AND p.status = 'open'
+              AND app.development_plan_closed(p)
+              ${
+                groupId
+                  ? sql`AND EXISTS (SELECT 1 FROM public.development_plan_groups pg
+                      WHERE pg.plan_id = p.id AND pg.group_id = ${groupId})`
+                  : sql``
+              } ORDER BY p.id`);
+          for (const { id: planId } of rows) {
+            await notify(
+              tx,
+              (await developmentPlanReaders(tx, [planId]))
+                .filter((r) => !r.leader)
+                .map(({ recipient, about }) => ({
+                  recipientPersonId: recipient,
+                  clubId,
+                  type: "development_plan.turned_off" as const,
+                  subjectType: "development_plan",
+                  subjectId: planId,
+                  about,
+                  params: {},
+                  dedupeKey: `development_plan:turned_off:${event.idempotencyKey}`,
+                })),
+            );
+          }
+          return;
+        }
         // Where the money goes (D.2): the board sees the page 30 days before
         // the members do; to those who read the club's budget, once.
         case "money_flow.announced": {
@@ -2869,6 +3165,58 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 dedupeKey: `assignment.ended:${event.idempotencyKey}`,
               })),
           );
+          return;
+        }
+        // Groups for one occasion (P3.39 part C): a team's leaders are asked;
+        // the occasion's leaders are told the answer. When the team is taken
+        // out by others than its own leaders, those are told too.
+        case "occasion.group.asked":
+        case "occasion.group.answered": {
+          const asked = event.type === "occasion.group.asked";
+          const answer = asked
+            ? null
+            : DOMAIN_EVENTS["occasion.group.answered"].parse(event.payload);
+          const { clubId, occasionId, groupId } =
+            answer ?? DOMAIN_EVENTS["occasion.group.asked"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            title: string;
+            group_name: string;
+            open: boolean;
+          }>(sql`
+            SELECT o.name AS title, g.name AS group_name,
+              EXISTS (SELECT 1 FROM public.group_occasion_groups x
+                WHERE x.occasion_id = o.id AND x.group_id = g.id AND x.status = 'asked') AS open
+            FROM public.groups o JOIN public.groups g ON g.club_id = o.club_id AND g.id = ${groupId}
+            WHERE o.id = ${occasionId}`);
+          const row = rows[0];
+          // Answered or taken back before the notice was sent.
+          if (!row || (asked && !row.open)) return;
+          const params = { title: row.title, group: row.group_name };
+          const type = !answer
+            ? "occasion.group.asked"
+            : answer.status === "in"
+              ? "occasion.group.joined"
+              : (`occasion.group.${answer.status}` as const);
+          const by = answer?.byPersonId ?? null;
+          const send = async (to: string, subjectType: string) =>
+            notify(
+              tx,
+              (await groupPlanners(tx, clubId, to))
+                .filter((id) => id !== by)
+                .map((recipientPersonId) => ({
+                  recipientPersonId,
+                  clubId,
+                  type,
+                  subjectType,
+                  subjectId: to,
+                  about: [],
+                  params,
+                  dedupeKey: `${type}:${event.idempotencyKey}`,
+                })),
+            );
+          if (!asked) await send(occasionId, "group");
+          if (asked || type === "occasion.group.left") await send(groupId, "group_occasions");
           return;
         }
         // Waiting lists (P1.10a, P1.10b; ADR 0043): the applicant (if they

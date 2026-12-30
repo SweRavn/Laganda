@@ -72,6 +72,7 @@ export async function SeriesFields({
   values = {},
   withStart = true,
   profile,
+  lastDay,
 }: {
   clubId: string;
   timeZone: string;
@@ -81,6 +82,8 @@ export async function SeriesFields({
   withStart?: boolean;
   /** The kinds of the group's activity profile (P3.23). */
   profile?: KindsOfProfile | undefined;
+  /** A temporary group's (ADR 0101): the series ends by then, never "until further notice". */
+  lastDay?: string | undefined;
 }) {
   const t = await getTranslations();
   const days = weekdayNames(await getLocale());
@@ -344,35 +347,44 @@ export async function SeriesFields({
         ) : null}
         <fieldset className="space-y-1">
           <legend className="text-sm">{t("series.ends")}</legend>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="endMode"
-              value="never"
-              defaultChecked={values.endsOn === null}
-              data-testid="series-ends-never"
-            />
-            {t("series.endsNever")}
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="endMode"
-              value="date"
-              defaultChecked={values.endsOn !== null}
-              data-testid="series-ends-date"
-            />
-            {t("series.endsOnDate")}
-          </label>
+          {lastDay ? (
+            <input type="hidden" name="endMode" value="date" />
+          ) : (
+            <>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="endMode"
+                  value="never"
+                  defaultChecked={values.endsOn === null}
+                  data-testid="series-ends-never"
+                />
+                {t("series.endsNever")}
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="endMode"
+                  value="date"
+                  defaultChecked={values.endsOn !== null}
+                  data-testid="series-ends-date"
+                />
+                {t("series.endsOnDate")}
+              </label>
+            </>
+          )}
           <input
             type="date"
             name="endsOn"
             aria-label={t("series.endsOn")}
             className={inputClass}
-            defaultValue={values.endsOn ?? ""}
+            defaultValue={values.endsOn || (lastDay ?? "")}
+            max={lastDay}
             data-testid="series-endsOn"
           />
-          <span className="block text-xs text-muted">{t("series.endsHint")}</span>
+          {lastDay ? null : (
+            <span className="block text-xs text-muted">{t("series.endsHint")}</span>
+          )}
         </fieldset>
       </div>
       <label className="block space-y-1">

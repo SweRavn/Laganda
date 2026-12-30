@@ -39,11 +39,22 @@ export default async function NewEventPage({ params, searchParams }: Props) {
     getLocations(clubId),
     formDraft("create-event", query),
   ]);
-  const active = groups.filter((g) => !g.archived);
-  const chosen = new Set(draft ? (draft.get("groupId") ?? []) : preselected ? [preselected] : []);
+  // A temporary group's event is for its teams alone, and costs nothing there (ADR 0101).
+  const temporary =
+    groups.find((g) => g.kind === "occasion" && !g.archived && g.id === preselected) ?? null;
+  const active = groups.filter((g) => !g.archived && g.kind !== "occasion");
+  const chosen = new Set(
+    temporary
+      ? [temporary.id]
+      : draft
+        ? (draft.get("groupId") ?? [])
+        : preselected
+          ? [preselected]
+          : [],
+  );
   const clubAudience = draft?.get("audience")?.[0] === "club";
   // Who it is sent to (P2.7e): the one chosen group's players, all ticked.
-  const single = chosen.size === 1 ? [...chosen][0]! : null;
+  const single = temporary ? null : chosen.size === 1 ? [...chosen][0]! : null;
   const members = single ? await getGroupMembers(single, 200) : null;
 
   return (
@@ -57,37 +68,47 @@ export default async function NewEventPage({ params, searchParams }: Props) {
         testId="new-event-form"
       >
         <input type="hidden" name="clubId" value={club.id} />
-        <fieldset className="space-y-2">
-          <legend className="text-lg font-semibold">{t("events.audience")}</legend>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="audience" value="groups" defaultChecked={!clubAudience} />
-            {t("events.audienceGroups")}
-          </label>
-          <div className="grid gap-1 pl-6 sm:grid-cols-3">
-            {active.map((g) => (
-              <label key={g.id} className="inline-flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="groupId"
-                  value={g.id}
-                  defaultChecked={chosen.has(g.id)}
-                  data-testid="event-group"
-                />
-                {g.name}
-              </label>
-            ))}
-          </div>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="audience"
-              value="club"
-              defaultChecked={clubAudience}
-              data-testid="event-audience-club"
-            />
-            {t("events.audienceClub")}
-          </label>
-        </fieldset>
+        {temporary ? (
+          <>
+            <input type="hidden" name="audience" value="groups" />
+            <input type="hidden" name="groupId" value={temporary.id} />
+            <p data-testid="event-for-occasion">
+              {t("sectionActivity.all", { section: temporary.name })}
+            </p>
+          </>
+        ) : (
+          <fieldset className="space-y-2">
+            <legend className="text-lg font-semibold">{t("events.audience")}</legend>
+            <label className="flex items-center gap-2">
+              <input type="radio" name="audience" value="groups" defaultChecked={!clubAudience} />
+              {t("events.audienceGroups")}
+            </label>
+            <div className="grid gap-1 pl-6 sm:grid-cols-3">
+              {active.map((g) => (
+                <label key={g.id} className="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    name="groupId"
+                    value={g.id}
+                    defaultChecked={chosen.has(g.id)}
+                    data-testid="event-group"
+                  />
+                  {g.name}
+                </label>
+              ))}
+            </div>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="audience"
+                value="club"
+                defaultChecked={clubAudience}
+                data-testid="event-audience-club"
+              />
+              {t("events.audienceClub")}
+            </label>
+          </fieldset>
+        )}
         {single && !clubAudience ? (
           <CallUpList
             {...callUpPeople(members?.items ?? [])}
@@ -102,6 +123,7 @@ export default async function NewEventPage({ params, searchParams }: Props) {
           locations={locations}
           draft={draft}
           questionRows={query.qrows}
+          free={temporary !== null}
           error={query.error}
         />
         <EventSessions draft={draft} sessionRows={query.srows} />

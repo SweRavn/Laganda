@@ -50,6 +50,7 @@ import {
   type CreateBudgetVersionInput,
   CreateBudgetVersionSchema,
   endOfMonth,
+  GROUP_KINDS_OUTSIDE_THE_TREE,
   localDate,
   type LockBudgetGroupInput,
   LockBudgetGroupSchema,
@@ -687,7 +688,7 @@ export class BudgetsService {
       : await repo.groupsByIds(tx, named);
     const groupIds = named.filter((id) => {
       const group = kept.get(id);
-      return group && !group.archived && group.kind !== "collection";
+      return group && !group.archived && !GROUP_KINDS_OUTSIDE_THE_TREE.includes(group.kind);
     });
     const allowed = new Set(groupIds);
     const locked = await repo.lockedGroups(tx, versionId, groupIds);

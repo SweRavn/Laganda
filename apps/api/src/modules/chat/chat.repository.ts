@@ -121,6 +121,7 @@ type MessageRowSql = {
   sender_person_id: string | null;
   kind: ChatMessageKind;
   body: string;
+  sealed: string | null;
   event: { type: ChatSystemEvent; personIds: string[] } | null;
   reply_to_message_id: string | null;
   edited_at: Date | string | null;
@@ -143,6 +144,7 @@ function toMessage(r: MessageRowSql): MessageRow {
     senderPersonId: r.sender_person_id,
     kind: r.kind,
     body: r.body,
+    sealed: r.sealed,
     event: r.event,
     replyToMessageId: r.reply_to_message_id,
     editedAt: dateOrNull(r.edited_at),
@@ -673,6 +675,71 @@ export async function messages(
   return rows.map(toMessage);
 }
 
+// A development plan's conversation (P3.41 part B): read from a day. An ID is
+// made on the writer's device, at most a week from when the message came.
+const FROM = (from: Date | null) =>
+  from
+    ? sql`AND m.created_at >= ${from.toISOString()}::timestamptz
+        AND m.id >= app.uuidv7_floor(${from.toISOString()}::timestamptz - interval '8 days')`
+    : sql``;
+
+/** Newest first before `cursor`, of what was written from `from` on. */
+export async function messagesFrom(
+  tx: Tx,
+  chatId: string,
+  page: { from: Date | null; cursor: string | null; limit: number },
+): Promise<MessageRow[]> {
+  const { rows } = await tx.execute<MessageRowSql>(sql`
+    SELECT m.* FROM public.chat_messages m
+    WHERE m.chat_id = ${chatId}::uuid ${FROM(page.from)}
+      ${page.cursor ? sql`AND m.id < ${page.cursor}::uuid` : sql``}
+    ORDER BY m.id DESC LIMIT ${page.limit}`);
+  return rows.map(toMessage);
+}
+
+/** How many others have written after `after`, up to `cap`. */
+export async function unreadFrom(
+  tx: Tx,
+  chatId: string,
+  reader: { personId: string; after: string | null; from: Date | null; cap: number },
+): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM (
+      SELECT 1 FROM public.chat_messages m
+      WHERE m.chat_id = ${chatId}::uuid AND m.id > ${reader.after ?? NIL}::uuid ${FROM(reader.from)}
+        AND m.hidden_at IS NULL AND m.sender_person_id IS DISTINCT FROM ${reader.personId}::uuid
+      LIMIT ${reader.cap}) x`);
+  return rows[0]!.n;
+}
+
+/** The earlier texts of these messages, still sealed, oldest first. */
+export async function sealedVersions(
+  tx: Tx,
+  messageIds: readonly string[],
+): Promise<{ messageId: string; sealed: string; writtenAt: Date }[]> {
+  if (messageIds.length === 0) return [];
+  const { rows } = await tx.execute<{
+    message_id: string;
+    sealed: string;
+    written_at: Date | string;
+  }>(sql`
+    SELECT v.message_id, v.sealed, v.written_at FROM public.chat_message_versions v
+    WHERE v.message_id = ANY (${uuidArray(messageIds)}::uuid[]) AND v.sealed IS NOT NULL
+    ORDER BY v.message_id, v.written_at, v.id`);
+  return rows.map((r) => ({
+    messageId: r.message_id,
+    sealed: r.sealed,
+    writtenAt: date(r.written_at),
+  }));
+}
+
+export async function setHasChildren(tx: Tx, chatId: string, has: boolean): Promise<void> {
+  await tx
+    .update(chats)
+    .set({ hasChildren: has })
+    .where(and(eq(chats.id, chatId), eq(chats.hasChildren, !has)));
+}
+
 export async function findMessages(tx: Tx, ids: readonly string[]): Promise<MessageRow[]> {
   if (ids.length === 0) return [];
   const { rows } = await tx.execute<MessageRowSql>(sql`
@@ -721,6 +788,8 @@ export async function insertMessage(
     senderPersonId: string | null;
     kind: ChatMessageKind;
     body: string;
+    /** Instead of `body`, in a development plan's conversation (P3.41). */
+    sealed?: string;
     event?: { type: ChatSystemEvent; personIds: string[] } | null;
     replyToMessageId?: string | null;
   },
@@ -734,6 +803,7 @@ export async function insertMessage(
       senderPersonId: row.senderPersonId,
       kind: row.kind,
       body: row.body,
+      ...(row.sealed ? { sealed: row.sealed } : {}),
       event: row.event ?? null,
       replyToMessageId: row.replyToMessageId ?? null,
     })
@@ -772,16 +842,21 @@ export async function systemMessage(
 }
 
 /** Keeps the earlier text and stores the new one (ADR 0047: every version is kept). */
-export async function editMessage(tx: Tx, message: MessageRow, body: string): Promise<void> {
+export async function editMessage(
+  tx: Tx,
+  message: MessageRow,
+  to: { body: string } | { sealed: string },
+): Promise<void> {
   await tx.insert(chatMessageVersions).values({
     clubId: message.clubId,
     messageId: message.id,
     body: message.body,
+    sealed: message.sealed,
     writtenAt: message.editedAt ?? message.createdAt,
   });
   await tx
     .update(chatMessages)
-    .set({ body, editedAt: sql`now()` })
+    .set({ ...to, editedAt: sql`now()` })
     .where(eq(chatMessages.id, message.id));
 }
 

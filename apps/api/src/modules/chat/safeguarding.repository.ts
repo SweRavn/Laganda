@@ -4,7 +4,12 @@
 // RLS) and starts from the club, the report or the person (their indexes).
 
 import { sql, type Tx } from "@laganda/db";
-import type { ChatReportOutcome, ChatReportReason, ChatReportStatus } from "@laganda/shared";
+import type {
+  ChatReportOutcome,
+  ChatReportReason,
+  ChatReportStatus,
+  StoredChatKind,
+} from "@laganda/shared";
 
 export interface ReportRow {
   id: string;
@@ -22,7 +27,7 @@ export interface ReportRow {
   closedAt: Date | null;
   createdAt: Date;
   chatName: string | null;
-  chatKind: "channel" | "direct";
+  chatKind: StoredChatKind;
   hasChildren: boolean;
 }
 
@@ -60,7 +65,7 @@ type ReportSql = {
   closed_at: string | null;
   created_at: string;
   chat_name: string | null;
-  chat_kind: "channel" | "direct";
+  chat_kind: StoredChatKind;
   has_children: boolean;
 };
 
@@ -83,6 +88,10 @@ const toReport = (r: ReportSql): ReportRow => ({
   chatKind: r.chat_kind,
   hasChildren: r.has_children,
 });
+
+/** A plan's conversation: an officer who is reported there has no such case (DPIA R3). */
+const NOT_ABOUT_ME = sql`(c.kind <> 'development'
+  OR r.reported_person_id IS DISTINCT FROM app.current_person_id())`;
 
 const REPORT_COLUMNS = sql`
   r.id, r.club_id, r.chat_id, r.message_id, r.reporter_person_id, r.reported_person_id,
@@ -122,7 +131,7 @@ export async function reports(
     FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
     WHERE r.club_id = ${clubId}::uuid
       AND (${page.status}::text IS NULL OR r.status = ${page.status}::text)
-      AND (${page.cursor}::uuid IS NULL OR r.id < ${page.cursor}::uuid)
+      AND (${page.cursor}::uuid IS NULL OR r.id < ${page.cursor}::uuid) AND ${NOT_ABOUT_ME}
     ORDER BY r.id DESC LIMIT ${page.limit}`);
   return rows.map(toReport);
 }
@@ -131,13 +140,14 @@ export async function findReport(tx: Tx, reportId: string): Promise<ReportRow | 
   const { rows } = await tx.execute<ReportSql>(sql`
     SELECT ${REPORT_COLUMNS}
     FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
-    WHERE r.id = ${reportId}::uuid`);
+    WHERE r.id = ${reportId}::uuid AND ${NOT_ABOUT_ME}`);
   return rows[0] ? toReport(rows[0]) : null;
 }
 
 export async function lockReport(tx: Tx, reportId: string): Promise<{ status: string } | null> {
   const { rows } = await tx.execute<{ status: string }>(sql`
-    SELECT status FROM public.chat_reports WHERE id = ${reportId}::uuid FOR UPDATE`);
+    SELECT r.status FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
+    WHERE r.id = ${reportId}::uuid AND ${NOT_ABOUT_ME} FOR UPDATE OF r`);
   return rows[0] ?? null;
 }
 
@@ -211,6 +221,8 @@ export async function confirmRead(
     WHERE id = ${readId}::uuid AND report_id = ${reportId}::uuid
       AND confirmed_at IS NULL AND requested_by_person_id <> ${by}::uuid
       AND created_at > now() - make_interval(hours => ${requestHours})
+      AND EXISTS (SELECT 1 FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
+        WHERE r.id = ${reportId}::uuid AND ${NOT_ABOUT_ME})
     RETURNING id`);
   return rows.length > 0;
 }
@@ -282,12 +294,22 @@ export async function activeMutes(tx: Tx, clubId: string): Promise<MuteRow[]> {
   }));
 }
 
-/** Whether the person has been in one of the club's chats (who may be muted). */
+/**
+ * Whether the person has been in one of the club's chats (who may be muted),
+ * or is reported for or has written a message the asker reads: a development
+ * plan's conversation has no members.
+ */
 export async function inClubChats(tx: Tx, clubId: string, personId: string): Promise<boolean> {
   const { rows } = await tx.execute<{ ok: boolean }>(sql`
     SELECT EXISTS (
       SELECT 1 FROM public.chat_members
       WHERE person_id = ${personId}::uuid AND club_id = ${clubId}::uuid
+    ) OR EXISTS (
+      SELECT 1 FROM public.chat_reports
+      WHERE reported_person_id = ${personId}::uuid AND club_id = ${clubId}::uuid
+    ) OR EXISTS (
+      SELECT 1 FROM public.chat_messages
+      WHERE sender_person_id = ${personId}::uuid AND club_id = ${clubId}::uuid
     ) AS ok`);
   return rows[0]?.ok ?? false;
 }

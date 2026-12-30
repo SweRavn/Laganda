@@ -132,6 +132,8 @@ export const eventGroups = pgTable(
     clubId: clubRef(),
     eventId: uuid().notNull(),
     groupId: uuid().notNull(),
+    /** Brought by a group for one occasion (ADR 0101): it reads the event and does not lead it. */
+    reached: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [

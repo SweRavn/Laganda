@@ -626,6 +626,35 @@ export async function breachPeople(
   return reminder ? people : people.filter((id) => id !== row.recorder);
 }
 
+/**
+ * Those who plan a group's activities (`group.activities.manage`), and so
+ * answer for it (P3.39 part C): the owners of the group or of one above it,
+ * and those who hold it there or in the section above; if there are none,
+ * those who hold it in the whole club.
+ */
+export async function groupPlanners(tx: Tx, clubId: string, groupId: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    WITH up AS MATERIALIZED (
+      SELECT ga.ancestor_id AS id, ga.depth, g.kind FROM public.group_ancestors ga
+      JOIN public.groups g ON g.id = ga.ancestor_id
+      WHERE ga.club_id = ${clubId} AND ga.group_id = ${groupId}
+    ), own AS MATERIALIZED (
+      SELECT o.person_id FROM public.group_owners o JOIN up ON o.group_id = up.id
+      WHERE o.valid_to IS NULL
+      UNION
+      SELECT gm.person_id FROM up
+      JOIN public.group_memberships gm ON gm.club_id = ${clubId} AND gm.group_id = up.id
+        AND gm.valid_to IS NULL AND (up.depth = 0 OR up.kind = 'section')
+      JOIN public.role_permissions rp ON rp.club_id = gm.club_id AND rp.role_id = gm.role_id
+        AND rp.permission = 'group.activities.manage'
+    )
+    SELECT person_id FROM own
+    UNION
+    SELECT h.person_id FROM (${clubHolders(clubId, "group.activities.manage")}) h
+    WHERE NOT EXISTS (SELECT 1 FROM own)`);
+  return rows.map((r) => r.person_id);
+}
+
 /** Those who lead one of the groups (`group.lead` there or in the section above), as of now. */
 export async function groupLeaders(
   tx: Tx,
@@ -749,6 +778,104 @@ export async function trainingPeople(
         p.birth_date::timestamp)) < app.adult_age(NULL)`);
   for (const { guardian, ward } of rows) {
     people.set(guardian, [...(people.get(guardian) ?? []), ward]);
+  }
+  return people;
+}
+
+/**
+ * Who reads a plan for one person's development now (P3.41), as
+ * app.development_plan_audience() has it. A guardian is told about the ward;
+ * one who is a leader of the team too, as a guardian.
+ */
+export async function developmentPlanReaders(
+  tx: Tx,
+  planIds: readonly string[],
+): Promise<{ recipient: string; about: string[]; leader: boolean }[]> {
+  const { rows } = await tx.execute<{
+    recipient: string;
+    ward: string | null;
+    leader: boolean;
+  }>(sql`
+    SELECT a.person_id AS recipient,
+      max(p.person_id::text) FILTER (WHERE a.reads_as = 'guardian') AS ward,
+      bool_and(a.reads_as = 'leader') AS leader
+    FROM public.development_plans p
+    CROSS JOIN LATERAL app.development_plan_audience(p.id) a
+    WHERE p.id = ANY (${uuidArray(planIds)}::uuid[]) GROUP BY a.person_id`);
+  return rows.map((r) => ({
+    recipient: r.recipient,
+    about: r.ward ? [r.ward] : [],
+    leader: r.leader,
+  }));
+}
+
+/** Who reads the conversation of a plan now, but for those who have read this message. */
+export async function developmentConversationToTell(
+  tx: Tx,
+  planId: string,
+  messageId: string,
+): Promise<{ recipient: string; about: string[]; leader: boolean; lastRead: string | null }[]> {
+  const { rows } = await tx.execute<{ person_id: string; last: string | null }>(sql`
+    SELECT r.person_id, d.last_read_message_id AS last
+    FROM public.development_plans p
+    JOIN public.chat_messages m ON m.id = ${messageId}::uuid AND m.chat_id = p.chat_id
+      AND m.hidden_at IS NULL
+    CROSS JOIN LATERAL app.development_conversation_readers(p.id) r
+    LEFT JOIN public.development_plan_reads d ON d.plan_id = p.id AND d.person_id = r.person_id
+    WHERE p.id = ${planId}::uuid AND r.readable_from <= m.created_at
+      AND (d.last_read_message_id IS NULL OR d.last_read_message_id < m.id)`);
+  const last = new Map(rows.map((r) => [r.person_id, r.last]));
+  return (await developmentPlanReaders(tx, [planId])).flatMap((r) =>
+    last.has(r.recipient) ? [{ ...r, lastRead: last.get(r.recipient)! }] : [],
+  );
+}
+
+/** Whose yes a plan still waits for: the person's from 13, a guardian's under 16; nobody's without a birth date. */
+export async function waitingDevelopmentPlan(
+  tx: Tx,
+  planId: string,
+): Promise<{ recipient: string; about: string[] }[]> {
+  const { rows } = await tx.execute<{ recipient: string; ward: string | null }>(sql`
+    SELECT a.person_id AS recipient,
+      CASE WHEN a.reads_as = 'guardian' THEN p.person_id END AS ward
+    FROM public.development_plans p JOIN public.people pe ON pe.id = p.person_id
+    CROSS JOIN LATERAL app.development_plan_audience(p.id) a
+    CROSS JOIN LATERAL (SELECT extract(year FROM age(
+      (now() AT TIME ZONE 'UTC')::date::timestamp, pe.birth_date::timestamp)) AS years) y
+    WHERE p.id = ${planId} AND p.status = 'open' AND (
+      (a.reads_as = 'person' AND y.years >= 13 AND p.person_yes_at IS NULL)
+      OR (a.reads_as = 'guardian' AND y.years < 16 AND p.guardian_yes_at IS NULL))`);
+  return rows.map((r) => ({ recipient: r.recipient, about: r.ward ? [r.ward] : [] }));
+}
+
+/**
+ * An open offer's person, from 13, and the guardians of somebody under 18. When
+ * the birth date is missing the guardians, or the person when there are none.
+ */
+export async function offeredDevelopmentPlan(
+  tx: Tx,
+  offerId: string,
+): Promise<Map<string, string[]>> {
+  const { rows } = await tx.execute<{
+    person_id: string;
+    child: boolean;
+    unknown_age: string[] | null;
+  }>(sql`
+    SELECT o.person_id, coalesce(extract(year FROM age((now() AT TIME ZONE 'UTC')::date::timestamp,
+      p.birth_date::timestamp)) < 13, true) AS child,
+      CASE WHEN p.birth_date IS NULL THEN ARRAY(SELECT g.guardian_person_id FROM public.guardianships g
+        WHERE g.ward_person_id = p.id AND g.kind IN ('parent', 'legal_guardian')
+          AND g.status = 'active' AND g.valid_to IS NULL) END AS unknown_age
+    FROM public.development_plan_offers o JOIN public.people p ON p.id = o.person_id
+    WHERE o.id = ${offerId} AND o.declined_at IS NULL`);
+  const people = await trainingPeople(
+    tx,
+    rows.map((r) => r.person_id),
+  );
+  // A guardian decides for a child under 13, and asks it.
+  for (const { person_id, child, unknown_age } of rows) {
+    if (child && unknown_age?.length !== 0) people.delete(person_id);
+    for (const guardian of unknown_age ?? []) people.set(guardian, [person_id]);
   }
   return people;
 }

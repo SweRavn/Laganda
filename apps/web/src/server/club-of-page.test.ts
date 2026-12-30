@@ -62,6 +62,7 @@ vi.mock("./data.ts", () => {
     getBookingRequest: thing,
     getPost: thing,
     getReadPost: thing,
+    getDevelopmentPlan: thing,
   };
 });
 
@@ -195,11 +196,13 @@ describe("clubOfPage", () => {
     bookingRequest: read("bookingRequest"),
     publicPost: read("publicPost"),
     post: read("post"),
+    developmentPlan: read("developmentPlan"),
   };
   it.each([
     [`/groups/${THING}/edit?x=1`, "group"],
     [`/activity-series/${THING}`, "series"],
     [`/posts/${THING}`, "post"],
+    [`/development-plans/${THING}/goals/${THING}`, "developmentPlan"],
     [`/me/fees/${OTHER_CLUB}/${THING}`, OTHER_CLUB],
     [`/people/${THING}?clubId=${OTHER_CLUB}`, OTHER_CLUB],
     [`/people/${THING}`, null],

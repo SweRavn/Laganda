@@ -77,6 +77,7 @@ describe("which profile a group has", () => {
     volunteers: ["working_group", "kind"],
     other: ["general", "none"],
     collection: ["general", "none"],
+    occasion: ["general", "none"],
   };
   it.each(GROUP_KINDS)("%s: against every shipped profile above it or in the club", (kind) => {
     const [key, source] = nothing[kind];

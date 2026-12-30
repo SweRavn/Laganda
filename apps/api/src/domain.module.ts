@@ -27,6 +27,7 @@ import { ClubTypesModule } from "./modules/club-types/index.ts";
 // Not in the clubs module's index: it depends on the roles module, which depends on clubs.
 import { ClubsApiModule } from "./modules/clubs/clubs-api.module.ts";
 import { ClubsModule } from "./modules/clubs/index.ts";
+import { DevelopmentPlansModule } from "./modules/development-plans/index.ts";
 import { DietaryModule } from "./modules/dietary/index.ts";
 import { DocumentsModule } from "./modules/documents/index.ts";
 import { DutiesModule } from "./modules/duties/index.ts";
@@ -53,6 +54,7 @@ import { MoneyFlowModule } from "./modules/money-flow/index.ts";
 import { MyTrainingModule } from "./modules/my-training/index.ts";
 import { NearbyClubsModule } from "./modules/nearby-clubs/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
+import { OccasionsModule } from "./modules/occasions/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
 import { OpenCostsModule } from "./modules/open-costs/index.ts";
 import { OpsConsoleModule } from "./modules/ops-console/index.ts";
@@ -105,6 +107,7 @@ const MODULES = [
   MembersModule,
   ActivitiesModule,
   EventsModule,
+  OccasionsModule,
   CalendarModule,
   ChatModule,
   DocumentsModule,
@@ -156,6 +159,7 @@ const MODULES = [
   ServerUpdatesModule,
   SupportModule,
   MyTrainingModule,
+  DevelopmentPlansModule,
 ];
 
 @Module({ imports: MODULES, exports: MODULES })

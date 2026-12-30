@@ -43,6 +43,10 @@ export function appRoute(link: string): string {
   // A team's matches from a calendar link (P3.43): one has moved, or an answer is needed.
   const matches = /^\/groups\/([0-9a-f-]{36})\/match-calendars$/.exec(path);
   if (matches) return `/match-calendars/${matches[1]}`;
+  // Temporary groups (P3.39 part C): the question to a team, and the group itself.
+  const occasions = /^\/groups\/([0-9a-f-]{36})\/occasions$/.exec(path);
+  if (occasions) return `/group-occasions/${occasions[1]}`;
+  if (/^\/groups\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path === "/me/film") return "/settings/film";
   // A request for a place of the club (P3.15).
   if (/^\/booking-requests\/[0-9a-f-]{36}$/.test(path)) return path;
@@ -78,21 +82,30 @@ export function appRoute(link: string): string {
   // Sharing workouts with a team's leaders (P3.25 part D).
   if (path === "/me/training" || path === "/me/training/sharing")
     return path.replace("/me/training", "/my-training");
+  // A programme that a leader gave (P3.38 part B).
+  const given = /^\/me\/training\/given\/([0-9a-f-]{36})$/.exec(path);
+  if (given) return `/my-training/given/${given[1]}`;
   const workout = /^\/me\/training\/([0-9a-f-]{36})$/.exec(path);
   if (workout) return `/my-training/${workout[1]}`;
   const shared = /^\/groups\/([0-9a-f-]{36})\/shared-workouts\/([0-9a-f-]{36})$/.exec(path);
   if (shared) return `/shared-workouts/${shared[1]}/${shared[2]}`;
+  // A development plan (P3.41): one's own and one's children's, and one of them.
+  if (path === "/me/development") return "/development";
+  if (/^\/development-plans\/[0-9a-f-]{36}$/.test(path)) return path;
+  // Its conversation is a tab of the same screen.
+  const talk = /^(\/development-plans\/[0-9a-f-]{36})\/conversation$/.exec(path);
+  if (talk) return `${talk[1]}?tab=conversation`;
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
 }
 
 /**
  * Opens what a notice is about. A reported comment on a workout (P3.25 part D)
- * is handled on the web only, and opens there.
+ * or programme (P3.38 part B) is handled on the web only, and opens there.
  */
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
-  if (/^\/clubs\/[0-9a-f-]{36}\/safeguarding\/workout-comments$/.test(path)) {
+  if (/^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|given-programmes)$/.test(path)) {
     void Linking.openURL(webUrl(path));
   } else {
     router.push(appRoute(link));

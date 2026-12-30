@@ -2,6 +2,7 @@
 // Whether the club's members may share their workouts with their teams'
 // leaders (P3.25 part D). Turning it on shares nothing: every member chooses.
 // The first time an assessment is asked for (ADR 0091), as for film.
+import { TextLink } from "@laganda/ui/links";
 import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -40,9 +41,10 @@ export default async function ClubWorkoutSharingPage({ params, searchParams }: P
   if (!me.myTraining) notFound();
   const mine = await getMyPermissions(clubId);
   if (!mine.permissions.some((p) => p === "club.settings.update")) forbidden();
-  const [{ sharingOn }, assessed] = await Promise.all([
+  const [{ sharingOn, personProgrammesOn }, assessed, assessedOne] = await Promise.all([
     getClubTrainingSettings(clubId),
     isAssessed(clubId, "workout_sharing"),
+    isAssessed(clubId, "person_programmes"),
   ]);
   const club = <input type="hidden" name="clubId" value={clubId} />;
   return (
@@ -92,6 +94,53 @@ export default async function ClubWorkoutSharingPage({ params, searchParams }: P
         </h2>
         <p className="text-sm">{t("workoutSharing.club.who")}</p>
         <p className="text-sm">{t("workoutSharing.club.selection")}</p>
+      </section>
+      {/* Programmes to one person (P3.38 part B): no role may write them from the start. */}
+      <section aria-labelledby="person-programmes" className={cardClass}>
+        <h2 id="person-programmes" className="text-lg font-semibold">
+          {t("givenProgrammes.club.title")}
+        </h2>
+        <p className="font-medium" data-testid="club-person-programmes-state">
+          {t("givenProgrammes.club.state", { on: String(personProgrammesOn) })}
+        </p>
+        <p className="text-sm">{t("givenProgrammes.club.intro")}</p>
+        <p className="text-sm" data-testid="club-person-programmes-role">
+          {t("givenProgrammes.club.permission", {
+            permission: t("permissionCatalogue.permissions.group_person_programmes_write.name"),
+          })}{" "}
+          {mine.permissions.some((p) => p === "club.roles.read") ? (
+            <TextLink href={`/clubs/${clubId}/roles`}>{t("givenProgrammes.club.roles")}</TextLink>
+          ) : null}
+        </p>
+        {personProgrammesOn ? <p className="text-sm">{t("givenProgrammes.club.off")}</p> : null}
+        {!personProgrammesOn && !assessedOne ? (
+          <AssessmentGate
+            clubId={clubId}
+            fn="person_programmes"
+            action="person-programmes-on"
+            name="on"
+            value="true"
+            label={t("givenProgrammes.club.turnOn")}
+          >
+            {club}
+          </AssessmentGate>
+        ) : (
+          <ActionForm action="person-programmes-on">
+            {club}
+            <button
+              type="submit"
+              name="on"
+              value={String(!personProgrammesOn)}
+              data-now=""
+              className={personProgrammesOn ? secondaryButtonClass : buttonClass}
+              data-testid="club-person-programmes-turn"
+            >
+              {t(
+                personProgrammesOn ? "givenProgrammes.club.turnOff" : "givenProgrammes.club.turnOn",
+              )}
+            </button>
+          </ActionForm>
+        )}
       </section>
     </div>
   );

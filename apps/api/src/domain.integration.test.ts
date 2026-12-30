@@ -5,6 +5,7 @@
 // a new club-owned table without a fixture row here fails the test.
 import { sql } from "@laganda/db";
 import { expectTenantIsolation } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { actor, buildClub, buildFamily, buildPerson } from "./testing/builders.ts";
@@ -783,6 +784,12 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, ARRAY['team'] FROM ru)
         INSERT INTO group_collection_members (club_id, collection_id, group_id)
         SELECT ${a.id}, id, ${group.id} FROM pk`);
+      // A group for one occasion (P3.39 part C) that the group is in.
+      await tx.execute(sql`
+        WITH oc AS (INSERT INTO groups (club_id, name, kind, last_day)
+               VALUES (${a.id}, 'Fixture occasion', 'occasion', '2030-03-01') RETURNING id)
+        INSERT INTO group_occasion_groups (club_id, occasion_id, group_id, status, answered_at)
+        SELECT ${a.id}, id, ${group.id}, 'in', now() FROM oc`);
       // Sharing workouts (P3.25 D): the club's own parts of it.
       await tx.execute(sql`INSERT INTO club_training_settings (club_id) VALUES (${a.id})`);
       await tx.execute(sql`
@@ -796,6 +803,43 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO workout_comment_reports (club_id, group_id, reporter_person_id,
           reported_person_id, reason, written_at, sealed)
         VALUES (${a.id}, ${group.id}, ${member.id}, ${member.id}, 'other', now(), 'fixture')`);
+      // Programmes that a leader gives (P3.38 part B).
+      await tx.execute(sql`
+        WITH given AS (INSERT INTO given_programmes (club_id, group_id, author_person_id,
+                 client_id, sealed, sealed_head)
+               VALUES (${a.id}, ${group.id}, ${member.id}, uuidv7(), 'fixture', 'fixture')
+               RETURNING id)
+        INSERT INTO given_programme_reports (club_id, group_id, origin_id, to_one,
+          reporter_person_id, reported_person_id, reason, written_at, sealed)
+        SELECT ${a.id}, ${group.id}, id, false, ${member.id}, ${member.id}, 'other', now(), 'fixture'
+        FROM given`);
+      // A plan for one person's development (P3.41): RETURNING would need a reader.
+      const [plan, goal] = [uuidv7(), uuidv7()];
+      for (const row of [
+        sql`INSERT INTO development_plan_switches (club_id, is_on) VALUES (${a.id}, true)`,
+        sql`INSERT INTO development_plans (id, club_id, person_id)
+          VALUES (${plan}, ${a.id}, ${member.id})`,
+        sql`INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id,
+            chosen_by_person_id)
+          VALUES (${a.id}, ${plan}, ${member.id}, ${group.id}, ${member.id})`,
+        sql`INSERT INTO development_plan_offers (club_id, group_id, person_id, offered_by_person_id)
+          VALUES (${a.id}, ${group.id}, ${member.id}, ${member.id})`,
+        sql`INSERT INTO development_goals (id, club_id, plan_id, status, sealed,
+            proposed_by_person_id, proposed_as)
+          VALUES (${goal}, ${a.id}, ${plan}, 'proposed', 'fixture', ${member.id}, 'person')`,
+        sql`INSERT INTO development_goal_items (club_id, plan_id, goal_id, position,
+            training_version_id) VALUES (${a.id}, ${plan}, ${goal}, 0, ${uuidv7()})`,
+        sql`INSERT INTO development_followups (club_id, plan_id, author_person_id, written_as, day,
+            sealed) VALUES (${a.id}, ${plan}, ${member.id}, 'person', '2030-03-01', 'fixture')`,
+        sql`INSERT INTO development_followup_templates (club_id, name, questions)
+          VALUES (${a.id}, 'Fixture', ARRAY['Fixture?'])`,
+        sql`INSERT INTO development_drafts (club_id, plan_id, author_person_id, sealed)
+          VALUES (${a.id}, ${plan}, ${member.id}, 'fixture')`,
+        sql`INSERT INTO development_plan_reads (club_id, plan_id, person_id, last_read_message_id)
+          VALUES (${a.id}, ${plan}, ${member.id}, ${uuidv7()})`,
+      ]) {
+        await tx.execute(row);
+      }
     });
     // A message from the operators (P3.26 part C), written by the worker.
     await c.t.db.withSystem("test:fixtures", {}, async (tx) => {

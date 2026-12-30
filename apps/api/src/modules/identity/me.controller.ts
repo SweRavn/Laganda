@@ -41,7 +41,7 @@ import {
 } from "../authorization/index.ts";
 import { ClubLooksService } from "../club-looks/index.ts";
 import { ClubsService } from "../clubs/index.ts";
-import { GroupsService, type GroupWithSport, toGroupResponse } from "../groups/index.ts";
+import { GroupsService, toGroupResponse } from "../groups/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { RolesService } from "../roles/index.ts";
 import { TestServerService } from "../test-server/index.ts";
@@ -128,6 +128,7 @@ export class MeController {
       operatorCapabilities: OPERATOR_CAPABILITIES.filter((c) => actor.hasCapability(c)),
       testServer: this.testServer.mayUse(own.testServer, person.birthDate),
       myTraining: this.config.FEATURE_MY_TRAINING,
+      developmentPlans: this.config.FEATURE_DEVELOPMENT_PLANS,
     };
   }
 
@@ -214,14 +215,19 @@ export class MeController {
       this.clubs.findClubs(authz.context, [...byClub.keys()]),
       this.roleNames.ofClubs(byClub.keys()),
       ...[...byClub].map(([clubId, ids]) =>
-        this.groups.findGroupsWithSports(tenantContext(authz, clubId), [...ids]),
+        this.groups.findGroupsAndOccasions(tenantContext(authz, clubId), [...ids]),
       ),
     ]);
-    const groups = new Map<string, GroupWithSport>(loaded.flat().map((g) => [g.id, g]));
+    const groups = new Map(loaded.flat().map((g) => [g.id, g]));
     const clubNames = new Map(clubs.map((c) => [c.id, c.name]));
     const entries = (rows: readonly GroupAssignment[]) => {
       const held = new Map<string, GroupAssignment[]>();
       for (const r of rows) held.set(r.groupId, [...(held.get(r.groupId) ?? []), r]);
+      // The occasions their teams are in (ADR 0101), as somebody without a function there.
+      const teams = new Set(rows.filter((r) => r.guest !== true).map((r) => r.groupId));
+      for (const g of groups.values()) {
+        if (!held.has(g.id) && g.through.some((id) => teams.has(id))) held.set(g.id, []);
+      }
       return [...held]
         .flatMap(([groupId, roles]) => {
           const group = groups.get(groupId);

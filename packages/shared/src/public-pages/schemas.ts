@@ -104,7 +104,8 @@ export const PublicGroupSummarySchema = z
   .object({
     slug: z.string(),
     name: z.string(),
-    kind: z.enum(GROUP_KINDS),
+    /** Never a group for one occasion: it is on no public page (ADR 0101). */
+    kind: z.enum(GROUP_KINDS).exclude(["occasion"]),
     section: z.string().nullable(),
     sport: z.string().nullable(),
     birthYearFrom: z.number().int().nullable(),

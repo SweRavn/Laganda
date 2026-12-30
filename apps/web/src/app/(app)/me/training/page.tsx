@@ -22,13 +22,14 @@ import {
 } from "../../../../components/action-form.tsx";
 import { exercisesHref } from "../../../../components/exercises.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
-import { trainingLabels } from "../../../../components/my-training.tsx";
+import { givenHref, MyGiven } from "../../../../components/given-programmes.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
-import { programmesHref } from "../../../../components/training-programmes.tsx";
+import { programmesHref } from "../../../../components/programme-labels.ts";
+import { trainingLabels } from "../../../../components/training-labels.ts";
 import { MyTips } from "../../../../components/training-tips.tsx";
 import { sharingHref } from "../../../../components/workout-sharing.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
-import { getMyTraining, getMyTrainingTips } from "../../../../server/data.ts";
+import { getMyGivenProgrammes, getMyTraining, getMyTrainingTips } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -53,6 +54,8 @@ export default async function MyTrainingPage({ searchParams }: Props) {
   const training = await getMyTraining(at(period.from), at(period.to), asked);
   const person = training.people.find((p) => p.person.id === training.personId);
   if (!person) return null;
+  /** A leader's programme one came from, to say yes first. */
+  const waiting = typeof query.given === "string" && isUuid(query.given) ? query.given : null;
   const link = (changes: { unit?: string; day?: string | null; person?: string }) => {
     const next = new URLSearchParams();
     const who = changes.person ?? person.person.id;
@@ -74,6 +77,8 @@ export default async function MyTrainingPage({ searchParams }: Props) {
       {query.saved ? <Notice>{t("myTraining.form.saved")}</Notice> : null}
       {query.deleted ? <Notice>{t("myTraining.deleted")}</Notice> : null}
       {query.done ? <Notice>{t("workoutSharing.myTips.dismissed")}</Notice> : null}
+      {query.answered ? <Notice>{t("givenProgrammes.mine.putAside")}</Notice> : null}
+      {query.told ? <Notice>{t("givenProgrammes.report.sent")}</Notice> : null}
       <FormError code={query.error} />
       {training.people.length > 1 ? (
         <Choices aria-label={t("myTraining.people")} data-testid="training-people">
@@ -90,6 +95,8 @@ export default async function MyTrainingPage({ searchParams }: Props) {
       ) : null}
       {person.consentedAt ? (
         <>
+          {/* What was just put aside is shown where it lies; else it is among the programmes. */}
+          <Given person={person} timeZone={timeZone} later={Boolean(query.answered)} />
           <Tips person={person} />
           <Overview
             {...{ training, person, labels, timeZone, unit, period, link, today }}
@@ -97,9 +104,42 @@ export default async function MyTrainingPage({ searchParams }: Props) {
           />
         </>
       ) : (
-        <Consent person={person} />
+        <>
+          {waiting ? null : <Given person={person} timeZone={timeZone} later />}
+          <Consent
+            person={person}
+            next={waiting ? givenHref(waiting, person.self ? null : person.person.id) : null}
+          />
+        </>
       )}
     </div>
+  );
+}
+
+/** What leaders have given (P3.38 part B); `later`: also what was put aside. */
+async function Given({
+  person,
+  timeZone,
+  later,
+}: {
+  person: TrainingPerson;
+  timeZone: string;
+  later: boolean;
+}) {
+  const other = person.self ? null : person.person.id;
+  const given = await getMyGivenProgrammes(other);
+  const shown = {
+    given,
+    timeZone,
+    person: other,
+    name: other ? personLabel(person.person) : "",
+    next: `/me/training${other ? `?person=${other}` : ""}`,
+  };
+  return (
+    <>
+      <MyGiven {...shown} state="new" />
+      {later ? <MyGiven {...shown} state="put_aside" /> : null}
+    </>
   );
 }
 
@@ -117,7 +157,7 @@ async function Tips({ person }: { person: TrainingPerson }) {
 }
 
 /** The first time: what it is, what is kept, who sees it, and one button. */
-async function Consent({ person }: { person: TrainingPerson }) {
+async function Consent({ person, next }: { person: TrainingPerson; next: string | null }) {
   const { t } = await trainingLabels();
   const name = personLabel(person.person);
   const who = person.self
@@ -141,6 +181,7 @@ async function Consent({ person }: { person: TrainingPerson }) {
       ) : person.canConsent ? (
         <ActionForm action="training-consent" className="space-y-3">
           <input type="hidden" name="personId" value={person.person.id} />
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <input type="hidden" name="textVersion" value={TRAINING_CONSENT_TEXT_VERSION} />
           <p className="rounded-md border border-border bg-bg p-3 text-sm">
             {t(`consentTexts.my_training.v${TRAINING_CONSENT_TEXT_VERSION}`)}

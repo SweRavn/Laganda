@@ -130,6 +130,7 @@ const tasksOf = () =>
       orphanRetentionMonths: 36,
       auditRetentionMonths: 24,
     },
+    developmentPlans: true,
   });
 
 const nothing = () => undefined;
@@ -142,6 +143,7 @@ const helpers = {
 const jobs = [...new Set(parseCrontab(crontab).map((item) => item.task))];
 /** Erasing one person, rolled back; a member of a demo club, so the same person both times. */
 const ERASE = "privacy.erase_person";
+const DAYS = "development_plans:followup_days";
 
 async function measure(size: "small" | "large") {
   await t.query("admin", "VACUUM (ANALYZE)");
@@ -156,7 +158,9 @@ async function measure(size: "small" | "large") {
       console.log(`### ${name}, ${clubs[size]} clubs\n${await costDetails(t)}`);
     }
   };
-  for (const job of jobs) {
+  const all = size === "large" ? [...jobs.filter((job) => job !== DAYS), DAYS] : jobs;
+  for (const job of all) {
+    if (size === "large" && job === DAYS) await addDevelopmentPlans();
     const run = async () => void (await tasks[job]!({}, helpers));
     // What the data has due, and what that leaves for the next run.
     await run();
@@ -179,6 +183,29 @@ async function measure(size: "small" | "large") {
   } finally {
     await session.end();
   }
+}
+
+/**
+ * Everybody in every team has a plan (P3.41), with a next follow-up some other
+ * day. Before the job that looks for the day, and after the others:
+ * development_plans:clean_up reads every plan, some five pages each a night,
+ * and its budget is per club.
+ */
+async function addDevelopmentPlans() {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO development_plans (club_id, person_id, person_yes_at, person_yes_text,
+         guardian_yes_at, guardian_yes_text, guardian_yes_by_person_id, opened_at, next_chosen_on,
+         next_on)
+       SELECT club_id, person_id, now(), 1, now(), 1, person_id, now(), current_date,
+         current_date + 2 + (row_number() OVER ())::int % 60
+       FROM (SELECT DISTINCT club_id, person_id FROM group_memberships
+         WHERE valid_to IS NULL AND participates) m
+       ON CONFLICT DO NOTHING;
+     COMMIT`,
+  );
+  await t.query("admin", "VACUUM (ANALYZE) development_plans");
 }
 
 beforeAll(async () => {

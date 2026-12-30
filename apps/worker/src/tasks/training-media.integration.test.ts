@@ -472,6 +472,41 @@ describe("training:cleanup_media", () => {
       `INSERT INTO privacy.training_media_ledger (media_id, deleted_at)
        VALUES (uuidv7(), now() - interval '14 months'), (uuidv7(), now() - interval '12 months')`,
     );
+    // Others have one by a programme that was given, and a report keeps one (part B of P3.38).
+    const [given, held] = [
+      await media(null, { state: "ready", age: 400 }),
+      await media(null, { state: "ready", age: 400 }),
+    ];
+    kept.push(given, held);
+    const [club, group] = [uuidv7(), uuidv7()];
+    // Without the trigger that asks for a club manager.
+    const session = await t.connect("admin");
+    try {
+      await session.query("SET session_replication_role = replica");
+      await session.query(
+        `INSERT INTO clubs (id, name, slug, country, default_locale, time_zone, currency)
+         VALUES ($1::uuid, 'Klubben', $1::uuid::text, 'SE', 'sv', 'Europe/Stockholm', 'SEK')`,
+        [club],
+      );
+    } finally {
+      await session.end();
+    }
+    await admin("INSERT INTO groups (id, club_id, name, kind) VALUES ($1, $2, 'F2015', 'team')", [
+      group,
+      club,
+    ]);
+    await admin(
+      `WITH g AS (INSERT INTO given_programmes (club_id, group_id, author_person_id, client_id,
+         sealed, sealed_head) VALUES ($1, $2, $3, uuidv7(), 'x', 'x') RETURNING id)
+       INSERT INTO training_media_uses (media_id, given_programme_id) SELECT $4, id FROM g`,
+      [club, group, person, given],
+    );
+    await admin(
+      `INSERT INTO given_programme_reports (club_id, origin_id, to_one, reporter_person_id,
+         reported_person_id, reason, written_at, sealed, media_ids)
+       VALUES ($1, uuidv7(), false, $2, $2, 'other', now(), 'x', ARRAY[$3::uuid])`,
+      [club, person, held],
+    );
     expect(await cleanupTrainingMedia(t.db)).toEqual({ deleted: 5, requeued: 1, forgotten: 1 });
     for (const id of [...kept, stuck]) expect(await rowOf(id)).not.toBeNull();
     for (const id of gone) expect(await rowOf(id)).toBeNull();

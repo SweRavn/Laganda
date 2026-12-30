@@ -12,6 +12,10 @@ import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
 import { TrainingLibraryModule, TrainingLibraryService } from "../training-library/index.ts";
+import { GivenProgrammeReportsController } from "./given-programme-reports.controller.ts";
+import { GivenProgrammeReportsService } from "./given-programme-reports.service.ts";
+import { GivenProgrammesController } from "./given-programmes.controller.ts";
+import { GivenProgrammesService } from "./given-programmes.service.ts";
 import { MyTrainingController } from "./my-training.controller.ts";
 import { MyTrainingService } from "./my-training.service.ts";
 import { TrainingProgrammesController } from "./training-programmes.controller.ts";
@@ -36,6 +40,8 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
     TrainingProgrammesController,
     WorkoutSharingController,
     TrainingTipsController,
+    GivenProgrammesController,
+    GivenProgrammeReportsController,
   ],
   providers: [
     {
@@ -102,7 +108,52 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
           switchedOn: config.FEATURE_MY_TRAINING,
         }),
     },
+    {
+      provide: GivenProgrammesService,
+      inject: [
+        DATABASE,
+        FIELD_ENCRYPTION,
+        OBJECT_STORAGE,
+        ChatService,
+        TrainingLibraryService,
+        PrivacyAssessmentsService,
+        API_CONFIG,
+      ],
+      useFactory: (
+        db: OptionalDatabase,
+        encryption: FieldEncryption,
+        storage: OptionalObjectStorage,
+        chat: ChatService,
+        library: TrainingLibraryService,
+        assessments: PrivacyAssessmentsService,
+        config: ApiConfig,
+      ) =>
+        new GivenProgrammesService(requireDatabase(db), {
+          encryption,
+          storage,
+          chat,
+          library,
+          assessments,
+          switchedOn: config.FEATURE_MY_TRAINING,
+        }),
+    },
+    {
+      provide: GivenProgrammeReportsService,
+      inject: [DATABASE, FIELD_ENCRYPTION, OBJECT_STORAGE, GivenProgrammesService],
+      useFactory: (
+        db: OptionalDatabase,
+        encryption: FieldEncryption,
+        storage: OptionalObjectStorage,
+        given: GivenProgrammesService,
+      ) => new GivenProgrammeReportsService(requireDatabase(db), { encryption, storage, given }),
+    },
   ],
-  exports: [MyTrainingService, TrainingProgrammesService, WorkoutSharingService],
+  exports: [
+    MyTrainingService,
+    TrainingProgrammesService,
+    WorkoutSharingService,
+    GivenProgrammesService,
+    GivenProgrammeReportsService,
+  ],
 })
 export class MyTrainingModule {}

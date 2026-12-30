@@ -623,6 +623,22 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - Connecting, syncing and disconnecting: 10 a minute per person.
 - The fake system is not among the plugins in production (test).
 
+### A plan for one person's development (P3.41, ADR 0103)
+- **Off in three steps**: the service (`FEATURE_DEVELOPMENT_PLANS`, false), the
+  club, the team. Without the first or the second every route but the club's
+  setting answers 404.
+- **Who reads is asked twice**: by the API's policies and by the tables' own
+  row-level policies (`app.development_plans_readable()`), so a query without the
+  check returns nothing, also inside the right club. A test compares the two for
+  every role.
+- **Nothing tells who has said no or has no plan**: the answer to an offer, the
+  codes and the club's audit log are the same. How long an answer takes is not
+  evened out.
+- **The notice on the day of a follow-up** has fixed words, and who reads the plan is asked
+  when it is made, not when the day was chosen. The day is not in the history or the log.
+- A leader's draft cannot be read by any job, export or other person. Goals,
+  follow-ups and drafts are sealed with the club's key, bound to the row's ID.
+
 ### Film for the team's own learning (P4.1, ADR 0090)
 - **Off in three steps**: the service (`FEATURE_FILM`, false), the club, the
   group. Without the first every route answers 404.

@@ -80,3 +80,7 @@ export function expandSeries(input: {
     throw error;
   }
 }
+
+/** Whether something ends after a day: midnight at its end still belongs to it. */
+export const endsAfter = (endsAt: Date, day: string, timeZone: string): boolean =>
+  localDate(new Date(endsAt.getTime() - 1), timeZone) > day;

@@ -25,6 +25,7 @@ import {
 import {
   assignmentField,
   byAssignment,
+  GROUP_KINDS_NOT_IN_OCCASIONS,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   GROUP_KINDS_WITHOUT_PLACES,
   isSport,
@@ -39,8 +40,10 @@ import { useLocale, useTranslations } from "use-intl";
 import { useBookingPlaces } from "../../../api/bookings.ts";
 import { usePrefetchBudget } from "../../../api/budgets.ts";
 import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
+import { useTeamPlans } from "../../../api/development-plans.ts";
 import { useGroupFiles } from "../../../api/group-files.ts";
 import { useTeamForms } from "../../../api/match-rules.ts";
+import { useOccasion } from "../../../api/occasions.ts";
 import { useGroupPosts, useLocalPosts, usePublicPages } from "../../../api/public-posts.ts";
 import {
   type RosterEntry,
@@ -66,6 +69,7 @@ import { ChatRow } from "../../../components/chat-parts.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { groupTree, subtreeOf } from "../../../components/group-tree.ts";
+import { OccasionNotices, useDayText } from "../../../components/occasions.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useDetailLines, withValues } from "../../../components/profile-details.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
@@ -119,27 +123,49 @@ function Group({ groupId }: { groupId: string }) {
   const kind = group.data?.kind;
   const noActivities = kind !== undefined && GROUP_KINDS_WITHOUT_ACTIVITIES.includes(kind);
   const noPlaces = kind !== undefined && GROUP_KINDS_WITHOUT_PLACES.includes(kind);
+  // A temporary group (ADR 0101): its teams and its last day; nothing that goes
+  // with money, places or a blog.
+  const temporary = kind === "occasion";
+  const occasionQuery = useOccasion(groupId, temporary);
+  const occasion = occasionQuery.data;
+  const dayText = useDayText();
   const clubGroups = useClubGroups(kind === "section" ? (group.data?.clubId ?? null) : null);
   const collection = useCollection(groupId, kind === "collection");
   // The coming four weeks (P2.7g): who manages them, "Skapa samåkning".
   const calendar = useGroupCalendar(groupId, !noActivities);
   // The forms it plays (ADR 0073); hidden for those who may not see them.
-  const team = useTeamForms(groupId, isSport(group.data?.profile));
+  const team = useTeamForms(groupId, !temporary && isSport(group.data?.profile));
   const me = useMe();
   const { viewingAs } = useSession();
   const permissions = useMyPermissions(group.data?.clubId ?? "");
   // P3.25 part D: whoever has a role in this very group that plans its
   // activities (not the club's managers, and never as the child one acts for),
   // once the club has turned sharing on, which the list of tips says.
-  const leadsTeam =
+  const trains =
     me.data?.myTraining === true &&
+    !viewingAs &&
+    kind !== undefined &&
+    !group.data?.archived &&
+    SHARING_GROUP_KINDS.includes(kind);
+  const holdsHere = (permission: "group.activities.manage" | "group.person_programmes.write") =>
+    trains &&
+    (permissions.data?.groups ?? []).some(
+      (g) => g.groupId === groupId && g.permissions.includes(permission),
+    );
+  const leadsTeam = holdsHere("group.activities.manage");
+  // P3.41: whoever leads this very team; asked once the server has plans, and
+  // only shown where the club and the team use them.
+  const mayLeadPlans =
+    me.data?.developmentPlans === true &&
     !viewingAs &&
     kind !== undefined &&
     !group.data?.archived &&
     SHARING_GROUP_KINDS.includes(kind) &&
     (permissions.data?.groups ?? []).some(
-      (g) => g.groupId === groupId && g.permissions.includes("group.activities.manage"),
+      (g) => g.groupId === groupId && g.permissions.includes("group.development_plans.lead"),
     );
+  const teamPlans = useTeamPlans(groupId, mayLeadPlans);
+  const development = mayLeadPlans && !teamPlans.isError && teamPlans.data?.pages[0] != null;
   const tips = useGroupTips(groupId, leadsTeam);
   const sharing = leadsTeam && !tips.isError && tips.data?.pages[0]?.open === true;
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
@@ -197,6 +223,7 @@ function Group({ groupId }: { groupId: string }) {
     if (!noActivities) void calendar.refetch();
     if (kind === "section") void clubGroups.refetch();
     if (kind === "collection") void collection.refetch();
+    if (temporary) void occasionQuery.refetch();
   };
   const mayPost =
     permissions.data?.permissions.includes("club.announcements.send") === true ||
@@ -214,7 +241,8 @@ function Group({ groupId }: { groupId: string }) {
   const groupDetails = detailLines(
     withValues(profile?.fields ?? [], "group", group.data.fieldValues),
   );
-  const canManage = calendar.data?.canManage === true;
+  // After its last day nothing new is planned.
+  const canManage = calendar.data?.canManage === true && !occasion?.ended && !occasion?.archived;
   const publishes =
     publicPages &&
     (holds(permissions.data, "group.public_posts.publish", groupId) ||
@@ -247,12 +275,34 @@ function Group({ groupId }: { groupId: string }) {
   ].filter((a) => a !== null);
   // The rest, folded under "Hantera laget".
   const manageActions = [
+    development
+      ? {
+          label: t("developmentPlans.leader.title"),
+          href: `/group-development/${groupId}`,
+          testID: "group-development",
+        }
+      : null,
     // P3.43: the matches come from the federation's calendar.
     canManage && kind === "team" && has("matches")
       ? {
           label: t("matchCalendar.title"),
           href: `/match-calendars/${groupId}`,
           testID: "group-match-calendars",
+        }
+      : null,
+    occasion?.canManage
+      ? {
+          label: t("occasions.groupTitle"),
+          href: `/occasion/${groupId}`,
+          testID: "group-occasion",
+        }
+      : null,
+    // The teams in it come to what is planned: asked by the notice, or found here.
+    group.data.canAnswerOccasions && !GROUP_KINDS_NOT_IN_OCCASIONS.some((k) => k === kind)
+      ? {
+          label: t("occasions.title"),
+          href: `/group-occasions/${groupId}`,
+          testID: "group-occasions",
         }
       : null,
     sharing
@@ -269,6 +319,21 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-tips",
         }
       : null,
+    // P3.38 part B: programmes for the team, and for one person where the club
+    // lets somebody write them, who may lead nothing.
+    leadsTeam || (trains && holds(permissions.data, "club.training_library.manage"))
+      ? {
+          label: t("givenProgrammes.title"),
+          href: `/group-programmes/${groupId}`,
+          testID: "group-programmes",
+        }
+      : holdsHere("group.person_programmes.write")
+        ? {
+            label: t("givenProgrammes.title"),
+            href: `/person-programmes/${groupId}`,
+            testID: "person-programmes",
+          }
+        : null,
     // Roles in the group (P3.2): for those who manage its members.
     holds(permissions.data, "group.members.manage", groupId)
       ? {
@@ -332,14 +397,17 @@ function Group({ groupId }: { groupId: string }) {
         }
       : null,
     // P3.23: what the group does, and the details about its members.
-    (group.data?.canManage || team.data?.canManage) && !group.data.archived && profile
+    (group.data?.canManage || team.data?.canManage) && !temporary && !group.data.archived && profile
       ? {
           label: t("profiles.group.title"),
           href: `/group-profile/${groupId}`,
           testID: "group-profile",
         }
       : null,
-    (memberFields.length > 0 || assignment) && group.data?.canManageMembers && !group.data.archived
+    (memberFields.length > 0 || assignment) &&
+    !temporary &&
+    group.data?.canManageMembers &&
+    !group.data.archived
       ? {
           label: assignment ? profileFieldName(t, assignment) : t("profiles.memberDetails.title"),
           href: `/member-details/${groupId}`,
@@ -436,12 +504,18 @@ function Group({ groupId }: { groupId: string }) {
       <Stack.Screen options={{ title: group.data.name }} />
       <View style={{ flexDirection: "row", gap: theme.space(2), flexWrap: "wrap" }}>
         <RoleBadge label={t(enumKey("kinds", group.data.kind))} />
-        {profile && profile.source !== "none" && profile.source !== "kind" ? (
+        {!temporary && profile && profile.source !== "none" && profile.source !== "kind" ? (
           <RoleBadge
             label={activityName(t, profile, team.data?.items.map((i) => i.format) ?? [])}
           />
         ) : null}
       </View>
+      {group.data.lastDay ? (
+        <Muted testID="group-last-day">
+          {t("occasions.until", { day: dayText(group.data.lastDay) })}
+        </Muted>
+      ) : null}
+      {occasion ? <OccasionNotices occasion={occasion} link /> : null}
       {groupDetails.map((d) => (
         <Muted key={d.key}>{`${d.label}: ${d.text}`}</Muted>
       ))}
@@ -510,6 +584,29 @@ function Group({ groupId }: { groupId: string }) {
               <Body>{a.label}</Body>
             </Row>
           ))}
+        </Section>
+      ) : null}
+      {occasion ? (
+        <Section title={t("occasions.teams")} testID="group-occasion-teams">
+          {occasion.groups.map((g, index, list) => (
+            <Row
+              key={g.group.id}
+              onPress={() => router.push(`/groups/${g.group.id}`)}
+              last={index === list.length - 1}
+              testID={`group-occasion-team-${g.group.id}`}
+            >
+              <Body>{g.group.name}</Body>
+              {occasion.canManage ? <Muted>{t(`occasions.status.${g.status}`)}</Muted> : null}
+            </Row>
+          ))}
+          {!occasion.canManage && occasion.groups.some((g) => g.canLeave) ? (
+            <Button
+              kind="secondary"
+              label={t("occasions.groupTitle")}
+              onPress={() => router.push(`/occasion/${groupId}`)}
+              testID="group-occasion"
+            />
+          ) : null}
         </Section>
       ) : null}
       {kind === "section" || kind === "collection" ? (
@@ -582,9 +679,9 @@ function Group({ groupId }: { groupId: string }) {
           </Row>
         </Section>
       ) : null}
-      <GroupBlogEntry groupId={groupId} />
+      {temporary ? null : <GroupBlogEntry groupId={groupId} />}
       {/* The cash desk's summary for the families, when shared (P3.9). */}
-      {clubId && group.data && group.data.canReadCashDesk !== true ? (
+      {clubId && group.data && !temporary && group.data.canReadCashDesk !== true ? (
         <CashDeskSummarySection clubId={clubId} groupId={groupId} />
       ) : null}
       <Section
@@ -608,7 +705,7 @@ function Group({ groupId }: { groupId: string }) {
           ))
         )}
       </Section>
-      {group.data?.profile?.tools.includes("repertoire") ? (
+      {!temporary && group.data?.profile?.tools.includes("repertoire") ? (
         <Button
           kind="secondary"
           label={t("profiles.toolNames.repertoire")}
@@ -624,7 +721,7 @@ function Group({ groupId }: { groupId: string }) {
           testID="group-posts"
         />
       ) : null}
-      {group.data?.profile?.tools.includes("rules") ? (
+      {!temporary && group.data?.profile?.tools.includes("rules") ? (
         <Button
           kind="secondary"
           label={t("profiles.toolNames.rules")}
@@ -664,6 +761,7 @@ function Group({ groupId }: { groupId: string }) {
             <Muted style={{ paddingTop: theme.space(2) }}>
               {t("group.memberCount", { count: total })}
             </Muted>
+            {temporary ? <Muted>{t("occasions.peopleHint")}</Muted> : null}
             {noPlaces || !has("parts") ? null : (
               <Button
                 kind="secondary"

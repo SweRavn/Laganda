@@ -375,6 +375,16 @@ export const DOMAIN_EVENTS = {
    * those groups' default channels up to date.
    */
   "group.reach.changed": z.object({ clubId: id, groupIds: z.array(id).max(200) }),
+  /** A team is asked to be in a group for one occasion (P3.39 part C): its leaders are told. */
+  "occasion.group.asked": z.object({ clubId: id, occasionId: id, groupId: id }),
+  /** Its answer, or that it left (`byPersonId`: who did it): the occasion's leaders, or the team's, are told. */
+  "occasion.group.answered": z.object({
+    clubId: id,
+    occasionId: id,
+    groupId: id,
+    status: z.enum(["in", "declined", "left"]),
+    byPersonId: id,
+  }),
   "guardianship.changed": z.object({ guardianPersonId: id, wardPersonId: id }),
   /** P1.12: `enabled`, `scope` and who changed it (optional: older events lack them). */
   "person.protection.changed": z.object({
@@ -553,6 +563,33 @@ export const DOMAIN_EVENTS = {
   "workout_comment.reported": z.object({ clubId: id, reportId: id }),
   /** A leader's tip to a team, or to some of it. */
   "training_tip.sent": z.object({ clubId: id, tipId: id }),
+  /** A leader gave a programme to a team or to one person, or changed it (P3.38 part B). */
+  "given_programme.given": z.object({ clubId: id, givenProgrammeId: id }),
+  "given_programme.changed": z.object({ clubId: id, givenProgrammeId: id }),
+  /** Somebody reported one: to the safeguarding officers, but for the one it is about. */
+  "given_programme.reported": z.object({ clubId: id, reportId: id }),
+  // A plan for one person's development (P3.41 part A).
+  /** A leader offers a plan: to the person and the guardians. */
+  "development_plan.offered": z.object({ clubId: id, offerId: id }),
+  /** It waits for somebody's yes: the person's from 13, a guardian's under 16. */
+  "development_plan.waiting": z.object({ clubId: id, planId: id }),
+  /** `byPersonId` wrote something in it: to everybody else who reads it. */
+  "development_plan.written": z.object({ clubId: id, planId: id, byPersonId: id }),
+  /** `byPersonId` wrote in its conversation: to everybody else who reads it (part B). */
+  "development_plan.message_written": z.object({
+    clubId: id,
+    planId: id,
+    messageId: id,
+    byPersonId: id,
+  }),
+  /** The person turned 18: the guardians read it no longer. */
+  "development_plan.adult": z.object({ clubId: id, planId: id }),
+  /** The next follow-up is `day` (part C), at the club: to everybody who reads it, once. */
+  "development_plan.followup_day": z.object({ clubId: id, planId: id, day: z.iso.date() }),
+  /** Somebody new leads a team that the plan is with. */
+  "development_plan.new_leader": z.object({ clubId: id, planId: id }),
+  /** The club (`groupId` null) or a team turned plans off: 90 days to download. */
+  "development_plan.turned_off": z.object({ clubId: id, groupId: id.nullable() }),
   /** A group films from now on: its members, and the children's guardians, may say no. */
   "film.turned_on": z.object({ clubId: id, groupId: id }),
   /** Another club asks a team (`clubId`, `groupId`: the asked one) to agree to a film. */

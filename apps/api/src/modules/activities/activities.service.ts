@@ -30,6 +30,7 @@ import {
   CreateSeriesSchema,
   defaultResponseMode,
   GROUP_KINDS_WITH_REACH,
+  type GroupKind,
   type HomeAway,
   type LocationInput,
   LocationInputSchema,
@@ -83,7 +84,13 @@ import {
   modeOf,
   standingOf,
 } from "./call-ups.ts";
-import { expandSeries, type Expansion, localDate, RecurrenceError } from "./recurrence.ts";
+import {
+  endsAfter,
+  expandSeries,
+  type Expansion,
+  localDate,
+  RecurrenceError,
+} from "./recurrence.ts";
 
 export type Location = repo.LocationRow;
 export type ScheduleRow = repo.ScheduleRow;
@@ -747,7 +754,10 @@ export class ActivitiesService {
         // A match that is there has its tools, also where matches are left out of the menus.
         tools: activity.kind === "match" ? [...new Set([...tools, ...usable])] : tools,
         placeBooking: await this.hooks.placeInTx(tx, activity),
-        matchCalendar: await this.hooks.matchCalendarInTx(tx, activity),
+        // Never of a temporary group's match (groupMatchesInRange).
+        matchCalendar: view.groups.some((g) => g.kind === "occasion")
+          ? null
+          : await this.hooks.matchCalendarInTx(tx, activity),
         revocations:
           revocationsOf.length > 0
             ? await records.revocations(tx, [activity.id], [...revocationsOf])
@@ -921,8 +931,27 @@ export class ActivitiesService {
   }
 
   /** Groups of the club that are not archived (else not_found / group_archived). */
-  async requireGroupsInTx(tx: Tx, clubId: string, groupIds: readonly string[]): Promise<void> {
-    await this.requireGroups(tx, clubId, groupIds);
+  requireGroupsInTx(
+    tx: Tx,
+    clubId: string,
+    groupIds: readonly string[],
+  ): Promise<{ id: string; kind: GroupKind; lastDay: string | null }[]> {
+    return this.requireGroups(tx, clubId, groupIds);
+  }
+
+  /** The groups in a group for one occasion, and those below them (events, ADR 0101). */
+  async broughtByOccasionInTx(tx: Tx, occasionId: string): Promise<string[]> {
+    return (await repo.occasionGroups(tx, occasionId)).map((g) => g.id);
+  }
+
+  /** When the last of what is planned for a group ends (activities and events); null: nothing. */
+  lastPlannedEndInTx(tx: Tx, groupId: string): Promise<Date | null> {
+    return repo.lastPlannedEnd(tx, groupId, this.now());
+  }
+
+  /** A group for one occasion has another last day: its series end by then. */
+  endSeriesByInTx(tx: Tx, groupId: string, day: string): Promise<void> {
+    return repo.endSeriesBy(tx, groupId, day);
   }
 
   /**
@@ -1194,7 +1223,7 @@ export class ActivitiesService {
         change: "created",
       });
       return {
-        series: await this.seriesView(tx, series),
+        series: await this.savedSeries(tx, series),
         created: created.length,
         updated: 0,
         removed: 0,
@@ -1257,7 +1286,7 @@ export class ActivitiesService {
         seriesId,
         change: "updated",
       });
-      return { series: await this.seriesView(tx, series), ...counts };
+      return { series: await this.savedSeries(tx, series), ...counts };
     });
   }
 
@@ -1321,7 +1350,7 @@ export class ActivitiesService {
         const series = await repo.updateSeries(tx, seriesId, values);
         const counts = await this.applyRules(tx, club, series, ofGroups, day, options);
         await this.recordSplit(tx, context.clubId, seriesId, seriesId);
-        return { series: await this.seriesView(tx, series), ...counts };
+        return { series: await this.savedSeries(tx, series), ...counts };
       }
 
       const later = await repo.seriesSessions(tx, seriesId, day);
@@ -1358,7 +1387,7 @@ export class ActivitiesService {
       );
       const counts = await this.applyRules(tx, club, successor, ofGroups, day, options);
       await this.recordSplit(tx, context.clubId, seriesId, successor.id);
-      return { series: await this.seriesView(tx, successor), ...counts };
+      return { series: await this.savedSeries(tx, successor), ...counts };
     });
   }
 
@@ -2066,6 +2095,10 @@ export class ActivitiesService {
     places: PlaceBookings | null,
   ): Promise<ActivityView> {
     const [view] = await this.views(tx, clubId, [activity]);
+    const lastDay = lastDayOf(view!.groups);
+    if (lastDay && endsAfter(activity.endsAt, lastDay, view!.timeZone)) {
+      throw new DomainError("occasion_after_last_day");
+    }
     return {
       ...view!,
       placeBooking: places
@@ -2108,7 +2141,9 @@ export class ActivitiesService {
    * The groups of a new activity or series, and whom each brings (ADR 0101
    * decision 7). A section's is for everybody it reaches, for some of the
    * groups below it, or for its own members; a joint one between other groups
-   * for the members of each.
+   * for the members of each. A group for one occasion brings the groups in
+   * it (decision 11), alone and never some of them; after its last day
+   * nothing new is planned (decision 13).
    */
   private async groupsFor(
     tx: Tx,
@@ -2120,6 +2155,21 @@ export class ActivitiesService {
     const others = [...new Set(data.groupIds)].filter((id) => id !== groupId);
     const found = await this.requireGroups(tx, clubId, [groupId, ...others]);
     const own = [groupId, ...others].map((id) => ({ groupId: id, reach: "own" as const }));
+    const occasion = found.find((g) => g.kind === "occasion");
+    if (occasion) {
+      if (occasion.id !== groupId || others.length > 0 || data.reach) {
+        throw new DomainError("not_for_group_kind");
+      }
+      const { timeZone } = await this.clubs.getClubInTx(tx, clubId);
+      if (localDate(this.now(), timeZone) > occasion.lastDay!) {
+        throw new DomainError("occasion_ended");
+      }
+      const brought = await repo.occasionGroups(tx, groupId);
+      return [
+        { groupId, reach: "all" },
+        ...brought.flatMap((g) => (g.direct ? [{ groupId: g.id, reach: "chosen" as const }] : [])),
+      ];
+    }
     if (options.forEvent) return own;
     if (found.find((g) => g.id === groupId)!.kind !== "section") {
       if (data.reach || found.some((g) => GROUP_KINDS_WITH_REACH.includes(g.kind))) {
@@ -2207,6 +2257,16 @@ export class ActivitiesService {
     }));
   }
 
+  /** A series after a change: one of a group for one occasion ends by its last day. */
+  private async savedSeries(tx: Tx, series: repo.SeriesRow): Promise<SeriesView> {
+    const view = await this.seriesView(tx, series);
+    const lastDay = lastDayOf(view.groups);
+    if (lastDay && (series.endsOn === null || series.endsOn > lastDay)) {
+      throw new DomainError("occasion_after_last_day");
+    }
+    return view;
+  }
+
   private async seriesView(
     tx: Tx,
     series: repo.SeriesRow,
@@ -2224,7 +2284,13 @@ export class ActivitiesService {
     return {
       series,
       groups: groups
-        .map((g) => ({ id: g.id, name: g.name, kind: g.kind, reach: reach.get(g.id)! }))
+        .map((g) => ({
+          id: g.id,
+          name: g.name,
+          kind: g.kind,
+          reach: reach.get(g.id)!,
+          lastDay: g.lastDay,
+        }))
         // As an activity's: the section that leads it for some of its groups first.
         .sort(
           (a, b) =>
@@ -2246,6 +2312,10 @@ export class ActivitiesService {
     };
   }
 }
+
+/** The last day of the group for one occasion that leads this, if one does (ADR 0101). */
+const lastDayOf = (ofGroups: readonly repo.GroupOfActivity[]): string | null =>
+  repo.leading(ofGroups).find((g) => g.lastDay)?.lastDay ?? null;
 
 /** A session's deadline from its series' minutes before the start. */
 function respondByOf(series: { respondByMinutes: number | null }, startsAt: Date): Date | null {

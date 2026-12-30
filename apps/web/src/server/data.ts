@@ -97,6 +97,7 @@ import {
   ClaimableDrivesSchema,
   ClubCreationRequestListSchema,
   ClubDetailSchema,
+  ClubDevelopmentSettingsSchema,
   ClubDuplicatesSchema,
   ClubFilmSettingsSchema,
   ClubGuardiansSchema,
@@ -120,6 +121,12 @@ import {
   ConsentTextVersionsSchema,
   DataExportsPageSchema,
   DecisionsPageSchema,
+  DevelopmentConversationSchema,
+  DevelopmentDraftSchema,
+  DevelopmentFollowupPageSchema,
+  DevelopmentGoalChoicesSchema,
+  DevelopmentPlanSchema,
+  DevelopmentTemplatesSchema,
   DietaryListSchema,
   DirectChatAccessSchema,
   DocumentDetailSchema,
@@ -158,6 +165,11 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  GivenMediaPageSchema,
+  GivenProgrammePageSchema,
+  GivenProgrammeReportDetailSchema,
+  GivenProgrammeReportPageSchema,
+  GivenProgrammeSchema,
   GoverningDocumentSchema,
   GoverningVersionTextSchema,
   GrantReportSchema,
@@ -181,6 +193,7 @@ import {
   GroupListSchema,
   GroupMatchFormatsSchema,
   GroupMemberListSchema,
+  GroupOccasionsSchema,
   GroupPartsSchema,
   GroupPostListSchema,
   GroupPostsNewSchema,
@@ -235,12 +248,14 @@ import {
   MyClubCreationRequestsSchema,
   MyClubsSchema,
   MyConsentsSchema,
+  MyDevelopmentPlansSchema,
   MyDietarySchema,
   MyDocumentPageSchema,
   MyDutiesSchema,
   MyEventsSchema,
   MyExercisesSchema,
   MyFeesSchema,
+  MyGivenProgrammesSchema,
   MyGroupPermissionsSchema,
   MyGroupsSchema,
   MyHandoversSchema,
@@ -266,6 +281,7 @@ import {
   NoticeAttachmentListSchema,
   NotificationListSchema,
   NotificationSettingsResponseSchema,
+  OccasionSchema,
   OpenCostsSchema,
   OpenGroupsSchema,
   OperatorActionPageSchema,
@@ -340,6 +356,7 @@ import {
   RolePreviewSchema,
   SchedulePageSchema,
   SeasonListSchema,
+  SentDevelopmentOffersSchema,
   SeriesInviteesSchema,
   type SeriesPreviewInput,
   SeriesPreviewResultSchema,
@@ -372,6 +389,8 @@ import {
   type SupportView,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
+  TeamDevelopmentPlansSchema,
+  TeamDevelopmentSettingsSchema,
   TestServerUserPageSchema,
   TrainingItemListSchema,
   TrainingItemSchema,
@@ -379,6 +398,7 @@ import {
   TrainingProgrammesSchema,
   TrainingSharesSchema,
   TrainingTipPageSchema,
+  TrainingVersionSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnconfirmedClubsSchema,
@@ -931,6 +951,22 @@ export const getPublicMark = cache((clubId: string, item: PublicMarkItem, source
     { nullOn: [402, 403, 404, 409] },
   ),
 );
+
+/** A temporary group's teams and last day (ADR 0101); null for those who do not see its activities. */
+export const getOccasion = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/occasion`, OccasionSchema, {
+    nullOn: [403, 404],
+  }),
+);
+/** The temporary groups a team is in or is asked to be in, for its leaders. */
+export const getGroupOccasions = (teamId: string) =>
+  required(`/api/v1/groups/${requireId(teamId)}/occasions`, GroupOccasionsSchema);
+/**
+ * The club's groups without the temporary ones: for what those cannot have
+ * (money, places, sizes, programmes).
+ */
+export const getLastingGroups = async (clubId: string): Promise<GroupList["items"]> =>
+  (await getClubGroups(clubId)).filter((g) => g.kind !== "occasion");
 
 /** All of a club's groups (for the tree; clubs have tens, rarely hundreds). */
 export const getClubGroups = cache(async (clubId: string): Promise<GroupList["items"]> => {
@@ -2139,6 +2175,148 @@ export const getTrainingProgrammes = cache((personId: string | null) =>
 export const getTrainingProgramme = cache((programmeId: string) =>
   required(`/api/v1/me/training-programmes/${requireId(programmeId)}`, TrainingProgrammeSchema),
 );
+// Programmes a leader gives a group or one person in it (P3.38 part B).
+/**
+ * What the viewer has given, or may read, of one kind in a group; null: that
+ * kind is not theirs. `one`: those for one person, only the viewer's own.
+ */
+export const getGivenProgrammes = cache(
+  async (groupId: string, kind: "group" | "one", cursor: string | null = null) =>
+    (await getMe()).myTraining === true
+      ? apiGet(
+          `/api/v1/groups/${requireId(groupId)}/${kind === "one" ? "person" : "given"}-programmes?limit=30${cursor ? `&cursor=${cursor}` : ""}`,
+          GivenProgrammePageSchema,
+          { nullOn: [402, 403, 404] },
+        )
+      : null,
+);
+export const getGivenProgramme = cache((givenProgrammeId: string) =>
+  required(`/api/v1/given-programmes/${requireId(givenProgrammeId)}`, GivenProgrammeSchema),
+);
+/** What leaders have given somebody, and that is not added. */
+export const getMyGivenProgrammes = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/training/given-programmes${personId ? `?personId=${requireId(personId)}` : ""}`,
+    MyGivenProgrammesSchema,
+  ),
+);
+/** One's own pictures and films that others have by a programme; never who. */
+export const getGivenMedia = (cursor: string | null) =>
+  required(
+    `/api/v1/me/training-media/given?limit=30${cursor ? `&cursor=${cursor}` : ""}`,
+    GivenMediaPageSchema,
+  );
+/** For the safeguarding officers, as getWorkoutCommentReports. */
+export const getGivenProgrammeReports = (
+  clubId: string,
+  status: "open" | "closed",
+  cursor: string | null,
+) => {
+  const query = new URLSearchParams({ limit: "50", status, ...(cursor ? { cursor } : {}) });
+  return historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/given-programmes?${query}`,
+    GivenProgrammeReportPageSchema,
+  );
+};
+export const getGivenProgrammeReport = (clubId: string, reportId: string) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/given-programmes/${requireId(reportId)}`,
+    GivenProgrammeReportDetailSchema,
+  );
+// Plans for one person's development (P3.41). 404 means "not here", and nothing is said about why.
+/** Mine, or my child's; null: nothing for the viewer to see. */
+export const getMyDevelopmentPlans = cache(async (personId: string | null) =>
+  (await getMe()).developmentPlans === true
+    ? apiGet(
+        `/api/v1/me/development-plans${personId ? `?personId=${requireId(personId)}` : ""}`,
+        MyDevelopmentPlansSchema,
+        { nullOn: [403, 404] },
+      )
+    : null,
+);
+export const getDevelopmentPlan = cache((planId: string) =>
+  required(`/api/v1/development-plans/${requireId(planId)}`, DevelopmentPlanSchema),
+);
+export const getDevelopmentFollowups = (planId: string, cursor: string | null) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/followups?limit=20${cursor ? `&cursor=${cursor}` : ""}`,
+    DevelopmentFollowupPageSchema,
+  );
+/** The club's templates to begin one with (part C), for whoever may write. */
+export const getDevelopmentTemplates = (planId: string) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/followup-templates`,
+    DevelopmentTemplatesSchema,
+  );
+export const getClubDevelopmentTemplates = (clubId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/development-followup-templates`,
+    DevelopmentTemplatesSchema,
+  );
+/** The works and badges to put under a goal: a select has the newest 300 works. */
+export const getDevelopmentGoalChoices = async (planId: string) => {
+  const path = `/api/v1/development-plans/${requireId(planId)}/goal-choices?limit=100`;
+  const all = await required(path, DevelopmentGoalChoicesSchema);
+  const works = [...all.works];
+  let { nextCursor } = all;
+  for (let pages = 1; nextCursor && pages < 3; pages++) {
+    const next = await required(`${path}&cursor=${nextCursor}`, DevelopmentGoalChoicesSchema);
+    works.push(...next.works);
+    ({ nextCursor } = next);
+  }
+  return { works, badges: all.badges };
+};
+/** Its conversation, newest first (P3.41 part B). */
+export const getDevelopmentConversation = (planId: string, cursor: string | null, limit = 20) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/conversation?limit=${limit}${cursor ? `&cursor=${cursor}` : ""}`,
+    DevelopmentConversationSchema,
+  );
+/** The viewer's own draft, for a leader. */
+export const getDevelopmentDraft = (planId: string) =>
+  apiGet(`/api/v1/development-plans/${requireId(planId)}/draft`, DevelopmentDraftSchema, {
+    nullOn: [403, 404],
+  });
+export const getDevelopmentExercise = cache((planId: string, goalId: string, versionId: string) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/goals/${requireId(goalId)}/exercises/${requireId(versionId)}`,
+    TrainingVersionSchema,
+  ),
+);
+/** What the person has chosen to show the team's leaders; null: nothing, and nothing is said. */
+export const getWorkoutsBesidePlan = async (groupId: string, personId: string) =>
+  (await getMe()).myTraining === true
+    ? apiGet(
+        `/api/v1/groups/${requireId(groupId)}/shared-workouts?limit=3&personId=${requireId(personId)}`,
+        SharedWorkoutPageSchema,
+        { nullOn: [402, 403, 404] },
+      )
+    : null;
+/** Null: not a leader of the team, or the club does not use plans. */
+export const getTeamDevelopmentSettings = cache(async (groupId: string) =>
+  (await getMe()).developmentPlans === true
+    ? apiGet(
+        `/api/v1/groups/${requireId(groupId)}/development-plan-settings`,
+        TeamDevelopmentSettingsSchema,
+        { nullOn: [402, 403, 404] },
+      )
+    : null,
+);
+export const getTeamDevelopmentPlans = (groupId: string, cursor: string | null) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/development-plans?limit=50${cursor ? `&cursor=${cursor}` : ""}`,
+    TeamDevelopmentPlansSchema,
+  );
+export const getSentDevelopmentOffers = (groupId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/development-plan-offers?limit=50`,
+    SentDevelopmentOffersSchema,
+  );
+export const getClubDevelopmentSettings = (clubId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/development-plan-settings`,
+    ClubDevelopmentSettingsSchema,
+  );
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
 // Payments (P3.6): mine and my wards', one request with its receipt, the
 // club's payments for its treasurers and an event's paid column.

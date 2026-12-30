@@ -66,6 +66,7 @@ export interface ProgrammesExporter {
       createdAt: Date;
       updatedAt: Date;
       content: ProgrammeContent | null;
+      given: { clubName: string | null; toOne: boolean } | null;
     }[];
     media: {
       id: string;
@@ -80,4 +81,74 @@ export interface ProgrammesExporter {
       createdAt: Date;
     }[];
   }>;
+}
+
+/** What a leader has given others in a club (part B of P3.38), and one's answers to what one got. */
+export interface GivenProgrammesExporter {
+  exportInTx: (
+    tx: Tx,
+    clubId: string,
+    personId: string,
+  ) => Promise<
+    { id: string; groupId: string; toOne: boolean; givenAt: Date; content: ProgrammeContent }[]
+  >;
+  exportAnswersInTx: ExportOf<
+    { givenProgrammeId: string; answer: string; textVersion: number | null; at: Date }[]
+  >;
+}
+
+/** A message in the conversation of a plan (P3.41 part B), opened. */
+export interface PlanMessage {
+  as: string;
+  text: string;
+  goalId: string | null;
+  hidden: string | null;
+  earlier: { text: string; writtenAt: Date }[];
+  createdAt: Date;
+  editedAt: Date | null;
+}
+
+/** Plans for one's development (P3.41): as the one who asks for the file may read them. */
+export interface PlansExporter {
+  exportInTx: (
+    tx: Tx,
+    clubId: string,
+    personId: string,
+    requesterId: string,
+  ) => Promise<{
+    plans: {
+      id: string;
+      clubId: string;
+      ended: boolean;
+      personYesAt: Date | null;
+      personYesText: number | null;
+      guardianYesAt: Date | null;
+      guardianYesText: number | null;
+      createdAt: Date;
+      nextFollowupOn: string | null;
+      groupIds: string[];
+      goals: {
+        id: string;
+        status: string;
+        text: string;
+        practice: string;
+        proposedAs: string;
+        reworded: boolean;
+        createdAt: Date;
+        closedAt: Date | null;
+        works: string[];
+        badges: string[];
+      }[];
+      followups: {
+        goalId: string | null;
+        day: string;
+        writtenAs: string;
+        text: string;
+        createdAt: Date;
+      }[];
+      conversation: PlanMessage[];
+    }[];
+    written: { day: string; text: string; createdAt: Date }[];
+    wrote: PlanMessage[];
+  } | null>;
 }

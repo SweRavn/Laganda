@@ -27,6 +27,7 @@ export const HISTORY_RESOURCES = [
   "group_owner",
   "group_collection_member",
   "group_collection_rule",
+  "group_occasion_group",
   "group_season",
   "season",
   "activity",
@@ -87,6 +88,7 @@ export const CLUB_HISTORY_RESOURCES = [
   "group_owner",
   "group_collection_member",
   "group_collection_rule",
+  "group_occasion_group",
   "group_season",
   "season",
   "activity",
@@ -159,6 +161,8 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
       "workout.",
       "workout_share.",
       "workout_comment.",
+      "given_programme.",
+      "development_plan.",
     ],
   ],
   [
@@ -334,6 +338,12 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "cash_desk.purged",
   // Sections and collections (P3.20): "moved: group" alone would add a verb.
   "group.moved",
+  // Groups for one occasion (P3.39 part C).
+  "group.occasion.asked",
+  "group.occasion.joined",
+  "group.occasion.declined",
+  "group.occasion.left",
+  "group.occasion.withdrawn",
   // Club budgets (P3.10): "adopted: version" says too little.
   "budget.created",
   "budget.changed",
@@ -543,7 +553,44 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "training_tip.sent",
   "training_tip.removed",
   "club.workout_sharing.changed",
+  // Programmes that a leader gives (P3.38 part B).
+  "given_programme.given",
+  "given_programme.changed",
+  "given_programme.taken_back",
+  "given_programme.added",
+  "given_programme.reported",
+  "given_programme.report_closed",
+  "club.person_programmes.changed",
+  // A plan for one person's development (P3.41).
+  "development_plan.offered",
+  "development_plan.offer_declined",
+  "development_plan.consented",
+  "development_plan.ended",
+  "development_plan.team_added",
+  "development_plan.team_removed",
+  "development_plan.goal_written",
+  "development_plan.goal_decided",
+  "development_plan.goal_removed",
+  "development_plan.followup_written",
+  "development_plan.followup_changed",
+  "development_plan.followup_removed",
+  "development_plan.followup_planned",
+  "development_plan.message_written",
+  "development_plan.message_changed",
+  "development_plan.message_removed",
+  "development_plan.downloaded",
+  "development_followup_template.created",
+  "development_followup_template.changed",
+  "development_followup_template.deleted",
+  "group.development_plans.changed",
+  "club.development_plans.changed",
 ];
+
+/**
+ * Audit resources that the club's own log leaves out: that a member has a
+ * plan, or was offered one, is told to nobody at the club (DPIA R1).
+ */
+export const UNSHOWN_AUDIT_RESOURCES = ["development_plan", "development_plan_offer"] as const;
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */
 export const auditVerbOf = (action: string): string => action.slice(action.lastIndexOf(".") + 1);

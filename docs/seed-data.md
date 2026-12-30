@@ -589,9 +589,19 @@ schedule (Ola left two years ago).
   with the same three exercises, so that "last time" and the progress show
   something. Her training programme "Starkare till våren" (P3.38) has two
   sessions at the gym and a run; the first was done as her latest gym session,
-  and has a drawing when the seed has object storage. Seen with `FEATURE_MY_TRAINING=true`: try
+  and has a drawing when the seed has object storage. Erik has given F2017 the
+  programme "Bollen hemma" (part B), which nobody has answered: Sara finds it
+  for Alva. Programmes for one person are off, as in every club from the start. Seen with `FEATURE_MY_TRAINING=true`: try
   `/me/training` as Anna (her own, "Mina övningar", and Oskar's without his note) and as Erik
   (the page before saying yes).
+- **A plan for one person's development** (P3.41,
+  `apps/api/src/seed/steps/development-plans.ts`, only with
+  `ENCRYPTION_MASTER_KEYS`): SVK and F2017 use plans, with a written reason why.
+  Elsa (9) has one with F2017 that Anna said yes to: one goal that is agreed,
+  one that Sara has proposed, and a follow-up by each of them. In its conversation
+  Anna asks something and Sara answers. The next follow-up is in two weeks, and SVK has two
+  templates. Erik has offered Maja one, which nobody has answered. Seen with
+  `FEATURE_DEVELOPMENT_PLANS=true`, as Anna, Sara and Erik.
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):
   Anna, Erik, Sara and Karin have a common picture (abstract images in
   `docs/demodata/pictures/`), written only when the seed has object
@@ -808,6 +818,12 @@ schedule (Ola left two years ago).
   days **"Städdag för hela sektionen"**, for everybody it reaches (it is in
   F2017's calendar, and Erik marks only F2017 there), and in 12 days
   **"Sektionsmöte"**, for its own members (Mats and Anna) only.
+  SVK also has **"Strandcupen"**, a group for one occasion (P3.39 part C):
+  Erik made it for a cup in 44 days, which is its last day. His F2017 is in it,
+  Mats has said yes for Minivolley, and the question to Herr senior waits for
+  an answer (Mats or Anna: `/groups/<herr senior>/occasions`). It has a
+  training together in 37 days and the cup itself; both are in the calendars
+  of F2017 and Minivolley.
 - **Budgets** (P3.10, ADR 0076, `apps/api/src/seed/steps/budgets.ts`, after
   the sections): SVK's "Budget <this year>" on accounts, version 1 adopted by
   the annual meeting (linked to its decision) and version 2 by the board in

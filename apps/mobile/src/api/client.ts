@@ -55,11 +55,17 @@ const OWN_POSTS =
  */
 const OWN_PROGRAMMES = /^\/api\/v1\/me\/training-(programmes|media)(\/|$)/;
 
-/** A new workout too: it can wait on the phone until the guardian is viewing as somebody else. */
+/** A follow-up belongs to its plan, whoever's it is (P3.41). */
+const FOLLOWUPS = /^\/api\/v1\/development-plans\/[^/]+\/followups$/;
+
+/**
+ * A new workout or follow-up too: it can wait on the phone until the guardian
+ * is viewing as somebody else.
+ */
 const namesItsPerson = (method: string, path: string): boolean =>
   OWN_POSTS.test(path) ||
   OWN_PROGRAMMES.test(path) ||
-  (method === "POST" && path === "/api/v1/me/workouts");
+  (method === "POST" && (path === "/api/v1/me/workouts" || FOLLOWUPS.test(path)));
 
 const pathOf = (url: string) => {
   try {

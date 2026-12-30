@@ -85,6 +85,7 @@ import { PeopleService } from "../people/index.ts";
 import { type ChatListRow, ChatService, type WrittenNames } from "./chat.service.ts";
 import {
   ChatPeople,
+  listedKind,
   peopleOfList,
   peopleOfMessages,
   toChatMembers,
@@ -112,7 +113,7 @@ function resourceOfRow(
     kind: "chat",
     clubId: row.chat.clubId,
     chatId: row.chat.id,
-    chatKind: row.chat.kind,
+    chatKind: listedKind(row.chat.kind),
     visibility: row.chat.visibility,
     archived: row.chat.archivedAt !== null,
     createdByPersonId: row.chat.createdByPersonId,
@@ -385,7 +386,8 @@ export class ChatController {
   ): string[] | null {
     if (chat && chat.defaultForGroupId === null) return null;
     const group = chat?.groups.find((g) => g.groupId === chat.defaultForGroupId);
-    if (group && canReadReachedMembers(authz.actor, group)) return null;
+    // Not in one for an occasion: its leaders get no list of the teams' members (ADR 0101).
+    if (group && !group.includes && canReadReachedMembers(authz.actor, group)) return null;
     return [authz.actor.personId, ...authz.actor.relationships.wards.map((w) => w.personId)];
   }
 

@@ -43,7 +43,12 @@ import {
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput, runAs } from "../../platform/domain/run.ts";
-import type { ActivitiesService, AttendanceService, Location } from "../activities/index.ts";
+import {
+  type ActivitiesService,
+  type AttendanceService,
+  endsAfter,
+  type Location,
+} from "../activities/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { EventFeeHandler, RegistrationFee } from "./event-fees.ts";
 import * as repo from "./events.repository.ts";
@@ -210,7 +215,16 @@ export class EventsService {
         // Activities belong to groups: a club event links existing ones.
         throw new DomainError("invalid_input");
       }
-      await this.deps.activities.requireGroupsInTx(tx, context.clubId, groupIds);
+      const audience = await this.deps.activities.requireGroupsInTx(tx, context.clubId, groupIds);
+      // For a group for one occasion (ADR 0101): it alone, with the groups in
+      // it, ending by its last day; it takes no money.
+      const occasion = audience.find((g) => g.kind === "occasion");
+      if (occasion && (groupIds.length > 1 || data.priceMinor)) {
+        throw new DomainError("not_for_group_kind");
+      }
+      const brought = occasion
+        ? await this.deps.activities.broughtByOccasionInTx(tx, occasion.id)
+        : [];
       const locationId = data.locationId ?? null;
       if (locationId) await this.requireLocation(tx, context.clubId, locationId);
       const startsAt = new Date(data.startsAt);
@@ -225,6 +239,14 @@ export class EventsService {
         registrationOpensAt: data.registrationOpensAt ? new Date(data.registrationOpensAt) : null,
         registrationClosesAt,
       });
+      if (occasion) {
+        if (localDate(this.now(), club.timeZone) > occasion.lastDay!) {
+          throw new DomainError("occasion_ended");
+        }
+        if (endsAfter(endsAt, occasion.lastDay!, club.timeZone)) {
+          throw new DomainError("occasion_after_last_day");
+        }
+      }
       const waitlistMode: WaitlistMode =
         data.waitlistMode ?? (data.audience === "club" ? "auto" : "offer");
       const event = await repo.insertEvent(tx, {
@@ -255,6 +277,7 @@ export class EventsService {
         createdByPersonId: actorPersonId(context),
       });
       await repo.insertEventGroups(tx, context.clubId, event.id, groupIds);
+      await repo.insertEventGroups(tx, context.clubId, event.id, brought, true);
       // Sent to the groups' players but those left out (P2.7e), and to the
       // guests and others who are invited (ADR 0101).
       let created = event;
@@ -263,7 +286,7 @@ export class EventsService {
         const personIds = await this.deps.activities.chosenOfGroupsInTx(
           tx,
           context.clubId,
-          groupIds,
+          [...groupIds, ...brought],
           { leftOut: data.notInvited ?? [], also: data.alsoInvited ?? [] },
         );
         await repo.insertEventInvitees(tx, {
@@ -470,6 +493,12 @@ export class EventsService {
             : next.registrationOpensAt,
         registrationClosesAt: next.registrationClosesAt ?? current.registrationClosesAt,
       });
+      if (current.audience === "groups" && (next.endsAt ?? next.startsAt ?? next.priceMinor)) {
+        await this.checkOccasion(tx, eventId, context.clubId, {
+          endsAt,
+          priced: Boolean(next.priceMinor ?? current.priceMinor),
+        });
+      }
       if (next.capacity !== undefined && next.capacity !== null) {
         const counts = (await repo.countsOf(tx, [eventId])).get(eventId);
         if ((counts?.confirmed ?? 0) > next.capacity) {
@@ -870,6 +899,30 @@ export class EventsService {
       });
     }
     return eventIds.length;
+  }
+
+  /**
+   * Cancels the open registrations to a group's coming events of people it no
+   * longer brings (a team has left a group for one occasion, ADR 0101).
+   */
+  async cancelRegistrationsOutsideInTx(
+    tx: Tx,
+    context: TenantContext,
+    groupId: string,
+  ): Promise<number> {
+    const outside = await repo.registeredOutside(tx, context.clubId, groupId, this.now());
+    for (const { eventId, personId } of outside) {
+      const event = await repo.lockEvent(tx, eventId);
+      const current = event ? await repo.lockOpenRegistration(tx, eventId, personId) : null;
+      if (!event || !current) continue;
+      await this.endRegistration(tx, context, event, current, "cancelled");
+      await audit.record(tx, {
+        action: "event.registration.cancelled",
+        resourceType: "event_registration",
+        resourceId: current.id,
+      });
+    }
+    return outside.length;
   }
 
   /** Accepts an offered place (until the offer expires, also after the sign-up closed). */
@@ -1274,6 +1327,25 @@ export class EventsService {
         ];
       }),
     );
+  }
+
+  /** An event for a group for one occasion ends by its last day and takes no money (ADR 0101). */
+  private async checkOccasion(
+    tx: Tx,
+    eventId: string,
+    clubId: string,
+    next: { endsAt: Date; priced: boolean },
+  ): Promise<void> {
+    const groupIds = (await repo.groupsOfEvents(tx, [eventId])).get(eventId) ?? [];
+    const [occasion] = (await this.deps.activities.clubGroupsInTx(tx, clubId, groupIds)).filter(
+      (g) => g.kind === "occasion",
+    );
+    if (!occasion) return;
+    if (next.priced) throw new DomainError("not_for_group_kind");
+    const { timeZone } = await this.deps.clubs.getClubInTx(tx, clubId);
+    if (endsAfter(next.endsAt, occasion.lastDay!, timeZone)) {
+      throw new DomainError("occasion_after_last_day");
+    }
   }
 
   private async views(

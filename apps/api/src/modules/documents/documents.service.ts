@@ -196,7 +196,11 @@ export class DocumentsService {
       }
       const entries: AudienceInput | null =
         input.audience ??
-        (parentId ? null : groupId ? [{ kind: "group", groupId }] : [{ kind: "club" }]);
+        (parentId
+          ? null
+          : groupId
+            ? [{ kind: await repo.groupAudienceKind(tx, groupId), groupId }]
+            : [{ kind: "club" }]);
       const audienceId = entries ? await this.newAudience(tx, context.clubId, entries) : null;
       const id = await repo.insertFolder(tx, {
         clubId: context.clubId,
@@ -418,7 +422,9 @@ export class DocumentsService {
     createdBy: string,
   ): Promise<string> {
     const base = groupFolderName(await repo.clubLocale(tx, clubId));
-    const audienceId = await this.newAudience(tx, clubId, [{ kind: "group", groupId }]);
+    const audienceId = await this.newAudience(tx, clubId, [
+      { kind: await repo.groupAudienceKind(tx, groupId), groupId },
+    ]);
     // A folder with the name may be there for others: it keeps its name.
     for (let n = 1; n <= 20; n++) {
       const name = n === 1 ? base : `${base} ${n}`;

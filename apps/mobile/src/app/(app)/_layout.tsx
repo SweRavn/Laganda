@@ -87,6 +87,9 @@ export default function SignedInLayout() {
           name="group-attendance/[groupId]"
           options={{ title: t("attendance.title"), orientation: "default" }}
         />
+        <Stack.Screen name="group-occasions/[groupId]" options={{ title: t("occasions.title") }} />
+        <Stack.Screen name="occasion/[groupId]" options={{ title: t("occasions.groupTitle") }} />
+        <Stack.Screen name="occasion-new/[clubId]" options={{ title: t("occasions.new") }} />
         <Stack.Screen
           name="member-questions/[groupId]"
           options={{ title: t("fees.memberQuestions.title") }}
@@ -210,6 +213,19 @@ export default function SignedInLayout() {
           name="group-tips/[groupId]"
           options={{ title: t("workoutSharing.tips.title") }}
         />
+        <Stack.Screen name="development/index" options={{ title: t("developmentPlans.title") }} />
+        <Stack.Screen
+          name="development-plans/[planId]"
+          options={{ title: t("developmentPlans.leader.title") }}
+        />
+        <Stack.Screen
+          name="development-exercise/[planId]/[goalId]/[versionId]"
+          options={{ title: t("developmentPlans.goals.exercises") }}
+        />
+        <Stack.Screen
+          name="group-development/[groupId]"
+          options={{ title: t("developmentPlans.leader.title") }}
+        />
         <Stack.Screen name="my-training/[workoutId]" options={{ title: t("myTraining.title") }} />
         <Stack.Screen
           name="my-training/programmes/index"
@@ -226,6 +242,30 @@ export default function SignedInLayout() {
         <Stack.Screen
           name="my-training/programmes/edit/[programmeId]"
           options={{ title: t("trainingProgrammes.edit") }}
+        />
+        <Stack.Screen
+          name="my-training/given/[givenProgrammeId]"
+          options={{ title: t("givenProgrammes.title") }}
+        />
+        <Stack.Screen
+          name="group-programmes/[groupId]/index"
+          options={{ title: t("givenProgrammes.title") }}
+        />
+        <Stack.Screen
+          name="group-programmes/[groupId]/new"
+          options={{ title: t("givenProgrammes.leader.newGroup") }}
+        />
+        <Stack.Screen
+          name="person-programmes/[groupId]/index"
+          options={{ title: t("givenProgrammes.leader.toOne") }}
+        />
+        <Stack.Screen
+          name="person-programmes/[groupId]/new"
+          options={{ title: t("givenProgrammes.leader.newOne") }}
+        />
+        <Stack.Screen
+          name="given-programme-edit/[givenProgrammeId]"
+          options={{ title: t("givenProgrammes.leader.change") }}
         />
         <Stack.Screen name="settings/index" options={{ title: t("mobile.settings") }} />
         <Stack.Screen name="server-updates" options={{ title: t("serverUpdates.title") }} />

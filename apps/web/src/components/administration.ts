@@ -74,8 +74,8 @@ export interface AdministrationLink {
   show: readonly Permission[];
   /** A tab of that link's page: named below it, and a row only for who may not open that page. */
   under?: string;
-  /** What the installation or the club's plan must have; "billing": BILLING_ENABLED; "myTraining": FEATURE_MY_TRAINING. */
-  feature?: EntitlementFeature | "billing" | "myTraining";
+  /** What the installation or the club's plan must have; "billing": BILLING_ENABLED; "myTraining", "developmentPlans": switched on for the installation. */
+  feature?: EntitlementFeature | "billing" | "myTraining" | "developmentPlans";
 }
 export interface AdministrationSection {
   key: string;
@@ -423,12 +423,29 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         show: ["club.safeguarding.handle"],
         feature: "myTraining",
       },
+      // Programmes a leader gave (P3.38 part B).
+      {
+        key: "given-programmes",
+        under: "safeguarding",
+        path: "/safeguarding/given-programmes",
+        label: "givenProgrammes.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "myTraining",
+      },
       {
         key: "workout-sharing",
         path: "/workout-sharing",
         label: "workoutSharing.club.short",
         show: ["club.settings.update"],
         feature: "myTraining",
+      },
+      // Plans for one person's development (P3.41).
+      {
+        key: "development-plans",
+        path: "/development-plans",
+        label: "developmentPlans.club.short",
+        show: ["club.settings.update"],
+        feature: "developmentPlans",
       },
       // Film for the teams' own learning (P4.1).
       {

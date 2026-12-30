@@ -3,8 +3,14 @@
 // and the clubs' sessions beside them, mine or my child's. The first time:
 // what it is, what is kept and the consent. From the cache at once; workouts
 // written without coverage are in the list while they wait.
-import { dayBefore, localDate, personLabel, TRAINING_CONSENT_TEXT_VERSION } from "@laganda/shared";
-import { router } from "expo-router";
+import {
+  dayBefore,
+  isUuid,
+  localDate,
+  personLabel,
+  TRAINING_CONSENT_TEXT_VERSION,
+} from "@laganda/shared";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useTimeZone, useTranslations } from "use-intl";
@@ -21,6 +27,7 @@ import { usePrefetchShares } from "../../../api/workout-sharing.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { Choice, FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import { Offers } from "../../../components/given-programmes.tsx";
 import { useTrainingLabels } from "../../../components/my-training.tsx";
 import { OutboxBanner } from "../../../components/outbox-banner.tsx";
 import { todayDate } from "../../../components/today.ts";
@@ -48,7 +55,11 @@ export default function MyTrainingScreen() {
   const timeZone = useTimeZone() ?? "UTC";
   const [unit, setUnit] = useState<TrainingUnit>("week");
   const [day, setDay] = useState(todayDate());
-  const [chosen, setChosen] = useState<string | null>(null);
+  // From a programme that somebody wants to add: whose, and back to it after the yes.
+  const params = useLocalSearchParams<{ personId?: string; back?: string }>();
+  const [chosen, setChosen] = useState<string | null>(
+    isUuid(params.personId ?? "") ? params.personId! : null,
+  );
   const training = useMyTraining(unit, day, timeZone, viewingAs ? null : chosen);
   usePrefetchProgrammes(training.isSuccess && !chosen);
   const { data, period } = training;
@@ -79,6 +90,8 @@ export default function MyTrainingScreen() {
           options={data.people.map((p) => ({ value: p.person.id, label: personLabel(p.person) }))}
         />
       ) : null}
+      {/* Also before the yes to "Min träning": what one has got is there anyway. */}
+      <Offers personId={viewingAs || person.self ? null : person.person.id} state="new" />
       {person.consentedAt ? (
         <Overview
           data={data}
@@ -90,14 +103,14 @@ export default function MyTrainingScreen() {
           timeZone={timeZone}
         />
       ) : (
-        <Consent person={person} />
+        <Consent person={person} back={params.back === "1"} />
       )}
     </Screen>
   );
 }
 
 /** The first time: what it is, what is kept, who sees it, and one button. */
-function Consent({ person }: { person: Person }) {
+function Consent({ person, back }: { person: Person; back: boolean }) {
   const t = useTranslations();
   const theme = useTheme();
   const online = useOnline();
@@ -124,11 +137,14 @@ function Consent({ person }: { person: Person }) {
             disabled={!online}
             busy={change.isPending}
             onPress={() =>
-              change.mutate({
-                consent: true,
-                personId: person.person.id,
-                textVersion: TRAINING_CONSENT_TEXT_VERSION,
-              })
+              change.mutate(
+                {
+                  consent: true,
+                  personId: person.person.id,
+                  textVersion: TRAINING_CONSENT_TEXT_VERSION,
+                },
+                back ? { onSuccess: () => router.back() } : {},
+              )
             }
             testID="training-consent-give"
           />

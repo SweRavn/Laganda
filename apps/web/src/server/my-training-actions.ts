@@ -145,7 +145,8 @@ export const MY_TRAINING_ACTIONS: Record<string, FormAction> = {
       method: "PUT",
       body: { ...personId(form), textVersion: Number(text(form, "textVersion")) },
     }),
-    done: (form) => withParam(back(form), "consented"),
+    // `next`: the leader's programme that waits for it (P3.38 part B).
+    done: (form) => withParam(safeReturnTo(text(form, "next"), back(form)), "consented"),
   },
   "training-stop": {
     call: (form) => {

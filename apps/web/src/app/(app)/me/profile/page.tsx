@@ -35,6 +35,7 @@ import {
   getMyProfile,
   getMyWards,
 } from "../../../../server/data.ts";
+import { developmentPeople } from "../../../../server/development-people.ts";
 import { safeReturnTo } from "../../../../server/return-to.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -294,16 +295,16 @@ export default async function ProfilePage({ searchParams }: Props) {
   );
 }
 
-/** The rest about oneself: the same as in the user menu, which needs JavaScript. */
+/** The rest about oneself: what the user menu has, which needs JavaScript, and "Min utveckling". */
 async function MyPages() {
-  const [t, me] = await Promise.all([getTranslations(), getMe()]);
+  const [t, me, development] = await Promise.all([getTranslations(), getMe(), developmentPeople()]);
   return (
     <nav
       aria-label={t("account.pages")}
       className="grid gap-4 rounded-lg border border-border bg-raised p-4 sm:grid-cols-2"
       data-testid="my-pages"
     >
-      {myPagesOf(me).map((group) => (
+      {myPagesOf(me, development.length > 0).map((group) => (
         <section key={group.title}>
           <h2 className="mb-1 font-semibold">{t(group.title)}</h2>
           <ul>

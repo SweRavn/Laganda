@@ -131,6 +131,13 @@ export const AUDIT_ACTIONS = [
   // Sections and collections (P3.20, ADR 0069).
   "group.moved",
   "group.collection.updated",
+  // Groups for one occasion (P3.39 part C, ADR 0101 decision 11): a team is
+  // asked, is in it by a yes, or is not; the question lapses or is taken back.
+  "group.occasion.asked",
+  "group.occasion.joined",
+  "group.occasion.declined",
+  "group.occasion.left",
+  "group.occasion.withdrawn",
   "membership.created",
   "membership.approved",
   "membership.ended",
@@ -705,6 +712,40 @@ export const AUDIT_ACTIONS = [
   "training_tip.sent",
   "training_tip.removed",
   "club.workout_sharing.changed",
+  // Programmes that a leader gives (P3.38 part B): never whether it was to a
+  // team or to one person, to whom, or what is in it.
+  "given_programme.given",
+  "given_programme.changed",
+  "given_programme.taken_back",
+  "given_programme.added",
+  "given_programme.reported",
+  "given_programme.report_closed",
+  "training_media.removed",
+  "club.person_programmes.changed",
+  // A plan for one person's development (P3.41 part A). Those of a plan and an
+  // offer are never in the club's own log: they would tell who has one.
+  "development_plan.offered",
+  "development_plan.offer_declined",
+  "development_plan.consented",
+  "development_plan.ended",
+  "development_plan.team_added",
+  "development_plan.team_removed",
+  "development_plan.goal_written",
+  "development_plan.goal_decided",
+  "development_plan.goal_removed",
+  "development_plan.followup_written",
+  "development_plan.followup_changed",
+  "development_plan.followup_removed",
+  "development_plan.followup_planned",
+  "development_plan.message_written",
+  "development_plan.message_changed",
+  "development_plan.message_removed",
+  "development_plan.downloaded",
+  "development_followup_template.created",
+  "development_followup_template.changed",
+  "development_followup_template.deleted",
+  "group.development_plans.changed",
+  "club.development_plans.changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

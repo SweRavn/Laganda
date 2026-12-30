@@ -19,6 +19,7 @@ import {
   getActivity,
   getBookingRequest,
   getClub,
+  getDevelopmentPlan,
   getEvent,
   getGroup,
   getMe,
@@ -76,6 +77,7 @@ const readers = {
   bookingRequest: getBookingRequest,
   publicPost: getPost,
   post: getReadPost,
+  developmentPlan: getDevelopmentPlan,
 };
 
 /**

@@ -58,6 +58,7 @@ import {
   openAccountCache,
   wipeAccountCache,
 } from "../cache/account-cache.ts";
+import { clearPlanCopies } from "../cache/plan-copies.ts";
 import { appSettings } from "../cache/settings.ts";
 import { wipeTestData } from "../cache/test-data.ts";
 import { APP_VERSION, appConfig } from "../config.ts";
@@ -416,6 +417,7 @@ function QueryLayer({
     restoreWrites(client);
     clearRecordingFiles();
     clearPostPictures();
+    clearPlanCopies();
     if (!owner) return;
     flushMatches(client, owner);
     flushAllNotes(client, owner);

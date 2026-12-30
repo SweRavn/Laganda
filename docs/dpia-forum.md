@@ -3,9 +3,9 @@
 Data protection impact assessment (GDPR Art. 35) for the Laganda forum and
 forums on any subject (ADR 0104). Written 2026-12-29, before anything is built.
 
-**Status: a draft for the maintainer to read.** Nothing of B or C is built before
-it is approved, and nothing is turned on for real users before section 9 is
-done. It is not legal advice.
+**Status: approved by the maintainer 2026-12-30, with F1 to F7 in section 8.**
+Parts B and C may be built. Nothing is turned on for real users before section 9
+is done. It is not legal advice.
 
 **Who it is for.** Unlike what the clubs keep, the forums belong to no club: **the
 operator of the installation is the controller.** A self-hosted installation
@@ -68,7 +68,7 @@ shown as numbers, and nobody sees who has voted.
 deleting one's own is always possible. An objection against a hidden post is
 read by somebody else than the one who hid it.
 
-## 8. Decisions for the maintainer
+## 8. Decided by the maintainer (2026-12-30)
 - **F1.** Name and club are shown, never a role or a group.
 - **F2.** From 18 in all forums; a missing birth date means no.
 - **F3.** One's posts are deleted with the account, also answers that helped.

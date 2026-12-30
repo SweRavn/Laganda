@@ -6,6 +6,7 @@
 import { ageOn, getCountryPack } from "@laganda/country-packs";
 import {
   type ActorContext,
+  archiveOccasion,
   audit,
   type Database,
   isUniqueViolation,
@@ -410,6 +411,8 @@ export class MembershipsService {
       const group = await this.groups.lockGroupInTx(tx, groupId);
       if (group.archivedAt) throw new DomainError("group_archived");
       const takesPlace = options.role ? options.role.participates : fn === "member";
+      // The players come with their teams; a single one is a guest (ADR 0101).
+      if (takesPlace && group.kind === "occasion") throw new DomainError("not_for_group_kind");
       const place = takesPlace ? await this.requirePlaceInTx(tx, groupId, personId, options) : null;
       const row = await this.addToGroupInTx(tx, context, groupId, personId, fn, {
         ...(place?.bypass ? { queueBypassReason: place.bypass } : {}),
@@ -486,6 +489,9 @@ export class MembershipsService {
       const old = await repo.findGroupMembership(tx, membershipId);
       if (!old || old.groupId !== groupId || old.validTo) throw new DomainError("not_found");
       if (old.roleId === role.id) return old;
+      if (group.kind === "occasion" && role.participates && !role.guest) {
+        throw new DomainError("not_for_group_kind");
+      }
       const { personId } = old;
       const place =
         role.participates && !role.guest && !(old.participates && !old.guest)
@@ -614,7 +620,18 @@ export class MembershipsService {
     groupId: string,
   ): Promise<{ members: number; leaders: number; waitlist: number }> {
     return this.db.withTenant(context, async (tx) => {
-      if (!(await this.groups.archiveGroupInTx(tx, groupId))) {
+      const group = await this.groups.lockGroupInTx(tx, groupId);
+      if (group.kind === "occasion") {
+        // Done before its time (ADR 0101 decision 13): nothing may be left planned.
+        if (await repo.hasComing(tx, groupId)) throw new DomainError("occasion_has_activities");
+        const ended = (await archiveOccasion(tx, { clubId: context.clubId, groupId })) ?? [];
+        return {
+          members: ended.filter((r) => r.participates).length,
+          leaders: ended.filter((r) => r.leads).length,
+          waitlist: 0,
+        };
+      }
+      if (!(await this.groups.archiveGroupInTx(tx, context, groupId))) {
         return { members: 0, leaders: 0, waitlist: 0 };
       }
       const ended = await repo.endOpenMembershipsOfGroup(tx, groupId);
@@ -655,7 +672,19 @@ export class MembershipsService {
     personId: string,
     allowedBy: OwnerChangeAllowedBy,
   ): Promise<void> {
-    return this.db.withTenant(context, async (tx) => {
+    return this.db.withTenant(context, (tx) =>
+      this.addGroupOwnerInTx(tx, context, groupId, personId, allowedBy),
+    );
+  }
+
+  async addGroupOwnerInTx(
+    tx: Tx,
+    context: TenantContext,
+    groupId: string,
+    personId: string,
+    allowedBy: OwnerChangeAllowedBy,
+  ): Promise<void> {
+    {
       const facts = await repo.ownerFacts(tx, context.clubId, personId);
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const adultAge = getCountryPack(club.country).ageRules.adultAge;
@@ -667,7 +696,7 @@ export class MembershipsService {
         ageOn(facts.birthDate) >= adultAge;
       if (!eligible) throw new DomainError("owner_not_eligible");
       await this.groups.addOwnerInTx(tx, context, groupId, personId, allowedBy);
-    });
+    }
   }
 
   /** Whether the person takes part in the group now (applying, P1.10b). */
@@ -874,6 +903,11 @@ export class MembershipsService {
   async isMemberInTx(tx: Tx, clubId: string, personId: string): Promise<boolean> {
     const membership = await repo.findOpenMembership(tx, clubId, personId);
     return membership?.status === "active" || membership?.status === "paused";
+  }
+
+  /** The groups in the club that the person belongs to now. */
+  groupIdsOfPersonInTx(tx: Tx, clubId: string, personId: string): Promise<string[]> {
+    return repo.groupIdsOfPerson(tx, clubId, personId);
   }
 
   /** Clubs where the person has an open membership (as visible to the transaction). */

@@ -15,7 +15,8 @@
 // the phone until then, are uploaded and attached afterwards; a claim for
 // something bought (P3.9) is sent once its receipt photos are uploaded. An own
 // workout (P3.25) is sent as it was written, once per clientId; one done from
-// a training programme (P3.38) after the programme, if that waits too.
+// a training programme (P3.38) after the programme, if that waits too. So is a
+// follow-up or a message in a development plan (P3.41, development-outbox.ts).
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
@@ -35,6 +36,14 @@ import {
   useWaitingAttendance,
 } from "./attendance-outbox.ts";
 import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
+import {
+  DEVELOPMENT,
+  type FollowupWrite,
+  keepRefused,
+  type PlanMessageWrite,
+  sendFollowup,
+  sendPlanMessage,
+} from "./development-outbox.ts";
 import { programmeIdOnServer } from "./programme-outbox.ts";
 import { type PurchaseClaimWrite, sendPurchaseClaim } from "./purchase-claims.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
@@ -71,7 +80,9 @@ export type OutboxWrite =
   | AttendanceWrite
   | (CashDeskEntryWrite & { key: string; madeAt: string })
   | (PurchaseClaimWrite & { key: string; madeAt: string })
-  | (WorkoutWrite & { key: string; madeAt: string });
+  | (WorkoutWrite & { key: string; madeAt: string })
+  | (FollowupWrite & { key: string; madeAt: string })
+  | (PlanMessageWrite & { key: string; madeAt: string });
 
 export interface OutboxFailure {
   key: string;
@@ -89,7 +100,9 @@ export type NewOutboxWrite =
   | Omit<Extract<OutboxWrite, { kind: "attendance" }>, "key" | "madeAt">
   | CashDeskEntryWrite
   | PurchaseClaimWrite
-  | WorkoutWrite;
+  | WorkoutWrite
+  | FollowupWrite
+  | PlanMessageWrite;
 
 /** Somebody named cannot be named in the chat (any more): the text is then sent as words. */
 export const isNotInChat = (error: unknown): boolean =>
@@ -101,6 +114,8 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
   if (write.kind === "cashDeskEntry") return sendCashDeskEntry(api, write);
   if (write.kind === "purchaseClaim") return sendPurchaseClaim(api, write);
   if (write.kind === "workout") return sendWorkout(api, write);
+  if (write.kind === "developmentFollowup") return sendFollowup(api, write);
+  if (write.kind === "developmentMessage") return sendPlanMessage(api, write);
   if (write.kind === "chatMessage") {
     const { clubId, chatId, messageId: id, body, mentions, replyToId } = write;
     const post = (named: typeof mentions) =>
@@ -191,6 +206,8 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
         : undefined,
     onError: (error, write) => {
       if (staysOnPhone(write, error)) return;
+      if (write.kind === "developmentFollowup" || write.kind === "developmentMessage")
+        keepRefused(client, write, error);
       const code =
         error instanceof ApiError && typeof error.problem?.detail === "string"
           ? error.problem.detail
@@ -225,6 +242,10 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
       }
       if (write.kind === "workout") {
         void client.invalidateQueries({ queryKey: ["myTraining"] });
+        return;
+      }
+      if (write.kind === "developmentFollowup" || write.kind === "developmentMessage") {
+        void client.invalidateQueries({ queryKey: [DEVELOPMENT] });
         return;
       }
       void client.invalidateQueries({ queryKey: ["schedule"] });

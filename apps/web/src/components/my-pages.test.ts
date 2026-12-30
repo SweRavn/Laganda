@@ -22,8 +22,17 @@ describe("the pages about oneself", () => {
     expect(keys({})).not.toContain("training");
   });
 
+  it("have a plan for one's development only where there is something to show", () => {
+    const keys = (development?: boolean) =>
+      myPagesOf({}, development).flatMap((g) => g.pages.map(([key]) => key));
+    expect(keys(true)).toContain("development");
+    expect(keys(false)).not.toContain("development");
+    expect(keys()).not.toContain("development");
+  });
+
   it.each([
     ["/me/training/0199a000", "training"],
+    ["/me/development/new", "development"],
     ["/me/profile", "profile"],
     ["/me/family/0199a000/chats", "family"],
     ["/me/notifications/settings", "notifications"],

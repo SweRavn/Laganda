@@ -71,7 +71,7 @@ export async function groups(tx: Tx, root: string | null): Promise<GroupNode[]> 
   }>(sql`
     SELECT g.id, g.parent_group_id, g.name, g.kind, g.archived_at IS NOT NULL AS archived
     FROM public.groups g
-    WHERE g.club_id = app.current_club_id() AND g.kind <> 'collection'
+    WHERE g.club_id = app.current_club_id() AND g.kind NOT IN ('collection', 'occasion')
       ${root ? sql`AND g.id IN (SELECT r.group_id FROM app.reached_groups(${root}::uuid) r)` : sql``}
     ORDER BY g.name, g.id`);
   return rows.map((r) => ({

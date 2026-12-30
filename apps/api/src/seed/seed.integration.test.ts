@@ -738,6 +738,14 @@ describe("with the API", () => {
     const team = await titles("erik", id("svk-f2017"));
     expect(team).toContain("Städdag för hela sektionen");
     expect(team).not.toContain("Sektionsmöte");
+
+    // P3.39 part C: F2017 and Minivolley go to a cup together, Herr senior is asked.
+    expect(team).toContain("Vi tränar ihop inför cupen");
+    expect(await titles("mats", id("svk-minivolley"))).toContain("Vi tränar ihop inför cupen");
+    const asked = (await get("mats", `/api/v1/groups/${id("svk-herr")}/occasions`)).json<{
+      items: { status: string; occasion: { name: string } }[];
+    }>();
+    expect(asked.items).toMatchObject([{ status: "asked", occasion: { name: "Strandcupen" } }]);
   });
 
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {

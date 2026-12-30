@@ -93,7 +93,7 @@ export async function GroupActivityText({
 /** The same on the pages where a group is changed, with what it is about. */
 export async function GroupActivityLine({ group }: { group: GroupDetail }) {
   const [t, team] = await Promise.all([getTranslations(), formsOfGroup(group)]);
-  if (!group.profile || group.kind === "collection") return null;
+  if (!group.profile || group.kind === "collection" || group.kind === "occasion") return null;
   return (
     <p className="text-sm" data-testid="group-activity-line">
       <span className="text-muted">{t("profiles.group.title")}: </span>

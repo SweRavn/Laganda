@@ -70,11 +70,15 @@ const TYPES: readonly DomainEventType[] = [
   ...new Set<DomainEventType>([...AUTHORIZATION_TYPES, ...PUBLIC_PAGE_TYPES]),
 ];
 
-/** Active guardians of the people (their relationship sets include their wards' memberships). */
+/**
+ * Active guardians of the people (their relationship sets include their wards'
+ * memberships). The IDs as an array: the planner then knows that they are few
+ * and uses the index, where it read the whole table for a list in JSON.
+ */
 async function guardiansOf(tx: Tx, personIds: readonly string[]): Promise<string[]> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     SELECT DISTINCT guardian_person_id AS id FROM public.guardianships
-    WHERE ward_person_id = ANY (ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb))::uuid[])
+    WHERE ward_person_id = ANY (${`{${personIds.join(",")}}`}::uuid[])
       AND status = 'active' AND valid_to IS NULL`);
   return rows.map((r) => r.id);
 }

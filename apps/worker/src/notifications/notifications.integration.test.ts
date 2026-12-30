@@ -14,6 +14,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { memoryMailProvider } from "../mail.ts";
 import { runDueAnnouncements } from "../tasks/announcements.ts";
+import {
+  askTheThirteen,
+  cleanUpDevelopmentPlans,
+  publishFollowupDays,
+  publishNewPlanLeaders,
+  tellTheAdults,
+} from "../tasks/development-plans.ts";
+import { cleanUpGivenProgrammes } from "../tasks/given-programmes.ts";
 import { cleanUpWorkoutSharing, publishNewLeaders } from "../tasks/workout-sharing.ts";
 import {
   deliverDigests,
@@ -1871,6 +1879,138 @@ describe("announcements (P2.3)", () => {
   });
 });
 
+describe("training programmes that a leader gives (P3.38 part B)", () => {
+  const typesOf = async (person: string) => (await noticesOf(person)).map((e) => e.type);
+  const admin = (text: string, values: unknown[]) => t.query("admin", text, values);
+  async function send(type: Parameters<typeof publish>[1], payload: Record<string, string>) {
+    await outbox.dispatch(t.db, await publish(payload.clubId!, type, payload), [handler()]);
+  }
+  /** Given by the coach to the team, or to Elsa alone. */
+  async function given(age: number, toOne: boolean) {
+    const x = await team();
+    await admin(
+      "UPDATE people SET birth_date = current_date - make_interval(years => $2, days => 30) WHERE id = $1",
+      [x.elsa, age],
+    );
+    await admin(
+      "INSERT INTO club_training_settings (club_id, person_programmes_on) VALUES ($1, true)",
+      [x.club],
+    );
+    await admin(
+      `INSERT INTO role_permissions (club_id, role_id, permission)
+       SELECT club_id, role_id, 'group.person_programmes.write' FROM group_memberships
+       WHERE group_id = $1 AND person_id = $2`,
+      [x.group, x.coach],
+    );
+    const id = uuidv7();
+    await admin(
+      `INSERT INTO given_programmes (id, club_id, group_id, author_person_id, for_person_id,
+         client_id, sealed, sealed_head, readable_until)
+       VALUES ($1, $2, $3, $4, $5, $1, 'Hemligt', 'Hemligt',
+         CASE WHEN $5::uuid IS NOT NULL THEN current_date + 300 END)`,
+      [id, x.club, x.group, x.coach, toOne ? x.elsa : null],
+    );
+    return { ...x, id, payload: { clubId: x.club, givenProgrammeId: id } };
+  }
+
+  it.each([false, true])(
+    "tells the person and a child's guardians that there is one, no more (one's own: %s)",
+    async (toOne) => {
+      const x = await given(15, toOne);
+      await send("given_programme.given", x.payload);
+      for (const p of [x.anna, x.mikael]) {
+        expect(await noticesOf(p)).toMatchObject([
+          { type: "given_programme.received", subject_id: x.id, about_person_ids: [x.elsa] },
+        ]);
+      }
+      // Not a relative, a contact person or a leader.
+      for (const p of [x.gunilla, x.nils, x.coach]) expect(await typesOf(p)).toEqual([]);
+      const { rows } = await t.query<{ found: boolean }>(
+        "admin",
+        "SELECT bool_or(n::text LIKE '%Hemligt%' OR n.params <> '{}') AS found FROM notifications n WHERE n.subject_id = $1",
+        [x.id],
+      );
+      expect(rows[0]!.found).toBe(false);
+    },
+  );
+
+  it("tells of a change, but not somebody who put it aside; and no guardian at 18", async () => {
+    const x = await given(18, false);
+    await send("given_programme.changed", x.payload);
+    expect(await typesOf(x.anna)).toEqual([]);
+    const y = await given(12, false);
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toEqual(["given_programme.changed"]);
+    // Changed again the same day: once is enough. The next day it is told again.
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toHaveLength(1);
+    await admin(
+      `UPDATE notifications SET dedupe_key = regexp_replace(dedupe_key, '[0-9-]{10}$', '2026-01-01')
+       WHERE subject_id = $1`,
+      [y.id],
+    );
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toHaveLength(2);
+    await admin(
+      `INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
+         answered_by_person_id, by_guardian) VALUES ($1, $2, 'put_aside', $3, true)`,
+      [y.id, y.elsa, y.anna],
+    );
+    await send("given_programme.changed", y.payload);
+    expect(await typesOf(y.anna)).toHaveLength(2);
+  });
+
+  it("says nothing when it is reported meanwhile; the officers hear, not the one it is about", async () => {
+    const x = await given(12, true);
+    for (const p of [x.coach, x.nils]) {
+      await admin(
+        `INSERT INTO club_role_assignments (club_id, person_id, role)
+         VALUES ($1, $2, 'safeguarding_officer') ON CONFLICT DO NOTHING`,
+        [x.club, p],
+      );
+    }
+    const report = uuidv7();
+    await admin(
+      `INSERT INTO given_programme_reports (id, club_id, group_id, origin_id, to_one,
+         reporter_person_id, reported_person_id, reason, written_at, sealed)
+       VALUES ($1, $2, $3, $4, true, $5, $6, 'other', now(), 'Hemligt')`,
+      [report, x.club, x.group, x.id, x.anna, x.coach],
+    );
+    await send("given_programme.given", x.payload);
+    await send("given_programme.reported", { clubId: x.club, reportId: report });
+    expect(await typesOf(x.anna)).toEqual([]);
+    expect(await typesOf(x.nils)).toEqual(["given_programme.reported"]);
+    expect(await typesOf(x.coach)).toEqual([]);
+  });
+
+  it("goes after its time, and what is reported waits", async () => {
+    const [old, reported, young] = [
+      await given(15, true),
+      await given(15, true),
+      await given(15, true),
+    ];
+    for (const { id } of [old, reported]) {
+      await admin(
+        "UPDATE given_programmes SET created_at = now() - interval '31 days' WHERE id = $1",
+        [id],
+      );
+    }
+    await admin(
+      `INSERT INTO given_programme_reports (club_id, origin_id, to_one, reporter_person_id,
+         reported_person_id, reason, written_at, sealed)
+       VALUES ($1, $2, true, $3, $4, 'other', now(), 'x')`,
+      [reported.club, reported.id, reported.anna, reported.coach],
+    );
+    expect(await cleanUpGivenProgrammes(t.db)).toEqual({ programmes: 1, reports: 0 });
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM given_programmes WHERE id = ANY($1)",
+      [[old.id, reported.id, young.id]],
+    );
+    expect(rows.map((r) => r.id).sort()).toEqual([reported.id, young.id].sort());
+  });
+});
+
 describe("sharing workouts with a team's leaders (P3.25 part D)", () => {
   /** The club has it on; Elsa's share, chosen by Anna, with the coach known; a workout of hers. */
   async function sharing(age = 10) {
@@ -2072,6 +2212,488 @@ describe("sharing workouts with a team's leaders (P3.25 part D)", () => {
     expect(left).toEqual(expect.arrayContaining([recent, shown, kept, open]));
     expect(left).not.toContain(old);
     expect(left).not.toContain(closed);
+  });
+});
+
+describe("plans for one person's development (P3.41)", () => {
+  const PLAN = "development_plan";
+  /** Club and team use plans; Elsa has an open one that Anna said yes to, with the coach known. */
+  async function planned(age = 10) {
+    const x = await team();
+    const plan = uuidv7();
+    const admin = <R extends Record<string, unknown>>(text: string, values: unknown[]) =>
+      t.query<R>("admin", text, values);
+    const setAge = (years: number) =>
+      admin(
+        "UPDATE people SET birth_date = current_date - make_interval(years => $2, days => 30) WHERE id = $1",
+        [x.elsa, years],
+      );
+    await setAge(age);
+    await admin(
+      "INSERT INTO accounts (person_id, email, email_verified_at, locale) VALUES ($1, $2, now(), 'sv')",
+      [x.elsa, `p-${x.elsa.slice(-12)}@example.test`],
+    );
+    await admin(
+      `INSERT INTO club_memberships (club_id, person_id, status, valid_from)
+       VALUES ($1, $2, 'active', now() - interval '5 years')`,
+      [x.club, x.elsa],
+    );
+    await admin(
+      `INSERT INTO development_plan_switches (club_id, group_id, is_on)
+       VALUES ($1, NULL, true), ($1, $2, true)`,
+      [x.club, x.group],
+    );
+    await admin(
+      `INSERT INTO development_plans (id, club_id, person_id, guardian_yes_at, guardian_yes_text,
+         guardian_yes_by_person_id, person_yes_at, person_yes_text, opened_at)
+       VALUES ($1, $2, $3, now(), 1, $4, CASE WHEN $5 THEN now() END, CASE WHEN $5 THEN 1 END, now())`,
+      [plan, x.club, x.elsa, x.anna, age >= 13],
+    );
+    await admin(
+      `INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id,
+         chosen_by_person_id, known_leaders) VALUES ($1, $2, $3, $4, $5, ARRAY[$6::uuid])`,
+      [x.club, plan, x.elsa, x.group, x.anna, x.coach],
+    );
+    const send = async (
+      type:
+        | "offered"
+        | "waiting"
+        | "written"
+        | "message_written"
+        | "adult"
+        | "followup_day"
+        | "new_leader"
+        | "turned_off",
+      payload: Record<string, string | null>,
+    ) => {
+      const all = { clubId: x.club, ...payload };
+      await outbox.dispatch(t.db, await publish(x.club, `${PLAN}.${type}`, all), [handler()]);
+    };
+    const typesOf = async (person: string) =>
+      (await noticesOf(person)).map((e) => e.type.replace(`${PLAN}.`, ""));
+    const events = async (type: string) =>
+      (
+        await admin<{ payload: Record<string, string> }>(
+          "SELECT payload FROM outbox.events WHERE type = $2 AND payload->>'clubId' = $1",
+          [x.club, `${PLAN}.${type}`],
+        )
+      ).rows.map((r) => r.payload);
+    return { ...x, plan, admin, setAge, send, typesOf, events };
+  }
+
+  it("tells everybody else who reads that something is new, once a day, without the words", async () => {
+    const x = await planned();
+    for (let n = 0; n < 2; n++) await x.send("written", { planId: x.plan, byPersonId: x.coach });
+    for (const p of [x.anna, x.mikael]) {
+      expect(await noticesOf(p)).toMatchObject([
+        { type: "development_plan.news", subject_id: x.plan, about_person_ids: [x.elsa] },
+      ]);
+    }
+    expect(await x.typesOf(x.elsa)).toEqual(["news"]);
+    for (const p of [x.coach, x.gunilla, x.nils]) expect(await x.typesOf(p)).toEqual([]);
+    await x.send("written", { planId: x.plan, byPersonId: x.anna });
+    expect(await noticesOf(x.coach)).toMatchObject([
+      { type: "development_plan.leader_news", about_person_ids: [] },
+    ]);
+    const { rows } = await x.admin<{ found: boolean }>(
+      "SELECT bool_or(n::text LIKE '%Lindqvist%' OR params::text <> '{}') AS found FROM notifications n WHERE type LIKE 'development_plan.%' AND club_id = $1",
+      [x.club],
+    );
+    expect(rows[0]!.found).toBe(false);
+  });
+
+  /** Something in the plan's conversation, by the coach; the words are not opened here. */
+  async function talking(x: Awaited<ReturnType<typeof planned>>) {
+    const chat = uuidv7();
+    await x.admin(
+      "INSERT INTO chats (id, club_id, kind, has_children) VALUES ($1, $2, 'development', true)",
+      [chat, x.club],
+    );
+    await x.admin("UPDATE development_plans SET chat_id = $2 WHERE id = $1", [x.plan, chat]);
+    const say = async (by = x.coach) => {
+      const id = uuidv7();
+      await x.admin(
+        `INSERT INTO chat_messages (id, club_id, chat_id, sender_person_id, body, sealed)
+         VALUES ($1, $2, $3, $4, '', 'sealed')`,
+        [id, x.club, chat, by],
+      );
+      return id;
+    };
+    return { chat, say };
+  }
+
+  it("tells the others of a message with the same words, once until they have read further", async () => {
+    const x = await planned();
+    const { say } = await talking(x);
+    const written = async (messageId: string, by = x.coach) =>
+      x.send("message_written", { planId: x.plan, messageId, byPersonId: by });
+    const first = await say();
+    await written(first);
+    await written(await say());
+    for (const p of [x.anna, x.mikael]) {
+      const { rows } = await t.query(
+        "admin",
+        "SELECT type, subject_type, subject_id FROM notifications WHERE recipient_person_id = $1",
+        [p],
+      );
+      expect(rows).toEqual([
+        {
+          type: "development_plan.news",
+          subject_type: "development_conversation",
+          subject_id: x.plan,
+        },
+      ]);
+    }
+    for (const p of [x.coach, x.gunilla, x.nils]) expect(await x.typesOf(p)).toEqual([]);
+    await x.admin(
+      `INSERT INTO development_plan_reads (club_id, plan_id, person_id, last_read_message_id)
+       VALUES ($1, $2, $3, $4)`,
+      [x.club, x.plan, x.anna, first],
+    );
+    await written(await say());
+    expect(await x.typesOf(x.anna)).toEqual(["news", "news"]);
+    expect(await x.typesOf(x.mikael)).toEqual(["news"]);
+    // Taken back before anybody was told: nobody is.
+    const gone = await say(x.anna);
+    await x.admin(
+      "UPDATE chat_messages SET hidden_at = now(), hidden_by_person_id = $2, hidden_reason = 'sender' WHERE id = $1",
+      [gone, x.anna],
+    );
+    await written(gone, x.anna);
+    expect(await x.typesOf(x.coach)).toEqual([]);
+    await written(await say(x.anna), x.anna);
+    expect(await x.typesOf(x.coach)).toEqual(["leader_news"]);
+  });
+
+  it("never tells the one a report is about, though they are a safeguarding officer", async () => {
+    const x = await planned();
+    const { chat, say } = await talking(x);
+    for (const p of [x.coach, x.nils]) {
+      await x.admin(
+        `INSERT INTO club_role_assignments (club_id, person_id, role)
+         VALUES ($1, $2, 'safeguarding_officer') ON CONFLICT DO NOTHING`,
+        [x.club, p],
+      );
+    }
+    const report = uuidv7();
+    await x.admin(
+      `INSERT INTO chat_reports (id, club_id, chat_id, message_id, reporter_person_id,
+         reported_person_id, reason) VALUES ($1, $2, $3, $4, $5, $6, 'unsafe_contact')`,
+      [report, x.club, chat, await say(), x.elsa, x.coach],
+    );
+    const payload = { clubId: x.club, reportId: report };
+    await outbox.dispatch(t.db, await publish(x.club, "chat.report.created", payload), [handler()]);
+    expect(await x.typesOf(x.nils)).toEqual(["chat.report.received"]);
+    expect(await x.typesOf(x.coach)).toEqual([]);
+  });
+
+  it("tells whoever turns 18 once that the guardians read it no longer", async () => {
+    const x = await planned(17);
+    await x.admin(
+      "UPDATE development_plans SET created_at = now() - interval '1 year' WHERE id = $1",
+      [x.plan],
+    );
+    expect(await tellTheAdults(t.db)).toBe(0);
+    await x.setAge(18);
+    expect(await tellTheAdults(t.db)).toBe(1);
+    expect(await tellTheAdults(t.db)).toBe(0);
+    expect(await x.events("adult")).toEqual([{ clubId: x.club, planId: x.plan }]);
+    await x.send("adult", { planId: x.plan });
+    expect(await x.typesOf(x.elsa)).toEqual(["adult"]);
+    for (const p of [x.anna, x.mikael, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+  });
+
+  describe("the day for the next follow-up (part C)", () => {
+    const choose = (x: Awaited<ReturnType<typeof planned>>, days: number) =>
+      x.admin(
+        `UPDATE development_plans SET next_chosen_on = d - 9, next_on = d FROM
+           (SELECT (now() AT TIME ZONE 'Europe/Stockholm')::date + $2::int AS d) t WHERE id = $1`,
+        [x.plan, days],
+      );
+    /** The daily job, and what it has published for this club. */
+    const daily = async (x: Awaited<ReturnType<typeof planned>>, tell = true) => {
+      await x.admin("DELETE FROM outbox.events WHERE type = $2 AND payload->>'clubId' = $1", [
+        x.club,
+        `${PLAN}.followup_day`,
+      ]);
+      await publishFollowupDays(t.db, tell);
+      const due = await x.events("followup_day");
+      for (const { planId, day } of due)
+        await x.send("followup_day", { planId: planId!, day: day! });
+      return due.length;
+    };
+
+    it("is told once to both sides on that day, in fixed words about nothing in the plan", async () => {
+      const x = await planned();
+      await choose(x, 1);
+      expect(await daily(x)).toBe(0);
+      await choose(x, 0);
+      expect(await daily(x)).toBe(1);
+      expect(await daily(x)).toBe(1);
+      for (const p of [x.anna, x.mikael]) {
+        expect(await noticesOf(p)).toMatchObject([
+          { type: "development_plan.followup", subject_id: x.plan, about_person_ids: [x.elsa] },
+        ]);
+      }
+      expect(await x.typesOf(x.elsa)).toEqual(["followup"]);
+      expect(await noticesOf(x.coach)).toMatchObject([
+        { type: "development_plan.leader_followup", about_person_ids: [] },
+      ]);
+      for (const p of [x.gunilla, x.nils]) expect(await x.typesOf(p)).toEqual([]);
+      const { rows } = await x.admin<{ found: boolean }>(
+        `SELECT bool_or(n::text LIKE '%Lindqvist%' OR params::text <> '{}') AS found
+         FROM notifications n WHERE type LIKE 'development_plan.%' AND club_id = $1`,
+        [x.club],
+      );
+      expect(rows[0]!.found).toBe(false);
+    });
+
+    it("is not told of when it was moved, or the follow-up done, before the notice", async () => {
+      const x = await planned();
+      await choose(x, 0);
+      await publishFollowupDays(t.db, true);
+      const [due] = await x.events("followup_day");
+      await choose(x, 5);
+      await x.send("followup_day", { planId: x.plan, day: due!.day! });
+      await x.admin(
+        "UPDATE development_plans SET next_on = NULL, next_chosen_on = NULL WHERE id = $1",
+        [x.plan],
+      );
+      await x.send("followup_day", { planId: x.plan, day: due!.day! });
+      expect(await daily(x)).toBe(0);
+      for (const p of [x.elsa, x.anna, x.mikael, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+    });
+
+    it("reaches nobody who does not read the plan now", async () => {
+      // From 18 the guardians do not, and a leader who has stopped does not.
+      const grown = await planned(18);
+      await choose(grown, 0);
+      await grown.admin(
+        "UPDATE group_memberships SET valid_to = now() WHERE person_id = $1 AND group_id = $2",
+        [grown.coach, grown.group],
+      );
+      expect(await daily(grown)).toBe(1);
+      expect(await grown.typesOf(grown.elsa)).toEqual(["followup"]);
+      for (const p of [grown.anna, grown.mikael, grown.coach])
+        expect(await grown.typesOf(p)).toEqual([]);
+
+      // Turned off by the team, by the club, or waiting for a yes: nobody.
+      const x = await planned();
+      await choose(x, 0);
+      for (const [off, on] of [
+        [
+          "UPDATE development_plan_switches SET is_on = false, off_since = now() WHERE club_id = $1 AND group_id IS NOT NULL",
+          "UPDATE development_plan_switches SET is_on = true, off_since = NULL WHERE club_id = $1",
+        ],
+        [
+          "UPDATE development_plan_switches SET is_on = false, off_since = now() WHERE club_id = $1 AND group_id IS NULL",
+          "UPDATE development_plan_switches SET is_on = true, off_since = NULL WHERE club_id = $1",
+        ],
+        [
+          "UPDATE development_plans SET status = 'ended', ended_at = now() WHERE club_id = $1",
+          "UPDATE development_plans SET status = 'open', ended_at = NULL WHERE club_id = $1",
+        ],
+      ]) {
+        await x.admin(off!, [x.club]);
+        expect(await daily(x)).toBe(0);
+        await x.admin(on!, [x.club]);
+      }
+      await x.setAge(14);
+      expect(await daily(x)).toBe(0);
+      await x.setAge(10);
+      // And where the installation has plans off.
+      expect(await daily(x, false)).toBe(0);
+      for (const p of [x.elsa, x.anna, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+      expect(await daily(x)).toBe(1);
+    });
+  });
+
+  it("asks those whose yes is missing, and nobody else", async () => {
+    const x = await planned();
+    await x.setAge(13);
+    expect(await askTheThirteen(t.db)).toBe(1);
+    expect(await askTheThirteen(t.db)).toBe(0);
+    expect(await x.events("waiting")).toEqual([{ clubId: x.club, planId: x.plan }]);
+    await x.send("waiting", { planId: x.plan });
+    expect(await x.typesOf(x.elsa)).toEqual(["waiting"]);
+    for (const p of [x.anna, x.mikael, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+    // The leaders wait: what is written now is not told to them.
+    await x.send("written", { planId: x.plan, byPersonId: x.elsa });
+    expect(await x.typesOf(x.coach)).toEqual([]);
+  });
+
+  it("brings an offer to a child's guardians, and to somebody from 13 as well", async () => {
+    for (const [age, own] of [
+      [10, []],
+      [15, ["offered"]],
+      [18, ["offered"]],
+    ] as [number, string[]][]) {
+      const x = await planned(age);
+      const [offer, declined] = [uuidv7(), uuidv7()];
+      for (const [id, by, at] of [
+        [offer, x.coach, null],
+        [declined, x.nils, new Date()],
+      ]) {
+        await x.admin(
+          `INSERT INTO development_plan_offers (id, club_id, group_id, person_id,
+             offered_by_person_id, declined_at) VALUES ($1, $2, $3, $4, $5, $6)`,
+          [id, x.club, x.group, x.elsa, by, at],
+        );
+      }
+      await x.send("offered", { offerId: declined });
+      await x.send("offered", { offerId: offer });
+      expect(await x.typesOf(x.elsa)).toEqual(own);
+      for (const p of [x.anna, x.mikael]) {
+        expect(await x.typesOf(p)).toEqual(age < 18 ? ["offered"] : []);
+      }
+      for (const p of [x.gunilla, x.nils, x.coach]) expect(await x.typesOf(p)).toEqual([]);
+    }
+  });
+
+  it("goes to the guardians, or to the person who has none, when the birth date is missing", async () => {
+    for (const alone of [false, true]) {
+      const x = await planned();
+      await x.admin("UPDATE people SET birth_date = NULL WHERE id = $1", [x.elsa]);
+      if (alone) {
+        await x.admin(
+          "UPDATE guardianships SET status = 'ended', valid_to = now() WHERE ward_person_id = $1",
+          [x.elsa],
+        );
+      }
+      const offer = uuidv7();
+      await x.admin(
+        `INSERT INTO development_plan_offers (id, club_id, group_id, person_id, offered_by_person_id)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [offer, x.club, x.group, x.elsa, x.coach],
+      );
+      await x.send("offered", { offerId: offer });
+      // Nobody can say yes yet, and no leader is told of what they do not read.
+      await x.send("waiting", { planId: x.plan });
+      await x.send("written", { planId: x.plan, byPersonId: x.elsa });
+      expect(await x.typesOf(x.elsa)).toEqual(alone ? ["offered"] : []);
+      for (const p of [x.anna, x.mikael]) {
+        expect(await x.typesOf(p)).toEqual(alone ? [] : ["offered", "news"]);
+      }
+      expect(await askTheThirteen(t.db)).toBe(0);
+      for (const p of [x.coach, x.gunilla, x.nils]) expect(await x.typesOf(p)).toEqual([]);
+    }
+  });
+
+  it("says once that somebody new reads it", async () => {
+    const x = await planned();
+    expect(await publishNewPlanLeaders(t.db, x.club)).toBe(0);
+    const added = uuidv7();
+    await x.admin("INSERT INTO people (id, given_name, family_name) VALUES ($1, 'Ny', 'Ledare')", [
+      added,
+    ]);
+    await x.admin(
+      `INSERT INTO group_memberships (club_id, group_id, person_id, function)
+       VALUES ($1, $2, $3, 'assistant_coach')`,
+      [x.club, x.group, added],
+    );
+    expect(await publishNewPlanLeaders(t.db, uuidv7())).toBe(0);
+    expect(await publishNewPlanLeaders(t.db, x.club)).toBe(1);
+    expect(await publishNewPlanLeaders(t.db, null)).toBe(0);
+    await x.send("new_leader", { planId: x.plan });
+    for (const p of [x.elsa, x.anna, x.mikael]) expect(await x.typesOf(p)).toEqual(["new_leader"]);
+    for (const p of [x.coach, added]) expect(await x.typesOf(p)).toEqual([]);
+  });
+
+  it("says that it is turned off, when it still is, to those who can download it", async () => {
+    const x = await planned();
+    await x.send("turned_off", { groupId: x.group });
+    expect(await x.typesOf(x.anna)).toEqual([]);
+    await x.admin(
+      "UPDATE development_plan_switches SET is_on = false, off_since = now() WHERE group_id = $1",
+      [x.group],
+    );
+    await x.send("turned_off", { groupId: x.group });
+    for (const p of [x.elsa, x.anna, x.mikael]) expect(await x.typesOf(p)).toEqual(["turned_off"]);
+    expect(await x.typesOf(x.coach)).toEqual([]);
+  });
+
+  it("deletes what the retention periods end, and nothing before", async () => {
+    const there = async (x: Awaited<ReturnType<typeof planned>>) =>
+      (await x.admin("SELECT 1 FROM development_plans WHERE id = $1", [x.plan])).rows.length === 1;
+    // A change that starts the clock, and how many days it takes.
+    const cases: [string, string, number][] = [
+      ["ended", "UPDATE development_plans SET status = 'ended', ended_at = $2 WHERE id = $1", 30],
+      [
+        "never open",
+        "UPDATE development_plans SET opened_at = NULL, created_at = $2 WHERE id = $1",
+        30,
+      ],
+      [
+        "the club's switch",
+        `UPDATE development_plan_switches SET is_on = false, off_since = $2 WHERE group_id IS NULL
+           AND club_id = (SELECT club_id FROM development_plans WHERE id = $1)`,
+        90,
+      ],
+      [
+        "the team's switch",
+        `UPDATE development_plan_switches SET is_on = false, off_since = $2 WHERE group_id IN
+           (SELECT group_id FROM development_plan_groups WHERE plan_id = $1)`,
+        90,
+      ],
+      [
+        "left the club",
+        `WITH p AS (UPDATE development_plans SET created_at = now() - interval '4 years'
+             WHERE id = $1 RETURNING person_id),
+           m AS (UPDATE club_memberships SET status = 'left', valid_to = $2 WHERE person_id IN (SELECT person_id FROM p))
+         UPDATE group_memberships SET valid_from = now() - interval '4 years', valid_to = $2 WHERE person_id IN (SELECT person_id FROM p)`,
+        366,
+      ],
+    ];
+    for (const [name, change, days] of cases) {
+      const x = await planned();
+      const before = (n: number) => new Date(Date.now() - n * 86_400_000);
+      await x.admin(change, [x.plan, before(days - 2)]);
+      await cleanUpDevelopmentPlans(t.db);
+      expect(await there(x), `${name}, before`).toBe(true);
+      await x.admin(change, [x.plan, before(days + 2)]);
+      await cleanUpDevelopmentPlans(t.db);
+      expect(await there(x), `${name}, after`).toBe(false);
+    }
+    // Nothing written is older than three years, an offer than 30 days, a draft than 14.
+    const x = await planned();
+    const rows: [string, string, string][] = [
+      ["3 years 1 day", "2 years 11 months", "followups"],
+      ["3 years 1 day", "2 years 11 months", "goals"],
+      ["31 days", "29 days", "plan_offers"],
+      ["15 days", "13 days", "drafts"],
+    ];
+    for (const [old, recent, table] of rows) {
+      for (const [n, ago] of [old, recent].entries()) {
+        const by = n === 0 ? x.coach : x.nils;
+        const at = `now() - '${ago}'::interval`;
+        const [columns, values] = {
+          followups: [
+            "author_person_id, written_as, day, sealed, created_at",
+            `'${by}', 'leader', current_date, '${ago}', ${at}`,
+          ],
+          goals: [
+            "proposed_by_person_id, proposed_as, status, sealed, written_at",
+            `'${by}', 'leader', 'proposed', '${ago}', ${at}`,
+          ],
+          plan_offers: [
+            "group_id, person_id, offered_by_person_id, created_at",
+            `'${x.group}', '${x.elsa}', '${by}', ${at}`,
+          ],
+          drafts: ["author_person_id, sealed, created_at", `'${by}', '${ago}', ${at}`],
+        }[table]!;
+        const plan = table === "plan_offers" ? ["", ""] : ["plan_id, ", `'${x.plan}', `];
+        await x.admin(
+          `INSERT INTO development_${table} (club_id, ${plan[0]}${columns}) VALUES ($1, ${plan[1]}${values})`,
+          [x.club],
+        );
+      }
+      await cleanUpDevelopmentPlans(t.db);
+      const { rows: left } = await x.admin(
+        `SELECT 1 FROM development_${table} WHERE club_id = $1`,
+        [x.club],
+      );
+      expect(left, table).toHaveLength(1);
+    }
   });
 });
 

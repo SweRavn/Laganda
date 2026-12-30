@@ -297,7 +297,8 @@ second factor; confirming needs a login within 15 minutes; ADR 0033):
 ### `groups` (ADR 0019)
 `id`, `club_id`, `parent_group_id` (optional hierarchy: section → team), `kind`
 (`section`, `team`, `training_group`, `age_group`, `committee`, `board`,
-`volunteers`, `other`, `collection`), `name`, `sport` (no longer used, to be
+`volunteers`, `other`, `collection`, `occasion`), `name`, `last_day` (only an
+`occasion`), `sport` (no longer used, to be
 dropped: the sport is the activity profile's), `birth_year_from/to`,
 `gender_category`, `level`, `capacity` (optional),
 `admission_mode` (`direct` | `waitlist` | `closed`), `waitlist_visible_publicly`,
@@ -368,6 +369,39 @@ own action (`POST /groups/{groupId}/move`, audited `group.moved`).
   groups. Sections have no waiting list or places of their own, and
   collections no activities either (`409 not_for_group_kind`); a section's
   activities are below (P3.39 part B).
+
+**Groups for one occasion (P3.39 part C, ADR 0101; migration 0213).** A group
+of kind `occasion` has a `last_day` and stands outside the tree, collections,
+money, waiting lists, public pages, training programmes, film for learning and
+invitations: `OCCASION_PERMISSIONS` in `packages/shared` lists what it has, and
+every other permission about a group answers `409 not_for_group_kind`.
+- `group_occasion_groups` (`occasion_id`, `group_id`, unique pair; `status`
+  `asked` | `in` | `declined` | `left` | `ended`; who asked and answered and
+  when; `left_at`): club-owned, RLS, history, `updated_at`. Only `in` brings
+  anybody; `ended` are those that were in it when it was archived. Any group
+  but a section, a collection or another occasion can be in it.
+- **A group is in it by a yes** from somebody who may plan its activities
+  (`group.occasions.answer`): at once when whoever adds it may, otherwise its
+  leaders are asked. Unanswered questions go after 30 days. It leaves when its
+  leaders, or the occasion's, say so, and when it is archived.
+- **What follows is done in the transaction, by triggers**
+  (`app.occasion_groups_follow`): the coming activities and series get or lose
+  the group's row (`reach` `chosen`; the occasion's own is `all`), and so do
+  the schedule, the call-ups and the events (`event_groups.reached`, with the
+  groups below); the channel follows through `group.reach.changed`.
+- **Whom it reaches** see it, its activities, channel, announcements and files
+  as their team's, guardians with their rights; a player in two of its teams is
+  there once. The leaders of its groups lead their own part, as in a section's
+  activity. Its own members are its leaders and single people as guests.
+- **Its leaders** (`group.activities.manage` or an owner of it) see names,
+  answers and attendance in its activities, and nothing about the groups or
+  their people. The people of a group that has left are no longer named to
+  them, in past activities either (`app.occasion_withheld`), and a protected
+  person is not shown to them.
+- **It ends**: nothing is planned to end after `last_day`, and nothing new is
+  made after it; 14 days later the worker (`occasions:daily`) archives it and
+  ends its memberships and ownerships. Before that the day can be moved, not to
+  before something planned. It is not restored.
 
 ### Activity profiles (P3.23, ADR 0073; migration 0089)
 What is special about what a group does, in one place: its words for a
@@ -466,6 +500,7 @@ one, whatever its kind. `shown.test.ts` checks both tables.
 | volunteers | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group | working_group |
 | other | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
 | collection | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
+| occasion | general | general | sport | football | floorball | handball | ice_hockey | basketball | volleyball | choir | orchestra | music_teaching | scout_troop | board | committee | working_group |
 
 What a group with the profile shows until its club says otherwise. "First
 activity" is what a new one is proposed as when the group has none; a
@@ -1172,6 +1207,26 @@ managers and registrars get the notice `membership.left`.
   13 only a guardian adds pictures and films. Merging, taking the consent back
   and erasure take them along; when a merge is undone, a picture or film goes where its
   programme is.
+  **Given by a leader** (P3.38 part B; migration 0211): `given_programmes` are
+  the club's, sealed, to a group or to one person (`for_person_id`; a
+  restrictive policy hides those from everybody but the writer, the person and
+  a child's guardians, in the club's own transactions too).
+  `given_programme_answers` are the person's: added, or put aside. Whoever adds
+  one gets a copy in `training_programmes` with the `given_*` columns: which one
+  and its revision, the club, who wrote it and when. A copy is never changed by
+  itself nor by the person, only deleted or added again when there is a newer
+  revision. `training_media_uses` says which given programmes and copies show a
+  leader's picture or film: the row and the file stay the leader's alone.
+  Everything is read through `app.given_programmes_open()`, which asks at every
+  request whether the group is open, the club has it on, the person takes part
+  and the writer still may write; the policy `given_programme.read` asks the
+  same in `opensGiven()`, and a test compares the two. `given_programme_reports`
+  are the club's, with a sealed copy; an open one hides the programme, every
+  copy and the pictures, which cannot be deleted meanwhile (`media_ids`). After
+  an officer's `no_action`, the same person's next report of the same revision
+  (`origin_revision`) hides nothing.
+  Deleting the copy of one for one person deletes the leader's too, as the
+  consent is taken back. A merge of duplicates takes all of it along.
   **Shared with a team's leaders** (P3.25 part D; migration 0207):
   `workout_shares` (one per person and group: `chosen` or `all`, the `kinds`,
   `since`, the text that was agreed to, who chose, `by_guardian`, and
@@ -1196,6 +1251,37 @@ managers and registrars get the notice `membership.left`.
   club-owned, for the group or for those in `workout_tip_people`;
   `workout_tip_dismissals` are the person's own, and `workouts.tip_id` says that a
   workout was done from one, which the leader reads as a number from five people.
+- **A plan for one person's development** (P3.41 part A, ADR 0103; migration
+  0210). Club-owned: `development_plans` (one per person and club; `open` or
+  `ended`, the person's and a guardian's yes with the text's version, `opened_at`),
+  `development_plan_groups` (the teams whose leaders read it, who chose them, and
+  `known_leaders`, those the person has been told of), `development_goals`
+  (`proposed`, `active`, `reached`, `closed`), `development_goal_items` (an
+  exercise's version, one of the person's own programmes, a work or a badge),
+  `development_followups`, `development_drafts` (one per plan and leader),
+  `development_plan_offers`, and `development_plan_switches` (the club's, with
+  `group_id` null, and each team's). All texts are sealed.
+  Who reads is asked by the tables' own policies on top of the club's isolation
+  (`app.development_plans_readable()`): the person, guardians until 18, and as a
+  leader whoever has a role in that very group with
+  `group.development_plans.lead`, while both switches are on, the person is in the
+  team and everybody needed has said yes (never without a birth date, when the
+  guardians still read). `developmentRights()` is the same rule in
+  the API, and a test compares them. A draft is read by its author alone. A trigger
+  removes the team when the membership ends (`app.team_left`), and another keeps a
+  follow-up from being changed after a day.
+  **Its conversation** (part B, migration 0221): `development_plans.chat_id`, a chat of
+  the kind `development` without members, made with the first message. The messages are in
+  `chat_messages.sealed` (with `body` empty), as are their earlier versions. Who reads, and a
+  leader from which day, is `app.development_conversation_readers()` for a plan and
+  `app.development_conversations()` for a person, which the tables' policies ask.
+  `development_plan_reads` says how far each has read; only they read it.
+  **Follow-ups on time** (part C, migration 0224): `development_plans.next_on`, the day of
+  the next one, with `next_chosen_on`; both go when a follow-up is written, when the plan ends and
+  when the day has passed. `development_followup_templates` (club-owned: a name and one to
+  ten questions) is copied into a text, so nothing points at it. `development_goal_items`
+  has `work_id` and `badge_id`, which go with the work or the badge; who may see them is
+  asked when the plan is read.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its
@@ -2297,6 +2383,10 @@ each role the permissions listed here.
 | `group.owners.manage` | group | club managers; owners if the club allows co-owners |
 | `group.move` | group | moving a group with its subtree (P3.20): those who may place groups under its current parent (`group.update` there or owning it) and, checked by the endpoint, under the new one; at the top of the club only club managers; not on behalf of someone; never a collection |
 | `group.reached_members.read` | group (a section or collection) | the group's leaders and owners (a section's also those of the sections above it) and those who read every group's members (managers, registrars), not on behalf of someone; never the reached members themselves (P3.20) |
+| `club.occasions.create` | club | whoever may plan the activities of some group in the club, not on behalf of someone (P3.39 part C) |
+| `group.occasion.read` | group (one for an occasion) | those who see its activities: its leaders, the people of the groups in it and their guardians; archived only managers and registrars |
+| `group.occasion.manage` | group (one for an occasion) | its owners and those who plan its activities, and holders of `group.activities.manage` in the club, until it is archived; not on behalf of someone |
+| `group.occasions.answer` | group (not one for an occasion) | whoever plans the group's activities (its leaders, its section's, club managers), not on behalf of someone: the questions to it, yes, no and leaving |
 | `group.money_summary.read` | group (a section or collection) | a section's: its desk's readers and keepers and holders of `club.cash_desks.read`/`.manage`; a collection's: only holders of `club.cash_desks.read`/`.manage`, never its owners or leaders; the books' figures only for those who read the books (P3.20) |
 | `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members |
 | `group.members.manage` | group | club managers, owners |
@@ -2317,8 +2407,19 @@ each role the permissions listed here.
 | `club.film_requests.handle` | club | requests to take a film away, and reported films: holders of `club.settings.update` (requests from outside) or `club.safeguarding.handle` (reports too), with a second factor, not on behalf of someone |
 | `workout.share` / `workout.comment` | workout | what a team's leaders get of a workout (P3.25 part D): the person from 13, a parent or legal guardian below; answering and removing comments: the person, and a guardian below 13 |
 | `group.shared_workouts.read` / `group.training_tips.send` | group | the workouts shared with a team, and tips to it: whoever has a role in that very group that plans its activities, not on behalf of someone; no club role, owner or section above |
+| `group.given_programmes.read` / `.give` | group | programmes given to a team (P3.38 part B): read by whoever leads that very team as above, and by holders of `club.training_library.manage`; given by the former |
+| `group.person_programmes.write` | group | programmes for one person in the group: a role in that very group that the club has given this permission. No role has it from the start |
+| `given_programme.read` / `.change` / `.take_back` | given_programme | one given programme. A team's: those who take part, their guardians, its leaders and the library's managers; changed by its writer, taken back by any of the leaders. One person's: that person, a child's guardians and the writer; every refusal is 404 for whoever does not open it |
 | `shared_workout.read` / `.comment` | shared_workout | one shared workout: the same, while the club has it on, the person is in the team and the choice covers it; every refusal is 404 |
 | `club.workout_sharing.configure` | club | the club's switch for it: holders of `club.settings.update`, not on behalf of someone |
+| `group.development_plans.lead` | group | the plans a team's leaders read, offers and the team's switch (P3.41): whoever has a role in that very group with this permission, not on behalf of someone; no club role, owner or section above |
+| `development_plan.read` / `.propose` | development_plan | the person, their guardians until 18, and the leaders of a team it is with while everybody needed has said yes; every refusal is 404 for whoever cannot read it |
+| `development_plan.consent` | development_plan | the person from 13, a guardian until 16 |
+| `development_plan.decide` / `.teams` | development_plan | goals, and the teams it is with: the person from 13, a guardian below |
+| `development_plan.write` / `.draft` | development_plan | follow-ups and the day of the next one: whoever decides, and the leaders; drafts: the leaders alone |
+| `development_plan.converse` | development_plan | writing in the conversation: the person, their guardians until 18, and the leaders, while it is open (never without a guardian under 18) |
+| `development_plan.end` / `.download` | development_plan | the person and their guardians until 18 |
+| `club.development_plans.configure` | club | the club's switch and its templates for a follow-up: holders of `club.settings.update`, not on behalf of someone |
 | `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |
 | `group.film.make` | filming | making a film of a training or a match: by the group's choice (leaders, those chosen, adults, everyone), never more than the club allows |
 | `activity.films.read` | filming | that there are films, and one's own: those who took part, the leaders, and those who may film. Guardians and guests never |

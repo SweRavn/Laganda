@@ -274,6 +274,12 @@ export class ActivityProfilesService {
     return (await this.togetherInTx(tx, groupIds)).fields;
   }
 
+  /** Those of the groups whose profile uses the tool. */
+  async groupsWithToolInTx(tx: Tx, groupIds: readonly string[], tool: string): Promise<string[]> {
+    const profiles = await this.forGroupsInTx(tx, groupIds);
+    return groupIds.filter((id) => profiles.get(id)?.tools.some((t) => t === tool));
+  }
+
   /** The fields and the tools in use of these groups' profiles taken together. */
   async togetherInTx(
     tx: Tx,

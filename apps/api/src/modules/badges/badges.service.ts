@@ -138,6 +138,17 @@ export class BadgesService {
     return this.db.withTenant(context, (tx) => repo.awardsOf(tx, context.clubId, [personId]));
   }
 
+  /**
+   * The club's badges that members of these groups see, for the goals of a
+   * development plan (P3.41): none when no group of theirs uses badges.
+   */
+  async seenInGroupsInTx(tx: Tx, clubId: string, groupIds: readonly string[]): Promise<Badge[]> {
+    const using = await this.deps.profiles.groupsWithToolInTx(tx, groupIds, "badges");
+    return using.length === 0
+      ? []
+      : repo.badges(tx, clubId, { archived: false, limit: BADGES_MAX });
+  }
+
   private async groupInTx(tx: Tx, clubId: string, groupId: string): Promise<GroupBadgesView> {
     const personIds = await this.deps.members.memberIdsInTx(tx, groupId);
     const awards = await repo.awardsOf(tx, clubId, personIds);

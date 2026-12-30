@@ -31,6 +31,12 @@ export const PERMISSIONS = [
   "group.move",
   "group.reached_members.read",
   "group.money_summary.read",
+  // Groups for one occasion (P3.39 part C, ADR 0101): making one; reading and
+  // changing it (the occasion); answering for a team that is asked, and leaving.
+  "club.occasions.create",
+  "group.occasion.read",
+  "group.occasion.manage",
+  "group.occasions.answer",
   // Waiting lists (P1.10b): the group's list; the club-wide view.
   "group.waitlist.manage",
   "club.waitlists.read",
@@ -391,6 +397,31 @@ export const PERMISSIONS = [
   "shared_workout.read",
   "shared_workout.comment",
   "club.workout_sharing.configure",
+  // Programmes that a leader gives (P3.38 part B): to the team they lead; to
+  // one person, for those the club has let do it by their role in that very
+  // group. What was given is opened by whom it is for, and changed by its writer.
+  "group.given_programmes.read",
+  "group.given_programmes.give",
+  "group.person_programmes.write",
+  "given_programme.read",
+  "given_programme.change",
+  "given_programme.take_back",
+  // A plan for one person's development (P3.41 part A, ADR 0103): held in the
+  // very group (no role of the club, no section above, no owner). The rest
+  // follows from the plan: the person, the guardians of somebody under 18, and
+  // the leaders of the teams it is with. The switch is the club's.
+  "group.development_plans.lead",
+  "development_plan.read",
+  "development_plan.consent",
+  "development_plan.decide",
+  "development_plan.teams",
+  "development_plan.propose",
+  "development_plan.write",
+  "development_plan.converse",
+  "development_plan.draft",
+  "development_plan.end",
+  "development_plan.download",
+  "club.development_plans.configure",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.
   "ops.maintenance.read",
   "ops.maintenance.run",

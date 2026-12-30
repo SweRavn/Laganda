@@ -21,13 +21,19 @@ import { cache, type ReactNode } from "react";
 
 import {
   getEntitlements,
+  getGivenProgrammes,
   getGroup,
   getGroupBlogGlance,
   getGroupCalendarIfAllowed,
   getGroupFilmSettings,
   getGroupPosts,
+  getMe,
+  getMyPermissions,
+  getOccasion,
+  getTeamDevelopmentSettings,
   groupSharesWorkouts,
 } from "../server/data.ts";
+import { answersOccasions } from "./occasion.tsx";
 import { historyItem, type Parts, pathBelow, SubPageHeader } from "./thing-header.tsx";
 
 export const GROUP_PARTS = ["activities", "members", "match", "money", "settings"] as const;
@@ -56,6 +62,8 @@ const TAB_OF: Record<string, string> = {
   series: "activities",
   "shared-workouts": "activities",
   "training-tips": "activities",
+  "given-programmes": "activities",
+  "development-plans": "members",
   members: "members",
   manage: "members",
   parts: "members",
@@ -69,6 +77,8 @@ const TAB_OF: Record<string, string> = {
   announcements: "announcements",
   blog: "blog",
   documents: "documents",
+  occasion: "members",
+  occasions: "activities",
   match: "match",
   rules: "match",
   "playing-time": "match",
@@ -97,15 +107,31 @@ async function filmSettingsOf(group: GroupDetail) {
   return settings?.clubOn ? settings : null;
 }
 
+/** Gives the group or somebody in it training programmes (P3.38 part B), or reads the group's. */
+async function givesProgrammes(group: GroupDetail, plans: boolean): Promise<boolean> {
+  if (group.archived || (await getMe()).myTraining !== true) return false;
+  const mine = await getMyPermissions(group.clubId);
+  const writes = mine.groups.some(
+    (g) => g.groupId === group.id && g.permissions.includes("group.person_programmes.write"),
+  );
+  if (writes) return true;
+  if (!plans && !mine.permissions.includes("club.training_library.manage")) return false;
+  const page = await getGivenProgrammes(group.id, "group");
+  return page !== null && (page.canGive || page.items.length > 0);
+}
+
 /** The parts of a group for the viewer, with their pages. */
 const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   const group = await getGroup(groupId);
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   // A section's groups have what goes with places and presence; it has activities only.
   const team = !GROUP_KINDS_WITHOUT_PLACES.includes(group.kind);
+  // A temporary group has activities, and nothing that goes with money, places
+  // or a blog; after its last day nothing new is planned (ADR 0101).
+  const temporary = group.kind === "occasion";
   const now = new Date();
   const mayHavePage = PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) && !group.archived;
-  const [t, calendar, entitlements, blog, film] = await Promise.all([
+  const [t, calendar, entitlements, blog, film, occasion] = await Promise.all([
     getTranslations(),
     // What the viewer may do with the activities is said with the calendar: a minute of it.
     noActivities
@@ -116,14 +142,15 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
           new Date(now.getTime() + 60_000).toISOString(),
         ),
     mayHavePage ? getEntitlements(group.clubId) : null,
-    group.kind === "collection" ? null : getGroupBlogGlance(group.id),
+    group.kind === "collection" || temporary ? null : getGroupBlogGlance(group.id),
     !team || group.archived ? null : filmSettingsOf(group),
+    temporary ? getOccasion(group.id) : null,
   ]);
   const onSite = entitlements?.features.public_pages === true;
   const posts = onSite ? await getGroupPosts(group.id, "limit=1") : null;
   const base = `/groups/${group.id}`;
-  const tools = group.profile?.tools ?? [];
-  const plans = calendar?.canManage === true;
+  const tools = temporary ? [] : (group.profile?.tools ?? []);
+  const plans = calendar?.canManage === true && !occasion?.ended && !occasion?.archived;
   const reads = calendar?.canReadAttendance === true;
   const row = (
     key: string,
@@ -133,7 +160,12 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
   ): RowItem => ({ key, href: path, label, hint, testId: `group-row-${key}` });
   const when = (yes: unknown, item: () => RowItem) => (yes ? [item()] : []);
   // The leaders of this very group, where the club has it on (P3.25 part D).
-  const sharing = plans && !group.archived && (await groupSharesWorkouts(group.id));
+  // So with the plans for one person's development (P3.41): null, not for the viewer or the club.
+  const [sharing, given, development] = await Promise.all([
+    plans && !temporary && !group.archived && groupSharesWorkouts(group.id),
+    !temporary && givesProgrammes(group, plans),
+    plans && !temporary && !group.archived && team ? getTeamDevelopmentSettings(group.id) : null,
+  ]);
   // What suits the group (ADR 0093); who may open it is the permissions' to say.
   const has = (key: ShownFunctionKey) => shows(group.profile, key);
   const assignment = assignmentField(group.profile);
@@ -170,6 +202,13 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ...when(sharing, () =>
                 row("training-tips", t("workoutSharing.tips.title"), t("workoutSharing.tips.hint")),
               ),
+              ...when(given, () =>
+                row(
+                  "given-programmes",
+                  t("givenProgrammes.title"),
+                  t("givenProgrammes.leader.hint"),
+                ),
+              ),
               ...when(team && has("programmes"), () =>
                 row("programmes", t("programmes.title"), t("group.rows.programmes")),
               ),
@@ -178,6 +217,12 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ),
             ]
           : []),
+        ...when(!calendar && given, () =>
+          row("given-programmes", t("givenProgrammes.title"), t("givenProgrammes.leader.hint")),
+        ),
+        ...when(answersOccasions(group), () =>
+          row("occasions", t("occasions.title"), t("occasions.rowTeam")),
+        ),
         // What the meetings gave one to do.
         ...when(calendar && isForMeetings(group.profile), () =>
           row("tasks", t("tasks.title"), t("tasks.intro"), "/me/tasks"),
@@ -199,6 +244,9 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ...when(group.kind === "collection", () =>
           row("collection", t("sections.collectionGroups"), t("group.rows.collection")),
         ),
+        ...when(occasion, () =>
+          row("occasion", t("occasions.groupTitle"), t("occasions.rowOccasion")),
+        ),
         ...when(group.canManage || group.canManageMembers || group.canManageOwners, () =>
           row(
             "manage",
@@ -207,7 +255,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
             t(assignment ? "group.rows.manageOnly" : "group.rows.manage"),
           ),
         ),
-        ...when(group.kind !== "section" && group.kind !== "collection" && has("parts"), () =>
+        ...when(team && has("parts"), () =>
           row(
             "parts",
             profileWord(t, group.profile?.words, "part")?.many ?? t("profiles.parts.title"),
@@ -216,6 +264,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ),
         ...when(
           group.canManageMembers &&
+            !temporary &&
             !group.archived &&
             (group.profile?.fields ?? []).some((f) => f.on === "member"),
           () =>
@@ -224,6 +273,13 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               assignment ? profileFieldName(t, assignment) : t("profiles.memberDetails.title"),
               t(assignment ? "group.rows.assignment" : "group.rows.memberDetails"),
             ),
+        ),
+        ...when(development, () =>
+          row(
+            "development-plans",
+            t("developmentPlans.leader.title"),
+            t("developmentPlans.leader.hint"),
+          ),
         ),
         ...when(group.canManageWaitlist && has("waitlist"), () =>
           row("waitlist", t("waitlist.tab"), t("group.rows.waitlist")),
@@ -320,10 +376,14 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
           row(
             "edit",
             t("groupForm.editTitle"),
-            t(has("birth_years") || has("waitlist") ? "group.rows.edit" : "group.rows.editName"),
+            temporary
+              ? t("occasions.name")
+              : t(
+                  has("birth_years") || has("waitlist") ? "group.rows.edit" : "group.rows.editName",
+                ),
           ),
         ),
-        ...when(group.canManage, () =>
+        ...when(group.canManage && !temporary, () =>
           row("profile", t("profiles.group.title"), t("group.rows.profile")),
         ),
         ...when(group.canManageAutomations && !group.archived, () =>
@@ -333,7 +393,7 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
         ...when(onSite && group.canManagePublicPage, () =>
           row("public-page", t("publicSiteAdmin.team.link"), t("group.rows.publicPage")),
         ),
-        ...when(group.canManage && !group.archived && group.kind !== "collection", () =>
+        ...when(group.canManage && !group.archived && !noActivities && !temporary, () =>
           row(
             "subgroup",
             t("groupForm.newSubgroup"),

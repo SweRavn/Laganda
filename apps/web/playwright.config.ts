@@ -130,9 +130,21 @@ const PROJECTS: Suite[] = [
     testMatch: /workout-sharing\.spec\.ts/,
     dependencies: ["own-programme"],
   },
+  // Programmes from a leader (P3.38 part B): Ahmed's to IKN P2012 and to Oskar, and away again.
+  {
+    name: "leader-programme",
+    testMatch: /leader-programme\.spec\.ts/,
+    dependencies: ["workout-sharing"],
+  },
+  // A plan for one person's development (P3.41): Elsa's and Maja's with SVK F2017.
+  {
+    name: "development-plans",
+    testMatch: /development-plans\.spec\.ts/,
+    dependencies: ["workout-sharing"],
+  },
   // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
   // reopening signed by Mikael, FIL's year closed and adopted.
-  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["workout-sharing"] },
+  { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["development-plans"] },
   // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
   { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
   // Member fees (P3.7): Anna pays Elsa's training fee; Sara adds a fee, sends its
@@ -303,6 +315,8 @@ const PROJECTS: Suite[] = [
   { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["nearby-clubs"] },
   // Film for the team's own learning (P4.1): Sara's no is taken back; the other club has answered.
   { name: "films", testMatch: /films\.spec\.ts/, dependencies: ["maps"] },
+  // Temporary groups (P3.39 part C): the one Erik makes is closed again.
+  { name: "occasions", testMatch: /occasions\.spec\.ts/, dependencies: ["films"] },
 ];
 
 /**

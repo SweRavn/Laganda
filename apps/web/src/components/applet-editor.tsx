@@ -22,7 +22,7 @@ import { openerClass } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EDITOR_CONDITIONS, EDITOR_STEPS } from "../server/automation-actions.ts";
-import { getClubGroups, getClubRoles, getWatchesIfAllowed } from "../server/data.ts";
+import { getClubRoles, getLastingGroups, getWatchesIfAllowed } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
 import { templateTexts } from "./automation-fields.tsx";
 import { localized, triggerName } from "./automations.tsx";
@@ -82,7 +82,7 @@ export async function AppletEditor({
   const [t, locale, groups, roles, watches] = await Promise.all([
     getTranslations(),
     getLocale(),
-    getClubGroups(clubId),
+    getLastingGroups(clubId),
     getClubRoles(clubId),
     getWatchesIfAllowed(clubId),
   ]);

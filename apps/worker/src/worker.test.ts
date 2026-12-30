@@ -18,7 +18,7 @@ const taskList = createTaskList({
 });
 
 describe("worker", () => {
-  it("schedules heartbeat, history maintenance, the adult-ward check, backup metrics, the database's statistics, the operator console's numbers, the audit stream, joining, booking and attendance retention, export expiry, import purging, notifications, privacy, waiting-list offers, calendar retention, the profile view log, administrators, chat, abandoned uploads (files and pictures), notes at matches, scheduled announcements, duty reminders, unattached receipts, payout accounts, the sizes' check, the books' monthly sums and the books' retention; every cron task exists", () => {
+  it("schedules heartbeat, history maintenance, the adult-ward check, backup metrics, the database's statistics, the operator console's numbers, the audit stream, joining, booking and attendance retention, groups for one occasion, export expiry, import purging, notifications, privacy, waiting-list offers, calendar retention, the profile view log, administrators, chat, abandoned uploads (files and pictures), notes at matches, scheduled announcements, duty reminders, unattached receipts, payout accounts, the sizes' check, the books' monthly sums and the books' retention; every cron task exists", () => {
     const items = parseCrontab(crontab);
     expect(items.map((i) => i.task)).toEqual([
       "heartbeat",
@@ -35,6 +35,7 @@ describe("worker", () => {
       "money_flow:announce",
       "clubs:nearby",
       "attendance:retention",
+      "occasions:daily",
       "privacy:cases",
       "privacy:follow_up",
       "members:expire_exports",
@@ -72,6 +73,9 @@ describe("worker", () => {
       "public_pages:retention",
       "training:reports_retention",
       "training:clean_up_sharing",
+      "training:clean_up_given",
+      "development_plans:clean_up",
+      "development_plans:followup_days",
       "matches:notes_retention",
       "films:daily",
       "films:metrics",

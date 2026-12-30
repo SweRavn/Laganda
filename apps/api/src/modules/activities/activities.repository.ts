@@ -135,13 +135,16 @@ export async function clubGroups(
   tx: Tx,
   clubId: string,
   ids: readonly string[],
-): Promise<{ id: string; name: string; kind: GroupKind; archived: boolean }[]> {
+): Promise<
+  { id: string; name: string; kind: GroupKind; archived: boolean; lastDay: string | null }[]
+> {
   if (ids.length === 0) return [];
   const rows = await tx
     .select({
       id: groups.id,
       name: groups.name,
       kind: groups.kind,
+      lastDay: groups.lastDay,
       archivedAt: groups.archivedAt,
     })
     .from(groups)
@@ -272,6 +275,44 @@ export interface GroupOfActivity {
   name: string;
   kind: GroupKind;
   reach: GroupReach;
+  /** Of a group for one occasion (ADR 0101): what it plans ends by then. */
+  lastDay?: string | null;
+}
+
+/** The groups in a group for one occasion, and those below them. */
+export async function occasionGroups(
+  tx: Tx,
+  occasionId: string,
+): Promise<{ id: string; direct: boolean }[]> {
+  const { rows } = await tx.execute<{ id: string; direct: boolean }>(sql`
+    SELECT ga.group_id AS id, bool_or(ga.depth = 0) AS direct
+    FROM public.group_occasion_groups o
+    JOIN public.group_ancestors ga ON ga.club_id = o.club_id AND ga.ancestor_id = o.group_id
+    WHERE o.occasion_id = ${occasionId} AND o.status = 'in'
+    GROUP BY ga.group_id ORDER BY ga.group_id`);
+  return rows;
+}
+
+/** When the last of what is still planned for a group ends, with its events; null: nothing. */
+export async function lastPlannedEnd(tx: Tx, groupId: string, now: Date): Promise<Date | null> {
+  const { rows } = await tx.execute<{ last: Date | string | null }>(sql`
+    SELECT greatest(
+      (SELECT max(se.ends_at) FROM public.schedule_entries se
+        WHERE se.group_id = ${groupId} AND se.status = 'scheduled' AND se.ends_at > ${now}),
+      (SELECT max(e.ends_at) FROM public.event_groups eg JOIN public.events e ON e.id = eg.event_id
+        WHERE eg.group_id = ${groupId} AND e.status <> 'cancelled' AND e.ends_at > ${now})
+    ) AS last`);
+  const last = rows[0]?.last;
+  return last ? new Date(last) : null;
+}
+
+/** The group's series end on this day at the latest (its last day has moved). */
+export async function endSeriesBy(tx: Tx, groupId: string, day: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.activity_series s SET ends_on = ${day}::date
+    FROM public.activity_series_groups sg
+    WHERE sg.group_id = ${groupId} AND s.id = sg.series_id AND s.ends_on > ${day}::date
+      AND s.starts_on <= ${day}::date`);
 }
 
 /** The groups of these activities, by name; the section that leads one for some of its groups first. */
@@ -288,6 +329,7 @@ export async function groupsOfActivities(
       name: groups.name,
       kind: groups.kind,
       reach: activityGroups.reach,
+      lastDay: groups.lastDay,
     })
     .from(activityGroups)
     .innerJoin(groups, eq(groups.id, activityGroups.groupId))
@@ -1032,6 +1074,9 @@ export async function groupMatchesInRange(
     WHERE se.group_id = ${groupId} AND se.kind = 'match' AND se.status = 'scheduled'
       AND se.starts_at >= ${range.from.toISOString()}::timestamptz
       AND se.starts_at < ${range.to.toISOString()}::timestamptz
+      -- A temporary group's match is the teams' together: no team's calendar decides about it.
+      AND NOT EXISTS (SELECT 1 FROM public.schedule_entries o JOIN public.groups g ON g.id = o.group_id
+        WHERE o.activity_id = a.id AND g.kind = 'occasion')
     ORDER BY se.starts_at, a.id LIMIT 500`);
   return rows.map((r) => ({
     id: r.id,

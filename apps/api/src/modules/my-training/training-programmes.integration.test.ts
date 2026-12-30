@@ -231,6 +231,7 @@ describe("a programme", () => {
       canManage: false,
       canAddMedia: false,
       items: [],
+      underReview: 0,
     });
     for (const [url, body] of [
       [PROGRAMMES, { clientId: uuidv7(), content: content() }],
@@ -271,8 +272,10 @@ describe("a programme", () => {
           lastDoneAt: null,
           updatedAt: first.updatedAt,
           canOpen: true,
+          given: null,
         },
       ],
+      underReview: 0,
     });
     expect((await api(me.id, "DELETE", `${PROGRAMMES}/${first.id}`)).statusCode).toBe(204);
     for (const method of ["GET", "DELETE"] as const) {
@@ -739,8 +742,10 @@ describe("who reaches them", () => {
           lastDoneAt: null,
           updatedAt: made.updatedAt,
           canOpen: false,
+          given: null,
         },
       ],
+      underReview: 0,
     });
     expect(await statuses(parent.id, walk(teen.id, made.id, id))).toEqual([
       200, 403, 404, 404, 404, 403, 404, 404,

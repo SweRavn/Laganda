@@ -33,6 +33,13 @@ export interface RepertoireContext {
   reader: DocumentReader;
 }
 
+export interface SeenWork {
+  id: string;
+  title: string;
+  composer: string | null;
+}
+const seen = ({ id, title, composer }: repo.WorkRow): SeenWork => ({ id, title, composer });
+
 export class RepertoireService {
   private readonly db: Database;
   private readonly deps: {
@@ -170,6 +177,40 @@ export class RepertoireService {
       });
       return this.orderInTx(tx, context, activityId);
     });
+  }
+
+  // --- For the goals of a development plan (P3.41) ----------------------------------------
+
+  /** The works in use that members of these groups see, a page of them. */
+  async seenInGroupsInTx(
+    tx: Tx,
+    groupIds: readonly string[],
+    page: { cursor?: string | undefined; limit: number },
+  ): Promise<SeenWork[]> {
+    const from = await this.usedByInTx(tx, groupIds);
+    return from.length === 0 ? [] : (await repo.works(tx, from, page)).map(seen);
+  }
+
+  /** Those of the works that members of these groups see now. */
+  async theseSeenInGroupsInTx(
+    tx: Tx,
+    groupIds: readonly string[],
+    workIds: readonly string[],
+  ): Promise<SeenWork[]> {
+    if (workIds.length === 0) return [];
+    const from = new Set(await this.usedByInTx(tx, groupIds));
+    if (from.size === 0) return [];
+    return (await repo.worksById(tx, workIds))
+      .filter((w) => !w.archived && from.has(w.groupId))
+      .map(seen);
+  }
+
+  /** The groups whose works these groups use: their own and those above. */
+  private async usedByInTx(tx: Tx, groupIds: readonly string[]): Promise<string[]> {
+    return this.deps.groups.withAncestorIdsInTx(
+      tx,
+      await this.deps.profiles.groupsWithToolInTx(tx, groupIds, "repertoire"),
+    );
   }
 
   private async orderInTx(

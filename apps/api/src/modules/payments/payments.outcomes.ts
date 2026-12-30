@@ -35,7 +35,7 @@ export const EVENT_FEE_OUTCOMES: OutcomeProvider = {
       owners AS (
         SELECT e.event_id, CASE WHEN count(g.group_id) = 1 THEN (array_agg(g.group_id))[1] END AS group_id
         FROM (SELECT DISTINCT event_id FROM fees) e
-        LEFT JOIN public.event_groups g ON g.event_id = e.event_id
+        LEFT JOIN public.event_groups g ON g.event_id = e.event_id AND NOT g.reached
         GROUP BY e.event_id)
       SELECT o.group_id, f.month::text AS month, sum(f.amount)::text AS amount
       FROM fees f LEFT JOIN owners o ON o.event_id = f.event_id

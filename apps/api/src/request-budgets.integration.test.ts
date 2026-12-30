@@ -469,7 +469,8 @@ const CASES: Case[] = [
       return `/api/v1/clubs/${key("svk")}/grants/report?pluginId=se.rf.lok&scheme=lok&period=${period}`;
     },
     statements: 15,
-    pages: 450,
+    // Which of the club's groups are for one occasion is read once (P3.39 C).
+    pages: 480,
   },
   // Bookkeeping (P3.5, web): SVK's books as Sara (treasurer). Its year of
   // about thirty vouchers; each by the club's and the year's indexes.
@@ -1291,7 +1292,7 @@ const CASES: Case[] = [
     route: "GET /api/v1/groups/{groupId}/works",
     persona: "aron",
     method: "GET",
-    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works?limit=100`,
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works?limit=6`,
     // Measured 70→75 pages.
     statements: 5,
     pages: 120,
@@ -2945,7 +2946,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => "/api/v1/me/groups",
     statements: 3,
-    pages: 35,
+    // With the groups for one occasion that hers are in: a few index pages per group (P3.39 C).
+    pages: 50,
   },
   {
     route: "GET /api/v1/me/wards",
@@ -4725,6 +4727,211 @@ const CASES: Case[] = [
     // Measured 25→39.
     pages: 50,
   },
+  // A plan for one person's development (P3.41): Elsa's with F2017, whose
+  // leaders Erik and Sara are; Anna decides for her, who is nine.
+  {
+    route: "GET /api/v1/me/development-plans",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/development-plans?personId=${key("elsa")}`,
+    statements: 4,
+    pages: 230,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}`,
+    statements: 7,
+    pages: 810,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/followups",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/followups?limit=50`,
+    statements: 3,
+    pages: 200,
+  },
+  {
+    route: "POST /api/v1/development-plans/{planId}/followups",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/followups`,
+    body: () => ({ text: "Budget" }),
+    statements: 12,
+    pages: 810,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/followups/{followupId}",
+    persona: "erik",
+    method: "PUT",
+    url: () =>
+      `/api/v1/development-plans/${developmentPlan.id}/followups/${developmentPlan.followup}`,
+    body: () => ({ text: "Budget" }),
+    statements: 5,
+    pages: 530,
+  },
+  // Follow-ups on time (part C): Aron's, in the choir, has works to choose and under a goal.
+  {
+    route: "GET /api/v1/development-plans/{planId} (works)",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${choirPlanId}`,
+    statements: 12,
+    pages: 530,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/goal-choices",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${choirPlanId}/goal-choices?limit=50`,
+    statements: 6,
+    pages: 200,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/followup-templates",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/followup-templates`,
+    statements: 2,
+    pages: 60,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/next-followup",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/next-followup`,
+    body: () => ({ day: new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10) }),
+    reset: async () => {
+      await t.query(
+        "admin",
+        "UPDATE development_plans SET next_on = NULL, next_chosen_on = NULL WHERE id = $1",
+        [developmentPlan.id],
+      );
+    },
+    statements: 7,
+    pages: 590,
+  },
+  // Its conversation (part B): the first message is there from the start.
+  {
+    route: "GET /api/v1/development-plans/{planId}/conversation",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/conversation?limit=50`,
+    statements: 8,
+    pages: 600,
+  },
+  {
+    route: "POST /api/v1/development-plans/{planId}/conversation/messages",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/conversation/messages`,
+    body: () => ({ text: "Budget" }),
+    // Everybody who reads it is found, for the real-time event.
+    statements: 13,
+    pages: 1450,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/conversation/messages/{messageId}",
+    persona: "erik",
+    method: "PUT",
+    url: () =>
+      `/api/v1/development-plans/${developmentPlan.id}/conversation/messages/${developmentPlan.message}`,
+    body: () => ({ text: `Budget ${uuidv7()}` }),
+    statements: 10,
+    pages: 920,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/conversation/read",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/conversation/read`,
+    body: () => ({ messageId: developmentPlan.message }),
+    statements: 3,
+    pages: 150,
+  },
+  {
+    route: "GET /api/v1/development-plans/{planId}/draft",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/draft`,
+    statements: 2,
+    pages: 40,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/draft",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/draft`,
+    body: () => ({ text: "Budget" }),
+    statements: 4,
+    pages: 500,
+  },
+  {
+    route: "POST /api/v1/development-plans/{planId}/goals",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/goals`,
+    body: () => ({ text: "Budget" }),
+    reset: resetDevelopmentPlan,
+    statements: 12,
+    pages: 780,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/goals/{goalId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/goals/${developmentPlan.goal}`,
+    body: () => ({ text: "Budget" }),
+    statements: 10,
+    pages: 550,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/goals/{goalId}/status",
+    persona: "anna",
+    method: "PUT",
+    url: () =>
+      `/api/v1/development-plans/${developmentPlan.id}/goals/${developmentPlan.goal}/status`,
+    body: () => ({ status: "reached" }),
+    reset: resetDevelopmentPlan,
+    statements: 7,
+    pages: 540,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/development-plans",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plans?limit=50`,
+    statements: 5,
+    pages: 310,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/development-plan-offers",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plan-offers`,
+    statements: 4,
+    pages: 60,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/development-plan-offers",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plan-offers`,
+    body: () => ({ personId: key("maja") }),
+    reset: resetDevelopmentPlan,
+    statements: 11,
+    pages: 490,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/development-plan-settings",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/development-plan-settings`,
+    statements: 3,
+    pages: 60,
+  },
   // The gym (part C): a session of eight exercises, one's exercises with the
   // last time, and one exercise's progress.
   {
@@ -4806,8 +5013,11 @@ const CASES: Case[] = [
     persona: "anna",
     method: "DELETE",
     url: () => `/api/v1/me/training-programmes/${spareProgramme.id}`,
+    // Measured 115→134. Raised from 120 with P3.38 part B: a trigger keeps the
+    // pictures and films that others have by a programme that was given, and
+    // two more foreign keys are looked up. The same for every programme.
     statements: 4,
-    pages: 120,
+    pages: 145,
     reset: resetProgrammes,
   },
   {
@@ -4865,6 +5075,72 @@ const CASES: Case[] = [
     url: () => `/api/v1/me/training-media/${ids.programmePicture}/sent`,
     statements: 2,
     pages: 40,
+  },
+  // Programmes that a leader gives (P3.38 part B): a team with ten of them,
+  // Alva's as her mother reads and answers them, and as the leader gives one.
+  {
+    route: "GET /api/v1/groups/{groupId}/given-programmes",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/given-programmes?limit=20`,
+    // Measured 100→260 pages.
+    statements: 4,
+    pages: 290,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/given-programmes",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/given-programmes`,
+    body: () => ({ clientId: uuidv7(), content: programmeContent() }),
+    // Measured 364→537 pages.
+    statements: 16,
+    pages: 600,
+  },
+  {
+    route: "GET /api/v1/me/training/given-programmes",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/me/training/given-programmes?personId=${key("alva")}`,
+    // Measured 138→230 pages.
+    statements: 4,
+    pages: 260,
+  },
+  {
+    route: "GET /api/v1/given-programmes/{givenProgrammeId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/given-programmes/${givenProgramme.id}`,
+    // Measured 189→267 pages.
+    statements: 4,
+    pages: 300,
+  },
+  {
+    route: "POST /api/v1/given-programmes/{givenProgrammeId}/add",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/given-programmes/${givenProgramme.id}/add`,
+    body: () => ({ personId: key("alva"), revision: 1 }),
+    // Measured 463→663 pages.
+    statements: 16,
+    pages: 740,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_programmes WHERE person_id = $1", [key("alva")]);
+    },
+  },
+  {
+    route: "POST /api/v1/given-programmes/{givenProgrammeId}/put-aside",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/given-programmes/${givenProgramme.id}/put-aside?personId=${key("alva")}`,
+    // Measured 167→251 pages.
+    statements: 4,
+    pages: 280,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM given_programme_answers WHERE person_id = $1", [
+        key("alva"),
+      ]);
+    },
   },
   // Profile pictures (P3.3): a parent sets their child's picture (the
   // upload link, the "uploaded" call, the state while the worker processes
@@ -5088,6 +5364,8 @@ const CASES: Case[] = [
   // section's size; its leader's lists read a page of names, and the whole
   // section only from the indexes of its groups.
   ...sectionCases(),
+  // A group for one occasion with three of its teams (P3.39 part C).
+  ...occasionCases(),
   {
     route: "GET /api/v1/groups/{groupId}/money-summary",
     persona: "peter",
@@ -5574,7 +5852,288 @@ async function addSharedWorkouts(load: boolean): Promise<void> {
   });
 }
 
+/** Erik's newest programme for F2017 (P3.38 part B). */
+const givenProgramme = { id: "" };
+/**
+ * Ten programmes that Erik has given F2017; under load every team has fifty,
+ * each answered by all in it. As above without triggers.
+ */
+async function addGivenProgrammes(load: boolean): Promise<void> {
+  if (!load) {
+    for (let i = 0; i < 9; i += 1) {
+      const given = await asPersona<{ id: string }>(
+        "erik",
+        "POST",
+        `/api/v1/groups/${key("svk-f2017")}/given-programmes`,
+        { clientId: uuidv7(), content: programmeContent() },
+      );
+      givenProgramme.id = given.id;
+    }
+    // The team has added them, all but Alva: the leader's list counts them.
+    await t.query(
+      "admin",
+      `INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
+           answered_by_person_id, by_guardian)
+         SELECT p.id, gm.person_id, 'added', gm.person_id, false
+         FROM given_programmes p JOIN (SELECT DISTINCT group_id, person_id FROM group_memberships
+             WHERE valid_to IS NULL AND participates) gm ON gm.group_id = p.group_id
+         WHERE p.group_id = $1 AND gm.person_id <> $2`,
+      [key("svk-f2017"), key("alva")],
+    );
+    return;
+  }
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO given_programmes (club_id, group_id, author_person_id, client_id, sealed,
+         sealed_head)
+       SELECT g.club_id, g.id, '${key("erik")}', uuidv7(), '', ''
+       FROM groups g, generate_series(1, 50) WHERE g.id <> '${key("svk-f2017")}';
+     INSERT INTO given_programme_answers (given_programme_id, person_id, answer,
+         answered_by_person_id, by_guardian)
+       SELECT DISTINCT p.id, gm.person_id, 'put_aside', gm.person_id, false
+       FROM given_programmes p JOIN group_memberships gm ON gm.group_id = p.group_id
+       WHERE p.group_id <> '${key("svk-f2017")}' AND gm.valid_to IS NULL AND gm.participates
+         AND p.id IN (SELECT DISTINCT ON (group_id) id FROM given_programmes);
+     COMMIT`,
+  );
+}
+
+/** Elsa's plan of the demo data (P3.41): with an active goal and a follow-up of Erik's. */
+const developmentPlan = { id: "", goal: "", followup: uuidv7(), message: uuidv7() };
+/** Aron's in Strandkören, with a work of its repertoire under his goal. */
+const choirPlanId = uuidv7();
+/** A page of follow-ups and one of messages in it, sealed as the service does it so that they can be read. */
+async function readDevelopmentPlan(services: ReturnType<typeof createCoreServices>): Promise<void> {
+  const { rows } = await t.query<{ id: string; goal: string }>(
+    "admin",
+    `SELECT p.id, g.id AS goal FROM development_plans p
+     JOIN development_goals g ON g.plan_id = p.id AND g.status = 'active' WHERE p.person_id = $1`,
+    [key("elsa")],
+  );
+  Object.assign(developmentPlan, rows[0]);
+  // Not in the demo data: one more plan there is read each night by the job that cleans up.
+  const goalId = uuidv7();
+  const sealedGoal = await t.db.withSystem("budget", { clubId: key("smf") }, (tx) =>
+    services.encryption.encrypt(
+      tx,
+      key("smf"),
+      JSON.stringify({ text: "Budget", practice: "" }),
+      `development_goals:${goalId}`,
+    ),
+  );
+  const choir = [key("smf"), choirPlanId, key("aron")];
+  for (const [text, values] of [
+    [
+      `INSERT INTO development_plan_switches (club_id, group_id, is_on)
+       VALUES ($1, NULL, true), ($1, $2, true)`,
+      [key("smf"), key("smf-strandkoren")],
+    ],
+    [
+      `INSERT INTO development_plans (club_id, id, person_id, person_yes_at, person_yes_text, opened_at)
+       VALUES ($1, $2, $3, now(), 1, now())`,
+      choir,
+    ],
+    [
+      `INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id, chosen_by_person_id)
+       VALUES ($1, $2, $3, $4, $3)`,
+      [...choir, key("smf-strandkoren")],
+    ],
+    [
+      `INSERT INTO development_goals (club_id, plan_id, proposed_by_person_id, id, status, sealed,
+         proposed_as, agreed_at) VALUES ($1, $2, $3, $4, 'active', $5, 'person', now())`,
+      [...choir, goalId, sealedGoal],
+    ],
+    [
+      `INSERT INTO development_goal_items (club_id, plan_id, goal_id, position, work_id)
+       SELECT $1, $2, $3, 0, id FROM repertoire_works WHERE club_id = $1 AND title = 'Aftonen'`,
+      [key("smf"), choirPlanId, goalId],
+    ],
+  ] as const) {
+    await t.query("admin", text, [...values]);
+  }
+  for (let n = 0; n < 50; n += 1) {
+    const id = n === 0 ? developmentPlan.followup : uuidv7();
+    const sealed = await t.db.withSystem("budget", { clubId: key("svk") }, (tx) =>
+      services.encryption.encrypt(tx, key("svk"), "Budget", `development_followups:${id}`),
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO development_followups (id, club_id, plan_id, author_person_id, written_as, day,
+         sealed) VALUES ($1, $2, $3, $4, 'leader', current_date, $5)`,
+      [id, key("svk"), developmentPlan.id, key("erik"), sealed],
+    );
+    const message = n === 0 ? developmentPlan.message : uuidv7();
+    const words = JSON.stringify({ text: "Budget", as: "leader", goalId: developmentPlan.goal });
+    const sealedMessage = await t.db.withSystem("budget", { clubId: key("svk") }, (tx) =>
+      services.encryption.encrypt(tx, key("svk"), words, `chat_messages:${message}`),
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO chat_messages (id, club_id, chat_id, sender_person_id, body, sealed)
+       SELECT $1, club_id, chat_id, $3, '', $4 FROM development_plans WHERE id = $2`,
+      [message, developmentPlan.id, key("erik"), sealedMessage],
+    );
+  }
+}
+/**
+ * Everybody in Elsa's team but Maja, who is offered one, has one from the start: a leader's request looks at
+ * those of the teams they lead, which is as many as a team has players.
+ */
+async function addTeamsPlans(teams: string): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO development_plans (club_id, person_id, person_yes_at, person_yes_text,
+         guardian_yes_at, guardian_yes_text, guardian_yes_by_person_id, opened_at)
+       SELECT DISTINCT gm.club_id, gm.person_id, now(), 1, now(), 1, gm.person_id, now()
+       FROM group_memberships gm WHERE gm.valid_to IS NULL AND gm.participates
+         AND gm.group_id IN (${teams}) AND gm.person_id <> '${key("maja")}'
+       ON CONFLICT DO NOTHING;
+     INSERT INTO development_plan_groups (club_id, plan_id, person_id, group_id, chosen_by_person_id)
+       SELECT DISTINCT p.club_id, p.id, p.person_id, gm.group_id, p.person_id
+       FROM development_plans p JOIN group_memberships gm ON gm.person_id = p.person_id
+         AND gm.club_id = p.club_id AND gm.valid_to IS NULL AND gm.participates
+       WHERE gm.group_id IN (${teams}) ON CONFLICT DO NOTHING;
+     COMMIT`,
+  );
+}
+/**
+ * Under load everybody in every team has one, with a year of follow-ups, and
+ * Elsa's is years old. Without triggers: their history would only fill the disk.
+ */
+async function addDevelopmentPlans(): Promise<void> {
+  const [club, elsa, erik, aron] = ["svk", "elsa", "erik", "aron"].map((k) => `'${key(k)}'`);
+  await addTeamsPlans("SELECT id FROM groups WHERE kind = 'team'");
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO development_plan_switches (club_id, group_id, is_on)
+       SELECT id, NULL::uuid, true FROM clubs
+       UNION ALL SELECT club_id, id, true FROM groups WHERE kind = 'team'
+       ON CONFLICT DO NOTHING;
+     INSERT INTO development_goals (club_id, plan_id, status, sealed, proposed_by_person_id,
+         proposed_as, agreed_at)
+       SELECT p.club_id, p.id, 'active', 'load', p.person_id, 'person', now()
+       FROM development_plans p, generate_series(1, 3)
+       WHERE p.person_id NOT IN (${elsa}, ${aron});
+     -- A choir's works of many years, older than the demo's, and those under other people's goals.
+     INSERT INTO repertoire_works (id, club_id, group_id, title)
+       SELECT uuidv7(interval '-9 years'), g.club_id, g.id, 'load ' || n
+       FROM groups g, generate_series(1, 600) n WHERE g.id = '${key("smf-strandkoren")}'
+       UNION ALL SELECT uuidv7(interval '-9 years'), g.club_id, g.id, 'load'
+       FROM groups g, generate_series(1, 5) n;
+     INSERT INTO development_goal_items (club_id, plan_id, goal_id, position, work_id)
+       SELECT g.club_id, g.plan_id, g.id, n, uuidv7() FROM development_goals g,
+         generate_series(1, 3) n WHERE g.plan_id <> '${choirPlanId}'
+         AND g.plan_id <> '${developmentPlan.id}';
+     INSERT INTO development_followup_templates (club_id, name, questions)
+       SELECT id, 'load ' || n, ARRAY['load?'] FROM clubs, generate_series(1, 18) n;
+     UPDATE development_plans SET next_on = current_date + 20, next_chosen_on = current_date
+       WHERE next_on IS NULL;
+     INSERT INTO development_followups (club_id, plan_id, author_person_id, written_as, day, sealed)
+       SELECT p.club_id, p.id, p.person_id, 'person', current_date, 'load'
+       FROM development_plans p, generate_series(1, 12) WHERE p.person_id <> ${elsa};
+     INSERT INTO development_followups (id, club_id, plan_id, author_person_id, written_as, day,
+         sealed)
+       SELECT uuidv7(make_interval(days => -n)), ${club}, '${developmentPlan.id}', ${erik}, 'leader',
+         current_date - n, 'load' FROM generate_series(1, 800) n;
+     -- Conversations; Erik has led Elsa's team all the time. Hers are
+     -- older than those that can be opened, but of today: each month is a partition,
+     -- which every chat's count of new ones would then read.
+     CREATE TEMP TABLE talks ON COMMIT DROP AS
+       SELECT id AS plan_id, club_id, person_id, uuidv7() AS chat_id
+       FROM development_plans WHERE chat_id IS NULL;
+     INSERT INTO chats (id, club_id, kind, has_children)
+       SELECT chat_id, club_id, 'development', true FROM talks;
+     UPDATE development_plans p SET chat_id = x.chat_id FROM talks x WHERE x.plan_id = p.id;
+     INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body, sealed)
+       SELECT club_id, chat_id, person_id, '', 'load' FROM talks, generate_series(1, 12);
+     UPDATE development_plan_groups SET created_at = now() - interval '900 days'
+       WHERE plan_id = '${developmentPlan.id}';
+     UPDATE group_memberships SET valid_from = now() - interval '900 days'
+       WHERE person_id = ${erik} AND group_id = '${key("svk-f2017")}';
+     INSERT INTO chat_messages (id, club_id, chat_id, sender_person_id, body, sealed)
+       SELECT uuidv7(interval '-1 hour'), ${club}, p.chat_id, ${elsa}, '', 'load'
+       FROM development_plans p, generate_series(1, 800) n WHERE p.id = '${developmentPlan.id}';
+     COMMIT`,
+  );
+}
+/** One proposal at a time, the goal active, Maja not asked. */
+async function resetDevelopmentPlan(): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM development_goals WHERE plan_id = '${developmentPlan.id}' AND status = 'proposed';
+     UPDATE development_goals SET status = 'active', closed_at = NULL
+       WHERE id = '${developmentPlan.goal}' AND status <> 'active';
+     DELETE FROM development_plan_offers WHERE person_id = '${key("maja")}';
+     COMMIT`,
+  );
+}
+
 const NOT_HERE: Record<string, string> = {
+  // Programmes that a leader gives (P3.38 part B): seldom, by key, or as one measured above.
+  "PUT /api/v1/given-programmes/{givenProgrammeId}":
+    "seldom: reading it and what giving one does (both measured above)",
+  "DELETE /api/v1/given-programmes/{givenProgrammeId}":
+    "seldom: one by key with its pictures (given-programmes tests)",
+  "GET /api/v1/groups/{groupId}/person-programmes":
+    "as the team's list (measured above), of what one leader has given at most ten each",
+  "POST /api/v1/groups/{groupId}/person-programmes": "as giving a team one (measured above)",
+  "POST /api/v1/given-programmes/{givenProgrammeId}/report":
+    "seldom: reading it (measured above) and one row (given-programmes tests)",
+  "POST /api/v1/me/training-programmes/{trainingProgrammeId}/report":
+    "seldom: the copy by key and one row (given-programmes tests)",
+  "GET /api/v1/me/training-media/given":
+    "with the web's list of one's programmes: a page by the person's index (given-programmes tests)",
+  "DELETE /api/v1/me/training-media/{trainingMediaId}":
+    "seldom: one by key (given-programmes tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/given-programmes":
+    "the officers' few cases, by the club's index (given-programmes tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/given-programmes/{reportId}":
+    "seldom: one case by key (given-programmes tests)",
+  "POST /api/v1/clubs/{clubId}/safeguarding/given-programmes/{reportId}/close":
+    "seldom: one case by key (given-programmes tests)",
+  // A plan for one person's development (P3.41): seldom, and by key.
+  "POST /api/v1/me/development-plans":
+    "once: the person's teams and plan, as the list measured above, and some rows",
+  "POST /api/v1/me/development-plan-offers/{offerId}/decline":
+    "once: one offer by key (development-plans tests)",
+  "POST /api/v1/development-plans/{planId}/consent":
+    "once: the plan by key, as reading it (measured above)",
+  "POST /api/v1/development-plans/{planId}/end":
+    "once: the plan by key, as reading it (measured above)",
+  "GET /api/v1/development-plans/{planId}/download":
+    "once or twice: the goals, the follow-ups and the messages of one plan, by their indexes",
+  "DELETE /api/v1/development-plans/{planId}/conversation/messages/{messageId}":
+    "seldom: one by key, as changing one (measured above)",
+  "POST /api/v1/development-plans/{planId}/conversation/messages/{messageId}/report":
+    "seldom: one by key and one row (development-conversation tests)",
+  "PUT /api/v1/development-plans/{planId}/teams/{groupId}":
+    "seldom: the person's teams, as the list measured above, and one row",
+  "DELETE /api/v1/development-plans/{planId}/teams/{groupId}": "seldom: one row by key",
+  "DELETE /api/v1/development-plans/{planId}/goals/{goalId}":
+    "one goal by key, as changing it (measured above)",
+  "GET /api/v1/development-plans/{planId}/goals/{goalId}/exercises/{versionId}":
+    "the plan as reading it (measured above) and one version by key, as an activity's plan",
+  "DELETE /api/v1/development-plans/{planId}/followups/{followupId}":
+    "one follow-up by key, as changing it (measured above)",
+  "DELETE /api/v1/development-plans/{planId}/draft": "one's own draft by key (measured above)",
+  "GET /api/v1/clubs/{clubId}/development-followup-templates":
+    "a settings page: at most twenty, as those of a plan (measured above)",
+  "POST /api/v1/clubs/{clubId}/development-followup-templates":
+    "a few times in a club's life: the list and one row",
+  "PUT /api/v1/clubs/{clubId}/development-followup-templates/{templateId}":
+    "seldom: one row by its key",
+  "DELETE /api/v1/clubs/{clubId}/development-followup-templates/{templateId}":
+    "seldom: one row by its key",
+  "PUT /api/v1/groups/{groupId}/development-plan-settings":
+    "once or twice in a team's life: one row by its key",
+  "GET /api/v1/clubs/{clubId}/development-plan-settings":
+    "a settings page: one row by the club's key",
+  "PUT /api/v1/clubs/{clubId}/development-plan-settings":
+    "once or twice in a club's life: one row by its key",
   // A team's matches from a calendar link (P3.43): a few times a season, and
   // the calendar is read from outside.
   "POST /api/v1/groups/{groupId}/match-calendars/preview":
@@ -6073,7 +6632,8 @@ function sectionCases(): Case[] {
       "groups/{groupId}/activities",
       () => `/api/v1/groups/${largeSection.team}/activities?${range()}`,
       6,
-      90,
+      // The team is also in a cup (P3.39 C): its match, and what is above the three teams in it.
+      210,
     ),
     of(
       "player",
@@ -6178,6 +6738,186 @@ function sectionCases(): Case[] {
       },
     ),
   ];
+}
+
+/** Three of its teams at a cup together (P3.39 part C), made after it: ~75 players. */
+const cup = { id: "", activity: "", asked: "", askedCoach: "", clubId: "" };
+
+function occasionCases(): Case[] {
+  const of = (
+    who: "leader" | "player" | "asked",
+    method: Case["method"],
+    route: string,
+    url: () => string,
+    statements: number,
+    pages: number,
+    more: Partial<Case> = {},
+  ): Case => ({
+    route: `${method} /api/v1/${route} (occasion, ${who})`,
+    persona: `occasion-${who}`,
+    who: () =>
+      who === "leader"
+        ? largeSection.coach
+        : who === "player"
+          ? largeSection.player
+          : cup.askedCoach,
+    method,
+    url,
+    statements,
+    pages,
+    ...more,
+  });
+  const group = (path = "") => `/api/v1/groups/${cup.id}/occasion${path}`;
+  const activity = (path = "") => `/api/v1/activities/${cup.activity}${path}`;
+  const mine = (path = "") => `/api/v1/groups/${cup.asked}/occasions${path}`;
+  const day = (n: number) => new Date(RUN_STARTED + n * 86_400_000).toISOString().slice(0, 10);
+  // Also the questions the last case leaves behind.
+  const link = async (status: string | null) => {
+    await t.query("admin", "DELETE FROM group_occasion_groups WHERE group_id = $1", [cup.asked]);
+    if (status) {
+      await t.query(
+        "admin",
+        `INSERT INTO group_occasion_groups (club_id, occasion_id, group_id, status, asked_by_person_id, answered_at)
+         VALUES ($1, $2, $3, $4, $5, CASE WHEN $4 = 'asked' THEN NULL ELSE now() END)`,
+        [cup.clubId, cup.id, cup.asked, status, largeSection.coach],
+      );
+    }
+  };
+  // A team that joins or leaves is followed up for each of its players, in the
+  // same transaction: 25 here, about 70 pages each, whatever else the club has.
+  return [
+    of("player", "GET", "groups/{groupId}/occasion", () => group(), 6, 230),
+    of("leader", "GET", "groups/{groupId}/occasion", () => group(), 6, 230),
+    of("player", "GET", "activities/{activityId}", () => activity(), 10, 380),
+    of("player", "GET", "me/schedule", () => `/api/v1/me/schedule?${range()}`, 6, 190),
+    of(
+      "leader",
+      "GET",
+      "activities/{activityId}/responses",
+      () => activity("/responses?limit=200"),
+      7,
+      880,
+    ),
+    of(
+      "leader",
+      "POST",
+      "groups/{groupId}/activities",
+      () => `/api/v1/groups/${cup.id}/activities`,
+      12,
+      600,
+      {
+        body: () => ({
+          kind: "other",
+          title: "budget",
+          startsAt: `${day(9)}T08:00:00Z`,
+          endsAt: `${day(9)}T09:00:00Z`,
+        }),
+        reset: async () => {
+          await t.query("admin", "DELETE FROM activities WHERE title = 'budget' AND club_id = $1", [
+            cup.clubId,
+          ]);
+        },
+      },
+    ),
+    of("asked", "GET", "groups/{groupId}/occasions", () => mine(), 4, 130, {
+      reset: () => link("asked"),
+    }),
+    of(
+      "asked",
+      "PUT",
+      "groups/{groupId}/occasions/{occasionId}",
+      () => mine(`/${cup.id}`),
+      11,
+      2200,
+      {
+        body: () => ({ answer: "yes" }),
+        reset: () => link("asked"),
+      },
+    ),
+    of(
+      "asked",
+      "DELETE",
+      "groups/{groupId}/occasions/{occasionId}",
+      () => mine(`/${cup.id}`),
+      10,
+      2700,
+      {
+        reset: () => link("in"),
+      },
+    ),
+    of("leader", "PATCH", "groups/{groupId}/occasion", () => group(), 11, 320, {
+      body: () => ({ lastDay: day(21) }),
+      reset: async () => {
+        await t.query("admin", "UPDATE groups SET last_day = $2 WHERE id = $1", [cup.id, day(20)]);
+      },
+    }),
+    of("leader", "POST", "groups/{groupId}/occasion/groups", () => group("/groups"), 14, 430, {
+      body: () => ({ groupIds: [cup.asked] }),
+      reset: () => link(null),
+    }),
+    of(
+      "leader",
+      "DELETE",
+      "groups/{groupId}/occasion/groups/{memberGroupId}",
+      () => group(`/groups/${cup.asked}`),
+      13,
+      2700,
+      { reset: () => link("in") },
+    ),
+    of(
+      "leader",
+      "POST",
+      "clubs/{clubId}/occasions",
+      () => `/api/v1/clubs/${cup.clubId}/occasions`,
+      29,
+      1150,
+      {
+        body: () => ({
+          name: "budget",
+          lastDay: day(20),
+          groupIds: [largeSection.team, cup.asked],
+        }),
+      },
+    ),
+  ];
+}
+
+async function addOccasion(services: CoreServices): Promise<void> {
+  const { rows } = await t.query<{ club_id: string; id: string }>(
+    "admin",
+    "SELECT club_id, id FROM groups WHERE parent_group_id = $1 AND id <> $2 ORDER BY id LIMIT 3",
+    [largeSection.section, largeSection.team],
+  );
+  cup.clubId = rows[0]!.club_id;
+  cup.asked = rows[2]!.id;
+  const context = actor(largeSection.coach, cup.clubId);
+  const manager = await buildPerson(services);
+  await services.memberships.addMember(actor(largeSection.leader, cup.clubId), manager.id);
+  await services.memberships.addToGroup(
+    actor(largeSection.leader, cup.clubId),
+    cup.asked,
+    manager.id,
+    "head_coach",
+  );
+  cup.askedCoach = manager.id;
+  const day = new Date(RUN_STARTED + 20 * 86_400_000).toISOString().slice(0, 10);
+  const teams = [largeSection.team, rows[0]!.id, rows[1]!.id];
+  const made = await services.occasions.create(
+    context,
+    { name: "Cupen", lastDay: day, groupIds: teams },
+    new Set(teams),
+  );
+  cup.id = made.groupId;
+  const starts = RUN_STARTED + 8 * 86_400_000;
+  cup.activity = (
+    await services.activities.createActivity(context, cup.id, {
+      kind: "match",
+      title: "Cupen",
+      startsAt: new Date(starts).toISOString(),
+      endsAt: new Date(starts + 3_600_000).toISOString(),
+      responseMode: "requested",
+    })
+  ).activity.id;
 }
 
 async function addLargeSection(services: CoreServices): Promise<void> {
@@ -7193,10 +7933,14 @@ beforeAll(async () => {
   await addCashDeskData(20, 20, 20);
   await addCollection();
   await addLargeSection(env.services);
+  await addOccasion(env.services);
   await addBookings(1, 60);
   await addPayouts();
   await addPublicPosts(1, 20);
   await addSharedWorkouts(false);
+  await addGivenProgrammes(false);
+  await readDevelopmentPlan(env.services);
+  await addTeamsPlans(`'${key("svk-f2017")}'`);
   const { rows: postRows } = await t.query<{ id: string; picture: string }>(
     "admin",
     `SELECT p.id, i.id AS picture FROM public_posts p JOIN public_pictures i ON i.post_id = p.id
@@ -7241,6 +7985,8 @@ beforeAll(async () => {
      COMMIT`,
   );
   await addSharedWorkouts(true);
+  await addGivenProgrammes(true);
+  await addDevelopmentPlans();
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has
   // what she wrote: nobody has more than TRAINING_PROGRAMME_LIMITS.perPerson.
   // Without triggers: their history would only fill the disk.
@@ -7403,7 +8149,11 @@ afterAll(async () => {
 
 describe("request budgets", () => {
   it("covers every endpoint the mobile app calls", () => {
-    const listed = new Set([...CASES.map((c) => c.route), ...Object.keys(NOT_HERE)]);
+    // A case may say for whom, or of what, after the route: "(occasion, leader)".
+    const listed = new Set([
+      ...CASES.map((c) => c.route.replace(/ \(.*$/, "")),
+      ...Object.keys(NOT_HERE),
+    ]);
     expect(mobileRoutes().filter((r) => !listed.has(r))).toEqual([]);
   });
 
