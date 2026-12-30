@@ -147,7 +147,7 @@ export function NameSuggestions({
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === at}
-              className="cursor-pointer px-3 py-2 aria-selected:bg-accent-soft aria-selected:font-semibold"
+              className="cursor-pointer px-3 py-2 aria-selected:bg-accent-soft"
               // The field keeps the focus.
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(p)}
