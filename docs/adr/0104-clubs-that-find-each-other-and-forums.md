@@ -1,8 +1,8 @@
 # 0104 — Clubs that find each other, forums, and moving a match
 
 **Status:** Accepted (2026-12-29, the maintainer's decisions of that day). To be
-built in P3.42, in the order A, B, C, D. Parts B and C are built when their
-assessment (`docs/dpia-forum.md`) is approved. Extends ADR 0084 (support) and
+built in P3.42, in the order A, B, C, D. The assessment for parts B and C
+(`docs/dpia-forum.md`) was approved 2026-12-30. Extends ADR 0084 (support) and
 answers one question of D.5: where clubs talk about Laganda. How clubs govern
 Laganda stays open and is discussed with the maintainer first.
 

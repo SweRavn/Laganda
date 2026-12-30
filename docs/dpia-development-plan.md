@@ -144,7 +144,8 @@ that prior consultation (Art. 36) is not needed.
    in section 3, the ages, whether the club may be seen as giving health care,
    and what applies in Norway.
 2. The consent text, the privacy notice and the help page for children are
-   written and read by the maintainer.
+   written and read by the maintainer. (The consent text and the privacy
+   notice, with the conversation, were approved 2026-12-30.)
 3. Section 7 is done.
 4. The assessment is in the clubs' list of functions that need one
    (`ASSESSED_FUNCTIONS`), and My training's section 13 is built.
