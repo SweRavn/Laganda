@@ -187,7 +187,7 @@ address of the API was missing or changed. _Chosen here_:
   leaving them out would make a list of the rest.
 - **The training beside it** has no heading at all when there is nothing to show.
 - **A child's missing birth date** is filled in by the club: the page says whom to ask.
-  Nobody can fill it in on the web for a child who is already registered.
+  The registrar does it on the person's page (ADR 0057).
 - **Help:** a page for the person and the parents, one for leaders ("Så här skriver
   du") and one for the club's switch.
 
