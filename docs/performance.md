@@ -150,6 +150,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   data. The group's channel is created on first use; its members follow the
   group in the worker, never in a read. Real-time events carry IDs only;
   clients fetch the content (one request per event, batched by `after`).
+  Known gap: with messages in many months the list reads more pages than its
+  budget ([#68](https://github.com/SweRavn/Laganda/issues/68)).
 - Governing documents and tasks (P2.4): "Mina uppgifter" (`app.my_tasks`)
   and "Väntar på min signatur" (`app.my_signature_requests`) read the
   person's clubs one at a time from the person's own index entries
@@ -815,6 +817,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     Android's own Settings (364 to 823 ms) in every run. So the script
     measures Settings too: the 2 s are for a machine that starts it in
     450 ms, and a slower one gets as much more time as it is slower.
+    Settings is started after each start of the app, so both meet the same
+    load, and a median over the limit is judged again over ten starts:
+    28 runs of nearly the same app gave 1.35 to 2.4 s without a trend.
 - k6 load tests (`load/README.md`, P3.16): four scenarios at once (Sunday
   evening, match day with WebSocket listeners, a sign-up rush with payments,
   the treasurer's run) against the `load` seed scenario on the production
