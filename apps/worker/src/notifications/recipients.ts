@@ -12,6 +12,8 @@ import {
   filmStanding,
   type GuardianshipRight,
   isFilmHidden,
+  matchSystemName,
+  NOTICE_HORIZON_DAYS,
 } from "@laganda/shared";
 
 import { activityGroupHolders, clubHolders } from "../holders.ts";
@@ -669,6 +671,47 @@ export async function groupLeaders(
       AND rp.permission = 'group.lead'
     WHERE ga.club_id = ${clubId} AND ga.group_id = ANY (${uuidArray(groupIds)}::uuid[])`);
   return rows.map((r) => r.person_id);
+}
+
+/** A team's calendar link (P3.43): whose it is, and what its matches come from. Null: taken away. */
+export async function matchCalendar(
+  tx: Tx,
+  clubId: string,
+  calendarId: string,
+): Promise<{ groupId: string; groupName: string; name: string } | null> {
+  await useClub(tx, clubId);
+  const { rows } = await tx.execute<{ group_id: string; group_name: string; host: string }>(sql`
+    SELECT c.group_id, g.name AS group_name, c.host FROM public.group_match_calendars c
+    JOIN public.groups g ON g.club_id = c.club_id AND g.id = c.group_id
+    WHERE c.club_id = ${clubId} AND c.id = ${calendarId}`);
+  const row = rows[0];
+  return row
+    ? { groupId: row.group_id, groupName: row.group_name, name: matchSystemName(row.host) }
+    : null;
+}
+
+/**
+ * How many of these activities each person hears of as somebody concerned: the
+ * participants and their guardians, of those within the notices' horizon.
+ */
+export async function toldOfActivities(
+  tx: Tx,
+  clubId: string,
+  activityIds: readonly string[],
+  at: Date,
+): Promise<Map<string, number>> {
+  await useClub(tx, clubId);
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT id FROM public.activities
+    WHERE club_id = ${clubId} AND id = ANY (${uuidArray(activityIds)}::uuid[])
+      AND status = 'scheduled' AND starts_at > ${at.toISOString()}::timestamptz
+      AND starts_at <= ${new Date(at.getTime() + NOTICE_HORIZON_DAYS * 86_400_000).toISOString()}::timestamptz`);
+  const told = new Map<string, number>();
+  for (const { id } of rows) {
+    const people = await withGuardians(tx, await participants(tx, id), RIGHTS.schedule);
+    for (const person of people.keys()) told.set(person, (told.get(person) ?? 0) + 1);
+  }
+  return told;
 }
 
 /**

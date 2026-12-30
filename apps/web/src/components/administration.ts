@@ -27,6 +27,7 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.support.manage",
   "club.activity_profiles.manage",
   "club.match_formats.manage",
+  "club.activities.read",
   "club.locations.manage",
   "club.locations.create",
   "club.facilities.manage",
@@ -330,6 +331,12 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         path: "/watches",
         label: "administration.watches",
         show: ["club.watches.read"],
+      },
+      {
+        key: "match-calendars",
+        path: "/match-calendars",
+        label: "administration.matchCalendars",
+        show: ["club.activities.read"],
       },
       {
         key: "storage",

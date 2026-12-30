@@ -188,6 +188,8 @@ const NOTICE_PARAMS = [
   "payoutCancelled",
   "boughtOut",
   "buyoutCancelled",
+  // A match without its calendar (P3.43).
+  "unlinked",
 ];
 
 export const inputClass = "w-full rounded-md border border-border bg-bg px-3 py-2";

@@ -474,6 +474,21 @@ describe("with the API", () => {
   });
 
   // P3.19: the federations' news, as the inbox shows it.
+  it("has Herr senior's matches from a made-up calendar (P3.43)", async () => {
+    const res = await get("anna", `/api/v1/groups/${id("svk-herr")}/match-calendars`);
+    expect(res.statusCode).toBe(200);
+    const { items } = res.json<{
+      items: { teamName: string; entries: { state: string; missing: boolean; moved: unknown }[] }[];
+    }>();
+    expect(items.map((c) => c.teamName)).toEqual(["Strandvikens VK"]);
+    const { entries } = items[0]!;
+    expect(entries.map((e) => e.state)).toEqual(entries.map(() => "linked"));
+    expect(entries).toHaveLength(5);
+    expect(entries.filter((e) => e.missing)).toHaveLength(1);
+    expect(entries.filter((e) => e.moved)).toHaveLength(1);
+    expect(res.body).not.toContain(".ics");
+  });
+
   it("has watches: SVK's inbox with RF and the volleyball feed, one forwarded; IKN, FIL", async () => {
     type Page = {
       items: {

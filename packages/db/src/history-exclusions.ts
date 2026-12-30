@@ -33,6 +33,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "an automation's sent texts with its run (P3.18): deleted with the run after 90 days",
   "public.watch_sources":
     "watched sources (P3.19): public feed URLs and their fetch state, rewritten by every hourly fetch; an operator's additions and disabling are audited",
+  "public.match_calendar_sources":
+    "addresses of calendars and the state of fetching them (P3.43): sealed, written by every check and read by the system only; a team's link has history",
   "public.watch_items":
     "items read from public news feeds (P3.19), written only by the fetch job and deleted after 365 days; no club or personal data",
   "public.notification_deliveries":

@@ -103,6 +103,10 @@ export default function SignedInLayout() {
           name="training-exercise/[activityId]"
           options={{ title: t("training.plan.write") }}
         />
+        <Stack.Screen
+          name="match-calendars/[groupId]"
+          options={{ title: t("matchCalendar.title") }}
+        />
         <Stack.Screen name="match/[activityId]" options={{ title: t("matches.title") }} />
         <Stack.Screen
           name="match-log/[activityId]"

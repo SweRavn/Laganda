@@ -316,7 +316,8 @@
       "publicPosts": "Skriv om en kamp eller en reise",
       "subgroup": "En gruppe under denne",
       "move": "Til en annen plass blant gruppene",
-      "archive": "Når gruppen er avsluttet"
+      "archive": "Når gruppen er avsluttet",
+      "matchCalendars": "Fra forbundets system, og følg med når de flyttes"
     }
   },
   "protected": {
@@ -1652,7 +1653,20 @@
     "occasion_last_day_invalid": "Velg en dag fra og med i dag, høyst ett år frem, og ikke før noe som allerede er planlagt.",
     "occasion_group_already": "Gruppen er allerede med, eller har ikke svart ennå.",
     "occasion_too_many_groups": "Det er ikke plass til flere grupper.",
-    "occasion_has_activities": "Avlys eller fjern det som er planlagt først."
+    "occasion_has_activities": "Avlys eller fjern det som er planlagt først.",
+    "match_from_calendar": "Tid, sted og motstander kommer fra kampens kalender og endres der. Fjern koblingen hvis dere vil bestemme selv.",
+    "match_calendar_invalid": "Det der ser ikke ut som en lenke til en kalender. Kopier hele lenken og lim den inn.",
+    "match_calendar_not_https": "Lenken må begynne med https://.",
+    "match_calendar_not_public": "Lenken går til en adresse som ikke er åpen på internett. Kopier lenken fra forbundets system på nytt.",
+    "match_calendar_not_a_calendar": "Lenken går ikke til en kalender. Kopier lenken til kalenderen, ikke til lagets side.",
+    "match_calendar_too_large": "Kalenderen er for stor. Velg lenken til bare laget deres.",
+    "match_calendar_empty": "Det er ingen kamper for laget å hente i kalenderen akkurat nå.",
+    "match_calendar_unreachable": "Kalenderen svarte ikke. Prøv igjen om en stund.",
+    "match_calendar_expired": "Det tok for lang tid. Lim inn lenken på nytt.",
+    "match_calendar_exists": "Laget henter allerede kamper fra den lenken.",
+    "match_calendar_limit": "Laget har så mange lenker som mulig. Fjern en først.",
+    "match_calendar_entry_changed": "Kampen er endret siden du åpnet siden. Se hvordan det er nå.",
+    "match_calendar_asked_recently": "Kalenderen ble lest nettopp. Prøv igjen om noen minutter."
   },
   "memberExport": {
     "columns": {
@@ -3559,6 +3573,20 @@
           "body": "Gruppens spillere er ikke lenger innkalt til det som er planlagt."
         }
       }
+    },
+    "match_calendar": {
+      "changed": {
+        "title": "{count, plural, one {En kamp er lagt til eller endret i {from}} other {# kamper er lagt til eller endret i {from}}}",
+        "body": "Kalenderen er oppdatert. {club} · {group}"
+      },
+      "asked": {
+        "title": "{count, plural, one {En kamp fra {from} trenger svaret ditt} other {# kamper fra {from} trenger svaret ditt}}",
+        "body": "Ingenting endres før du har bestemt deg. {club} · {group}"
+      },
+      "failing": {
+        "title": "Kampene fra {from} kan ikke hentes",
+        "body": "Det har ikke gått på to døgn. Kampene står som de er. {club} · {group}"
+      }
     }
   },
   "notifyCategories": {
@@ -4599,7 +4627,8 @@
       "training": "øvelser og økter",
       "waitlists": "ventelister",
       "watches": "overvåkinger",
-      "films": "filmer"
+      "films": "filmer",
+      "match_calendars": "kampenes kalender"
     },
     "sources": {
       "self": "personen selv",
@@ -5065,7 +5094,11 @@
       "group_occasion_joined": "{actor} sa ja til at en gruppe er med i en midlertidig gruppe",
       "group_occasion_declined": "{actor} sa nei til at en gruppe er med i en midlertidig gruppe",
       "group_occasion_left": "{actor} tok en gruppe ut av en midlertidig gruppe",
-      "group_occasion_withdrawn": "Et spørsmål om å være med i en midlertidig gruppe ble trukket tilbake eller gikk ut"
+      "group_occasion_withdrawn": "Et spørsmål om å være med i en midlertidig gruppe ble trukket tilbake eller gikk ut",
+      "match_calendar_connected": "{actor} hentet kamper til en gruppe fra en kalender",
+      "match_calendar_disconnected": "{actor} fjernet en gruppes kalender med kamper",
+      "match_calendar_match_linked": "{actor} koblet en kamp til kalenderen den kommer fra",
+      "match_calendar_match_unlinked": "{actor} fjernet koblingen mellom en kamp og kalenderen den kom fra"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"
@@ -7603,7 +7636,8 @@
     "activities": "Aktiviteter og steder",
     "money": "Økonomi",
     "tools": "Verktøy",
-    "support": "Support"
+    "support": "Support",
+    "matchCalendars": "Lag som henter kamper"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -11954,7 +11988,8 @@
       "answer": "Svar om du eller barnet ditt kommer. Du kan endre svaret til svarfristen er ute.",
       "create": "Hva det er, dag, tid og sted er nok. Resten finnes under Flere valg.",
       "series": "En serie er samme økt hver dag, uke eller måned. Hver av dem kan endres eller avlyses for seg.",
-      "callup": "Velg hvem som skal være med. De får vite det når du sender."
+      "callup": "Velg hvem som skal være med. De får vite det når du sender.",
+      "matches": "Lim inn lenken til lagets kalender hos forbundet. Kampene kommer inn av seg selv og følger med når de flyttes."
     },
     "attendance": {
       "take": "Trykk på det som gjelder for hver enkelt. Hvert trykk lagres med en gang. Velg «Alle som svarte Kommer, er her» først, og endre så dem som ikke kom.",
@@ -13607,6 +13642,14 @@
       "clubDevelopmentPlans": {
         "title": "La lagene bruke utviklingsplaner",
         "words": "utviklingsplan mål spiller utvikling slå på innstilling"
+      },
+      "groupMatchCalendars": {
+        "title": "Hent et lags kamper fra forbundet",
+        "words": "profixio seriekamper kalenderlenke ics importere kamper serie terminliste"
+      },
+      "clubMatchCalendars": {
+        "title": "Lag som henter kamper",
+        "words": "profixio kalenderlenke seriekamper"
       }
     }
   },
@@ -16431,5 +16474,105 @@
     "waiting": "Lagret på telefonen. Det sendes når du har nett.",
     "refused": "Det du skrev, kunne ikke sendes. Teksten er fortsatt her, så du kan endre den eller prøve igjen.",
     "forget": "Fjern teksten"
+  },
+  "matchCalendar": {
+    "title": "Hent kamper",
+    "intro": "Lim inn lenken til lagets kalender hos forbundet. Da kommer kampene inn av seg selv, og flyttes de der, flyttes de her.",
+    "guide": "Slik finner du lenken i {name}",
+    "guides": {
+      "profixio": {
+        "1": "Åpne lagets side i Profixio. Søk på klubben og velg laget.",
+        "2": "Velg å legge til kampene i kalenderen din. På engelsk står det «Add the matches to your calendar».",
+        "3": "Velg å kopiere lenken («Copy to clipboard»), ikke en av kalenderne.",
+        "4": "Lim inn lenken nedenfor."
+      }
+    },
+    "otherSystems": "En kalenderlenke fra et annet system går også fint.",
+    "address": "Lenke til kalenderen",
+    "addressHint": "Bare dere som planlegger lagets aktiviteter, kan legge den inn, og den vises aldri igjen.",
+    "show": "Vis kampene",
+    "another": "Legg til en lenke til",
+    "anotherHint": "For eksempel til en cup.",
+    "preview": {
+      "title": "Kamper fra {name}",
+      "nothingYet": "Ingenting er lagret ennå.",
+      "team": "Hva heter laget deres i kalenderen?",
+      "teamHint": "Navnet viser hvilke kamper som er deres, og hvilke som er hjemme.",
+      "matches": "{count, plural, =0 {Ingen kommende kamper} one {1 kamp} other {# kamper}}",
+      "leaveOutHint": "Fjern markeringen for kampene dere ikke vil ha med.",
+      "new": "Ny",
+      "existing": "Finnes allerede: {title} {when}. Den får kalenderens tid og sted.",
+      "left": "{count, plural, one {1 tas ikke med} other {# tas ikke med}}",
+      "untitled": "Uten navn",
+      "connect": "Hent kampene",
+      "back": "Avbryt",
+      "told": "Spillerne får beskjed som når du selv legger til en kamp."
+    },
+    "reasons": {
+      "no_time": "Har ikke noe tidspunkt ennå",
+      "repeats": "Gjentas, og det gjør ikke en kamp",
+      "not_understood": "Kan ikke forstås",
+      "no_teams": "Er ikke en kamp mellom to lag",
+      "other_team": "Er andre lags kamp",
+      "played": "Har allerede begynt",
+      "already": "Finnes allerede fra en annen lenke"
+    },
+    "connected": "Kampene er hentet. Endres de i {name}, endres de her.",
+    "connectedShort": "Kampene er hentet.",
+    "calledThere": "Laget heter {team} der.",
+    "checked": "Lest {when}. Kalenderen leses av seg selv flere ganger om dagen.",
+    "failing": "Kalenderen har ikke kunnet leses siden {when}. Kampene står som de er. Hvis det ikke hjelper å vente, fjerner du lenken og limer den inn på nytt.",
+    "notUnderstood": "{count, plural, one {1 oppføring i kalenderen kunne ikke forstås.} other {# oppføringer i kalenderen kunne ikke forstås.}}",
+    "checkNow": "Hent nå",
+    "checkedNow": "Kalenderen er lest.",
+    "asks": {
+      "title": "Trenger svaret ditt",
+      "missing": "Kampen finnes ikke lenger i {name}. Her står den fortsatt.",
+      "same_day": "Er det samme kamp som {title} {when}?",
+      "same_day_gone": "Laget hadde en annen kamp samme dag.",
+      "begun": "Kampen har fått et nytt tidspunkt etter at den begynte her."
+    },
+    "actions": {
+      "keep": "Behold kampen",
+      "cancel": "Avlys kampen",
+      "link": "Ja, samme kamp",
+      "addOther": "Nei, legg den til",
+      "add": "Ta med",
+      "leaveOut": "Ikke ta med"
+    },
+    "moves": {
+      "title": "Flyttet i det siste",
+      "time": "Flyttet fra {from}",
+      "place": "Var på {place}",
+      "both": "Flyttet fra {from}, {place}"
+    },
+    "coming": "Kommende kamper",
+    "leftOut": "Kamper som ikke er med",
+    "pageThere": "Se i {name}",
+    "remove": {
+      "title": "Fjern lenken",
+      "question": "Hva skal skje med de kommende kampene?",
+      "keep": "Behold dem",
+      "keepHint": "De blir liggende, og dere endrer dem selv.",
+      "remove": "Fjern dem også",
+      "removeHint": "Kamper som noen har svart på, avlyses, slik at alle får beskjed."
+    },
+    "removed": "Lenken er fjernet.",
+    "activity": {
+      "from": "Tid og motstander kommer fra {name}. Endres de der, endres de her.",
+      "fromPlace": "Tid, sted og motstander kommer fra {name}. Endres de der, endres de her.",
+      "rest": "Alt annet bestemmer dere.",
+      "unlink": "Fjern koblingen",
+      "unlinkHint": "Da bestemmer dere tid og sted selv, og får ikke vite om kampen flyttes i {name}.",
+      "unlinked": "Koblingen er fjernet. Nå bestemmer dere alt selv."
+    },
+    "club": {
+      "title": "Lag som henter kamper",
+      "intro": "Lagenes ledere legger inn lenkene. Du kan fjerne en lenke på lagets side.",
+      "none": "Ingen lag henter kamper ennå. Lederne gjør det fra lagets aktiviteter, under «Hent kamper».",
+      "coming": "{count, plural, =0 {Ingen kommende kamper} one {1 kommende kamp} other {# kommende kamper}} fra {name}",
+      "failing": "Kan ikke leses siden {when}",
+      "more": "Vis flere"
+    }
   }
 }

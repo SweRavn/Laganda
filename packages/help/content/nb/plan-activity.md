@@ -6,7 +6,7 @@ guides: leader 25
 permissions: group.activities.manage
 screens: /groups/[groupId]/activities/new, /groups/[groupId]/series/new
 keywords: ny aktivitet, trening, kamp, treningsserie, gjenta, avlyst, endre tid
-related: take-attendance, answer-activity, choose-training-plan, book-facility
+related: fetch-matches, take-attendance, answer-activity, choose-training-plan, book-facility
 updated: 2026-12-29
 ---
 

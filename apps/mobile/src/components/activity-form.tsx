@@ -85,6 +85,7 @@ export function ActivityForm({
   error,
   onSubmit,
   edit,
+  decided,
   profile,
   details = {},
 }: {
@@ -109,6 +110,11 @@ export function ActivityForm({
   onSubmit: (body: Record<string, unknown>, callUp: ChosenCallUp) => void;
   /** Changing an activity: empty fields clear, no "all day" (as the API). */
   edit?: boolean;
+  /**
+   * A match whose time and opponent, and perhaps place, its calendar decides
+   * (P3.43): those fields are not here. A part of the place still is.
+   */
+  decided?: { place: boolean } | undefined;
   /** The group's activity profile (P3.23): its own kinds and details. */
   profile?:
     | {
@@ -207,16 +213,23 @@ export function ActivityForm({
     else setKind(KINDS.find((k) => k === value) ?? "other");
   };
 
+  // A place that is decided elsewhere: only which part of it.
+  const placeChoices = decided?.place
+    ? places.filter((p) => initial.locationId && placeOf(p.value).locationId === initial.locationId)
+    : [...places, { value: "", label: t("activities.otherPlace") }];
+
   return (
     <View style={{ gap: theme.space(3) }} testID="activity-form">
-      <Choice
-        label={t("activities.kind")}
-        name="activity-kind"
-        value={v.own ? `profile.${v.own.key}` : v.kind}
-        onChange={chooseKind}
-        options={kinds}
-        error={e("kind")}
-      />
+      {decided ? null : (
+        <Choice
+          label={t("activities.kind")}
+          name="activity-kind"
+          value={v.own ? `profile.${v.own.key}` : v.kind}
+          onChange={chooseKind}
+          options={kinds}
+          error={e("kind")}
+        />
+      )}
       {v.kind === "other" && !v.own ? (
         <TextField
           label={t("activities.kindLabel")}
@@ -235,15 +248,17 @@ export function ActivityForm({
         maxLength={120}
         error={e("title")}
       />
-      <DateTimeField
-        label={t("activities.date")}
-        mode="date"
-        name="date"
-        value={v.date}
-        onChange={(date) => set("date", date)}
-        error={e("date")}
-        hint={t("activities.timeZoneHint", { zone: timeZone })}
-      />
+      {decided ? null : (
+        <DateTimeField
+          label={t("activities.date")}
+          mode="date"
+          name="date"
+          value={v.date}
+          onChange={(date) => set("date", date)}
+          error={e("date")}
+          hint={t("activities.timeZoneHint", { zone: timeZone })}
+        />
+      )}
       {edit ? null : (
         <SwitchField
           label={t("activities.allDay")}
@@ -252,7 +267,7 @@ export function ActivityForm({
           onChange={(allDay) => set("allDay", allDay)}
         />
       )}
-      {v.allDay ? null : (
+      {v.allDay || decided ? null : (
         <View style={{ flexDirection: "row", gap: theme.space(3) }}>
           <View style={{ flex: 1 }}>
             <DateTimeField
@@ -278,15 +293,17 @@ export function ActivityForm({
           </View>
         </View>
       )}
-      <Choice
-        label={t("activities.location")}
-        name="activity-location"
-        value={chosenPlace(places, v)}
-        onChange={(value) => setV((old) => ({ ...old, ...placeOf(value) }))}
-        options={[...places, { value: "", label: t("activities.otherPlace") }]}
-        error={e("locationId")}
-      />
-      {v.locationId === "" ? (
+      {decided?.place && placeChoices.length < 2 ? null : (
+        <Choice
+          label={t("activities.location")}
+          name="activity-location"
+          value={chosenPlace(places, v)}
+          onChange={(value) => setV((old) => ({ ...old, ...placeOf(value) }))}
+          options={placeChoices}
+          error={e("locationId")}
+        />
+      )}
+      {v.locationId === "" && !decided?.place ? (
         <TextField
           label={t("activities.locationText")}
           name="locationText"
@@ -328,25 +345,29 @@ export function ActivityForm({
       />
       {v.kind === "match" ? (
         <>
-          <TextField
-            label={t("activities.opponent")}
-            name="opponent"
-            value={v.opponent}
-            onChange={(text) => set("opponent", text)}
-            maxLength={120}
-            error={e("opponent")}
-          />
-          <Choice
-            label={t("activities.homeAway")}
-            name="activity-homeAway"
-            value={v.homeAway}
-            onChange={(value) => set("homeAway", value)}
-            options={[
-              { value: "" as const, label: t("activities.notGiven") },
-              ...HOME_AWAY_VALUES.map((h) => ({ value: h, label: t(enumKey("homeAway", h)) })),
-            ]}
-            error={e("homeAway")}
-          />
+          {decided ? null : (
+            <>
+              <TextField
+                label={t("activities.opponent")}
+                name="opponent"
+                value={v.opponent}
+                onChange={(text) => set("opponent", text)}
+                maxLength={120}
+                error={e("opponent")}
+              />
+              <Choice
+                label={t("activities.homeAway")}
+                name="activity-homeAway"
+                value={v.homeAway}
+                onChange={(value) => set("homeAway", value)}
+                options={[
+                  { value: "" as const, label: t("activities.notGiven") },
+                  ...HOME_AWAY_VALUES.map((h) => ({ value: h, label: t(enumKey("homeAway", h)) })),
+                ]}
+                error={e("homeAway")}
+              />
+            </>
+          )}
           <TextField
             label={t("activities.competition")}
             name="competition"

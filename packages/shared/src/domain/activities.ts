@@ -546,6 +546,21 @@ export const SeriesRecurrenceSchema = z
   .openapi("SeriesRecurrence");
 export type SeriesRecurrence = z.infer<typeof SeriesRecurrenceSchema>;
 
+/** The link of a match to the calendar it came from (P3.43, ADR 0105 decision 3). */
+export const ActivityMatchCalendarSchema = z
+  .object({
+    /** The system's name, or the host of the calendar. */
+    name: z.string(),
+    /** The match's page there. */
+    link: z.string().nullable(),
+    /** Whether it says where the match is; if not, the place is the team's to choose. */
+    place: z.boolean(),
+    /** For those who plan the activity: to unlink it. */
+    entry: z.object({ groupId: z.uuid(), calendarId: z.uuid(), entryId: z.uuid() }).optional(),
+  })
+  .openapi("ActivityMatchCalendar");
+export type ActivityMatchCalendar = z.infer<typeof ActivityMatchCalendarSchema>;
+
 export const ActivityDetailSchema = ActivitySchema.extend({
   /** The leaders of its groups the viewer may see (never participants). */
   leaders: z.array(PersonSummarySchema),
@@ -557,6 +572,8 @@ export const ActivityDetailSchema = ActivitySchema.extend({
   fields: z.array(FieldWithValueSchema).optional(),
   /** The tools in use for one of its groups (P3.23); using one is a permission. */
   tools: z.array(z.string()).optional(),
+  /** A match from the federation's system (P3.43): where its time, place and opponent are decided. */
+  matchCalendar: ActivityMatchCalendarSchema.optional(),
   /** The viewer reads and chooses its training plan (P3.13): a leader of one of its groups. */
   canPlan: z.boolean().optional(),
   /** The viewer marks attendance: all of it, or their own groups' (a section's activity, ADR 0101). */

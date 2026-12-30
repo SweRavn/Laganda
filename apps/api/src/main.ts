@@ -25,6 +25,7 @@ import { GrantsService } from "./modules/grants/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
+import { MatchCalendarsService } from "./modules/match-calendars/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
 import {
   GivenProgrammesService,
@@ -104,6 +105,7 @@ const importJobs =
         automations: app.get(AutomationsRunner),
         automationTriggers: app.get(AutomationsTriggers),
         watches: app.get(WatchesFetcher),
+        matchCalendars: app.get(MatchCalendarsService),
         ...privacyJobDeps(),
         logger,
       })

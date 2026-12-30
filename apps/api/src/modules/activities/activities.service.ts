@@ -67,7 +67,12 @@ import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
 import * as repo from "./activities.repository.ts";
-import { ActivityHooks, type Holds, type PlaceBookings } from "./activity-hooks.ts";
+import {
+  ActivityHooks,
+  type Holds,
+  type MatchCalendarLink,
+  type PlaceBookings,
+} from "./activity-hooks.ts";
 import * as records from "./attendance.repository.ts";
 import {
   applyCallUpInTx,
@@ -110,6 +115,8 @@ export interface ActivityView {
   tools?: string[];
   /** Detail, and after a change: whether its bookable place is booked (P3.15). */
   placeBooking?: ActivityPlaceBooking | null;
+  /** Detail only: the calendar that decides about a match (P3.43). */
+  matchCalendar?: MatchCalendarLink | null;
 }
 
 export interface SeriesView {
@@ -130,6 +137,9 @@ export interface SaveOptions {
   forEvent?: boolean;
 }
 const NOBODY: Holds = () => false;
+
+/** Whose change it is: a person in the club, or a job there (then nobody). */
+export type ActingInClub = Pick<TenantContext, "clubId" | "personId">;
 
 export interface SeriesChange {
   series: SeriesView;
@@ -511,12 +521,35 @@ export class ActivitiesService {
    * a single activity; `inviteesOnly` for an event's sessions (nobody is
    * confirmed yet).
    */
-  async createProgrammeActivitiesInTx(
+  createProgrammeActivitiesInTx(
     tx: Tx,
     context: TenantContext,
     programmeId: string,
     items: readonly ProgrammeActivityValues[],
     options: { holds?: Holds | undefined } = {},
+  ): Promise<string[]> {
+    const createdBy = actorPersonId(context);
+    return this.createManyInTx(tx, context, items, { ...options, createdBy, programmeId });
+  }
+
+  /**
+   * Many at once that belong to no programme (P3.43). `createdBy`: for a job,
+   * whoever set it up, as with the sessions of a series.
+   */
+  createActivitiesInTx(
+    tx: Tx,
+    context: ActingInClub,
+    items: readonly ProgrammeActivityValues[],
+    options: { holds?: Holds | undefined; createdBy: string },
+  ): Promise<string[]> {
+    return this.createManyInTx(tx, context, items, { ...options, programmeId: null });
+  }
+
+  private async createManyInTx(
+    tx: Tx,
+    context: ActingInClub,
+    items: readonly ProgrammeActivityValues[],
+    options: { holds?: Holds | undefined; createdBy: string; programmeId: string | null },
   ): Promise<string[]> {
     if (items.length === 0) return [];
     await this.requireGroups(tx, context.clubId, [...new Set(items.flatMap((i) => i.groupIds))]);
@@ -527,13 +560,12 @@ export class ActivitiesService {
     }
     if (places.some((l) => l.archivedAt)) throw new DomainError("location_archived");
     await this.hooks.checkSpacesInTx(tx, context.clubId, items);
-    const by = actorPersonId(context);
     const rows = await repo.insertActivities(
       tx,
       items.map((i) => ({
         id: i.id,
         clubId: context.clubId,
-        programmeId,
+        programmeId: options.programmeId,
         kind: i.kind,
         kindLabel: i.kind === "other" ? i.kindLabel : null,
         title: i.title,
@@ -550,7 +582,7 @@ export class ActivitiesService {
         responseMode: i.responseMode ?? defaultResponseMode(i.kind),
         transportMode: i.transportMode,
         inviteesOnly: i.inviteesOnly,
-        createdByPersonId: by,
+        createdByPersonId: options.createdBy,
       })),
     );
     const ids = rows.map((r) => r.id);
@@ -665,6 +697,25 @@ export class ActivitiesService {
     return repo.groupActivitiesInRange(tx, groupId, range);
   }
 
+  /** The group's scheduled matches in a range (matches from elsewhere, P3.43). */
+  groupMatchesInTx(
+    tx: Tx,
+    groupId: string,
+    range: { from: Date; to: Date },
+  ): ReturnType<typeof repo.groupMatchesInRange> {
+    return repo.groupMatchesInRange(tx, groupId, range);
+  }
+
+  /** The club's places in use, to recognise one by its name or its point (P3.43). */
+  knownPlacesInTx(tx: Tx, clubId: string): ReturnType<typeof repo.knownPlaces> {
+    return repo.knownPlaces(tx, clubId);
+  }
+
+  /** Those of these activities that have answers or attendance. */
+  recordedInTx(tx: Tx, activityIds: readonly string[]): Promise<ReadonlySet<string>> {
+    return records.withRecords(tx, activityIds);
+  }
+
   groupsOfActivitiesInTx(
     tx: Tx,
     activityIds: readonly string[],
@@ -703,6 +754,7 @@ export class ActivitiesService {
         // A match that is there has its tools, also where matches are left out of the menus.
         tools: activity.kind === "match" ? [...new Set([...tools, ...usable])] : tools,
         placeBooking: await this.hooks.placeInTx(tx, activity),
+        matchCalendar: await this.hooks.matchCalendarInTx(tx, activity),
         revocations:
           revocationsOf.length > 0
             ? await records.revocations(tx, [activity.id], [...revocationsOf])
@@ -726,99 +778,115 @@ export class ActivitiesService {
     input: UpdateActivityInput,
     options: { holds?: Holds | undefined } = {},
   ): Promise<ActivityView> {
-    return this.db.withTenant(context, async (tx) => {
-      const data = definedOnly(parseInput(UpdateActivitySchema, input));
-      const current = await repo.lockActivity(tx, activityId);
-      if (!current) throw new DomainError("not_found");
-      const next: Partial<repo.NewActivityRow> = {
-        ...(await this.changedKind(tx, current, data)),
-        ...(data.fields
-          ? {
-              profileFields: await this.profiles.mergeFieldsInTx(
-                tx,
-                await repo.groupIdsOf(tx, activityId),
-                "activity",
-                current.profileFields,
-                data.fields,
-              ),
-            }
-          : {}),
-        ...(data.title === undefined ? {} : { title: data.title }),
-        ...("notes" in data ? { notes: data.notes ?? null } : {}),
-        ...("leaderNotes" in data ? { leaderNotes: data.leaderNotes ?? null } : {}),
-        ...("meetPlace" in data ? { meetPlace: data.meetPlace ?? null } : {}),
-        ...("opponent" in data ? { opponent: data.opponent ?? null } : {}),
-        ...("homeAway" in data ? { homeAway: data.homeAway ?? null } : {}),
-        ...("competition" in data ? { competition: data.competition ?? null } : {}),
-        ...(data.startsAt === undefined ? {} : { startsAt: new Date(data.startsAt) }),
-        ...(data.endsAt === undefined ? {} : { endsAt: new Date(data.endsAt) }),
-        ...("meetAt" in data ? { meetAt: data.meetAt ? new Date(data.meetAt) : null } : {}),
-        ...(data.responseMode === undefined ? {} : { responseMode: data.responseMode }),
-        ...("respondBy" in data
-          ? { respondBy: data.respondBy ? new Date(data.respondBy) : null }
-          : {}),
-        ...("requestLead" in data ? { requestLead: data.requestLead ?? null } : {}),
-        ...("transportMode" in data ? { transportMode: data.transportMode ?? null } : {}),
-        ...("carpoolReturnMinutes" in data
-          ? { carpoolReturnMinutes: data.carpoolReturnMinutes ?? null }
-          : {}),
-      };
-      if ("locationId" in data || "locationText" in data) {
-        const locationId = data.locationId ?? null;
-        if (locationId && locationId !== current.locationId) {
-          await this.requireLocation(tx, context.clubId, locationId);
-        }
-        next.locationId = locationId;
-        next.locationText = locationId ? null : (data.locationText ?? null);
-        next.spaceId = spaceAfter(current, { ...data, locationId });
-      } else if ("spaceId" in data) {
-        next.spaceId = current.locationId ? (data.spaceId ?? null) : null;
-      }
-      const at = {
-        locationId: "locationId" in next ? (next.locationId ?? null) : current.locationId,
-        spaceId: "spaceId" in next ? (next.spaceId ?? null) : current.spaceId,
-      };
-      if (at.spaceId !== current.spaceId || at.locationId !== current.locationId) {
-        await this.hooks.checkSpacesInTx(tx, context.clubId, [at]);
-      }
-      const startsAt = next.startsAt ?? current.startsAt;
-      const endsAt = next.endsAt ?? current.endsAt;
-      if (endsAt.getTime() <= startsAt.getTime()) throw new DomainError("invalid_input");
-      // The request's moment follows its lead and the start; one already sent is not sent again.
-      if ("requestLead" in next || next.startsAt !== undefined) {
-        const lead = "requestLead" in next ? (next.requestLead ?? null) : current.requestLead;
-        const club = await this.clubs.getClubInTx(tx, context.clubId);
-        next.requestAt = requestAt(lead, startsAt, club.timeZone);
-      }
+    return this.db.withTenant(context, (tx) =>
+      this.updateActivityInTx(tx, context, activityId, input, options),
+    );
+  }
 
-      const changed = Object.keys(next).filter(
-        (key) => !sameValue(next[key as keyof typeof next], current[key as keyof repo.ActivityRow]),
-      );
-      if (changed.length === 0) return (await this.views(tx, context.clubId, [current]))[0]!;
-      const shown = changed.some((key) => (SHOWN_FIELDS as readonly string[]).includes(key));
-      const activity = await repo.updateActivity(tx, activityId, {
-        ...next,
-        detached: current.seriesId !== null || current.detached,
-        ...(shown ? { sequence: current.sequence + 1, changedAt: this.now() } : {}),
-      });
-      // Detached: the series' call-up no longer applies. Those called up stay
-      // so, and one that follows the groups goes on doing it (ADR 0101).
-      if (current.seriesId !== null && !current.detached) {
-        await this.keepOwnCallUp(tx, context, activity);
+  /**
+   * As updateActivity, in the caller's transaction. `fromSource`: by whoever
+   * decides what others may not change (the calendar a match came from,
+   * P3.43); everything a change leads to is the same.
+   */
+  async updateActivityInTx(
+    tx: Tx,
+    context: ActingInClub,
+    activityId: string,
+    input: UpdateActivityInput,
+    options: { holds?: Holds | undefined; fromSource?: boolean } = {},
+  ): Promise<ActivityView> {
+    const data = definedOnly(parseInput(UpdateActivitySchema, input));
+    const current = await repo.lockActivity(tx, activityId);
+    if (!current) throw new DomainError("not_found");
+    const next: Partial<repo.NewActivityRow> = {
+      ...(await this.changedKind(tx, current, data)),
+      ...(data.fields
+        ? {
+            profileFields: await this.profiles.mergeFieldsInTx(
+              tx,
+              await repo.groupIdsOf(tx, activityId),
+              "activity",
+              current.profileFields,
+              data.fields,
+            ),
+          }
+        : {}),
+      ...(data.title === undefined ? {} : { title: data.title }),
+      ...("notes" in data ? { notes: data.notes ?? null } : {}),
+      ...("leaderNotes" in data ? { leaderNotes: data.leaderNotes ?? null } : {}),
+      ...("meetPlace" in data ? { meetPlace: data.meetPlace ?? null } : {}),
+      ...("opponent" in data ? { opponent: data.opponent ?? null } : {}),
+      ...("homeAway" in data ? { homeAway: data.homeAway ?? null } : {}),
+      ...("competition" in data ? { competition: data.competition ?? null } : {}),
+      ...(data.startsAt === undefined ? {} : { startsAt: new Date(data.startsAt) }),
+      ...(data.endsAt === undefined ? {} : { endsAt: new Date(data.endsAt) }),
+      ...("meetAt" in data ? { meetAt: data.meetAt ? new Date(data.meetAt) : null } : {}),
+      ...(data.responseMode === undefined ? {} : { responseMode: data.responseMode }),
+      ...("respondBy" in data
+        ? { respondBy: data.respondBy ? new Date(data.respondBy) : null }
+        : {}),
+      ...("requestLead" in data ? { requestLead: data.requestLead ?? null } : {}),
+      ...("transportMode" in data ? { transportMode: data.transportMode ?? null } : {}),
+      ...("carpoolReturnMinutes" in data
+        ? { carpoolReturnMinutes: data.carpoolReturnMinutes ?? null }
+        : {}),
+    };
+    if ("locationId" in data || "locationText" in data) {
+      const locationId = data.locationId ?? null;
+      if (locationId && locationId !== current.locationId) {
+        await this.requireLocation(tx, context.clubId, locationId);
       }
-      await repo.syncScheduleEntries(tx, { activityIds: [activityId] });
-      await audit.record(tx, {
-        action: "activity.updated",
-        resourceType: "activity",
-        resourceId: activityId,
-        changedFields: changed,
-      });
-      const places = changed.some((key) => (PLACE_FIELDS as readonly string[]).includes(key))
-        ? await this.placesChanged(tx, context.clubId, [activity], options.holds)
-        : null;
-      await this.publish(tx, context.clubId, activityId, "updated");
-      return this.savedView(tx, context.clubId, activity, places);
+      next.locationId = locationId;
+      next.locationText = locationId ? null : (data.locationText ?? null);
+      next.spaceId = spaceAfter(current, { ...data, locationId });
+    } else if ("spaceId" in data) {
+      next.spaceId = current.locationId ? (data.spaceId ?? null) : null;
+    }
+    const at = {
+      locationId: "locationId" in next ? (next.locationId ?? null) : current.locationId,
+      spaceId: "spaceId" in next ? (next.spaceId ?? null) : current.spaceId,
+    };
+    if (at.spaceId !== current.spaceId || at.locationId !== current.locationId) {
+      await this.hooks.checkSpacesInTx(tx, context.clubId, [at]);
+    }
+    const startsAt = next.startsAt ?? current.startsAt;
+    const endsAt = next.endsAt ?? current.endsAt;
+    if (endsAt.getTime() <= startsAt.getTime()) throw new DomainError("invalid_input");
+    // The request's moment follows its lead and the start; one already sent is not sent again.
+    if ("requestLead" in next || next.startsAt !== undefined) {
+      const lead = "requestLead" in next ? (next.requestLead ?? null) : current.requestLead;
+      const club = await this.clubs.getClubInTx(tx, context.clubId);
+      next.requestAt = requestAt(lead, startsAt, club.timeZone);
+    }
+
+    const changed = Object.keys(next).filter(
+      (key) => !sameValue(next[key as keyof typeof next], current[key as keyof repo.ActivityRow]),
+    );
+    if (changed.length === 0) return (await this.views(tx, context.clubId, [current]))[0]!;
+    if (!options.fromSource) await this.hooks.checkChangeInTx(tx, current, changed);
+    const shown = changed.some((key) => (SHOWN_FIELDS as readonly string[]).includes(key));
+    const activity = await repo.updateActivity(tx, activityId, {
+      ...next,
+      detached: current.seriesId !== null || current.detached,
+      ...(shown ? { sequence: current.sequence + 1, changedAt: this.now() } : {}),
     });
+    // Detached: the series' call-up no longer applies. Those called up stay
+    // so, and one that follows the groups goes on doing it (ADR 0101).
+    if (current.seriesId !== null && !current.detached) {
+      await this.keepOwnCallUp(tx, context, activity);
+    }
+    await repo.syncScheduleEntries(tx, { activityIds: [activityId] });
+    await audit.record(tx, {
+      action: "activity.updated",
+      resourceType: "activity",
+      resourceId: activityId,
+      changedFields: changed,
+    });
+    const places = changed.some((key) => (PLACE_FIELDS as readonly string[]).includes(key))
+      ? await this.placesChanged(tx, context.clubId, [activity], options.holds)
+      : null;
+    await this.publish(tx, context.clubId, activityId, "updated");
+    return this.savedView(tx, context.clubId, activity, places);
   }
 
   cancelActivity(
@@ -920,7 +988,7 @@ export class ActivitiesService {
   /** A session that no longer follows its series: what it does otherwise than its groups. */
   private async keepOwnCallUp(
     tx: Tx,
-    context: TenantContext,
+    context: ActingInClub,
     activity: repo.ActivityRow,
   ): Promise<void> {
     let exceptions: ReadonlyMap<string, records.OverrideKind> = new Map();
@@ -933,7 +1001,7 @@ export class ActivitiesService {
       tx,
       context.clubId,
       new Map([[activity.id, exceptions]]),
-      actorPersonId(context),
+      context.personId ?? null,
     );
   }
 

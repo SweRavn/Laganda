@@ -1,7 +1,7 @@
 # 0105 — Matches from the federation's system, Profixio first
 
 **Status:** Accepted (2026-12-29, the maintainer's decision of that day). To be
-built in P3.43, in the order A, B, C. Uses the fetcher of ADR 0067, the
+built in P3.43, in the order A (built), B, C. Uses the fetcher of ADR 0067, the
 integration plugins of ADR 0051 and the match record of ADR 0072.
 
 **Context.** Many Swedish and Norwegian federations (volleyball, handball,
@@ -83,3 +83,31 @@ federation has another system can use A if that has a calendar.
 not what they are made for. Sending members or squads to Profixio: they come from
 the register of the sports confederation. Copying the matches once, without
 following them: a moved match is what goes wrong today.
+
+**As built: part A** (2026-12-29).
+- **The job is the API's** (`match_calendars:check`, every quarter for what is
+  due), as it changes activities by the activities module's rules. One address
+  is one row for all clubs, and only the system can read it.
+- **An entry is known by its UID, else by the match's page.** Both are looked
+  for, as nobody has yet seen whether Profixio keeps the UID of a moved match.
+- **Only what the calendar changed is written.** The gathering keeps its
+  distance to the start; the title follows only while it is the calendar's own;
+  which part of the hall is the leaders' choice.
+- **A match that is new to the job** on a day when the team already has one
+  waits for a leader ("Is it the same match?"). When the link is added it is
+  linked at once, as the preview has said so.
+- **A match that began here and then gets a new time** also waits, as attendance
+  and result belong to the day that was. A match marked as cancelled in the
+  calendar is treated as gone: the leaders are asked.
+- **An empty calendar counts as a failure.** After two days of failures the
+  leaders are told, once.
+- **No time, no match:** an entry without a time of day, or without an end, is
+  counted and shown, and comes in when it has one.
+- **Offered to teams that have matches;** a section or a collection has no link of
+  its own.
+- Club managers see the teams with a link and may take one away. Operators see
+  the job among the others; the log has counts and codes, never an address.
+- **Left to try with a real link:** whether the UID survives a move, where the
+  link to the match's page is, how a match without a time looks, whether an
+  entry has an end, how the two teams are written, and the Swedish words on the
+  page (the guide quotes the English ones).

@@ -844,6 +844,19 @@ schedule (Ola left two years ago).
   only. The other clubs have no finished year yet. Try `/clubs/<svk>/money` as
   Erik and `/clubs/<svk>/money/settings` as Sara, and `/clubs/<fil>/money` for
   the sentence members get.
+- **Matches from a calendar link** (P3.43 part A,
+  `apps/api/src/seed/steps/match-calendars.ts`, the calendar in
+  `docs/demodata/feeds/matcher-strandviken-herr.ics`): Anna has added a link
+  for SVK Herr senior. Two of its matches were there already and are linked,
+  two were new; one of them has moved an hour, one is played away in a hall
+  that is not the club's, and a fifth is gone from the calendar and waits for
+  a leader's answer. The calendar is made up (no real team's calendar is used)
+  and is not read again by the job for a year. Try
+  `/groups/<svk-herr>/match-calendars` as Anna (and the edit form of one of
+  the matches), and `/clubs/<svk>/match-calendars` as Sara. To add one yourself
+  in development, paste
+  `https://feeds.laganda.localhost/matcher-strandviken-herr.ics` for another
+  team: its matches are then in January 2036.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

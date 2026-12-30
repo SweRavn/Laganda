@@ -358,6 +358,11 @@ export const NOTIFICATION_TYPES = {
   // It no longer lists a booked time: to be checked with the owner.
   "booking.missing": { category: "leader", immediate: true },
   "integration.stopped": { category: "club_admin", immediate: true },
+  // A team's matches from the federation's system (P3.43): what a check
+  // changed, what it asks about, and that it cannot be read. To the leaders.
+  "match_calendar.changed": { category: "leader" },
+  "match_calendar.asked": { category: "leader" },
+  "match_calendar.failing": { category: "leader" },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
   // Shared training content (P3.13, ADR 0078): an operator hid what the club

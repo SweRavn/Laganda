@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Demo//Made-up fixtures//SV
+X-WR-CALNAME:Strandvikens VK
+BEGIN:VEVENT
+UID:match-1@feeds.laganda.localhost
+DTSTAMP:20360101T080000Z
+DTSTART:20360105T100000Z
+DTEND:20360105T113000Z
+SUMMARY:Strandvikens VK - Hisingens VK
+LOCATION:Strandvikens sporthall
+URL:https://feeds.laganda.localhost/match/1
+END:VEVENT
+BEGIN:VEVENT
+UID:match-2@feeds.laganda.localhost
+DTSTAMP:20360101T080000Z
+DTSTART:20360112T140000Z
+DTEND:20360112T153000Z
+SUMMARY:Strandvikens VK - Skärgårdens VBK
+LOCATION:Strandvikens sporthall
+URL:https://feeds.laganda.localhost/match/2
+END:VEVENT
+BEGIN:VEVENT
+UID:match-3@feeds.laganda.localhost
+DTSTAMP:20360101T080000Z
+DTSTART:20360119T130000Z
+DTEND:20360119T143000Z
+SUMMARY:Strandvikens VK - Lerums VBK
+LOCATION:Strandvikens sporthall
+URL:https://feeds.laganda.localhost/match/3
+END:VEVENT
+BEGIN:VEVENT
+UID:match-4@feeds.laganda.localhost
+DTSTAMP:20360101T080000Z
+DTSTART:20360126T120000Z
+DTEND:20360126T133000Z
+SUMMARY:Kustens VK - Strandvikens VK
+LOCATION:Kusthallen\, hall B
+URL:https://feeds.laganda.localhost/match/4
+END:VEVENT
+END:VCALENDAR

@@ -376,6 +376,9 @@ export function noticeLink(input: NoticeInput): string {
     // A connection that has stopped (P3.15 part D): where it is connected again.
     case "integration_connection":
       return input.clubId ? `/clubs/${input.clubId}/plugins` : "/";
+    // A team's matches from the federation's system (P3.43): the group's links.
+    case "group_match_calendars":
+      return id ? `/groups/${id}/match-calendars` : "/";
     // Public club pages (P3.11): the post, for its writer and those who
     // publish; "Här syns du".
     case "public_post":

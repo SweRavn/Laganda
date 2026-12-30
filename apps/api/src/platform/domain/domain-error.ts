@@ -1222,6 +1222,25 @@ export const DOMAIN_ERRORS = {
   given_programmes_full: "conflict",
   /** Somebody under 18 does not give what shows a person. */
   training_media_shows_person: "conflict",
+  // Matches from the federation's system (P3.43, ADR 0105)
+  /** Time, place and opponent of a linked match are changed there, not here. */
+  match_from_calendar: "conflict",
+  match_calendar_invalid: "validation",
+  match_calendar_not_https: "validation",
+  /** It leads to a private network, by itself or through a redirect. */
+  match_calendar_not_public: "validation",
+  match_calendar_unreachable: "unavailable",
+  match_calendar_not_a_calendar: "validation",
+  match_calendar_too_large: "validation",
+  /** Nothing in it, or nothing with the team's name. */
+  match_calendar_empty: "validation",
+  /** The preview is more than half an hour old. */
+  match_calendar_expired: "conflict",
+  match_calendar_exists: "conflict",
+  match_calendar_limit: "conflict",
+  match_calendar_asked_recently: "rate-limited",
+  /** The match is no longer as the page showed it. */
+  match_calendar_entry_changed: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

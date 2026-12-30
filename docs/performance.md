@@ -55,7 +55,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
    (every open guardianship and its ward's birth date). The API's own
    `integrations:sync`, every minute, has its budget in
    `integrations.integration.test.ts`: one statement and ten pages when nothing
-   is due, with two connections or two thousand.
+   is due, with two connections or two thousand. So has
+   `match_calendars:check`, every quarter, in
+   `match-calendars.integration.test.ts`: two statements and ten pages when
+   nothing is due, and the same for one calendar however many links there are.
 
 ## Budgets
 

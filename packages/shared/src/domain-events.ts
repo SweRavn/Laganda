@@ -255,6 +255,26 @@ export const DOMAIN_EVENTS = {
   }),
   /** A club's connection to a system outside has stopped (P3.15 part D): those who manage plugins, once. */
   "integration.stopped": z.object({ clubId: id, connectionId: id }),
+  /**
+   * A team's calendar link (P3.43) brought new matches or changed some; the
+   * leaders are told once for each check. `byPersonId` asked for it and saw it.
+   */
+  "match_calendar.changed": z.object({
+    clubId: id,
+    calendarId: id,
+    addedIds: z.array(id).max(500),
+    changedIds: z.array(id).max(500),
+    byPersonId: id.nullable(),
+  }),
+  /** Matches there wait for a leader: gone from the calendar, or perhaps there already. */
+  "match_calendar.asked": z.object({
+    clubId: id,
+    calendarId: id,
+    entryIds: z.array(id).min(1).max(500),
+    byPersonId: id.nullable(),
+  }),
+  /** It has not been possible to read it for two days: the leaders, once. */
+  "match_calendar.failing": z.object({ clubId: id, calendarId: id }),
   /** Claims were paid (P3.9), by hand or in a batch: their claimants are told. */
   "expense_claim.paid": z.object({ clubId: id, claimIds: z.array(id).min(1).max(1000) }),
   /**

@@ -96,6 +96,10 @@ export const FUNCTIONS = {
   },
   clubPrivacy: { href: "/clubs/[clubId]/privacy", any: ["club.read"] },
   clubCalendar: { href: "/clubs/[clubId]/calendar", any: ["club.activities.read"] },
+  clubMatchCalendars: {
+    href: "/clubs/[clubId]/match-calendars",
+    any: ["club.activities.read"],
+  },
   clubProgrammes: {
     href: "/clubs/[clubId]/programmes",
     any: ["club.activities.read", "club.programmes.use"],
@@ -493,6 +497,12 @@ export const FUNCTIONS = {
     any: ["group.activities.manage"],
     kinds: "teams",
     feature: "facility_booking",
+  },
+  groupMatchCalendars: {
+    href: "/groups/[groupId]/match-calendars",
+    any: ["group.activities.manage"],
+    kinds: "teams",
+    shows: "matches",
   },
   groupCarpools: {
     href: "/groups/[groupId]/carpools",

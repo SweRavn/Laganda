@@ -80,6 +80,7 @@ import { FEE_ACTIONS } from "./fee-actions.ts";
 import { GIVEN_PROGRAMME_ACTIONS } from "./given-programme-actions.ts";
 import { HOSTING_ACTIONS } from "./hosting-actions.ts";
 import { formatReference, MATCH_ACTIONS } from "./match-actions.ts";
+import { MATCH_CALENDAR_ACTIONS } from "./match-calendar-actions.ts";
 import { OPEN_COSTS_ACTIONS } from "./open-costs-actions.ts";
 import { clubNote, OPS_ACTIONS } from "./ops-actions.ts";
 import { OPS_STORAGE_ACTIONS } from "./ops-storage-actions.ts";
@@ -4663,6 +4664,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
+  ...MATCH_CALENDAR_ACTIONS,
   ...HOSTING_ACTIONS,
   ...OPEN_COSTS_ACTIONS,
   ...OPS_STORAGE_ACTIONS,

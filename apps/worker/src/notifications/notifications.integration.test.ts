@@ -2565,3 +2565,84 @@ describe("whom the club asks a group's leaders about (P3.40)", () => {
     for (const p of [x.anna, x.gunilla]) expect(await typesOf(p)).toEqual([]);
   });
 });
+
+describe("a team's matches from a calendar link (P3.43)", () => {
+  const send = async (
+    type: Parameters<typeof publish>[1],
+    payload: { clubId: string; [key: string]: unknown },
+  ) => {
+    const event = await publish(payload.clubId, type, payload);
+    await outbox.dispatch(t.db, event, [handler()]);
+    await outbox.dispatch(t.db, event, [handler()]);
+  };
+  const link = async (x: Awaited<ReturnType<typeof team>>) => {
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      `WITH s AS (INSERT INTO match_calendar_sources (address_sealed, address_hash)
+         VALUES ('sealed', $1) RETURNING id)
+       INSERT INTO group_match_calendars (club_id, group_id, source_id, host, team_name,
+         created_by_person_id)
+       SELECT $2, $3, id, 'matcher.example.org', 'Notis IF', $4 FROM s RETURNING id`,
+      [randomHash(), x.club, x.group, x.coach],
+    );
+    return rows[0]!.id;
+  };
+  const randomHash = () => (uuidv7() + uuidv7()).replaceAll("-", "");
+  const params = async (person: string) =>
+    (
+      await t.query<{ type: string; params: object }>(
+        "admin",
+        "SELECT type, params FROM notifications WHERE recipient_person_id = $1 ORDER BY id",
+        [person],
+      )
+    ).rows;
+
+  it("tells the leaders once a check, about what they do not hear of as a parent or a player", async () => {
+    const x = await team();
+    // Anna leads the team too, and has Elsa in it: she hears of the near match as her parent.
+    await t.query(
+      "admin",
+      `INSERT INTO group_memberships (club_id, group_id, person_id, function, valid_from)
+       VALUES ($1, $2, $3, 'assistant_coach', now() - interval '1 year')`,
+      [x.club, x.group, x.anna],
+    );
+    const calendarId = await link(x);
+    const near = await activity(x, 3 * DAY);
+    const far = await activity(x, 60 * DAY);
+    const changed = { clubId: x.club, calendarId, byPersonId: null };
+    await send("match_calendar.changed", { ...changed, addedIds: [], changedIds: [near] });
+    const of = (count: number) => ({
+      type: "match_calendar.changed",
+      params: { from: "matcher.example.org", group: "F2016", count },
+    });
+    expect(await params(x.coach)).toEqual([of(1)]);
+    expect(await params(x.anna)).toEqual([]);
+    await send("match_calendar.changed", { ...changed, addedIds: [far], changedIds: [near] });
+    expect(await params(x.coach)).toEqual([of(1), of(2)]);
+    expect(await params(x.anna)).toEqual([of(1)]);
+    for (const p of [x.mikael, x.gunilla, x.nils]) expect(await params(p)).toEqual([]);
+  });
+
+  it("asks and warns the leaders, never the one who did it or anybody after the link is gone", async () => {
+    const x = await team();
+    const calendarId = await link(x);
+    const entryIds = [uuidv7()];
+    await send("match_calendar.asked", {
+      clubId: x.club,
+      calendarId,
+      entryIds,
+      byPersonId: x.coach,
+    });
+    expect(await params(x.coach)).toEqual([]);
+    await send("match_calendar.asked", { clubId: x.club, calendarId, entryIds, byPersonId: null });
+    await send("match_calendar.failing", { clubId: x.club, calendarId });
+    expect((await params(x.coach)).map((n) => n.type)).toEqual([
+      "match_calendar.asked",
+      "match_calendar.failing",
+    ]);
+    expect(await params(x.anna)).toEqual([]);
+    await t.query("admin", "DELETE FROM group_match_calendars WHERE id = $1", [calendarId]);
+    await send("match_calendar.failing", { clubId: x.club, calendarId });
+    expect(await params(x.coach)).toHaveLength(2);
+  });
+});

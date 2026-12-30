@@ -156,6 +156,12 @@ const PROJECTS: Suite[] = [
   // Watches (P3.19): Anna forwards SVK's federation news to Herr senior as a draft,
   // Sara adds a feed, the operator's sources.
   { name: "watches", testMatch: /watches\.spec\.ts/, dependencies: ["automations"] },
+  // Matches from a calendar link (P3.43): Anna takes F2017's in and removes them again.
+  {
+    name: "match-calendars",
+    testMatch: /match-calendars\.spec\.ts/,
+    dependencies: ["watches"],
+  },
   // Challenges (S.1): the operator lists this machine's networks and removes them;
   // no other spec may run meanwhile.
   { name: "challenges", testMatch: /challenges\.spec\.ts/, dependencies: ["watches"] },

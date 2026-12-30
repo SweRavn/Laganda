@@ -4,7 +4,12 @@
 // when it starts; the activities module knows none of them. For what can
 // wait, use the outbox (`activity.changed`, `activity_series.changed`).
 import type { SQL, Tx } from "@laganda/db";
-import type { ActivityPlaceBooking, Permission, SeriesPlaceBooking } from "@laganda/shared";
+import type {
+  ActivityMatchCalendar,
+  ActivityPlaceBooking,
+  Permission,
+  SeriesPlaceBooking,
+} from "@laganda/shared";
 
 import type { ActivityRow } from "./activities.repository.ts";
 
@@ -33,11 +38,18 @@ export interface ActivityChange {
 /** What became of the activities' places, by activity (those at a place that is booked). */
 export type PlaceBookings = ReadonlyMap<string, ActivityPlaceBooking>;
 
+/** The calendar that a match came from (P3.43): its entry, and what is shown of it. */
+export type MatchCalendarLink = Required<ActivityMatchCalendar>;
+
 export interface ActivityHook {
   /** Before the transaction of a job, which no request has prepared. */
   beforeJob?(clubId: string): Promise<void>;
   createdInTx?(tx: Tx, change: ActivityChange): Promise<PlaceBookings>;
   changedInTx?(tx: Tx, change: ActivityChange): Promise<PlaceBookings>;
+  /** Refuses a change of fields that somebody else decides about (P3.43); `changed`: their names. */
+  checkChangeInTx?(tx: Tx, current: ActivityRow, changed: readonly string[]): Promise<void>;
+  /** The calendar that decides about a match, for its own page. */
+  matchCalendarInTx?(tx: Tx, activity: ActivityRow): Promise<MatchCalendarLink | null>;
   /** Before they are deleted. */
   removedInTx?(tx: Tx, clubId: string, activityIds: readonly string[]): Promise<void>;
   seriesSplitInTx?(tx: Tx, split: SeriesSplit): Promise<void>;
@@ -86,6 +98,20 @@ export class ActivityHooks {
     if (change.activities.length === 0) return places;
     for (const hook of this.registered) places = (await call(hook)) ?? places;
     return places;
+  }
+
+  async checkChangeInTx(tx: Tx, current: ActivityRow, changed: readonly string[]): Promise<void> {
+    for (const hook of this.registered) await hook.checkChangeInTx?.(tx, current, changed);
+  }
+
+  async matchCalendarInTx(tx: Tx, activity: ActivityRow): Promise<MatchCalendarLink | null> {
+    // Only matches come from one.
+    if (activity.kind !== "match") return null;
+    let link: MatchCalendarLink | null = null;
+    for (const hook of this.registered) {
+      link = (await hook.matchCalendarInTx?.(tx, activity)) ?? link;
+    }
+    return link;
   }
 
   async removedInTx(tx: Tx, clubId: string, activityIds: readonly string[]): Promise<void> {

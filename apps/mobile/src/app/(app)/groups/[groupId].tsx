@@ -271,6 +271,14 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-development",
         }
       : null,
+    // P3.43: the matches come from the federation's calendar.
+    canManage && kind === "team" && has("matches")
+      ? {
+          label: t("matchCalendar.title"),
+          href: `/match-calendars/${groupId}`,
+          testID: "group-match-calendars",
+        }
+      : null,
     sharing
       ? {
           label: t("workoutSharing.leader.title"),
