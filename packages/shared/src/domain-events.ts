@@ -575,6 +575,15 @@ export const DOMAIN_EVENTS = {
   "development_plan.waiting": z.object({ clubId: id, planId: id }),
   /** `byPersonId` wrote something in it: to everybody else who reads it. */
   "development_plan.written": z.object({ clubId: id, planId: id, byPersonId: id }),
+  /** `byPersonId` wrote in its conversation: to everybody else who reads it (part B). */
+  "development_plan.message_written": z.object({
+    clubId: id,
+    planId: id,
+    messageId: id,
+    byPersonId: id,
+  }),
+  /** The person turned 18: the guardians read it no longer. */
+  "development_plan.adult": z.object({ clubId: id, planId: id }),
   /** Somebody new leads a team that the plan is with. */
   "development_plan.new_leader": z.object({ clubId: id, planId: id }),
   /** The club (`groupId` null) or a team turned plans off: 90 days to download. */

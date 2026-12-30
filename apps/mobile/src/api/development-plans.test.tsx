@@ -8,15 +8,17 @@ import { onlineManager, type QueryClient, QueryClientProvider } from "@tanstack/
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
-import { type RefusedFollowup, refusedKey } from "./development-outbox.ts";
+import { type RefusedFollowup, refusedKey, refusedMessageKey } from "./development-outbox.ts";
 import {
   useAnswerOffer,
   useChangePlan,
+  useConversation,
   useDevelopmentPlan,
   useDownloadPlan,
   useDraft,
   useFollowups,
   useMyDevelopment,
+  useReadConversation,
 } from "./development-plans.ts";
 import { registerOutbox, useOutbox } from "./outbox.ts";
 import { createQueryClient, keptOnPhone } from "./query-client.ts";
@@ -233,6 +235,79 @@ describe("a follow-up", () => {
     expect(client.getQueryData<RefusedFollowup>(refusedKey(PLAN))).toEqual(
       keeps ? { text: "Tio i rad", goalId: null } : undefined,
     );
+  });
+});
+
+describe("the conversation", () => {
+  const page = { items: [{ id: "m2" }, { id: "m1" }], nextCursor: null, unread: 2 };
+  const answer = () =>
+    mockCall.mockImplementation((_verb, path) =>
+      Promise.resolve({ data: path.endsWith("/conversation") ? page : { id: PLAN } }),
+    );
+
+  it("is on the phone with the plan read last, and gone with it", async () => {
+    answer();
+    const { wrapper, kept } = setup();
+    const { result } = renderHook(() => useConversation(PLAN), { wrapper });
+    await waitFor(() => expect(result.current.data?.pages[0]).toEqual(page));
+    expect(kept()).toEqual([`conversation ${PLAN}`]);
+    mockCall.mockRejectedValue(problem(404, "not-found"));
+    await act(() => result.current.refetch());
+    expect(kept()).toEqual([]);
+  });
+
+  const useBoth = () => {
+    const list = useConversation(PLAN);
+    useReadConversation(PLAN, list.data?.pages[0] ?? null);
+    return list.data?.pages[0]?.unread;
+  };
+  const puts = () => mockCall.mock.calls.filter(([verb]) => verb === "PUT");
+
+  it("says once how far one has read", async () => {
+    answer();
+    const { wrapper } = setup();
+    const { result } = renderHook(useBoth, { wrapper });
+    await waitFor(() => expect(result.current).toBe(0));
+    expect(puts()).toEqual([
+      [
+        "PUT",
+        "/api/v1/development-plans/{planId}/conversation/read",
+        { params: { path: { planId: PLAN } }, body: { messageId: "m2" } },
+      ],
+    ]);
+  });
+
+  it("says nothing of it as the child one is viewing as", async () => {
+    answer();
+    mockViewingAs = CHILD;
+    const { wrapper } = setup();
+    const { result } = renderHook(useBoth, { wrapper });
+    await waitFor(() => expect(result.current).toBe(2));
+    expect(puts()).toEqual([]);
+  });
+
+  it("a message waits for the network, and keeps its words when it is refused", async () => {
+    mockCall.mockRejectedValue(problem(409, "conflict"));
+    const { client, wrapper } = setup();
+    const { result } = renderHook(() => useOutbox(), { wrapper });
+    const message = { clientId: CLIENT_ID, text: "Hej", goalId: null };
+    onlineManager.setOnline(false);
+    act(() => result.current({ kind: "developmentMessage", planId: PLAN, message }));
+    await act(() => Promise.resolve());
+    expect(mockCall).not.toHaveBeenCalled();
+    act(() => onlineManager.setOnline(true));
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    const [verb, path, options] = mockCall.mock.calls[0]!;
+    expect([verb, path]).toEqual([
+      "POST",
+      "/api/v1/development-plans/{planId}/conversation/messages",
+    ]);
+    expect(options.body).toEqual(message);
+    expect(client.getQueryData<RefusedFollowup>(refusedMessageKey(PLAN))).toEqual({
+      text: "Hej",
+      goalId: null,
+    });
+    expect(client.getQueryData(refusedKey(PLAN))).toBeUndefined();
   });
 });
 

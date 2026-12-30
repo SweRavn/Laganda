@@ -13,6 +13,7 @@ import {
   type AuditPage,
   DEVELOPMENT_PLAN_LIMITS,
   DEVELOPMENT_PLAN_TEXT_VERSION,
+  type DevelopmentConversation,
   type DevelopmentDraft,
   type DevelopmentFollowupPage,
   type DevelopmentPlan,
@@ -29,6 +30,7 @@ import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
+import { subscribeToFeatures } from "../../testing/billing.ts";
 import {
   actor,
   buildBackgroundCheck,
@@ -157,6 +159,7 @@ interface World {
 /** A club and its two teams with plans on, and those who are something to one of them. */
 async function world(on = true): Promise<World> {
   const club = await buildClub(s);
+  await subscribeToFeatures(t, [club.id], ["chat"]);
   const [group, other] = [
     await s.groups.createGroup(club.ctx, { name: "F2015", kind: "team" }),
     await s.groups.createGroup(club.ctx, { name: "F2016", kind: "team" }),
@@ -379,6 +382,12 @@ function everyAddress(
     [me, "POST", `${plan}/followups`, { text: "Hej" }],
     [me, "PUT", `${plan}/followups/${followupId}`, { text: "Hej igen" }],
     [me, "DELETE", `${plan}/followups/${followupId}`],
+    [me, "GET", `${plan}/conversation`],
+    [me, "POST", `${plan}/conversation/messages`, { text: "Hej" }],
+    [me, "PUT", `${plan}/conversation/messages/${SOME_ID}`, { text: "Hej igen" }],
+    [me, "DELETE", `${plan}/conversation/messages/${SOME_ID}`],
+    [me, "PUT", `${plan}/conversation/read`, { messageId: SOME_ID }],
+    [me, "POST", `${plan}/conversation/messages/${SOME_ID}/report`, { reason: "other" }],
     [coach, "GET", `${plan}/draft`],
     [coach, "PUT", `${plan}/draft`, { text: "Utkast" }],
     [coach, "DELETE", `${plan}/draft`],
@@ -1414,6 +1423,7 @@ describe("the policy and the database", () => {
     ];
     const compare = async (what: string) => {
       const audience = new Map<string, Set<string>>();
+      const from = new Map<string, string | null>();
       for (const id of ids) {
         const { rows } = await t.db.withSystem("test", {}, (tx) =>
           tx.execute<{ person_id: string }>(
@@ -1421,6 +1431,16 @@ describe("the policy and the database", () => {
           ),
         );
         audience.set(id, new Set(rows.map((r) => r.person_id)));
+        // Its conversation: the same people, each from the same moment as the policy has it.
+        const { rows: talk } = await t.db.withSystem("test", {}, (tx) =>
+          tx.execute<{ person_id: string; since: string | null }>(sql`
+            SELECT person_id, CASE WHEN isfinite(readable_from)
+              THEN to_char(readable_from AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') END AS since
+            FROM app.development_conversation_readers(${id}::uuid)
+            WHERE readable_from IS NOT NULL`),
+        );
+        expect(new Set(talk.map((r) => r.person_id)), what).toEqual(audience.get(id));
+        for (const r of talk) from.set(`${id} ${r.person_id}`, r.since);
       }
       for (const { id: by } of people) {
         const readable = await t.db.withTenant(actor(by, x.club.id), async (tx) => {
@@ -1435,6 +1455,12 @@ describe("the policy and the database", () => {
             readable.includes(id),
           );
           expect(audience.get(id)!.has(by), label).toBe(readable.includes(id));
+          const talk = await api(by, "GET", `/development-plans/${id}/conversation`);
+          expect(talk.statusCode === 200, label).toBe(readable.includes(id));
+          if (talk.statusCode === 200) {
+            const { readsFrom } = talk.json<DevelopmentConversation>();
+            expect(readsFrom, label).toBe(from.get(`${id} ${by}`));
+          }
         }
       }
     };

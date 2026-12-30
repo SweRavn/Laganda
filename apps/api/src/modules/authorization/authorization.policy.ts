@@ -2374,6 +2374,11 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) => developmentRights(actor, resource).writes !== null,
   ),
   definePolicy(
+    "development_plan.converse",
+    "development_plan",
+    ({ actor, resource }) => developmentRights(actor, resource).converse !== null,
+  ),
+  definePolicy(
     "development_plan.draft",
     "development_plan",
     ({ actor, resource }) => developmentRights(actor, resource).writes === "leader",

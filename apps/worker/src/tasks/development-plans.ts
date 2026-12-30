@@ -5,8 +5,8 @@
 //   `development_plan.new_leader` for every plan with a team that somebody
 //   new leads.
 // - development_plans:clean_up (daily): what the retention periods end
-//   (docs/gdpr.md); those who have turned 13 are asked for a yes of their own;
-//   and new leaders in every club, for what no event told.
+//   (docs/gdpr.md); those who have turned 13 are asked for a yes of their own,
+//   and those who have turned 18 are told that their guardians have left; and new leaders in every club, for what no event told.
 import { type Database, outbox, type OutboxHandler, sql } from "@laganda/db";
 import { z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
@@ -40,6 +40,18 @@ export const askTheThirteen = (db: Database): Promise<number> =>
     return rows.length;
   });
 
+/** Those who have turned 18, once: their guardians read it no longer. */
+export const tellTheAdults = (db: Database): Promise<number> =>
+  db.withSystem(CLEAN_UP, {}, async (tx) => {
+    const { rows } = await tx.execute<{ plan_id: string; club_id: string }>(
+      sql`SELECT plan_id, club_id FROM app.development_plans_of_adults()`,
+    );
+    for (const { plan_id: planId, club_id: clubId } of rows) {
+      await outbox.publish(tx, "development_plan.adult", { clubId, planId });
+    }
+    return rows.length;
+  });
+
 export const cleanUpDevelopmentPlans = (db: Database): Promise<number> =>
   db.withSystem(CLEAN_UP, {}, async (tx) => {
     const { rows } = await tx.execute<{ n: number }>(
@@ -62,9 +74,10 @@ export function cleanUpDevelopmentPlansTask(db: Database): Task {
   return async (_payload, helpers) => {
     const deleted = await cleanUpDevelopmentPlans(db);
     const asked = await askTheThirteen(db);
+    const adults = await tellTheAdults(db);
     const told = await publishNewPlanLeaders(db, null);
-    if (deleted + asked + told > 0) {
-      helpers.logger.info("development plans cleaned up", { deleted, asked, told });
+    if (deleted + asked + adults + told > 0) {
+      helpers.logger.info("development plans cleaned up", { deleted, asked, adults, told });
     }
   };
 }

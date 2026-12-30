@@ -111,6 +111,12 @@ export function peopleOfList(rows: readonly ChatListRow[]): Map<string, Set<stri
   return byClub;
 }
 
+/** A development plan's conversation has no members, and no list to be in. */
+export function listedKind(kind: ChatListRow["chat"]["kind"]): ChatSummary["kind"] {
+  if (kind === "development") throw new Error("a development plan's conversation is not listed");
+  return kind;
+}
+
 export function toChatSummary(
   row: ChatListRow,
   names: ChatNames,
@@ -122,7 +128,7 @@ export function toChatSummary(
     id: chat.id,
     clubId: chat.clubId,
     clubName: names.clubs.get(chat.clubId) ?? "",
-    kind: chat.kind,
+    kind: listedKind(chat.kind),
     name: chat.name,
     description: chat.description,
     visibility: chat.visibility,

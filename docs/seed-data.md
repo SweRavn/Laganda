@@ -598,7 +598,8 @@ schedule (Ola left two years ago).
   `apps/api/src/seed/steps/development-plans.ts`, only with
   `ENCRYPTION_MASTER_KEYS`): SVK and F2017 use plans, with a written reason why.
   Elsa (9) has one with F2017 that Anna said yes to: one goal that is agreed,
-  one that Sara has proposed, and a follow-up by each of them. Erik has offered
+  one that Sara has proposed, and a follow-up by each of them. In its conversation
+  Anna asks something and Sara answers. Erik has offered
   Maja one, which nobody has answered. Seen with `FEATURE_DEVELOPMENT_PLANS=true`,
   as Anna, Sara and Erik.
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):

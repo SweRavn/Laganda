@@ -3,7 +3,7 @@ id: development-plan
 title: Ha en utviklingsplan
 summary: Skriv hva du vil bli bedre til, og hvordan det går, sammen med lagets ledere.
 guides: member 53, young 44
-screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
+screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/conversation, /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
 keywords: mål, utvikling, utviklingssamtale, individuell plan, bli bedre, leder, barn
 related: share-workouts, my-training, privacy-choices
 updated: 2026-12-29
@@ -47,6 +47,14 @@ Skriv hvordan det går når du selv vil. Skriv om hva man gjør, ikke om hvordan
 Du kan endre eller fjerne det du har skrevet, i ett døgn.
 
 Er det noe som ledere eller foresatte ikke skal lese? Fortell det til noen du stoler på i stedet.
+
+## Samtalen {#conversation}
+
+Åpne «Samtalen» i planen hvis du vil spørre om noe eller fortelle hvordan det går. Alle som leser planen, leser samtalen. En ny leder leser det som skrives fra den dagen hen begynner å lede laget. Meldingene finnes ikke blant chattene dine.
+
+Du kan redigere eller slette det du har skrevet. Velg «Meld» ved en melding som ikke er grei. Da får klubbens trygghetsansvarlige vite det.
+
+Er du under 18 år og ingen foresatt er med, kan ingen skrive.
 
 ## Last ned eller avslutt {#end}
 

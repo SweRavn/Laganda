@@ -97,6 +97,17 @@ export interface GivenProgrammesExporter {
   >;
 }
 
+/** A message in the conversation of a plan (P3.41 part B), opened. */
+export interface PlanMessage {
+  as: string;
+  text: string;
+  goalId: string | null;
+  hidden: string | null;
+  earlier: { text: string; writtenAt: Date }[];
+  createdAt: Date;
+  editedAt: Date | null;
+}
+
 /** Plans for one's development (P3.41): as the one who asks for the file may read them. */
 export interface PlansExporter {
   exportInTx: (
@@ -132,7 +143,9 @@ export interface PlansExporter {
         text: string;
         createdAt: Date;
       }[];
+      conversation: PlanMessage[];
     }[];
     written: { day: string; text: string; createdAt: Date }[];
+    wrote: PlanMessage[];
   } | null>;
 }

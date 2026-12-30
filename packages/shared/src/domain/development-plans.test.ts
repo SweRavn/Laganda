@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { uuidv7 } from "../ids/uuidv7.ts";
 import {
   DEVELOPMENT_PLAN_LIMITS,
+  developmentConversationClosed,
   developmentPlanWaitsFor,
   StartDevelopmentPlanSchema,
   WriteDevelopmentFollowupSchema,
@@ -32,6 +33,28 @@ describe("whose yes a plan waits for", () => {
     expect(developmentPlanWaitsFor(13, guardian)).toEqual(["person"]);
     expect(developmentPlanWaitsFor(15, { person: true, guardian: true })).toEqual([]);
     expect(developmentPlanWaitsFor(16, { person: true, guardian: false })).toEqual([]);
+  });
+});
+
+describe("whether the conversation can be written in", () => {
+  const open = {
+    ...{ age: 14, yes: { person: true, guardian: true }, closed: false },
+    ...{ guardians: 1, teams: 1 },
+  };
+
+  it("can while somebody at the club and, under 18, a guardian reads it", () => {
+    expect(developmentConversationClosed(open)).toBeNull();
+    expect(developmentConversationClosed({ ...open, guardians: 0 })).toBe("no_guardian");
+    expect(developmentConversationClosed({ ...open, age: 17, guardians: 0 })).toBe("no_guardian");
+    expect(developmentConversationClosed({ ...open, age: 18, guardians: 0 })).toBeNull();
+    expect(developmentConversationClosed({ ...open, teams: 0 })).toBe("no_team");
+  });
+
+  it("cannot when the plan is closed or waits for an answer", () => {
+    const yes = { person: false, guardian: true };
+    expect(developmentConversationClosed({ ...open, yes })).toBe("waiting");
+    expect(developmentConversationClosed({ ...open, age: null })).toBe("waiting");
+    expect(developmentConversationClosed({ ...open, closed: true, guardians: 0 })).toBe("closed");
   });
 });
 

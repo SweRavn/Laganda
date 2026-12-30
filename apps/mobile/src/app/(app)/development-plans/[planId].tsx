@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One development plan (P3.41, ADR 0103): goals, how it goes, who reads it
 // (always one tap away, by name), the teams it is with, a copy to take along
-// and the end of it. The same page for the person, a guardian and a leader;
+// and the end of it; its conversation is a tab beside it. The same page for the person, a guardian and a leader;
 // the server says what each may do. The plan read last is there without
 // coverage; one that is not the reader's any more looks like any other 404.
 import { type DevelopmentPlan, personLabel, type PersonSummary } from "@laganda/shared";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
   useChangePlan,
+  useConversation,
   useDevelopmentOf,
   useDevelopmentPlan,
   useDownloadPlan,
@@ -19,6 +20,7 @@ import {
 import { useMe } from "../../../api/queries.ts";
 import { useSharedWorkouts } from "../../../api/workout-sharing.ts";
 import { DataAge } from "../../../components/data-age.tsx";
+import { PlanConversation } from "../../../components/development-conversation.tsx";
 import { PlanFollowups } from "../../../components/development-followups.tsx";
 import { PlanGoals } from "../../../components/development-goals.tsx";
 import {
@@ -64,6 +66,9 @@ function Plan({ planId }: { planId: string }) {
   const change = useChangePlan(planId);
   const mine = useDevelopmentOf(plan ?? null);
   const [done, setDone] = useState<string | null>(null);
+  // A notice about the conversation opens it (state/push.ts).
+  const wanted = useLocalSearchParams<{ tab?: string }>().tab;
+  const [tab, setTab] = useState<Tab>(wanted === "conversation" ? "conversation" : "plan");
   useProtectScreen(
     plan != null &&
       (plan.person.protected ||
@@ -101,43 +106,101 @@ function Plan({ planId }: { planId: string }) {
         {plan.as === "leader" ? null : <Muted>{t("developmentPlans.free")}</Muted>}
       </View>
       <PlanState plan={plan} self={self} name={name} />
-      <Done text={done} />
-      {plan.can.consent ? (
-        <PlanConsent
-          title={t("developmentPlans.start.title")}
-          readsTeam={plan.teams.length === 1 ? plan.teams[0]!.groupName : null}
-          self={self}
-          name={name}
-          askChild={mine?.askChild ?? false}
-          yes={t("developmentPlans.start.yesGoOn")}
-          busy={change.isPending}
-          error={change.error}
-          onYes={(consent) =>
-            change.mutate(
-              { consent },
-              { onSuccess: () => setDone(t("developmentPlans.done.started")) },
-            )
-          }
-        />
-      ) : null}
-      <Readers plan={plan} />
-      <PlanGoals plan={plan} />
-      <PlanFollowups plan={plan} />
-      {plan.as === "leader" ? <SharedBeside plan={plan} teams={plan.teams} /> : null}
-      {self ? <OwnBeside /> : null}
-      {plan.as === "leader" ? null : <Teams plan={plan} choices={mine?.items} />}
-      {plan.state === "ended" && mine?.canConsent ? (
-        <View>
-          <Muted>{t("developmentPlans.again.text")}</Muted>
-          <LinkButton
-            label={t("developmentPlans.again.open")}
-            onPress={() => router.push(`/development?personId=${plan.person.id}`)}
-            testID="plan-again"
-          />
-        </View>
-      ) : null}
-      <TakeAlongAndEnd plan={plan} onEnded={() => setDone(t("developmentPlans.done.ended"))} />
+      <PlanTabs plan={plan} tab={tab} onChoose={setTab} />
+      {tab === "conversation" ? (
+        <PlanConversation plan={plan} />
+      ) : (
+        <>
+          <Done text={done} />
+          {plan.can.consent ? (
+            <PlanConsent
+              title={t("developmentPlans.start.title")}
+              readsTeam={plan.teams.length === 1 ? plan.teams[0]!.groupName : null}
+              self={self}
+              name={name}
+              askChild={mine?.askChild ?? false}
+              yes={t("developmentPlans.start.yesGoOn")}
+              busy={change.isPending}
+              error={change.error}
+              onYes={(consent) =>
+                change.mutate(
+                  { consent },
+                  { onSuccess: () => setDone(t("developmentPlans.done.started")) },
+                )
+              }
+            />
+          ) : null}
+          <Readers plan={plan} />
+          <PlanGoals plan={plan} />
+          <PlanFollowups plan={plan} />
+          {plan.as === "leader" ? <SharedBeside plan={plan} teams={plan.teams} /> : null}
+          {self ? <OwnBeside /> : null}
+          {plan.as === "leader" ? null : <Teams plan={plan} choices={mine?.items} />}
+          {plan.state === "ended" && mine?.canConsent ? (
+            <View>
+              <Muted>{t("developmentPlans.again.text")}</Muted>
+              <LinkButton
+                label={t("developmentPlans.again.open")}
+                onPress={() => router.push(`/development?personId=${plan.person.id}`)}
+                testID="plan-again"
+              />
+            </View>
+          ) : null}
+          <TakeAlongAndEnd plan={plan} onEnded={() => setDone(t("developmentPlans.done.ended"))} />
+        </>
+      )}
     </Screen>
+  );
+}
+
+type Tab = "plan" | "conversation";
+
+/** The plan and its conversation, with how much is new in it. */
+function PlanTabs({
+  plan,
+  tab,
+  onChoose,
+}: {
+  plan: DevelopmentPlan;
+  tab: Tab;
+  onChoose: (tab: Tab) => void;
+}) {
+  const t = useTranslations("developmentConversation");
+  const theme = useTheme();
+  // Asked for with the plan, so that it is there without coverage too.
+  const unread = useConversation(plan.id).data?.pages[0]?.unread ?? 0;
+  const label = {
+    plan: t("plan"),
+    conversation:
+      unread > 0 && tab === "plan" ? `${t("open")}: ${t("new", { count: unread })}` : t("open"),
+  };
+  return (
+    <View
+      style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}
+      accessibilityRole="tablist"
+    >
+      {(["plan", "conversation"] as const).map((of) => (
+        <Pressable
+          key={of}
+          onPress={() => onChoose(of)}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: tab === of }}
+          testID={`plan-tab-${of}`}
+          style={{
+            minHeight: theme.touch,
+            maxWidth: "100%",
+            justifyContent: "center",
+            borderWidth: 1,
+            borderColor: tab === of ? theme.colors.accent : theme.colors.border,
+            backgroundColor: tab === of ? theme.colors.accentSoft : "transparent",
+            borderRadius: 999,
+            paddingHorizontal: theme.space(3),
+          }}
+        >
+          <Body>{label[of]}</Body>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 

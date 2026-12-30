@@ -3624,6 +3624,10 @@
       "turned_off": {
         "title": "A development plan has been closed",
         "body": "You can read and download it for 90 days. Then it is deleted. {club}"
+      },
+      "adult": {
+        "title": "You have turned 18 and your development plan is yours alone",
+        "body": "Your guardians can no longer read the plan or its conversation. {club}"
       }
     },
     "occasion": {
@@ -4302,6 +4306,7 @@
       "trainingMedia": "Pictures and films in training programmes",
       "developmentPlans": "Development plans",
       "developmentPlanTexts": "What you have written as a leader in others’ development plans",
+      "developmentPlanMessages": "What you have written in the conversations of others’ development plans",
       "films": "Films you made",
       "filmObjections": "Not to be filmed"
     },
@@ -5161,6 +5166,9 @@
       "development_plan_followup_written": "{actor} wrote a follow-up in a development plan",
       "development_plan_followup_changed": "{actor} changed a follow-up in a development plan",
       "development_plan_followup_removed": "{actor} removed a follow-up in a development plan",
+      "development_plan_message_written": "{actor} wrote in the conversation of a development plan",
+      "development_plan_message_changed": "{actor} changed a message in a development plan",
+      "development_plan_message_removed": "{actor} removed a message in a development plan",
       "development_plan_downloaded": "{actor} downloaded a development plan",
       "group_development_plans_changed": "{actor} changed whether the group uses development plans",
       "club_development_plans_changed": "{actor} changed whether teams can use development plans",
@@ -6742,6 +6750,7 @@
     "note": "Comment",
     "chat": "Chat",
     "directChat": "Direct message",
+    "planChat": "The conversation in a development plan",
     "reads": "Reading the chat",
     "requestRead": "Ask to read the chat",
     "requested": "{name} asked to read {time}. Waiting for a second safeguarding officer.",
@@ -15990,6 +15999,7 @@
     "goals": "Goals",
     "practice": "Practises:",
     "followups": "Follow-ups",
+    "conversation": "Conversation",
     "none": "Nothing yet.",
     "as": {
       "person": "The person",
@@ -16539,6 +16549,9 @@
       "followupRemoved": "What you wrote has been removed.",
       "draft": "The draft has been saved.",
       "draftRemoved": "The draft has been removed.",
+      "messageChanged": "The message is changed.",
+      "messageRemoved": "The message is removed.",
+      "messageReported": "Thank you. The club's safeguarding officers have your report. The person you reported will not know it was you.",
       "team": "The team’s leaders can now read the plan.",
       "teamRemoved": "The team’s leaders can no longer read the plan.",
       "offered": "The offer has been sent."
@@ -16581,6 +16594,28 @@
       "whoTitle": "Who reads the plans?",
       "who": "The person with the plan, those who lead the team and the guardians of somebody under 18. You who run the club see no plans, nor who has one.",
       "selection": "Tell the leaders that having a plan is voluntary and that selection must not depend on it."
+    }
+  },
+  "developmentConversation": {
+    "open": "The conversation",
+    "openText": "Write with those who read the plan.",
+    "new": "{count, plural, one {# new message} other {# new messages}}",
+    "plan": "The plan",
+    "who": "Everybody who reads the plan reads the conversation. You cannot write to only one of them.",
+    "from": "You see what has been written since {date}.",
+    "none": "Nothing has been written yet.",
+    "goal": "Is it about a goal? (optional)",
+    "noGoal": "No particular goal",
+    "changeText": "What it said before is kept, and everybody who reads the conversation can see it.",
+    "removeText": "Nobody in the conversation sees the message any more. It is still kept until the plan is deleted, so that the club’s safeguarding officers can read it if something in the conversation is reported.",
+    "removeConfirm": "Remove the message",
+    "reportText": "The club’s safeguarding officers get the report. Whoever wrote the message is not told who reported it.",
+    "closed": {
+      "closed": "Nobody can write in the conversation, because the plan is closed.",
+      "waiting": "Nobody can write in the conversation until the plan has got the answers it waits for.",
+      "no_guardian": "Nobody can write in the conversation now. Somebody under 18 needs to have a guardian in it.",
+      "no_team": "Nobody can write in the conversation now, because the plan is not with any team.",
+      "chat": "Nobody can write in the conversation now, because the club does not have the chat."
     }
   },
   "developmentPlansApp": {

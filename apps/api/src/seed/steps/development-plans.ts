@@ -2,7 +2,8 @@
 // Demo development plan (P3.41 part A, ADR 0103; docs/seed-data.md), through
 // the service: SVK and F2017 use plans, with a written reason. Sara, who
 // manages the team, offered Elsa (9) one; Anna said yes after asking her.
-// There is an agreed goal, a proposed one, and a follow-up by each. Erik has
+// There is an agreed goal, a proposed one, a follow-up by each, and a question
+// with an answer in the conversation. Erik has
 // offered Maja one that nobody has answered. Seen only with
 // FEATURE_DEVELOPMENT_PLANS=true.
 
@@ -19,7 +20,7 @@ import type { DemoStep } from "../environment.ts";
 export const developmentPlansDemoStep: DemoStep = {
   name: "development-plans",
   async run(env, _data, core) {
-    const { developmentPlans: plans, encryption } = env.services;
+    const { developmentPlans: plans, developmentConversation: talk, encryption } = env.services;
     if (!encryption.available) {
       env.log?.("development-plans: skipped (no ENCRYPTION_MASTER_KEYS)");
       return;
@@ -68,17 +69,20 @@ export const developmentPlansDemoStep: DemoStep = {
       ended: false,
       closed: false,
       yes: { person: false, guardian: true },
-      teams: [{ groupId, on: true, participates: true }],
+      chatId: null,
+      teams: [{ groupId, chosenAt: new Date(0).toISOString(), on: true, participates: true }],
     };
     const own: DevelopmentRights = {
       needsBirthDate: false,
       ...{ leads: [], consent: true, decide: true, teams: true, propose: true },
       ...{ writes: "guardian" as const, as: "guardian" as const, end: true, download: true },
+      ...{ conversationClosed: null, converse: "guardian" as const, readsFrom: null },
     };
     const leads: DevelopmentRights = {
       needsBirthDate: false,
       ...{ leads: [groupId], consent: false, decide: false, teams: false, propose: true },
       ...{ writes: "leader" as const, as: "leader" as const, end: false, download: false },
+      ...{ conversationClosed: null, converse: "leader" as const, readsFrom: null },
     };
     const [anna, sara] = [
       { plan, rights: own },
@@ -98,6 +102,14 @@ export const developmentPlansDemoStep: DemoStep = {
     });
     await plans.writeFollowup(atClub("anna"), anna, {
       text: "Elsa säger att väggen är roligast när vi räknar högt tillsammans.",
+      goalId,
+    });
+    await talk.write(atClub("anna"), anna, {
+      text: "Elsa undrar om hon får prova att stå framme vid nätet på lördag?",
+      goalId: null,
+    });
+    await talk.write(atClub("sara"), sara, {
+      text: "Ja! Vi börjar med det efter uppvärmningen, och övar passningen där.",
       goalId,
     });
     await plans.offer(atClub("erik"), groupId, id("maja"));

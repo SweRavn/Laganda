@@ -37,6 +37,7 @@ jest.mock("./form.tsx", () => ({
   ...jest.requireActual<object>("./form.tsx"),
   useOnline: () => mockOnline,
 }));
+jest.mock("../api/realtime.ts", () => ({ useRealtime: () => ({ connected: true }) }));
 jest.mock("../api/chat-ids.ts", () => ({ messageId: () => "client-1" }));
 
 const person = (id: string, givenName: string, isProtected = false) => ({
@@ -110,6 +111,10 @@ let mockPlan: unknown;
 let mockMine: unknown;
 let mockPeople: unknown[] = [];
 let mockFollowups: unknown[] = [];
+let mockTalk: unknown;
+let mockRefusedMessage: unknown;
+const mockForgetMessage = jest.fn();
+const mockRead = jest.fn<void, [string, unknown]>();
 let mockRefused: unknown;
 const mockForget = jest.fn();
 let mockDraft: unknown = null;
@@ -124,6 +129,13 @@ jest.mock("../api/development-plans.ts", () => ({
     isSuccess: true,
     isError: false,
   }),
+  useConversation: () => ({
+    data: mockTalk ? { pages: [mockTalk] } : undefined,
+    isError: false,
+    dataUpdatedAt: Date.now(),
+  }),
+  useReadConversation: (planId: string, page: unknown) => mockRead(planId, page),
+  useRefusedMessage: () => ({ refused: mockRefusedMessage, forget: mockForgetMessage }),
   useRefusedFollowup: () => ({ refused: mockRefused, forget: mockForget }),
   useDraft: () => ({ asked: true, draft: mockDraft }),
   useChangeDraft: () => mockChanging("draft"),
@@ -203,6 +215,15 @@ const plan = (as: string, can: object, more: object = {}) => ({
   ...{ readersHidden: 0, goals: [], createdAt: "2026-12-01T10:00:00Z" },
   ...more,
 });
+const talk = (items: unknown[], more: object = {}) => ({
+  ...{ items, nextCursor: null, unread: 0, canWrite: true, closed: null, readsFrom: null },
+  ...more,
+});
+const message = (id: string, more: object = {}) => ({
+  ...{ id, text: `Ord ${id}`, writtenAs: "leader", author: karin, goalId: null, mine: false },
+  ...{ hidden: null, earlier: [], createdAt: "2026-12-20T17:00:00Z", editedAt: null },
+  ...more,
+});
 const PERSON = {
   ...{ decide: true, teams: true, propose: true, writeFollowup: true },
   ...{ end: true, download: true },
@@ -221,6 +242,8 @@ beforeEach(() => {
   mockWaiting = [];
   mockProgrammes = [];
   mockRefused = undefined;
+  mockRefusedMessage = undefined;
+  mockTalk = talk([]);
   mockDraft = null;
   mockTeam = { items: [], nextCursor: null };
   mockSent = [];
@@ -632,5 +655,126 @@ describe("a team's leader", () => {
     mockTeam = null;
     show(<GroupDevelopmentScreen />);
     expect(words()).toContain("Sidan finns inte");
+  });
+});
+
+describe("the conversation", () => {
+  const open = (items: unknown[], more: object = {}) => {
+    mockTalk = talk(items, more);
+    mockParams = { planId: PLAN, tab: "conversation" };
+    show(<DevelopmentPlanScreen />);
+  };
+
+  it("is a tab of the plan, which says how much is new", () => {
+    mockTalk = talk([message("m1")], { unread: 2 });
+    show(<DevelopmentPlanScreen />);
+    expect(screen.getByText("Samtalet: 2 nya meddelanden")).toBeTruthy();
+    expect(screen.queryByTestId("message-m1")).toBeNull();
+    expect(mockRead).not.toHaveBeenCalled();
+    press("plan-tab-conversation");
+    expect(screen.getByTestId("message-m1")).toBeTruthy();
+    expect(screen.queryByTestId("plan-followups")).toBeNull();
+    expect(mockRead).toHaveBeenCalledWith(PLAN, mockTalk);
+    press("plan-tab-plan");
+    expect(screen.getByTestId("plan-followups")).toBeTruthy();
+  });
+
+  it("is written without coverage too, about a goal, and shown as waiting", () => {
+    mockOnline = false;
+    mockPlan = plan("person", PERSON, { goals: [goal("a"), goal("b", { status: "reached" })] });
+    open([]);
+    expect(screen.getByTestId("plan-before-writing")).toBeTruthy();
+    expect(screen.queryByText("Mål b")).toBeNull();
+    fireEvent.press(screen.getByText("Mål a"));
+    fireEvent.changeText(screen.getByTestId("field-message-text"), " Hur gör jag? ");
+    press("message-send");
+    expect(mockSave).toHaveBeenCalledWith({
+      kind: "developmentMessage",
+      planId: PLAN,
+      message: { clientId: "client-1", text: "Hur gör jag?", goalId: "a" },
+    });
+    expect(screen.getByTestId("field-message-text").props.value).toBe("");
+  });
+
+  it("shows what waits, only in its own plan, and what was refused in the field", () => {
+    const wait = (planId: string, clientId: string) => ({
+      ...{ kind: "developmentMessage", planId },
+      message: { clientId, text: "Väntar", goalId: null },
+    });
+    mockWaiting = [wait(PLAN, "w1"), wait("another", "w2")];
+    mockRefusedMessage = { text: "Igen", goalId: null };
+    open([]);
+    expect(screen.getByTestId("message-waiting-w1")).toBeTruthy();
+    expect(screen.queryByTestId("message-waiting-w2")).toBeNull();
+    expect(screen.getByTestId("field-message-text").props.value).toBe("Igen");
+  });
+
+  it("says why nobody can write, and keeps the refused words within reach", () => {
+    mockRefusedMessage = { text: "Mina ord", goalId: null };
+    open([message("m1")], { canWrite: false, closed: "no_guardian" });
+    expect(screen.queryByTestId("message-form")).toBeNull();
+    expect(words()).toContain("Den som är under 18 år behöver ha en vårdnadshavare med i det.");
+    expect(screen.getByText("Mina ord")).toBeTruthy();
+    press("message-forget");
+    expect(mockForgetMessage).toHaveBeenCalled();
+  });
+
+  it("a guardian of somebody from 13 is told that what they write is read", () => {
+    mockPlan = plan("guardian", { propose: true });
+    open([]);
+    expect(words()).toContain("Vera Ek läser det du skriver, och det gör ledarna också.");
+  });
+
+  it("changes and takes back one's own, and reports only others'", () => {
+    open([message("m1"), message("m2", { mine: true, author: vera, writtenAs: "person" })]);
+    expect(screen.getAllByTestId("message-change-open")).toHaveLength(1);
+    expect(screen.getAllByTestId("message-report-open")).toHaveLength(1);
+    press("message-change-open");
+    fireEvent.changeText(screen.getByTestId("field-message-change"), "Bättre ord");
+    press("message-change-save");
+    expect(last()[0]).toEqual({ plan: { messageId: "m2", text: "Bättre ord" } });
+    act(() => last()[1]!.onSuccess!(null));
+    expect(screen.getByText(/Meddelandet är ändrat/)).toBeTruthy();
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    press("message-remove");
+    act(() => alert.mock.calls[0]![2]![1]!.onPress!());
+    expect(last()[0]).toEqual({ plan: { removeMessage: "m2" } });
+    press("message-report-open");
+    press("message-report-send");
+    expect(mockChange).toHaveBeenCalledTimes(2);
+    fireEvent.press(screen.getByText("Mobbning, hot eller trakasserier"));
+    press("message-report-send");
+    expect(last()[0]).toEqual({
+      plan: { reportMessage: "m1", reason: "bullying", note: null },
+    });
+  });
+
+  it("shows what stood before a change, and nothing of what was taken back", () => {
+    const earlier = [{ text: "Första orden", writtenAt: "2026-12-20T17:00:00Z" }];
+    open([
+      message("m1", { earlier, editedAt: "2026-12-20T18:00:00Z" }),
+      message("m2", { hidden: "sender", text: "" }),
+      message("m3", { hidden: "moderator", text: "" }),
+    ]);
+    expect(screen.queryByText("Första orden")).toBeNull();
+    press("message-earlier");
+    expect(screen.getByText("Första orden")).toBeTruthy();
+    expect(screen.getByText("Meddelandet togs bort.")).toBeTruthy();
+    expect(
+      screen.getByText("Meddelandet har dolts av föreningens trygghetsansvariga."),
+    ).toBeTruthy();
+  });
+
+  it("without coverage it is read, and nothing in it can be changed", () => {
+    mockOnline = false;
+    open([message("m1"), message("m2", { mine: true })]);
+    expect(screen.getByText("Ord m1")).toBeTruthy();
+    for (const id of ["message-change-open", "message-remove", "message-report-open"])
+      expect(screen.queryByTestId(id)).toBeNull();
+  });
+
+  it("blocks screenshots when somebody in it is protected", () => {
+    open([message("m1", { author: person("p9", "Elin", true) })]);
+    expect(mockProtect).toHaveBeenCalledWith(true, `conversation-${PLAN}`);
   });
 });

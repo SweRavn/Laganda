@@ -75,6 +75,8 @@ export const ChatReportSummarySchema = z
     chatId: z.uuid(),
     chatName: z.string().nullable(),
     chatKind: z.enum(["channel", "direct"]),
+    /** The conversation in a plan for somebody's development (P3.41): there is no chat to open. */
+    developmentPlan: z.boolean().optional(),
     /** Children are in the chat. */
     hasChildren: z.boolean(),
     reason: z.enum(CHAT_REPORT_REASONS),

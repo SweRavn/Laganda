@@ -4,14 +4,20 @@
 // "Ledare".
 import { enumKey, format, type Locale, translate } from "@laganda/i18n";
 
+import type { OpenedMessage } from "../chat/index.ts";
 import type { FollowupView, GoalView } from "./development-plans.service.ts";
 
 export function planFile(
   locale: Locale,
-  plan: { createdAt: Date; goals: readonly GoalView[]; followups: readonly FollowupView[] },
+  plan: {
+    createdAt: Date;
+    goals: readonly GoalView[];
+    followups: readonly FollowupView[];
+    conversation: readonly OpenedMessage[];
+  },
   person: { readsOwn: boolean },
 ): string {
-  const t = (key: "title" | "you" | "goals" | "practice" | "followups" | "none") =>
+  const t = (key: "title" | "you" | "goals" | "practice" | "followups" | "conversation" | "none") =>
     translate(locale, `developmentPlanFile.${key}`);
   const day = (date: Date) => date.toISOString().slice(0, 10);
   const who = (as: string) =>
@@ -37,5 +43,8 @@ export function planFile(
   lines.push("", t("followups"));
   for (const f of plan.followups) lines.push("", `${f.day}, ${who(f.writtenAs)}`, f.text);
   if (plan.followups.length === 0) lines.push("", t("none"));
+  lines.push("", t("conversation"));
+  for (const m of plan.conversation) lines.push("", `${day(m.createdAt)}, ${who(m.as)}`, m.text);
+  if (plan.conversation.length === 0) lines.push("", t("none"));
   return `${lines.join("\n")}\n`;
 }

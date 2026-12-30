@@ -92,6 +92,9 @@ export function appRoute(link: string): string {
   // A development plan (P3.41): one's own and one's children's, and one of them.
   if (path === "/me/development") return "/development";
   if (/^\/development-plans\/[0-9a-f-]{36}$/.test(path)) return path;
+  // Its conversation is a tab of the same screen.
+  const talk = /^(\/development-plans\/[0-9a-f-]{36})\/conversation$/.exec(path);
+  if (talk) return `${talk[1]}?tab=conversation`;
   if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
 }

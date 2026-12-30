@@ -3,14 +3,15 @@
 // docs/dpia-development-plan.md). The plan read last can be read without
 // coverage, for as long as the login; the one before it is not kept. A 404 is
 // the normal "not here": it is an answer (null), so that nothing of the plan
-// is left on the phone either. A follow-up goes through the outbox
-// (development-outbox.ts); every other choice needs the network, is never sent
+// is left on the phone either. A follow-up and a message go through the
+// outbox (development-outbox.ts); every other choice needs the network, is never sent
 // later, and says so. A leader's draft is on the server only.
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 // The generated types say that no name is ever null; these say which are.
 import {
   type ConsentToDevelopmentPlanInput,
+  type DevelopmentConversation,
   type DevelopmentDraft,
   type DevelopmentFollowupPage,
   type DevelopmentPlan,
@@ -18,12 +19,14 @@ import {
   type MyDevelopmentPlans,
   type PersonSummary,
   type PutDevelopmentGoalStatusInput,
+  type ReportDevelopmentMessageInput,
   type SentDevelopmentOffers,
   type StartDevelopmentPlanInput,
   type TeamDevelopmentPlans,
   type WriteDevelopmentGoalInput,
 } from "@laganda/shared";
 import {
+  type InfiniteData,
   type QueryClient,
   useInfiniteQuery,
   useMutation,
@@ -31,10 +34,16 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { sharePlanCopy } from "../cache/plan-copies.ts";
 import { useSession } from "../state/session.tsx";
-import { DEVELOPMENT, type RefusedFollowup, refusedKey } from "./development-outbox.ts";
+import {
+  DEVELOPMENT,
+  type RefusedFollowup,
+  refusedKey,
+  refusedMessageKey,
+} from "./development-outbox.ts";
 import { data, type Schemas, type Scope, useMe, useMyWards, useScope } from "./queries.ts";
 
 /** At once or not at all: who reads, and what is agreed, is never decided hours later. */
@@ -54,7 +63,8 @@ async function here<T>(answer: () => Promise<{ data?: unknown }>): Promise<T | n
 
 // --- What the phone keeps ---------------------------------------------------------------------
 
-const partsOf = ["followups", "exercise", "draft"] as const;
+const partsOf = ["followups", "conversation", "exercise", "draft"] as const;
+const refusals = ["refused", "refusedMessage"] as const;
 const planOf = (key: readonly unknown[]) => (key[0] === DEVELOPMENT ? key[2] : undefined);
 const isPart = (key: readonly unknown[]) =>
   (partsOf as readonly unknown[]).includes(key[1]) && planOf(key) !== undefined;
@@ -64,7 +74,8 @@ function forgetPlan(client: QueryClient, planId: string): void {
   client.setQueriesData({ queryKey: [DEVELOPMENT, "plan", planId] }, null);
   client.removeQueries({
     predicate: ({ queryKey }) =>
-      planOf(queryKey) === planId && (isPart(queryKey) || queryKey[1] === "refused"),
+      planOf(queryKey) === planId &&
+      (isPart(queryKey) || (refusals as readonly unknown[]).includes(queryKey[1])),
   });
 }
 
@@ -215,6 +226,65 @@ export function useFollowups(planId: string) {
   });
 }
 
+const conversationKey = (planId: string, scope: Scope) =>
+  [DEVELOPMENT, "conversation", planId, ...scope] as const;
+
+/** The conversation of the plan, newest first; asked for with the plan, so that it is there. */
+export function useConversation(planId: string) {
+  const { api } = useSession();
+  const client = useQueryClient();
+  return useInfiniteQuery({
+    queryKey: conversationKey(planId, useScope()),
+    queryFn: async ({ pageParam }) => {
+      const page = await here<DevelopmentConversation>(() =>
+        api.GET("/api/v1/development-plans/{planId}/conversation", {
+          params: {
+            path: { planId },
+            query: { limit: 20, ...(pageParam ? { cursor: pageParam } : {}) },
+          },
+        }),
+      );
+      if (!page) forgetPlan(client, planId);
+      return page;
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page?.nextCursor ?? null,
+    ...ASKED_AGAIN,
+  });
+}
+
+/**
+ * Says how far the caller has read, once for each new message; never as
+ * somebody else. Not told: the count stays, and is right the next time.
+ */
+export function useReadConversation(planId: string, page: DevelopmentConversation | null) {
+  const { api, viewingAs } = useSession();
+  const client = useQueryClient();
+  const [viewer, viewing] = useScope();
+  const newest = !viewingAs && page && page.unread > 0 ? page.items[0]?.id : undefined;
+  useEffect(() => {
+    if (!newest) return;
+    api
+      .PUT("/api/v1/development-plans/{planId}/conversation/read", {
+        params: { path: { planId } },
+        body: { messageId: newest },
+      })
+      .then(() =>
+        client.setQueryData<InfiniteData<DevelopmentConversation | null>>(
+          conversationKey(planId, [viewer, viewing]),
+          (was) =>
+            was?.pages[0]?.items[0]?.id === newest
+              ? {
+                  ...was,
+                  pages: was.pages.map((p, i) => (p && i === 0 ? { ...p, unread: 0 } : p)),
+                }
+              : was,
+        ),
+      )
+      .catch(() => undefined);
+  }, [api, client, planId, newest, viewer, viewing]);
+}
+
 /** An exercise under a goal, as it was when it was put there. */
 export function useGoalExercise(planId: string, goalId: string, versionId: string) {
   const { api } = useSession();
@@ -240,7 +310,10 @@ export type PlanChange =
   /** A proposal: a no to it, or its writer takes it back. */
   | { removeGoal: string }
   | { followupId: string; text: string }
-  | { removeFollowup: string };
+  | { removeFollowup: string }
+  | { messageId: string; text: string }
+  | { removeMessage: string }
+  | ({ reportMessage: string } & ReportDevelopmentMessageInput);
 
 export function useChangePlan(planId: string) {
   const { api } = useSession();
@@ -289,6 +362,23 @@ export function useChangePlan(planId: string) {
         await api.DELETE("/api/v1/development-plans/{planId}/followups/{followupId}", {
           params: { path: { planId, followupId: change.removeFollowup } },
         });
+      } else if ("messageId" in change) {
+        await api.PUT("/api/v1/development-plans/{planId}/conversation/messages/{messageId}", {
+          params: { path: { planId, messageId: change.messageId } },
+          body: { text: change.text },
+        });
+      } else if ("removeMessage" in change) {
+        await api.DELETE("/api/v1/development-plans/{planId}/conversation/messages/{messageId}", {
+          params: { path: { planId, messageId: change.removeMessage } },
+        });
+      } else if ("reportMessage" in change) {
+        await api.POST(
+          "/api/v1/development-plans/{planId}/conversation/messages/{messageId}/report",
+          {
+            params: { path: { planId, messageId: change.reportMessage } },
+            body: { reason: change.reason, note: change.note ?? null },
+          },
+        );
       } else {
         await api.PUT("/api/v1/development-plans/{planId}/followups/{followupId}", {
           params: { path: { planId, followupId: change.followupId } },
@@ -321,9 +411,11 @@ export function useDownloadPlan(planId: string) {
 // --- Writing a follow-up ------------------------------------------------------------------------
 
 /** What the server refused to take, until it is sent again or thrown away. */
-export function useRefusedFollowup(planId: string) {
+export const useRefusedFollowup = (planId: string) => useRefused(refusedKey(planId));
+export const useRefusedMessage = (planId: string) => useRefused(refusedMessageKey(planId));
+
+function useRefused(queryKey: ReturnType<typeof refusedKey | typeof refusedMessageKey>) {
   const client = useQueryClient();
-  const queryKey = refusedKey(planId);
   const { data: refused } = useQuery<RefusedFollowup>({ queryKey, enabled: false });
   return { refused, forget: () => client.removeQueries({ queryKey, exact: true }) };
 }

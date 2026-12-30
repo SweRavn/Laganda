@@ -3,7 +3,7 @@ id: development-plan
 title: Have a development plan
 summary: Write what you want to get better at and how it goes, together with the team’s leaders.
 guides: member 53, young 44
-screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
+screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/conversation, /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
 keywords: goal, development, individual plan, get better, leader, child
 related: share-workouts, my-training, privacy-choices
 updated: 2026-12-29
@@ -47,6 +47,14 @@ Write how it goes when you want to. Write about what one does, not about how one
 You can change or remove what you have written for 24 hours.
 
 Is there something that leaders or guardians should not read? Tell somebody you trust instead.
+
+## The conversation {#conversation}
+
+Open “The conversation” in the plan if you want to ask something or tell how it goes. Everybody who reads the plan reads the conversation. A new leader reads what is written from the day they begin to lead the team. The messages are not among your chats.
+
+You can edit or remove what you have written. Choose “Report” by a message that is not okay. The club's safeguarding officers are then told.
+
+If you are under 18 and no guardian is in it, nobody can write.
 
 ## Download or end {#end}
 

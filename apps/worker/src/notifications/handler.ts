@@ -39,6 +39,7 @@ import {
   assessmentPeople,
   bookingRequestFacts,
   breachPeople,
+  developmentConversationToTell,
   developmentPlanReaders,
   dutyShiftFacts,
   eventAudience,
@@ -356,6 +357,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "development_plan.offered",
       "development_plan.waiting",
       "development_plan.written",
+      "development_plan.message_written",
+      "development_plan.adult",
       "development_plan.new_leader",
       "development_plan.turned_off",
       // Where the money goes (D.2): the members see it in 30 days.
@@ -859,8 +862,11 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             reason: string;
             has_children: boolean;
             requested_by: string | null;
+            told_not: string | null;
           }>(sql`
             SELECT r.reason, c.has_children,
+              -- In a plan's conversation (P3.41): never the one it is about.
+              CASE WHEN c.kind = 'development' THEN r.reported_person_id END AS told_not,
               (SELECT x.requested_by_person_id FROM public.chat_report_reads x
                WHERE x.id = ${payload.readId}::uuid) AS requested_by
             FROM public.chat_reports r JOIN public.chats c ON c.id = r.chat_id
@@ -874,7 +880,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             tx,
             officers.rows
               .map((r) => r.person_id)
-              .filter((id) => id !== report.requested_by)
+              .filter((id) => id !== report.requested_by && id !== report.told_not)
               .map((recipient) => ({
                 recipientPersonId: recipient,
                 clubId: payload.clubId,
@@ -958,13 +964,17 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             "chat.message.moderated"
           ].parse(event.payload);
           await useClub(tx, clubId);
+          // In a plan's conversation (P3.41) there is no chat to open.
+          const { rows: plans } = await tx.execute<{ id: string }>(sql`
+            SELECT id FROM public.development_plans
+            WHERE club_id = ${clubId}::uuid AND chat_id = ${chatId}::uuid`);
           await notify(tx, [
             {
               recipientPersonId: personId,
               clubId,
               type: "chat.message.moderated",
-              subjectType: "chat",
-              subjectId: chatId,
+              subjectType: plans[0] ? "development_conversation" : "chat",
+              subjectId: plans[0]?.id ?? chatId,
               about: [],
               params: {},
               dedupeKey: `chat.message.moderated:${messageId}`,
@@ -2379,6 +2389,53 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 params: {},
                 dedupeKey: `development_plan:news:${planId}:${day}`,
               })),
+          );
+          return;
+        }
+        // Its conversation: the same words, once until the reader has read further.
+        case "development_plan.message_written": {
+          const { clubId, planId, messageId, byPersonId } = DOMAIN_EVENTS[
+            "development_plan.message_written"
+          ].parse(event.payload);
+          await useClub(tx, clubId);
+          await notify(
+            tx,
+            (await developmentConversationToTell(tx, planId, messageId))
+              .filter((r) => r.recipient !== byPersonId)
+              .map(({ recipient, about, leader, lastRead }) => ({
+                recipientPersonId: recipient,
+                clubId,
+                type: leader
+                  ? ("development_plan.leader_news" as const)
+                  : ("development_plan.news" as const),
+                subjectType: "development_conversation",
+                subjectId: planId,
+                about,
+                params: {},
+                dedupeKey: `development_plan:talk:${planId}:${lastRead ?? "none"}`,
+              })),
+          );
+          return;
+        }
+        // Turned 18: the guardians read it no longer. To the person alone.
+        case "development_plan.adult": {
+          const { clubId, planId } = DOMAIN_EVENTS["development_plan.adult"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT person_id FROM public.development_plans
+            WHERE id = ${planId}::uuid AND status = 'open'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "development_plan.adult" as const,
+              subjectType: "development_plan",
+              subjectId: planId,
+              about: [],
+              params: {},
+              dedupeKey: `development_plan:adult:${planId}`,
+            })),
           );
           return;
         }

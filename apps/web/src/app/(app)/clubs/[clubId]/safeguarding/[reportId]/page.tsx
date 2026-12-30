@@ -83,7 +83,13 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
       <FormError code={query.error} />
       <dl className="grid max-w-prose grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         <dt className="text-muted">{t("safeguarding.chat")}</dt>
-        <dd>{r.chatKind === "direct" ? t("safeguarding.directChat") : (r.chatName ?? "")}</dd>
+        <dd>
+          {r.developmentPlan
+            ? t("safeguarding.planChat")
+            : r.chatKind === "direct"
+              ? t("safeguarding.directChat")
+              : (r.chatName ?? "")}
+        </dd>
         <dt className="text-muted">{t("safeguarding.reportedPerson")}</dt>
         <dd>{r.reportedPerson ? name(r.reportedPerson) : t("safeguarding.wholeChat")}</dd>
         <dt className="text-muted">{t("safeguarding.reporter")}</dt>

@@ -718,6 +718,16 @@ const WORKOUT_DECIDERS: Case[] = [
 ];
 
 // A plan for one person's development (P3.41): the ward's, with the team.
+const planTeam = (
+  groupId: string,
+  now: { on?: boolean; participates?: boolean } = {},
+): DevelopmentPlanResource["teams"][number] => ({
+  groupId,
+  chosenAt: "2026-01-01T00:00:00Z",
+  on: true,
+  participates: true,
+  ...now,
+});
 const planR = (
   age: number | null,
   overrides: Partial<DevelopmentPlanResource> = {},
@@ -731,7 +741,8 @@ const planR = (
   ended: false,
   closed: false,
   yes: { person: true, guardian: true },
-  teams: [{ groupId: team, on: true, participates: true }],
+  chatId: null,
+  teams: [planTeam(team)],
   ...overrides,
 });
 const planCases = (
@@ -761,7 +772,7 @@ const ALL = { child: true, parent: true, coach: true };
 const NONE = { child: false, parent: false, coach: false };
 const TURNED_OFF: Partial<DevelopmentPlanResource> = {
   closed: true,
-  teams: [{ groupId: team, on: false, participates: true }],
+  teams: [planTeam(team, { on: false })],
 };
 /** What stops the leaders: a yes that is missing, an end, a switch, a team left. */
 const PLAN_READERS: Case[] = [
@@ -784,12 +795,12 @@ const PLAN_READERS: Case[] = [
   ...planCases(planR(15, { ended: true, closed: true }), { ...ALL, coach: false }, "ended"),
   ...planCases(planR(15, TURNED_OFF), { ...ALL, coach: false }, "turned off"),
   ...planCases(
-    planR(15, { teams: [{ groupId: team, on: true, participates: false }] }),
+    planR(15, { teams: [planTeam(team, { participates: false })] }),
     { ...ALL, coach: false },
     "no longer in the team",
   ),
   ...planCases(
-    planR(15, { teams: [{ groupId: otherTeam, on: true, participates: true }] }),
+    planR(15, { teams: [planTeam(otherTeam)] }),
     { ...ALL, coach: false },
     "with another team",
   ),
@@ -3900,6 +3911,21 @@ const CASES: Record<Permission, Case[]> = {
     ...planCases(planR(null), NONE, "without a birth date"),
     ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
     ...planCases(planR(13, { yes: { person: false, guardian: true } }), NONE, "waiting"),
+    ...NOBODY_ELSES_PLAN,
+  ],
+  // The conversation (part B): the guardians of somebody under 18 write in it
+  // too, and nobody does without one of them.
+  "development_plan.converse": [
+    ...planCases(planR(12), ALL, "at 12"),
+    ...planCases(planR(17), ALL, "at 17"),
+    ...planCases(planR(18), { ...ALL, parent: false }, "at 18"),
+    ...planCases(planR(17, { guardianIds: [] }), NONE, "at 17 without a guardian"),
+    ...planCases(planR(18, { guardianIds: [] }), { ...ALL, parent: false }, "at 18 without one"),
+    ...planCases(planR(null), NONE, "without a birth date"),
+    ...planCases(planR(15, TURNED_OFF), NONE, "turned off"),
+    ...planCases(planR(15, { ended: true, closed: true }), NONE, "ended"),
+    ...planCases(planR(13, { yes: { person: false, guardian: true } }), NONE, "waiting"),
+    ...planCases(planR(15, { teams: [planTeam(team, { participates: false })] }), NONE, "no team"),
     ...NOBODY_ELSES_PLAN,
   ],
   "development_plan.draft": [

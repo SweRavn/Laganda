@@ -12,7 +12,7 @@
 //   messages in their chats (the chat service). The person is told; every
 //   act is audited.
 
-import { audit, type Database, outbox, type TenantContext } from "@laganda/db";
+import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   CHAT_REPORT_READ_HOURS,
   CHAT_REPORT_REQUEST_HOURS,
@@ -22,6 +22,7 @@ import {
   type ReportChatInput,
 } from "@laganda/shared";
 
+import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
 import type { ChatResource } from "../authorization/index.ts";
@@ -29,6 +30,7 @@ import type { RealtimePublisher } from "../realtime/index.ts";
 import * as chatRepo from "./chat.repository.ts";
 import type { MessagePage } from "./chat.service.ts";
 import * as repo from "./safeguarding.repository.ts";
+import { SealedMessages } from "./sealed-messages.ts";
 
 export type { MuteRow, ReadRow, ReportRow } from "./safeguarding.repository.ts";
 
@@ -43,10 +45,12 @@ export interface ReportCase {
 export class SafeguardingService {
   private readonly db: Database;
   private readonly publisher: RealtimePublisher;
+  private readonly sealed: SealedMessages;
 
-  constructor(db: Database, deps: { publisher: RealtimePublisher }) {
+  constructor(db: Database, deps: { publisher: RealtimePublisher; encryption: FieldEncryption }) {
     this.db = db;
     this.publisher = deps.publisher;
+    this.sealed = new SealedMessages(deps.encryption);
   }
 
   /**
@@ -59,38 +63,48 @@ export class SafeguardingService {
     chat: ChatResource,
     input: ReportChatInput,
   ): Promise<string> {
-    const personId = actorPersonId(context);
     const member = chat.membership === "active";
     if (!member && chat.wardMembers.length === 0) throw new DomainError("chat_not_a_member");
     if (input.messageId && !member) throw new DomainError("chat_not_a_member");
     return this.db.withTenant(context, async (tx) => {
-      let reported: string | null = null;
-      if (input.messageId) {
-        const message = await chatRepo.findMessage(tx, input.messageId);
-        if (!message || message.chatId !== chat.chatId || message.kind !== "text") {
-          throw new DomainError("not_found");
-        }
-        if (message.senderPersonId === personId) throw new DomainError("chat_report_own");
-        reported = message.senderPersonId;
+      const message = input.messageId ? await chatRepo.findMessage(tx, input.messageId) : null;
+      if (input.messageId && (message?.chatId !== chat.chatId || message.kind !== "text")) {
+        throw new DomainError("not_found");
       }
-      const id = await repo.insertReport(tx, {
-        clubId: context.clubId,
-        chatId: chat.chatId,
-        messageId: input.messageId ?? null,
-        reporterPersonId: personId,
-        reportedPersonId: reported,
-        reason: input.reason,
-        note: input.note ?? null,
-      });
-      await audit.record(tx, {
-        action: "chat.report.created",
-        resourceType: "chat_report",
-        resourceId: id,
-        changedFields: ["reason", ...(input.messageId ? ["message_id"] : [])],
-      });
-      await outbox.publish(tx, "chat.report.created", { clubId: context.clubId, reportId: id });
-      return id;
+      return this.reportInTx(tx, context, chat.chatId, message, input);
     });
+  }
+
+  /**
+   * The same for the conversation in a development plan (P3.41), whose own
+   * service has asked whether the caller reads it.
+   */
+  async reportInTx(
+    tx: Tx,
+    context: TenantContext,
+    chatId: string,
+    message: { id: string; senderPersonId: string | null } | null,
+    input: Pick<ReportChatInput, "reason" | "note">,
+  ): Promise<string> {
+    const personId = actorPersonId(context);
+    if (message?.senderPersonId === personId) throw new DomainError("chat_report_own");
+    const id = await repo.insertReport(tx, {
+      clubId: context.clubId,
+      chatId,
+      messageId: message?.id ?? null,
+      reporterPersonId: personId,
+      reportedPersonId: message?.senderPersonId ?? null,
+      reason: input.reason,
+      note: input.note ?? null,
+    });
+    await audit.record(tx, {
+      action: "chat.report.created",
+      resourceType: "chat_report",
+      resourceId: id,
+      changedFields: ["reason", ...(message ? ["message_id"] : [])],
+    });
+    await outbox.publish(tx, "chat.report.created", { clubId: context.clubId, reportId: id });
+    return id;
   }
 
   reports(
@@ -203,7 +217,7 @@ export class SafeguardingService {
         after: null,
         limit: query.limit + 1,
       });
-      const items = rows.slice(0, query.limit);
+      const items = await this.sealed.bodiesInTx(tx, rows.slice(0, query.limit));
       const replyIds = [
         ...new Set(items.map((m) => m.replyToMessageId).filter((id): id is string => !!id)),
       ];

@@ -16,6 +16,7 @@ import type {
   PostReach,
   ShareFacts,
   ShareKind,
+  StoredChatKind,
 } from "@laganda/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
@@ -78,7 +79,8 @@ export function relationshipSetQuery(personId: string) {
       ), '[]'),
       'groups', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', gm.club_id, 'groupId', gm.group_id, 'roleId', gm.role_id,
-          'function', gm.function, 'permissions', ${rolePermissions("gm")}, 'guest', gm.guest)
+          'function', gm.function, 'permissions', ${rolePermissions("gm")}, 'guest', gm.guest,
+          'since', gm.valid_from)
           ORDER BY gm.function)
         FROM public.group_memberships gm WHERE gm.person_id = ${personId} AND gm.valid_to IS NULL
       ), '[]'),
@@ -638,7 +640,7 @@ export async function loadChatScope(
   members: { personId: string; status: "active" | "offered" }[];
 } | null> {
   const { rows } = await tx.execute<{
-    kind: "channel" | "direct";
+    kind: StoredChatKind;
     visibility: "open" | "closed" | null;
     archived: boolean;
     created_by_person_id: string | null;
@@ -657,7 +659,8 @@ export async function loadChatScope(
          AND cm.person_id = ANY(${uuidArray(personIds)})) AS members
     FROM app.chat_scope(${chatId}::uuid) s`);
   const row = rows[0];
-  if (!row) return null;
+  // A development plan's conversation has its own addresses: here there is none (P3.41).
+  if (!row || row.kind === "development") return null;
   return {
     chatKind: row.kind,
     visibility: row.visibility,
@@ -983,7 +986,8 @@ export async function loadDevelopmentPlanScope(
   personYes: boolean;
   guardianYes: boolean;
   guardianIds: string[];
-  teams: { groupId: string; on: boolean; participates: boolean }[];
+  chatId: string | null;
+  teams: { groupId: string; chosenAt: string; on: boolean; participates: boolean }[];
 } | null> {
   const { rows } = await tx.execute<{
     facts: Awaited<ReturnType<typeof loadDevelopmentPlanScope>>;

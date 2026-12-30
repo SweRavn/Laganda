@@ -39,6 +39,8 @@ export interface GroupAssignment {
   permissions: RolePermission[];
   /** Through a guest role (ADR 0101); absent in a set cached before it was read. */
   guest?: boolean;
+  /** From when the person has it; absent for a ward's, and in a set cached before it was read. */
+  since?: string;
 }
 
 export interface RelationshipSet {

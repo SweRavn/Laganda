@@ -865,6 +865,35 @@ describe("permission matrix", () => {
       url: () => `/api/v1/development-plans/${developmentPlanId}/followups/${SOME_ID}`,
       expected: ALL_NOT_FOUND,
     },
+    "GET /api/v1/development-plans/:planId/conversation": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "POST /api/v1/development-plans/:planId/conversation/messages": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/messages`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, member: 201, coach: 201 },
+    },
+    "PUT /api/v1/development-plans/:planId/conversation/messages/:messageId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/messages/${SOME_ID}`,
+      body: { text: "Matrix" },
+      expected: ALL_NOT_FOUND,
+    },
+    "DELETE /api/v1/development-plans/:planId/conversation/messages/:messageId": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/messages/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "POST /api/v1/development-plans/:planId/conversation/messages/:messageId/report": {
+      url: () =>
+        `/api/v1/development-plans/${developmentPlanId}/conversation/messages/${SOME_ID}/report`,
+      body: { reason: "other" },
+      expected: ALL_NOT_FOUND,
+    },
+    "PUT /api/v1/development-plans/:planId/conversation/read": {
+      url: () => `/api/v1/development-plans/${developmentPlanId}/conversation/read`,
+      body: { messageId: SOME_ID },
+      expected: ALL_NOT_FOUND,
+    },
     "GET /api/v1/development-plans/:planId/draft": {
       url: () => `/api/v1/development-plans/${developmentPlanId}/draft`,
       expected: { ...ALL_NOT_FOUND, member: 403, coach: 200 },

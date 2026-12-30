@@ -833,6 +833,8 @@ describe("tenant isolation of club-owned tables", () => {
             sealed) VALUES (${a.id}, ${plan}, ${member.id}, 'person', '2030-03-01', 'fixture')`,
         sql`INSERT INTO development_drafts (club_id, plan_id, author_person_id, sealed)
           VALUES (${a.id}, ${plan}, ${member.id}, 'fixture')`,
+        sql`INSERT INTO development_plan_reads (club_id, plan_id, person_id, last_read_message_id)
+          VALUES (${a.id}, ${plan}, ${member.id}, ${uuidv7()})`,
       ]) {
         await tx.execute(row);
       }

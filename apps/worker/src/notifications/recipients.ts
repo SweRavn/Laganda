@@ -809,6 +809,27 @@ export async function developmentPlanReaders(
   }));
 }
 
+/** Who reads the conversation of a plan now, but for those who have read this message. */
+export async function developmentConversationToTell(
+  tx: Tx,
+  planId: string,
+  messageId: string,
+): Promise<{ recipient: string; about: string[]; leader: boolean; lastRead: string | null }[]> {
+  const { rows } = await tx.execute<{ person_id: string; last: string | null }>(sql`
+    SELECT r.person_id, d.last_read_message_id AS last
+    FROM public.development_plans p
+    JOIN public.chat_messages m ON m.id = ${messageId}::uuid AND m.chat_id = p.chat_id
+      AND m.hidden_at IS NULL
+    CROSS JOIN LATERAL app.development_conversation_readers(p.id) r
+    LEFT JOIN public.development_plan_reads d ON d.plan_id = p.id AND d.person_id = r.person_id
+    WHERE p.id = ${planId}::uuid AND r.readable_from <= m.created_at
+      AND (d.last_read_message_id IS NULL OR d.last_read_message_id < m.id)`);
+  const last = new Map(rows.map((r) => [r.person_id, r.last]));
+  return (await developmentPlanReaders(tx, [planId])).flatMap((r) =>
+    last.has(r.recipient) ? [{ ...r, lastRead: last.get(r.recipient)! }] : [],
+  );
+}
+
 /** Whose yes a plan still waits for: the person's from 13, a guardian's under 16; nobody's without a birth date. */
 export async function waitingDevelopmentPlan(
   tx: Tx,

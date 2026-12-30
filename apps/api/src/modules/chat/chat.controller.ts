@@ -85,6 +85,7 @@ import { PeopleService } from "../people/index.ts";
 import { type ChatListRow, ChatService, type WrittenNames } from "./chat.service.ts";
 import {
   ChatPeople,
+  listedKind,
   peopleOfList,
   peopleOfMessages,
   toChatMembers,
@@ -112,7 +113,7 @@ function resourceOfRow(
     kind: "chat",
     clubId: row.chat.clubId,
     chatId: row.chat.id,
-    chatKind: row.chat.kind,
+    chatKind: listedKind(row.chat.kind),
     visibility: row.chat.visibility,
     archived: row.chat.archivedAt !== null,
     createdByPersonId: row.chat.createdByPersonId,

@@ -186,5 +186,11 @@ advised; the decision and its date.
 - The pages have to show what this document promises: who reads, "Så här skriver
   du", "Behöver du prata med någon annan?", that selection does not depend on a
   plan, and not to write diagnoses. The server cannot.
-- Not built: the conversation (part B), with it R3's other measures, "Anmäl" and the
-  retention of what is reported.
+- **The conversation** (part B, 2026-12-30). R3: who reads is asked at every request, so the
+  guardians and all the team's leaders are always there, and without a guardian nobody can write
+  to or from somebody under 18; whoever writes to a child may write in the chat; "Anmäl" goes
+  to the safeguarding officers, two of whom must agree before one of them reads it, and never to
+  the one it is about. R7: a leader reads from the day they began to lead the team.
+  R10: the messages are sealed, and are in no search, log, event or history.
+  Section 6: deleted with the plan, a message after three years, but nothing while
+  something in it is reported and the case is open.

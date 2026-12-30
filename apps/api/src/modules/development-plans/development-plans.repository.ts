@@ -234,6 +234,87 @@ export async function audience(tx: Tx, planId: string): Promise<ReaderRow[]> {
   return rows;
 }
 
+// --- The conversation (part B) -----------------------------------------------------------------
+
+/** The plan's chat, waiting for whoever is opening it. */
+export async function lockChat(tx: Tx, planId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ chat_id: string | null }>(sql`
+    SELECT chat_id FROM public.development_plans WHERE id = ${planId}::uuid FOR UPDATE`);
+  return rows[0]?.chat_id ?? null;
+}
+
+export async function setChat(tx: Tx, planId: string, chatId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.development_plans SET chat_id = ${chatId}::uuid WHERE id = ${planId}::uuid`);
+}
+
+/** Everybody who reads the conversation now, and from when (null: all of it). */
+export async function conversationReaders(
+  tx: Tx,
+  planId: string,
+): Promise<{ personId: string; as: DevelopmentRole; from: Date | null }[]> {
+  const { rows } = await tx.execute<{
+    personId: string;
+    as: DevelopmentRole;
+    from: Date | string | null;
+  }>(sql`
+    SELECT person_id AS "personId", reads_as AS "as",
+      CASE WHEN isfinite(readable_from) THEN readable_from END AS "from"
+    FROM app.development_conversation_readers(${planId}::uuid)
+    WHERE readable_from IS NOT NULL ORDER BY person_id`);
+  return rows.map((r) => ({ ...r, from: dateOrNull(r.from) }));
+}
+
+export async function lastRead(tx: Tx, planId: string, personId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ last: string }>(sql`
+    SELECT last_read_message_id AS last FROM public.development_plan_reads
+    WHERE plan_id = ${planId}::uuid AND person_id = ${personId}::uuid`);
+  return rows[0]?.last ?? null;
+}
+
+/** Forward only. */
+export async function setLastRead(
+  tx: Tx,
+  row: { clubId: string; planId: string; personId: string; messageId: string },
+): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.development_plan_reads (club_id, plan_id, person_id, last_read_message_id)
+    VALUES (${row.clubId}::uuid, ${row.planId}::uuid, ${row.personId}::uuid, ${row.messageId}::uuid)
+    ON CONFLICT (plan_id, person_id) DO UPDATE
+      SET last_read_message_id = excluded.last_read_message_id
+      WHERE development_plan_reads.last_read_message_id < excluded.last_read_message_id`);
+}
+
+/** Which of these goals the plan still has. */
+export async function goalsThere(
+  tx: Tx,
+  planId: string,
+  goalIds: readonly string[],
+): Promise<Set<string>> {
+  if (goalIds.length === 0) return new Set();
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT g.id FROM public.development_goals g
+    WHERE g.id = ANY (${uuidArray(goalIds)}) AND g.plan_id = ${planId}::uuid`);
+  return new Set(rows.map((r) => r.id));
+}
+
+/** Messages somebody has written in others' plans that they still read. For a job. */
+export async function messagesWrittenBy(
+  tx: Tx,
+  clubId: string,
+  personId: string,
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT m.id FROM public.chat_messages m
+    JOIN public.development_plans p ON p.club_id = m.club_id AND p.chat_id = m.chat_id
+      AND p.person_id <> m.sender_person_id
+    JOIN LATERAL app.development_conversation_readers(p.id) r
+      ON r.person_id = m.sender_person_id AND r.readable_from <= m.created_at
+    WHERE m.club_id = ${clubId}::uuid AND m.sender_person_id = ${personId}::uuid
+      AND m.sealed IS NOT NULL ORDER BY m.id`);
+  return rows.map((r) => r.id);
+}
+
 // --- Offers ---------------------------------------------------------------------------------
 
 export interface OfferRow {
@@ -625,6 +706,7 @@ export interface ExportPlanRow {
   guardianYesText: number | null;
   createdAt: Date;
   groupIds: string[];
+  chatId: string | null;
 }
 export async function exportPlans(
   tx: Tx,
@@ -635,7 +717,7 @@ export async function exportPlans(
     SELECT p.id, p.club_id AS "clubId", p.status = 'ended' AS ended,
       p.person_yes_at AS "personYesAt", p.person_yes_text AS "personYesText",
       p.guardian_yes_at AS "guardianYesAt", p.guardian_yes_text AS "guardianYesText",
-      p.created_at AS "createdAt",
+      p.created_at AS "createdAt", p.chat_id AS "chatId",
       ARRAY(SELECT pg.group_id FROM public.development_plan_groups pg
         WHERE pg.plan_id = p.id) AS "groupIds"
     FROM public.development_plans p

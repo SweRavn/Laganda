@@ -8,6 +8,7 @@ import { PersonSummarySchema } from "../auth/schemas.ts";
 import { WithoutAssessmentSchema } from "../privacy/assessments.ts";
 import { z } from "../zod.ts";
 import { PageQuerySchema } from "./responses.ts";
+import { CHAT_REPORT_NOTE_MAX_LENGTH, CHAT_REPORT_REASONS } from "./safeguarding.ts";
 
 /** The text one says yes to when a plan starts (`consentTexts.development_plan`). */
 export const DEVELOPMENT_PLAN_TEXT_VERSION = 1;
@@ -32,6 +33,8 @@ export const DEVELOPMENT_PLAN_LIMITS = {
   followup: 4000,
   /** In one plan. */
   followups: 1000,
+  /** A message in the conversation. */
+  message: 4000,
   /** How long the one who wrote something may change it. */
   changeHours: 24,
   draftDays: 14,
@@ -75,6 +78,32 @@ export function developmentPlanWaitsFor(
     ...(age >= DEVELOPMENT_PLAN_AGES.own && !yes.person ? (["person"] as const) : []),
     ...(age < DEVELOPMENT_PLAN_AGES.alone && !yes.guardian ? (["guardian"] as const) : []),
   ];
+}
+
+/** What decides whether the conversation of a plan can be written in (part B). */
+export interface DevelopmentConversationFacts {
+  age: number | null;
+  yes: DevelopmentYes;
+  /** Ended, or turned off by the club or by every team it is with. */
+  closed: boolean;
+  /** Parents and legal guardians now. */
+  guardians: number;
+  /** Teams it is with that use plans now and where the person takes part. */
+  teams: number;
+}
+/**
+ * Why nobody can write in it: `closed`; `waiting` for somebody's yes, or for the
+ * birth date; `no_guardian`: a person under 18 is never alone there with an
+ * adult; `no_team`: nobody at the club reads it. Null: it is open.
+ */
+export type DevelopmentConversationClosed = "closed" | "waiting" | "no_guardian" | "no_team";
+export function developmentConversationClosed(
+  plan: DevelopmentConversationFacts,
+): DevelopmentConversationClosed | null {
+  if (plan.closed) return "closed";
+  if (plan.age === null || developmentPlanWaitsFor(plan.age, plan.yes).length > 0) return "waiting";
+  if (plan.age < DEVELOPMENT_PLAN_AGES.adult && plan.guardians === 0) return "no_guardian";
+  return plan.teams === 0 ? "no_team" : null;
 }
 
 const at = z.iso.datetime({ offset: true });
@@ -385,6 +414,84 @@ export const PutDevelopmentDraftSchema = z
   .strict()
   .openapi("PutDevelopmentFollowupDraftRequest");
 export type PutDevelopmentDraftInput = z.input<typeof PutDevelopmentDraftSchema>;
+
+// --- The conversation (part B) ------------------------------------------------------------------
+
+export const DevelopmentMessageParamsSchema = z.object({ planId: z.uuid(), messageId: z.uuid() });
+
+export const DevelopmentMessageSchema = z
+  .object({
+    id: z.uuid(),
+    /** Empty when it is hidden. */
+    text: z.string(),
+    /** `person`, `guardian` or `leader`, when it was written. */
+    writtenAs: z.string(),
+    /** Null when the reader may not see the name. */
+    author: PersonSummarySchema.nullable(),
+    /** The goal it points at; null also when that goal is gone. */
+    goalId: z.uuid().nullable(),
+    mine: z.boolean(),
+    /** `sender`: taken back by who wrote it; `moderator`: by a safeguarding officer. */
+    hidden: z.string().nullable(),
+    /** What it said before it was changed, oldest first. */
+    earlier: z.array(z.object({ text: z.string(), writtenAt: at })),
+    createdAt: at,
+    editedAt: at.nullable(),
+  })
+  .openapi("DevelopmentMessage");
+export type DevelopmentMessage = z.infer<typeof DevelopmentMessageSchema>;
+
+export const DevelopmentConversationQuerySchema = PageQuerySchema;
+export type DevelopmentConversationQuery = z.output<typeof DevelopmentConversationQuerySchema>;
+export const DevelopmentConversationSchema = z
+  .object({
+    /** Newest first. A leader gets them from the day they began to lead the team. */
+    items: z.array(DevelopmentMessageSchema),
+    nextCursor: z.string().nullable(),
+    /** Written by others since the caller last read; at most 99. */
+    unread: z.number().int(),
+    canWrite: z.boolean(),
+    /**
+     * Why nobody can write: `closed`, `waiting`, `no_guardian`, `no_team`, or
+     * `chat`: the club does not have the chat. Null: it is open.
+     */
+    closed: z.string().nullable(),
+    /** A leader reads from this day; null: all of it. */
+    readsFrom: at.nullable(),
+  })
+  .openapi("DevelopmentConversation");
+export type DevelopmentConversation = z.infer<typeof DevelopmentConversationSchema>;
+
+export const WriteDevelopmentMessageSchema = z
+  .object({
+    /** A UUIDv7 made by the client: the same again is the one that is there. */
+    clientId: z.uuid().optional(),
+    text: line(DEVELOPMENT_PLAN_LIMITS.message),
+    goalId: z.uuid().nullable().default(null),
+  })
+  .strict()
+  .openapi("WriteDevelopmentMessageRequest");
+export type WriteDevelopmentMessageInput = z.input<typeof WriteDevelopmentMessageSchema>;
+
+export const ChangeDevelopmentMessageSchema = z
+  .object({ text: line(DEVELOPMENT_PLAN_LIMITS.message) })
+  .strict()
+  .openapi("ChangeDevelopmentMessageRequest");
+export type ChangeDevelopmentMessageInput = z.input<typeof ChangeDevelopmentMessageSchema>;
+
+export const ReadDevelopmentConversationSchema = z
+  .object({ messageId: z.uuid() })
+  .strict()
+  .openapi("ReadDevelopmentConversationRequest");
+
+export const ReportDevelopmentMessageSchema = z
+  .object({
+    reason: z.enum(CHAT_REPORT_REASONS),
+    note: z.string().trim().max(CHAT_REPORT_NOTE_MAX_LENGTH).nullish(),
+  })
+  .strict()
+  .openapi("ReportDevelopmentMessageRequest");
+export type ReportDevelopmentMessageInput = z.input<typeof ReportDevelopmentMessageSchema>;
 
 // --- A team's leader ---------------------------------------------------------------------------
 

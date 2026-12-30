@@ -74,7 +74,12 @@ export default async function SafeguardingPage({ params, searchParams }: Props) 
               </RowLink>
               {r.hasChildren ? <RoleBadge label={t("safeguarding.children")} /> : null}
               <span className="text-sm text-muted">
-                {r.chatKind === "direct" ? t("safeguarding.directChat") : (r.chatName ?? "")} ·{" "}
+                {r.developmentPlan
+                  ? t("safeguarding.planChat")
+                  : r.chatKind === "direct"
+                    ? t("safeguarding.directChat")
+                    : (r.chatName ?? "")}{" "}
+                ·{" "}
                 {r.reportedPerson
                   ? chatPersonLabel(labels, r.reportedPerson)
                   : t("safeguarding.wholeChat")}{" "}

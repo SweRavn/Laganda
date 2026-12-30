@@ -1270,6 +1270,12 @@ managers and registrars get the notice `membership.left`.
   the API, and a test compares them. A draft is read by its author alone. A trigger
   removes the team when the membership ends (`app.team_left`), and another keeps a
   follow-up from being changed after a day.
+  **Its conversation** (part B, migration 0221): `development_plans.chat_id`, a chat of
+  the kind `development` without members, made with the first message. The messages are in
+  `chat_messages.sealed` (with `body` empty), as are their earlier versions. Who reads, and a
+  leader from which day, is `app.development_conversation_readers()` for a plan and
+  `app.development_conversations()` for a person, which the tables' policies ask.
+  `development_plan_reads` says how far each has read; only they read it.
 - **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
   double-entry books, never shared with the platform's `billing` schema.
   `accounting_settings` (one per club: enabled, template, VAT and its
@@ -2405,6 +2411,7 @@ each role the permissions listed here.
 | `development_plan.consent` | development_plan | the person from 13, a guardian until 16 |
 | `development_plan.decide` / `.teams` | development_plan | goals, and the teams it is with: the person from 13, a guardian below |
 | `development_plan.write` / `.draft` | development_plan | follow-ups: whoever decides, and the leaders; drafts: the leaders alone |
+| `development_plan.converse` | development_plan | writing in the conversation: the person, their guardians until 18, and the leaders, while it is open (never without a guardian under 18) |
 | `development_plan.end` / `.download` | development_plan | the person and their guardians until 18 |
 | `club.development_plans.configure` | club | the club's switch: holders of `club.settings.update`, not on behalf of someone |
 | `group.film.configure` | group | the group's switch, who may film, for how long, why it films young children, and other teams' questions: its leaders (`group.lead`), not its owners, not on behalf of someone |

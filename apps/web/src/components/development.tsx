@@ -52,6 +52,9 @@ const DONE = [
   "followupRemoved",
   "draft",
   "draftRemoved",
+  "messageChanged",
+  "messageRemoved",
+  "messageReported",
   "team",
   "teamRemoved",
   "offered",
@@ -134,7 +137,7 @@ export async function PlanReaders({ plan }: { plan: DevelopmentPlan }) {
 }
 
 /** One line on who reads what one is about to write. */
-async function WhoReads({ plan }: { plan: DevelopmentPlan }) {
+async function WhoReads({ plan, talk = false }: { plan: DevelopmentPlan; talk?: boolean }) {
   const { t } = await developmentLabels();
   const name = personLabel(plan.person);
   const who = guardiansRead(plan);
@@ -144,7 +147,7 @@ async function WhoReads({ plan }: { plan: DevelopmentPlan }) {
         ? t(`developmentPlans.before.leader.${who}`, { name })
         : plan.as === "person"
           ? t(`developmentPlans.before.person.${who}`)
-          : plan.can.writeFollowup
+          : talk || plan.can.writeFollowup
             ? t("developmentPlans.before.guardianWrites", { name })
             : t("developmentPlans.before.guardianReads", { name })}
     </p>
@@ -152,7 +155,14 @@ async function WhoReads({ plan }: { plan: DevelopmentPlan }) {
 }
 
 /** What is said before the first word: who reads, how to write, and where else to turn. */
-export async function BeforeWriting({ plan }: { plan: DevelopmentPlan }) {
+export async function BeforeWriting({
+  plan,
+  talk = false,
+}: {
+  plan: DevelopmentPlan;
+  /** In the conversation, where a guardian always writes. */
+  talk?: boolean;
+}) {
   const { t } = await developmentLabels();
   const country =
     plan.as === "person"
@@ -160,7 +170,7 @@ export async function BeforeWriting({ plan }: { plan: DevelopmentPlan }) {
       : undefined;
   return (
     <section className="max-w-prose space-y-3 text-sm">
-      <WhoReads plan={plan} />
+      <WhoReads plan={plan} talk={talk} />
       {plan.as === "leader" ? <p>{t("developmentPlans.before.leaderAll")}</p> : null}
       <p>{t("developmentPlans.before.noDiagnoses")}</p>
       <details>
@@ -263,7 +273,7 @@ function proposedBy({ t }: Labels, goal: DevelopmentGoal): string | null {
   });
 }
 /** Somebody whose name the reader may not see: what they are to the plan. */
-const unnamed = ({ t }: Pick<Labels, "t">, as: string) =>
+export const unnamed = ({ t }: Pick<Labels, "t">, as: string) =>
   as === "person" || as === "guardian" || as === "leader"
     ? t(`developmentPlans.followups.by.${as}`)
     : t("developmentPlans.followups.by.other");

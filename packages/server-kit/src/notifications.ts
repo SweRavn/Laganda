@@ -355,6 +355,8 @@ export function noticeLink(input: NoticeInput): string {
     // A plan for one person's development (P3.41), for whoever reads it.
     case "development_plan":
       return id ? `/development-plans/${id}` : "/me/development";
+    case "development_conversation":
+      return id ? `/development-plans/${id}/conversation` : "/me/development";
     case "development_plan_offer":
       return "/me/development";
     case "workout_comment_reports":

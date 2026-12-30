@@ -436,6 +436,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "development_plan.teams": builtIn,
   "development_plan.propose": builtIn,
   "development_plan.write": builtIn,
+  "development_plan.converse": builtIn,
   "development_plan.draft": builtIn,
   "development_plan.end": builtIn,
   "development_plan.download": builtIn,

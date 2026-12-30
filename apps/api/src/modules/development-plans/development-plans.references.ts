@@ -4,7 +4,9 @@
 // (migration 0210): a club may merge its members, and must neither see that
 // there is a plan nor leave it behind. One in a club where the kept person has
 // a plan stays with the duplicate, and is deleted with it. A plan's teams
-// follow it through their foreign key. Who wrote something stays as it was.
+// follow it through their foreign key, and so does its conversation. How far
+// the duplicate had read stays with it: the club may not see that either. Who
+// wrote something stays as it was.
 import type { PersonReference } from "../../platform/domain/person-references.ts";
 
 const one = { where: "true", end: null, restore: [] } as const;
@@ -36,6 +38,12 @@ export const DEVELOPMENT_PLAN_PERSON_REFERENCES: readonly PersonReference[] = [
   {
     table: "public.development_drafts",
     column: "author_person_id",
+    clubScoped: true,
+    open: { ...one, key: ["plan_id"] },
+  },
+  {
+    table: "public.development_plan_reads",
+    column: "person_id",
     clubScoped: true,
     open: { ...one, key: ["plan_id"] },
   },

@@ -391,6 +391,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // The messages in its conversation (part B): deleted with the plan, but not
+    // while something in it is reported and the case is open.
+    key: "development_plan_messages",
+    period: { value: 3, unit: "years" },
+    task: "development_plans:clean_up",
+    status: "implemented",
+  },
+  {
     // One that the person has ended, or that never got the yes it needed.
     key: "development_plans_ended",
     period: { value: 30, unit: "days" },

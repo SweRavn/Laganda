@@ -4772,6 +4772,44 @@ const CASES: Case[] = [
     statements: 5,
     pages: 530,
   },
+  // Its conversation (part B): the first message is there from the start.
+  {
+    route: "GET /api/v1/development-plans/{planId}/conversation",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/conversation?limit=50`,
+    statements: 8,
+    pages: 600,
+  },
+  {
+    route: "POST /api/v1/development-plans/{planId}/conversation/messages",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/conversation/messages`,
+    body: () => ({ text: "Budget" }),
+    // Everybody who reads it is found, for the real-time event.
+    statements: 13,
+    pages: 1450,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/conversation/messages/{messageId}",
+    persona: "erik",
+    method: "PUT",
+    url: () =>
+      `/api/v1/development-plans/${developmentPlan.id}/conversation/messages/${developmentPlan.message}`,
+    body: () => ({ text: `Budget ${uuidv7()}` }),
+    statements: 10,
+    pages: 920,
+  },
+  {
+    route: "PUT /api/v1/development-plans/{planId}/conversation/read",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/development-plans/${developmentPlan.id}/conversation/read`,
+    body: () => ({ messageId: developmentPlan.message }),
+    statements: 3,
+    pages: 150,
+  },
   {
     route: "GET /api/v1/development-plans/{planId}/draft",
     persona: "erik",
@@ -5821,8 +5859,8 @@ async function addGivenProgrammes(load: boolean): Promise<void> {
 }
 
 /** Elsa's plan of the demo data (P3.41): with an active goal and a follow-up of Erik's. */
-const developmentPlan = { id: "", goal: "", followup: uuidv7() };
-/** A page of follow-ups in it, sealed as the service does it so that they can be read. */
+const developmentPlan = { id: "", goal: "", followup: uuidv7(), message: uuidv7() };
+/** A page of follow-ups and one of messages in it, sealed as the service does it so that they can be read. */
 async function readDevelopmentPlan(services: ReturnType<typeof createCoreServices>): Promise<void> {
   const { rows } = await t.query<{ id: string; goal: string }>(
     "admin",
@@ -5841,6 +5879,17 @@ async function readDevelopmentPlan(services: ReturnType<typeof createCoreService
       `INSERT INTO development_followups (id, club_id, plan_id, author_person_id, written_as, day,
          sealed) VALUES ($1, $2, $3, $4, 'leader', current_date, $5)`,
       [id, key("svk"), developmentPlan.id, key("erik"), sealed],
+    );
+    const message = n === 0 ? developmentPlan.message : uuidv7();
+    const words = JSON.stringify({ text: "Budget", as: "leader", goalId: developmentPlan.goal });
+    const sealedMessage = await t.db.withSystem("budget", { clubId: key("svk") }, (tx) =>
+      services.encryption.encrypt(tx, key("svk"), words, `chat_messages:${message}`),
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO chat_messages (id, club_id, chat_id, sender_person_id, body, sealed)
+       SELECT $1, club_id, chat_id, $3, '', $4 FROM development_plans WHERE id = $2`,
+      [message, developmentPlan.id, key("erik"), sealedMessage],
     );
   }
 }
@@ -5891,6 +5940,24 @@ async function addDevelopmentPlans(): Promise<void> {
          sealed)
        SELECT uuidv7(make_interval(days => -n)), ${club}, '${developmentPlan.id}', ${erik}, 'leader',
          current_date - n, 'load' FROM generate_series(1, 800) n;
+     -- Conversations; Erik has led Elsa's team all the time. Hers are
+     -- older than those that can be opened, but of today: each month is a partition,
+     -- which every chat's count of new ones would then read.
+     CREATE TEMP TABLE talks ON COMMIT DROP AS
+       SELECT id AS plan_id, club_id, person_id, uuidv7() AS chat_id
+       FROM development_plans WHERE chat_id IS NULL;
+     INSERT INTO chats (id, club_id, kind, has_children)
+       SELECT chat_id, club_id, 'development', true FROM talks;
+     UPDATE development_plans p SET chat_id = x.chat_id FROM talks x WHERE x.plan_id = p.id;
+     INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body, sealed)
+       SELECT club_id, chat_id, person_id, '', 'load' FROM talks, generate_series(1, 12);
+     UPDATE development_plan_groups SET created_at = now() - interval '900 days'
+       WHERE plan_id = '${developmentPlan.id}';
+     UPDATE group_memberships SET valid_from = now() - interval '900 days'
+       WHERE person_id = ${erik} AND group_id = '${key("svk-f2017")}';
+     INSERT INTO chat_messages (id, club_id, chat_id, sender_person_id, body, sealed)
+       SELECT uuidv7(interval '-1 hour'), ${club}, p.chat_id, ${elsa}, '', 'load'
+       FROM development_plans p, generate_series(1, 800) n WHERE p.id = '${developmentPlan.id}';
      COMMIT`,
   );
 }
@@ -5940,7 +6007,11 @@ const NOT_HERE: Record<string, string> = {
   "POST /api/v1/development-plans/{planId}/end":
     "once: the plan by key, as reading it (measured above)",
   "GET /api/v1/development-plans/{planId}/download":
-    "once or twice: the goals and the follow-ups of one plan, at most a thousand, by its index",
+    "once or twice: the goals, the follow-ups and the messages of one plan, by their indexes",
+  "DELETE /api/v1/development-plans/{planId}/conversation/messages/{messageId}":
+    "seldom: one by key, as changing one (measured above)",
+  "POST /api/v1/development-plans/{planId}/conversation/messages/{messageId}/report":
+    "seldom: one by key and one row (development-conversation tests)",
   "PUT /api/v1/development-plans/{planId}/teams/{groupId}":
     "seldom: the person's teams, as the list measured above, and one row",
   "DELETE /api/v1/development-plans/{planId}/teams/{groupId}": "seldom: one row by key",

@@ -151,3 +151,44 @@ describe("the switches", () => {
     });
   });
 });
+
+describe("the conversation", () => {
+  const talk = `/development-plans/${PLAN}/conversation`;
+  const message = { planId: PLAN, messageId: ITEM };
+
+  it("sends a message, about a goal or none, and never without words", () => {
+    const add = { planId: PLAN, text: " Hur gör jag? ", goalId: "" };
+    expect(call("development-message-add", add)).toEqual({
+      path: `/api/v1${talk}/messages`,
+      method: "POST",
+      body: { text: "Hur gör jag?", goalId: null },
+    });
+    expect(call("development-message-add", { ...add, goalId: ITEM }).body).toMatchObject({
+      goalId: ITEM,
+    });
+    expect(call("development-message-add", { ...add, text: "  " })).toMatchObject({
+      fields: { text: "required" },
+    });
+    expect(done("development-message-add", add)).toBe(talk);
+  });
+
+  it("changes, takes back and reports one of them", () => {
+    const path = `/api/v1${talk}/messages/${ITEM}`;
+    expect(call("development-message-update", { ...message, text: "Nytt" })).toMatchObject({
+      ...{ path, method: "PUT", body: { text: "Nytt" } },
+    });
+    expect(call("development-message-remove", message)).toMatchObject({ path, method: "DELETE" });
+    const report = { ...message, reason: "bullying", note: "" };
+    expect(call("development-message-report", report)).toEqual({
+      path: `${path}/report`,
+      method: "POST",
+      body: { reason: "bullying" },
+    });
+    for (const [name, told] of [
+      ["update", "messageChanged"],
+      ["remove", "messageRemoved"],
+      ["report", "messageReported"],
+    ])
+      expect(done(`development-message-${name}`, message)).toBe(`${talk}?told=${told}`);
+  });
+});

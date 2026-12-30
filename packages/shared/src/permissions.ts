@@ -417,6 +417,7 @@ export const PERMISSIONS = [
   "development_plan.teams",
   "development_plan.propose",
   "development_plan.write",
+  "development_plan.converse",
   "development_plan.draft",
   "development_plan.end",
   "development_plan.download",

@@ -215,3 +215,50 @@ No address of the API was missing or changed. _Chosen here_:
 - **The copy to take along** is a file that the phone's own sheet saves or sends, called
   `plan.txt`. It is deleted before the next copy, at the next start and at logout.
 - **Screenshots are blocked** when somebody shown is protected, as elsewhere in the app.
+
+## As built: part B, the conversation (2026-12-30, migration 0221)
+
+`GET /development-plans/{id}/conversation` with its messages: write, change, take back,
+report, and how far one has read. On the web a page of its own under the plan, in the app a
+tab beside it. _Chosen here_:
+
+- **Nobody is a member of it.** Decision 7 has members that follow the plan. Instead of
+  rows that have to be kept right, who reads is worked out at every request, like the plan
+  itself: `app.development_conversation_readers()` for one plan, which the notices and
+  real-time events use, `app.development_conversations()` in the policies of the tables,
+  and `developmentRights()` in the API. A test compares them for every person. So nobody can be
+  forgotten in it, or left behind.
+- **The day a leader reads from** is the later of when the person chose the team and when the
+  leader's role in it began. It is worked out, not stored. Of the caller it is in the cached relationship set; a set
+  cached before an upgrade has no day, and its leader reads nothing until it expires (ten
+  minutes). A leader whose role is taken
+  away and given back starts from the new day. The person and the guardians read all of it.
+- **It is a chat in the database only** (`chats.kind` `development`), so that the safeguarding
+  officers' cases, the two-person rule and mutes are the same. Lists of chats, search, the
+  overview, joining, a manager's tools and the ordinary chat's endpoints do not have it. It is
+  made with the first message.
+- **Sealed**: the words, the goal it points at and as what it was written are one sealed
+  text, earlier versions too. A chat's other messages are as before, and reading them asks
+  nothing more of the database.
+- **Closed for writing** when the plan is closed or waits for an answer, when somebody
+  under 18 has no guardian in it, when no team is left, and when the club does not
+  have the chat. The reason is said. Reading, taking back and reporting still work.
+- **Taking back** hides the words from everybody in it; they are kept until the plan is
+  deleted, for a report. A change keeps what stood before, for all to see, as in the chat.
+- **"Anmäl"** is the chat's, with its reasons. An officer reads the conversation only when a
+  second has agreed, as in the chat. An officer whom a report is about is not told, and neither sees nor
+  confirms the case. Cases can be handled also when the club no longer has
+  the chat (this holds for every chat).
+- **At 18** the guardians stop reading by the rule itself. The daily job tells the person,
+  once.
+- **Notices** have the plan's fixed words, "something new", and come once until the reader has
+  read further. No push settings of its own.
+- **Deletion:** with the plan, and a message after three years; not while something in the
+  conversation is reported and the case is open. A settled case stays, without the words.
+- **Left out:** replies, reactions, names with @, "typing", files and film. What cannot
+  be named with @ cannot leak a name either.
+- **The app** asks for the conversation with the plan, so that it is there without coverage
+  with the plan read last. A message written then waits in the outbox with a `clientId`; one
+  that is refused is back in the field. Changing, taking back and reporting need the network.
+- **The web** says how far one has read with JavaScript only: without it the count of new
+  messages stays until one writes.

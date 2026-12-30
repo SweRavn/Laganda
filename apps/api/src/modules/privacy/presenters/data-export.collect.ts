@@ -45,6 +45,7 @@ import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
 import type {
   GivenProgrammesExporter,
+  PlanMessage,
   PlansExporter,
   ProgrammesExporter,
   SharingExporter,
@@ -410,10 +411,19 @@ async function developmentSections(
 ): Promise<ExportSection[]> {
   const found = await deps.developmentPlans.exportInTx(tx, clubId, subjectId, requesterId);
   const iso = (date: Date | null) => date?.toISOString() ?? null;
+  const message = (m: PlanMessage) => ({
+    writtenAs: m.as,
+    text: m.text,
+    goalId: m.goalId,
+    earlier: m.earlier.map((v) => ({ text: v.text, writtenAt: iso(v.writtenAt) })),
+    hidden: m.hidden,
+    createdAt: iso(m.createdAt),
+    editedAt: iso(m.editedAt),
+  });
   return [
     {
       key: "developmentPlans",
-      rows: (found?.plans ?? []).map(({ goals, followups, ...p }) => ({
+      rows: (found?.plans ?? []).map(({ goals, followups, conversation, ...p }) => ({
         ...p,
         personYesAt: iso(p.personYesAt),
         guardianYesAt: iso(p.guardianYesAt),
@@ -435,12 +445,14 @@ async function developmentSections(
           text: f.text,
           createdAt: iso(f.createdAt),
         })),
+        conversation: conversation.map(message),
       })),
     },
     {
       key: "developmentPlanTexts",
       rows: (found?.written ?? []).map((w) => ({ ...w, createdAt: iso(w.createdAt) })),
     },
+    { key: "developmentPlanMessages", rows: (found?.wrote ?? []).map(message) },
   ];
 }
 
@@ -1086,7 +1098,7 @@ async function clubPart(
             (SELECT array_agg(x.id ORDER BY x.id) FROM public.chat_message_mentions x
               WHERE x.message_id = m.id) AS name_ids
           FROM public.chat_messages m JOIN public.chats c ON c.id = m.chat_id
-          WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId}
+          WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId} AND m.sealed IS NULL
           ORDER BY m.id`),
       },
       // Where others named them in a chat (P3.44): never the text or by whom.

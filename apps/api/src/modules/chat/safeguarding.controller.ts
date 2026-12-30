@@ -39,7 +39,6 @@ import {
   type RequestAuthorization,
   tenantContext,
 } from "../authorization/index.ts";
-import { RequiresEntitlement } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { ChatPeople, peopleOfMessages, toChatMessage } from "./chat.views.ts";
 import { type ReportRow, SafeguardingService } from "./safeguarding.service.ts";
@@ -57,7 +56,8 @@ function toSummary(r: ReportRow, people: ChatPeople): ChatReportSummary {
     clubId: r.clubId,
     chatId: r.chatId,
     chatName: r.chatName,
-    chatKind: r.chatKind,
+    chatKind: r.chatKind === "development" ? "direct" : r.chatKind,
+    ...(r.chatKind === "development" ? { developmentPlan: true } : {}),
     hasChildren: r.hasChildren,
     reason: r.reason,
     status: r.status,
@@ -68,6 +68,8 @@ function toSummary(r: ReportRow, people: ChatPeople): ChatReportSummary {
   };
 }
 
+// Without @RequiresEntitlement: a case is handled also in a club that no longer
+// has the chat (what is reported is still there, and waits for them).
 @Controller()
 export class SafeguardingController {
   private readonly safeguarding: SafeguardingService;
@@ -108,7 +110,6 @@ export class SafeguardingController {
     request: { params: ClubParamsSchema, query: ChatReportsQuerySchema },
     response: ChatReportPageSchema,
   })
-  @RequiresEntitlement("chat")
   async reports(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string },
@@ -132,7 +133,6 @@ export class SafeguardingController {
     request: { params: ChatReportParamsSchema },
     response: ChatReportDetailSchema,
   })
-  @RequiresEntitlement("chat")
   async report(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; reportId: string },
@@ -184,7 +184,6 @@ export class SafeguardingController {
     request: { params: ChatReportParamsSchema },
     response: ReadCreatedSchema,
   })
-  @RequiresEntitlement("chat")
   async requestRead(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; reportId: string },
@@ -203,7 +202,6 @@ export class SafeguardingController {
     request: { params: ChatReportReadParamsSchema },
     response: EmptySchema,
   })
-  @RequiresEntitlement("chat")
   async confirmRead(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; reportId: string; readId: string },
@@ -232,7 +230,6 @@ export class SafeguardingController {
     },
     response: ChatReportMessagesSchema,
   })
-  @RequiresEntitlement("chat")
   async messages(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; reportId: string },
@@ -262,7 +259,6 @@ export class SafeguardingController {
     request: { params: ChatReportParamsSchema, body: HideReportedMessageSchema },
     response: EmptySchema,
   })
-  @RequiresEntitlement("chat")
   async hide(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; reportId: string },
@@ -285,7 +281,6 @@ export class SafeguardingController {
     request: { params: ChatReportParamsSchema, body: CloseChatReportSchema },
     response: EmptySchema,
   })
-  @RequiresEntitlement("chat")
   async close(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; reportId: string },
@@ -304,7 +299,6 @@ export class SafeguardingController {
     request: { params: ClubParamsSchema },
     response: ChatMuteListSchema,
   })
-  @RequiresEntitlement("chat")
   async mutes(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string },
@@ -335,7 +329,6 @@ export class SafeguardingController {
     request: { params: ClubParamsSchema, body: MuteChatMemberSchema },
     response: ChatMuteSchema.pick({ id: true }).openapi("ChatMuteCreated"),
   })
-  @RequiresEntitlement("chat")
   async mute(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string },
@@ -353,7 +346,6 @@ export class SafeguardingController {
     request: { params: ChatMuteParamsSchema },
     response: EmptySchema,
   })
-  @RequiresEntitlement("chat")
   async unmute(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { clubId: string; muteId: string },

@@ -62,6 +62,14 @@ const below =
     return planId && itemId ? make(`${api(planId)}/${part}/${itemId}`, form) : null;
   };
 const remove = (path: string): ApiCall => ({ path, method: "DELETE" });
+/** New words for something one has written. */
+const rewrite = (path: string, form: FormData): ApiCall | InvalidForm => {
+  const words = text(form, "text");
+  return words
+    ? { path, method: "PUT", body: { text: words } }
+    : { invalid: "invalid_input", fields: { text: "required" } };
+};
+const conversation = (form: FormData) => `${plan(form)}/conversation`;
 
 export const DEVELOPMENT_ACTIONS: Record<string, FormAction> = {
   // --- The person, or a guardian for a child ---
@@ -180,21 +188,51 @@ export const DEVELOPMENT_ACTIONS: Record<string, FormAction> = {
     done: (form) => told(plan(form), "draftRemoved"),
   },
   "development-followup-update": {
-    call: below(
-      "followupId",
-      (path, form) => {
-        const words = text(form, "text");
-        return words
-          ? { path, method: "PUT", body: { text: words } }
-          : { invalid: "invalid_input", fields: { text: "required" } };
-      },
-      "followups",
-    ),
+    call: below("followupId", rewrite, "followups"),
     done: (form) => told(plan(form), "followup"),
   },
   "development-followup-remove": {
     call: below("followupId", remove, "followups"),
     done: (form) => told(plan(form), "followupRemoved"),
+  },
+  // --- The conversation (part B) ---
+  "development-message-add": {
+    call: (form) => {
+      const planId = id(form, "planId");
+      if (!planId) return null;
+      const words = text(form, "text");
+      return words
+        ? {
+            path: `${api(planId)}/conversation/messages`,
+            method: "POST",
+            body: { text: words, goalId: id(form, "goalId") },
+          }
+        : { invalid: "invalid_input", fields: { text: "required" } };
+    },
+    done: conversation,
+  },
+  "development-message-update": {
+    call: below("messageId", rewrite, "conversation/messages"),
+    done: (form) => told(conversation(form), "messageChanged"),
+  },
+  "development-message-remove": {
+    call: below("messageId", remove, "conversation/messages"),
+    done: (form) => told(conversation(form), "messageRemoved"),
+  },
+  "development-message-report": {
+    call: below(
+      "messageId",
+      (path, form) => {
+        const note = text(form, "note");
+        return {
+          path: `${path}/report`,
+          method: "POST",
+          body: { reason: text(form, "reason"), ...(note ? { note } : {}) },
+        };
+      },
+      "conversation/messages",
+    ),
+    done: (form) => told(conversation(form), "messageReported"),
   },
   // --- A team's leaders, and the club ---
   "development-offer": {

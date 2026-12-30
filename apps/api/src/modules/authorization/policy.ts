@@ -329,8 +329,10 @@ export interface DevelopmentPlanResource {
   /** Ended, or turned off by the club or by every team it is with: read only. */
   closed: boolean;
   yes: DevelopmentYes;
-  /** The teams it is with: they use plans now, and the person takes part. */
-  teams: readonly { groupId: string; on: boolean; participates: boolean }[];
+  /** Its conversation; null until something is written there (part B). */
+  chatId: string | null;
+  /** The teams it is with, since when, and whether they use plans now and the person takes part. */
+  teams: readonly { groupId: string; chosenAt: string; on: boolean; participates: boolean }[];
 }
 
 /**

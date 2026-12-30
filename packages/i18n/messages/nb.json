@@ -3624,6 +3624,10 @@
       "turned_off": {
         "title": "En utviklingsplan er stengt",
         "body": "Du kan lese og laste den ned i 90 dager. Så slettes den. {club}"
+      },
+      "adult": {
+        "title": "Du har fylt 18 år, og utviklingsplanen din er bare din",
+        "body": "De foresatte kan ikke lenger lese planen eller samtalen i den. {club}"
       }
     },
     "occasion": {
@@ -4302,6 +4306,7 @@
       "trainingMedia": "Bilder og filmer i treningsprogrammer",
       "developmentPlans": "Utviklingsplaner",
       "developmentPlanTexts": "Hva du har skrevet som leder i andres utviklingsplaner",
+      "developmentPlanMessages": "Hva du har skrevet i samtalene i andres utviklingsplaner",
       "films": "Filmer du har laget",
       "filmObjections": "Skal ikke filmes"
     },
@@ -5161,6 +5166,9 @@
       "development_plan_followup_written": "{actor} skrev en oppfølging i en utviklingsplan",
       "development_plan_followup_changed": "{actor} endret en oppfølging i en utviklingsplan",
       "development_plan_followup_removed": "{actor} fjernet en oppfølging i en utviklingsplan",
+      "development_plan_message_written": "{actor} skrev i samtalen i en utviklingsplan",
+      "development_plan_message_changed": "{actor} endret en melding i en utviklingsplan",
+      "development_plan_message_removed": "{actor} fjernet en melding i en utviklingsplan",
       "development_plan_downloaded": "{actor} lastet ned en utviklingsplan",
       "group_development_plans_changed": "{actor} endret om gruppen bruker utviklingsplaner",
       "club_development_plans_changed": "{actor} endret om lagene kan bruke utviklingsplaner",
@@ -6742,6 +6750,7 @@
     "note": "Kommentar",
     "chat": "Chat",
     "directChat": "Direktemelding",
+    "planChat": "Samtalen i en utviklingsplan",
     "reads": "Lesing av chatten",
     "requestRead": "Be om å lese chatten",
     "requested": "{name} ba om å lese {time}. Venter på en annen trygghetsansvarlig.",
@@ -15990,6 +15999,7 @@
     "goals": "Mål",
     "practice": "Øver på:",
     "followups": "Oppfølginger",
+    "conversation": "Samtale",
     "none": "Ingenting ennå.",
     "as": {
       "person": "Personen",
@@ -16539,6 +16549,9 @@
       "followupRemoved": "Det du skrev, er fjernet.",
       "draft": "Utkastet er lagret.",
       "draftRemoved": "Utkastet er fjernet.",
+      "messageChanged": "Meldingen er endret.",
+      "messageRemoved": "Meldingen er fjernet.",
+      "messageReported": "Takk. Klubbens trygghetsansvarlige har fått meldingen din. Den du meldte får ikke vite at det var deg.",
       "team": "Nå kan lederne i laget lese planen.",
       "teamRemoved": "Lederne i laget kan ikke lese planen lenger.",
       "offered": "Tilbudet er sendt."
@@ -16581,6 +16594,28 @@
       "whoTitle": "Hvem leser planene?",
       "who": "Den som har planen, de som leder laget, og de foresatte til den som er under 18 år. Dere som driver klubben, ser ingen planer og heller ikke hvem som har en.",
       "selection": "Si til lederne at det er frivillig å ha en plan, og at laguttak ikke skal avhenge av det."
+    }
+  },
+  "developmentConversation": {
+    "open": "Samtalen",
+    "openText": "Skriv med dem som leser planen.",
+    "new": "{count, plural, one {# ny melding} other {# nye meldinger}}",
+    "plan": "Planen",
+    "who": "Alle som leser planen, leser samtalen. Det går ikke an å skrive til bare én av dem.",
+    "from": "Du ser det som er skrevet fra {date}.",
+    "none": "Ingenting er skrevet ennå.",
+    "goal": "Handler det om et mål? (valgfritt)",
+    "noGoal": "Ikke noe bestemt mål",
+    "changeText": "Det som sto før, blir værende, og alle som leser samtalen, kan se det.",
+    "removeText": "Ingen i samtalen ser meldingen lenger. Den lagres likevel til planen slettes, slik at klubbens trygghetsansvarlige kan lese den hvis noe i samtalen blir meldt.",
+    "removeConfirm": "Fjern meldingen",
+    "reportText": "Klubbens trygghetsansvarlige får meldingen. Den som har skrevet i samtalen, får ikke vite hvem som meldte fra.",
+    "closed": {
+      "closed": "Ingen kan skrive i samtalen, fordi planen er stengt.",
+      "waiting": "Ingen kan skrive i samtalen før planen har fått svarene den venter på.",
+      "no_guardian": "Ingen kan skrive i samtalen nå. Den som er under 18 år, må ha en foresatt med i den.",
+      "no_team": "Ingen kan skrive i samtalen nå, fordi planen ikke er med noe lag.",
+      "chat": "Ingen kan skrive i samtalen nå, fordi klubben ikke har chatten."
     }
   },
   "developmentPlansApp": {

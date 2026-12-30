@@ -11,7 +11,7 @@ import {
   localDate,
   personLabel,
 } from "@laganda/shared";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -29,6 +29,7 @@ import { useTheme } from "../theme.ts";
 import { useWriter } from "./development-goals.tsx";
 import {
   BeforeWriting,
+  Card,
   Done,
   HowToWrite,
   NeedsConnection,
@@ -177,25 +178,6 @@ export function PlanFollowups({ plan }: { plan: DevelopmentPlan }) {
           testID="followups-older"
         />
       ) : null}
-    </View>
-  );
-}
-
-function Card({ children, testID }: { children: ReactNode; testID: string }) {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        gap: theme.space(1),
-        padding: theme.space(3),
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        borderRadius: 8,
-        backgroundColor: theme.colors.surface,
-      }}
-      testID={testID}
-    >
-      {children}
     </View>
   );
 }

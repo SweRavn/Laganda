@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Module } from "@nestjs/common";
 
+import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BackgroundChecksModule, BackgroundChecksService } from "../background-checks/index.ts";
@@ -38,9 +39,12 @@ import { SafeguardingService } from "./safeguarding.service.ts";
     },
     {
       provide: SafeguardingService,
-      inject: [DATABASE, RealtimePublisher],
-      useFactory: (db: OptionalDatabase, publisher: RealtimePublisher) =>
-        new SafeguardingService(requireDatabase(db), { publisher }),
+      inject: [DATABASE, RealtimePublisher, FIELD_ENCRYPTION],
+      useFactory: (
+        db: OptionalDatabase,
+        publisher: RealtimePublisher,
+        encryption: FieldEncryption,
+      ) => new SafeguardingService(requireDatabase(db), { publisher, encryption }),
     },
     ChatGateway,
   ],

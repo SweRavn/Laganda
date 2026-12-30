@@ -29,6 +29,9 @@ export function usePlanDates() {
     day: (day: string) =>
       format.dateTime(new Date(`${day}T12:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }),
     at: (at: string) => format.dateTime(new Date(at), { dateStyle: "medium", timeZone }),
+    /** With the time of day. */
+    when: (at: string) =>
+      format.dateTime(new Date(at), { dateStyle: "medium", timeStyle: "short", timeZone }),
   };
 }
 
@@ -59,6 +62,26 @@ export const NeedsConnection = () => {
   const t = useTranslations("mobile");
   return useOnline() ? null : <Muted testID="needs-connection">{t("needsConnection")}</Muted>;
 };
+
+/** Something that somebody wrote. */
+export function Card({ children, testID }: { children: ReactNode; testID: string }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        gap: theme.space(1),
+        padding: theme.space(3),
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        borderRadius: 8,
+        backgroundColor: theme.colors.surface,
+      }}
+      testID={testID}
+    >
+      {children}
+    </View>
+  );
+}
 
 /** Asks once more, with what it leads to. */
 export function useConfirm() {
@@ -224,7 +247,14 @@ const guardians = ({ readers, readersHidden }: DevelopmentPlan) =>
       : ("alone" as const);
 
 /** Said before the first word: who reads it, at once, and not to write diagnoses. */
-export function BeforeWriting({ plan }: { plan: DevelopmentPlan }) {
+export function BeforeWriting({
+  plan,
+  talk = false,
+}: {
+  plan: DevelopmentPlan;
+  /** In the conversation, where a guardian always writes. */
+  talk?: boolean;
+}) {
   const t = useTranslations("developmentPlans.before");
   const theme = useTheme();
   const name = personLabel(plan.person);
@@ -237,7 +267,7 @@ export function BeforeWriting({ plan }: { plan: DevelopmentPlan }) {
         </>
       ) : plan.as === "guardian" ? (
         <Body style={{ fontWeight: "600" }}>
-          {t(plan.can.writeFollowup ? "guardianWrites" : "guardianReads", { name })}
+          {t(talk || plan.can.writeFollowup ? "guardianWrites" : "guardianReads", { name })}
         </Body>
       ) : (
         <Body style={{ fontWeight: "600" }}>{t(`person.${guardians(plan)}`)}</Body>

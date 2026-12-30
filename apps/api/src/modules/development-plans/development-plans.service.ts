@@ -46,21 +46,16 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
 import {
   type DevelopmentPlanResource,
-  type DevelopmentRights,
   type GroupResource,
   trainingAge,
 } from "../authorization/index.ts";
-import type { ChatService } from "../chat/index.ts";
+import type { ChatService, OpenedMessage } from "../chat/index.ts";
 import type { TrainingProgrammesService } from "../my-training/index.ts";
 import type { PrivacyAssessmentsService } from "../privacy/index.ts";
 import type { TrainingLibraryService } from "../training-library/index.ts";
+import type { DevelopmentConversationService } from "./development-conversation.service.ts";
 import * as repo from "./development-plans.repository.ts";
-
-/** A plan the endpoint's policy let the caller into, and what they may do in it. */
-export interface PlanAccess {
-  plan: DevelopmentPlanResource;
-  rights: DevelopmentRights;
-}
+import type { PlanAccess } from "./plan-access.ts";
 
 interface GoalWords {
   text: string;
@@ -98,11 +93,15 @@ export interface PlanView {
   goals: GoalView[];
 }
 export interface PlansExport {
-  plans: (repo.ExportPlanRow & {
+  plans: (Omit<repo.ExportPlanRow, "chatId"> & {
     goals: Omit<GoalView, "mine" | "canChange" | "exercises" | "programmes">[];
     followups: Omit<FollowupView, "mine" | "canChange">[];
+    /** What others have taken back is not in it. */
+    conversation: OpenedMessage[];
   })[];
   written: { day: string; text: string; createdAt: Date }[];
+  /** In the conversations of others' plans. */
+  wrote: OpenedMessage[];
 }
 
 const goalAad = (id: string) => `development_goals:${id}`;
@@ -133,6 +132,7 @@ export class DevelopmentPlansService {
   private readonly assessments: PrivacyAssessmentsService;
   private readonly library: TrainingLibraryService;
   private readonly programmes: TrainingProgrammesService;
+  private readonly conversation: DevelopmentConversationService;
   /** FEATURE_DEVELOPMENT_PLANS: off until section 10 of the DPIA is done. */
   readonly switchedOn: boolean;
 
@@ -144,6 +144,7 @@ export class DevelopmentPlansService {
       assessments: PrivacyAssessmentsService;
       library: TrainingLibraryService;
       programmes: TrainingProgrammesService;
+      conversation: DevelopmentConversationService;
       switchedOn: boolean;
     },
   ) {
@@ -153,6 +154,7 @@ export class DevelopmentPlansService {
     this.assessments = deps.assessments;
     this.library = deps.library;
     this.programmes = deps.programmes;
+    this.conversation = deps.conversation;
     this.switchedOn = deps.switchedOn;
   }
 
@@ -922,7 +924,12 @@ export class DevelopmentPlansService {
   download(
     context: TenantContext,
     access: PlanAccess,
-  ): Promise<{ goals: GoalView[]; followups: FollowupView[]; createdAt: Date }> {
+  ): Promise<{
+    goals: GoalView[];
+    followups: FollowupView[];
+    conversation: OpenedMessage[];
+    createdAt: Date;
+  }> {
     const { plan } = access;
     return this.db.withTenant(context, async (tx) => {
       const row = await repo.findPlan(tx, { id: plan.planId });
@@ -937,8 +944,9 @@ export class DevelopmentPlansService {
         followups.push({ ...f, text, mine, canChange: false });
       }
       const goals = await this.goalViews(tx, context, access);
+      const conversation = await this.conversation.copyInTx(tx, plan.chatId);
       await this.record(tx, "development_plan.downloaded", plan.planId);
-      return { goals, followups, createdAt: row.createdAt };
+      return { goals, followups, conversation, createdAt: row.createdAt };
     });
   }
 
@@ -952,7 +960,7 @@ export class DevelopmentPlansService {
     const as = await repo.exportsAs(tx, requesterId, personId);
     if (!as) return null;
     const plans: PlansExport["plans"] = [];
-    for (const plan of await repo.exportPlans(tx, clubId, personId)) {
+    for (const { chatId, ...plan } of await repo.exportPlans(tx, clubId, personId)) {
       const goals: PlansExport["plans"][number]["goals"] = [];
       for (const { sealed, fresh: _, ...goal } of await repo.goals(tx, plan.id)) {
         goals.push({ ...goal, ...(await this.goalWords(tx, goal.id, sealed)) });
@@ -967,14 +975,16 @@ export class DevelopmentPlansService {
           text: await this.encryption.decrypt(tx, sealed, followupAad(f.id)),
         });
       }
-      plans.push({ ...plan, goals, followups });
+      const conversation = await this.conversation.copyInTx(tx, chatId, personId);
+      plans.push({ ...plan, goals, followups, conversation });
     }
     const written: PlansExport["written"] = [];
     for (const f of as === "person" ? await repo.writtenBy(tx, clubId, personId) : []) {
       const text = await this.encryption.decrypt(tx, f.sealed, followupAad(f.id));
       written.push({ day: f.day, text, createdAt: f.createdAt });
     }
-    return { plans, written };
+    const wrote = as === "person" ? await this.conversation.writtenInTx(tx, clubId, personId) : [];
+    return { plans, written, wrote };
   }
 
   // --- Parts --------------------------------------------------------------------------------------------------------

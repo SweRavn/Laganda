@@ -53,23 +53,17 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
-  developmentRights,
   PersonPresenter,
   type RequestAuthorization,
-  resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
 import { TrainingNames } from "../my-training/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { DevelopmentPlansService, type PlanAccess } from "./development-plans.service.ts";
+import { DevelopmentPlansService } from "./development-plans.service.ts";
+import { accessOf, of, plan, TAGS } from "./plan-access.ts";
 import { planFile } from "./plan-file.ts";
 
-const TAGS = ["development-plans"];
 const DAY_MS = 86_400_000;
-const plan = (
-  permission:
-    "read" | "consent" | "decide" | "teams" | "propose" | "write" | "draft" | "end" | "download",
-) => ({ permission: `development_plan.${permission}`, resource: "development_plan" }) as const;
 type PlanParams = z.infer<typeof DevelopmentPlanParamsSchema>;
 type GoalParams = z.infer<typeof DevelopmentGoalParamsSchema>;
 type FollowupParams = z.infer<typeof DevelopmentFollowupParamsSchema>;
@@ -561,13 +555,3 @@ export class DevelopmentPlansController {
     return this.service;
   }
 }
-
-/** The plan the policy let the caller into, and what they may do in it. */
-function accessOf(authz: RequestAuthorization): PlanAccess {
-  const resource = resourceOf(authz, "development_plan");
-  return { plan: resource, rights: developmentRights(authz.actor, resource) };
-}
-const of = (authz: RequestAuthorization) => {
-  const access = accessOf(authz);
-  return [tenantContext(authz, access.plan.clubId), access] as const;
-};

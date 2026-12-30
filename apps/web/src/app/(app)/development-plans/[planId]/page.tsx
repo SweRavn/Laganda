@@ -27,9 +27,11 @@ import {
   TrainingBeside,
   WriteFollowup,
 } from "../../../../components/development.tsx";
+import { conversationHref } from "../../../../components/development-conversation.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import {
+  getDevelopmentConversation,
   getDevelopmentDraft,
   getDevelopmentFollowups,
   getDevelopmentPlan,
@@ -55,9 +57,10 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const plan = await getDevelopmentPlan(planId);
   const cursor = typeof query.cursor === "string" && isUuid(query.cursor) ? query.cursor : null;
   const leader = plan.as === "leader";
-  const [followups, draft] = await Promise.all([
+  const [followups, draft, talk] = await Promise.all([
     getDevelopmentFollowups(planId, cursor),
     leader && plan.can.writeFollowup ? getDevelopmentDraft(planId) : null,
+    getDevelopmentConversation(planId, null, 1),
   ]);
   const name = personLabel(plan.person);
   const done = told(query.told);
@@ -121,6 +124,18 @@ export default async function PlanPage({ params, searchParams }: Props) {
             {plan.state === "ended" && plan.as !== "leader" ? <StartAgain plan={plan} /> : null}
           </div>
         </section>
+      ) : null}
+      {talk.canWrite || talk.items.length > 0 ? (
+        <div className="space-y-1">
+          <LinkButton href={conversationHref(planId)} data-testid="plan-conversation">
+            {t("developmentConversation.open")}
+          </LinkButton>
+          <p className="text-sm text-muted" data-testid="plan-conversation-new">
+            {talk.unread > 0
+              ? t("developmentConversation.new", { count: talk.unread })
+              : t("developmentConversation.openText")}
+          </p>
+        </div>
       ) : null}
       {plan.can.propose || plan.can.writeFollowup ? <BeforeWriting plan={plan} /> : null}
 

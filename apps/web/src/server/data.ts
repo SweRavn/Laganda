@@ -121,6 +121,7 @@ import {
   ConsentTextVersionsSchema,
   DataExportsPageSchema,
   DecisionsPageSchema,
+  DevelopmentConversationSchema,
   DevelopmentDraftSchema,
   DevelopmentFollowupPageSchema,
   DevelopmentPlanSchema,
@@ -2238,6 +2239,12 @@ export const getDevelopmentFollowups = (planId: string, cursor: string | null) =
   required(
     `/api/v1/development-plans/${requireId(planId)}/followups?limit=20${cursor ? `&cursor=${cursor}` : ""}`,
     DevelopmentFollowupPageSchema,
+  );
+/** Its conversation, newest first (P3.41 part B). */
+export const getDevelopmentConversation = (planId: string, cursor: string | null, limit = 20) =>
+  required(
+    `/api/v1/development-plans/${requireId(planId)}/conversation?limit=${limit}${cursor ? `&cursor=${cursor}` : ""}`,
+    DevelopmentConversationSchema,
   );
 /** The viewer's own draft, for a leader. */
 export const getDevelopmentDraft = (planId: string) =>

@@ -52,6 +52,9 @@ describe("appRoute", () => {
     // Development plans (P3.41).
     expect(appRoute("/me/development")).toBe("/development");
     expect(appRoute(`/development-plans/${id}`)).toBe(`/development-plans/${id}`);
+    expect(appRoute(`/development-plans/${id}/conversation`)).toBe(
+      `/development-plans/${id}?tab=conversation`,
+    );
   });
 
   it("opens what was reported on the web, where it is handled", () => {

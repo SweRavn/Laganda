@@ -3,7 +3,7 @@ id: development-plan
 title: Ha en utvecklingsplan
 summary: Skriv vad du vill bli bättre på och hur det går, tillsammans med lagets ledare.
 guides: member 53, young 44
-screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
+screens: /me/development, /me/development/new, /development-plans/[planId], /development-plans/[planId]/conversation, /development-plans/[planId]/goals/new, /development-plans/[planId]/goals/[goalId], /development-plans/[planId]/goals/[goalId]/exercises/[versionId]
 keywords: mål, utveckling, utvecklingssamtal, individuell plan, bli bättre, ledare, barn
 related: share-workouts, my-training, privacy-choices
 updated: 2026-12-29
@@ -47,6 +47,14 @@ Skriv hur det går när du själv vill. Skriv om vad man gör, inte om hur man �
 Du kan ändra eller ta bort det du har skrivit i ett dygn.
 
 Är det något som ledare eller vårdnadshavare inte ska läsa? Berätta det för någon du litar på i stället.
+
+## Samtalet {#conversation}
+
+Öppna ”Samtalet” i planen om du vill fråga något eller berätta hur det går. Alla som läser planen läser samtalet. En ny ledare läser det som skrivs från den dag hen börjar leda laget. Meddelandena finns inte bland dina chattar.
+
+Du kan redigera eller ta bort det du har skrivit. Välj ”Anmäl” vid ett meddelande som inte är okej. Då får föreningens trygghetsansvariga veta det.
+
+Är du under 18 år och ingen vårdnadshavare är med går det inte att skriva.
 
 ## Ladda ner eller avsluta {#end}
 

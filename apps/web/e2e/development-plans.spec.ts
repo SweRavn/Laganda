@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A plan for one person's development (P3.41, ADR 0103) on the demo data, one
 // step after the other: Anna, Elsa (9) and Sara in Elsa's plan with F2017,
-// Erik's yes and end of a plan for Maja, the team's switch and the club's.
+// the plan's conversation, Erik's yes and end of a plan for Maja, the team's
+// switch and the club's.
 
 import { expect, type Page, test } from "@playwright/test";
 
@@ -118,6 +119,61 @@ test("whoever does not read the plan gets the page that does not exist", async (
   await expect(page.getByRole("link", { name: "Min utveckling" })).toHaveCount(0);
 });
 
+test("the conversation is read and written in by all who read the plan, and new is said", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.elsa, { returnTo: plan });
+  await expect(page.getByTestId("plan-conversation-new")).toContainText("2 nya");
+  await page.getByTestId("plan-conversation").click();
+  await expect(page.getByTestId("development-conversation")).toBeVisible();
+  await expect(page.getByTestId("message").first()).toContainText("Sara Ahmed");
+  await expect(page.getByTestId("plan-before")).toContainText("Dina vårdnadshavare läser");
+  await page.getByTestId("message-text").fill("Hur övar jag hemma?");
+  await page.getByTestId("message-goal").selectOption({ index: 1 });
+  await page.getByTestId("message-send").click();
+  const mine = page.getByTestId("message").filter({ hasText: "Hur övar jag hemma?" });
+  await expect(mine).toContainText("Om målet:");
+  await expect(mine.getByTestId("message-report-open")).toHaveCount(0);
+
+  await mine.getByTestId("message-change-open").click();
+  await mine.getByTestId("message-change-text").fill("Hur övar jag hemma utan nät?");
+  await mine.getByTestId("message-change").click();
+  await expect(page.getByTestId("notice")).toContainText("ändrat");
+  const changed = page.getByTestId("message").filter({ hasText: "utan nät?" });
+  await expect(changed).toContainText("redigerat");
+  await changed.getByTestId("message-earlier").click();
+  await expect(changed).toContainText("Hur övar jag hemma?");
+
+  await page.goto(plan);
+  await expect(page.getByTestId("plan-conversation-new")).toContainText("Skriv med dem");
+});
+
+test("a leader answers, takes back a message, and another's can be reported", async ({ page }) => {
+  await loginAs(page, PERSONAS.sara, { returnTo: `${plan}/conversation` });
+  await expect(page.getByTestId("plan-before")).toContainText("vårdnadshavarna läser");
+  for (const words of ["Kasta mot en vägg", "Fel ruta"]) {
+    await page.getByTestId("message-text").fill(words);
+    await page.getByTestId("message-send").click();
+    await expect(page.getByTestId("message").first()).toContainText(words);
+  }
+  const wrong = page.getByTestId("message").first();
+  await wrong.getByTestId("message-remove-open").click();
+  await wrong.getByTestId("message-remove").click();
+  await expect(page.getByTestId("notice")).toContainText("borttaget");
+  await expect(page.getByTestId("messages")).not.toContainText("Fel ruta");
+
+  await loginAs(page, PERSONAS.anna, { returnTo: `${plan}/conversation` });
+  await expect(page.getByTestId("messages")).not.toContainText("Fel ruta");
+  const saras = page.getByTestId("message").filter({ hasText: "Kasta mot en vägg" });
+  await saras.getByTestId("message-report-open").click();
+  await saras.getByTestId("message-report-reason").selectOption("other");
+  await saras.getByTestId("message-report").click();
+  await expect(page.getByTestId("notice")).toContainText("trygghetsansvariga har fått");
+
+  await loginAs(page, PERSONAS.karin);
+  expect((await page.goto(`${plan}/conversation`))?.status()).toBe(404);
+});
+
 test("a yes to an offer needs the whole text read and the child asked; the end is one step", async ({
   page,
 }) => {
@@ -166,6 +222,14 @@ test.describe("without JavaScript", () => {
     await page.getByTestId("followup-text").fill("Skrivet utan skript");
     await page.getByTestId("followup-save").click();
     await expect(page.getByTestId("followups")).toContainText("Skrivet utan skript");
+
+    await page.getByTestId("plan-conversation").click();
+    await page.getByTestId("message-text").fill("Också utan skript");
+    await page.getByTestId("message-send").click();
+    const mine = page.getByTestId("message").filter({ hasText: "Också utan skript" });
+    await mine.getByTestId("message-remove-open").click();
+    await mine.getByTestId("message-remove").click();
+    await expect(page.getByTestId("message").first()).toContainText("Meddelandet togs bort");
   });
 });
 

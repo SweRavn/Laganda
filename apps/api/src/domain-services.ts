@@ -25,7 +25,10 @@ import { ClubLooksService } from "./modules/club-looks/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
 import { ClubTypesService } from "./modules/club-types/index.ts";
 import { ClubsService } from "./modules/clubs/index.ts";
-import { DevelopmentPlansService } from "./modules/development-plans/index.ts";
+import {
+  DevelopmentConversationService,
+  DevelopmentPlansService,
+} from "./modules/development-plans/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { DocumentsService, GoverningService } from "./modules/documents/index.ts";
 import { DutiesService } from "./modules/duties/index.ts";
@@ -153,6 +156,8 @@ export interface CoreServices {
   givenProgrammes: GivenProgrammesService;
   givenProgrammeReports: GivenProgrammeReportsService;
   developmentPlans: DevelopmentPlansService;
+  /** Its conversation (P3.41 part B); real-time events stay in this process. */
+  developmentConversation: DevelopmentConversationService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
   checks: BackgroundChecksService;
@@ -373,6 +378,17 @@ export function createCoreServices(
     groups,
     checks,
   });
+  const safeguarding = new SafeguardingService(db, {
+    publisher: new RealtimePublisher(new RealtimeBus(undefined)),
+    encryption,
+  });
+  const developmentConversation = new DevelopmentConversationService(db, {
+    encryption,
+    chat,
+    safeguarding,
+    publisher: new RealtimePublisher(new RealtimeBus(undefined)),
+    hasChat: () => true,
+  });
   const givenProgrammes = new GivenProgrammesService(db, {
     encryption,
     storage: options.storage ?? null,
@@ -480,7 +496,9 @@ export function createCoreServices(
     dietary: new DietaryService(db, { encryption, accounts, memberships, events }),
     myTraining: new MyTrainingService(db, { encryption, activities, switchedOn: true }),
     trainingProgrammes,
+    developmentConversation,
     developmentPlans: new DevelopmentPlansService(db, {
+      conversation: developmentConversation,
       encryption,
       chat,
       assessments: privacyAssessments,
@@ -501,9 +519,7 @@ export function createCoreServices(
       assessments: privacyAssessments,
       switchedOn: true,
     }),
-    safeguarding: new SafeguardingService(db, {
-      publisher: new RealtimePublisher(new RealtimeBus(undefined)),
-    }),
+    safeguarding,
     announcements: new AnnouncementsService(db, { emailsPerClubDay: 0 }),
     documents,
     consents,
