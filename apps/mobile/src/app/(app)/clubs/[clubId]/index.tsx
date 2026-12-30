@@ -16,6 +16,7 @@ import { DataAge } from "../../../../components/data-age.tsx";
 import { DateTime } from "../../../../components/date-time.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { MoneyFlowEntry } from "../../../../components/money-flow.tsx";
+import { NearbyClubsEntry } from "../../../../components/nearby-clubs.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { SponsorRow } from "../../../../components/sponsor-row.tsx";
@@ -151,6 +152,7 @@ function Club({ clubId }: { clubId: string }) {
           </Link>
         </Row>
       </Section>
+      <NearbyClubsEntry clubId={clubId} />
       <MoneyFlowEntry clubId={clubId} />
       <SponsorRow clubId={clubId} />
     </Screen>

@@ -108,6 +108,13 @@ export const ClubDetailSchema = ClubSchema.extend({
   matchSettings: z
     .object({ matchPlayingTime: z.boolean(), matchNotes: z.boolean(), matchScore: z.boolean() })
     .optional(),
+  /**
+   * Clubs nearby (P3.42 A): whether the club is shown (null: as in "Find a
+   * club"), and its own place that distances are measured from.
+   */
+  nearbySettings: z
+    .object({ shown: z.boolean().nullable(), locationId: z.uuid().nullable() })
+    .optional(),
   /** Clothing sizes (P2.11): the club's months and child age, null where the country's apply. */
   sizeCheck: z
     .object({

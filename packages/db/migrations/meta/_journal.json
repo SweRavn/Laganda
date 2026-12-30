@@ -1135,6 +1135,13 @@
       "when": 1806919200000,
       "tag": "0215_documents_by_folder",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1807005600000,
+      "tag": "0216_nearby_clubs",
+      "breakpoints": true
     }
   ]
 }

@@ -69,6 +69,8 @@ export async function locationUsage(
         WHERE club_id = ${clubId} AND location_id IN (${list})
       UNION ALL SELECT carpool_start_location_id FROM public.clubs
         WHERE id = ${clubId} AND carpool_start_location_id IN (${list})
+      UNION ALL SELECT nearby_location_id FROM public.clubs
+        WHERE id = ${clubId} AND nearby_location_id IN (${list})
     ) used GROUP BY location_id
   `);
   return new Map(rows.map((r) => [r.id, r.n]));

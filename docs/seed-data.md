@@ -829,6 +829,13 @@ schedule (Ola left two years ago).
   only. The other clubs have no finished year yet. Try `/clubs/<svk>/money` as
   Erik and `/clubs/<svk>/money/settings` as Sara, and `/clubs/<fil>/money` for
   the sentence members get.
+- **Clubs nearby** (P3.42 part A, `apps/api/src/seed/steps/nearby-clubs.ts`):
+  four small clubs around Strandviken with volleyball. Havsviks Volleybollklubb
+  (under 10 km) has its public page on with a contact address, Bergby Volley
+  (10-25 km) and Sandbacka IF (25-50 km, also football) have not, and Tystviks
+  VBK has switched itself off. Vera Hedlund and Tore Bergdahl, who have no
+  login, run them. Try `/support` and `/clubs/<svk>/nearby` as Erik, and
+  `/clubs/<svk>/settings#nearby` as Anna.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

@@ -45,6 +45,8 @@ export const SERVER_FEATURES = [
   "privacy.questions",
   /** P4.1: film for the team's own learning (only with FEATURE_FILM=true). */
   "films",
+  /** P3.42: clubs with the same activity nearby (`/clubs/{id}/nearby-clubs`). */
+  "clubs.nearby",
 ] as const;
 
 /** Dotted numeric version, e.g. "1.4.0". */

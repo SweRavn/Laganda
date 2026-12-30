@@ -3,17 +3,19 @@ id: ask-support
 title: How to write to the support
 summary: Ask when something does not work, and decide yourself whether the support may see anything of the club.
 guides: administrator 95
-screens: /clubs/[clubId]/support, /clubs/[clubId]/support/new, /clubs/[clubId]/support/[caseId]
+screens: /support, /clubs/[clubId]/support, /clubs/[clubId]/support/new, /clubs/[clubId]/support/[caseId]
 keywords: help, question, problem, error, contact, access, support, case
-related: find-functions, protected-identity
-updated: 2026-12-26
+related: find-functions, clubs-nearby, protected-identity
+updated: 2026-12-28
 ---
+
+Choose “Help and support” in the menu. There you find the help, the support and whom to ask in your club.
 
 You need to be allowed to write to the support for the club. The club administrator is, and anyone who has been given that permission in a role of the club's own. Everyone else asks somebody in the club first.
 
 ## Write {#write}
 
-1. Choose “Write to the support” at the end of the help, or “Support” under “Administration”.
+1. Choose “Write to the support” under “Help and support”, or “Support” under “Administration”.
 2. Write what it is about, what you did and what happened.
 3. Choose “Send”.
 

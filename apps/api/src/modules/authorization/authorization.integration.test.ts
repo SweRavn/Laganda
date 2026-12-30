@@ -3159,6 +3159,11 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { adoptingBody: "board" },
     },
+    // Clubs nearby (P3.42): about clubs, so for everyone in the club.
+    "GET /api/v1/clubs/:clubId/nearby-clubs": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/nearby-clubs`,
+      expected: INSIDERS,
+    },
     // Where the money goes (D.2): everyone in the club; the figures wait for
     // the day the members first see them. The choices are the budget's.
     "GET /api/v1/clubs/:clubId/money-flow": {

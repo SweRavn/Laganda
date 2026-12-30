@@ -2665,3 +2665,22 @@ Permissions: `club.programmes.manage` (club managers), and the group's own
 `DELETE /clubs/:clubId/programmes/:programmeId`,
 `POST /events/:eventId/programme`, `GET /me/programmes?clubId=`.
 
+### Clubs nearby (P3.42 part A, ADR 0104)
+
+Migration 0216, module `nearby-clubs`.
+
+- `clubs.nearby_shown` (null: as in "Find a club", so invite-only clubs are
+  not shown) and `clubs.nearby_location_id` (one of the club's own places;
+  null: where most of its activities have been). Changed with the club's
+  settings (`club.settings.update`, audited).
+- `club_nearby_activities`: derived, one row per club and activity (a profile's
+  key, or the sport as the club has written it), with whether the club is
+  found, its square on the map (about 6.7 km) and what is shown about it. Only
+  `app.refresh_nearby_club(club)` writes it: from a trigger on `clubs`, and
+  every night from the worker (`clubs:nearby`). No history (in
+  `history-exclusions.ts`): it is copied from tables that have it.
+- `app.nearby_clubs(activity, within, after, limit)` is the only way to other
+  clubs' rows. It starts from the club of the transaction and answers with a
+  step, never with a square, a coordinate or a place.
+- `GET /clubs/:clubId/nearby-clubs?activity=&within=10|25|50|100&cursor=`:
+  `club.read`, so everybody in the club; pages by key.

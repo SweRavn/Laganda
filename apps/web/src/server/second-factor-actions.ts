@@ -140,6 +140,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "unassign-club-role",
   "update-club-attendance-settings",
   "update-club-chat-settings",
+  "update-club-nearby",
   "update-club-group-settings",
   "update-club-match-settings",
   "update-club-picture-settings",

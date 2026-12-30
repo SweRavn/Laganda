@@ -190,6 +190,10 @@ export const UpdateClubSettingsSchema = z
     sizeCheckMonths: z.array(z.number().int().min(1).max(12)).min(1).max(2).nullable(),
     /** From this age a child is asked about their sizes, not the guardians; null: the country's. */
     sizeCheckChildAge: z.number().int().min(13).max(18).nullable(),
+    /** Shown among other clubs' "Clubs nearby" (P3.42 A); null: as in "Find a club". */
+    nearbyShown: z.boolean().nullable(),
+    /** The own place distances are measured from; null: where most activities have been. */
+    nearbyLocationId: z.uuid().nullable(),
   })
   .partial()
   .strict();

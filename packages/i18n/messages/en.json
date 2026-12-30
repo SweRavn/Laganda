@@ -80,7 +80,6 @@
     "notifications": "Notifications",
     "privacy": "Privacy and protection",
     "calendar": "Calendar subscriptions",
-    "help": "Help",
     "about": "About"
   },
   "viewingAs": {
@@ -840,6 +839,66 @@
     "yourself": "Me",
     "message": "Message to the club (optional)",
     "send": "Send request"
+  },
+  "helpSupport": {
+    "title": "Help and support",
+    "intro": "Start with the help. If you cannot find the answer, you see here whom to ask.",
+    "help": "All help",
+    "helpHint": "Guides for what you look after, and answers to how to do things.",
+    "support": "The support",
+    "supportText": "Write to the support when something does not work or is hard to understand.",
+    "cases": "Earlier cases",
+    "casesFor": "Earlier cases for {club}",
+    "club": "Ask in your club",
+    "clubText": "Those who administer the club help you with memberships, groups and details. Choose the club to see who they are and write to them.",
+    "clubs": "Clubs",
+    "nearbyFor": "Clubs near {club}",
+    "find": "Find a club to join",
+    "noClub": "You are not in any club here yet.",
+    "web": "Write to the support on the web"
+  },
+  "nearbyClubs": {
+    "title": "Clubs nearby",
+    "hint": "Other clubs that do the same as you",
+    "intro": "Here are clubs that do the same as {club}, the nearest first.",
+    "activity": "Sport and activities",
+    "distance": "Distance",
+    "within": "Within {km} km",
+    "steps": {
+      "under10": "Under 10 km",
+      "under25": "10–25 km",
+      "under50": "25–50 km",
+      "under100": "50–100 km",
+      "town": "Same town"
+    },
+    "count": "{count, plural, =0 {No clubs were found} one {# club} other {# clubs}}",
+    "common": "In common: {activities}",
+    "page": "Website",
+    "pageOf": "The website of {club}",
+    "write": "Email",
+    "writeTo": "Email {club}",
+    "contactHint": "The website and email address are shown only for clubs that have chosen to show them to everyone.",
+    "more": "Show more",
+    "none": "There is no other club with {activity} within {km} km.",
+    "noneAtAll": "There is no other club with {activity} nearby yet.",
+    "wider": "Search within 100 km",
+    "noPlace": "The club's place is not known, so only clubs in the same town are shown.",
+    "noActivity": "It is not known what the club does, so there is nothing to compare. New groups count from the next day.",
+    "adjust": "Choose whether you are shown, and your place",
+    "choosePlace": "Choose the club's place",
+    "chooseActivity": "Choose sport and activities",
+    "askAdministrator": "An administrator of the club can choose it.",
+    "settings": {
+      "title": "Clubs nearby",
+      "intro": "Other clubs that do the same see you in their list: name, town, what you have in common and roughly how far away you are. Your website and email address are shown only if they are open to everyone. Address, groups and members are never shown.",
+      "on": "Show the club",
+      "off": "Do not show",
+      "place": "The place distances are measured from",
+      "placeIntro": "Only places with a point on the map can be chosen. Other clubs do not see which place it is.",
+      "auto": "Where you most often have activities",
+      "noPlaces": "None of the club's places has a point on the map.",
+      "places": "Add a place"
+    }
   },
   "createClubForm": {
     "title": "Create a club",
@@ -12121,6 +12180,12 @@
     },
     "member": {
       "questions": "The club wonders whether someone is still in the group. The answer ends no membership."
+    },
+    "clubs": {
+      "nearby": "Clubs that do the same as you, the nearest first. The distance is approximate."
+    },
+    "support": {
+      "home": "The help, the support and whom to ask in your club."
     }
   },
   "budgets": {
@@ -12751,6 +12816,10 @@
         "title": "Read the help",
         "words": "support question problem how works guide"
       },
+      "helpSupport": {
+        "title": "Help and support",
+        "words": "ask contact help problem"
+      },
       "findClub": {
         "title": "Find a club to join",
         "words": "search become member apply sign up"
@@ -12766,6 +12835,10 @@
       "clubHome": {
         "title": "The club’s home page and contact details",
         "words": "about contact phone address board management who decides administrator"
+      },
+      "nearbyClubs": {
+        "title": "Clubs nearby",
+        "words": "other clubs same sport near distance neighbours"
       },
       "clubGroups": {
         "title": "See the club’s groups and teams",
