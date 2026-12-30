@@ -118,7 +118,8 @@ describe("people", () => {
       [child.id],
     );
     expect(rows[0]?.personal_identity_number).toMatch(/^v1\./);
-    expect(JSON.stringify(rows)).not.toContain("8194");
+    // Not the last four digits alone: the key's random ID holds them now and then.
+    expect(JSON.stringify(rows)).not.toMatch(/1220-?8194/);
     expect(rows[0]?.personal_identity_number_hash).toBe(
       c.s.people.personalIdentityNumberHash("SE", "193512208194"),
     );
