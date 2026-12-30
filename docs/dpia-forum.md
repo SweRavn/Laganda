@@ -4,8 +4,8 @@ Data protection impact assessment (GDPR Art. 35) for the Laganda forum and
 forums on any subject (ADR 0104). Written 2026-12-29, before anything is built.
 
 **Status: approved by the maintainer 2026-12-30, with F1 to F7 in section 8.**
-Parts B and C may be built, but for the chat of decision 12: section 10 is a
-proposal. Nothing is turned on for real users before section 9
+Parts B and C may be built. The chat of decision 12 was added in section 10 and
+approved the same day, with G1 to G9. Nothing is turned on for real users before section 9
 is done. It is not legal advice.
 
 **Who it is for.** Unlike what the clubs keep, the forums belong to no club: **the
@@ -86,14 +86,15 @@ read by somebody else than the one who hid it.
 3. At least two moderators are named, and know what to do about a child at risk.
 4. A few clubs try it for a month.
 
-## 10. Proposed addition: a chat for a forum's members (P3.42 C2)
-**Status: a proposal, not approved. Nothing of it is built until it is.**
+## 10. Addition: a chat for a forum's members (P3.42 C2)
+**Status: approved by the maintainer 2026-12-30, with G1 to G9.** It may be built.
+Section 9 applies to it too before it is turned on.
 
 A forum on a subject can have one chat for all its members (ADR 0104, decision
 12). What is new beside the posts: messages are quicker and less considered, and
 those who write in it are seen by the other members.
 
-| | Proposal |
+| | Decision |
 |---|---|
 | G1 | Only in forums by approval or by invitation. An open forum has none: nobody would know who reads. |
 | G2 | Off until a moderator turns it on, and each member joins the chat by their own choice. |
