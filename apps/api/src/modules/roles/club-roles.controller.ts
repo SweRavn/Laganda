@@ -218,6 +218,13 @@ export class ClubRolesController {
     return {
       items: roles
         .filter((r) => mayAssignGroupRole(authz.actor, group, r.permissions))
+        // Whoever takes part in a temporary group does it through a team (ADR 0101).
+        .filter(
+          (r) =>
+            group.groupKind !== "occasion" ||
+            r.guest ||
+            !r.permissions.includes("group.participate"),
+        )
         .map((r) => ({
           id: r.id,
           templateKey: r.templateKey,

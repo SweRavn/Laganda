@@ -629,6 +629,19 @@ describe("its last day and after", () => {
     expect(rows[0]!.n).toBe(0);
   });
 
+  it("offers no role that takes part, and no blog", async () => {
+    const x = await setup();
+    const { groupId: id } = await make(x);
+    const roles = await api(x.redCoach.id, "GET", `/groups/${id}/assignable-roles`);
+    const items = roles.json<{ items: { guest: boolean; permissions: string[] }[] }>().items;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.filter((r) => !r.guest && r.permissions.includes("group.participate"))).toEqual(
+      [],
+    );
+    const blog = await api(x.redCoach.id, "GET", `/groups/${id}/posts/new`);
+    expect(blog.json()).toMatchObject({ canWrite: false });
+  });
+
   it("the last leader leaves the club: it says that nobody leads it", async () => {
     const x = await setup();
     const id = await both(x);

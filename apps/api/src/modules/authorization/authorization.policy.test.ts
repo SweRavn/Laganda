@@ -1332,6 +1332,8 @@ const CASES: Record<Permission, Case[]> = {
     { name: "player", actor: teammate, resource: teamR, allowed: false },
     { name: "coach, archived team", actor: coach, resource: archivedTeamR, allowed: false },
     { name: "for the occasion itself", actor: occasionLeader, resource: occasionR, allowed: false },
+    { name: "for a section", actor: manager, resource: sectionR, allowed: false },
+    { name: "for a collection", actor: manager, resource: collectionR, allowed: false },
   ],
   "group.money_summary.read": [
     { name: "treasurer", actor: treasurer, resource: sectionR, allowed: true },
