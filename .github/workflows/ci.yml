@@ -443,7 +443,7 @@ jobs:
       # (ADR 0025), so an accepted invitation or a changed role shows at once.
       - name: Start the API and the worker (DEV_AUTH on, as in development)
         run: |
-          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost feeds.laganda.localhost" | sudo tee -a /etc/hosts
           set -a; . ./.env.local; set +a
           pnpm --filter @laganda/api build
           pnpm --filter @laganda/worker build
