@@ -295,8 +295,10 @@ const PROJECTS: Suite[] = [
   { name: "sponsors", testMatch: /sponsors\.spec\.ts/, dependencies: ["blog"] },
   // Where the money goes (D.2): the club's settings are put back.
   { name: "money-flow", testMatch: /money-flow\.spec\.ts/, dependencies: ["sponsors"] },
+  // Clubs nearby (P3.42): the club is shown again at the end.
+  { name: "nearby-clubs", testMatch: /nearby-clubs\.spec\.ts/, dependencies: ["money-flow"] },
   // The map at a place (P3.30): the place Anna adds is deleted again.
-  { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["money-flow"] },
+  { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["nearby-clubs"] },
   // Film for the team's own learning (P4.1): Sara's no is taken back; the other club has answered.
   { name: "films", testMatch: /films\.spec\.ts/, dependencies: ["maps"] },
 ];

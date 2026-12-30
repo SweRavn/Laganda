@@ -146,6 +146,10 @@ export const clubs = pgTable(
     /** What groups have that neither choose nor inherit an activity profile (P3.23). */
     profileKey: text(),
     profileId: uuid(),
+    /** Shown among "Clubs nearby" (P3.42 A); null: as in "Find a club". */
+    nearbyShown: boolean(),
+    /** The place it is measured from (FK in migration 0216); null: where most activities were. */
+    nearbyLocationId: uuid(),
     /** The club type it was created from (P1.15 B; global club_types, migration 0036). */
     clubTypeId: uuid(),
     ...timestamps,

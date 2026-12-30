@@ -71,11 +71,13 @@ export const FUNCTIONS = {
   myLeave: { href: "/me/privacy" },
   about: { href: "/about" },
   help: { href: "/help" },
+  helpSupport: { href: "/support" },
   findClub: { href: "/clubs/find" },
   joinCode: { href: "/join" },
   createClub: { href: "/clubs/new" },
   // In the club: everyone.
   clubHome: { href: "/clubs/[clubId]", any: ["club.read"] },
+  nearbyClubs: { href: "/clubs/[clubId]/nearby", any: ["club.read"] },
   clubGroups: { href: "/clubs/[clubId]/groups", any: ["club.read"] },
   clubEvents: { href: "/clubs/[clubId]/events", any: ["club.events.read"] },
   clubDocuments: {

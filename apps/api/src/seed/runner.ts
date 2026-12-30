@@ -40,6 +40,7 @@ import { matchCalendarsDemoStep } from "./steps/match-calendars.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
 import { moneyFlowDemoStep } from "./steps/money-flow.ts";
 import { myTrainingDemoStep } from "./steps/my-training.ts";
+import { nearbyClubsDemoStep } from "./steps/nearby-clubs.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
 import { operatorConsoleDemoStep } from "./steps/operator-console.ts";
 import { paymentsDemoStep } from "./steps/payments.ts";
@@ -151,6 +152,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   // The operator console (P3.26): counts what the steps before it made.
   operatorConsoleDemoStep,
   supportDemoStep,
+  // Clubs around SVK with the same activity (P3.42); after the message to every club.
+  nearbyClubsDemoStep,
   // Bookkeeping (P3.5): SVK and FIL keep their books.
 ];
 

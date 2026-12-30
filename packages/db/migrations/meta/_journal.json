@@ -1137,6 +1137,13 @@
       "breakpoints": true
     },
     {
+      "idx": 216,
+      "version": "7",
+      "when": 1807005600000,
+      "tag": "0216_nearby_clubs",
+      "breakpoints": true
+    },
+    {
       "idx": 217,
       "version": "7",
       "when": 1807092000000,

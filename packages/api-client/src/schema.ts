@@ -7452,6 +7452,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/nearby-clubs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Clubs with one of the club's activities, the nearest first, in steps of distance; never where they are
+     * @description Requires permission `club.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["NearbyClubs_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/open-groups": {
     parameters: {
       query?: never;
@@ -19870,6 +19890,11 @@ export interface components {
         matchNotes: boolean;
         matchScore: boolean;
       };
+      nearbySettings?: {
+        shown: boolean | null;
+        /** Format: uuid */
+        locationId: string | null;
+      };
       sizeCheck?: {
         months: number[] | null;
         childAge: number | null;
@@ -25836,6 +25861,31 @@ export interface components {
         groupId: string;
         share: number;
       }[];
+    };
+    NearbyClubs: {
+      ownActivities: components["schemas"]["NearbyActivity"][];
+      activity: string | null;
+      within: number;
+      placeKnown: boolean;
+      items: components["schemas"]["NearbyClub"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    NearbyActivity: {
+      key: string;
+      name: string | null;
+    };
+    NearbyClub: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      town: string | null;
+      country: string;
+      /** @enum {string} */
+      distance: "under10" | "under25" | "under50" | "under100" | "town";
+      activities: components["schemas"]["NearbyActivity"][];
+      publicPage: string | null;
+      contactEmail: string | null;
     };
     OpenGroups: {
       items: {
@@ -70791,6 +70841,87 @@ export interface operations {
       };
     };
   };
+  NearbyClubs_list: {
+    parameters: {
+      query?: {
+        activity?: string;
+        within?: "10" | "25" | "50" | "100";
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NearbyClubs"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Waitlists_openGroups: {
     parameters: {
       query?: never;
@@ -80197,6 +80328,9 @@ export interface operations {
           privacyContactEmail?: string | null;
           sizeCheckMonths?: number[] | null;
           sizeCheckChildAge?: number | null;
+          nearbyShown?: boolean | null;
+          /** Format: uuid */
+          nearbyLocationId?: string | null;
         };
       };
     };

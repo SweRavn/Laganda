@@ -28,6 +28,8 @@ const IMMUTABLE = [
   "club_setting_decisions",
   "consent_texts",
   "register_sort_keys",
+  // Kept by a trigger and a nightly job (P3.42).
+  "club_nearby_activities",
   // Kept by triggers from the posted vouchers (P3.10).
   "accounting_period_sums",
 ];
@@ -458,6 +460,8 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO money_flow_settings (club_id, sharing) VALUES (${a.id}, 'shares')`);
       await tx.execute(sql`
         INSERT INTO money_flow_shares (club_id, group_id, share) VALUES (${a.id}, ${group.id}, 2)`);
+      // Clubs nearby (P3.42): its activity, by the trigger.
+      await tx.execute(sql`UPDATE clubs SET profile_key = 'choir' WHERE id = ${a.id}`);
       // Payments (P3.6): a paid request for the member with its attempt, a
       // refund and the receipt series.
       await tx.execute(sql`

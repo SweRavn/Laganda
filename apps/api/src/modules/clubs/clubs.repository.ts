@@ -50,6 +50,14 @@ export async function updateClub(tx: Tx, id: string, values: Partial<NewClubRow>
   await tx.update(clubs).set(values).where(eq(clubs.id, id));
 }
 
+/** Whether it is one of the current club's places in use, with coordinates (P3.42 A). */
+export async function nearbyPlaceUsable(tx: Tx, locationId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ ok: boolean }>(
+    sql`SELECT app.nearby_place_usable(app.current_club_id(), ${locationId}::uuid) AS ok`,
+  );
+  return rows[0]?.ok === true;
+}
+
 export async function listClubs(tx: Tx): Promise<ClubRow[]> {
   return tx.select().from(clubs).orderBy(clubs.name);
 }

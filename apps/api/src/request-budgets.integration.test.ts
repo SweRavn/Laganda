@@ -641,6 +641,17 @@ const CASES: Case[] = [
     statements: 13,
     pages: 140,
   },
+  // Clubs nearby (P3.42): the club's activities, then the squares around it, and
+  // whether the page of each that has one is in its plan (kept for a minute).
+  {
+    route: "GET /api/v1/clubs/{clubId}/nearby-clubs",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/nearby-clubs`,
+    // The club's own activities, and the squares around it through one index (19).
+    statements: 2,
+    pages: 25,
+  },
   // Where the money goes (D.2): the year's outcome per group, the shared costs
   // and how many people are behind each part, for a member.
   {
@@ -7310,7 +7321,8 @@ beforeAll(async () => {
      SELECT c.id, f, n, 'decided', 'on', 'x', now()
      FROM clubs c, generate_series(1, 10) n,
        unnest(ARRAY['public_page', 'public_squads', 'public_squads_children']) f
-     WHERE NOT c.id = ANY ($1::uuid[])`,
+     WHERE NOT c.id = ANY ($1::uuid[])
+     ON CONFLICT DO NOTHING -- a club nearby (P3.42) has its own first one`,
     [data.clubs.map((c) => c.id)],
   );
   // What the load clubs have shared (part C), older and newer than SVK's.

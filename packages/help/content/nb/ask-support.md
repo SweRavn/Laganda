@@ -3,17 +3,19 @@ id: ask-support
 title: Slik skriver du til support
 summary: Spør når noe ikke fungerer, og bestem selv om support får se noe om klubben.
 guides: administrator 95
-screens: /clubs/[clubId]/support, /clubs/[clubId]/support/new, /clubs/[clubId]/support/[caseId]
+screens: /support, /clubs/[clubId]/support, /clubs/[clubId]/support/new, /clubs/[clubId]/support/[caseId]
 keywords: hjelp, spørsmål, problem, feil, kontakt, tilgang, support, sak
-related: find-functions, protected-identity
-updated: 2026-12-26
+related: find-functions, clubs-nearby, protected-identity
+updated: 2026-12-28
 ---
+
+Velg «Hjelp og support» i menyen. Der finner du hjelpen, supporten og hvem du kan spørre i klubben din.
 
 Du må ha lov til å skrive til support for klubben. Det har den som er klubbadministrator, og den som har fått den tillatelsen i en egen rolle. Alle andre spør noen i klubben først.
 
 ## Skriv {#write}
 
-1. Velg «Skriv til support» nederst i hjelpen, eller «Support» under «Administrasjon».
+1. Velg «Skriv til support» under «Hjelp og support», eller «Support» under «Administrasjon».
 2. Skriv hva det gjelder, hva dere gjorde, og hva som skjedde.
 3. Velg «Send».
 

@@ -102,7 +102,13 @@ const usable = (clubs: ClubToSearch[]) =>
 
 describe("what a person is shown", () => {
   it("is nothing they may not do", () => {
-    expect(usable([club()])).toEqual(["clubHome", "clubGroups", "clubPrivacy", "clubBlog"]);
+    expect(usable([club()])).toEqual([
+      "clubHome",
+      "nearbyClubs",
+      "clubGroups",
+      "clubPrivacy",
+      "clubBlog",
+    ]);
     expect(usable([])).toEqual([]);
   });
 
@@ -227,7 +233,7 @@ describe("searching", () => {
     ["sjuk", "home"],
     ["när är nästa träning", "home"],
     ["mörkt läge", "myLanguage"],
-    ["hjälp", "help"],
+    ["hjälp", "helpSupport"],
     ["klubben", "clubHome"],
     ["tvåfaktor", "mySecondFactor"],
     ["tvåstegsinloggning", "mySecondFactor"],
@@ -281,7 +287,7 @@ describe("searching", () => {
     ["nb", "bytte passord", "myPassword"],
     ["nb", "glemt passordet", "myPassword"],
     ["nb", "melde fravær", "home"],
-    ["nb", "hjelp", "help"],
+    ["nb", "hjelp", "helpSupport"],
     ["nb", "tofaktor", "mySecondFactor"],
     ["nb", "klubbansvarlig", "administrators"],
     ["nb", "kø", "myWaitlists"],

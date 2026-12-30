@@ -443,7 +443,7 @@ describe("Mer and Inställningar", () => {
   it("has three headings, with fees one tap away", async () => {
     await open("more");
     inOrder("more-to-do", "open-attendance", "more-family", "open-payments", "open-family");
-    inOrder(`viewing-as-${ELSA}`, "more-clubs", `group-${GROUP}`, "open-all-help");
+    inOrder(`viewing-as-${ELSA}`, "more-clubs", `group-${GROUP}`, "open-help-support");
     for (const heading of ["Att göra", "Min familj", "Föreningar"])
       expect(screen.getByText(heading)).toBeTruthy();
     await press("open-payments");

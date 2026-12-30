@@ -262,6 +262,7 @@ import {
   MyTrainingTipsSchema,
   MyWaitlistsSchema,
   MyWardsSchema,
+  NearbyClubsSchema,
   NoticeAttachmentListSchema,
   NotificationListSchema,
   NotificationSettingsResponseSchema,
@@ -734,6 +735,19 @@ export const getClubProfileViews = cache((clubId: string, query: string) =>
 export const getClubLook = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/look`, ClubLookSettingsSchema),
 );
+
+// Clubs with the same activity nearby (P3.42).
+export const getNearbyClubs = (
+  clubId: string,
+  { activity, within, cursor }: { activity: string | null; within: number; cursor: string | null },
+) => {
+  const query = new URLSearchParams({
+    within: String(within),
+    ...(activity?.trim() ? { activity } : {}),
+    ...(cursor ? { cursor } : {}),
+  });
+  return required(`/api/v1/clubs/${requireId(clubId)}/nearby-clubs?${query}`, NearbyClubsSchema);
+};
 
 // Where the money goes (D.2); null: not in the club's plan.
 export const getMoneyFlow = (
