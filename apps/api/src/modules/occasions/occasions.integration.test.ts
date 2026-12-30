@@ -11,6 +11,7 @@ import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { EndpointRegistry } from "../../platform/http/endpoint-registry.ts";
+import { subscribeToFeatures } from "../../testing/billing.ts";
 import {
   actor,
   buildClub,
@@ -95,6 +96,7 @@ const team = async (club: BuiltClub, name: string) =>
 
 async function setup(): Promise<Teams> {
   const club = await buildClub(s);
+  await subscribeToFeatures(t, [club.id], ["chat"]);
   const red = await team(club, "Röd");
   const blue = await team(club, "Blå");
   return {
@@ -586,10 +588,11 @@ describe("its last day and after", () => {
     const x = await setup();
     const id = await both(x);
     const activity = await plan(x, id, {}, -HOUR);
-    const chats = async (who: BuiltPerson) =>
-      (await api(who.id, "GET", `/clubs/${x.club.id}/groups/${id}/chats`)).json<{
-        items: { id: string }[];
-      }>().items;
+    const chats = async (who: BuiltPerson) => {
+      const res = await api(who.id, "GET", `/clubs/${x.club.id}/groups/${id}/chats`);
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json<{ items: { id: string }[] }>().items;
+    };
     await syncChat(x, id);
     const [chat] = await chats(x.bluePlayer);
     const messages = `/clubs/${x.club.id}/chats/${chat!.id}/messages`;

@@ -65,7 +65,7 @@ test("the card of a child shows the everyday; the rest is one row away (W18)", a
   await loginAs(page, PERSONAS.anna, { returnTo: "/me/family" });
   const elsa = page.locator(`[data-testid="ward"][data-person="${PERSONAS.elsa.id}"]`);
   await expect(elsa.getByTestId("ward-next")).toBeVisible();
-  await expect(elsa.getByTestId("ward-group")).toHaveText(["F2017"]);
+  await expect(elsa.getByTestId("ward-group")).toHaveText(["F2017", "Strandcupen"]);
   await expect(elsa.getByTestId("ward-chats")).toBeVisible();
   // Forms for the uncommon are not among them.
   await expect(elsa.locator("form")).toHaveCount(0);
