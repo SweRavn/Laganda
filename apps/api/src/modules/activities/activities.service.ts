@@ -754,7 +754,10 @@ export class ActivitiesService {
         // A match that is there has its tools, also where matches are left out of the menus.
         tools: activity.kind === "match" ? [...new Set([...tools, ...usable])] : tools,
         placeBooking: await this.hooks.placeInTx(tx, activity),
-        matchCalendar: await this.hooks.matchCalendarInTx(tx, activity),
+        // Never of a temporary group's match (groupMatchesInRange).
+        matchCalendar: view.groups.some((g) => g.kind === "occasion")
+          ? null
+          : await this.hooks.matchCalendarInTx(tx, activity),
         revocations:
           revocationsOf.length > 0
             ? await records.revocations(tx, [activity.id], [...revocationsOf])

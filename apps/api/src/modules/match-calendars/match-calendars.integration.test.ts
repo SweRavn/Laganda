@@ -362,6 +362,31 @@ describe("saying yes", () => {
     expect(await matchesOf(group)).toHaveLength(2);
   });
 
+  it("leaves a temporary group's match alone: no team's calendar decides about it", async () => {
+    const group = await team();
+    const occasion = await api<{ groupId: string }>(
+      leader.id,
+      "POST",
+      `/clubs/${club.id}/occasions`,
+      { name: "Cupen", lastDay: inDays(20).toISOString().slice(0, 10), groupIds: [group] },
+    );
+    expect(occasion.status, occasion.raw).toBe(201);
+    const cup = await api<{ id: string }>(
+      leader.id,
+      "POST",
+      `/groups/${occasion.body.groupId}/activities`,
+      {
+        kind: "match",
+        title: "Bergsjö på cupen",
+        startsAt: inDays(10, 9).toISOString(),
+        endsAt: inDays(10, 10).toISOString(),
+      },
+    );
+    expect(cup.status, cup.raw).toBe(201);
+    serve(three());
+    expect((await preview(group)).body.matches.map((m) => m.existing)).toEqual([null, null, null]);
+  });
+
   it("does not take a match in twice from two links, and refuses another team's name", async () => {
     const group = await team();
     serve(three(), "serie");

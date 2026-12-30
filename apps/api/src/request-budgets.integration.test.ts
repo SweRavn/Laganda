@@ -7949,7 +7949,11 @@ afterAll(async () => {
 
 describe("request budgets", () => {
   it("covers every endpoint the mobile app calls", () => {
-    const listed = new Set([...CASES.map((c) => c.route), ...Object.keys(NOT_HERE)]);
+    // A case may say for whom, or of what, after the route: "(occasion, leader)".
+    const listed = new Set([
+      ...CASES.map((c) => c.route.replace(/ \(.*$/, "")),
+      ...Object.keys(NOT_HERE),
+    ]);
     expect(mobileRoutes().filter((r) => !listed.has(r))).toEqual([]);
   });
 

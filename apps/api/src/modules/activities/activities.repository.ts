@@ -1074,6 +1074,9 @@ export async function groupMatchesInRange(
     WHERE se.group_id = ${groupId} AND se.kind = 'match' AND se.status = 'scheduled'
       AND se.starts_at >= ${range.from.toISOString()}::timestamptz
       AND se.starts_at < ${range.to.toISOString()}::timestamptz
+      -- A temporary group's match is the teams' together: no team's calendar decides about it.
+      AND NOT EXISTS (SELECT 1 FROM public.schedule_entries o JOIN public.groups g ON g.id = o.group_id
+        WHERE o.activity_id = a.id AND g.kind = 'occasion')
     ORDER BY se.starts_at, a.id LIMIT 500`);
   return rows.map((r) => ({
     id: r.id,
