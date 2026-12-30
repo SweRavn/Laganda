@@ -15,7 +15,7 @@ import { useCoreDatabase } from "../../testing/core.ts";
 import { clubCalendarQuery, groupCalendarQuery, scheduleQuery } from "./activities.repository.ts";
 import {
   gridMarks,
-  gridMarksQuery,
+  gridRosterQuery,
   groupSessions,
   memberSummary,
   memberSummaryQuery,
@@ -233,13 +233,13 @@ describe(`schedule and calendar plans (${GROUPS} teams, ${GROUPS * SESSIONS} act
           ids.group,
           window,
           { cursor: null, limit: 101 },
-          { guestsLast: true },
+          { guestsLast: true, marksIn: [ids.activity] },
         ),
       ),
     );
     noSeqScan(rows);
     const cells = await c.t.db.withTenant(manager, (tx) =>
-      plan(tx, gridMarksQuery(ids.club, [ids.activity], [ids.guardian])),
+      plan(tx, gridRosterQuery([ids.activity], [ids.guardian])),
     );
     noSeqScan(cells);
   });
@@ -253,9 +253,10 @@ describe(`schedule and calendar plans (${GROUPS} teams, ${GROUPS * SESSIONS} act
         const sessions = (await groupSessions(tx, ids.big_team, year)).map((x) => x.activityId);
         const people = await memberSummary(tx, ids.big_club, ids.big_team, year, page, {
           guestsLast: true,
+          marksIn: sessions,
         });
         const who = people.map((p) => p.personId);
-        return { sessions, who, marks: await gridMarks(tx, ids.big_club, sessions, who) };
+        return { sessions, who, marks: await gridMarks(tx, sessions, people) };
       });
     const { sessions, who, marks } = await read();
     expect([sessions.length, who.length]).toEqual([100, 40]);
@@ -269,9 +270,12 @@ describe(`schedule and calendar plans (${GROUPS} teams, ${GROUPS * SESSIONS} act
         return Number(top["Shared Hit Blocks"]) + Number(top["Shared Read Blocks"]);
       });
     const rowsRead = await pages(
-      memberSummaryQuery(ids.big_club, ids.big_team, year, page, { guestsLast: true }),
+      memberSummaryQuery(ids.big_club, ids.big_team, year, page, {
+        guestsLast: true,
+        marksIn: sessions,
+      }),
     );
-    const cellsRead = await pages(gridMarksQuery(ids.big_club, sessions, who));
+    const cellsRead = await pages(gridRosterQuery(sessions, who));
     // 812 and 1,285 pages: the sessions' marks lie together, so a session costs
     // some five pages. Through the people's index it was 3,733 and 4,130.
     expect(rowsRead).toBeLessThan(1100);

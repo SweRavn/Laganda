@@ -74,7 +74,9 @@ async function listColumns(tx: Tx, chatRows: ChatRow[], personId: string): Promi
       (SELECT count(*)::int FROM public.chat_members m WHERE m.chat_id = c.id AND m.status = 'active')
         AS member_count,
       me.status, me.push, me.last_read_message_id,
-      CASE WHEN me.status = 'active' THEN (
+      -- The latest is read: nothing to look for, in every month there is.
+      CASE WHEN me.status = 'active'
+        AND c.last_message_id > coalesce(me.last_read_message_id, ${NIL}::uuid) THEN (
         SELECT count(*)::int FROM (
           SELECT 1 FROM public.chat_messages x
           WHERE x.chat_id = c.id AND x.id > coalesce(me.last_read_message_id, ${NIL}::uuid)

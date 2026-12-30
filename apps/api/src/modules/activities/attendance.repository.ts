@@ -998,6 +998,14 @@ export interface MemberSummaryRow {
   excused: number;
   /** In the group as a guest only, or (with `guestsLast`) not in it at all. */
   guest: boolean;
+  /** Their marks by session, in the sessions asked for (`marksIn`). */
+  marks?: Record<string, AttendanceStatus>;
+}
+
+/** `marksIn`: the grid's sessions; the marks are read here anyway, for the counts. */
+interface MemberSummaryOptions {
+  guestsLast?: boolean;
+  marksIn?: readonly string[];
 }
 
 /**
@@ -1025,7 +1033,7 @@ export function memberSummaryQuery(
   groupId: string,
   range: { from: Date; to: Date },
   page: { cursor: string | null; limit: number },
-  options: { guestsLast?: boolean } = {},
+  options: MemberSummaryOptions = {},
 ): SQL {
   const members = options.guestsLast
     ? sql`g AS (
@@ -1093,12 +1101,19 @@ export function memberSummaryQuery(
       coalesce(tally.present, 0) AS present,
       coalesce(tally.absent, 0) AS absent,
       coalesce(tally.excused, 0) AS excused
+      ${options.marksIn ? sql`, coalesce(tally.marks, '{}') AS marks` : sql``}
     FROM m
     LEFT JOIN (
       SELECT marks.person_id,
         count(*) FILTER (WHERE marks.status = 'present')::int AS present,
         count(*) FILTER (WHERE marks.status = 'absent')::int AS absent,
         count(*) FILTER (WHERE marks.status = 'excused')::int AS excused
+        ${
+          options.marksIn
+            ? sql`, jsonb_object_agg(marks.activity_id, marks.status) FILTER (
+                WHERE marks.activity_id = ANY (${uuidArray(options.marksIn)}::uuid[])) AS marks`
+            : sql``
+        }
       FROM marks GROUP BY marks.person_id
     ) tally ON tally.person_id = m.person_id
     ORDER BY ${options.guestsLast ? sql`m.guest, ` : sql``}m.sort_key, m.person_id`;
@@ -1110,7 +1125,7 @@ export async function memberSummary(
   groupId: string,
   range: { from: Date; to: Date },
   page: { cursor: string | null; limit: number },
-  options: { guestsLast?: boolean } = {},
+  options: MemberSummaryOptions = {},
 ): Promise<MemberSummaryRow[]> {
   const { rows } = await tx.execute<{
     person_id: string;
@@ -1119,6 +1134,7 @@ export async function memberSummary(
     present: number;
     absent: number;
     excused: number;
+    marks?: Record<string, AttendanceStatus>;
   }>(memberSummaryQuery(clubId, groupId, range, page, options));
   return rows.map((r) => ({
     personId: r.person_id,
@@ -1127,48 +1143,47 @@ export async function memberSummary(
     absent: r.absent,
     excused: r.excused,
     guest: r.guest,
+    ...(r.marks ? { marks: r.marks } : {}),
   }));
+}
+
+/** Which of these people were on the list of these sessions (the grid's `unmarked`, P3.40). */
+export function gridRosterQuery(activityIds: readonly string[], personIds: readonly string[]): SQL {
+  return sql`
+    SELECT r.activity_id, array_agg(r.person_id) AS people FROM (${rosterQuery(activityIds)}) r
+    WHERE r.role = 'participant' AND r.person_id = ANY (${uuidArray(personIds)}::uuid[])
+    GROUP BY r.activity_id`;
 }
 
 /**
  * The cells of the attendance grid (P3.40): for each of these people their
  * mark in each of these sessions, in the sessions' order; `unmarked` where
- * they were on its list without one, null where they were not. One statement.
+ * they were on its list without one, null where they were not. The marks come
+ * with the people (`memberSummary`, `marksIn`): only the sessions where
+ * somebody has none are asked for their lists, in one statement.
  */
-export function gridMarksQuery(
-  clubId: string,
-  activityIds: readonly string[],
-  personIds: readonly string[],
-): SQL {
-  return sql`
-    WITH roster AS MATERIALIZED (
-      SELECT r.activity_id, r.person_id FROM (${rosterQuery(activityIds)}) r
-      WHERE r.role = 'participant' AND r.person_id = ANY (${uuidArray(personIds)}::uuid[])
-    ), marks AS MATERIALIZED (${marksOfSessions(
-      clubId,
-      sql`(SELECT unnest(${uuidArray(activityIds)}::uuid[]) AS activity_id)`,
-    )})
-    SELECT p.id AS person_id, array_agg(
-      coalesce(marks.status, CASE WHEN roster.person_id IS NOT NULL THEN 'unmarked' END)
-      ORDER BY s.n) AS marks
-    FROM unnest(${uuidArray(personIds)}::uuid[]) AS p(id)
-    CROSS JOIN unnest(${uuidArray(activityIds)}::uuid[]) WITH ORDINALITY AS s(id, n)
-    LEFT JOIN marks ON marks.activity_id = s.id AND marks.person_id = p.id
-    LEFT JOIN roster ON roster.activity_id = s.id AND roster.person_id = p.id
-    GROUP BY p.id`;
-}
-
 export async function gridMarks(
   tx: Tx,
-  clubId: string,
   activityIds: readonly string[],
-  personIds: readonly string[],
+  people: readonly MemberSummaryRow[],
 ): Promise<Map<string, (AttendanceGridMark | null)[]>> {
-  if (activityIds.length === 0 || personIds.length === 0) return new Map();
-  const { rows } = await tx.execute<{ person_id: string; marks: (AttendanceGridMark | null)[] }>(
-    gridMarksQuery(clubId, activityIds, personIds),
+  const unknown = activityIds.filter((id) => people.some((p) => !p.marks?.[id]));
+  const lists = new Map<string, Set<string>>();
+  if (unknown.length > 0) {
+    const { rows } = await tx.execute<{ activity_id: string; people: string[] }>(
+      gridRosterQuery(
+        unknown,
+        people.filter((p) => unknown.some((id) => !p.marks?.[id])).map((p) => p.personId),
+      ),
+    );
+    for (const r of rows) lists.set(r.activity_id, new Set(r.people));
+  }
+  return new Map(
+    people.map(({ personId, marks }) => [
+      personId,
+      activityIds.map((id) => marks?.[id] ?? (lists.get(id)?.has(personId) ? "unmarked" : null)),
+    ]),
   );
-  return new Map(rows.map((r) => [r.person_id, r.marks]));
 }
 
 /** The people of these groups now (P2.7e; ADR 0101: players, guests and leaders apart). */

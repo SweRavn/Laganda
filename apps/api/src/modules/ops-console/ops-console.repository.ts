@@ -63,6 +63,8 @@ export async function systemStatus(tx: Tx): Promise<SystemStatusRow | null> {
 export async function overviewNumbers(
   tx: Tx,
   version: string,
+  /** FEATURE_FORUM: where it is off, nothing is counted. */
+  forumOn: boolean,
 ): Promise<{
   versionStartedAt: Date | null;
   invitedClubs: number;
@@ -92,7 +94,7 @@ export async function overviewNumbers(
       ${messagesFollowUp.toApprove} AS to_approve, ${messagesFollowUp.unconfirmed} AS unconfirmed,
       ${supportCasesOpen} AS support_cases, ${suspensionsToConfirm} AS suspensions,
       (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status,
-      ${costsMargin} AS costs, ${FORUM_WAITING} AS forum`);
+      ${costsMargin} AS costs, ${forumOn ? FORUM_WAITING : sql`NULL::jsonb`} AS forum`);
   const row = rows[0]!;
   return {
     versionStartedAt: date(row.at),

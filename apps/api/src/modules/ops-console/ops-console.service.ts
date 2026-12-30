@@ -112,7 +112,7 @@ export class OpsConsoleService {
 
     const updatedAt = await this.db.withActor(operator, async (tx) => {
       const { versionStartedAt, invitedClubs, status, costs, forum, ...waiting } =
-        await repo.overviewNumbers(tx, this.deps.version);
+        await repo.overviewNumbers(tx, this.deps.version, this.deps.forumEnabled);
       if (may("support")) say("support_cases", "decision", waiting.supportCases);
       if (forum) {
         say("forum_reports", "decision", forum.reports);

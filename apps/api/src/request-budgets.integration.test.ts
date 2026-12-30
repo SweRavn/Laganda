@@ -4745,8 +4745,10 @@ const CASES: Case[] = [
     url: () => "/api/v1/ops/overview",
     mfa: true,
     // Twelve of them are the backup status (the last run of each kind).
+    // What waits in the forum (P3.42 part B; only where it is on): 38 pages
+    // became 50. Three index reads that stop at a hundred, however much waits.
     statements: 17,
-    pages: 40,
+    pages: 54,
   },
   {
     route: "GET /api/v1/ops/clubs",

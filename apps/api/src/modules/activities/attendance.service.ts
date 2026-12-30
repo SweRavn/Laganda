@@ -177,7 +177,7 @@ export interface AttendanceGridView {
   sessions: records.SessionRow[];
   sessionCount: number;
   olderCursor: string | null;
-  people: (records.MemberSummaryRow & { marks: (AttendanceGridMark | null)[] })[];
+  people: (Omit<records.MemberSummaryRow, "marks"> & { marks: (AttendanceGridMark | null)[] })[];
   nextCursor: string | null;
 }
 
@@ -857,21 +857,17 @@ export class AttendanceService {
       // Unknown (the session was cancelled or moved out of the range): the newest again.
       const start = query.before ? held.findIndex((s) => s.activityId === query.before) + 1 : 0;
       const sessions = held.slice(start, start + query.sessionLimit);
+      const shown = sessions.map((s) => s.activityId);
       const rows = await records.memberSummary(
         tx,
         context.clubId,
         groupId,
         range,
         { cursor: query.cursor ?? null, limit: query.limit + 1 },
-        { guestsLast: true },
+        { guestsLast: true, marksIn: shown },
       );
       const people = rows.slice(0, query.limit);
-      const marks = await records.gridMarks(
-        tx,
-        context.clubId,
-        sessions.map((s) => s.activityId),
-        people.map((p) => p.personId),
-      );
+      const marks = await records.gridMarks(tx, shown, people);
       return {
         timeZone: club.timeZone,
         sessions,
