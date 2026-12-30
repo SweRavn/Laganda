@@ -47,7 +47,7 @@ runs:
         PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
       shell: bash
       run: |
-        echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
+        echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost feeds.laganda.localhost" | sudo tee -a /etc/hosts
         set -a; . ./.env.local
         # Every test logs in as the same few people, faster than anybody reads.
         # The limits have tests of their own (rate-limits.integration.test.ts).
