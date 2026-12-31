@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { Linking, Platform } from "react-native";
 
 import { noteMatchMove } from "../api/match-moves-cache.ts";
+import { TRAINING_FRIENDS } from "../api/query-client.ts";
 import { appSettings } from "../cache/settings.ts";
 import { appConfig } from "../config.ts";
 import { ON_TEST_SERVER, serverState } from "../server.ts";
@@ -91,6 +92,10 @@ export function appRoute(link: string): string {
   // Sharing workouts with a team's leaders (P3.25 part D).
   if (path === "/me/training" || path === "/me/training/sharing")
     return path.replace("/me/training", "/my-training");
+  // Friends in it (part E): the questions and the friends, and a friend's workout.
+  if (path === "/me/training/friends") return "/my-training/friends";
+  const friends = /^\/me\/training\/friends\/workouts\/([0-9a-f-]{36})$/.exec(path);
+  if (friends) return `/my-training/friends/workouts/${friends[1]}`;
   // A programme that a leader gave (P3.38 part B).
   const given = /^\/me\/training\/given\/([0-9a-f-]{36})$/.exec(path);
   if (given) return `/my-training/given/${given[1]}`;
@@ -109,7 +114,7 @@ export function appRoute(link: string): string {
 }
 
 /**
- * Opens what a notice is about. A reported comment on a workout (P3.25 part D)
+ * Opens what a notice is about. A reported comment on a workout (P3.25 parts D and E)
  * or programme (P3.38 part B) is handled on the web only, and opens there; so is
  * what a moderator of the forum has decided about oneself, and what waits for
  * the moderators of a forum (P3.42).
@@ -117,10 +122,13 @@ export function appRoute(link: string): string {
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
   if (
-    /^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|given-programmes)$/.test(path) ||
+    /^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|friend-comments|given-programmes)$/.test(
+      path,
+    ) ||
     path === "/forum/mine" ||
     /^\/forums\/[0-9a-f-]{36}\/moderate$/.test(path) ||
-    path === "/ops/forum"
+    path === "/ops/forum" ||
+    path === "/ops/training-friends"
   ) {
     void Linking.openURL(webUrl(path));
   } else {
@@ -201,6 +209,11 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
         void client.invalidateQueries({ queryKey: ["forum"] });
       }
       if (typeof link === "string") noteMatchMove(client, link);
+      // A question, a yes or a comment between friends in "Min träning".
+      if (typeof link === "string" && /^\/me\/training(\/|$)/.test(link)) {
+        void client.invalidateQueries({ queryKey: ["myTraining", "friends"] });
+        void client.invalidateQueries({ queryKey: [TRAINING_FRIENDS] });
+      }
       void client.invalidateQueries({ queryKey: ["me", personId, "notifications"] });
       void client.invalidateQueries({ queryKey: ["schedule"] });
       void client.invalidateQueries({ queryKey: ["events"] });

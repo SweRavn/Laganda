@@ -491,3 +491,7 @@ consultation (Art. 36) is not needed.
 | V6 | Who handles a report? | With somebody under 18: the safeguarding officers of the club they have in common. Between adults: those who moderate for whoever runs the server |
 | V7 | Can the same person ask again? | Not for 90 days after a no or an ended friendship; a code always works, since it is shown on purpose |
 | V8 | Is there a switch for the club? | No. It is the person's, not the club's; whoever runs the server can turn it off for everyone |
+
+The maintainer approved the consent text (`consentTexts.training_friends.v1`) and
+what the privacy notice says about friends on 2026-12-31. The lawyer reads both
+before the function is turned on.

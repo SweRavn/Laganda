@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import appConfig from "../app.config.ts";
+import { FRIEND_CODE_PATH } from "./state/friend-code.ts";
 import { FONT_FAMILY } from "./theme.ts";
 
 // Plain JavaScript: @expo/fingerprint loads it as it is.
@@ -41,6 +42,12 @@ describe("what the app may ask the phone for", () => {
         ]),
       );
     }
+  });
+
+  it("opens links to a friend's code and to join (P3.25 part E, P3.2), and no other", () => {
+    const filters = config({ APP_VARIANT: "production" }).android?.intentFilters ?? [];
+    const paths = filters.flatMap((f) => f.data ?? []).map((d) => ("path" in d && d.path) || d);
+    expect(paths).toEqual([expect.objectContaining({ pathPrefix: "/join/" }), FRIEND_CODE_PATH]);
   });
 
   // expo-screen-capture listens from the start: without it the app does not open (Android 14).

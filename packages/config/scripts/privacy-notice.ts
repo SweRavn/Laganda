@@ -83,8 +83,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     contact_publication: ["public"],
     my_training: ["data"],
     training_share: ["data"],
-    training_friends:
-      "asked for in its own text; not in use before FEATURE_TRAINING_FRIENDS is turned on",
+    training_friends: ["data"],
     person_programme: ["data"],
     development_plan: ["data"],
   },
@@ -107,8 +106,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     FEATURE_PAYMENTS: ["data", "recipients"],
     FEATURE_PUBLIC_PAGES: ["public"],
     FEATURE_SPONSORS: NOBODY,
-    FEATURE_TRAINING_FRIENDS:
-      "off; the notice says it before it is turned on (docs/dpia-my-training.md, section 14; P3.25 E)",
+    FEATURE_TRAINING_FRIENDS: ["data"],
     FEATURE_STREAMING: "not built; the notice says it before it is turned on (P4.1)",
   },
 

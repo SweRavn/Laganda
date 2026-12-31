@@ -1009,6 +1009,27 @@ describe("between production and the test server", () => {
     expect(leaks()).toEqual([]);
   });
 
+  it("a friend's code is not sent to the test server, and is not kept for later", async () => {
+    const a = await toTest(start());
+    const { redirectSystemPath } = jest.requireActual<{
+      redirectSystemPath: (event: { path: string; initial: boolean }) => string | null;
+    }>("./app/+native-intent.ts");
+    const code = "FriendCode_0123456789-abcdefghijklmnopqrstu";
+    const count = mockPhone.alerts.length;
+    a.rtl.act(() => {
+      const path = `https://prod.example/me/training/friends/code#${code}`;
+      expect(redirectSystemPath({ path, initial: false })).toBeNull();
+    });
+    await until(() => expect(mockPhone.alerts).toHaveLength(count + 1));
+    a.rtl.act(() => mockPhone.alerts.at(-1)!.buttons.at(-1)!.onPress!());
+    await until(() => expect(mockPhone.restarts).toBe(2));
+    expect(asked.filter((r) => r.all.includes(code))).toEqual([]);
+    expect([...mockPhone.secure.values()].join()).not.toContain(code);
+    start();
+    await until(() => expect(mockPhone.opened).toEqual(["/my-training/friends/code"]));
+    expect(leaks()).toEqual([]);
+  });
+
   it("the band is on the login and over 'update required', named for a screen reader", async () => {
     let a = await toTest(start());
     await until(() => expect(a.session().status).toBe("signedOut"));

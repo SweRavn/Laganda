@@ -558,3 +558,38 @@ The words are those of the consent text. What was left open, all _chosen here_:
 - **Reports have a page beside the leaders' comments** in the club and one in
   the operator console, under the forum's capability but not its switch.
 - **The app opens a code's link** when it is installed (`APP_LINK_PATHS`).
+
+## As built: part E, the app (2026-12-31)
+
+The same steps, rights and addresses as on the web. What is the app's own, all
+_chosen here_:
+
+- **What friends show and write is treated as a leader's reading is** (part D, the
+  app): never on the disk, never fetched beforehand, gone with the screen, with a
+  refusal and without coverage. That goes for the feed, a friend's workout, those one
+  may ask, one's own comments, and "Heja!" and the threads on one's own workout. **One's
+  own list of friends and choice are cached**; a guardian's reading of a child's is not.
+- **Every change needs the network** and never goes through the outbox. Showing all
+  workouts, showing none again, ending, taking back a question and withdrawing
+  the consent ask once more; "one at a time" and an answer to a question do not.
+- **A code is in the memory of its screen only.** It is asked for with a button, after
+  the app has said that whoever uses it sees one's name. A code that is still valid is
+  said to exist, but cannot be shown again. The picture is black on white in dark mode
+  too, and is drawn on the phone (`packages/shared/src/qr.ts`).
+- **The app has no scanner.** The phone's own camera reads the picture and opens
+  `/me/training/friends/code#<code>` in the app, or one pastes the link. This needs no
+  permission and no new native module, but a new build, as the address is a new
+  link that Android lets the app open. The code is taken out of the link before
+  there is a route: it waits in the memory through a login and through the consent, and
+  is always asked about before it is used. On the test server it is dropped.
+- **A workout never says "only you" before the app knows whether friends see it**, and
+  names the friends among those who do.
+- **Reported comments are handled on the web only**; those notices open the web.
+
+To try on real phones, one Android and one iPhone, signed in as two adults and as
+two people aged 13–17 in the same team: the camera on another phone's screen in light and
+dark mode, with the app open, closed and signed out; the link in a message;
+sharing the link; a notice about a question, a yes and a comment, also with the app
+closed; a friend's workout when the network is turned off and when the other stops
+showing it; the picture with the largest text; and a screen reader through the consent, a
+question and a comment.

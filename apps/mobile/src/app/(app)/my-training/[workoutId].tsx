@@ -14,6 +14,7 @@ import { useChangeTraining, useWorkout, type Workout } from "../../../api/my-tra
 import { useMe, useMyWards } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { EditButton, FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import { OwnWorkoutFriends, useFriendsOfWorkout } from "../../../components/friend-comments.tsx";
 import { useSetLabels } from "../../../components/gym.tsx";
 import {
   readWorkout,
@@ -57,6 +58,9 @@ function WorkoutPage({ workoutId }: { workoutId: string }) {
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   const workout = found.data;
+  const ofChild =
+    workout !== undefined && me.data !== undefined && workout.personId !== me.data.personId;
+  const friends = useFriendsOfWorkout(workoutId, ofChild);
   if (!workout) {
     if (found.isError)
       return (
@@ -138,7 +142,14 @@ function WorkoutPage({ workoutId }: { workoutId: string }) {
           testID="workout-activity"
         />
       ) : null}
-      <WorkoutAudience workout={workout} wardName={ward ? name : null} />
+      <WorkoutAudience
+        workout={workout}
+        wardName={ward ? name : null}
+        friends={friends?.sees ?? false}
+      />
+      {friends ? (
+        <OwnWorkoutFriends workoutId={workoutId} friends={friends} ward={ofChild} />
+      ) : null}
       <OwnWorkoutComments workoutId={workoutId} wardName={ward ? name : null} />
       {workout.canManage && editing ? (
         <EditWorkout
