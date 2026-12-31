@@ -26,8 +26,8 @@ function tempDir() {
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-async function run({ dataDir = tempDir(), clock = { now: Date.now() }, limits } = {}) {
-  const app = createTraining({ dataDir, now: () => clock.now, limits });
+async function run({ dataDir = tempDir(), clock = { now: Date.now() }, limits, operator } = {}) {
+  const app = createTraining({ dataDir, now: () => clock.now, limits, operator });
   const server = createServer((req, res) => {
     app.handle(req, res, new URL(req.url, "http://x"), "test").catch((e) => {
       if (!res.headersSent) res.writeHead(e.status ?? 500).end();
@@ -316,6 +316,17 @@ test("a bank from before the chat and the pictures opens", async () => {
     body: '{"text":"Hej"}',
   });
   assert.equal((await res.json()).n, 1);
+});
+
+test("the start page says who answers for the data, when the server knows", async () => {
+  const read = async (base) => (await fetch(base + "/traning")).text();
+  const plain = await read((await run()).base);
+  assert.ok(!plain.includes("Ansvarig") && !plain.includes("<!-- operator"));
+  const operator = { name: "Bolag & <b>Co</b>", contact: "hej@example.se" };
+  const named = await read((await run({ operator })).base);
+  assert.ok(
+    named.includes("<strong>Bolag &#38; &#60;b&#62;Co&#60;/b&#62;, hej@example.se</strong>"),
+  );
 });
 
 test("bad input is refused", async () => {

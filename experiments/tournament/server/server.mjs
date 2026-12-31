@@ -107,7 +107,10 @@ const pruneTimer = setInterval(prune, 3600_000);
 prune();
 
 const feedback = createFeedback({ dataDir: join(DATA_DIR, "feedback") });
-const training = createTraining({ dataDir: join(DATA_DIR, "training") });
+const training = createTraining({
+  dataDir: join(DATA_DIR, "training"),
+  operator: { name: process.env.OPERATOR_NAME, contact: process.env.OPERATOR_CONTACT },
+});
 
 // --- HTTP ---------------------------------------------------------------------
 

@@ -139,6 +139,9 @@ data in `./data`), then open http://localhost:8080/turnering. Test:
    docker compose up -d --build
    ```
 
+   The training app's start page says who answers for the data when `.env`
+   also has `OPERATOR_NAME` and `OPERATOR_CONTACT` (an e-mail address, say).
+
    Caddy gets the certificate by itself (ports 80 and 443 open in the
    firewall). Check with `curl https://turnering.example.se/healthz`.
 

@@ -15,6 +15,9 @@ services:
     environment:
       TRUST_PROXY: "1"
       RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      # Who answers for the data, shown on the training app's start page.
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
     volumes:
       - data:/data
     ports:

@@ -133,7 +133,7 @@ function list(v, max) {
  * The app: `owns(path)` says which addresses are its own and `handle` answers
  * them. `now` and `limits` are for the tests.
  */
-export function createTraining({ dataDir, now = Date.now, limits = {} }) {
+export function createTraining({ dataDir, now = Date.now, limits = {}, operator = {} }) {
   const max = { ...LIMITS, ...limits };
   /**
    * id -> { id, keyHash, secret, turn, name, athleteEdits, created, touched,
@@ -653,7 +653,15 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
       },
     ]),
   );
-  const startHtml = page("start.html");
+  // Who answers for the data is the server's own setting: anybody may run one.
+  const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const who = [operator.name, operator.contact].filter(Boolean).map(escape).join(", ");
+  const startHtml = page("start.html")
+    .toString()
+    .replace(
+      "<!-- operator -->",
+      () => who && `<li>Ansvarig för uppgifterna är <strong>${who}</strong>.</li>`,
+    );
   const bankHtml = page("bank.html");
   // The page fetches its pictures with the key and shows them from memory.
   const bankHeaders = {
