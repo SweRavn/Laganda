@@ -51,12 +51,25 @@ It needs a mail server, and is left out of the pages without one. In `.env`
 beside `compose.yml`, with the same meaning as for Laganda:
 
 ```sh
-SMTP_URL='smtps://user:password@smtp.example.se:465'
+SMTP_URL='smtp://user:password@smtp.example.se:587'
 MAIL_FROM_ADDRESS=noreply@example.se
 ```
 
-Characters such as `@`, `/`, `:` and `#` in the user name or password are
-written percent-encoded (`%40`, `%2F`, `%3A`, `%23`). The links in the
+Port 587 is always encrypted too; `smtps://` is for port 465, which some hosts
+block. Characters such as `%`, `'`, `@`, `/`, `:` and `#` in the user name or
+password are written percent-encoded (`%25`, `%27`, `%40`, `%2F`, `%3A`,
+`%23`). This asks for a password and prints it that way:
+
+```sh
+read -rsp 'Password: ' P; echo; printf '%s' "$P" | python3 -c "import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read(),safe=''))"; unset P
+```
+
+When an e-mail does not leave, the reason is in
+`docker compose logs tournament | grep "could not send"`: `URI malformed` (a `%`
+that is not encoded), `smtp 535` (user name or password), `smtp 550` to `554`
+(the sender or the recipient), `smtp timeout` (a blocked port).
+
+The links in the
 e-mails start with `https://` and `TOURNAMENT_DOMAIN`; `PUBLIC_URL` is for
 another address. Limits: three e-mails an hour to one address, ten asked for
 from one place on the net and 200 in all.
