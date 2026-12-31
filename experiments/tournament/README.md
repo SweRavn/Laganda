@@ -180,6 +180,8 @@ service remembers is in `/data/backup`; lose it and the month's pictures are sen
 
 ### Updating by itself
 
+Step by step, in Swedish: [`server/UPPDATERA.sv.md`](server/UPPDATERA.sv.md).
+
 Once, on the server, in the checkout's top directory with the branch `main`
 checked out (it needs `jq`: `sudo apt-get install jq`):
 
