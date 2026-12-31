@@ -1247,6 +1247,13 @@
       "when": 1808128800000,
       "tag": "0229_own_read_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1808215200000,
+      "tag": "0230_forum_list_once",
+      "breakpoints": true
     }
   ]
 }
