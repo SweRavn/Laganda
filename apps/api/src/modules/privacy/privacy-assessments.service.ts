@@ -98,6 +98,13 @@ export class PrivacyAssessmentsService {
     return this.db.withTenant(context, (tx) => this.statusInTx(tx, context.clubId));
   }
 
+  /** Whether one function's assessment is done, for the function's own page: `list` reads far more. */
+  cleared(context: TenantContext, fn: AssessedFunction): Promise<boolean> {
+    return this.db.withTenant(context, async (tx) =>
+      isCleared(await repo.states(tx, context.clubId), fn),
+    );
+  }
+
   page(
     context: TenantContext,
     fn: AssessedFunction,

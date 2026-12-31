@@ -2673,9 +2673,9 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/film-settings`,
-    statements: 5,
-    // Measured 19→19.
-    pages: 25,
+    statements: 2,
+    // Measured 5→9.
+    pages: 15,
   },
   {
     route: "GET /api/v1/groups/{groupId}/film-settings",

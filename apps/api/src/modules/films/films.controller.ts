@@ -151,14 +151,12 @@ export class FilmsController {
   ): Promise<ClubFilmSettings> {
     const context = contextOf(authz, "club");
     const row = await this.films.clubSettings(context);
-    const assessment = (await this.assessments.list(context)).find(
-      (s) => s.function === "film_learning",
-    );
+    const assessed = await this.assessments.cleared(context, "film_learning");
     return {
       learningOn: row.settings.learningOn === true,
       whoMayFilm: row.settings.whoMayFilm,
       keepDays: row.settings.keepDays,
-      assessed: assessment?.cleared ?? false,
+      assessed,
       hours: row.hours,
       infoUrl: row.infoUrl,
       advice: adviceOf(row.country, negotiateLocale(language)),
