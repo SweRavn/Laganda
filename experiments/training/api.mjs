@@ -7,7 +7,7 @@
 //
 // On the disk a bank is one file, `<id>.json`, and a directory `<id>` with its
 // pictures.
-import { createHash, scryptSync } from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   mkdirSync,
   readdirSync,
@@ -35,7 +35,7 @@ import {
   send,
   token,
 } from "../tournament/server/http.mjs";
-import { cleanAddress } from "../tournament/server/mail.mjs";
+import { createRecovery } from "../tournament/server/recovery.mjs";
 import { EXERCISES } from "./catalogue.js";
 import { cleanJpeg } from "./jpeg.mjs";
 import { withRows } from "./sets.js";
@@ -64,10 +64,6 @@ export const LIMITS = {
   createPerHour: Number(env.CREATE_PER_HOUR ?? 30),
   writesPerMinute: Number(env.WRITES_PER_MINUTE ?? 600),
   readsPerMinute: 3000,
-  // E-mails: asked for from one address on the net, to one mailbox, and all together.
-  mailsAskedPerHour: 10,
-  mailsPerBoxAndHour: 3,
-  mailsPerHour: 200,
 };
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -132,12 +128,6 @@ function rows(item) {
     done: r.done === true,
   }));
 }
-/**
- * What is kept of an e-mail address: enough to know it again when somebody
- * writes it, and a hint for the parent ("r…@example.se").
- */
-const markOf = (address) => scryptSync(address, "laganda-traning", 32).toString("base64");
-const hintOf = (address) => address[0] + "…" + address.slice(address.indexOf("@"));
 function list(v, max) {
   if (!Array.isArray(v) || v.length > max) throw bad("Bad list");
   return v.map((x) => {
@@ -156,8 +146,7 @@ export function createTraining({
   limits = {},
   operator = {},
   backups = false,
-  mail = null,
-  site = "",
+  recovery = createRecovery(),
 }) {
   const max = { ...LIMITS, ...limits };
   /**
@@ -320,7 +309,7 @@ export function createTraining({
     created: b.created,
     expires: b.touched + LIFE_MS,
     ...(role === "parent"
-      ? { athleteKey: athleteKey(b), mail: mail !== null, recovery: b.recovery?.hint ?? null }
+      ? { athleteKey: athleteKey(b), mail: recovery.on, recovery: b.recovery?.hint ?? null }
       : {}),
   });
 
@@ -559,70 +548,33 @@ export function createTraining({
 
   // --- links by e-mail ---------------------------------------------------------------
 
-  // The name is somebody's own words, and goes to an address they chose: it
-  // must not become a link in the e-mail.
-  const inMail = (name) => name.replace(/[./:@\\]+/g, " ").trim() || "Utan namn";
-  const linksTo = (address, theirs, why) =>
-    mail.send({
-      to: address,
-      subject: "Dina länkar till Egen träning",
-      text: [
-        why,
-        ...theirs.map((b) =>
-          [
-            inMail(b.name),
-            "",
-            "Förälderns länk. Den visar och ändrar allt. Ge den bara till en vuxen i familjen:",
-            `${site}/traning/${b.id}#p=${parentKey(b)}`,
-            "",
-            "Länken för den som tränar. Med den loggar man sina pass:",
-            `${site}/traning/${b.id}#u=${athleteKey(b)}`,
-          ].join("\n"),
-        ),
-        "Den som har en länk kommer in utan lösenord. Skicka därför inte det här mejlet vidare.",
-        "Har du inte bett om det här? Då kan du ta bort mejlet.",
-      ].join("\n\n"),
-    });
-  const mayMail = (mark) =>
-    allow("training-mail", mark, max.mailsPerBoxAndHour, 3600_000) &&
-    allow("training-mail", "all", max.mailsPerHour, 3600_000);
-  async function addressIn(req, ip) {
-    if (!mail) throw Object.assign(new Error("No e-mail here"), { status: 404 });
-    if (!allow("training-mail-asked", ip, max.mailsAskedPerHour, 3600_000))
-      throw Object.assign(new Error("Too many e-mails"), { status: 429 });
-    const address = cleanAddress(parseObject(await readBytes(req, 4096)).email);
-    if (!address) throw bad("Not an e-mail address");
-    return address;
-  }
-
-  /** Kept once an e-mail with the links has left, so that a mistyped address shows. */
+  const itemOf = (b) => ({
+    name: b.name,
+    links: [
+      [
+        "Förälderns länk. Den visar och ändrar allt. Ge den bara till en vuxen i familjen",
+        `/traning/${b.id}#p=${parentKey(b)}`,
+      ],
+      [
+        "Länken för den som tränar. Med den loggar man sina pass",
+        `/traning/${b.id}#u=${athleteKey(b)}`,
+      ],
+    ],
+  });
+  const app = {
+    name: "Egen träning",
+    path: "/traning",
+    find: (mark) =>
+      [...banks.values()].filter((b) => b.recovery?.mark === mark && find(b.id)).map(itemOf),
+  };
+  recovery.add(app);
   async function setRecovery(req, res, b, ip) {
-    const address = await addressIn(req, ip);
-    const mark = markOf(address);
-    if (!mayMail(mark)) return problem(res, 429, "Too many e-mails");
-    try {
-      const why = `Den här adressen är nu återställningsadress för ${inMail(b.name)} i Laganda Egen träning. Tappar du bort länkarna kan du be om dem igen längst ner på ${site}/traning`;
-      await linksTo(address, [b], why);
-    } catch (e) {
-      log("training: could not send e-mail", { id: b.id, error: e?.message });
-      return problem(res, 502, "The e-mail could not be sent");
-    }
+    const kept = await recovery.set(req, res, ip, app, itemOf(b));
+    if (!kept) return;
     if (find(b.id) !== b) return problem(res, 404, "Not found");
-    b.recovery = { mark, hint: hintOf(address) };
+    b.recovery = kept;
     changed(b, (to) => ({ type: "bank", bank: bankView(b, to) }));
     return send(res, 204, "");
-  }
-
-  /** The answer is the same whether the address is known here or not. */
-  async function recover(req, res, ip) {
-    const mark = await addressIn(req, ip).then((address) => ({ address, is: markOf(address) }));
-    const theirs = [...banks.values()].filter((b) => b.recovery?.mark === mark.is && find(b.id));
-    send(res, 202, {});
-    if (!theirs.length || !mayMail(mark.is)) return;
-    const why = "Här är länkarna som du bad om, från Laganda Egen träning.";
-    await linksTo(mark.address, theirs, why).catch((e) =>
-      log("training: could not send e-mail", { error: e?.message }),
-    );
   }
 
   // --- requests ---------------------------------------------------------------------
@@ -673,11 +625,6 @@ export function createTraining({
       return problem(res, 429, "Too many writes");
     if (path === "/api/traning")
       return req.method === "POST" ? create(req, res, ip) : problem(res, 405, "Method not allowed");
-
-    if (path === "/api/traning/recover")
-      return req.method === "POST"
-        ? recover(req, res, ip)
-        : problem(res, 405, "Method not allowed");
 
     const [id, part, itemId, ...rest] = path.slice("/api/traning/".length).split("/");
     const b = ID.test(id) ? find(id) : undefined;
@@ -772,14 +719,12 @@ export function createTraining({
   // Who answers for the data is the server's own setting: anybody may run one.
   const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const who = [operator.name, operator.contact].filter(Boolean).map(escape).join(", ");
-  const startHtml = page("start.html")
-    .toString()
+  const startHtml = recovery
+    .page(page("start.html"))
     .replace(
       "<!-- operator -->",
       () => who && `<li>Ansvarig för uppgifterna är <strong>${who}</strong>.</li>`,
     )
-    // Marked in the page: what is only there when the server can send e-mail.
-    .replace(/<!-- mail -->([\s\S]*?)<!-- \/mail -->/g, (_, part) => (mail ? part : ""))
     .replace("<!-- backups -->", backups ? "Säkerhetskopior raderas efter högst 30 dagar." : "");
   const bankHtml = page("bank.html");
   const template = page("mall.md");
@@ -795,6 +740,7 @@ export function createTraining({
   const shared = {
     "/qrcode.js": "vendor/qrcode.js",
     "/qr.js": "qr.js",
+    "/recover.js": "server/recover.js",
     "/look/laganda.css": "look/laganda.css",
     "/look/icon.svg": "look/icon.svg",
     "/look/figtree.woff2": "look/figtree.woff2",

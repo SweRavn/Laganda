@@ -210,7 +210,8 @@
   // Leaders get the tournament's links above the page.
   document.addEventListener("DOMContentLoaded", async () => {
     document.querySelector("main").prepend(box);
-    if ((await role).role !== "leader") return;
+    const who = await role;
+    if (who.role !== "leader") return;
     isLeader = true;
     box.hidden = false;
     // The same words for every link in all the small apps: to whom, and what it opens.
@@ -239,6 +240,61 @@
       p.append(span, input, button);
       return p;
     };
+    /** The address that the links can be sent to again. */
+    const mailRow = (hint) => {
+      const form = document.createElement("form");
+      const about = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = "Återställning med mejl.";
+      const input = document.createElement("input");
+      Object.assign(input, { type: "email", required: true, maxLength: 254 });
+      input.autocomplete = "email";
+      input.placeholder = "Din mejladress";
+      input.setAttribute("aria-label", "Din mejladress");
+      const send = document.createElement("button");
+      send.textContent = "Skicka länkarna dit";
+      const forget = document.createElement("button");
+      forget.type = "button";
+      forget.textContent = "Ta bort adressen";
+      const said = document.createElement("span");
+      said.setAttribute("role", "status");
+      const show = (now) => {
+        about.replaceChildren(
+          name,
+          now
+            ? ` Länkarna kan skickas till ${now}. Du ber om dem längst ner på appens startsida. En ny adress ersätter den.`
+            : " Tappar du bort länkarna kan du få dem igen. Vi sparar inte adressen så att den går att läsa, bara så att vi känner igen den.",
+        );
+        forget.hidden = !now;
+      };
+      const ask = async (method, body) => {
+        send.disabled = forget.disabled = true;
+        said.textContent = "";
+        const res = await fetch(api + "/recovery", { method, headers, body }).catch(() => null);
+        send.disabled = forget.disabled = false;
+        if (res?.ok) {
+          show((await res.json()).recovery);
+          input.value = "";
+          said.textContent = body
+            ? "Mejlet är skickat. Kommer det inte fram: titta i skräpposten."
+            : "Adressen är borttagen.";
+        } else
+          said.textContent =
+            {
+              400: "Adressen ser inte rätt ut.",
+              429: "För många mejl. Vänta en timme.",
+              502: "Mejlet gick inte att skicka. Kontrollera adressen och försök igen.",
+            }[res?.status] ?? "Det gick inte. Försök igen om en stund.";
+      };
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        void ask("PUT", JSON.stringify({ email: input.value }));
+      });
+      forget.addEventListener("click", () => void ask("DELETE"));
+      show(hint);
+      form.append(about, input, send, forget, said);
+      return form;
+    };
     box.prepend(
       row(
         "Ledarnas länk.",
@@ -250,6 +306,7 @@
         "Till alla som vill följa turneringen. Kan se matcher, resultat och tabeller, men inte ändra något.",
         base,
       ),
+      ...(who.mail ? [mailRow(who.recovery)] : []),
     );
   });
 }

@@ -71,8 +71,10 @@
       status: res.status,
       message:
         {
+          400: "Något är inte rätt ifyllt.",
           410: "Finns inte längre.",
           429: "För mycket på en gång. Vänta en minut.",
+          502: "Mejlet gick inte att skicka. Kontrollera adressen och försök igen.",
           507: "Passet är fullt.",
         }[res.status] ?? `Det gick inte (fel ${res.status}).`,
     };

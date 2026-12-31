@@ -645,6 +645,51 @@
         h("div", { class: "leaderlink" }, qr(F.leaderLink(), "QR-kod till ledarnas länk")),
       );
   });
+  // The address that the leaders' link can be sent to again.
+  const recoveryText = h("p", {});
+  const recoveryField = h("input", {
+    type: "email",
+    required: true,
+    maxlength: 254,
+    autocomplete: "email",
+  });
+  const recoveryButton = h("button", { class: "primary" }, "Skicka länken dit");
+  const recoveryGone = h(
+    "button",
+    {
+      type: "button",
+      onclick: async () => {
+        const question =
+          "Ta bort återställningsadressen? Tappar du sedan bort länken går den inte att få tillbaka.";
+        if (await ask(question, "Ta bort adressen"))
+          await attempt(() => F.request("DELETE", "/recovery"));
+      },
+    },
+    "Ta bort adressen",
+  );
+  const recovery = h(
+    "section",
+    { class: "box" },
+    h("h2", {}, "Återställning med mejl"),
+    recoveryText,
+    h(
+      "form",
+      {
+        class: "fields",
+        onsubmit: async (e) => {
+          e.preventDefault();
+          recoveryButton.disabled = true;
+          if (await attempt(() => F.request("PUT", "/recovery", { email: recoveryField.value }))) {
+            recoveryField.value = "";
+            tell("Mejlet är skickat. Kommer det inte fram: titta i skräpposten.");
+          }
+          recoveryButton.disabled = false;
+        },
+      },
+      h("label", {}, "Din mejladress", recoveryField),
+      h("div", { class: "row" }, recoveryButton, recoveryGone),
+    ),
+  );
   const settings = h(
     "div",
     {},
@@ -668,6 +713,7 @@
       F.status === "denied" ? null : copyButton(F.leaderLink(), "Kopiera ledarnas länk"),
       leaderCode,
     ),
+    recovery,
     h(
       "section",
       { class: "box fields" },
@@ -708,6 +754,11 @@
     };
     set(sessionName, F.session.name);
     set(sessionDay, F.session.date);
+    recovery.hidden = !F.session.mail;
+    recoveryGone.hidden = !F.session.recovery;
+    recoveryText.textContent = F.session.recovery
+      ? `Ledarnas länk kan skickas till ${F.session.recovery}. Du ber om den längst ner på appens startsida. En ny adress ersätter den.`
+      : "Tappar du bort ledarnas länk kan du få den igen med mejl. Vi sparar inte adressen så att den går att läsa, bara så att vi känner igen den.";
     set(ownName, leaderName);
     reconcile(
       rows,

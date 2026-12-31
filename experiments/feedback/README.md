@@ -40,6 +40,11 @@ that a server sees.
 
 The server enforces this for every request and live stream.
 
+Leaders can write an e-mail address, when the session is made or under
+"Inställningar", and get their link there again if it is lost
+([`../tournament/README.md`](../tournament/README.md#links-by-e-mail)). What is
+kept of the address goes with the session after its 10 days.
+
 A player's link works on several phones at once, so a parent can scan the same
 code and follow the chat. The start page, the QR codes and the player's page
 say so, and the start page recommends at least two leaders with the leaders'

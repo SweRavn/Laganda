@@ -48,6 +48,15 @@
             <span class="muted">Spelarna ser det vid det du skriver.</span>
             <input id="leader" required maxlength="60" autocomplete="name" />
           </label>
+          <!-- mail -->
+          <label>
+            Din mejladress (valfritt)
+            <span class="muted">
+              Då skickar vi ledarnas länk dit, och du kan få den igen om du tappar bort den.
+            </span>
+            <input id="email" type="email" maxlength="254" autocomplete="email" />
+          </label>
+          <!-- /mail -->
           <label>
             Spelare, en per rad
             <span class="muted">Förnamn eller smeknamn. Du kan lägga till fler senare.</span>
@@ -77,8 +86,15 @@
             Allt raderas 10 dagar efter att passet skapades. Ladda ner rapporten innan dess, så har
             ni kvar det som skrevs.
           </li>
+          <!-- mail -->
+          <li>
+            Mejladressen är frivillig. Den används bara till att skicka länken till dig, och sparas
+            så att servern känner igen den men inte så att den går att läsa.
+          </li>
+          <!-- /mail -->
         </ul>
       </section>
+      <!-- recover -->
     </main>
     <script src="/feedback/store.js"></script>
     <script src="/feedback/start.js"></script>

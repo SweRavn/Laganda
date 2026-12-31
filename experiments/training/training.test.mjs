@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { createRecovery } from "../tournament/server/recovery.mjs";
 import { createTraining, LIFE_DAYS } from "./api.mjs";
 import { build, target } from "./build-markdown.mjs";
 import { CATEGORIES, EXERCISES, PROGRAMS } from "./catalogue.js";
@@ -35,17 +36,22 @@ async function run({
   backups,
   mail,
 } = {}) {
+  const recovery = createRecovery({ mail, site: "https://appar.example.se" });
   const app = createTraining({
     dataDir,
     now: () => clock.now,
     limits,
     operator,
     backups,
-    mail,
-    site: "https://appar.example.se",
+    recovery,
   });
   const server = createServer((req, res) => {
-    app.handle(req, res, new URL(req.url, "http://x"), "test").catch((e) => {
+    const url = new URL(req.url, "http://x");
+    const answer =
+      url.pathname === "/api/recover"
+        ? recovery.recover(req, res, "test")
+        : app.handle(req, res, url, "test");
+    answer.catch((e) => {
       if (!res.headersSent) res.writeHead(e.status ?? 500).end();
       if (!e.status) console.error(e);
     });
@@ -458,7 +464,7 @@ test("links that were lost come by e-mail, to the address the parent wrote", asy
   const { base, dataDir, stop } = await run({ mail });
   const b = await bank(base);
   const recover = (email) =>
-    fetch(base + "/api/traning/recover", { method: "POST", body: JSON.stringify({ email }) });
+    fetch(base + "/api/recover", { method: "POST", body: JSON.stringify({ email }) });
   const later = async (count) => {
     for (let i = 0; sent.length < count && i < 50; i++) await new Promise((r) => setTimeout(r, 20));
     assert.equal(sent.length, count);
@@ -494,10 +500,11 @@ test("links that were lost come by e-mail, to the address the parent wrote", asy
   assert.equal(link("p"), body.key);
   assert.equal((await b.open("Parent " + body.key)).status, 200);
 
-  // At most so many to one mailbox.
-  assert.equal((await recover("anna@example.se")).status, 202);
+  // At most so many to one mailbox (six; one of them did not leave, to another).
+  for (let i = 0; i < 4; i++) assert.equal((await recover("anna@example.se")).status, 202);
+  await later(6);
   await new Promise((r) => setTimeout(r, 200));
-  assert.equal(sent.length, 3);
+  assert.equal(sent.length, 6);
 
   await stop();
   const kept = readFileSync(join(dataDir, b.id + ".json"), "utf8");

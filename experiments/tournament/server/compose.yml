@@ -18,7 +18,7 @@ services:
       # Who answers for the data, shown on the training app's start page.
       OPERATOR_NAME: ${OPERATOR_NAME:-}
       OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
-      # The training app sends links that somebody lost (../../training/README.md, "Links by e-mail").
+      # Links that somebody lost are sent by e-mail (../README.md, "Links by e-mail").
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
       PUBLIC_URL: ${PUBLIC_URL:-https://${TOURNAMENT_DOMAIN:-localhost}}

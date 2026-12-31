@@ -19,6 +19,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import {
   allow,
   derivedKey,
@@ -33,6 +34,7 @@ import {
   send,
   token,
 } from "../tournament/server/http.mjs";
+import { createRecovery } from "../tournament/server/recovery.mjs";
 
 export const LIFE_DAYS = 10;
 const LIFE_MS = LIFE_DAYS * 86400_000;
@@ -92,10 +94,15 @@ function date(v) {
  * The app: `owns(path)` says which addresses are its own and `handle` answers
  * them. `now` and `limits` are for the tests.
  */
-export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
+export function createFeedback({
+  dataDir,
+  now = Date.now,
+  limits = {},
+  recovery = createRecovery(),
+}) {
   const max = { ...LIMITS, ...limits };
   /**
-   * id -> { id, dir, keyHash, name, date, created, players, n, rev, jsonBytes,
+   * id -> { id, dir, keyHash, recovery, name, date, created, players, n, rev, jsonBytes,
    * clients, dirty }; players: id -> { id, name, messages, gone, rev }. `n`
    * numbers the messages, `rev` counts changes (see /events).
    */
@@ -117,6 +124,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       keyHash: Buffer.from(v.keyHash, "base64"),
       name: v.name,
       date: v.date,
+      recovery: v.recovery ?? null,
       players: new Map(v.players.map((p) => [p.id, { ...p, rev: 0 }])),
       n: v.n,
       rev: 0,
@@ -166,6 +174,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       keyHash: s.keyHash.toString("base64"),
       name: s.name,
       date: s.date,
+      recovery: s.recovery,
       n: s.n,
       players: [...s.players.values()].map(({ id, name, messages, gone }) => ({
         id,
@@ -221,7 +230,8 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
   // <id>.<key>"): Caddy leaves that header out of its access log.
   function roleOf(s, req) {
     const [kind, value = ""] = String(req.headers.authorization ?? "").split(" ");
-    if (kind === "Leader" && keyOk(s.keyHash, value)) return { role: "leader" };
+    if (kind === "Leader" && (keyOk(s.keyHash, value) || derivedKeyOk(s.keyHash, "leader", value)))
+      return { role: "leader" };
     if (kind === "Player") {
       const [player, key] = value.split(".");
       if (s.players.has(player) && derivedKeyOk(s.keyHash, "player:" + player, key))
@@ -236,11 +246,12 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
     name: p.name,
     ...(who.role === "leader" ? { key: p.id + "." + derivedKey(s.keyHash, "player:" + p.id) } : {}),
   });
-  const sessionView = (s) => ({
+  const sessionView = (s, who) => ({
     name: s.name,
     date: s.date,
     created: s.created,
     expires: s.created + LIFE_MS,
+    ...(who.role === "leader" ? { mail: recovery.on, recovery: s.recovery?.hint ?? null } : {}),
   });
   const revOf = (s, who) =>
     boot + "." + (who.role === "leader" ? s.rev : (s.players.get(who.player)?.rev ?? 0));
@@ -260,6 +271,26 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       if (c.res.writableLength > 1e6) c.res.destroy();
     }
   }
+
+  // --- links by e-mail ----------------------------------------------------------------
+
+  // A leaders' key of its own, made from what is stored: the first one is only known by its hash.
+  const itemOf = (s) => ({
+    name: `${s.name} ${s.date}`,
+    links: [
+      [
+        "Ledarnas länk. Den visar alla samtal och ändrar allt. Där finns också spelarnas länkar",
+        `/feedback/${s.id}#key=${derivedKey(s.keyHash, "leader")}`,
+      ],
+    ],
+  });
+  const app = {
+    name: "Feedback",
+    path: "/feedback",
+    find: (mark) =>
+      [...sessions.values()].filter((s) => s.recovery?.mark === mark && find(s.id)).map(itemOf),
+  };
+  recovery.add(app);
 
   // --- requests ---------------------------------------------------------------------
 
@@ -300,6 +331,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       keyHash: hash(key),
       name,
       date: day,
+      recovery: null,
       created,
       players: new Map(),
       n: 0,
@@ -383,7 +415,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       type: "init",
       rev,
       role: who.role,
-      session: sessionView(s),
+      session: sessionView(s, who),
       players: players.map((p) => ({ ...playerView(s, who, p), messages: p.messages })),
     };
     res.write(`data: ${JSON.stringify(init)}\n\n`);
@@ -464,7 +496,20 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
       if (!name || !day) return problem(res, 400, "Bad name or date");
       s.name = name;
       s.date = day;
-      changed(s, null, () => ({ type: "session", session: sessionView(s) }));
+      changed(s, null, (to) => ({ type: "session", session: sessionView(s, to) }));
+      return send(res, 204, "");
+    }
+    if (route === "PUT recovery") {
+      const kept = await recovery.set(req, res, ip, app, itemOf(s));
+      if (!kept) return;
+      if (find(s.id) !== s) return problem(res, 404, "Not found");
+      s.recovery = kept;
+      changed(s, null, (to) => ({ type: "session", session: sessionView(s, to) }));
+      return send(res, 204, "");
+    }
+    if (route === "DELETE recovery") {
+      s.recovery = null;
+      changed(s, null, (to) => ({ type: "session", session: sessionView(s, to) }));
       return send(res, 204, "");
     }
     if (route === "DELETE") {
@@ -487,7 +532,7 @@ export function createFeedback({ dataDir, now = Date.now, limits = {} }) {
     "/feedback/report.js": { body: page("report.js"), type: js },
     "/feedback/session.js": { body: page("session.js"), type: js },
   };
-  const startHtml = page("start.html");
+  const startHtml = recovery.page(page("start.html"));
   const sessionHtml = page("session.html");
 
   return {

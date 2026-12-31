@@ -48,26 +48,6 @@ $("form").addEventListener("submit", async (e) => {
   }
 });
 
-$("recover")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const button = e.target.querySelector("button");
-  const said = $("recover-said");
-  said.textContent = "";
-  button.disabled = true;
-  const res = await fetch("/api/traning/recover", {
-    method: "POST",
-    body: JSON.stringify({ email: $("recover-email").value }),
-  }).catch(() => null);
-  button.disabled = false;
-  said.textContent = res?.ok
-    ? "Finns adressen hos oss kommer länkarna snart i ett mejl. Titta också i skräpposten."
-    : res?.status === 429
-      ? "För många försök. Vänta en timme."
-      : res?.status === 400
-        ? "Adressen ser inte rätt ut."
-        : "Det gick inte. Försök igen om en stund.";
-});
-
 const SOON = 60 * 86400_000;
 function showMine() {
   const mine = banks();

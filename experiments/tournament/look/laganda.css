@@ -84,3 +84,56 @@ a {
   width: 32px;
   height: 32px;
 }
+
+/* "Tappat bort en länk?" on the start pages (server/recover.html). */
+.recover {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.recover h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.recover form {
+  display: grid;
+  gap: 16px;
+}
+.recover label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+.recover span {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+.recover input,
+.recover button {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+.recover button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.recover p {
+  margin: 0;
+  color: inherit;
+}
+.recover p:empty {
+  display: none;
+}

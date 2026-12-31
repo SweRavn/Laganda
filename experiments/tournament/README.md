@@ -73,7 +73,8 @@ of it and tells the page its role.
   directory beside this one with a module that answers its own paths (as
   `../feedback/api.mjs`, mounted in `server.mjs`), its files in the Dockerfile
   and one more `<li>` on the front page. `server/http.mjs` has what they share:
-  strict headers, keys, rate limits, request bodies and live streams.
+  strict headers, keys, rate limits, request bodies and live streams;
+  `server/recovery.mjs` has the [links by e-mail](#links-by-e-mail).
 - **The look** is Laganda's (`look/laganda.css`: colours, Figtree, the mark at
   the top of every page, `docs/graphic-profile.md`), served from here and not
   from a font company. New small apps link the same file.
@@ -161,6 +162,49 @@ turnering.example.se {
 	}
 }
 ```
+
+### Links by e-mail
+
+In every app whoever made something can write an e-mail address: the leaders of a
+tournament or a feedback session, the parent in the training app. The links are sent
+there at once, and again when somebody writes the address under "Tappat bort en länk?"
+at the bottom of the front page or any start page: then one e-mail has the links to
+everything the address belongs to, in all the apps. The page gives the same answer
+whether the address is known or not.
+
+What is kept with each tournament, session or bank is a scrypt hash of the address and a
+hint (`a…@example.se`), never the address; it is deleted with it. A hash of a guessed
+address can still be compared: it is personal data. The leaders' link in the e-mail has
+a key of its own, derived from what is stored, since the first one is only known by its
+hash. Both open the same; whoever can read the server's disk can make it.
+
+It needs a mail server, and is left out of the pages without one. In `.env`
+beside `compose.yml`, with the same meaning as for Laganda:
+
+```sh
+SMTP_URL='smtp://user:password@smtp.example.se:587'
+MAIL_FROM_ADDRESS=noreply@example.se
+```
+
+Port 587 is always encrypted too; `smtps://` is for port 465, which some hosts
+block. Characters such as `%`, `'`, `@`, `/`, `:` and `#` in the user name or
+password are written percent-encoded (`%25`, `%27`, `%40`, `%2F`, `%3A`,
+`%23`). This asks for a password and prints it that way:
+
+```sh
+read -rsp 'Password: ' P; echo; printf '%s' "$P" | python3 -c "import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read(),safe=''))"; unset P
+```
+
+When an e-mail does not leave, the reason is in
+`docker compose logs tournament | grep "could not send"`: `URI malformed` (a `%`
+that is not encoded), `smtp 535` (user name or password), `smtp 550` to `554`
+(the sender or the recipient), `smtp timeout` (a blocked port).
+
+The links in the
+e-mails start with `https://` and `TOURNAMENT_DOMAIN`; `PUBLIC_URL` is for
+another address. Limits (`server/recovery.mjs`): six
+e-mails an hour to one address, ten asked for from one place on the net and 200
+in all.
 
 ### Backup
 

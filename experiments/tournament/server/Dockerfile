@@ -7,7 +7,8 @@ ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 WORKDIR /app
 COPY tournament/tournament.js tournament/shared.js tournament/shared.html tournament/qr.js ./tournament/
 COPY tournament/vendor/qrcode.js ./tournament/vendor/
-COPY tournament/server/server.mjs tournament/server/http.mjs tournament/server/mail.mjs ./tournament/server/
+COPY tournament/server/server.mjs tournament/server/http.mjs tournament/server/mail.mjs tournament/server/recovery.mjs ./tournament/server/
+COPY tournament/server/recover.js tournament/server/recover.html ./tournament/server/
 COPY tournament/server/online.js tournament/server/start.js ./tournament/server/
 COPY tournament/server/start.html tournament/server/apps.html ./tournament/server/
 COPY tournament/look/ ./tournament/look/

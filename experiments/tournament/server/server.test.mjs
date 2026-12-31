@@ -84,7 +84,7 @@ test("a tournament: leaders, teams and watchers", async () => {
   const t1 = { authorization: "Team " + links.t1 };
   const t2 = { authorization: "Team " + links.t2 };
   const access = async (headers) => (await fetch(api + "/access", { headers })).json();
-  assert.deepEqual(await access(leader), { role: "leader" });
+  assert.deepEqual(await access(leader), { role: "leader", mail: false, recovery: null });
   assert.deepEqual(await access(t1), { role: "team", team: "t1" });
   assert.deepEqual(await access({ authorization: "Team t1." + links.t2.split(".")[1] }), {
     role: "viewer",

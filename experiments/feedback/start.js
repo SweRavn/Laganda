@@ -43,6 +43,19 @@
         );
       const { id, key } = await res.json();
       Store.setLeaderName($("leader").value.trim());
+      const email = $("email")?.value.trim();
+      if (email) {
+        const sent = await fetch(`/api/feedback/${id}/recovery`, {
+          method: "PUT",
+          headers: { authorization: "Leader " + key },
+          body: JSON.stringify({ email }),
+        }).catch(() => null);
+        // The session is there all the same; its settings show that no address is written.
+        if (!sent?.ok)
+          alert(
+            "Passet är skapat, men mejlet gick inte att skicka. Skriv in adressen igen under Inställningar.",
+          );
+      }
       location.href = "/feedback/" + id + "#key=" + key;
     } catch (err) {
       error.textContent = err.message;

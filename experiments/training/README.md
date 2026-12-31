@@ -40,39 +40,9 @@ its hash; a second one opens the same bank.)
 
 ## Links by e-mail
 
-A parent can write an e-mail address, when the bank is made or later. Both
-links are sent there at once, and again when somebody writes the address at
-the bottom of the start page. The page gives the same answer whether the
-address is known or not. The bank keeps a scrypt hash of the address and a
-hint for the parent (`a…@example.se`), never the address; it goes with the
-bank. A hash of a guessed address can still be compared: it is personal data.
-
-It needs a mail server, and is left out of the pages without one. In `.env`
-beside `compose.yml`, with the same meaning as for Laganda:
-
-```sh
-SMTP_URL='smtp://user:password@smtp.example.se:587'
-MAIL_FROM_ADDRESS=noreply@example.se
-```
-
-Port 587 is always encrypted too; `smtps://` is for port 465, which some hosts
-block. Characters such as `%`, `'`, `@`, `/`, `:` and `#` in the user name or
-password are written percent-encoded (`%25`, `%27`, `%40`, `%2F`, `%3A`,
-`%23`). This asks for a password and prints it that way:
-
-```sh
-read -rsp 'Password: ' P; echo; printf '%s' "$P" | python3 -c "import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read(),safe=''))"; unset P
-```
-
-When an e-mail does not leave, the reason is in
-`docker compose logs tournament | grep "could not send"`: `URI malformed` (a `%`
-that is not encoded), `smtp 535` (user name or password), `smtp 550` to `554`
-(the sender or the recipient), `smtp timeout` (a blocked port).
-
-The links in the
-e-mails start with `https://` and `TOURNAMENT_DOMAIN`; `PUBLIC_URL` is for
-another address. Limits: three e-mails an hour to one address, ten asked for
-from one place on the net and 200 in all.
+A parent can write an e-mail address, when the bank is made or later, and get
+both links there. It is the same for all the small apps:
+[`../tournament/README.md`](../tournament/README.md#links-by-e-mail).
 
 ## Exercises, programmes and passes
 

@@ -15,6 +15,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { createFeedback } from "../../feedback/api.mjs";
 import { createTraining } from "../../training/api.mjs";
 import {
@@ -33,6 +34,7 @@ import {
   token,
 } from "./http.mjs";
 import { createMailer } from "./mail.mjs";
+import { createRecovery } from "./recovery.mjs";
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 8080);
@@ -53,7 +55,7 @@ const TEAM = /^t\d{1,3}$/;
 const DOC_PATH =
   /^(t\/(state|clock|private|logo)|(?:names|pictures)\/t\d{1,3}|scores\/[A-Za-z0-9_-]{1,40}~[A-Za-z0-9_-]{1,20}~t\d{1,3}~t\d{1,3})$/;
 
-/** id -> { keyHash, docs: {path: body}, touched, clients: Set<res>, dirty } */
+/** id -> { keyHash, recovery (see recovery.mjs), docs: {path: body}, touched, clients: Set<res>, dirty } */
 const tournaments = new Map();
 
 // --- storage ----------------------------------------------------------------
@@ -66,6 +68,7 @@ for (const file of readdirSync(DATA_DIR)) {
     const v = JSON.parse(readFileSync(join(DATA_DIR, file), "utf8"));
     tournaments.set(file.slice(0, -5), {
       keyHash: Buffer.from(v.keyHash, "base64"),
+      recovery: v.recovery ?? null,
       docs: v.docs ?? {},
       touched: v.touched ?? Date.now(),
       clients: new Set(),
@@ -84,6 +87,7 @@ function persist(id) {
   const file = join(DATA_DIR, id + ".json");
   const body = JSON.stringify({
     keyHash: t.keyHash.toString("base64"),
+    recovery: t.recovery,
     docs: t.docs,
     touched: t.touched,
   });
@@ -108,17 +112,40 @@ function prune() {
 const pruneTimer = setInterval(prune, 3600_000);
 prune();
 
-const feedback = createFeedback({ dataDir: join(DATA_DIR, "feedback") });
-const SITE = (process.env.PUBLIC_URL ?? "").replace(/\/$/, "");
-const training = createTraining({
+const SITE = (env.PUBLIC_URL ?? "").replace(/\/$/, "");
+const recovery = createRecovery({
   site: SITE,
   mail: createMailer({
-    url: process.env.SMTP_URL,
-    from: process.env.MAIL_FROM_ADDRESS,
-    name: "Laganda Egen träning",
+    url: env.SMTP_URL,
+    from: env.MAIL_FROM_ADDRESS,
+    name: "Lagandas småappar",
     site: SITE,
   }),
+});
+// A leaders' key of its own, made from what is stored: the first one is only known by its hash.
+const recoveryItem = (id, t) => ({
+  name: t.docs["t/state"]?.title || "Turnering",
+  links: [
+    [
+      "Ledarnas länk. Den ser och ändrar allt. Där finns också lagens länkar",
+      `/t/${id}#key=${derivedKey(t.keyHash, "leader")}`,
+    ],
+    ["Publikens länk. Den visar matcher, resultat och tabeller", `/t/${id}`],
+  ],
+});
+const recoveryApp = {
+  name: "Turnering",
+  path: "/turnering",
+  find: (mark) =>
+    [...tournaments]
+      .filter(([, t]) => t.recovery?.mark === mark)
+      .map(([id, t]) => recoveryItem(id, t)),
+};
+recovery.add(recoveryApp);
+const feedback = createFeedback({ dataDir: join(DATA_DIR, "feedback"), recovery });
+const training = createTraining({
   dataDir: join(DATA_DIR, "training"),
+  recovery,
   backups: BACKUPS,
   operator: { name: process.env.OPERATOR_NAME, contact: process.env.OPERATOR_CONTACT },
 });
@@ -136,7 +163,10 @@ const teamKey = (t, team) => derivedKey(t.keyHash, "team:" + team);
  */
 function roleOf(t, req) {
   const [kind, value = ""] = String(req.headers.authorization ?? "").split(" ");
-  if (keyOk(t.keyHash, kind === "Leader" ? value : req.headers["x-edit-key"]))
+  if (
+    keyOk(t.keyHash, kind === "Leader" ? value : req.headers["x-edit-key"]) ||
+    (kind === "Leader" && derivedKeyOk(t.keyHash, "leader", value))
+  )
     return { role: "leader" };
   const [team, key] = String(kind === "Team" ? value : (req.headers["x-team-key"] ?? "")).split(
     ".",
@@ -234,6 +264,7 @@ const files = {
   "/tournament.js": ["tournament.js", "text/javascript; charset=utf-8"],
   "/shared.js": ["shared.js", "text/javascript; charset=utf-8"],
   "/online.js": ["server/online.js", "text/javascript; charset=utf-8"],
+  "/recover.js": ["server/recover.js", "text/javascript; charset=utf-8"],
   "/start.js": ["server/start.js", "text/javascript; charset=utf-8"],
   "/look/laganda.css": ["look/laganda.css", "text/css; charset=utf-8"],
   "/look/icon.svg": ["look/icon.svg", "image/svg+xml"],
@@ -260,11 +291,14 @@ const pageHtml = readFileSync(join(APP_DIR, "shared.html"), "utf8")
     '<script src="/qrcode.js"></script><script src="/qr.js"></script><script src="/online.js"></script><script src="/tournament.js"></script>',
   )
   .replace('src="shared.js"', 'src="/shared.js"');
-const appsHtml = readFileSync(join(APP_DIR, "server/apps.html"), "utf8"); // the front page
-const startHtml = readFileSync(join(APP_DIR, "server/start.html"), "utf8").replace(
-  "<!-- backups -->",
-  BACKUPS ? "Säkerhetskopior raderas efter ytterligare 30 dagar." : "",
-);
+// The front page.
+const appsHtml = recovery.page(readFileSync(join(APP_DIR, "server/apps.html"), "utf8"));
+const startHtml = recovery
+  .page(readFileSync(join(APP_DIR, "server/start.html"), "utf8"))
+  .replace(
+    "<!-- backups -->",
+    BACKUPS ? "Säkerhetskopior raderas efter ytterligare 30 dagar." : "",
+  );
 
 /**
  * When the last backup was made (../backup), for a service that watches from
@@ -290,6 +324,7 @@ async function handle(req, res) {
 
   if (feedback.owns(path)) return feedback.handle(req, res, url, ip);
   if (training.owns(path)) return training.handle(req, res, url, ip);
+  if (req.method === "POST" && path === "/api/recover") return recovery.recover(req, res, ip);
   if (req.method === "GET" && path === "/")
     return send(res, 200, appsHtml, "text/html; charset=utf-8");
   if (req.method === "GET" && path === "/turnering")
@@ -312,6 +347,7 @@ async function handle(req, res) {
     const key = token(24);
     tournaments.set(id, {
       keyHash: hash(key),
+      recovery: null,
       docs: {},
       touched: Date.now(),
       clients: new Set(),
@@ -322,7 +358,8 @@ async function handle(req, res) {
     return send(res, 201, { id, key });
   }
 
-  const m = /^\/api\/tournaments\/([^/]+)(?:\/(events|access|team-links|docs\/(.+)))?$/.exec(path);
+  const m =
+    /^\/api\/tournaments\/([^/]+)(?:\/(events|access|recovery|team-links|docs\/(.+)))?$/.exec(path);
   if (!m || !ID.test(m[1])) return problem(res, 404, "Not found");
   const t = tournaments.get(m[1]);
   if (!t) return problem(res, 404, "Not found");
@@ -341,7 +378,28 @@ async function handle(req, res) {
     return;
   }
 
-  if (req.method === "GET" && m[2] === "access") return send(res, 200, roleOf(t, req));
+  if (req.method === "GET" && m[2] === "access") {
+    const who = roleOf(t, req);
+    if (who.role !== "leader") return send(res, 200, who);
+    return send(res, 200, { ...who, mail: recovery.on, recovery: t.recovery?.hint ?? null });
+  }
+
+  if (m[2] === "recovery") {
+    if (roleOf(t, req).role !== "leader") return problem(res, 403, "Leaders only");
+    if (req.method === "PUT") {
+      const kept = await recovery.set(req, res, ip, recoveryApp, recoveryItem(m[1], t));
+      if (!kept) return;
+      t.recovery = kept;
+      t.dirty = true;
+      return send(res, 200, { recovery: kept.hint });
+    }
+    if (req.method === "DELETE") {
+      t.recovery = null;
+      t.dirty = true;
+      return send(res, 200, { recovery: null });
+    }
+    return problem(res, 405, "Method not allowed");
+  }
 
   if (req.method === "GET" && m[2] === "team-links") {
     if (roleOf(t, req).role !== "leader") return problem(res, 403, "Leaders only");
