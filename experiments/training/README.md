@@ -28,6 +28,8 @@ which Caddy leaves out of its access log.
   programmes, makes new links and deletes the bank. It does not log passes.
 - **The personal link** (`#u=<key>`) logs passes, and only when the parent
   has turned it on writes exercises and programmes.
+- Both comment on a whole pass and write in the chat, and delete what they
+  wrote themselves. Only the parent adds pictures.
 - **Without a key** nothing is shown.
 
 Both keys stay in the address: a bookmark must open the same bank. A new link
@@ -49,13 +51,29 @@ of either kind closes the one before.
 - A pass is saved while it is written. It waits in the browser until the
   server has answered, also over a reload.
 
+## Pictures, comments and the chat
+
+- Pictures stand in the Markdown of exercises and programmes as Laganda writes
+  them, `![what it shows](picture:<id>)`. The browser makes them smaller; the
+  server takes only JPEG and removes everything but the picture (`jpeg.mjs`:
+  where and when it was taken). They are fetched with the key, never by an
+  address that works on its own. One that no text has is deleted after a day.
+- A comment on a pass and a chat message are the same thing (`messages`), with
+  or without a pass. They wait in the browser like a pass does. They can be
+  deleted by the one who wrote them but not changed. A pass takes its comments
+  with it.
+- What is new is counted in each browser. There are no notices on the phone.
+
 ## Life and limits
 
 A bank that nobody has opened for a year (`LIFE_DAYS`) is deleted. The parent
 can delete it at once. 300 exercises, 100 programmes and 2000 passes per bank,
-3 MB; 2000 banks (`TRAINING_MAX_BANKS`) and 300 MB for all of them.
+5000 messages of 1000 characters, 3 MB; 100 pictures of 1 MB. 2000 banks
+(`TRAINING_MAX_BANKS`), 300 MB for all of them and 2 GB for all pictures
+(`TRAINING_MAX_PICTURE_BYTES`).
 
-On the disk (`DATA_DIR/training`): one file per bank, written within a second.
+On the disk (`DATA_DIR/training`): one file per bank, written within a second,
+and a directory with its pictures.
 Unlike the other small apps' data this is meant to last: **back up the
 server's volume**. A deleted bank stays in the backups until those are deleted.
 
@@ -67,6 +85,5 @@ illness, and nothing about others. The logs hold IDs only.
 
 ## Not here yet
 
-Part 2: pictures in exercises, comments on a whole pass from both, and the
-chat. Part 3: saving a link as an app on the phone, and logging without
-coverage from the start.
+Part 3: saving a link as an app on the phone, and logging without coverage
+from the start.

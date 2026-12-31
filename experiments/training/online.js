@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The bank page's connection to the server (api.mjs): everything the link may
-// see, kept up to date over a live stream, and passes that wait for coverage
-// and are sent again. No drawing here: bank.js listens to `onchange`.
+// see, kept up to date over a live stream, and passes and messages that wait
+// for coverage and are sent again. No drawing here: bank.js listens to `onchange`.
 import { EXERCISES } from "./catalogue.js";
 import * as Store from "./store.js";
 
@@ -33,13 +33,31 @@ export const B = {
   exercises: new Map(),
   programs: new Map(),
   logs: new Map(),
+  messages: new Map(),
   versions: {},
-  /** Why a pass could not be saved, when trying again does not help. */
+  /** Why a pass or a message could not be saved, when trying again does not help. */
   refused: new Map(),
   onchange() {},
 
   mayEdit: () => B.parent || B.bank?.athleteEdits === true,
-  waiting: () => Object.keys(Store.waiting(id)).length,
+  waiting: () => own("logs").length + own("messages").length,
+  /** The messages about a pass, or the chat (null), oldest first; those not sent yet last. */
+  thread: (log) => [
+    ...[...B.messages.values()].filter((m) => m.log === log).sort((a, b) => a.n - b.n),
+    ...own("messages")
+      .filter((m) => m.log === log && !B.messages.has(m.id))
+      .sort((a, b) => a.at - b.at),
+  ],
+  unread: (log) => {
+    const last = Store.readMarks(id, role)?.[log ?? "chat"] ?? 0;
+    return B.thread(log).filter((m) => m.by !== role && m.n > last).length;
+  },
+  markRead(log) {
+    const marks = Store.readMarks(id, role) ?? {};
+    const last = Math.max(0, ...B.thread(log).map((m) => m.n ?? 0));
+    if ((marks[log ?? "chat"] ?? 0) < last)
+      Store.setReadMarks(id, role, { ...marks, [log ?? "chat"]: last });
+  },
   exercise: (x) => B.exercises.get(x) ?? catalogue.get(x),
   allExercises: () => [...B.exercises.values(), ...EXERCISES],
   /** What an exercise said when the pass was done. */
@@ -49,6 +67,9 @@ export const B = {
   link: (as, k) => location.origin + location.pathname + "#" + (as === "parent" ? "p=" : "u=") + k,
   ownLink: () => B.link(role, key),
 };
+
+/** What this link has waiting: another link to the same bank may be open in the same browser. */
+const own = (kind) => Object.values(Store.waiting(id, kind)).filter((x) => x.by === role);
 
 const setStatus = (status) => {
   if (B.status === status || B.status === "gone" || B.status === "denied") return;
@@ -64,8 +85,8 @@ export async function request(method, path, body) {
     res = await fetch(api + path, {
       method,
       headers,
-      body: body === undefined ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(20_000),
+      body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
+      signal: AbortSignal.timeout(body instanceof Blob ? 60_000 : 20_000),
     });
   } catch {
     throw { status: 0, message: "Ingen anslutning. Försök igen om en stund." };
@@ -91,60 +112,93 @@ export async function save(kind, item) {
   B[kind].set(item.id, await request("PUT", `/${kind}/${item.id}`, item));
 }
 export async function remove(kind, itemId) {
-  if (kind === "logs") unwait(itemId);
+  if (kind === "logs" || kind === "messages") unwait(kind, itemId);
   await request("DELETE", `/${kind}/${itemId}`);
   B[kind].delete(itemId);
 }
 
-// --- passes: kept here until the server has them ---------------------------------------
+/** Pictures come with the key in a header, so an <img> can not fetch them itself. */
+const pictures = new Map();
+export function picture(pictureId) {
+  if (!pictures.has(pictureId)) {
+    const work = fetch(`${api}/pictures/${pictureId}`, { headers }).then(async (res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return URL.createObjectURL(await res.blob());
+    });
+    work.catch(() => pictures.delete(pictureId));
+    pictures.set(pictureId, work);
+  }
+  return pictures.get(pictureId);
+}
+export async function addPicture(pictureId, blob) {
+  await request("PUT", "/pictures/" + pictureId, blob);
+}
 
-function unwait(logId) {
-  const all = Store.waiting(id);
-  delete all[logId];
-  Store.setWaiting(id, all);
-  B.refused.delete(logId);
+// --- passes and messages: kept here until the server has them ---------------------------
+
+const setOne = (kind, itemId, item) => {
+  const all = Store.waiting(id, kind);
+  if (item) all[itemId] = item;
+  else delete all[itemId];
+  Store.setWaiting(id, kind, all);
+};
+function unwait(kind, itemId) {
+  setOne(kind, itemId, null);
+  B.refused.delete(itemId);
 }
 
 /** Shows the change at once and sends it soon. */
 export function saveLog(entry) {
   B.logs.set(entry.id, entry);
   B.refused.delete(entry.id);
-  Store.setWaiting(id, { ...Store.waiting(id), [entry.id]: entry });
+  setOne("logs", entry.id, { ...entry, by: role });
   B.onchange("saving");
   clearTimeout(timer);
   timer = setTimeout(sendAll, 500);
+}
+export function sendMessage(text, log) {
+  const message = { id: newId(), by: role, at: Date.now(), log, text };
+  setOne("messages", message.id, message);
+  B.onchange("message");
+  void sendAll();
+}
+export function dropMessage(messageId) {
+  unwait("messages", messageId);
+  B.onchange("message");
 }
 
 let timer;
 let sending = false;
 async function sendAll() {
-  if (sending || B.status === "gone" || B.status === "denied") return;
+  if (sending || !B.bank || B.status === "gone" || B.status === "denied") return;
   sending = true;
   clearTimeout(timer);
   let wait = 0;
   try {
-    for (;;) {
-      const next = Object.values(Store.waiting(id)).find((x) => !B.refused.has(x.id));
-      if (!next) break;
-      const sent = JSON.stringify(next);
-      try {
-        const item = await request("PUT", "/logs/" + next.id, next);
-        // Changed while it was on its way: once more.
-        if (JSON.stringify(Store.waiting(id)[next.id]) === sent) {
-          unwait(next.id);
-          if (B.logs.has(next.id)) B.logs.set(next.id, item);
+    // Passes first: a comment is about one.
+    for (const kind of ["logs", "messages"]) {
+      let next;
+      while (!wait && (next = own(kind).find((x) => !B.refused.has(x.id)))) {
+        const sent = JSON.stringify(next);
+        try {
+          const item = await request("PUT", `/${kind}/${next.id}`, next);
+          // Changed while it was on its way: once more.
+          if (JSON.stringify(Store.waiting(id, kind)[next.id]) === sent) {
+            unwait(kind, next.id);
+            if (kind === "messages" || B.logs.has(next.id)) B[kind].set(next.id, item);
+          }
+        } catch (e) {
+          if (e.status === 410) {
+            unwait(kind, next.id);
+            B[kind].delete(next.id);
+            B.onchange("data");
+          } else if (e.status >= 400 && e.status !== 429 && (e.status < 500 || e.status === 507)) {
+            B.refused.set(next.id, e.message);
+          } else {
+            wait = e.status === 429 ? 30_000 : 5000;
+          }
         }
-      } catch (e) {
-        if (e.status === 410) {
-          unwait(next.id);
-          B.logs.delete(next.id);
-          B.onchange("data");
-        } else if (e.status >= 400 && e.status !== 429 && (e.status < 500 || e.status === 507)) {
-          B.refused.set(next.id, e.message);
-        } else {
-          wait = e.status === 429 ? 30_000 : 5000;
-          break;
-        }
+        if (kind === "messages") B.onchange("message");
       }
     }
   } finally {
@@ -167,9 +221,16 @@ function hear(e) {
     B.exercises = byId(e.exercises);
     B.programs = byId(e.programs);
     B.logs = byId(e.logs);
+    B.messages = byId(e.messages);
     B.versions = e.versions;
     // What was written here and has not arrived is newer.
-    if (role === "athlete") for (const x of Object.values(Store.waiting(id))) B.logs.set(x.id, x);
+    for (const x of own("logs")) B.logs.set(x.id, x);
+    // The first visit with this link in this browser: nothing is new.
+    if (!Store.readMarks(id, role)) {
+      const marks = {};
+      for (const m of e.messages) marks[m.log ?? "chat"] = m.n;
+      Store.setReadMarks(id, role, marks);
+    }
     rememberBank();
     void sendAll();
   } else if (e.type === "bank") {
@@ -177,13 +238,22 @@ function hear(e) {
     rememberBank();
   } else if (e.type === "put") {
     Object.assign(B.versions, e.versions);
-    if (e.kind === "logs" && Store.waiting(id)[e.item.id]) return;
+    if (e.kind === "logs" && own("logs").some((x) => x.id === e.item.id)) return;
+    if (e.kind === "messages") {
+      unwait("messages", e.item.id);
+      B.messages.set(e.item.id, e.item);
+      return B.onchange("message");
+    }
     const before = JSON.stringify(B[e.kind].get(e.item.id));
     B[e.kind].set(e.item.id, e.item);
     if (before === JSON.stringify(e.item)) return; // our own change, back again
   } else if (e.type === "gone-item") {
-    if (e.kind === "logs") unwait(e.id);
+    if (e.kind === "logs") {
+      unwait("logs", e.id);
+      for (const m of B.messages.values()) if (m.log === e.id) B.messages.delete(m.id);
+    }
     if (!B[e.kind].delete(e.id)) return;
+    if (e.kind === "messages") return B.onchange("message");
   }
   if (B.status === "online") B.onchange("data");
   else setStatus("online");

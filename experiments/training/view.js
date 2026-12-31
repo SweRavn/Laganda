@@ -19,12 +19,13 @@ export function h(tag, attrs, ...children) {
 
 // --- dates: a pass has a day, without a time zone ---
 
-export const today = () => {
-  const d = new Date();
+export const dayOf = (ms) => {
+  const d = new Date(ms);
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
     .map((x) => String(x).padStart(2, "0"))
     .join("-");
 };
+export const today = () => dayOf(Date.now());
 const format = (options) => {
   const f = new Intl.DateTimeFormat("sv-SE", options);
   return (day) => f.format(new Date(day + "T12:00:00"));
@@ -38,6 +39,8 @@ export const day = (d) =>
   d === today() ? "i dag" : d.slice(0, 4) === today().slice(0, 4) ? weekday(d) : long(d);
 
 export const comma = (n) => String(n).replace(".", ",");
+export const clock = (ms) =>
+  new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit" }).format(ms);
 export const kg = (n) => comma(n) + " kg";
 export const upper = (s) => s.charAt(0).toLocaleUpperCase("sv") + s.slice(1);
 
@@ -123,12 +126,34 @@ const inline = (nodes) =>
     return h(n.type === "strong" ? "strong" : "em", null, inline(n.children));
   });
 
+// Set by the bank page: the address of a picture, once it has arrived.
+let pictureOf = () => Promise.reject(new Error("no pictures here"));
+export const picturesFrom = (load) => (pictureOf = load);
+const seen = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    seen.unobserve(e.target);
+    const img = e.target.querySelector("img");
+    pictureOf(e.target.dataset.picture).then(
+      (url) => (img.src = url),
+      () => e.target.replaceChildren(h("p", { class: "muted" }, "Bilden kunde inte hämtas.")),
+    );
+  }
+});
+/** Fetched when it comes into view, so that a closed description costs nothing. */
+function drawPicture({ id, alt }) {
+  const el = h("figure", { "data-picture": id }, h("img", { alt }));
+  seen.observe(el);
+  return el;
+}
+
 /** Laganda's Markdown. Headings start below the page's own. */
 export const markdown = (source) =>
   h(
     "div",
     { class: "text" },
-    parseMarkdown(source).map((b) => {
+    parseMarkdown(source, { pictures: true }).map((b) => {
+      if (b.type === "picture") return drawPicture(b);
       if (b.type === "heading") return h("h" + Math.min(b.level + 3, 6), null, inline(b.children));
       if (b.type === "list")
         return h(
@@ -136,6 +161,6 @@ export const markdown = (source) =>
           null,
           b.items.map((x) => h("li", null, inline(x))),
         );
-      return h("p", null, inline(b.children ?? []));
+      return h("p", null, inline(b.children));
     }),
   );

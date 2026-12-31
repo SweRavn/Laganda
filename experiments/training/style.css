@@ -345,3 +345,70 @@ dialog::backdrop {
 .grow {
   flex: 1;
 }
+.text figure {
+  margin: 0 0 12px;
+}
+.text img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 10px;
+}
+
+/* --- the chat and the comments on a pass ------------------------------------------------ */
+
+.thread {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.thread > li {
+  width: fit-content;
+  max-width: 88%;
+  margin: 0 auto 10px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.thread > li.mine {
+  margin: 0 0 10px auto;
+  border-color: transparent;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent-soft);
+}
+.thread p {
+  margin: 0;
+}
+.thread .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+button.plain {
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: underline;
+}
+.write {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.write > .grow {
+  flex: 1 1 200px;
+}
+.new {
+  color: var(--accent);
+}

@@ -14,7 +14,7 @@ COPY tournament/look/ ./tournament/look/
 COPY feedback/api.mjs ./feedback/
 COPY feedback/store.js feedback/online.js feedback/start.js feedback/session.js feedback/report.js ./feedback/
 COPY feedback/start.html feedback/session.html feedback/style.css ./feedback/
-COPY training/*.js training/*.html training/*.css training/api.mjs ./training/
+COPY training/*.js training/*.html training/*.css training/api.mjs training/jpeg.mjs ./training/
 RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 8080

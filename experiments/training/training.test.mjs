@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createTraining, LIFE_DAYS } from "./api.mjs";
 import { build, target } from "./build-markdown.mjs";
 import { CATEGORIES, EXERCISES, PROGRAMS } from "./catalogue.js";
+import { cleanJpeg } from "./jpeg.mjs";
 import { parseMarkdown } from "./markdown.js";
 
 const cleanups = [];
@@ -55,8 +56,10 @@ async function bank(base) {
     const r = await fetch(`${base}/api/traning/${id}${path}`, {
       method,
       headers: auth ? { authorization: auth } : {},
-      body: body === undefined ? body : JSON.stringify(body),
+      body: body === undefined || body instanceof Uint8Array ? body : JSON.stringify(body),
     });
+    if (r.headers.get("content-type") === "image/jpeg")
+      return { status: r.status, body: Buffer.from(await r.arrayBuffer()) };
     const text = await r.text();
     return { status: r.status, body: text ? JSON.parse(text) : null };
   };
@@ -206,6 +209,113 @@ test("what was deleted does not come back, and its text goes with the last pass"
   assert.equal((await b.athlete("PUT", "/logs/" + l, pass([]))).status, 410);
   assert.equal((await b.parent("PUT", "/exercises/" + e, exercise)).status, 410);
   assert.deepEqual((await b.open(b.parentAuth)).versions, {});
+});
+
+test("both write in the chat and about a pass, and delete only their own", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  const l = newId();
+  const mine = newId();
+  const about = newId();
+  await b.athlete("PUT", "/logs/" + l, pass([]));
+  const first = await b.parent("PUT", "/messages/" + mine, { text: " Hej ", log: null });
+  assert.equal(first.status, 201);
+  assert.deepEqual([first.body.text, first.body.by, first.body.n], ["Hej", "parent", 1]);
+  // Sent again after a lost answer, and not changed by it or by anybody else.
+  const again = await b.athlete("PUT", "/messages/" + mine, { text: "Annat", log: null });
+  assert.deepEqual([again.body.text, again.body.by], ["Hej", "parent"]);
+  assert.equal((await b.athlete("PUT", "/messages/" + about, { text: "Bra", log: l })).status, 201);
+  assert.equal((await b.athlete("DELETE", "/messages/" + mine)).status, 403);
+  assert.equal((await b.open(b.athleteAuth)).messages.length, 2);
+  for (const bad of [
+    { text: " ", log: null },
+    { text: "x".repeat(1001) },
+    { text: "x", log: newId() },
+  ])
+    assert.equal((await b.parent("PUT", "/messages/" + newId(), bad)).status, 400);
+  assert.equal((await b.as()("PUT", "/messages/" + newId(), { text: "x" })).status, 403);
+  // The pass takes its comments with it; the chat stays.
+  await b.athlete("DELETE", "/logs/" + l);
+  assert.deepEqual(
+    (await b.open(b.parentAuth)).messages.map((m) => m.id),
+    [mine],
+  );
+  assert.equal((await b.parent("DELETE", "/messages/" + mine)).status, 204);
+  assert.equal((await b.parent("PUT", "/messages/" + mine, { text: "Hej" })).status, 410);
+});
+
+/** A JPEG as far as its segments go, with a place in it. */
+const segment = (marker, data) =>
+  Buffer.concat([Buffer.from([0xff, marker, 0, data.length + 2]), Buffer.from(data)]);
+const jpeg = Buffer.concat([
+  Buffer.from([0xff, 0xd8]),
+  segment(0xe0, "JFIF"),
+  segment(0xe1, "Exif GPS 57.7 11.9"),
+  segment(0xfe, "taken by"),
+  segment(0xdb, "table"),
+  segment(0xda, "scan"),
+  Buffer.from([1, 2, 0xff, 0, 3, 0xff, 0xd9]),
+  Buffer.from("hidden after the end"),
+]);
+
+test("only the picture is kept of a JPEG, and nothing else is taken", () => {
+  const clean = cleanJpeg(jpeg);
+  for (const gone of ["GPS", "taken by", "hidden"]) assert.ok(!clean.includes(gone), gone);
+  for (const kept of ["JFIF", "table", "scan"]) assert.ok(clean.includes(kept), kept);
+  assert.deepEqual(cleanJpeg(clean), clean);
+  for (let i = 0; i < clean.length; i++) assert.equal(cleanJpeg(clean.subarray(0, i)), null);
+  assert.equal(cleanJpeg(Buffer.from("<svg onload=alert(1)>")), null);
+});
+
+test("pictures: the parent's, shown with a key, deleted when no text has them", async () => {
+  const { app, base, clock, dataDir } = await run({ limits: { pictures: 2 } });
+  const b = await bank(base);
+  const [used, loose] = [crypto.randomUUID(), crypto.randomUUID()];
+  assert.equal((await b.parent("PATCH", "", { name: "Moa", athleteEdits: true })).status, 204);
+  assert.equal((await b.athlete("PUT", "/pictures/" + used, jpeg)).status, 403);
+  assert.equal((await b.parent("PUT", "/pictures/" + used, Buffer.from("no"))).status, 400);
+  assert.equal((await b.parent("PUT", "/pictures/..%2f" + used, jpeg)).status, 400);
+  assert.equal((await b.parent("PUT", "/pictures/" + used, Buffer.alloc(1_000_001))).status, 413);
+  assert.equal((await b.parent("PUT", "/pictures/" + used, jpeg)).status, 201);
+  assert.equal((await b.parent("PUT", "/pictures/" + loose, jpeg)).status, 201);
+  assert.equal((await b.parent("PUT", "/pictures/" + crypto.randomUUID(), jpeg)).status, 507);
+  assert.deepEqual((await b.athlete("GET", "/pictures/" + used)).body, cleanJpeg(jpeg));
+  assert.equal((await b.as()("GET", "/pictures/" + used)).status, 403);
+  const other = await bank(base);
+  assert.equal((await other.parent("GET", "/pictures/" + used)).status, 410, "another bank's");
+
+  const text = `![Draken](picture:${used})`;
+  await b.parent("PUT", "/exercises/" + newId(), { ...exercise, text });
+  app.flush();
+  assert.equal(
+    (await b.parent("GET", "/pictures/" + loose)).status,
+    200,
+    "a text may be on its way",
+  );
+  clock.now += 2 * 86400_000;
+  app.flush();
+  assert.equal((await b.parent("GET", "/pictures/" + loose)).status, 410);
+  assert.equal((await b.parent("GET", "/pictures/" + used)).status, 200);
+  assert.deepEqual(readdirSync(join(dataDir, b.id)), [used + ".jpg"]);
+  await b.parent("DELETE", "");
+  assert.ok(!readdirSync(dataDir).some((x) => x.startsWith(b.id)));
+});
+
+test("a bank from before the chat and the pictures opens", async () => {
+  const first = await run();
+  const b = await bank(first.base);
+  await first.stop();
+  const file = join(first.dataDir, b.id + ".json");
+  const old = JSON.parse(readFileSync(file, "utf8"));
+  for (const key of ["messages", "n", "pictures"]) delete old[key];
+  writeFileSync(file, JSON.stringify(old));
+  const { base } = await run({ dataDir: first.dataDir });
+  const res = await fetch(`${base}/api/traning/${b.id}/messages/${newId()}`, {
+    method: "PUT",
+    headers: { authorization: b.parentAuth },
+    body: '{"text":"Hej"}',
+  });
+  assert.equal((await res.json()).n, 1);
 });
 
 test("bad input is refused", async () => {

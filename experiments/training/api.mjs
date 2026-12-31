@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The training app's part of the server (experiments/tournament/server): a
 // bank for one person, with exercises, programmes made of them, and a log of
-// the passes done. No accounts. Two links: the parent's makes programmes and
+// the passes done, with comments, pictures and a chat. No accounts. Two links: the parent's makes programmes and
 // sees everything, the athlete's logs. Without a key there is nothing to see.
 // A bank nobody has opened for LIFE_DAYS is deleted.
 //
-// On the disk a bank is one file, `<id>.json`.
+// On the disk a bank is one file, `<id>.json`, and a directory `<id>` with its
+// pictures.
 import {
   mkdirSync,
   readdirSync,
@@ -29,10 +30,12 @@ import {
   parseObject,
   problem,
   readBytes,
+  SECURITY_HEADERS,
   send,
   token,
 } from "../tournament/server/http.mjs";
 import { EXERCISES } from "./catalogue.js";
+import { cleanJpeg } from "./jpeg.mjs";
 
 export const LIFE_DAYS = 365;
 const DAY = 86400_000;
@@ -48,6 +51,11 @@ export const LIMITS = {
   programs: 100,
   items: 40,
   logs: 2000,
+  messages: 5000,
+  pictures: 100,
+  pictureBytes: 1e6,
+  /** All banks' pictures together, on the disk only. */
+  allPictureBytes: Number(env.TRAINING_MAX_PICTURE_BYTES ?? 2e9),
   streams: 30,
   // Per address. A whole family, or a team, may sit behind one.
   createPerHour: Number(env.CREATE_PER_HOUR ?? 30),
@@ -59,6 +67,8 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const ID = /^[A-Za-z0-9_-]{16,32}$/;
 /** An exercise, a programme or a pass: the browser makes the ID. */
 const ITEM = /^[0-9a-f]{32}$/;
+/** As Laganda's Markdown writes it: ![what it shows](picture:<id>). */
+const PICTURE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const catalogue = new Map(EXERCISES.map((x) => [x.id, x]));
 
 // --- what people write -----------------------------------------------------------
@@ -127,7 +137,9 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
   const max = { ...LIMITS, ...limits };
   /**
    * id -> { id, keyHash, secret, turn, name, athleteEdits, created, touched,
-   * exercises, programs, logs (Maps), versions, gone, bytes, clients, dirty }.
+   * exercises, programs, logs, messages (Maps), n, pictures, versions, gone,
+   * bytes, clients, dirty }. `n` numbers the messages; a message with a `log`
+   * is about that pass, the others are the chat. `pictures`: id -> { bytes, at }.
    * `versions`: "<exercise>@<v>" -> what the exercise said when it was logged
    * or before it was changed, so that a pass keeps the text it was done with.
    */
@@ -136,6 +148,8 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
   // --- storage ----------------------------------------------------------------
 
   const fileOf = (id) => join(dataDir, id + ".json");
+  const pictureDir = (id) => join(dataDir, id);
+  const pictureFile = (id, picture) => join(pictureDir(id), picture + ".jpg");
   const byId = (items) => new Map(items.map((x) => [x.id, x]));
 
   mkdirSync(dataDir, { recursive: true });
@@ -152,6 +166,10 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
         exercises: byId(v.exercises),
         programs: byId(v.programs),
         logs: byId(v.logs),
+        // Banks from before the chat and the pictures have none.
+        messages: byId(v.messages ?? []),
+        n: v.n ?? 0,
+        pictures: new Map(v.pictures ?? []),
         versions: new Map(v.versions),
         bytes: statSync(fileOf(id)).size,
         clients: new Set(),
@@ -175,6 +193,8 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
       exercises: [...b.exercises.values()],
       programs: [...b.programs.values()],
       logs: [...b.logs.values()],
+      messages: [...b.messages.values()],
+      pictures: [...b.pictures],
       versions: [...b.versions],
     });
     writeFileSync(fileOf(id) + ".tmp", body);
@@ -191,6 +211,7 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
     }
     rmSync(fileOf(b.id), { force: true });
     rmSync(fileOf(b.id) + ".tmp", { force: true });
+    rmSync(pictureDir(b.id), { recursive: true, force: true });
     log("training: " + why, { id: b.id });
   }
 
@@ -216,7 +237,34 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
   }
   const flushTimer = setInterval(flush, 1000);
 
+  /**
+   * Pictures that no text has: put in and taken out again, or their exercise
+   * was deleted. A day old, so that a text still being written keeps its own.
+   */
+  function sweepPictures() {
+    for (const b of banks.values()) {
+      const old = [...b.pictures].filter(([, p]) => p.at + DAY <= now());
+      if (!old.length) continue;
+      const texts = [...b.exercises.values(), ...b.programs.values(), ...b.versions.values()]
+        .map((x) => x.text)
+        .join("\n");
+      for (const [id] of old) {
+        if (texts.includes("picture:" + id)) continue;
+        b.pictures.delete(id);
+        b.dirty = true;
+        rmSync(pictureFile(b.id, id), { force: true });
+      }
+    }
+  }
+  const sweepTimer = setInterval(sweepPictures, 3600_000);
+  sweepPictures();
+
   const totalBytes = () => [...banks.values()].reduce((sum, b) => sum + b.bytes, 0);
+  const pictureBytes = () =>
+    [...banks.values()].reduce((sum, b) => {
+      for (const p of b.pictures.values()) sum += p.bytes;
+      return sum;
+    }, 0);
   const full = () => Object.assign(new Error("Full"), { status: 507 });
 
   // --- who is asking --------------------------------------------------------------
@@ -360,6 +408,24 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
         for (const [ref, said] of used) b.versions.set(ref, said);
         return next;
       },
+      removed(b, id, item) {
+        for (const x of new Set(item.items.map((y) => y.exercise)))
+          if (!b.exercises.has(x)) forgetVersions(b, x);
+        // The pages take the comments away with the pass.
+        for (const m of b.messages.values()) if (m.log === id) b.messages.delete(m.id);
+      },
+    },
+    messages: {
+      max: max.messages,
+      check(b, body, before, role) {
+        // Sent once more after a lost answer. What is written is not changed later.
+        if (before) return before;
+        const words = text(body.text, 1000).trim();
+        if (!words) throw bad("Text missing");
+        const about = body.log ?? null;
+        if (about !== null && !b.logs.has(about)) throw bad("No such pass");
+        return { n: ++b.n, at: now(), by: role, log: about, text: words };
+      },
     },
   };
   /** The wordings a pass needs, for the pages that do not have them. */
@@ -369,6 +435,7 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
     );
 
   function mayWrite(b, role, kind) {
+    if (kind === "messages") return role !== null;
     if (kind === "logs") return role === "athlete";
     return role === "parent" || b.athleteEdits;
   }
@@ -377,14 +444,15 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
     const body = parseObject(await readBytes(req, 256 * 1024));
     // Things may have happened while the body was on its way.
     if (find(b.id) !== b) return problem(res, 404, "Not found");
-    if (!mayWrite(b, roleOf(b, req), kind)) return problem(res, 403, "Not allowed for this link");
+    const role = roleOf(b, req);
+    if (!mayWrite(b, role, kind)) return problem(res, 403, "Not allowed for this link");
     // Deleted while the sender was still trying: it stays deleted.
     if (b.gone.includes(id)) return problem(res, 410, "Deleted");
     const items = b[kind];
     const before = items.get(id);
     if (!before && items.size >= kinds[kind].max) throw full();
     if (b.bytes >= max.bankBytes || totalBytes() >= max.totalBytes) throw full();
-    const item = { id, ...kinds[kind].check(b, body, before) };
+    const item = { id, ...kinds[kind].check(b, body, before, role) };
     items.set(id, item);
     changed(b, {
       type: "put",
@@ -395,18 +463,48 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
     return send(res, before ? 200 : 201, item);
   }
 
-  function remove(res, b, kind, id) {
+  function remove(res, b, role, kind, id) {
     const item = b[kind].get(id);
+    if (kind === "messages" && item && item.by !== role)
+      return problem(res, 403, "Only your own messages");
     if (item) {
       b[kind].delete(id);
       b.gone = [...b.gone, id].slice(-1000);
-      if (kind === "logs")
-        for (const x of new Set(item.items.map((y) => y.exercise)))
-          if (!b.exercises.has(x)) forgetVersions(b, x);
-      kinds[kind].removed?.(b, id);
+      kinds[kind].removed?.(b, id, item);
       changed(b, { type: "gone-item", kind, id });
     }
     return send(res, 204, "");
+  }
+
+  // --- pictures ------------------------------------------------------------------------
+
+  async function addPicture(req, res, b, id) {
+    if (b.pictures.has(id)) return send(res, 200, { id });
+    const picture = cleanJpeg(await readBytes(req, max.pictureBytes));
+    // Things may have happened while the body was on its way.
+    if (find(b.id) !== b) return problem(res, 404, "Not found");
+    if (roleOf(b, req) !== "parent") return problem(res, 403, "Only with the parent's link");
+    if (!picture) return problem(res, 400, "Not a JPEG");
+    if (b.pictures.size >= max.pictures || pictureBytes() + picture.length > max.allPictureBytes)
+      throw full();
+    mkdirSync(pictureDir(b.id), { recursive: true });
+    writeFileSync(pictureFile(b.id, id), picture);
+    b.pictures.set(id, { bytes: picture.length, at: now() });
+    b.dirty = true;
+    return send(res, 201, { id });
+  }
+  function showPicture(res, b, id) {
+    if (!b.pictures.has(id)) return problem(res, 410, "No such picture");
+    let picture;
+    try {
+      picture = readFileSync(pictureFile(b.id, id));
+    } catch {
+      return problem(res, 410, "No such picture");
+    }
+    // An ID always means the same picture.
+    return send(res, 200, picture, "image/jpeg", {
+      "cache-control": "private, max-age=2592000, immutable",
+    });
   }
 
   function events(req, res, b, role) {
@@ -422,6 +520,7 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
       exercises: [...b.exercises.values()],
       programs: [...b.programs.values()],
       logs: [...b.logs.values()],
+      messages: [...b.messages.values()],
       versions: Object.fromEntries(b.versions),
     };
     res.write(`data: ${JSON.stringify(init)}\n\n`);
@@ -448,6 +547,9 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
       exercises: new Map(),
       programs: new Map(),
       logs: new Map(),
+      messages: new Map(),
+      n: 0,
+      pictures: new Map(),
       versions: new Map(),
       gone: [],
       bytes: 0,
@@ -479,11 +581,20 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
     if (req.method === "GET" && part === "events" && itemId === undefined)
       return events(req, res, b, role);
 
+    if (part === "pictures" && itemId !== undefined) {
+      if (!PICTURE.test(itemId)) return problem(res, 400, "Bad ID");
+      if (req.method === "GET") return showPicture(res, b, itemId);
+      if (req.method !== "PUT") return problem(res, 405, "Method not allowed");
+      // Children's own pictures are not for this app: only the parent adds any.
+      if (role !== "parent") return problem(res, 403, "Only with the parent's link");
+      return addPicture(req, res, b, itemId);
+    }
+
     if (Object.hasOwn(kinds, part ?? "") && itemId !== undefined) {
       if (!ITEM.test(itemId)) return problem(res, 400, "Bad ID");
       if (!mayWrite(b, role, part)) return problem(res, 403, "Not allowed for this link");
       if (req.method === "PUT") return put(req, res, b, part, itemId);
-      if (req.method === "DELETE") return remove(res, b, part, itemId);
+      if (req.method === "DELETE") return remove(res, b, role, part, itemId);
       return problem(res, 405, "Method not allowed");
     }
 
@@ -544,6 +655,13 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
   );
   const startHtml = page("start.html");
   const bankHtml = page("bank.html");
+  // The page fetches its pictures with the key and shows them from memory.
+  const bankHeaders = {
+    "content-security-policy": SECURITY_HEADERS["content-security-policy"].replace(
+      "img-src 'self'",
+      "img-src 'self' blob:",
+    ),
+  };
 
   return {
     owns: (path) =>
@@ -559,13 +677,17 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
       if (Object.hasOwn(assets, path)) return send(res, 200, assets[path].body, assets[path].type);
       // The same page when there is no such bank: it says so itself.
       const id = path.slice("/traning/".length);
-      if (ID.test(id)) return send(res, find(id) ? 200 : 404, bankHtml, html);
+      if (ID.test(id)) return send(res, find(id) ? 200 : 404, bankHtml, html, bankHeaders);
       return problem(res, 404, "Not found");
     },
-    /** What the timer does, at once (for the tests). */
-    flush,
+    /** What the timers do, at once (for the tests). */
+    flush() {
+      sweepPictures();
+      flush();
+    },
     close() {
       clearInterval(flushTimer);
+      clearInterval(sweepTimer);
       flush();
       for (const b of banks.values()) for (const c of b.clients) c.res.end();
     },

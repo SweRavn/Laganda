@@ -3,21 +3,36 @@
 // athlete, when the parent says so) writes exercises and puts programmes
 // together. What there is to show, and saving, is online.js.
 import { CATEGORIES, PROGRAMS } from "./catalogue.js";
-import { B, newId, remove, request, save, saveLog, start } from "./online.js";
+import {
+  addPicture,
+  B,
+  dropMessage,
+  newId,
+  picture,
+  remove,
+  request,
+  save,
+  saveLog,
+  sendMessage,
+  start,
+} from "./online.js";
 import * as Store from "./store.js";
 import {
   ask,
   byName,
+  clock,
   comma,
   copyButton,
   day,
   dayLong,
+  dayOf,
   dialog,
   fold,
   h,
   kg,
   markdown,
   month,
+  picturesFrom,
   tell,
   today,
   upper,
@@ -25,6 +40,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const app = $("app");
+picturesFrom(picture);
 const copy = (x) => structuredClone(x);
 const button = (text, onclick, attrs) => h("button", { type: "button", onclick, ...attrs }, text);
 /** Runs a change on the server; says so when it did not work. */
@@ -236,6 +252,15 @@ const howTo = (said, key) =>
 
 // --- the start -------------------------------------------------------------------------
 
+const commentsOf = (id) => {
+  const all = B.thread(id).length;
+  const fresh = B.unread(id);
+  if (!all) return "";
+  return [
+    ` · ${all === 1 ? "1 kommentar" : `${all} kommentarer`}`,
+    fresh > 0 && h("strong", { class: "new" }, fresh === 1 ? " 1 ny" : ` ${fresh} nya`),
+  ];
+};
 const logRow = (l) =>
   h(
     "li",
@@ -248,6 +273,7 @@ const logRow = (l) =>
           { class: "muted" },
           `${upper(day(l.date))} · ${l.items.filter((x) => x.done).length} av ${l.items.length} klara`,
           l.finished ? "" : " · pågår",
+          commentsOf(l.id),
         ),
       ],
       () => go("log", l.id),
@@ -400,7 +426,8 @@ const views = {
         h("h3", null, upper(month(m + "-01"))),
         h("ul", { class: "rows" }, list.filter((l) => l.date.startsWith(m)).map(logRow)),
       ]),
-      list.length > 0 && button("Ladda ner alla pass som text", download),
+      (list.length > 0 || B.messages.size > 0) &&
+        button("Ladda ner pass och chatt som text", download),
     ];
   },
 
@@ -463,12 +490,34 @@ const views = {
               { class: "primary", disabled: !l.items.length },
             ),
         ),
+      ],
+      h(
+        "section",
+        { class: "box" },
+        h("h2", null, "Kommentarer på passet"),
+        thread(id, mine ? "Hur gick passet?" : "Skriv en kommentar"),
+      ),
+      mine && [
         button("Ta bort passet", async () => {
           if (!(await ask("Ta bort passet? Det går inte att ångra.", "Ta bort passet"))) return;
           if (await attempt(() => remove("logs", id)))
             void go("home", undefined, { replace: true });
         }),
       ],
+    ];
+  },
+
+  chat() {
+    return [
+      title("Chatt"),
+      h(
+        "p",
+        { class: "muted" },
+        B.parent
+          ? `Mellan ${B.bank.name} och alla som har föräldralänken.`
+          : "Alla som har föräldralänken läser det du skriver.",
+      ),
+      thread(null, "Skriv ett meddelande"),
     ];
   },
 
@@ -896,6 +945,98 @@ const search = { search: "", category: "", sort: "category" };
 
 // --- parts of the views -------------------------------------------------------------------
 
+/** Drawn again when a message comes, whatever is being written. */
+let drawThread = () => {};
+/** What is being written, over a page drawn again: "chat" or the pass's ID -> the text. */
+const drafts = new Map();
+const PAGE = 100;
+
+/** The messages about one pass, or the chat (null), and a field to write in. */
+function thread(log, label) {
+  const key = log ?? "chat";
+  let shownCount = PAGE;
+  const list = h("ol", { class: "thread", role: "log", "aria-label": label });
+  const older = button("Visa äldre", () => {
+    shownCount += PAGE;
+    draw();
+  });
+  const one = (m) => {
+    const mine = m.by === B.role;
+    const who = mine ? "Du" : m.by === "parent" ? "Förälder" : B.bank.name;
+    const refused = B.refused.get(m.id);
+    return h(
+      "li",
+      { class: mine ? "mine" : null },
+      h("p", { class: "pre" }, m.text),
+      h(
+        "p",
+        { class: "meta" },
+        h(
+          "span",
+          { class: refused && "warn" },
+          m.n
+            ? `${who}, ${day(dayOf(m.at))} ${clock(m.at)}`
+            : refused
+              ? "Inte skickat: " + refused
+              : "Skickas …",
+        ),
+        mine &&
+          button(
+            "Ta bort",
+            async () => {
+              if (!m.n) return dropMessage(m.id);
+              if (!(await ask("Ta bort det du skrev? Det försvinner för alla.", "Ta bort"))) return;
+              if (await attempt(() => remove("messages", m.id))) draw();
+            },
+            { class: "plain", "aria-label": "Ta bort: " + m.text.slice(0, 40) },
+          ),
+      ),
+    );
+  };
+  function draw() {
+    const all = B.thread(log);
+    older.hidden = all.length <= shownCount;
+    list.replaceChildren(...all.slice(-shownCount).map(one));
+    if (document.visibilityState === "visible") B.markRead(log);
+  }
+  draw();
+  drawThread = draw;
+  const area = h("textarea", {
+    rows: 2,
+    maxlength: 1000,
+    value: drafts.get(key) ?? "",
+    oninput: () => drafts.set(key, area.value),
+  });
+  return [
+    older,
+    list,
+    h(
+      "form",
+      {
+        class: "write",
+        onsubmit: (e) => {
+          e.preventDefault();
+          const text = area.value.trim();
+          if (!text) return area.focus();
+          sendMessage(text, log);
+          area.value = "";
+          drafts.delete(key);
+          area.focus();
+          if (log === null) scrollTo(0, document.body.scrollHeight);
+        },
+      },
+      h("label", { class: "grow" }, label, area),
+      h("button", { class: "primary" }, "Skicka"),
+    ),
+  ];
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && B.bank) {
+    drawThread();
+    renderHead();
+  }
+});
+
 const missing = (text, view) => [back("Tillbaka", view), h("p", null, text)];
 
 const planList = (p) =>
@@ -1140,6 +1281,17 @@ function textField(label, draft, max, rows, touched) {
     area.focus();
     area.dispatchEvent(new Event("input"));
   };
+  /** A picture stands alone on its line. */
+  const insert = (line) => {
+    const { selectionEnd: at, value } = area;
+    const before = value.slice(0, at).trimEnd();
+    const after = value.slice(at).trimStart();
+    const text = (before && before + "\n\n") + line + "\n\n" + after;
+    if (text.length > max) return tell("Texten är full. Korta den och försök igen.");
+    area.value = text;
+    area.focus();
+    area.dispatchEvent(new Event("input"));
+  };
   draw();
   return h(
     "div",
@@ -1161,6 +1313,7 @@ function textField(label, draft, max, rows, touched) {
         "Numrerad lista",
         mark(null, (i) => `${i + 1}. `),
       ),
+      B.parent && button("Bild", () => choosePicture(insert)),
     ),
     h("label", null, label, area),
     h(
@@ -1172,7 +1325,115 @@ function textField(label, draft, max, rows, touched) {
   );
 }
 
+/** Makes a picture small enough to send, and leaves out where and when it was taken. */
+async function shrink(file) {
+  const source = await createImageBitmap(file);
+  for (const [side, quality] of [
+    [1600, 0.82],
+    [1280, 0.75],
+    [1000, 0.65],
+  ]) {
+    const scale = Math.min(1, side / Math.max(source.width, source.height));
+    const canvas = h("canvas", {
+      width: Math.max(1, Math.round(source.width * scale)),
+      height: Math.max(1, Math.round(source.height * scale)),
+    });
+    const ctx = canvas.getContext("2d");
+    // A picture with see-through parts gets white behind it, not black.
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", quality));
+    if (blob && blob.size < 950_000) return blob;
+  }
+  throw new Error("too large");
+}
+
+function choosePicture(insert) {
+  let blob = null;
+  const error = h("p", { class: "warn", role: "alert" });
+  const preview = h("div", { class: "text" });
+  const alt = h("input", { maxlength: 200, required: true, autocomplete: "off" });
+  const add = h("button", { class: "primary", disabled: true }, "Lägg till bilden");
+  const box = dialog(
+    "Lägg till en bild",
+    h("h2", null, "Lägg till en bild"),
+    h(
+      "form",
+      {
+        class: "fields",
+        onsubmit: async (e) => {
+          e.preventDefault();
+          if (!blob) return;
+          error.textContent = "";
+          add.disabled = true;
+          try {
+            const id = newId().replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+            await addPicture(id, blob);
+            box.close();
+            insert(`![${alt.value.replace(/[[\]\n]/g, " ").trim()}](picture:${id})`);
+          } catch (err) {
+            error.textContent = err.message ?? "Det gick inte.";
+            add.disabled = false;
+          }
+        },
+      },
+      h(
+        "p",
+        null,
+        "Visa övningen, inte ansiktet. Ta inte med andra personer, och använd bara bilder som du har rätt till.",
+      ),
+      h(
+        "label",
+        null,
+        "Välj bild",
+        h("input", {
+          type: "file",
+          accept: "image/*",
+          required: true,
+          onchange: async (e) => {
+            blob = null;
+            add.disabled = true;
+            error.textContent = "";
+            preview.replaceChildren();
+            const [file] = e.target.files;
+            if (!file) return;
+            try {
+              blob = await shrink(file);
+              const url = URL.createObjectURL(blob);
+              box.addEventListener("close", () => URL.revokeObjectURL(url));
+              preview.replaceChildren(h("img", { src: url, alt: "Bilden du valde" }));
+              add.disabled = false;
+            } catch {
+              error.textContent =
+                "Bilden går inte att läsa här. Prova en annan, eller en skärmbild av den.";
+            }
+          },
+        }),
+      ),
+      preview,
+      h(
+        "label",
+        null,
+        "Vad visar bilden?",
+        h("span", { class: "muted" }, "Läses upp för den som inte ser bilden."),
+        alt,
+      ),
+      error,
+      h(
+        "div",
+        { class: "row" },
+        button("Avbryt", () => box.close()),
+        add,
+      ),
+    ),
+  );
+}
+
 function download() {
+  const said = (m) =>
+    `${dayOf(m.at)} ${clock(m.at)} ${m.by === "parent" ? "Förälder" : B.bank.name}: ` +
+    m.text.replaceAll("\n", "\n  ");
   const text = logs()
     .map((l) =>
       [
@@ -1183,11 +1444,14 @@ function download() {
             (x.done ? "" : " (inte gjord)") +
             (x.comment ? "\n  " + x.comment.replaceAll("\n", "\n  ") : ""),
         ),
+        ...B.thread(l.id).map(said),
       ].join("\n"),
     )
     .join("\n\n");
+  const chat = B.thread(null);
+  const talk = chat.length ? `\n\nChatt\n\n${chat.map(said).join("\n")}` : "";
   const url = URL.createObjectURL(
-    new Blob(["\ufeff", `Träning: ${B.bank.name}\n\n${text}\n`], {
+    new Blob(["\ufeff", `Träning: ${B.bank.name}\n\n${text}${talk}\n`], {
       type: "text/plain;charset=utf-8",
     }),
   );
@@ -1200,6 +1464,7 @@ function download() {
 const TABS = [
   ["home", "Hem", []],
   ["history", "Historik", []],
+  ["chat", "Chatt", []],
   ["programs", "Program", ["program", "ready", "edit-program"]],
   ["exercises", "Övningar", ["exercise", "edit-exercise"]],
   ["settings", "Inställningar", []],
@@ -1217,9 +1482,13 @@ function renderHead() {
       "nav",
       { "aria-label": "Övningsbanken" },
       TABS.filter(([view]) => view !== "settings" || B.parent).map(([view, text, others]) =>
-        button(text, () => go(view), {
-          "aria-current": under(view, others) && "page",
-        }),
+        button(
+          view === "chat" && B.unread(null) ? `${text} (${B.unread(null)})` : text,
+          () => go(view),
+          {
+            "aria-current": under(view, others) && "page",
+          },
+        ),
       ),
     ),
   );
@@ -1232,6 +1501,7 @@ const focusable = () => [...app.querySelectorAll("button, summary, a, input, sel
 
 function render() {
   stale = false;
+  drawThread = () => {};
   if (B.status === "gone" || B.status === "denied") {
     editing = null;
     $("head").replaceChildren();
@@ -1250,9 +1520,10 @@ function render() {
   }
   if (!B.bank) return;
   document.title = `${B.bank.name} – Laganda Träning`;
-  renderHead();
   const view = Object.hasOwn(views, shown.view) ? shown.view : "home";
   app.replaceChildren(...[views[view](shown.id)].flat(Infinity).filter(Boolean));
+  // After the view: opening the chat is reading it.
+  renderHead();
 }
 /** Something came from the server: drawn again without losing where somebody is. */
 function refresh() {
@@ -1270,11 +1541,11 @@ app.addEventListener("focusout", () => setTimeout(() => stale && !writing() && r
 
 function renderStatus() {
   const text = B.refused.size
-    ? "Ett pass kunde inte sparas."
+    ? "Något kunde inte sparas."
     : B.waiting()
       ? B.status === "online"
         ? "Sparar …"
-        : "Ingen anslutning. Passet finns i telefonen och skickas när du är uppkopplad."
+        : "Ingen anslutning. Det du skrev finns i telefonen och skickas när du är uppkopplad."
       : B.status === "offline"
         ? "Ingen anslutning. Det du ser kan vara gammalt."
         : "";
@@ -1289,6 +1560,13 @@ B.onchange = (what) => {
   if (what === "saving" && B.waiting() && B.status === "online")
     statusTimer = setTimeout(renderStatus, 1500);
   else renderStatus();
+  if (what === "message") {
+    drawThread();
+    if (B.bank) renderHead();
+    // The lists say how many comments there are.
+    if (["home", "history"].includes(shown.view)) refresh();
+    return;
+  }
   if (what === "saving" && !B.refused.size) return;
   if (first || B.status === "gone" || B.status === "denied") {
     first = !B.bank;

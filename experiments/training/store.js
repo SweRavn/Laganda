@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the training app keeps in this browser: the banks opened here, and
-// passes the server has not answered for yet. Works without storage too
+// passes and messages the server has not answered for yet. Works without storage too
 // (private browsing): then it lasts while the page is open.
 const memory = new Map();
 const read = (key, otherwise) => {
@@ -19,7 +19,8 @@ const write = (key, value) => {
     // No storage, or it is full.
   }
 };
-const waitingKey = (id) => "traning-waiting:" + id;
+const waitingKey = (id, kind) => `traning-waiting-${kind}:${id}`;
+const readKey = (id, role) => `traning-read-${role}:${id}`;
 
 /** Banks opened here: { id, role, key, name, expires, saved? }, newest first. */
 export const banks = () => read("traning-banks", []);
@@ -39,14 +40,19 @@ export function forgetLink(entry) {
 }
 export const linkOf = (id, role) => banks().find((x) => same({ id, role })(x));
 
-/** Pass ID -> the pass, not on the server yet. */
-export const waiting = (id) => read(waitingKey(id), {});
-export const setWaiting = (id, passes) =>
-  write(waitingKey(id), Object.keys(passes).length ? passes : null);
+/** What the server has not answered for yet, by kind ("logs", "messages"): ID -> the item. */
+export const waiting = (id, kind) => read(waitingKey(id, kind), {});
+export const setWaiting = (id, kind, items) =>
+  write(waitingKey(id, kind), Object.keys(items).length ? items : null);
+
+/** "chat" or a pass's ID -> the number of the last message read here; null before the first visit. */
+export const readMarks = (id, role) => read(readKey(id, role), null);
+export const setReadMarks = (id, role, marks) => write(readKey(id, role), marks);
 
 /** The bank is gone: so is everything about it here. */
 export function forgetBank(id) {
-  write(waitingKey(id), null);
+  for (const kind of ["logs", "messages"]) write(waitingKey(id, kind), null);
+  for (const role of ["parent", "athlete"]) write(readKey(id, role), null);
   write(
     "traning-banks",
     banks().filter((x) => x.id !== id),
