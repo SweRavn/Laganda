@@ -1254,6 +1254,13 @@
       "when": 1808215200000,
       "tag": "0230_forum_list_once",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1808388000000,
+      "tag": "0232_operator_names",
+      "breakpoints": true
     }
   ]
 }

@@ -181,7 +181,7 @@ export const OperatorActionSchema = z
     id: z.uuid(),
     action: z.string(),
     at: z.iso.datetime(),
-    /** What the operators call the one who did it; null without a label. */
+    /** What the operators call the one who did it, as `label` in OperatorSchema. */
     operator: z.string().nullable(),
     reason: z.string().nullable(),
     /** What the club's managers read about it. */
@@ -434,6 +434,7 @@ export type OpsDatabaseReport = z.infer<typeof OpsDatabaseReportSchema>;
 export const OperatorSchema = z
   .object({
     id: z.uuid(),
+    /** The short name, else their own; null for a protected identity without a short name. */
     label: z.string().nullable(),
     /** The caller themselves. */
     me: z.boolean(),
