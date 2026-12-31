@@ -106,7 +106,7 @@ decide.
 - **B, tracking and maps:** position data, homes, the phone's store, the map.
 - **D, leaders:** what is shared per team and kind, power between coach and
   player (section 13); children's maps with part B.
-- **E, friends:** contact between children, comments and reports.
+- **E, friends:** contact between children, comments and reports (section 14, a proposal).
 - **F, routes:** the line others see, pictures of people.
 
 ## 9. Decision
@@ -405,3 +405,88 @@ high and that prior consultation (Art. 36) is not needed.
   whose only such person is the one it is about has nobody to read it until
   another is appointed. The club's managers are told that a report waits, and
   nothing about it (ADR 0047, amendment 2026-12-30), as for reports in the chat.
+
+## 14. Friends (P3.25, part E)
+
+**Status: proposal of 2026-12-31, not approved.** It covers friends who see each
+other's workouts, say "Heja!" and comment. It does **not** cover maps (no
+position before part B; a child's map never reaches friends), nor programmes
+between friends (section 12 covers those; they are built after this part).
+
+**What is new.** Workouts reach somebody who has no task in a club, and people
+who may share no club at all. Children can write to children. Nobody at a club
+has chosen the function or watches over it.
+
+### Who is responsible
+
+Whoever runs the server is the controller, also of the comments. No club is
+involved, except that a report about something a child wrote or got goes to
+the club of the team the two have in common, which handles it as it handles
+reports in its chat. The basis is explicit consent (Art. 9(2)(a)) with a text
+of its own (`consentTexts.training_friends`), asked for before the first friend.
+A lawyer confirms both.
+
+### Who can be friends
+
+| | Under 13 | 13–17 | 18 and over |
+|---|---|---|---|
+| With whom | Nobody | Others aged 13–17 in a team both take part in | Others aged 18 and over |
+| How | – | Asking in the team, or a code; the rule about the team holds for both | Asking in a team, or a code |
+| Guardians see | – | Who the friends are, what is shared, every comment and "Heja!" | Nothing |
+
+Both must say yes: one by asking or showing the code, the other by answering or
+using it. Without a birth date there are no friends. Nobody can ask somebody
+with protected identity, who may show a code of their own. There is no search,
+no suggestion, no public profile and no list of a friend's friends. The rules
+are asked at every request, not only when the friendship is made.
+
+### What friends see
+
+Form, day, distance, time, pace, climb, and sets with weights, where an
+exercise the person named is "Egen övning". **Never** pulse, how it felt, the
+note, the workout's name, the time of day, a session with a club, programmes,
+pictures or films. The person chooses, for all friends together: none, those
+shared one at a time, or all from that day; and can leave out any workout.
+Being friends shares nothing until that is chosen.
+
+### Risks and measures
+
+| # | Risk | L | S | Measures |
+|---|---|---|---|---|
+| R25 | An adult reaches a child as a "friend" | L | H | Never a friendship between somebody under 18 and an adult, also when the friend turns 18. Children only within a team in common. No birth date, no friends. A birth date that is wrong remains; the club can correct it |
+| R26 | Children hurt or press each other in comments | M | H | Guardians on both sides read everything, and the page says so where one writes. "Anmäl" goes to the club's safeguarding officers and hides the comment at once. One's own workout: one can remove any comment. A friend is removed in one step, without telling them |
+| R27 | Somebody is asked again and again, or feels they must say yes | M | M | A no is not told. After a no or an ended friendship the same person cannot ask again for 90 days. At most ten questions a day. No reminder |
+| R28 | Habits, or that somebody is away or ill, are read from what they share | M | M | Never the time of day or a place. No sign that something is left out or that sharing has stopped |
+| R29 | Friends compare, and it feeds an unhealthy focus on performance | M | H | No lists by figures, sums, streaks or challenges. "Heja!" has no number shown to others than the workout's owner and a child's guardians |
+| R30 | A code or link spreads | L | M | Works once and for 24 hours; a new one ends the old. Whoever made it is told that it was used, and by whom |
+| R31 | Being friends reveals somebody with protected identity | L | H | They cannot be asked, and are not in the list one asks from. The question says before a code is made that the friend sees the name |
+| R32 | Nobody handles what adults write to each other | L | M | A report hides the comment at once. It goes to those who moderate for whoever runs the server, who see the comment and its author and never the workout |
+
+### How long
+
+A friendship lasts until one of them ends it, takes back the consent, or the rule about age
+or team no longer holds; what rests because no team is in common is deleted
+after 30 days. An unanswered question is deleted after 14 days. A
+comment and a "Heja!" are deleted with the workout, and with their author's
+account; the author can delete their own at any time. When a friendship ends, neither reads the other's
+workouts from the next request, and what the friend wrote goes with it. A closed report is kept for 12 months.
+
+### Residual risk
+
+R26 and R29 are what remains: children can be unkind in a comment as in any
+chat, and will compare. The likelihood falls to low or medium with guardians
+reading. The draft's view is that the residual risk is not high and that prior
+consultation (Art. 36) is not needed.
+
+### To decide
+
+| # | Question | Proposal |
+|---|---|---|
+| V1 | May somebody under 18 be friends with an adult? | No, never. The friendship ends when one of them turns 18, also between team mates |
+| V2 | What happens when two under 18 no longer have a team in common? | It rests at once, and is deleted after 30 days if they have not got one again |
+| V3 | May friends see pulse and how it felt? | No, never. Only the coach can be given them |
+| V4 | Are workouts that are the result of a club's session shown to friends? | No, as they are not shown to another club's leaders |
+| V5 | Do guardians of 13–17 read what the friends write? | Yes, on both sides; the friends are told so before they write |
+| V6 | Who handles a report? | With somebody under 18: the safeguarding officers of the club they have in common. Between adults: those who moderate for whoever runs the server |
+| V7 | Can the same person ask again? | Not for 90 days after a no or an ended friendship; a code always works, since it is shown on purpose |
+| V8 | Is there a switch for the club? | No. It is the person's, not the club's; whoever runs the server can turn it off for everyone |
