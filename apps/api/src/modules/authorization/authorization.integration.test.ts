@@ -72,6 +72,8 @@ let forumWishId: string;
 let subjectForumId: string;
 let leavingForumId: string;
 let disposableForumId: string;
+let chatForumId: string;
+let chatMessageId: string;
 let subjectPostId: string;
 let workoutCommentId: string;
 /** The member's plan with team T (P3.41), and an active goal in it. */
@@ -442,9 +444,9 @@ beforeAll(async () => {
   forumWishId = await ask("wish");
   // Forums on other subjects (part C1), by the manager and the coach.
   await t.query("admin", "UPDATE forums SET subjects_on = true WHERE kind = 'product'");
-  const startForum = async (name: string) => {
+  const startForum = async (name: string, entry: "open" | "approval" = "open") => {
     const { id } = await s.subjectForums.start(actor(m.manager.id), m.clubA.id, {
-      ...{ name, description: "Matrix", entry: "open", moderatorPersonId: m.coach.id },
+      ...{ name, description: "Matrix", entry, moderatorPersonId: m.coach.id },
     });
     await s.subjectForums.answerQuestion(actor(m.coach.id), id, true);
     return id;
@@ -462,6 +464,14 @@ beforeAll(async () => {
     },
   );
   subjectPostId = subjectPost;
+  // One with a chat (part C2), which the coach has not joined.
+  chatForumId = await startForum("Matrix fyra", "approval");
+  await s.forumChat.turn(actor(m.manager.id), chatForumId, true);
+  await s.forumChat.join(actor(m.manager.id), chatForumId);
+  const { id: chatMessage } = await s.forumChat.send(actor(m.manager.id), chatForumId, {
+    ...{ clientId: uuidv7(), body: "Matrix", acceptRules: FORUM_RULES_VERSION },
+  });
+  chatMessageId = chatMessage;
   // A question about personal data (P3.31), which the member asked.
   const question = await s.privacyCases.ask(actor(m.member.id, m.clubA.id), m.member.id, {
     kind: "question",
@@ -548,6 +558,8 @@ describe("permission matrix", () => {
     manager: status,
     coach: status,
   });
+  /** In one by approval (part C2) nobody but its members is told anything, an operator neither. */
+  const FORUM_CHAT = (status: number) => ({ ...OWN_FORUM(status), operator: 404 });
   /** Deleted by the first of them: nothing is there any more. */
   const GONE_AFTER_MANAGER = { ...ALL_NOT_FOUND, manager: 200 };
   // Club insiders without the permission: 403; outsiders and the operator (no grant): 404.
@@ -3829,6 +3841,42 @@ describe("permission matrix", () => {
     "POST /api/v1/forums/:forumId/decisions/:decisionId/end": {
       url: () => `/api/v1/forums/${subjectForumId}/decisions/${SOME_ID}/end`,
       expected: OWN_FORUM(404),
+    },
+    // The chat for its members (part C2): the manager and the coach are the
+    // only ones, and the coach joins it in the third of these.
+    "PUT /api/v1/forums/:forumId/chat": {
+      url: () => `/api/v1/forums/${chatForumId}/chat`,
+      expected: FORUM_CHAT(200),
+      body: { on: true },
+    },
+    "PUT /api/v1/forums/:forumId/chat/notices": {
+      url: () => `/api/v1/forums/${chatForumId}/chat/notices`,
+      expected: { ...FORUM_CHAT(403), manager: 200 },
+      body: { on: true },
+    },
+    "PUT /api/v1/forums/:forumId/chat/membership": {
+      url: () => `/api/v1/forums/${chatForumId}/chat/membership`,
+      expected: FORUM_CHAT(200),
+    },
+    "GET /api/v1/forums/:forumId/chat/messages": {
+      url: () => `/api/v1/forums/${chatForumId}/chat/messages`,
+      expected: FORUM_CHAT(200),
+    },
+    "POST /api/v1/forums/:forumId/chat/messages": {
+      url: () => `/api/v1/forums/${chatForumId}/chat/messages`,
+      expected: FORUM_CHAT(201),
+      body: () => ({
+        ...{ clientId: uuidv7(), body: "Matrix", acceptRules: FORUM_RULES_VERSION },
+      }),
+    },
+    "PUT /api/v1/forums/:forumId/chat/read": {
+      url: () => `/api/v1/forums/${chatForumId}/chat/read`,
+      expected: FORUM_CHAT(200),
+      body: () => ({ messageId: chatMessageId }),
+    },
+    "DELETE /api/v1/forums/:forumId/chat/membership": {
+      url: () => `/api/v1/forums/${chatForumId}/chat/membership`,
+      expected: FORUM_CHAT(200),
     },
     "POST /api/v1/forums/:forumId/moderators/step-down": {
       url: () => `/api/v1/forums/${leavingForumId}/moderators/step-down`,

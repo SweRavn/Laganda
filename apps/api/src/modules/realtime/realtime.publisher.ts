@@ -8,6 +8,7 @@ import { EventEmitter } from "node:events";
 
 import {
   realtimeChatChannel,
+  realtimeForumChatChannel,
   realtimePersonChannel,
   type RealtimeServerEvent,
 } from "@laganda/shared";
@@ -142,6 +143,11 @@ export class RealtimePublisher {
 
   toChat(chatId: string, event: RealtimeServerEvent): Promise<void> {
     return this.bus.publish(realtimeChatChannel(chatId), event);
+  }
+
+  /** To those who have the chat of the forum open (P3.42 part C2). */
+  toForumChat(forumId: string, event: RealtimeServerEvent): Promise<void> {
+    return this.bus.publish(realtimeForumChatChannel(forumId), event);
   }
 
   async toPeople(personIds: Iterable<string>, event: RealtimeServerEvent): Promise<void> {

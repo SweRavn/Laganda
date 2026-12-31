@@ -625,7 +625,11 @@ forbids name fields and name columns elsewhere; the view
   instances share the events over Valkey pub/sub (`rt:chat:<id>`,
   `rt:person:<id>`); the worker publishes there too (membership changes,
   permission changes). Without Valkey (tests, one instance) the events stay
-  in the process. The web app opens the connection on its own host
+  in the process. A forum's chat (P3.42 part C2, `rt:forum-chat:<id>`) is
+  listened to only while the client has it on the screen: it sends
+  `forum_chat.open`, and gets `forum_chat.opened` or `forum_chat.closed`, then
+  `forum_chat.message.created` and `forum_chat.message.updated`. Who reads it is
+  asked before each event. The web app opens the connection on its own host
   (`wss://<web host>/api/v1/realtime`, P2.7b): the reverse proxy in front of
   the web app must forward that path, with the upgrade, to the API (the dev
   Caddyfile does; Next.js cannot proxy WebSockets), so the browser needs no
@@ -740,7 +744,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `films:metrics` | every 15 minutes | Reads how many films should have been gone and how many wait, for two gauges with alarms |
 | `forum:process_picture` | per uploaded picture in the forum (outbox handler `forum-pictures`) | Scans it and makes two images without metadata; the upload is deleted either way (P3.42 part B) |
 | `forum:delete_picture_objects` | per deleted one (trigger on `forum_pictures`) | Deletes its files from the files bucket |
-| `forum:retention` | daily 03:57 UTC | Deletes threads three years after their last post, but for those with a marked answer; reports and decisions 12 months after they were closed; pictures never sent, after a day; for forums on other subjects also unanswered requests, invitations and questions to moderate, forums that never opened, and closed ones that are empty |
+| `forum:retention` | daily 03:57 UTC | Deletes threads three years after their last post, but for those with a marked answer; messages in forums' chats after 12 months; reports and decisions 12 months after they were closed; pictures never sent, after a day; for forums on other subjects also unanswered requests, invitations and questions to moderate, forums that never opened, and closed ones that are empty |
 | `forum:memberships` | daily 03:52 UTC | Ends the membership in forums on other subjects of whoever has left the club they were there from (P3.42 part C1) |
 | `forum:waiting` | hourly | Reports and objections in such forums that have waited three days, or that no moderator is left to look at, come to the operators |
 | `training:process_media` | per uploaded picture or film of a training programme (outbox handler `training-media`) | A picture becomes two images without metadata. A film is cleaned as a team's film is, in the same queue (one at a time), at most two minutes; one that is larger than its share of the operators' limit (`app.training_storage()`: 25 MB for two minutes from the start) is made again as H.264 with at most 720 lines, upright, on one core, and refused if it is still too large. The upload is deleted either way (P3.38, ADR 0100) |

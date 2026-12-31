@@ -1761,7 +1761,10 @@
     "forum_has_posts": "Andra har skrivit i forumet. Du kan stänga det i stället.",
     "forum_written_for_members": "Medlemmar har redan skrivit här för varandra. Därför kan forumet inte bli öppet för alla.",
     "forum_closed_by_operator": "Den som driver tjänsten har stängt forumet.",
-    "forum_kind_not_here": "Det går inte att skriva så i det här forumet."
+    "forum_kind_not_here": "Det går inte att skriva så i det här forumet.",
+    "forum_chat_off": "Chatten är inte på i det här forumet.",
+    "forum_chat_open_forum": "Ett öppet forum kan inte ha en chatt. Där vet ingen vem som läser.",
+    "forum_has_chat": "Forumet har en chatt för medlemmarna. Därför kan det inte bli öppet för alla."
   },
   "memberExport": {
     "columns": {
@@ -3751,6 +3754,12 @@
       "invited": {
         "title": "Din förening är inbjuden till ett forum",
         "body": "Öppna för att läsa om det. Du kan gå med själv eller tacka nej för föreningen."
+      },
+      "chat": {
+        "written": {
+          "title": "Något nytt i en forumchatt",
+          "body": "Öppna för att läsa. Du får veta det igen först när du har läst."
+        }
       }
     },
     "safeguarding": {
@@ -5325,7 +5334,9 @@
       "forum_member_taken_away": "{actor} tog bort någon från ett forum",
       "forum_club_invited": "{actor} bjöd in en förening till ett forum",
       "forum_invitation_declined": "{actor} tackade nej till ett forum för föreningen",
-      "forum_subjects_changed": "{actor} ändrade om det finns forum om annat"
+      "forum_subjects_changed": "{actor} ändrade om det finns forum om annat",
+      "forum_chat_turned_on": "{actor} slog på chatten i ett forum",
+      "forum_chat_turned_off": "{actor} stängde av chatten i ett forum"
     },
     "explanation": "Driftens förklaring: {text}",
     "otherVerb": "gjorde något med"

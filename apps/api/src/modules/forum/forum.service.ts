@@ -19,6 +19,7 @@ import {
   type CreateForumThreadInput,
   CreateForumThreadSchema,
   type Forum,
+  FORUM_CHAT_MESSAGE_MAX,
   FORUM_DAILY,
   FORUM_PICTURE_SIZES,
   FORUM_RULES_VERSION,
@@ -53,6 +54,7 @@ import {
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import { PersonPresenter } from "../authorization/index.ts";
+import type { RealtimePublisher } from "../realtime/index.ts";
 import * as repo from "./forum.repository.ts";
 
 const DAY_SECONDS = 24 * 60 * 60;
@@ -64,6 +66,8 @@ export interface ForumDependencies {
   storage: ObjectStorage | null;
   /** FEATURE_FORUM: off until section 9 of docs/dpia-forum.md is done. */
   switchedOn: boolean;
+  /** To those who have a forum's chat open (part C2). */
+  publisher?: RealtimePublisher | undefined;
 }
 
 /**
@@ -251,18 +255,37 @@ export class ForumService {
     ) {
       throw new DomainError("forum_daily_limit");
     }
-    if (writer.accepted < FORUM_RULES_VERSION) {
-      if (input.acceptRules !== FORUM_RULES_VERSION) throw new DomainError("forum_rules_required");
-      const id = await repo.acceptRules(tx, me, FORUM_RULES_VERSION);
-      if (id) {
-        await audit.record(tx, {
-          action: "forum.rules.accepted",
-          resourceType: "forum_rule_acceptance",
-          resourceId: id,
-        });
-      }
-    }
+    await this.acceptRules(tx, me, writer.accepted, input);
     return null;
+  }
+
+  /** The rules, or their newest version, are accepted with the first thing one writes. */
+  async acceptRules(
+    tx: Tx,
+    me: string,
+    accepted: number,
+    input: { acceptRules?: number | undefined },
+  ): Promise<void> {
+    if (accepted >= FORUM_RULES_VERSION) return;
+    if (input.acceptRules !== FORUM_RULES_VERSION) throw new DomainError("forum_rules_required");
+    const id = await repo.acceptRules(tx, me, FORUM_RULES_VERSION);
+    if (id) {
+      await audit.record(tx, {
+        action: "forum.rules.accepted",
+        resourceType: "forum_rule_acceptance",
+        resourceId: id,
+      });
+    }
+  }
+
+  /** After the transaction: a message in a forum's chat is not as it was. */
+  async messageChanged(post: { id: string; threadId: string; forumId: string } | null) {
+    if (!post || !repo.inChat(post)) return;
+    await this.deps.publisher?.toForumChat(post.forumId, {
+      type: "forum_chat.message.updated",
+      forumId: post.forumId,
+      messageId: post.id,
+    });
   }
 
   private async setPictures(
@@ -354,7 +377,7 @@ export class ForumService {
   }
 
   /** One's own post, or one from whoever runs the service (`official`). */
-  updatePost(
+  async updatePost(
     context: ForumContext,
     postId: string,
     input: UpdateForumPostInput,
@@ -362,20 +385,27 @@ export class ForumService {
   ): Promise<void> {
     const { title, body, pictures } = parseInput(UpdateForumPostSchema, input);
     const me = actorPersonId(context);
-    return inForum(this.db, context, async (tx) => {
+    const changed = await inForum(this.db, context, async (tx) => {
       const post = await this.changeable(tx, me, postId, options);
+      const chat = repo.inChat(post);
+      // Text only there (docs/dpia-forum.md, G5).
+      if (chat && (pictures.length > 0 || body.length > FORUM_CHAT_MESSAGE_MAX)) {
+        throw new DomainError("invalid_input");
+      }
       await repo.updatePost(tx, postId, {
         title: post.threadId === postId ? title : undefined,
         body,
       });
-      await this.setPictures(tx, me, { postId, forumId: post.forumId }, pictures);
+      if (!chat) await this.setPictures(tx, me, { postId, forumId: post.forumId }, pictures);
       await audit.record(tx, {
         action: "forum.post.changed",
         resourceType: FORUM_POST,
         resourceId: postId,
         changedFields: ["body"],
       });
+      return post;
     });
+    await this.messageChanged(changed);
   }
 
   private async changeable(
@@ -392,20 +422,22 @@ export class ForumService {
   }
 
   /** At any time, also when it is hidden or the author no longer writes (R6). */
-  deletePost(
+  async deletePost(
     context: ForumContext,
     postId: string,
     options: { official?: boolean } = {},
   ): Promise<void> {
-    return inForum(this.db, context, async (tx) => {
-      await this.changeable(tx, actorPersonId(context), postId, options);
+    const deleted = await inForum(this.db, context, async (tx) => {
+      const post = await this.changeable(tx, actorPersonId(context), postId, options);
       if (!(await repo.deletePost(tx, postId))) throw new DomainError("not_found");
       await audit.record(tx, {
         action: "forum.post.deleted",
         resourceType: FORUM_POST,
         resourceId: postId,
       });
+      return post;
     });
+    await this.messageChanged(deleted);
   }
 
   vote(context: ForumContext, threadId: string, on: boolean): Promise<void> {
@@ -555,7 +587,7 @@ export class ForumService {
         page.limit,
       );
       return {
-        items: items.map(({ deleted, pictures, ...row }) => ({
+        items: items.map(({ deleted, pictures, chat: _, ...row }) => ({
           ...row,
           state: deleted ? "deleted" : row.hiddenGround ? "hidden" : "shown",
           pictures: this.pictures(pictures),

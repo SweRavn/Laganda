@@ -350,8 +350,8 @@ async function forumSections(
       rows: await rows(
         tx,
         sql`
-          SELECT p.id, p.thread_id, (SELECT t.kind FROM public.forum_threads t WHERE t.id = p.thread_id)
-              AS kind,
+          SELECT p.id, p.thread_id, CASE WHEN p.thread_id = p.forum_id THEN 'chat'
+              ELSE (SELECT t.kind FROM public.forum_threads t WHERE t.id = p.thread_id) END AS kind,
             p.title, p.body, (SELECT c.name FROM public.clubs c WHERE c.id = p.from_club_id) AS club,
             p.hidden_at, p.hidden_ground, p.edited_at, p.created_at
           FROM public.forum_posts p WHERE p.author_person_id = ${subjectId} ORDER BY p.id`,
@@ -406,7 +406,17 @@ async function forumSections(
           WHERE a.person_id = ${subjectId} ORDER BY a.version`,
       ),
     },
-    { key: "forumMemberships", rows: await mine("forum_members", sql`m.moderator, m.created_at`) },
+    {
+      key: "forumMemberships",
+      // And one's place in the forum's chat (part C2), which nobody else is told of.
+      rows: await mine(
+        "forum_members",
+        sql`m.moderator, m.created_at,
+          (SELECT jsonb_build_object('joined_at', h.created_at, 'notices', h.notices, 'read_to', h.read_to)
+            FROM public.forum_chat_members h
+            WHERE h.person_id = m.person_id AND h.forum_id = m.forum_id) AS chat`,
+      ),
+    },
     { key: "forumRequests", rows: await mine("forum_requests", sql`m.refused_at, m.created_at`) },
     { key: "forumModeratorInvitations", rows: await mine("forum_namings", sql`m.created_at`) },
   ];

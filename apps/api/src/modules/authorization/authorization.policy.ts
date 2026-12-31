@@ -665,6 +665,9 @@ const isForumAdult = (resource: ForumResource): boolean => resource.reached && i
 export const seesForum = (actor: Actor, resource: ForumResource): boolean =>
   readsForum(actor, resource) || (!actor.onBehalfOf && resource.seen && isForumAge(resource));
 
+const readsForumChat = (actor: Actor, resource: ForumResource): boolean =>
+  !actor.onBehalfOf && resource.chat === "joined" && isForumAdult(resource);
+
 /**
  * Leads the team in a film's sense (P4.1): a leader of one of the activity's
  * groups, a section's too. Not owners or club managers, nobody for a child.
@@ -2454,6 +2457,21 @@ export const POLICIES: readonly Policy[] = [
     "forum",
     ({ actor, resource }) =>
       !actor.onBehalfOf && resource.subject && resource.moderates && isForumAdult(resource),
+  ),
+  // The chat for its members (part C2): each joins for themselves, and reads
+  // only once they have; the operators have no way in.
+  definePolicy(
+    "forum.chat.join",
+    "forum",
+    ({ actor, resource }) => !actor.onBehalfOf && resource.chat !== null && isForumAdult(resource),
+  ),
+  definePolicy("forum.chat.read", "forum", ({ actor, resource }) =>
+    readsForumChat(actor, resource),
+  ),
+  definePolicy(
+    "forum.chat.write",
+    "forum",
+    ({ actor, resource }) => readsForumChat(actor, resource) && resource.stop === null,
   ),
   operatorPolicy("ops.forum.read", "platform"),
   operatorPolicy("ops.forum.manage", "platform"),

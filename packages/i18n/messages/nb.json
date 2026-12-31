@@ -1761,7 +1761,10 @@
     "forum_has_posts": "Andre har skrevet i forumet. Du kan stenge det i stedet.",
     "forum_written_for_members": "Medlemmer har allerede skrevet her for hverandre. Derfor kan forumet ikke bli åpent for alle.",
     "forum_closed_by_operator": "Den som driver tjenesten har stengt forumet.",
-    "forum_kind_not_here": "Det går ikke å skrive slik i dette forumet."
+    "forum_kind_not_here": "Det går ikke å skrive slik i dette forumet.",
+    "forum_chat_off": "Chatten er ikke på i dette forumet.",
+    "forum_chat_open_forum": "Et åpent forum kan ikke ha en chat. Der vet ingen hvem som leser.",
+    "forum_has_chat": "Forumet har en chat for medlemmene. Derfor kan det ikke bli åpent for alle."
   },
   "memberExport": {
     "columns": {
@@ -3751,6 +3754,12 @@
       "invited": {
         "title": "Klubben din er invitert til et forum",
         "body": "Åpne for å lese om det. Du kan bli med selv eller takke nei for klubben."
+      },
+      "chat": {
+        "written": {
+          "title": "Noe nytt i en forumchat",
+          "body": "Åpne for å lese. Du får beskjed igjen først når du har lest."
+        }
       }
     },
     "safeguarding": {
@@ -5325,7 +5334,9 @@
       "forum_member_taken_away": "{actor} fjernet noen fra et forum",
       "forum_club_invited": "{actor} inviterte en klubb til et forum",
       "forum_invitation_declined": "{actor} takket nei til et forum for klubben",
-      "forum_subjects_changed": "{actor} endret om det finnes forum om annet"
+      "forum_subjects_changed": "{actor} endret om det finnes forum om annet",
+      "forum_chat_turned_on": "{actor} slo på chatten i et forum",
+      "forum_chat_turned_off": "{actor} slo av chatten i et forum"
     },
     "explanation": "Driftens forklaring: {text}",
     "otherVerb": "gjorde noe med"

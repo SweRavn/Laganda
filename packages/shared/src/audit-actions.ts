@@ -780,6 +780,9 @@ export const AUDIT_ACTIONS = [
   "forum.club.invited",
   "forum.invitation.declined",
   "forum.subjects.changed",
+  // The chat for its members (part C2). That somebody joined, left or wrote is not here.
+  "forum.chat.turned_on",
+  "forum.chat.turned_off",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

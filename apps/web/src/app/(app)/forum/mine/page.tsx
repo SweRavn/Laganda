@@ -156,7 +156,7 @@ export default async function MyForumPage({ searchParams }: Props) {
             ),
             hint: [
               // The kind and an answer's heading come for the forum about the product only.
-              ...(!elsewhere(p)
+              ...(!elsewhere(p) && p.kind !== "chat"
                 ? [t(p.opening ? `forum.kinds.${p.kind}` : "forum.mine.answerTo")]
                 : p.title
                   ? [t(p.opening ? "forums.mine.elsewhere" : "forums.mine.answerElsewhere")]

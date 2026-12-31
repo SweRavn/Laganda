@@ -6,6 +6,7 @@ import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform
 import { AuthorizationModule } from "../authorization/index.ts";
 import { BackgroundChecksModule, BackgroundChecksService } from "../background-checks/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
+import { ForumModule } from "../forum/index.ts";
 import { GroupsModule, GroupsService } from "../groups/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { RealtimeModule, RealtimePublisher } from "../realtime/index.ts";
@@ -20,6 +21,7 @@ import { SafeguardingService } from "./safeguarding.service.ts";
     AuthorizationModule,
     BackgroundChecksModule,
     ClubsModule,
+    ForumModule,
     GroupsModule,
     PeopleModule,
     RealtimeModule,

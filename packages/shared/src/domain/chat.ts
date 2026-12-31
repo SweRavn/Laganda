@@ -458,6 +458,14 @@ export type RealtimeServerEvent =
   | { type: "match.changed"; clubId: string; activityId: string }
   /** Something was written in the conversation of a plan the caller reads (P3.41): fetch it again. */
   | { type: "development_plan.changed"; clubId: string; planId: string }
+  /** The chat of a forum that the connection has opened (P3.42 part C2). */
+  | { type: "forum_chat.opened"; forumId: string }
+  /** The caller does not read it, or no longer does: nothing more is sent about it. */
+  | { type: "forum_chat.closed"; forumId: string }
+  | { type: "forum_chat.message.created"; forumId: string; messageId: string }
+  | { type: "forum_chat.message.updated"; forumId: string; messageId: string }
+  /** Between the servers when it is turned off: a client gets `forum_chat.closed`. */
+  | { type: "forum_chat.changed"; forumId: string }
   /** The caller's chats changed (added, removed): refresh the list. */
   | { type: "chats.changed" }
   /** What the caller may do changed (P1.15 A2): refresh permissions. */
@@ -468,9 +476,13 @@ export type RealtimeServerEvent =
 export const RealtimeClientEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("typing"), chatId: z.uuid() }),
   z.object({ type: z.literal("ping") }),
+  /** The one forum chat that is on the screen (P3.42 part C2); opening another leaves the first. */
+  z.object({ type: z.literal("forum_chat.open"), forumId: z.uuid() }),
+  z.object({ type: z.literal("forum_chat.close") }),
 ]);
 export type RealtimeClientEvent = z.infer<typeof RealtimeClientEventSchema>;
 
 /** Valkey channels between API instances (and the worker). */
 export const realtimeChatChannel = (chatId: string) => `rt:chat:${chatId}`;
+export const realtimeForumChatChannel = (forumId: string) => `rt:forum-chat:${forumId}`;
 export const realtimePersonChannel = (personId: string) => `rt:person:${personId}`;

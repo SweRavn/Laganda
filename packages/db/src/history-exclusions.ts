@@ -85,6 +85,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "a report of a post (P3.42 part B): history would say who reported, which is shown to nobody; closing one is audited",
   "public.forum_members":
     "who is in a forum on another subject (P3.42 part C1): told to its moderators and nobody else, and gone at once when it ends",
+  "public.forum_chat_members":
+    "who is in a forum's chat, and how far they have read (P3.42 part C2): told to nobody but them, its moderators included",
   "public.forum_requests":
     "who has asked to join such a forum: gone when it is answered or after 90 days; history would keep who asked",
   "public.forum_namings":

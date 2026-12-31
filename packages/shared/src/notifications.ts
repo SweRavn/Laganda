@@ -274,6 +274,8 @@ export const NOTIFICATION_TYPES = {
   "forum.child_report": { category: "club_admin", immediate: true },
   "forum.let_in": { category: "platform_news" },
   "forum.invited": { category: "platform_news" },
+  // Its chat (part C2): once until it is read, for those who have asked for it.
+  "forum.chat.written": { category: "chat" },
   "platform.message.operations": { category: "club_admin", immediate: true },
   "platform.message.news": { category: "platform_news", immediate: true },
   // Support cases (P3.26 part D): that something is new, never what.

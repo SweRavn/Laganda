@@ -64,6 +64,9 @@ play on Saturday, its leader looks for phone numbers and asks five people.
     one's activity and the clubs to invite.
 12. **A forum can have one chat for all its members,** with the chat that
     exists (ADR 0016) and without children in it. No other chats come from it.
+    Changed when it was built (part C2): the messages are in the forum's own
+    tables, since those of ADR 0016 belong to one club in every row, and
+    reporting, hiding, objecting and shutting out are there already.
 13. A forum without a moderator is closed for new posts after 30 days.
 
 *D. Moving a match or a gathering*
@@ -234,6 +237,53 @@ own that is off from the start. The chat (C2) is not built.
   those who had it when it was sent.
 - **The search** has the forum as one of a post's words, so that searching a
   small forum does not go through what is written in the others.
+
+## As built: part C2 (migration 0228), the server
+
+A chat for the members of a forum by approval or by invitation
+(`docs/dpia-forum.md`, section 10, G1 to G9). The web and the app follow.
+
+- **One thread of kind `chat` with the forum's own ID**; its messages are posts
+  under it, so `thread_id = forum_id` is what a message is known by in checks,
+  indexes and policies. Changing, taking back, reporting, hiding, objecting,
+  shutting out, merging and erasing are the ones for posts, at the same
+  addresses (`/forum-posts/:postId…`).
+- **Reading is decided by restrictive policies** beside those of the forum: who
+  has joined (`app.forum_chats()`), the author, and the moderators for a message
+  that is reported or decided about (`for_moderators`, set by triggers). So a
+  moderator who has not joined reads that message and no other, and the
+  operators only what has come to them, as in part C1.
+- **One's place is in `forum_chat_members`**: how far one has read and whether
+  one wants to be told. Only the person reads the row, not even the moderators.
+  It is not a column on `forum_members`, which they do read. It hangs on the
+  membership by a foreign key and goes with it, whatever ends it; a trigger ends
+  it when somebody gets a protected identity. It has no history, and joining and
+  leaving have no audit event. Turning the chat on and off has.
+- **On and off** (`forums.chat_on`). A check refuses it in an open forum, and a
+  trigger refuses to open a forum that has a chat. Turned off, nobody reads and
+  the messages are kept until their time is out; turned off without any, the
+  chat is gone and the forum can be opened.
+- **In nothing else**: a message is in no list or search (it has no search
+  words), counts as no answer, and moves no thread. "Mitt i forumet" has one's
+  own, marked `chat`. A post there now says its forum's name and the right kind
+  and title in forums on other subjects too (`app.own_forum_places()`).
+- **Live**: the client says which chat is on the screen (`forum_chat.open`), one
+  at a time, over the connection that exists. The gateway asks the forum module
+  who of those listening reads it now, once when it is opened and once for each
+  event, whoever listens (`app.forum_chat_readers()`); the others get
+  `forum_chat.closed` and nothing more. So opening a connection costs what it
+  did, and no right is kept in memory. Events carry IDs.
+- **A notice** says that something is written in a forum's chat: only for those
+  who have asked for it, and once until they have read (`app.tell_forum_chat()`).
+- **Limits**: thirty messages a minute and 500 a day over all chats
+  (`FORUM_DAILY.messages`), apart from the posts' limits. The same `clientId`
+  twice is one message.
+- **Twelve months** for each message (`forum:retention`), but not while a report
+  or an objection about it is open. The three years of a thread are not for the
+  chat.
+- **Whoever answers an objection to being taken away is told who it is about**
+  (`app.forum_taken_away()`): a gap in part C1. Only that forum's moderators, and
+  never the name of somebody protected.
 
 ## As built: part C1, the web
 

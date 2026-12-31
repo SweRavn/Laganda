@@ -47,6 +47,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import { PersonPresenter } from "../authorization/index.ts";
 import * as repo from "./forum.repository.ts";
 import { FORUM_POST, type ForumContext, type ForumService, inForum } from "./forum.service.ts";
 
@@ -159,6 +160,7 @@ export class ForumModerationService {
             ...this.forum.post(r, AS_MODERATOR),
             threadId: r.threadId,
             threadTitle: titles.get(r.threadId) ?? null,
+            chat: r.chat,
           },
         ]),
     );
@@ -249,22 +251,24 @@ export class ForumModerationService {
   }
 
   /** At once, for everybody but its author and the moderators; what is reported about it is closed. */
-  hidePost(operator: ForumContext, postId: string, input: HideForumPostInput): Promise<void> {
-    return this.run(operator, async (tx, me) => {
+  async hidePost(operator: ForumContext, postId: string, input: HideForumPostInput): Promise<void> {
+    const hidden = await this.run(operator, async (tx, me) => {
       const post = await this.somebodysPost(tx, me, postId);
       if (!post.hidden) {
         if (!(await repo.setHidden(tx, postId, input.ground))) throw new DomainError("not_found");
         await this.decide(tx, operator, postId, { kind: "hidden", ...input, days: null });
       }
       await this.closed(tx, await repo.closeReports(tx, me, { postId }, "hidden"));
+      return post;
     });
+    await this.forum.messageChanged(hidden);
   }
 
   /** Shows a hidden post again without an objection: a moderator sees that it was a mistake. */
-  showPost(operator: ForumContext, postId: string): Promise<void> {
-    return this.run(operator, async (tx, me) => {
+  async showPost(operator: ForumContext, postId: string): Promise<void> {
+    const shown = await this.run(operator, async (tx, me) => {
       const post = await this.somebodysPost(tx, me, postId);
-      if (!post.hidden) return;
+      if (!post.hidden) return null;
       const decisionId = await repo.hidingDecision(tx, postId);
       // Without a decision that the caller sees it is an old one, which is gone,
       // or one between the forum's own moderators and an operator: whoever hid it.
@@ -277,7 +281,9 @@ export class ForumModerationService {
       }
       if (decisionId) await repo.endDecision(tx, decisionId);
       await this.record(tx, operator, "forum.post.shown", FORUM_POST, postId);
+      return post;
     });
+    await this.forum.messageChanged(shown);
   }
 
   /** The author of the post no longer writes or votes there; they still read, and may object. */
@@ -314,10 +320,17 @@ export class ForumModerationService {
         me,
         items.map((d) => d.postId),
       );
+      // Whoever was taken away has no post that says who it was: the forum's own moderators are told.
+      const removed = items.filter((d) => d.kind === "removed").map((d) => d.id);
+      const away =
+        operator.subjectForumId !== undefined && removed.length > 0
+          ? await repo.takenAway(tx, removed)
+          : new Map<string, null>();
       return {
         items: items.map((d) => {
           const post = (d.postId && posts.get(d.postId)) || null;
-          return { ...d, post, author: post?.author ?? null };
+          const author = post?.author ?? PersonPresenter.forumAuthor(away.get(d.id) ?? null);
+          return { ...d, post, author };
         }),
         nextCursor: rows.length > limit ? items.at(-1)!.id : null,
       };
@@ -325,27 +338,30 @@ export class ForumModerationService {
   }
 
   /** By somebody else than the one who decided (section 7); undone, the post is shown again. */
-  answerObjection(
+  async answerObjection(
     operator: ForumContext,
     decisionId: string,
     { outcome, answer }: AnswerForumObjectionInput,
   ): Promise<void> {
-    return this.run(operator, async (tx, me) => {
+    const shown = await this.run(operator, async (tx, me) => {
       const decision = await repo.lockDecision(tx, me, queueOf(operator), decisionId);
       if (!decision) throw new DomainError("not_found");
       if (!decision.objected || decision.answered) throw new DomainError("forum_objection_closed");
       if (decision.mine) throw new DomainError("forum_other_moderator");
       const undone = outcome === "undone";
       await repo.answerObjection(tx, me, decisionId, { answer, undone });
-      if (undone && !decision.ended && decision.kind === "hidden" && decision.postId) {
-        await repo.setHidden(tx, decision.postId, null);
-      }
+      const again =
+        undone && !decision.ended && decision.kind === "hidden" && decision.postId
+          ? await repo.setHidden(tx, decision.postId, null)
+          : null;
       if (undone && !decision.ended && decision.kind === "removed") {
         await repo.restoreMember(tx, decisionId);
       }
       await this.record(tx, operator, "forum.objection.answered", "forum_decision", decisionId);
       await outbox.publish(tx, "forum.decision.answered", { decisionId });
+      return again;
     });
+    await this.forum.messageChanged(shown);
   }
 
   // --- The answers that helped, looked through each year (F3, section 6) ---------------------------

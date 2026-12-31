@@ -484,6 +484,7 @@ export class AuthorizationService {
       return {
         ...rest,
         kind: "forum" as const,
+        chat: scope.chat ?? null,
         subject: kind === "subject",
         within: threadId !== null,
         age: trainingAge(birthDate),

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Who is told of something in a forum (P3.42 parts B and C1, ADR 0104): its
+// Who is told of something in a forum (P3.42 parts B, C1 and C2, ADR 0104): its
 // moderators, the operators what is for them, somebody who is asked or let in,
 // and those in an invited club who can start a forum themselves. A notice says
 // that there is something to read, never which forum it is or who.
@@ -155,6 +155,17 @@ export async function forumNotices(tx: Tx, event: OutboxEvent): Promise<Notice[]
       return oneself(tx, DOMAIN_EVENTS[event.type].parse(payload).memberId, "forum.let_in");
     case "forum.club.invited":
       return invited(tx, DOMAIN_EVENTS[event.type].parse(payload).invitationId);
+    case "forum.chat.written": {
+      // Those who have asked to be told and have not been since they last
+      // read: app.tell_forum_chat marks them in this transaction.
+      const { postId } = DOMAIN_EVENTS[event.type].parse(payload);
+      const { rows } = await tx.execute<{ person_id: string; forum_id: string }>(
+        sql`SELECT person_id, forum_id FROM app.tell_forum_chat(${postId}::uuid)`,
+      );
+      return rows.flatMap((r) =>
+        notices([r.person_id], "forum.chat.written", ["forum_chat", r.forum_id], idempotencyKey),
+      );
+    }
     case "forum.request.written": {
       const { requestId } = DOMAIN_EVENTS[event.type].parse(payload);
       const { rows } = await tx.execute<{ forum_id: string }>(sql`

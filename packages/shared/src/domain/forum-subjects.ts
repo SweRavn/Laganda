@@ -15,6 +15,7 @@ import {
   ForumAuthorSchema,
   ForumDecisionSchema,
 } from "./forum.ts";
+import { ForumChatSchema } from "./forum-chat.ts";
 
 /** `open`: every adult whose club has the forums reads. The other two: members only. */
 export const FORUM_ENTRIES = ["open", "approval", "invitation"] as const;
@@ -211,6 +212,8 @@ export const SubjectForumSchema = z
     invitations: z.array(z.object({ id: z.uuid(), club })),
     /** Why an operator closed it, for its moderators only. */
     closedReason: z.string().nullable(),
+    /** The chat for its members (part C2); null for whoever is no member. */
+    chat: z.union([ForumChatSchema, z.null()]).optional(),
   })
   .openapi("SubjectForum");
 export type SubjectForum = z.infer<typeof SubjectForumSchema>;

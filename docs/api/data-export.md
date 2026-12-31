@@ -70,14 +70,14 @@ with two entries:
 | `trainingProgrammes` | The person's own training programmes (P3.38): `title`, `description`, `sessions` with their exercises (decrypted for this file only). A guardian's file of a child from 13 says only that there are some, and when they were changed. A copy of what a leader gave has `givenByLeaderIn` (the club) and `givenToMeAlone`, and is whole in a guardian's file; its pictures and films are the leader's and are not in it |
 | `givenProgrammeAnswers` | What the person answered to programmes from leaders (P3.38 part B): which, `added` or `put_aside`, which text was agreed to for one meant for them alone, and when |
 | `trainingMedia` | Their pictures and films (P3.38): the programme, `kind`, status, `shows` (who is in it), type, size, length, `file`. Not in a guardian's file of a child from 13 |
-| `forumPosts` | What the person has written in the forum (P3.42 part B): the thread, its kind, `title` (when it began the thread), `body`, the club it was written from, and whether and why it is hidden |
+| `forumPosts` | What the person has written in the forum (P3.42 part B): the thread, its kind, `title` (when it began the thread), `body`, the club it was written from, and whether and why it is hidden. A message in a forum's chat (part C2) has the kind `chat` |
 | `forumPictures` | Their pictures in those posts: the post, `alt`, `file` |
 | `forumVotes` | The wishes they have voted for: the thread, its title, when |
 | `forumReports` | What they have reported: the post's ID, ground, what they wrote, how it ended and when |
 | `forumDecisions` | What moderators decided about them: kind, ground, reason, until when, their objection and its answer; never who decided |
 | `forumHiddenAuthors` | Whose posts they have hidden: how many and since when, never whom |
 | `forumRules` | Which version of the forum's rules they accepted, and when |
-| `forumMemberships` | The forums on other subjects they are in (P3.42 part C1): the forum's name, the club they are there from, whether they moderate, since when |
+| `forumMemberships` | The forums on other subjects they are in (P3.42 part C1): the forum's name, the club they are there from, whether they moderate, since when; `chat` when they are in its chat (part C2): since when, `notices` and how far they have read |
 | `forumRequests` | Forums they have asked to join: the name, the club, when, and when it was refused |
 | `forumModeratorInvitations` | Forums they have been asked to moderate and have not answered: the name, the club, when |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |

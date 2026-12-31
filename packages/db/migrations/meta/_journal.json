@@ -1235,6 +1235,13 @@
       "breakpoints": true
     },
     {
+      "idx": 228,
+      "version": "7",
+      "when": 1808042400000,
+      "tag": "0228_forum_chat",
+      "breakpoints": true
+    },
+    {
       "idx": 229,
       "version": "7",
       "when": 1808128800000,

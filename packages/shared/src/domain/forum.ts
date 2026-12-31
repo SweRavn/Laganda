@@ -38,7 +38,14 @@ export const FORUM_REPORT_TEXT_MAX = 1000;
 export const FORUM_OBJECTION_MAX = 2000;
 export const FORUM_REASON_MAX = 1000;
 /** So much a person can write in a day. */
-export const FORUM_DAILY = { threads: 5, posts: 40, reports: 20, pictures: 20 } as const;
+export const FORUM_DAILY = {
+  threads: 5,
+  posts: 40,
+  reports: 20,
+  pictures: 20,
+  /** In the chats of forums on other subjects, all of them together (part C2). */
+  messages: 500,
+} as const;
 
 export const FORUM_PICTURE_SIZES = { small: 480, large: 1600 } as const;
 export type ForumPictureSize = keyof typeof FORUM_PICTURE_SIZES;
@@ -270,6 +277,8 @@ export const ForumDecisionSchema = z
     /** The post it is about, while it is there. */
     postId: z.uuid().nullable(),
     threadId: z.uuid().nullable(),
+    /** The post is a message in this forum's chat (part C2), which has no thread to open. */
+    chatForumId: z.uuid().nullable().optional(),
     objectedAt: at.nullable(),
     answeredAt: at.nullable(),
     answer: z.string().nullable(),
@@ -300,8 +309,11 @@ export const OwnForumPostSchema = post
   .omit({ author: true, official: true, mine: true })
   .extend({
     forumId: z.uuid().optional(),
+    /** The name of the forum on another subject; null: the forum about the service. */
+    forumName: z.string().nullable().optional(),
     threadId: z.uuid(),
-    kind: z.enum(THREAD_KINDS),
+    /** `chat`: a message in the forum's chat, which has no thread to open. */
+    kind: z.enum([...THREAD_KINDS, "chat"]),
     title: z.string().nullable(),
     opening: z.boolean(),
   })
@@ -381,6 +393,8 @@ const inForum = z.object({ id: z.uuid(), name: z.string().nullable() }).optional
 const moderated = ForumPostSchema.extend({
   threadId: z.uuid(),
   threadTitle: z.string().nullable(),
+  /** A message in the forum's chat: it is read here, and nowhere else by whoever is not in the chat. */
+  chat: z.boolean().optional(),
 });
 export const OpsForumReportSchema = z
   .object({

@@ -646,6 +646,8 @@ const SUBJECT = {
   ...{ thread: uuidv7(), memberRow: uuidv7(), request: uuidv7(), report: uuidv7() },
   ...{ objection: uuidv7(), removed: uuidv7(), hidden: uuidv7(), naming: uuidv7() },
   ...{ invitation: uuidv7(), openThread: uuidv7(), memberThread: uuidv7(), ended: uuidv7() },
+  /** In the chat of Erik's (part C2): the one he has read as far as. */
+  message: uuidv7(),
 };
 /** Everything as it was, without triggers: the numbers and the rows the cases move. */
 const forgetSubjectWrites = async () => {
@@ -708,6 +710,16 @@ const forgetSubjectWrites = async () => {
          'Budget', false, false, '${sara}', 'Budget', now(), now() - interval '9 days')
        ON CONFLICT (id) DO UPDATE SET ended_at = NULL, answered_at = NULL, answer = NULL,
          answered_by_person_id = NULL;
+     UPDATE forums SET chat_on = true WHERE id = '${SUBJECT.own}';
+     INSERT INTO forum_threads (id, forum_id, kind, created_at, last_post_at)
+       VALUES ('${SUBJECT.own}', '${SUBJECT.own}', 'chat', '2026-01-01', '2026-01-01') ON CONFLICT DO NOTHING;
+     INSERT INTO forum_posts (id, thread_id, forum_id, author_person_id, from_club_id, client_id, body, created_at)
+       VALUES ('${SUBJECT.message}', '${SUBJECT.own}', '${SUBJECT.own}', '${sara}', '${svk}', uuidv7(), 'Budget',
+         now() - interval '9 days') ON CONFLICT DO NOTHING;
+     DELETE FROM forum_chat_members WHERE person_id = '${johan}';
+     INSERT INTO forum_chat_members (person_id, forum_id, read_to, created_at)
+       VALUES ('${erik}', '${SUBJECT.own}', '${SUBJECT.message}', '2026-01-01')
+       ON CONFLICT (person_id, forum_id) DO UPDATE SET read_to = excluded.read_to, notices = false, noticed = false;
      UPDATE forums f SET members = (SELECT count(*) FROM forum_members m WHERE m.forum_id = f.id),
          moderators = (SELECT count(*) FROM forum_members m WHERE m.forum_id = f.id AND m.moderator)
        WHERE f.id = ANY ('{${[SUBJECT.own, SUBJECT.member, SUBJECT.other, SUBJECT.asked, SUBJECT.left].join(",")}}');
@@ -761,6 +773,15 @@ async function addSubjectData(forums: number, members: number): Promise<void> {
      INSERT INTO forum_posts (id, thread_id, forum_id, author_person_id, from_club_id, client_id, title, body, created_at)
        SELECT n.id, n.id, n.forum, n.person, p.club_id, uuidv7(), 'Samtal ' || n.n, 'Budget', n.at
        FROM posts_new n JOIN forum_people p ON p.id = n.person;
+     -- The chat (part C2): as many messages before and after the one Erik has read.
+     INSERT INTO forum_posts (id, thread_id, forum_id, author_person_id, from_club_id, client_id, body, created_at)
+       SELECT uuidv7(make_interval(mins => CASE g.n % 2 WHEN 0 THEN 1 + g.n ELSE -(5000 + g.n) END)),
+         '${SUBJECT.own}'::uuid, '${SUBJECT.own}', p.id, p.club_id, uuidv7(), 'Budget', now() - interval '9 days'
+       FROM generate_series(1, ${members * 4}) g(n)
+       JOIN forum_people p ON p.n = 1 + g.n % (SELECT least(count(*), ${members}) FROM forum_people);
+     INSERT INTO forum_chat_members (person_id, forum_id, created_at)
+       SELECT person_id, forum_id, now() - interval '9 days' FROM forum_members
+       WHERE forum_id = '${SUBJECT.own}' AND person_id <> '${key("johan")}' ON CONFLICT DO NOTHING;
      INSERT INTO forum_reports (forum_id, post_id, about_person_id, ground, to_operators, created_at,
          outcome, closed_at, closed_by_person_id)
        SELECT forum, id, person, 'other', false, at, CASE WHEN n % 4 = 0 THEN 'kept' END,
@@ -789,6 +810,110 @@ async function addSubjects(): Promise<void> {
   // More than a page of each, so that the pages are full from the start.
   await addSubjectData(240, 240);
 }
+
+/**
+ * The chat for a forum's members (part C2): from the thread's own index and
+ * one's own place in it, however much is written there.
+ */
+const FORUM_CHAT_CASES: Case[] = [
+  {
+    route: "GET /api/v1/forums/{forumId}/chat/messages",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/messages`,
+    // 2 statements, 1279→1374 pages.
+    statements: 2,
+    pages: 1550,
+  },
+  {
+    route: "GET /api/v1/forums/{forumId}/chat/messages (earlier)",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/messages?cursor=${SUBJECT.message}`,
+    // 2 statements, 1269→1415 pages.
+    statements: 2,
+    pages: 1600,
+  },
+  {
+    route: "GET /api/v1/forums/{forumId}/chat/messages (to catch up)",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/messages?after=${SUBJECT.message}`,
+    // 2 statements, 1257→1416 pages.
+    statements: 2,
+    pages: 1600,
+  },
+  {
+    route: "POST /api/v1/forums/{forumId}/chat/messages",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/messages`,
+    body: () => ({ clientId: uuidv7(), body: "Budget" }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetSubjectWrites,
+    // 7 statements, 456→572 pages.
+    statements: 7,
+    pages: 640,
+  },
+  {
+    route: "PUT /api/v1/forums/{forumId}/chat/read",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/read`,
+    body: () => ({ messageId: SUBJECT.message }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetSubjectWrites,
+    // 2 statements, 140→180 pages.
+    statements: 2,
+    pages: 205,
+  },
+  {
+    route: "PUT /api/v1/forums/{forumId}/chat/notices",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/notices`,
+    body: () => ({ on: true }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetSubjectWrites,
+    // 2 statements, 102→129 pages.
+    statements: 2,
+    pages: 150,
+  },
+  {
+    route: "PUT /api/v1/forums/{forumId}/chat/membership",
+    persona: "johan",
+    method: "PUT",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/membership`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetSubjectWrites,
+    // 4 statements, 227→270 pages.
+    statements: 4,
+    pages: 310,
+  },
+  {
+    route: "DELETE /api/v1/forums/{forumId}/chat/membership",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat/membership`,
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetSubjectWrites,
+    // 2 statements, 72→92 pages.
+    statements: 2,
+    pages: 110,
+  },
+  {
+    route: "PUT /api/v1/forums/{forumId}/chat",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/forums/${SUBJECT.own}/chat`,
+    body: () => ({ on: false }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    reset: forgetSubjectWrites,
+    // 4 statements, 162→188 pages.
+    statements: 4,
+    pages: 215,
+  },
+];
 
 /**
  * The forum (P3.42 part B): from the forum's own indexes and the post, never
@@ -1755,6 +1880,7 @@ const SUBJECT_CASES: Case[] = [
 
 const CASES: Case[] = [
   ...FORUM_CASES,
+  ...FORUM_CHAT_CASES,
   ...SUBJECT_CASES,
   // Grant reports (P2.7): SVK's LOK report for this half-year, evaluated
   // again (a draft): the club's held sessions by its date index, who was

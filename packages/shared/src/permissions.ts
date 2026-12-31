@@ -436,6 +436,10 @@ export const PERMISSIONS = [
   "forum.see",
   "forum.join",
   "forum.moderate",
+  // The chat for its members (part C2): a place in it, reading and writing.
+  "forum.chat.join",
+  "forum.chat.read",
+  "forum.chat.write",
   "ops.forum.read",
   "ops.forum.manage",
   // Updates of the server (P3.26 part E): seeing them, and asking for one.

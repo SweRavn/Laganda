@@ -668,6 +668,12 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   the club, are of age, not protected and not shut out. They do not decide about
   another moderator; that is for the operators. Operators read what has come to
   them from a forum that is not open, and nothing else in it.
+- **The chat of a forum** (part C2) is read by those who have joined it.
+  Restrictive policies say so beside the forum's, so a query that forgets it reads
+  nothing. A moderator who has not joined reads a message that is reported, and no
+  other. Who is in it is told to nobody. The live connection asks who reads it
+  before every event and keeps no right in memory
+  (`forum-chat.integration.test.ts`).
 
 ### Film for the team's own learning (P4.1, ADR 0090)
 - **Off in three steps**: the service (`FEATURE_FILM`, false), the club, the

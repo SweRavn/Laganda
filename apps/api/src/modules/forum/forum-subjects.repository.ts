@@ -19,7 +19,7 @@ import type {
 } from "@laganda/shared";
 
 import type { ForumAuthorRow } from "../authorization/index.ts";
-import { DECISION, iso } from "./forum.repository.ts";
+import { DECISION, iso, whereItIs } from "./forum.repository.ts";
 
 type Page = { cursor?: string | undefined; limit: number };
 /** The first row's only value. */
@@ -76,7 +76,8 @@ export async function about(
           AND (d.until IS NULL OR d.until > now())
           AND (d.forum_id = ${forumId}::uuid OR d.forum_id IS NULL)
         ORDER BY d.id DESC LIMIT 1) s) AS "shutOut"`);
-  return rows[0]!;
+  const { shutOut, ...row } = rows[0]!;
+  return { ...row, shutOut: shutOut && whereItIs(shutOut) };
 }
 
 // --- Starting and looking after --------------------------------------------------------------------
@@ -99,12 +100,14 @@ export interface ForumState {
   closedByOperator: boolean;
   /** Somebody has written in it. */
   written: boolean;
+  /** Its members have a chat (part C2). */
+  chat: boolean;
 }
 /** The caller's own forum, for the change that follows. */
 export async function state(tx: Tx, forumId: string): Promise<ForumState | null> {
   const { rows } = await tx.execute<ForumState & Record<string, unknown>>(sql`
     SELECT f.entry, f.opened_at IS NOT NULL AS opened, f.closed_at IS NOT NULL AS closed,
-      f.closed_by_operator AS "closedByOperator",
+      f.closed_by_operator AS "closedByOperator", f.chat_on AS chat,
       app.forum_written(f.id) AS written
     FROM public.forums f WHERE f.id = ${forumId}::uuid AND f.kind = 'subject'`);
   return rows[0] ?? null;

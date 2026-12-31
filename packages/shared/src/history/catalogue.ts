@@ -616,6 +616,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "forum.club.invited",
   "forum.invitation.declined",
   "forum.subjects.changed",
+  "forum.chat.turned_on",
+  "forum.chat.turned_off",
 ];
 
 /**

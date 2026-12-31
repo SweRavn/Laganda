@@ -889,6 +889,8 @@ export interface ForumScope {
   moderates: boolean;
   mine: boolean;
   stop: ForumStop | null;
+  /** Only of a forum on another subject, and only to its members. */
+  chat?: "off" | "on" | "joined" | null;
 }
 export async function loadForumScope(
   tx: Tx,

@@ -441,6 +441,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "forum.request.written",
       "forum.member.let_in",
       "forum.club.invited",
+      "forum.chat.written",
       "club.privacy_policy.published",
       // The money for running the installation (D.1).
       "ops.costs.low",
@@ -3032,6 +3033,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         case "forum.member.let_in":
         case "forum.moderator.left":
         case "forum.club.invited":
+        case "forum.chat.written":
           await notify(tx, await forumNotices(tx, event));
           return;
         case "ops.costs.low": {

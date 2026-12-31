@@ -187,6 +187,24 @@ describe("forum:retention", () => {
       await shutOut("14 months", "1 month"),
       await shutOut("5 years", null),
     ];
+    // Two messages in a chat (part C2): a year and a day old, and last month's.
+    const chat = uuidv7();
+    await admin(
+      `INSERT INTO forums (id, kind, name, description, entry, opened_at, chat_on)
+       VALUES ($1, 'subject', 'Chatten', 'Om den', 'approval', now(), true)`,
+      [chat],
+    );
+    await admin(
+      `INSERT INTO forum_threads (id, forum_id, kind, created_at, last_post_at)
+       VALUES ($1, $1, 'chat', now() - interval '5 years', now() - interval '5 years')`,
+      [chat],
+    );
+    const messages = await admin<{ id: string }>(
+      `INSERT INTO forum_posts (forum_id, thread_id, author_person_id, body, created_at)
+       VALUES ($1, $1, $2, 'x', now() - interval '12 months 1 day'),
+         ($1, $1, $2, 'x', now() - interval '1 month') RETURNING id`,
+      [chat, asker],
+    );
     const [unused] = await admin<{ id: string }>(
       `INSERT INTO forum_pictures (forum_id, uploaded_by_person_id, content_type, size, created_at)
        VALUES ($1, $2, 'image/png', 5, now() - interval '2 days') RETURNING id`,
@@ -204,7 +222,10 @@ describe("forum:retention", () => {
       0, 1, 1,
     ]);
     expect(await left("forum_pictures", unused!.id)).toBe(0);
+    expect(await left("forum_threads", chat)).toBe(1);
+    expect(await Promise.all(messages.map((m) => left("forum_posts", m.id)))).toEqual([0, 1]);
     expect(await cleanUpForums(t.db)).toBe(0);
+    await admin("DELETE FROM forums WHERE id = $1", [chat]);
   });
 });
 
@@ -434,6 +455,59 @@ describe("forums on other subjects (part C1)", () => {
     expect(await to("forum.club.invited", { invitationId })).toEqual(all("forum.invited", leader));
     await admin("UPDATE people SET protected_identity = true WHERE id = $1", [leader]);
     expect(await to("forum.club.invited", { invitationId })).toEqual([]);
+  });
+
+  it("a message in the chat is told once until it is read, to those who want it (part C2)", async () => {
+    await admin("UPDATE forums SET chat_on = true WHERE id = $1", [forum]);
+    await admin("INSERT INTO forum_threads (id, forum_id, kind) VALUES ($1, $1, 'chat')", [forum]);
+    for (const [person, notices] of [
+      [first, true],
+      [second, false],
+      [member, true],
+    ]) {
+      await admin(
+        "INSERT INTO forum_chat_members (forum_id, person_id, notices) VALUES ($1, $2, $3)",
+        [forum, person, notices],
+      );
+    }
+    const written = async (author: string) => ({
+      postId: await row(
+        "INSERT INTO forum_posts (forum_id, thread_id, author_person_id, body) VALUES ($1, $1, $2, $3)",
+        [forum, author, TEXT],
+      ),
+    });
+    const read = (person: string) =>
+      admin("UPDATE forum_chat_members SET noticed = false WHERE person_id = $1", [person]);
+    // Not to whoever wrote, nor to the one who has not asked for it.
+    expect(await to("forum.chat.written", await written(member))).toEqual(
+      all("forum.chat.written", first),
+    );
+    expect(await to("forum.chat.written", await written(member))).toEqual([]);
+    await read(first);
+    const muted = "INSERT INTO forum_muted_authors (person_id, muted_person_id) VALUES ($1, $2)";
+    await admin(muted, [first, member]);
+    expect(await to("forum.chat.written", await written(member))).toEqual([]);
+    await admin("DELETE FROM forum_muted_authors");
+    expect(await to("forum.chat.written", await written(second))).toEqual(
+      all("forum.chat.written", first, member),
+    );
+    // Nor once one reads it no more, or the message is gone.
+    await read(first);
+    await read(member);
+    await admin("DELETE FROM forum_chat_members WHERE person_id = $1", [first]);
+    const gone = await written(second);
+    await admin(
+      `UPDATE forum_posts SET deleted_at = now(), body = NULL, author_person_id = NULL
+       WHERE id = $1`,
+      [gone.postId],
+    );
+    expect(await to("forum.chat.written", gone)).toEqual([]);
+    expect(await to("forum.chat.written", await written(second))).toEqual(
+      all("forum.chat.written", member),
+    );
+    await read(member);
+    await admin("UPDATE forums SET chat_on = false WHERE id = $1", [forum]);
+    expect(await to("forum.chat.written", await written(second))).toEqual([]);
   });
 
   it("an answer is told while whoever asked reads the forum", async () => {

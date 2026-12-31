@@ -16,6 +16,8 @@ export const FORUM_PERSON_REFERENCES: readonly PersonReference[] = [
   // Forums on other subjects (part C1, app.move_forum_members_at_merge): two in
   // the same forum become one, which moderates if either did.
   { table: "public.forum_members", column: "person_id", clubScoped: false },
+  // A place in a chat (part C2) follows the membership by its foreign key.
+  { table: "public.forum_chat_members", column: "person_id", clubScoped: false },
   { table: "public.forum_requests", column: "person_id", clubScoped: false },
   { table: "public.forum_namings", column: "person_id", clubScoped: false },
   { table: "public.forum_reports", column: "about_person_id", clubScoped: false },

@@ -45,8 +45,15 @@ export interface ForumRow {
 export const DECISION = sql`d.id, d.kind, d.ground, d.reason, ${iso(sql`d.created_at`)} AS at,
   ${iso(sql`d.until`)} AS until, d.post_id AS "postId",
   (SELECT x.thread_id FROM public.forum_posts x WHERE x.id = d.post_id) AS "threadId",
+  d.forum_id AS "chatForumId",
   ${iso(sql`d.objected_at`)} AS "objectedAt", ${iso(sql`d.answered_at`)} AS "answeredAt", d.answer,
   (d.ended_at IS NOT NULL OR coalesce(d.until < now(), false)) AS ended`;
+
+/** A message in a forum's chat is under the thread with the forum's own ID, which nobody opens. */
+export const whereItIs = <T extends ForumDecision>(row: T): T => {
+  const chat = row.threadId !== null && row.threadId === row.chatForumId;
+  return { ...row, threadId: chat ? null : row.threadId, chatForumId: chat ? row.threadId : null };
+};
 
 /** The forums the caller reads; for a moderator who does not, without writing. */
 export async function forums(tx: Tx, me: string): Promise<ForumRow[]> {
@@ -66,7 +73,7 @@ export async function forums(tx: Tx, me: string): Promise<ForumRow[]> {
     WHERE f.kind = 'product' AND (f.id = ANY ((SELECT app.readable_forums())::uuid[])
       OR (SELECT app.has_operator_capability('forum')))
     ORDER BY f.id`);
-  return rows;
+  return rows.map((r) => ({ ...r, shutOut: r.shutOut && whereItIs(r.shutOut) }));
 }
 
 /** Whether there is a forum for the caller at all. */
@@ -94,7 +101,7 @@ export interface ThreadRow {
   author: ForumAuthorRow | null;
 }
 
-const MUTED = (me: string) => sql`EXISTS (SELECT 1 FROM public.forum_muted_authors m
+export const MUTED = (me: string) => sql`EXISTS (SELECT 1 FROM public.forum_muted_authors m
   WHERE m.person_id = ${me}::uuid AND m.muted_person_id = p.author_person_id)`;
 
 /** `page`: the threads' IDs with their place in the list (`ord`). */
@@ -124,7 +131,7 @@ export async function threads(
       me,
       sql`SELECT t.id, row_number() OVER (ORDER BY ${key} DESC, t.id DESC) AS ord
         FROM public.forum_threads t
-        WHERE t.forum_id = ${forumId}::uuid AND NOT t.hidden
+        WHERE t.forum_id = ${forumId}::uuid AND NOT t.hidden AND t.kind <> 'chat'
           ${byVotes ? sql`AND t.kind = 'wish'` : kind ? sql`AND t.kind = ${kind}` : sql``}
           ${
             cursor
@@ -191,6 +198,7 @@ export interface PictureRow {
 export interface PostRow {
   id: string;
   threadId: string;
+  chat: boolean;
   at: string;
   editedAt: string | null;
   deleted: boolean;
@@ -208,7 +216,7 @@ const PICTURES = sql`(
   SELECT coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'alt', f.alt, 'status', f.status,
     'width', f.width, 'height', f.height) ORDER BY f.sort_order, f.id), '[]')
   FROM public.forum_pictures f WHERE f.post_id = p.id) AS pictures`;
-const POST = sql`p.id, p.thread_id AS "threadId", ${iso(sql`p.created_at`)} AS at,
+const POST = sql`p.id, p.thread_id AS "threadId", p.thread_id = p.forum_id AS chat, ${iso(sql`p.created_at`)} AS at,
   ${iso(sql`p.edited_at`)} AS "editedAt", p.deleted_at IS NOT NULL AS deleted,
   p.hidden_ground AS "hiddenGround", p.title, p.body, p.by_operator AS official, ${PICTURES}`;
 
@@ -251,26 +259,35 @@ export async function postsById(tx: Tx, me: string, ids: readonly string[]): Pro
 }
 
 export type OwnPostRow = Omit<PostRow, "author" | "official" | "mine" | "muted"> &
-  Pick<OwnForumPost, "kind" | "opening"> & { forumId: string };
+  Pick<OwnForumPost, "kind" | "opening"> & { forumId: string; forumName: string | null };
 
-/** One's own, the newest first: for oneself only. */
+/**
+ * One's own, the newest first: for oneself only. Where each of them is comes
+ * from app.own_forum_places: a request that is about no forum in particular
+ * sees no thread in those on other subjects.
+ */
 export async function ownPosts(
   tx: Tx,
   me: string,
   page: { cursor?: string | undefined; limit: number; postId?: string | undefined },
 ): Promise<OwnPostRow[]> {
-  const { rows } = await tx.execute<OwnPostRow & Record<string, unknown>>(sql`
-    SELECT ${POST}, p.forum_id AS "forumId", p.id = p.thread_id AS opening,
-      -- An answer is known by the question it is under.
-      CASE WHEN p.id = p.thread_id THEN p.title ELSE (SELECT q.title FROM public.forum_posts q
-        WHERE q.id = p.thread_id AND q.hidden_ground IS NULL) END AS title,
-      coalesce((SELECT t.kind FROM public.forum_threads t WHERE t.id = p.thread_id), 'question') AS kind
-    FROM public.forum_posts p
-    WHERE p.author_person_id = ${me}::uuid
-      ${page.cursor ? sql`AND p.id < ${page.cursor}::uuid` : sql``}
-      ${page.postId ? sql`AND p.id = ${page.postId}::uuid` : sql``}
-    ORDER BY p.id DESC LIMIT ${page.limit}`);
-  return rows;
+  const { rows } = await tx.execute<OwnPostRow & { question: unknown; within: unknown }>(sql`
+    WITH page AS MATERIALIZED (SELECT ${POST}, p.forum_id AS "forumId", p.id = p.thread_id AS opening,
+        -- An answer is known by the question it is under.
+        CASE WHEN p.id <> p.thread_id THEN (SELECT q.title FROM public.forum_posts q
+            WHERE q.id = p.thread_id AND q.hidden_ground IS NULL) END AS question,
+        (SELECT t.kind FROM public.forum_threads t WHERE t.id = p.thread_id) AS within
+      FROM public.forum_posts p
+      WHERE p.author_person_id = ${me}::uuid
+        ${page.cursor ? sql`AND p.id < ${page.cursor}::uuid` : sql``}
+        ${page.postId ? sql`AND p.id = ${page.postId}::uuid` : sql``}
+      ORDER BY p.id DESC LIMIT ${page.limit})
+    SELECT page.*, w.forum_name AS "forumName", coalesce(w.thread_title, page.question, page.title) AS title,
+      coalesce(w.thread_kind, page.within, 'question') AS kind
+    FROM page LEFT JOIN app.own_forum_places(ARRAY(SELECT x.id FROM page x
+      WHERE x.within IS NULL)) w ON w.post_id = page.id
+    ORDER BY page.id DESC`);
+  return rows.map(({ question: _, within: __, ...row }) => row);
 }
 
 // --- Writing --------------------------------------------------------------------------------------
@@ -285,6 +302,7 @@ export interface WriterRow {
   sent: { id: string; threadId: string } | null;
   accepted: number;
   threadsToday: number;
+  /** Without messages in the chats, which have a limit of their own. */
   postsToday: number;
   inClub: boolean;
 }
@@ -306,7 +324,8 @@ export async function writer(
         WHERE a.person_id = ${me}::uuid) AS accepted,
       today.threads AS "threadsToday", today.posts AS "postsToday",
       ${input.clubId}::uuid = ANY (app.forum_clubs_of_mine(${forum})) AS "inClub"
-    FROM (SELECT count(*) FILTER (WHERE p.id = p.thread_id)::int AS threads, count(*)::int AS posts
+    FROM (SELECT count(*) FILTER (WHERE p.id = p.thread_id)::int AS threads,
+        count(*) FILTER (WHERE p.thread_id <> p.forum_id)::int AS posts
       FROM public.forum_posts p WHERE p.author_person_id = ${me}::uuid AND p.id > ${LAST_DAY}) today`);
   return rows[0]!;
 }
@@ -370,6 +389,9 @@ export interface PostState {
   deleted: boolean;
   hidden: boolean;
 }
+/** A message in the forum's chat: the thread has the forum's own ID (migration 0228). */
+export const inChat = (post: { threadId: string; forumId: string }): boolean =>
+  post.threadId === post.forumId;
 /** Null: not there, or not the caller's to know of. */
 export async function postState(tx: Tx, me: string, postId: string): Promise<PostState | null> {
   const { rows } = await tx.execute<PostState & Record<string, unknown>>(sql`
@@ -547,7 +569,7 @@ export async function ownDecisions(
     FROM public.forum_decisions d
     WHERE d.person_id = ${me}::uuid ${page.cursor ? sql`AND d.id < ${page.cursor}::uuid` : sql``}
     ORDER BY d.id DESC LIMIT ${page.limit}`);
-  return rows;
+  return rows.map(whereItIs);
 }
 /** Whether it was the caller's decision, still in force and not objected to before. */
 export async function object(tx: Tx, me: string, id: string, body: string): Promise<boolean> {
@@ -706,13 +728,14 @@ export async function setHidden(
   tx: Tx,
   postId: string,
   ground: ForumGround | null,
-): Promise<boolean> {
-  const { rows } = await tx.execute(sql`
+): Promise<{ id: string; threadId: string; forumId: string } | null> {
+  const { rows } = await tx.execute<{ id: string; threadId: string; forumId: string }>(sql`
     UPDATE public.forum_posts SET hidden_ground = ${ground}, hidden_at = ${ground ? sql`now()` : sql`NULL`}
-    WHERE id = ${postId}::uuid AND deleted_at IS NULL RETURNING id`);
+    WHERE id = ${postId}::uuid AND deleted_at IS NULL
+    RETURNING id, thread_id AS "threadId", forum_id AS "forumId"`);
   await tx.execute(sql`
     UPDATE public.forum_threads SET hidden = ${ground !== null} WHERE id = ${postId}::uuid`);
-  return rows.length > 0;
+  return rows[0] ?? null;
 }
 
 export async function insertDecision(
@@ -762,7 +785,7 @@ export async function decisions(
       ${objections ? sql`AND d.objected_at IS NOT NULL AND d.answered_at IS NULL` : sql``}
       ${cursor ? sql`AND d.id ${objections ? sql`>` : sql`<`} ${cursor}::uuid` : sql``}
     ORDER BY d.id ${objections ? sql`` : sql`DESC`} LIMIT ${page.limit}`);
-  return rows;
+  return rows.map(whereItIs);
 }
 export interface DecisionState {
   kind: ForumDecision["kind"];
@@ -820,6 +843,15 @@ export async function byModerator(tx: Tx, postId: string): Promise<boolean> {
       ON m.person_id = p.author_person_id AND m.forum_id = p.forum_id AND m.moderator
     WHERE p.id = ${postId}::uuid`);
   return rows.length > 0;
+}
+/** Who was taken away, of these decisions: for the moderators of the forum (app.forum_taken_away). */
+export async function takenAway(
+  tx: Tx,
+  decisionIds: readonly string[],
+): Promise<Map<string, ForumAuthorRow | null>> {
+  const { rows } = await tx.execute<{ id: string; author: ForumAuthorRow | null }>(sql`
+    SELECT decision_id AS id, author FROM app.forum_taken_away(${uuidArray(decisionIds)}::uuid[])`);
+  return new Map(rows.map((r) => [r.id, r.author]));
 }
 /** The decision that hides a post, when one does. */
 export async function hidingDecision(tx: Tx, postId: string): Promise<string | null> {

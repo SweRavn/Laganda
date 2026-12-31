@@ -24,6 +24,7 @@ import {
   type FindForumsQuery,
   FORUM_LIMITS,
   FORUM_RULES_VERSION,
+  type ForumChatStop,
   type ForumClubsToInvite,
   type ForumInvitedClubPage,
   type ForumJoined,
@@ -72,6 +73,13 @@ const REFUSED: Record<string, DomainErrorCode> = {
 const refuse = (result: string, other: Record<string, DomainErrorCode> = {}): never => {
   throw new DomainError(other[result] ?? REFUSED[result] ?? "not_found");
 };
+
+/** What stops somebody from writing in the chat: first what they can do nothing about. */
+const chatStop = (
+  stop: ForumChatStop | null,
+  { on, joined }: { on: boolean; joined: boolean },
+): ForumChatStop | null =>
+  stop === "protected" ? stop : !on ? "chat_off" : !joined ? "not_in_chat" : stop;
 
 export class SubjectForumService {
   private readonly db: Database;
@@ -131,6 +139,7 @@ export class SubjectForumService {
         shutOut,
         rulesVersion: FORUM_RULES_VERSION,
         rulesAccepted: accepted >= FORUM_RULES_VERSION,
+        chat: forum.chat && { ...forum.chat, stop: chatStop(forum.stop, forum.chat) },
       };
     });
   }
@@ -154,9 +163,9 @@ export class SubjectForumService {
   change(context: ActorContext, forumId: string, input: ChangeForumInput): Promise<void> {
     const data = parseInput(ChangeForumSchema, input);
     return this.run(context, forumId, async (tx) => {
-      const { entry, written } = await this.own(tx, forumId);
-      if (data.entry === "open" && entry !== "open" && written) {
-        throw new DomainError("forum_written_for_members");
+      const { entry, written, chat } = await this.own(tx, forumId);
+      if (data.entry === "open" && entry !== "open" && (chat || written)) {
+        throw new DomainError(chat ? "forum_has_chat" : "forum_written_for_members");
       }
       if (!(await repo.change(tx, forumId, data))) return;
       await audit.record(tx, {

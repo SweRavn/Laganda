@@ -741,12 +741,16 @@ const forumR = (overrides: Partial<ForumResource> = {}): ForumResource => ({
   moderates: false,
   stop: null,
   mine: false,
+  chat: null,
   ...overrides,
 });
 /** A forum on another subject (part C1), to somebody who is not in it. */
 const byApproval = { subject: true, reached: false, open: false };
 const byInvitation = { ...byApproval, seen: false };
 const ownForum = { subject: true, moderates: true };
+/** The chat of one (part C2), to its members. */
+const chatOn = { subject: true, open: false, chat: "on" } as const;
+const inChat = { ...chatOn, chat: "joined" } as const;
 const planR = (
   age: number | null,
   overrides: Partial<DevelopmentPlanResource> = {},
@@ -3896,6 +3900,62 @@ const CASES: Record<Permission, Case[]> = {
       resource: forumR(ownForum),
       allowed: false,
     },
+  ],
+  // Its chat (part C2): a member joins for themselves, and reads once they have.
+  "forum.chat.join": [
+    { name: "a member", actor: plainMember, resource: forumR(chatOn), allowed: true },
+    {
+      name: "a member, turned off",
+      actor: plainMember,
+      resource: forumR({ ...chatOn, chat: "off" }),
+      allowed: true,
+    },
+    { name: "no member", actor: plainMember, resource: forumR(byApproval), allowed: false },
+    { name: "an operator", actor: operatorWithoutGrant, resource: forumR(), allowed: false },
+    {
+      name: "without a birth date",
+      actor: plainMember,
+      resource: forumR({ ...chatOn, age: null }),
+      allowed: false,
+    },
+    { name: "at 17", actor: plainMember, resource: forumR({ ...chatOn, age: 17 }), allowed: false },
+    { name: "acting for a ward", actor: onBehalf, resource: forumR(chatOn), allowed: false },
+  ],
+  "forum.chat.read": [
+    { name: "joined", actor: plainMember, resource: forumR(inChat), allowed: true },
+    {
+      name: "joined, shut out",
+      actor: plainMember,
+      resource: forumR({ ...inChat, stop: "shut_out" }),
+      allowed: true,
+    },
+    { name: "not joined", actor: plainMember, resource: forumR(chatOn), allowed: false },
+    {
+      name: "a moderator who has not joined",
+      actor: plainMember,
+      resource: forumR({ ...chatOn, moderates: true }),
+      allowed: false,
+    },
+    {
+      name: "turned off",
+      actor: plainMember,
+      resource: forumR({ ...inChat, chat: "off" }),
+      allowed: false,
+    },
+    { name: "an operator", actor: operatorWithoutGrant, resource: forumR(), allowed: false },
+    { name: "at 17", actor: plainMember, resource: forumR({ ...inChat, age: 17 }), allowed: false },
+    { name: "acting for a ward", actor: onBehalf, resource: forumR(inChat), allowed: false },
+  ],
+  "forum.chat.write": [
+    { name: "joined", actor: plainMember, resource: forumR(inChat), allowed: true },
+    { name: "not joined", actor: plainMember, resource: forumR(chatOn), allowed: false },
+    ...(["protected", "shut_out", "closed"] as const).map((stop) => ({
+      name: stop,
+      actor: plainMember,
+      resource: forumR({ ...inChat, stop }),
+      allowed: false,
+    })),
+    { name: "acting for a ward", actor: onBehalf, resource: forumR(inChat), allowed: false },
   ],
   "forum.write": [
     { name: "an adult", actor: plainMember, resource: forumR(), allowed: true },

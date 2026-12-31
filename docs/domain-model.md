@@ -2894,6 +2894,13 @@ What a thread is, and everything under it, is the same.
 - `to_operators` on reports and decisions, and `for_operators` on posts, are what
   the operators see of a forum that is not open. The database sets them: a child,
   a moderator, nobody left to look, or three days (`app.raise_forum_waiting()`).
+- **The chat for its members** (part C2, migration 0228), only where `entry` is
+  `approval` or `invitation`, and `forums.chat_on`: one `forum_threads` row of
+  kind `chat` whose ID is the forum's, and its messages in `forum_posts`
+  (`thread_id = forum_id`). `forum_chat_members` is one's own place in it
+  (`read_to`, `notices`, `noticed`), a row that only the person reads; it follows
+  the membership by its foreign key. `for_moderators` on a post marks a message
+  that is reported or decided about. Endpoints: `/forums/:forumId/chat…`.
 - Endpoints: `/forums`, `/forums/:forumId…`, `/clubs/:clubId/forums`,
   `/clubs/:clubId/forum-moderators`, `/clubs/:clubId/forum-invitations…` and
   `/ops/forum/subjects…`.

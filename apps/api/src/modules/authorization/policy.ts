@@ -67,6 +67,8 @@ export interface ForumResource {
   stop: ForumStop | null;
   /** They wrote the post, or the thread's first. */
   mine: boolean;
+  /** Its chat to them (part C2): not turned on, on, or on and joined; null: no member. */
+  chat: "off" | "on" | "joined" | null;
 }
 
 /** Who may create clubs in this installation (CLUB_CREATION, ADR 0018). */

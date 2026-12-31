@@ -412,6 +412,9 @@ export function noticeLink(input: NoticeInput): string {
     // Forums on other subjects (part C1): the forum; what waits for its moderators.
     case "forum":
       return id ? `/forums/${id}` : "/forums";
+    // Its chat (part C2).
+    case "forum_chat":
+      return id ? `/forums/${id}/chat` : "/forums";
     case "forum_moderation":
       return id ? `/forums/${id}/moderate` : "/forums";
     case "ops_forum":

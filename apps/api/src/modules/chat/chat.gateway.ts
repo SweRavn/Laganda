@@ -6,6 +6,10 @@
 // the Valkey bus, and typing signals between members. Events carry IDs
 // only: clients fetch content through the API, where the policies and the
 // presenter apply. Message texts never pass through here.
+// The chat of a forum (P3.42 part C2) is listened to while the client has it on
+// the screen: it says which, one at a time, and the forum module says who reads
+// it, then and before every event. So a connection costs no more to open, and
+// somebody who has left the forum hears nothing more from it.
 
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
@@ -14,6 +18,7 @@ import {
   REALTIME_PATH,
   realtimeChatChannel,
   RealtimeClientEventSchema,
+  realtimeForumChatChannel,
   realtimePersonChannel,
   type RealtimeServerEvent,
 } from "@laganda/shared";
@@ -27,6 +32,7 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { type WebSocket, WebSocketServer } from "ws";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
+import { ForumChatService } from "../forum/index.ts";
 import { RealtimeBus, RealtimeTickets } from "../realtime/index.ts";
 import { ChatService } from "./chat.service.ts";
 
@@ -34,6 +40,8 @@ import { ChatService } from "./chat.service.ts";
 const HEARTBEAT_MS = 30_000;
 /** Typing signals per chat and connection. */
 const TYPING_INTERVAL_MS = 2_000;
+/** Forum chats that a connection opens in a minute: each asks the database once. */
+const FORUM_CHATS_PER_MINUTE = 30;
 /** Client frames are small JSON objects. */
 const MAX_PAYLOAD = 1024;
 /** Why a connection is refused (close codes 4000–4999 are the application's). */
@@ -51,6 +59,10 @@ interface Connection {
   chats: Map<string, string>;
   alive: boolean;
   typedAt: Map<string, number>;
+  /** The forum whose chat is on the screen. */
+  forumId: string | null;
+  /** When forum chats were opened, the last minute. */
+  forumsOpened: number[];
 }
 
 @Injectable()
@@ -59,6 +71,7 @@ export class ChatGateway implements OnApplicationBootstrap, OnApplicationShutdow
   private readonly bus: RealtimeBus;
   private readonly tickets: RealtimeTickets;
   private readonly chats: ChatService;
+  private readonly forumChats: ForumChatService;
   private readonly maxPerPerson: number;
   private readonly origins: readonly string[];
   private readonly wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD });
@@ -76,12 +89,14 @@ export class ChatGateway implements OnApplicationBootstrap, OnApplicationShutdow
     bus: RealtimeBus,
     tickets: RealtimeTickets,
     chats: ChatService,
+    forumChats: ForumChatService,
     @Inject(API_CONFIG) config: ApiConfig,
   ) {
     this.adapterHost = adapterHost;
     this.bus = bus;
     this.tickets = tickets;
     this.chats = chats;
+    this.forumChats = forumChats;
     this.maxPerPerson = config.REALTIME_MAX_CONNECTIONS_PER_PERSON;
     this.origins = config.CORS_ORIGINS;
   }
@@ -152,6 +167,8 @@ export class ChatGateway implements OnApplicationBootstrap, OnApplicationShutdow
       chats: new Map(),
       alive: true,
       typedAt: new Map(),
+      forumId: null,
+      forumsOpened: [],
     };
     const people = this.byPerson.get(personId) ?? new Set<Connection>();
     people.add(connection);
@@ -171,7 +188,9 @@ export class ChatGateway implements OnApplicationBootstrap, OnApplicationShutdow
     const channels = [
       realtimePersonChannel(connection.personId),
       ...[...connection.chats.keys()].map(realtimeChatChannel),
+      ...(connection.forumId ? [realtimeForumChatChannel(connection.forumId)] : []),
     ];
+    connection.forumId = null;
     for (const channel of channels) this.byChannel.get(channel)?.delete(connection);
     this.byPerson.get(connection.personId)?.delete(connection);
     if (this.byPerson.get(connection.personId)?.size === 0) {
@@ -209,11 +228,70 @@ export class ChatGateway implements OnApplicationBootstrap, OnApplicationShutdow
   private relay(channel: string, event: RealtimeServerEvent): void {
     const connections = this.byChannel.get(channel);
     if (!connections) return;
+    if ("forumId" in event) {
+      void this.relayToForum(channel, event).catch(() => undefined);
+      return;
+    }
     for (const connection of [...connections]) {
       // Typing is not echoed to the typist.
       if (event.type === "typing" && event.personId === connection.personId) continue;
       if (event.type === "chats.changed") void this.refreshChats(connection);
       this.send(connection, event);
+    }
+  }
+
+  // --- A forum's chat -------------------------------------------------------------------------
+
+  private async openForumChat(connection: Connection, forumId: string): Promise<void> {
+    const now = Date.now();
+    connection.forumsOpened = connection.forumsOpened.filter((at) => now - at < 60_000);
+    if (connection.forumsOpened.length >= FORUM_CHATS_PER_MINUTE) return;
+    connection.forumsOpened.push(now);
+    if (connection.forumId !== forumId) await this.leaveForumChat(connection);
+    // Closed meanwhile: nothing would take the channel away again.
+    if (connection.socket.readyState !== connection.socket.OPEN) return;
+    // Listened to first, so that nothing is lost while the question is asked;
+    // every event asks it again.
+    if (connection.forumId === null) {
+      connection.forumId = forumId;
+      await this.listenTo(connection, [realtimeForumChatChannel(forumId)]);
+    }
+    const readers = await this.forumChats.readers(forumId, [connection.personId]);
+    if (connection.forumId !== forumId) return;
+    if (readers.has(connection.personId)) {
+      this.send(connection, { type: "forum_chat.opened", forumId });
+    } else await this.closeForumChat(connection, forumId);
+  }
+
+  private async leaveForumChat(connection: Connection): Promise<void> {
+    const { forumId } = connection;
+    if (forumId === null) return;
+    connection.forumId = null;
+    const channel = realtimeForumChatChannel(forumId);
+    this.byChannel.get(channel)?.delete(connection);
+    await this.bus.unsubscribe([channel]);
+  }
+
+  private async closeForumChat(connection: Connection, forumId: string): Promise<void> {
+    if (connection.forumId !== forumId) return;
+    this.send(connection, { type: "forum_chat.closed", forumId });
+    await this.leaveForumChat(connection);
+  }
+
+  /** To those who read the chat now: one question for all who listen here (G8). */
+  private async relayToForum(
+    channel: string,
+    event: Extract<RealtimeServerEvent, { forumId: string }>,
+  ): Promise<void> {
+    const { forumId } = event;
+    const listening = [...(this.byChannel.get(channel) ?? [])];
+    const readers = await this.forumChats.readers(forumId, [
+      ...new Set(listening.map((c) => c.personId)),
+    ]);
+    for (const connection of listening) {
+      if (connection.forumId !== forumId) continue;
+      if (readers.has(connection.personId)) this.send(connection, event);
+      else await this.closeForumChat(connection, forumId);
     }
   }
 
@@ -229,6 +307,14 @@ export class ChatGateway implements OnApplicationBootstrap, OnApplicationShutdow
     const event = result.data;
     if (event.type === "ping") {
       this.send(connection, { type: "pong" });
+      return;
+    }
+    if (event.type === "forum_chat.open") {
+      void this.openForumChat(connection, event.forumId).catch(() => undefined);
+      return;
+    }
+    if (event.type === "forum_chat.close") {
+      void this.leaveForumChat(connection).catch(() => undefined);
       return;
     }
     // Typing: only in chats the person is an active member of, at most every two seconds.

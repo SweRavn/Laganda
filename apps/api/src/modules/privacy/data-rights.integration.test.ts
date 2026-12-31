@@ -350,6 +350,21 @@ describe("download my data", () => {
         [name, club.id, [me.id, someone.id]],
       );
     }
+    // Both in the chat of the first of them (part C2), where both have written.
+    await t.query(
+      "admin",
+      `WITH forum AS (UPDATE forums SET entry = 'approval', chat_on = true WHERE name = 'Kajaker'
+           RETURNING id),
+         thread AS (INSERT INTO forum_threads (id, forum_id, kind) SELECT id, id, 'chat' FROM forum
+           RETURNING id),
+         places AS (INSERT INTO forum_chat_members (forum_id, person_id, notices)
+           SELECT forum.id, v.id, v.notices FROM forum,
+             (VALUES ($1::uuid, true), ($2::uuid, false)) v (id, notices))
+       INSERT INTO forum_posts (forum_id, thread_id, author_person_id, from_club_id, client_id, body)
+       SELECT thread.id, thread.id, v.id, $3, uuidv7(), v.body FROM thread,
+         (VALUES ($1::uuid, 'Mitt i chatten'), ($2::uuid, 'Någon annans svar')) v (id, body)`,
+      [me.id, someone.id, club.id],
+    );
     await storage.putObject(
       forumPictureObjectKey(picture, "large"),
       Buffer.from("RIFF"),
@@ -365,12 +380,16 @@ describe("download my data", () => {
     const { sections } = platform!;
     expect(sections.forumPosts).toEqual([
       expect.objectContaining({ title: "Mörkt läge", body: "Mitt önskemål", club: club.name }),
+      expect.objectContaining({ kind: "chat", body: "Mitt i chatten", club: club.name }),
     ]);
     expect(sections.forumVotes).toEqual([expect.objectContaining({ wish: "Mörkt läge" })]);
     expect(sections.forumRules).toHaveLength(1);
     expect(sections.forumHiddenAuthors).toHaveLength(1);
     expect(sections.forumMemberships).toEqual([
-      expect.objectContaining({ forum: "Kajaker", club: club.name, moderator: false }),
+      expect.objectContaining({
+        ...{ forum: "Kajaker", club: club.name, moderator: false },
+        chat: expect.objectContaining({ notices: true, read_to: null }) as unknown,
+      }),
     ]);
     expect(sections.forumRequests).toEqual([expect.objectContaining({ forum: "Tält" })]);
     expect(sections.forumModeratorInvitations).toEqual([

@@ -1761,7 +1761,10 @@
     "forum_has_posts": "Others have written in the forum. You can close it instead.",
     "forum_written_for_members": "Members have already written here for each other. That is why the forum cannot become open to everyone.",
     "forum_closed_by_operator": "Whoever runs the service has closed the forum.",
-    "forum_kind_not_here": "You cannot write that in this forum."
+    "forum_kind_not_here": "You cannot write that in this forum.",
+    "forum_chat_off": "The chat is not on in this forum.",
+    "forum_chat_open_forum": "An open forum cannot have a chat. Nobody would know who reads it.",
+    "forum_has_chat": "The forum has a chat for its members. That is why it cannot become open to everyone."
   },
   "memberExport": {
     "columns": {
@@ -3751,6 +3754,12 @@
       "invited": {
         "title": "Your club is invited to a forum",
         "body": "Open to read about it. You can join it yourself, or say no for the club."
+      },
+      "chat": {
+        "written": {
+          "title": "Something new in a forum chat",
+          "body": "Open to read it. You will not be told again until you have read."
+        }
       }
     },
     "safeguarding": {
@@ -5325,7 +5334,9 @@
       "forum_member_taken_away": "{actor} took somebody away from a forum",
       "forum_club_invited": "{actor} invited a club to a forum",
       "forum_invitation_declined": "{actor} said no to a forum for the club",
-      "forum_subjects_changed": "{actor} changed whether there are forums on other subjects"
+      "forum_subjects_changed": "{actor} changed whether there are forums on other subjects",
+      "forum_chat_turned_on": "{actor} turned on the chat in a forum",
+      "forum_chat_turned_off": "{actor} turned off the chat in a forum"
     },
     "explanation": "The operators’ explanation: {text}",
     "otherVerb": "did something with"

@@ -4,8 +4,8 @@
 // identity and no child is in it. One answer helped, one post is reported,
 // and the operator has written news. Forums on other subjects are on (part C1):
 // one that everybody reads, started in SVK, and one by approval, started in FIL,
-// where somebody waits to be let in. Written through the services, then moved
-// back in time.
+// where somebody waits to be let in and which has a chat (part C2). Written
+// through the services, then moved back in time.
 import { type ActorContext, sql } from "@laganda/db";
 import { productName } from "@laganda/i18n";
 import { FORUM_RULES_VERSION, type StartForumInput, uuidv7 } from "@laganda/shared";
@@ -105,6 +105,8 @@ interface Subject {
   /** Members besides the moderators, with their club; `waiting`: asked, and not let in yet. */
   members: readonly (readonly [string, string, "waiting"?])[];
   threads: readonly (Omit<Thread, "kind"> & { kind: "question" | "conversation" })[];
+  /** The chat for its members (part C2): who has joined, and what they have written. */
+  chat?: { joined: readonly string[]; messages: readonly Post[] };
 }
 const SUBJECTS: readonly Subject[] = [
   {
@@ -157,13 +159,22 @@ const SUBJECTS: readonly Subject[] = [
         ],
       },
     ],
+    // Kari moderates and has not joined it.
+    chat: {
+      joined: ["lars", "sara"],
+      messages: [
+        { by: "lars", ago: 2, body: "Hej Sara! Säg till om du vill låna vårt spelschema." },
+        { by: "sara", ago: 2, body: "Gärna! Hur lång paus har ni mellan matcherna?" },
+        { by: "lars", ago: 1, body: "Tio minuter. Det brukar räcka för att byta domare." },
+      ],
+    },
   },
 ];
 
 export const forumDemoStep: DemoStep = {
   name: "forum",
   async run(env, _data, core) {
-    const { forum, forumModeration, subjectForums } = env.services;
+    const { forum, forumChat, forumModeration, subjectForums } = env.services;
     const id = (key: string) => {
       const value = core.ids.get(key);
       if (!value) throw new Error(`no id for ${key}`);
@@ -260,6 +271,14 @@ export const forumDemoStep: DemoStep = {
           wrote.set(post.id, answer.ago);
         }
       }
+      if (subject.chat) {
+        await forumChat.turn(as(by), about, true);
+        for (const person of subject.chat.joined) await forumChat.join(as(person), about);
+        for (const { by: writer, body, ago } of subject.chat.messages) {
+          const written = { clientId: uuidv7(), body, acceptRules: FORUM_RULES_VERSION };
+          wrote.set((await forumChat.send(as(writer), about, written)).id, ago);
+        }
+      }
     }
 
     await env.db.withSystem("seed:forum", {}, async (tx) => {
@@ -273,7 +292,7 @@ export const forumDemoStep: DemoStep = {
           created_at = (SELECT p.created_at FROM public.forum_posts p WHERE p.id = t.id),
           last_post_at = (SELECT max(p.created_at) FROM public.forum_posts p WHERE p.thread_id = t.id),
           helped_at = (SELECT p.created_at FROM public.forum_posts p WHERE p.id = t.helped_post_id)
-        WHERE t.last_post_at > now() - interval '1 hour'`);
+        WHERE t.kind <> 'chat' AND t.last_post_at > now() - interval '1 hour'`);
     });
   },
 };

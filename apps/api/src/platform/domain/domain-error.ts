@@ -1198,6 +1198,12 @@ export const DOMAIN_ERRORS = {
   forum_closed_by_operator: "conflict",
   /** Wishes are for the forum about the service, conversations for the others. */
   forum_kind_not_here: "validation",
+  // A forum's chat (part C2).
+  /** No moderator has turned it on. */
+  forum_chat_off: "conflict",
+  /** A chat is for a forum's members: an open forum has none. */
+  forum_chat_open_forum: "conflict",
+  forum_has_chat: "conflict",
   // "Min träning" (P3.25, ADR 0082).
   /** A workout for somebody who has not said yes to keeping them. */
   training_consent_required: "conflict",

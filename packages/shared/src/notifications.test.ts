@@ -81,6 +81,8 @@ describe("every notice has its place", () => {
       // So is being let in to one, and an invitation to one's club.
       "forum.let_in",
       "forum.invited",
+      // Asked for in one chat, and there when one looks.
+      "forum.chat.written",
       "platform.message.news",
       "platform.server.updated",
       "chat.message",

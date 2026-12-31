@@ -134,6 +134,15 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // A message in a forum's chat (part C2), on its own: after it was written,
+    // but not while a report or an objection about it is open.
+    key: "forum_chat_messages",
+    period: { value: 12, unit: "months" },
+    task: "forum:retention",
+    owner: "person",
+    status: "implemented",
+  },
+  {
     // Reports, hidden posts and being shut out, once closed or over.
     key: "forum_decisions",
     period: { value: 12, unit: "months" },

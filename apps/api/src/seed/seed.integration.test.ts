@@ -773,7 +773,7 @@ describe("with the API", () => {
       "admin",
       `SELECT f.entry, f.members, f.moderators, count(DISTINCT p.id)::int AS posts,
          (SELECT count(*)::int FROM forum_requests r WHERE r.forum_id = f.id) AS waiting
-       FROM forums f JOIN forum_posts p ON p.forum_id = f.id
+       FROM forums f JOIN forum_posts p ON p.forum_id = f.id AND p.thread_id <> f.id
        WHERE f.kind = 'subject' AND f.opened_at IS NOT NULL GROUP BY f.id ORDER BY f.entry`,
     );
     expect(rows).toEqual([
@@ -786,6 +786,15 @@ describe("with the API", () => {
        WHERE p.protected_identity OR p.birth_date IS NULL OR p.birth_date > now() - interval '18 years'`,
     );
     expect(refused[0]!.n).toBe(0);
+    // The one by approval has a chat (part C2): one of its moderators has not joined.
+    const { rows: chat } = await first.query<Record<string, number>>(
+      "admin",
+      `SELECT count(*)::int AS messages, count(DISTINCT p.author_person_id)::int AS writers,
+         (SELECT count(*)::int FROM forum_chat_members c JOIN forums f ON f.id = c.forum_id
+           WHERE f.chat_on AND f.entry = 'approval') AS joined
+       FROM forum_posts p WHERE p.thread_id = p.forum_id`,
+    );
+    expect(chat[0]).toEqual({ messages: 3, writers: 2, joined: 2 });
   });
 
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {

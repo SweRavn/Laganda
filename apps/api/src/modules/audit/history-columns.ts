@@ -989,7 +989,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "that a forum's moderators invited a club (forum.club.invited): on the club's own page for invitations",
   "public.forum_clubs": "which clubs try the forum (operators; forum.clubs.changed)",
   "public.forum_threads": "questions, wishes and news in the forum; no club has them",
-  "public.forum_posts": "what somebody wrote in the forum: their own, and no club's",
+  "public.forum_posts":
+    "what somebody wrote in the forum or in a forum's chat: their own, and no club's",
   "public.forum_pictures": "the pictures of posts in the forum, as the posts themselves",
   "public.forum_rule_acceptances": "that somebody has accepted the forum's rules; no club is told",
   "public.forum_decisions":

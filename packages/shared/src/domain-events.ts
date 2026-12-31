@@ -693,6 +693,8 @@ export const DOMAIN_EVENTS = {
   "forum.request.written": z.object({ requestId: id }),
   "forum.member.let_in": z.object({ memberId: id }),
   "forum.club.invited": z.object({ invitationId: id }),
+  /** A message in a forum's chat (part C2): for those who want to be told. */
+  "forum.chat.written": z.object({ postId: id }),
   /** A picture for a post waits for the worker; or is gone, and its images go too (a trigger). */
   "forum.picture.uploaded": z.object({ pictureId: id }),
   "forum.picture.deleted": z.object({ pictureId: id }),
