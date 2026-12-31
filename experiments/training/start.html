@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laganda Träning</title>
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/look/laganda.css" />
+    <link rel="stylesheet" href="/traning/style.css" />
+  </head>
+  <body>
+    <div class="brand noprint">
+      <div>
+        <a href="/" class="mark" aria-label="Alla småappar"><img src="/look/icon.svg" alt="" /></a>
+        <a href="/traning">Laganda Träning</a>
+      </div>
+    </div>
+    <main>
+      <p><a href="/">Alla småappar</a></p>
+      <h1>Träning</h1>
+      <p>
+        Gör träningsprogram av färdiga och egna övningar. Den som tränar loggar sina pass i
+        telefonen, och en förälder kan följa med. Ingen inloggning.
+      </p>
+      <section class="box" id="mine-box" hidden>
+        <h2>Öppnade i den här webbläsaren</h2>
+        <ul id="mine" class="rows"></ul>
+      </section>
+      <section class="box">
+        <h2>Ny övningsbank</h2>
+        <form id="form" class="fields">
+          <label>
+            Vem ska träna?
+            <span class="muted">Förnamn eller smeknamn. Gör en övningsbank per person.</span>
+            <input id="name" required maxlength="60" autocomplete="off" />
+          </label>
+          <button id="create" class="primary">Skapa övningsbanken</button>
+          <p id="error" class="warn" role="alert"></p>
+        </form>
+      </section>
+      <section class="box">
+        <h2>Bra att veta</h2>
+        <ul>
+          <li>
+            Du får två länkar: en <strong>föräldralänk</strong> för att göra program och följa
+            träningen, och en <strong>personlig länk</strong> för den som tränar.
+          </li>
+          <li>
+            Länkarna är nycklarna. Alla som har en länk kommer in, och en tappad länk går inte att
+            få tillbaka. Spara dem.
+          </li>
+          <li>
+            Skriv bara förnamn eller smeknamn, och skriv inte om skador, sjukdomar eller andra
+            personer.
+          </li>
+          <li>
+            Namnet, övningarna, programmen och de loggade passen sparas på servern så att båda
+            länkarna kan visa dem. De används inte till något annat.
+          </li>
+          <li>
+            Övningsbanken raderas när ingen har öppnat den på ett år. Med föräldralänken kan du
+            radera den när du vill, och båda länkarna kan ladda ner passen som text.
+          </li>
+          <li>Sluta om något gör ont, och fråga en tränare om du är osäker på en övning.</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="/traning/start.js"></script>
+  </body>
+</html>

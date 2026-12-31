@@ -1,0 +1,566 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The training app's part of the server (experiments/tournament/server): a
+// bank for one person, with exercises, programmes made of them, and a log of
+// the passes done. No accounts. Two links: the parent's makes programmes and
+// sees everything, the athlete's logs. Without a key there is nothing to see.
+// A bank nobody has opened for LIFE_DAYS is deleted.
+//
+// On the disk a bank is one file, `<id>.json`.
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  allow,
+  derivedKey,
+  derivedKeyOk,
+  hash,
+  keyOk,
+  log,
+  openStream,
+  parseObject,
+  problem,
+  readBytes,
+  send,
+  token,
+} from "../tournament/server/http.mjs";
+import { EXERCISES } from "./catalogue.js";
+
+export const LIFE_DAYS = 365;
+const DAY = 86400_000;
+const LIFE_MS = LIFE_DAYS * DAY;
+
+const env = process.env;
+export const LIMITS = {
+  banks: Number(env.TRAINING_MAX_BANKS ?? 2000),
+  /** All banks together: they are also kept in memory. */
+  totalBytes: 300e6,
+  bankBytes: 3e6,
+  exercises: 300,
+  programs: 100,
+  items: 40,
+  logs: 2000,
+  streams: 30,
+  // Per address. A whole family, or a team, may sit behind one.
+  createPerHour: Number(env.CREATE_PER_HOUR ?? 30),
+  writesPerMinute: Number(env.WRITES_PER_MINUTE ?? 600),
+  readsPerMinute: 3000,
+};
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const ID = /^[A-Za-z0-9_-]{16,32}$/;
+/** An exercise, a programme or a pass: the browser makes the ID. */
+const ITEM = /^[0-9a-f]{32}$/;
+const catalogue = new Map(EXERCISES.map((x) => [x.id, x]));
+
+// --- what people write -----------------------------------------------------------
+
+// Characters that draw nothing or turn the text around them, except line
+// breaks and what joins letters and emoji.
+// eslint-disable-next-line no-control-regex
+const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+
+const bad = (title) => Object.assign(new Error(title), { status: 400 });
+
+/** One line of at most `max` characters; an empty one only when it may be. */
+function line(v, max, { empty = false } = {}) {
+  if (typeof v !== "string") throw bad("Text missing");
+  const s = v.replace(INVISIBLE, " ").replace(/\s+/g, " ").trim();
+  if ((!s && !empty) || s.length > max) throw bad("Text empty or too long");
+  return s;
+}
+/** Several lines, as they were written; may be empty. */
+function text(v, max) {
+  if (typeof v !== "string") throw bad("Text missing");
+  const s = v
+    .replace(/\r\n?/g, "\n")
+    .replace(/\t/g, "  ")
+    .replace(INVISIBLE, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trimEnd();
+  if (s.length > max) throw bad("Text too long");
+  return s;
+}
+function date(v) {
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const d = new Date(v + "T00:00:00Z");
+    if (!Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v) return v;
+  }
+  throw bad("Bad date");
+}
+function sets(v) {
+  if (!Number.isInteger(v) || v < 1 || v > 20) throw bad("Bad number of sets");
+  return v;
+}
+function weight(v) {
+  if (v === null) return null;
+  if (typeof v !== "number" || !(v >= 0 && v <= 1000)) throw bad("Bad weight");
+  return Math.round(v * 100) / 100;
+}
+function list(v, max) {
+  if (!Array.isArray(v) || v.length > max) throw bad("Bad list");
+  return v.map((x) => {
+    if (x === null || typeof x !== "object") throw bad("Bad list");
+    return x;
+  });
+}
+
+/**
+ * The app: `owns(path)` says which addresses are its own and `handle` answers
+ * them. `now` and `limits` are for the tests.
+ */
+export function createTraining({ dataDir, now = Date.now, limits = {} }) {
+  const max = { ...LIMITS, ...limits };
+  /**
+   * id -> { id, keyHash, secret, turn, name, athleteEdits, created, touched,
+   * exercises, programs, logs (Maps), versions, gone, bytes, clients, dirty }.
+   * `versions`: "<exercise>@<v>" -> what the exercise said when it was logged
+   * or before it was changed, so that a pass keeps the text it was done with.
+   */
+  const banks = new Map();
+
+  // --- storage ----------------------------------------------------------------
+
+  const fileOf = (id) => join(dataDir, id + ".json");
+  const byId = (items) => new Map(items.map((x) => [x.id, x]));
+
+  mkdirSync(dataDir, { recursive: true });
+  for (const name of readdirSync(dataDir)) {
+    const id = name.endsWith(".json") ? name.slice(0, -5) : "";
+    if (!ID.test(id)) continue;
+    try {
+      const v = JSON.parse(readFileSync(fileOf(id), "utf8"));
+      banks.set(id, {
+        ...v,
+        id,
+        keyHash: Buffer.from(v.keyHash, "base64"),
+        secret: Buffer.from(v.secret, "base64"),
+        exercises: byId(v.exercises),
+        programs: byId(v.programs),
+        logs: byId(v.logs),
+        versions: new Map(v.versions),
+        bytes: statSync(fileOf(id)).size,
+        clients: new Set(),
+        dirty: false,
+      });
+    } catch (e) {
+      // The kind of error only: its text can quote the file, which has names in it.
+      log("training: skipped unreadable bank", { id, error: e?.code ?? e?.name });
+    }
+  }
+  log("training: loaded", { banks: banks.size });
+
+  function persist(b) {
+    if (!b.dirty) return;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- left out of the file
+    const { id, bytes, clients, dirty, ...rest } = b;
+    const body = JSON.stringify({
+      ...rest,
+      keyHash: b.keyHash.toString("base64"),
+      secret: b.secret.toString("base64"),
+      exercises: [...b.exercises.values()],
+      programs: [...b.programs.values()],
+      logs: [...b.logs.values()],
+      versions: [...b.versions],
+    });
+    writeFileSync(fileOf(id) + ".tmp", body);
+    renameSync(fileOf(id) + ".tmp", fileOf(id));
+    b.bytes = Buffer.byteLength(body);
+    b.dirty = false;
+  }
+
+  function drop(b, why) {
+    banks.delete(b.id);
+    for (const c of b.clients) {
+      c.res.write(`data: ${JSON.stringify({ type: "gone" })}\n\n`);
+      c.res.end();
+    }
+    rmSync(fileOf(b.id), { force: true });
+    rmSync(fileOf(b.id) + ".tmp", { force: true });
+    log("training: " + why, { id: b.id });
+  }
+
+  /** A bank that still lives. Its time is checked here too, not only by the timer. */
+  function find(id) {
+    const b = banks.get(id);
+    if (b && b.touched + LIFE_MS <= now()) {
+      drop(b, "deleted, not opened for a year");
+      return undefined;
+    }
+    return b;
+  }
+
+  function flush() {
+    for (const b of banks.values()) {
+      try {
+        if (find(b.id)) persist(b);
+      } catch (e) {
+        // A full disk, say: kept in memory and tried again.
+        log("training: could not write", { id: b.id, error: e?.code ?? e?.name });
+      }
+    }
+  }
+  const flushTimer = setInterval(flush, 1000);
+
+  const totalBytes = () => [...banks.values()].reduce((sum, b) => sum + b.bytes, 0);
+  const full = () => Object.assign(new Error("Full"), { status: 507 });
+
+  // --- who is asking --------------------------------------------------------------
+
+  // The key comes in the Authorization header ("Parent <key>", "Athlete
+  // <key>"): Caddy leaves that header out of its access log. A new athlete's
+  // link is the next `turn`; the ones before stop working.
+  const athleteKey = (b) => derivedKey(b.secret, "athlete:" + b.turn);
+  function roleOf(b, req) {
+    const [kind, value = ""] = String(req.headers.authorization ?? "").split(" ");
+    if (kind === "Parent" && keyOk(b.keyHash, value)) return "parent";
+    if (kind === "Athlete" && derivedKeyOk(b.secret, "athlete:" + b.turn, value)) return "athlete";
+    return null;
+  }
+
+  /** The bank itself as `role` may see it: only the parent gets the athlete's key. */
+  const bankView = (b, role) => ({
+    name: b.name,
+    athleteEdits: b.athleteEdits,
+    created: b.created,
+    expires: b.touched + LIFE_MS,
+    ...(role === "parent" ? { athleteKey: athleteKey(b) } : {}),
+  });
+
+  /** Opening a bank counts as using it. Written at most once a day. */
+  function touch(b) {
+    if (now() - b.touched < DAY) return;
+    b.touched = now();
+    b.dirty = true;
+  }
+
+  /** Tells every open page. `event` is the same for all, or a function of the role. */
+  function changed(b, event) {
+    b.dirty = true;
+    b.touched = now();
+    for (const c of b.clients) {
+      const e = typeof event === "function" ? event(c.role) : event;
+      c.res.write(`data: ${JSON.stringify(e)}\n\n`);
+      // A phone that has stopped receiving: it gets everything when it is back.
+      if (c.res.writableLength > 1e6) c.res.destroy();
+    }
+  }
+  /** Closes the pages that an old link opened. */
+  function shut(b, role) {
+    for (const c of b.clients) {
+      if (c.role !== role) continue;
+      // Not a moment later: what is told next must not go to a closed page.
+      b.clients.delete(c);
+      c.res.end();
+    }
+  }
+
+  // --- exercises, programmes and passes ----------------------------------------------
+
+  const snapshot = ({ name, category, text }) => ({ name, category, text });
+  const exerciseOf = (b, id) => b.exercises.get(id) ?? catalogue.get(id);
+
+  /** Old wordings that no pass needs any longer; the newest stays while the exercise does. */
+  function forgetVersions(b, exercise) {
+    const used = new Set(
+      [...b.logs.values()].flatMap((l) => l.items.map((x) => x.exercise + "@" + x.v)),
+    );
+    for (const ref of b.versions.keys())
+      if (ref.startsWith(exercise + "@") && !used.has(ref)) b.versions.delete(ref);
+  }
+
+  const kinds = {
+    exercises: {
+      max: max.exercises,
+      check(b, body, before) {
+        const next = {
+          name: line(body.name, 80),
+          category: line(body.category, 40),
+          text: text(body.text, 5000),
+        };
+        const same = before && JSON.stringify(snapshot(before)) === JSON.stringify(next);
+        // A pass begun without coverage may still come with the wording before this one.
+        if (before && !same) b.versions.set(before.id + "@" + before.v, snapshot(before));
+        return { v: before ? before.v + (same ? 0 : 1) : 1, ...next };
+      },
+      removed(b, id) {
+        forgetVersions(b, id);
+        for (const p of b.programs.values()) {
+          const items = p.items.filter((x) => x.exercise !== id);
+          if (items.length === p.items.length) continue;
+          p.items = items;
+          changed(b, { type: "put", kind: "programs", item: p });
+        }
+      },
+    },
+    programs: {
+      max: max.programs,
+      check: (b, body) => ({
+        name: line(body.name, 80),
+        text: text(body.text, 2000),
+        items: list(body.items, max.items).map((x) => {
+          if (typeof x.exercise !== "string" || !exerciseOf(b, x.exercise))
+            throw bad("No such exercise");
+          return {
+            exercise: x.exercise,
+            sets: sets(x.sets),
+            amount: line(x.amount, 40, { empty: true }),
+            note: line(x.note ?? "", 200, { empty: true }),
+          };
+        }),
+      }),
+    },
+    logs: {
+      max: max.logs,
+      check(b, body, before) {
+        const day = date(body.date);
+        // Tomorrow is today somewhere else.
+        if (day > new Date(now() + DAY).toISOString().slice(0, 10)) throw bad("A day to come");
+        const used = new Map();
+        const items = list(body.items, max.items).map((x) => {
+          const ref = String(x.exercise) + "@" + String(x.v);
+          if (!b.versions.has(ref)) {
+            const current = exerciseOf(b, x.exercise);
+            if (!current || current.v !== x.v) throw bad("No such exercise");
+            used.set(ref, snapshot(current));
+          }
+          return {
+            exercise: x.exercise,
+            v: x.v,
+            sets: sets(x.sets),
+            amount: line(x.amount, 40, { empty: true }),
+            note: line(x.note ?? "", 200, { empty: true }),
+            weight: weight(x.weight ?? null),
+            comment: text(x.comment ?? "", 1000),
+            done: x.done === true,
+          };
+        });
+        const next = {
+          date: day,
+          name: line(body.name, 80),
+          finished: body.finished === true,
+          created: before?.created ?? now(),
+          items,
+        };
+        for (const [ref, said] of used) b.versions.set(ref, said);
+        return next;
+      },
+    },
+  };
+  /** The wordings a pass needs, for the pages that do not have them. */
+  const saidIn = (b, item) =>
+    Object.fromEntries(
+      item.items.map((x) => [x.exercise + "@" + x.v, b.versions.get(x.exercise + "@" + x.v)]),
+    );
+
+  function mayWrite(b, role, kind) {
+    if (kind === "logs") return role === "athlete";
+    return role === "parent" || b.athleteEdits;
+  }
+
+  async function put(req, res, b, kind, id) {
+    const body = parseObject(await readBytes(req, 256 * 1024));
+    // Things may have happened while the body was on its way.
+    if (find(b.id) !== b) return problem(res, 404, "Not found");
+    if (!mayWrite(b, roleOf(b, req), kind)) return problem(res, 403, "Not allowed for this link");
+    // Deleted while the sender was still trying: it stays deleted.
+    if (b.gone.includes(id)) return problem(res, 410, "Deleted");
+    const items = b[kind];
+    const before = items.get(id);
+    if (!before && items.size >= kinds[kind].max) throw full();
+    if (b.bytes >= max.bankBytes || totalBytes() >= max.totalBytes) throw full();
+    const item = { id, ...kinds[kind].check(b, body, before) };
+    items.set(id, item);
+    changed(b, {
+      type: "put",
+      kind,
+      item,
+      ...(kind === "logs" ? { versions: saidIn(b, item) } : {}),
+    });
+    return send(res, before ? 200 : 201, item);
+  }
+
+  function remove(res, b, kind, id) {
+    const item = b[kind].get(id);
+    if (item) {
+      b[kind].delete(id);
+      b.gone = [...b.gone, id].slice(-1000);
+      if (kind === "logs")
+        for (const x of new Set(item.items.map((y) => y.exercise)))
+          if (!b.exercises.has(x)) forgetVersions(b, x);
+      kinds[kind].removed?.(b, id);
+      changed(b, { type: "gone-item", kind, id });
+    }
+    return send(res, 204, "");
+  }
+
+  function events(req, res, b, role) {
+    if (b.clients.size >= max.streams) return problem(res, 503, "Too many open pages");
+    touch(b);
+    const client = { res, role };
+    openStream(req, res, () => b.clients.delete(client));
+    b.clients.add(client);
+    const init = {
+      type: "init",
+      role,
+      bank: bankView(b, role),
+      exercises: [...b.exercises.values()],
+      programs: [...b.programs.values()],
+      logs: [...b.logs.values()],
+      versions: Object.fromEntries(b.versions),
+    };
+    res.write(`data: ${JSON.stringify(init)}\n\n`);
+  }
+
+  // --- requests ---------------------------------------------------------------------
+
+  async function create(req, res, ip) {
+    if (!allow("training-create", ip, max.createPerHour, 3600_000))
+      return problem(res, 429, "Too many new banks");
+    const name = line(parseObject(await readBytes(req, 4096)).name, 60);
+    if (banks.size >= max.banks || totalBytes() >= max.totalBytes) throw full();
+    const id = token(15);
+    const key = token(24);
+    const b = {
+      id,
+      keyHash: hash(key),
+      secret: Buffer.from(token(32), "base64url"),
+      turn: 1,
+      name,
+      athleteEdits: false,
+      created: now(),
+      touched: now(),
+      exercises: new Map(),
+      programs: new Map(),
+      logs: new Map(),
+      versions: new Map(),
+      gone: [],
+      bytes: 0,
+      clients: new Set(),
+      dirty: true,
+    };
+    persist(b);
+    banks.set(id, b);
+    log("training: created", { id });
+    return send(res, 201, { id, key });
+  }
+
+  async function api(req, res, url, ip) {
+    const path = url.pathname;
+    const write = req.method !== "GET";
+    if (!allow("training-read", ip, max.readsPerMinute, 60_000))
+      return problem(res, 429, "Too many requests");
+    if (write && !allow("training-write", ip, max.writesPerMinute, 60_000))
+      return problem(res, 429, "Too many writes");
+    if (path === "/api/traning")
+      return req.method === "POST" ? create(req, res, ip) : problem(res, 405, "Method not allowed");
+
+    const [id, part, itemId, ...rest] = path.slice("/api/traning/".length).split("/");
+    const b = ID.test(id) ? find(id) : undefined;
+    if (!b || rest.length) return problem(res, 404, "Not found");
+    const role = roleOf(b, req);
+    if (!role) return problem(res, 403, "This link does not open the bank");
+
+    if (req.method === "GET" && part === "events" && itemId === undefined)
+      return events(req, res, b, role);
+
+    if (Object.hasOwn(kinds, part ?? "") && itemId !== undefined) {
+      if (!ITEM.test(itemId)) return problem(res, 400, "Bad ID");
+      if (!mayWrite(b, role, part)) return problem(res, 403, "Not allowed for this link");
+      if (req.method === "PUT") return put(req, res, b, part, itemId);
+      if (req.method === "DELETE") return remove(res, b, part, itemId);
+      return problem(res, 405, "Method not allowed");
+    }
+
+    if (role !== "parent") return problem(res, 403, "Only with the parent's link");
+    if (itemId !== undefined) return problem(res, 404, "Not found");
+    if (part === undefined && req.method === "PATCH") {
+      const body = parseObject(await readBytes(req, 4096));
+      const name = line(body.name, 60);
+      if (typeof body.athleteEdits !== "boolean") throw bad("Bad settings");
+      b.name = name;
+      b.athleteEdits = body.athleteEdits;
+      changed(b, (to) => ({ type: "bank", bank: bankView(b, to) }));
+      return send(res, 204, "");
+    }
+    if (part === undefined && req.method === "DELETE") {
+      drop(b, "deleted by the parent");
+      return send(res, 204, "");
+    }
+    if (part === "new-athlete-link" && req.method === "POST") {
+      b.turn++;
+      shut(b, "athlete");
+      changed(b, (to) => ({ type: "bank", bank: bankView(b, to) }));
+      log("training: new athlete link", { id });
+      return send(res, 200, { key: athleteKey(b) });
+    }
+    if (part === "new-parent-link" && req.method === "POST") {
+      const key = token(24);
+      b.keyHash = hash(key);
+      b.dirty = true;
+      shut(b, "parent");
+      log("training: new parent link", { id });
+      return send(res, 200, { key });
+    }
+    return problem(res, 405, "Method not allowed");
+  }
+
+  // --- pages -------------------------------------------------------------------------
+
+  const html = "text/html; charset=utf-8";
+  const page = (file) => readFileSync(join(here, file));
+  const assets = Object.fromEntries(
+    [
+      "catalogue.js",
+      "markdown.js",
+      "view.js",
+      "store.js",
+      "online.js",
+      "start.js",
+      "bank.js",
+      "style.css",
+    ].map((file) => [
+      "/traning/" + file,
+      {
+        body: page(file),
+        type: file.endsWith(".js") ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8",
+      },
+    ]),
+  );
+  const startHtml = page("start.html");
+  const bankHtml = page("bank.html");
+
+  return {
+    owns: (path) =>
+      path === "/traning" ||
+      path.startsWith("/traning/") ||
+      path === "/api/traning" ||
+      path.startsWith("/api/traning/"),
+    async handle(req, res, url, ip) {
+      const path = url.pathname;
+      if (path.startsWith("/api/")) return api(req, res, url, ip);
+      if (req.method !== "GET") return problem(res, 405, "Method not allowed");
+      if (path === "/traning") return send(res, 200, startHtml, html);
+      if (Object.hasOwn(assets, path)) return send(res, 200, assets[path].body, assets[path].type);
+      // The same page when there is no such bank: it says so itself.
+      const id = path.slice("/traning/".length);
+      if (ID.test(id)) return send(res, find(id) ? 200 : 404, bankHtml, html);
+      return problem(res, 404, "Not found");
+    },
+    /** What the timer does, at once (for the tests). */
+    flush,
+    close() {
+      clearInterval(flushTimer);
+      flush();
+      for (const b of banks.values()) for (const c of b.clients) c.res.end();
+    },
+  };
+}

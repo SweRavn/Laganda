@@ -66,8 +66,9 @@ tournament, and sends every change to all open pages (server-sent events).
 of it and tells the page its role.
 
 - **The front page** (`/`, `server/apps.html`) lists the small apps behind
-  the address: the tournament (`/turnering`) and feedback (`/feedback`,
-  [`../feedback`](../feedback/README.md)). All run in this one server, so an
+  the address: the tournament (`/turnering`), feedback (`/feedback`,
+  [`../feedback`](../feedback/README.md)) and training (`/traning`,
+  [`../training`](../training/README.md)). All run in this one server, so an
   update is one command and needs no change in Caddy. A new small app is a
   directory beside this one with a module that answers its own paths (as
   `../feedback/api.mjs`, mounted in `server.mjs`), its files in the Dockerfile

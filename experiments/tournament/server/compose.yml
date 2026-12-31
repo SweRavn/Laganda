@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# The server for the small apps (tournament, feedback) on its own machine,
+# The server for the small apps (tournament, feedback, training) on its own machine,
 # with Caddy for HTTPS.
 # In this directory: echo TOURNAMENT_DOMAIN=turnering.example.se > .env
 #                    docker compose up -d --build

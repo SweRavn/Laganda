@@ -16,3 +16,5 @@ apps/web/src/licenses.json
 plugins/*/src/recorded/*.html
 # Vendored as published (experiments/tournament/vendor/README.md)
 experiments/tournament/vendor/
+# Generated (experiments/training/build-markdown.mjs)
+experiments/training/markdown.js

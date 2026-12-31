@@ -1,0 +1,338 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The training app's own layout, on top of /look/laganda.css. */
+:root {
+  --page: 720px;
+}
+* {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+main,
+.band,
+#status {
+  box-sizing: content-box;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: max(5vw, 16px, env(safe-area-inset-left, 0px))
+    max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+main {
+  padding-block: 16px calc(48px + env(safe-area-inset-bottom, 0px));
+}
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+h1:focus {
+  outline: none;
+}
+main > h1 {
+  margin-bottom: 14px;
+}
+/* Places for messages take no room until there is one. */
+p:empty {
+  display: none;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+h3 {
+  margin: 20px 0 6px;
+  font-size: 17px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+.warn {
+  color: var(--warn);
+}
+.box {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.box > :last-child {
+  margin-bottom: 0;
+}
+
+/* --- fields and buttons ------------------------------------------------------------- */
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+input,
+select,
+textarea {
+  /* A quiet border is hard to see for some: what can be written in has a clear one. */
+  border-color: var(--muted);
+  width: 100%;
+}
+input,
+select {
+  min-height: 48px;
+}
+input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+[aria-invalid="true"] {
+  border-color: var(--warn);
+  outline: 1px solid var(--warn);
+}
+textarea {
+  display: block;
+  resize: vertical;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.danger {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: var(--card);
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.fields {
+  display: grid;
+  gap: 16px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.row > label {
+  flex: 1 1 140px;
+}
+.row > label.small {
+  flex: 1 1 84px;
+}
+.row > label.whole {
+  flex: 1 1 100%;
+}
+.tools {
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.tools button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* --- the bank page ------------------------------------------------------------------- */
+
+.band {
+  padding-top: 14px;
+}
+.band p {
+  margin: 2px 0 0;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+nav button {
+  padding-inline: 10px;
+  font-size: 15px;
+}
+[aria-current="page"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#status > p {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 15px;
+}
+.back {
+  margin-bottom: 14px;
+}
+.actions {
+  margin: 16px 0;
+}
+.rows {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.rows > li {
+  margin-bottom: 8px;
+}
+.rows > li > a,
+.rows > li > button.open,
+.rows label.check {
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.rows label.check {
+  grid-template-columns: auto minmax(0, 1fr);
+  cursor: pointer;
+}
+.rows label.check > span {
+  display: grid;
+}
+.rows > li > a:hover,
+.rows > li > button.open:hover {
+  border-color: var(--accent);
+}
+.rows .withbutton {
+  display: flex;
+  gap: 8px;
+}
+.item {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.item h2,
+.item p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.item.done {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+ol.items {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+details {
+  margin: 4px 0 8px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+summary::before {
+  content: "▸";
+  width: 1.2em;
+}
+details[open] > summary::before {
+  content: "▾";
+}
+.text {
+  overflow-wrap: anywhere;
+}
+.text > * {
+  margin: 0 0 10px;
+}
+.text :is(ul, ol) {
+  padding-left: 22px;
+}
+.text a {
+  display: inline-block;
+}
+.pre {
+  white-space: pre-wrap;
+}
+.preview {
+  min-height: 60px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.qr {
+  display: block;
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+  margin: 10px 0;
+}
+dialog {
+  width: min(94vw, 560px);
+  max-height: 92dvh;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+.sticky {
+  position: sticky;
+  bottom: -20px;
+  margin: 12px -20px -20px;
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.grow {
+  flex: 1;
+}

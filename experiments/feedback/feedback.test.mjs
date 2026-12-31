@@ -480,7 +480,7 @@ test("in the same server as the tournaments, whose data stay as they were", asyn
   });
   // Stopped at once: what was answered is on the disk.
   await server.stop();
-  assert.deepEqual(readdirSync(dataDir).sort(), [t.id + ".json", "feedback"].sort());
+  assert.deepEqual(readdirSync(dataDir).sort(), [t.id + ".json", "feedback", "training"].sort());
   server = await start();
   assert.equal((await fetch(`${server.base}/t/${t.id}`)).status, 200);
   const again = await (await listen(server.base, s.id, s.leaderAuth)).next();

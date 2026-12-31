@@ -9,12 +9,14 @@
 // open page over server-sent events, filtered by who is asking.
 // Tournaments untouched for RETENTION_DAYS are deleted.
 // The same process also serves the front page (apps.html) and the feedback
-// app (experiments/feedback), so that updating stays one command.
+// and training apps (experiments/feedback, experiments/training), so that
+// updating stays one command.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createFeedback } from "../../feedback/api.mjs";
+import { createTraining } from "../../training/api.mjs";
 import {
   allow,
   clientIp,
@@ -54,7 +56,7 @@ const tournaments = new Map();
 
 // --- storage ----------------------------------------------------------------
 
-// Only the files directly in DATA_DIR: the feedback app keeps its own in a directory there.
+// Only the files directly in DATA_DIR: the other apps keep theirs in directories there.
 mkdirSync(DATA_DIR, { recursive: true });
 for (const file of readdirSync(DATA_DIR)) {
   if (!file.endsWith(".json")) continue;
@@ -105,6 +107,7 @@ const pruneTimer = setInterval(prune, 3600_000);
 prune();
 
 const feedback = createFeedback({ dataDir: join(DATA_DIR, "feedback") });
+const training = createTraining({ dataDir: join(DATA_DIR, "training") });
 
 // --- HTTP ---------------------------------------------------------------------
 
@@ -247,6 +250,7 @@ async function handle(req, res) {
   const ip = clientIp(req);
 
   if (feedback.owns(path)) return feedback.handle(req, res, url, ip);
+  if (training.owns(path)) return training.handle(req, res, url, ip);
   if (req.method === "GET" && path === "/")
     return send(res, 200, appsHtml, "text/html; charset=utf-8");
   if (req.method === "GET" && path === "/turnering")
@@ -344,6 +348,7 @@ function shutdown() {
   clearInterval(flushTimer);
   clearInterval(pruneTimer);
   feedback.close();
+  training.close();
   for (const id of tournaments.keys()) persist(id);
   for (const t of tournaments.values()) for (const c of t.clients) c.res.end();
   server.close(() => process.exit(0));

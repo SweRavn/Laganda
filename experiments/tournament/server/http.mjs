@@ -129,6 +129,8 @@ export function openStream(req, res, onClose) {
     "x-accel-buffering": "no",
     ...SECURITY_HEADERS,
   });
+  // A page that just went away: nothing written to it may stop the server for the others.
+  res.on("error", () => {});
   const ping = setInterval(() => res.write(": ping\n\n"), 25_000);
   req.on("close", () => {
     clearInterval(ping);

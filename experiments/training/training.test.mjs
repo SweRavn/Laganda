@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The training app's API: what each link may do, that a pass keeps the text
+// it was done with, that nothing deleted comes back, new links, the year
+// without use, and that it lives beside the other apps in the same server.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { createTraining, LIFE_DAYS } from "./api.mjs";
+import { build, target } from "./build-markdown.mjs";
+import { CATEGORIES, EXERCISES, PROGRAMS } from "./catalogue.js";
+import { parseMarkdown } from "./markdown.js";
+
+const cleanups = [];
+after(async () => {
+  for (const f of cleanups.reverse()) await f();
+});
+function tempDir() {
+  const dir = mkdtempSync(join(tmpdir(), "training-"));
+  cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+async function run({ dataDir = tempDir(), clock = { now: Date.now() }, limits } = {}) {
+  const app = createTraining({ dataDir, now: () => clock.now, limits });
+  const server = createServer((req, res) => {
+    app.handle(req, res, new URL(req.url, "http://x"), "test").catch((e) => {
+      if (!res.headersSent) res.writeHead(e.status ?? 500).end();
+      if (!e.status) console.error(e);
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    app.close();
+    server.closeAllConnections();
+    return new Promise((r) => server.close(r));
+  };
+  cleanups.push(stop);
+  return { app, dataDir, clock, stop, base: `http://127.0.0.1:${server.address().port}` };
+}
+const newId = () => crypto.randomUUID().replaceAll("-", "");
+
+async function bank(base) {
+  const res = await fetch(base + "/api/traning", { method: "POST", body: '{"name":"Moa"}' });
+  assert.equal(res.status, 201);
+  const { id, key } = await res.json();
+  const as = (auth) => async (method, path, body) => {
+    const r = await fetch(`${base}/api/traning/${id}${path}`, {
+      method,
+      headers: auth ? { authorization: auth } : {},
+      body: body === undefined ? body : JSON.stringify(body),
+    });
+    const text = await r.text();
+    return { status: r.status, body: text ? JSON.parse(text) : null };
+  };
+  /** Everything a link sees when it is opened. */
+  const open = async (auth) => {
+    const ctrl = new AbortController();
+    const r = await fetch(`${base}/api/traning/${id}/events`, {
+      headers: auth ? { authorization: auth } : {},
+      signal: ctrl.signal,
+    });
+    if (!r.ok) return { status: r.status };
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    while (!buffer.includes("\n\n")) buffer += (await reader.read()).value;
+    ctrl.abort();
+    return { status: 200, ...JSON.parse(buffer.slice(6, buffer.indexOf("\n\n"))) };
+  };
+  const parentAuth = "Parent " + key;
+  const athleteAuth = "Athlete " + (await open(parentAuth)).bank.athleteKey;
+  return {
+    id,
+    as,
+    open,
+    parentAuth,
+    athleteAuth,
+    parent: as(parentAuth),
+    athlete: as(athleteAuth),
+  };
+}
+const exercise = { name: "Draken", category: "Balans", text: "Stå **stilla**." };
+const item = (id, v = 1, more = {}) => ({ exercise: id, v, sets: 3, amount: "10", ...more });
+const pass = (items, more = {}) => ({ date: "2026-01-02", name: "Pass", items, ...more });
+
+test("the parent writes, the athlete logs, and nobody else sees anything", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  const e = newId();
+  const p = newId();
+  const l = newId();
+  assert.equal((await b.parent("PUT", "/exercises/" + e, exercise)).status, 201);
+  const program = {
+    name: "Mitt",
+    text: "",
+    items: [{ ...item(e), note: "Lugnt" }, item("c-knaboj")],
+  };
+  assert.equal((await b.parent("PUT", "/programs/" + p, program)).status, 201);
+  assert.equal((await b.athlete("PUT", "/exercises/" + newId(), exercise)).status, 403);
+  assert.equal((await b.athlete("PUT", "/programs/" + p, program)).status, 403);
+  assert.equal((await b.athlete("DELETE", "/programs/" + p)).status, 403);
+  assert.equal((await b.parent("PUT", "/logs/" + l, pass([item(e)]))).status, 403);
+  const logged = await b.athlete(
+    "PUT",
+    "/logs/" + l,
+    pass([item(e, 1, { weight: 12.5, comment: "Tungt", done: true })]),
+  );
+  assert.equal(logged.status, 201);
+  assert.equal(logged.body.items[0].weight, 12.5);
+
+  const seen = await b.open(b.parentAuth);
+  assert.equal(seen.logs[0].items[0].comment, "Tungt");
+  assert.equal(seen.programs[0].items[0].note, "Lugnt");
+  const own = await b.open(b.athleteAuth);
+  assert.equal(own.role, "athlete");
+  assert.equal(own.bank.athleteKey, undefined);
+
+  for (const auth of [
+    undefined,
+    "Parent wrongwrongwrongwrong",
+    "Athlete x",
+    b.parentAuth.replace("Parent", "Athlete"),
+  ]) {
+    assert.equal((await b.open(auth)).status, 403);
+    assert.equal((await b.as(auth)("DELETE", "")).status, 403);
+  }
+  for (const [method, path] of [
+    ["DELETE", ""],
+    ["PATCH", ""],
+    ["POST", "/new-athlete-link"],
+    ["POST", "/new-parent-link"],
+  ])
+    assert.equal((await b.athlete(method, path, {})).status, 403);
+});
+
+test("the parent can let the athlete write exercises and programmes", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  assert.equal((await b.parent("PATCH", "", { name: "Moa", athleteEdits: true })).status, 204);
+  assert.equal((await b.athlete("PUT", "/exercises/" + newId(), exercise)).status, 201);
+  await b.parent("PATCH", "", { name: "Moa", athleteEdits: false });
+  assert.equal((await b.athlete("PUT", "/exercises/" + newId(), exercise)).status, 403);
+});
+
+test("a pass keeps the text it was done with, over changes, deletion and a restart", async () => {
+  const first = await run();
+  const b = await bank(first.base);
+  const e = newId();
+  const p = newId();
+  const l = newId();
+  await b.parent("PUT", "/exercises/" + e, exercise);
+  await b.parent("PUT", "/programs/" + p, {
+    name: "P",
+    text: "",
+    items: [item(e), item("c-knaboj")],
+  });
+  await b.athlete("PUT", "/logs/" + l, pass([item(e), item("c-knaboj")]));
+  const again = await b.parent("PUT", "/exercises/" + e, { ...exercise, name: "Flygande draken" });
+  assert.equal(again.body.v, 2);
+  assert.equal(
+    (await b.parent("PUT", "/exercises/" + e, { ...exercise, name: "Flygande draken" })).body.v,
+    2,
+  );
+  assert.equal((await b.parent("DELETE", "/exercises/" + e)).status, 204);
+  await first.stop();
+
+  const { base } = await run({ dataDir: first.dataDir });
+  const res = await fetch(`${base}/api/traning/${b.id}/events`, {
+    headers: { authorization: b.parentAuth },
+  });
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  const seen = JSON.parse((await reader.read()).value.split("\n\n")[0].slice(6));
+  await reader.cancel();
+  assert.equal(seen.versions[e + "@1"].name, "Draken");
+  assert.equal(seen.versions[e + "@2"], undefined, "no pass was done with it");
+  assert.equal(seen.versions["c-knaboj@1"].name, "Knäböj");
+  assert.deepEqual(
+    seen.programs[0].items.map((x) => x.exercise),
+    ["c-knaboj"],
+  );
+  assert.equal(seen.logs[0].items.length, 2);
+});
+
+test("what was deleted does not come back, and its text goes with the last pass", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  const e = newId();
+  const l = newId();
+  await b.parent("PUT", "/exercises/" + e, exercise);
+  await b.athlete("PUT", "/logs/" + l, pass([item(e)]));
+  await b.parent("DELETE", "/exercises/" + e);
+  assert.equal((await b.athlete("DELETE", "/logs/" + l)).status, 204);
+  assert.equal((await b.athlete("PUT", "/logs/" + l, pass([]))).status, 410);
+  assert.equal((await b.parent("PUT", "/exercises/" + e, exercise)).status, 410);
+  assert.deepEqual((await b.open(b.parentAuth)).versions, {});
+});
+
+test("bad input is refused", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  const put = async (kind, body, as = b.parent) =>
+    (await as("PUT", `/${kind}/${newId()}`, body)).status;
+  assert.equal(await put("exercises", { ...exercise, name: " " }), 400);
+  assert.equal(await put("exercises", { ...exercise, category: "" }), 400);
+  assert.equal(await put("exercises", { ...exercise, text: "x".repeat(5001) }), 400);
+  assert.equal(await put("programs", { name: "P", text: "", items: [item(newId())] }), 400);
+  assert.equal(
+    await put("programs", { name: "P", text: "", items: [{ ...item("c-knaboj"), sets: 0 }] }),
+    400,
+  );
+  assert.equal(await put("programs", { name: "P", text: "", items: [null] }), 400);
+  for (const bad of [
+    pass([item("c-knaboj", 99)]),
+    pass([item("__proto__")]),
+    pass([item("c-knaboj", 1, { weight: -1 })]),
+    pass([item("c-knaboj", 1, { weight: "10" })]),
+    pass([], { date: "2026-02-30" }),
+    pass([], { date: "2999-01-01" }),
+  ])
+    assert.equal(await put("logs", bad, b.athlete), 400);
+  assert.equal((await b.parent("PUT", "/exercises/nope", exercise)).status, 400);
+  assert.equal((await b.parent("PUT", "/constructor/" + newId(), exercise)).status, 404);
+});
+
+test("limits", async () => {
+  const { base } = await run({ limits: { banks: 1, exercises: 1 } });
+  const b = await bank(base);
+  assert.equal(
+    (await fetch(base + "/api/traning", { method: "POST", body: '{"name":"A"}' })).status,
+    507,
+  );
+  const e = newId();
+  assert.equal((await b.parent("PUT", "/exercises/" + e, exercise)).status, 201);
+  assert.equal((await b.parent("PUT", "/exercises/" + newId(), exercise)).status, 507);
+  assert.equal((await b.parent("PUT", "/exercises/" + e, exercise)).status, 200);
+});
+
+test("a new link closes the old one, and only that one", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  // A page open with the old link is closed, and nothing more is sent to it.
+  const page = await fetch(`${base}/api/traning/${b.id}/events`, {
+    headers: { authorization: b.athleteAuth },
+  });
+  const { key } = (await b.parent("POST", "/new-athlete-link")).body;
+  assert.doesNotMatch(await page.text(), /"type":"bank"/);
+  assert.equal((await b.open(b.athleteAuth)).status, 403);
+  assert.equal((await b.open("Athlete " + key)).status, 200);
+  const parent = (await b.parent("POST", "/new-parent-link")).body.key;
+  assert.equal((await b.open(b.parentAuth)).status, 403);
+  assert.equal((await b.open("Parent " + parent)).bank.athleteKey, key);
+});
+
+test("deleted after a year without use, or at once by the parent", async () => {
+  const { app, base, clock, dataDir } = await run();
+  const b = await bank(base);
+  const other = await bank(base);
+  const day = 86400_000;
+  clock.now += (LIFE_DAYS - 1) * day;
+  assert.equal((await b.open(b.athleteAuth)).status, 200);
+  clock.now += 2 * day;
+  assert.equal((await b.open(b.parentAuth)).status, 200, "opening it was use");
+  assert.equal((await other.open(other.parentAuth)).status, 404);
+  assert.equal((await b.parent("DELETE", "")).status, 204);
+  app.flush();
+  assert.deepEqual(readdirSync(dataDir), []);
+});
+
+test("an unreadable file is skipped and left alone", async () => {
+  const dataDir = tempDir();
+  writeFileSync(join(dataDir, "abcdefghijklmnopqrst.json"), "{");
+  await run({ dataDir });
+  assert.equal(readdirSync(dataDir).length, 1);
+});
+
+test("the catalogue holds together", () => {
+  const ids = new Set(EXERCISES.map((x) => x.id));
+  assert.equal(ids.size, EXERCISES.length);
+  for (const x of EXERCISES) {
+    assert.ok(CATEGORIES.includes(x.category), x.name);
+    assert.ok(parseMarkdown(x.text).length, x.name);
+  }
+  for (const p of PROGRAMS) for (const x of p.items) assert.ok(ids.has(x.exercise), x.exercise);
+});
+
+test("the Markdown is Laganda's (node build-markdown.mjs when it fails)", () => {
+  assert.equal(readFileSync(target, "utf8"), build());
+});
+
+test("it runs in the same server as the other small apps", async () => {
+  const child = spawn(
+    process.execPath,
+    [fileURLToPath(new URL("../tournament/server/server.mjs", import.meta.url))],
+    { env: { ...process.env, PORT: "0", DATA_DIR: tempDir() } },
+  );
+  cleanups.push(() => child.kill());
+  let out = "";
+  const port = await new Promise((resolve) =>
+    child.stdout.on("data", (d) => {
+      out += d;
+      const m = /"port":(\d+)/.exec(out);
+      if (m) resolve(m[1]);
+    }),
+  );
+  const base = "http://127.0.0.1:" + port;
+  const front = await (await fetch(base + "/")).text();
+  for (const path of ["/turnering", "/feedback", "/traning"]) {
+    assert.ok(front.includes(`href="${path}"`), path);
+    assert.equal((await fetch(base + path)).status, 200);
+  }
+  const html = await (await fetch(base + "/traning")).text();
+  for (const [, file] of html.matchAll(/(?:src|href)="(\/traning\/[^"]+)"/g))
+    assert.equal((await fetch(base + file)).status, 200, file);
+  assert.equal((await fetch(base + "/traning/abcdefghijklmnopqrst")).status, 404);
+  const b = await bank(base);
+  assert.equal((await fetch(`${base}/traning/${b.id}`)).status, 200);
+});
