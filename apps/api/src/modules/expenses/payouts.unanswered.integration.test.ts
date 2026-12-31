@@ -26,6 +26,7 @@ import {
   clubAuditOf,
   identify,
   moneyClub,
+  THIS_YEAR,
 } from "../../testing/money.ts";
 import {
   type HostHttpRequest,
@@ -126,6 +127,17 @@ async function setup() {
   );
   await identify(c, x.keeper.id, "+46701234567", "980");
   await identify(c, x.coach.id, "+46701234568", "981");
+  // The clock is moved hours ahead: on New Year's Eve into a year that needs books too.
+  const next = await c.api(x.treasurer.id, "POST", `${x.url}/accounting/fiscal-years`, {
+    mfa: true,
+    body: {
+      startsOn: `${THIS_YEAR + 1}-01-01`,
+      endsOn: `${THIS_YEAR + 1}-12-31`,
+      currency: "SEK",
+      method: "accrual",
+    },
+  });
+  expect(next.statusCode, next.body).toBe(201);
   const claimIds = [
     await claimPurchase(c, x, x.keeper.id, { amountMinor: 1_000 }),
     await claimPurchase(c, x, x.coach.id, { amountMinor: 200 }),
