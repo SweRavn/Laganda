@@ -213,7 +213,9 @@ beforeEach(async () => {
     posts: [],
     nextCursor: null,
   };
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 60_000, gcTime: Infinity } },
+  });
   mockGET!.mockImplementation((path: string) => {
     const answer = (value: unknown) => (value ? Promise.resolve({ data: value }) : none());
     if (path === "/api/v1/forums") return answer(list);

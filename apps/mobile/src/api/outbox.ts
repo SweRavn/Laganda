@@ -16,7 +16,8 @@
 // something bought (P3.9) is sent once its receipt photos are uploaded. An own
 // workout (P3.25) is sent as it was written, once per clientId; one done from
 // a training programme (P3.38) after the programme, if that waits too. So is a
-// follow-up or a message in a development plan (P3.41, development-outbox.ts).
+// follow-up or a message in a development plan (P3.41, development-outbox.ts),
+// and a message in a forum's chat (P3.42, forum-chat-outbox.ts).
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
@@ -44,6 +45,13 @@ import {
   sendFollowup,
   sendPlanMessage,
 } from "./development-outbox.ts";
+import {
+  type ForumChatWrite,
+  keepRefusedChatMessage,
+  sendForumChatMessage,
+  sentForumChatMessage,
+  settledForumChatMessage,
+} from "./forum-chat-outbox.ts";
 import { programmeIdOnServer } from "./programme-outbox.ts";
 import { type PurchaseClaimWrite, sendPurchaseClaim } from "./purchase-claims.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
@@ -82,7 +90,8 @@ export type OutboxWrite =
   | (PurchaseClaimWrite & { key: string; madeAt: string })
   | (WorkoutWrite & { key: string; madeAt: string })
   | (FollowupWrite & { key: string; madeAt: string })
-  | (PlanMessageWrite & { key: string; madeAt: string });
+  | (PlanMessageWrite & { key: string; madeAt: string })
+  | (ForumChatWrite & { key: string; madeAt: string });
 
 export interface OutboxFailure {
   key: string;
@@ -102,7 +111,8 @@ export type NewOutboxWrite =
   | PurchaseClaimWrite
   | WorkoutWrite
   | FollowupWrite
-  | PlanMessageWrite;
+  | PlanMessageWrite
+  | ForumChatWrite;
 
 /** Somebody named cannot be named in the chat (any more): the text is then sent as words. */
 export const isNotInChat = (error: unknown): boolean =>
@@ -116,6 +126,7 @@ export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unk
   if (write.kind === "workout") return sendWorkout(api, write);
   if (write.kind === "developmentFollowup") return sendFollowup(api, write);
   if (write.kind === "developmentMessage") return sendPlanMessage(api, write);
+  if (write.kind === "forumChatMessage") return sendForumChatMessage(api, write);
   if (write.kind === "chatMessage") {
     const { clubId, chatId, messageId: id, body, mentions, replyToId } = write;
     const post = (named: typeof mentions) =>
@@ -200,10 +211,12 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
     // offline the writes pause instead (and keep their place in the queue).
     retry: (count, error) => (error instanceof ApiError ? shouldRetry(count, error) : count < 10),
     retryDelay,
-    onSuccess: (result, write) =>
-      write.kind === "attendance"
+    onSuccess: (result, write) => {
+      if (write.kind === "forumChatMessage") sentForumChatMessage(client, write, result);
+      return write.kind === "attendance"
         ? applyAttendance(client, write, result as Parameters<typeof applyAttendance>[2])
-        : undefined,
+        : undefined;
+    },
     onError: (error, write) => {
       if (staysOnPhone(write, error)) return;
       if (write.kind === "developmentFollowup" || write.kind === "developmentMessage")
@@ -212,6 +225,7 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
         error instanceof ApiError && typeof error.problem?.detail === "string"
           ? error.problem.detail
           : "failed";
+      if (write.kind === "forumChatMessage") keepRefusedChatMessage(client, write, error, code);
       client.setQueryData<OutboxFailure[]>(FAILURES_KEY, (list = []) => [
         ...list,
         {
@@ -230,6 +244,10 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
       if (write.kind === "chatMessage") {
         void client.invalidateQueries({ queryKey: ["chat"] });
         void client.invalidateQueries({ queryKey: ["chats"] });
+        return;
+      }
+      if (write.kind === "forumChatMessage") {
+        settledForumChatMessage(client, write, error);
         return;
       }
       if (write.kind === "cashDeskEntry") {

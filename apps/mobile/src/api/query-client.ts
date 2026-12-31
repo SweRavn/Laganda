@@ -66,9 +66,11 @@ export const SHARED_WITH_ME = "sharedWorkouts";
 /** The first part of the keys of what a leader reads and writes of given programmes (given-programmes.ts). */
 export const GIVEN_PROGRAMMES = "givenProgrammes";
 
-/** An answer that there is nothing, alone or as the first page. */
+/** An answer that there is nothing, alone or as the first page, or an empty list. */
 const isNothing = (data: unknown): boolean =>
-  data === null || (data as { pages?: unknown[] }).pages?.[0] === null;
+  data === null ||
+  (Array.isArray(data) && data.length === 0) ||
+  (data as { pages?: unknown[] }).pages?.[0] === null;
 
 /** Which answers are written to the account's cache on the phone. */
 export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =>

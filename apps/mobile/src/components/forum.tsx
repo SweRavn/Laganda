@@ -27,10 +27,12 @@ import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 export const openMyForum = () => void Linking.openURL(webUrl("/forum/mine"));
 
+type AuthorOf = Pick<ForumPost, "author" | "mine"> & { official?: boolean };
+
 /** Whoever wrote it, as everybody sees them. */
-function useAuthor() {
+export function useAuthor() {
   const t = useTranslations("forum");
-  return ({ official, author, mine }: Pick<ForumPost, "author" | "official" | "mine">) => {
+  return ({ official, author, mine }: AuthorOf) => {
     if (official) return t("official");
     if (!author) return mine ? t("you") : t("noName");
     return author.club ? t("byline", { name: author.name, club: author.club }) : author.name;

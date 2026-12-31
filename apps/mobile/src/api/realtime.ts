@@ -8,7 +8,7 @@
 // reconnects with backoff.
 
 import type { ApiClient } from "@laganda/api-client";
-import type { RealtimeServerEvent } from "@laganda/shared";
+import type { RealtimeClientEvent, RealtimeServerEvent } from "@laganda/shared";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -162,32 +162,37 @@ class Connection {
     for (const listener of this.listeners) listener(event);
   }
 
-  /** "Typing" in a chat (ignored while not connected). */
-  typing(chatId: string): void {
+  /** To the server; ignored while not connected. */
+  send(event: RealtimeClientEvent): void {
     if (this.open && this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ type: "typing", chatId }));
+      this.ws.send(JSON.stringify(event));
     }
   }
 }
 
-let current: { key: string; connection: Connection } | null = null;
+let current: { key: string; client: QueryClient; connection: Connection } | null = null;
 
 function connectionFor(api: ApiClient, client: QueryClient, personId: string): Connection {
-  // A new login (or account) gets a new connection.
-  if (current?.key !== personId) {
+  // A new login (or account) gets a new connection, also the same person's.
+  if (current?.key !== personId || current.client !== client) {
     current?.connection.dispose();
-    current = { key: personId, connection: new Connection(api, client, personId) };
+    current = { key: personId, client, connection: new Connection(api, client, personId) };
   }
   return current.connection;
 }
 
+/** Nothing is sent while there is no connection. */
+const send = (event: RealtimeClientEvent): void => current?.connection.send(event);
+
 /**
  * Keeps the real-time connection open while the calling screen is mounted.
- * Returns whether it is connected and a way to send "typing".
+ * Returns whether it is connected and ways to send: "typing", or which forum's
+ * chat is on the screen (forum-chat.ts).
  */
 export function useRealtime(listener?: Listener): {
   connected: boolean;
   typing: (chatId: string) => void;
+  send: (event: RealtimeClientEvent) => void;
 } {
   const { api, personId } = useSession();
   const client = useQueryClient();
@@ -205,7 +210,8 @@ export function useRealtime(listener?: Listener): {
   return {
     connected,
     typing: (chatId) => {
-      if (personId) current?.connection.typing(chatId);
+      if (personId) send({ type: "typing", chatId });
     },
+    send,
   };
 }

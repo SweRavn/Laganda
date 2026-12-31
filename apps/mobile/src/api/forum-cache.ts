@@ -4,10 +4,17 @@
 // has no such forums any more (docs/dpia-forum.md). The forum about the
 // product is its own: everybody who has one reads it.
 import { ApiError } from "@laganda/api-client";
-import type { Forum, ForumList, ForumThread, SubjectForum } from "@laganda/shared";
+import type {
+  Forum,
+  ForumChatMessage,
+  ForumList,
+  ForumThread,
+  SubjectForum,
+} from "@laganda/shared";
 import type { InfiniteData, Query, QueryClient } from "@tanstack/react-query";
 
-import { dropForumDrafts } from "../cache/account-cache.ts";
+import { dropForumDraft, dropForumDrafts, dropWrite, keptWrites } from "../cache/account-cache.ts";
+import { OUTBOX_KEY } from "./attendance-outbox.ts";
 
 export const FORUM = "forum";
 type Me = string | null;
@@ -20,7 +27,22 @@ export const forumKeys = {
   named: (me: Me, q: string) => [FORUM, "search", me, "forums", q] as const,
   subject: (me: Me, forumId: string | undefined) => [FORUM, "subject", me, forumId] as const,
   threads: (me: Me, forumId: string | undefined) => [FORUM, "threads", me, forumId] as const,
+  /** The chat for its members (part C2): a KeptForumChat. */
+  chat: (me: Me, forumId: string) => [FORUM, "chat", me, forumId] as const,
+  /** One's own messages there that the server refused: RefusedChatMessage[]. */
+  chatRefused: (me: Me, forumId: string) => [FORUM, "chatRefused", me, forumId] as const,
 };
+
+/** What the phone has of a forum's chat, without gaps, the newest last. */
+export interface KeptForumChat {
+  items: ForumChatMessage[];
+  /** For those before; null: there are none. */
+  older: string | null;
+}
+/** Where the message that is being written there is on the phone. */
+export const chatDraftKey = (forumId: string) => `chat:${forumId}`;
+export const readsChat = (forum: SubjectForum | null | undefined): boolean =>
+  Boolean(forum?.chat?.on && forum.chat.joined);
 
 /** Null where the server says that there is none for the person. */
 export async function orNone<T>(ask: () => Promise<T>): Promise<T | null> {
@@ -41,9 +63,47 @@ function forumOf({ queryKey, state }: Query): string | undefined {
   if (part === "thread") {
     return (state.data as InfiniteData<ForumThread | null> | undefined)?.pages[0]?.forumId;
   }
-  return part === "subject" || part === "threads" || (part === "search" && id !== "forums")
+  return part === "subject" ||
+    part === "threads" ||
+    part === "chat" ||
+    part === "chatRefused" ||
+    (part === "search" && id !== "forums")
     ? id
     : undefined;
+}
+
+/** What a screen that shows it is left with; none of it is kept on the phone. */
+const nothingOf = (part: unknown) =>
+  part === "subject" || part === "chat"
+    ? null
+    : part === "chatRefused"
+      ? []
+      : part === "search"
+        ? { items: [], nextCursor: null }
+        : NO_PAGES;
+
+function forgetQuery(client: QueryClient, query: Query): void {
+  if (query.getObserversCount() === 0) {
+    client.getQueryCache().remove(query);
+    return;
+  }
+  // A screen shows it: it shows that it is gone, until it is opened again.
+  void query.cancel({ revert: true });
+  query.setData(nothingOf(query.queryKey[1]));
+  query.invalidate();
+}
+
+/** Messages to the chats that wait for coverage. */
+function dropWaiting(client: QueryClient, which: (forumId: string) => boolean): void {
+  const isOne = (write: unknown): write is { key: string } => {
+    const { kind, forumId } = (write ?? {}) as { kind?: string; forumId?: string };
+    return kind === "forumChatMessage" && forumId !== undefined && which(forumId);
+  };
+  const mutations = client.getMutationCache();
+  for (const mutation of mutations.findAll({ mutationKey: OUTBOX_KEY, status: "pending" })) {
+    if (isOne(mutation.state.variables)) mutations.remove(mutation);
+  }
+  for (const write of keptWrites()) if (isOne(write)) dropWrite(write.key);
 }
 
 /** `whole`: what the forum is, too, and not only what is written there. */
@@ -61,18 +121,20 @@ function forget(
     // A thread on its way may be of this forum: it is asked for again when opened.
     const coming = part === "thread" && query.state.data === undefined && !looking;
     if (!coming && (forumId === undefined || !which(forumId))) continue;
-    if (!looking) {
-      client.getQueryCache().remove(query);
-      continue;
-    }
-    // A screen shows it: it shows that it is gone, until it is opened again.
-    void query.cancel({ revert: true });
-    query.setData(
-      part === "subject" ? null : part === "search" ? { items: [], nextCursor: null } : NO_PAGES,
-    );
-    query.invalidate();
+    forgetQuery(client, query);
   }
   dropForumDrafts(which);
+  dropWaiting(client, which);
+}
+
+/** One is not in the chat any more, or it is turned off: what is written there, and by oneself. */
+export function forgetChat(client: QueryClient, me: Me, forumId: string): void {
+  for (const queryKey of [forumKeys.chat(me, forumId), forumKeys.chatRefused(me, forumId)]) {
+    const query = client.getQueryCache().find({ queryKey });
+    if (query) forgetQuery(client, query);
+  }
+  dropForumDraft(chatDraftKey(forumId));
+  dropWaiting(client, (id) => id === forumId);
 }
 
 export const forgetForum = (client: QueryClient, me: Me, forumId: string): void =>

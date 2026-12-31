@@ -60,6 +60,10 @@ describe("appRoute", () => {
   it("opens the forums on other subjects, and their moderating on the web", () => {
     expect(appRoute("/forums")).toBe("/forums");
     expect(appRoute(`/forums/${id}`)).toBe(`/forums/${id}`);
+    // forum.chat.written.
+    expect(appRoute(`/forums/${id}/chat`)).toBe(`/forums/${id}/chat`);
+    expect(appRoute("/forums/x/chat")).toBe("/notifications");
+    expect(appRoute(`/forums/${id}/chat/x`)).toBe("/notifications");
     expect(appRoute(`/forums/${id}/x`)).toBe("/notifications");
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     const push = jest.spyOn(router, "push").mockImplementation(() => undefined);

@@ -17751,6 +17751,76 @@
       "saidNo": "Du har tackat nej.",
       "declined": "Du har tackat nej för föreningen.",
       "started": "Ditt samtal finns nu i forumet."
+    },
+    "chat": {
+      "title": "Chatten för medlemmarna",
+      "row": {
+        "unread": "Något nytt",
+        "joined": "Du är med",
+        "outside": "Gå med för att läsa och skriva"
+      },
+      "about": "Om chatten",
+      "back": "Till meddelandena",
+      "before": {
+        "readers": "Bara medlemmar i forumet som har gått med i chatten läser den.",
+        "shown": "De ser ditt namn och din förening vid det du skriver.",
+        "quiet": "Ingen får veta att du går med. Ingen ser heller vilka som är med eller vem som har läst.",
+        "kept": "Varje meddelande tas bort efter 12 månader. Du kan ta bort dina egna när du vill.",
+        "moderators": "Den som modererar utan att ha gått med läser bara det som är rapporterat."
+      },
+      "join": "Gå med i chatten",
+      "leave": {
+        "open": "Lämna chatten",
+        "title": "Lämna chatten?",
+        "text": "Du är kvar i forumet, och ingen får veta att du lämnar chatten. Det du har skrivit finns kvar tills du tar bort det. Vill du ta bort något? Gör det innan du lämnar, eller på webben under Mitt i forumet.",
+        "yes": "Lämna"
+      },
+      "notices": {
+        "label": "Få en notis när något är skrivet",
+        "hint": "Du får en notis och sedan ingen mer förrän du har läst. Där står varken vilket forum det är eller vem som skrev."
+      },
+      "empty": "Här finns inga meddelanden än.",
+      "careful": "Skriv inget om andra personer och inget känsligt.",
+      "rules": {
+        "text": "Läs reglerna innan du skriver här första gången.",
+        "open": "Läs reglerna",
+        "done": "Till chatten"
+      },
+      "waiting": "Skickas när du är online igen.",
+      "refused": {
+        "text": "Meddelandet kom inte fram.",
+        "again": "Försök igen",
+        "drop": "Ta bort"
+      },
+      "actions": "Visar vad du kan göra med meddelandet",
+      "remove": {
+        "title": "Ta bort meddelandet?",
+        "text": "Texten och ditt namn tas bort helt."
+      },
+      "states": {
+        "deleted": "Ett borttaget meddelande",
+        "hidden": "En moderator har dolt meddelandet. Skäl: {ground}.",
+        "hiddenMine": "Andra ser inte det här meddelandet. Varför står under Mitt i forumet."
+      },
+      "stops": {
+        "protected": "Du har skyddad identitet. Därför kan du inte vara med i chatten, så att ditt namn aldrig syns.",
+        "shut_out": "Du kan läsa men inte skriva här just nu.",
+        "no_club": "Du behöver vara med i en förening för att skriva här.",
+        "closed": "Det går inte att skriva just nu, för ingen moderator är på plats.",
+        "not_member": "Du behöver vara med i forumet för att använda en chatt här.",
+        "chat_off": "Chatten är inte på i det här forumet.",
+        "not_in_chat": "Du är inte med i chatten."
+      },
+      "closed": "Du kan inte läsa chatten längre. Det som fanns i telefonen är borttaget.",
+      "forum": "Till forumet",
+      "turn": {
+        "on": "Slå på chatten",
+        "onOrOff": "Slå på eller stäng av chatten"
+      },
+      "done": {
+        "joined": "Du är med i chatten.",
+        "left": "Du har lämnat chatten."
+      }
     }
   }
 }

@@ -75,6 +75,7 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "forum/[threadId]": "forum.home",
   "forum/index": "forum.home",
   "forum/new": "forum.home",
+  "forums/[forumId]/chat": "forums.one",
   "forums/[forumId]/index": "forums.one",
   "forums/[forumId]/new": "forums.one",
   "forums/index": "forums.home",

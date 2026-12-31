@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Alert, Linking, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { usePrefetchForumChat } from "../../../../api/forum-chat.ts";
 import {
   type ForumStep,
   type SubjectForum,
@@ -19,6 +20,7 @@ import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { Choice, FormError, formErrorsOf, useOnline } from "../../../../components/form.tsx";
 import { ForumStopped, openMyForum, saySo } from "../../../../components/forum.tsx";
+import { ForumChatRow } from "../../../../components/forum-chat.tsx";
 import { ForumThreads, useThreadList } from "../../../../components/forum-threads.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import {
@@ -48,6 +50,7 @@ function Subject({ forumId }: { forumId: string }) {
   const forum = query.data;
   const threads = useThreadList(forum?.reads ? forum : undefined);
   const step = useForumStep(forumId);
+  usePrefetchForumChat(forum);
   // Whoever has just left it is on the way to the list.
   const gone = step.isPending || step.data?.there === false;
   if (!forum) {
@@ -132,6 +135,7 @@ function Subject({ forumId }: { forumId: string }) {
           <Muted>{t("moderate.webHint")}</Muted>
         </View>
       ) : null}
+      <ForumChatRow forum={forum} />
       {writes ? (
         <Button
           label={all("forum.new.title")}

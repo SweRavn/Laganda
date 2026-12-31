@@ -80,8 +80,9 @@ export function appRoute(link: string): string {
   if (/^\/posts\/[0-9a-f-]{36}$/.test(path)) return path;
   // The forum (P3.42): a question that was answered.
   if (/^\/forum\/[0-9a-f-]{36}$/.test(path)) return path;
-  // Forums on other subjects (part C1): asked to moderate, let in, one's club invited.
-  if (/^\/forums(\/[0-9a-f-]{36})?$/.test(path)) return path;
+  // Forums on other subjects (part C1): asked to moderate, let in, one's club
+  // invited; and that something is written in one's chat (part C2).
+  if (/^\/forums(\/[0-9a-f-]{36}(\/chat)?)?$/.test(path)) return path;
   if (path === "/me/privacy") return "/settings/privacy";
   // Sharing workouts with a team's leaders (P3.25 part D).
   if (path === "/me/training" || path === "/me/training/sharing")

@@ -17,11 +17,13 @@ import {
 import { useSession } from "../state/session.tsx";
 import { useForum } from "./forum.ts";
 import {
+  forgetChat,
   forgetForum,
   forgetWhatIsNotMine,
   forgetWritten,
   forumKeys,
   orNone,
+  readsChat,
 } from "./forum-cache.ts";
 import { NOW } from "./public-posts.ts";
 import { data } from "./queries.ts";
@@ -65,7 +67,13 @@ const subjectQuery = (api: ApiClient, client: QueryClient, me: string | null, fo
       );
       if (!now?.reads || (before?.member && !now.member)) forgetWritten(client, me, forumId);
       // The client's types let a moderator be null, which the server never sends.
-      return now && { ...now, moderators: now.moderators.filter((m) => m !== null) };
+      const forum = now && { ...now, moderators: now.moderators.filter((m) => m !== null) };
+      // Unless one joined the chat while this was asked.
+      const joined =
+        !readsChat(before) &&
+        readsChat(client.getQueryData<SubjectForum | null>(forumKeys.subject(me, forumId)));
+      if (!readsChat(forum) && !joined) forgetChat(client, me, forumId);
+      return forum;
     },
   });
 
@@ -140,7 +148,7 @@ export function useForumStep(forumId: string) {
       }
       // It is done, whether or not the forum can be read again just now.
       const now = await client
-        .fetchQuery(subjectQuery(api, client, personId, forumId))
+        .fetchQuery({ ...subjectQuery(api, client, personId, forumId), staleTime: 0 })
         .catch(() => undefined);
       return { there: now !== null, asked };
     },

@@ -353,3 +353,22 @@ A chat for the members of a forum by approval or by invitation
   texts says so and lets nobody accept them.
 - **What waits for a moderator** is not told in the app: only the moderators'
   own page asks for it.
+
+## As built: part C2, the app
+- **One screen, `/forums/:id/chat`**, from a row on the forum's screen that says
+  "something new" and never a number. Before joining it says who reads, what is
+  shown, that nobody is told, how long messages are there and what moderators
+  read. Turning the chat on or off opens the web.
+- **The phone asks again for all it has of the chat** when it is opened, from the
+  latest and backwards: what others have taken back since is gone there too, and
+  there is never a gap. When one goes to another screen, the 200 latest are kept.
+- **Live over the connection of the clubs' chats**, while the screen is shown and
+  the app is in front. An event is an ID: a new message is asked for with
+  `after`, and a changed one as the first after the one before it. After a break
+  in the connection the last 50 are read again with what is new.
+- **What one writes goes through the outbox** with its `clientId`. What the server
+  refuses keeps its words and its `clientId` in the chat until one sends it again
+  or throws it away. The rules are accepted with the first message.
+- **Nothing is left** of the chat, what is being written there or what waits to be
+  sent when one leaves the chat or the forum, the chat is turned off, the server
+  no longer lets one read, or one signs out (`api/forum-cache.ts`).
