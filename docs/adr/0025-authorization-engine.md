@@ -20,7 +20,7 @@ with support access fit in, and how protected sets stay current.
 - **Group hierarchy at check time, not in the cache.** Ownership of a parent
   group includes its children (ADR 0019). Instead of expanding ownerships into
   the cached set (which would need every club's group tree and invalidation on
-  `group.parent.changed`), resource loaders read a group's ancestor chain with
+  every move), resource loaders read a group's ancestor chain with
   the group, and `ownsGroup(group)` checks the group and its ancestors. Moving
   a group therefore needs no cache invalidation.
 - **Resource scopes.** An endpoint declares `access: { permission, resource }`

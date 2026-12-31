@@ -920,7 +920,10 @@ export class GroupsService {
     return repo.reachAffectedByMove(tx, current.id, parentGroupId);
   }
 
-  /** The audit event and the events of a move (the tree and cost centre followed in SQL). */
+  /**
+   * The audit event and the event of a move: the reach of the old or the new
+   * parent always changes. The tree and cost centre followed in SQL.
+   */
   private async afterMoveInTx(
     tx: Tx,
     context: TenantContext,
@@ -933,13 +936,10 @@ export class GroupsService {
       resourceId: groupId,
       changedFields: ["parent_group_id"],
     });
-    await outbox.publish(tx, "group.parent.changed", { clubId: context.clubId, groupId });
-    if (reach.length > 0) {
-      await outbox.publish(tx, "group.reach.changed", {
-        clubId: context.clubId,
-        groupIds: reach.slice(0, 200),
-      });
-    }
+    await outbox.publish(tx, "group.reach.changed", {
+      clubId: context.clubId,
+      groupIds: reach.slice(0, 200),
+    });
   }
 
   private async collectionViewInTx(
