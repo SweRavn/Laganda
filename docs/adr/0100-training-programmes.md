@@ -69,6 +69,12 @@ cups and camps (ADR 0054), so these are `training_programmes`, "träningsprogram
    back removes it from those who have not started, and its pictures and films
    for all.
 
+10. **Between friends** (decided 2026-12-31). A gift, not something shared: a
+    copy to the friends one ticks, kept by the friend and never followed up.
+    The giver is not told whether it was added, since a friend who says no
+    should not have to explain it. It lives with the friends' function and its
+    rules, consent and reports (ADR 0082, part E), not with the club's.
+
 **The manifesto's four questions.** _Easier for the club, and it decides?_ A
 coach gives a holiday programme in one place; the club decides whether
 programmes for single persons exist. _Open to everyone?_ Free, on the web and
@@ -201,3 +207,53 @@ sites. *Files in the group's folder:* no sets to tick off, no "last time".
   sent as in part A, and the phone keeps them until then.
 - **Only on the web**: the club's switch, the reports, and the list of one's
   pictures that others have.
+
+## As built: part C, the server (migration 0234)
+
+- **One gift is one row** in `friend_programmes`, with the text sealed in it.
+  It names nobody: who gave it and who got it follow from the friendship, so
+  ending that, a consent taken back, erasure and a merge need no code of their
+  own. An added one is a row in `training_programmes`, as a leader's, that only
+  says which gift it came from.
+- **Who may** is asked of the two as they are now by `app.friendship_counts()`,
+  the friends' own rule, in every function and in the policy
+  (`friendProgrammeRights`). No policy opens the tables to anybody.
+- **The giver is never told, and cannot work it out.** What they see, count and
+  are refused reads nothing of the friend's:
+  - their line, its times and its limit are the same whether the gift is
+    unanswered, put aside, added, deleted, reported or removed; a test compares
+    every answer and refusal after each of these;
+  - "ten at a time" counts what was given in the last 30 days and not taken
+    back. Counting what is unanswered would free a place when a friend adds one;
+  - pictures and films hang on the gift, not on the copy, so "others have these"
+    does not change;
+  - a picture that a report keeps and its owner deletes is gone for the owner
+    as any other (`training_media.gone_at`), not refused as with a leader's;
+  - when a judge has removed a programme, giving the newest version answers as
+    ever, and gives the friend nothing.
+- **The text of a gift goes after 30 days for everybody**, added or not, and the
+  title stays for the giver until they take it back. Keeping it for those that
+  were added would tell. A guardian of the giver therefore reads the whole for
+  30 days, and then the title; a guardian of the friend reads the copy as long
+  as it is there.
+- **Somebody who is not a friend is refused with one answer** for the whole gift,
+  `friend_programme_people`, whatever the reason, and nobody gets anything.
+- **Only from the second consent text**: the first said that programmes are never
+  shown to friends. It is asked of whoever gives, not of whoever gets. A yes to
+  a new text is now also taken from somebody who shows their friends nothing.
+- **Under 18** every picture and film is left out of the sealed text itself, and
+  the database refuses to show one. An adult's film of themselves from before
+  they were 18 stays too. `mediaLeftOut` says so. Links to films elsewhere are
+  part of the text and stay.
+- **Which club's library** an exercise came from is not given along.
+- **Reports** have the reasons, judges and limits of a friend's comment. The friend, their
+  guardians and the copy lose it at once. The giver keeps their line and is not
+  told, as the author of a comment is not. A judge sees the programme as it was
+  read: the offer, or the copy that was added.
+- **Taken back**, it is kept a day because it counts among the day's ten, and
+  as long as somebody has a copy, so that the copy can be reported. When the
+  friendship has ended a copy cannot be reported: nothing says whose it was. It
+  can be deleted.
+- **A merge** of two people who both were friends with the same third keeps the
+  friendship of the one that is kept. What was given within the other is out of
+  sight until the merge is undone; copies stay.

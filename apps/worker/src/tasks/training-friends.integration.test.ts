@@ -36,7 +36,7 @@ async function person(age = 30): Promise<string> {
     "INSERT INTO training_consents (person_id, text_version, consented_by_person_id) VALUES ($1, 4, $1)",
     [id],
   );
-  await admin("INSERT INTO training_friend_shares (person_id, text_version) VALUES ($1, 1)", [id]);
+  await admin("INSERT INTO training_friend_shares (person_id, text_version) VALUES ($1, 2)", [id]);
   return id;
 }
 async function friendship(one: string, other: string, more: Record<string, unknown> = {}) {
@@ -75,6 +75,28 @@ async function comment(workoutId: string, owner: string, friendshipId: string, b
     [id, workoutId, owner, friendshipId, byOwner],
   );
   return id;
+}
+
+/** What the one who asked to be friends gave the other (P3.38 part C). */
+async function gift(friendshipId: string, more: Record<string, unknown> = {}) {
+  const row = {
+    ...{ id: uuidv7(), friendship_id: friendshipId, from_asker: true, client_id: uuidv7() },
+    ...{
+      source_programme_id: uuidv7(),
+      source_revision: 1,
+      sealed: "Hemligt",
+      sealed_head: "Hemligt",
+      media_left_out: false,
+    },
+    ...more,
+  };
+  const names = Object.keys(row);
+  await admin(
+    `INSERT INTO friend_programmes (${names.join(", ")})
+     VALUES (${names.map((_, i) => `$${i + 1}`).join(", ")})`,
+    Object.values(row),
+  );
+  return row.id;
 }
 
 async function send(
@@ -179,7 +201,100 @@ describe("the notices", () => {
   });
 });
 
+describe("the notices of programmes", () => {
+  it("go to the friend alone, once a day, and name neither the giver nor the programme", async () => {
+    const [anna, bo, cia] = [await person(), await person(), await person()];
+    const id = await friendship(anna, bo);
+    await friendship(cia, anna);
+    const given = await gift(id);
+    await send("friend_programme.given", { friendProgrammeId: given });
+    // The newest version, the same day.
+    await send("friend_programme.given", { friendProgrammeId: given });
+    expect(await told(bo)).toEqual([
+      notice("friend_programme.received", "friend_programme", given),
+    ]);
+    for (const other of [anna, cia]) expect(await told(other)).toEqual([]);
+  });
+
+  it("go to nobody when it is put aside, taken back, reported, or the two are not friends", async () => {
+    const [anna, bo] = [await person(), await person()];
+    const id = await friendship(anna, bo);
+    const reported = await gift(id);
+    await admin(
+      `INSERT INTO friend_programme_reports (origin_id, origin_revision, reporter_person_id,
+         reported_person_id, reason, written_at, sealed)
+       VALUES ($1, 1, $2, $3, 'other', now(), 'Hemligt')`,
+      [reported, bo, anna],
+    );
+    for (const programme of [
+      reported,
+      await gift(id, { put_aside: true }),
+      await gift(id, { taken_back_at: new Date(), sealed: null }),
+      uuidv7(),
+    ]) {
+      await send("friend_programme.given", { friendProgrammeId: programme });
+    }
+    const last = await gift(id);
+    await admin("UPDATE people SET birth_date = current_date - 3650 WHERE id = $1", [anna]);
+    await send("friend_programme.given", { friendProgrammeId: last });
+    expect(await told(bo)).toEqual([]);
+    expect(await told(anna)).toEqual([]);
+  });
+
+  it("of a report between adults go to those who moderate, never to the one it is about", async () => {
+    const [anna, bo, moderator] = [await person(), await person(), await person()];
+    for (const id of [bo, moderator]) await addOperator(t, id);
+    const [report] = await admin<{ id: string }>(
+      `INSERT INTO friend_programme_reports (origin_id, origin_revision, reporter_person_id,
+         reported_person_id, reason, written_at, sealed)
+       VALUES (uuidv7(), 1, $1, $2, 'other', now(), 'Hemligt') RETURNING id`,
+      [anna, bo],
+    );
+    await send("friend_programme.reported", { reportId: report!.id, clubId: null });
+    expect(await told(moderator)).toEqual([
+      notice("ops.friend_programme.reported", "ops_friend_programmes", report!.id),
+    ]);
+    for (const id of [anna, bo]) expect(await told(id)).toEqual([]);
+  });
+});
+
 describe("training:clean_up_friends", () => {
+  it("takes the text of a programme after 30 days, and what was taken back after one", async () => {
+    await cleanUpTrainingFriends(t.db);
+    const [anna, bo] = [await person(), await person()];
+    const id = await friendship(anna, bo);
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
+    const back = (days: number) => ({
+      sealed: null,
+      taken_back_at: ago(days),
+      offered_at: ago(days),
+    });
+    const fresh = await gift(id, { offered_at: ago(29) });
+    const old = await gift(id, { offered_at: ago(31) });
+    const today = await gift(id, back(0));
+    await gift(id, back(2));
+    // Somebody has a copy of this one: it can be reported as long as that is there.
+    const copied = await gift(id, back(2));
+    await admin(
+      `INSERT INTO training_programmes (id, person_id, client_id, sealed, friend_origin_id,
+         friend_revision, friend_given_at) VALUES ($1, $2, $1, 'Hemligt', $3, 1, now())`,
+      [uuidv7(), bo, copied],
+    );
+    expect(await cleanUpTrainingFriends(t.db)).toBe(2);
+    const left = await admin<{ id: string; text: boolean }>(
+      `SELECT id, sealed IS NOT NULL AS text FROM friend_programmes WHERE friendship_id = $1
+       ORDER BY id`,
+      [id],
+    );
+    expect(left).toEqual([
+      { id: fresh, text: true },
+      { id: old, text: false },
+      { id: today, text: false },
+      { id: copied, text: false },
+    ]);
+    expect(await cleanUpTrainingFriends(t.db)).toBe(0);
+  });
+
   it("takes what is too old, and leaves the rest", async () => {
     await admin("DELETE FROM training_friendships");
     const people: string[] = [];

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Reports to the club's safeguarding officers (ADR 0047 rule 7): of a chat, a
 // message in a development plan, a comment on a workout (by a leader or, between
-// two under 18, a friend), a training programme or a film. Never to the one a report is about. When nobody may handle one,
+// two under 18, a friend), a training programme (of a leader or a friend) or a film. Never to the one a report is about. When nobody may handle one,
 // those who appoint officers are told that a report waits, in words that are
 // the same whatever it is about; whoever is appointed is then told of it. When
 // there is none of them either, the chair is asked to have one appointed.
@@ -15,6 +15,7 @@ type ReportType =
   | "chat.report.received"
   | "workout_comment.reported"
   | "friend_comment.reported"
+  | "friend_programme.reported"
   | "given_programme.reported"
   | "film.request";
 
@@ -22,6 +23,7 @@ const SUBJECTS: Record<ReportType, string> = {
   "chat.report.received": "chat_report",
   "workout_comment.reported": "workout_comment_reports",
   "friend_comment.reported": "friend_comment_reports",
+  "friend_programme.reported": "friend_programme_reports",
   "given_programme.reported": "given_programme_reports",
   "film.request": "film_requests",
 };
@@ -44,6 +46,10 @@ const openReports = (clubId: string) => sql`
   SELECT 'friend_comment.reported', r.id, r.reported_person_id, r.reporter_person_id,
     'friend_comment_report:' || r.id, NULL, NULL
   FROM public.workout_friend_comment_reports r WHERE r.club_id = ${clubId} AND r.status = 'open'
+  UNION ALL
+  SELECT 'friend_programme.reported', r.id, r.reported_person_id, r.reporter_person_id,
+    'friend_programme_report:' || r.id, NULL, NULL
+  FROM public.friend_programme_reports r WHERE r.club_id = ${clubId} AND r.status = 'open'
   UNION ALL
   SELECT 'given_programme.reported', r.id, r.reported_person_id, r.reporter_person_id,
     'given_programme_report:' || r.id, NULL, NULL

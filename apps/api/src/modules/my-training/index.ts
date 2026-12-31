@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+export { FriendProgrammesService } from "./friend-programmes.service.ts";
 export { GivenProgrammeReportsService } from "./given-programme-reports.service.ts";
 export { GivenProgrammesService } from "./given-programmes.service.ts";
 export { MyTrainingModule } from "./my-training.module.ts";

@@ -16,6 +16,7 @@ import {
   AddTrainingMediaSchema,
   type AddTrainingProgrammeInput,
   AddTrainingProgrammeSchema,
+  type FriendProgrammeOrigin,
   type GivenMediaPage,
   type ProgrammeContent,
   programmeMediaIds,
@@ -35,7 +36,7 @@ import {
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
-import type { TrainingRights } from "../authorization/index.ts";
+import { PersonPresenter, type TrainingRights } from "../authorization/index.ts";
 import { openProgramme, sealProgramme } from "./programme-content.ts";
 import { givenMediaView, trainingMediaView } from "./training-media-view.ts";
 import * as repo from "./training-programmes.repository.ts";
@@ -68,6 +69,8 @@ export interface ProgrammesExport {
     content: ProgrammeContent | null;
     /** A copy of what a leader gave; its pictures and films are the leader's, and not here. */
     given: { clubName: string | null; toOne: boolean } | null;
+    /** A copy of what a friend gave, and who while the two are friends. */
+    fromFriend: { personId: string | null; givenAt: string } | null;
   }[];
   media: repo.MediaRow[];
 }
@@ -78,15 +81,23 @@ export class TrainingProgrammesService {
   private readonly storage: ObjectStorage | null;
   /** FEATURE_MY_TRAINING: off until the installation's DPIA is approved. */
   readonly switchedOn: boolean;
+  /** FEATURE_TRAINING_FRIENDS: off, a friend's copy is a text of its own and nothing more. */
+  private readonly friendsOn: boolean;
 
   constructor(
     db: Database,
-    deps: { encryption: FieldEncryption; storage: ObjectStorage | null; switchedOn: boolean },
+    deps: {
+      encryption: FieldEncryption;
+      storage: ObjectStorage | null;
+      switchedOn: boolean;
+      friendsOn: boolean;
+    },
   ) {
     this.db = db;
     this.encryption = deps.encryption;
     this.storage = deps.storage;
     this.switchedOn = deps.switchedOn;
+    this.friendsOn = deps.friendsOn;
   }
 
   list(context: ActorContext, personId: string | undefined): Promise<ProgrammesView> {
@@ -105,9 +116,7 @@ export class TrainingProgrammesService {
       const rows = await repo.programmesOf(tx, subject.personId);
       const shown = rows.filter((r) => !r.hidden);
       view.underReview = rows.length - shown.length;
-      const origins = shown.some((r) => r.isGiven)
-        ? await repo.originsOf(tx, subject.personId)
-        : new Map<string, repo.OriginRow>();
+      const { origins, friends } = await this.originsIn(tx, subject.personId, shown);
       for (const row of shown) {
         // A guardian of a child from the consent age learns that there is one
         // of the child's own; what others gave they read whole.
@@ -121,6 +130,7 @@ export class TrainingProgrammesService {
           updatedAt: row.updatedAt.toISOString(),
           canOpen: opens,
           given: origins.get(row.id) ?? null,
+          fromFriend: friendOrigin(row, friends),
         });
       }
       return view;
@@ -150,7 +160,7 @@ export class TrainingProgrammesService {
       if (!row) throw new DomainError("training_programmes_full");
       const media = await this.linkMedia(tx, row, content);
       await this.record(tx, "training_programme.created", id);
-      return this.view(row, content, media, [], subject, null);
+      return this.view(row, content, media, [], subject);
     });
   }
 
@@ -210,7 +220,7 @@ export class TrainingProgrammesService {
         id,
         content.sessions.map((s) => s.id),
       );
-      return this.view(row, content, media, done, viewerOf(access), null);
+      return this.view(row, content, media, done, viewerOf(access));
     });
   }
 
@@ -338,17 +348,22 @@ export class TrainingProgrammesService {
     const { personal } = subject.rights;
     const programmes: ProgrammesExport["programmes"] = [];
     const rows = await repo.programmesOf(tx, personId);
-    const origins = rows.some((r) => r.isGiven) ? await repo.originsOf(tx, personId) : null;
+    const { origins, friends } = await this.originsIn(tx, personId, rows);
     for (const row of rows) {
       if (row.hidden) continue;
       const opens = personal || row.isGiven;
-      const origin = origins?.get(row.id);
+      const origin = origins.get(row.id);
+      const friend = friendOrigin(row, friends);
       programmes.push({
         id: row.id,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
         content: opens ? await openProgramme(this.encryption, tx, row) : null,
         given: origin ? { clubName: origin.clubName, toOne: origin.toOne } : null,
+        fromFriend: friend && {
+          personId: friend.person?.personId ?? null,
+          givenAt: friend.givenAt,
+        },
       });
     }
     return { programmes, media: personal ? await repo.mediaOfPerson(tx, personId) : [] };
@@ -423,9 +438,12 @@ export class TrainingProgrammesService {
 
   private async open(tx: Tx, row: repo.ProgrammeRow, viewer: Viewer): Promise<ProgrammeView> {
     const content = await openProgramme(this.encryption, tx, row);
-    const media = row.isGiven
-      ? await repo.mediaOfCopy(tx, row.id)
-      : await repo.mediaOfProgramme(tx, row.id);
+    const { origins, friends } = await this.originsIn(tx, row.personId, [row], row.id);
+    const media = row.isFriends
+      ? await this.friendMedia(tx, row, content, friends)
+      : row.isGiven
+        ? await repo.mediaOfCopy(tx, row.id)
+        : await repo.mediaOfProgramme(tx, row.id);
     // When the child trained is not a guardian's to read from the consent age.
     const done = viewer.rights.personal
       ? await repo.lastDone(
@@ -434,8 +452,44 @@ export class TrainingProgrammesService {
           content.sessions.map((s) => s.id),
         )
       : [];
-    const origin = row.isGiven ? await repo.originsOf(tx, row.personId, row.id) : null;
-    return this.view(row, content, media, done, viewer, origin?.get(row.id) ?? null);
+    return this.view(row, content, media, done, viewer, {
+      given: origins.get(row.id) ?? null,
+      fromFriend: friendOrigin(row, friends),
+    });
+  }
+
+  /** Where the copies among these came from: asked for only when there are any. */
+  private async originsIn(
+    tx: Tx,
+    personId: string,
+    rows: readonly repo.ProgrammeRow[],
+    one: string | null = null,
+  ): Promise<{
+    origins: Map<string, repo.OriginRow>;
+    friends: Map<string, repo.FriendOriginRow>;
+  }> {
+    return {
+      origins: rows.some((r) => r.isGiven && !r.isFriends)
+        ? await repo.originsOf(tx, personId, one)
+        : new Map<string, repo.OriginRow>(),
+      friends:
+        this.friendsOn && rows.some((r) => r.isFriends)
+          ? await repo.friendOriginsOf(tx, personId, one)
+          : new Map<string, repo.FriendOriginRow>(),
+    };
+  }
+
+  /** Those of the friend's that this copy points at: a newer version may have others. */
+  private async friendMedia(
+    tx: Tx,
+    row: repo.ProgrammeRow,
+    content: ProgrammeContent,
+    friends: ReadonlyMap<string, repo.FriendOriginRow>,
+  ): Promise<repo.MediaRow[]> {
+    const ids = new Set(programmeMediaIds(content));
+    const origin = friends.get(row.id)?.friendProgrammeId;
+    if (!origin || ids.size === 0) return [];
+    return (await repo.mediaOfFriends(tx, origin, row.personId)).filter((m) => ids.has(m.id));
   }
 
   private view(
@@ -444,7 +498,7 @@ export class TrainingProgrammesService {
     media: readonly repo.MediaRow[],
     done: readonly repo.SessionDone[],
     { rights, audience }: Viewer,
-    given: repo.OriginRow | null,
+    from: Pick<ProgrammeView, "given" | "fromFriend"> = { given: null, fromFriend: null },
   ): ProgrammeView {
     return {
       id: row.id,
@@ -457,10 +511,10 @@ export class TrainingProgrammesService {
         .filter((m) => !m.held)
         .map((m) => (row.isGiven ? givenMediaView(this.storage, m) : this.mediaView(m))),
       done: done.map((d) => ({ ...d, startedAt: d.startedAt.toISOString() })),
-      audience: given && audience !== "self" ? "guardians" : audience,
+      audience: row.isGiven && audience !== "self" ? "guardians" : audience,
       canManage: rights.manage,
       canAddMedia: rights.consent,
-      given,
+      ...from,
       updatedAt: row.updatedAt.toISOString(),
     };
   }
@@ -501,3 +555,18 @@ const viewerOf = ({ rights, age }: ProgrammeAccess): Viewer => ({
   rights,
   audience: audienceOf(age),
 });
+
+/** A friend's copy always says that it is one, also when it no longer says whose. */
+const friendOrigin = (
+  row: repo.ProgrammeRow,
+  friends: ReadonlyMap<string, repo.FriendOriginRow>,
+): FriendProgrammeOrigin | null => {
+  if (!row.isFriends) return null;
+  const origin = friends.get(row.id);
+  if (!origin) {
+    const givenAt = row.createdAt.toISOString();
+    return { person: null, givenAt, friendProgrammeId: null, newer: false };
+  }
+  const { friend, ...rest } = origin;
+  return { ...rest, person: friend && PersonPresenter.trainingFriend(friend) };
+};

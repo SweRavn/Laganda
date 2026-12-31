@@ -295,6 +295,27 @@ clubs' list of those that need an assessment, for programmes to one person.
   reading of the consent text (`consentTexts.person_programme`, version 1), and
   an addition to the privacy notice.
 
+### Between friends (part C)
+
+**Status: K1 to K7 approved by the maintainer on 2026-12-31 for the hosted
+service.** The tables above were approved before the friends (section 14) were settled. This says how the two fit together. The
+rules in section 14 about who can be friends hold at every request.
+
+| # | Question | Decided |
+|---|---|---|
+| K1 | Does the giver see whether the friend added it? | No. An offer that is not answered, or answered with "Inte nu", looks the same and is deleted after 30 days |
+| K2 | What happens when the friendship ends or the consent is taken back? | Offers go at once. A copy that was added stays with its text, without the giver's name, pictures and films |
+| K3 | May somebody under 18 give a programme with pictures or films? | The programme, but without its pictures and films. The page says so before |
+| K4 | What do guardians of 13–17 read? | All that is given and got, on both sides. A programme the child keeps for themselves is still only "Eget program" to them (T1) |
+| K5 | May a programme from a leader or a friend be given further? | No. Only what one has written oneself |
+| K6 | Who handles a report? | As for a comment (V6), and whoever handles it reads the programme, as it cannot be judged otherwise. It is hidden for both until then, also a copy |
+| K7 | How much can be given? | Ten a day, and ten at a time to the same friend. The notice says that a friend has given a programme, never which or who |
+
+The consent text for friends says today that programmes, pictures and films are
+never shown to friends. It gets a version 2, which says that only what one
+gives oneself is. Nobody has agreed to version 1, as friends have never been
+turned on.
+
 ## 13. Sharing with leaders (P3.25, part D)
 
 **Status: approved by the maintainer on 2026-12-29 for the hosted service**,

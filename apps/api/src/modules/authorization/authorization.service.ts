@@ -36,6 +36,7 @@ import {
   canReadGroupActivities,
   canReadPost,
   canReadProgramme,
+  friendProgrammeRights,
   friendWorkoutRights,
   notForOccasion,
   opensGivenProgramme,
@@ -60,6 +61,7 @@ import {
   loadFamilyResourcePerson,
   loadFilmScope,
   loadForumScope,
+  loadFriendProgrammeScope,
   loadFriendWorkoutScope,
   loadGivenProgrammeScope,
   loadGroupScope,
@@ -96,6 +98,7 @@ import type {
   FilmingResource,
   FolderResource,
   ForumResource,
+  FriendProgrammeResource,
   FriendWorkoutResource,
   GivenProgrammeResource,
   GroupResource,
@@ -385,6 +388,12 @@ export class AuthorizationService {
     if (resource.kind === "friend_workout") {
       return friendWorkoutRights(actor, resource).read ? "forbidden" : "not-found";
     }
+    // A programme between friends is there for whoever reads it (P3.38 part C).
+    // The friend's copy may be reported when what was given is not read any more.
+    if (resource.kind === "friend_programme") {
+      const { reads, report } = friendProgrammeRights(actor, resource);
+      return reads !== null || report ? "forbidden" : "not-found";
+    }
     // Nor whether somebody has a plan, except to those who read it (P3.41).
     if (resource.kind === "development_plan") {
       return developmentRights(actor, resource).as !== null ? "forbidden" : "not-found";
@@ -460,6 +469,8 @@ export class AuthorizationService {
         return this.sharedWorkoutResource(request);
       case "friend_workout":
         return this.friendWorkoutResource(authorization, request);
+      case "friend_programme":
+        return this.friendProgrammeResource(request);
       case "training_programme":
         return this.trainingProgrammeResource(request);
       case "given_programme":
@@ -567,6 +578,41 @@ export class AuthorizationService {
           ages: [readerAge, trainingAge(scope.friendBirthDate)],
         },
         share: scope.share,
+      };
+    });
+  }
+
+  /** A programme between two friends (P3.38 part C), as the two are now. */
+  private friendProgrammeResource(request: FastifyRequest): Promise<FriendProgrammeResource> {
+    const id = param(request, "friendProgrammeId");
+    if (!id || !isUuid(id)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:friend_programmes", {}, async (tx) => {
+      const scope = await loadFriendProgrammeScope(tx, id);
+      if (!scope) throw new ProblemError("not-found");
+      const side = ({ birthDate, ...rest }: typeof scope.giver) => ({
+        ...rest,
+        age: trainingAge(birthDate),
+      });
+      const [giver, friend] = [side(scope.giver), side(scope.friend)];
+      const { young, takenBack, offered, hidden, copied } = scope;
+      const { protectedIdentity, byCode, teamInCommon, bothAgreed } = scope;
+      return {
+        kind: "friend_programme" as const,
+        id,
+        giver,
+        friend,
+        young,
+        takenBack,
+        offered,
+        hidden,
+        copied,
+        friendship: {
+          protectedIdentity,
+          byCode,
+          teamInCommon,
+          bothAgreed,
+          ages: [giver.age, friend.age],
+        },
       };
     });
   }

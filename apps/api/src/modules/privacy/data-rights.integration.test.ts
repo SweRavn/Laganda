@@ -73,6 +73,7 @@ beforeAll(async () => {
     myTraining: s.myTraining,
     workoutSharing: s.workoutSharing,
     trainingFriends: s.trainingFriends,
+    friendProgrammes: s.friendProgrammes,
     trainingProgrammes: s.trainingProgrammes,
     givenProgrammes: s.givenProgrammes,
     developmentPlans: s.developmentPlans,

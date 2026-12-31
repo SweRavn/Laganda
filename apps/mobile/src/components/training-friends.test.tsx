@@ -4,6 +4,7 @@
 // before it is used, who reads said before one writes, a guardian only reads,
 // and nothing on the screens says that something is held back.
 import { withFallback } from "@laganda/i18n";
+import { TRAINING_FRIENDS_TEXT_VERSION } from "@laganda/shared";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type * as React from "react";
 import type { ReactNode } from "react";
@@ -145,7 +146,12 @@ const sayYes = () => {
 const vera = { personId: VERA, name: "Vera Ek" };
 const mine = (more: object = {}) => ({
   ...{ personId: ME, canChange: true, guardiansRead: false, allowed: "yes" },
-  sharing: { scope: "none", since: null, textVersion: 1, agreedAt: "2026-12-01T10:00:00Z" },
+  sharing: {
+    scope: "none",
+    since: null,
+    textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+    agreedAt: "2026-12-01T10:00:00Z",
+  },
   ...{ friends: [], received: [], sent: [], codeUntil: null },
   ...more,
 });
@@ -199,7 +205,11 @@ describe("one's friends", () => {
     press("friends-consent-give");
     expect(mockChange.mock.calls[0]![0]).toEqual({
       kind: "sharing",
-      sharing: { scope: "none", textVersion: 1, timeZone: "Europe/Stockholm" },
+      sharing: {
+        scope: "none",
+        textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+        timeZone: "Europe/Stockholm",
+      },
     });
   });
 
@@ -232,7 +242,13 @@ describe("one's friends", () => {
     expect(sayYes()).toMatch(/också de vänner du får senare/);
     expect(mockChange.mock.calls[1]![0]).toMatchObject({ sharing: { scope: "all" } });
     screen.unmount();
-    mockMine = mine({ sharing: { scope: "all", since: "2026-12-10T10:00:00Z", textVersion: 1 } });
+    mockMine = mine({
+      sharing: {
+        scope: "all",
+        since: "2026-12-10T10:00:00Z",
+        textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+      },
+    });
     show(<FriendsScreen />);
     expect(screen.getByTestId("friends-scope-now")).toHaveTextContent(/från och med 10 dec. 2026/);
     press("friends-scope-none");
@@ -277,7 +293,7 @@ describe("one's friends", () => {
     ];
     mockMine = mine({
       ...{ personId: CHILD, canChange: false, guardiansRead: true },
-      sharing: { scope: "chosen", since: null, textVersion: 1 },
+      sharing: { scope: "chosen", since: null, textVersion: TRAINING_FRIENDS_TEXT_VERSION },
       received: [{ id: "q1", person: vera, askedAt: "2026-12-14T10:00:00Z" }],
       friends: [{ ...vera, since: "2026-12-13T10:00:00Z" }],
     });
@@ -494,7 +510,13 @@ describe("one's own workout", () => {
   const audience = () => screen.getByTestId("workout-audience");
 
   it("says that friends see it, and lets one hold it back", () => {
-    mockMine = mine({ sharing: { scope: "all", since: "2026-12-10T10:00:00Z", textVersion: 1 } });
+    mockMine = mine({
+      sharing: {
+        scope: "all",
+        since: "2026-12-10T10:00:00Z",
+        textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+      },
+    });
     mockOwn = {
       data: own({
         cheers: [vera],
@@ -516,7 +538,9 @@ describe("one's own workout", () => {
   });
 
   it("never says that only you can see it when that is not known", () => {
-    mockMine = mine({ sharing: { scope: "chosen", since: null, textVersion: 1 } });
+    mockMine = mine({
+      sharing: { scope: "chosen", since: null, textVersion: TRAINING_FRIENDS_TEXT_VERSION },
+    });
     mockOwn = { data: own(), isError: false };
     mockOnline = false;
     show(<Own />);
@@ -535,7 +559,13 @@ describe("one's own workout", () => {
   });
 
   it("training with a club is never shown", () => {
-    mockMine = mine({ sharing: { scope: "all", since: "2026-12-10T10:00:00Z", textVersion: 1 } });
+    mockMine = mine({
+      sharing: {
+        scope: "all",
+        since: "2026-12-10T10:00:00Z",
+        textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+      },
+    });
     mockOwn = { data: own({ shown: false, clubSession: true }), isError: false };
     show(<Own />);
     for (const id of ["shared", "left_out", "default"])

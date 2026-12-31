@@ -6,14 +6,18 @@
 import { sql, type Tx } from "@laganda/db";
 import type { TrainingMediaKind, TrainingMediaShows, TrainingMediaState } from "@laganda/shared";
 
+import type { TrainingFriendRow } from "../authorization/index.ts";
+
 export interface ProgrammeRow {
   id: string;
   personId: string;
   clientId: string;
   revision: number;
   sealed: string;
-  /** A copy of what a leader gave (part B). */
+  /** A copy: of what a leader gave (part B), or a friend (part C). */
   isGiven: boolean;
+  /** A copy of what a friend gave. */
+  isFriends: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,7 +27,8 @@ type ProgrammeDbRow = Omit<ProgrammeRow, "createdAt" | "updatedAt"> & {
 };
 
 const COLUMNS = sql`p.id, p.person_id AS "personId", p.client_id AS "clientId", p.revision,
-  p.sealed, p.given_origin_id IS NOT NULL AS "isGiven", p.created_at AS "createdAt", p.updated_at AS "updatedAt"`;
+  p.sealed, p.given_origin_id IS NOT NULL OR p.friend_origin_id IS NOT NULL AS "isGiven",
+  p.friend_origin_id IS NOT NULL AS "isFriends", p.created_at AS "createdAt", p.updated_at AS "updatedAt"`;
 const toRow = (r: ProgrammeDbRow): ProgrammeRow => ({
   ...r,
   createdAt: new Date(r.createdAt),
@@ -59,7 +64,8 @@ export async function programmesOf(tx: Tx, personId: string): Promise<ProgrammeL
     ProgrammeDbRow & { lastDoneAt: Date | string | null; hidden: boolean } & Record<string, unknown>
   >(sql`
     SELECT ${COLUMNS},
-      coalesce(p.given_origin_id = ANY ((SELECT app.given_origins_held())::uuid[]), false) AS hidden, (
+      coalesce(coalesce(p.given_origin_id, p.friend_origin_id)
+        = ANY ((SELECT app.given_origins_held())::uuid[]), false) AS hidden, (
       WITH RECURSIVE s AS (
         (SELECT w.programme_session_id AS id, w.started_at FROM public.workouts w
          WHERE w.programme_id = p.id
@@ -104,6 +110,42 @@ export async function originsOf(
   return new Map(
     rows.map(({ id, ...o }) => [id, { ...o, givenAt: new Date(o.givenAt).toISOString() }]),
   );
+}
+
+/** What a copy says about the friend who gave it. */
+export interface FriendOriginRow {
+  /** Null when they have taken it back, or the two are no longer friends. */
+  friend: TrainingFriendRow | null;
+  givenAt: string;
+  friendProgrammeId: string | null;
+  newer: boolean;
+}
+
+/** By the copy's ID. */
+export async function friendOriginsOf(
+  tx: Tx,
+  personId: string,
+  programmeId: string | null = null,
+): Promise<Map<string, FriendOriginRow>> {
+  const { rows } = await tx.execute<FriendOriginRow & { id: string } & Record<string, unknown>>(sql`
+    SELECT programme_id AS id, friend, given_at AS "givenAt", origin_id AS "friendProgrammeId",
+      newer
+    FROM app.friend_copies(${personId}::uuid, ${programmeId}::uuid)`);
+  return new Map(
+    rows.map(({ id, ...o }) => [id, { ...o, givenAt: new Date(o.givenAt).toISOString() }]),
+  );
+}
+
+/** The pictures and films of a programme between friends, for one of the two. */
+export async function mediaOfFriends(
+  tx: Tx,
+  friendProgrammeId: string,
+  personId: string,
+): Promise<MediaRow[]> {
+  const { rows } = await tx.execute<MediaDbRow & Record<string, unknown>>(sql`
+    SELECT ${SHOWN_MEDIA}
+    FROM app.friend_programme_media(${friendProgrammeId}::uuid, ${personId}::uuid) m`);
+  return rows.map(toMedia);
 }
 
 /** Some of a person's, by ID. */
@@ -163,6 +205,7 @@ export async function updateProgramme(
   const { rows } = await tx.execute<ProgrammeDbRow & Record<string, unknown>>(sql`
     UPDATE public.training_programmes p SET sealed = ${p.sealed}, revision = p.revision + 1
     WHERE p.id = ${p.id}::uuid AND p.revision = ${p.revision} AND p.given_origin_id IS NULL
+      AND p.friend_origin_id IS NULL
     RETURNING ${COLUMNS}`);
   return rows[0] ? toRow(rows[0]) : null;
 }
@@ -249,10 +292,14 @@ export async function mediaOfProgramme(tx: Tx, programmeId: string): Promise<Med
   return rows.map(toMedia);
 }
 
-/** All of a person's, for the export of their data. */
+/**
+ * All of a person's, for the export of their data: not one they have deleted
+ * and a report between friends keeps (the server's own scope sees it).
+ */
 export async function mediaOfPerson(tx: Tx, personId: string): Promise<MediaRow[]> {
   const { rows } = await tx.execute<MediaDbRow & Record<string, unknown>>(sql`
-    SELECT ${MEDIA} FROM public.training_media m WHERE m.person_id = ${personId}::uuid
+    SELECT ${MEDIA} FROM public.training_media m
+    WHERE m.person_id = ${personId}::uuid AND m.gone_at IS NULL
     ORDER BY m.created_at, m.id`);
   return rows.map(toMedia);
 }
@@ -310,12 +357,16 @@ export async function givenMedia(
   return rows.map(toMedia);
 }
 
-/** Row-level security lets in whoever decides; not while a report holds it. */
+/**
+ * For whoever decides; not while a report about a leader's programme holds it.
+ * One that a report between friends holds is gone all the same: nobody tells
+ * its owner that there is one.
+ */
 export async function deleteMedia(tx: Tx, id: string): Promise<boolean> {
-  const { rows } = await tx.execute(sql`
-    DELETE FROM public.training_media
-    WHERE id = ${id}::uuid AND id <> ALL (app.training_media_held()) RETURNING 1`);
-  return rows.length > 0;
+  const { rows } = await tx.execute<{ gone: number }>(
+    sql`SELECT app.delete_training_media(ARRAY[${id}::uuid]) AS gone`,
+  );
+  return rows[0]!.gone > 0;
 }
 
 /**

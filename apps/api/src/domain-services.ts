@@ -66,6 +66,7 @@ import {
 } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
 import {
+  FriendProgrammesService,
   GivenProgrammeReportsService,
   GivenProgrammesService,
   MyTrainingService,
@@ -167,6 +168,7 @@ export interface CoreServices {
   workoutSharing: WorkoutSharingService;
   /** Friends (P3.25 part E): on here, whatever the installation has chosen. */
   trainingFriends: TrainingFriendsService;
+  friendProgrammes: FriendProgrammesService;
   trainingProgrammes: TrainingProgrammesService;
   givenProgrammes: GivenProgrammesService;
   givenProgrammeReports: GivenProgrammeReportsService;
@@ -388,6 +390,7 @@ export function createCoreServices(
     encryption,
     storage: options.storage ?? null,
     switchedOn: true,
+    friendsOn: true,
   });
   const chat = new ChatService(db, {
     publisher: new RealtimePublisher(new RealtimeBus(undefined)),
@@ -552,6 +555,11 @@ export function createCoreServices(
       switchedOn: true,
     }),
     trainingFriends: new TrainingFriendsService(db, { encryption, switchedOn: true }),
+    friendProgrammes: new FriendProgrammesService(db, {
+      encryption,
+      storage: options.storage ?? null,
+      switchedOn: true,
+    }),
     safeguarding,
     announcements: new AnnouncementsService(db, { emailsPerClubDay: 0 }),
     documents,

@@ -33,6 +33,7 @@ export {
   canWritePublicPosts,
   changesGivenProgramme,
   clubPermissions,
+  friendProgrammeRights,
   friendWorkoutRights,
   givenPeople,
   groupPermissions,
@@ -59,6 +60,7 @@ export {
   takesBackGivenProgramme,
   workoutRights,
 } from "./authorization.policy.ts";
+export { type FriendProgrammeSide } from "./authorization.policy.ts";
 export { AuthorizationService } from "./authorization.service.ts";
 export { AuthorizationCache, type ClubRoleNames } from "./authorization-cache.ts";
 export {
@@ -81,6 +83,7 @@ export type {
   FilmingResource,
   FolderResource,
   ForumResource,
+  FriendProgrammeResource,
   FriendWorkoutResource,
   GivenProgrammeResource,
   GroupResource,

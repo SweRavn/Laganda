@@ -950,14 +950,16 @@ export async function loadPaymentScope(
 const OWN_TRAINING = {
   workout: sql`public.workouts`,
   programme: sql`public.training_programmes`,
-  media: sql`public.training_media`,
+  // One that its owner has deleted and a report between friends keeps is not there.
+  media: sql`(SELECT * FROM public.training_media WHERE gone_at IS NULL)`,
 };
 
-/** A copy of what a leader gave (P3.38 part B), and whether a report hides it. */
+/** A copy of what a leader or a friend gave (P3.38), and whether a report hides it. */
 const GIVEN_TRAINING = {
   workout: sql`false AS given, false AS hidden`,
-  programme: sql`w.given_origin_id IS NOT NULL AS given,
-    coalesce(w.given_origin_id = ANY (app.given_origins_held()), false) AS hidden`,
+  programme: sql`(w.given_origin_id IS NOT NULL OR w.friend_origin_id IS NOT NULL) AS given,
+    coalesce(coalesce(w.given_origin_id, w.friend_origin_id)
+      = ANY (app.given_origins_held()), false) AS hidden`,
   media: sql`false AS given, w.id = ANY (app.training_media_held()) AS hidden`,
 };
 
@@ -1143,4 +1145,25 @@ export async function loadWithheld(
   const { rows } = await tx.execute<{ person_id: string; group_ids: string[] }>(sql`
     SELECT person_id, group_ids FROM app.occasion_withheld(${uuidArray(occasionIds)})`);
   return rows.map((r) => ({ personId: r.person_id, groupIds: r.group_ids }));
+}
+
+/** A programme between friends and the two, as they are now (P3.38 part C). */
+export interface FriendProgrammeScopeRow extends Omit<FriendshipFacts, "ages"> {
+  giver: { personId: string; birthDate: string | null; guardianIds: string[] };
+  friend: { personId: string; birthDate: string | null; guardianIds: string[] };
+  young: boolean;
+  takenBack: boolean;
+  offered: boolean;
+  hidden: boolean;
+  copied: boolean;
+}
+/** Null: there is none, or the two are not friends. */
+export async function loadFriendProgrammeScope(
+  tx: Tx,
+  id: string,
+): Promise<FriendProgrammeScopeRow | null> {
+  const { rows } = await tx.execute<{ facts: FriendProgrammeScopeRow | null }>(
+    sql`SELECT app.friend_programme_facts(${id}::uuid) AS facts`,
+  );
+  return rows[0]?.facts ?? null;
 }

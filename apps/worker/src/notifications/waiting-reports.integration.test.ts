@@ -27,6 +27,7 @@ const KINDS = [
   "film",
   "workout_comment",
   "friend_comment",
+  "friend_programme",
   "given_programme",
 ] as const;
 type Kind = (typeof KINDS)[number];
@@ -37,6 +38,7 @@ const ORDINARY: Record<Kind, string> = {
   film: "film.request",
   workout_comment: "workout_comment.reported",
   friend_comment: "friend_comment.reported",
+  friend_programme: "friend_programme.reported",
   given_programme: "given_programme.reported",
 };
 const NEEDED = "safeguarding.officer_needed";
@@ -153,6 +155,14 @@ async function setUp(managers = 2) {
         [reportId, x.club, x.elsa, about],
       );
       if (tell) await send("friend_comment.reported", { reportId });
+    } else if (kind === "friend_programme") {
+      await admin(
+        `INSERT INTO friend_programme_reports (id, club_id, origin_id, origin_revision,
+           reporter_person_id, reported_person_id, reason, written_at, sealed)
+         VALUES ($1, $2, $1, 1, $3, $4, 'other', now(), 'Hemligt')`,
+        [reportId, x.club, x.elsa, about],
+      );
+      if (tell) await send("friend_programme.reported", { reportId });
     } else {
       await admin(
         `INSERT INTO given_programme_reports (id, club_id, group_id, origin_id, to_one,

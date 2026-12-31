@@ -29,6 +29,7 @@ import { MatchCalendarsService } from "./modules/match-calendars/index.ts";
 import { MatchMovesService } from "./modules/match-moves/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
 import {
+  FriendProgrammesService,
   GivenProgrammesService,
   MyTrainingService,
   TrainingFriendsService,
@@ -129,6 +130,7 @@ function privacyJobDeps() {
       myTraining: app.get(MyTrainingService),
       workoutSharing: app.get(WorkoutSharingService),
       trainingFriends: app.get(TrainingFriendsService),
+      friendProgrammes: app.get(FriendProgrammesService),
       trainingProgrammes: app.get(TrainingProgrammesService),
       givenProgrammes: app.get(GivenProgrammesService),
       developmentPlans: app.get(DevelopmentPlansService),

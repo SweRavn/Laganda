@@ -406,6 +406,13 @@ export const PERMISSIONS = [
   "friend_workout.read",
   "friend_workout.write",
   "group.training_friends.ask",
+  // What a friend gave (P3.38 part C): opened by the two and the guardians of
+  // one under 18; answered by whoever got it, and reported by them and their
+  // guardians; changed and taken back by whoever gave it.
+  "friend_programme.read",
+  "friend_programme.answer",
+  "friend_programme.report",
+  "friend_programme.change",
   // Programmes that a leader gives (P3.38 part B): to the team they lead; to
   // one person, for those the club has let do it by their role in that very
   // group. What was given is opened by whom it is for, and changed by its writer.

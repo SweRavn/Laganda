@@ -362,6 +362,32 @@ export interface FriendWorkoutResource {
   share: FriendShareFacts;
 }
 
+/** One of the two friends, with their parents and legal guardians. */
+export interface TrainingFriendSide {
+  personId: string;
+  age: number | null;
+  guardianIds: readonly string[];
+}
+/**
+ * A programme that a friend gave (:friendProgrammeId; P3.38 part C): the two,
+ * and what it is now, asked anew at every request.
+ */
+export interface FriendProgrammeResource {
+  kind: "friend_programme";
+  id: string;
+  giver: TrainingFriendSide;
+  friend: TrainingFriendSide;
+  /** The kind the friendship was made as. */
+  young: boolean;
+  friendship: FriendshipFacts;
+  takenBack: boolean;
+  /** Not taken back, and it can still be added. */
+  offered: boolean;
+  /** A report hides it from the friend. The giver is not told. */
+  hidden: boolean;
+  /** The friend has a copy. The giver is not told. */
+  copied: boolean;
+}
 /**
  * A plan for one person's development (:planId; P3.41, ADR 0103), with what
  * decides who reads it, asked anew at every request.
@@ -470,6 +496,7 @@ export interface Resources {
   workout: WorkoutResource;
   shared_workout: SharedWorkoutResource;
   friend_workout: FriendWorkoutResource;
+  friend_programme: FriendProgrammeResource;
   training_programme: TrainingProgrammeResource;
   given_programme: GivenProgrammeResource;
   development_plan: DevelopmentPlanResource;

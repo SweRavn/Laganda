@@ -2,7 +2,9 @@
 // Friends in "Min träning" (P3.25 part E, ADR 0082). training:clean_up_friends
 // (daily): questions after 14 days, codes after 24 hours, refusals when they no
 // longer count, friendships that the ages have ended or that have rested for
-// 30 days, and reports of comments 12 months after they were closed.
+// 30 days, and reports of comments 12 months after they were closed. With them
+// what friends give each other (P3.38 part C): the texts after 30 days, what
+// was taken back after one, and the reports as those of the comments.
 import { type Database, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 

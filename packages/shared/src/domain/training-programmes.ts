@@ -269,6 +269,24 @@ export const ProgrammeOriginSchema = z
   .openapi("ProgrammeOrigin");
 export type ProgrammeOrigin = z.infer<typeof ProgrammeOriginSchema>;
 
+/** Where a copy of what a friend gave came from (part C, friend-programmes.ts). */
+export const FriendProgrammeOriginSchema = z
+  .object({
+    /**
+     * Null when the friend has taken it back or the two are no longer friends:
+     * the text is still the person's own to keep, without the name, the
+     * pictures and the films.
+     */
+    person: z.object({ personId: z.uuid(), name: z.string() }).nullable(),
+    givenAt: at,
+    /** For `POST /friend-programmes/{id}/report`, and to open it; null when the two are no longer friends. */
+    friendProgrammeId: z.uuid().nullable(),
+    /** The friend has given a newer version: adding it changes this copy, nothing else does. */
+    newer: z.boolean(),
+  })
+  .openapi("FriendProgrammeOrigin");
+export type FriendProgrammeOrigin = z.infer<typeof FriendProgrammeOriginSchema>;
+
 export const TrainingProgrammeListItemSchema = z
   .object({
     id: z.uuid(),
@@ -285,6 +303,8 @@ export const TrainingProgrammeListItemSchema = z
     canOpen: z.boolean(),
     /** Null for one's own. A copy cannot be changed, only deleted; guardians read it whole. */
     given: ProgrammeOriginSchema.nullable(),
+    /** Not null for a copy of what a friend gave, by the same rules (part C). */
+    fromFriend: FriendProgrammeOriginSchema.nullable(),
   })
   .openapi("TrainingProgrammeListItem");
 export type TrainingProgrammeListItem = z.infer<typeof TrainingProgrammeListItemSchema>;
@@ -317,11 +337,13 @@ export const TrainingProgrammeSchema = z
     done: z.array(z.object({ sessionId: z.uuid(), workoutId: z.uuid(), startedAt: at })),
     /** One of WORKOUT_AUDIENCES. */
     audience: z.string(),
-    /** May do sessions of it and delete it; and change it, unless it is `given`. */
+    /** May do sessions of it and delete it; and change it, unless it is `given` or `fromFriend`. */
     canManage: z.boolean(),
     canAddMedia: z.boolean(),
     /** Null for one's own. */
     given: ProgrammeOriginSchema.nullable(),
+    /** Not null for a copy of what a friend gave. */
+    fromFriend: FriendProgrammeOriginSchema.nullable(),
     updatedAt: at,
   })
   .openapi("TrainingProgramme");

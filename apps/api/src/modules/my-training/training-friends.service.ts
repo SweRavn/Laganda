@@ -128,9 +128,12 @@ export class TrainingFriendsService {
       if (subject.birthDateMissing) throw new DomainError("training_birth_date");
       if (!subject.rights.consent) throw new DomainError("training_friends_age");
       const before = await repo.agreedVersion(tx, me);
-      // "Nothing" is not kept waiting for a new text.
+      // "Nothing" is not kept waiting for a new text; the yes to one that was
+      // read counts with it too (programmes to friends need the second).
       const needsYes =
-        before === null || (before < TRAINING_FRIENDS_TEXT_VERSION && input.scope !== "none");
+        before === null ||
+        (before < TRAINING_FRIENDS_TEXT_VERSION &&
+          (input.scope !== "none" || input.textVersion === TRAINING_FRIENDS_TEXT_VERSION));
       if (needsYes && input.textVersion !== TRAINING_FRIENDS_TEXT_VERSION) {
         throw new DomainError("training_friends_text");
       }

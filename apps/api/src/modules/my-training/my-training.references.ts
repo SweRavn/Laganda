@@ -119,6 +119,22 @@ export const MY_TRAINING_PERSON_REFERENCES: readonly PersonReference[] = [
     column: "closed_by_person_id",
     clubScoped: true,
   },
+  // Programmes between friends (P3.38 part C, migration 0234) follow the friendship.
+  {
+    table: "public.friend_programme_reports",
+    column: "reporter_person_id",
+    clubScoped: true,
+  },
+  {
+    table: "public.friend_programme_reports",
+    column: "reported_person_id",
+    clubScoped: true,
+  },
+  {
+    table: "public.friend_programme_reports",
+    column: "closed_by_person_id",
+    clubScoped: true,
+  },
   // Programmes that a leader gives (P3.38 part B, migration 0211). A trigger
   // has moved the answers, and what is for or by one person: the club that
   // merges does not see that there is any.

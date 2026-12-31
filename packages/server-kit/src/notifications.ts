@@ -372,7 +372,13 @@ export function noticeLink(input: NoticeInput): string {
     case "friend_comment_reports":
       return input.clubId ? `/clubs/${input.clubId}/safeguarding/friend-comments` : "/";
     case "ops_friend_comments":
+    case "ops_friend_programmes":
       return "/ops/training-friends";
+    // Programmes between friends (P3.38 part C).
+    case "friend_programme":
+      return id ? `/me/training/friends/programmes/${id}` : "/me/training/friends";
+    case "friend_programme_reports":
+      return input.clubId ? `/clubs/${input.clubId}/safeguarding/friend-programmes` : "/";
     // Programmes that a leader gives (P3.38 part B): the same page for the
     // person and for a child's guardians; the officers' reports.
     case "given_programme":

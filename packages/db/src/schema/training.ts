@@ -73,6 +73,13 @@ export const trainingProgrammes = pgTable(
     givenClubId: uuid(),
     givenByPersonId: uuid().references(() => people.id),
     givenToOne: boolean(),
+    /**
+     * A copy of what a friend gave (part C, migration 0234): which one, its
+     * revision and when, never whose. Not together with a leader's.
+     */
+    friendOriginId: uuid(),
+    friendRevision: integer(),
+    friendGivenAt: timestamp(tz),
     ...timestamps,
   },
   (t) => [

@@ -12,7 +12,7 @@ import { CHAT_REPORT_REASONS } from "./safeguarding.ts";
 import { WORKOUT_COMMENT_MAX, WORKOUT_COMMENT_REPORT_OUTCOMES } from "./workout-sharing.ts";
 
 /** The text one agrees to before the first friend (`consentTexts.training_friends`). */
-export const TRAINING_FRIENDS_TEXT_VERSION = 1;
+export const TRAINING_FRIENDS_TEXT_VERSION = 2;
 
 /** From this age one may have friends here, and decides about them oneself. */
 export const FRIENDS_MIN_AGE = 13;

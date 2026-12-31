@@ -58,20 +58,56 @@ export async function friendCommentNotices(tx: Tx, commentId: string): Promise<N
   );
 }
 
+/**
+ * That a friend has given a programme, or a newer version of it: to the friend
+ * alone, and once a day for each however often it is given anew.
+ */
+export async function friendProgrammeNotices(tx: Tx, id: string): Promise<Notice[]> {
+  const { rows } = await tx.execute<{ person_id: string | null }>(
+    sql`SELECT app.friend_programme_notice(${id}::uuid) AS person_id`,
+  );
+  const day = new Date().toISOString().slice(0, 10);
+  return rows.flatMap((r) =>
+    r.person_id === null
+      ? []
+      : [
+          notice(
+            r.person_id,
+            "friend_programme.received",
+            ["friend_programme", id],
+            `friend_programme:${id}:${day}`,
+          ),
+        ],
+  );
+}
+
+const ADULT_REPORTS = {
+  comment: {
+    table: sql`public.workout_friend_comment_reports`,
+    type: "ops.friend_comment.reported",
+    subject: "ops_friend_comments",
+    key: "ops.friend_comment",
+  },
+  programme: {
+    table: sql`public.friend_programme_reports`,
+    type: "ops.friend_programme.reported",
+    subject: "ops_friend_programmes",
+    key: "ops.friend_programme",
+  },
+} as const;
+
 /** Those who moderate for whoever runs the server, but for the one it is about. */
-export async function adultFriendReportNotices(tx: Tx, reportId: string): Promise<Notice[]> {
+export async function adultFriendReportNotices(
+  tx: Tx,
+  what: keyof typeof ADULT_REPORTS,
+  reportId: string,
+): Promise<Notice[]> {
+  const { table, type, subject, key } = ADULT_REPORTS[what];
   const { rows } = await tx.execute<{ person_id: string }>(sql`
-    SELECT o.person_id FROM public.workout_friend_comment_reports r
+    SELECT o.person_id FROM ${table} r
     JOIN public.platform_operators o ON o.valid_to IS NULL AND o.person_id <> r.reported_person_id
     JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
       AND k.valid_to IS NULL AND k.capability = 'forum'
     WHERE r.id = ${reportId}::uuid AND r.club_id IS NULL AND r.status = 'open'`);
-  return rows.map((r) =>
-    notice(
-      r.person_id,
-      "ops.friend_comment.reported",
-      ["ops_friend_comments", reportId],
-      `ops.friend_comment:${reportId}`,
-    ),
-  );
+  return rows.map((r) => notice(r.person_id, type, [subject, reportId], `${key}:${reportId}`));
 }

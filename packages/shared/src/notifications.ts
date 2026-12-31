@@ -368,6 +368,10 @@ export const NOTIFICATION_TYPES = {
   "friend_comment.received": { category: "membership" },
   "friend_comment.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "ops.friend_comment.reported": { category: "club_admin", immediate: true },
+  // Programmes between friends (P3.38 part C): that there is one, never which or whose.
+  "friend_programme.received": { category: "membership" },
+  "friend_programme.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "ops.friend_programme.reported": { category: "club_admin", immediate: true },
   // Programmes that a leader gives (P3.38 part B). Fixed texts: never which
   // programme, why, or that it is for one person alone.
   "given_programme.received": { category: "membership" },

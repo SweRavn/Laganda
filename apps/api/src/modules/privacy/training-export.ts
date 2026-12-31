@@ -81,6 +81,25 @@ export interface FriendsExporter {
   }>;
 }
 
+/** Programmes given to friends and got from them, not added (P3.38 part C). */
+export interface FriendProgrammesExporter {
+  exportInTx: ExportOf<
+    {
+      id: string;
+      given: boolean;
+      /** The friend. */
+      personId: string;
+      title: string;
+      sessions: number;
+      at: Date;
+      /** Null for what they gave: nobody tells what became of it. */
+      putAside: boolean | null;
+      /** Null when its text has been deleted. */
+      content: ProgrammeContent | null;
+    }[]
+  >;
+}
+
 /** Their programmes (P3.38), with their pictures and films, by the same rule. */
 export interface ProgrammesExporter {
   exportInTx: ExportOf<{
@@ -90,6 +109,7 @@ export interface ProgrammesExporter {
       updatedAt: Date;
       content: ProgrammeContent | null;
       given: { clubName: string | null; toOne: boolean } | null;
+      fromFriend: { personId: string | null; givenAt: string } | null;
     }[];
     media: {
       id: string;

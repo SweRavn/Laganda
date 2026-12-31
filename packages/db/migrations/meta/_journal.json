@@ -1275,6 +1275,13 @@
       "when": 1808474400000,
       "tag": "0233_training_friends",
       "breakpoints": true
+    },
+    {
+      "idx": 234,
+      "version": "7",
+      "when": 1808478000000,
+      "tag": "0234_friend_programmes",
+      "breakpoints": true
     }
   ]
 }

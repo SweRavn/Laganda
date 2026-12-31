@@ -37,6 +37,7 @@ import {
   type FilmingResource,
   type FolderResource,
   type ForumResource,
+  type FriendProgrammeResource,
   type FriendWorkoutResource,
   type GivenProgrammeResource,
   type PersonResource,
@@ -163,6 +164,49 @@ export const friendWorkoutRights = (
     guardiansSeeTraining(workout.readerAge) &&
     workout.guardianIds.includes(actor.principalPersonId);
   return { read: self || guardian, write: self && actor.onBehalfOf === null };
+};
+
+/** Which of the two friends a programme is read for, and by whom. */
+export type FriendProgrammeSide = { side: "giver" | "friend"; personId: string; self: boolean };
+
+/**
+ * What the caller may do with a programme between friends (P3.38 part C). The
+ * friend reads what is offered, answers it and reports it, a copy too; the
+ * giver reads, changes and takes back what they gave, whatever became of it.
+ * Guardians of one of 13–17 read, on both sides, and report what the child
+ * got. The same as the functions of migration 0234 ask; a test compares them.
+ */
+export const friendProgrammeRights = (
+  actor: Actor,
+  programme: FriendProgrammeResource,
+): { reads: FriendProgrammeSide | null; answer: boolean; report: boolean; change: boolean } => {
+  const { giver, friend, takenBack } = programme;
+  const counts = friendshipKind(programme.friendship) === (programme.young ? "young" : "adult");
+  const as = (side: typeof giver) => {
+    const other = actor.onBehalfOf !== null && actor.onBehalfOf !== side.personId;
+    if (!counts || other) return { self: false, reads: false };
+    const own = actor.principalPersonId === side.personId;
+    const guardian =
+      guardiansSeeTraining(side.age) && side.guardianIds.includes(actor.principalPersonId);
+    return { self: own && actor.onBehalfOf === null, reads: own || guardian };
+  };
+  const got = as(friend);
+  const gave = as(giver);
+  const opens = got.reads && programme.offered && !programme.hidden;
+  return {
+    reads: opens
+      ? { side: "friend", personId: friend.personId, self: got.self }
+      : gave.reads && !takenBack
+        ? { side: "giver", personId: giver.personId, self: gave.self }
+        : null,
+    answer: opens && got.self,
+    // Also one that is hidden already: whoever reports it is told nothing else.
+    report:
+      got.reads &&
+      actor.principalPersonId !== giver.personId &&
+      (programme.offered || programme.copied),
+    change: gave.self && !takenBack,
+  };
 };
 
 /**
@@ -2404,6 +2448,27 @@ export const POLICIES: readonly Policy[] = [
     "friend_workout.write",
     "friend_workout",
     ({ actor, resource }) => friendWorkoutRights(actor, resource).write,
+  ),
+  // Programmes between friends (P3.38 part C).
+  definePolicy(
+    "friend_programme.read",
+    "friend_programme",
+    ({ actor, resource }) => friendProgrammeRights(actor, resource).reads !== null,
+  ),
+  definePolicy(
+    "friend_programme.answer",
+    "friend_programme",
+    ({ actor, resource }) => friendProgrammeRights(actor, resource).answer,
+  ),
+  definePolicy(
+    "friend_programme.report",
+    "friend_programme",
+    ({ actor, resource }) => friendProgrammeRights(actor, resource).report,
+  ),
+  definePolicy(
+    "friend_programme.change",
+    "friend_programme",
+    ({ actor, resource }) => friendProgrammeRights(actor, resource).change,
   ),
   definePolicy(
     "group.training_friends.ask",

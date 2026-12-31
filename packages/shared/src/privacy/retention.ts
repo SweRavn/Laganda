@@ -442,6 +442,31 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // The text of a programme that was given to a friend (P3.38 part C), whether
+    // it was added or not; the giver's line, with its title, stays until they
+    // take it back or the friendship ends. A copy follows `training_programmes`.
+    key: "friend_programmes",
+    period: { value: 30, unit: "days" },
+    task: "training:clean_up_friends",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // One that was taken back counts among the giver's ten a day.
+    key: "friend_programmes_taken_back",
+    period: { value: 1, unit: "days" },
+    task: "training:clean_up_friends",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Reported programmes between friends, with what was in them, once closed.
+    key: "friend_programme_reports",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_friends",
+    status: "implemented",
+  },
+  {
     // Programmes a leader has given to a team (P3.38 part B); whoever added one
     // has a copy of their own, which follows `training_programmes`.
     key: "given_programmes",

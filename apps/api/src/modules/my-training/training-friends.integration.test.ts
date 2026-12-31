@@ -321,6 +321,16 @@ describe("agreeing", () => {
     }
     await add(me);
     await sharing(me, "none");
+    // Somebody with an older text who shows nothing: only a yes to the new one counts as one.
+    const agreed = async () => (await friendsOf(me)).sharing;
+    await admin("UPDATE training_friend_shares SET text_version = 1 WHERE person_id = $1", [me]);
+    await ok(me, "PUT", "/me/training/friends/sharing", { scope: "none" });
+    expect(await agreed()).toMatchObject({ scope: "none", textVersion: 1 });
+    await sharing(me, "none");
+    expect(await agreed()).toMatchObject({
+      scope: "none",
+      textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+    });
     await agree(x.mate.id, "none");
     await befriend(me, x.mate.id);
     expect(await feed(x.mate.id)).toEqual([]);
@@ -332,6 +342,9 @@ describe("agreeing", () => {
       [me],
     );
     expect(rows.map((r) => r.action)).toEqual([
+      "training_friends.agreed",
+      "training_friends.changed",
+      // The new text, and then what is shown.
       "training_friends.agreed",
       "training_friends.changed",
     ]);

@@ -9601,6 +9601,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/safeguarding/friend-programmes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Reported programmes between friends under 18, newest first; never those about oneself
+     * @description Requires permission `club.safeguarding.handle` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["FriendProgrammeReports_clubReports"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/safeguarding/friend-programmes/{reportId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One of them, with the programme as it was reported
+     * @description Requires permission `club.safeguarding.handle` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["FriendProgrammeReports_clubReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/safeguarding/friend-programmes/{reportId}/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Close a report: the programme is shown again, removed, or stays hidden
+     * @description Requires permission `club.safeguarding.handle` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammeReports_closeClubReport"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/safeguarding/given-programmes": {
     parameters: {
       query?: never;
@@ -12714,6 +12774,110 @@ export interface paths {
      * @description Requires permission `forum.write` on the forum. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Forum_createThread"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friend-programmes/{friendProgrammeId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One programme between friends, for the two and the guardians of a child aged 13–17
+     * @description Requires permission `friend_programme.read` on the friend_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["FriendProgrammes_one"];
+    put?: never;
+    post?: never;
+    /**
+     * Take it back: a copy that was added keeps its text, without pictures and films
+     * @description Requires permission `friend_programme.change` on the friend_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["FriendProgrammes_takeBack"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friend-programmes/{friendProgrammeId}/add": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add it to my programmes, or take its newer version into the copy I have
+     * @description Requires permission `friend_programme.answer` on the friend_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammes_add"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friend-programmes/{friendProgrammeId}/newest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give the programme as it is now; a copy that was added stays as it is
+     * @description Requires permission `friend_programme.change` on the friend_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammes_newest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friend-programmes/{friendProgrammeId}/put-aside": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Not now: it can be added until it goes, and whoever gave it is not told
+     * @description Requires permission `friend_programme.answer` on the friend_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammes_putAside"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/friend-programmes/{friendProgrammeId}/report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report what a friend gave me (or my child): hidden at once, a copy too
+     * @description Requires permission `friend_programme.report` on the friend_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammes_report"];
     delete?: never;
     options?: never;
     head?: never;
@@ -16791,6 +16955,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/training-programmes/{trainingProgrammeId}/friends": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give a programme I wrote to friends (the same clientId again: nobody gets it twice)
+     * @description Requires permission `training_programme.manage` on the training_programme. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammes_give"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/training-programmes/{trainingProgrammeId}/report": {
     parameters: {
       query?: never;
@@ -16824,6 +17008,40 @@ export interface paths {
     post?: never;
     /** Take the consent back: every workout is deleted */
     delete: operations["MyTraining_withdraw"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/training/friend-programmes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What friends have given me (or my child) that is not added */
+    get: operations["FriendProgrammes_offers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/training/friend-programmes/given": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What I (or my child) have given friends; never what they did with it */
+    get: operations["FriendProgrammes_given"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -19475,6 +19693,66 @@ export interface paths {
      * @description Requires permission `ops.test_users.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["TestServer_end"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/training-friends/programme-reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Reported programmes between adult friends, and who gave them; never who reported
+     * @description Requires permission `ops.forum.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["FriendProgrammeReports_opsReports"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/training-friends/programme-reports/{reportId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One of them, with the programme as it was reported
+     * @description Requires permission `ops.forum.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["FriendProgrammeReports_opsReport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/training-friends/programme-reports/{reportId}/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Close one of them: the programme is shown again, removed, or stays hidden
+     * @description Requires permission `ops.forum.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["FriendProgrammeReports_closeOpsReport"];
     delete?: never;
     options?: never;
     head?: never;
@@ -31320,19 +31598,14 @@ export interface components {
       outcome: "no_action" | "comment_removed" | "referred";
       note?: string | null;
     };
-    GivenProgrammeReportPage: {
-      items: components["schemas"]["GivenProgrammeReport"][];
+    FriendProgrammeReportPage: {
+      items: components["schemas"]["FriendProgrammeReport"][];
       /** Format: uuid */
       nextCursor: string | null;
     };
-    GivenProgrammeReport: {
+    FriendProgrammeReport: {
       /** Format: uuid */
       id: string;
-      /** Format: uuid */
-      groupId: string | null;
-      toOne: boolean;
-      reporter: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
-      reported: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       reason: string;
       note: string | null;
       /** Format: date-time */
@@ -31344,8 +31617,10 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       closedAt: string | null;
+      reporter: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      reported: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
     };
-    GivenProgrammeReportDetail: components["schemas"]["GivenProgrammeReport"] & {
+    FriendProgrammeReportDetail: components["schemas"]["FriendProgrammeReport"] & {
       content: components["schemas"]["ProgrammeContent"];
       media: components["schemas"]["TrainingMedia"][];
     };
@@ -31426,6 +31701,40 @@ export interface components {
         /** Format: uri */
         film: string | null;
       } | null;
+    };
+    CloseFriendProgrammeReportRequest: {
+      /** @enum {string} */
+      outcome: "no_action" | "programme_removed" | "referred";
+      note?: string | null;
+    };
+    GivenProgrammeReportPage: {
+      items: components["schemas"]["GivenProgrammeReport"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    GivenProgrammeReport: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      groupId: string | null;
+      toOne: boolean;
+      reporter: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      reported: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      reason: string;
+      note: string | null;
+      /** Format: date-time */
+      writtenAt: string;
+      status: string;
+      outcome: string | null;
+      outcomeNote: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      closedAt: string | null;
+    };
+    GivenProgrammeReportDetail: components["schemas"]["GivenProgrammeReport"] & {
+      content: components["schemas"]["ProgrammeContent"];
+      media: components["schemas"]["TrainingMedia"][];
     };
     CloseGivenProgrammeReportRequest: {
       /** @enum {string} */
@@ -33319,16 +33628,111 @@ export interface components {
       kind: "question" | "wish" | "conversation";
       title: string;
     };
-    FriendWorkoutView: components["schemas"]["FriendWorkout"] & {
-      exercises: components["schemas"]["FriendExercise"][];
-      comments: components["schemas"]["FriendComment"][];
-      canWrite: boolean;
-      guardiansRead: boolean;
+    FriendProgramme: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      personId: string;
+      given: boolean;
+      friend: components["schemas"]["TrainingFriendPerson"];
+      title: string;
+      sessions: number;
+      revision: number;
+      /** Format: date-time */
+      givenAt: string;
+      content: components["schemas"]["ProgrammeContent"] & (Record<string, never> | null);
+      media: components["schemas"]["TrainingMedia"][];
+      state: string | null;
+      /** Format: uuid */
+      programmeId: string | null;
+      newer: boolean;
+      canAnswer: boolean;
+      canReport: boolean;
+      canChange: boolean;
     };
     TrainingFriendPerson: {
       /** Format: uuid */
       personId: string;
       name: string;
+    };
+    TrainingProgramme: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      personId: string;
+      /** Format: uuid */
+      clientId: string;
+      revision: number;
+      content: components["schemas"]["ProgrammeContent"];
+      media: components["schemas"]["TrainingMedia"][];
+      done: {
+        /** Format: uuid */
+        sessionId: string;
+        /** Format: uuid */
+        workoutId: string;
+        /** Format: date-time */
+        startedAt: string;
+      }[];
+      audience: string;
+      canManage: boolean;
+      canAddMedia: boolean;
+      given: components["schemas"]["ProgrammeOrigin"];
+      fromFriend: components["schemas"]["FriendProgrammeOrigin"];
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ProgrammeOrigin: {
+      clubName: string | null;
+      author: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      toOne: boolean;
+      /** Format: date-time */
+      givenAt: string;
+      /** Format: uuid */
+      givenProgrammeId: string | null;
+      newer: boolean;
+    } | null;
+    FriendProgrammeOrigin: {
+      person: {
+        /** Format: uuid */
+        personId: string;
+        name: string;
+      } | null;
+      /** Format: date-time */
+      givenAt: string;
+      /** Format: uuid */
+      friendProgrammeId: string | null;
+      newer: boolean;
+    } | null;
+    AddFriendProgrammeRequest: {
+      revision: number;
+    };
+    GivenToFriend: {
+      /** Format: uuid */
+      id: string;
+      person: components["schemas"]["TrainingFriendPerson"];
+      title: string;
+      sessions: number;
+      /** Format: date-time */
+      givenAt: string;
+      /** Format: date-time */
+      changedAt: string | null;
+      mediaLeftOut: boolean;
+      /** Format: uuid */
+      programmeId: string | null;
+      newer: boolean;
+    };
+    ReportFriendProgrammeRequest: {
+      /** @enum {string} */
+      reason: "bullying" | "inappropriate" | "unsafe_contact" | "self_harm" | "other";
+      note?: string | null;
+      /** @default false */
+      copy: boolean;
+    };
+    FriendWorkoutView: components["schemas"]["FriendWorkout"] & {
+      exercises: components["schemas"]["FriendExercise"][];
+      comments: components["schemas"]["FriendComment"][];
+      canWrite: boolean;
+      guardiansRead: boolean;
     };
     FriendExercise: {
       name: string | null;
@@ -33416,41 +33820,6 @@ export interface components {
       revision: number;
       content: components["schemas"]["ProgrammeContent"];
     };
-    TrainingProgramme: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      personId: string;
-      /** Format: uuid */
-      clientId: string;
-      revision: number;
-      content: components["schemas"]["ProgrammeContent"];
-      media: components["schemas"]["TrainingMedia"][];
-      done: {
-        /** Format: uuid */
-        sessionId: string;
-        /** Format: uuid */
-        workoutId: string;
-        /** Format: date-time */
-        startedAt: string;
-      }[];
-      audience: string;
-      canManage: boolean;
-      canAddMedia: boolean;
-      given: components["schemas"]["ProgrammeOrigin"];
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    ProgrammeOrigin: {
-      clubName: string | null;
-      author: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
-      toOne: boolean;
-      /** Format: date-time */
-      givenAt: string;
-      /** Format: uuid */
-      givenProgrammeId: string | null;
-      newer: boolean;
-    } | null;
     AddGivenProgrammeRequest: {
       /** Format: uuid */
       personId?: string;
@@ -35588,6 +35957,10 @@ export interface components {
           | "friend_workout.read"
           | "friend_workout.write"
           | "group.training_friends.ask"
+          | "friend_programme.read"
+          | "friend_programme.answer"
+          | "friend_programme.report"
+          | "friend_programme.change"
           | "group.given_programmes.read"
           | "group.given_programmes.give"
           | "group.person_programmes.write"
@@ -36947,6 +37320,7 @@ export interface components {
       updatedAt: string;
       canOpen: boolean;
       given: components["schemas"]["ProgrammeOrigin"];
+      fromFriend: components["schemas"]["FriendProgrammeOrigin"];
     };
     AddTrainingProgrammeRequest: {
       /** Format: uuid */
@@ -36959,10 +37333,43 @@ export interface components {
       revision: number;
       content: components["schemas"]["ProgrammeContent"];
     };
+    GivenToFriends: {
+      items: components["schemas"]["GivenToFriend"][];
+      mediaLeftOut: boolean;
+    };
+    GiveToFriendsRequest: {
+      /** Format: uuid */
+      clientId: string;
+      personIds: string[];
+    };
     GiveTrainingConsentRequest: {
       /** Format: uuid */
       personId?: string;
       textVersion: number;
+    };
+    FriendProgrammeOffers: {
+      /** Format: uuid */
+      personId: string;
+      canAnswer: boolean;
+      items: components["schemas"]["FriendProgrammeOffer"][];
+    };
+    FriendProgrammeOffer: {
+      /** Format: uuid */
+      id: string;
+      person: components["schemas"]["TrainingFriendPerson"];
+      title: string;
+      sessions: number;
+      /** Format: date-time */
+      givenAt: string;
+      state: string;
+    };
+    GivenToFriendPage: {
+      /** Format: uuid */
+      personId: string;
+      canChange: boolean;
+      items: components["schemas"]["GivenToFriend"][];
+      /** Format: uuid */
+      nextCursor: string | null;
     };
     TrainingFriends: {
       /** Format: uuid */
@@ -38727,6 +39134,31 @@ export interface components {
       email: string;
       label: string;
       reason: string;
+    };
+    OpsFriendProgrammeReportPage: {
+      items: components["schemas"]["OpsFriendProgrammeReport"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    OpsFriendProgrammeReport: {
+      /** Format: uuid */
+      id: string;
+      reason: string;
+      note: string | null;
+      /** Format: date-time */
+      writtenAt: string;
+      status: string;
+      outcome: string | null;
+      outcomeNote: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      closedAt: string | null;
+      giver: components["schemas"]["TrainingFriendPerson"] & (Record<string, never> | null);
+    };
+    OpsFriendProgrammeReportDetail: components["schemas"]["OpsFriendProgrammeReport"] & {
+      content: components["schemas"]["ProgrammeContent"];
+      media: components["schemas"]["TrainingMedia"][];
     };
     OpsFriendCommentReportPage: {
       items: components["schemas"]["OpsFriendCommentReport"][];
@@ -85807,6 +86239,242 @@ export interface operations {
       };
     };
   };
+  FriendProgrammeReports_clubReports: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        status?: "open" | "closed";
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FriendProgrammeReportPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammeReports_clubReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        reportId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FriendProgrammeReportDetail"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammeReports_closeClubReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        reportId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CloseFriendProgrammeReportRequest"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   GivenProgrammeReports_list: {
     parameters: {
       query?: {
@@ -100702,6 +101370,464 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ForumWritten"];
         };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_one: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        friendProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FriendProgramme"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_takeBack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        friendProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_add: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        friendProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddFriendProgrammeRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingProgramme"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_newest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        friendProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GivenToFriend"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_putAside: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        friendProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_report: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        friendProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportFriendProgrammeRequest"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Invalid request */
       400: {
@@ -119776,6 +120902,86 @@ export interface operations {
       };
     };
   };
+  FriendProgrammes_give: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trainingProgrammeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GiveToFriendsRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GivenToFriends"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   GivenProgrammeReports_reportCopy: {
     parameters: {
       query?: never;
@@ -119938,6 +121144,142 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_offers: {
+    parameters: {
+      query?: {
+        personId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FriendProgrammeOffers"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammes_given: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        personId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GivenToFriendPage"];
+        };
       };
       /** @description Invalid request */
       400: {
@@ -131745,6 +133087,238 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["Ok"];
         };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammeReports_opsReports: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        status?: "open" | "closed";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsFriendProgrammeReportPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammeReports_opsReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reportId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsFriendProgrammeReportDetail"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  FriendProgrammeReports_closeOpsReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reportId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CloseFriendProgrammeReportRequest"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Invalid request */
       400: {

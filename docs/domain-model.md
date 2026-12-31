@@ -1271,6 +1271,20 @@ managers and registrars get the notice `membership.left`.
   two are under 18 (the club of a team they have in common, for its
   safeguarding officers), and none between adults (for the operators with
   `forum`). Never for the one a report is about.
+  **Programmes between friends** (P3.38 part C, ADR 0100; migration 0234):
+  `friend_programmes` are gifts, one for each friend: the friendship and which of
+  the two gave it (`from_asker`; no person ID), the giver's programme and its
+  revision, the sealed text and title, `offered_at`, `put_aside`,
+  `taken_back_at` and `removed_at` (by a judge). They are read and written by
+  functions alone (`app.friend_programmes_given()`, `…_got()` and others), which
+  ask `app.friendship_counts()` each time. A copy is a row in
+  `training_programmes` with `friend_origin_id`, `friend_revision` and
+  `friend_given_at`. Pictures and films are shown through
+  `training_media_uses.friend_programme_id`, never under 18.
+  `friend_programme_reports` are as those of the comments, with the IDs of the
+  pictures and films they keep; `training_media.gone_at` marks one that its
+  owner has deleted meanwhile. Whether something is hidden is asked of the open
+  and referred reports. The giver is told of none of it.
 - **A plan for one person's development** (P3.41 part A, ADR 0103; migration
   0210). Club-owned: `development_plans` (one per person and club; `open` or
   `ended`, the person's and a guardian's yes with the text's version, `opened_at`),
@@ -2436,6 +2450,8 @@ each role the permissions listed here.
 | `workout.share` / `workout.comment` | workout | what a team's leaders get of a workout (P3.25 part D): the person from 13, a parent or legal guardian below; answering and removing comments: the person, and a guardian below 13 |
 | `group.shared_workouts.read` / `group.training_tips.send` | group | the workouts shared with a team, and tips to it: whoever has a role in that very group that plans its activities, not on behalf of someone; no club role, owner or section above |
 | `friend_workout.read` / `friend_workout.write` | friend_workout | a friend's workout (P3.25 part E): the friend, while the two may be friends and it is shown; a parent or legal guardian of a friend aged 13–17 reads only. No role and no operator |
+| `friend_programme.read` / `.report` | friend_programme | a programme between friends (P3.38 part C): read by the friend while it is offered and not reported, by the giver until it is taken back, and by a parent or legal guardian of either aged 13–17; reported by the friend and their guardians, also when only a copy is left. No role and no operator |
+| `friend_programme.answer` / `.change` | friend_programme | the friend alone adds it or puts it aside; the giver alone gives the newest version or takes it back |
 | `group.training_friends.ask` | group | the list of whom one may ask to be friends: members of that very group, for oneself; the service leaves out who does not take part in it |
 | `group.given_programmes.read` / `.give` | group | programmes given to a team (P3.38 part B): read by whoever leads that very team as above, and by holders of `club.training_library.manage`; given by the former |
 | `group.person_programmes.write` | group | programmes for one person in the group: a role in that very group that the club has given this permission. No role has it from the start |

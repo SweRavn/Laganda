@@ -179,6 +179,7 @@ export function storeProgramme(client: QueryClient, me: string, saved: TrainingP
       sessions: sessions.length,
       updatedAt: saved.updatedAt,
       given: saved.given,
+      fromFriend: saved.fromFriend,
     };
     return { ...list, items: [item, ...list.items.filter((i) => i.id !== saved.id)] };
   });

@@ -1681,6 +1681,12 @@
     "training_friend_code_invalid": "The code does not work. Ask for a new one.",
     "training_friends_full": "You have as many friends as you can have.",
     "training_friends_club_session": "The workout belongs to a session with a club and is never shown to friends.",
+    "friend_programme_people": "One of them is no longer your friend. Reload the page and choose again.",
+    "friend_programme_not_own": "You can only give programmes that you have written yourself.",
+    "friend_programmes_full": "You have given this friend ten programmes in the last month. Take one back or wait a while.",
+    "friend_programmes_limit": "You have given as many programmes as you can in a day. Try again tomorrow.",
+    "friend_programme_changed": "The programme has changed. Reload the page and look at it again.",
+    "friend_programme_source_gone": "Your programme is no longer there, so there is no newer version to give.",
     "training_tip_people": "One of them is no longer in the group. Reload the page and choose again.",
     "training_tip_days": "The last day must be today or later, after the first day and within a year.",
     "training_programme_given": "The programme comes from a leader and cannot be changed. You can delete it, or make one of your own.",
@@ -3605,6 +3611,12 @@
           "title": "A comment between friends has been reported",
           "body": "It is hidden until you have looked at it."
         }
+      },
+      "friend_programme": {
+        "reported": {
+          "title": "A training programme between friends has been reported",
+          "body": "It is hidden until you have looked at it."
+        }
       }
     },
     "film": {
@@ -3670,6 +3682,16 @@
       },
       "reported": {
         "title": "Somebody has reported a comment between friends in “My training”",
+        "body": "Look at it as soon as you can. {club}"
+      }
+    },
+    "friend_programme": {
+      "received": {
+        "title": "A friend has given you a training programme",
+        "body": "Look at it whenever you like."
+      },
+      "reported": {
+        "title": "Somebody has reported a training programme between friends",
         "body": "Look at it as soon as you can. {club}"
       }
     },
@@ -3980,7 +4002,8 @@
       "v1": "I agree that those who lead the team or group may read what I have chosen of my workouts (or my child’s). It is voluntary. For each team I choose whether nothing, one workout at a time or all workouts are shown, and what of them: how far and for how long, climb, sets and weights, names of exercises I wrote myself, pulse or how it felt. All of this can say something about my health. My notes, where I have been, workouts with another club and my own training programmes are never shown. Those who lead the team can change. Somebody new in that role can read too, and I am told. Those who lead can write to me about a workout. If I am under 18, my guardians also read what adults write. I can stop sharing at any time. Then no leader can read anything more, but what they have already read cannot be taken back. If I leave the team, the sharing ends by itself."
     },
     "training_friends": {
-      "v1": "I agree to having friends in “My training”, and that they may see what I choose of my workouts. It is voluntary. Being friends shows nothing until I have chosen it. I choose for all friends together: nothing, one workout at a time or all workouts from that day. I can always leave a workout out. My friends see my name. Of the workouts they see what I did, on which day, how far, for how long, how fast and how much climb, and sets and weights. An exercise I have written myself is called “Own exercise”. This can say something about my health. Pulse, how it felt, notes, the workout’s name, the time of day, sessions with a club, programmes, pictures and films are never shown to friends. A friend can say “Go!” and write to me about a workout. If I am under 18, I can only be friends with somebody who is also aged 13–17 and is in the same team as me. Then both my guardians and my friend’s guardians read what we show and write to each other. I can stop being friends with somebody or take the consent back at any time. If I take it back, the friends, “Go!” and the comments are deleted. What a friend has already read cannot be taken back."
+      "v1": "I agree to having friends in “My training”, and that they may see what I choose of my workouts. It is voluntary. Being friends shows nothing until I have chosen it. I choose for all friends together: nothing, one workout at a time or all workouts from that day. I can always leave a workout out. My friends see my name. Of the workouts they see what I did, on which day, how far, for how long, how fast and how much climb, and sets and weights. An exercise I have written myself is called “Own exercise”. This can say something about my health. Pulse, how it felt, notes, the workout’s name, the time of day, sessions with a club, programmes, pictures and films are never shown to friends. A friend can say “Go!” and write to me about a workout. If I am under 18, I can only be friends with somebody who is also aged 13–17 and is in the same team as me. Then both my guardians and my friend’s guardians read what we show and write to each other. I can stop being friends with somebody or take the consent back at any time. If I take it back, the friends, “Go!” and the comments are deleted. What a friend has already read cannot be taken back.",
+      "v2": "I agree to having friends in “My training”, and that they may see what I choose of my workouts. It is voluntary. Being friends shows nothing until I have chosen it. I choose for all friends together: nothing, one workout at a time or all workouts from that day. I can always leave a workout out. My friends see my name. Of the workouts they see what I did, on which day, how far, for how long, how fast and how much climb, and sets and weights. An exercise I have written myself is called “Own exercise”. This can say something about my health. Pulse, how it felt, notes, the workout’s name, the time of day and sessions with a club are never shown to friends. Programmes, pictures and films are shown only if I give a programme to a friend myself. It is then a copy that the friend may keep also after we stop being friends, but without my name, pictures and films. If I am under 18, pictures and films are never included. A friend can say “Go!” and write to me about a workout. If I am under 18, I can only be friends with somebody who is also aged 13–17 and is in the same team as me. Then both my guardians and my friend’s guardians read what we show and write to each other. I can stop being friends with somebody or take the consent back at any time. If I take it back, the friends, “Go!” and the comments are deleted. What a friend has already read cannot be taken back."
     },
     "person_programme": {
       "v1": "I add a training programme that a leader in the club has written for me alone (or for my child). It is voluntary. Such a programme can say something about my health, for example that I have been injured. I agree that the club keeps it. Only I, the leader who wrote it and, if I am under 18, my guardians can read it. If somebody reports the programme, it is also read by whoever handles reports in the club. The leader sees that I have added it, but not whether I do the sessions. The leader can read the programme as long as the leader leads the group and I am in it, at most 12 months after the last planned session. I get a copy of my own in My training. It does not change unless I choose so myself. The programme is not health care. I can take back my consent at any time by deleting the programme. Then the leader can no longer read it either."
@@ -5357,6 +5380,12 @@
       "friend_comment_removed": "{actor} removed a comment between friends",
       "friend_comment_reported": "{actor} reported a comment between friends",
       "friend_comment_report_closed": "{actor} closed a report about a comment between friends",
+      "friend_programme_given": "{actor} gave a training programme to a friend",
+      "friend_programme_changed": "{actor} gave a friend the newest version of a training programme",
+      "friend_programme_taken_back": "{actor} took back a training programme from a friend",
+      "friend_programme_added": "{actor} added a training programme from a friend",
+      "friend_programme_reported": "{actor} reported a training programme between friends",
+      "friend_programme_report_closed": "{actor} closed a report about a training programme between friends",
       "training_tip_sent": "{actor} sent a training tip",
       "training_tip_removed": "{actor} removed a training tip",
       "club_workout_sharing_changed": "{actor} changed whether members can share workouts with leaders",
@@ -14308,7 +14337,8 @@
         "forumWrite": "Write news",
         "forumSettings": "Open to",
         "forumSubjects": "Forums on other subjects",
-        "friendComments": "Comments between friends"
+        "friendComments": "Comments between friends",
+        "friendProgrammes": "Training programmes between friends"
       }
     },
     "reason": {

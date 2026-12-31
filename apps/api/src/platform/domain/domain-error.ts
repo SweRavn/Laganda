@@ -1257,6 +1257,18 @@ export const DOMAIN_ERRORS = {
   training_friends_full: "conflict",
   /** The result of a session with a club is never shown to friends. */
   training_friends_club_session: "conflict",
+  // Programmes between friends (P3.38 part C).
+  /** One of them is not a friend now, whatever the reason: the answer never says who or why. */
+  friend_programme_people: "conflict",
+  /** A leader's or another friend's. */
+  friend_programme_not_own: "conflict",
+  /** Both follow what was given and when, never what became of it. */
+  friend_programmes_full: "conflict",
+  friend_programmes_limit: "rate-limited",
+  /** Another version than the one that was read. */
+  friend_programme_changed: "conflict",
+  /** The giver has deleted their own. */
+  friend_programme_source_gone: "conflict",
   /** Somebody who does not take part in the team. */
   training_tip_people: "validation",
   /** The last day is before the first, has been, or is more than a year on. */

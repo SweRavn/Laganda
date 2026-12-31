@@ -33,6 +33,7 @@ import type {
   DevelopmentPlanResource,
   FilmingResource,
   ForumResource,
+  FriendProgrammeResource,
   FriendWorkoutResource,
   GivenProgrammeResource,
   PublicPostResource,
@@ -651,6 +652,75 @@ const FRIEND_WORKOUT_DENIED: Case[] = [
     resource: friendWorkoutR({ share: { ...friendWorkoutR().share, ...facts } }),
     allowed: false,
   })),
+];
+// Programmes between friends (P3.38 part C): `ward`'s friend gave them one.
+const givingFriend = as({});
+const givingParent = as({});
+const friendProgrammeR = (
+  overrides: Partial<FriendProgrammeResource> = {},
+): FriendProgrammeResource => ({
+  kind: "friend_programme",
+  id: uuidv7(),
+  giver: { personId: givingFriend.personId, age: 14, guardianIds: [givingParent.personId] },
+  friend: { personId: ward, age: 15, guardianIds: [parent.personId] },
+  young: true,
+  friendship: friendWorkoutR().friendship,
+  takenBack: false,
+  offered: true,
+  hidden: false,
+  copied: false,
+  ...overrides,
+});
+const friendProgrammeCase = (
+  name: string,
+  actor: Case["actor"],
+  allowed: boolean,
+  overrides: Partial<FriendProgrammeResource> = {},
+) => ({ name, actor, resource: friendProgrammeR(overrides), allowed }) as Case;
+const TAKEN_BACK = { takenBack: true, offered: false };
+/** Both are 18 now, and the friendship was made as adults: no guardian reads. */
+const GROWN_UP: Partial<FriendProgrammeResource> = {
+  giver: { personId: givingFriend.personId, age: 19, guardianIds: [givingParent.personId] },
+  friend: { personId: ward, age: 18, guardianIds: [parent.personId] },
+  young: false,
+  friendship: { ...friendWorkoutR().friendship, ages: [19, 18] },
+};
+const FRIEND_PROGRAMME_DENIED: Case[] = [
+  ...(
+    [
+      ["head coach", coach],
+      ["club manager", manager],
+      ["platform operator", operatorWithoutGrant],
+      ["team mate", teammate],
+      ["a relative who may act for the child", relativeActing],
+      ["outsider", outsider],
+    ] as const
+  ).map(([name, actor]) => friendProgrammeCase(name, actor, false)),
+  ...(
+    [
+      ["no longer a team in common", { teamInCommon: false }],
+      ["one has turned 18", { ages: [14, 18] }],
+      ["both have turned 18", { ages: [18, 18] }],
+      ["no birth date", { ages: [null, 15] }],
+      ["one has a protected identity", { protectedIdentity: true }],
+      ["a consent taken back", { bothAgreed: false }],
+    ] as [string, Partial<FriendProgrammeResource["friendship"]>][]
+  ).flatMap(([name, facts]) =>
+    (
+      [
+        ["the friend", childSelf],
+        ["the giver", givingFriend],
+        ["the friend's guardian", parent],
+      ] as const
+    ).map(([who, actor]) =>
+      friendProgrammeCase(`${who}, ${name}`, actor, false, {
+        friendship: { ...friendWorkoutR().friendship, ...facts },
+        copied: true,
+      }),
+    ),
+  ),
+  friendProgrammeCase("the friend's guardian, once grown up", parent, false, GROWN_UP),
+  friendProgrammeCase("the giver's guardian, once grown up", givingParent, false, GROWN_UP),
 ];
 // Programmes that a leader gives (P3.38 part B): by `writer`, who also leads the team.
 const PERSON_PROGRAMMES = "group.person_programmes.write" as const;
@@ -4144,6 +4214,59 @@ const CASES: Record<Permission, Case[]> = {
     { name: "a guardian of 13–17", actor: parent, resource: friendWorkoutR(), allowed: false },
     { name: "acting for the child", actor: onBehalf, resource: friendWorkoutR(), allowed: false },
     ...FRIEND_WORKOUT_DENIED,
+  ],
+  // Programmes between friends (P3.38 part C).
+  "friend_programme.read": [
+    friendProgrammeCase("the friend", childSelf, true),
+    friendProgrammeCase("the friend's guardian", parent, true),
+    friendProgrammeCase("acting for the child", onBehalf, true),
+    friendProgrammeCase("the friend, reported", childSelf, false, { hidden: true }),
+    friendProgrammeCase("the friend's guardian, reported", parent, false, { hidden: true }),
+    friendProgrammeCase("the friend, taken back", childSelf, false, TAKEN_BACK),
+    friendProgrammeCase("the friend, 30 days old", childSelf, false, { offered: false }),
+    friendProgrammeCase("the giver", givingFriend, true),
+    friendProgrammeCase("the giver's guardian", givingParent, true),
+    // The giver is not to notice: neither that it is reported nor that it is added.
+    friendProgrammeCase("the giver, reported and added", givingFriend, true, {
+      hidden: true,
+      copied: true,
+    }),
+    friendProgrammeCase("the giver, 30 days old", givingFriend, true, { offered: false }),
+    friendProgrammeCase("the giver, taken back", givingFriend, false, TAKEN_BACK),
+    ...FRIEND_PROGRAMME_DENIED,
+  ],
+  "friend_programme.answer": [
+    friendProgrammeCase("the friend", childSelf, true),
+    friendProgrammeCase("the friend, added before", childSelf, true, { copied: true }),
+    friendProgrammeCase("the friend's guardian", parent, false),
+    friendProgrammeCase("acting for the child", onBehalf, false),
+    friendProgrammeCase("the giver", givingFriend, false),
+    friendProgrammeCase("the friend, reported", childSelf, false, { hidden: true }),
+    friendProgrammeCase("the friend, taken back", childSelf, false, TAKEN_BACK),
+    ...FRIEND_PROGRAMME_DENIED,
+  ],
+  "friend_programme.report": [
+    friendProgrammeCase("the friend", childSelf, true),
+    friendProgrammeCase("the friend's guardian", parent, true),
+    friendProgrammeCase("the friend, a copy of what was taken back", childSelf, true, {
+      ...TAKEN_BACK,
+      copied: true,
+    }),
+    friendProgrammeCase("the friend, taken back and never added", childSelf, false, TAKEN_BACK),
+    friendProgrammeCase("the giver", givingFriend, false),
+    friendProgrammeCase("the giver's guardian", givingParent, false),
+    ...FRIEND_PROGRAMME_DENIED,
+  ],
+  "friend_programme.change": [
+    friendProgrammeCase("the giver", givingFriend, true),
+    friendProgrammeCase("the giver, reported and added", givingFriend, true, {
+      hidden: true,
+      copied: true,
+    }),
+    friendProgrammeCase("the giver's guardian", givingParent, false),
+    friendProgrammeCase("the friend", childSelf, false),
+    friendProgrammeCase("the giver, taken back", givingFriend, false, TAKEN_BACK),
+    ...FRIEND_PROGRAMME_DENIED,
   ],
   "group.training_friends.ask": [
     { name: "team mate", actor: teammate, resource: teamR, allowed: true },

@@ -72,6 +72,7 @@ import {
 import {
   adultFriendReportNotices,
   friendCommentNotices,
+  friendProgrammeNotices,
   friendshipNotices,
 } from "./training-friends.ts";
 import { reportNotices } from "./waiting-reports.ts";
@@ -366,6 +367,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "training_friend.code_used",
       "friend_comment.written",
       "friend_comment.reported",
+      "friend_programme.given",
+      "friend_programme.reported",
       // Programmes that a leader gives (P3.38 part B).
       "given_programme.given",
       "given_programme.changed",
@@ -2284,7 +2287,25 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             tx,
             clubId
               ? await reportNotices(tx, clubId, reportId)
-              : await adultFriendReportNotices(tx, reportId),
+              : await adultFriendReportNotices(tx, "comment", reportId),
+          );
+          return;
+        }
+        // A programme between friends (P3.38 part C): to the friend alone, and
+        // a report as the one of a comment.
+        case "friend_programme.given": {
+          const { friendProgrammeId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await notify(tx, await friendProgrammeNotices(tx, friendProgrammeId));
+          return;
+        }
+        case "friend_programme.reported": {
+          const { clubId, reportId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          if (clubId) await useClub(tx, clubId);
+          await notify(
+            tx,
+            clubId
+              ? await reportNotices(tx, clubId, reportId)
+              : await adultFriendReportNotices(tx, "programme", reportId),
           );
           return;
         }

@@ -737,6 +737,13 @@ export const AUDIT_ACTIONS = [
   "friend_comment.removed",
   "friend_comment.reported",
   "friend_comment.report_closed",
+  // Programmes between friends (P3.38 part C): IDs only, never who the other is.
+  "friend_programme.given",
+  "friend_programme.changed",
+  "friend_programme.taken_back",
+  "friend_programme.added",
+  "friend_programme.reported",
+  "friend_programme.report_closed",
   // Programmes that a leader gives (P3.38 part B): never whether it was to a
   // team or to one person, to whom, or what is in it.
   "given_programme.given",

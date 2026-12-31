@@ -45,6 +45,7 @@ import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
 import type {
+  FriendProgrammesExporter,
   FriendsExporter,
   GivenProgrammesExporter,
   PlanMessage,
@@ -114,6 +115,7 @@ export interface CollectDeps {
   myTraining: TrainingExporter;
   workoutSharing: SharingExporter;
   trainingFriends: FriendsExporter;
+  friendProgrammes: FriendProgrammesExporter;
   /** Their programmes (P3.38), with their pictures and films, by the same rule. */
   trainingProgrammes: ProgrammesExporter;
   givenProgrammes: GivenProgrammesExporter;
@@ -519,7 +521,8 @@ async function sharingSections(
 
 /**
  * Friends (P3.25 part E): with whom (their IDs), what they get, "Heja!" and
- * what has been written; a friend's workout is not named.
+ * what has been written; a friend's workout is not named. And the programmes
+ * they have given and been given (P3.38 part C), never what became of the first.
  */
 async function friendSections(
   deps: CollectDeps,
@@ -528,6 +531,7 @@ async function friendSections(
   requesterId: string,
 ): Promise<ExportSection[]> {
   const own = await deps.trainingFriends.exportInTx(tx, subjectId, requesterId);
+  const programmes = await deps.friendProgrammes.exportInTx(tx, subjectId, requesterId);
   return [
     {
       key: "trainingFriendSharing",
@@ -548,6 +552,18 @@ async function friendSections(
     {
       key: "friendComments",
       rows: (own?.comments ?? []).map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
+    },
+    {
+      key: "friendProgrammes",
+      rows: (programmes ?? []).map(({ content, putAside, at, ...p }) => ({
+        id: p.id,
+        given: p.given,
+        personId: p.personId,
+        title: p.title,
+        at: at.toISOString(),
+        ...(putAside === null ? {} : { putAside }),
+        ...(content ? { description: content.text, sessions: content.sessions } : {}),
+      })),
     },
   ];
 }
@@ -641,6 +657,10 @@ async function programmeSections(
         updatedAt: p.updatedAt.toISOString(),
         // A copy of what a leader gave: its pictures and films are the leader's.
         ...(p.given ? { givenByLeaderIn: p.given.clubName, givenToMeAlone: p.given.toOne } : {}),
+        // Of what a friend gave: the text is one's own to keep, not the pictures.
+        ...(p.fromFriend
+          ? { fromFriend: true, friendId: p.fromFriend.personId, givenAt: p.fromFriend.givenAt }
+          : {}),
         ...(content ? { sessions: content.sessions } : {}),
       })),
     },

@@ -28,6 +28,7 @@ import {
   mentionToken,
   publicSiteVersionKey,
   TRAINING_CONSENT_TEXT_VERSION,
+  TRAINING_FRIENDS_TEXT_VERSION,
   TRAINING_SHARE_TEXT_VERSION,
   uuidv7,
 } from "@laganda/shared";
@@ -6597,6 +6598,87 @@ const CASES: Case[] = [
     // Measured 16→27.
     pages: 40,
   },
+  // Programmes between friends (P3.38 part C): Johan has given Aron nine, and
+  // Aron ten friends three each, of a programme that he has changed since.
+  {
+    route: "POST /api/v1/me/training-programmes/{trainingProgrammeId}/friends",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/me/training-programmes/${FRIEND_GIFTS.programme}/friends`,
+    body: () => ({ clientId: uuidv7(), personIds: FRIEND_GIFTS.friends }),
+    reset: resetFriendGifts,
+    statements: 9,
+    // Measured 2516→2731 (ten friends).
+    pages: 3100,
+  },
+  {
+    route: "GET /api/v1/me/training/friend-programmes/given",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/me/training/friend-programmes/given?limit=20`,
+    statements: 2,
+    // Measured 442→689.
+    pages: 800,
+  },
+  {
+    route: "POST /api/v1/friend-programmes/{friendProgrammeId}/newest",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/friend-programmes/${FRIEND_GIFTS.given}/newest`,
+    reset: resetFriendGifts,
+    statements: 8,
+    // Measured 416→457.
+    pages: 530,
+  },
+  {
+    route: "GET /api/v1/me/training/friend-programmes",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/me/training/friend-programmes`,
+    statements: 2,
+    // Measured 164→374.
+    pages: 430,
+  },
+  {
+    route: "GET /api/v1/friend-programmes/{friendProgrammeId}",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/friend-programmes/${FRIEND_GIFTS.got}`,
+    statements: 2,
+    // Measured 73→155.
+    pages: 180,
+  },
+  {
+    route: "POST /api/v1/friend-programmes/{friendProgrammeId}/add",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/friend-programmes/${FRIEND_GIFTS.got}/add`,
+    body: () => ({ revision: 1 }),
+    reset: resetFriendGifts,
+    statements: 8,
+    // Measured 256→383.
+    pages: 440,
+  },
+  {
+    route: "POST /api/v1/friend-programmes/{friendProgrammeId}/put-aside",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/friend-programmes/${FRIEND_GIFTS.got}/put-aside`,
+    reset: resetFriendGifts,
+    statements: 2,
+    // Measured 103→186.
+    pages: 215,
+  },
+  {
+    route: "GET /api/v1/ops/training-friends/programme-reports",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/training-friends/programme-reports?status=open`,
+    mfa: true,
+    statements: 1,
+    // Measured 13→17.
+    pages: 30,
+  },
   // A plan for one person's development (P3.41): Elsa's with F2017, whose
   // leaders Erik and Sara are; Anna decides for her, who is nine.
   {
@@ -7770,7 +7852,7 @@ async function addFriends(load: boolean): Promise<void> {
   if (load) {
     await run(`
       INSERT INTO training_friend_shares (person_id, scope, since, text_version)
-        SELECT person_id, 'all', now() - interval '90 days', 1 FROM training_consents
+        SELECT person_id, 'all', now() - interval '90 days', ${TRAINING_FRIENDS_TEXT_VERSION} FROM training_consents
         ON CONFLICT DO NOTHING;
       CREATE TEMP TABLE pairs ON COMMIT DROP AS
         SELECT uuidv7() AS id, a.person_id AS one, b.person_id AS other
@@ -7795,7 +7877,20 @@ async function addFriends(load: boolean): Promise<void> {
       INSERT INTO workout_friend_comment_reports (id, reporter_person_id, reported_person_id,
           reason, written_at, sealed, status, outcome, closed_at)
         SELECT uuidv7(interval '-30 days'), one, other, 'other', now(), 'x', 'closed', 'no_action',
-          now() FROM done LIMIT 5000`);
+          now() FROM done LIMIT 5000;
+      INSERT INTO friend_programmes (friendship_id, from_asker, client_id, source_programme_id, source_revision, sealed,
+          sealed_head, media_left_out, offered_at)
+        SELECT friendship, n % 2 = 0, uuidv7(), uuidv7(), 1, 'x', 'x', false, now() - make_interval(days => n)
+        FROM done, generate_series(1, 10) n;
+      INSERT INTO training_programmes (person_id, client_id, sealed, friend_origin_id,
+          friend_revision, friend_given_at)
+        SELECT DISTINCT ON (g.friendship_id) f.asked_person_id, g.id, 'x', g.id, 1, g.offered_at
+        FROM friend_programmes g JOIN training_friendships f ON f.id = g.friendship_id
+        WHERE g.from_asker AND g.sealed_head = 'x';
+      INSERT INTO friend_programme_reports (id, origin_id, origin_revision, reporter_person_id,
+          reported_person_id, reason, written_at, sealed, status, outcome, closed_at)
+        SELECT uuidv7(interval '-30 days'), id, 1, one, other, 'other', now(), 'x', 'closed',
+          'no_action', now() FROM done LIMIT 5000`);
     return;
   }
   const { rows } = await t.query<{ id: string }>(
@@ -7815,7 +7910,7 @@ async function addFriends(load: boolean): Promise<void> {
       SELECT p, ${TRAINING_CONSENT_TEXT_VERSION}, p FROM unnest(ARRAY['${aron}', '${johan}',
         ${mates.map((id) => `'${id}'`).join(", ")}]::uuid[]) p ON CONFLICT DO NOTHING;
     INSERT INTO training_friend_shares (person_id, scope, since, text_version)
-      SELECT p, 'all', now() - interval '90 days', 1 FROM unnest(ARRAY['${aron}', '${johan}',
+      SELECT p, 'all', now() - interval '90 days', ${TRAINING_FRIENDS_TEXT_VERSION} FROM unnest(ARRAY['${aron}', '${johan}',
         ${mates.map((id) => `'${id}'`).join(", ")}]::uuid[]) p;
     INSERT INTO training_friendships (asked_by_person_id, asked_person_id, status, young,
         friends_since)
@@ -7842,6 +7937,69 @@ async function addFriends(load: boolean): Promise<void> {
     `/api/v1/me/workouts/${FRIENDS.workout}/friends/comments/${id}/report`,
     { reason: "other" },
   );
+  await addFriendGifts();
+}
+
+/** Programmes between friends (P3.38 part C): Aron's, one he gave, whom to, one he got. */
+const FRIEND_GIFTS = { programme: "", given: "", friends: [] as string[], got: "" };
+/** What the cases gave, renewed, added or put aside: as it was. */
+async function resetFriendGifts(): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM friend_programmes WHERE created_at > '${measuringSince}';
+     DELETE FROM training_programmes WHERE friend_origin_id = '${FRIEND_GIFTS.got}';
+     UPDATE friend_programmes SET put_aside = false WHERE id = '${FRIEND_GIFTS.got}';
+     UPDATE friend_programmes SET source_revision = 1, offered_at = now() - interval '2 days'
+       WHERE id = '${FRIEND_GIFTS.given}';
+     COMMIT`,
+  );
+}
+async function addFriendGifts(): Promise<void> {
+  const older = () =>
+    t.query("admin", "UPDATE friend_programmes SET offered_at = offered_at - interval '2 days'");
+  const { rows } = await t.query<{ id: string }>(
+    "admin",
+    `SELECT asked_by_person_id AS id FROM training_friendships
+     WHERE asked_person_id = $1 AND status = 'friends' AND asked_by_person_id <> $2
+     ORDER BY 1 DESC LIMIT 10`,
+    [key("aron"), FRIENDS.friend],
+  );
+  FRIEND_GIFTS.friends = rows.map((r) => r.id);
+  const write = (persona: string) =>
+    asPersona<{ id: string }>(persona, "POST", "/api/v1/me/training-programmes", {
+      clientId: uuidv7(),
+      content: programmeContent(),
+    });
+  const give = async (persona: string, programme: string, personIds: string[]) => {
+    const { items } = await asPersona<{ items: { id: string }[] }>(
+      persona,
+      "POST",
+      `/api/v1/me/training-programmes/${programme}/friends`,
+      { clientId: uuidv7(), personIds },
+    );
+    return items[0]!.id;
+  };
+  const [own, johans] = [await write("aron"), await write("johan")];
+  FRIEND_GIFTS.programme = own.id;
+  for (let i = 0; i < 3; i += 1) {
+    FRIEND_GIFTS.given = await give("aron", own.id, FRIEND_GIFTS.friends);
+    await older();
+  }
+  for (let i = 0; i < 10; i += 1) {
+    FRIEND_GIFTS.got = await give("johan", johans.id, [key("aron")]);
+    // One reported, for those who moderate.
+    if (i === 0) {
+      await asPersona("aron", "POST", `/api/v1/friend-programmes/${FRIEND_GIFTS.got}/report`, {
+        reason: "other",
+      });
+    }
+  }
+  await older();
+  await asPersona("aron", "PUT", `/api/v1/me/training-programmes/${own.id}`, {
+    revision: 1,
+    content: programmeContent(),
+  });
 }
 
 /** Erik's newest programme for F2017 (P3.38 part B). */
@@ -8157,6 +8315,21 @@ const NOT_HERE: Record<string, string> = {
     "seldom: one case by key (training-friends tests)",
   "POST /api/v1/ops/training-friends/reports/{reportId}/close":
     "seldom: one case by key (training-friends tests)",
+  // Programmes between friends (P3.38 part C): seldom, and by key.
+  "DELETE /api/v1/friend-programmes/{friendProgrammeId}":
+    "seldom: one by key with its pictures (friend-programmes tests)",
+  "POST /api/v1/friend-programmes/{friendProgrammeId}/report":
+    "seldom: reading it (measured above) and one row (friend-programmes tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/friend-programmes":
+    "the officers' few cases, by the club's index (friend-programmes tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/friend-programmes/{reportId}":
+    "seldom: one case by key (friend-programmes tests)",
+  "POST /api/v1/clubs/{clubId}/safeguarding/friend-programmes/{reportId}/close":
+    "seldom: one case by key (friend-programmes tests)",
+  "GET /api/v1/ops/training-friends/programme-reports/{reportId}":
+    "seldom: one case by key (friend-programmes tests)",
+  "POST /api/v1/ops/training-friends/programme-reports/{reportId}/close":
+    "seldom: one case by key (friend-programmes tests)",
   // Sharing workouts with leaders (P3.25 part D): seldom, and by key or by the club.
   "DELETE /api/v1/me/workouts/{workoutId}/comments/{commentId}":
     "one comment by key, of a workout read as when it is answered (measured above)",

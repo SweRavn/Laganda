@@ -966,6 +966,11 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   // Programmes that a leader gives (P3.38 part B).
   "public.given_programmes":
     "what a leader gave a team or one person: on its own page; the second is nobody else's to know of",
+  // Programmes between friends (P3.38 part C).
+  "public.friend_programmes":
+    "what friends give each other, and whether it was added: never told to the giver",
+  "public.friend_programme_reports":
+    "reported programmes between friends: only to those who handle reports",
   "public.given_programme_answers":
     "whether somebody added a programme or put it aside: their own, never told to the club",
   "public.training_media_uses":

@@ -607,6 +607,10 @@ export const DOMAIN_EVENTS = {
   "friend_comment.written": z.object({ commentId: id }),
   /** To the club's safeguarding officers, or (no club) to the operators who moderate. */
   "friend_comment.reported": z.object({ reportId: id, clubId: id.nullable() }),
+  /** A friend gave a programme, or its newest version (P3.38 part C): to whoever got it. */
+  "friend_programme.given": z.object({ friendProgrammeId: id }),
+  /** To the same as a reported comment between friends. */
+  "friend_programme.reported": z.object({ reportId: id, clubId: id.nullable() }),
   /** A leader gave a programme to a team or to one person, or changed it (P3.38 part B). */
   "given_programme.given": z.object({ clubId: id, givenProgrammeId: id }),
   "given_programme.changed": z.object({ clubId: id, givenProgrammeId: id }),

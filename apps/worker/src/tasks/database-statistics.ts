@@ -267,6 +267,7 @@ async function collectRelations(tx: Tx, day: string): Promise<{ indexes: number;
       SELECT relid, false, relid, seq_scan, seq_tup_read, n_live_tup FROM pg_stat_user_tables
     ), since_then AS MATERIALIZED (
       SELECT n.*,
+        c.relation IS NULL OR c.scans <> n.scans OR c.rows_read <> n.rows_read AS changed,
         -- As for the statements; counters that went back have been reset.
         n.scans - CASE WHEN c.scans <= n.scans THEN c.scans
           WHEN c.scans IS NULL AND l.read_at IS NULL THEN n.scans ELSE 0 END AS new_scans,
@@ -302,13 +303,16 @@ async function collectRelations(tx: Tx, day: string): Promise<{ indexes: number;
       RETURNING 1
     ), counted AS (
       INSERT INTO ops.relation_counters AS c (relation, scans, rows_read, read_at)
-      SELECT relation, scans, rows_read, now() FROM since_then
+      -- Most are as they were: writing them all again was half of the job.
+      SELECT relation, scans, rows_read, now() FROM since_then WHERE changed
       ON CONFLICT (relation) DO UPDATE SET scans = excluded.scans,
         rows_read = excluded.rows_read, read_at = excluded.read_at
     )
     SELECT (SELECT count(*) FROM indexes)::int AS indexes, (SELECT count(*) FROM tables)::int AS tables`);
   // Dropped since the last run.
-  await tx.execute(sql`DELETE FROM ops.relation_counters WHERE read_at < now()`);
+  await tx.execute(sql`
+    DELETE FROM ops.relation_counters c
+    WHERE NOT EXISTS (SELECT 1 FROM pg_class r WHERE r.oid = c.relation)`);
   return rows[0]!;
 }
 

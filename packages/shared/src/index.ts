@@ -44,6 +44,7 @@ export * from "./domain/film.ts";
 export * from "./domain/forum.ts";
 export * from "./domain/forum-chat.ts";
 export * from "./domain/forum-subjects.ts";
+export * from "./domain/friend-programmes.ts";
 export * from "./domain/given-programmes.ts";
 export * from "./domain/governing.ts";
 export * from "./domain/grants.ts";

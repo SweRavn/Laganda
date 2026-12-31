@@ -288,7 +288,7 @@ export async function cleanupTrainingMedia(db: Database): Promise<TrainingMediaC
           OR programme_id IS NULL
             AND created_at < now() - make_interval(days => ${TRAINING_MEDIA_LIMITS.unusedDays})
             -- Not one that others have by a programme that was given, or a report keeps.
-            AND id <> ALL (app.training_media_held())
+            AND id <> ALL (app.training_media_held()) AND id <> ALL (app.friend_media_held())
             AND NOT EXISTS (SELECT 1 FROM public.training_media_uses u
               WHERE u.media_id = training_media.id))`);
     const { rows: waiting } = await tx.execute<{ id: string; kind: TrainingMediaKind }>(sql`

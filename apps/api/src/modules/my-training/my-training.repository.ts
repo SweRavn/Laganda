@@ -70,9 +70,9 @@ export async function consentOf(
 export async function removeAll(tx: Tx, personId: string): Promise<boolean> {
   // First, and for everybody who has them by a programme that was given; one
   // that a report holds goes when it has been judged (part B of P3.38).
-  const media = await tx.execute(sql`
-    DELETE FROM public.training_media
-    WHERE person_id = ${personId}::uuid AND id <> ALL (app.training_media_held()) RETURNING 1`);
+  const media = await tx.execute<{ gone: number }>(sql`
+    SELECT app.delete_training_media(ARRAY(SELECT m.id FROM public.training_media m
+      WHERE m.person_id = ${personId}::uuid)) AS gone`);
   const { rows } = await tx.execute<{ gone: boolean }>(sql`
     WITH w AS (DELETE FROM public.workouts WHERE person_id = ${personId}::uuid RETURNING 1),
       p AS (DELETE FROM public.training_programmes WHERE person_id = ${personId}::uuid RETURNING 1),
@@ -84,7 +84,7 @@ export async function removeAll(tx: Tx, personId: string): Promise<boolean> {
   // The copies that went have left an answer behind (a trigger).
   await tx.execute(sql`
     DELETE FROM public.given_programme_answers WHERE person_id = ${personId}::uuid`);
-  return media.rows.length > 0 || (rows[0]?.gone ?? false);
+  return media.rows[0]!.gone > 0 || (rows[0]?.gone ?? false);
 }
 
 /** Which session of which programme it was (P3.38). */

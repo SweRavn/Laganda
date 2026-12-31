@@ -13,6 +13,9 @@ import { PeopleModule } from "../people/index.ts";
 import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
 import { TrainingLibraryModule, TrainingLibraryService } from "../training-library/index.ts";
 import { FriendCommentReportsController } from "./friend-comment-reports.controller.ts";
+import { FriendProgrammeReportsController } from "./friend-programme-reports.controller.ts";
+import { FriendProgrammesController } from "./friend-programmes.controller.ts";
+import { FriendProgrammesService } from "./friend-programmes.service.ts";
 import { GivenProgrammeReportsController } from "./given-programme-reports.controller.ts";
 import { GivenProgrammeReportsService } from "./given-programme-reports.service.ts";
 import { GivenProgrammesController } from "./given-programmes.controller.ts";
@@ -45,6 +48,8 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
     TrainingTipsController,
     TrainingFriendsController,
     FriendCommentReportsController,
+    FriendProgrammesController,
+    FriendProgrammeReportsController,
     GivenProgrammesController,
     GivenProgrammeReportsController,
   ],
@@ -77,6 +82,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
           encryption,
           storage,
           switchedOn: config.FEATURE_MY_TRAINING,
+          friendsOn: config.FEATURE_TRAINING_FRIENDS,
         }),
     },
     {
@@ -102,6 +108,21 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
       useFactory: (db: OptionalDatabase, encryption: FieldEncryption, config: ApiConfig) =>
         new TrainingFriendsService(requireDatabase(db), {
           encryption,
+          switchedOn: config.FEATURE_MY_TRAINING && config.FEATURE_TRAINING_FRIENDS,
+        }),
+    },
+    {
+      provide: FriendProgrammesService,
+      inject: [DATABASE, FIELD_ENCRYPTION, OBJECT_STORAGE, API_CONFIG],
+      useFactory: (
+        db: OptionalDatabase,
+        encryption: FieldEncryption,
+        storage: OptionalObjectStorage,
+        config: ApiConfig,
+      ) =>
+        new FriendProgrammesService(requireDatabase(db), {
+          encryption,
+          storage,
           switchedOn: config.FEATURE_MY_TRAINING && config.FEATURE_TRAINING_FRIENDS,
         }),
     },
@@ -167,6 +188,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
     TrainingProgrammesService,
     WorkoutSharingService,
     TrainingFriendsService,
+    FriendProgrammesService,
     GivenProgrammesService,
     GivenProgrammeReportsService,
   ],

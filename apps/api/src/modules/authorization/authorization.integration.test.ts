@@ -89,6 +89,9 @@ let disposableMediaId: string;
 let disposableWorkoutId: string;
 /** Given to team T by its coach (P3.38 part B). */
 let givenProgrammeId: string;
+/** What the member gave their friend, the coach (P3.38 part C); the other is taken back. */
+let friendProgrammeId: string;
+let disposableFriendProgrammeId: string;
 let reportedGivenId: string;
 let disposableGivenId: string;
 let publicPostId = "";
@@ -375,6 +378,13 @@ beforeAll(async () => {
     ).id;
   trainingProgrammeId = await addProgramme();
   disposableProgrammeId = await addProgramme();
+  const giveFriend = async () => {
+    const gift = { clientId: uuidv7(), personIds: [m.coach.id] };
+    return (await s.friendProgrammes.give(actor(m.member.id), trainingProgrammeId, gift)).items[0]!
+      .id;
+  };
+  friendProgrammeId = await giveFriend();
+  disposableFriendProgrammeId = await giveFriend();
   const { rows: trainingMedia } = await t.query<{ id: string }>(
     "admin",
     `INSERT INTO training_media (id, person_id, kind, state, shows, content_type, size)
@@ -959,6 +969,51 @@ describe("permission matrix", () => {
     "GET /api/v1/groups/:groupId/training-friends/candidates": {
       url: () => `/api/v1/groups/${m.team.id}/training-friends/candidates`,
       expected: { ...CLUB_FORBIDDEN, coach: 200, member: 200 },
+    },
+    // Programmes between friends (P3.38 part C): given by the member, to the coach.
+    "POST /api/v1/me/training-programmes/:trainingProgrammeId/friends": {
+      url: () => `/api/v1/me/training-programmes/${trainingProgrammeId}/friends`,
+      body: () => ({ clientId: SOME_ID, personIds: [m.coach.id] }),
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "GET /api/v1/friend-programmes/:friendProgrammeId": {
+      url: () => `/api/v1/friend-programmes/${friendProgrammeId}`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 200 },
+    },
+    "POST /api/v1/friend-programmes/:friendProgrammeId/newest": {
+      url: () => `/api/v1/friend-programmes/${friendProgrammeId}/newest`,
+      expected: { ...ALL_NOT_FOUND, member: 200, coach: 403 },
+    },
+    "POST /api/v1/friend-programmes/:friendProgrammeId/put-aside": {
+      url: () => `/api/v1/friend-programmes/${friendProgrammeId}/put-aside`,
+      expected: { ...ALL_NOT_FOUND, member: 403, coach: 204 },
+    },
+    "POST /api/v1/friend-programmes/:friendProgrammeId/add": {
+      url: () => `/api/v1/friend-programmes/${friendProgrammeId}/add`,
+      body: { revision: 1 },
+      expected: { ...ALL_NOT_FOUND, member: 403, coach: 200 },
+    },
+    "POST /api/v1/friend-programmes/:friendProgrammeId/report": {
+      url: () => `/api/v1/friend-programmes/${friendProgrammeId}/report`,
+      body: { reason: "other" },
+      expected: { ...ALL_NOT_FOUND, member: 403, coach: 204 },
+    },
+    "DELETE /api/v1/friend-programmes/:friendProgrammeId": {
+      url: () => `/api/v1/friend-programmes/${disposableFriendProgrammeId}`,
+      expected: { ...ALL_NOT_FOUND, member: 204, coach: 403 },
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/friend-programmes": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/friend-programmes`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/friend-programmes/:reportId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/friend-programmes/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/safeguarding/friend-programmes/:reportId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/friend-programmes/${SOME_ID}/close`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "no_action" },
     },
     "GET /api/v1/clubs/:clubId/safeguarding/friend-comments": {
       url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/friend-comments`,
@@ -4073,6 +4128,19 @@ describe("permission matrix", () => {
       url: () => `/api/v1/ops/forum/clubs/${m.clubA.id}`,
       expected: ALL_FORBIDDEN,
       body: { tries: true, reason: "Matrix", explanation: "Matrix" },
+    },
+    "GET /api/v1/ops/training-friends/programme-reports": {
+      url: () => `/api/v1/ops/training-friends/programme-reports`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/training-friends/programme-reports/:reportId": {
+      url: () => `/api/v1/ops/training-friends/programme-reports/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/training-friends/programme-reports/:reportId/close": {
+      url: () => `/api/v1/ops/training-friends/programme-reports/${SOME_ID}/close`,
+      expected: ALL_FORBIDDEN,
+      body: { outcome: "no_action" },
     },
     "GET /api/v1/ops/training-friends/reports": {
       url: () => `/api/v1/ops/training-friends/reports`,
