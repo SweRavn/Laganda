@@ -200,6 +200,14 @@ export const keptForumDraft = (key: string): unknown =>
 export const dropForumDraft = (key: string): void => {
   open?.mmkv.remove(FORUM + key);
 };
+/** Those for forums on other subjects that one is no longer in. */
+export const dropForumDrafts = (which: (forumId: string) => boolean): void => {
+  for (const k of open?.mmkv.getAllKeys() ?? []) {
+    if (!k.startsWith(FORUM)) continue;
+    const draft = JSON.parse(open?.mmkv.getString(k) ?? "null") as { forumId?: string } | null;
+    if (draft?.forumId && which(draft.forumId)) open?.mmkv.remove(k);
+  }
+};
 
 // --- A workout at the gym that is not saved yet (P3.25 part C) -----------------------------
 

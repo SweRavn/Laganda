@@ -17310,5 +17310,97 @@
       "objected": "Du sa emot beslutet {date}. Du får en notis när någon har svarat.",
       "answer": "Svar på det du skrev"
     }
+  },
+  "appForums": {
+    "title": "Forum om olika ämnen",
+    "hint": "Prata med andra föreningar om en idrott, en trakt eller något annat",
+    "intro": "Här finns forum för vuxna i olika föreningar. Du väljer själv vilka du vill vara med i.",
+    "search": {
+      "label": "Sök på forumets namn",
+      "submit": "Sök",
+      "none": "Inget forum heter så. Prova ett annat ord."
+    },
+    "places": {
+      "own": "Mina forum",
+      "invited": "Din förening är inbjuden",
+      "activity": "För det ni håller på med",
+      "other": "Andra forum"
+    },
+    "empty": "Här finns inga forum än.",
+    "more": "Visa fler",
+    "start": "Starta ett forum",
+    "startHint": "Öppnas på webben.",
+    "entries": {
+      "open": "Öppet",
+      "approval": "Med godkännande",
+      "invitation": "Med inbjudan"
+    },
+    "entryHelp": {
+      "open": "Alla vuxna som har forumen kan läsa här. Gå med om du vill skriva.",
+      "approval": "Bara medlemmar kan läsa det som skrivs. De som modererar bestämmer vilka som släpps in.",
+      "invitation": "Bara medlemmar kan läsa det som skrivs."
+    },
+    "marks": {
+      "asked": "Du är tillfrågad att moderera",
+      "moderates": "Du modererar",
+      "requested": "Du har bett att få vara med",
+      "waiting": "Väntar på en moderator till",
+      "closed": "Stängt"
+    },
+    "members": "{count, plural, one {# medlem} other {# medlemmar}}",
+    "moderators": "Modereras av",
+    "states": {
+      "waiting": "Forumet öppnar när en moderator till har tackat ja.",
+      "unmoderated": "Ingen modererar forumet just nu, så ingen kan skriva i det.",
+      "closed": "De som modererar har stängt forumet. Ingen kan skriva i det.",
+      "closed_by_operator": "Den som driver tjänsten har stängt forumet. Ingen kan skriva i det."
+    },
+    "closedReason": "Skäl: {reason}",
+    "join": {
+      "from": "Var med från",
+      "now": "Gå med",
+      "ask": "Be att få vara med",
+      "seen": "De som modererar ser att du är med, med ditt namn och din förening. Andra medlemmar ser bara hur många ni är.",
+      "waiting": "Du har bett att få vara med. Du får en notis om de som modererar säger ja.",
+      "takeBack": "Ta tillbaka frågan"
+    },
+    "invited": {
+      "text": "Inbjuden förening: {clubs}. Du kan gå med själv, eller tacka nej för föreningen.",
+      "decline": "Tacka nej för {club}",
+      "title": "Tacka nej för {club}?",
+      "declineText": "Då försvinner inbjudan för alla i föreningen, och forumet kan inte bjuda in den igen.",
+      "yes": "Tacka nej"
+    },
+    "moderate": {
+      "title": "Vill du moderera forumet?",
+      "text": "Säger du ja syns ditt namn och din förening för alla som kan läsa forumet. Du ser vilka som är med för att kunna sköta det. Berätta det inte för andra. Du kan sluta när du vill.",
+      "yes": "Ja, jag vill moderera",
+      "no": "Nej tack",
+      "web": "Moderera forumet",
+      "webHint": "Öppnas på webben. Där ser du om något väntar."
+    },
+    "leave": {
+      "open": "Gå ur forumet",
+      "title": "Gå ur forumet?",
+      "text": "Det du har skrivit finns kvar tills du tar bort det. Det gör du på webben, under Mitt i forumet.",
+      "moderates": "Du slutar också att moderera.",
+      "yes": "Gå ur"
+    },
+    "conversations": "Samtal",
+    "new": {
+      "conversation": "Starta ett samtal",
+      "send": "Starta samtalet"
+    },
+    "rulesOnWeb": "Reglerna finns inte i den här versionen av appen. Läs och godkänn dem på webben innan du skriver.",
+    "done": {
+      "joined": "Du är med i forumet.",
+      "asked": "Din fråga är skickad till dem som modererar.",
+      "takenBack": "Du har tagit tillbaka din fråga.",
+      "left": "Du har gått ur forumet.",
+      "moderating": "Tack. Nu modererar du forumet.",
+      "saidNo": "Du har tackat nej.",
+      "declined": "Du har tackat nej för föreningen.",
+      "started": "Ditt samtal finns nu i forumet."
+    }
   }
 }

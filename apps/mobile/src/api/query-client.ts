@@ -66,6 +66,10 @@ export const SHARED_WITH_ME = "sharedWorkouts";
 /** The first part of the keys of what a leader reads and writes of given programmes (given-programmes.ts). */
 export const GIVEN_PROGRAMMES = "givenProgrammes";
 
+/** An answer that there is nothing, alone or as the first page. */
+const isNothing = (data: unknown): boolean =>
+  data === null || (data as { pages?: unknown[] }).pages?.[0] === null;
+
 /** Which answers are written to the account's cache on the phone. */
 export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =>
   query.state.status === "success" &&
@@ -79,6 +83,8 @@ export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =
   !(query.queryKey[0] === DEVELOPMENT && query.queryKey[1] === "draft") &&
   // What somebody has searched for in the forum, or is about to ask (P3.42).
   !(query.queryKey[0] === "forum" && query.queryKey[1] === "search") &&
+  // That a forum, or something in it, is not there for one any more.
+  !(query.queryKey[0] === "forum" && isNothing(query.state.data)) &&
   // An invitation's lookup has its secret in the key (P3.2): never stored.
   !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation");
 

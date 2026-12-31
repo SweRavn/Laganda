@@ -2,6 +2,7 @@
 // The forum (P3.42 part B, docs/dpia-forum.md) as the app shows it: threads,
 // posts, and the fields of what one writes. An author is a name and a club,
 // and leads nowhere (F5). One's own posts are changed on the web.
+import type { MessageKey } from "@laganda/i18n";
 import { FORUM_BODY_MAX, FORUM_GROUNDS, pictureReferences } from "@laganda/shared";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -10,7 +11,7 @@ import { Alert, Linking, Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import type {
-  Forum,
+  AnyForum,
   ForumPost,
   ForumThreadSummary,
   PostAction,
@@ -211,18 +212,77 @@ export function ForumElsewhere() {
 }
 
 /** Why one cannot write; null when one can. */
-export function ForumStopped({ forum }: { forum: Forum }) {
+export function ForumStopped({ forum }: { forum: AnyForum }) {
   const t = useTranslations("forum.stops");
+  const states = useTranslations("appForums.states");
   if (!forum.stop) return null;
+  // A forum on another subject says who closed it, or what it waits for.
+  const state = forum.stop === "closed" && "state" in forum ? forum.state : "open";
   return (
     <View testID="forum-stopped">
-      <Body>{t(forum.stop)}</Body>
+      <Body>{state === "open" ? t(forum.stop) : states(state)}</Body>
       {forum.stop === "shut_out" ? <LinkButton label={t("why")} onPress={openMyForum} /> : null}
     </View>
   );
 }
 
-const RULES = ["about", "kind", "sensitive", "pictures", "legal", "moderators", "name"] as const;
+const SAME = ["children", "kind", "sensitive", "pictures", "legal"].map(
+  (rule) => `forum.rules.${rule}`,
+);
+/**
+ * The rules by kind of forum, in the web's order. Some come with version 2 of
+ * them (FORUM_RULES_VERSION); until every text is there, none can be accepted.
+ */
+export const FORUM_RULES = {
+  product: ["forum.rules.about", ...SAME, "forum.rules.moderators", "forum.rules.name"],
+  subject: [
+    "forums.rules.about",
+    ...SAME,
+    "forums.rules.moderators",
+    "forum.rules.name",
+    "forums.rules.members",
+  ],
+} as const satisfies Record<string, readonly string[]>;
+
+/** Read and accepted before the first post, and again when they have changed. */
+export function ForumRules({
+  kind,
+  accepts,
+  onAccept,
+}: {
+  kind: keyof typeof FORUM_RULES;
+  accepts: boolean;
+  onAccept: (accepts: boolean) => void;
+}) {
+  const all = useTranslations();
+  const rules = FORUM_RULES[kind] as readonly MessageKey[];
+  return (
+    <Section title={all("forum.rules.title")} testID="forum-rules">
+      {rules.every((rule) => all.has(rule)) ? (
+        <>
+          {rules.map((rule) => (
+            <Row key={rule}>
+              <Body>{all(rule)}</Body>
+            </Row>
+          ))}
+          <Row last>
+            <SwitchField
+              label={all("forum.rules.accept")}
+              name="forum-accept-rules"
+              value={accepts}
+              onChange={onAccept}
+            />
+          </Row>
+        </>
+      ) : (
+        // Never accepted unread.
+        <Row last>
+          <Body>{all("appForums.rulesOnWeb")}</Body>
+        </Row>
+      )}
+    </Section>
+  );
+}
 
 /** The text, the club it is from, who sees it, and the rules the first time (R6). */
 export function ForumFields({
@@ -230,7 +290,7 @@ export function ForumFields({
   label,
   writing: { draft, change },
 }: {
-  forum: Forum;
+  forum: AnyForum;
   label: string;
   writing: ReturnType<typeof useForumDraft>;
 }): ReactNode {
@@ -261,28 +321,18 @@ export function ForumFields({
       ) : null}
       {club ? <Muted>{t("write.shown", { club: club.name })}</Muted> : null}
       {forum.rulesAccepted ? null : (
-        <Section title={t("rules.title")} testID="forum-rules">
-          {RULES.map((rule) => (
-            <Row key={rule}>
-              <Body>{t(`rules.${rule}`)}</Body>
-            </Row>
-          ))}
-          <Row last>
-            <SwitchField
-              label={t("rules.accept")}
-              name="forum-accept-rules"
-              value={draft.accepts}
-              onChange={(accepts) => change({ accepts })}
-            />
-          </Row>
-        </Section>
+        <ForumRules
+          kind={forum.kind === "subject" ? "subject" : "product"}
+          accepts={draft.accepts}
+          onAccept={(accepts) => change({ accepts })}
+        />
       )}
     </>
   );
 }
 
 /** Whether the draft can be sent, but for a title. */
-export const isComplete = (forum: Forum, draft: { body: string; accepts: boolean }): boolean =>
+export const isComplete = (forum: AnyForum, draft: { body: string; accepts: boolean }): boolean =>
   draft.body.trim() !== "" && (forum.rulesAccepted || draft.accepts);
 
 /** Said once, and in the way of nothing. */

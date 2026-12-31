@@ -57,6 +57,21 @@ describe("appRoute", () => {
     );
   });
 
+  it("opens the forums on other subjects, and their moderating on the web", () => {
+    expect(appRoute("/forums")).toBe("/forums");
+    expect(appRoute(`/forums/${id}`)).toBe(`/forums/${id}`);
+    expect(appRoute(`/forums/${id}/x`)).toBe("/notifications");
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    push.mockClear();
+    openNotice(`/forums/${id}/moderate`);
+    expect(open).toHaveBeenLastCalledWith(expect.stringMatching(/^https?:.*\/moderate$/));
+    expect(push).not.toHaveBeenCalled();
+    openNotice(`/forums/${id}`);
+    expect(push).toHaveBeenCalledWith(`/forums/${id}`);
+    push.mockClear();
+  });
+
   it("opens what was reported on the web, where it is handled", () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     const push = jest.spyOn(router, "push").mockImplementation(() => undefined);

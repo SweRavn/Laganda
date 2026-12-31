@@ -17310,5 +17310,97 @@
       "objected": "You objected on {date}. You will get a notification when somebody has answered.",
       "answer": "Answer to what you wrote"
     }
+  },
+  "appForums": {
+    "title": "Forums on different subjects",
+    "hint": "Talk to other clubs about a sport, a district or something else",
+    "intro": "These are forums for adults in different clubs. You choose which ones to be in.",
+    "search": {
+      "label": "Search by the forum's name",
+      "submit": "Search",
+      "none": "No forum has that name. Try another word."
+    },
+    "places": {
+      "own": "My forums",
+      "invited": "Your club is invited",
+      "activity": "For what your club does",
+      "other": "Other forums"
+    },
+    "empty": "There are no forums here yet.",
+    "more": "Show more",
+    "start": "Start a forum",
+    "startHint": "Opens on the web.",
+    "entries": {
+      "open": "Open",
+      "approval": "By approval",
+      "invitation": "By invitation"
+    },
+    "entryHelp": {
+      "open": "Every adult who has the forums can read here. Join if you want to write.",
+      "approval": "Only members can read what is written. Those who moderate decide who is let in.",
+      "invitation": "Only members can read what is written."
+    },
+    "marks": {
+      "asked": "You are asked to moderate",
+      "moderates": "You moderate",
+      "requested": "You have asked to join",
+      "waiting": "Waiting for one more moderator",
+      "closed": "Closed"
+    },
+    "members": "{count, plural, one {# member} other {# members}}",
+    "moderators": "Moderated by",
+    "states": {
+      "waiting": "The forum opens when one more moderator has said yes.",
+      "unmoderated": "Nobody moderates the forum right now, so nobody can write in it.",
+      "closed": "Those who moderate have closed the forum. Nobody can write in it.",
+      "closed_by_operator": "Whoever runs the service has closed the forum. Nobody can write in it."
+    },
+    "closedReason": "Reason: {reason}",
+    "join": {
+      "from": "Join from",
+      "now": "Join",
+      "ask": "Ask to join",
+      "seen": "Those who moderate see that you are a member, with your name and your club. Other members only see how many you are.",
+      "waiting": "You have asked to join. You get a notification if those who moderate say yes.",
+      "takeBack": "Take the request back"
+    },
+    "invited": {
+      "text": "Invited club: {clubs}. You can join yourself, or decline for the club.",
+      "decline": "Decline for {club}",
+      "title": "Decline for {club}?",
+      "declineText": "The invitation then goes for everybody in the club, and the forum cannot invite it again.",
+      "yes": "Decline"
+    },
+    "moderate": {
+      "title": "Do you want to moderate the forum?",
+      "text": "If you say yes, your name and your club are shown to everybody who can read the forum. You see who the members are, so that you can look after it. Do not tell others. You can stop whenever you like.",
+      "yes": "Yes, I want to moderate",
+      "no": "No, thank you",
+      "web": "Moderate the forum",
+      "webHint": "Opens on the web. There you see whether something is waiting."
+    },
+    "leave": {
+      "open": "Leave the forum",
+      "title": "Leave the forum?",
+      "text": "What you have written stays until you delete it. You do that on the web, under Mine in the forum.",
+      "moderates": "You also stop moderating.",
+      "yes": "Leave"
+    },
+    "conversations": "Conversations",
+    "new": {
+      "conversation": "Start a conversation",
+      "send": "Start the conversation"
+    },
+    "rulesOnWeb": "This version of the app does not have the rules. Read and accept them on the web before you write.",
+    "done": {
+      "joined": "You are now a member of the forum.",
+      "asked": "Your request has been sent to those who moderate.",
+      "takenBack": "You have taken your request back.",
+      "left": "You have left the forum.",
+      "moderating": "Thank you. You now moderate the forum.",
+      "saidNo": "You have said no.",
+      "declined": "You have declined for the club.",
+      "started": "Your conversation is now in the forum."
+    }
   }
 }
