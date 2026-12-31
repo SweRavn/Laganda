@@ -51,6 +51,20 @@ describe("scrubSpanAttributes", () => {
     });
   });
 
+  it("removes the key of a question about another time for a match (P3.42), and no ID", () => {
+    const attributes: Record<string, unknown> = {
+      "url.path": "/api/v1/public/match-moves/0123abc",
+      "http.target": "/match-move/0123abc/send",
+      "http.route": "/api/v1/groups/1/match-moves/2",
+    };
+    scrubSpanAttributes(attributes);
+    expect(attributes).toEqual({
+      "url.path": "/api/v1/public/match-moves/[redacted]",
+      "http.target": "/match-move/[redacted]/send",
+      "http.route": "/api/v1/groups/1/match-moves/2",
+    });
+  });
+
   it("removes the hash prefix of a breached-password check", () => {
     const attributes: Record<string, unknown> = {
       "url.full": "https://api.pwnedpasswords.com/range/5BAA6",

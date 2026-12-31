@@ -561,6 +561,23 @@ export const ActivityMatchCalendarSchema = z
   .openapi("ActivityMatchCalendar");
 export type ActivityMatchCalendar = z.infer<typeof ActivityMatchCalendarSchema>;
 
+/** Moving it is asked about (P3.42 part D): told to those who plan it, and to nobody else. */
+export const ActivityMoveSchema = z
+  .object({
+    id: z.uuid(),
+    /** `applying`: agreed, and applied for in the federation's system. */
+    state: z.enum(["open", "applying"]),
+    /** While `applying`: the time the teams have agreed on. */
+    agreed: z
+      .object({
+        startsAt: z.iso.datetime({ offset: true }),
+        endsAt: z.iso.datetime({ offset: true }),
+      })
+      .nullable(),
+  })
+  .openapi("ActivityMove");
+export type ActivityMove = z.infer<typeof ActivityMoveSchema>;
+
 export const ActivityDetailSchema = ActivitySchema.extend({
   /** The leaders of its groups the viewer may see (never participants). */
   leaders: z.array(PersonSummarySchema),
@@ -574,6 +591,8 @@ export const ActivityDetailSchema = ActivitySchema.extend({
   tools: z.array(z.string()).optional(),
   /** A match from the federation's system (P3.43): where its time, place and opponent are decided. */
   matchCalendar: ActivityMatchCalendarSchema.optional(),
+  /** Other teams are asked about another time (P3.42 part D). Absent: they are not, or it is not the viewer's to know. */
+  move: ActivityMoveSchema.optional(),
   /** The viewer reads and chooses its training plan (P3.13): a leader of one of its groups. */
   canPlan: z.boolean().optional(),
   /** The viewer marks attendance: all of it, or their own groups' (a section's activity, ADR 0101). */

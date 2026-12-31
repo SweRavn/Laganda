@@ -3,6 +3,7 @@
 // outbox.publish) and handled by the worker. Payloads carry IDs only, never
 // personal data: they are stored in the database and may appear in logs.
 
+import { MATCH_MOVE_OUTCOMES } from "./domain/match-moves.ts";
 import { z } from "./zod.ts";
 
 const id = z.uuid();
@@ -282,6 +283,37 @@ export const DOMAIN_EVENTS = {
   }),
   /** It has not been possible to read it for two days: the leaders, once. */
   "match_calendar.failing": z.object({ clubId: id, calendarId: id }),
+  // Moving a match between clubs (P3.42 part D). `clubId` and `groupId` are the
+  // asked team's, and `askId` the question to it; where there is a `moveId`,
+  // `clubId` is the asking club. Never the reason or the words.
+  "match_move.asked": z.object({ clubId: id, groupId: id, askId: id }),
+  /** Half way: a team that has not answered, once. */
+  "match_move.reminder": z.object({ clubId: id, groupId: id, askId: id }),
+  /** To an asked team: the request is over without a new time. */
+  "match_move.ended": z.object({
+    clubId: id,
+    groupId: id,
+    askId: id,
+    how: z.enum(["withdrawn", "expired", "overtaken"]),
+  }),
+  /** To an asked team: a time is chosen, and what became of the match in its own calendar. */
+  "match_move.decided": z.object({
+    clubId: id,
+    groupId: id,
+    askId: id,
+    how: z.enum([...MATCH_MOVE_OUTCOMES, "applying"]),
+  }),
+  /** A team has answered: to those who plan the asking team's activities. */
+  "match_move.answered": z.object({ clubId: id, moveId: id, askId: id }),
+  /** Over without anybody taking it back: to the same. */
+  "match_move.closed": z.object({
+    clubId: id,
+    moveId: id,
+    how: z.enum(["expired", "overtaken"]),
+    byPersonId: id.nullable(),
+  }),
+  /** The asking team's match has moved: a job moves the others' (`match_moves:apply`). */
+  "match_move.agreed": z.object({ clubId: id, moveId: id }),
   /** Claims were paid (P3.9), by hand or in a batch: their claimants are told. */
   "expense_claim.paid": z.object({ clubId: id, claimIds: z.array(id).min(1).max(1000) }),
   /**

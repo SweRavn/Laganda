@@ -616,6 +616,19 @@ describe("tenant isolation of club-owned tables", () => {
       await tx.execute(sql`
         INSERT INTO film_clearances (club_id, film_id, person_id)
         SELECT ${a.id}, id, ${member.id} FROM films WHERE club_id = ${a.id}`);
+      // Moving a match between clubs (P3.42 part D): a request with a time, a
+      // team outside Laganda and its answer.
+      await tx.execute(sql`
+        WITH m AS (INSERT INTO match_moves (club_id, activity_id, reason, from_starts_at,
+                     from_ends_at, match_ends_at, expires_at)
+                   SELECT ${a.id}, id, 'place', starts_at, ends_at, ends_at, now() + interval '1 day'
+                   FROM activities WHERE club_id = ${a.id} LIMIT 1 RETURNING id),
+        ti AS (INSERT INTO match_move_times (club_id, move_id, starts_at, ends_at)
+               SELECT ${a.id}, id, '2030-07-01T10:00Z', '2030-07-01T11:00Z' FROM m RETURNING id),
+        te AS (INSERT INTO match_move_teams (club_id, move_id, link_name, key_hash, answered_at)
+               SELECT ${a.id}, id, 'Fixture', repeat('d', 64), now() FROM m RETURNING id)
+        INSERT INTO match_move_answers (club_id, team_id, time_id, can)
+        SELECT ${a.id}, te.id, ti.id, true FROM te, ti`);
       // A question about personal data (P3.31).
       await tx.execute(sql`
         WITH c AS (INSERT INTO privacy_cases (club_id, kind, asker_kind, asked_by_person_id,

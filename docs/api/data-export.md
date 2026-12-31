@@ -79,6 +79,7 @@ with two entries:
 | `forumRules` | Which version of the forum's rules they accepted, and when |
 | `forumMemberships` | The forums on other subjects they are in (P3.42 part C1): the forum's name, the club they are there from, whether they moderate, since when; `chat` when they are in its chat (part C2): since when, `notices` and how far they have read |
 | `forumRequests` | Forums they have asked to join: the name, the club, when, and when it was refused |
+| `matchMoveAnswers` | Requests from other clubs to move a match that they have answered for their team (P3.42 part D): the asking club and team, when the match was, and what they answered for each time |
 | `forumModeratorInvitations` | Forums they have been asked to moderate and have not answered: the name, the club, when |
 | `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
 | `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
@@ -100,6 +101,7 @@ with two entries:
 | `employments` | Employment in the club |
 | `consents` | Purpose, text version, how and by whom given, withdrawn; `text`: the text agreed to, in the file's language |
 | `joinRequests` | Applications, the person's message and the club's answer |
+| `matchMoves` | Requests to move a match that they have asked or chosen in (P3.42 part D): `title`, `state`, when the match was, the times proposed; for one they asked also `reason` and their own `words` (decrypted for this file only, until 90 days after the match) |
 | `waitingLists` | Waiting-list places with the applicant's note (never the owner's) |
 | `responses` | Answers to activities, with the activity's title and start |
 | `attendance` | Attendance marks |

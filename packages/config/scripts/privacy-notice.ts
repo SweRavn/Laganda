@@ -48,6 +48,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     guardianships: ["children"],
     "match-calendars":
       "keeps who added a team's calendar link; fetches times and places, sends nothing about people",
+    "match-moves": ["recipients"],
     matches: ["data", "phone"],
     meetings: ["data"],
     members: ["data"],

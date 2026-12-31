@@ -82,6 +82,8 @@ describe("worker", () => {
       "matches:notes_retention",
       "films:daily",
       "films:metrics",
+      "match_moves:due",
+      "match_moves:daily",
       "documents:deletion_dates",
       "documents:unattached_receipts",
       "expenses:retention",

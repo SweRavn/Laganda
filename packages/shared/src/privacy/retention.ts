@@ -499,6 +499,21 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Moving a match between clubs (P3.42 part D), after the match: who asked,
+    // answered and chose, for which team and time.
+    key: "match_moves",
+    period: { value: 12, unit: "months" },
+    task: "match_moves:daily",
+    status: "implemented",
+  },
+  {
+    // The leader's own words about it, and the name and role from a link.
+    key: "match_move_words",
+    period: { value: 90, unit: "days" },
+    task: "match_moves:daily",
+    status: "implemented",
+  },
+  {
     // The check before invoicing (P3.40, ADR 0102): who came less often than
     // the club's limit, and what the leaders were asked, goes with a preview
     // nobody sends; at once when the run is sent.

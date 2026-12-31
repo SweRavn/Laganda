@@ -5,12 +5,13 @@ const URL_ATTRIBUTES = ["url.full", "http.url", "http.target", "url.original", "
 
 /**
  * Paths whose segment after these is a secret (calendar feeds and answer
- * links, P1.11; another club's question about a film, P4.1) or must not be
+ * links, P1.11; another club's question about a film, P4.1, or about
+ * another time for a match, P3.42) or must not be
  * kept (the hash prefix in the breached-password check's range requests,
  * S.1): it is replaced, so it never reaches traces.
  */
 const SECRET_PATHS =
-  /(\/(?:cal|calendar-answers|answer|film-agreements|film-answer|range))\/[^/?#]+/g;
+  /(\/(?:cal|calendar-answers|answer|film-agreements|film-answer|match-move|public\/match-moves|range))\/[^/?#]+/g;
 
 /** A URL or path without its query string and without secrets in the path. */
 export const scrubUrl = (value: string): string =>

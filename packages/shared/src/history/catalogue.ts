@@ -471,6 +471,16 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "match_calendar.disconnected",
   "match_calendar.match.linked",
   "match_calendar.match.unlinked",
+  // Moving a match between clubs (P3.42 part D)
+  "match_move.asked",
+  "match_move.words_changed",
+  "match_move.withdrawn",
+  "match_move.team_removed",
+  "match_move.link_replaced",
+  "match_move.answered",
+  "match_move.confirmed",
+  "match_move.chosen",
+  "match_move.applied",
   // Paying claims, buying out duties and payers' credits (P3.9).
   "expense.claim.paid",
   "expense.claim.accounting_changed",

@@ -35,6 +35,7 @@ import { filmsHandler } from "./tasks/films.ts";
 import { forumPicturesHandler } from "./tasks/forum.ts";
 import { grantsHandler } from "./tasks/grants.ts";
 import { hostingHandler } from "./tasks/hosting.ts";
+import { matchMovesHandler } from "./tasks/match-moves.ts";
 import { matchNotesHandler } from "./tasks/match-notes.ts";
 import { paymentReceiptsHandler } from "./tasks/payments.ts";
 import { picturesHandler } from "./tasks/pictures.ts";
@@ -98,6 +99,7 @@ export function createOutboxHandlers(deps: {
     platformMessagesHandler(),
     matchNotesHandler(),
     filmsHandler(),
+    matchMovesHandler(),
     grantsHandler(),
     feesDocumentsHandler(),
     automationsHandler(),

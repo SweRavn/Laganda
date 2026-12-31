@@ -1982,6 +1982,66 @@ describe("permission matrix", () => {
       url: () => `/api/v1/groups/${m.team.id}/match-calendars/${uuidv7()}?matches=keep`,
       expected: TEAM_MANAGERS(404),
     },
+    // Moving a match between clubs (P3.42 part D): those who plan the team's
+    // activities ask and answer. Not a match with an open request here.
+    "GET /api/v1/activities/:activityId/move": {
+      url: () => `/api/v1/activities/${m.activityId}/move`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/activities/:activityId/move/check": {
+      url: () => `/api/v1/activities/${m.activityId}/move/check`,
+      expected: TEAM_MANAGERS(400),
+      body: { times: [] },
+    },
+    "GET /api/v1/activities/:activityId/move-teams": {
+      url: () => `/api/v1/activities/${m.activityId}/move-teams?q=Matrix`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/activities/:activityId/move": {
+      url: () => `/api/v1/activities/${m.activityId}/move`,
+      expected: TEAM_MANAGERS(400),
+      body: { times: [], reason: "place" },
+    },
+    "PUT /api/v1/activities/:activityId/moves/:moveId/words": {
+      url: () => `/api/v1/activities/${m.activityId}/moves/${SOME_ID}/words`,
+      expected: TEAM_MANAGERS(404),
+      body: { words: null },
+    },
+    "POST /api/v1/activities/:activityId/moves/:moveId/withdraw": {
+      url: () => `/api/v1/activities/${m.activityId}/moves/${SOME_ID}/withdraw`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "POST /api/v1/activities/:activityId/moves/:moveId/choose": {
+      url: () => `/api/v1/activities/${m.activityId}/moves/${SOME_ID}/choose`,
+      expected: TEAM_MANAGERS(404),
+      body: { timeId: SOME_ID },
+    },
+    "POST /api/v1/activities/:activityId/moves/:moveId/teams/:askId/confirm": {
+      url: () => `/api/v1/activities/${m.activityId}/moves/${SOME_ID}/teams/${SOME_ID}/confirm`,
+      expected: TEAM_MANAGERS(404),
+      body: { answeredAt: "2026-01-01T00:00:00.000Z" },
+    },
+    "POST /api/v1/activities/:activityId/moves/:moveId/teams/:askId/link": {
+      url: () => `/api/v1/activities/${m.activityId}/moves/${SOME_ID}/teams/${SOME_ID}/link`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "DELETE /api/v1/activities/:activityId/moves/:moveId/teams/:askId": {
+      url: () => `/api/v1/activities/${m.activityId}/moves/${SOME_ID}/teams/${SOME_ID}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "GET /api/v1/groups/:groupId/match-moves": {
+      url: () => `/api/v1/groups/${m.team.id}/match-moves`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "GET /api/v1/groups/:groupId/match-moves/:askId": {
+      url: () => `/api/v1/groups/${m.team.id}/match-moves/${SOME_ID}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "PUT /api/v1/groups/:groupId/match-moves/:askId/answer": {
+      url: () => `/api/v1/groups/${m.team.id}/match-moves/${SOME_ID}/answer`,
+      expected: TEAM_MANAGERS(404),
+      body: { answers: [{ timeId: SOME_ID, can: true }], seenAnsweredAt: null },
+    },
     "GET /api/v1/clubs/:clubId/match-calendars": {
       url: () => `/api/v1/clubs/${m.clubA.id}/match-calendars`,
       expected: ADMINS(200),

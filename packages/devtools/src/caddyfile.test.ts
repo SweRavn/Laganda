@@ -46,6 +46,8 @@ describe.each(["Caddyfile.dev", "Caddyfile.prod"])("the log of %s", (file) => {
     expect(logged("/film-answer/secret/send")).toBe("/film-answer/-");
     expect(logged("/film-answer/secret/remove")).toBe("/film-answer/-");
     expect(logged("/api/v1/public/film-agreements/secret")).not.toContain("secret");
+    expect(logged("/match-move/secret/send")).toBe("/match-move/-");
+    expect(logged("/api/v1/public/match-moves/secret")).not.toContain("secret");
     expect(logged("/maps/files/14/3.pbf")).toBe("/maps/files/-");
     expect(logged("/api/v1/me?x=1")).toBe("/api/v1/me?x=1");
   });

@@ -33,6 +33,7 @@ import { mailHandler, type MailHandlerOptions, memoryMailProvider } from "../mai
 import { fiscalYearPurgeDate } from "../tasks/accounting.ts";
 import { type Channels, createNotices, debounce, type Notice } from "./fanout.ts";
 import { forumNotices } from "./forum.ts";
+import { MATCH_MOVE_EVENTS, matchMoveNotices } from "./match-moves.ts";
 import {
   type ActivityFacts,
   activityFacts,
@@ -338,6 +339,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "match_calendar.changed",
       "match_calendar.asked",
       "match_calendar.failing",
+      // Moving a match between clubs (P3.42 part D): never the reason or a name.
+      ...MATCH_MOVE_EVENTS,
       // Sponsors (P3.12): an agreement ends soon.
       "sponsor_agreement.ending",
       // Film for the team's own learning (P4.1).
@@ -1952,6 +1955,15 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           );
           return;
         }
+        // Moving a match between clubs (P3.42 part D): those who plan it.
+        case "match_move.asked":
+        case "match_move.reminder":
+        case "match_move.ended":
+        case "match_move.decided":
+        case "match_move.answered":
+        case "match_move.closed":
+          await notify(tx, await matchMoveNotices(tx, event));
+          return;
         // Sponsors (P3.12): an agreement ends soon, to those who manage
         // sponsors. A private donor is a person and is not named.
         case "sponsor_agreement.ending": {

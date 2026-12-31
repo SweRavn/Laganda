@@ -1090,6 +1090,24 @@ export const DOMAIN_ERRORS = {
   film_look_again: "conflict",
   film_maker_not_in_group: "validation",
   film_requests_full: "rate-limited",
+  // Moving a match between clubs (P3.42 part D).
+  match_move_not_a_match: "conflict",
+  match_move_all_day: "conflict",
+  /** Open until the day before the match or the first new time: that day is here. */
+  match_move_too_late: "conflict",
+  /** Now, in the past, more than a year ahead or longer than a day. */
+  match_move_time_invalid: "validation",
+  match_move_open: "conflict",
+  match_move_closed: "conflict",
+  match_move_limit: "rate-limited",
+  /** That team has said no to every time for this match. */
+  match_move_declined: "conflict",
+  match_move_last_team: "conflict",
+  /** Not every team can, or somebody has changed the answer. */
+  match_move_not_agreed: "conflict",
+  match_move_answer_changed: "conflict",
+  /** Not the team's, or at quite another time than the match. */
+  match_move_wrong_match: "validation",
   // The operator console (P3.26).
   /** Nobody lets themselves into a club. */
   operator_not_self: "conflict",

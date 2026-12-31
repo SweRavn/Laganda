@@ -6,6 +6,7 @@
 
 import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
+  ActivityMove,
   AttendanceGridMark,
   AttendanceRole,
   AttendanceStatus,
@@ -463,6 +464,42 @@ export async function revocations(
     revokedByPersonId: r.revoked_by_person_id,
     revokedAt: new Date(r.revoked_at),
   }));
+}
+
+/**
+ * What an activity's own page asks besides its facts, in one statement: these
+ * people's call-ups taken back, and whether another time is asked about
+ * (`ActivityHook.moveSql`).
+ */
+export async function pageExtras(
+  tx: Tx,
+  activityId: string,
+  personIds: readonly string[],
+  move: SQL | null,
+): Promise<{ revocations: RevocationRow[]; move: ActivityMove | null }> {
+  if (!move) return { revocations: await revocations(tx, [activityId], personIds), move: null };
+  const { rows } = await tx.execute<{
+    revocations: (Omit<RevocationRow, "revokedAt"> & { revokedAt: string })[] | null;
+    move: ActivityMove | null;
+  }>(sql`
+    SELECT ${move} AS move, (SELECT jsonb_agg(jsonb_build_object('activityId', activity_id,
+        'personId', person_id, 'reason', reason, 'revokedByPersonId', revoked_by_person_id,
+        'revokedAt', revoked_at) ORDER BY revoked_at, person_id)
+      FROM public.activity_callup_revocations
+      WHERE activity_id = ${activityId} AND person_id = ANY (${uuidArray(personIds)}::uuid[]))
+      AS revocations`);
+  const row = rows[0]!;
+  const iso = (value: string) => new Date(value).toISOString();
+  return {
+    revocations: (row.revocations ?? []).map((r) => ({ ...r, revokedAt: new Date(r.revokedAt) })),
+    move: row.move && {
+      ...row.move,
+      agreed: row.move.agreed && {
+        startsAt: iso(row.move.agreed.startsAt),
+        endsAt: iso(row.move.agreed.endsAt),
+      },
+    },
+  };
 }
 
 /** Sets how these activities' call-ups are made (one statement). */

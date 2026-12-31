@@ -2830,6 +2830,47 @@ Migration 0216, module `nearby-clubs`.
 - `GET /clubs/:clubId/nearby-clubs?activity=&within=10|25|50|100&cursor=`:
   `club.read`, so everybody in the club; pages by key.
 
+### Moving a match between clubs (P3.42 part D, P3.43 part C, ADR 0104 and 0105, `docs/dpia-moving-matches.md`)
+
+Migration 0231, module `match-moves`. Everything about a request is the asking
+club's; tenant RLS and history on all four tables.
+
+- `match_moves`: the match, the reason, the leader's words (sealed), who asked and
+  chose, when it ends. `open`, then `moved`, `withdrawn`, `expired` or
+  `overtaken` (the match was moved, cancelled or deleted meanwhile, or got
+  another kind); `applying` when the times are agreed and the federation's
+  calendar has the last word. One open for a match.
+- `match_move_times`: one to five. `match_move_teams`: a team in Laganda
+  (`other_club_id`, `other_group_id`) or one by a link (`link_name`, `key_hash`);
+  who answered, whether the leader has confirmed a link's answer, whether the
+  match is in the asked team's calendar and which one, and what became of it
+  there. `match_move_answers`: a team's "can" or "cannot" for a time.
+- **Another club never reads a row.** `app.match_moves_asked_of`,
+  `app.match_move_by_key`, `app.answer_match_move` and
+  `app.save_match_move_answer` give a team its own part: the match, the times,
+  its own answers, how many others are asked. Neither side learns what is in the
+  other's calendar; the asking team is not told whether the match is in it, or
+  whether it could be moved there.
+- **What moves.** Choosing locks the match, then the request, and moves the match
+  as a leader does. The other teams' follow by `match_move.agreed` and the job
+  `match_moves:apply`, one club at a time. A match of a calendar link (P3.43) is
+  not moved: the request is `applying`, the activity's detail says `move` with
+  the agreed time to those who plan it, and a trigger on `activities` closes it
+  when the calendar brings that time. The same trigger ends an open request when
+  the match changes.
+- **Leaders of other clubs** are named by the presenter as in the forum
+  (`app.match_move_leader`): only adults with a birth date and no protection.
+
+Endpoints: `GET`, `POST /activities/:activityId/move`, `POST …/move/check`,
+`GET …/move-teams?q=`, `PUT …/moves/:moveId/words`, `POST …/withdraw`, `…/choose`,
+`…/teams/:askId/confirm`, `…/teams/:askId/link`, `DELETE …/teams/:askId`
+(`activity.manage`); `GET /groups/:groupId/match-moves`, `GET …/:askId`,
+`PUT …/:askId/answer` (`group.activities.manage`); `GET`, `POST
+/public/match-moves/:key`. Events: `match_move.asked`, `.reminder`, `.answered`,
+`.agreed`, `.decided`, `.closed` and `.ended`. Limits: five times, five teams, one
+open request for a match, five a day for a leader in a club, and a team that has
+said no to every time is not asked again about that match.
+
 ### The forum (P3.42 parts B and C1, ADR 0104, `docs/dpia-forum.md`)
 
 Migration 0226, module `forum`. Global tables without `club_id`, all with

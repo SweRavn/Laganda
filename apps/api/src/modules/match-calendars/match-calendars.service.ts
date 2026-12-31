@@ -35,7 +35,6 @@ import {
   DecideMatchEntrySchema,
   GROUP_KINDS_WITH_REACH,
   localDate,
-  localTime,
   MATCH_CALENDAR_LIMITS,
   type MatchCalendar,
   type MatchCalendarEntry,
@@ -49,19 +48,19 @@ import {
   PreviewMatchCalendarSchema,
   type UpdateActivityInput,
   uuidv7,
-  zonedTime,
 } from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
-import type {
-  ActingInClub,
-  ActivitiesService,
-  ActivityHook,
-  ActivityRow,
-  Holds,
-  MatchCalendarLink,
+import {
+  type ActingInClub,
+  type ActivitiesService,
+  type ActivityHook,
+  type ActivityRow,
+  type Holds,
+  type MatchCalendarLink,
+  movedTo,
 } from "../activities/index.ts";
 import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
@@ -1192,35 +1191,6 @@ const differs = (entry: repo.EntryRow, match: TeamMatch): boolean =>
   !sameTime(entry.startsAt, match.startsAt) ||
   !sameTime(entry.endsAt, match.endsAt);
 
-/**
- * A new time. The gathering keeps its distance to the start, and the last day
- * to answer its days before it and its hour: they are the leader's own, and
- * would be wrong with the old times. A day that has been is not set.
- */
-function newTime(
-  activity: Pick<ActivityRow, "startsAt" | "endsAt" | "meetAt" | "respondBy">,
-  startsAt: Date,
-  endsAt: Date,
-  timeZone: string,
-  now: Date,
-): UpdateActivityInput {
-  const input: UpdateActivityInput = {};
-  if (!sameTime(activity.endsAt, endsAt)) input.endsAt = endsAt.toISOString();
-  if (sameTime(activity.startsAt, startsAt)) return input;
-  const by = startsAt.getTime() - activity.startsAt.getTime();
-  input.startsAt = startsAt.toISOString();
-  if (activity.meetAt) input.meetAt = new Date(activity.meetAt.getTime() + by).toISOString();
-  if (activity.respondBy) {
-    const day = (d: Date) => Date.parse(`${localDate(d, timeZone)}T00:00:00Z`);
-    const days = day(startsAt) - day(activity.startsAt);
-    const on = new Date(day(activity.respondBy) + days).toISOString().slice(0, 10);
-    const moved = zonedTime(on, localTime(activity.respondBy, timeZone), timeZone);
-    if (moved && moved > now && moved <= startsAt) input.respondBy = moved.toISOString();
-    else if (activity.respondBy > startsAt) input.respondBy = null;
-  }
-  return input;
-}
-
 /** The place the calendar gives, as the activity has it. */
 function placeInput(
   match: TeamMatch,
@@ -1245,7 +1215,7 @@ function changes(
   const input: UpdateActivityInput =
     sameTime(entry.startsAt, match.startsAt) && sameTime(entry.endsAt, match.endsAt)
       ? {}
-      : newTime(activity, match.startsAt, match.endsAt, timeZone, now);
+      : movedTo(activity, match.startsAt, match.endsAt, timeZone, now);
   const elsewhere =
     entry.place !== match.place ||
     entry.latitude !== match.latitude ||
@@ -1273,7 +1243,7 @@ function firstTime(
   const known = placeAmong(match, places);
   const hasPlace = activity.locationId !== null || activity.locationText !== null;
   return {
-    ...newTime(activity, match.startsAt, match.endsAt, timeZone, now),
+    ...movedTo(activity, match.startsAt, match.endsAt, timeZone, now),
     opponent: opponentOf(match, team),
     homeAway: homeAwayOf(match, team),
     ...(known || (match.place !== null && !hasPlace) ? placeInput(match, places) : {}),

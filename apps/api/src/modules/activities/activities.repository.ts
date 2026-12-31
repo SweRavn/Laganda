@@ -1057,6 +1057,65 @@ export async function groupActivitiesInRange(
   );
 }
 
+export interface OverlappingRow {
+  id: string;
+  kind: ActivityKind;
+  title: string;
+  opponent: string | null;
+  allDay: boolean;
+  startsAt: Date;
+  endsAt: Date;
+}
+
+/** Longer activities than this are not found as being in the way: camps are shorter. */
+const LONGEST_DAYS = 14;
+
+/**
+ * The groups' scheduled activities that overlap any of these times, by the
+ * start (schedule_entries_group_idx, a short range for each time).
+ */
+export async function overlapping(
+  tx: Tx,
+  groupIds: readonly string[],
+  times: readonly { startsAt: Date; endsAt: Date }[],
+  exceptId: string | null,
+): Promise<OverlappingRow[]> {
+  if (groupIds.length === 0 || times.length === 0) return [];
+  const ranges = groupIds.flatMap((g) =>
+    times.map((t) => ({
+      ...{ g, since: new Date(t.startsAt.getTime() - LONGEST_DAYS * 86_400_000).toISOString() },
+      ...{ f: t.startsAt.toISOString(), t: t.endsAt.toISOString() },
+    })),
+  );
+  const { rows } = await tx.execute<{
+    id: string;
+    kind: ActivityKind;
+    title: string;
+    opponent: string | null;
+    all_day: boolean;
+    starts_at: string;
+    ends_at: string;
+  }>(sql`
+    -- Plain values from the list: with a cast or a sum in the condition, row
+    -- security keeps the planner from the index. The array: activities by key.
+    SELECT a.id, a.kind, a.title, a.opponent, a.all_day, a.starts_at::text AS starts_at,
+      a.ends_at::text AS ends_at
+    FROM public.activities a WHERE a.id IS DISTINCT FROM ${exceptId}::uuid AND a.id = ANY (ARRAY(
+      SELECT se.activity_id
+      FROM jsonb_to_recordset(${JSON.stringify(ranges)}::jsonb)
+        AS x(g uuid, since timestamptz, f timestamptz, t timestamptz)
+      CROSS JOIN LATERAL (SELECT e.activity_id FROM public.schedule_entries e
+        WHERE e.group_id = x.g AND e.status = 'scheduled' AND e.starts_at > x.since
+          AND e.starts_at < x.t AND e.ends_at > x.f
+        ORDER BY e.starts_at LIMIT 100) se))
+    ORDER BY a.starts_at, a.id LIMIT 100`);
+  return rows.map((r) => ({
+    ...{ id: r.id, kind: r.kind, title: r.title, opponent: r.opponent, allDay: r.all_day },
+    startsAt: new Date(r.starts_at),
+    endsAt: new Date(r.ends_at),
+  }));
+}
+
 /** The scheduled matches of a group in a range, its own and joint ones (P3.43). */
 export async function groupMatchesInRange(
   tx: Tx,

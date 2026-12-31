@@ -381,6 +381,13 @@ export function noticeLink(input: NoticeInput): string {
     // A team's matches from the federation's system (P3.43): the group's links.
     case "group_match_calendars":
       return id ? `/groups/${id}/match-calendars` : "/";
+    // Moving a match between clubs (P3.42 part D): the request, where it is asked and answered.
+    case "activity_move":
+      return id ? `/activities/${id}/move` : "/";
+    case "match_move_ask": {
+      const group = str(input.params.groupId);
+      return id && group ? `/groups/${group}/match-moves/${id}` : "/";
+    }
     // Public club pages (P3.11): the post, for its writer and those who
     // publish; "Här syns du".
     case "public_post":

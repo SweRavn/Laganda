@@ -39,6 +39,7 @@ import { forumDemoStep } from "./steps/forum.ts";
 import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { matchCalendarsDemoStep } from "./steps/match-calendars.ts";
+import { matchMovesDemoStep } from "./steps/match-moves.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
 import { moneyFlowDemoStep } from "./steps/money-flow.ts";
 import { myTrainingDemoStep } from "./steps/my-training.ts";
@@ -158,6 +159,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   supportDemoStep,
   // Clubs around SVK with the same activity (P3.42); after the message to every club.
   nearbyClubsDemoStep,
+  // One of them asks SVK F2017 to move a match (P3.42 part D).
+  matchMovesDemoStep,
   // The forum about Laganda (P3.42 part B): SVK's adults write in it.
   forumDemoStep,
   // Bookkeeping (P3.5): SVK and FIL keep their books.

@@ -47,6 +47,7 @@ import { JoiningModule } from "./modules/joining/index.ts";
 import { LoginEventsModule } from "./modules/login-events/index.ts";
 import { MapsModule } from "./modules/maps/index.ts";
 import { MatchCalendarsModule } from "./modules/match-calendars/index.ts";
+import { MatchMovesModule } from "./modules/match-moves/index.ts";
 import { MatchesModule } from "./modules/matches/index.ts";
 import { MeetingsModule } from "./modules/meetings/index.ts";
 import { MembersModule } from "./modules/members/index.ts";
@@ -138,6 +139,7 @@ const MODULES = [
   BudgetsModule,
   MapsModule,
   MatchCalendarsModule,
+  MatchMovesModule,
   MatchesModule,
   ActivityProfilesModule,
   RepertoireModule,

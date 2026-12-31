@@ -399,6 +399,14 @@ export const NOTIFICATION_TYPES = {
   "match_calendar.changed": { category: "leader" },
   "match_calendar.asked": { category: "leader" },
   "match_calendar.failing": { category: "leader" },
+  // Moving a match between clubs (P3.42 part D): asked about another time,
+  // answered, reminded, decided or over. To those who plan the team's
+  // activities. Fixed texts, never a reason, the words or a name.
+  "match_move.asked": { category: "leader" },
+  "match_move.reminder": { category: "leader" },
+  "match_move.answered": { category: "leader" },
+  "match_move.decided": { category: "leader", immediate: true },
+  "match_move.ended": { category: "leader" },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
   // Shared training content (P3.13, ADR 0078): an operator hid what the club

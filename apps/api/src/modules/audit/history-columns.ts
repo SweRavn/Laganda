@@ -1120,6 +1120,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "a team's calendar link (P3.43), its address in no history: on the team's own page (match_calendar.*)",
   "public.match_calendar_entries":
     "what the federation's calendar says about a match; what it changes shows in the activity's history",
+  // Moving a match between clubs (P3.42 part D): what the match changes to
+  // shows in the activity's history.
+  "public.match_moves":
+    "a request to other clubs' teams, its words sealed: on the match's own page (match_move.*)",
+  "public.match_move_times": "the times proposed: on the match's own page (match_move.*)",
+  "public.match_move_teams":
+    "another club's part of a request, with its leader and what became of its calendar: never shown to the asking club (match_move.*)",
+  "public.match_move_answers": "another club's answers: on the match's own page (match_move.*)",
   "public.integration_connections":
     "a club's connection to a system outside, the webhook's token redacted: on the plugins page (integration.*)",
   // Paying claims (P3.9): the account is the person's own, and nobody else

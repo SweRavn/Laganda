@@ -50,6 +50,12 @@ export interface ActivityHook {
   checkChangeInTx?(tx: Tx, current: ActivityRow, changed: readonly string[]): Promise<void>;
   /** The calendar that decides about a match, for its own page. */
   matchCalendarInTx?(tx: Tx, activity: ActivityRow): Promise<MatchCalendarLink | null>;
+  /**
+   * Other teams are asked about another time (P3.42 part D), for those who plan
+   * it: a subquery that answers with an `ActivityMove` or null, read together
+   * with what the activity's own page asks anyway.
+   */
+  moveSql?(activity: ActivityRow): SQL;
   /** Before they are deleted. */
   removedInTx?(tx: Tx, clubId: string, activityIds: readonly string[]): Promise<void>;
   seriesSplitInTx?(tx: Tx, split: SeriesSplit): Promise<void>;
@@ -112,6 +118,14 @@ export class ActivityHooks {
       link = (await hook.matchCalendarInTx?.(tx, activity)) ?? link;
     }
     return link;
+  }
+
+  moveSql(activity: ActivityRow): SQL | null {
+    // Only a match that is still to come is asked about.
+    if (activity.kind !== "match" || activity.status !== "scheduled") return null;
+    if (activity.startsAt <= new Date()) return null;
+    for (const hook of this.registered) if (hook.moveSql) return hook.moveSql(activity);
+    return null;
   }
 
   async removedInTx(tx: Tx, clubId: string, activityIds: readonly string[]): Promise<void> {

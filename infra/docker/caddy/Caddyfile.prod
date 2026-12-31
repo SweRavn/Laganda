@@ -17,7 +17,7 @@
 		format filter {
 			wrap json
 			request>headers>Range delete
-			request>uri regexp "^(/maps/files/|/film-answer/|/api/v1/public/film-agreements/|[^?]*[?](?:.*?&)??X-Amz-).*" "$1-"
+			request>uri regexp "^(/maps/files/|/film-answer/|/api/v1/public/film-agreements/|/match-move/|/api/v1/public/match-moves/|[^?]*[?](?:.*?&)??X-Amz-).*" "$1-"
 			request>headers>If-Range delete
 			request>headers>Referer delete
 		}

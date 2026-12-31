@@ -133,6 +133,10 @@ export interface CollectDeps {
       personId: string,
     ): Promise<{ caseId: string; subject: string | null; body: string; at: string }[]>;
   };
+  /** Requests to move matches (P3.42 part D), their own words decrypted for their file only. */
+  matchMoves: {
+    askedByInTx(tx: Tx, clubId: string, personId: string): Promise<ExportRow[]>;
+  };
   presenter: PersonPresenter;
   /** Questions about personal data (P3.31), decrypted for the asker's own file only. */
   privacyCases: PrivacyCasesService;
@@ -741,6 +745,24 @@ async function platformPart(
       ...(await programmeSections(deps, tx, subjectId, requesterId, files)),
       // The forum (P3.42 part B): their own, and nobody else's name or text.
       ...(await forumSections(tx, subjectId, files)),
+      // What they answered for their team when another club asked to move a
+      // match (P3.42 part D): it is the asking club's, wherever they are now.
+      {
+        key: "matchMoveAnswers",
+        rows: await rows(
+          tx,
+          sql`
+            SELECT c.name AS asking_club, m.from_starts_at, t.answered_at,
+              (SELECT jsonb_agg(jsonb_build_object('starts_at', x.starts_at, 'ends_at', x.ends_at,
+                  'can', w.can) ORDER BY x.starts_at)
+                FROM public.match_move_answers w JOIN public.match_move_times x ON x.id = w.time_id
+                WHERE w.team_id = t.id) AS answers
+            FROM public.match_move_teams t
+            JOIN public.match_moves m ON m.id = t.move_id
+            LEFT JOIN public.clubs c ON c.id = t.club_id
+            WHERE t.answered_by_person_id = ${subjectId} ORDER BY t.answered_at`,
+        ),
+      },
       // Clothing sizes (P2.11): one row, shared by the person's clubs.
       {
         key: "clothingSizes",
@@ -1464,6 +1486,7 @@ async function clubPart(
           SELECT created_at FROM public.film_objections
           WHERE club_id = ${clubId} AND person_id = ${subjectId}`),
       },
+      { key: "matchMoves", rows: await deps.matchMoves.askedByInTx(tx, clubId, subjectId) },
       // The club's public page (P3.11 part B): what they wrote, and the posts
       // and pictures they are in. A mention stays a token: only their own.
       {

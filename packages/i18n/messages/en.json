@@ -1732,6 +1732,18 @@
     "match_calendar_limit": "The team has as many links as it can. Remove one first.",
     "match_calendar_entry_changed": "The match has changed since you opened the page. See how it is now.",
     "match_calendar_asked_recently": "The calendar was read a moment ago. Try again in a few minutes.",
+    "match_move_not_a_match": "Only matches can be asked about.",
+    "match_move_all_day": "The match has no time. Set a time first.",
+    "match_move_too_late": "It is too late. Ask no later than the day before the match and the day before the first new time.",
+    "match_move_time_invalid": "Choose new times that are not in the past, within a year.",
+    "match_move_open": "There is already a request to move the match.",
+    "match_move_closed": "The request is over.",
+    "match_move_limit": "You have made many requests in the last day. Try again tomorrow.",
+    "match_move_declined": "The team has already said no to moving this match.",
+    "match_move_last_team": "This is the only team you are asking. Take the request back instead.",
+    "match_move_not_agreed": "Not every team can make that time any more. Look at the answers again.",
+    "match_move_answer_changed": "Somebody has answered since you opened the page. Look at the answer first.",
+    "match_move_wrong_match": "That activity is at quite another time than the match.",
     "forum_rules_required": "Read the rules and tick that you will follow them.",
     "forum_club_unknown": "Choose a club that you are in.",
     "forum_daily_limit": "That was a lot in one day. Carry on tomorrow.",
@@ -3700,6 +3712,28 @@
         }
       }
     },
+    "match_move": {
+      "asked": {
+        "title": "Another team asks about a new time for a match",
+        "body": "Answer which times you can make. {club} · {group}"
+      },
+      "reminder": {
+        "title": "Another team is waiting for your answer about a match",
+        "body": "Answer which times you can make. {club} · {group}"
+      },
+      "answered": {
+        "title": "A team has answered about a new time for your match",
+        "body": "See whether a time suits everyone. {club} · {group}"
+      },
+      "decided": {
+        "title": "{kind, select, moved {Your match has been moved} no_place {Your match has been moved, but the place is taken} refused {Your match could not be moved} other {The teams have chosen a new time for a match}}",
+        "body": "{kind, select, moved {The new time is in the calendar.} no_place {Find a place for the new time.} none {Add the match to your calendar.} applying {The move is applied for with the federation. The match stays at its old time until further notice.} calendar {The match comes from the federation’s calendar and moves when the calendar has the new time.} gone {The match is no longer in your calendar. Add it if you are going to play.} other {See the chosen time and change the match yourselves.}} {club} · {group}"
+      },
+      "ended": {
+        "title": "The request for a new time for a match is over",
+        "body": "{kind, select, withdrawn {The team that asked has taken it back.} expired {No time was chosen in time.} other {The match has been changed in another way.}} {club} · {group}"
+      }
+    },
     "match_calendar": {
       "changed": {
         "title": "{count, plural, one {A match was added or changed in {from}} other {# matches were added or changed in {from}}}",
@@ -4136,7 +4170,7 @@
       },
       "recipients": {
         "title": "Who receives data",
-        "body": "Those in the club who need it for their role, the federations the club belongs to, and the providers the server uses for hosting and email. When you pay in {product}, the payment service gets what the payment needs. If you book a place that somebody else owns, the owner''s booking system may be told which club is booking, when and for what. Notifications pass through Expo, Google and Apple and hold only the short text shown on the lock screen; you can turn the text off."
+        "body": "Those in the club who need it for their role, the federations the club belongs to, and the providers the server uses for hosting and email. When you pay in {product}, the payment service gets what the payment needs. If you book a place that somebody else owns, the owner''s booking system may be told which club is booking, when and for what. Notifications pass through Expo, Google and Apple and hold only the short text shown on the lock screen; you can turn the text off. When a leader asks a team in another club to move a match, or answers such a request, the other team’s leaders see the leader’s name."
       },
       "deletion": {
         "title": "Delete your account",
@@ -4417,6 +4451,8 @@
       "developmentPlanMessages": "What you have written in the conversations of others’ development plans",
       "films": "Films you made",
       "filmObjections": "Not to be filmed",
+      "matchMoves": "Requests to move matches",
+      "matchMoveAnswers": "Answers for the team about moving matches",
       "forumPosts": "What I have written in the forum",
       "forumPictures": "Pictures in the forum",
       "forumVotes": "Wishes I have voted for",
@@ -4825,6 +4861,7 @@
       "watches": "watches",
       "films": "films",
       "match_calendars": "the matches’ calendar",
+      "match_moves": "moving matches",
       "forum": "the forum"
     },
     "sources": {
@@ -5305,6 +5342,15 @@
       "match_calendar_disconnected": "{actor} removed a group’s calendar of matches",
       "match_calendar_match_linked": "{actor} linked a match to the calendar it comes from",
       "match_calendar_match_unlinked": "{actor} unlinked a match from the calendar it came from",
+      "match_move_asked": "{actor} asked other teams about a new time for a match",
+      "match_move_words_changed": "{actor} changed the text of a request to move a match",
+      "match_move_withdrawn": "{actor} took back a request to move a match",
+      "match_move_team_removed": "{actor} removed a team from a request to move a match",
+      "match_move_link_replaced": "{actor} replaced a team’s link in a request to move a match",
+      "match_move_answered": "A team answered a request to move a match",
+      "match_move_confirmed": "{actor} confirmed an answer that came by a link",
+      "match_move_chosen": "{actor} chose a new time for a match",
+      "match_move_applied": "A new time for a match came from the team that asked",
       "forum_rules_accepted": "{actor} accepted the rules of the forum",
       "forum_post_created": "{actor} wrote in the forum",
       "forum_post_changed": "{actor} changed a post in the forum",

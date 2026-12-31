@@ -28,6 +28,7 @@ import type { FeeRunsService } from "../../modules/fees/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
 import type { IntegrationsService } from "../../modules/integrations/index.ts";
 import type { MatchCalendarsService } from "../../modules/match-calendars/index.ts";
+import type { MatchMovesService } from "../../modules/match-moves/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
 import type { PaymentsService } from "../../modules/payments/index.ts";
 import {
@@ -204,6 +205,19 @@ export function matchCalendarTasks(calendars: MatchCalendarsService, logger: Log
   };
 }
 
+const MovePayload = z.object({ clubId: z.uuid(), moveId: z.uuid() });
+
+export function matchMoveTasks(moves: MatchMovesService): TaskList {
+  return {
+    // Moving a match between clubs (P3.42 part D): it has moved for the team
+    // that asked; now in the other teams' calendars, one club at a time.
+    "match_moves:apply": async (payload) => {
+      const { clubId, moveId } = MovePayload.parse(payload);
+      await moves.applyJob(clubId, moveId);
+    },
+  };
+}
+
 export function watchTasks(fetcher: WatchesFetcher, logger: Logger): TaskList {
   return {
     // Watches (P3.19): the sources due (each hourly, failing ones backed
@@ -286,6 +300,7 @@ export function startApiJobs(options: {
   automationTriggers: AutomationsTriggers;
   watches: WatchesFetcher;
   matchCalendars: MatchCalendarsService;
+  matchMoves: MatchMovesService;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
   logger: Logger;
@@ -310,6 +325,7 @@ export function startApiJobs(options: {
       ...automationTasks(options.automations, options.automationTriggers),
       ...watchTasks(options.watches, options.logger),
       ...matchCalendarTasks(options.matchCalendars, options.logger),
+      ...matchMoveTasks(options.matchMoves),
       ...privacyTasks(options.exports, options.erasure),
     },
     crontab: API_CRONTAB,

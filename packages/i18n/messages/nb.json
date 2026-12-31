@@ -1732,6 +1732,18 @@
     "match_calendar_limit": "Laget har så mange lenker som mulig. Fjern en først.",
     "match_calendar_entry_changed": "Kampen er endret siden du åpnet siden. Se hvordan det er nå.",
     "match_calendar_asked_recently": "Kalenderen ble lest nettopp. Prøv igjen om noen minutter.",
+    "match_move_not_a_match": "Det går bare an å spørre om ny tid for kamper.",
+    "match_move_all_day": "Kampen har ikke noe klokkeslett. Sett en tid på den først.",
+    "match_move_too_late": "Det er for sent. Spørsmålet må stilles senest dagen før kampen og dagen før den første nye tiden.",
+    "match_move_time_invalid": "Velg nye tider som ikke har vært, innen ett år.",
+    "match_move_open": "Det finnes allerede et spørsmål om å flytte kampen.",
+    "match_move_closed": "Spørsmålet er avsluttet.",
+    "match_move_limit": "Du har stilt mange spørsmål det siste døgnet. Prøv igjen i morgen.",
+    "match_move_declined": "Laget har allerede sagt nei til å flytte denne kampen.",
+    "match_move_last_team": "Dette er det eneste laget dere spør. Trekk spørsmålet tilbake i stedet.",
+    "match_move_not_agreed": "Alle lagene kan ikke den tiden lenger. Se på svarene igjen.",
+    "match_move_answer_changed": "Noen har svart siden du åpnet siden. Se på svaret først.",
+    "match_move_wrong_match": "Den aktiviteten er på et helt annet tidspunkt enn kampen.",
     "forum_rules_required": "Les reglene og kryss av for at du følger dem.",
     "forum_club_unknown": "Velg en klubb du er med i.",
     "forum_daily_limit": "Det ble mye på én dag. Fortsett i morgen.",
@@ -3700,6 +3712,28 @@
         }
       }
     },
+    "match_move": {
+      "asked": {
+        "title": "Et annet lag spør om ny tid for en kamp",
+        "body": "Svar på hvilke tider dere kan. {club} · {group}"
+      },
+      "reminder": {
+        "title": "Et annet lag venter på svar om en kamp",
+        "body": "Svar på hvilke tider dere kan. {club} · {group}"
+      },
+      "answered": {
+        "title": "Et lag har svart om ny tid for kampen deres",
+        "body": "Se om en tid passer for alle. {club} · {group}"
+      },
+      "decided": {
+        "title": "{kind, select, moved {Kampen deres er flyttet} no_place {Kampen deres er flyttet, men stedet er opptatt} refused {Kampen deres kunne ikke flyttes} other {Lagene har valgt en ny tid for en kamp}}",
+        "body": "{kind, select, moved {Den nye tiden er i kalenderen.} no_place {Finn et sted til den nye tiden.} none {Legg inn kampen i kalenderen deres.} applying {Flyttingen søkes om hos forbundet. Kampen står på sin gamle tid inntil videre.} calendar {Kampen kommer fra forbundets kalender og flyttes når kalenderen har den nye tiden.} gone {Kampen er ikke lenger i kalenderen deres. Legg den inn hvis dere skal spille.} other {Se den valgte tiden og endre kampen selv.}} {club} · {group}"
+      },
+      "ended": {
+        "title": "Spørsmålet om ny tid for en kamp er avsluttet",
+        "body": "{kind, select, withdrawn {Laget som spurte, har trukket det tilbake.} expired {Ingen tid ble valgt i tide.} other {Kampen er endret på en annen måte.}} {club} · {group}"
+      }
+    },
     "match_calendar": {
       "changed": {
         "title": "{count, plural, one {En kamp er lagt til eller endret i {from}} other {# kamper er lagt til eller endret i {from}}}",
@@ -4136,7 +4170,7 @@
       },
       "recipients": {
         "title": "Hvem som får opplysninger",
-        "body": "De i klubben som trenger dem i rollen sin, forbundene klubben tilhører, og leverandørene serveren bruker til drift og e-post. Når du betaler i {product}, får betalingstjenesten det som trengs for betalingen. Booker du et lokale som noen andre eier, kan eierens bookingsystem få vite hvilken klubb som booker, når og til hva. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten."
+        "body": "De i klubben som trenger dem i rollen sin, forbundene klubben tilhører, og leverandørene serveren bruker til drift og e-post. Når du betaler i {product}, får betalingstjenesten det som trengs for betalingen. Booker du et lokale som noen andre eier, kan eierens bookingsystem få vite hvilken klubb som booker, når og til hva. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten. Når en leder spør et lag i en annen klubb om å flytte en kamp, eller svarer på et slikt spørsmål, ser det andre lagets ledere navnet til lederen."
       },
       "deletion": {
         "title": "Slett kontoen din",
@@ -4417,6 +4451,8 @@
       "developmentPlanMessages": "Hva du har skrevet i samtalene i andres utviklingsplaner",
       "films": "Filmer du har laget",
       "filmObjections": "Skal ikke filmes",
+      "matchMoves": "Spørsmål om å flytte kamper",
+      "matchMoveAnswers": "Svar for laget om å flytte kamper",
       "forumPosts": "Det jeg har skrevet i forumet",
       "forumPictures": "Bilder i forumet",
       "forumVotes": "Ønsker jeg har stemt på",
@@ -4825,6 +4861,7 @@
       "watches": "overvåkinger",
       "films": "filmer",
       "match_calendars": "kampenes kalender",
+      "match_moves": "flytting av kamper",
       "forum": "forumet"
     },
     "sources": {
@@ -5305,6 +5342,15 @@
       "match_calendar_disconnected": "{actor} fjernet en gruppes kalender med kamper",
       "match_calendar_match_linked": "{actor} koblet en kamp til kalenderen den kommer fra",
       "match_calendar_match_unlinked": "{actor} fjernet koblingen mellom en kamp og kalenderen den kom fra",
+      "match_move_asked": "{actor} spurte andre lag om ny tid for en kamp",
+      "match_move_words_changed": "{actor} endret teksten i et spørsmål om å flytte en kamp",
+      "match_move_withdrawn": "{actor} trakk tilbake et spørsmål om å flytte en kamp",
+      "match_move_team_removed": "{actor} fjernet et lag fra et spørsmål om å flytte en kamp",
+      "match_move_link_replaced": "{actor} byttet lenke til et lag i et spørsmål om å flytte en kamp",
+      "match_move_answered": "Et lag svarte på et spørsmål om å flytte en kamp",
+      "match_move_confirmed": "{actor} bekreftet et svar som kom gjennom en lenke",
+      "match_move_chosen": "{actor} valgte en ny tid for en kamp",
+      "match_move_applied": "En ny tid for en kamp kom fra laget som spurte",
       "forum_rules_accepted": "{actor} godtok reglene for forumet",
       "forum_post_created": "{actor} skrev i forumet",
       "forum_post_changed": "{actor} endret et innlegg i forumet",

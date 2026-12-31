@@ -233,6 +233,22 @@ async function addForums() {
   await t.query("admin", "VACUUM (ANALYZE) forums, forum_members");
 }
 
+/** Requests to move a match (P3.42 part D): one for every activity, a fifth of them open. */
+async function addMatchMoves() {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     INSERT INTO match_moves (club_id, activity_id, reason, from_starts_at, from_ends_at,
+         match_ends_at, expires_at, remind_at, state, closed_at)
+       SELECT club_id, id, 'place', starts_at, ends_at, now() + interval '30 days',
+         now() + interval '9 days', now() + interval '5 days',
+         CASE WHEN n % 5 = 0 THEN 'open' ELSE 'withdrawn' END, CASE WHEN n % 5 = 0 THEN NULL ELSE now() END
+       FROM (SELECT *, row_number() OVER () AS n FROM activities) a ON CONFLICT DO NOTHING;
+     COMMIT`,
+  );
+  await t.query("admin", "VACUUM (ANALYZE) match_moves");
+}
+
 beforeAll(async () => {
   t = await createTestDatabase();
   await t.query("admin", "CREATE EXTENSION IF NOT EXISTS pg_stat_statements");
@@ -242,6 +258,7 @@ beforeAll(async () => {
   await measure("small");
   seed("--scenario", "load", "--size", String(LOAD_CLUBS), "--add");
   await addForums();
+  await addMatchMoves();
   await measure("large");
 }, 900_000);
 

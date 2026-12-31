@@ -1732,6 +1732,18 @@
     "match_calendar_limit": "Laget har så många länkar som går. Ta bort en först.",
     "match_calendar_entry_changed": "Matchen har ändrats sedan du öppnade sidan. Se hur det ser ut nu.",
     "match_calendar_asked_recently": "Kalendern lästes nyss. Försök igen om några minuter.",
+    "match_move_not_a_match": "Det går bara att fråga om en ny tid för matcher.",
+    "match_move_all_day": "Matchen har ingen tid. Sätt en tid på den först.",
+    "match_move_too_late": "Det är för sent. Frågan behöver ställas senast dagen före matchen och dagen före den första nya tiden.",
+    "match_move_time_invalid": "Välj nya tider som inte har varit, inom ett år.",
+    "match_move_open": "Det finns redan en fråga om att flytta matchen.",
+    "match_move_closed": "Frågan är avslutad.",
+    "match_move_limit": "Du har ställt många frågor det senaste dygnet. Försök igen i morgon.",
+    "match_move_declined": "Laget har redan sagt nej till att flytta den här matchen.",
+    "match_move_last_team": "Det är det enda laget ni frågar. Ta tillbaka frågan i stället.",
+    "match_move_not_agreed": "Alla lag kan inte den tiden längre. Se svaren igen.",
+    "match_move_answer_changed": "Någon har svarat sedan du öppnade sidan. Se svaret först.",
+    "match_move_wrong_match": "Den aktiviteten är vid en helt annan tid än matchen.",
     "forum_rules_required": "Läs reglerna och kryssa för att du följer dem.",
     "forum_club_unknown": "Välj en förening som du är med i.",
     "forum_daily_limit": "Det blev mycket på en dag. Fortsätt i morgon.",
@@ -3700,6 +3712,28 @@
         }
       }
     },
+    "match_move": {
+      "asked": {
+        "title": "Ett annat lag frågar om en ny tid för en match",
+        "body": "Svara vilka tider ni kan. {club} · {group}"
+      },
+      "reminder": {
+        "title": "Ett annat lag väntar på svar om en match",
+        "body": "Svara vilka tider ni kan. {club} · {group}"
+      },
+      "answered": {
+        "title": "Ett lag har svarat om en ny tid för er match",
+        "body": "Se om någon tid passar alla. {club} · {group}"
+      },
+      "decided": {
+        "title": "{kind, select, moved {Er match har flyttats} no_place {Er match har flyttats, men platsen är upptagen} refused {Er match gick inte att flytta} other {Lagen har valt en ny tid för en match}}",
+        "body": "{kind, select, moved {Den nya tiden finns i kalendern.} no_place {Ordna en plats till den nya tiden.} none {Lägg in matchen i er kalender.} applying {Flytten söks hos förbundet. Matchen är kvar på sin gamla tid tills vidare.} calendar {Matchen kommer från förbundets kalender och flyttas när kalendern har den nya tiden.} gone {Matchen finns inte längre i er kalender. Lägg in den om ni ska spela.} other {Se den valda tiden och ändra matchen själva.}} {club} · {group}"
+      },
+      "ended": {
+        "title": "Frågan om en ny tid för en match är avslutad",
+        "body": "{kind, select, withdrawn {Laget som frågade har tagit tillbaka den.} expired {Ingen tid valdes i tid.} other {Matchen har ändrats på annat sätt.}} {club} · {group}"
+      }
+    },
     "match_calendar": {
       "changed": {
         "title": "{count, plural, one {En match har kommit eller ändrats i {from}} other {# matcher har kommit eller ändrats i {from}}}",
@@ -4136,7 +4170,7 @@
       },
       "recipients": {
         "title": "Vem som får uppgifter",
-        "body": "De i föreningen som behöver dem för sin roll, de förbund föreningen tillhör och de leverantörer servern använder för drift och e-post. När du betalar i {product} får betaltjänsten det som behövs för betalningen. Bokar du en lokal som någon annan äger kan ägarens bokningssystem få veta vilken förening som bokar, när och till vad. Notiser går genom Expo, Google och Apple och innehåller bara den korta text som visas på låsskärmen; du kan stänga av texten."
+        "body": "De i föreningen som behöver dem för sin roll, de förbund föreningen tillhör och de leverantörer servern använder för drift och e-post. När du betalar i {product} får betaltjänsten det som behövs för betalningen. Bokar du en lokal som någon annan äger kan ägarens bokningssystem få veta vilken förening som bokar, när och till vad. Notiser går genom Expo, Google och Apple och innehåller bara den korta text som visas på låsskärmen; du kan stänga av texten. Frågar en ledare ett lag i en annan förening om att flytta en match, eller svarar på en sådan fråga, ser det andra lagets ledare ledarens namn."
       },
       "deletion": {
         "title": "Radera ditt konto",
@@ -4417,6 +4451,8 @@
       "developmentPlanMessages": "Vad du har skrivit i samtalen i andras utvecklingsplaner",
       "films": "Filmer du gjort",
       "filmObjections": "Ska inte filmas",
+      "matchMoves": "Frågor om att flytta matcher",
+      "matchMoveAnswers": "Svar åt laget om att flytta matcher",
       "forumPosts": "Det jag har skrivit i forumet",
       "forumPictures": "Bilder i forumet",
       "forumVotes": "Önskemål jag har röstat på",
@@ -4825,6 +4861,7 @@
       "watches": "bevakningar",
       "films": "filmer",
       "match_calendars": "matchernas kalender",
+      "match_moves": "flytt av matcher",
       "forum": "forumet"
     },
     "sources": {
@@ -5305,6 +5342,15 @@
       "match_calendar_disconnected": "{actor} tog bort en grupps kalender med matcher",
       "match_calendar_match_linked": "{actor} kopplade en match till kalendern den kommer från",
       "match_calendar_match_unlinked": "{actor} tog bort en matchs koppling till kalendern den kom från",
+      "match_move_asked": "{actor} frågade andra lag om en ny tid för en match",
+      "match_move_words_changed": "{actor} ändrade texten i en fråga om att flytta en match",
+      "match_move_withdrawn": "{actor} tog tillbaka en fråga om att flytta en match",
+      "match_move_team_removed": "{actor} tog bort ett lag från en fråga om att flytta en match",
+      "match_move_link_replaced": "{actor} bytte länk till ett lag i en fråga om att flytta en match",
+      "match_move_answered": "Ett lag svarade på en fråga om att flytta en match",
+      "match_move_confirmed": "{actor} bekräftade ett svar som kom genom en länk",
+      "match_move_chosen": "{actor} valde en ny tid för en match",
+      "match_move_applied": "En ny tid för en match kom från laget som frågade",
       "forum_rules_accepted": "{actor} godkände forumets regler",
       "forum_post_created": "{actor} skrev i forumet",
       "forum_post_changed": "{actor} ändrade ett inlägg i forumet",

@@ -532,10 +532,12 @@ export class ActivitiesController {
   ): Promise<ActivityDetail> {
     const resource = resourceOf(authz, "activity");
     const context = tenantContext(authz, resource.clubId);
+    const canManage = this.managesAll(authz, resource.groups);
     const view = await this.activities.getActivity(
       context,
       params.activityId,
       schedulePeopleOf(authz.actor),
+      { plans: canManage },
     );
     const members = (
       await Promise.all(
@@ -558,7 +560,6 @@ export class ActivitiesController {
     );
     const byId = new Map(shown.map((p) => [p.id, p]));
     const leaders = shown.filter((p) => leaderIds.includes(p.id));
-    const canManage = this.managesAll(authz, resource.groups);
     return {
       ...toActivityResponse(view, canManage),
       leaders,
@@ -571,6 +572,7 @@ export class ActivitiesController {
       ),
       tools: view.tools ?? [],
       ...(view.matchCalendar ? { matchCalendar: calendarFor(view.matchCalendar, canManage) } : {}),
+      ...(view.move && canManage ? { move: view.move } : {}),
       canPlan: permits(authz.actor, "activity.training_plans.manage", resource),
       canTakeAttendance: permits(authz.actor, "activity.attendance.manage", resource),
       // My and my wards' call-ups taken back (P2.10), with the reason.

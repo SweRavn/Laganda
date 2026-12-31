@@ -9,6 +9,7 @@
 // data: index levels, never a scan). Every endpoint the mobile app calls must
 // be listed here (checked against apps/mobile/src).
 
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -42,6 +43,7 @@ import { DEMO_BOOKING_IDS } from "./seed/steps/bookings.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
 import { DEMO_FILM_IDS } from "./seed/steps/films.ts";
+import { DEMO_MATCH_MOVE_IDS } from "./seed/steps/match-moves.ts";
 import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
 import { DEMO_POST_IDS } from "./seed/steps/public-pages.ts";
 import { DEMO_CONCERT_ID } from "./seed/steps/repertoire.ts";
@@ -144,6 +146,112 @@ let privacyCaseId = "";
 let privacyBreachId = "";
 /** The training of F2017 that Erik has sent a film from (P4.1). */
 let filmedActivityId = "";
+
+/** The request to move a match (P3.42 part D): Bergby's, to F2017 and by two links. */
+const VERA = "0199a000-0000-7000-8016-000000000001";
+const MOVE_KEY = "budget".repeat(8).slice(0, 43);
+const MOVE_ANSWERED = "2026-01-01T12:00:00.000Z";
+const matchMove = { id: "", ask: "", link: uuidv7(), other: uuidv7(), time: "", times: [""] };
+const moveTimes = () => [6, 7].map((d) => ({ startsAt: `${bookingDay(d)}T10:00:00Z` }));
+
+async function addMatchMove(): Promise<void> {
+  const { rows } = await t.query<{ id: string; ask: string; times: string[] }>(
+    "admin",
+    `SELECT m.id, t.id AS ask, (SELECT array_agg(id ORDER BY starts_at) FROM match_move_times
+       WHERE move_id = m.id) AS times
+     FROM match_moves m JOIN match_move_teams t ON t.move_id = m.id WHERE m.activity_id = $1`,
+    [DEMO_MATCH_MOVE_IDS.match],
+  );
+  Object.assign(matchMove, rows[0], { time: rows[0]!.times[0] });
+  await t.query(
+    "admin",
+    `INSERT INTO match_move_teams (id, club_id, move_id, link_name, key_hash, answered_at)
+     SELECT x.id, m.club_id, m.id, 'Budget', x.hash, $5
+     FROM match_moves m, (VALUES ($2::uuid, repeat('e', 64)), ($3::uuid, $4)) x (id, hash)
+     WHERE m.id = $1`,
+    [
+      ...[matchMove.id, matchMove.link, matchMove.other],
+      ...[createHash("sha256").update(MOVE_KEY).digest("hex"), MOVE_ANSWERED],
+    ],
+  );
+  await askedAgain("");
+}
+
+/** Asked more often here than a leader may in an hour. */
+const MOVE_ROUTES = [
+  "/api/v1/activities/:activityId/move",
+  "/api/v1/activities/:activityId/moves/:moveId/teams/:askId/link",
+];
+const valkey = new Redis(process.env.VALKEY_URL ?? "redis://127.0.0.1:6379", { lazyConnect: true });
+
+/** The request as it was: open and unanswered in Laganda, agreed by all, or taken back. */
+async function askedAgain(state: "" | "agreed" | "withdrawn"): Promise<void> {
+  const { id, ask, link } = matchMove;
+  await valkey.del(...MOVE_ROUTES.map((r) => `test:ratelimit:route:POST ${r}:p:${VERA}`));
+  const agreed = state === "agreed";
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM match_move_answers a USING match_move_teams t, match_moves m
+       WHERE a.team_id = t.id AND t.move_id = m.id AND m.activity_id = '${DEMO_MATCH_MOVE_IDS.match}';
+     DELETE FROM match_move_teams t USING match_moves m
+       WHERE t.move_id = m.id AND m.activity_id = '${DEMO_MATCH_MOVE_IDS.match}' AND m.id <> '${id}';
+     DELETE FROM match_move_times t USING match_moves m
+       WHERE t.move_id = m.id AND m.activity_id = '${DEMO_MATCH_MOVE_IDS.match}' AND m.id <> '${id}';
+     DELETE FROM match_moves WHERE activity_id = '${DEMO_MATCH_MOVE_IDS.match}' AND id <> '${id}';
+     UPDATE activities a SET starts_at = m.from_starts_at, ends_at = m.from_ends_at
+       FROM match_moves m WHERE m.id = '${id}' AND a.id = m.activity_id;
+     UPDATE match_moves SET state = '${state === "withdrawn" ? "withdrawn" : "open"}',
+         closed_at = ${state === "withdrawn" ? "now()" : "NULL"}, chosen_time_id = NULL,
+         chosen_by_person_id = NULL WHERE id = '${id}';
+     UPDATE match_move_teams SET removed_at = NULL, outcome = NULL, calendar = NULL,
+         other_activity_id = NULL, answered_by_person_id = NULL,
+         confirmed_at = ${agreed ? "now()" : "NULL"},
+         key_hash = CASE WHEN id = '${link}' THEN repeat('e', 64) ELSE key_hash END,
+         answered_at = ${agreed ? "now()" : `CASE WHEN id = '${ask}' THEN NULL ELSE '${MOVE_ANSWERED}'::timestamptz END`}
+       WHERE move_id = '${id}';
+     INSERT INTO match_move_answers (club_id, team_id, time_id, can)
+       SELECT t.club_id, t.id, x.id, true FROM match_move_teams t
+       JOIN match_move_times x ON x.move_id = t.move_id
+       WHERE t.move_id = '${id}' AND t.answered_at IS NOT NULL;
+     DELETE FROM outbox.events WHERE type LIKE 'match_move.%';
+     COMMIT`,
+  );
+}
+
+/** Requests in every load club, one in three of them to F2017, which reads them by page. */
+async function addMatchMoves(): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     WITH g AS (
+       SELECT id, club_id, row_number() OVER (ORDER BY id) AS n, count(*) OVER () AS all_of
+       FROM groups WHERE club_id NOT IN (SELECT id FROM clubs WHERE id = ANY ('{${data.clubs
+         .map((c) => c.id)
+         .join()}}'::uuid[]))),
+     m AS (
+       INSERT INTO match_moves (club_id, activity_id, reason, words_sealed, from_starts_at,
+         from_ends_at, match_ends_at, expires_at, remind_at, state, closed_at)
+       SELECT club_id, id, 'place', 'load', starts_at, ends_at, ends_at, now() + interval '9 days',
+         now() + interval '5 days', CASE WHEN n % 5 = 0 THEN 'open' ELSE 'withdrawn' END,
+         CASE WHEN n % 5 = 0 THEN NULL ELSE now() END
+       FROM (SELECT *, row_number() OVER (ORDER BY id) AS n FROM activities
+         WHERE club_id IN (SELECT club_id FROM g) AND NOT all_day LIMIT 3000) a
+       RETURNING id, club_id),
+     x AS (
+       INSERT INTO match_move_times (club_id, move_id, starts_at, ends_at)
+       SELECT club_id, id, now() + n * interval '1 day', now() + n * interval '1 day' + interval '1 hour'
+       FROM m, generate_series(8, 12) n)
+     INSERT INTO match_move_teams (club_id, move_id, other_club_id, other_group_id)
+     SELECT m.club_id, m.id, '${key("svk")}', '${key("svk-f2017")}'
+     FROM (SELECT *, row_number() OVER (ORDER BY id) AS n FROM m) m WHERE n % 3 = 0
+     UNION ALL
+     SELECT m.club_id, m.id, g.club_id, g.id
+     FROM (SELECT *, row_number() OVER (ORDER BY id) AS n FROM m) m
+     JOIN g ON g.n = 1 + m.n % g.all_of AND g.club_id <> m.club_id;
+     COMMIT`,
+  );
+}
 
 interface Case {
   /** "GET /api/v1/me/schedule" as the app writes it (path parameters in braces). */
@@ -5489,6 +5597,165 @@ const CASES: Case[] = [
     statements: 2,
     pages: 60,
   },
+  // Moving a match between clubs (P3.42 part D): Vera in Bergby asks SVK's F2017
+  // and two teams by links. From the match, the request or the team, by their
+  // indexes; what is in the way is one team's own calendar for some hours.
+  {
+    route: "GET /api/v1/activities/{activityId}/move",
+    persona: "vera",
+    who: () => VERA,
+    method: "GET",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/move`,
+    reset: () => askedAgain(""),
+    statements: 10,
+    pages: 150,
+  },
+  {
+    route: "POST /api/v1/activities/{activityId}/move/check",
+    persona: "vera",
+    who: () => VERA,
+    method: "POST",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/move/check`,
+    body: () => ({ times: moveTimes() }),
+    statements: 6,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/activities/{activityId}/move-teams",
+    persona: "vera",
+    who: () => VERA,
+    method: "GET",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/move-teams?q=strand`,
+    statements: 3,
+    pages: 100,
+  },
+  {
+    route: "POST /api/v1/activities/{activityId}/move",
+    persona: "vera",
+    who: () => VERA,
+    method: "POST",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/move`,
+    body: () => ({
+      times: moveTimes(),
+      reason: "place",
+      words: "Budget",
+      teams: [{ clubId: key("svk"), groupId: key("svk-f2017") }],
+      links: [{ name: "Budget" }],
+    }),
+    reset: () => askedAgain("withdrawn"),
+    statements: 23,
+    pages: 480,
+  },
+  {
+    route: "PUT /api/v1/activities/{activityId}/moves/{moveId}/words",
+    persona: "vera",
+    who: () => VERA,
+    method: "PUT",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/moves/${matchMove.id}/words`,
+    body: () => ({ words: "Budget" }),
+    reset: () => askedAgain(""),
+    statements: 14,
+    pages: 190,
+  },
+  {
+    route: "POST /api/v1/activities/{activityId}/moves/{moveId}/withdraw",
+    persona: "vera",
+    who: () => VERA,
+    method: "POST",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/moves/${matchMove.id}/withdraw`,
+    reset: () => askedAgain(""),
+    statements: 12,
+    pages: 230,
+  },
+  {
+    route: "POST /api/v1/activities/{activityId}/moves/{moveId}/teams/{askId}/confirm",
+    persona: "vera",
+    who: () => VERA,
+    method: "POST",
+    url: () =>
+      `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/moves/${matchMove.id}/teams/${matchMove.link}/confirm`,
+    body: () => ({ answeredAt: MOVE_ANSWERED }),
+    reset: () => askedAgain(""),
+    statements: 14,
+    pages: 200,
+  },
+  {
+    route: "POST /api/v1/activities/{activityId}/moves/{moveId}/teams/{askId}/link",
+    persona: "vera",
+    who: () => VERA,
+    method: "POST",
+    url: () =>
+      `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/moves/${matchMove.id}/teams/${matchMove.link}/link`,
+    reset: () => askedAgain(""),
+    statements: 15,
+    pages: 290,
+  },
+  {
+    route: "DELETE /api/v1/activities/{activityId}/moves/{moveId}/teams/{askId}",
+    persona: "vera",
+    who: () => VERA,
+    method: "DELETE",
+    url: () =>
+      `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/moves/${matchMove.id}/teams/${matchMove.link}`,
+    reset: () => askedAgain(""),
+    statements: 15,
+    pages: 250,
+  },
+  // The move itself: the activity's own rules, as when a leader changes its time.
+  {
+    route: "POST /api/v1/activities/{activityId}/moves/{moveId}/choose",
+    persona: "vera",
+    who: () => VERA,
+    method: "POST",
+    url: () => `/api/v1/activities/${DEMO_MATCH_MOVE_IDS.match}/moves/${matchMove.id}/choose`,
+    body: () => ({ timeId: matchMove.time }),
+    reset: () => askedAgain("agreed"),
+    statements: 31,
+    pages: 560,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/match-moves",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/match-moves`,
+    reset: () => askedAgain(""),
+    // A page of twenty, each read in the club that asks (61→657 pages): the demo has one.
+    statements: 2,
+    pages: 850,
+    settled: 640,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/match-moves/{askId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/match-moves/${matchMove.ask}`,
+    reset: () => askedAgain(""),
+    statements: 3,
+    pages: 210,
+  },
+  {
+    route: "PUT /api/v1/groups/{groupId}/match-moves/{askId}/answer",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/match-moves/${matchMove.ask}/answer`,
+    body: () => ({
+      answers: matchMove.times.map((timeId) => ({ timeId, can: true })),
+      activityId: DEMO_MATCH_MOVE_IDS.theirMatch,
+      seenAnsweredAt: null,
+    }),
+    reset: () => askedAgain(""),
+    statements: 8,
+    pages: 560,
+  },
+  {
+    route: "GET /api/v1/public/match-moves/{key}",
+    persona: null,
+    method: "GET",
+    url: () => `/api/v1/public/match-moves/${MOVE_KEY}`,
+    reset: () => askedAgain(""),
+    statements: 1,
+    pages: 65,
+  },
   // Watches (P3.19): the club's sources and watches, the inbox (keyset)
   // with its unread count, marking an item read or handled, forwarding it
   // as a draft, and the operators' source list. Each starts from the club's
@@ -9359,6 +9626,7 @@ beforeAll(async () => {
     [DEMO_FILM_IDS.f2017],
   );
   filmedActivityId = filmed[0]!.id;
+  await addMatchMove();
   await addWatchData(1, 150, 60);
   await addForum();
   // Before IKN's books: its budget follows the modules.
@@ -9420,6 +9688,7 @@ beforeAll(async () => {
      FROM generate_series(1, 600) n;
      COMMIT`,
   );
+  await addMatchMoves();
   await addSharedWorkouts(true);
   await addGivenProgrammes(true);
   await addDevelopmentPlans();
@@ -9579,6 +9848,7 @@ beforeAll(async () => {
   // Only against hanging, no budget: 6 to 14 minutes in CI, depending on the runner.
 }, 1_800_000);
 afterAll(async () => {
+  valkey.disconnect();
   await app?.close();
   await t?.drop();
 });

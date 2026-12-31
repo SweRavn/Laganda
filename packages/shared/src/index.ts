@@ -55,6 +55,7 @@ export * from "./domain/joining.ts";
 export * from "./domain/login-events.ts";
 export * from "./domain/maps.ts";
 export * from "./domain/match-calendars.ts";
+export * from "./domain/match-moves.ts";
 export * from "./domain/match-systems.ts";
 export * from "./domain/matches.ts";
 export * from "./domain/meetings.ts";

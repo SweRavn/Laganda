@@ -56,6 +56,7 @@ import {
   JoinRequestsService,
   WaitlistsService,
 } from "./modules/joining/index.ts";
+import { MatchMovesService } from "./modules/match-moves/index.ts";
 import { MatchesService, MatchNotesService } from "./modules/matches/index.ts";
 import { MeetingsService } from "./modules/meetings/index.ts";
 import {
@@ -179,6 +180,7 @@ export interface CoreServices {
   governing: GoverningService;
   matches: MatchesService;
   matchNotes: MatchNotesService;
+  matchMoves: MatchMovesService;
   /** Film for the team's own learning (P4.1): on here whatever FEATURE_FILM says. */
   films: FilmsService;
   meetings: MeetingsService;
@@ -486,6 +488,12 @@ export function createCoreServices(
     trainingPlans,
     repertoire,
     matches,
+    matchMoves: new MatchMovesService(db, {
+      activities,
+      clubs,
+      encryption,
+      webUrl: options.webUrl ?? "https://laganda.localhost",
+    }),
     matchNotes: new MatchNotesService(db, {
       matches,
       roles: clubRoles,

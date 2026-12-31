@@ -372,3 +372,33 @@ A chat for the members of a forum by approval or by invitation
 - **Nothing is left** of the chat, what is being written there or what waits to be
   sent when one leaves the chat or the forum, the chat is turned off, the server
   no longer lets one read, or one signs out (`api/forum-cache.ts`).
+
+## As built: part D (migration 0231), the server
+
+With P3.43 part C (ADR 0105 decision 12). `docs/dpia-moving-matches.md`, M1 to
+M8, is followed as written; the tables and rules are in `docs/domain-model.md`.
+
+- **The request belongs to the asking club**, and no policy lets another club read
+  a row of it. The asked team's part goes through database functions that find the
+  request by the team or the link's key, then work in the asking club.
+- **One club at a time.** The asking team's match moves with the choice. The
+  others' move in a job in the API process, each in its own transaction and by the
+  activities module's own rules, as the calendar links do. Their log says that the
+  system moved it; that a leader's yes let it is in the event of the answer.
+- **The asking team is not told what happened in the others' calendars**: that
+  would say something about them (M4). The asked team is told each outcome: moved,
+  no room at its place, not in the calendar, from the federation's calendar, gone,
+  or refused. The last also covers a match that has since been moved more than 12
+  hours from the time asked about.
+- **A trigger on `activities` watches the match**, so that no way of changing it
+  can leave a request behind. While the federation's calendar has the last word,
+  the agreed time there closes the request and starts the others' moves.
+- **A link's answer is confirmed by name and time.** A new answer after the leader
+  looked is refused as changed, and one after the confirmation has to be confirmed
+  again.
+- **"No" to every time ends it for that match** (R5): the team cannot be asked
+  again about it. Teams are not added to an open request; one takes it back and
+  asks anew.
+- **The reminder** goes, once, to the teams in Laganda that have not answered. A
+  link has nobody whom Laganda could remind.
+- **Only activities of the kind match** can be moved this way.

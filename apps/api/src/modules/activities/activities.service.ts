@@ -20,6 +20,7 @@ import {
 import {
   type ActivityDefaults,
   type ActivityKind,
+  type ActivityMove,
   type ActivityPlaceBooking,
   CALENDAR_MAX_DAYS,
   type CancelActivityInput,
@@ -117,6 +118,8 @@ export interface ActivityView {
   placeBooking?: ActivityPlaceBooking | null;
   /** Detail only: the calendar that decides about a match (P3.43). */
   matchCalendar?: MatchCalendarLink | null;
+  /** Detail only, for those who plan it: another time is asked about (P3.42 part D). */
+  move?: ActivityMove | null;
 }
 
 export interface SeriesView {
@@ -738,6 +741,8 @@ export class ActivitiesService {
     activityId: string,
     /** Whose revoked call-ups to include (the caller and their wards). */
     revocationsOf: readonly string[] = [],
+    /** The caller plans it: what is asked about its time is theirs to know. */
+    options: { plans?: boolean } = {},
   ): Promise<ActivityView> {
     return this.db.withTenant(context, async (tx) => {
       const activity = await repo.findActivity(tx, activityId);
@@ -747,6 +752,12 @@ export class ActivitiesService {
       const { fields, tools, usable } = await this.profiles.togetherInTx(
         tx,
         repo.leading(view.groups).map((g) => g.id),
+      );
+      const { revocations, move } = await records.pageExtras(
+        tx,
+        activity.id,
+        revocationsOf,
+        options.plans ? this.hooks.moveSql(activity) : null,
       );
       return {
         ...view,
@@ -758,10 +769,8 @@ export class ActivitiesService {
         matchCalendar: view.groups.some((g) => g.kind === "occasion")
           ? null
           : await this.hooks.matchCalendarInTx(tx, activity),
-        revocations:
-          revocationsOf.length > 0
-            ? await records.revocations(tx, [activity.id], [...revocationsOf])
-            : [],
+        move,
+        revocations,
         recurrence: series
           ? {
               rule: series.rule,
@@ -918,6 +927,21 @@ export class ActivitiesService {
       const current = await repo.lockActivity(tx, id);
       if (current?.status === "scheduled") await this.cancelLocked(tx, context, current, reason);
     }
+  }
+
+  /** Locked until the transaction ends: whoever changes its time waits (P3.42 part D). */
+  lockActivityInTx(tx: Tx, activityId: string): Promise<repo.ActivityRow | null> {
+    return repo.lockActivity(tx, activityId);
+  }
+
+  /** What these groups have at these times, but for one activity (P3.42 part D). */
+  overlappingInTx(
+    tx: Tx,
+    groupIds: readonly string[],
+    times: readonly { startsAt: Date; endsAt: Date }[],
+    exceptId: string | null,
+  ): Promise<repo.OverlappingRow[]> {
+    return repo.overlapping(tx, groupIds, times, exceptId);
   }
 
   /** These activities' rows (events, P1.6; the club's only, by row-level security). */

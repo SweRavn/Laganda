@@ -704,6 +704,14 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   it can still ask for the match's films to be taken away, which hides them at
   once. The page names the asking team and the match, nobody else. The proxy
   logs neither the key nor the `Referer` header, which could hold it.
+- **The link to a team outside Laganda about moving a match** (P3.42 part D) is of
+  the same kind: 256 random bits, only the hash kept, shown once to the leader
+  who asked, and out of the proxy's logs and the traces. A key that is wrong,
+  replaced, taken out or whose request is over gets the same 404. Reading is
+  limited to 60 a minute and answering to 10 an hour per address. The page shows
+  the asking team, the match, the times, the reason and the words, never who else
+  is asked or who has answered. An answer counts first when the asking leader has
+  confirmed the name; a new answer has to be confirmed again.
 - **The page behind the sign's QR code** is public and says only what the club
   has turned on. Its form for asking to have a film taken away is limited per
   address, by a challenge where there is one, and by how many can wait. Those
@@ -904,7 +912,8 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 
   Some routes set their own limit (`@Endpoint({ rateLimit })`: event
   registrations 60, chat messages 120, starting a payment 20, invitation
-  lookups 20, giving somebody the test server 20 an hour). With a login it counts **per account** (the AuthGuard, after
+  lookups 20, giving somebody the test server 20 an hour, asking to move a match 20 an hour and
+  searching for the other team 60). With a login it counts **per account** (the AuthGuard, after
   the token is verified), so people behind one address (a hall's Wi-Fi, a
   mobile operator's CGNAT) do not share it, plus a per-IP backstop of 20
   times the limit; without a login it counts per client IP

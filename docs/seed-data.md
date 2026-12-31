@@ -865,6 +865,12 @@ schedule (Ola left two years ago).
   VBK has switched itself off. Vera Hedlund and Tore Bergdahl, who have no
   login, run them. Try `/support` and `/clubs/<svk>/nearby` as Erik, and
   `/clubs/<svk>/settings#nearby` as Anna.
+- **Moving a match** (P3.42 part D, `apps/api/src/seed/steps/match-moves.ts`):
+  Bergby Volley (Vera) asks SVK F2017 about another time for the match five days
+  ahead, with three new times, the reason "the place" and a line of its own.
+  F2017 has the match in its own calendar ("Bortamatch mot Bergby VK"), and
+  nobody has answered. Try `GET /groups/<svk-f2017>/match-moves` as Erik. To
+  ask, use one of F2017's other matches, and Havsvik or Bergby as the team.
 - **The forum** (P3.42 part B, `apps/api/src/seed/steps/forum.ts`): SVK and FIL
   try it. Erik, Sara, Johan, Mats and Anna have asked three questions and made two
   wishes with votes; Sara's answer to Erik is marked as the one that helped, one

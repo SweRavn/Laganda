@@ -26,6 +26,7 @@ import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
 import { IntegrationsService } from "./modules/integrations/index.ts";
 import { MatchCalendarsService } from "./modules/match-calendars/index.ts";
+import { MatchMovesService } from "./modules/match-moves/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
 import {
   GivenProgrammesService,
@@ -106,6 +107,7 @@ const importJobs =
         automationTriggers: app.get(AutomationsTriggers),
         watches: app.get(WatchesFetcher),
         matchCalendars: app.get(MatchCalendarsService),
+        matchMoves: app.get(MatchMovesService),
         ...privacyJobDeps(),
         logger,
       })
@@ -131,6 +133,7 @@ function privacyJobDeps() {
       privacyCases: app.get(PrivacyCasesService),
       payouts: app.get(PayoutsService),
       support: app.get(SupportService),
+      matchMoves: app.get(MatchMovesService),
       presenter: app.get(PersonPresenter),
       authorization: app.get(AuthorizationService),
     },

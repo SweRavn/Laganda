@@ -80,6 +80,7 @@ import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
 import { joiningRetentionTask } from "./joining.ts";
+import { matchMovesDailyTask, matchMovesDueTask } from "./match-moves.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
 import { announceMoneyFlowTask } from "./money-flow.ts";
@@ -307,6 +308,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "films:delete_objects": deleteFilmObjectsTask(deps.filmStorage ?? null),
     "films:daily": filmsDailyTask(deps.db),
     "films:metrics": filmMetricsTask(deps.db),
+    "match_moves:due": matchMovesDueTask(deps.db),
+    "match_moves:daily": matchMovesDailyTask(deps.db),
     "pictures:process": pictureProcessTask({
       db: deps.db,
       storage: deps.storage ?? null,
@@ -489,7 +492,9 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
  * matches 180 days old (P3.22) daily at 03:26 UTC; films past their time
- * (P4.1) daily at 03:14 UTC; decided reports of
+ * (P4.1) daily at 03:14 UTC; requests to move matches (P3.42 part D) that
+ * end or need a reminder every 15 minutes, and those past their time daily at
+ * 03:34 UTC; decided reports of
  * shared content after 12 months (P3.13) daily at 03:29 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
  * their time (P3.15) daily at 04:57 UTC; sponsors' agreements that end soon
@@ -566,6 +571,8 @@ export const crontab = [
   "26 3 * * * matches:notes_retention ?fill=2d",
   "14 3 * * * films:daily ?fill=2d",
   "*/15 * * * * films:metrics ?max=1",
+  "8,23,38,53 * * * * match_moves:due ?max=1",
+  "34 3 * * * match_moves:daily ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "33 3 * * * documents:unattached_receipts ?fill=2d",
   "21 5 * * * expenses:retention ?fill=2d",
