@@ -164,19 +164,14 @@ turnering.example.se {
 
 ### Backup
 
-Off until `.env` turns it on; step by step, in Swedish:
-[`backup/GUIDE.sv.md`](backup/GUIDE.sv.md). The service `backup` works as Laganda's
-vault ([ADR 0074](../../docs/adr/0074-backup-vault.md)), smaller: every night it encrypts
-the tournaments and training banks for two public keys and puts them in a bucket at
-another provider, with a key that can only write. Pictures go in full once a month, and
-in between only new ones. Nothing on the server can read, change or delete a backup; the
-bucket's own rules delete them, within 60 days. Feedback is left out: it promises that
-everything is gone after ten days.
+In Swedish, with how to put a copy back: [`backup/GUIDE.sv.md`](backup/GUIDE.sv.md). The
+service `backup` copies tournaments and training banks every night to
+`/var/backups/laganda-apps` on the same machine (`BACKUP_DIR`), owned by root and out of
+the apps' reach, and deletes copies after 28 days. It guards against mistakes and faults
+in the apps, not against losing the machine: a decision, since that is enough for the
+small apps. Feedback is left out: it promises that everything is gone after ten days.
 
-`GET /healthz/backup` answers 503 when the last backup is more than 26 hours old
-(`/healthz` does not change: another version of the server would not help).
-`backup/read.sh` makes the keys and reads the backups back on another computer. What the
-service remembers is in `/data/backup`; lose it and the month's pictures are sent again.
+`GET /healthz/backup` answers 503 when the last copy is more than 26 hours old.
 
 ### Updating by itself
 

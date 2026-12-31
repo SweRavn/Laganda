@@ -331,7 +331,7 @@ test("the start page says who answers for the data, when the server knows", asyn
   assert.ok(!plain.includes("Säkerhetskopior") && !/<!-- (operator|backups)/.test(plain));
   assert.match(
     await read((await run({ backups: true })).base),
-    /Säkerhetskopior raderas efter högst 60 dagar/,
+    /Säkerhetskopior raderas efter högst 30 dagar/,
   );
   const operator = { name: "Bolag & <b>Co</b>", contact: "hej@example.se" };
   const named = await read((await run({ operator })).base);

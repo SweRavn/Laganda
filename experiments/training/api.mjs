@@ -669,7 +669,7 @@ export function createTraining({
       "<!-- operator -->",
       () => who && `<li>Ansvarig för uppgifterna är <strong>${who}</strong>.</li>`,
     )
-    .replace("<!-- backups -->", backups ? "Säkerhetskopior raderas efter högst 60 dagar." : "");
+    .replace("<!-- backups -->", backups ? "Säkerhetskopior raderas efter högst 30 dagar." : "");
   const bankHtml = page("bank.html");
   // The page fetches its pictures with the key and shows them from memory.
   const bankHeaders = {

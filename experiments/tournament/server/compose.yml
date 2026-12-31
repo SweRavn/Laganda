@@ -19,7 +19,7 @@ services:
       OPERATOR_NAME: ${OPERATOR_NAME:-}
       OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
       # The pages say how long backups are kept, and /healthz/backup when the last was made.
-      BACKUPS: ${BACKUP_S3_BUCKET:+on}
+      BACKUPS: "on"
     volumes:
       - data:/data
     ports:
@@ -42,25 +42,19 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-  # An encrypted copy every night (README.md, "Backup"); COMPOSE_PROFILES=backup turns it on.
-  # No volume of its own: auto-update.sh stops when the volumes change.
+  # A copy every night outside the apps' reach (README.md, "Backup"). Not a volume
+  # of its own: auto-update.sh stops when the volumes change.
   backup:
-    profiles: [backup]
     build: ../backup
     restart: unless-stopped
-    init: true
+    # Root, so that the copies are root's; with no more than writing and handing over files.
     cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
     security_opt: ["no-new-privileges:true"]
-    environment:
-      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
-      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
-      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
-      BACKUP_S3_PATH_STYLE: ${BACKUP_S3_PATH_STYLE:-false}
-      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
-      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
-      BACKUP_RECIPIENTS: ${BACKUP_RECIPIENTS:-}
+    network_mode: none
     volumes:
       - data:/data
+      - ${BACKUP_DIR:-/var/backups/laganda-apps}:/copies
     logging:
       driver: json-file
       options: { max-size: 10m, max-file: "3" }
