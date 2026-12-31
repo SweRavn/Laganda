@@ -209,6 +209,27 @@ export const dropForumDrafts = (which: (forumId: string) => boolean): void => {
   }
 };
 
+// --- What one fills in about moving a match until it is sent (P3.42 part D) -----------------
+
+const MATCH_MOVE = "match-move-draft:";
+
+/** `until`: when it can no longer be sent (an ISO time). */
+export function keepMatchMoveDraft(key: string, draft: { until: string }): void {
+  open?.mmkv.set(MATCH_MOVE + key, JSON.stringify(draft));
+}
+export const keptMatchMoveDraft = (key: string): unknown =>
+  JSON.parse(open?.mmkv.getString(MATCH_MOVE + key) ?? "null") as unknown;
+export const dropMatchMoveDraft = (key: string): void => {
+  open?.mmkv.remove(MATCH_MOVE + key);
+};
+export const dropOldMatchMoveDrafts = (now: number): void => {
+  for (const k of open?.mmkv.getAllKeys() ?? []) {
+    if (!k.startsWith(MATCH_MOVE)) continue;
+    const draft = JSON.parse(open?.mmkv.getString(k) ?? "null") as { until?: string } | null;
+    if (!(Date.parse(draft?.until ?? "") > now)) open?.mmkv.remove(k);
+  }
+};
+
 // --- A workout at the gym that is not saved yet (P3.25 part C) -----------------------------
 
 /** An hour of sets: kept while the phone is in a pocket and the app is closed by it. */

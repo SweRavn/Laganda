@@ -39,6 +39,7 @@ import { FilmsButton } from "../../../components/films-button.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { HelpButton } from "../../../components/help.tsx";
 import { MatchPageLink } from "../../../components/match-calendars.tsx";
+import { MatchMoveEntry } from "../../../components/match-move-entry.tsx";
 import { MatchReportButton } from "../../../components/match-report.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
@@ -315,6 +316,7 @@ function Activity({ activityId }: { activityId: string }) {
             />
           ) : null}
           {a?.canManage ? <ManageActivity activityId={activityId} cancelled={cancelled} /> : null}
+          {a ? <MatchMoveEntry activity={a} /> : null}
           {plan}
           {leads && !cancelled ? <LeaderAnswers activityId={activityId} /> : null}
           {a?.canManage && !cancelled ? (

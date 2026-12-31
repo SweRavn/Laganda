@@ -69,6 +69,18 @@ export default function SignedInLayout() {
           options={{ title: t("activities.calendar") }}
         />
         <Stack.Screen
+          name="activities/[activityId]/move"
+          options={{ title: t("appMatchMoves.title") }}
+        />
+        <Stack.Screen
+          name="groups/[groupId]/match-moves/index"
+          options={{ title: t("appMatchMoves.asked.title") }}
+        />
+        <Stack.Screen
+          name="groups/[groupId]/match-moves/[askId]"
+          options={{ title: t("appMatchMoves.title") }}
+        />
+        <Stack.Screen
           name="activities/new/[groupId]"
           options={{ title: t("activities.newTitle") }}
         />

@@ -437,7 +437,10 @@ export function Button({
       })}
     >
       {busy ? <ActivityIndicator color={color} /> : null}
-      <Text style={{ color, fontSize: theme.type.body, fontWeight: "600" }}>{label}</Text>
+      {/* A long label goes on on the next line, also with large letters. */}
+      <Text style={{ color, fontSize: theme.type.body, fontWeight: "600", flexShrink: 1 }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

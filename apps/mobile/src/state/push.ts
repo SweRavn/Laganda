@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 import { Linking, Platform } from "react-native";
 
+import { noteMatchMove } from "../api/match-moves-cache.ts";
 import { appSettings } from "../cache/settings.ts";
 import { appConfig } from "../config.ts";
 import { ON_TEST_SERVER, serverState } from "../server.ts";
@@ -33,6 +34,9 @@ Notifications.setNotificationHandler({
 export function appRoute(link: string): string {
   const path = link.split("?")[0] ?? "";
   if (/^\/activities\/[0-9a-f-]{36}$/.test(path)) return path;
+  // Moving a match between clubs (P3.42 part D): one's own request, and another club's.
+  if (/^\/activities\/[0-9a-f-]{36}\/move$/.test(path)) return path;
+  if (/^\/groups\/[0-9a-f-]{36}\/match-moves(\/[0-9a-f-]{36})?$/.test(path)) return path;
   if (/^\/events\/[0-9a-f-]{36}$/.test(path)) return path;
   // Film (P4.1): an activity's films, another team's question, and saying no.
   const film = /^\/(activities|groups)\/([0-9a-f-]{36})\/films?$/.exec(path);
@@ -196,6 +200,7 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
       if (typeof link === "string" && /^\/forums?(\/|$)/.test(link)) {
         void client.invalidateQueries({ queryKey: ["forum"] });
       }
+      if (typeof link === "string") noteMatchMove(client, link);
       void client.invalidateQueries({ queryKey: ["me", personId, "notifications"] });
       void client.invalidateQueries({ queryKey: ["schedule"] });
       void client.invalidateQueries({ queryKey: ["events"] });

@@ -60,7 +60,7 @@ export const placeOf = (value: string): Chosen => {
 };
 
 /** The last value, once it has stood still. */
-function useSettled<T>(value: T, ms: number): T {
+export function useSettled<T>(value: T, ms: number): T {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(value), ms);

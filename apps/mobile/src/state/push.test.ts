@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react-native";
+import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
+import { createElement, type ReactNode } from "react";
 import { Linking } from "react-native";
 
-import { appRoute, openNotice } from "./push.ts";
+import { appRoute, openNotice, usePush } from "./push.ts";
 
 const id = "0192f7a0-0000-7000-8000-000000000001";
 
@@ -55,6 +59,40 @@ describe("appRoute", () => {
     expect(appRoute(`/development-plans/${id}/conversation`)).toBe(
       `/development-plans/${id}?tab=conversation`,
     );
+  });
+
+  it("opens a request to move a match, one's own and another club's (match_move.*)", () => {
+    expect(appRoute(`/activities/${id}/move`)).toBe(`/activities/${id}/move`);
+    expect(appRoute(`/groups/${id}/match-moves/${id}`)).toBe(`/groups/${id}/match-moves/${id}`);
+    expect(appRoute(`/groups/${id}/match-moves`)).toBe(`/groups/${id}/match-moves`);
+    expect(appRoute(`/activities/${id}/moves`)).toBe("/notifications");
+    expect(appRoute(`/groups/${id}/match-moves/x`)).toBe("/notifications");
+    expect(appRoute(`/activities/${id}/move/x`)).toBe("/notifications");
+  });
+
+  it("opens it also when the tap started the app, and reads it again when a notice comes", async () => {
+    const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
+    push.mockClear();
+    const link = `/groups/${id}/match-moves/${id}`;
+    const request = { identifier: "n1", content: { data: { link } } };
+    jest
+      .mocked(Notifications.getLastNotificationResponseAsync)
+      .mockResolvedValueOnce({ notification: { request } } as never);
+    const client = new QueryClient();
+    client.setQueryData(["matchMoves", "asked", id, "me", "self"], { words: "Hallen är stängd." });
+    const { unmount } = renderHook(() => usePush({} as never, null, false), {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client }, children),
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledWith(link));
+    const received = jest.mocked(Notifications.addNotificationReceivedListener).mock.calls.at(-1)!;
+    received[0]({ request } as never);
+    const kept = client.getQueryState(["matchMoves", "asked", id, "me", "self"]);
+    expect(kept?.data).toEqual({ words: null });
+    expect(kept?.isInvalidated).toBe(true);
+    push.mockClear();
+    unmount();
+    client.clear();
   });
 
   it("opens the forums on other subjects, and their moderating on the web", () => {

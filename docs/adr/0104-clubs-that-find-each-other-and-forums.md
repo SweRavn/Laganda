@@ -423,3 +423,16 @@ M8, is followed as written; the tables and rules are in `docs/domain-model.md`.
   one that leads to one, and the address is not sent along.
 - A link that does not work answers 404 with one text. Next.js writes the text of
   such a 404 with JavaScript only, here as behind the film's links.
+
+### In the app
+
+- **Nothing is sent later.** Asking, answering and choosing need a connection, as
+  an old answer that goes out when there is coverage again could be wrong. What is
+  filled in stays as a draft in the account's encrypted cache until it is sent,
+  the match begins or the request ends.
+- **A new link goes to the phone's share sheet at once** and is on that screen
+  only; the phone stores none. The text beside it has the team and the time, never
+  the reason or the words.
+- **The words leave the phone when the request is over**: when the server says so,
+  and by its time at the start and whenever the app is opened, also offline.
+- **A colleague's answer is shown before one's own can replace it.**

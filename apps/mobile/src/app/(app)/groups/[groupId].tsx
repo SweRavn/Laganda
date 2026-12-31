@@ -304,6 +304,14 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-match-calendars",
         }
       : null,
+    // P3.42 part D: other clubs that ask the team for another time for a match.
+    followsMatches && kind === "team"
+      ? {
+          label: t("appMatchMoves.asked.title"),
+          href: `/groups/${groupId}/match-moves`,
+          testID: "group-match-moves",
+        }
+      : null,
     occasion?.canManage
       ? {
           label: t("occasions.groupTitle"),

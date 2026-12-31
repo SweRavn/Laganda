@@ -18,6 +18,7 @@ import { AppState, type AppStateStatus } from "react-native";
 
 import { BUILD_VARIANT } from "../config.ts";
 import { DEVELOPMENT } from "./development-outbox.ts";
+import { MATCH_MOVES } from "./match-moves-cache.ts";
 import { noteResult } from "./server-status.ts";
 
 let wired = false;
@@ -87,6 +88,11 @@ export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =
   !(query.queryKey[0] === "forum" && query.queryKey[1] === "search") &&
   // That a forum, or something in it, is not there for one any more.
   !(query.queryKey[0] === "forum" && isNothing(query.state.data)) &&
+  // What a leader looks up while asking to move a match, and that a request is not there.
+  !(
+    query.queryKey[0] === MATCH_MOVES &&
+    (query.queryKey[1] === "check" || query.queryKey[1] === "search" || isNothing(query.state.data))
+  ) &&
   // An invitation's lookup has its secret in the key (P3.2): never stored.
   !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation");
 

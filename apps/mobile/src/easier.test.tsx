@@ -510,11 +510,15 @@ describe("the match calendar (ADR 0105)", () => {
     mockGET.mockClear();
     having("handball");
     expect(await manage()).toBeTruthy();
+    // And so are other clubs' requests to move a match (P3.42 part D).
+    await press("group-match-moves");
+    expect(mockPush).toHaveBeenLastCalledWith(expect.stringMatching(/^\/groups\/.*\/match-moves$/));
     expect(asked()).toBe(false);
     screen.unmount();
     having("choir");
     answers[CALENDARS] = { timeZone: "Europe/Stockholm", items: [], offered: false };
     expect(await manage()).toBeNull();
+    expect(screen.queryByTestId("group-match-moves")).toBeNull();
   });
 
   it("stays for a group that has a link already", async () => {

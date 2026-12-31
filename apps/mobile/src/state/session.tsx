@@ -9,7 +9,7 @@ import type { ApiClient } from "@laganda/api-client";
 import { ID_TOKEN_HEADER } from "@laganda/shared";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import type { QueryClient } from "@tanstack/react-query";
-import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
@@ -28,6 +28,7 @@ import { Platform } from "react-native";
 import { startAttendance } from "../api/attendance-outbox.ts";
 import { createAppApiClient } from "../api/client.ts";
 import { registerFilms, restoreFilms, watchFilmNetwork } from "../api/films-outbox.ts";
+import { forgetWhatIsOver } from "../api/match-moves-cache.ts";
 import {
   clearRecordingFiles,
   flushAllNotes,
@@ -405,6 +406,16 @@ function QueryLayer({
   // Films go on Wi-Fi (P4.1), which a phone may come to without having been offline.
   useEffect(() => (owner ? watchFilmNetwork(client, owner) : undefined), [client, owner]);
   useEffect(() => (owner ? watchProgrammeNetwork(client, owner) : undefined), [client, owner]);
+  // Another club's words are here only while their request runs (P3.42 part D).
+  useEffect(
+    () =>
+      owner
+        ? focusManager.subscribe((focused) => {
+            if (focused) forgetWhatIsOver(client);
+          })
+        : undefined,
+    [client, owner],
+  );
   const [persister] = useState(() =>
     cache
       ? createSyncStoragePersister({ storage: cache.storage, key: "queries", throttleTime: 1000 })
@@ -418,6 +429,7 @@ function QueryLayer({
     clearRecordingFiles();
     clearPostPictures();
     clearPlanCopies();
+    forgetWhatIsOver(client);
     if (!owner) return;
     flushMatches(client, owner);
     flushAllNotes(client, owner);
