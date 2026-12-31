@@ -74,8 +74,8 @@ export interface AdministrationLink {
   show: readonly Permission[];
   /** A tab of that link's page: named below it, and a row only for who may not open that page. */
   under?: string;
-  /** What the installation or the club's plan must have; "billing": BILLING_ENABLED; "myTraining", "developmentPlans": switched on for the installation. */
-  feature?: EntitlementFeature | "billing" | "myTraining" | "developmentPlans";
+  /** What the installation or the club's plan must have; "billing": BILLING_ENABLED; "myTraining", "trainingFriends", "developmentPlans": switched on for the installation. */
+  feature?: EntitlementFeature | "billing" | "myTraining" | "trainingFriends" | "developmentPlans";
 }
 export interface AdministrationSection {
   key: string;
@@ -422,6 +422,15 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         label: "workoutSharing.cases.short",
         show: ["club.safeguarding.handle"],
         feature: "myTraining",
+      },
+      // Comments between friends under 18 (P3.25 part E).
+      {
+        key: "friend-comments",
+        under: "safeguarding",
+        path: "/safeguarding/friend-comments",
+        label: "trainingFriends.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "trainingFriends",
       },
       // Programmes a leader gave (P3.38 part B).
       {

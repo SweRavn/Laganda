@@ -25,11 +25,17 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { givenHref, MyGiven } from "../../../../components/given-programmes.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { programmesHref } from "../../../../components/programme-labels.ts";
+import { friendsHref } from "../../../../components/training-friends.tsx";
 import { trainingLabels } from "../../../../components/training-labels.ts";
 import { MyTips } from "../../../../components/training-tips.tsx";
 import { sharingHref } from "../../../../components/workout-sharing.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
-import { getMyGivenProgrammes, getMyTraining, getMyTrainingTips } from "../../../../server/data.ts";
+import {
+  getMe,
+  getMyGivenProgrammes,
+  getMyTraining,
+  getMyTrainingTips,
+} from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -38,10 +44,11 @@ export async function generateMetadata() {
 }
 
 export default async function MyTrainingPage({ searchParams }: Props) {
-  const [query, labels, timeZone] = await Promise.all([
+  const [query, labels, timeZone, me] = await Promise.all([
     searchParams,
     trainingLabels(),
     resolveTimeZone(),
+    getMe(),
   ]);
   const { t } = labels;
   const unit = query.unit === "month" ? "month" : "week";
@@ -101,6 +108,7 @@ export default async function MyTrainingPage({ searchParams }: Props) {
           <Overview
             {...{ training, person, labels, timeZone, unit, period, link, today }}
             atNow={today >= period.from && today < period.to}
+            friends={me.trainingFriends === true}
           />
         </>
       ) : (
@@ -212,6 +220,7 @@ function Overview({
   link,
   today,
   atNow,
+  friends,
 }: {
   training: MyTraining;
   person: TrainingPerson;
@@ -222,6 +231,7 @@ function Overview({
   link: (changes: { unit?: string; day?: string | null; person?: string }) => string;
   today: string;
   atNow: boolean;
+  friends: boolean;
 }) {
   const { t, locale, formName, facts, rowFacts, hours } = labels;
   const date = (day: string, options: Intl.DateTimeFormatOptions) =>
@@ -414,6 +424,18 @@ function Overview({
             hint: t("workoutSharing.hint"),
             testId: "training-sharing",
           },
+          // From 13 years, where the server has it (P3.25 part E).
+          ...(friends && person.audience !== "guardians"
+            ? [
+                {
+                  key: "friends",
+                  href: friendsHref(person.self ? null : person.person.id),
+                  label: t("trainingFriends.title"),
+                  hint: t(person.self ? "trainingFriends.hint" : "trainingFriends.hintWard"),
+                  testId: "training-friends",
+                },
+              ]
+            : []),
         ]}
       />
       {person.canConsent ? (

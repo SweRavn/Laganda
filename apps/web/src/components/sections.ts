@@ -14,8 +14,8 @@ export interface SectionPart {
   label: MessageKey;
   /** Any one of them shows it. */
   show: readonly Permission[];
-  /** "myTraining": what the server has switched on (FEATURE_MY_TRAINING). */
-  feature?: EntitlementFeature | "myTraining";
+  /** "myTraining", "trainingFriends": what the server has switched on (`GET /me`). */
+  feature?: EntitlementFeature | "myTraining" | "trainingFriends";
   /** Other addresses that belong to it. */
   also?: readonly string[];
   testId?: string;
@@ -369,6 +369,13 @@ export const ADMINISTRATION_SECTIONS: readonly Section[] = [
         label: "workoutSharing.cases.short",
         show: ["club.safeguarding.handle"],
         feature: "myTraining",
+      },
+      {
+        key: "friend-comments",
+        path: "/safeguarding/friend-comments",
+        label: "trainingFriends.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "trainingFriends",
       },
       {
         key: "given-programmes",

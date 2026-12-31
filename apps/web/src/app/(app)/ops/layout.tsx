@@ -8,14 +8,14 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { OpsNavigation } from "../../../components/ops.tsx";
-import { getOpsOverview } from "../../../server/data.ts";
+import { getMe, getOpsOverview } from "../../../server/data.ts";
 
 export default async function OpsLayout({ children }: { children: ReactNode }) {
-  const [t, overview] = await Promise.all([getTranslations(), getOpsOverview()]);
+  const [t, overview, me] = await Promise.all([getTranslations(), getOpsOverview(), getMe()]);
   if (!overview) forbidden();
   return (
     <div className="space-y-6" data-testid="ops">
-      <OpsNavigation overview={overview} />
+      <OpsNavigation overview={{ ...overview, trainingFriends: me.trainingFriends }} />
       <p className="text-sm text-muted">{t("billing.ops.noMemberData")}</p>
       {children}
     </div>

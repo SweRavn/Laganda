@@ -5,8 +5,8 @@ summary: Dina pass och föreningens träningar på samma ställe.
 guides: member 44
 screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
 keywords: pass, löpning, promenad, skidor, gym, simning, träningsdagbok, resultat, övning, set, vikt
-related: share-workouts, answer-activity, family
-updated: 2026-12-29
+related: share-workouts, training-friends, answer-activity, family
+updated: 2026-12-31
 ---
 
 ”Min träning” finns bara om den som driver servern har slagit på den. Då ligger den under ”Min profil”.
@@ -40,7 +40,7 @@ Leder du en grupp i en förening? Då kan du också välja övningar ur förenin
 
 ## Vem ser det? {#who}
 
-Bara du, om du inte själv väljer att dela pass med dem som leder ditt lag. Annars ser inte tränaren dem. De som sköter föreningen och den som driver servern ser dem aldrig.
+Bara du, om du inte själv väljer att dela pass med dem som leder ditt lag eller att visa dem för [vänner](help:training-friends). Annars ser inte tränaren dem. De som sköter föreningen och den som driver servern ser dem aldrig.
 
 - **Under 13 år:** en vårdnadshavare säger ja och kan lägga till och ändra pass.
 - **13 till 17 år:** du bestämmer själv. Dina vårdnadshavare kan se passen men inte ändra dem, och de ser inte hur det kändes, pulsen, anteckningen eller namn på övningar som du har skrivit själv.

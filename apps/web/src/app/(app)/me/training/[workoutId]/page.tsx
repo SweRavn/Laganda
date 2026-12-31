@@ -17,6 +17,7 @@ import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PROGRAMMES } from "../../../../../components/programme-labels.ts";
 import { trainingLabels } from "../../../../../components/training-labels.ts";
 import { WorkoutAudience, WorkoutComments } from "../../../../../components/workout-audience.tsx";
+import { WorkoutFriends } from "../../../../../components/workout-friends.tsx";
 import { resolveTimeZone } from "../../../../../server/context.ts";
 import { getMe, getMyWards, getWorkout } from "../../../../../server/data.ts";
 
@@ -86,6 +87,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
       {query.added ? <Notice>{t("workoutSharing.comments.sent")}</Notice> : null}
       {query.removed ? <Notice>{t("workoutSharing.comments.removed")}</Notice> : null}
       {query.told ? <Notice>{t("workoutSharing.report.sent")}</Notice> : null}
+      {query.submitted ? <Notice>{t("trainingFriends.report.sent")}</Notice> : null}
       <FormError code={query.error} />
       {rows.length > 0 ? (
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="workout-facts">
@@ -128,6 +130,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
       ) : null}
       <WorkoutAudience workout={workout} name={name} />
       <WorkoutComments workout={workout} name={name} timeZone={timeZone} />
+      <WorkoutFriends workout={workout} name={name} timeZone={timeZone} />
       {workout.canManage ? (
         <>
           <details>

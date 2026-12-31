@@ -2,7 +2,7 @@
 // Shared by the operator console's pages (P3.26 part B): the navigation in
 // groups by capability, the texts every action asks for, times and sizes.
 import { enumKey } from "@laganda/i18n";
-import type { OperatorCapability, OpsOverview } from "@laganda/shared";
+import type { MeResponse, OperatorCapability, OpsOverview } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { GoLink, Tabs } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -17,6 +17,8 @@ interface OpsLink {
   billing?: boolean;
   /** Only with FEATURE_FORUM. */
   forum?: boolean;
+  /** Only with FEATURE_TRAINING_FRIENDS. */
+  trainingFriends?: boolean;
 }
 
 export const OPS_NAVIGATION: readonly {
@@ -39,6 +41,7 @@ export const OPS_NAVIGATION: readonly {
       { key: "forumWrite", href: "/ops/forum/write", forum: true },
       { key: "forumSettings", href: "/ops/forum/settings", forum: true },
       { key: "forumSubjects", href: "/ops/forum/subjects", forum: true },
+      { key: "friendComments", href: "/ops/training-friends", trainingFriends: true },
     ],
   },
   {
@@ -104,7 +107,8 @@ export const OPS_NAVIGATION: readonly {
   },
 ];
 
-type OpsSwitches = Pick<OpsOverview, "capabilities" | "billingEnabled" | "forumEnabled">;
+type OpsSwitches = Pick<OpsOverview, "capabilities" | "billingEnabled" | "forumEnabled"> &
+  Pick<MeResponse, "trainingFriends">;
 
 /** Only the groups the operator's capabilities open, with their pages. */
 export const opsPages = (overview: OpsSwitches) =>
@@ -112,7 +116,10 @@ export const opsPages = (overview: OpsSwitches) =>
     .map((g) => ({
       ...g,
       links: g.links.filter(
-        (l) => (!l.billing || overview.billingEnabled) && (!l.forum || overview.forumEnabled),
+        (l) =>
+          (!l.billing || overview.billingEnabled) &&
+          (!l.forum || overview.forumEnabled) &&
+          (!l.trainingFriends || overview.trainingFriends === true),
       ),
     }))
     .filter((g) => g.links.length > 0);

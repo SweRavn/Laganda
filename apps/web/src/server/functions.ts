@@ -143,10 +143,12 @@ export async function clubsToSearch(clubId: string | null): Promise<ClubToSearch
 
 /** The console's pages this operator's capabilities open; none for everyone else. */
 async function operatorPages(): Promise<ReadonlySet<string>> {
-  if (!(await getMe()).operator) return new Set();
+  const { operator, trainingFriends } = await getMe();
+  if (!operator) return new Set();
   const overview = await quietly(getOpsOverview());
   if (!overview) return new Set();
-  return new Set(["/ops", ...opsPages(overview).flatMap((g) => g.links.map((l) => l.href))]);
+  const pages = opsPages({ ...overview, trainingFriends });
+  return new Set(["/ops", ...pages.flatMap((g) => g.links.map((l) => l.href))]);
 }
 
 export async function functionIndex(clubId: string | null): Promise<FunctionIndex> {

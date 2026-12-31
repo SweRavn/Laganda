@@ -8,8 +8,8 @@ import { getTranslations } from "next-intl/server";
 import { secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { PrintButton } from "../../../../../../components/print-button.tsx";
+import { qrPath } from "../../../../../../components/qr.ts";
 import { getClub, getClubFilmSettings, getEntitlements } from "../../../../../../server/data.ts";
-import { qrPath } from "../../../../../../server/qr.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
 

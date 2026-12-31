@@ -182,6 +182,9 @@ import {
   type ForumSummary,
   ForumThreadPageSchema,
   ForumThreadSchema,
+  FriendCommentReportPageSchema,
+  FriendWorkoutPageSchema,
+  FriendWorkoutViewSchema,
   GivenMediaPageSchema,
   GivenProgrammePageSchema,
   GivenProgrammeReportDetailSchema,
@@ -275,6 +278,7 @@ import {
   MyEventsSchema,
   MyExercisesSchema,
   MyFeesSchema,
+  MyFriendCommentPageSchema,
   MyGivenProgrammesSchema,
   MyGroupPermissionsSchema,
   MyGroupsSchema,
@@ -316,6 +320,7 @@ import {
   OpsForumDecisionPageSchema,
   OpsForumReportPageSchema,
   OpsForumSchema,
+  OpsFriendCommentReportPageSchema,
   OpsHostingOrganizationSchema,
   OpsJobsSchema,
   OpsMessageClubListSchema,
@@ -420,6 +425,8 @@ import {
   TeamDevelopmentPlansSchema,
   TeamDevelopmentSettingsSchema,
   TestServerUserPageSchema,
+  TrainingFriendCandidatePageSchema,
+  TrainingFriendsSchema,
   TrainingItemListSchema,
   TrainingItemSchema,
   TrainingProgrammeSchema,
@@ -448,6 +455,7 @@ import {
   WorkListSchema,
   WorkoutCommentReportPageSchema,
   WorkoutCommentsSchema,
+  WorkoutFriendsSchema,
   WorkoutSchema,
   WorkoutSharingSchema,
   type z,
@@ -2193,6 +2201,66 @@ export const getWorkoutCommentReports = (
     WorkoutCommentReportPageSchema,
   );
 };
+// Friends in "Min träning" (P3.25 part E). `personId`: a child's, for a guardian.
+const ofPerson = (personId: string | null): Record<string, string> =>
+  personId ? { personId: requireId(personId) } : {};
+export const getTrainingFriends = cache((personId: string | null) =>
+  required(
+    `/api/v1/me/training/friends${page(new URLSearchParams(ofPerson(personId)))}`,
+    TrainingFriendsSchema,
+  ),
+);
+export const getFriendWorkouts = (
+  personId: string | null,
+  friendId: string | null,
+  cursor: string | null,
+) =>
+  required(
+    `/api/v1/me/training/friends/feed${page(
+      new URLSearchParams({
+        ...ofPerson(personId),
+        ...(friendId && isUuid(friendId) ? { friendId } : {}),
+        ...cursorOf(cursor),
+      }),
+    )}`,
+    FriendWorkoutPageSchema,
+  );
+export const getFriendWorkout = cache((workoutId: string, personId: string | null) =>
+  required(
+    `/api/v1/friend-workouts/${requireId(workoutId)}${page(new URLSearchParams(ofPerson(personId)))}`,
+    FriendWorkoutViewSchema,
+  ),
+);
+export const getMyFriendComments = (cursor: string | null) =>
+  required(
+    `/api/v1/me/training/friends/comments${page(new URLSearchParams({ limit: "10", ...cursorOf(cursor) }))}`,
+    MyFriendCommentPageSchema,
+  );
+/** Null: not a team one can ask in. */
+export const getFriendCandidates = (groupId: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/groups/${requireId(groupId)}/training-friends/candidates${page(new URLSearchParams(cursorOf(cursor)))}`,
+    TrainingFriendCandidatePageSchema,
+    { nullOn: [402, 403, 404] },
+  );
+export const getWorkoutFriends = cache((workoutId: string) =>
+  required(`/api/v1/me/workouts/${requireId(workoutId)}/friends`, WorkoutFriendsSchema),
+);
+export const getFriendCommentReports = (
+  clubId: string,
+  status: "open" | "closed",
+  cursor: string | null,
+) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/friend-comments${page(new URLSearchParams({ status, ...cursorOf(cursor) }))}`,
+    FriendCommentReportPageSchema,
+  );
+export const getOpsFriendCommentReports = (status: "open" | "closed", cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/training-friends/reports${page(new URLSearchParams({ status, ...cursorOf(cursor) }))}`,
+    OpsFriendCommentReportPageSchema,
+    { nullOn: [403] },
+  );
 /** One's own training programmes (P3.38), or a child's, and one of them. */
 export const getTrainingProgrammes = cache((personId: string | null) =>
   required(

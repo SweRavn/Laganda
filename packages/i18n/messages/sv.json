@@ -12435,7 +12435,8 @@
       "background-checks": "Skriv bara att utdraget är visat. Spara aldrig själva papperet.",
       "my-check": "Vad du behöver visa upp, och hur länge det gäller.",
       "workout-comments": "Du ser det som skrevs, men inte passet.",
-      "given-programmes": "Du ser programmet som det var när det anmäldes."
+      "given-programmes": "Du ser programmet som det var när det anmäldes.",
+      "friend-comments": "Kommentarer som någon under 18 år har skrivit till en vän och som är anmälda. De är dolda tills du har avslutat ärendet."
     },
     "schedule": {
       "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
@@ -12525,7 +12526,8 @@
       "support": "Föreningarnas frågor. Du ser ingenting om en förening förrän den har gett dig tillgång, och allt du öppnar syns i dess logg.",
       "suspensions": "I en förening med två administratörer kan du vara den andra som bekräftar. Kontrollera först på ett annat sätt att det stämmer.",
       "forum": "Ta hand om det som är rapporterat, och skriv alltid varför till den det gäller.",
-      "forums": "Slå på eller av forum om andra ämnen, stäng ett forum med ett skäl och hjälp ett som ingen modererar."
+      "forums": "Slå på eller av forum om andra ämnen, stäng ett forum med ett skäl och hjälp ett som ingen modererar.",
+      "friend-comments": "Anmälda kommentarer mellan vuxna vänner i ”Min träning”. De är dolda tills du har avslutat ärendet."
     },
     "data-protection": {
       "cases": "Frågor om personuppgifter från medlemmar och andra. Svara senast den dag som står vid frågan.",
@@ -12674,7 +12676,10 @@
       "give": "Ett förslag, inte en läxa. Ingen får en påminnelse.",
       "given": "Du väljer själv. Ingen ledare får veta om du svarar Inte nu.",
       "given-media": "Du ser bilderna, men inte vilka som har dem.",
-      "club": "Om medlemmar får dela pass."
+      "club": "Om medlemmar får dela pass.",
+      "friends": "Vänner får se de pass du väljer. Båda måste säga ja, och du kan sluta när du vill. Vänner finns från 13 år.",
+      "friend-code": "Med en kod blir du vän med den som visade den. Den fungerar en gång, i 24 timmar.",
+      "friend-workouts": "Här är de pass som dina vänner har valt att visa. Du kan säga ”Heja!” och skriva till vännen. Ingen annan vän ser det."
     },
     "film": {
       "activity": "Filmer från träningen eller matchen. Bara de som var med och ledarna ser dem, och de tas bort av sig själva.",
@@ -14114,6 +14119,30 @@
       "opsForumSubjects": {
         "title": "Forum om andra ämnen: alla",
         "words": "operatör slå på stäng forum utan moderator"
+      },
+      "myTrainingFriends": {
+        "title": "Vänner i Min träning",
+        "words": "vän heja kompis kod qr dela pass sluta vara vänner"
+      },
+      "myTrainingFriendWorkouts": {
+        "title": "Vänners pass",
+        "words": "se vad vänner har tränat heja flöde"
+      },
+      "myTrainingFriendAsk": {
+        "title": "Fråga någon om att bli vänner",
+        "words": "vän lag lägga till kompis träning"
+      },
+      "myTrainingFriendCode": {
+        "title": "Använd en kod för att bli vänner",
+        "words": "vän qr länk kod träning"
+      },
+      "clubFriendComments": {
+        "title": "Anmälda kommentarer mellan vänner",
+        "words": "anmälan kommentar vän trygghet barn träning"
+      },
+      "opsFriendComments": {
+        "title": "Anmälda kommentarer mellan vuxna vänner",
+        "words": "operatör moderera anmälan kommentar träning"
       }
     }
   },
@@ -14278,7 +14307,8 @@
         "forumAnswers": "Svar att se över",
         "forumWrite": "Skriv en nyhet",
         "forumSettings": "Öppet för",
-        "forumSubjects": "Forum om andra ämnen"
+        "forumSubjects": "Forum om andra ämnen",
+        "friendComments": "Kommentarer mellan vänner"
       }
     },
     "reason": {
@@ -16478,6 +16508,218 @@
         "no_action": "Ingen åtgärd",
         "comment_removed": "Kommentaren tas bort",
         "referred": "Gått vidare (föreningens rutin, polis eller socialtjänst)"
+      }
+    }
+  },
+  "trainingFriends": {
+    "title": "Vänner i Min träning",
+    "hint": "Visa pass för vänner och säg ”Heja!” till varandra",
+    "hintWard": "Vilka vännerna är och vad de skriver till varandra",
+    "intro": "Du behöver inte ha vänner här. Du väljer själv vad de får se, och kan sluta när du vill.",
+    "guardiansRead": "Dina vårdnadshavare ser vilka dina vänner är, vad du visar och allt som ni skriver till varandra.",
+    "readOnly": "{name} bestämmer själv om sina vänner. Du som är vårdnadshavare kan läsa vilka de är, vad som visas och vad de skriver till varandra. Du kan inte ändra något här.",
+    "tooYoung": "Vänner i ”Min träning” finns från {age} år.",
+    "birthDate": "För att kunna ha vänner här behöver din födelsedag finnas i din profil.",
+    "needConsent": "För att kunna ha vänner här behöver du först säga ja till att spara träningen.",
+    "wardNone": "{name} har inte sagt ja till att ha vänner här.",
+    "tabs": {
+      "friends": "Vänner",
+      "workouts": "Vänners pass"
+    },
+    "consent": {
+      "title": "Innan du har vänner här",
+      "what": "Vänner ser de pass som du väljer att visa. Ni kan säga ”Heja!” och skriva till varandra om dem.",
+      "adult": "Du kan vara vän med andra som är 18 år eller äldre.",
+      "young": "Du kan vara vän med andra som är 13–17 år och är med i samma lag som du.",
+      "give": "Ja, jag går med på det",
+      "given": "Nu kan du ha vänner här. Inget av din träning visas för dem förrän du väljer det.",
+      "changed": "Texten om vänner har ändrats. Läs den och säg ja igen om du vill ändra vad som visas."
+    },
+    "share": {
+      "title": "Vad får dina vänner se?",
+      "titleWard": "Vad får vännerna se?",
+      "about": "Valet gäller alla dina vänner tillsammans och sparas när du trycker.",
+      "scopes": {
+        "none": "Inga pass",
+        "chosen": "Ett pass i taget",
+        "all": "Alla pass från i dag",
+        "allSince": "Alla pass från {date}"
+      },
+      "hints": {
+        "none": "Dina vänner ser inget av din träning.",
+        "chosen": "På varje pass väljer du om vännerna får se det.",
+        "all": "Du kan alltid hålla undan ett pass. Det gör du på passets sida."
+      },
+      "ward": {
+        "none": "Vännerna ser inget av träningen.",
+        "chosen": "Vännerna ser de pass som {name} har valt, ett i taget.",
+        "all": "Vännerna ser alla pass från {date}, utom dem som {name} håller undan."
+      }
+    },
+    "look": {
+      "title": "Så här ser en vän det",
+      "sees": "En vän ser ditt namn och, av de pass som visas: vad du gjorde, vilken dag, hur långt, hur länge, hur fort och hur många höjdmeter. På gymmet syns övningar med set och vikter. En övning som du har skrivit själv heter ”Egen övning”.",
+      "never": "Det här ser en vän aldrig: puls, hur det kändes, anteckningar, passets namn, klockslag, träning med en förening, program, bilder och filmer."
+    },
+    "questions": {
+      "received": "Vill bli vän med dig",
+      "receivedWard": "Vill bli vän med {name}",
+      "yes": "Ja, bli vänner",
+      "no": "Nej tack",
+      "yesTo": "Ja, bli vän med {name}",
+      "noTo": "Nej tack till {name}",
+      "notTold": "Säger du nej får den som frågade inte veta det.",
+      "accepted": "Ni är vänner nu.",
+      "declined": "Frågan är borttagen.",
+      "sent": "Du har frågat",
+      "sentWard": "{name} har frågat",
+      "sentAbout": "En fråga finns kvar i högst {days} dagar.",
+      "asked": "Frågad {date}",
+      "at": "Frågade {date}",
+      "takeBack": "Ta tillbaka frågan",
+      "takeBackText": "Då kan du inte fråga {name} igen på ett tag.",
+      "takeBackConfirm": "Ja, ta tillbaka den"
+    },
+    "friends": {
+      "title": "Dina vänner",
+      "titleWard": "Vänner",
+      "none": "Du har inga vänner här än.",
+      "noneWard": "{name} har inga vänner här.",
+      "since": "Vänner sedan {date}",
+      "workouts": "Pass av {name}"
+    },
+    "end": {
+      "open": "Sluta vara vänner",
+      "text": "Ni kan inte läsa varandras pass längre, och ”Heja!” och det ni har skrivit till varandra om dem tas bort. {name} får ingen notis.",
+      "again": "Ni kan inte fråga varandra igen på {days} dagar. En kod fungerar ändå.",
+      "confirm": "Sluta vara vän med {name}",
+      "done": "Ni är inte vänner här längre."
+    },
+    "become": "Bli vän med någon",
+    "code": {
+      "title": "Min kod",
+      "about": "Visa koden för den du vill bli vän med. Den fungerar en gång, i {hours} timmar. Skapar du en ny slutar den gamla att fungera.",
+      "name": "Den som använder koden ser ditt namn, och ni blir vänner direkt. Du får en notis om vem det är.",
+      "show": "Visa min kod",
+      "until": "Du har en kod som fungerar till {time}.",
+      "once": "Koden visas bara nu. Den fungerar till {time}.",
+      "scan": "Låt din vän läsa av den med kameran, eller skicka länken.",
+      "qr": "QR-kod med länken till att bli vän med dig",
+      "link": "Länken",
+      "hide": "Dölj koden",
+      "failed": "Det gick inte att skapa en kod. Försök igen.",
+      "noScript": "Webbläsaren behöver JavaScript för att visa din kod. Utan det kan du fråga någon i ett lag eller använda en kod som du har fått."
+    },
+    "use": {
+      "title": "Använd en kod",
+      "hint": "Någon har visat dig sin kod eller skickat en länk",
+      "means": "Det här betyder det att vara vänner",
+      "names": "Ni ser varandras namn.",
+      "nothing": "Ni ser de pass som den andra väljer att visa. Att vara vänner visar inget i sig.",
+      "write": "Ni kan säga ”Heja!” och skriva till varandra om passen.",
+      "guardians": "Bådas vårdnadshavare läser vad ni visar och skriver till varandra.",
+      "stop": "Du kan sluta vara vän när du vill.",
+      "field": "Kod eller länk",
+      "fieldHint": "Klistra in det du har fått.",
+      "filled": "Koden från länken är ifylld.",
+      "waiting": "Koden från länken är kvar när du har sagt ja.",
+      "ask": "Vill du bli vän med den som gav dig koden? Den får en notis om att du har använt den.",
+      "no": "Nej, inte nu",
+      "openAgain": "Öppna sedan länken eller läs av koden igen."
+    },
+    "ask": {
+      "title": "Fråga någon i ett lag",
+      "hint": "Välj bland dem som är med i samma lag som du",
+      "choose": "Välj ett lag som du är med i.",
+      "noTeams": "Du är inte med i något lag just nu. Du kan visa din kod i stället.",
+      "about": "Den du frågar ser ditt namn och svarar själv.",
+      "button": "Fråga",
+      "buttonFor": "Fråga {name} om ni ska bli vänner",
+      "states": {
+        "friends": "Ni är vänner",
+        "asked": "Frågad",
+        "asks": "Har frågat dig"
+      },
+      "answer": "Svara",
+      "none": "Det finns ingen att fråga här just nu.",
+      "sent": "Frågan är skickad.",
+      "otherTeam": "Välj ett annat lag"
+    },
+    "feed": {
+      "title": "Vänners pass",
+      "intro": "Här är de pass som dina vänner har valt att visa. De senaste ligger först.",
+      "introWard": "Här är de pass som {name} får se av sina vänner. De senaste ligger först.",
+      "none": "Det finns inga pass att visa.",
+      "only": "Visar pass av {name}.",
+      "everyone": "Visa alla vänners pass"
+    },
+    "cheer": {
+      "button": "Heja!",
+      "again": "Tryck igen för att ta tillbaka det.",
+      "who": "Bara {name} ser det.",
+      "whoYoung": "Bara {name} och vårdnadshavarna ser det.",
+      "said": "Du har sagt ”Heja!”",
+      "saidWard": "{name} har sagt ”Heja!”",
+      "from": "”Heja!” från {names}"
+    },
+    "comments": {
+      "reads": "Bara du och {name} läser det ni skriver här.",
+      "readsGuardians": "Du, {name} och bådas vårdnadshavare läser det ni skriver här. Inga andra vänner ser det.",
+      "readsWard": "Det här har {name} och {friend} skrivit till varandra. Bådas vårdnadshavare kan läsa det.",
+      "write": "Skriv till {name}",
+      "with": "Med {name}",
+      "removeText": "Kommentaren tas bort för er båda och går inte att få tillbaka."
+    },
+    "report": {
+      "open": "Anmäl",
+      "club": "Anmälan går till dem som tar hand om trygghet i en förening där ni är med i samma lag.",
+      "operators": "Anmälan går till dem som modererar åt den som driver servern. De ser kommentaren och vem som skrev den, men inte passet.",
+      "hidden": "Du slipper se kommentaren direkt. Den som skrev den får inte veta att någon har anmält.",
+      "sent": "Tack. Din anmälan är skickad, och du ser inte kommentaren längre."
+    },
+    "own": {
+      "title": "Vänner",
+      "shown": "Dina vänner ser det här passet.",
+      "notShown": "Dina vänner ser inte det här passet.",
+      "shownWard": "Vännerna ser det här passet.",
+      "notShownWard": "Vännerna ser inte det här passet.",
+      "clubSession": "Passet hör till en träning i en förening och visas aldrig för vänner.",
+      "show": "Visa för vänner",
+      "hide": "Visa inte för vänner",
+      "asRest": "Gör som för resten av passen",
+      "toAll": "Välj vad vännerna får se"
+    },
+    "audience": {
+      "self": "{teams, select, none {Du och dina vänner} other {Du, dina vänner och ledarna i {groups}}} kan se det här passet.",
+      "guardians": "{teams, select, none {Du, dina vårdnadshavare och dina vänner} other {Du, dina vårdnadshavare, dina vänner och ledarna i {groups}}} kan se det här passet.",
+      "ward": "{teams, select, none {{name}, vårdnadshavarna och vännerna} other {{name}, vårdnadshavarna, vännerna och ledarna i {groups}}} kan se det här passet.",
+      "limited": "Hur det kändes, pulsen, anteckningen och namn på övningar som du har skrivit själv ser varken dina vårdnadshavare eller dina vänner."
+    },
+    "mine": {
+      "title": "Det du har skrivit till vänner",
+      "about": "Här kan du ta bort det du har skrivit, när du vill.",
+      "none": "Du har inte skrivit något.",
+      "onOwn": "Om ditt eget pass",
+      "onFriends": "Om en väns pass"
+    },
+    "withdraw": {
+      "title": "Sluta ha vänner här",
+      "text": "Alla vänner, frågor, ”Heja!” och kommentarer tas bort direkt. Dina pass finns kvar. Det en vän redan har läst går inte att ta tillbaka.",
+      "confirm": "Ta tillbaka samtycket",
+      "done": "Samtycket är tillbakataget. Du har inga vänner här längre."
+    },
+    "cases": {
+      "title": "Anmälda kommentarer mellan vänner",
+      "short": "Kommentarer mellan vänner",
+      "intro": "Någon under 18 år har skrivit till en vän om ett träningspass, och kommentaren är anmäld. Du ser det som skrevs, men inte passet. Kommentaren är dold tills du har avslutat ärendet.",
+      "introOps": "Vuxna vänner i ”Min träning” har skrivit det här till varandra, och kommentaren är anmäld. Du ser det som skrevs och vem som skrev, men varken passet eller vem som anmälde. Kommentaren är dold tills du har avslutat ärendet.",
+      "noteOps": "Anteckning (bara för er som modererar)",
+      "author": "Skrevs av",
+      "outcomes": {
+        "no_action": "Ingen åtgärd. Kommentaren visas igen.",
+        "comment_removed": "Kommentaren tas bort",
+        "referred": "Gått vidare (föreningens rutin, polis eller socialtjänst). Kommentaren är fortfarande dold.",
+        "referredOps": "Gått vidare, till exempel till polisen. Kommentaren är fortfarande dold."
       }
     }
   },

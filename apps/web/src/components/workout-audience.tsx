@@ -7,6 +7,7 @@ import { LinkButton } from "@laganda/ui/links";
 
 import { getWorkoutComments, getWorkoutSharing } from "../server/data.ts";
 import { ActionForm, secondaryButtonClass } from "./action-form.tsx";
+import { workoutFriends } from "./workout-friends.tsx";
 import {
   cardClass,
   sharingHref,
@@ -17,9 +18,10 @@ import {
 
 /** `name`: the child's, when it is not one's own. */
 export async function WorkoutAudience({ workout, name }: { workout: Workout; name: string }) {
-  const [{ t, kinds, names }, sharing] = await Promise.all([
+  const [{ t, kinds, names }, sharing, friends] = await Promise.all([
     sharingLabels(),
     getWorkoutSharing(workout.id),
+    workoutFriends(workout),
   ]);
   const { items, canChoose } = sharing;
   const seen = items.filter((i) => i.open && i.kinds);
@@ -34,11 +36,21 @@ export async function WorkoutAudience({ workout, name }: { workout: Workout; nam
         {t("workoutSharing.workout.title")}
       </h2>
       <p className="text-sm" data-testid="workout-audience">
-        {seen.length > 0
-          ? t(`workoutSharing.audience.${name ? "ward" : audience}`, { groups, name })
-          : name
-            ? t("myTraining.audience.ward", { name })
-            : t(`myTraining.audience.${audience}`)}
+        {friends?.shown
+          ? [
+              t(
+                `trainingFriends.audience.${name ? "ward" : audience === "self" ? "self" : "guardians"}`,
+                { teams: seen.length > 0 ? "some" : "none", groups, name },
+              ),
+              ...(!name && audience === "guardiansLimited"
+                ? [t("trainingFriends.audience.limited")]
+                : []),
+            ].join(" ")
+          : seen.length > 0
+            ? t(`workoutSharing.audience.${name ? "ward" : audience}`, { groups, name })
+            : name
+              ? t("myTraining.audience.ward", { name })
+              : t(`myTraining.audience.${audience}`)}
       </p>
       {items.map((team) => {
         const ids = (

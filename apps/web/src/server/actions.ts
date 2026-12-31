@@ -108,6 +108,7 @@ import { FORUMS_ACTIONS } from "./forums-actions.ts";
 import { MONEY_FLOW_ACTIONS } from "./money-flow-actions.ts";
 import { MY_TRAINING_ACTIONS } from "./my-training-actions.ts";
 import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
+import { TRAINING_FRIENDS_ACTIONS } from "./training-friends-actions.ts";
 import { TRAINING_PROGRAMME_ACTIONS } from "./training-programme-actions.ts";
 import { WORKOUT_SHARING_ACTIONS } from "./workout-sharing-actions.ts";
 
@@ -4702,6 +4703,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...MONEY_FLOW_ACTIONS,
   ...MY_TRAINING_ACTIONS,
   ...WORKOUT_SHARING_ACTIONS,
+  ...TRAINING_FRIENDS_ACTIONS,
   ...DEVELOPMENT_ACTIONS,
   ...TRAINING_PROGRAMME_ACTIONS,
   ...GIVEN_PROGRAMME_ACTIONS,

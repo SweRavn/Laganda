@@ -35,7 +35,8 @@ export interface FunctionEntry {
   kinds?: "teams" | "tree" | "reach" | "collection" | "occasion" | "lasting" | "activities";
   operator?: true;
   /** What the server must have switched on for the person (`GET /me`, `GET /me/forums`, `GET /forums`). */
-  mine?: "myTraining" | "developmentPlans" | "forum" | "forums" | "startsForums";
+  mine?:
+    "myTraining" | "trainingFriends" | "developmentPlans" | "forum" | "forums" | "startsForums";
 }
 
 export const FUNCTIONS = {
@@ -75,6 +76,10 @@ export const FUNCTIONS = {
   myTraining: { href: "/me/training", mine: "myTraining" },
   myTrainingGivenMedia: { href: "/me/training/given-media", mine: "myTraining" },
   myTrainingSharing: { href: "/me/training/sharing", mine: "myTraining" },
+  myTrainingFriends: { href: "/me/training/friends", mine: "trainingFriends" },
+  myTrainingFriendWorkouts: { href: "/me/training/friends/workouts", mine: "trainingFriends" },
+  myTrainingFriendAsk: { href: "/me/training/friends/ask", mine: "trainingFriends" },
+  myTrainingFriendCode: { href: "/me/training/friends/code", mine: "trainingFriends" },
   myBackgroundChecks: { href: "/me/background-checks" },
   myWaitlists: { href: "/me/waitlists" },
   myLeave: { href: "/me/privacy" },
@@ -198,6 +203,11 @@ export const FUNCTIONS = {
     href: "/clubs/[clubId]/safeguarding/workout-comments",
     any: ["club.safeguarding.handle"],
     mine: "myTraining",
+  },
+  clubFriendComments: {
+    href: "/clubs/[clubId]/safeguarding/friend-comments",
+    any: ["club.safeguarding.handle"],
+    mine: "trainingFriends",
   },
   groupSharedWorkouts: {
     href: "/groups/[groupId]/shared-workouts",
@@ -666,6 +676,7 @@ export const FUNCTIONS = {
   opsForumWrite: { href: "/ops/forum/write", operator: true },
   opsForumSettings: { href: "/ops/forum/settings", operator: true },
   opsForumSubjects: { href: "/ops/forum/subjects", operator: true },
+  opsFriendComments: { href: "/ops/training-friends", operator: true, mine: "trainingFriends" },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
 
@@ -729,6 +740,7 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/family/[personId]/chats": "one child, from the family",
   "/me/family/[personId]/erase": "one child, from the family",
   "/me/training/[workoutId]": "one workout",
+  "/me/training/friends/workouts/[workoutId]": "one workout of a friend",
   "/me/training/[workoutId]/sharing/[groupId]": "one workout and one team",
   "/me/training/sharing/[groupId]": "one team, from what one shares",
   "/me/training/tips/[tipId]": "one tip",

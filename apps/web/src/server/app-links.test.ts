@@ -31,14 +31,19 @@ describe("app links (P3.2)", () => {
     ]);
   });
 
-  it("let the iOS app open invitation links only", () => {
+  it("let the iOS app open invitations and friends' codes only", () => {
     const config = parseWebConfig({
       NODE_ENV: "test",
       MOBILE_IOS_APP_ID: "ABCDE12345.org.example.app",
     });
     expect(appleAppSiteAssociation(config)).toEqual({
       applinks: {
-        details: [{ appIDs: ["ABCDE12345.org.example.app"], components: [{ "/": "/join/*" }] }],
+        details: [
+          {
+            appIDs: ["ABCDE12345.org.example.app"],
+            components: [{ "/": "/join/*" }, { "/": "/me/training/friends/code" }],
+          },
+        ],
       },
     });
   });

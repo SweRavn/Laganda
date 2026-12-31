@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A QR code (ISO/IEC 18004) of an address, for a sign to print (P4.1): bytes,
-// error correction M, versions 1 to 10 (213 bytes). Made on the server, so
-// that no address is sent to a service that draws them.
+// error correction M, versions 1 to 10 (213 bytes). Made here, so that no
+// address is sent to a service that draws them: on the server, and in the
+// browser for a friend's code, which nothing but the page may keep (P3.25).
 
 const EC_PER_BLOCK = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
 const BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5];

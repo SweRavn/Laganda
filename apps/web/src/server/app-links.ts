@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// App links (P3.2, ADR 0020): an invitation link (/join/<token>) opens the
-// app when it is installed. Android checks /.well-known/assetlinks.json,
+// App links (P3.2, ADR 0020): an invitation link (/join/<token>) and a
+// friend's code (P3.25; what follows # never reaches a server) open the app
+// when it is installed. Android checks /.well-known/assetlinks.json,
 // iOS /.well-known/apple-app-site-association; both come from the
 // environment and are not served when it does not name the app.
 
 import type { WebConfig } from "./config.ts";
 
 /** The paths the app opens itself. */
-export const APP_LINK_PATHS = ["/join/*"] as const;
+export const APP_LINK_PATHS = ["/join/*", "/me/training/friends/code"] as const;
 
 export function androidAssetLinks(config: WebConfig): unknown[] | null {
   const fingerprints = (config.MOBILE_ANDROID_CERT_SHA256 ?? "")

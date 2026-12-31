@@ -12435,7 +12435,8 @@
       "background-checks": "Only note that the extract was shown. Never keep the paper.",
       "my-check": "What you need to show, and how long it is valid.",
       "workout-comments": "You see what was written, but not the workout.",
-      "given-programmes": "You see the programme as it was when it was reported."
+      "given-programmes": "You see the programme as it was when it was reported.",
+      "friend-comments": "Comments that somebody under 18 has written to a friend and that have been reported. They are hidden until you close the case."
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
@@ -12525,7 +12526,8 @@
       "support": "The clubs' questions. You see nothing of a club until it has given you access, and all you open shows in its log.",
       "suspensions": "In a club with two administrators you can be the second person to confirm. First check by other means that it is right.",
       "forum": "Handle what has been reported, and always tell the person why.",
-      "forums": "Turn forums on other subjects on or off, close one with a reason and help one that nobody moderates."
+      "forums": "Turn forums on other subjects on or off, close one with a reason and help one that nobody moderates.",
+      "friend-comments": "Reported comments between adult friends in “My training”. They are hidden until you close the case."
     },
     "data-protection": {
       "cases": "Questions about personal data from members and others. Answer by the day shown with the question.",
@@ -12674,7 +12676,10 @@
       "give": "A suggestion, not homework. Nobody gets a reminder.",
       "given": "You choose. No leader is told if you answer Not now.",
       "given-media": "You see the pictures, but not who has them.",
-      "club": "Whether members may share workouts."
+      "club": "Whether members may share workouts.",
+      "friends": "Friends get to see the workouts you choose. Both have to say yes, and you can stop whenever you like. Friends are for those aged 13 and over.",
+      "friend-code": "With a code you become friends with whoever showed it. It works once, for 24 hours.",
+      "friend-workouts": "These are the workouts your friends have chosen to show. You can say “Go!” and write to the friend. No other friend sees it."
     },
     "film": {
       "activity": "Films from the training or the match. Only those who took part and the leaders see them, and they are deleted by themselves.",
@@ -14114,6 +14119,30 @@
       "opsForumSubjects": {
         "title": "Forums on other subjects: all",
         "words": "operator turn on close forum without moderator"
+      },
+      "myTrainingFriends": {
+        "title": "Friends in My training",
+        "words": "friend cheer buddy code qr share workouts stop being friends"
+      },
+      "myTrainingFriendWorkouts": {
+        "title": "Friends’ workouts",
+        "words": "see what friends have trained cheer feed"
+      },
+      "myTrainingFriendAsk": {
+        "title": "Ask somebody to be friends",
+        "words": "friend team add buddy training"
+      },
+      "myTrainingFriendCode": {
+        "title": "Use a code to become friends",
+        "words": "friend qr link code training"
+      },
+      "clubFriendComments": {
+        "title": "Reported comments between friends",
+        "words": "report comment friend safety child training"
+      },
+      "opsFriendComments": {
+        "title": "Reported comments between adult friends",
+        "words": "operator moderate report comment training"
       }
     }
   },
@@ -14278,7 +14307,8 @@
         "forumAnswers": "Answers to look through",
         "forumWrite": "Write news",
         "forumSettings": "Open to",
-        "forumSubjects": "Forums on other subjects"
+        "forumSubjects": "Forums on other subjects",
+        "friendComments": "Comments between friends"
       }
     },
     "reason": {
@@ -16478,6 +16508,218 @@
         "no_action": "No action",
         "comment_removed": "The comment is removed",
         "referred": "Taken further (the club’s procedure, police or social services)"
+      }
+    }
+  },
+  "trainingFriends": {
+    "title": "Friends in My training",
+    "hint": "Show workouts to friends and say “Go!” to each other",
+    "hintWard": "Who the friends are and what they write to each other",
+    "intro": "You do not need friends here. You choose what they see, and can stop whenever you like.",
+    "guardiansRead": "Your guardians see who your friends are, what you show and everything you write to each other.",
+    "readOnly": "{name} decides about their own friends. As a guardian you can read who they are, what is shown and what they write to each other. You cannot change anything here.",
+    "tooYoung": "Friends in “My training” are for those aged {age} and over.",
+    "birthDate": "To have friends here, your birth date has to be in your profile.",
+    "needConsent": "To have friends here, you first need to say yes to keeping your training.",
+    "wardNone": "{name} has not said yes to having friends here.",
+    "tabs": {
+      "friends": "Friends",
+      "workouts": "Friends’ workouts"
+    },
+    "consent": {
+      "title": "Before you have friends here",
+      "what": "Friends see the workouts you choose to show. You can say “Go!” and write to each other about them.",
+      "adult": "You can be friends with others aged 18 or over.",
+      "young": "You can be friends with others aged 13–17 who are in the same team as you.",
+      "give": "Yes, I agree",
+      "given": "You can now have friends here. None of your training is shown to them until you choose it.",
+      "changed": "The text about friends has changed. Read it and say yes again if you want to change what is shown."
+    },
+    "share": {
+      "title": "What may your friends see?",
+      "titleWard": "What may the friends see?",
+      "about": "The choice is for all your friends together and is saved when you press.",
+      "scopes": {
+        "none": "No workouts",
+        "chosen": "One workout at a time",
+        "all": "All workouts from today",
+        "allSince": "All workouts from {date}"
+      },
+      "hints": {
+        "none": "Your friends see none of your training.",
+        "chosen": "On each workout you choose whether your friends may see it.",
+        "all": "You can always leave a workout out. You do that on the workout’s page."
+      },
+      "ward": {
+        "none": "The friends see none of the training.",
+        "chosen": "The friends see the workouts {name} has chosen, one at a time.",
+        "all": "The friends see all workouts from {date}, except those {name} leaves out."
+      }
+    },
+    "look": {
+      "title": "How a friend sees it",
+      "sees": "A friend sees your name and, of the workouts that are shown: what you did, on which day, how far, for how long, how fast and how much climb. At the gym, exercises with sets and weights are shown. An exercise you have written yourself is called “Own exercise”.",
+      "never": "A friend never sees: pulse, how it felt, notes, the workout’s name, the time of day, sessions with a club, programmes, pictures and films."
+    },
+    "questions": {
+      "received": "Wants to be friends with you",
+      "receivedWard": "Wants to be friends with {name}",
+      "yes": "Yes, be friends",
+      "no": "No, thank you",
+      "yesTo": "Yes, be friends with {name}",
+      "noTo": "No, thank you, to {name}",
+      "notTold": "If you say no, whoever asked is not told.",
+      "accepted": "You are friends now.",
+      "declined": "The question is gone.",
+      "sent": "You have asked",
+      "sentWard": "{name} has asked",
+      "sentAbout": "A question stays for at most {days} days.",
+      "asked": "Asked {date}",
+      "at": "Asked {date}",
+      "takeBack": "Take the question back",
+      "takeBackText": "Then you cannot ask {name} again for a while.",
+      "takeBackConfirm": "Yes, take it back"
+    },
+    "friends": {
+      "title": "Your friends",
+      "titleWard": "Friends",
+      "none": "You have no friends here yet.",
+      "noneWard": "{name} has no friends here.",
+      "since": "Friends since {date}",
+      "workouts": "Workouts by {name}"
+    },
+    "end": {
+      "open": "Stop being friends",
+      "text": "You can no longer read each other’s workouts, and “Go!” and what you have written to each other about them are deleted. {name} gets no notification.",
+      "again": "You cannot ask each other again for {days} days. A code still works.",
+      "confirm": "Stop being friends with {name}",
+      "done": "You are no longer friends here."
+    },
+    "become": "Become friends with somebody",
+    "code": {
+      "title": "My code",
+      "about": "Show the code to whoever you want to be friends with. It works once, for {hours} hours. If you make a new one, the old one stops working.",
+      "name": "Whoever uses the code sees your name, and you become friends at once. You get a notification to see who it is.",
+      "show": "Show my code",
+      "until": "You have a code that works until {time}.",
+      "once": "The code is shown only now. It works until {time}.",
+      "scan": "Let your friend scan it with the camera, or send the link.",
+      "qr": "QR code with the link to becoming friends with you",
+      "link": "The link",
+      "hide": "Hide the code",
+      "failed": "The code could not be made. Try again.",
+      "noScript": "The browser needs JavaScript to show your code. Without it you can ask somebody in a team, or use a code you have been given."
+    },
+    "use": {
+      "title": "Use a code",
+      "hint": "Somebody has shown you their code or sent a link",
+      "means": "What being friends means",
+      "names": "You see each other’s names.",
+      "nothing": "You see the workouts the other chooses to show. Being friends shows nothing by itself.",
+      "write": "You can say “Go!” and write to each other about the workouts.",
+      "guardians": "The guardians of both of you read what you show and write to each other.",
+      "stop": "You can stop being friends whenever you like.",
+      "field": "Code or link",
+      "fieldHint": "Paste what you have been given.",
+      "filled": "The code from the link is filled in.",
+      "waiting": "The code from the link is still here once you have said yes.",
+      "ask": "Do you want to be friends with whoever gave you the code? They get a notification that you have used it.",
+      "no": "No, not now",
+      "openAgain": "Then open the link or scan the code again."
+    },
+    "ask": {
+      "title": "Ask somebody in a team",
+      "hint": "Choose among those in the same team as you",
+      "choose": "Choose a team you are in.",
+      "noTeams": "You are not in a team right now. You can show your code instead.",
+      "about": "Whoever you ask sees your name and answers for themselves.",
+      "button": "Ask",
+      "buttonFor": "Ask {name} to be friends",
+      "states": {
+        "friends": "You are friends",
+        "asked": "Asked",
+        "asks": "Has asked you"
+      },
+      "answer": "Answer",
+      "none": "There is nobody to ask here right now.",
+      "sent": "The question has been sent.",
+      "otherTeam": "Choose another team"
+    },
+    "feed": {
+      "title": "Friends’ workouts",
+      "intro": "These are the workouts your friends have chosen to show, the latest first.",
+      "introWard": "These are the workouts {name} gets from their friends, the latest first.",
+      "none": "There are no workouts to show.",
+      "only": "Shows workouts by {name}.",
+      "everyone": "Show all friends’ workouts"
+    },
+    "cheer": {
+      "button": "Go!",
+      "again": "Press again to take it back.",
+      "who": "Only {name} sees it.",
+      "whoYoung": "Only {name} and the guardians see it.",
+      "said": "You have said “Go!”",
+      "saidWard": "{name} has said “Go!”",
+      "from": "“Go!” from {names}"
+    },
+    "comments": {
+      "reads": "Only you and {name} read what you write here.",
+      "readsGuardians": "You, {name} and the guardians of both read what you write here. No other friends see it.",
+      "readsWard": "This is what {name} and {friend} have written to each other. The guardians of both can read it.",
+      "write": "Write to {name}",
+      "with": "With {name}",
+      "removeText": "The comment is deleted for both of you and cannot be brought back."
+    },
+    "report": {
+      "open": "Report",
+      "club": "The report goes to those who look after safety in a club where you are in the same team.",
+      "operators": "The report goes to those who moderate for whoever runs the server. They see the comment and who wrote it, but not the workout.",
+      "hidden": "You no longer see the comment from then on. Whoever wrote it is not told that somebody has reported it.",
+      "sent": "Thank you. Your report has been sent, and you no longer see the comment."
+    },
+    "own": {
+      "title": "Friends",
+      "shown": "Your friends see this workout.",
+      "notShown": "Your friends do not see this workout.",
+      "shownWard": "The friends see this workout.",
+      "notShownWard": "The friends do not see this workout.",
+      "clubSession": "The workout belongs to a session with a club and is never shown to friends.",
+      "show": "Show to friends",
+      "hide": "Do not show to friends",
+      "asRest": "Do as for the other workouts",
+      "toAll": "Choose what your friends see"
+    },
+    "audience": {
+      "self": "{teams, select, none {You and your friends} other {You, your friends and the leaders of {groups}}} can see this workout.",
+      "guardians": "{teams, select, none {You, your guardians and your friends} other {You, your guardians, your friends and the leaders of {groups}}} can see this workout.",
+      "ward": "{teams, select, none {{name}, the guardians and the friends} other {{name}, the guardians, the friends and the leaders of {groups}}} can see this workout.",
+      "limited": "How it felt, the pulse, the note and the names of exercises you have written yourself are seen by neither your guardians nor your friends."
+    },
+    "mine": {
+      "title": "What you have written to friends",
+      "about": "Here you can delete what you have written, whenever you like.",
+      "none": "You have not written anything.",
+      "onOwn": "About your own workout",
+      "onFriends": "About a friend’s workout"
+    },
+    "withdraw": {
+      "title": "Stop having friends here",
+      "text": "All friends, questions, “Go!” and comments are deleted at once. Your workouts remain. What a friend has already read cannot be taken back.",
+      "confirm": "Take the consent back",
+      "done": "The consent has been taken back. You no longer have any friends here."
+    },
+    "cases": {
+      "title": "Reported comments between friends",
+      "short": "Comments between friends",
+      "intro": "Somebody under 18 has written to a friend about a workout, and the comment has been reported. You see what was written, but not the workout. The comment is hidden until you close the case.",
+      "introOps": "Adult friends in “My training” have written this to each other, and the comment has been reported. You see what was written and by whom, but neither the workout nor who reported it. The comment is hidden until you close the case.",
+      "noteOps": "Note (only for those who moderate)",
+      "author": "Written by",
+      "outcomes": {
+        "no_action": "No action. The comment is shown again.",
+        "comment_removed": "The comment is deleted",
+        "referred": "Taken further (the club’s routine, the police or social services). The comment stays hidden.",
+        "referredOps": "Taken further, for example to the police. The comment stays hidden."
       }
     }
   },

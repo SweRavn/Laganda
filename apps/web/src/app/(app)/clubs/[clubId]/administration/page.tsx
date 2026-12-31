@@ -40,7 +40,7 @@ export default async function AdministrationPage({ params }: Props) {
   const sections = administrationFor(permissions, (feature) =>
     feature === "billing"
       ? entitlements?.billingEnabled === true
-      : feature === "myTraining" || feature === "developmentPlans"
+      : feature === "myTraining" || feature === "trainingFriends" || feature === "developmentPlans"
         ? me[feature] === true
         : entitlements?.features[feature] === true,
   );

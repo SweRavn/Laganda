@@ -5,8 +5,8 @@ summary: Øktene dine og klubbens treninger på samme sted.
 guides: member 44
 screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
 keywords: økt, løping, gåtur, ski, styrke, svømming, treningsdagbok, resultat, øvelse, sett, vekt
-related: share-workouts, answer-activity, family
-updated: 2026-12-29
+related: share-workouts, training-friends, answer-activity, family
+updated: 2026-12-31
 ---
 
 «Min trening» finnes bare hvis den som drifter serveren har slått den på. Da ligger den under «Min profil».
@@ -40,7 +40,7 @@ Leder du en gruppe i en klubb? Da kan du også velge øvelser fra klubbens treni
 
 ## Hvem ser det? {#who}
 
-Bare du, hvis du ikke selv velger å dele økter med dem som leder laget ditt. Ellers ser ikke treneren dem. De som styrer klubben, og den som drifter serveren, ser dem aldri.
+Bare du, hvis du ikke selv velger å dele økter med dem som leder laget ditt, eller å vise dem til [venner](help:training-friends). Ellers ser ikke treneren dem. De som styrer klubben, og den som drifter serveren, ser dem aldri.
 
 - **Under 13 år:** en foresatt sier ja og kan legge til og endre økter.
 - **13 til 17 år:** du bestemmer selv. De foresatte kan se øktene, men ikke endre dem, og de ser ikke hvordan det føltes, pulsen, notatet eller navn på øvelser du har skrevet selv.

@@ -527,3 +527,34 @@ all _chosen here_:
   reads, and may report. A guardian of a child under 13 has no friends to
   read about.
 - **The export names friends by ID**, not by name.
+
+## As built: part E, the web (2026-12-31)
+
+The words are those of the consent text. What was left open, all _chosen here_:
+
+- **The consent is a yes of its own and shows nothing.** It is saved with "Inga pass";
+  what friends get is chosen after it, with one tap, for all friends together.
+  When the text changes it is read and agreed to again before anything
+  more is shown, and what was chosen stays.
+- **"Så här ser en vän det" is in words**, not one of the person's workouts: the
+  same for everybody, and it also says what a friend never sees.
+- **A code is made and drawn in the browser** (`friend-code.tsx`), which asks for
+  it through the usual proxy. No page, form or address from the server
+  has it. It is shown until the page is left; after that the page says only until when a
+  code works. This is the one thing that needs JavaScript.
+- **A code's link does nothing when it is opened.** The browser takes the code out of
+  the address and the history and fills in the field. The page says what
+  being friends means, and asks. Consent comes first on the same page, and the
+  code waits meanwhile. Without JavaScript the code, or the whole link,
+  is pasted. Logging in loses what follows the `#`: then the link is opened again.
+- **The one who is asked reads that a no is not told.** The one who asks reads only when they
+  asked. Lists that are empty say that there is nothing to show, never why.
+- **Who reads a comment stands above the field**, before anything is
+  written. Before a report it says who gets it, and that the writer is not told.
+- **On one's own workout** friends have a part of their own below the leaders', only for
+  those who have agreed. "Who can see it" says so when they do.
+- **A guardian has the same pages** with `?person=`, without anything to change; the
+  pages for asking and for a code are always one's own.
+- **Reports have a page beside the leaders' comments** in the club and one in
+  the operator console, under the forum's capability but not its switch.
+- **The app opens a code's link** when it is installed (`APP_LINK_PATHS`).

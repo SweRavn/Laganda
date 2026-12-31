@@ -49,9 +49,9 @@ async function sectionTabs() {
   const features = here.section.parts.some((p) => p.feature)
     ? (await getEntitlements(clubId))?.features
     : null;
-  const { myTraining } = await getMe();
+  const me = await getMe();
   const parts = partsFor(here.section, mine.permissions, (f) =>
-    f === "myTraining" ? myTraining === true : features?.[f] === true,
+    f === "myTraining" || f === "trainingFriends" ? me[f] === true : features?.[f] === true,
   );
   if (parts.length < 2) return null;
   const t = await getTranslations();

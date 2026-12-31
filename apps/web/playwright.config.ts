@@ -132,6 +132,12 @@ const PROJECTS: Suite[] = [
     testMatch: /workout-sharing\.spec\.ts/,
     dependencies: ["own-programme"],
   },
+  // Friends (P3.25 part E): Oskar and Liam, and Johan and Lars, until it all ends again.
+  {
+    name: "training-friends",
+    testMatch: /training-friends\.spec\.ts/,
+    dependencies: ["workout-sharing"],
+  },
   // Programmes from a leader (P3.38 part B): Ahmed's to IKN P2012 and to Oskar, and away again.
   {
     name: "leader-programme",

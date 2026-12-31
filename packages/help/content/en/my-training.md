@@ -5,8 +5,8 @@ summary: Your workouts and your club's training in one place.
 guides: member 44
 screens: /me/training, /me/training/new, /me/training/[workoutId], /me/training/exercises, /me/training/exercises/[exerciseId]
 keywords: workout, running, walking, skiing, gym, swimming, training diary, result, exercise, set, weight
-related: share-workouts, answer-activity, family
-updated: 2026-12-29
+related: share-workouts, training-friends, answer-activity, family
+updated: 2026-12-31
 ---
 
 “My training” is there only if whoever runs the server has switched it on. It is then under “My profile”.
@@ -40,7 +40,7 @@ Do you lead a group at a club? Then you can also choose exercises from the club'
 
 ## Who sees it? {#who}
 
-Only you, unless you choose to share workouts with those who lead your team. Otherwise the coach does not see them. Those who run the club and whoever runs the server never see them.
+Only you, unless you choose to share workouts with those who lead your team or to show them to [friends](help:training-friends). Otherwise the coach does not see them. Those who run the club and whoever runs the server never see them.
 
 - **Under 13:** a guardian says yes and can add and change workouts.
 - **13 to 17:** you decide yourself. Your guardians can see the workouts but not change them, and they do not see how it felt, the pulse, the note or the names of exercises you wrote yourself.
