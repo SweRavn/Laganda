@@ -106,7 +106,7 @@ decide.
 - **B, tracking and maps:** position data, homes, the phone's store, the map.
 - **D, leaders:** what is shared per team and kind, power between coach and
   player (section 13); children's maps with part B.
-- **E, friends:** contact between children, comments and reports (section 14, a proposal).
+- **E, friends:** contact between children, comments and reports (section 14).
 - **F, routes:** the line others see, pictures of people.
 
 ## 9. Decision
@@ -408,7 +408,8 @@ high and that prior consultation (Art. 36) is not needed.
 
 ## 14. Friends (P3.25, part E)
 
-**Status: proposal of 2026-12-31, not approved.** It covers friends who see each
+**Status: approved by the maintainer on 2026-12-31 for the hosted service**,
+with V1 to V8 below. It covers friends who see each
 other's workouts, say "Heja!" and comment. It does **not** cover maps (no
 position before part B; a child's map never reaches friends), nor programmes
 between friends (section 12 covers those; they are built after this part).
@@ -478,9 +479,9 @@ chat, and will compare. The likelihood falls to low or medium with guardians
 reading. The draft's view is that the residual risk is not high and that prior
 consultation (Art. 36) is not needed.
 
-### To decide
+### Decided
 
-| # | Question | Proposal |
+| # | Question | Decided |
 |---|---|---|
 | V1 | May somebody under 18 be friends with an adult? | No, never. The friendship ends when one of them turns 18, also between team mates |
 | V2 | What happens when two under 18 no longer have a team in common? | It rests at once, and is deleted after 30 days if they have not got one again |
