@@ -34,8 +34,9 @@ which is not worth it while releases are few.
 ## 2. The upload key
 
 Google signs what phones install (Play App Signing). The upload key only proves
-that a new version comes from you, and Google can replace it if it is lost. On
-your own computer:
+that a new version comes from you, and Google can replace it if it is lost. It is
+not the app signing key, which we make ourselves ([S.6](../prompts/S.6-android-app-from-our-own-site.md)).
+On your own computer:
 
 ```sh
 keytool -genkeypair -keystore laganda-upload.p12 -storetype PKCS12 \
@@ -78,8 +79,12 @@ apps/mobile/scripts/build-for-server.sh --env /path/to/.env --variant production
 In the Play Console:
 
 1. Create app: name Laganda, default language Swedish, app, free.
-2. Testing → Internal testing → Create new release. Accept Play App Signing,
-   upload the `.aab`, save and roll out.
+2. Testing → Internal testing → Create new release. **Stop at App signing.** Do
+   not let Google make the app signing key: choose *Change app signing key* and
+   give it our own. Otherwise the app from laganda.eu can never replace the one
+   from Google Play. The steps are written with part A of
+   [S.6](../prompts/S.6-android-app-from-our-own-site.md); wait for them.
+   Then upload the `.aab`, save and roll out.
 3. Testers: make an email list with the testers' Google accounts (at most 100)
    and send them the link from the same page.
 4. Setup → App signing: copy the SHA-256 fingerprint of the **app signing key
