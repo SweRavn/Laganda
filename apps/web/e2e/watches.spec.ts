@@ -80,7 +80,11 @@ test("the club manager adds a feed with a keyword and sees it under Källor", as
     .getByTestId("watch-source")
     .filter({ has: page.getByText(url, { exact: true }) });
   await expect(added).toHaveAttribute("data-followed", "true");
-  await expect(added.getByTestId("watch-source-status")).toHaveAttribute("data-status", "pending");
+  // The worker may already have fetched it.
+  await expect(added.getByTestId("watch-source-status")).toHaveAttribute(
+    "data-status",
+    /^(pending|active)$/,
+  );
   await expect(added.getByTestId("watch-keywords")).toHaveValue("ungdom");
 
   // Keywords saved in place.
