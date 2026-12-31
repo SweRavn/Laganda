@@ -73,12 +73,12 @@ function ForumChat({ forumId }: { forumId: string }) {
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             {reads && !shut ? (
               <LinkButton
-                label={t(about ? "back" : "about")}
+                label={about ? t("back") : all("forums.chat.about")}
                 onPress={() => setAbout(!about)}
                 testID="forum-chat-about"
               />
             ) : null}
-            <HelpButton topic="forums.one" />
+            <HelpButton topic="forums.chat" />
           </View>
         ),
       }}
@@ -137,7 +137,7 @@ function ForumChat({ forumId }: { forumId: string }) {
           <FormError errors={formErrorsOf(step.error)} />
           {online ? null : <Muted>{all("mobile.needsConnection")}</Muted>}
           <Button
-            label={t("join")}
+            label={all("forums.chat.join")}
             disabled={!online}
             busy={step.isPending}
             onPress={() =>

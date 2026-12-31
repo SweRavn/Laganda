@@ -17753,31 +17753,11 @@
       "started": "Your conversation is now in the forum."
     },
     "chat": {
-      "title": "The members' chat",
-      "row": {
-        "unread": "Something new",
-        "joined": "You are in it",
-        "outside": "Join to read and write"
-      },
-      "about": "About the chat",
       "back": "Back to the messages",
-      "before": {
-        "readers": "Only members of the forum who have joined the chat read it.",
-        "shown": "They see your name and your club beside what you write.",
-        "quiet": "Nobody is told that you join. Nobody sees who is in the chat or who has read it either.",
-        "kept": "Each message is deleted after 12 months. You can delete your own whenever you like.",
-        "moderators": "A moderator who has not joined reads only what is reported."
-      },
-      "join": "Join the chat",
       "leave": {
-        "open": "Leave the chat",
         "title": "Leave the chat?",
         "text": "You stay in the forum, and nobody is told that you leave the chat. What you have written stays until you delete it. Do you want to delete something? Do it before you leave, or on the web under Mine in the forum.",
         "yes": "Leave"
-      },
-      "notices": {
-        "label": "Get a notification when something is written",
-        "hint": "You get one notification, and no more until you have read. It says neither which forum it is nor who wrote."
       },
       "empty": "There are no messages here yet.",
       "careful": "Write nothing about other people and nothing sensitive.",
@@ -17794,27 +17774,11 @@
       },
       "actions": "Shows what you can do with the message",
       "remove": {
-        "title": "Delete the message?",
-        "text": "The text and your name are deleted completely."
-      },
-      "states": {
-        "deleted": "A deleted message",
-        "hidden": "A moderator has hidden the message. Reason: {ground}.",
-        "hiddenMine": "Others do not see this message. You can read why under Mine in the forum."
-      },
-      "stops": {
-        "protected": "You have a protected identity. That is why you cannot be in the chat, so that your name is never shown.",
-        "shut_out": "You can read but not write here at the moment.",
-        "no_club": "You need to belong to a club to write here.",
-        "closed": "Nobody can write at the moment, because no moderator is there.",
-        "not_member": "You need to be a member of the forum to use a chat here.",
-        "chat_off": "The chat is not on in this forum.",
-        "not_in_chat": "You are not in the chat."
+        "title": "Delete the message?"
       },
       "closed": "You can no longer read the chat. What was on the phone has been deleted.",
       "forum": "To the forum",
       "turn": {
-        "on": "Turn on the chat",
         "onOrOff": "Turn the chat on or off"
       },
       "done": {

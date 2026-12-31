@@ -62,20 +62,21 @@ type Waiting = Extract<OutboxWrite, { kind: "forumChatMessage" }>;
 
 /** On the forum's screen, for its members where there is a chat. */
 export function ForumChatRow({ forum }: { forum: SubjectForum }) {
-  const t = useTranslations("appForums.chat");
+  const t = useTranslations("forums.chat.row");
+  const title = useTranslations("forums.chat")("title");
   const { chat } = forum;
   if (!chat) return null;
   if (!chat.on) return <TurnForumChat forum={forum} />;
-  const state = t(chat.joined ? (chat.unread ? "row.unread" : "row.joined") : "row.outside");
+  const state = t(chat.joined ? (chat.unread ? "unread" : "joined") : "outside");
   return (
     <Section testID="forum-chat">
       <Row
         last
         onPress={() => router.push(`/forums/${forum.id}/chat`)}
-        accessibilityLabel={`${t("title")}. ${state}`}
+        accessibilityLabel={`${title}. ${state}`}
         testID="forum-chat-row"
       >
-        <Body style={{ fontWeight: "600" }}>{t("title")}</Body>
+        <Body style={{ fontWeight: "600" }}>{title}</Body>
         {chat.joined && chat.unread ? (
           <Body style={{ fontWeight: "600" }}>{`● ${state}`}</Body>
         ) : (
@@ -88,6 +89,7 @@ export function ForumChatRow({ forum }: { forum: SubjectForum }) {
 
 /** Turning it on or off is done on the web, as the rest of moderating (G2). */
 export function TurnForumChat({ forum }: { forum: SubjectForum }) {
+  const all = useTranslations();
   const t = useTranslations("appForums");
   const on = forum.chat?.on ?? false;
   // An open forum has none (G1), nor can one that is closed get one.
@@ -95,7 +97,7 @@ export function TurnForumChat({ forum }: { forum: SubjectForum }) {
   return (
     <View>
       <LinkButton
-        label={t(on ? "chat.turn.onOrOff" : "chat.turn.on")}
+        label={on ? t("chat.turn.onOrOff") : all("forums.chat.turn.on")}
         onPress={() => void Linking.openURL(webUrl(`/forums/${forum.id}/moderate`))}
         testID="forum-chat-turn"
       />
@@ -113,7 +115,7 @@ export function ForumChatStopped({ forum, stop }: { forum: SubjectForum; stop: F
       <Body>
         {stop === "closed" && forum.state !== "open"
           ? t(`states.${forum.state}`)
-          : t(`chat.stops.${FORUM_CHAT_STOPS.includes(stop) ? stop : "closed"}`)}
+          : all(`forums.chat.stops.${FORUM_CHAT_STOPS.includes(stop) ? stop : "closed"}`)}
       </Body>
       {stop === "shut_out" ? (
         <LinkButton label={all("forum.stops.why")} onPress={openMyForum} />
@@ -126,7 +128,7 @@ const BEFORE = ["readers", "shown", "quiet", "kept", "moderators"] as const;
 
 /** What one should know before joining, and can read again afterwards. */
 export function BeforeJoining() {
-  const t = useTranslations("appForums.chat");
+  const t = useTranslations("forums.chat");
   return (
     <>
       <Section title={t("title")} testID="forum-chat-before">
@@ -167,14 +169,14 @@ export function AboutForumChat({
       <Section>
         <Row last>
           <SwitchField
-            label={t("notices.label")}
+            label={all("forums.chat.notices.label")}
             name="forum-chat-notices"
             value={notices}
             onChange={(on) => {
               if (online && !step.isPending) step.mutate({ kind: "notices", on });
             }}
           />
-          <Muted>{t("notices.hint")}</Muted>
+          <Muted>{all("forums.chat.notices.hint")}</Muted>
         </Row>
       </Section>
       <TurnForumChat forum={forum} />
@@ -184,7 +186,7 @@ export function AboutForumChat({
       </View>
       <Button
         kind="secondary"
-        label={t("leave.open")}
+        label={all("forums.chat.leave.open")}
         disabled={!online || step.isPending}
         onPress={() =>
           Alert.alert(t("leave.title"), t("leave.text"), [
@@ -305,7 +307,7 @@ export function ForumChatMessages({
     clear();
   };
   const remove = (id: string) =>
-    Alert.alert(t("remove.title"), t("remove.text"), [
+    Alert.alert(t("remove.title"), all("forums.chat.remove.text"), [
       { text: all("mobile.cancelAction"), style: "cancel" },
       {
         text: all("forum.post.delete"),
@@ -593,10 +595,12 @@ function Message({
           {m.state === "muted"
             ? all("forum.state.muted")
             : m.state === "deleted"
-              ? t("states.deleted")
+              ? all("forums.chat.states.deleted")
               : m.mine
-                ? t("states.hiddenMine")
-                : t("states.hidden", { ground: all(`forum.grounds.${m.hiddenGround ?? "other"}`) })}
+                ? all("forums.chat.states.hiddenMine")
+                : all("forums.chat.states.hidden", {
+                    ground: all(`forum.grounds.${m.hiddenGround ?? "other"}`),
+                  })}
         </Muted>
       )}
       {m.body === null ? null : <Body>{m.body}</Body>}

@@ -17753,31 +17753,11 @@
       "started": "Samtalen din er nå i forumet."
     },
     "chat": {
-      "title": "Chatten for medlemmene",
-      "row": {
-        "unread": "Noe nytt",
-        "joined": "Du er med",
-        "outside": "Bli med for å lese og skrive"
-      },
-      "about": "Om chatten",
       "back": "Til meldingene",
-      "before": {
-        "readers": "Bare medlemmer i forumet som har blitt med i chatten, leser den.",
-        "shown": "De ser navnet ditt og klubben din ved det du skriver.",
-        "quiet": "Ingen får vite at du blir med. Ingen ser heller hvem som er med eller hvem som har lest.",
-        "kept": "Hver melding slettes etter 12 måneder. Du kan slette dine egne når du vil.",
-        "moderators": "Den som modererer uten å ha blitt med, leser bare det som er rapportert."
-      },
-      "join": "Bli med i chatten",
       "leave": {
-        "open": "Forlat chatten",
         "title": "Forlate chatten?",
         "text": "Du er fortsatt med i forumet, og ingen får vite at du forlater chatten. Det du har skrevet, blir værende til du sletter det. Vil du slette noe? Gjør det før du går, eller på nettet under Mitt i forumet.",
         "yes": "Forlat"
-      },
-      "notices": {
-        "label": "Få et varsel når noe er skrevet",
-        "hint": "Du får ett varsel og så ingen flere før du har lest. Der står verken hvilket forum det er, eller hvem som skrev."
       },
       "empty": "Her er det ingen meldinger ennå.",
       "careful": "Ikke skriv om andre personer eller noe følsomt.",
@@ -17794,27 +17774,11 @@
       },
       "actions": "Viser hva du kan gjøre med meldingen",
       "remove": {
-        "title": "Slette meldingen?",
-        "text": "Teksten og navnet ditt slettes helt."
-      },
-      "states": {
-        "deleted": "En slettet melding",
-        "hidden": "En moderator har skjult meldingen. Årsak: {ground}.",
-        "hiddenMine": "Andre ser ikke denne meldingen. Hvorfor står under Mitt i forumet."
-      },
-      "stops": {
-        "protected": "Du har beskyttet identitet. Derfor kan du ikke være med i chatten, så navnet ditt aldri vises.",
-        "shut_out": "Du kan lese, men ikke skrive her akkurat nå.",
-        "no_club": "Du må være med i en klubb for å skrive her.",
-        "closed": "Det går ikke an å skrive akkurat nå, for ingen moderator er på plass.",
-        "not_member": "Du må være med i forumet for å bruke en chat her.",
-        "chat_off": "Chatten er ikke på i dette forumet.",
-        "not_in_chat": "Du er ikke med i chatten."
+        "title": "Slette meldingen?"
       },
       "closed": "Du kan ikke lese chatten lenger. Det som var på telefonen, er slettet.",
       "forum": "Til forumet",
       "turn": {
-        "on": "Slå på chatten",
         "onOrOff": "Slå chatten på eller av"
       },
       "done": {

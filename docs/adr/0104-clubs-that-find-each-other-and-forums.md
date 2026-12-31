@@ -241,7 +241,7 @@ own that is off from the start. The chat (C2) is not built.
 ## As built: part C2 (migration 0228), the server
 
 A chat for the members of a forum by approval or by invitation
-(`docs/dpia-forum.md`, section 10, G1 to G9). The app follows.
+(`docs/dpia-forum.md`, section 10, G1 to G9), with its web and its app.
 
 - **One thread of kind `chat` with the forum's own ID**; its messages are posts
   under it, so `thread_id = forum_id` is what a message is known by in checks,
