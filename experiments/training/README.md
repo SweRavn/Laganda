@@ -64,6 +64,22 @@ of either kind closes the one before.
   with it.
 - What is new is counted in each browser. There are no notices on the phone.
 
+## On the home screen and without coverage
+
+- `sw.js` keeps the app's own files, so the pages open without coverage. The
+  server writes the files' names and a version into it. A page uses the new
+  version the second time it is opened after an update.
+- The page keeps a copy of the bank in the browser (`store.js`), with the
+  pictures of its programmes, and shows it until the server answers. It is
+  deleted when the bank is, when the link is replaced or taken from the list.
+  Passes, comments and messages can be written without coverage; exercises and
+  programmes can not.
+- Android: a manifest per link, without the key, since the browser may send it
+  away to have the icon made. The icon finds the key in the browser.
+- iPhone: no manifest, so that the icon keeps the whole address. The app has a
+  storage of its own there and must be opened once with coverage.
+- The icons `look/icon-*.png` are drawn from `look/icon.svg`.
+
 ## Life and limits
 
 A bank that nobody has opened for a year (`LIFE_DAYS`) is deleted. The parent
@@ -82,8 +98,3 @@ server's volume**. A deleted bank stays in the backups until those are deleted.
 A first name or nickname, often a child's, and what was trained, with
 comments. The start page says: write no surnames, nothing about injuries or
 illness, and nothing about others. The logs hold IDs only.
-
-## Not here yet
-
-Part 3: saving a link as an app on the phone, and logging without coverage
-from the start.

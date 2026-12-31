@@ -52,6 +52,10 @@ export const fold = (x) =>
     .replace(/[\u0300-\u036f]/g, "");
 export const byName = (a, b) => a.name.localeCompare(b.name, "sv", { numeric: true });
 
+/** Lets the pages open without coverage. Nothing is lost where it can not be done. */
+export const worksOffline = () =>
+  navigator.serviceWorker?.register("/traning/sw.js", { scope: "/traning" }).catch(() => {});
+
 // --- dialogs ---
 
 export function dialog(label, ...children) {

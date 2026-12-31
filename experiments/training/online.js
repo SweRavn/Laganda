@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The bank page's connection to the server (api.mjs): everything the link may
-// see, kept up to date over a live stream, and passes and messages that wait
-// for coverage and are sent again. No drawing here: bank.js listens to `onchange`.
+// see, kept up to date over a live stream and copied here for when there is no
+// coverage, and passes and messages that wait and are sent again. No drawing here: bank.js listens to `onchange`.
 import { EXERCISES } from "./catalogue.js";
 import * as Store from "./store.js";
 
@@ -10,8 +10,17 @@ const api = "/api/traning/" + id;
 
 // The key stays in the address: a bookmark must open the same bank.
 const link = new URLSearchParams(location.hash.slice(1));
-const role = link.get("p") ? "parent" : link.get("u") ? "athlete" : null;
-const key = link.get("p") ?? link.get("u");
+// The icon on an Android phone's home screen says only which link it is (api.mjs).
+const from = link.get("p") || link.get("u") ? link : new URLSearchParams(location.search);
+const role =
+  link.get("p") || from.get("as") === "p"
+    ? "parent"
+    : link.get("u") || from.get("as") === "u"
+      ? "athlete"
+      : null;
+const key = link.get("p") || link.get("u") || Store.linkOf(id, role)?.key;
+const hash = (as, k) => "#" + (as === "parent" ? "p=" : "u=") + k;
+if (key) history.replaceState(history.state, "", location.pathname + hash(role, key));
 // Another link to the same bank, opened in this tab.
 addEventListener("hashchange", () => location.reload());
 
@@ -28,7 +37,7 @@ export const B = {
   role,
   parent: role === "parent",
   /** "connecting", "online", "offline", "denied" (the link opens nothing) or "gone". */
-  status: role ? "connecting" : "denied",
+  status: key ? "connecting" : "denied",
   bank: null,
   exercises: new Map(),
   programs: new Map(),
@@ -64,7 +73,7 @@ export const B = {
   said: (item) =>
     B.versions[item.exercise + "@" + item.v] ??
     B.exercise(item.exercise) ?? { name: "Borttagen övning", category: "", text: "" },
-  link: (as, k) => location.origin + location.pathname + "#" + (as === "parent" ? "p=" : "u=") + k,
+  link: (as, k) => location.origin + location.pathname + hash(as, k),
   ownLink: () => B.link(role, key),
 };
 
@@ -75,6 +84,12 @@ const setStatus = (status) => {
   if (B.status === status || B.status === "gone" || B.status === "denied") return;
   B.status = status;
   if (status === "gone") Store.forgetBank(id);
+  if (status === "denied") {
+    // An old address, on the home screen perhaps, but the new link has been opened here.
+    const now = Store.linkOf(id, role)?.key;
+    if (now && now !== key) return void location.replace(hash(role, now));
+    void Store.dropCopy(id, role);
+  }
   B.onchange("status");
 };
 
@@ -119,12 +134,18 @@ export async function remove(kind, itemId) {
 
 /** Pictures come with the key in a header, so an <img> can not fetch them itself. */
 const pictures = new Map();
+async function pictureBlob(pictureId) {
+  const kept = await Store.keptPicture(id, pictureId);
+  if (kept) return kept;
+  const res = await fetch(`${api}/pictures/${pictureId}`, { headers });
+  if (!res.ok) throw new Error(String(res.status));
+  const blob = await res.blob();
+  await Store.keepPicture(id, pictureId, blob);
+  return blob;
+}
 export function picture(pictureId) {
   if (!pictures.has(pictureId)) {
-    const work = fetch(`${api}/pictures/${pictureId}`, { headers }).then(async (res) => {
-      if (!res.ok) throw new Error(String(res.status));
-      return URL.createObjectURL(await res.blob());
-    });
+    const work = pictureBlob(pictureId).then((blob) => URL.createObjectURL(blob));
     work.catch(() => pictures.delete(pictureId));
     pictures.set(pictureId, work);
   }
@@ -149,10 +170,13 @@ function unwait(kind, itemId) {
 
 /** Shows the change at once and sends it soon. */
 export function saveLog(entry) {
+  // Asks the browser not to clear this away when it needs room. No question on a phone.
+  if (!own("logs").length) void navigator.storage?.persist?.().catch(() => {});
   B.logs.set(entry.id, entry);
   B.refused.delete(entry.id);
   setOne("logs", entry.id, { ...entry, by: role });
   B.onchange("saving");
+  keepSoon();
   clearTimeout(timer);
   timer = setTimeout(sendAll, 500);
 }
@@ -214,17 +238,69 @@ const byId = (items) => new Map(items.map((x) => [x.id, x]));
 const rememberBank = () =>
   Store.remember({ id, role, key, name: B.bank.name, expires: B.bank.expires });
 
+/** Everything the link may see, from the server or from the copy here. */
+function fill(e) {
+  B.bank = e.bank;
+  B.exercises = byId(e.exercises);
+  B.programs = byId(e.programs);
+  B.logs = byId(e.logs);
+  B.messages = byId(e.messages);
+  B.versions = e.versions;
+  // What was written here and has not arrived is newer.
+  for (const x of own("logs")) B.logs.set(x.id, x);
+}
+
+// The copy that opens the bank without coverage: written a moment after the last change.
+let keepTimer;
+function keepSoon() {
+  clearTimeout(keepTimer);
+  keepTimer = setTimeout(keep, 2000);
+}
+async function keep() {
+  clearTimeout(keepTimer);
+  keepTimer = undefined;
+  if (!B.bank || B.status === "gone" || B.status === "denied") return;
+  const lists = ["exercises", "programs", "logs", "messages"].map((x) => [x, [...B[x].values()]]);
+  await Store.keepCopy(id, role, {
+    key,
+    bank: B.bank,
+    versions: B.versions,
+    ...Object.fromEntries(lists),
+  });
+  if (B.status === "online") await keepPictures();
+}
+const picturesIn = (texts) =>
+  new Set([...texts.join("\n").matchAll(/\(picture:([0-9a-f-]{36})\)/g)].map((x) => x[1]));
+let keeping = false;
+/** Fetches the pictures of the programmes and of passes going on, before they are needed. */
+async function keepPictures() {
+  if (keeping) return;
+  keeping = true;
+  try {
+    const all = [...B.exercises.values(), ...B.programs.values(), ...Object.values(B.versions)];
+    await Store.keepOnlyPictures(id, picturesIn(all.map((x) => x.text)));
+    // Somebody who asked the phone to save data gets them when they are looked at.
+    if (navigator.connection?.saveData) return;
+    const programs = [...B.programs.values()];
+    const going = [...B.logs.values()].filter((l) => !l.finished);
+    const soon = [
+      ...programs.map((p) => p.text),
+      ...programs.flatMap((p) => p.items.map((x) => B.exercise(x.exercise)?.text ?? "")),
+      ...going.flatMap((l) => l.items.map((x) => B.said(x).text)),
+    ];
+    for (const x of picturesIn(soon)) await pictureBlob(x);
+  } catch {
+    // Lost coverage, or a picture is gone: the next change tries again.
+  } finally {
+    keeping = false;
+  }
+}
+
 function hear(e) {
+  if (e.type !== "gone") keepSoon();
   if (e.type === "gone") return setStatus("gone");
   if (e.type === "init") {
-    B.bank = e.bank;
-    B.exercises = byId(e.exercises);
-    B.programs = byId(e.programs);
-    B.logs = byId(e.logs);
-    B.messages = byId(e.messages);
-    B.versions = e.versions;
-    // What was written here and has not arrived is newer.
-    for (const x of own("logs")) B.logs.set(x.id, x);
+    fill(e);
     // The first visit with this link in this browser: nothing is new.
     if (!Store.readMarks(id, role)) {
       const marks = {};
@@ -264,7 +340,14 @@ let lastHeard = 0;
 let abort = new AbortController();
 let wake = () => {};
 export async function start() {
-  if (!role) return;
+  if (!key) return;
+  const kept = await Store.copyOf(id, role);
+  if (kept?.key === key) {
+    fill(kept);
+    B.onchange("data");
+    // No answer yet: say that this may be old.
+    setTimeout(() => B.status === "connecting" && setStatus("offline"), 3000);
+  }
   let wait = 1000;
   while (B.status !== "gone" && B.status !== "denied") {
     abort = new AbortController();
@@ -318,4 +401,5 @@ addEventListener("online", () => {
 addEventListener("offline", () => setStatus("offline"));
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") check(30_000);
+  else if (keepTimer) void keep();
 });

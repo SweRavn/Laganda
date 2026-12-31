@@ -226,6 +226,11 @@ const files = {
   "/start.js": ["server/start.js", "text/javascript; charset=utf-8"],
   "/look/laganda.css": ["look/laganda.css", "text/css; charset=utf-8"],
   "/look/icon.svg": ["look/icon.svg", "image/svg+xml"],
+  "/look/icon-192.png": ["look/icon-192.png", "image/png"],
+  "/look/icon-512.png": ["look/icon-512.png", "image/png"],
+  // Without the rounded corners, for phones that cut the icon themselves.
+  "/look/icon-full-180.png": ["look/icon-full-180.png", "image/png"],
+  "/look/icon-full-512.png": ["look/icon-full-512.png", "image/png"],
   "/look/figtree.woff2": ["look/figtree.woff2", "font/woff2"],
   "/qr.js": ["qr.js", "text/javascript; charset=utf-8"],
   "/qrcode.js": ["vendor/qrcode.js", "text/javascript; charset=utf-8"],

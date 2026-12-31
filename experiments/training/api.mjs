@@ -7,6 +7,7 @@
 //
 // On the disk a bank is one file, `<id>.json`, and a directory `<id>` with its
 // pictures.
+import { createHash } from "node:crypto";
 import {
   mkdirSync,
   readdirSync,
@@ -671,6 +672,46 @@ export function createTraining({ dataDir, now = Date.now, limits = {}, operator 
     ),
   };
 
+  // What the page needs to open without coverage (sw.js), and a name for exactly this version.
+  const shared = {
+    "/qrcode.js": "vendor/qrcode.js",
+    "/qr.js": "qr.js",
+    "/look/laganda.css": "look/laganda.css",
+    "/look/icon.svg": "look/icon.svg",
+    "/look/figtree.woff2": "look/figtree.woff2",
+  };
+  const files = ["/traning", "/traning/bank.html", ...Object.keys(assets), ...Object.keys(shared)];
+  const version = createHash("sha256");
+  for (const body of [startHtml, bankHtml, ...Object.values(assets).map((x) => x.body)])
+    version.update(body);
+  for (const file of Object.values(shared)) version.update(page("../tournament/" + file));
+  const worker = page("sw.js")
+    .toString()
+    .replace("%VERSION%", version.digest("hex").slice(0, 16))
+    .replace('["%FILES%"]', JSON.stringify(files));
+
+  /**
+   * What an Android phone needs to put a link on the home screen. The key is not
+   * in it: the browser may hand it to others to make the icon. The page has the
+   * key already. (An iPhone keeps the whole address instead; see bank.js.)
+   */
+  const manifest = (id, as) => ({
+    id: `/traning/${id}?as=${as}`,
+    start_url: `/traning/${id}?as=${as}`,
+    scope: "/traning",
+    name: as === "p" ? "Träning – förälder" : "Träning",
+    short_name: as === "p" ? "Förälder" : "Träning",
+    lang: "sv",
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#7650ad",
+    icons: [
+      { src: "/look/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/look/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/look/icon-full-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  });
+
   return {
     owns: (path) =>
       path === "/traning" ||
@@ -683,6 +724,16 @@ export function createTraining({ dataDir, now = Date.now, limits = {}, operator 
       if (req.method !== "GET") return problem(res, 405, "Method not allowed");
       if (path === "/traning") return send(res, 200, startHtml, html);
       if (Object.hasOwn(assets, path)) return send(res, 200, assets[path].body, assets[path].type);
+      if (path === "/traning/bank.html") return send(res, 200, bankHtml, html, bankHeaders);
+      if (path === "/traning/sw.js")
+        return send(res, 200, worker, "text/javascript; charset=utf-8", {
+          "service-worker-allowed": "/traning",
+        });
+      const [, app] = /^\/traning\/([\w-]{16,32})\.webmanifest$/.exec(path) ?? [];
+      if (app) {
+        const as = url.searchParams.get("as") === "p" ? "p" : "u";
+        return send(res, 200, manifest(app, as), "application/manifest+json; charset=utf-8");
+      }
       // The same page when there is no such bank: it says so itself.
       const id = path.slice("/traning/".length);
       if (ID.test(id)) return send(res, find(id) ? 200 : 404, bankHtml, html, bankHeaders);

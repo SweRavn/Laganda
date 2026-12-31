@@ -36,6 +36,7 @@ import {
   tell,
   today,
   upper,
+  worksOffline,
 } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -395,6 +396,7 @@ const views = {
           ? h("ul", { class: "rows" }, [...going, ...recent].map(logRow))
           : h("p", { class: "muted" }, "Inga pass än. De syns här medan de loggas."),
         athleteLinkBox(),
+        installButton(),
       ];
     }
     return [
@@ -411,6 +413,60 @@ const views = {
         h("h3", null, "Senast"),
         h("ul", { class: "rows" }, recent.map(logRow)),
       ],
+      installButton(),
+    ];
+  },
+
+  install() {
+    const steps = (...all) =>
+      h(
+        "ol",
+        null,
+        all.map((x) => h("li", null, x)),
+      );
+    return [
+      back("Tillbaka", "home"),
+      title("Träning som app i telefonen"),
+      h(
+        "p",
+        null,
+        "Du får en ikon på hemskärmen som öppnar den här övningsbanken direkt. Den går att öppna också utan nät.",
+      ),
+      installed()
+        ? h("p", null, "Du använder appen nu.")
+        : iPhone
+          ? [
+              steps(
+                "Öppna länken i Safari, om du inte redan är där.",
+                "Tryck på delningsknappen, fyrkanten med en pil uppåt.",
+                "Välj ”Lägg till på hemskärmen” och sedan ”Lägg till”.",
+                "Öppna appen från ikonen en gång medan du har nät. Sedan fungerar den utan.",
+              ),
+            ]
+          : [
+              installPrompt &&
+                button(
+                  "Lägg till på hemskärmen",
+                  async () => {
+                    const asked = installPrompt;
+                    installPrompt = null; // can be used once
+                    await asked.prompt();
+                    render();
+                  },
+                  { class: "primary" },
+                ),
+              h("p", null, installPrompt ? "Eller gör så här:" : "Gör så här:"),
+              steps(
+                "Öppna länken i Chrome, om du inte redan är där.",
+                "Tryck på menyn med tre prickar.",
+                "Välj ”Lägg till på startskärmen” eller ”Installera appen”.",
+              ),
+            ],
+      h(
+        "p",
+        { class: "muted" },
+        "Ikonen öppnar allt som din länk öppnar. Lägg den bara i en telefon där det är i sin ordning.",
+      ),
     ];
   },
 
@@ -1037,6 +1093,29 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+// --- the icon on the home screen ---
+
+// Only Apple's browsers have this. They keep the page's whole address, with the
+// key, and give the app a storage of its own, so there the link must be in it.
+const iPhone = "standalone" in navigator;
+const installed = () =>
+  navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const installButton = () =>
+  !installed() && button("Lägg Träning på hemskärmen", () => go("install"));
+let installPrompt = null;
+addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  if (shown.view === "install" && B.bank) render();
+});
+if (B.role && !iPhone)
+  document.head.append(
+    h("link", {
+      rel: "manifest",
+      href: `/traning/${B.id}.webmanifest?as=${B.parent ? "p" : "u"}`,
+    }),
+  );
+
 const missing = (text, view) => [back("Tillbaka", view), h("p", null, text)];
 
 const planList = (p) =>
@@ -1520,6 +1599,10 @@ function render() {
   }
   if (!B.bank) return;
   document.title = `${B.bank.name} – Laganda Träning`;
+  // What an iPhone suggests under the icon. It stays in the phone.
+  if (!$("app-title"))
+    document.head.append(h("meta", { id: "app-title", name: "apple-mobile-web-app-title" }));
+  $("app-title").content = B.parent ? "Träning " + B.bank.name : "Träning";
   const view = Object.hasOwn(views, shown.view) ? shown.view : "home";
   app.replaceChildren(...[views[view](shown.id)].flat(Infinity).filter(Boolean));
   // After the view: opening the chat is reading it.
@@ -1543,7 +1626,7 @@ function renderStatus() {
   const text = B.refused.size
     ? "Något kunde inte sparas."
     : B.waiting()
-      ? B.status === "online"
+      ? B.status !== "offline"
         ? "Sparar …"
         : "Ingen anslutning. Det du skrev finns i telefonen och skickas när du är uppkopplad."
       : B.status === "offline"
@@ -1575,3 +1658,4 @@ B.onchange = (what) => {
 };
 render();
 void start();
+worksOffline();

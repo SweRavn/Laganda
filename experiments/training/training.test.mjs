@@ -329,6 +329,42 @@ test("the start page says who answers for the data, when the server knows", asyn
   );
 });
 
+test("a link becomes an app without telling its key, and opens without coverage", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  for (const [as, name] of [
+    ["p", "Träning – förälder"],
+    ["u", "Träning"],
+  ]) {
+    const res = await fetch(`${base}/traning/${b.id}.webmanifest?as=${as}`);
+    assert.match(res.headers.get("content-type"), /manifest/);
+    const m = await res.json();
+    assert.deepEqual([m.name, m.start_url], [name, `/traning/${b.id}?as=${as}`]);
+  }
+  const res = await fetch(base + "/traning/sw.js");
+  assert.equal(res.headers.get("service-worker-allowed"), "/traning");
+  const worker = await res.text();
+  assert.match(worker, /VERSION = "[0-9a-f]{16}"/);
+  const files = JSON.parse(/FILES = (\[.*\]);/.exec(worker)[1]);
+  // Every file the pages ask for is there, or they would open half without coverage.
+  const wanted = new Set();
+  for (const file of files.filter((x) => x.startsWith("/traning"))) {
+    const answer = await fetch(base + file);
+    assert.equal(answer.status, 200, file);
+    const text = await answer.text();
+    for (const [, x] of text.matchAll(
+      /<(?:script|link rel="(?:icon|stylesheet)")[^>]*(?:src|href)="([^"]+)"/g,
+    ))
+      wanted.add(x);
+    for (const [, x] of text.matchAll(/from "\.\/([\w.]+)"/g)) wanted.add("/traning/" + x);
+  }
+  assert.ok(wanted.size > 8);
+  assert.deepEqual(
+    [...wanted].filter((x) => !files.includes(x)),
+    [],
+  );
+});
+
 test("bad input is refused", async () => {
   const { base } = await run();
   const b = await bank(base);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The training app's start page: a new bank, and those opened in this browser.
 import { banks, forgetLink } from "./store.js";
-import { ask, dayLong, h } from "./view.js";
+import { ask, dayLong, h, worksOffline } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
 const address = (id, role, key) =>
@@ -71,5 +71,6 @@ function showMine() {
   $("mine-box").hidden = !mine.length;
 }
 showMine();
+worksOffline();
 // Back from a bank: the page may be shown again as it was left.
 addEventListener("pageshow", (e) => e.persisted && showMine());
