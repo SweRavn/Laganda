@@ -4,11 +4,6 @@
 # https://github.com/SweRavn/Laganda/issues/13.
 
 [[IgnoredVulns]]
-id = "GHSA-86w9-cpqp-85rv"
-ignoreUntil = 2027-01-31
-reason = "node-forge (no fixed version; 1.4.5 pinned through pnpm overrides): used by the command lines of @expo/cli and expo-updates and by our tests of update signing (development dependencies); not in the app bundle or any server image."
-
-[[IgnoredVulns]]
 id = "GHSA-vcc3-ghjq-m6fr"
 ignoreUntil = 2027-01-31
 reason = "decode-uri-component 0.2.2: the fixed 0.5.0 is ESM-only and breaks query-string 7, which expo-router requires; it only decodes the app's own deep links (laganda://...). Revisit with the next Expo SDK."
@@ -25,11 +20,6 @@ reason = "zod 3.25.76 (fixed only in zod 4): a dependency of @expo/cli, the deve
 id = "GHSA-qr28-fpjm-wq7f"
 ignoreUntil = 2027-01-31
 reason = "decode-uri-component 0.2.2: the fixed 0.5.1 is ESM-only like 0.5.0 and breaks query-string 7, which expo-router requires; it only decodes the app's own deep links (laganda://...). Revisit with the next Expo SDK."
-
-[[IgnoredVulns]]
-id = "GHSA-gcqx-w48m-w2h4"
-ignoreUntil = 2027-01-31
-reason = "deepmerge 4.3.1 (no fixed version): used by @expo/config and jest-config at build and test time on our own configuration; not in the app bundle or any server."
 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
@@ -53,17 +43,7 @@ id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-01-31
 reason = "minimatch 9.0.9 and 10.2.6 (fixed only in minimatch 11, a new major): used by ESLint, typescript-eslint, Jest, glob and Expo tooling with the repository's own patterns; not in the app bundle or any server."
 
-[[IgnoredVulns]]
-id = "GHSA-c6wh-w8c3-cv3g"
-ignoreUntil = 2027-01-31
-reason = "glob 13.0.6 and 7.2.3 (fixed only in glob 14, a new major): used by @expo/cli, Jest's reporters and build tooling on the repository's own files; not in the app bundle or any server. Revisit with the next Expo SDK."
-
 # Advisory of 2026-11 without a fixed version (accepted by the maintainer 2026-11-17).
-
-[[IgnoredVulns]]
-id = "GHSA-fc5q-39xc-vjpf"
-ignoreUntil = 2027-01-31
-reason = "picomatch 2.3.2 and 4.0.7 (no fixed version): used by Vite, Vitest, Jest, Metro, fdir/tinyglobby and dependency-cruiser on the repository's own glob patterns at build and test time; not in the app bundle, the web app's server or the API."
 
 # css-what 6.2.2 (P3.18, December 2026): reached only through css-select in
 # react-native-svg, which parses CSS in SVG markup given to SvgCss/SvgXml.
@@ -124,11 +104,6 @@ reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in d
 id = "GHSA-wp8c-jm64-5g84"
 ignoreUntil = 2027-01-31
 reason = "parse5 7.3.0 (fixed only in parse5 8): through jsdom 20, the test environment of jest-expo and an optional one of Vitest; it parses the repository's own test markup only, never input from users, and is not in the app bundle or any server. Revisit with the next Expo SDK."
-
-[[IgnoredVulns]]
-id = "GHSA-rwwr-mcmf-whxp"
-ignoreUntil = 2027-01-31
-reason = "plist 3.1.1 (fixed only in plist 5): through simple-plist and xcode in @expo/config-plugins, which write the iOS project's Info.plist from the repository's own app.config.ts at prebuild; not in the app bundle or any server. Revisit with the next Expo SDK."
 
 # Advisories found 2026-12-29 in node-forge (1.4.5 installed). None is critical (highest
 # CVSS 7.4), so the fixed 1.5.0 (published 2026-12-27) waits the seven days of
@@ -213,3 +188,23 @@ reason = "node-forge 1.4.5 (fixed in 1.5.0, not yet seven days old): used by the
 id = "GHSA-p9q2-3w37-w9wr"
 ignoreUntil = 2027-01-06
 reason = "minimatch 11.0.13 (fixed in 11.0.25, not yet seven days old): through glob 14 in @expo/config-plugins, which reads the repository's own files at prebuild; not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-x3pc-7mcg-p4r2"
+ignoreUntil = 2027-01-06
+reason = "minimatch 11.0.13 (goes to 11.0.25 or later, not yet seven days old, with the advisory above): through glob 14 in @expo/config-plugins, which reads the repository's own files at prebuild; not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-69rp-mmxg-f33g"
+ignoreUntil = 2027-01-06
+reason = "minimatch 11.0.13 and its @isaacs/nonrecursive-glob-match 1.1.0 (fixed in 11.0.23 and 1.1.11, not yet seven days old): through glob 14 in @expo/config-plugins, which reads the repository's own files at prebuild; not in the app bundle or any server image."
+
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+ignoreUntil = 2027-01-31
+reason = "glob 13.0.6 and 14.0.9 (fixed only in glob 15, a new major): used by @expo/cli, @expo/config-plugins and build tooling on the repository's own files, without includeChildMatches; not in the app bundle or any server. Revisit with the next Expo SDK."
+
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+ignoreUntil = 2027-01-31
+reason = "glob 13.0.6 and 14.0.9 (fixed only in glob 15, a new major): used by @expo/cli, @expo/config-plugins and build tooling on the repository's own files, where nothing is kept from a reader by an ignore rule; not in the app bundle or any server. Revisit with the next Expo SDK."
