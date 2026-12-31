@@ -155,8 +155,17 @@ label.check {
 .row > label {
   flex: 1 1 140px;
 }
-.row > label.small {
+.row > .small {
   flex: 1 1 84px;
+}
+.persets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+.persets > p {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 .row > label.whole {
   flex: 1 1 100%;

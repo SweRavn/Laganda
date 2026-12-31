@@ -8,6 +8,7 @@ import * as Store from "./store.js";
 import {
   ask,
   byName,
+  comma,
   copyButton,
   day,
   dayLong,
@@ -39,6 +40,13 @@ async function attempt(work) {
 
 const amountOf = (x) => (x.sets > 1 ? `${x.sets} × ${x.amount || "–"}` : x.amount || "1 omgång");
 
+/** ", 40 kg", or one weight per set: ", 40 / 42,5 / – kg". */
+function weightOf(x) {
+  if (!x.weights) return x.weight === null ? "" : ", " + kg(x.weight);
+  if (x.weights.every((w) => w === null)) return "";
+  return ", " + x.weights.map((w) => (w === null ? "–" : comma(w))).join(" / ") + " kg";
+}
+
 const logs = () =>
   [...B.logs.values()].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
 /** What was done of an exercise, newest first, except in the pass `not`. */
@@ -49,7 +57,7 @@ const history = (exercise, not) =>
       l.items.filter((x) => x.exercise === exercise && x.done).map((x) => ({ date: l.date, x })),
     );
 const doneText = ({ date, x }, first = true) =>
-  `${first ? upper(day(date)) : day(date)}: ${amountOf(x)}${x.weight === null ? "" : ", " + kg(x.weight)}`;
+  `${first ? upper(day(date)) : day(date)}: ${amountOf(x)}${weightOf(x)}`;
 
 // --- where we are: kept in the browser's history, so that the phone's back button works ---
 
@@ -272,6 +280,7 @@ const freshItem = (x, plan) => ({
   amount: plan?.amount ?? "",
   note: plan?.note ?? "",
   weight: null,
+  weights: null,
   comment: "",
   done: false,
 });
@@ -921,10 +930,66 @@ const setsField = (value, set) =>
     ),
   );
 
+const weightField = (label, value, set) =>
+  h(
+    "label",
+    { class: "small" },
+    label,
+    h("input", {
+      inputmode: "decimal",
+      autocomplete: "off",
+      maxlength: 7,
+      value: value === null ? "" : comma(value),
+      oninput: (e) => {
+        const s = e.target.value.trim().replace(",", ".");
+        const ok = /^(\d{1,4}(\.\d{0,2})?)?$/.test(s) && Number(s) <= 1000;
+        e.target.setAttribute("aria-invalid", String(!ok));
+        if (ok) set(s ? Number(s) : null);
+      },
+    }),
+  );
+
 /** One exercise in a pass, for the athlete. */
 function itemForm(l, x, i, change) {
   const said = B.said(x);
   const [last] = history(x.exercise, l.id);
+
+  // One weight for the exercise, or one for each set.
+  const single = h("div", { class: "small" });
+  const each = h("div", { class: "persets", role: "group", "aria-label": "Vikt i kilo" });
+  const box = h("input", {
+    type: "checkbox",
+    onchange: (e) => {
+      const on = e.target.checked;
+      change((n) => {
+        const it = n.items[i];
+        // The weight already written is where every set starts; back again the first one is kept.
+        if (on) Object.assign(it, { weights: Array(it.sets).fill(it.weight), weight: null });
+        else Object.assign(it, { weight: it.weights?.[0] ?? null, weights: null });
+      });
+      drawWeights();
+    },
+  });
+  const perSet = h("label", { class: "check" }, box, "Olika vikt på omgångarna");
+  const drawWeights = () => {
+    const it = B.logs.get(l.id)?.items[i];
+    if (!it) return;
+    box.checked = !!it.weights;
+    perSet.hidden = it.sets === 1;
+    single.hidden = !!it.weights;
+    each.hidden = !it.weights;
+    single.replaceChildren(
+      weightField("Vikt (kg)", it.weight, (w) => change((n) => (n.items[i].weight = w))),
+    );
+    each.replaceChildren(
+      h("p", { class: "muted" }, "Vikt i kilo"),
+      ...(it.weights ?? []).map((w, k) =>
+        weightField(`Omgång ${k + 1}`, w, (v) => change((n) => (n.items[i].weights[k] = v))),
+      ),
+    );
+  };
+  drawWeights();
+
   const li = h(
     "li",
     { class: "item" + (x.done ? " done" : "") },
@@ -935,7 +1000,16 @@ function itemForm(l, x, i, change) {
     h(
       "div",
       { class: "row" },
-      setsField(x.sets, (v) => change((n) => (n.items[i].sets = v))),
+      setsField(x.sets, (v) => {
+        change((n) => {
+          const it = n.items[i];
+          it.sets = v;
+          if (it.weights && v === 1) Object.assign(it, { weight: it.weights[0], weights: null });
+          else if (it.weights)
+            it.weights = Array.from({ length: v }, (_, k) => it.weights[k] ?? null);
+        });
+        drawWeights();
+      }),
       h(
         "label",
         { class: "small" },
@@ -946,24 +1020,10 @@ function itemForm(l, x, i, change) {
           oninput: (e) => change((n) => (n.items[i].amount = e.target.value)),
         }),
       ),
-      h(
-        "label",
-        { class: "small" },
-        "Vikt (kg)",
-        h("input", {
-          inputmode: "decimal",
-          autocomplete: "off",
-          maxlength: 7,
-          value: x.weight === null ? "" : String(x.weight).replace(".", ","),
-          oninput: (e) => {
-            const s = e.target.value.trim().replace(",", ".");
-            const ok = /^(\d{1,4}(\.\d{0,2})?)?$/.test(s) && Number(s) <= 1000;
-            e.target.setAttribute("aria-invalid", String(!ok));
-            if (ok) change((n) => (n.items[i].weight = s ? Number(s) : null));
-          },
-        }),
-      ),
+      single,
     ),
+    perSet,
+    each,
     h(
       "label",
       { class: "actions" },
@@ -999,7 +1059,7 @@ function itemView(l, x, i) {
     "li",
     { class: "item" + (x.done ? " done" : "") },
     h("h2", null, `${i + 1}. ${said.name}`),
-    h("p", null, amountOf(x), x.weight !== null && ", " + kg(x.weight)),
+    h("p", null, amountOf(x), weightOf(x)),
     h("p", { class: "muted" }, x.done ? "✓ Klar" : l.finished ? "Inte gjord" : "Inte klar än"),
     x.comment && h("p", { class: "pre" }, x.comment),
     howTo(said, "how-" + i),
@@ -1119,7 +1179,7 @@ function download() {
         `${l.date} ${l.name}`,
         ...l.items.map(
           (x) =>
-            `- ${B.said(x).name}: ${amountOf(x)}${x.weight === null ? "" : ", " + kg(x.weight)}` +
+            `- ${B.said(x).name}: ${amountOf(x)}${weightOf(x)}` +
             (x.done ? "" : " (inte gjord)") +
             (x.comment ? "\n  " + x.comment.replaceAll("\n", "\n  ") : ""),
         ),

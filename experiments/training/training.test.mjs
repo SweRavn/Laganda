@@ -115,6 +115,12 @@ test("the parent writes, the athlete logs, and nobody else sees anything", async
   assert.equal(logged.status, 201);
   assert.equal(logged.body.items[0].weight, 12.5);
 
+  // One weight for every set instead.
+  const each = item(e, 1, { weight: 12.5, weights: [10, null, 12.5] });
+  const other = await b.athlete("PUT", "/logs/" + newId(), pass([each], { date: "2026-01-01" }));
+  assert.deepEqual(other.body.items[0].weights, [10, null, 12.5]);
+  assert.equal(other.body.items[0].weight, null);
+
   const seen = await b.open(b.parentAuth);
   assert.equal(seen.logs[0].items[0].comment, "Tungt");
   assert.equal(seen.programs[0].items[0].note, "Lugnt");
@@ -221,6 +227,8 @@ test("bad input is refused", async () => {
     pass([item("__proto__")]),
     pass([item("c-knaboj", 1, { weight: -1 })]),
     pass([item("c-knaboj", 1, { weight: "10" })]),
+    pass([item("c-knaboj", 1, { weights: [10, 10] })]),
+    pass([item("c-knaboj", 1, { weights: [10, 10, -1] })]),
     pass([], { date: "2026-02-30" }),
     pass([], { date: "2999-01-01" }),
   ])

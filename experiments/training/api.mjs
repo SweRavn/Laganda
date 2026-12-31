@@ -105,6 +105,12 @@ function weight(v) {
   if (typeof v !== "number" || !(v >= 0 && v <= 1000)) throw bad("Bad weight");
   return Math.round(v * 100) / 100;
 }
+/** One weight per set, or null when they are all the same (`weight`). */
+function weights(v, count) {
+  if (v === null || v === undefined) return null;
+  if (!Array.isArray(v) || v.length !== count) throw bad("Bad weights");
+  return v.map(weight);
+}
 function list(v, max) {
   if (!Array.isArray(v) || v.length > max) throw bad("Bad list");
   return v.map((x) => {
@@ -338,7 +344,8 @@ export function createTraining({ dataDir, now = Date.now, limits = {} }) {
             sets: sets(x.sets),
             amount: line(x.amount, 40, { empty: true }),
             note: line(x.note ?? "", 200, { empty: true }),
-            weight: weight(x.weight ?? null),
+            weight: x.weights ? null : weight(x.weight ?? null),
+            weights: weights(x.weights, x.sets),
             comment: text(x.comment ?? "", 1000),
             done: x.done === true,
           };

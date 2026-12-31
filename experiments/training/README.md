@@ -45,6 +45,7 @@ of either kind closes the one before.
   when it has fallen behind.
 - A pass keeps the wording each exercise had when it was done (`versions` in
   the file), also after the exercise is changed or deleted.
+- An exercise in a pass has one weight, or one for each set (`weights`).
 - A pass is saved while it is written. It waits in the browser until the
   server has answered, also over a reload.
 

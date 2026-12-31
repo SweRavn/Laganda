@@ -37,7 +37,8 @@ export const dayLong = (ms) =>
 export const day = (d) =>
   d === today() ? "i dag" : d.slice(0, 4) === today().slice(0, 4) ? weekday(d) : long(d);
 
-export const kg = (n) => String(n).replace(".", ",") + " kg";
+export const comma = (n) => String(n).replace(".", ",");
+export const kg = (n) => comma(n) + " kg";
 export const upper = (s) => s.charAt(0).toLocaleUpperCase("sv") + s.slice(1);
 
 /** For searching: "Hö" also finds "ho". */
