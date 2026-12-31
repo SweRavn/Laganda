@@ -316,7 +316,8 @@
       "subgroup": "En grupp under den här",
       "move": "Till en annan plats bland grupperna",
       "archive": "När gruppen har slutat",
-      "matchCalendars": "Från förbundets system, och följ när de flyttas"
+      "matchCalendars": "Från förbundets system, och följ när de flyttas",
+      "matchMoves": "Svara lag som vill flytta en match mot er"
     }
   },
   "protected": {
@@ -7883,7 +7884,10 @@
     "accounting_code": "Skriv en kod: A–Z, siffror, bindestreck och understreck, högst 20 tecken.",
     "account_number": "Skriv bara siffror, högst tio.",
     "cost_warnings_order": "Första varningen ska ha flest månader, sedan den andra och minst gränsen.",
-    "cost_given_work": "Bara arbete kan göras utan betalning."
+    "cost_given_work": "Bara arbete kan göras utan betalning.",
+    "match_move_same_time": "Samma tid står två gånger.",
+    "match_move_no_team": "Kryssa i ett lag, eller skriv namnet på ett lag utanför.",
+    "match_move_many_teams": "Ni kan fråga högst fem lag."
   },
   "administration": {
     "nav": "Administration",
@@ -12305,7 +12309,9 @@
       "create": "Vad det är, dag, tid och plats räcker. Resten finns under Fler val.",
       "series": "En serie är samma pass varje dag, vecka eller månad. Varje tillfälle kan ändras eller ställas in för sig.",
       "callup": "Välj vilka som ska vara med. De får veta det när du skickar.",
-      "matches": "Klistra in länken till lagets kalender hos förbundet. Matcherna kommer in av sig själva och följer med när de flyttas."
+      "matches": "Klistra in länken till lagets kalender hos förbundet. Matcherna kommer in av sig själva och följer med när de flyttas.",
+      "move": "Föreslå nya tider och fråga de andra lagen. Du väljer sedan en tid som alla kan.",
+      "move-answer": "Säg för varje tid om laget kan. Den första som svarar gör det för laget."
     },
     "attendance": {
       "take": "Tryck på det som gäller för var och en. Varje tryck sparas direkt. Välj ”Alla som svarat Kommer är här” först och ändra sedan dem som inte kom.",
@@ -14005,6 +14011,10 @@
       "groupMatchCalendars": {
         "title": "Hämta ett lags matcher från förbundet",
         "words": "profixio seriematcher kalenderlänk ics importera matcher serie spelschema"
+      },
+      "groupMatchMoves": {
+        "title": "Svara om att flytta en match",
+        "words": "byta matchtid ny tid motståndare fråga flytt ändra match"
       },
       "clubMatchCalendars": {
         "title": "Lag som hämtar matcher",
@@ -17194,6 +17204,197 @@
       "more": "Visa fler"
     },
     "notOffered": "Den här sidan är för lag som spelar matcher. Det avgörs av vad gruppen har valt under Idrott och verksamhet."
+  },
+  "matchMoves": {
+    "title": "Flytta matchen",
+    "intro": "Föreslå nya tider och fråga de andra lagen vilka de kan. Bara de som planerar lagens aktiviteter ser frågan. Spelare och föräldrar får veta det först när matchen har flyttats.",
+    "rules": "Förbundets regler gäller. Flytten ska också anmälas till förbundet.",
+    "aLeader": "en ledare i laget",
+    "matchTime": "Matchens tid nu",
+    "timeWhenAsked": "Tiden när frågan ställdes",
+    "can": "Kan",
+    "cannot": "Kan inte",
+    "notAnswered": "Har inte svarat",
+    "reasonLabel": "Varför",
+    "reasons": {
+      "place": "Platsen går inte att använda",
+      "few_players": "För få spelare",
+      "clash": "Krockar med något annat",
+      "travel_weather": "Resan eller vädret",
+      "other": "Annat"
+    },
+    "obstacles": {
+      "not_a_match": "Det går bara att fråga om en ny tid för matcher.",
+      "cancelled": "Matchen är inställd. Återställ den om den ska spelas.",
+      "all_day": "Matchen har ingen tid. Sätt en tid på den först.",
+      "too_late": "Det är för sent att fråga här. Frågan behöver ställas senast dagen före matchen. Kontakta det andra laget direkt i stället."
+    },
+    "states": {
+      "open": "Frågan är ställd",
+      "applying": "Ni är överens om en ny tid",
+      "moved": "Matchen är flyttad",
+      "withdrawn": "Frågan är tillbakatagen",
+      "expired": "Ingen tid valdes innan frågan gick ut",
+      "overtaken": "Frågan är avslutad, för matchen har ändrats på ett annat sätt"
+    },
+    "inTheWay": {
+      "already": "Det här har ni redan då:",
+      "nothing": "Ni har inget annat i kalendern då.",
+      "timed": "{title}, {span}",
+      "allDay": "{title}, hela dagen"
+    },
+    "ask": {
+      "title": "Fråga om en ny tid",
+      "teams": "Vilka ska ni fråga?",
+      "teamsHint": "Ett till fem lag, alla som påverkas av att matchen flyttas.",
+      "search": "Sök på föreningens namn",
+      "searchButton": "Sök",
+      "hits": "Kryssa i laget ni vill fråga",
+      "chosen": "De här lagen frågar ni",
+      "hit": "{team}, {club}",
+      "noHits": "Ingen förening hittades. Laget kanske inte använder {product}: skriv namnet här nedanför, så får ni en länk att skicka.",
+      "links": "Lag som inte använder {product}",
+      "linksHint": "Ni får en länk att skicka till deras ledare. De svarar utan att logga in.",
+      "linkName": "Lagets namn",
+      "moreLinks": "Ett lag till",
+      "times": "Vilka tider föreslår ni?",
+      "timesHint": "Upp till fem tider. Matchen blir lika lång som nu.",
+      "time": "Förslag {number}",
+      "date": "Dag",
+      "start": "Börjar",
+      "moreTimes": "En tid till",
+      "check": "Visa vad ni redan har då",
+      "words": "Egna ord (frivilligt)",
+      "wordsHint": "Skriv inget om en enskild person, till exempel att någon är sjuk. Texten läses av ledarna i lagen ni frågar och av den som öppnar en länk.",
+      "until": "De kan svara i högst två veckor, och senast dagen före matchen och dagen före den första nya tiden.",
+      "send": "Skicka frågan",
+      "again": "Fråga igen"
+    },
+    "open": {
+      "until": "De kan svara till och med {date}.",
+      "askedBy": "Frågan ställdes av {name}, {date}.",
+      "changeWords": "Ändra texten",
+      "words": "Egna ord",
+      "saveWords": "Spara texten",
+      "times": "Tiderna",
+      "agreed": "Alla lag kan den här tiden.",
+      "choose": "Välj den här tiden",
+      "chooseMoves": "När du väljer en tid flyttas matchen i er kalender, och de som ska vara med får veta det.",
+      "chooseApplies": "När du väljer en tid är ni överens. Matchen flyttas inte här: ni ansöker om det i {name}, och kalendern följer med när matchen har flyttats där.",
+      "noneAgreed": "När alla lag kan samma tid väljer du den här.",
+      "answers": "Lagens svar",
+      "teams": "Lagen ni frågar",
+      "answeredBy": "Svar av {name}, {date}.",
+      "answeredByRole": "Svar av {name}, {role}, {date}.",
+      "saidNo": "Kan ingen av tiderna.",
+      "waits": "Väntar på svar.",
+      "gone": "Laget finns inte längre. Ta bort det ur frågan.",
+      "removed": "Borttaget ur frågan",
+      "confirmText": "Svaret kom genom länken. Känner du igen personen? Svaret räknas först när du har sagt det.",
+      "confirm": "Ja, det är rätt person",
+      "notRight": "Är det fel person gör du en ny länk. Då försvinner svaret.",
+      "toConfirm": "Svaret behöver bekräftas",
+      "newLink": "Gör en ny länk",
+      "newLinkHint": "Den gamla länken slutar att gälla, och ett svar som kom genom den försvinner.",
+      "remove": "Ta bort {team} ur frågan",
+      "removeHint": "Laget kan inte svara längre, och dess svar räknas inte. Det går inte att lägga till laget igen i den här frågan.",
+      "withdrawAgreedHint": "Gör det om flytten inte blir av, till exempel om förbundet säger nej. Lagen får veta att frågan inte gäller längre.",
+      "withdraw": "Ta tillbaka frågan",
+      "withdrawHint": "Lagen får veta att frågan inte gäller längre, och länkarna slutar att fungera. Sedan kan ni fråga på nytt, till exempel med andra tider eller lag."
+    },
+    "linkReady": {
+      "title": "Skicka den här texten till {team}",
+      "once": "Länken visas bara nu. Kopiera texten innan du lämnar sidan. Kommer den bort kan du göra en ny länk.",
+      "message": "Hej! {team} vill flytta matchen mot er {date}. Se tiderna vi föreslår och svara vilka ni kan, utan att logga in: {link}",
+      "what": "texten till {team}"
+    },
+    "decided": {
+      "agreedTime": "Tiden ni är överens om",
+      "apply": "Ansök i {name}",
+      "applyText": "Ansök om flytten i {name}, med tiden här ovanför. Er kalender följer med av sig själv när matchen har fått den nya tiden där.",
+      "moved": "Matchen är flyttad till {when}.",
+      "wasMoved": "Lagen kom överens om {when}."
+    },
+    "onActivity": {
+      "label": "Ny tid",
+      "open": "Ni har frågat andra lag om en ny tid.",
+      "seeAnswers": "Se svaren",
+      "applying": "Ni är överens om {when}. Matchen flyttas när den har fått den tiden i {name}.",
+      "applyingPlain": "Ni är överens om {when}. Matchen flyttas när den har fått den tiden hos förbundet.",
+      "seeMore": "Se vad som är kvar att göra"
+    },
+    "asked": {
+      "title": "Frågor om nya matchtider",
+      "intro": "Andra lag som vill flytta en match mot er. Den första av er som svarar gör det för laget.",
+      "none": "Inget lag har frågat er om att flytta en match.",
+      "question": "{team} vill flytta en match",
+      "older": "Visa äldre",
+      "newest": "Till de senaste",
+      "from": "{team} i {club}",
+      "match": "Matchen",
+      "matchOf": "{when}{opponent, select, none {} other {, {opponent}}}",
+      "status": {
+        "unanswered": "Inte besvarad",
+        "answered": "Besvarad",
+        "closed": "Avslutad",
+        "moved": "Flyttad",
+        "agreed": "Överenskommen"
+      },
+      "askedBy": "{name} frågar.",
+      "otherTeams": "{count, plural, one {Ett lag till får frågan.} other {# lag till får frågan.}}",
+      "until": "Svara senast {date}.",
+      "answer": "Svara för laget",
+      "answerHint": "Säg för varje tid om ni kan. Ni kan ändra svaret så länge frågan är öppen.",
+      "allNo": "Säger ni nej till alla tider kan de inte fråga er igen om samma match.",
+      "calendar": "Vilken är matchen i er kalender?",
+      "calendarHint": "Flyttas matchen flyttas den här också, och de som ska vara med får veta det.",
+      "notThere": "Den finns inte i vår kalender",
+      "noCandidate": "Ni har inget i kalendern runt matchens tid. Flyttas matchen behöver ni lägga in den själva.",
+      "candidate": "{title}{opponent, select, none {} other { ({opponent})}}, {when}",
+      "send": "Skicka svaret",
+      "change": "Ändra svaret",
+      "saved": "Svaret är skickat.",
+      "answeredBy": "Svarat av {name}, {date}.",
+      "answeredBySomeone": "Besvarad {date}.",
+      "yourAnswer": "Ert svar",
+      "ended": {
+        "withdrawn": "Laget har tagit tillbaka frågan. Matchen är kvar på sin tid.",
+        "expired": "Ingen tid valdes. Matchen är kvar på sin tid.",
+        "overtaken": "Frågan är avslutad utan att någon av tiderna valdes.",
+        "applying": "Lagen är överens om {when}. Den som frågade ansöker om flytten hos förbundet. Matchen flyttas när den har fått tiden där.",
+        "moved": "Matchen spelas {when}."
+      },
+      "outcomes": {
+        "moved": "Matchen är flyttad i er kalender.",
+        "no_place": "Matchen är flyttad i er kalender, men platsen är upptagen den tiden. Ordna en plats.",
+        "none": "Matchen finns inte i er kalender hos oss. Lägg in den med den nya tiden.",
+        "calendar": "Er match hämtas från förbundets system och flyttas när den har fått den nya tiden där.",
+        "refused": "Matchen kunde inte flyttas i er kalender. Ändra tiden själva.",
+        "gone": "Matchen i er kalender är inställd eller borttagen. Lägg in den igen om ni ska spela.",
+        "pending": "Er kalender ändras strax."
+      },
+      "openMatch": "Öppna matchen",
+      "addMatch": "Lägg in matchen"
+    },
+    "public": {
+      "title": "Kan ni spela matchen en annan tid?",
+      "question": "{team} i {club} vill flytta matchen {when}{opponent, select, none {} other { mot {opponent}}}.",
+      "askedBy": "{name} frågar.",
+      "for": "Svara för varje tid om ditt lag kan. Den som frågar väljer sedan bland de tider som alla kan.",
+      "until": "Du kan svara, och ändra svaret, till och med {date}.",
+      "answered": "Ni har svarat. Vill du ändra något skickar du ett nytt svar, som ersätter det gamla.",
+      "name": "Ditt namn",
+      "role": "Din uppgift i laget eller föreningen",
+      "roleHint": "Till exempel tränare.",
+      "kept": "Namnet och uppgiften visas bara för dem i {club} som planerar lagets matcher, så att de vet vem som har svarat. De tas bort 90 dagar efter matchen. Svaren på tiderna sparas i ett år.",
+      "ask": "Vill du se eller ändra det du har lämnat frågar du den som skickade länken.",
+      "send": "Skicka svaret",
+      "saved": "Tack! Svaret är skickat.",
+      "gone": "Länken gäller inte längre",
+      "goneText": "Frågan kan vara avslutad, eller så har laget gjort en ny länk. Fråga den som skickade den.",
+      "failed": "Svaret kunde inte sparas. Försök igen.",
+      "invalid": "Svara på varje tid och skriv ditt namn och din uppgift."
+    }
   },
   "occasions": {
     "new": "Ny tillfällig grupp",

@@ -6,6 +6,8 @@
   "accounting.reports",
   "accounting.vouchers",
   "accounting.year",
+  "activities.move",
+  "activities.move-answer",
   "activities.series",
   "automations.build",
   "automations.files",

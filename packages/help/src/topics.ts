@@ -23,6 +23,8 @@ export const HELP_TOPICS = {
   "activities.callup": { page: "call-up", section: null },
   "activities.create": { page: "plan-activity", section: "new" },
   "activities.matches": { page: "fetch-matches", section: null },
+  "activities.move": { page: "move-match", section: "ask" },
+  "activities.move-answer": { page: "move-match", section: "answer" },
   "activities.series": { page: "plan-activity", section: "series" },
   "announcements.read": { page: "news-and-notifications", section: "announcements" },
   "announcements.write": { page: "write-announcement", section: null },

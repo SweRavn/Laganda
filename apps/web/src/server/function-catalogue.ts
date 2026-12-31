@@ -534,6 +534,13 @@ export const FUNCTIONS = {
     shows: "matches",
     tool: MATCH_DOCUMENTATION_TOOLS,
   },
+  groupMatchMoves: {
+    href: "/groups/[groupId]/match-moves",
+    any: ["group.activities.manage"],
+    kinds: "teams",
+    shows: "matches",
+    tool: MATCH_DOCUMENTATION_TOOLS,
+  },
   groupCarpools: {
     href: "/groups/[groupId]/carpools",
     any: ["group.activities.read"],
@@ -668,6 +675,7 @@ export type FunctionKey = keyof typeof FUNCTIONS;
 export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/groups/[groupId]/member-questions":
     "only while the club asks something: from the notice and the group's attendance",
+  "/groups/[groupId]/match-moves/[askId]": "one request, from the notice and the list",
   "/clubs/[clubId]/setup/[step]": "one step, from the guide",
   "/clubs/[clubId]/accounting/vouchers/[voucherId]": "one voucher",
   "/clubs/[clubId]/accounting/years/[fiscalYearId]": "one financial year",

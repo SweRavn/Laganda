@@ -402,3 +402,24 @@ M8, is followed as written; the tables and rules are in `docs/domain-model.md`.
 - **The reminder** goes, once, to the teams in Laganda that have not answered. A
   link has nobody whom Laganda could remind.
 - **Only activities of the kind match** can be moved this way.
+
+### The web
+
+- `/activities/:id/move` asks and shows the request; `/groups/:groupId/match-moves`
+  is for the team that is asked; `/match-move/<key>` is for a team outside, made as
+  the page about a film (`/film-answer/<key>`).
+- **The form that asks comes back as it was typed** when one searches for a team,
+  adds a row or looks at what is in the way: its route
+  (`app/actions/match-move/route.ts`) keeps it as a form draft for ten minutes. So
+  all of it works without JavaScript; with it, what is in the way is said as a
+  time is written.
+- **Links are shown once**: the route puts them in a cookie for that page only, for
+  five minutes. A new link is made in the same way.
+- **The match that begins just then is ticked** in the asked team's answer, or the
+  only match that day. It is shown before the answer is sent, and can be changed.
+- **The film's way with referrers**: the public page says `same-origin`, not
+  `no-referrer`, since its form would else be sent without its origin. Nothing on
+  it is fetched from another site. The footer's link to the source code is the only
+  one that leads to one, and the address is not sent along.
+- A link that does not work answers 404 with one text. Next.js writes the text of
+  such a 404 with JavaScript only, here as behind the film's links.

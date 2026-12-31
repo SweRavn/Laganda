@@ -30,6 +30,7 @@ import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { DecidedElsewhere, UnlinkMatch } from "../../../../components/match-calendars.tsx";
+import { ActivityMove } from "../../../../components/match-moves.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { ActivityPlaceStatus } from "../../../../components/place-booking.tsx";
 import { PlaceMap } from "../../../../components/place-map.tsx";
@@ -287,6 +288,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             </>
           )}
         </dd>
+        <ActivityMove activity={activity} />
         {activity.meetAt || activity.meetPlace ? (
           <>
             <dt className="text-muted">{t("activities.meet")}</dt>

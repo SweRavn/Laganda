@@ -60,6 +60,7 @@ const TAB_OF: Record<string, string> = {
   duties: "activities",
   carpools: "activities",
   "match-calendars": "activities",
+  "match-moves": "activities",
   bookings: "activities",
   series: "activities",
   "shared-workouts": "activities",
@@ -194,6 +195,9 @@ const groupParts = cache(async (groupId: string): Promise<Part[]> => {
               ),
               ...when(follows, () =>
                 row("match-calendars", t("matchCalendar.title"), t("group.rows.matchCalendars")),
+              ),
+              ...when(follows, () =>
+                row("match-moves", t("matchMoves.asked.title"), t("group.rows.matchMoves")),
               ),
               ...when(team && plans && has("duties"), () =>
                 row("duties", t("duties.title"), t("group.rows.duties")),

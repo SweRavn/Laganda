@@ -321,8 +321,11 @@ const PROJECTS: Suite[] = [
   { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["subject-forums"] },
   // Film for the team's own learning (P4.1): Sara's no is taken back; the other club has answered.
   { name: "films", testMatch: /films\.spec\.ts/, dependencies: ["maps"] },
+  // Moving a match (P3.42 D): Erik answers Bergby and asks about a match of his own;
+  // what he makes is taken away again.
+  { name: "match-moves", testMatch: /match-moves\.spec\.ts/, dependencies: ["films"] },
   // Temporary groups (P3.39 part C): the one Erik makes is closed again.
-  { name: "occasions", testMatch: /occasions\.spec\.ts/, dependencies: ["films"] },
+  { name: "occasions", testMatch: /occasions\.spec\.ts/, dependencies: ["match-moves"] },
 ];
 
 /**

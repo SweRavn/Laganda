@@ -29,6 +29,8 @@ import {
   AppletListSchema,
   AppletPageSchema,
   AppletSchema,
+  AskedMatchMoveListSchema,
+  AskedMatchMoveSchema,
   type AssessedFunction,
   AssessmentListSchema,
   AssessmentPageSchema,
@@ -244,6 +246,9 @@ import {
   MatchCalendarPreviewSchema,
   MatchDocumentationSchema,
   MatchFormatListSchema,
+  MatchMoveOpponentListSchema,
+  MatchMoveStatusSchema,
+  MatchMoveTimesCheckSchema,
   MatchNoteListSchema,
   MatchRuleNoteSchema,
   MemberExportListSchema,
@@ -2570,6 +2575,37 @@ export const previewMatchCalendar = cache((groupId: string, token: string, teamN
     `/api/v1/groups/${requireId(groupId)}/match-calendars/preview`,
     { token, ...(teamName ? { teamName } : {}) },
     MatchCalendarPreviewSchema,
+  ),
+);
+/** Moving a match (P3.42 D): whether other teams can be asked about it, and the request there is. */
+export const getMatchMove = cache((activityId: string) =>
+  required(`/api/v1/activities/${requireId(activityId)}/move`, MatchMoveStatusSchema),
+);
+/** Teams of other clubs to ask, by the club's name. */
+export const getMatchMoveTeams = (activityId: string, q: string) =>
+  apiGet(
+    `/api/v1/activities/${requireId(activityId)}/move-teams?${new URLSearchParams({ q }).toString()}`,
+    MatchMoveOpponentListSchema,
+    { nullOn: [400, 429] },
+  );
+/** What the team already has at these times; nothing is stored. */
+export const checkMatchMoveTimes = (activityId: string, times: readonly { startsAt: string }[]) =>
+  previewPost(
+    `/api/v1/activities/${requireId(activityId)}/move/check`,
+    { times },
+    MatchMoveTimesCheckSchema,
+  );
+/** What other clubs ask a team, for those who plan its activities. */
+export const getAskedMatchMoves = cache((groupId: string, cursor: string | null) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/match-moves${cursor && isUuid(cursor) ? `?cursor=${cursor}` : ""}`,
+    AskedMatchMoveListSchema,
+  ),
+);
+export const getAskedMatchMove = cache((groupId: string, askId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/match-moves/${requireId(askId)}`,
+    AskedMatchMoveSchema,
   ),
 );
 /** The club's teams that have one. */

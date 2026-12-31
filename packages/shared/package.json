@@ -17,7 +17,8 @@
     "./place-check": "./src/domain/place-check.ts",
     "./person-display": "./src/person-display.ts",
     "./product-name": "./src/product-name.ts",
-    "./training-forms": "./src/domain/training-forms.ts"
+    "./training-forms": "./src/domain/training-forms.ts",
+    "./zoned-time": "./src/domain/zoned-time.ts"
   },
   "scripts": {
     "lint": "eslint .",

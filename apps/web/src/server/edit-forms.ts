@@ -108,6 +108,8 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "sponsor-save",
   "sponsor-levels",
   "sponsor-agreement-save",
+  "match-move-words",
+  "match-move-answer",
   "film-club-settings",
   "film-group-settings",
   "film-keep-longer",

@@ -316,7 +316,8 @@
       "subgroup": "A group below this one",
       "move": "To another place among the groups",
       "archive": "When the group has ended",
-      "matchCalendars": "From the federation’s system, and follow when they move"
+      "matchCalendars": "From the federation’s system, and follow when they move",
+      "matchMoves": "Answer teams that want to move a match against you"
     }
   },
   "protected": {
@@ -7883,7 +7884,10 @@
     "accounting_code": "Write a code: A–Z, digits, hyphens and underscores, at most 20 characters.",
     "account_number": "Write digits only, at most ten.",
     "cost_warnings_order": "The first warning must have the most months, then the second, and the limit the fewest.",
-    "cost_given_work": "Only work can be done without pay."
+    "cost_given_work": "Only work can be done without pay.",
+    "match_move_same_time": "The same time is there twice.",
+    "match_move_no_team": "Tick a team, or write the name of a team outside.",
+    "match_move_many_teams": "You can ask five teams at most."
   },
   "administration": {
     "nav": "Administration",
@@ -12305,7 +12309,9 @@
       "create": "What it is, the day, the time and the place are enough. The rest is under More choices.",
       "series": "A series is the same session every day, week or month. Each one can be changed or cancelled on its own.",
       "callup": "Choose who is to take part. They are told when you send.",
-      "matches": "Paste the link to the team’s calendar at the federation. The matches come in by themselves and follow when they are moved."
+      "matches": "Paste the link to the team’s calendar at the federation. The matches come in by themselves and follow when they are moved.",
+      "move": "Suggest new times and ask the other teams. You then choose a time that everybody can make.",
+      "move-answer": "Say for every time whether the team can make it. The first to answer does so for the team."
     },
     "attendance": {
       "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come.",
@@ -14005,6 +14011,10 @@
       "groupMatchCalendars": {
         "title": "Fetch a team’s matches from the federation",
         "words": "profixio league fixtures calendar link ics import matches series"
+      },
+      "groupMatchMoves": {
+        "title": "Answer about moving a match",
+        "words": "change match time new time opponent request move reschedule"
       },
       "clubMatchCalendars": {
         "title": "Teams that fetch matches",
@@ -17194,6 +17204,197 @@
       "more": "Show more"
     },
     "notOffered": "This page is for teams that play matches. What the group has chosen under Sport and activities decides it."
+  },
+  "matchMoves": {
+    "title": "Move the match",
+    "intro": "Suggest new times and ask the other teams which they can make. Only those who plan the teams’ activities see the request. Players and parents are told only when the match has moved.",
+    "rules": "The federation’s rules hold. The move must also be reported to the federation.",
+    "aLeader": "a leader of the team",
+    "matchTime": "The match’s time now",
+    "timeWhenAsked": "The time when the request was made",
+    "can": "Can",
+    "cannot": "Cannot",
+    "notAnswered": "Has not answered",
+    "reasonLabel": "Why",
+    "reasons": {
+      "place": "The place cannot be used",
+      "few_players": "Too few players",
+      "clash": "Clashes with something else",
+      "travel_weather": "The journey or the weather",
+      "other": "Something else"
+    },
+    "obstacles": {
+      "not_a_match": "Only matches can be asked about.",
+      "cancelled": "The match is cancelled. Restore it if it is to be played.",
+      "all_day": "The match has no time. Set a time first.",
+      "too_late": "It is too late to ask here. Ask no later than the day before the match. Contact the other team directly instead."
+    },
+    "states": {
+      "open": "The request is made",
+      "applying": "You have agreed on a new time",
+      "moved": "The match has moved",
+      "withdrawn": "The request is taken back",
+      "expired": "No time was chosen before the request ended",
+      "overtaken": "The request is over, because the match was changed in another way"
+    },
+    "inTheWay": {
+      "already": "You already have this then:",
+      "nothing": "You have nothing else in the calendar then.",
+      "timed": "{title}, {span}",
+      "allDay": "{title}, all day"
+    },
+    "ask": {
+      "title": "Ask for a new time",
+      "teams": "Whom do you ask?",
+      "teamsHint": "One to five teams, all that are affected if the match moves.",
+      "search": "Search for the club’s name",
+      "searchButton": "Search",
+      "hits": "Tick the team you want to ask",
+      "chosen": "You are asking these teams",
+      "hit": "{team}, {club}",
+      "noHits": "No club was found. The team may not use {product}: write its name below and you get a link to send.",
+      "links": "Teams that do not use {product}",
+      "linksHint": "You get a link to send to their leaders. They answer without logging in.",
+      "linkName": "The team’s name",
+      "moreLinks": "One more team",
+      "times": "Which times do you suggest?",
+      "timesHint": "Up to five times. The match will be as long as now.",
+      "time": "Suggestion {number}",
+      "date": "Day",
+      "start": "Starts",
+      "moreTimes": "One more time",
+      "check": "Show what you already have then",
+      "words": "Your own words (optional)",
+      "wordsHint": "Write nothing about a single person, for example that somebody is ill. The text is read by the leaders of the teams you ask and by whoever opens a link.",
+      "until": "They can answer for two weeks at most, and no later than the day before the match and the day before the first new time.",
+      "send": "Send the request",
+      "again": "Ask again"
+    },
+    "open": {
+      "until": "They can answer until {date}.",
+      "askedBy": "The request was made by {name}, {date}.",
+      "changeWords": "Change the text",
+      "words": "Your own words",
+      "saveWords": "Save the text",
+      "times": "The times",
+      "agreed": "Every team can make this time.",
+      "choose": "Choose this time",
+      "chooseMoves": "When you choose a time, the match moves in your calendar, and those who are to take part are told.",
+      "chooseApplies": "When you choose a time, you have agreed. The match does not move here: you apply for it in {name}, and the calendar follows when the match has moved there.",
+      "noneAgreed": "When every team can make the same time, you choose it here.",
+      "answers": "The teams’ answers",
+      "teams": "The teams you ask",
+      "answeredBy": "Answered by {name}, {date}.",
+      "answeredByRole": "Answered by {name}, {role}, {date}.",
+      "saidNo": "Cannot make any of the times.",
+      "waits": "Waiting for an answer.",
+      "gone": "The team is no longer there. Take it out of the request.",
+      "removed": "Taken out of the request",
+      "confirmText": "The answer came by the link. Do you recognise the person? The answer counts only when you have said so.",
+      "confirm": "Yes, it is the right person",
+      "notRight": "If it is the wrong person, make a new link. The answer then disappears.",
+      "toConfirm": "The answer has to be confirmed",
+      "newLink": "Make a new link",
+      "newLinkHint": "The old link stops working, and an answer that came by it disappears.",
+      "remove": "Take {team} out of the request",
+      "removeHint": "The team can no longer answer, and its answer does not count. It cannot be added to this request again.",
+      "withdrawAgreedHint": "Do so if the match will not move, for example if the federation says no. The teams are told that the request is over.",
+      "withdraw": "Take back the request",
+      "withdrawHint": "The teams are told that the request is over, and the links stop working. Then you can ask anew, for example with other times or teams."
+    },
+    "linkReady": {
+      "title": "Send this text to {team}",
+      "once": "The link is shown only now. Copy the text before you leave the page. If it is lost, you can make a new link.",
+      "message": "Hello! {team} would like to move the match against you on {date}. See the times we suggest and answer which you can make, without logging in: {link}",
+      "what": "the text for {team}"
+    },
+    "decided": {
+      "agreedTime": "The time you have agreed on",
+      "apply": "Apply in {name}",
+      "applyText": "Apply for the move in {name}, with the time above. Your calendar follows by itself when the match has the new time there.",
+      "moved": "The match has moved to {when}.",
+      "wasMoved": "The teams agreed on {when}."
+    },
+    "onActivity": {
+      "label": "New time",
+      "open": "You have asked other teams for a new time.",
+      "seeAnswers": "See the answers",
+      "applying": "You have agreed on {when}. The match moves when it has that time in {name}.",
+      "applyingPlain": "You have agreed on {when}. The match moves when it has that time at the federation.",
+      "seeMore": "See what is left to do"
+    },
+    "asked": {
+      "title": "Requests for new match times",
+      "intro": "Other teams that want to move a match against you. The first of you to answer does so for the team.",
+      "none": "No team has asked you to move a match.",
+      "question": "{team} wants to move a match",
+      "older": "Show older",
+      "newest": "To the latest",
+      "from": "{team} in {club}",
+      "match": "The match",
+      "matchOf": "{when}{opponent, select, none {} other {, {opponent}}}",
+      "status": {
+        "unanswered": "Not answered",
+        "answered": "Answered",
+        "closed": "Over",
+        "moved": "Moved",
+        "agreed": "Agreed"
+      },
+      "askedBy": "{name} is asking.",
+      "otherTeams": "{count, plural, one {One more team is asked.} other {# more teams are asked.}}",
+      "until": "Answer by {date}.",
+      "answer": "Answer for the team",
+      "answerHint": "Say for every time whether you can. You can change the answer while the request is open.",
+      "allNo": "If you say no to every time, they cannot ask you again about the same match.",
+      "calendar": "Which is the match in your calendar?",
+      "calendarHint": "If the match moves, it moves here too, and those who are to take part are told.",
+      "notThere": "It is not in our calendar",
+      "noCandidate": "You have nothing in the calendar around the match’s time. If the match moves, you need to add it yourselves.",
+      "candidate": "{title}{opponent, select, none {} other { ({opponent})}}, {when}",
+      "send": "Send the answer",
+      "change": "Change the answer",
+      "saved": "The answer is sent.",
+      "answeredBy": "Answered by {name}, {date}.",
+      "answeredBySomeone": "Answered {date}.",
+      "yourAnswer": "Your answer",
+      "ended": {
+        "withdrawn": "The team has taken back the request. The match keeps its time.",
+        "expired": "No time was chosen. The match keeps its time.",
+        "overtaken": "The request is over without any of the times being chosen.",
+        "applying": "The teams have agreed on {when}. Those who asked apply for the move at the federation. The match moves when it has that time there.",
+        "moved": "The match is played {when}."
+      },
+      "outcomes": {
+        "moved": "The match has moved in your calendar.",
+        "no_place": "The match has moved in your calendar, but its place is taken at that time. Arrange a place.",
+        "none": "The match is not in your calendar here. Add it with the new time.",
+        "calendar": "Your match comes from the federation’s system and moves when it has the new time there.",
+        "refused": "The match could not be moved in your calendar. Change the time yourselves.",
+        "gone": "The match in your calendar is cancelled or removed. Add it again if you are to play.",
+        "pending": "Your calendar changes in a moment."
+      },
+      "openMatch": "Open the match",
+      "addMatch": "Add the match"
+    },
+    "public": {
+      "title": "Can you play the match at another time?",
+      "question": "{team} in {club} would like to move the match {when}{opponent, select, none {} other { against {opponent}}}.",
+      "askedBy": "{name} is asking.",
+      "for": "Answer for every time whether your team can make it. The one who asks then chooses among the times that everybody can make.",
+      "until": "You can answer, and change the answer, until {date}.",
+      "answered": "You have answered. To change something, send a new answer, which replaces the old one.",
+      "name": "Your name",
+      "role": "What you do in the team or the club",
+      "roleHint": "For example coach.",
+      "kept": "The name and what you do are shown only to those in {club} who plan the team’s matches, so that they know who has answered. They are deleted 90 days after the match. The answers about the times are kept for a year.",
+      "ask": "To see or change what you have given, ask the one who sent you the link.",
+      "send": "Send the answer",
+      "saved": "Thank you! The answer is sent.",
+      "gone": "The link no longer works",
+      "goneText": "The request may be over, or the team may have made a new link. Ask the one who sent it.",
+      "failed": "The answer could not be saved. Try again.",
+      "invalid": "Answer for every time and write your name and what you do."
+    }
   },
   "occasions": {
     "new": "New temporary group",

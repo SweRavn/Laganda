@@ -199,6 +199,16 @@ export async function activityParts(activity: ActivityDetail): Promise<Parts> {
           label: t("activities.cancelOpen"),
           testId: "activity-cancel-open",
         },
+      // A coming match (P3.42 D), or one that is being moved.
+      activity.canManage &&
+        activity.kind === "match" &&
+        activity.status !== "cancelled" &&
+        (activity.move != null || Date.parse(activity.startsAt) > Date.now()) && {
+          key: "move",
+          href: `${base}/move`,
+          label: t("matchMoves.title"),
+          testId: "activity-move",
+        },
       activity.programmeId
         ? {
             key: "programme",

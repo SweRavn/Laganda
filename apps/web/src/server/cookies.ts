@@ -17,6 +17,9 @@ export const CALENDAR_URL_COOKIE = "ca-calendar-feed";
 /** The link the other club answers with (P4.1), for the films' page (5 minutes, that path only). */
 export const FILM_LINK_COOKIE = "ca-film-link";
 
+/** Links for teams outside to answer about another match time (P3.42 D), for that match's page (5 minutes, that path only). */
+export const MATCH_MOVE_LINKS_COOKIE = "ca-match-move-links";
+
 export const sessionCookieOptions = {
   httpOnly: true,
   secure: true,
