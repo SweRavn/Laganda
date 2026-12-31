@@ -155,6 +155,9 @@ export default function SignedInLayout() {
         <Stack.Screen name="forum/index" options={{ title: t("forum.title") }} />
         <Stack.Screen name="forum/new" options={{ title: t("forum.new.title") }} />
         <Stack.Screen name="forum/[threadId]" options={{ title: t("forum.title") }} />
+        <Stack.Screen name="forums/index" options={{ title: t("appForums.title") }} />
+        <Stack.Screen name="forums/[forumId]/index" options={{ title: t("forum.title") }} />
+        <Stack.Screen name="forums/[forumId]/new" options={{ title: t("forum.new.title") }} />
         <Stack.Screen name="support" options={{ title: t("helpSupport.title") }} />
         <Stack.Screen name="posts/[postId]" options={{ title: t("posts.title") }} />
         <Stack.Screen name="post-edit/[postId]" options={{ title: t("publicPosts.title") }} />

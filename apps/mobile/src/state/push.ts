@@ -80,6 +80,8 @@ export function appRoute(link: string): string {
   if (/^\/posts\/[0-9a-f-]{36}$/.test(path)) return path;
   // The forum (P3.42): a question that was answered.
   if (/^\/forum\/[0-9a-f-]{36}$/.test(path)) return path;
+  // Forums on other subjects (part C1): asked to moderate, let in, one's club invited.
+  if (/^\/forums(\/[0-9a-f-]{36})?$/.test(path)) return path;
   if (path === "/me/privacy") return "/settings/privacy";
   // Sharing workouts with a team's leaders (P3.25 part D).
   if (path === "/me/training" || path === "/me/training/sharing")
@@ -104,13 +106,15 @@ export function appRoute(link: string): string {
 /**
  * Opens what a notice is about. A reported comment on a workout (P3.25 part D)
  * or programme (P3.38 part B) is handled on the web only, and opens there; so is
- * what a moderator of the forum has decided about oneself (P3.42).
+ * what a moderator of the forum has decided about oneself, and what waits for
+ * the moderators of a forum (P3.42).
  */
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
   if (
     /^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|given-programmes)$/.test(path) ||
     path === "/forum/mine" ||
+    /^\/forums\/[0-9a-f-]{36}\/moderate$/.test(path) ||
     path === "/ops/forum"
   ) {
     void Linking.openURL(webUrl(path));
@@ -185,7 +189,12 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
   const client = useQueryClient();
   useEffect(() => {
     if (ON_TEST_SERVER) return;
-    const subscription = Notifications.addNotificationReceivedListener(() => {
+    const subscription = Notifications.addNotificationReceivedListener((notice) => {
+      // Let in, invited, or a decision about oneself: what is on the screen changes.
+      const link = notice.request.content.data?.link;
+      if (typeof link === "string" && /^\/forums?(\/|$)/.test(link)) {
+        void client.invalidateQueries({ queryKey: ["forum"] });
+      }
       void client.invalidateQueries({ queryKey: ["me", personId, "notifications"] });
       void client.invalidateQueries({ queryKey: ["schedule"] });
       void client.invalidateQueries({ queryKey: ["events"] });

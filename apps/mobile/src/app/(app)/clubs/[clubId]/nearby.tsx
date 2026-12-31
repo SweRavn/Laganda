@@ -4,10 +4,12 @@
 // club is shown itself, and its place, are chosen on the web.
 import { profileName } from "@laganda/i18n";
 import { NEARBY_STEPS, NEARBY_WITHIN } from "@laganda/shared";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
+import { useHasForums } from "../../../../api/forums.ts";
 import {
   type NearbyClub,
   type NearbyWithin,
@@ -39,6 +41,7 @@ export default function NearbyClubsScreen() {
 function Nearby({ clubId }: { clubId: string }) {
   const all = useTranslations();
   const t = useTranslations("nearbyClubs");
+  const forums = useHasForums();
   const locale = useLocale();
   const club = useClub(clubId).data;
   const mine = useMyClubs().data?.clubs.find((c) => c.club.id === clubId);
@@ -175,6 +178,13 @@ function Nearby({ clubId }: { clubId: string }) {
           {items.length > 0 ? <Muted>{t("contactHint")}</Muted> : null}
         </>
       )}
+      {forums ? (
+        <LinkButton
+          label={all("appForums.title")}
+          onPress={() => router.push("/forums")}
+          testID="nearby-forums"
+        />
+      ) : null}
     </Screen>
   );
 }

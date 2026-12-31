@@ -235,7 +235,7 @@ own that is off from the start. The chat (C2) is not built.
 - **The search** has the forum as one of a post's words, so that searching a
   small forum does not go through what is written in the others.
 
-### The web
+## As built: part C1, the web
 
 - **A thread has one address**, `/forum/:threadId`, in every forum: the page
   asks the API which forum the thread is in and shows that forum's name, rules
@@ -258,3 +258,18 @@ own that is off from the start. The chat (C2) is not built.
   there for the person afterwards.
 - **A club nearby may not have the forums.** The list of clubs does not tell
   which do, so the invitation is refused with a sentence that says so.
+
+## As built: part C1, the app
+
+- **The same screens for what is written.** Threads, posts, reports and drafts
+  are those of the Laganda forum; a thread asks which forum it is in. New are
+  the list (`/forums`), a forum (`/forums/:id`) and writing in it. Starting and
+  moderating one open the web, and so does the notice to its moderators.
+- **Nothing is left of a forum one is no longer in** (`api/forum-cache.ts`): its
+  threads, posts and unsent drafts go when one leaves, when the server says that
+  one no longer reads it, and when the list no longer has it among one's own.
+  What was read is on the phone until the app has asked the server again.
+- **The rules are by kind of forum.** A version of the app that lacks one of the
+  texts says so and lets nobody accept them.
+- **What waits for a moderator** is not told in the app: only the moderators'
+  own page asks for it.

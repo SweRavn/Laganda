@@ -17576,5 +17576,97 @@
       "ended": "Beslutningen gjelder ikke lenger.",
       "objectionAnswered": "Svaret er sendt."
     }
+  },
+  "appForums": {
+    "title": "Forum om ulike emner",
+    "hint": "Snakk med andre klubber om en idrett, et distrikt eller noe annet",
+    "intro": "Her er det forum for voksne i ulike klubber. Du velger selv hvilke du vil være med i.",
+    "search": {
+      "label": "Søk på navnet til forumet",
+      "submit": "Søk",
+      "none": "Ingen forum heter det. Prøv et annet ord."
+    },
+    "places": {
+      "own": "Mine forum",
+      "invited": "Klubben din er invitert",
+      "activity": "For det dere driver med",
+      "other": "Andre forum"
+    },
+    "empty": "Her er det ingen forum ennå.",
+    "more": "Vis flere",
+    "start": "Start et forum",
+    "startHint": "Åpnes på nettet.",
+    "entries": {
+      "open": "Åpent",
+      "approval": "Med godkjenning",
+      "invitation": "Med invitasjon"
+    },
+    "entryHelp": {
+      "open": "Alle voksne som har forumene, kan lese her. Bli med hvis du vil skrive.",
+      "approval": "Bare medlemmer kan lese det som skrives. De som modererer, bestemmer hvem som slipper inn.",
+      "invitation": "Bare medlemmer kan lese det som skrives."
+    },
+    "marks": {
+      "asked": "Du er spurt om å moderere",
+      "moderates": "Du modererer",
+      "requested": "Du har bedt om å bli med",
+      "waiting": "Venter på en moderator til",
+      "closed": "Stengt"
+    },
+    "members": "{count, plural, one {# medlem} other {# medlemmer}}",
+    "moderators": "Modereres av",
+    "states": {
+      "waiting": "Forumet åpner når en moderator til har sagt ja.",
+      "unmoderated": "Ingen modererer forumet akkurat nå, så ingen kan skrive i det.",
+      "closed": "De som modererer, har stengt forumet. Ingen kan skrive i det.",
+      "closed_by_operator": "Den som drifter tjenesten, har stengt forumet. Ingen kan skrive i det."
+    },
+    "closedReason": "Grunn: {reason}",
+    "join": {
+      "from": "Bli med fra",
+      "now": "Bli med",
+      "ask": "Be om å bli med",
+      "seen": "De som modererer, ser at du er med, med navnet ditt og klubben din. Andre medlemmer ser bare hvor mange dere er.",
+      "waiting": "Du har bedt om å bli med. Du får et varsel hvis de som modererer, sier ja.",
+      "takeBack": "Trekk forespørselen"
+    },
+    "invited": {
+      "text": "Invitert klubb: {clubs}. Du kan bli med selv, eller takke nei for klubben.",
+      "decline": "Takk nei for {club}",
+      "title": "Takke nei for {club}?",
+      "declineText": "Da forsvinner invitasjonen for alle i klubben, og forumet kan ikke invitere den igjen.",
+      "yes": "Takk nei"
+    },
+    "moderate": {
+      "title": "Vil du moderere forumet?",
+      "text": "Sier du ja, vises navnet ditt og klubben din for alle som kan lese forumet. Du ser hvem som er med, for å kunne ta hånd om det. Ikke fortell det til andre. Du kan slutte når du vil.",
+      "yes": "Ja, jeg modererer",
+      "no": "Nei takk",
+      "web": "Ta vare på forumet",
+      "webHint": "Åpnes på nettet. Der ser du om noe venter."
+    },
+    "leave": {
+      "open": "Forlat forumet",
+      "title": "Forlate forumet?",
+      "text": "Det du har skrevet, blir værende til du sletter det. Det gjør du på nettet, under Mitt i forumet.",
+      "moderates": "Du slutter også å moderere.",
+      "yes": "Forlat"
+    },
+    "conversations": "Samtaler",
+    "new": {
+      "conversation": "Start en samtale",
+      "send": "Start samtalen"
+    },
+    "rulesOnWeb": "Reglene finnes ikke i denne versjonen av appen. Les og godta dem på nettet før du skriver.",
+    "done": {
+      "joined": "Du er med i forumet.",
+      "asked": "Forespørselen er sendt til dem som modererer.",
+      "takenBack": "Du har trukket forespørselen.",
+      "left": "Du har forlatt forumet.",
+      "moderating": "Takk. Nå modererer du forumet.",
+      "saidNo": "Du har takket nei.",
+      "declined": "Du har takket nei for klubben.",
+      "started": "Samtalen din er nå i forumet."
+    }
   }
 }

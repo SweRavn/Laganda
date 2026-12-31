@@ -8,6 +8,7 @@ import { Linking } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useHasForum } from "../../api/forum.ts";
+import { useHasForums } from "../../api/forums.ts";
 import { useHasNearbyClubs } from "../../api/nearby-clubs.ts";
 import { useMyClubs, useMyWards } from "../../api/queries.ts";
 import { Body, Muted, Row, Screen, Section } from "../../components/ui.tsx";
@@ -21,6 +22,8 @@ export default function HelpAndSupportScreen() {
   const nearby = useHasNearbyClubs();
   const forum = useHasForum();
   const forumText = useTranslations("forum");
+  const forums = useHasForums();
+  const forumsText = useTranslations("appForums");
   const mayWrite = (mine?.clubs ?? [])
     .filter((c) => c.permissions.includes("club.support.manage"))
     .map((c) => c.club);
@@ -34,14 +37,20 @@ export default function HelpAndSupportScreen() {
     <Screen testID="support-screen">
       <Muted>{t("intro")}</Muted>
       <Section>
-        <Row last={!forum} onPress={() => router.push("/help")} testID="support-help">
+        <Row last={!forum && !forums} onPress={() => router.push("/help")} testID="support-help">
           <Body style={{ fontWeight: "600" }}>{t("help")}</Body>
           <Muted>{t("helpHint")}</Muted>
         </Row>
         {forum ? (
-          <Row last onPress={() => router.push("/forum")} testID="support-forum">
+          <Row last={!forums} onPress={() => router.push("/forum")} testID="support-forum">
             <Body style={{ fontWeight: "600" }}>{forumText("title")}</Body>
             <Muted>{forumText("hint")}</Muted>
+          </Row>
+        ) : null}
+        {forums ? (
+          <Row last onPress={() => router.push("/forums")} testID="support-forums">
+            <Body style={{ fontWeight: "600" }}>{forumsText("title")}</Body>
+            <Muted>{forumsText("hint")}</Muted>
           </Row>
         ) : null}
       </Section>

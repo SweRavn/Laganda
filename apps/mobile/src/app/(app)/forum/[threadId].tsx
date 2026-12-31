@@ -6,15 +6,15 @@ import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
-  type Forum,
+  type AnyForum,
   type PostAction,
-  useForum,
   useForumDraft,
   useForumPostAction,
   useForumThread,
   useForumVote,
   useSendForumDraft,
 } from "../../../api/forum.ts";
+import { useForumOf } from "../../../api/forums.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
@@ -47,12 +47,13 @@ function Thread({ threadId }: { threadId: string }) {
   const t = useTranslations("forum");
   const all = useTranslations();
   const online = useOnline();
-  const forum = useForum().data;
   const query = useForumThread(threadId);
+  const forum = useForumOf(query.data?.pages[0]?.forumId);
   const vote = useForumVote(threadId);
   const action = useForumPostAction(threadId);
-  const pages = query.data?.pages ?? [];
+  const pages = query.data?.pages.filter((page) => page !== null) ?? [];
   const [thread] = pages;
+  if (query.data && !thread && !query.isFetching) return <NotFound />;
   if (!thread) {
     return query.isError ? (
       <Screen>
@@ -85,6 +86,13 @@ function Thread({ threadId }: { threadId: string }) {
       <View>
         <Heading>{thread.title ?? t("noTitle")}</Heading>
         <Muted>{t(`kinds.${thread.kind}`)}</Muted>
+        {forum && "name" in forum ? (
+          <LinkButton
+            label={forum.name}
+            onPress={() => router.push(`/forums/${forum.id}`)}
+            testID="forum-of-thread"
+          />
+        ) : null}
         <PostView post={thread.opening} onAction={act} />
       </View>
       <FormError errors={formErrorsOf(action.error ?? vote.error)} />
@@ -135,11 +143,11 @@ function Thread({ threadId }: { threadId: string }) {
   );
 }
 
-function Answer({ forum, threadId }: { forum: Forum; threadId: string }) {
+function Answer({ forum, threadId }: { forum: AnyForum; threadId: string }) {
   const t = useTranslations("forum");
   const offline = useTranslations("mobile")("needsConnection");
   const online = useOnline();
-  const writing = useForumDraft(threadId);
+  const writing = useForumDraft(threadId, forum);
   const send = useSendForumDraft(forum, writing, threadId);
   return (
     <>

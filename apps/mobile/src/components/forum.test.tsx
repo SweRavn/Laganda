@@ -4,7 +4,7 @@
 // phone and arrives once however many times it is sent.
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { withFallback } from "@laganda/i18n";
-import type { Forum, ForumPost, ForumThread } from "@laganda/shared";
+import { type Forum, FORUM_RULES_VERSION, type ForumPost, type ForumThread } from "@laganda/shared";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
@@ -83,10 +83,12 @@ let me: { forum?: boolean };
 const said = jest.spyOn(Alert, "alert");
 const opened = jest.spyOn(Linking, "openURL");
 
+const messages = withFallback("sv");
+
 const show = async (page: ReactNode) => {
   const view = render(
     <QueryClientProvider client={client}>
-      <IntlProvider locale="sv" timeZone="Europe/Stockholm" messages={withFallback("sv")}>
+      <IntlProvider locale="sv" timeZone="Europe/Stockholm" messages={messages}>
         <ThemeProvider preference="light" look={null}>
           <SafeAreaProvider
             initialMetrics={{
@@ -162,7 +164,10 @@ beforeEach(async () => {
   mockPOST!.mockResolvedValue({ data: { id: THREAD, threadId: THREAD } });
   for (const mock of [mockPUT, mockPATCH, mockDELETE]) mock!.mockResolvedValue({ data: {} });
 });
-afterEach(() => onlineManager.setOnline(true));
+afterEach(() => {
+  onlineManager.setOnline(true);
+  client.clear();
+});
 
 describe("the way to the forum", () => {
   it("is under help and support, for whom there is one", async () => {
@@ -268,7 +273,7 @@ describe("writing", () => {
         title: "Hur byter man säsong?",
         body: "Vi börjar i augusti.",
         pictures: [],
-        acceptRules: 1,
+        acceptRules: FORUM_RULES_VERSION,
       },
     });
     expect(keptForumDraft("new")).toBeNull();
