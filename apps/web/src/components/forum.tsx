@@ -123,17 +123,21 @@ export async function ThreadRows({ threads }: { threads: readonly ForumThreadSum
 }
 
 /** What the reader does with somebody else's post, or with their own. */
-async function PostActions({
+export async function PostActions({
   post,
   threadId,
-  page,
+  page = "",
   moderates,
+  chat = false,
 }: {
-  post: ForumPost;
+  post: Pick<ForumPost, "id" | "mine" | "state" | "hiddenGround"> & { official?: boolean };
+  /** In the chat: the forum's ID. */
   threadId: string;
   /** The cursor of the page of answers it is on. */
-  page: string;
+  page?: string;
   moderates: Moderates;
+  /** It is a message in the chat for the forum's members (part C2), which was asked for: open. */
+  chat?: boolean;
 }) {
   const t = await getTranslations();
   const ids = (
@@ -144,13 +148,26 @@ async function PostActions({
   );
   const official = post.official && moderates === "operator";
   return (
-    <details data-testid="forum-post-actions">
+    <details open={chat} data-testid="forum-post-actions">
       <summary className={`${foldClass} text-sm`}>{t("forum.post.actions")}</summary>
       <div className="mt-2 max-w-prose space-y-4">
         {post.mine && !post.official ? (
-          <LinkButton href={`/forum/mine/${post.id}`} data-testid="forum-edit">
+          <LinkButton
+            href={`/forum/mine/${post.id}${chat ? "?from=chat" : ""}`}
+            data-testid="forum-edit"
+          >
             {t("forum.post.edit")}
           </LinkButton>
+        ) : null}
+        {post.mine && chat ? (
+          <ActionForm action="forum-post-delete" className="space-y-2" testId="forum-delete">
+            <input type="hidden" name="chat" value="1" />
+            {ids}
+            <p className="text-sm">{t("forums.chat.remove.text")}</p>
+            <button type="submit" className={secondaryButtonClass}>
+              {t("forums.chat.delete")}
+            </button>
+          </ActionForm>
         ) : null}
         {official ? (
           <LinkButton
@@ -197,7 +214,7 @@ async function PostActions({
           </>
         ) : null}
         {moderates && !post.mine && !post.official ? (
-          <ModeratePost post={post} by={moderates} />
+          <ModeratePost post={post} by={moderates} chat={chat} />
         ) : null}
       </div>
     </details>
@@ -310,7 +327,7 @@ const SUBJECT_RULES = {
   about: "forums.rules.about",
   moderators: "forums.rules.moderators",
 } as const;
-export async function ForumRules({ forum }: { forum: AnyForum }) {
+async function ForumRules({ forum }: { forum: AnyForum }) {
   const t = await getTranslations();
   const subject = isSubject(forum);
   return (
@@ -326,6 +343,35 @@ export async function ForumRules({ forum }: { forum: AnyForum }) {
       ))}
       {subject ? <li>{t("forums.rules.members")}</li> : null}
     </ul>
+  );
+}
+
+/** The rules, read and accepted with the first thing one writes. */
+export async function AcceptForumRules({
+  forum,
+  accepted,
+}: {
+  forum: AnyForum;
+  /** Ticked before, when the form comes back. */
+  accepted: boolean;
+}) {
+  const t = await getTranslations("forum.rules");
+  return (
+    <fieldset className="space-y-2 rounded-lg border border-border p-4">
+      <legend className="px-1 font-semibold">{t("title")}</legend>
+      <ForumRules forum={forum} />
+      <label className="flex min-h-11 items-center gap-2">
+        <input
+          type="checkbox"
+          name="acceptRules"
+          value="1"
+          required
+          defaultChecked={accepted}
+          data-testid="forum-accept-rules"
+        />
+        {t("accept")}
+      </label>
+    </fieldset>
   );
 }
 
@@ -370,10 +416,13 @@ export async function ModeratePost({
   post,
   by,
   ground,
+  chat = false,
 }: {
   post: Pick<ForumPost, "id" | "state" | "hiddenGround">;
   by: NonNullable<Moderates>;
   ground?: ForumPost["hiddenGround"];
+  /** It is a message in the chat. */
+  chat?: boolean;
 }) {
   const all = await getTranslations();
   const t = await getTranslations("ops.forum");
@@ -384,13 +433,16 @@ export async function ModeratePost({
     <>
       {own ? <input type="hidden" name="forumId" value={by.forumId} /> : null}
       <input type="hidden" name="postId" value={post.id} />
+      {chat ? <input type="hidden" name="chat" value="1" /> : null}
     </>
   );
   return (
     <div className="max-w-prose space-y-2">
       {post.state === "hidden" ? null : (
         <details data-testid={`${which}-hide`}>
-          <summary className={openerClass}>{t("hide.title")}</summary>
+          <summary className={openerClass}>
+            {chat ? all("forums.chat.hide") : t("hide.title")}
+          </summary>
           <ActionForm action={`${which}-hide`} className="mt-2 space-y-3">
             {ids}
             <GroundField ground={about} />

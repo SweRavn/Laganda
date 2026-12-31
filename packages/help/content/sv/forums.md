@@ -3,11 +3,11 @@ id: forums
 title: Så använder du forum om olika ämnen
 summary: Hitta ett forum, gå med och skriv med vuxna i andra föreningar.
 guides:
-screens: /forums, /forums/[forumId], /forums/[forumId]/new
-keywords: diskussion, gå med, lämna, medlem, inbjudan
+screens: /forums, /forums/[forumId], /forums/[forumId]/chat, /forums/[forumId]/new
+keywords: diskussion, gå med, lämna, medlem, inbjudan, chatt
 related: forum, moderate-own-forum
 unlisted: yes
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 Du hittar forumen under ”Hjälp och support”. De är för dig som är 18 år eller äldre och finns i en förening här. Ledare startar dem och sköter dem.
@@ -31,6 +31,19 @@ Välj ”Skriv i forumet” och sedan ”Ställ en fråga” eller ”Börja ett
 > Skriv inget om enskilda barn, inte heller utan namn. Är du orolig för ett barn? Rapportera inlägget, och ring 112 om det är bråttom.
 
 Allt du har skrivit finns under ”Mitt i forumet”. Där ändrar du det eller tar bort det.
+
+## Chatta med de andra medlemmarna {#chat}
+
+En del forum har en chatt för medlemmarna. Då finns den överst på forumets sida. Välj ”Gå med i chatten” för att läsa och skriva.
+
+- Bara de som själva har gått med läser chatten. Ingen får veta att du går med, och ingen kan se vilka som är med.
+- När du skriver ser de ditt namn och din förening.
+- En moderator som inte har gått med läser bara det som är rapporterat.
+- Varje meddelande tas bort efter 12 månader. Dina egna kan du ändra och ta bort när du vill.
+
+Slå på ”Få en notis när något är skrivet” om du vill veta när det finns något nytt. Välj ”Lämna chatten” när du inte vill vara med längre. Du är kvar i forumet.
+
+Modererar du forumet? Då slår du på och stänger av chatten i forumets inställningar på webben. Ett öppet forum kan inte ha en chatt.
 
 ## Om något är fel {#report}
 

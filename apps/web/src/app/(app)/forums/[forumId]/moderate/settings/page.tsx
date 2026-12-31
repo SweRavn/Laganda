@@ -11,6 +11,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
+import { ForumChatSwitch } from "../../../../../../components/forum-chat.tsx";
 import {
   AboutFields,
   BackToForum,
@@ -64,7 +65,12 @@ export default async function ForumSettingsPage({ params, searchParams }: Props)
             </ActionForm>
             <p className="max-w-prose text-sm">{t(`forums.entryHelp.${forum.entry}`)}</p>
             <p className="max-w-prose text-sm text-muted">{t("forums.moderate.entryText")}</p>
+            {forum.entry === "open" ? null : (
+              <p className="max-w-prose text-sm text-muted">{t("forums.chat.entryText")}</p>
+            )}
           </section>
+
+          <ForumChatSwitch forum={forum} />
 
           <section aria-labelledby="about" className="space-y-3">
             <h2 id="about" className="text-lg font-semibold">

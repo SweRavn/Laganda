@@ -4,10 +4,10 @@ title: Slik starter og modererer du et forum
 summary: Start et forum, slipp inn medlemmer og ta hånd om det som er rapportert.
 guides:
 screens: /forums/new, /forums/[forumId]/moderate, /forums/[forumId]/moderate/decisions, /forums/[forumId]/moderate/members, /forums/[forumId]/moderate/invitations, /forums/[forumId]/moderate/settings
-keywords: starte forum, moderator, slippe inn, invitere, stenge
+keywords: starte forum, moderator, slippe inn, invitere, stenge, chat
 related: forums, forum
 unlisted: yes
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 Du må være leder eller klubbadministrator, og ha fylt 18 år.
@@ -42,5 +42,7 @@ Søk etter klubben under «Inviterte klubber». Du kan også invitere fra «Klub
 ## Endre eller stenge {#settings}
 
 Under «Innstillinger» endrer du navnet, beskrivelsen og hvem som kan bli med. Når noen har skrevet, kan forumet ikke lenger bli åpent for alle.
+
+Velg «Slå på chatten» hvis medlemmene skal kunne skrive korte meldinger til hverandre. Hver enkelt velger selv å bli med. Du ser ikke hvem som er med, og leser bare det som er rapportert, hvis du ikke selv blir med. Slår du av chatten, kan ingen lese den, men det som er skrevet, blir værende til det er 12 måneder gammelt. Et åpent forum kan ikke ha en chat, og et forum med en chat som noen har skrevet i, kan ikke bli åpent.
 
 Du kan stenge forumet og åpne det igjen. Så lenge ingen andre har skrevet, kan du også slette det.

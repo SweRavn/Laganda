@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { authorOf, ForumText, ModeratePost, type Moderates } from "./forum.tsx";
+import { chatAt, InChat } from "./forum-chat.tsx";
 import { opsFormats } from "./ops.tsx";
 import { PlainText } from "./support.tsx";
 
@@ -38,10 +39,13 @@ export async function ForumReports({
   reports,
   closed,
   by,
+  readsChat = false,
 }: {
   reports: OpsForumReportPage["items"];
   closed: boolean;
   by: By;
+  /** The moderator is in the forum's chat, and can open a message among the others. */
+  readsChat?: boolean;
 }) {
   const [t, format] = await Promise.all([getTranslations(), opsFormats()]);
   const which = by === "operator" ? "ops-forum" : "forums";
@@ -84,9 +88,17 @@ export async function ForumReports({
               <p className="break-words text-sm text-muted">
                 {authorOf(t, r.post)} · {format.time(r.post.at)}
               </p>
-              <ForumText post={r.post} />
+              {r.post.chat ? (
+                <PlainText>{r.post.body ?? ""}</PlainText>
+              ) : (
+                <ForumText post={r.post} />
+              )}
               {/* Operators read this post and no other in a forum on another subject. */}
-              {by === "operator" && r.forum?.name ? (
+              {r.post.chat ? (
+                <InChat
+                  href={by !== "operator" && readsChat ? chatAt(by.forumId, r.post.id) : null}
+                />
+              ) : by === "operator" && r.forum?.name ? (
                 <p className="break-words text-sm text-muted">
                   {t("ops.forum.reports.in", { title: r.post.threadTitle ?? t("forum.noTitle") })}
                 </p>
@@ -101,7 +113,9 @@ export async function ForumReports({
           )}
           {closed ? null : (
             <div className="space-y-2">
-              {r.post ? <ModeratePost post={r.post} ground={r.ground} by={by} /> : null}
+              {r.post ? (
+                <ModeratePost post={r.post} ground={r.ground} by={by} chat={r.post.chat === true} />
+              ) : null}
               <ActionForm
                 action={by === "operator" ? "ops-forum-close" : "forums-report-close"}
                 testId={`${which}-close`}
@@ -175,8 +189,9 @@ async function TakeBack({ decision: d, by }: { decision: OpsForumDecision; by: B
     <ActionForm action={own ? "forums-show" : "ops-forum-show"}>
       <InForum by={by} />
       <input type="hidden" name="postId" value={d.postId} />
+      {d.chatForumId ? <input type="hidden" name="chat" value="1" /> : null}
       <button type="submit" className={secondaryButtonClass}>
-        {t("ops.forum.show")}
+        {t(d.chatForumId ? "forums.chat.show" : "ops.forum.show")}
       </button>
     </ActionForm>
   );
@@ -186,11 +201,14 @@ export async function ForumDecisions({
   decisions,
   all,
   by,
+  readsChat = false,
 }: {
   decisions: readonly OpsForumDecision[];
   /** All of them, or only those that somebody says are wrong. */
   all: boolean;
   by: By;
+  /** As in ForumReports. */
+  readsChat?: boolean;
 }) {
   const [t, format] = await Promise.all([getTranslations(), opsFormats()]);
   if (decisions.length === 0) {
@@ -212,7 +230,13 @@ export async function ForumDecisions({
             data-kind={d.kind}
           >
             <p>
-              <span className="font-semibold">{t(`ops.forum.decisions.${d.kind}`)}</span>
+              <span className="font-semibold">
+                {t(
+                  d.kind === "hidden" && d.chatForumId
+                    ? "forums.chat.hiddenOne"
+                    : `ops.forum.decisions.${d.kind}`,
+                )}
+              </span>
               <span className="text-sm text-muted">
                 {[
                   "",
@@ -237,8 +261,19 @@ export async function ForumDecisions({
               </div>
             ) : null}
             {d.post ? (
-              <div className="rounded-md bg-raised p-3">
-                <ForumText post={d.post} />
+              <div className="space-y-2 rounded-md bg-raised p-3">
+                {d.chatForumId ? (
+                  <>
+                    <PlainText>{d.post.body ?? ""}</PlainText>
+                    <InChat
+                      href={
+                        by !== "operator" && readsChat ? chatAt(d.chatForumId, d.post.id) : null
+                      }
+                    />
+                  </>
+                ) : (
+                  <ForumText post={d.post} />
+                )}
               </div>
             ) : null}
             {d.objection ? (

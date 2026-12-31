@@ -6,7 +6,7 @@
 import { FORUM_ENTRIES, isUuid } from "@laganda/shared";
 
 import type { ApiCall, FormAction } from "./form-action.ts";
-import { backTo, chosen, decided, id, text } from "./forum-actions.ts";
+import { backTo, chosen, decided, id, isMessage, text } from "./forum-actions.ts";
 
 const orNull = (form: FormData, name: string) => text(form, name) || null;
 const list = (done: string) => `/forums?done=${done}`;
@@ -14,7 +14,19 @@ const forumPage = (form: FormData, done: string) => {
   const forumId = id(form, "forumId");
   return forumId ? `/forums/${forumId}?done=${done}` : list(done);
 };
+const chatPage = (form: FormData, done?: string) => {
+  const forumId = id(form, "forumId");
+  return forumId ? `/forums/${forumId}/chat${done ? `?done=${done}` : ""}` : "/forums";
+};
+/** A switch, saved with one tap. */
+const onOrOff = (form: FormData) => {
+  const on = chosen(["1", "0"], text(form, "on"));
+  return on && { on: on === "1" };
+};
 const inPlace = (done: string) => (form: FormData) => backTo(form, "/forums", done);
+/** A message in the chat is not called a post. */
+const postOrMessage = (post: string, message: string) => (form: FormData) =>
+  inPlace(isMessage(form) ? message : post)(form);
 
 /** Something about one forum; `about`: the field with the ID that belongs in the path. */
 const onForum = (
@@ -94,6 +106,16 @@ export const FORUMS_ACTIONS: Record<string, FormAction> = {
       },
     },
   ),
+  // The chat for its members (part C2): one's own place in it.
+  "forums-chat-join": onForum("PUT", "/chat/membership", (form) => chatPage(form, "chatJoined")),
+  "forums-chat-leave": onForum("DELETE", "/chat/membership", (form) => forumPage(form, "chatLeft")),
+  "forums-chat-notices": onForum("PUT", "/chat/notices", "saved", { body: onOrOff }),
+  "forums-chat-read": onForum("PUT", "/chat/read", (form) => chatPage(form), {
+    body: (form) => {
+      const messageId = id(form, "messageId");
+      return messageId && { messageId };
+    },
+  }),
   "forums-decline-invitation": {
     call: (form) => {
       const clubId = id(form, "clubId");
@@ -116,6 +138,12 @@ export const FORUMS_ACTIONS: Record<string, FormAction> = {
       return entry && { entry };
     },
   }),
+  "forums-chat-turn": onForum(
+    "PUT",
+    "/chat",
+    (form) => inPlace(text(form, "on") === "1" ? "chatOn" : "chatOff")(form),
+    { body: onOrOff },
+  ),
   "forums-close": onForum("POST", "/close", "closedNow"),
   "forums-open": onForum("POST", "/open", "openedNow"),
   "forums-delete": onForum("DELETE", "", () => list("forumDeleted")),
@@ -157,11 +185,18 @@ export const FORUMS_ACTIONS: Record<string, FormAction> = {
   }),
 
   // What is written in it, as the operators do in the forum about the product.
-  "forums-hide": onForum("POST", (p) => `/posts/${p}/hide`, "postHidden", {
-    about: "postId",
-    body: decided,
-  }),
-  "forums-show": onForum("POST", (p) => `/posts/${p}/show`, "postShown", { about: "postId" }),
+  "forums-hide": onForum(
+    "POST",
+    (p) => `/posts/${p}/hide`,
+    postOrMessage("postHidden", "messageHidden"),
+    { about: "postId", body: decided },
+  ),
+  "forums-show": onForum(
+    "POST",
+    (p) => `/posts/${p}/show`,
+    postOrMessage("postShown", "messageShown"),
+    { about: "postId" },
+  ),
   "forums-shut-out": onForum("POST", (p) => `/posts/${p}/shut-out`, "shutOut", {
     about: "postId",
     body: (form) => {

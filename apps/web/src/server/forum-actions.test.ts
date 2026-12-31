@@ -84,6 +84,40 @@ describe("writing in the forum", () => {
   });
 });
 
+describe("a message in a forum's chat", () => {
+  it("is text: what looks like a picture is not one", () => {
+    const text = `![x](picture:${PICTURE})`;
+    const change = FORUM_ACTIONS["forum-post-update"]!;
+    expect(change.call(form({ postId: POST, chat: "1", body: text }))).toMatchObject({
+      body: { body: text, pictures: [] },
+    });
+    const send = FORUM_ACTIONS["forum-chat-send"]!;
+    const values = { forumId: FORUM, clientId: CLIENT, body: ` ${text} ` };
+    expect(send.call(form(values))).toEqual({
+      path: `/api/v1/forums/${FORUM}/chat/messages`,
+      method: "POST",
+      body: { clientId: CLIENT, body: text },
+    });
+    expect(send.call(form({ ...values, acceptRules: "1" }))).toMatchObject({
+      body: { acceptRules: FORUM_RULES_VERSION },
+    });
+    expect(send.done(form(values), null)).toBe(`/forums/${FORUM}/chat`);
+  });
+
+  it("is changed and taken back where the reader was", () => {
+    const own = { postId: POST, chat: "1" };
+    const change = FORUM_ACTIONS["forum-post-update"]!;
+    expect(change.done(form({ ...own, chatForumId: FORUM }), null)).toBe(
+      `/forums/${FORUM}/chat?done=messageChanged`,
+    );
+    expect(change.done(form(own), null)).toBe("/forum/mine?done=messageChanged");
+    const remove = FORUM_ACTIONS["forum-post-delete"]!;
+    const back = `/forums/${FORUM}/chat?cursor=${POST}`;
+    expect(remove.done(form({ ...own, back }), null)).toBe(`${back}&done=messageDeleted`);
+    expect(remove.done(form({ postId: POST, back }), null)).toBe("/forum/mine?done=deleted");
+  });
+});
+
 describe("moderating", () => {
   it("shuts out for the days that were chosen, or until further notice", () => {
     const shut = OPS_FORUM_ACTIONS["ops-forum-shut-out"]!;

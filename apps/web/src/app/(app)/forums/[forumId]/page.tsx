@@ -14,6 +14,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { FormError } from "../../../../components/form-error.tsx";
 import { ForumStopped, ThreadRows } from "../../../../components/forum.tsx";
+import { ForumChatRow } from "../../../../components/forum-chat.tsx";
 import {
   forumFacts,
   ForumsNotice,
@@ -266,6 +267,7 @@ export default async function SubjectForumPage({ params, searchParams }: Props) 
           ) : null}
         </div>
       ) : null}
+      <ForumChatRow forum={forum} />
       {forum.reads ? <Threads forum={forum} query={query} /> : null}
       {forum.member ? (
         <details data-testid="forums-leave">

@@ -165,6 +165,7 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  ForumChatMessagePageSchema,
   ForumClubsToInviteSchema,
   ForumDecisionPageSchema,
   ForumHiddenAuthorPageSchema,
@@ -3513,6 +3514,16 @@ export const getForumModeratorsToAsk = cache((clubId: string, q: string) =>
 );
 const ofForum = (forumId: string, path: string, query: Record<string, string> = {}) =>
   `/api/v1/forums/${requireId(forumId)}/${path}${page(new URLSearchParams(query))}`;
+/**
+ * The messages of its chat, for whoever has joined it: the latest, or those
+ * before `cursor`. As many as a thread's answers.
+ */
+export const getForumChatMessages = cache((forumId: string, cursor: string | null) =>
+  required(
+    ofForum(forumId, "chat/messages", { ...cursorOf(cursor), limit: "30" }),
+    ForumChatMessagePageSchema,
+  ),
+);
 export const getForumModeration = cache((forumId: string) =>
   required(ofForum(forumId, "moderation"), ForumModerationSchema),
 );

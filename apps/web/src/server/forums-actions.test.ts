@@ -72,6 +72,42 @@ describe("being in a forum", () => {
   });
 });
 
+describe("the chat for a forum's members", () => {
+  const chat = `/forums/${FORUM}/chat`;
+
+  it("is joined, left, read and turned on and off, and nothing by accident", () => {
+    const sent = form({ forumId: FORUM, back: chat });
+    expect(action("forums-chat-join").call(sent)).toEqual({
+      path: `/api/v1/forums/${FORUM}/chat/membership`,
+      method: "PUT",
+    });
+    expect(action("forums-chat-join").done(sent, null)).toBe(`${chat}?done=chatJoined`);
+    // The forum is still there: one leaves the chat only.
+    expect(action("forums-chat-leave").done(sent, null)).toBe(`/forums/${FORUM}?done=chatLeft`);
+    expect(action("forums-chat-read").call(form({ forumId: FORUM, messageId: ROW }))).toEqual({
+      path: `/api/v1/forums/${FORUM}/chat/read`,
+      method: "PUT",
+      body: { messageId: ROW },
+    });
+    for (const name of ["forums-chat-turn", "forums-chat-notices"]) {
+      expect(action(name).call(form({ forumId: FORUM, on: "1" })), name).toMatchObject({
+        body: { on: true },
+      });
+      expect(action(name).call(form({ forumId: FORUM, on: "0" })), name).toMatchObject({
+        body: { on: false },
+      });
+      expect(action(name).call(form({ forumId: FORUM })), name).toBeNull();
+    }
+  });
+
+  it("calls a hidden message a message", () => {
+    const hide = action("forums-hide");
+    const sent = { forumId: FORUM, postId: ROW, ground: "spam", reason: "x", back: BACK };
+    expect(hide.done(form(sent), null)).toBe(`${BACK}&done=postHidden`);
+    expect(hide.done(form({ ...sent, chat: "1" }), null)).toBe(`${BACK}&done=messageHidden`);
+  });
+});
+
 describe("looking after a forum", () => {
   it("stays on the page, and keeps what was written out of the address", () => {
     const takeAway = action("forums-take-away");

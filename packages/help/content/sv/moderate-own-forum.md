@@ -4,10 +4,10 @@ title: Så startar och modererar du ett forum
 summary: Starta ett forum, släpp in medlemmar och ta hand om det som är rapporterat.
 guides:
 screens: /forums/new, /forums/[forumId]/moderate, /forums/[forumId]/moderate/decisions, /forums/[forumId]/moderate/members, /forums/[forumId]/moderate/invitations, /forums/[forumId]/moderate/settings
-keywords: starta forum, moderator, släppa in, bjuda in, stänga
+keywords: starta forum, moderator, släppa in, bjuda in, stänga, chatt
 related: forums, forum
 unlisted: yes
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 Du behöver vara ledare eller föreningsadministratör, och ha fyllt 18 år.
@@ -42,5 +42,7 @@ Sök efter föreningen under ”Inbjudna föreningar”. Du kan också bjuda in 
 ## Ändra eller stänga {#settings}
 
 Under ”Inställningar” ändrar du namnet, beskrivningen och vem som får vara med. När någon har skrivit kan forumet inte längre bli öppet för alla.
+
+Välj ”Slå på chatten” om medlemmarna ska kunna skriva korta meddelanden till varandra. Var och en väljer själv att gå med. Du ser inte vilka som är med, och läser bara det som är rapporterat om du inte själv går med. Stänger du av chatten kan ingen läsa den, men det som är skrivet finns kvar tills det är 12 månader gammalt. Ett öppet forum kan inte ha en chatt, och ett forum med en chatt som någon har skrivit i kan inte bli öppet.
 
 Du kan stänga forumet och öppna det igen. Så länge ingen annan har skrivit kan du också ta bort det.

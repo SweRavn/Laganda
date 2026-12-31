@@ -10,6 +10,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { readsChat } from "../../../../../components/forum-chat.tsx";
 import { ForumReports, MoreOf } from "../../../../../components/forum-queue.tsx";
 import {
   BackToForum,
@@ -90,7 +91,12 @@ export default async function ModerateForumPage({ params, searchParams }: Props)
         {closed ? null : (
           <p className="max-w-prose text-sm text-muted">{t("forums.moderate.reportsText")}</p>
         )}
-        <ForumReports reports={reports.items} closed={closed} by={{ forumId: forum.id }} />
+        <ForumReports
+          reports={reports.items}
+          closed={closed}
+          by={{ forumId: forum.id }}
+          readsChat={readsChat(forum)}
+        />
         <div className="flex flex-wrap gap-2">
           <MoreOf base={here} query={closed ? { closed: "1" } : {}} cursor={reports.nextCursor} />
           <LinkButton href={closed ? here : `${here}?closed=1`}>

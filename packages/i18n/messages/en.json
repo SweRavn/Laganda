@@ -12600,7 +12600,8 @@
       "moderate": "Let in those who want to join and deal with what is reported. Always write why to the person it is about.",
       "members": "See who is in the forum, remove somebody with a reason and ask more people to moderate.",
       "invite": "Invite clubs. Their leaders can join at once or say no.",
-      "settings": "Decide what the forum is about and who can join, or close it."
+      "settings": "Decide what the forum is about and who can join, or close it.",
+      "chat": "Write to the others who have joined. Nobody can see who is in it. A moderator who has not joined reads only what is reported."
     }
   },
   "budgets": {
@@ -17585,7 +17586,79 @@
       "shutOut": "The person can no longer write here.",
       "kept": "The report is closed.",
       "ended": "The decision no longer applies.",
-      "objectionAnswered": "The answer is sent."
+      "objectionAnswered": "The answer is sent.",
+      "chatJoined": "You are in the chat.",
+      "chatLeft": "You have left the chat.",
+      "chatOn": "The chat is on.",
+      "chatOff": "The chat is turned off.",
+      "messageChanged": "The message is changed.",
+      "messageDeleted": "The message is deleted.",
+      "messageHidden": "The message is hidden.",
+      "messageShown": "The message is shown again."
+    },
+    "chat": {
+      "title": "The members' chat",
+      "in": "In the chat",
+      "about": "About the chat",
+      "join": "Join the chat",
+      "latest": "To the latest messages",
+      "markRead": "Mark as read",
+      "edit": "Change the message",
+      "delete": "Delete the message",
+      "hide": "Hide the message",
+      "show": "Show the message again",
+      "hiddenOne": "A hidden message in the chat",
+      "hiddenMine": "A moderator has hidden a message that you wrote in the chat",
+      "closed": "You can no longer read the chat. A moderator may have turned it off, or you are no longer in it.",
+      "entryText": "A forum with a chat cannot be opened to everyone. That is also so when the chat is turned off, if somebody has written in it.",
+      "stops": {
+        "protected": "You have a protected identity. That is why you cannot be in the chat, so that your name is never shown.",
+        "shut_out": "You can read but not write here at the moment.",
+        "no_club": "You need to belong to a club to write here.",
+        "closed": "Nobody can write at the moment, because no moderator is there.",
+        "not_member": "You need to be a member of the forum to use a chat here.",
+        "chat_off": "The chat is not on in this forum.",
+        "not_in_chat": "You are not in the chat."
+      },
+      "notices": {
+        "label": "Get a notification when something is written",
+        "hint": "You get one notification, and no more until you have read. It says neither which forum it is nor who wrote.",
+        "on": "On",
+        "off": "Off"
+      },
+      "leave": {
+        "open": "Leave the chat",
+        "text": "You stay in the forum but no longer read the chat. Nobody is told. What you have written stays, and you can delete it under Mine in the forum."
+      },
+      "turn": {
+        "title": "A chat for the members",
+        "on": "Turn on the chat",
+        "off": "Turn off the chat",
+        "open": "Open the chat",
+        "isOff": "In the chat the members can write short messages to each other. Each of them chooses to join. You do not see who is in it, and you read only what is reported unless you join it yourself.",
+        "isOn": "The chat is on. If you turn it off, nobody can read or write in it. The messages are kept until they are 12 months old, and are shown again if you turn it on."
+      },
+      "row": {
+        "unread": "Something new",
+        "joined": "You are in it",
+        "outside": "Join to read and write"
+      },
+      "before": {
+        "readers": "Only members of the forum who have joined the chat read it.",
+        "shown": "They see your name and your club beside what you write.",
+        "quiet": "Nobody is told that you join. Nobody sees who is in the chat or who has read it either.",
+        "kept": "Each message is deleted after 12 months. You can delete your own whenever you like.",
+        "moderators": "A moderator who has not joined reads only what is reported."
+      },
+      "states": {
+        "deleted": "A deleted message",
+        "hidden": "A moderator has hidden the message. Reason: {ground}.",
+        "hiddenMine": "Others do not see this message. You can read why under Mine in the forum."
+      },
+      "intro": "Here the members write short messages to each other. Join to read and write.",
+      "remove": {
+        "text": "The text and your name are deleted completely."
+      }
     }
   },
   "appForums": {

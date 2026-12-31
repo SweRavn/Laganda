@@ -241,7 +241,7 @@ own that is off from the start. The chat (C2) is not built.
 ## As built: part C2 (migration 0228), the server
 
 A chat for the members of a forum by approval or by invitation
-(`docs/dpia-forum.md`, section 10, G1 to G9). The web and the app follow.
+(`docs/dpia-forum.md`, section 10, G1 to G9). The app follows.
 
 - **One thread of kind `chat` with the forum's own ID**; its messages are posts
   under it, so `thread_id = forum_id` is what a message is known by in checks,
@@ -284,6 +284,36 @@ A chat for the members of a forum by approval or by invitation
 - **Whoever answers an objection to being taken away is told who it is about**
   (`app.forum_taken_away()`): a gap in part C1. Only that forum's moderators, and
   never the name of somebody protected.
+
+## As built: part C2, the web
+
+- **`/forums/:id/chat`** has the latest messages, the newest last, and older ones
+  by page (`?cursor=`; `?at=` ends with one message, for a moderator who comes
+  from a report and is in the chat). The messages are rendered by the server
+  with the actions of posts (`PostActions`), so everything works without
+  JavaScript. The actions are half a dozen forms, so they come only for the
+  message where one presses "Mer" (`?more=`): with each of 50 messages they made
+  the page 4 KB too large. The list is turned around (`flex-col-reverse`), so it
+  begins at the end by itself.
+- **Live means that the page is fetched again.** The browser says which chat is
+  on the screen, and an event refreshes the page, at most every 0.4 seconds and
+  only while it is looked at. After a break it is always refreshed. On
+  `forum_chat.closed` the messages are taken off the screen at once, and the page
+  says that one no longer reads the chat.
+- **Read** is said when the newest message is on a page that is looked at;
+  without JavaScript with a button, never by opening the page.
+- **A message on its way** is shown among the others, is sent again by itself or
+  with a button with the same `clientId`, and is taken away when the page has it.
+- **Before joining** the page says who reads, what they see of oneself, that
+  nobody is told, what a moderator reads and when messages go. The same is there
+  afterwards. The forum's page has one row, with "Något nytt" and no number.
+- **On and off** is among the moderators' settings, not in an open forum, and
+  not to be turned on while the forum is closed.
+- **A message is called a message** in the moderators' and the operators' lists,
+  in "Mitt i forumet" and in decisions about oneself, and is shown as plain text.
+  It is changed on the page for one's own posts.
+- One connection for all pages that listen (`components/realtime.ts`), which
+  "Mina chattar" and the development plan use too.
 
 ## As built: part C1, the web
 

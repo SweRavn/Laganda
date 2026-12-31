@@ -54,6 +54,14 @@ const DONE = [
   "kept",
   "ended",
   "objectionAnswered",
+  "chatJoined",
+  "chatLeft",
+  "chatOn",
+  "chatOff",
+  "messageChanged",
+  "messageDeleted",
+  "messageHidden",
+  "messageShown",
 ] as const;
 export async function ForumsNotice({ done }: { done: string | string[] | undefined }) {
   const t = await getTranslations("forums.done");

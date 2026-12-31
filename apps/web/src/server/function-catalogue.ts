@@ -762,6 +762,7 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/forum/new": "a new question or wish, from the forum",
   "/forum/mine/[postId]": "one's own post in the forum, to change it",
   "/forums/[forumId]": "one forum, from the list of them",
+  "/forums/[forumId]/chat": "the chat of one forum, from it",
   "/forums/[forumId]/new": "to write in one forum, from it",
   "/forums/[forumId]/moderate": "what waits in a forum one moderates, from it",
   "/forums/[forumId]/moderate/decisions": "a part of looking after one forum",

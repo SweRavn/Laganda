@@ -4,7 +4,9 @@
 // be let in. Linnea joins and writes without JavaScript. What she writes is
 // reported and hidden with a reason, she objects, and the other moderator
 // answers. Johan is taken away, a club is invited, and the operator closes a
-// forum and opens it again. Anna closes hers at the end.
+// forum and opens it again. The members get a chat (part C2), which Linnea
+// joins and writes in without JavaScript, and Sara live. Anna closes the forum
+// at the end.
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { axe } from "./helpers.ts";
@@ -203,8 +205,7 @@ test("a post is reported, hidden with a reason, objected to and shown again", as
   await expect(decision).toContainText(REASON);
   await decision.getByTestId("forum-object").locator("summary").click();
   await decision.locator("[name=body]").fill("Jag nämner ingen.");
-  // Which kind of thread it is, the API says of the forum about the product only.
-  await expect(linnea.getByTestId("forum-own-posts")).not.toContainText("Fråga ·");
+  await expect(linnea.getByTestId("forum-own-posts")).toContainText(`Samtal · ${NAME}`);
   await looksRight(linnea, "mine");
   await decision.locator("button[type=submit]").click();
   await expect(notice(linnea)).toContainText("Någon annan än den som bestämde");
@@ -313,6 +314,221 @@ test("a club is invited, also from the clubs nearby, and says no", async ({ brow
   await letTry(browser, false);
 });
 
+// --- The chat for its members (part C2) ---------------------------------------------------------
+
+const messages = (page: Page) => page.getByTestId("forum-chat-message");
+const write = async (page: Page, text: string) => {
+  await page.getByTestId("forum-chat-input").fill(text);
+  await page.getByTestId("forum-chat-send").click();
+};
+
+test("Anna turns on the chat, which an open forum cannot have", async ({ browser }) => {
+  const page = await as(browser, PERSONAS.anna, `${forum}/moderate/settings`, { phone: true });
+  // They wrote for the members: never open to everybody after that.
+  await page.getByTestId("forums-entry-open").click();
+  await expect(page.getByTestId("form-error")).toContainText("Medlemmar har redan skrivit här");
+  const chat = page.getByTestId("forums-chat-settings");
+  await expect(chat).toContainText("Du ser inte vilka som är med");
+  await looksRight(page, "chat-settings");
+  await chat.getByRole("button", { name: "Slå på chatten" }).click();
+  await expect(notice(page)).toHaveText("Chatten är på.");
+  await expect(chat.getByRole("button", { name: "Stäng av chatten" })).toBeVisible();
+  await page.getByTestId("forums-entry-open").click();
+  await expect(page.getByTestId("form-error")).toContainText("Forumet har en chatt");
+  // A moderator who has not joined it reads nothing there either.
+  await page.goto(`${forum}/chat`);
+  await expect(page.getByTestId("forum-chat-join")).toBeVisible();
+  await expect(page.getByTestId("forum-chat-room")).toHaveCount(0);
+  await page.goto("/forums");
+  await page.getByRole("link", { name: "Volleybolledare i trakten" }).click();
+  await expect(page.getByTestId("forum-chat-row")).toHaveCount(0);
+  await page.context().close();
+});
+
+test("Linnea reads who sees what, joins and writes, without JavaScript", async ({ browser }) => {
+  const page = await as(browser, PERSONAS.linnea, forum, { javaScriptEnabled: false });
+  await page.getByRole("link", { name: "Chatten för medlemmarna" }).click();
+  const join = page.getByTestId("forum-chat-join");
+  for (const fact of [
+    "Bara medlemmar i forumet som har gått med i chatten",
+    "De ser ditt namn och din förening",
+    "Ingen får veta att du går med",
+    "läser bara det som är rapporterat",
+    "tas bort efter 12 månader",
+  ]) {
+    await expect(join).toContainText(fact);
+  }
+  await shot(page, "chat-join");
+  await join.getByRole("button", { name: "Gå med i chatten" }).click();
+  await expect(notice(page)).toHaveText("Du är med i chatten.");
+  await expect(page.locator("main")).not.toContainText(/\d+ (medlem|person|deltagare)/);
+  await expect(page.getByTestId("forum-chat-notices-off")).toHaveAttribute("aria-pressed", "true");
+  await write(page, "Hej! Har ni koll på **priserna**?");
+  await expect(messages(page)).toHaveCount(1);
+  await expect(messages(page)).toContainText("Linnea Holm, ");
+  // Text and nothing else.
+  await expect(messages(page)).toContainText("**priserna**");
+  // One's own is changed, and taken back.
+  await messages(page).getByTestId("forum-chat-more").click();
+  await page.getByTestId("forum-edit").click();
+  await page.locator("[name=body]").fill("Hej! Har ni koll på priserna?");
+  await page.getByRole("button", { name: "Spara" }).click();
+  await expect(notice(page)).toHaveText("Meddelandet är ändrat.");
+  await expect(messages(page)).toContainText("ändrat");
+  await write(page, "Fel fönster.");
+  await expect(messages(page)).toHaveCount(2);
+  await messages(page).last().getByTestId("forum-chat-more").click();
+  await messages(page).last().getByRole("button", { name: "Ta bort meddelandet" }).click();
+  await expect(notice(page)).toHaveText("Meddelandet är borttaget.");
+  await expect(messages(page).last()).toHaveText("Ett borttaget meddelande");
+  await page.context().close();
+});
+
+test("what is written shows at once, and what failed is sent again once", async ({ browser }) => {
+  const sara = await as(browser, PERSONAS.sara, `${forum}/chat`, { phone: true });
+  const linnea = await as(browser, PERSONAS.linnea, `${forum}/chat`);
+  await expect(linnea.getByTestId("forum-chat-room")).toBeVisible();
+  await sara.getByRole("button", { name: "Gå med i chatten" }).click();
+  await write(sara, "Kaffe tio kronor.");
+  await expect(messages(sara).last()).toContainText("Kaffe tio kronor.");
+  await expect(sara.getByTestId("forum-chat-outgoing")).toHaveCount(0);
+  // Without loading the page again.
+  await expect(messages(linnea).last()).toContainText("Kaffe tio kronor.");
+  await looksRight(sara, "chat");
+
+  await linnea.route("**/chat/messages", (route) => route.abort());
+  await write(linnea, "Vi tar femton.");
+  const outgoing = linnea.getByTestId("forum-chat-outgoing");
+  await expect(outgoing).toHaveAttribute("data-state", "waiting");
+  await looksRight(linnea, "chat-waiting");
+  await expect(linnea.getByTestId("forum-chat-retry")).toBeVisible();
+  // It is tried again by itself.
+  await linnea.unroute("**/chat/messages");
+  await expect(messages(linnea).last()).toContainText("Vi tar femton.");
+  await expect(outgoing).toHaveCount(0);
+  await expect(messages(linnea).filter({ hasText: "Vi tar femton." })).toHaveCount(1);
+  await expect(messages(sara).last()).toContainText("Vi tar femton.");
+
+  // Notices are asked for with one tap; what is on the screen is read.
+  await sara.getByTestId("forum-chat-notices-on").click();
+  await expect(sara.getByTestId("forum-chat-notices-on")).toHaveAttribute("aria-pressed", "true");
+  await sara.goto(forum);
+  const row = sara.getByTestId("forum-chat-row");
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText("Något nytt");
+  await write(linnea, "Och bullar?");
+  await expect(messages(linnea).last()).toContainText("Och bullar?");
+  await sara.reload();
+  await expect(row).toContainText("Något nytt");
+  await looksRight(sara, "with-chat");
+  await sara.context().close();
+  await linnea.context().close();
+});
+
+test("a message is reported, hidden by a moderator who is not in the chat, and gone when the chat is off", async ({
+  browser,
+}) => {
+  const linnea = await as(browser, PERSONAS.linnea, `${forum}/chat`, { phone: true });
+  const sara = await as(browser, PERSONAS.sara, `${forum}/chat`, { phone: true });
+  const about = messages(sara).filter({ hasText: "Vi tar femton." });
+  // What is being written stays when one looks at what can be done with a message.
+  await sara.getByTestId("forum-chat-input").fill("Halvskrivet");
+  await about.getByTestId("forum-chat-more").click();
+  await expect(about.getByTestId("forum-report")).toBeVisible();
+  await expect(sara.getByTestId("forum-chat-input")).toHaveValue("Halvskrivet");
+  await looksRight(sara, "chat-actions");
+  await about.getByRole("button", { name: "Reklam eller skräp" }).click();
+  await expect(notice(sara)).toHaveText("Tack. En moderator tittar på det.");
+
+  const anna = await as(browser, PERSONAS.anna, `${forum}/moderate`, { phone: true });
+  const report = anna.getByTestId("forums-report");
+  await expect(report).toContainText("Vi tar femton.");
+  await expect(report.getByTestId("forum-in-chat")).toHaveText("I chatten");
+  await looksRight(anna, "chat-report");
+  await report.getByTestId("forums-hide").locator("summary").click();
+  await report.getByTestId("forums-hide").locator("[name=reason]").fill("Inga priser här.");
+  await report.getByRole("button", { name: "Dölj nu" }).click();
+  await expect(notice(anna)).toHaveText("Meddelandet är dolt.");
+  // Seen at once by those who have it open.
+  await expect(linnea.locator("main")).toContainText("Andra ser inte det här meddelandet.");
+  await expect(sara.locator("main")).toContainText("En moderator har dolt meddelandet.");
+  await anna.goto(`${forum}/moderate/decisions?all=1`);
+  await expect(anna.getByTestId("forums-decision").first()).toContainText(
+    "Ett dolt meddelande i chatten",
+  );
+  await looksRight(anna, "chat-decision");
+  // Whoever is in the chat gets to the message among the others.
+  await sara.goto(`${forum}/moderate/decisions?all=1`);
+  await sara
+    .getByTestId("forums-decision")
+    .first()
+    .getByRole("link", { name: "I chatten" })
+    .click();
+  await expect(messages(sara).last()).toContainText("Vi tar femton.");
+  await sara.getByTestId("forum-chat-latest").click();
+  await expect(messages(sara).last()).toContainText("Och bullar?");
+
+  const mine = await linnea.context().newPage();
+  await mine.goto("/forum/mine");
+  await expect(mine.getByTestId("forum-decision").first()).toContainText(
+    "dolt ett meddelande som du skrev i chatten",
+  );
+  await expect(mine.getByTestId("forum-own-posts")).toContainText(`I chatten · ${NAME}`);
+  await looksRight(mine, "chat-mine");
+  await mine.getByRole("link", { name: "Och bullar?" }).click();
+  await looksRight(mine, "chat-own");
+  await mine.close();
+
+  await anna.goto(`${forum}/moderate/settings`);
+  await anna.getByRole("button", { name: "Stäng av chatten" }).click();
+  await expect(notice(anna)).toHaveText("Chatten är avstängd.");
+  await expect(linnea.getByTestId("forum-chat-closed")).toContainText(
+    "Du kan inte läsa chatten längre",
+  );
+  await expect(messages(linnea)).toHaveCount(0);
+  await expect(linnea.getByTestId("forum-chat-leave")).toHaveCount(0);
+  await looksRight(linnea, "chat-closed");
+  await linnea.goto(`${forum}/chat`);
+  await expect(linnea.getByTestId("forum-chat-stopped")).toHaveText(
+    "Chatten är inte på i det här forumet.",
+  );
+  for (const page of [anna, sara, linnea]) await page.context().close();
+});
+
+test("somebody leaves the chat and stays in the forum", async ({ browser }) => {
+  const page = await as(browser, PERSONAS.sara, "/forums");
+  await page.getByRole("link", { name: "Cuper för små föreningar" }).click();
+  await page.getByRole("link", { name: "Chatten för medlemmarna" }).click();
+  await expect(messages(page).last()).toContainText("byta domare");
+  await page.getByTestId("forum-chat-leave").locator("summary").click();
+  await page.getByTestId("forum-chat-leave").getByRole("button").click();
+  await expect(notice(page)).toHaveText("Du har lämnat chatten.");
+  await expect(page.getByTestId("forum-new")).toBeVisible();
+  await page.getByRole("link", { name: "Chatten för medlemmarna" }).click();
+  await page.getByRole("button", { name: "Gå med i chatten" }).click();
+  await expect(messages(page)).toHaveCount(3);
+  await page.context().close();
+
+  // Kari, who reads it in Norwegian, has written nothing in the forums: the rules come with the first message.
+  const kari = await as(browser, PERSONAS.kari, "/forums", { phone: true });
+  await kari.getByRole("link", { name: "Cuper för små föreningar" }).click();
+  await kari.getByTestId("forum-chat-row").getByRole("link").click();
+  await kari.getByRole("button", { name: "Bli med i chatten" }).click();
+  await looksRight(kari, "chat-rules");
+  await kari.getByTestId("forum-accept-rules").check();
+  await write(kari, "Bra, tack!");
+  const own = messages(kari).last();
+  await expect(own).toContainText("Bra, tack!");
+  await expect(kari.getByTestId("forum-accept-rules")).toHaveCount(0);
+  await own.getByTestId("forum-chat-more").click();
+  await own.getByRole("button", { name: "Slett meldingen" }).click();
+  await expect(own).toHaveText("En slettet melding");
+  await kari.getByTestId("forum-chat-leave").locator("summary").click();
+  await kari.getByTestId("forum-chat-leave").getByRole("button").click();
+  await expect(notice(kari)).toHaveText("Du har forlatt chatten.");
+  await kari.context().close();
+});
+
 test("the way in is changed with one tap, and the forum is closed", async ({ browser }) => {
   const page = await as(browser, PERSONAS.anna, `${forum}/moderate/settings`, { phone: true });
   const entry = page.getByTestId("forums-entry-invitation");
@@ -390,7 +606,8 @@ test("a parent joins an open forum and leaves it, and starts none", async ({ bro
 test("a child's account sees no sign that there are forums", async ({ browser }) => {
   const page = await as(browser, PERSONAS.oskar, `/clubs/${CLUBS.svk}/nearby`);
   await expect(page.locator("main")).not.toContainText(/forum/i);
-  for (const path of ["/forums", "/forums/new", forum, `${forum}/moderate`, thread]) {
+  const paths = ["/forums", "/forums/new", forum, `${forum}/chat`, `${forum}/moderate`, thread];
+  for (const path of paths) {
     await page.goto(path);
     await expect(page.getByTestId("not-found"), path).toBeVisible();
   }

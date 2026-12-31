@@ -12600,7 +12600,8 @@
       "moderate": "Slipp inn dem som vil bli med, og ta hånd om det som er rapportert. Skriv alltid hvorfor til den det gjelder.",
       "members": "Se hvem som er med, fjern noen med en grunn og spør flere om å moderere.",
       "invite": "Inviter klubber. Lederne der kan bli med med en gang eller takke nei.",
-      "settings": "Bestem hva forumet handler om og hvem som kan bli med, eller steng det."
+      "settings": "Bestem hva forumet handler om og hvem som kan bli med, eller steng det.",
+      "chat": "Skriv til de andre som har blitt med. Ingen kan se hvem som er med. En moderator som ikke har blitt med, leser bare det som er rapportert."
     }
   },
   "budgets": {
@@ -17585,7 +17586,79 @@
       "shutOut": "Personen kan ikke skrive her nå.",
       "kept": "Rapporten er avsluttet.",
       "ended": "Beslutningen gjelder ikke lenger.",
-      "objectionAnswered": "Svaret er sendt."
+      "objectionAnswered": "Svaret er sendt.",
+      "chatJoined": "Du er med i chatten.",
+      "chatLeft": "Du har forlatt chatten.",
+      "chatOn": "Chatten er på.",
+      "chatOff": "Chatten er slått av.",
+      "messageChanged": "Meldingen er endret.",
+      "messageDeleted": "Meldingen er slettet.",
+      "messageHidden": "Meldingen er skjult.",
+      "messageShown": "Meldingen vises igjen."
+    },
+    "chat": {
+      "title": "Chatten for medlemmene",
+      "in": "I chatten",
+      "about": "Om chatten",
+      "join": "Bli med i chatten",
+      "latest": "Til de siste meldingene",
+      "markRead": "Merk som lest",
+      "edit": "Endre meldingen",
+      "delete": "Slett meldingen",
+      "hide": "Skjul meldingen",
+      "show": "Vis meldingen igjen",
+      "hiddenOne": "En skjult melding i chatten",
+      "hiddenMine": "En moderator har skjult en melding som du skrev i chatten",
+      "closed": "Du kan ikke lese chatten lenger. En moderator kan ha slått den av, eller du er ikke med lenger.",
+      "entryText": "Et forum med en chat kan ikke bli åpent for alle. Det gjelder også når chatten er slått av, hvis noen har skrevet i den.",
+      "stops": {
+        "protected": "Du har beskyttet identitet. Derfor kan du ikke være med i chatten, så navnet ditt aldri vises.",
+        "shut_out": "Du kan lese, men ikke skrive her akkurat nå.",
+        "no_club": "Du må være med i en klubb for å skrive her.",
+        "closed": "Det går ikke an å skrive akkurat nå, for ingen moderator er på plass.",
+        "not_member": "Du må være med i forumet for å bruke en chat her.",
+        "chat_off": "Chatten er ikke på i dette forumet.",
+        "not_in_chat": "Du er ikke med i chatten."
+      },
+      "notices": {
+        "label": "Få et varsel når noe er skrevet",
+        "hint": "Du får ett varsel og så ingen flere før du har lest. Der står verken hvilket forum det er, eller hvem som skrev.",
+        "on": "På",
+        "off": "Av"
+      },
+      "leave": {
+        "open": "Forlat chatten",
+        "text": "Du er fortsatt med i forumet, men leser ikke chatten lenger. Ingen får vite det. Det du har skrevet, blir værende, og du kan slette det under Mitt i forumet."
+      },
+      "turn": {
+        "title": "Chat for medlemmene",
+        "on": "Slå på chatten",
+        "off": "Slå av chatten",
+        "open": "Åpne chatten",
+        "isOff": "I chatten kan medlemmene skrive korte meldinger til hverandre. Hver enkelt velger selv å bli med. Du ser ikke hvem som er med, og du leser bare det som er rapportert, hvis du ikke selv blir med.",
+        "isOn": "Chatten er på. Slår du den av, kan ingen lese eller skrive i den. Meldingene blir værende til de er 12 måneder gamle, og vises igjen hvis du slår den på."
+      },
+      "row": {
+        "unread": "Noe nytt",
+        "joined": "Du er med",
+        "outside": "Bli med for å lese og skrive"
+      },
+      "before": {
+        "readers": "Bare medlemmer i forumet som har blitt med i chatten, leser den.",
+        "shown": "De ser navnet ditt og klubben din ved det du skriver.",
+        "quiet": "Ingen får vite at du blir med. Ingen ser heller hvem som er med eller hvem som har lest.",
+        "kept": "Hver melding slettes etter 12 måneder. Du kan slette dine egne når du vil.",
+        "moderators": "Den som modererer uten å ha blitt med, leser bare det som er rapportert."
+      },
+      "states": {
+        "deleted": "En slettet melding",
+        "hidden": "En moderator har skjult meldingen. Årsak: {ground}.",
+        "hiddenMine": "Andre ser ikke denne meldingen. Hvorfor står under Mitt i forumet."
+      },
+      "intro": "Her skriver medlemmene korte meldinger til hverandre. Bli med for å lese og skrive.",
+      "remove": {
+        "text": "Teksten og navnet ditt slettes helt."
+      }
     }
   },
   "appForums": {

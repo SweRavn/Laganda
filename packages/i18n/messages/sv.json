@@ -12600,7 +12600,8 @@
       "moderate": "Släpp in dem som vill vara med och ta hand om det som är rapporterat. Skriv alltid varför till den det gäller.",
       "members": "Se vilka som är med, ta bort någon med ett skäl och fråga fler om att moderera.",
       "invite": "Bjud in föreningar. Ledarna där kan gå med direkt eller tacka nej.",
-      "settings": "Bestäm vad forumet handlar om och vem som får vara med, eller stäng det."
+      "settings": "Bestäm vad forumet handlar om och vem som får vara med, eller stäng det.",
+      "chat": "Skriv till de andra som har gått med. Ingen kan se vilka som är med. En moderator som inte har gått med läser bara det som är rapporterat."
     }
   },
   "budgets": {
@@ -17585,7 +17586,79 @@
       "shutOut": "Personen kan inte skriva här nu.",
       "kept": "Rapporten är avslutad.",
       "ended": "Beslutet gäller inte längre.",
-      "objectionAnswered": "Svaret är skickat."
+      "objectionAnswered": "Svaret är skickat.",
+      "chatJoined": "Du är med i chatten.",
+      "chatLeft": "Du har lämnat chatten.",
+      "chatOn": "Chatten är på.",
+      "chatOff": "Chatten är avstängd.",
+      "messageChanged": "Meddelandet är ändrat.",
+      "messageDeleted": "Meddelandet är borttaget.",
+      "messageHidden": "Meddelandet är dolt.",
+      "messageShown": "Meddelandet syns igen."
+    },
+    "chat": {
+      "title": "Chatten för medlemmarna",
+      "in": "I chatten",
+      "about": "Om chatten",
+      "join": "Gå med i chatten",
+      "latest": "Till de senaste meddelandena",
+      "markRead": "Markera som läst",
+      "edit": "Ändra meddelandet",
+      "delete": "Ta bort meddelandet",
+      "hide": "Dölj meddelandet",
+      "show": "Visa meddelandet igen",
+      "hiddenOne": "Ett dolt meddelande i chatten",
+      "hiddenMine": "En moderator har dolt ett meddelande som du skrev i chatten",
+      "closed": "Du kan inte läsa chatten längre. En moderator kan ha stängt av den, eller så är du inte med längre.",
+      "entryText": "Ett forum med en chatt kan inte bli öppet för alla. Det gäller också när chatten är avstängd, om någon har skrivit i den.",
+      "stops": {
+        "protected": "Du har skyddad identitet. Därför kan du inte vara med i chatten, så att ditt namn aldrig syns.",
+        "shut_out": "Du kan läsa men inte skriva här just nu.",
+        "no_club": "Du behöver vara med i en förening för att skriva här.",
+        "closed": "Det går inte att skriva just nu, för ingen moderator är på plats.",
+        "not_member": "Du behöver vara med i forumet för att använda en chatt här.",
+        "chat_off": "Chatten är inte på i det här forumet.",
+        "not_in_chat": "Du är inte med i chatten."
+      },
+      "notices": {
+        "label": "Få en notis när något är skrivet",
+        "hint": "Du får en notis och sedan ingen mer förrän du har läst. Där står varken vilket forum det är eller vem som skrev.",
+        "on": "På",
+        "off": "Av"
+      },
+      "leave": {
+        "open": "Lämna chatten",
+        "text": "Du är kvar i forumet men läser inte chatten längre. Ingen får veta det. Det du har skrivit finns kvar, och du kan ta bort det under Mitt i forumet."
+      },
+      "turn": {
+        "title": "Chatt för medlemmarna",
+        "on": "Slå på chatten",
+        "off": "Stäng av chatten",
+        "open": "Öppna chatten",
+        "isOff": "I chatten kan medlemmarna skriva korta meddelanden till varandra. Var och en väljer själv att gå med. Du ser inte vilka som är med, och du läser bara det som är rapporterat om du inte själv går med.",
+        "isOn": "Chatten är på. Stänger du av den kan ingen läsa eller skriva i den. Meddelandena finns kvar tills de är 12 månader gamla och syns igen om du slår på den."
+      },
+      "row": {
+        "unread": "Något nytt",
+        "joined": "Du är med",
+        "outside": "Gå med för att läsa och skriva"
+      },
+      "before": {
+        "readers": "Bara medlemmar i forumet som har gått med i chatten läser den.",
+        "shown": "De ser ditt namn och din förening vid det du skriver.",
+        "quiet": "Ingen får veta att du går med. Ingen ser heller vilka som är med eller vem som har läst.",
+        "kept": "Varje meddelande tas bort efter 12 månader. Du kan ta bort dina egna när du vill.",
+        "moderators": "Den som modererar utan att ha gått med läser bara det som är rapporterat."
+      },
+      "states": {
+        "deleted": "Ett borttaget meddelande",
+        "hidden": "En moderator har dolt meddelandet. Skäl: {ground}.",
+        "hiddenMine": "Andra ser inte det här meddelandet. Varför står under Mitt i forumet."
+      },
+      "intro": "Här skriver medlemmarna korta meddelanden till varandra. Gå med för att läsa och skriva.",
+      "remove": {
+        "text": "Texten och ditt namn tas bort helt."
+      }
     }
   },
   "appForums": {

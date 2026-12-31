@@ -21,7 +21,13 @@ import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
 import { EditorTexts } from "./editor/editor-texts.tsx";
 import { TextEditor } from "./editor/text-editor.tsx";
 import { FormError } from "./form-error.tsx";
-import { type AnyForum, ForumElsewhere, ForumRules, isSubject, ThreadRows } from "./forum.tsx";
+import {
+  AcceptForumRules,
+  type AnyForum,
+  ForumElsewhere,
+  isSubject,
+  ThreadRows,
+} from "./forum.tsx";
 import { one } from "./ops.tsx";
 
 /** What one begins, and what its button says. */
@@ -112,21 +118,7 @@ export async function ForumFields({
         {only ? t("write.shown", { club: only.name }) : t("write.shownChosen")}
       </p>
       {forum.rulesAccepted ? null : (
-        <fieldset className="space-y-2 rounded-lg border border-border p-4">
-          <legend className="px-1 font-semibold">{t("rules.title")}</legend>
-          <ForumRules forum={forum} />
-          <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              name="acceptRules"
-              value="1"
-              required
-              defaultChecked={typed("acceptRules") === "1"}
-              data-testid="forum-accept-rules"
-            />
-            {t("rules.accept")}
-          </label>
-        </fieldset>
+        <AcceptForumRules forum={forum} accepted={typed("acceptRules") === "1"} />
       )}
     </>
   );

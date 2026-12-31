@@ -14,6 +14,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { authorOf } from "../../../../components/forum.tsx";
+import { ForumsNotice } from "../../../../components/forums.tsx";
 import { one, opsFormats } from "../../../../components/ops.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PlainText } from "../../../../components/support.tsx";
@@ -27,6 +28,8 @@ import {
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const DONE = ["deleted", "objected", "shown"] as const;
+/** So much of a message in a chat, which has no heading. */
+const START = 80;
 
 export async function generateMetadata() {
   return { title: (await getTranslations())("forum.mine.title") };
@@ -40,7 +43,13 @@ async function Decision({ decision: d }: { decision: ForumDecision }) {
       data-testid="forum-decision"
       data-kind={d.kind}
     >
-      <p className="font-medium">{t(`forum.decision.${d.kind}`)}</p>
+      <p className="font-medium">
+        {t(
+          d.kind === "hidden" && d.chatForumId
+            ? "forums.chat.hiddenMine"
+            : `forum.decision.${d.kind}`,
+        )}
+      </p>
       <p className="break-words text-sm text-muted">
         {[
           ...(d.forumName ? [d.forumName] : []),
@@ -107,6 +116,8 @@ export default async function MyForumPage({ searchParams }: Props) {
     getMyForumDecisions(),
     getMyForumHiddenAuthors(one(query.authors) || null),
   ]);
+  const startOf = (body: string | null) =>
+    body && body.length > START ? `${body.slice(0, START).trimEnd()}…` : (body ?? "");
   const elsewhere = (p: { forumId?: string | undefined }) =>
     product !== null && p.forumId !== undefined && p.forumId !== product.id;
   const done = DONE.find((d) => d === query.done);
@@ -123,7 +134,7 @@ export default async function MyForumPage({ searchParams }: Props) {
         ) : null}
       </div>
       <FormError code={query.error} />
-      {done ? <Notice>{t(`forum.done.${done}`)}</Notice> : null}
+      {done ? <Notice>{t(`forum.done.${done}`)}</Notice> : <ForumsNotice done={query.done} />}
 
       {decisions.items.length > 0 ? (
         <section aria-labelledby="decisions" className="space-y-2">
@@ -150,17 +161,17 @@ export default async function MyForumPage({ searchParams }: Props) {
             href: `/forum/mine/${p.id}`,
             label: (
               <span className="break-words">
-                {p.title ??
-                  t(!p.opening && elsewhere(p) ? "forums.mine.answerElsewhere" : "forum.noTitle")}
+                {p.kind === "chat" ? startOf(p.body) : (p.title ?? t("forum.noTitle"))}
               </span>
             ),
             hint: [
-              // The kind and an answer's heading come for the forum about the product only.
-              ...(!elsewhere(p) && p.kind !== "chat"
-                ? [t(p.opening ? `forum.kinds.${p.kind}` : "forum.mine.answerTo")]
-                : p.title
-                  ? [t(p.opening ? "forums.mine.elsewhere" : "forums.mine.answerElsewhere")]
-                  : []),
+              ...(p.kind === "chat"
+                ? [t("forums.chat.in")]
+                : // An older server knows the kind and the heading in the forum about the product only.
+                  p.forumName || !elsewhere(p)
+                  ? [t(p.opening ? `forum.kinds.${p.kind}` : "forum.mine.answerTo")]
+                  : [t(p.opening ? "forums.mine.elsewhere" : "forums.mine.answerElsewhere")]),
+              ...(p.forumName ? [p.forumName] : []),
               format.day(p.at),
               ...(p.state === "hidden" ? [t("forum.mine.hidden")] : []),
             ].join(" · "),

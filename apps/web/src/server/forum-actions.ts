@@ -23,9 +23,13 @@ export const id = (form: FormData, name: string): string | null => {
 export const chosen = <T extends string>(all: readonly T[], value: string): T | null =>
   all.find((v) => v === value) ?? null;
 
+/** A message in a forum's chat (part C2): text and nothing else, and in no thread. */
+export const isMessage = (form: FormData): boolean => text(form, "chat") === "1";
+
 /** The text and the pictures it shows: a picture taken out of the text is not sent. */
 const contentOf = (form: FormData) => {
   const body = text(form, "body");
+  if (isMessage(form)) return { body, pictures: [] };
   return {
     body,
     pictures: pictureReferences(body).map((p) => ({ id: p.id, alt: p.alt || null })),
@@ -142,12 +146,40 @@ export const FORUM_ACTIONS: Record<string, FormAction> = {
   "forum-helped-not": helped(false),
   "forum-post-update": {
     ...onPost("", "PATCH", "changed", changeOf),
-    done: (form) => threadPage(id(form, "threadId"), "changed"),
+    done: (form) => {
+      if (!isMessage(form)) return threadPage(id(form, "threadId"), "changed");
+      const chat = id(form, "chatForumId");
+      return `${chat ? `/forums/${chat}/chat` : "/forum/mine"}?done=messageChanged`;
+    },
   },
   "forum-post-delete": {
     ...onPost("", "DELETE", "deleted"),
     // Of the question nothing is left to read, unless somebody has answered it.
-    done: () => "/forum/mine?done=deleted",
+    // In a chat one stays among the messages.
+    done: (form) =>
+      isMessage(form) ? backTo(form, "/forum/mine", "messageDeleted") : "/forum/mine?done=deleted",
+  },
+  // Without JavaScript; with it, the same is sent from the page (forum-chat-room.tsx).
+  "forum-chat-send": {
+    call: (form) => {
+      const forumId = id(form, "forumId");
+      const clientId = id(form, "clientId");
+      return forumId && clientId
+        ? {
+            path: `/api/v1/forums/${forumId}/chat/messages`,
+            method: "POST",
+            body: {
+              clientId,
+              body: text(form, "body"),
+              ...(text(form, "acceptRules") === "1" ? { acceptRules: FORUM_RULES_VERSION } : {}),
+            },
+          }
+        : null;
+    },
+    done: (form) => {
+      const forumId = id(form, "forumId");
+      return forumId ? `/forums/${forumId}/chat` : "/forums";
+    },
   },
   "forum-report": onPost("/reports", "POST", "reported", (form) => {
     const ground = chosen(FORUM_GROUNDS, text(form, "ground"));

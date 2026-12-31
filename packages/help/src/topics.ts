@@ -104,6 +104,7 @@ export const HELP_TOPICS = {
   "fees.runs": { page: "send-fees", section: null },
   "fees.settings": { page: "payment-reminders", section: "settings" },
   "forum.home": { page: "forum", section: null },
+  "forums.chat": { page: "forums", section: "chat" },
   "forums.home": { page: "forums", section: null },
   "forums.invite": { page: "moderate-own-forum", section: "invite" },
   "forums.members": { page: "moderate-own-forum", section: "members" },

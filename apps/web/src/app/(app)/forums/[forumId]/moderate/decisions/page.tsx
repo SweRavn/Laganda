@@ -4,6 +4,7 @@
 import { Tabs } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
+import { readsChat } from "../../../../../../components/forum-chat.tsx";
 import { ForumDecisions, MoreOf } from "../../../../../../components/forum-queue.tsx";
 import {
   BackToForum,
@@ -51,7 +52,12 @@ export default async function ForumDecisionsPage({ params, searchParams }: Props
           },
         ]}
       />
-      <ForumDecisions decisions={page.items} all={all} by={{ forumId: forum.id }} />
+      <ForumDecisions
+        decisions={page.items}
+        all={all}
+        by={{ forumId: forum.id }}
+        readsChat={readsChat(forum)}
+      />
       <MoreOf base={here} query={all ? { all: "1" } : {}} cursor={page.nextCursor} />
     </div>
   );

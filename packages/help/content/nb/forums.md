@@ -3,11 +3,11 @@ id: forums
 title: Slik bruker du forum om ulike emner
 summary: Finn et forum, bli med og skriv med voksne i andre klubber.
 guides:
-screens: /forums, /forums/[forumId], /forums/[forumId]/new
-keywords: diskusjon, bli med, forlate, medlem, invitasjon
+screens: /forums, /forums/[forumId], /forums/[forumId]/chat, /forums/[forumId]/new
+keywords: diskusjon, bli med, forlate, medlem, invitasjon, chat
 related: forum, moderate-own-forum
 unlisted: yes
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 Du finner forumene under «Hjelp og support». De er for deg som er 18 år eller eldre og er i en klubb her. Ledere starter dem og tar vare på dem.
@@ -31,6 +31,19 @@ Velg «Skriv i forumet» og så «Still et spørsmål» eller «Start en samtale
 > Ikke skriv noe om enkeltbarn, heller ikke uten navn. Er du bekymret for et barn? Rapporter innlegget, og ring 112 hvis det haster.
 
 Alt du har skrevet, finnes under «Mitt i forumet». Der endrer du det eller sletter det.
+
+## Chat med de andre medlemmene {#chat}
+
+Noen forum har en chat for medlemmene. Da finnes den øverst på siden til forumet. Velg «Bli med i chatten» for å lese og skrive.
+
+- Bare de som selv har blitt med, leser chatten. Ingen får vite at du blir med, og ingen kan se hvem som er med.
+- Når du skriver, ser de navnet ditt og klubben din.
+- En moderator som ikke har blitt med, leser bare det som er rapportert.
+- Hver melding slettes etter 12 måneder. Dine egne kan du endre og slette når du vil.
+
+Slå på «Få et varsel når noe er skrevet» hvis du vil vite når det er noe nytt. Velg «Forlat chatten» når du ikke vil være med lenger. Du er fortsatt med i forumet.
+
+Modererer du forumet? Da slår du chatten på og av i innstillingene til forumet på nettet. Et åpent forum kan ikke ha en chat.
 
 ## Når noe er galt {#report}
 
