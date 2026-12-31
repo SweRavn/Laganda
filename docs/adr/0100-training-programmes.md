@@ -257,3 +257,48 @@ sites. *Files in the group's folder:* no sets to tick off, no "last time".
 - **A merge** of two people who both were friends with the same third keeps the
   friendship of the one that is kept. What was given within the other is out of
   sight until the merge is undone; copies stay.
+
+## As built: part C, the app
+
+- **What a friend offers and what one has given are read as friends' workouts
+  are** (ADR 0082, part E, the app): in the memory only, asked for each time the
+  screen is opened, gone without coverage and behind an answer that does not
+  come. An offer's pictures and films are shown from the network and never
+  written to the phone (`NotOnPhone`).
+- **Once added, the copy is one's own**: on the phone with its pictures and films,
+  read and done without coverage, never changed or given on. When the list of
+  programmes says that it is not said whose it is any more, the name, the
+  pictures and the films leave the phone, and the text stays. Ending a friendship
+  or taking the consent back on the phone does the same at once.
+- **A child's copy from a friend is not kept on a guardian's phone**, nor the list
+  that has one. The child's own phone has it.
+- **One screen for one programme**: whoever got it, whoever gave it, and the
+  guardians of either. What each may do comes from the server's answer. Whoever
+  gave it is shown nothing of what became of it, even if an answer were to say.
+- **Giving has its own screen**, opened from one's own programme, so reading a
+  programme costs no more requests. It says what stays behind and who reads it
+  before the button. With something unsent in the programme nothing is given:
+  the server would give the older version.
+- **A friend who has a programme can be ticked again when 30 days have passed.**
+  That follows the date only and is the same for everybody, so it tells nothing.
+- **At once or not at all**: giving, taking back, answering and reporting are never
+  queued. The same gift sent again after a lost answer has the same `clientId`.
+- **A newer consent text than the app has** is refused by the server; the app then
+  says that it needs to be updated.
+- **Only on the web**: the judges' pages.
+
+To try on a real phone, with two accounts that are friends (and one aged 13–17
+with a guardian):
+
+1. Agree to the second text after the first; give one programme to two friends.
+2. Open the notice; look at a picture and play a film before adding, on Wi-Fi and
+   on mobile data; then add it, turn on flight mode and open both again.
+3. Take it back on the other phone; open the list of programmes on the first one:
+   the name, the picture and the film are gone, also in flight mode afterwards.
+4. End the friendship with a copy added, and look at the copy on both phones.
+5. Give the newest version; the friend changes to it, or does not.
+6. As somebody aged 13–17: the words before giving; as the guardian: what is given
+   and got, and that flight mode shows none of it.
+7. Report an offer, and a copy: gone at once, and nothing on the giver's phone.
+8. A programme with 20 exercises, large text and a screen reader: the switches say
+   the friend's name, and the buttons which programme and to whom.

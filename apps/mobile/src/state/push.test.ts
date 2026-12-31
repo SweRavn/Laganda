@@ -59,6 +59,11 @@ describe("appRoute", () => {
       `/my-training/friends/workouts/${id}`,
     );
     expect(appRoute("/me/training/friends/workouts/x")).toBe("/notifications");
+    // A programme from a friend (P3.38 part C).
+    expect(appRoute(`/me/training/friends/programmes/${id}`)).toBe(
+      `/my-training/friends/programmes/${id}`,
+    );
+    expect(appRoute("/me/training/friends/programmes/x")).toBe("/notifications");
     // Development plans (P3.41).
     expect(appRoute("/me/development")).toBe("/development");
     expect(appRoute(`/development-plans/${id}`)).toBe(`/development-plans/${id}`);
@@ -123,7 +128,10 @@ describe("appRoute", () => {
   it("opens what was reported on the web, where it is handled", () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     const push = jest.spyOn(router, "push").mockImplementation(() => undefined);
-    for (const what of ["workout-comments", "friend-comments", "given-programmes"]) {
+    for (const what of [
+      ...["workout-comments", "friend-comments"],
+      ...["given-programmes", "friend-programmes"],
+    ]) {
       const link = `/clubs/${id}/safeguarding/${what}`;
       openNotice(link);
       expect(open).toHaveBeenLastCalledWith(

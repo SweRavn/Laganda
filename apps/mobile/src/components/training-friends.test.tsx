@@ -75,6 +75,11 @@ jest.mock("../api/queries.ts", () => ({
   useMe: () => ({ data: { personId: ME }, isError: false }),
 }));
 
+// Programmes between friends are in friend-programmes.test.tsx.
+jest.mock("../api/friend-programmes.ts", () => ({
+  useFriendOffers: () => ({ data: undefined }),
+}));
+
 const mockChange = jest.fn<void, [unknown, { onSuccess?: () => void } | undefined]>();
 const mockMake = jest.fn();
 const mockUse = jest.fn();

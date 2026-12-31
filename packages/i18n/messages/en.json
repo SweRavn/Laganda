@@ -18552,19 +18552,20 @@
     "intro": {
       "what": "Friends see the workouts you choose to show. They can say “Go!” and write to you about them.",
       "gets": "Of the workouts they see what you did, which day, how far, how long, how fast and how much climb, and sets and weights.",
-      "never": "They never see pulse, how it felt, notes, the workout’s name, the time of day, training with a club, programmes, pictures or films.",
+      "never": "They never see pulse, how it felt, notes, the workout’s name, the time of day or training with a club. A friend sees programmes, pictures and films only if you give away a programme yourself.",
       "nothingYet": "Being friends shows nothing until you have chosen it.",
-      "young": "You can only be friends with somebody who is also 13–17 and is in the same team as you. The guardians of both of you see who your friends are, what you show and what you write.",
+      "young": "You can only be friends with somebody who is also 13–17 and is in the same team as you. The guardians of both of you see who your friends are, what you show, what you write and which programmes you give each other.",
       "adult": "You can only be friends with somebody who is 18 or over."
     },
     "consent": {
       "title": "Do you want to be able to have friends here?",
-      "give": "Yes, I want to be able to have friends"
+      "give": "Yes, I want to be able to have friends",
+      "updateApp": "The text about friends has changed. Update the app to be able to read and accept it."
     },
     "noBirthDate": "Fill in your date of birth in My profile first. It decides whom you can be friends with.",
     "noBirthDateWard": "The date of birth is missing. It is needed to be able to have friends here.",
     "ward": {
-      "readOnly": "{name} decides about their friends. Here you see who they are, what is shown to them and what they write to each other.",
+      "readOnly": "{name} decides about their friends. Here you see who they are, what is shown to them, what they write to each other and which programmes they give each other.",
       "notAgreed": "{name} has not said yes to having friends here.",
       "sharing": "What the friends can see",
       "none": "The friends see no workouts.",
@@ -18607,7 +18608,7 @@
       "workoutsShort": "Show workouts",
       "end": "Stop being friends",
       "endWith": "Stop being friends with {name}",
-      "endText": "You no longer see each other’s workouts, and what you have written to each other is deleted. {name} gets no notification. You cannot ask each other for 90 days, but with a code you can be friends again."
+      "endText": "You no longer see each other’s workouts, and what you have written to each other is deleted. A programme from the other that either of you has added stays, but without the name, pictures and films. {name} gets no notification. You cannot ask each other for 90 days, but with a code you can be friends again."
     },
     "become": {
       "title": "Make friends with somebody",
@@ -18697,8 +18698,80 @@
     },
     "withdraw": {
       "title": "Stop having friends here",
-      "text": "All friends and questions, “Go!” and comments are deleted at once and cannot be restored. Your workouts stay. What a friend has already read cannot be taken back.",
+      "text": "All friends and questions, “Go!” and comments are deleted at once and cannot be restored. Programmes that friends have given you and you have added stay, but without the name, pictures and films. Your workouts stay. What a friend has already read cannot be taken back.",
       "confirm": "Remove all friends"
+    }
+  },
+  "appFriendProgrammes": {
+    "from": "Programme from {name}",
+    "fromSomebody": "Programme from a friend",
+    "offers": {
+      "new": "New programmes from friends",
+      "later": "Programmes from friends for later",
+      "laterText": "You answered Not now. You can still add them."
+    },
+    "answer": {
+      "free": "You choose yourself. Your friend is not told what you answer.",
+      "readersYoung": "The guardians of both of you can read the programme.",
+      "putAside": "You have answered Not now. You can still add it."
+    },
+    "copy": {
+      "fixed": "A friend wrote the programme, so it cannot be changed or given to others.",
+      "remove": "Delete the programme? Workouts that are done remain. Your friend is not told.",
+      "seenBySelf": "Only you see your copy."
+    },
+    "give": {
+      "title": "Give to a friend",
+      "hint": "Your friends get a copy. Here you also see whom you have given the programme to.",
+      "stays": "If you have given the programme to friends, they still have it. Take it back first if you do not want that.",
+      "whom": "To whom?",
+      "noFriends": "You have no friends here yet.",
+      "allHave": "You have given the programme to all your friends.",
+      "copy": "Each friend gets a copy of the programme as it is now, and sees that it is from you. A friend who adds it may keep it, also when you are no longer friends.",
+      "mediaYoung": "Pictures and films are not included, because you are under 18. Links are included.",
+      "mediaAdult": "Pictures and films in the programme are included. A picture or film of a person that you added before you turned 18 is not.",
+      "readersYoung": "The guardians of both of you can read what you give.",
+      "readersAdult": "Only the person you give the programme to can read it. If it is reported, whoever handles the report reads it too.",
+      "notTold": "You are not told whether a friend adds the programme.",
+      "notSaved": "What you have written in the programme is not saved on the server yet. You can give it when it is saved.",
+      "tooMany": "Choose at most {count} friends at a time.",
+      "confirm": "Give the programme",
+      "done": "You have given the programme to {names}."
+    },
+    "given": {
+      "title": "Programmes you have given",
+      "titleWard": "Programmes that {name} has given",
+      "toTitle": "You have given it to",
+      "intro": "Here is everything you have given your friends, also programmes that you have deleted yourself.",
+      "none": "No programmes have been given.",
+      "to": "To {name}",
+      "on": "Given {date}",
+      "newestOn": "Newest version given {date}",
+      "leftOut": "Pictures or films were not included.",
+      "show": "Show",
+      "showOne": "Show {title}, to {name}",
+      "past": "What was given is shown here for 30 days. Now only the name of the programme is left."
+    },
+    "newest": {
+      "title": "Give the newest version",
+      "to": "Give the newest version of {title} to {name}?",
+      "text": "Your friend chooses whether it replaces the previous one."
+    },
+    "takeBack": {
+      "title": "Take back",
+      "from": "Take back {title} from {name}?",
+      "text": "A friend who has added the programme keeps the text, but without your name, pictures and films. Otherwise it disappears completely."
+    },
+    "report": {
+      "open": "Report",
+      "young": "The programme is hidden at once, a copy too. The report goes to those who handle safeguarding in the club, never to the one it is about. They read the programme. The person reported is not told who reported.",
+      "adult": "The programme is hidden at once, a copy too. The report goes to whoever runs the server. They read the programme and see who gave it. The person reported is not told who reported.",
+      "sent": "Thank you. The programme is hidden and the report is sent."
+    },
+    "film": {
+      "title": "Play the film?",
+      "text": "You are not on Wi-Fi. The film is {size} MB and is not saved on the phone.",
+      "noSize": "You are not on Wi-Fi. The film is not saved on the phone."
     }
   }
 }

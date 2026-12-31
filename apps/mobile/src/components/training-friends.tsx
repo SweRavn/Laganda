@@ -69,10 +69,16 @@ export function NeedsConnection() {
 /** One more yes to what cannot be undone, or shows much. */
 export const useSure = () => {
   const t = useTranslations("mobile");
-  return (title: string, text: string, yes: string, onYes: () => void) =>
+  return (
+    title: string,
+    text: string,
+    yes: string,
+    onYes: () => void,
+    style: "destructive" | "default" = "destructive",
+  ) =>
     Alert.alert(title, text, [
       { text: t("cancel"), style: "cancel" },
-      { text: yes, style: "destructive", onPress: onYes },
+      { text: yes, style, onPress: onYes },
     ]);
 };
 
@@ -99,6 +105,7 @@ export function FriendsConsent({ data }: { data: TrainingFriends }) {
     );
   }
   const scope = FRIEND_SHARE_SCOPES.find((s) => s === data.sharing?.scope) ?? "none";
+  const errors = formErrorsOf(save.error);
   return (
     <View style={{ gap: theme.space(3) }} testID="friends-consent">
       <Heading level={2}>{t("appTrainingFriends.consent.title")}</Heading>
@@ -117,7 +124,14 @@ export function FriendsConsent({ data }: { data: TrainingFriends }) {
       <Muted testID="friends-consent-text">
         {t(`consentTexts.training_friends.v${TRAINING_FRIENDS_TEXT_VERSION}`)}
       </Muted>
-      <FormError errors={formErrorsOf(save.error)} />
+      {/* The newest text that this app has is not the server's. */}
+      {errors.form === "training_friends_text" ? (
+        <Body style={{ fontWeight: "600" }} testID="friends-old-app">
+          {t("appTrainingFriends.consent.updateApp")}
+        </Body>
+      ) : (
+        <FormError errors={errors} />
+      )}
       <Button
         label={t("appTrainingFriends.consent.give")}
         disabled={!online}

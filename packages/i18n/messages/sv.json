@@ -18552,19 +18552,20 @@
     "intro": {
       "what": "Vänner ser de pass du väljer att visa. De kan säga ”Heja!” och skriva till dig om dem.",
       "gets": "Av passen ser de vad du gjorde, vilken dag, hur långt, hur länge, hur fort och hur många höjdmeter, och set och vikter.",
-      "never": "De ser aldrig puls, hur det kändes, anteckningar, passets namn, klockslag, träning med en förening, program, bilder eller filmer.",
+      "never": "De ser aldrig puls, hur det kändes, anteckningar, passets namn, klockslag och träning med en förening. Program, bilder och filmer ser en vän bara om du själv ger bort ett program.",
       "nothingYet": "Att vara vänner visar ingenting förrän du har valt det.",
-      "young": "Du kan bara vara vän med någon som också är 13–17 år och är med i samma lag som du. Bådas vårdnadshavare ser vilka vänner ni har, vad ni visar och vad ni skriver.",
+      "young": "Du kan bara vara vän med någon som också är 13–17 år och är med i samma lag som du. Bådas vårdnadshavare ser vilka vänner ni har, vad ni visar, vad ni skriver och vilka program ni ger varandra.",
       "adult": "Du kan bara vara vän med någon som har fyllt 18 år."
     },
     "consent": {
       "title": "Vill du kunna ha vänner här?",
-      "give": "Ja, jag vill kunna ha vänner"
+      "give": "Ja, jag vill kunna ha vänner",
+      "updateApp": "Texten om vänner har ändrats. Uppdatera appen för att kunna läsa och godkänna den."
     },
     "noBirthDate": "Fyll i ditt födelsedatum under Min profil först. Det avgör vem du kan vara vän med.",
     "noBirthDateWard": "Födelsedatumet saknas. Det behövs för att kunna ha vänner här.",
     "ward": {
-      "readOnly": "{name} bestämmer själv om sina vänner. Här ser du vilka de är, vad som visas för dem och vad de skriver till varandra.",
+      "readOnly": "{name} bestämmer själv om sina vänner. Här ser du vilka de är, vad som visas för dem, vad de skriver till varandra och vilka program de ger varandra.",
       "notAgreed": "{name} har inte sagt ja till att ha vänner här.",
       "sharing": "Vad vännerna får se",
       "none": "Vännerna ser inga pass.",
@@ -18607,7 +18608,7 @@
       "workoutsShort": "Visa pass",
       "end": "Sluta vara vänner",
       "endWith": "Sluta vara vän med {name}",
-      "endText": "Ni ser inte varandras pass längre, och det ni har skrivit till varandra tas bort. {name} får ingen notis. Ni kan inte fråga varandra på 90 dagar, men med en kod kan ni bli vänner igen."
+      "endText": "Ni ser inte varandras pass längre, och det ni har skrivit till varandra tas bort. Ett program från den andra som någon av er har lagt till finns kvar, men utan namn, bilder och filmer. {name} får ingen notis. Ni kan inte fråga varandra på 90 dagar, men med en kod kan ni bli vänner igen."
     },
     "become": {
       "title": "Bli vänner med någon",
@@ -18697,8 +18698,80 @@
     },
     "withdraw": {
       "title": "Sluta ha vänner här",
-      "text": "Alla vänner och frågor, ”Heja!” och kommentarer tas bort direkt och kan inte hämtas tillbaka. Dina pass finns kvar. Det en vän redan har läst går inte att ta tillbaka.",
+      "text": "Alla vänner och frågor, ”Heja!” och kommentarer tas bort direkt och kan inte hämtas tillbaka. Program som vänner har gett dig och du har lagt till finns kvar, men utan namn, bilder och filmer. Dina pass finns kvar. Det en vän redan har läst går inte att ta tillbaka.",
       "confirm": "Ta bort alla vänner"
+    }
+  },
+  "appFriendProgrammes": {
+    "from": "Program från {name}",
+    "fromSomebody": "Program från en vän",
+    "offers": {
+      "new": "Nya program från vänner",
+      "later": "Program från vänner till senare",
+      "laterText": "Du svarade Inte nu. Du kan lägga till dem ändå."
+    },
+    "answer": {
+      "free": "Du väljer själv. Din vän får inte veta vad du svarar.",
+      "readersYoung": "Bådas vårdnadshavare kan läsa programmet.",
+      "putAside": "Du har svarat Inte nu. Du kan lägga till det ändå."
+    },
+    "copy": {
+      "fixed": "En vän har skrivit programmet, så det går inte att ändra eller ge vidare.",
+      "remove": "Ta bort programmet? Pass som är gjorda finns kvar. Din vän får inte veta det.",
+      "seenBySelf": "Bara du ser din kopia."
+    },
+    "give": {
+      "title": "Ge till en vän",
+      "hint": "Dina vänner får en kopia. Här ser du också vilka du har gett programmet till.",
+      "stays": "Har du gett programmet till vänner finns det kvar hos dem. Ta tillbaka det först om du inte vill det.",
+      "whom": "Till vem?",
+      "noFriends": "Du har inga vänner här än.",
+      "allHave": "Du har gett programmet till alla dina vänner.",
+      "copy": "Varje vän får en kopia av programmet som det är nu och ser att den kommer från dig. En vän som lägger till den får behålla den, också när ni inte är vänner längre.",
+      "mediaYoung": "Bilder och filmer följer inte med, eftersom du är under 18 år. Länkar följer med.",
+      "mediaAdult": "Bilder och filmer i programmet följer med. En bild eller film av en person som du lade in innan du fyllde 18 år följer inte med.",
+      "readersYoung": "Bådas vårdnadshavare kan läsa det du ger.",
+      "readersAdult": "Bara den du ger programmet till kan läsa det. Om det blir anmält läses det också av den som tar hand om anmälan.",
+      "notTold": "Du får inte veta om en vän lägger till programmet.",
+      "notSaved": "Det du har skrivit i programmet är inte sparat på servern än. Du kan ge det när det är sparat.",
+      "tooMany": "Välj högst {count} vänner åt gången.",
+      "confirm": "Ge programmet",
+      "done": "Du har gett programmet till {names}."
+    },
+    "given": {
+      "title": "Program du har gett",
+      "titleWard": "Program som {name} har gett",
+      "toTitle": "Du har gett det till",
+      "intro": "Här finns allt du har gett dina vänner, också program som du har tagit bort hos dig själv.",
+      "none": "Inga program är givna.",
+      "to": "Till {name}",
+      "on": "Givet {date}",
+      "newestOn": "Nyaste versionen given {date}",
+      "leftOut": "Bilder eller filmer följde inte med.",
+      "show": "Visa",
+      "showOne": "Visa {title}, till {name}",
+      "past": "Det som gavs visas här i 30 dagar. Nu finns bara namnet på programmet kvar."
+    },
+    "newest": {
+      "title": "Ge den nyaste versionen",
+      "to": "Ge den nyaste versionen av {title} till {name}?",
+      "text": "Din vän väljer själv om den ska ersätta den förra."
+    },
+    "takeBack": {
+      "title": "Ta tillbaka",
+      "from": "Ta tillbaka {title} från {name}?",
+      "text": "En vän som har lagt till programmet behåller texten, men utan ditt namn, bilder och filmer. Annars försvinner det helt."
+    },
+    "report": {
+      "open": "Anmäl",
+      "young": "Programmet döljs direkt, också en kopia. Anmälan går till dem som tar hand om trygghet i föreningen, aldrig till den som den gäller. De läser programmet. Den som anmäls får inte veta vem som anmälde.",
+      "adult": "Programmet döljs direkt, också en kopia. Anmälan går till dem som driver servern. De läser programmet och ser vem som gav det. Den som anmäls får inte veta vem som anmälde.",
+      "sent": "Tack. Programmet är dolt och anmälan är skickad."
+    },
+    "film": {
+      "title": "Spela filmen?",
+      "text": "Du är inte på wifi. Filmen är {size} MB och sparas inte i telefonen.",
+      "noSize": "Du är inte på wifi. Filmen sparas inte i telefonen."
     }
   }
 }

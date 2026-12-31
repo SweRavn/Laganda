@@ -14,6 +14,7 @@ import { useAskAgain } from "../../../../api/workout-sharing.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { Choice, useOnline } from "../../../../components/form.tsx";
+import { FriendOffers } from "../../../../components/friend-programmes.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { todayDate } from "../../../../components/today.ts";
 import {
@@ -128,7 +129,21 @@ function Friends() {
             testID="friends-feed"
           />
           <FriendQuestions data={data} ward={ward} />
+          <FriendOffers personId={personId} state="new" />
           <FriendList friends={data.friends} ward={ward} query={query} />
+          <FriendOffers personId={personId} state="put_aside" />
+          <LinkButton
+            label={
+              ward === null
+                ? t("appFriendProgrammes.given.title")
+                : t("appFriendProgrammes.given.titleWard", { name })
+            }
+            onPress={() => router.push(`/my-training/friends/given${query ? `?${query}` : ""}`)}
+            testID="friends-given"
+          />
+          {online ? null : (
+            <Muted testID="friends-offline">{t("appTrainingFriends.offline")}</Muted>
+          )}
           {canChange ? (
             <>
               {hasAgreed(sharing) ? <FriendSharing sharing={sharing} /> : null}

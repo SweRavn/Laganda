@@ -15,6 +15,7 @@
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import {
+  type FriendProgrammeOrigin,
   type GivenProgramme,
   type ProgrammeContent,
   programmeMediaIds,
@@ -162,6 +163,12 @@ const cachedProgrammes = (client: QueryClient, me: string): TrainingProgramme[] 
     .filter((q) => q.queryKey[3] === me)
     .flatMap((q) => (q.state.data as TrainingProgramme | null | undefined) ?? []);
 
+/** What a leader or a friend gave: somebody else's words, and their pictures and films. */
+// (Neither field is there in what an older app or server left on the phone.)
+export const isCopy = (
+  programme: Partial<Pick<TrainingProgramme, "given" | "fromFriend">>,
+): boolean => Boolean(programme.given ?? programme.fromFriend);
+
 /** A programme the phone has, by its ID or the clientId it was written with here. */
 export const cachedProgramme = (client: QueryClient, me: string, id: string) =>
   cachedProgrammes(client, me).find((p) => p.id === id || p.clientId === id);
@@ -198,6 +205,10 @@ export function dropProgrammesNotIn(
   items: TrainingProgrammes["items"] | null,
 ): void {
   const open = new Set(items?.filter((i) => i.canOpen).map((i) => i.id));
+  for (const item of items ?? []) {
+    if (item.fromFriend && !item.fromFriend.person)
+      withoutFriend(client, me, item.id, item.fromFriend);
+  }
   for (const p of cachedProgrammes(client, me)) {
     if (p.personId === personId && !open.has(p.id)) {
       dropWorkoutDraft(PROGRAMME_DRAFT + p.clientId);
@@ -207,10 +218,50 @@ export function dropProgrammesNotIn(
   tidyProgrammeMedia(client, me);
 }
 
+/** A friend's copy when it is not said whose any more: only its text is left. */
+function withoutFriend(
+  client: QueryClient,
+  me: string,
+  id: string,
+  fromFriend: FriendProgrammeOrigin,
+): void {
+  const key = programmeKey(me, id);
+  const copy = client.getQueryData<TrainingProgramme | null>(key);
+  if (!copy?.fromFriend) return;
+  // As old as it was: the server has not been asked about the rest.
+  const updatedAt = client.getQueryState(key)?.dataUpdatedAt;
+  client.setQueryData(
+    key,
+    { ...copy, media: [], fromFriend },
+    updatedAt === undefined ? {} : { updatedAt },
+  );
+}
+
+/** One is not friends with this person any more, or with anybody (null). */
+export function friendGone(client: QueryClient, me: string, friendId: string | null): void {
+  const theirs = (origin: FriendProgrammeOrigin | null) =>
+    origin?.person && (friendId === null || origin.person.personId === friendId)
+      ? { ...origin, person: null, friendProgrammeId: null, newer: false }
+      : null;
+  for (const p of cachedProgrammes(client, me)) {
+    const left = p.personId === me ? theirs(p.fromFriend) : null;
+    if (left) withoutFriend(client, me, p.id, left);
+  }
+  client.setQueryData<TrainingProgrammes>(
+    programmesKey(me, me),
+    (list) =>
+      list && {
+        ...list,
+        items: list.items.map((i) => ({ ...i, fromFriend: theirs(i.fromFriend) ?? i.fromFriend })),
+      },
+  );
+  tidyProgrammeMedia(client, me);
+}
+
 /** A programme that somebody gave is not shown any more: neither are the copies of it. */
 export function forgetCopiesOf(client: QueryClient, me: string, givenId: string): void {
   for (const p of cachedProgrammes(client, me)) {
-    if (p.given && p.clientId === givenId) removeCached(client, me, p.id);
+    if (isCopy(p) && p.clientId === givenId) removeCached(client, me, p.id);
   }
 }
 
@@ -230,15 +281,15 @@ export function tidyProgrammeMedia(client: QueryClient, me: string): void {
       .flatMap(([, found]) => found ?? []);
   const wanted = new Set([
     ...[
-      ...programmes.filter((p) => !p.given).map((p) => p.content),
+      ...programmes.filter((p) => !isCopy(p)).map((p) => p.content),
       ...unsentProgrammes(client, me).map((p) => p.content),
       ...[...keptWorkoutDrafts(PROGRAMME_DRAFT), ...inMemory("draft")].map(
         (d) => (d as { typed: ProgrammeContent }).typed,
       ),
     ].flatMap(programmeMediaIds),
     // Of what others gave only what they still show.
-    ...[...programmes.filter((p) => p.given), ...(inMemory("one") as GivenProgramme[])].flatMap(
-      (p) => p.media.map((m) => m.id),
+    ...[...programmes.filter(isCopy), ...(inMemory("one") as GivenProgramme[])].flatMap((p) =>
+      p.media.map((m) => m.id),
     ),
     ...unsentMedia(client, me).flatMap((m) => (m.given ? [m.id] : [])),
   ]);

@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 
+import { isCopy } from "../../../../../api/programme-outbox.ts";
 import { useProgramme } from "../../../../../api/training-programmes.ts";
 import { ErrorView } from "../../../../../components/error-view.tsx";
 import { type Origin, ProgrammeEditor } from "../../../../../components/programme-editor.tsx";
@@ -36,8 +37,8 @@ function Edit({ id }: { id: string }) {
   }
   // Two versions wait for a choice: that comes first.
   if (!view.canManage || view.unsent?.conflict) return <NotFound />;
-  // The leader's words, under the leader's name.
-  if (view.server?.given) return <NotFound />;
+  // Somebody else's words, under their name.
+  if (view.server && isCopy(view.server)) return <NotFound />;
   const start: Origin = {
     key: view.key,
     id: view.unsent?.id ?? view.server?.id ?? null,

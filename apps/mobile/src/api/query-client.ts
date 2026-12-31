@@ -79,6 +79,26 @@ const isNothing = (data: unknown): boolean =>
   (Array.isArray(data) && data.length === 0) ||
   (data as { pages?: unknown[] }).pages?.[0] === null;
 
+/**
+ * What a guardian reads of a friend's programme that a child has added (P3.38
+ * part C): the child's own phone has it, not the guardian's.
+ */
+const isWardsFromFriend = ({ queryKey, state }: Pick<Query, "queryKey" | "state">): boolean => {
+  const [area, what, of, me] = queryKey;
+  if (area !== "myTraining") return false;
+  if (what === "programme") {
+    const programme = state.data as { personId: string; fromFriend?: unknown } | null | undefined;
+    return !!programme?.fromFriend && programme.personId !== me;
+  }
+  return (
+    what === "programmes" &&
+    of !== me &&
+    !!(state.data as { items?: { fromFriend?: unknown }[] } | undefined)?.items?.some(
+      (i) => i.fromFriend,
+    )
+  );
+};
+
 /** Which answers are written to the account's cache on the phone. */
 export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =>
   query.state.status === "success" &&
@@ -86,8 +106,9 @@ export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =
   query.queryKey[0] !== "help" &&
   // Others' workouts are there only while a leader looks (P3.25 part D).
   query.queryKey[0] !== SHARED_WITH_ME &&
-  // So are friends' workouts, and what the two write (part E).
+  // So are friends' workouts, what the two write (part E) and programmes given (P3.38 part C).
   query.queryKey[0] !== TRAINING_FRIENDS &&
+  !isWardsFromFriend(query) &&
   // So is what a leader reads of a programme for one person (P3.38 part B).
   query.queryKey[0] !== GIVEN_PROGRAMMES &&
   // A leader's draft in a development plan is on the server, for its 14 days (P3.41).
