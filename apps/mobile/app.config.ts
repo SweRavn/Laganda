@@ -159,7 +159,8 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   if (localCa && !new URL(apiUrl).hostname.endsWith(".laganda.localhost")) {
     throw new Error("E2E_LOCAL_CA: only for the local services");
   }
-  // Invitation links (P3.2): the web's /join/<token> opens the app (Android
+  // Invitation links (P3.2) and a friend's code (P3.25 part E, its address in
+  // src/state/friend-code.ts): the web's /join/<token> opens the app (Android
   // App Links, iOS Universal Links; the web serves the association files,
   // apps/web/src/server/app-links.ts). The scheme (<scheme>://join/<token>)
   // works without them.
@@ -242,7 +243,11 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
         {
           action: "VIEW",
           autoVerify: true,
-          data: [{ scheme: "https", host: webHost, pathPrefix: "/join/" }],
+          data: [
+            { scheme: "https", host: webHost, pathPrefix: "/join/" },
+            // A friend's code in "Min träning" (P3.25 part E), as the camera reads it.
+            { scheme: "https", host: webHost, path: "/me/training/friends/code" },
+          ],
           category: ["BROWSABLE", "DEFAULT"],
         },
       ],

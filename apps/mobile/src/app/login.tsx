@@ -11,6 +11,7 @@ import icon from "../../assets/icon.png";
 import { PersonaPicker } from "../components/persona-picker.tsx";
 import { Body, Button, Muted, ProductName, Screen } from "../components/ui.tsx";
 import { appConfig, BUILD_VARIANT, DEV_AUTH_BUILD } from "../config.ts";
+import { FRIEND_CODE_SCREEN, waitingFriendCode } from "../state/friend-code.ts";
 import { useSession } from "../state/session.tsx";
 import { useTheme } from "../theme.ts";
 
@@ -26,7 +27,11 @@ export default function Login() {
     setError(null);
     try {
       const result = await action();
-      if (result !== "cancelled") router.replace("/schedule");
+      if (result !== "cancelled") {
+        router.replace("/schedule");
+        // A friend's code was opened before the login (P3.25 part E).
+        if (waitingFriendCode.get()) router.push(FRIEND_CODE_SCREEN);
+      }
     } catch (cause) {
       // Development and preview builds: the reason in logcat / the console
       // (error codes and HTTP statuses, never tokens or personal data).

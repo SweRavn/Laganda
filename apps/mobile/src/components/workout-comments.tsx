@@ -35,13 +35,27 @@ interface Change {
   error: unknown;
 }
 
-function Report({
-  comment,
+interface ReportChange {
+  mutate: (
+    change: Extract<CommentChange, { kind: "report" }>,
+    options?: { onSuccess?: () => void },
+  ) => void;
+  isPending: boolean;
+}
+
+/** "Anmäl": the grounds and a note, for a leader's comment and a friend's (part E). */
+export function ReportForm({
+  commentId,
   change,
+  about,
+  sent,
   onDone,
 }: {
-  comment: WorkoutComment;
-  change: Change;
+  commentId: string;
+  change: ReportChange;
+  /** What happens to the comment, and who gets the report. */
+  about: string;
+  sent: string;
   onDone: () => void;
 }) {
   const t = useTranslations();
@@ -51,7 +65,7 @@ function Report({
   const [note, setNote] = useState("");
   return (
     <View style={{ gap: theme.space(2) }} testID="comment-report-form">
-      <Muted>{t("workoutSharing.report.about")}</Muted>
+      <Muted>{about}</Muted>
       <Choice<string>
         label={t("workoutSharing.report.title")}
         name="report-reason"
@@ -76,11 +90,11 @@ function Report({
         busy={change.isPending}
         onPress={() =>
           change.mutate(
-            { kind: "report", commentId: comment.id, reason: reason!, note: note.trim() || null },
+            { kind: "report", commentId, reason: reason!, note: note.trim() || null },
             {
               onSuccess: () => {
                 onDone();
-                Alert.alert(t("workoutSharing.report.open"), t("workoutSharing.report.sent"));
+                Alert.alert(t("workoutSharing.report.open"), sent);
               },
             },
           )
@@ -162,7 +176,13 @@ function Comment({
         ) : null}
       </View>
       {reporting ? (
-        <Report comment={comment} change={change} onDone={() => setReporting(false)} />
+        <ReportForm
+          commentId={comment.id}
+          change={change}
+          about={t("workoutSharing.report.about")}
+          sent={t("workoutSharing.report.sent")}
+          onDone={() => setReporting(false)}
+        />
       ) : null}
     </View>
   );

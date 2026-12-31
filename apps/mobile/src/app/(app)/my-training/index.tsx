@@ -22,6 +22,7 @@ import {
   useMyTraining,
 } from "../../../api/my-training.ts";
 import { usePendingWrites } from "../../../api/outbox.ts";
+import { useFriendsOn, usePrefetchFriends } from "../../../api/training-friends.ts";
 import { usePrefetchProgrammes } from "../../../api/training-programmes.ts";
 import { usePrefetchShares } from "../../../api/workout-sharing.ts";
 import { DataAge } from "../../../components/data-age.tsx";
@@ -186,6 +187,9 @@ function Overview({
   const online = useOnline();
   const { viewingAs } = useSession();
   usePrefetchShares(true, viewingAs || person.self ? null : person.person.id);
+  // From 13 years (part E); "guardians" is for those under.
+  const friends = useFriendsOn() === true && person.audience !== "guardians";
+  usePrefetchFriends(friends && person.self);
   const change = useChangeTraining();
   const { formName, facts, rowFacts, hours } = useTrainingLabels();
   const saved = new Set(data.workouts.map((w) => w.clientId));
@@ -394,6 +398,13 @@ function Overview({
         onPress={() => router.push(`/my-training/sharing${query}`)}
         testID="training-sharing"
       />
+      {friends ? (
+        <LinkButton
+          label={t("appTrainingFriends.title")}
+          onPress={() => router.push(`/my-training/friends${query}`)}
+          testID="training-friends"
+        />
+      ) : null}
       {person.canConsent ? (
         <View style={{ gap: theme.space(2) }}>
           <Muted>{t("myTraining.stop.body")}</Muted>

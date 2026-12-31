@@ -18273,5 +18273,160 @@
       "overtaken": "Kampen er endret på en annen måte av laget som spurte.",
       "openMatch": "Vis kampen"
     }
+  },
+  "appTrainingFriends": {
+    "title": "Venner i Min trening",
+    "offline": "Det venner viser og skriver, er bare her når du er på nett. Det lagres ikke på telefonen.",
+    "intro": {
+      "what": "Venner ser øktene du velger å vise. De kan si «Heia!» og skrive til deg om dem.",
+      "gets": "Av øktene ser de hva du gjorde, hvilken dag, hvor langt, hvor lenge, hvor fort og hvor mange høydemeter, og sett og vekter.",
+      "never": "De ser aldri puls, hvordan det føltes, notater, øktens navn, klokkeslett, trening med en klubb, programmer, bilder eller filmer.",
+      "nothingYet": "Å være venner viser ingenting før du har valgt det.",
+      "young": "Du kan bare være venn med noen som også er 13–17 år og er med på samme lag som deg. Begges foresatte ser hvem dere er venner med, hva dere viser og hva dere skriver.",
+      "adult": "Du kan bare være venn med noen som har fylt 18 år."
+    },
+    "consent": {
+      "title": "Vil du kunne ha venner her?",
+      "give": "Ja, jeg vil kunne ha venner"
+    },
+    "noBirthDate": "Fyll inn fødselsdatoen din under Min profil først. Den avgjør hvem du kan være venn med.",
+    "noBirthDateWard": "Fødselsdatoen mangler. Den trengs for å kunne ha venner her.",
+    "ward": {
+      "readOnly": "{name} bestemmer selv om vennene sine. Her ser du hvem de er, hva som vises for dem og hva de skriver til hverandre.",
+      "notAgreed": "{name} har ikke sagt ja til å ha venner her.",
+      "sharing": "Hva vennene får se",
+      "none": "Vennene ser ingen økter.",
+      "chosen": "Vennene ser øktene som {name} velger, én om gangen.",
+      "all": "Vennene ser alle økter fra og med {date}.",
+      "asked": "Vil bli venn med {name}",
+      "sent": "{name} har spurt",
+      "friends": "Venner"
+    },
+    "sharing": {
+      "title": "Hva vennene dine får se",
+      "together": "Valget gjelder alle venner samlet.",
+      "none": "Vennene dine ser ingen økter.",
+      "chosen": "På hver økt velger du om vennene dine får se den.",
+      "all": "Vennene dine ser alle økter fra og med {date}. Du kan unnta en økt på øktens side.",
+      "allSure": "Vise alle økter fra og med i dag?",
+      "allText": "Alle vennene dine ser dem, også venner du får senere. Du kan unnta en økt på øktens side.",
+      "allYes": "Vis alle økter",
+      "noneSure": "Vise ingen økter?",
+      "noneText": "Vennene dine ser ingen økter fra nå av. Økter du har vist én om gangen, må du velge på nytt hvis du ombestemmer deg.",
+      "noneYes": "Vis ingen økter"
+    },
+    "questions": {
+      "title": "Vil bli venn med deg",
+      "yes": "Ja, bli venner",
+      "yesTo": "Ja, bli venn med {name}",
+      "noTo": "Nei, ikke bli venn med {name}",
+      "noHint": "Sier du nei, får ikke den som spurte vite det.",
+      "sent": "Du har spurt",
+      "sentHint": "Et spørsmål som ikke har blitt et ja, forsvinner etter 14 dager.",
+      "takeBack": "Trekk tilbake spørsmålet",
+      "takeBackFrom": "Trekk tilbake spørsmålet til {name}",
+      "takeBackSure": "Du kan først spørre igjen 14 dager etter at du spurte."
+    },
+    "friends": {
+      "title": "Vennene dine",
+      "none": "Ingen venner ennå.",
+      "since": "Venner siden {date}",
+      "workouts": "Vis økter av {name}",
+      "workoutsShort": "Vis økter",
+      "end": "Slutt å være venner",
+      "endWith": "Slutt å være venn med {name}",
+      "endText": "Dere ser ikke lenger hverandres økter, og det dere har skrevet til hverandre, slettes. {name} får ikke noe varsel. Dere kan ikke spørre hverandre på 90 dager, men med en kode kan dere bli venner igjen."
+    },
+    "become": {
+      "title": "Bli venner med noen",
+      "ask": "Spør noen på et lag"
+    },
+    "ask": {
+      "title": "Spør om dere skal bli venner",
+      "intro": "Den du spør, ser navnet ditt. Du får et varsel hvis det blir et ja.",
+      "team": "Hvilket lag?",
+      "noTeams": "Man spør noen på et lag der begge er med. Du er ikke med på noe lag akkurat nå.",
+      "empty": "Her er det ingen å spørre akkurat nå.",
+      "askOne": "Spør {name} om dere skal bli venner",
+      "asked": "Du har spurt",
+      "friends": "Dere er venner",
+      "asks": "Vil bli venn med deg. Svar på spørsmålet."
+    },
+    "code": {
+      "show": "Vis koden min",
+      "use": "Bruk en kode",
+      "seesName": "Den som bruker koden, ser navnet ditt, og dere blir venner med en gang. Du får et varsel.",
+      "once": "Koden virker én gang og i 24 timer. En ny kode gjør at den forrige slutter å virke.",
+      "known": "Vis eller send den bare til noen du kjenner.",
+      "waiting": "Du har en kode som virker til {time}. Den kan ikke vises igjen, men du kan lage en ny.",
+      "make": "Lag en kode",
+      "again": "Lag en ny kode",
+      "scan": "La vennen din rette telefonens vanlige kamera mot bildet.",
+      "picture": "QR-kode med lenken din",
+      "until": "Virker til {time}",
+      "notKept": "Koden finnes bare på denne skjermen og lagres ikke på telefonen.",
+      "share": "Send lenken",
+      "message": "Bli venn med meg i Min trening i {product}: {link}",
+      "intro": "Rett telefonens vanlige kamera mot koden til vennen din, så åpnes denne siden. Eller lim inn lenken du har fått.",
+      "field": "Lenke eller kode",
+      "notACode": "Dette er ikke en kode. Lim inn hele lenken.",
+      "sure": "Vil du bli venn med den som har vist koden?",
+      "sureText": "Dere blir venner med en gang og ser hverandres navn. Du ser hvem det er når dere er venner. Er du usikker på hvem koden kommer fra, skal du ikke bruke den.",
+      "done": "Du og {name} er venner nå.",
+      "toFriends": "Til vennene dine"
+    },
+    "feed": {
+      "title": "Vennenes økter",
+      "empty": "Ingen økter å vise.",
+      "everyone": "Vis økter av alle venner"
+    },
+    "workout": {
+      "title": "En venns økt",
+      "cheer": "Heia!",
+      "cheered": "Du har sagt «Heia!»",
+      "cheeredWard": "{name} har sagt «Heia!»",
+      "uncheer": "Trekk tilbake «Heia!»"
+    },
+    "comments": {
+      "writeTo": "Skriv til {name}",
+      "reads": "Bare {name} leser det du skriver.",
+      "readsYoung": "{name} leser det du skriver. Det gjør også begges foresatte.",
+      "mine": "Det du har skrevet",
+      "mineIntro": "Her er alt du har skrevet til venner. Du kan slette det når du vil.",
+      "mineNone": "Du har ikke skrevet noe til venner.",
+      "onOwn": "Om en egen økt",
+      "onFriends": "Om en venns økt"
+    },
+    "report": {
+      "young": "Kommentaren skjules med en gang. Meldingen går til dem som tar seg av trygghet i klubben, aldri til den det gjelder. Den som meldes, får ikke vite hvem som meldte.",
+      "adult": "Kommentaren skjules med en gang. Meldingen går til dem som drifter serveren. De ser kommentaren og hvem som skrev den, men ikke økten. Den som meldes, får ikke vite hvem som meldte.",
+      "sent": "Takk. Kommentaren er skjult og meldingen er sendt."
+    },
+    "own": {
+      "title": "Venner",
+      "shown": "Vennene dine kan se denne økten.",
+      "notShown": "Vennene dine ser ikke denne økten.",
+      "shownWard": "Vennene kan se denne økten.",
+      "notShownWard": "Vennene ser ikke denne økten.",
+      "nothing": "Du har valgt å ikke vise noen økter for venner.",
+      "choose": "Velg hva vennene dine får se",
+      "show": "Vis for venner",
+      "hide": "Ikke vis for venner",
+      "unknown": "Koble til internett for å se hva venner får se og har skrevet.",
+      "cheers": "Har sagt «Heia!»"
+    },
+    "audience": {
+      "unknown": "Koble til internett for å se hvem som kan se økten.",
+      "self": "Du og vennene dine kan se denne økten.",
+      "guardians": "Du, dine foresatte og vennene dine kan se denne økten.",
+      "guardiansLimited": "Du, dine foresatte og vennene dine kan se denne økten. Hvordan det føltes, pulsen, notatet og navn på øvelser du har skrevet selv, ser bare du.",
+      "ward": "{name}, de foresatte og vennene kan se denne økten.",
+      "also": "Vennene kan også se den."
+    },
+    "withdraw": {
+      "title": "Slutt å ha venner her",
+      "text": "Alle venner og spørsmål, «Heia!» og kommentarer slettes med en gang og kan ikke hentes tilbake. Øktene dine blir værende. Det en venn allerede har lest, kan ikke tas tilbake.",
+      "confirm": "Fjern alle venner"
+    }
   }
 }

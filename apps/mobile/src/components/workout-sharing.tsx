@@ -63,8 +63,17 @@ export function useSharingTexts() {
 
 // --- A workout as a leader gets it ------------------------------------------------------------
 
-/** What there is, and nothing about what there is not: a null is not shown at all. */
-export function SharedWorkoutBody({ workout }: { workout: SharedWorkoutDetail }) {
+type SharedBody = Pick<
+  SharedWorkoutDetail,
+  "form" | "day" | "durationS" | "distanceM" | "climbM" | "exercises"
+> &
+  Partial<Pick<SharedWorkoutDetail, "measures" | "pulse" | "feeling">>;
+
+/**
+ * What there is, and nothing about what there is not: a null is not shown at
+ * all. Also as a friend gets it (part E), who is never sent the last three.
+ */
+export function SharedWorkoutBody({ workout }: { workout: SharedBody }) {
   const t = useTranslations();
   const format = useFormatter();
   const { formName, facts } = useTrainingLabels();
@@ -74,7 +83,7 @@ export function SharedWorkoutBody({ workout }: { workout: SharedWorkoutDetail })
     const key = enumKey(scope, value);
     return key === "common.other" ? [] : [{ label, value: t(key) }];
   };
-  const { stroke } = workout.measures as { stroke?: unknown };
+  const { stroke } = (workout.measures ?? {}) as { stroke?: unknown };
   const rows = [
     ...facts(workout),
     ...named(t("myTraining.form.stroke"), "myTraining.strokes", stroke),
@@ -575,9 +584,12 @@ function Leaders({ share }: { share: TrainingShare }) {
 export function WorkoutAudience({
   workout,
   wardName,
+  friends = false,
 }: {
   workout: Pick<Workout, "id" | "personId" | "audience">;
   wardName: string | null;
+  /** Whether friends see it too (part E). */
+  friends?: boolean | "loading" | "unknown";
 }) {
   const t = useTranslations();
   const theme = useTheme();
@@ -600,9 +612,16 @@ export function WorkoutAudience({
         <Muted testID="workout-audience">
           {!data
             ? t(sharing.isError || !online ? "workoutSharingApp.audienceUnknown" : "common.loading")
-            : readers.length > 0
-              ? t(`workoutSharing.audience.${audience}`, { groups, name })
-              : t(`myTraining.audience.${audience}`, { name })}
+            : friends === "loading" || friends === "unknown"
+              ? t(friends === "loading" ? "common.loading" : "appTrainingFriends.audience.unknown")
+              : readers.length > 0
+                ? [
+                    t(`workoutSharing.audience.${audience}`, { groups, name }),
+                    ...(friends ? [t("appTrainingFriends.audience.also")] : []),
+                  ].join(" ")
+                : friends
+                  ? t(`appTrainingFriends.audience.${audience}`, { name })
+                  : t(`myTraining.audience.${audience}`, { name })}
         </Muted>
       </View>
       {data?.items.map((item) => (

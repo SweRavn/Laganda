@@ -54,6 +54,11 @@ jest.mock("../cache/account-cache.ts", () => ({
     mockDraft = null;
   },
 }));
+let mockFriends = false;
+jest.mock("../api/training-friends.ts", () => ({
+  useFriendsOn: () => mockFriends,
+  usePrefetchFriends: () => undefined,
+}));
 jest.mock("../api/queries.ts", () => ({
   useScope: () => ["me", mockViewing ?? "self"],
   useMyClubs: () => ({
@@ -131,6 +136,7 @@ const training = (more: object = {}) => ({
 });
 
 beforeEach(() => {
+  mockFriends = false;
   mockParams = {};
   mockOffers = [];
   mockPending = [];
@@ -231,6 +237,17 @@ describe("Min träning", () => {
     expect(screen.getByTestId("training-sum-sessions")).toHaveTextContent(/1 gång · 1 h 30 min/);
     fireEvent.press(screen.getByTestId("training-add-result"));
     expect(mockPush.mock.calls[0]![0]).toContain(`activityId=${SESSION}`);
+  });
+
+  it("leads to friends only when they are turned on (part E)", () => {
+    mockTraining = training();
+    const { unmount } = render(wrap(<MyTrainingScreen />));
+    expect(screen.queryByTestId("training-friends")).toBeNull();
+    unmount();
+    mockFriends = true;
+    render(wrap(<MyTrainingScreen />));
+    fireEvent.press(screen.getByTestId("training-friends"));
+    expect(mockPush).toHaveBeenLastCalledWith("/my-training/friends");
   });
 });
 

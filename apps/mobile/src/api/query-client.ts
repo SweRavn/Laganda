@@ -67,6 +67,12 @@ export const SHARED_WITH_ME = "sharedWorkouts";
 /** The first part of the keys of what a leader reads and writes of given programmes (given-programmes.ts). */
 export const GIVEN_PROGRAMMES = "givenProgrammes";
 
+/**
+ * The first part of the keys of what friends in "Min träning" show and write
+ * (training-friends.ts, P3.25 part E). Here, as the app's start needs only the name.
+ */
+export const TRAINING_FRIENDS = "trainingFriends";
+
 /** An answer that there is nothing, alone or as the first page, or an empty list. */
 const isNothing = (data: unknown): boolean =>
   data === null ||
@@ -80,6 +86,8 @@ export const keptOnPhone = (query: Pick<Query, "queryKey" | "state">): boolean =
   query.queryKey[0] !== "help" &&
   // Others' workouts are there only while a leader looks (P3.25 part D).
   query.queryKey[0] !== SHARED_WITH_ME &&
+  // So are friends' workouts, and what the two write (part E).
+  query.queryKey[0] !== TRAINING_FRIENDS &&
   // So is what a leader reads of a programme for one person (P3.38 part B).
   query.queryKey[0] !== GIVEN_PROGRAMMES &&
   // A leader's draft in a development plan is on the server, for its 14 days (P3.41).

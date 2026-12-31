@@ -127,4 +127,5 @@ export * from "./privacy/schemas.ts";
 export * from "./product-name.ts";
 export * from "./profiles/index.ts";
 export * from "./public-pages/index.ts";
+export * from "./qr.ts";
 export { z } from "./zod.ts";

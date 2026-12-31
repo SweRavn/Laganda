@@ -217,6 +217,34 @@ export default function SignedInLayout() {
         />
         <Stack.Screen name="my-training/sharing" options={{ title: t("workoutSharing.title") }} />
         <Stack.Screen
+          name="my-training/friends/index"
+          options={{ title: t("appTrainingFriends.title") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/feed"
+          options={{ title: t("appTrainingFriends.feed.title") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/workouts/[workoutId]"
+          options={{ title: t("appTrainingFriends.workout.title") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/ask"
+          options={{ title: t("appTrainingFriends.ask.title") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/my-code"
+          options={{ title: t("appTrainingFriends.code.show") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/code"
+          options={{ title: t("appTrainingFriends.code.use") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/comments"
+          options={{ title: t("appTrainingFriends.comments.mine") }}
+        />
+        <Stack.Screen
           name="my-training/tips/[tipId]"
           options={{ title: t("workoutSharing.myTips.title") }}
         />

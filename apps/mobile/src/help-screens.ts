@@ -7,6 +7,9 @@
 
 import type { HelpTopic } from "@laganda/help";
 
+/** Friends in "Min träning" (P3.25 part E). */
+const FRIENDS: HelpTopic = "my-training.mine";
+
 export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "(tabs)/announcements": "announcements.read",
   "(tabs)/chats": "chat.mine",
@@ -112,6 +115,13 @@ export const HELP_OF_SCREEN: Record<string, HelpTopic> = {
   "my-training/[workoutId]": "my-training.mine",
   "my-training/exercise/[exerciseId]": "my-training.gym",
   "my-training/exercises": "my-training.gym",
+  "my-training/friends/ask": FRIENDS,
+  "my-training/friends/code": FRIENDS,
+  "my-training/friends/comments": FRIENDS,
+  "my-training/friends/feed": FRIENDS,
+  "my-training/friends/index": FRIENDS,
+  "my-training/friends/my-code": FRIENDS,
+  "my-training/friends/workouts/[workoutId]": FRIENDS,
   "my-training/given/[givenProgrammeId]": "my-training.given",
   "my-training/index": "my-training.mine",
   "my-training/new": "my-training.add",
