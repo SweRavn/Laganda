@@ -32,6 +32,7 @@ import {
   send,
   token,
 } from "./http.mjs";
+import { createMailer } from "./mail.mjs";
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 8080);
@@ -108,7 +109,15 @@ const pruneTimer = setInterval(prune, 3600_000);
 prune();
 
 const feedback = createFeedback({ dataDir: join(DATA_DIR, "feedback") });
+const SITE = (process.env.PUBLIC_URL ?? "").replace(/\/$/, "");
 const training = createTraining({
+  site: SITE,
+  mail: createMailer({
+    url: process.env.SMTP_URL,
+    from: process.env.MAIL_FROM_ADDRESS,
+    name: "Laganda Egen träning",
+    site: SITE,
+  }),
   dataDir: join(DATA_DIR, "training"),
   backups: BACKUPS,
   operator: { name: process.env.OPERATOR_NAME, contact: process.env.OPERATOR_CONTACT },

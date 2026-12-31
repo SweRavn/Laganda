@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The training app's start page: a new bank, and those opened in this browser.
 import { banks, forgetLink } from "./store.js";
-import { ask, dayLong, h, worksOffline } from "./view.js";
+import { ask, dayLong, h, tell, worksOffline } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
 const address = (id, role, key) =>
@@ -27,12 +27,45 @@ $("form").addEventListener("submit", async (e) => {
         }[res.status] ?? "Servern svarade " + res.status,
       );
     const { id, key } = await res.json();
+    const email = $("email")?.value.trim();
+    if (email) {
+      const sent = await fetch(`/api/traning/${id}/recovery`, {
+        method: "PUT",
+        headers: { authorization: "Parent " + key },
+        body: JSON.stringify({ email }),
+      }).catch(() => null);
+      // The bank is there all the same, and asks for the address again.
+      if (!sent?.ok)
+        await tell(
+          "Övningsbanken är skapad, men mejlet gick inte att skicka. Spara länken på nästa sida, och skriv in adressen igen där.",
+        );
+    }
     location.href = address(id, "parent", key);
   } catch (err) {
     $("error").textContent = err.message;
   } finally {
     $("create").disabled = false;
   }
+});
+
+$("recover")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const button = e.target.querySelector("button");
+  const said = $("recover-said");
+  said.textContent = "";
+  button.disabled = true;
+  const res = await fetch("/api/traning/recover", {
+    method: "POST",
+    body: JSON.stringify({ email: $("recover-email").value }),
+  }).catch(() => null);
+  button.disabled = false;
+  said.textContent = res?.ok
+    ? "Finns adressen hos oss kommer länkarna snart i ett mejl. Titta också i skräpposten."
+    : res?.status === 429
+      ? "För många försök. Vänta en timme."
+      : res?.status === 400
+        ? "Adressen ser inte rätt ut."
+        : "Det gick inte. Försök igen om en stund.";
 });
 
 const SOON = 60 * 86400_000;
@@ -47,7 +80,11 @@ function showMine() {
           "a",
           { href: address(x.id, x.role, x.key) },
           h("strong", null, x.name),
-          h("span", { class: "muted" }, x.role === "parent" ? "Föräldralänk" : "Personlig länk"),
+          h(
+            "span",
+            { class: "muted" },
+            x.role === "parent" ? "Förälderns länk" : "Länken för den som tränar",
+          ),
           x.expires - Date.now() < SOON &&
             h("span", { class: "warn" }, `Raderas ${dayLong(x.expires)} om ingen öppnar den`),
         ),
@@ -71,6 +108,8 @@ function showMine() {
   $("mine-box").hidden = !mine.length;
 }
 showMine();
+// Opened again after an update (sw.js).
+if (location.search) history.replaceState(null, "", location.pathname);
 worksOffline();
 // Back from a bank: the page may be shown again as it was left.
 addEventListener("pageshow", (e) => e.persisted && showMine());

@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createTraining, LIFE_DAYS } from "./api.mjs";
 import { build, target } from "./build-markdown.mjs";
 import { CATEGORIES, EXERCISES, PROGRAMS } from "./catalogue.js";
+import { readExercises } from "./import.js";
 import { cleanJpeg } from "./jpeg.mjs";
 import { parseMarkdown } from "./markdown.js";
 
@@ -32,8 +33,17 @@ async function run({
   limits,
   operator,
   backups,
+  mail,
 } = {}) {
-  const app = createTraining({ dataDir, now: () => clock.now, limits, operator, backups });
+  const app = createTraining({
+    dataDir,
+    now: () => clock.now,
+    limits,
+    operator,
+    backups,
+    mail,
+    site: "https://appar.example.se",
+  });
   const server = createServer((req, res) => {
     app.handle(req, res, new URL(req.url, "http://x"), "test").catch((e) => {
       if (!res.headersSent) res.writeHead(e.status ?? 500).end();
@@ -87,6 +97,7 @@ async function bank(base) {
   const athleteAuth = "Athlete " + (await open(parentAuth)).bank.athleteKey;
   return {
     id,
+    key,
     as,
     open,
     parentAuth,
@@ -97,6 +108,7 @@ async function bank(base) {
 }
 const exercise = { name: "Draken", category: "Balans", text: "Stå **stilla**." };
 const item = (id, v = 1, more = {}) => ({ exercise: id, v, sets: 3, amount: "10", ...more });
+const rows = (id, all) => ({ exercise: id, v: 1, rows: all });
 const pass = (items, more = {}) => ({ date: "2026-01-02", name: "Pass", items, ...more });
 
 test("the parent writes, the athlete logs, and nobody else sees anything", async () => {
@@ -116,19 +128,17 @@ test("the parent writes, the athlete logs, and nobody else sees anything", async
   assert.equal((await b.athlete("PUT", "/programs/" + p, program)).status, 403);
   assert.equal((await b.athlete("DELETE", "/programs/" + p)).status, 403);
   assert.equal((await b.parent("PUT", "/logs/" + l, pass([item(e)]))).status, 403);
+  const sets = [
+    { amount: "10", weight: 12.5, done: true },
+    { amount: "8", weight: 15, done: false },
+  ];
   const logged = await b.athlete(
     "PUT",
     "/logs/" + l,
-    pass([item(e, 1, { weight: 12.5, comment: "Tungt", done: true })]),
+    pass([{ ...rows(e, sets), comment: "Tungt" }]),
   );
   assert.equal(logged.status, 201);
-  assert.equal(logged.body.items[0].weight, 12.5);
-
-  // One weight for every set instead.
-  const each = item(e, 1, { weight: 12.5, weights: [10, null, 12.5] });
-  const other = await b.athlete("PUT", "/logs/" + newId(), pass([each], { date: "2026-01-01" }));
-  assert.deepEqual(other.body.items[0].weights, [10, null, 12.5]);
-  assert.equal(other.body.items[0].weight, null);
+  assert.deepEqual(logged.body.items[0].rows, sets);
 
   const seen = await b.open(b.parentAuth);
   assert.equal(seen.logs[0].items[0].comment, "Tungt");
@@ -344,8 +354,8 @@ test("a link becomes an app without telling its key, and opens without coverage"
   const { base } = await run();
   const b = await bank(base);
   for (const [as, name] of [
-    ["p", "Träning – förälder"],
-    ["u", "Träning"],
+    ["p", "Egen träning – förälder"],
+    ["u", "Egen träning"],
   ]) {
     const res = await fetch(`${base}/traning/${b.id}.webmanifest?as=${as}`);
     assert.match(res.headers.get("content-type"), /manifest/);
@@ -395,14 +405,143 @@ test("bad input is refused", async () => {
     pass([item("__proto__")]),
     pass([item("c-knaboj", 1, { weight: -1 })]),
     pass([item("c-knaboj", 1, { weight: "10" })]),
-    pass([item("c-knaboj", 1, { weights: [10, 10] })]),
     pass([item("c-knaboj", 1, { weights: [10, 10, -1] })]),
+    pass([rows("c-knaboj", [])]),
+    pass([rows("c-knaboj", Array(21).fill({ amount: "10" }))]),
+    pass([rows("c-knaboj", [{ amount: "10", weight: "tung" }])]),
+    pass([rows("c-knaboj", [{ amount: "x".repeat(41) }])]),
     pass([], { date: "2026-02-30" }),
     pass([], { date: "2999-01-01" }),
   ])
     assert.equal(await put("logs", bad, b.athlete), 400);
   assert.equal((await b.parent("PUT", "/exercises/nope", exercise)).status, 400);
   assert.equal((await b.parent("PUT", "/constructor/" + newId(), exercise)).status, 404);
+});
+
+test("a pass from before every set had its own row", async () => {
+  const { base, dataDir, stop } = await run();
+  const b = await bank(base);
+  const each = item("c-knaboj", 1, { weights: [10, null, 12.5], done: true });
+  const sent = await b.athlete("PUT", "/logs/" + newId(), pass([each]));
+  const want = [10, null, 12.5].map((weight) => ({ amount: "10", weight, done: true }));
+  assert.deepEqual(sent.body.items[0].rows, want);
+  await stop();
+
+  const file = join(dataDir, b.id + ".json");
+  const kept = JSON.parse(readFileSync(file, "utf8"));
+  kept.logs[0].items = [
+    item("c-knaboj", 1, { weight: 20, weights: null, comment: "Bra", done: false }),
+  ];
+  // Nor did it have these.
+  delete kept.parentTurn;
+  delete kept.recovery;
+  writeFileSync(file, JSON.stringify(kept));
+  const again = await run({ dataDir });
+  const r = await fetch(`${again.base}/api/traning/${b.id}/events`, {
+    headers: { authorization: b.parentAuth },
+  });
+  const first = new TextDecoder().decode((await r.body.getReader().read()).value);
+  const [x] = JSON.parse(first.slice(6, first.indexOf("\n\n"))).logs[0].items;
+  assert.deepEqual(x.rows, Array(3).fill({ amount: "10", weight: 20, done: false }));
+  assert.equal(x.comment, "Bra");
+});
+
+test("links that were lost come by e-mail, to the address the parent wrote", async () => {
+  const sent = [];
+  let broken = false;
+  const mail = {
+    send: async (m) => {
+      if (broken) throw new Error("smtp 550");
+      sent.push(m);
+    },
+  };
+  const { base, dataDir, stop } = await run({ mail });
+  const b = await bank(base);
+  const recover = (email) =>
+    fetch(base + "/api/traning/recover", { method: "POST", body: JSON.stringify({ email }) });
+  const later = async (count) => {
+    for (let i = 0; sent.length < count && i < 50; i++) await new Promise((r) => setTimeout(r, 20));
+    assert.equal(sent.length, count);
+  };
+
+  assert.equal((await b.athlete("PUT", "/recovery", { email: "a@example.se" })).status, 403);
+  assert.equal((await b.parent("PUT", "/recovery", { email: "a@example.se\r\nX: y" })).status, 400);
+  broken = true;
+  assert.equal((await b.parent("PUT", "/recovery", { email: "fel@example.se" })).status, 502);
+  assert.equal((await b.open(b.parentAuth)).bank.recovery, null, "not kept when it did not leave");
+  broken = false;
+  assert.equal((await b.parent("PUT", "/recovery", { email: " Anna@Example.se " })).status, 204);
+  await later(1);
+  assert.equal(sent[0].to, "anna@example.se");
+  assert.equal((await b.open(b.parentAuth)).bank.recovery, "a…@example.se");
+  assert.equal((await b.open(b.athleteAuth)).bank.recovery, undefined);
+
+  // The same answer whether the address is known or not.
+  const unknown = await recover("nagon@example.se");
+  const known = await recover("ANNA@example.se");
+  assert.deepEqual([unknown.status, await unknown.text()], [known.status, await known.text()]);
+  await later(2);
+  const link = (as, from = sent.at(-1).text) =>
+    new RegExp(`https://appar\\.example\\.se/traning/${b.id}#${as}=(\\S+)`).exec(from)[1];
+  assert.equal(link("p"), b.key);
+  assert.equal("Athlete " + link("u"), b.athleteAuth);
+
+  // A new parent's link: the one before is closed, and the e-mail has the new one.
+  const { body } = await b.parent("POST", "/new-parent-link");
+  assert.equal((await b.open(b.parentAuth)).status, 403);
+  await recover("anna@example.se");
+  await later(3);
+  assert.equal(link("p"), body.key);
+  assert.equal((await b.open("Parent " + body.key)).status, 200);
+
+  // At most so many to one mailbox.
+  assert.equal((await recover("anna@example.se")).status, 202);
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(sent.length, 3);
+
+  await stop();
+  const kept = readFileSync(join(dataDir, b.id + ".json"), "utf8");
+  assert.ok(!/anna/i.test(kept), "the address is not on the disk");
+});
+
+test("no e-mail on the server: nothing about it on the pages", async () => {
+  const { base } = await run();
+  const b = await bank(base);
+  assert.equal((await b.open(b.parentAuth)).bank.mail, false);
+  assert.equal((await b.parent("PUT", "/recovery", { email: "a@example.se" })).status, 404);
+  assert.ok(!/mejl/i.test(await (await fetch(base + "/traning")).text()));
+  const { base: other } = await run({ mail: { send: async () => {} } });
+  assert.match(await (await fetch(other + "/traning")).text(), /Tappat bort en länk/);
+});
+
+test("exercises from a Markdown file", async () => {
+  const { exercises, problems } = readExercises(
+    readFileSync(new URL("./mall.md", import.meta.url), "utf8"),
+  );
+  assert.deepEqual(problems, []);
+  assert.deepEqual(
+    exercises.map(({ name, category, sets, amount }) => [name, category, sets, amount]),
+    [
+      ["Utfallssteg", "Ben", 3, "10 per ben"],
+      ["Sidoplanka", "Bål", 2, "20 s per sida"],
+    ],
+  );
+  assert.match(exercises[0].text, /^Ta ett långt.*## Lättare\n\nHåll i en stolsrygg\.$/s);
+
+  const other = readExercises(
+    "\ufeffMina övningar\r\n## **Tåhävning** ##\r\n- **Reps:** 15\r\nStå på tå.\r\n## Sitt\n\nTid: 1 min\n## sitt\n## Fel\nSet: många\n",
+  );
+  assert.deepEqual(other.exercises.slice(0, 2), [
+    { name: "Tåhävning", category: "", text: "Stå på tå.", sets: null, amount: "15" },
+    { name: "Sitt", category: "", text: "", sets: null, amount: "1 min" },
+  ]);
+  assert.equal(other.problems.length, 2);
+  assert.deepEqual(readExercises("Bara text.").exercises, []);
+
+  const { base } = await run();
+  const file = await fetch(base + "/traning/mall.md");
+  assert.match(file.headers.get("content-disposition"), /attachment/);
+  assert.match(await file.text(), /^# Utfallssteg$/m);
 });
 
 test("limits", async () => {

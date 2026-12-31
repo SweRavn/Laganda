@@ -3,6 +3,7 @@
 // athlete, when the parent says so) writes exercises and puts programmes
 // together. What there is to show, and saving, is online.js.
 import { CATEGORIES, PROGRAMS } from "./catalogue.js";
+import { readExercises } from "./import.js";
 import {
   addPicture,
   B,
@@ -55,14 +56,23 @@ async function attempt(work) {
   }
 }
 
-const amountOf = (x) => (x.sets > 1 ? `${x.sets} × ${x.amount || "–"}` : x.amount || "1 omgång");
+const amountOf = (x) => (x.sets > 1 ? `${x.sets} × ${x.amount || "–"}` : x.amount || "1 set");
 
-/** ", 40 kg", or one weight per set: ", 40 / 42,5 / – kg". */
-function weightOf(x) {
-  if (!x.weights) return x.weight === null ? "" : ", " + kg(x.weight);
-  if (x.weights.every((w) => w === null)) return "";
-  return ", " + x.weights.map((w) => (w === null ? "–" : comma(w))).join(" / ") + " kg";
+const setText = (r) =>
+  [r.amount || "–", r.weight !== null && kg(r.weight)].filter(Boolean).join(", ");
+/** "3 × 10, 40 kg" when the sets are alike, or one after the other: "10, 40 kg / 8, 42,5 kg". */
+function rowsText(rows) {
+  const all = rows.map(setText);
+  if (rows.length > 1 && all.every((x) => x === all[0])) return `${rows.length} × ${all[0]}`;
+  return all.join(" / ");
 }
+const doneIn = (x) => x.rows.filter((r) => r.done);
+const isDone = (x) => x.rows.every((r) => r.done);
+/** "2 av 6 set klara" in a whole pass. */
+const progress = (l) => {
+  const all = l.items.flatMap((x) => x.rows);
+  return `${all.filter((r) => r.done).length} av ${all.length} set klara`;
+};
 
 const logs = () =>
   [...B.logs.values()].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
@@ -71,10 +81,12 @@ const history = (exercise, not) =>
   logs()
     .filter((l) => l.id !== not)
     .flatMap((l) =>
-      l.items.filter((x) => x.exercise === exercise && x.done).map((x) => ({ date: l.date, x })),
+      l.items
+        .filter((x) => x.exercise === exercise && doneIn(x).length)
+        .map((x) => ({ date: l.date, x })),
     );
 const doneText = ({ date, x }, first = true) =>
-  `${first ? upper(day(date)) : day(date)}: ${amountOf(x)}${weightOf(x)}`;
+  `${first ? upper(day(date)) : day(date)}: ${rowsText(doneIn(x))}`;
 
 // --- where we are: kept in the browser's history, so that the phone's back button works ---
 
@@ -272,7 +284,7 @@ const logRow = (l) =>
         h(
           "span",
           { class: "muted" },
-          `${upper(day(l.date))} · ${l.items.filter((x) => x.done).length} av ${l.items.length} klara`,
+          `${upper(day(l.date))} · ${progress(l)}`,
           l.finished ? "" : " · pågår",
           commentsOf(l.id),
         ),
@@ -303,13 +315,13 @@ const programs = () => [...B.programs.values()].sort(byName);
 const freshItem = (x, plan) => ({
   exercise: x.id,
   v: x.v,
-  sets: plan?.sets ?? 3,
-  amount: plan?.amount ?? "",
   note: plan?.note ?? "",
-  weight: null,
-  weights: null,
+  rows: Array.from({ length: plan?.sets ?? 3 }, () => ({
+    amount: plan?.amount ?? "",
+    weight: null,
+    done: false,
+  })),
   comment: "",
-  done: false,
 });
 function startPass(program) {
   const log = {
@@ -327,18 +339,41 @@ function startPass(program) {
   void go("log", log.id);
 }
 
-function linkBox(heading, text, url, ...more) {
+/** What a link is for, the same way for every link: who gets it, and what it opens. */
+const LINKS = {
+  parent: () => ({
+    heading: "Förälderns länk",
+    who: "Dig och andra vuxna i familjen. Aldrig den som tränar.",
+    can: "Göra program och övningar, se alla pass, kommentera och chatta, och radera allt.",
+    not: "Logga pass.",
+  }),
+  athlete: () => ({
+    heading: `Länken till ${B.bank.name}`,
+    who: `${B.bank.name}, som tränar.`,
+    can:
+      "Logga pass, kommentera och chatta." +
+      (B.bank.athleteEdits ? " Också göra program och övningar." : ""),
+    not: B.bank.athleteEdits
+      ? "Se förälderns länk eller radera övningsbanken."
+      : "Ändra program och övningar.",
+  }),
+};
+function linkBox(which, url, ...more) {
+  const { heading, who, can, not } = LINKS[which]();
+  const fact = (name, text) => [h("dt", null, name), h("dd", null, text)];
   return h(
     "section",
     { class: "box" },
     h("h2", null, heading),
-    h("p", null, text),
+    h("dl", { class: "facts" }, fact("Till", who), fact("Kan", can), fact("Kan inte", not)),
     h(
       "div",
       { class: "row" },
       copyButton("Kopiera länken", url),
       navigator.share &&
-        button("Dela", () => navigator.share({ title: "Laganda Träning", url }).catch(() => {})),
+        button("Skicka", () =>
+          navigator.share({ title: "Laganda Egen träning", url }).catch(() => {}),
+        ),
       more,
     ),
     h(
@@ -349,12 +384,64 @@ function linkBox(heading, text, url, ...more) {
     ),
   );
 }
-const athleteLinkBox = () =>
-  linkBox(
-    `Länken till ${B.bank.name}`,
-    "Den personliga länken. Med den loggar man sina pass.",
-    B.link("athlete", B.bank.athleteKey),
+const athleteLinkBox = () => linkBox("athlete", B.link("athlete", B.bank.athleteKey));
+
+/** The address that both links can be sent to again. */
+function recoveryBox() {
+  if (!B.bank.mail) return null;
+  const { recovery } = B.bank;
+  const draft = { email: "" };
+  return h(
+    "section",
+    { class: "box", id: "recovery" },
+    h("h2", null, "Återställning med mejl"),
+    h(
+      "p",
+      null,
+      recovery
+        ? ["Länkarna kan skickas till ", h("strong", null, recovery), "."]
+        : "Tappar du bort länkarna kan du få dem igen med mejl. Skriv in din adress, så skickar vi dem dit direkt.",
+    ),
+    h(
+      "p",
+      { class: "muted" },
+      recovery
+        ? "Du ber om dem längst ner på appens startsida."
+        : "Skriv en vuxens adress, eftersom förälderns länk följer med. Vi sparar inte adressen så att den går att läsa, bara så att vi känner igen den.",
+    ),
+    form(
+      async () => {
+        await request("PUT", "/recovery", draft);
+        tell(
+          "Mejlet är skickat. Kommer det inte fram: titta i skräpposten och kontrollera adressen.",
+        );
+      },
+      h(
+        "label",
+        null,
+        recovery ? "Byt till en annan adress" : "Din mejladress",
+        h("input", {
+          type: "email",
+          required: true,
+          maxlength: 254,
+          autocomplete: "email",
+          oninput: (e) => (draft.email = e.target.value),
+        }),
+      ),
+    ),
+    recovery &&
+      h(
+        "div",
+        { class: "actions" },
+        button("Ta bort adressen", async () => {
+          const question =
+            "Ta bort återställningsadressen? Tappar du sedan bort länkarna går de inte att få tillbaka.";
+          if (await ask(question, "Ta bort adressen"))
+            await attempt(() => request("DELETE", "/recovery"));
+        }),
+      ),
   );
+}
 
 const views = {
   home() {
@@ -366,9 +453,15 @@ const views = {
     if (B.parent) {
       return [
         !Store.linkOf(B.id, "parent")?.saved &&
+          h(
+            "p",
+            null,
+            h("strong", null, "Spara förälderns länk nu."),
+            " Den är din nyckel hit. Lägg den som bokmärke eller skicka den till dig själv.",
+          ),
+        !Store.linkOf(B.id, "parent")?.saved &&
           linkBox(
-            "Spara din föräldralänk",
-            "Den är nyckeln till övningsbanken och går inte att få tillbaka. Lägg den som bokmärke eller skicka den till dig själv.",
+            "parent",
             B.ownLink(),
             button(
               "Jag har sparat den",
@@ -379,6 +472,7 @@ const views = {
               { class: "primary" },
             ),
           ),
+        !B.bank.recovery && recoveryBox(),
         !list.length &&
           h(
             "section",
@@ -426,7 +520,7 @@ const views = {
       );
     return [
       back("Tillbaka", "home"),
-      title("Träning som app i telefonen"),
+      title("Egen träning som app i telefonen"),
       h(
         "p",
         null,
@@ -570,8 +664,8 @@ const views = {
         "p",
         { class: "muted" },
         B.parent
-          ? `Mellan ${B.bank.name} och alla som har föräldralänken.`
-          : "Alla som har föräldralänken läser det du skriver.",
+          ? `Mellan ${B.bank.name} och alla som har förälderns länk.`
+          : "Alla som har förälderns länk läser det du skriver.",
       ),
       thread(null, "Skriv ett meddelande"),
     ];
@@ -588,7 +682,14 @@ const views = {
         h(
           "div",
           { class: "actions" },
-          button("Sätt ihop ett program", () => go("edit-program", newId()), { class: "primary" }),
+          h(
+            "div",
+            { class: "row" },
+            button("Sätt ihop ett program", () => go("edit-program", newId()), {
+              class: "primary",
+            }),
+            button("Importera från en fil", () => go("import")),
+          ),
         ),
       list.length
         ? h("ul", { class: "rows" }, list.map(programRow))
@@ -804,7 +905,14 @@ const views = {
         h(
           "div",
           { class: "actions" },
-          button("Skriv en egen övning", () => go("edit-exercise", newId()), { class: "primary" }),
+          h(
+            "div",
+            { class: "row" },
+            button("Skriv en egen övning", () => go("edit-exercise", newId()), {
+              class: "primary",
+            }),
+            button("Importera övningar", () => go("import")),
+          ),
         ),
       exerciseList(search, (x) =>
         button(
@@ -860,6 +968,187 @@ const views = {
                 void go("exercises", undefined, { replace: true });
             }),
         ),
+    ];
+  },
+
+  import() {
+    if (!B.mayEdit()) return missing("Den här länken får inte göra övningar.", "home");
+    editing = { dirty: false };
+    const state = {
+      read: { exercises: [], problems: [] },
+      replace: false,
+      program: false,
+      name: "",
+    };
+    const own = new Map([...B.exercises.values()].map((x) => [fold(x.name), x]));
+    const out = h("div", { role: "status" });
+    const error = h("p", { class: "warn", role: "alert" });
+    const send = button("Importera", run, { class: "primary" });
+    /** The exercises that will be written, and what a programme of them all would hold. */
+    const chosen = () =>
+      state.read.exercises.filter((x) => state.replace || !own.has(fold(x.name)));
+    const area = h("textarea", {
+      rows: 8,
+      oninput: () => {
+        editing.dirty = area.value.trim() !== "";
+        state.read = readExercises(area.value);
+        state.program = state.read.exercises.some((x) => x.sets || x.amount);
+        draw();
+      },
+    });
+    const check = (label, name, disabled) =>
+      h(
+        "label",
+        { class: "check" },
+        h("input", {
+          type: "checkbox",
+          checked: state[name],
+          disabled,
+          onchange: (e) => {
+            state[name] = e.target.checked;
+            draw();
+          },
+        }),
+        label,
+      );
+    const draw = () => {
+      const { exercises, problems } = state.read;
+      const known = exercises.filter((x) => own.has(fold(x.name)));
+      const tooMany = exercises.length > 40;
+      if (tooMany) state.program = false;
+      const count = chosen().length;
+      send.disabled = !count && !(state.program && exercises.length);
+      send.textContent =
+        count === 1 ? "Importera 1 övning" : count ? `Importera ${count} övningar` : "Importera";
+      if (!area.value.trim()) return out.replaceChildren();
+      out.replaceChildren(
+        ...[
+          h(
+            "h2",
+            null,
+            exercises.length === 1 ? "1 övning i filen" : `${exercises.length} övningar i filen`,
+          ),
+          !exercises.length &&
+            h("p", null, "Ingen rubrik hittades. Varje övning ska börja med en rad som ”# Namn”."),
+          problems.length > 0 &&
+            h(
+              "ul",
+              { class: "warn" },
+              problems.map((x) => h("li", null, x)),
+            ),
+          h(
+            "ul",
+            { class: "rows" },
+            exercises.map((x) =>
+              h(
+                "li",
+                { class: "item" },
+                h("strong", null, x.name),
+                h(
+                  "p",
+                  { class: "muted" },
+                  [
+                    x.category || "Övrigt",
+                    (x.sets || x.amount) && amountOf({ sets: x.sets ?? 3, amount: x.amount }),
+                    own.has(fold(x.name)) &&
+                      (state.replace ? "byts ut" : "finns redan, hoppas över"),
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                ),
+                howTo(x, "import-" + x.name),
+              ),
+            ),
+          ),
+          known.length > 0 && check("Byt ut egna övningar som har samma namn", "replace"),
+          exercises.length > 0 &&
+            check(
+              tooMany
+                ? "Gör också ett program av övningarna (går med högst 40)"
+                : "Gör också ett program av övningarna",
+              "program",
+              tooMany,
+            ),
+          state.program && nameField("Programmets namn", state, () => {}),
+        ].filter(Boolean),
+      );
+    };
+    async function run() {
+      const names = out.querySelector("input[required]");
+      if (names && !names.reportValidity()) return;
+      error.textContent = "";
+      send.disabled = area.disabled = true;
+      const known = categories();
+      try {
+        for (const x of chosen()) {
+          const category =
+            known.find((c) => fold(c) === fold(x.category)) ?? (x.category || "Övrigt");
+          const id = own.get(fold(x.name))?.id ?? newId();
+          await save("exercises", { id, name: x.name, category, text: x.text });
+          // Known from now on: trying again after an error goes on from here.
+          own.set(fold(x.name), { id });
+        }
+        const program = {
+          id: newId(),
+          name: state.name,
+          text: "",
+          items: state.read.exercises.map((x) => ({
+            exercise: own.get(fold(x.name)).id,
+            sets: x.sets ?? 3,
+            amount: x.amount || "10",
+            note: "",
+          })),
+        };
+        if (state.program) await save("programs", program);
+        editing = null;
+        void go(state.program ? "program" : "exercises", state.program ? program.id : undefined, {
+          replace: true,
+        });
+      } catch (e) {
+        error.textContent = e.message ?? "Det gick inte.";
+        area.disabled = false;
+        draw();
+      }
+    }
+    draw();
+    return [
+      back("Övningar", "exercises"),
+      title("Importera övningar"),
+      h(
+        "p",
+        null,
+        "Välj en textfil i formatet Markdown (.md). Varje rubrik blir en övning, och texten under blir beskrivningen.",
+      ),
+      h(
+        "p",
+        null,
+        h("a", { href: "/traning/mall.md", download: "mall-ovningar.md" }, "Ladda ner en mall"),
+      ),
+      h(
+        "div",
+        { class: "fields" },
+        h(
+          "label",
+          null,
+          "Välj fil",
+          h("input", {
+            type: "file",
+            accept: ".md,.markdown,.txt,text/markdown,text/plain",
+            onchange: async (e) => {
+              const [file] = e.target.files;
+              if (!file) return;
+              if (file.size > 1e6) return tell("Filen är för stor.");
+              state.name = file.name.replace(/\.[^.]*$/, "").slice(0, 80);
+              area.value = await file.text();
+              area.dispatchEvent(new Event("input"));
+            },
+          }),
+        ),
+        h("label", null, "Eller klistra in texten här", area),
+        out,
+        error,
+        h("div", null, send),
+      ),
     ];
   },
 
@@ -926,7 +1215,7 @@ const views = {
   // --- settings (the parent's) ---
 
   settings() {
-    if (!B.parent) return missing("Finns bara med föräldralänken.", "home");
+    if (!B.parent) return missing("Finns bara med förälderns länk.", "home");
     const draft = { name: B.bank.name, athleteEdits: B.bank.athleteEdits };
     return [
       title("Inställningar"),
@@ -948,27 +1237,30 @@ const views = {
         ),
       ),
       athleteLinkBox(),
-      linkBox(
-        "Din föräldralänk",
-        "Dela den bara med någon som ska få ändra allt, till exempel en annan förälder.",
-        B.ownLink(),
-      ),
+      linkBox("parent", B.ownLink()),
+      recoveryBox(),
       h(
         "section",
         { class: "box" },
         h("h2", null, "Om en länk har kommit fel"),
         h("p", null, "Gör en ny länk, så slutar den gamla att fungera."),
+        B.bank.recovery &&
+          h(
+            "p",
+            { class: "muted" },
+            `Den nya länken går att få på ${B.bank.recovery}. Byt adressen ovan om det inte är din.`,
+          ),
         h(
           "div",
           { class: "row" },
-          button("Ny personlig länk", async () => {
-            const question = `Göra en ny personlig länk? Den gamla slutar fungera, och ${B.bank.name} behöver få den nya.`;
+          button(`Ny länk till ${B.bank.name}`, async () => {
+            const question = `Göra en ny länk till ${B.bank.name}? Den gamla slutar fungera, och ${B.bank.name} behöver få den nya.`;
             if (await ask(question, "Gör en ny länk"))
               await attempt(() => request("POST", "/new-athlete-link"));
           }),
-          button("Ny föräldralänk", async () => {
+          button("Ny länk för föräldern", async () => {
             const question =
-              "Göra en ny föräldralänk? Den gamla slutar fungera för alla som har den. Spara den nya direkt.";
+              "Göra en ny länk för föräldern? Den gamla slutar fungera för alla som har den. Spara den nya direkt.";
             if (!(await ask(question, "Gör en ny länk"))) return;
             await attempt(async () => {
               const { key } = await request("POST", "/new-parent-link");
@@ -1101,7 +1393,7 @@ const iPhone = "standalone" in navigator;
 const installed = () =>
   navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 const installButton = () =>
-  !installed() && button("Lägg Träning på hemskärmen", () => go("install"));
+  !installed() && button("Lägg Egen träning på hemskärmen", () => go("install"));
 let installPrompt = null;
 addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -1140,7 +1432,7 @@ const setsField = (value, set) =>
   h(
     "label",
     { class: "small" },
-    "Omgångar",
+    "Set",
     h(
       "select",
       { onchange: (e) => set(Number(e.target.value)) },
@@ -1151,99 +1443,93 @@ const setsField = (value, set) =>
   );
 
 const weightField = (label, value, set) =>
-  h(
-    "label",
-    { class: "small" },
-    label,
-    h("input", {
-      inputmode: "decimal",
-      autocomplete: "off",
-      maxlength: 7,
-      value: value === null ? "" : comma(value),
-      oninput: (e) => {
-        const s = e.target.value.trim().replace(",", ".");
-        const ok = /^(\d{1,4}(\.\d{0,2})?)?$/.test(s) && Number(s) <= 1000;
-        e.target.setAttribute("aria-invalid", String(!ok));
-        if (ok) set(s ? Number(s) : null);
-      },
-    }),
-  );
+  h("input", {
+    "aria-label": label,
+    inputmode: "decimal",
+    autocomplete: "off",
+    maxlength: 7,
+    value: value === null ? "" : comma(value),
+    oninput: (e) => {
+      const s = e.target.value.trim().replace(",", ".");
+      const ok = /^(\d{1,4}(\.\d{0,2})?)?$/.test(s) && Number(s) <= 1000;
+      e.target.setAttribute("aria-invalid", String(!ok));
+      if (ok) set(s ? Number(s) : null);
+    },
+  });
 
-/** One exercise in a pass, for the athlete. */
+/**
+ * One exercise in a pass, for the athlete: a row per set, each done by itself,
+ * so that sets of different exercises can be done in turn.
+ */
 function itemForm(l, x, i, change) {
   const said = B.said(x);
   const [last] = history(x.exercise, l.id);
-
-  // One weight for the exercise, or one for each set.
-  const single = h("div", { class: "small" });
-  const each = h("div", { class: "persets", role: "group", "aria-label": "Vikt i kilo" });
-  const box = h("input", {
-    type: "checkbox",
-    onchange: (e) => {
-      const on = e.target.checked;
-      change((n) => {
-        const it = n.items[i];
-        // The weight already written is where every set starts; back again the first one is kept.
-        if (on) Object.assign(it, { weights: Array(it.sets).fill(it.weight), weight: null });
-        else Object.assign(it, { weight: it.weights?.[0] ?? null, weights: null });
-      });
-      drawWeights();
-    },
+  const li = h("li", { class: "item" });
+  const table = h("div", { class: "setrows", role: "group", "aria-label": "Set, " + said.name });
+  const fewer = button("Ta bort set", () => {
+    change((n) => n.items[i].rows.pop());
+    draw();
   });
-  const perSet = h("label", { class: "check" }, box, "Olika vikt på omgångarna");
-  const drawWeights = () => {
-    const it = B.logs.get(l.id)?.items[i];
-    if (!it) return;
-    box.checked = !!it.weights;
-    perSet.hidden = it.sets === 1;
-    single.hidden = !!it.weights;
-    each.hidden = !it.weights;
-    single.replaceChildren(
-      weightField("Vikt (kg)", it.weight, (w) => change((n) => (n.items[i].weight = w))),
-    );
-    each.replaceChildren(
-      h("p", { class: "muted" }, "Vikt i kilo"),
-      ...(it.weights ?? []).map((w, k) =>
-        weightField(`Omgång ${k + 1}`, w, (v) => change((n) => (n.items[i].weights[k] = v))),
-      ),
-    );
+  const more = button("Lägg till set", () => {
+    change((n) => {
+      const { rows } = n.items[i];
+      rows.push({ ...rows.at(-1), done: false });
+    });
+    draw();
+  });
+  const mark = () => {
+    const now = B.logs.get(l.id)?.items[i];
+    if (now) li.classList.toggle("done", isDone(now));
   };
-  drawWeights();
-
-  const li = h(
-    "li",
-    { class: "item" + (x.done ? " done" : "") },
-    h("h2", null, `${i + 1}. ${said.name}`),
-    x.note && h("p", { class: "muted" }, x.note),
-    last && h("p", { class: "muted" }, "Förra gången, " + doneText(last, false)),
-    howTo(said, "how-" + i),
-    h(
-      "div",
-      { class: "row" },
-      setsField(x.sets, (v) => {
-        change((n) => {
-          const it = n.items[i];
-          it.sets = v;
-          if (it.weights && v === 1) Object.assign(it, { weight: it.weights[0], weights: null });
-          else if (it.weights)
-            it.weights = Array.from({ length: v }, (_, k) => it.weights[k] ?? null);
-        });
-        drawWeights();
+  const draw = () => {
+    const rows = B.logs.get(l.id)?.items[i]?.rows ?? [];
+    fewer.disabled = rows.length <= 1;
+    more.disabled = rows.length >= 20;
+    const heads = ["Set", "Antal eller tid", "Vikt (kg)", "Klart"];
+    table.replaceChildren(
+      ...heads.map((text) => h("span", { class: "muted", "aria-hidden": "true" }, text)),
+      ...rows.flatMap((r, k) => {
+        const set = (work) => change((n) => work(n.items[i].rows[k]));
+        return [
+          h("span", { "aria-hidden": "true" }, String(k + 1)),
+          h("input", {
+            "aria-label": `Antal eller tid, set ${k + 1}`,
+            value: r.amount,
+            maxlength: 40,
+            autocomplete: "off",
+            // Digits only so far: the phone shows the keyboard with digits.
+            inputmode: /^\d+$/.test(r.amount) && "decimal",
+            oninput: (e) => set((n) => (n.amount = e.target.value)),
+          }),
+          weightField(`Vikt i kilo, set ${k + 1}`, r.weight, (w) => set((n) => (n.weight = w))),
+          h(
+            "label",
+            { class: "tick" },
+            h("input", {
+              type: "checkbox",
+              "aria-label": `Set ${k + 1} klart`,
+              checked: r.done,
+              onchange: (e) => {
+                set((n) => (n.done = e.target.checked));
+                mark();
+              },
+            }),
+          ),
+        ];
       }),
-      h(
-        "label",
-        { class: "small" },
-        "Antal eller tid",
-        h("input", {
-          value: x.amount,
-          maxlength: 40,
-          oninput: (e) => change((n) => (n.items[i].amount = e.target.value)),
-        }),
-      ),
-      single,
-    ),
-    perSet,
-    each,
+    );
+    mark();
+  };
+  draw();
+  li.append(
+    h("h2", null, `${i + 1}. ${said.name}`),
+    ...[
+      x.note && h("p", { class: "muted" }, x.note),
+      last && h("p", { class: "muted" }, "Förra gången, " + doneText(last, false)),
+      howTo(said, "how-" + i),
+    ].filter(Boolean),
+    table,
+    h("div", { class: "row actions" }, more, fewer),
     h(
       "label",
       { class: "actions" },
@@ -1255,19 +1541,6 @@ function itemForm(l, x, i, change) {
         oninput: (e) => change((n) => (n.items[i].comment = e.target.value)),
       }),
     ),
-    h(
-      "label",
-      { class: "check" },
-      h("input", {
-        type: "checkbox",
-        checked: x.done,
-        onchange: (e) => {
-          li.classList.toggle("done", e.target.checked);
-          change((n) => (n.items[i].done = e.target.checked));
-        },
-      }),
-      "Klar",
-    ),
   );
   return li;
 }
@@ -1277,10 +1550,20 @@ function itemView(l, x, i) {
   const said = B.said(x);
   return h(
     "li",
-    { class: "item" + (x.done ? " done" : "") },
+    { class: "item" + (isDone(x) ? " done" : "") },
     h("h2", null, `${i + 1}. ${said.name}`),
-    h("p", null, amountOf(x), weightOf(x)),
-    h("p", { class: "muted" }, x.done ? "✓ Klar" : l.finished ? "Inte gjord" : "Inte klar än"),
+    h(
+      "ol",
+      { class: "sets" },
+      x.rows.map((r) =>
+        h(
+          "li",
+          { class: r.done ? null : "muted" },
+          setText(r),
+          r.done ? " ✓ klart" : l.finished ? " · inte gjort" : "",
+        ),
+      ),
+    ),
     x.comment && h("p", { class: "pre" }, x.comment),
     howTo(said, "how-" + i),
   );
@@ -1519,8 +1802,11 @@ function download() {
         `${l.date} ${l.name}`,
         ...l.items.map(
           (x) =>
-            `- ${B.said(x).name}: ${amountOf(x)}${weightOf(x)}` +
-            (x.done ? "" : " (inte gjord)") +
+            `- ${B.said(x).name}: ` +
+            (doneIn(x).length ? rowsText(doneIn(x)) : "inte gjord") +
+            (doneIn(x).length && !isDone(x)
+              ? ` (${doneIn(x).length} av ${x.rows.length} set)`
+              : "") +
             (x.comment ? "\n  " + x.comment.replaceAll("\n", "\n  ") : ""),
         ),
         ...B.thread(l.id).map(said),
@@ -1530,11 +1816,11 @@ function download() {
   const chat = B.thread(null);
   const talk = chat.length ? `\n\nChatt\n\n${chat.map(said).join("\n")}` : "";
   const url = URL.createObjectURL(
-    new Blob(["\ufeff", `Träning: ${B.bank.name}\n\n${text}${talk}\n`], {
+    new Blob(["\ufeff", `Egen träning: ${B.bank.name}\n\n${text}${talk}\n`], {
       type: "text/plain;charset=utf-8",
     }),
   );
-  h("a", { href: url, download: `traning-${today()}.txt` }).click();
+  h("a", { href: url, download: `egen-traning-${today()}.txt` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
@@ -1545,7 +1831,7 @@ const TABS = [
   ["history", "Historik", []],
   ["chat", "Chatt", []],
   ["programs", "Program", ["program", "ready", "edit-program"]],
-  ["exercises", "Övningar", ["exercise", "edit-exercise"]],
+  ["exercises", "Övningar", ["exercise", "edit-exercise", "import"]],
   ["settings", "Inställningar", []],
 ];
 
@@ -1555,8 +1841,14 @@ function renderHead() {
       ? view === (B.logs.get(shown.id)?.finished ? "history" : "home")
       : shown.view === view || others.includes(shown.view);
   $("head").replaceChildren(
-    h("p", { class: "muted" }, B.parent ? "Föräldralänk" : "Personlig länk"),
     h("p", null, h("strong", null, B.bank.name)),
+    h(
+      "p",
+      { class: "muted" },
+      B.parent
+        ? "Du är här med förälderns länk: du gör program och följer passen."
+        : "Du är här med länken för den som tränar: du loggar passen.",
+    ),
     h(
       "nav",
       { "aria-label": "Övningsbanken" },
@@ -1598,11 +1890,11 @@ function render() {
     return;
   }
   if (!B.bank) return;
-  document.title = `${B.bank.name} – Laganda Träning`;
+  document.title = `${B.bank.name} – Laganda Egen träning`;
   // What an iPhone suggests under the icon. It stays in the phone.
   if (!$("app-title"))
     document.head.append(h("meta", { id: "app-title", name: "apple-mobile-web-app-title" }));
-  $("app-title").content = B.parent ? "Träning " + B.bank.name : "Träning";
+  $("app-title").content = B.parent ? "Träning " + B.bank.name : "Egen träning";
   const view = Object.hasOwn(views, shown.view) ? shown.view : "home";
   app.replaceChildren(...[views[view](shown.id)].flat(Infinity).filter(Boolean));
   // After the view: opening the chat is reading it.

@@ -85,13 +85,16 @@ export const ask = (question, yes) =>
     );
     box.addEventListener("close", () => resolve(answer));
   });
-export const tell = (text) => {
-  const box = dialog(
-    "Meddelande",
-    h("p", { role: "alert" }, text),
-    h("button", { type: "button", onclick: () => box.close() }, "Stäng"),
-  );
-};
+/** Resolves when it has been closed. */
+export const tell = (text) =>
+  new Promise((resolve) => {
+    const box = dialog(
+      "Meddelande",
+      h("p", { role: "alert" }, text),
+      h("button", { type: "button", onclick: () => box.close() }, "Stäng"),
+    );
+    box.addEventListener("close", () => resolve());
+  });
 
 /** A button that copies a link; where that is refused the link is shown instead. */
 export function copyButton(text, url, attrs) {

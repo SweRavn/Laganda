@@ -213,7 +213,8 @@
     if ((await role).role !== "leader") return;
     isLeader = true;
     box.hidden = false;
-    const row = (label, url) => {
+    // The same words for every link in all the small apps: to whom, and what it opens.
+    const row = (label, about, url) => {
       const p = document.createElement("p");
       const input = document.createElement("input");
       input.readOnly = true;
@@ -232,13 +233,23 @@
         }
       });
       const span = document.createElement("span");
-      span.textContent = label;
+      const name = document.createElement("strong");
+      name.textContent = label;
+      span.append(name, " " + about);
       p.append(span, input, button);
       return p;
     };
     box.prepend(
-      row("Länk för att titta (resultat och tabeller)", base),
-      row("Ledarlänk: ser och kan ändra allt. Bara till ledare.", base + "#key=" + creds.key),
+      row(
+        "Ledarnas länk.",
+        "Till dig och andra ledare, aldrig till lagen. Kan se och ändra allt.",
+        base + "#key=" + creds.key,
+      ),
+      row(
+        "Publikens länk.",
+        "Till alla som vill följa turneringen. Kan se matcher, resultat och tabeller, men inte ändra något.",
+        base,
+      ),
     );
   });
 }

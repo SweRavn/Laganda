@@ -3,6 +3,7 @@
 // see, kept up to date over a live stream and copied here for when there is no
 // coverage, and passes and messages that wait and are sent again. No drawing here: bank.js listens to `onchange`.
 import { EXERCISES } from "./catalogue.js";
+import { withRows } from "./sets.js";
 import * as Store from "./store.js";
 
 const id = location.pathname.split("/").pop();
@@ -77,8 +78,13 @@ export const B = {
   ownLink: () => B.link(role, key),
 };
 
+/** Passes kept in this browser may be from before every set had its own row. */
+const modern = (l) => ({ ...l, items: l.items.map(withRows) });
 /** What this link has waiting: another link to the same bank may be open in the same browser. */
-const own = (kind) => Object.values(Store.waiting(id, kind)).filter((x) => x.by === role);
+const own = (kind) =>
+  Object.values(Store.waiting(id, kind))
+    .filter((x) => x.by === role)
+    .map((x) => (kind === "logs" ? modern(x) : x));
 
 const setStatus = (status) => {
   if (B.status === status || B.status === "gone" || B.status === "denied") return;
@@ -117,6 +123,7 @@ export async function request(method, path, body) {
         410: "Finns inte längre.",
         413: "Texten är för lång.",
         429: "För mycket på en gång. Vänta en minut.",
+        502: "Mejlet gick inte att skicka. Kontrollera adressen och försök igen.",
         507: "Övningsbanken är full.",
       }[res.status] ?? `Det gick inte (fel ${res.status}).`,
   };
@@ -207,7 +214,7 @@ async function sendAll() {
         try {
           const item = await request("PUT", `/${kind}/${next.id}`, next);
           // Changed while it was on its way: once more.
-          if (JSON.stringify(Store.waiting(id, kind)[next.id]) === sent) {
+          if (JSON.stringify(own(kind).find((x) => x.id === next.id)) === sent) {
             unwait(kind, next.id);
             if (kind === "messages" || B.logs.has(next.id)) B[kind].set(next.id, item);
           }
@@ -243,7 +250,7 @@ function fill(e) {
   B.bank = e.bank;
   B.exercises = byId(e.exercises);
   B.programs = byId(e.programs);
-  B.logs = byId(e.logs);
+  B.logs = byId(e.logs.map(modern));
   B.messages = byId(e.messages);
   B.versions = e.versions;
   // What was written here and has not arrived is newer.

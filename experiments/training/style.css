@@ -158,13 +158,42 @@ label.check {
 .row > .small {
   flex: 1 1 84px;
 }
-.persets {
+.setrows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 10px;
+  grid-template-columns: 28px minmax(0, 3fr) minmax(0, 2fr) 48px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
 }
-.persets > p {
-  grid-column: 1 / -1;
+.setrows > .muted {
+  align-self: end;
+  line-height: 1.2;
+}
+/* The whole square answers to a tap, not only the box. */
+.tick {
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.tick > input[type="checkbox"] {
+  width: 28px;
+  height: 28px;
+}
+.sets {
+  margin: 0 0 8px;
+  padding-left: 22px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0 0 14px;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
   margin: 0;
 }
 .row > label.whole {

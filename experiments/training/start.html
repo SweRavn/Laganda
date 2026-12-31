@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Laganda Träning</title>
+    <title>Laganda Egen träning</title>
     <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/look/icon-full-180.png" />
     <link rel="stylesheet" href="/look/laganda.css" />
@@ -14,12 +14,12 @@
     <div class="brand noprint">
       <div>
         <a href="/" class="mark" aria-label="Alla småappar"><img src="/look/icon.svg" alt="" /></a>
-        <a href="/traning">Laganda Träning</a>
+        <a href="/traning">Laganda Egen träning</a>
       </div>
     </div>
     <main>
       <p><a href="/">Alla småappar</a></p>
-      <h1>Träning</h1>
+      <h1>Egen träning</h1>
       <p>
         Gör träningsprogram av färdiga och egna övningar. Den som tränar loggar sina pass i
         telefonen, och en förälder kan följa med. Ingen inloggning.
@@ -36,21 +36,39 @@
             <span class="muted">Förnamn eller smeknamn. Gör en övningsbank per person.</span>
             <input id="name" required maxlength="60" autocomplete="off" />
           </label>
+          <!-- mail -->
+          <label>
+            Din mejladress (valfritt)
+            <span class="muted">
+              Då skickar vi länkarna dit, och du kan få dem igen om du tappar bort dem. Skriv en
+              vuxens adress.
+            </span>
+            <input id="email" type="email" maxlength="254" autocomplete="email" />
+          </label>
+          <!-- /mail -->
           <button id="create" class="primary">Skapa övningsbanken</button>
           <p id="error" class="warn" role="alert"></p>
         </form>
       </section>
       <section class="box">
+        <h2>Du får två länkar</h2>
+        <dl class="facts">
+          <dt>Förälderns</dt>
+          <dd>
+            Till dig och andra vuxna i familjen. Med den gör man program och övningar och följer
+            passen.
+          </dd>
+          <dt>Den som tränar</dt>
+          <dd>Till barnet eller den som ska träna. Med den loggar man sina pass.</dd>
+        </dl>
+        <p>
+          Länkarna är nycklarna: alla som har en länk kommer in. Spara förälderns länk, för med den
+          går det att få fram den andra.
+        </p>
+      </section>
+      <section class="box">
         <h2>Bra att veta</h2>
         <ul>
-          <li>
-            Du får två länkar: en <strong>föräldralänk</strong> för att göra program och följa
-            träningen, och en <strong>personlig länk</strong> för den som tränar.
-          </li>
-          <li>
-            Länkarna är nycklarna. Alla som har en länk kommer in, och en tappad länk går inte att
-            få tillbaka. Spara dem.
-          </li>
           <li>
             Skriv bara förnamn eller smeknamn, och skriv inte om skador, sjukdomar eller andra
             personer.
@@ -60,22 +78,44 @@
             sparas på servern så att båda länkarna kan visa dem. De används inte till något annat.
           </li>
           <li>
-            Bara den som har föräldralänken kan lägga upp bilder. Visa övningen, inte ansiktet.
+            Bara den som har förälderns länk kan lägga upp bilder. Visa övningen, inte ansiktet.
           </li>
-          <li>Alla som har föräldralänken läser chatten. Dela den bara med vuxna i familjen.</li>
+          <li>Alla som har förälderns länk läser chatten. Dela den bara med vuxna i familjen.</li>
           <li>
             En kopia sparas i webbläsaren, så att allt går att läsa och logga utan nät. Har du lånat
             datorn eller telefonen: ta bort övningsbanken från listan här när du är klar.
           </li>
+          <!-- mail -->
+          <li>
+            Mejladressen är frivillig. Den används bara till att skicka länkarna till dig, och
+            sparas så att servern känner igen den men inte så att den går att läsa.
+          </li>
+          <!-- /mail -->
           <!-- operator -->
           <li>
-            Övningsbanken raderas när ingen har öppnat den på ett år. Med föräldralänken kan du
+            Övningsbanken raderas när ingen har öppnat den på ett år. Med förälderns länk kan du
             radera den när du vill, och båda länkarna kan ladda ner passen och chatten som text.
             <!-- backups -->
           </li>
           <li>Sluta om något gör ont, och fråga en tränare om du är osäker på en övning.</li>
         </ul>
       </section>
+      <!-- mail -->
+      <section class="box">
+        <h2>Tappat bort en länk?</h2>
+        <form id="recover" class="fields">
+          <label>
+            Din mejladress
+            <span class="muted">
+              Vi skickar länkarna till alla övningsbanker där adressen är inskriven.
+            </span>
+            <input id="recover-email" type="email" required maxlength="254" autocomplete="email" />
+          </label>
+          <button class="primary">Skicka mina länkar</button>
+          <p id="recover-said" role="status"></p>
+        </form>
+      </section>
+      <!-- /mail -->
     </main>
     <script type="module" src="/traning/start.js"></script>
   </body>

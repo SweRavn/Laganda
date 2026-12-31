@@ -2,7 +2,8 @@
 // Lets the training app open without coverage: its own files, nothing else.
 // What is in a bank is kept by the page (store.js), and the API is never
 // answered from here. The server fills in the two values (api.mjs), so a new
-// version of any file gives a new worker, used from the next page opened.
+// version of any file gives a new worker, and pages opened with the one before are
+// opened again.
 const VERSION = "%VERSION%";
 const FILES = ["%FILES%"];
 const CACHE = "traning-files-" + VERSION;
@@ -18,10 +19,19 @@ addEventListener("install", (e) => {
 addEventListener("activate", (e) => {
   const old = (name) => name.startsWith("traning-files-") && name !== CACHE;
   e.waitUntil(
-    caches
-      .keys()
-      .then((names) => Promise.all(names.filter(old).map((name) => caches.delete(name))))
-      .then(() => clients.claim()),
+    (async () => {
+      const before = (await caches.keys()).filter(old);
+      await Promise.all(before.map((name) => caches.delete(name)));
+      await clients.claim();
+      if (!before.length) return;
+      for (const page of await clients.matchAll({ type: "window" })) {
+        const url = new URL(page.url);
+        // Another address than the page has: the same one with a # would not load.
+        url.searchParams.set("ny", VERSION);
+        // Not waited for: the page is answered from here, once this is done.
+        if (/^\/traning(\/|$)/.test(url.pathname)) page.navigate(url).catch(() => {});
+      }
+    })(),
   );
 });
 addEventListener("fetch", (e) => {

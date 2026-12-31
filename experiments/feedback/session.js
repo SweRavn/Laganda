@@ -642,7 +642,7 @@
   leaderCode.addEventListener("toggle", () => {
     if (leaderCode.open && leaderCode.children.length === 1)
       leaderCode.append(
-        h("div", { class: "leaderlink" }, qr(F.leaderLink(), "QR-kod till ledarlänken")),
+        h("div", { class: "leaderlink" }, qr(F.leaderLink(), "QR-kod till ledarnas länk")),
       );
   });
   const settings = h(
@@ -659,13 +659,13 @@
     h(
       "section",
       { class: "box" },
-      h("h2", {}, "Ledarlänken"),
+      h("h2", {}, "Ledarnas länk"),
       h(
         "p",
         {},
-        "Den som har ledarlänken ser alla samtal och kan ändra allt. Dela den bara med ledare. Se till att minst två ledare har den.",
+        "Till dig och andra ledare, aldrig till spelarna. Kan se alla samtal och ändra allt. Se till att minst två ledare har den. Spelarnas egna länkar finns under QR-koder.",
       ),
-      F.status === "denied" ? null : copyButton(F.leaderLink(), "Kopiera ledarlänken"),
+      F.status === "denied" ? null : copyButton(F.leaderLink(), "Kopiera ledarnas länk"),
       leaderCode,
     ),
     h(

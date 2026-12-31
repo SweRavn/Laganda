@@ -7,7 +7,7 @@
 //
 // On the disk a bank is one file, `<id>.json`, and a directory `<id>` with its
 // pictures.
-import { createHash } from "node:crypto";
+import { createHash, scryptSync } from "node:crypto";
 import {
   mkdirSync,
   readdirSync,
@@ -35,8 +35,10 @@ import {
   send,
   token,
 } from "../tournament/server/http.mjs";
+import { cleanAddress } from "../tournament/server/mail.mjs";
 import { EXERCISES } from "./catalogue.js";
 import { cleanJpeg } from "./jpeg.mjs";
+import { withRows } from "./sets.js";
 
 export const LIFE_DAYS = 365;
 const DAY = 86400_000;
@@ -62,6 +64,10 @@ export const LIMITS = {
   createPerHour: Number(env.CREATE_PER_HOUR ?? 30),
   writesPerMinute: Number(env.WRITES_PER_MINUTE ?? 600),
   readsPerMinute: 3000,
+  // E-mails: asked for from one address on the net, to one mailbox, and all together.
+  mailsAskedPerHour: 10,
+  mailsPerBoxAndHour: 3,
+  mailsPerHour: 200,
 };
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -116,12 +122,22 @@ function weight(v) {
   if (typeof v !== "number" || !(v >= 0 && v <= 1000)) throw bad("Bad weight");
   return Math.round(v * 100) / 100;
 }
-/** One weight per set, or null when they are all the same (`weight`). */
-function weights(v, count) {
-  if (v === null || v === undefined) return null;
-  if (!Array.isArray(v) || v.length !== count) throw bad("Bad weights");
-  return v.map(weight);
+/** The sets of an exercise in a pass, each with its own amount and weight. */
+function rows(item) {
+  const all = list(withRows(item).rows, 20);
+  sets(all.length);
+  return all.map((r) => ({
+    amount: line(r.amount, 40, { empty: true }),
+    weight: weight(r.weight ?? null),
+    done: r.done === true,
+  }));
 }
+/**
+ * What is kept of an e-mail address: enough to know it again when somebody
+ * writes it, and a hint for the parent ("r…@example.se").
+ */
+const markOf = (address) => scryptSync(address, "laganda-traning", 32).toString("base64");
+const hintOf = (address) => address[0] + "…" + address.slice(address.indexOf("@"));
 function list(v, max) {
   if (!Array.isArray(v) || v.length > max) throw bad("Bad list");
   return v.map((x) => {
@@ -140,10 +156,12 @@ export function createTraining({
   limits = {},
   operator = {},
   backups = false,
+  mail = null,
+  site = "",
 }) {
   const max = { ...LIMITS, ...limits };
   /**
-   * id -> { id, keyHash, secret, turn, name, athleteEdits, created, touched,
+   * id -> { id, keyHash, secret, turn, parentTurn, recovery, name, athleteEdits, created, touched,
    * exercises, programs, logs, messages (Maps), n, pictures, versions, gone,
    * bytes, clients, dirty }. `n` numbers the messages; a message with a `log`
    * is about that pass, the others are the chat. `pictures`: id -> { bytes, at }.
@@ -172,7 +190,7 @@ export function createTraining({
         secret: Buffer.from(v.secret, "base64"),
         exercises: byId(v.exercises),
         programs: byId(v.programs),
-        logs: byId(v.logs),
+        logs: byId(v.logs.map((l) => ({ ...l, items: l.items.map(withRows) }))),
         // Banks from before the chat and the pictures have none.
         messages: byId(v.messages ?? []),
         n: v.n ?? 0,
@@ -280,9 +298,17 @@ export function createTraining({
   // <key>"): Caddy leaves that header out of its access log. A new athlete's
   // link is the next `turn`; the ones before stop working.
   const athleteKey = (b) => derivedKey(b.secret, "athlete:" + b.turn);
+  // The parent's too, so that it can be sent by e-mail to somebody who lost it.
+  // Banks from before that have a first key of their own, known by its hash.
+  const parentLabel = (b) => "parent:" + (b.parentTurn ?? 1);
+  const parentKey = (b) => derivedKey(b.secret, parentLabel(b));
   function roleOf(b, req) {
     const [kind, value = ""] = String(req.headers.authorization ?? "").split(" ");
-    if (kind === "Parent" && keyOk(b.keyHash, value)) return "parent";
+    if (
+      kind === "Parent" &&
+      (derivedKeyOk(b.secret, parentLabel(b), value) || keyOk(b.keyHash, value))
+    )
+      return "parent";
     if (kind === "Athlete" && derivedKeyOk(b.secret, "athlete:" + b.turn, value)) return "athlete";
     return null;
   }
@@ -293,7 +319,9 @@ export function createTraining({
     athleteEdits: b.athleteEdits,
     created: b.created,
     expires: b.touched + LIFE_MS,
-    ...(role === "parent" ? { athleteKey: athleteKey(b) } : {}),
+    ...(role === "parent"
+      ? { athleteKey: athleteKey(b), mail: mail !== null, recovery: b.recovery?.hint ?? null }
+      : {}),
   });
 
   /** Opening a bank counts as using it. Written at most once a day. */
@@ -396,13 +424,9 @@ export function createTraining({
           return {
             exercise: x.exercise,
             v: x.v,
-            sets: sets(x.sets),
-            amount: line(x.amount, 40, { empty: true }),
             note: line(x.note ?? "", 200, { empty: true }),
-            weight: x.weights ? null : weight(x.weight ?? null),
-            weights: weights(x.weights, x.sets),
+            rows: rows(x),
             comment: text(x.comment ?? "", 1000),
-            done: x.done === true,
           };
         });
         const next = {
@@ -533,6 +557,74 @@ export function createTraining({
     res.write(`data: ${JSON.stringify(init)}\n\n`);
   }
 
+  // --- links by e-mail ---------------------------------------------------------------
+
+  // The name is somebody's own words, and goes to an address they chose: it
+  // must not become a link in the e-mail.
+  const inMail = (name) => name.replace(/[./:@\\]+/g, " ").trim() || "Utan namn";
+  const linksTo = (address, theirs, why) =>
+    mail.send({
+      to: address,
+      subject: "Dina länkar till Egen träning",
+      text: [
+        why,
+        ...theirs.map((b) =>
+          [
+            inMail(b.name),
+            "",
+            "Förälderns länk. Den visar och ändrar allt. Ge den bara till en vuxen i familjen:",
+            `${site}/traning/${b.id}#p=${parentKey(b)}`,
+            "",
+            "Länken för den som tränar. Med den loggar man sina pass:",
+            `${site}/traning/${b.id}#u=${athleteKey(b)}`,
+          ].join("\n"),
+        ),
+        "Den som har en länk kommer in utan lösenord. Skicka därför inte det här mejlet vidare.",
+        "Har du inte bett om det här? Då kan du ta bort mejlet.",
+      ].join("\n\n"),
+    });
+  const mayMail = (mark) =>
+    allow("training-mail", mark, max.mailsPerBoxAndHour, 3600_000) &&
+    allow("training-mail", "all", max.mailsPerHour, 3600_000);
+  async function addressIn(req, ip) {
+    if (!mail) throw Object.assign(new Error("No e-mail here"), { status: 404 });
+    if (!allow("training-mail-asked", ip, max.mailsAskedPerHour, 3600_000))
+      throw Object.assign(new Error("Too many e-mails"), { status: 429 });
+    const address = cleanAddress(parseObject(await readBytes(req, 4096)).email);
+    if (!address) throw bad("Not an e-mail address");
+    return address;
+  }
+
+  /** Kept once an e-mail with the links has left, so that a mistyped address shows. */
+  async function setRecovery(req, res, b, ip) {
+    const address = await addressIn(req, ip);
+    const mark = markOf(address);
+    if (!mayMail(mark)) return problem(res, 429, "Too many e-mails");
+    try {
+      const why = `Den här adressen är nu återställningsadress för ${inMail(b.name)} i Laganda Egen träning. Tappar du bort länkarna kan du be om dem igen längst ner på ${site}/traning`;
+      await linksTo(address, [b], why);
+    } catch (e) {
+      log("training: could not send e-mail", { id: b.id, error: e?.message });
+      return problem(res, 502, "The e-mail could not be sent");
+    }
+    if (find(b.id) !== b) return problem(res, 404, "Not found");
+    b.recovery = { mark, hint: hintOf(address) };
+    changed(b, (to) => ({ type: "bank", bank: bankView(b, to) }));
+    return send(res, 204, "");
+  }
+
+  /** The answer is the same whether the address is known here or not. */
+  async function recover(req, res, ip) {
+    const mark = await addressIn(req, ip).then((address) => ({ address, is: markOf(address) }));
+    const theirs = [...banks.values()].filter((b) => b.recovery?.mark === mark.is && find(b.id));
+    send(res, 202, {});
+    if (!theirs.length || !mayMail(mark.is)) return;
+    const why = "Här är länkarna som du bad om, från Laganda Egen träning.";
+    await linksTo(mark.address, theirs, why).catch((e) =>
+      log("training: could not send e-mail", { error: e?.message }),
+    );
+  }
+
   // --- requests ---------------------------------------------------------------------
 
   async function create(req, res, ip) {
@@ -541,12 +633,15 @@ export function createTraining({
     const name = line(parseObject(await readBytes(req, 4096)).name, 60);
     if (banks.size >= max.banks || totalBytes() >= max.totalBytes) throw full();
     const id = token(15);
-    const key = token(24);
+    const secret = Buffer.from(token(32), "base64url");
+    const key = parentKey({ secret });
     const b = {
       id,
       keyHash: hash(key),
-      secret: Buffer.from(token(32), "base64url"),
+      secret,
       turn: 1,
+      parentTurn: 1,
+      recovery: null,
       name,
       athleteEdits: false,
       created: now(),
@@ -578,6 +673,11 @@ export function createTraining({
       return problem(res, 429, "Too many writes");
     if (path === "/api/traning")
       return req.method === "POST" ? create(req, res, ip) : problem(res, 405, "Method not allowed");
+
+    if (path === "/api/traning/recover")
+      return req.method === "POST"
+        ? recover(req, res, ip)
+        : problem(res, 405, "Method not allowed");
 
     const [id, part, itemId, ...rest] = path.slice("/api/traning/".length).split("/");
     const b = ID.test(id) ? find(id) : undefined;
@@ -628,12 +728,19 @@ export function createTraining({
       return send(res, 200, { key: athleteKey(b) });
     }
     if (part === "new-parent-link" && req.method === "POST") {
-      const key = token(24);
+      b.parentTurn = (b.parentTurn ?? 1) + 1;
+      const key = parentKey(b);
       b.keyHash = hash(key);
       b.dirty = true;
       shut(b, "parent");
       log("training: new parent link", { id });
       return send(res, 200, { key });
+    }
+    if (part === "recovery" && req.method === "PUT") return setRecovery(req, res, b, ip);
+    if (part === "recovery" && req.method === "DELETE") {
+      b.recovery = null;
+      changed(b, (to) => ({ type: "bank", bank: bankView(b, to) }));
+      return send(res, 204, "");
     }
     return problem(res, 405, "Method not allowed");
   }
@@ -646,6 +753,8 @@ export function createTraining({
     [
       "catalogue.js",
       "markdown.js",
+      "import.js",
+      "sets.js",
       "view.js",
       "store.js",
       "online.js",
@@ -669,8 +778,11 @@ export function createTraining({
       "<!-- operator -->",
       () => who && `<li>Ansvarig för uppgifterna är <strong>${who}</strong>.</li>`,
     )
+    // Marked in the page: what is only there when the server can send e-mail.
+    .replace(/<!-- mail -->([\s\S]*?)<!-- \/mail -->/g, (_, part) => (mail ? part : ""))
     .replace("<!-- backups -->", backups ? "Säkerhetskopior raderas efter högst 30 dagar." : "");
   const bankHtml = page("bank.html");
+  const template = page("mall.md");
   // The page fetches its pictures with the key and shows them from memory.
   const bankHeaders = {
     "content-security-policy": SECURITY_HEADERS["content-security-policy"].replace(
@@ -706,8 +818,8 @@ export function createTraining({
     id: `/traning/${id}?as=${as}`,
     start_url: `/traning/${id}?as=${as}`,
     scope: "/traning",
-    name: as === "p" ? "Träning – förälder" : "Träning",
-    short_name: as === "p" ? "Förälder" : "Träning",
+    name: as === "p" ? "Egen träning – förälder" : "Egen träning",
+    short_name: as === "p" ? "Förälder" : "Egen träning",
     lang: "sv",
     display: "standalone",
     background_color: "#ffffff",
@@ -732,6 +844,10 @@ export function createTraining({
       if (path === "/traning") return send(res, 200, startHtml, html);
       if (Object.hasOwn(assets, path)) return send(res, 200, assets[path].body, assets[path].type);
       if (path === "/traning/bank.html") return send(res, 200, bankHtml, html, bankHeaders);
+      if (path === "/traning/mall.md")
+        return send(res, 200, template, "text/markdown; charset=utf-8", {
+          "content-disposition": 'attachment; filename="mall-ovningar.md"',
+        });
       if (path === "/traning/sw.js")
         return send(res, 200, worker, "text/javascript; charset=utf-8", {
           "service-worker-allowed": "/traning",

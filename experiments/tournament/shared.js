@@ -1298,11 +1298,11 @@
     return h(
       "section",
       { class: "teamlinks" },
-      h("h2", {}, "Lagsidor"),
+      h("h2", {}, "Lagens länkar"),
       h(
         "p",
         { class: "muted" },
-        "Varje lag har en egen sida med sina spelare, sina matcher och tabellerna. Där kan laget byta namn och, om det är påslaget, rapportera sina resultat.",
+        "Varje lag har en egen länk, som QR-kod här nedanför. Till lagets spelare. Kan se lagets spelare och matcher, byta lagets namn och bild och, om det är påslaget, rapportera lagets resultat.",
       ),
       h(
         "div",
