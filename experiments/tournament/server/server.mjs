@@ -36,6 +36,7 @@ import {
 const env = process.env;
 const PORT = Number(env.PORT ?? 8080);
 const DATA_DIR = env.DATA_DIR ?? "./data";
+const BACKUPS = Boolean(env.BACKUPS);
 const RETENTION_DAYS = Number(env.RETENTION_DAYS ?? 30);
 const MAX_TOURNAMENTS = Number(env.MAX_TOURNAMENTS ?? 5000);
 const MAX_DOCS = 2000;
@@ -109,6 +110,7 @@ prune();
 const feedback = createFeedback({ dataDir: join(DATA_DIR, "feedback") });
 const training = createTraining({
   dataDir: join(DATA_DIR, "training"),
+  backups: BACKUPS,
   operator: { name: process.env.OPERATOR_NAME, contact: process.env.OPERATOR_CONTACT },
 });
 
@@ -250,7 +252,27 @@ const pageHtml = readFileSync(join(APP_DIR, "shared.html"), "utf8")
   )
   .replace('src="shared.js"', 'src="/shared.js"');
 const appsHtml = readFileSync(join(APP_DIR, "server/apps.html"), "utf8"); // the front page
-const startHtml = readFileSync(join(APP_DIR, "server/start.html"), "utf8");
+const startHtml = readFileSync(join(APP_DIR, "server/start.html"), "utf8").replace(
+  "<!-- backups -->",
+  BACKUPS ? "Säkerhetskopior raderas efter ytterligare 30 dagar." : "",
+);
+
+/**
+ * When the last backup was made (../backup), for a service that watches from
+ * outside: 503 when it is more than a day late. Apart from /healthz, since a
+ * new version of the server does not help against it.
+ */
+function backupHealth(res) {
+  if (!BACKUPS) return problem(res, 404, "No backups here");
+  let at = 0;
+  try {
+    at = JSON.parse(readFileSync(join(DATA_DIR, "backup/last.json"), "utf8")).at;
+  } catch {
+    // None yet.
+  }
+  const ok = Date.now() - at < 26 * 3600_000;
+  return send(res, ok ? 200 : 503, { ok, last: at ? new Date(at).toISOString() : null });
+}
 
 async function handle(req, res) {
   const url = new URL(req.url, "http://x");
@@ -264,6 +286,7 @@ async function handle(req, res) {
   if (req.method === "GET" && path === "/turnering")
     return send(res, 200, startHtml, "text/html; charset=utf-8");
   if (req.method === "GET" && path === "/healthz") return send(res, 200, { ok: true });
+  if (req.method === "GET" && path === "/healthz/backup") return backupHealth(res);
   if (req.method === "GET" && assets[path])
     return send(res, 200, assets[path].body, assets[path].type);
   if (req.method === "GET" && /^\/t\/[A-Za-z0-9_-]+$/.test(path)) {

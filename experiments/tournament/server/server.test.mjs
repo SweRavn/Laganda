@@ -3,7 +3,7 @@
 // live events, and data kept across a restart.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -13,9 +13,9 @@ const dataDir = mkdtempSync(join(tmpdir(), "tournament-"));
 const script = fileURLToPath(new URL("server.mjs", import.meta.url));
 let proc;
 
-async function start() {
+async function start(more = {}) {
   proc = spawn(process.execPath, [script], {
-    env: { ...process.env, PORT: "0", DATA_DIR: dataDir },
+    env: { ...process.env, PORT: "0", DATA_DIR: dataDir, ...more },
   });
   return new Promise((resolve, reject) => {
     proc.stdout.on("data", (chunk) => {
@@ -240,4 +240,28 @@ test("a tournament: leaders, teams and watchers", async () => {
   assert.equal(forTeam2["pictures/t1"].dataUrl, photo);
   delete forTeam2["pictures/t1"];
   assert.deepEqual(forTeam2["t/private"], { team: { id: "t2", members: ["Bertil"] } });
+});
+
+test("says when the last backup was made, to whoever watches from outside", async () => {
+  if (proc.exitCode === null && proc.signalCode === null) await stop();
+  let base = await start();
+  assert.equal((await fetch(base + "/healthz/backup")).status, 404);
+  assert.ok(!(await (await fetch(base + "/turnering")).text()).includes("Säkerhetskopior"));
+  await stop();
+  base = await start({ BACKUPS: "on" });
+  assert.match(await (await fetch(base + "/turnering")).text(), /Säkerhetskopior raderas/);
+  const health = async () => {
+    const res = await fetch(base + "/healthz/backup");
+    return [res.status, (await res.json()).last];
+  };
+  assert.deepEqual(await health(), [503, null]);
+  mkdirSync(join(dataDir, "backup"), { recursive: true });
+  const made = (hours) => {
+    const at = Date.now() - hours * 3600_000;
+    writeFileSync(join(dataDir, "backup/last.json"), JSON.stringify({ at }));
+    return new Date(at).toISOString();
+  };
+  assert.deepEqual([200, made(25)], await health());
+  assert.deepEqual([503, made(27)], await health());
+  assert.equal((await fetch(base + "/healthz")).status, 200, "the server itself is well");
 });

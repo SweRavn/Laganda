@@ -18,6 +18,8 @@ services:
       # Who answers for the data, shown on the training app's start page.
       OPERATOR_NAME: ${OPERATOR_NAME:-}
       OPERATOR_CONTACT: ${OPERATOR_CONTACT:-}
+      # The pages say how long backups are kept, and /healthz/backup when the last was made.
+      BACKUPS: ${BACKUP_S3_BUCKET:+on}
     volumes:
       - data:/data
     ports:
@@ -40,6 +42,28 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+  # An encrypted copy every night (README.md, "Backup"); COMPOSE_PROFILES=backup turns it on.
+  # No volume of its own: auto-update.sh stops when the volumes change.
+  backup:
+    profiles: [backup]
+    build: ../backup
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_PATH_STYLE: ${BACKUP_S3_PATH_STYLE:-false}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_RECIPIENTS: ${BACKUP_RECIPIENTS:-}
+    volumes:
+      - data:/data
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
 volumes:
   data:
   caddy-data:

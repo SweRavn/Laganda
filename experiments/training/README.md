@@ -90,8 +90,8 @@ can delete it at once. 300 exercises, 100 programmes and 2000 passes per bank,
 
 On the disk (`DATA_DIR/training`): one file per bank, written within a second,
 and a directory with its pictures.
-Unlike the other small apps' data this is meant to last: **back up the
-server's volume**. A deleted bank stays in the backups until those are deleted.
+Unlike the other small apps' data this is meant to last: **turn on the
+server's [backup](../tournament/README.md#backup)**. A deleted bank stays in the backups until those are deleted.
 
 ## Personal data
 

@@ -146,7 +146,7 @@ data in `./data`), then open http://localhost:8080/turnering. Test:
    firewall). Check with `curl https://turnering.example.se/healthz`.
 
 3. Update: `git pull && docker compose up -d --build`. Data stays in the
-   `tournament_data` volume (back it up with the server if it matters).
+   `tournament_data` volume ([backup](#backup)).
    Or let it [update by itself](#updating-by-itself).
 
 If Laganda's Caddy already holds ports 80 and 443 on the same server, start
@@ -161,6 +161,22 @@ turnering.example.se {
 	}
 }
 ```
+
+### Backup
+
+Off until `.env` turns it on; step by step, in Swedish:
+[`backup/GUIDE.sv.md`](backup/GUIDE.sv.md). The service `backup` works as Laganda's
+vault ([ADR 0074](../../docs/adr/0074-backup-vault.md)), smaller: every night it encrypts
+the tournaments and training banks for two public keys and puts them in a bucket at
+another provider, with a key that can only write. Pictures go in full once a month, and
+in between only new ones. Nothing on the server can read, change or delete a backup; the
+bucket's own rules delete them, within 60 days. Feedback is left out: it promises that
+everything is gone after ten days.
+
+`GET /healthz/backup` answers 503 when the last backup is more than 26 hours old
+(`/healthz` does not change: another version of the server would not help).
+`backup/read.sh` makes the keys and reads the backups back on another computer. What the
+service remembers is in `/data/backup`; lose it and the month's pictures are sent again.
 
 ### Updating by itself
 

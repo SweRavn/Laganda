@@ -134,7 +134,13 @@ function list(v, max) {
  * The app: `owns(path)` says which addresses are its own and `handle` answers
  * them. `now` and `limits` are for the tests.
  */
-export function createTraining({ dataDir, now = Date.now, limits = {}, operator = {} }) {
+export function createTraining({
+  dataDir,
+  now = Date.now,
+  limits = {},
+  operator = {},
+  backups = false,
+}) {
   const max = { ...LIMITS, ...limits };
   /**
    * id -> { id, keyHash, secret, turn, name, athleteEdits, created, touched,
@@ -662,7 +668,8 @@ export function createTraining({ dataDir, now = Date.now, limits = {}, operator 
     .replace(
       "<!-- operator -->",
       () => who && `<li>Ansvarig för uppgifterna är <strong>${who}</strong>.</li>`,
-    );
+    )
+    .replace("<!-- backups -->", backups ? "Säkerhetskopior raderas efter högst 60 dagar." : "");
   const bankHtml = page("bank.html");
   // The page fetches its pictures with the key and shows them from memory.
   const bankHeaders = {

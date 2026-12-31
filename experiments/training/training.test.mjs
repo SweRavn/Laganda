@@ -26,8 +26,14 @@ function tempDir() {
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-async function run({ dataDir = tempDir(), clock = { now: Date.now() }, limits, operator } = {}) {
-  const app = createTraining({ dataDir, now: () => clock.now, limits, operator });
+async function run({
+  dataDir = tempDir(),
+  clock = { now: Date.now() },
+  limits,
+  operator,
+  backups,
+} = {}) {
+  const app = createTraining({ dataDir, now: () => clock.now, limits, operator, backups });
   const server = createServer((req, res) => {
     app.handle(req, res, new URL(req.url, "http://x"), "test").catch((e) => {
       if (!res.headersSent) res.writeHead(e.status ?? 500).end();
@@ -321,7 +327,12 @@ test("a bank from before the chat and the pictures opens", async () => {
 test("the start page says who answers for the data, when the server knows", async () => {
   const read = async (base) => (await fetch(base + "/traning")).text();
   const plain = await read((await run()).base);
-  assert.ok(!plain.includes("Ansvarig") && !plain.includes("<!-- operator"));
+  assert.ok(!plain.includes("Ansvarig"));
+  assert.ok(!plain.includes("Säkerhetskopior") && !/<!-- (operator|backups)/.test(plain));
+  assert.match(
+    await read((await run({ backups: true })).base),
+    /Säkerhetskopior raderas efter högst 60 dagar/,
+  );
   const operator = { name: "Bolag & <b>Co</b>", contact: "hej@example.se" };
   const named = await read((await run({ operator })).base);
   assert.ok(

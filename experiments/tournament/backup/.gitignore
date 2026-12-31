@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Keys to the backups never belong in the repository (GUIDE.sv.md).
+reader.env
+key*.txt
