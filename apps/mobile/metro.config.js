@@ -28,6 +28,15 @@ const config = getDefaultConfig(__dirname);
 // of the bundle (metro-transformer.js). Set before the workers start.
 process.env.LAGANDA_UPSTREAM_TRANSFORMER ??= config.transformerPath;
 config.transformerPath = path.join(__dirname, "metro-transformer.js");
+
+// A module runs the first time something of it is used, not when the app
+// starts: the start then costs what Home needs, not what the whole app has
+// (docs/performance.md, "Mobile").
+const expoTransformOptions = config.transformer.getTransformOptions;
+config.transformer.getTransformOptions = async (...args) => {
+  const options = await expoTransformOptions(...args);
+  return { ...options, transform: { ...options.transform, inlineRequires: true } };
+};
 if (variant !== "development") {
   config.resolver.resolveRequest = (context, moduleName, platform) => {
     const resolved = context.resolveRequest(context, moduleName, platform);
