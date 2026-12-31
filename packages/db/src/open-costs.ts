@@ -69,9 +69,12 @@ async function keep(tx: Tx, standing: CostStanding): Promise<{ first: boolean; s
   return rows[0]!;
 }
 
-/** First in every change, so that two at the same time are counted one after the other. */
+/**
+ * First in every change, so that two at the same time are counted one after
+ * the other. Not a lock on the status row: that asks its policies twice who this is.
+ */
 async function lock(tx: Tx): Promise<void> {
-  await tx.execute(sql`SELECT 1 FROM ops.cost_status FOR UPDATE`);
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended('open_costs', 0))`);
 }
 
 /** Counts again after a change. In the change's transaction. */
