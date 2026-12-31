@@ -6,7 +6,8 @@
 // compares versions on every read, so a change is visible on the first
 // request after the worker handled the event.
 //
-// group.parent.changed needs no invalidation: group hierarchies are read with
+// A group that moves (group.reach.changed) or is made under another
+// (group.parent.changed) needs no invalidation: group hierarchies are read with
 // each group resource, not cached in relationship sets. It does change what the
 // club's public page shows (P3.11), whose answers have a version per club here.
 
@@ -57,6 +58,7 @@ const PUBLIC_PAGE_TYPES = [
   "administrator.suspended",
   "group.owner.changed",
   "group.parent.changed",
+  "group.reach.changed",
   "person.protection.changed",
   "activity.changed",
   "event.changed",

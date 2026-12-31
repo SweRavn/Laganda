@@ -7014,8 +7014,8 @@ const CASES: Case[] = [
     body: () => ({ parentGroupId: key("ikn-innebandy") }),
     // The scope and the new parent's (authorization); in the transaction the
     // lock, the parent, the reach it changes, the update (its closure and
-    // cost centre by triggers), the audit and two events, and the group.
-    statements: 10,
+    // cost centre by triggers), the audit and the event, and the group.
+    statements: 9,
     pages: 350,
     reset: async () => {
       await t.query("admin", "UPDATE groups SET parent_group_id = $1 WHERE id = $2", [

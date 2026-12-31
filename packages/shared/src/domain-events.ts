@@ -399,6 +399,7 @@ export const DOMAIN_EVENTS = {
   "group.owner.changed": z.object({ clubId: id, groupId: id, personId: id }),
   /** The system revoked a calendar feed (P1.11: unused, access lost): tell its owner. */
   "calendar.feed.revoked": z.object({ feedId: id, personId: id }),
+  /** A group was made under another. One that moves says so with `group.reach.changed`. */
   "group.parent.changed": z.object({ clubId: id, groupId: id }),
   /**
    * Who a section's or collection's default channel reaches may have
