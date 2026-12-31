@@ -3,9 +3,9 @@ id: moderate-forum
 title: Slik modererer du forumet
 summary: Ta hånd om rapporter, skjul det som er galt og svar den som sier imot.
 guides:
-screens: /ops/forum, /ops/forum/decisions, /ops/forum/answers, /ops/forum/write, /ops/forum/settings
+screens: /ops/forum, /ops/forum/decisions, /ops/forum/answers, /ops/forum/write, /ops/forum/settings, /ops/forum/subjects
 keywords: moderere, rapport, skjule, stenge ute, innvending
-related: forum
+related: forum, moderate-own-forum
 unlisted: yes
 updated: 2026-12-30
 ---
@@ -39,3 +39,9 @@ Svar som hjalp, blir værende så lenge de stemmer. Én gang i året ligger de h
 ## Åpne forumet {#open}
 
 Begynn med noen klubber som har sagt ja, og la dem prøve i en måned. For å åpne for alle trengs det minst to som modererer. Når ingen modererer, går det ikke an å skrive.
+
+## Forum om andre emner {#subjects}
+
+Under «Forum om andre emner» slår du dem på eller av for alle. Der ser du også hvert forum som ledere har startet. Hører et forum ikke hjemme her? Velg «Steng forumet» og skriv hvorfor. De som modererer det, leser teksten din.
+
+Forumenes egne moderatorer tar det meste. Du får rapporter om barn og om moderatorer med en gang, og annet når det har ventet i tre dager. Under «Uten moderator» finnes forum som ingen tar vare på. Spør et medlem om å moderere.

@@ -165,9 +165,18 @@ import {
   FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
+  ForumClubsToInviteSchema,
   ForumDecisionPageSchema,
   ForumHiddenAuthorPageSchema,
+  ForumInvitedClubPageSchema,
+  type ForumList,
+  ForumListSchema,
+  ForumMemberPageSchema,
+  ForumModerationSchema,
+  ForumModeratorsToAskSchema,
+  ForumRequestPageSchema,
   ForumsSchema,
+  type ForumSummary,
   ForumThreadPageSchema,
   ForumThreadSchema,
   GivenMediaPageSchema,
@@ -305,6 +314,7 @@ import {
   OpsJobsSchema,
   OpsMessageClubListSchema,
   OpsOverviewSchema,
+  OpsSubjectForumPageSchema,
   OpsSupportCasePageSchema,
   OpsSupportCaseSchema,
   OpsSuspensionListSchema,
@@ -390,6 +400,7 @@ import {
   SponsorSchema,
   StorageSchema,
   StorageUseSchema,
+  SubjectForumSchema,
   SubscriptionResponseSchema,
   SupportCasePageSchema,
   SupportCaseSchema,
@@ -3455,6 +3466,103 @@ export const getMyForumHiddenAuthors = cache((cursor: string | null) =>
   required(
     `/api/v1/me/forum-hidden-authors${page(new URLSearchParams(cursorOf(cursor)))}`,
     ForumHiddenAuthorPageSchema,
+  ),
+);
+// The forums on any subject (P3.42 part C1): the same 404 while they are off.
+const forumsPage = (q: string, cursor: string | null, more: Record<string, string> = {}) =>
+  apiGet(
+    `/api/v1/forums${page(
+      new URLSearchParams({ ...(q.length >= 2 ? { q } : {}), ...cursorOf(cursor), ...more }),
+    )}`,
+    ForumListSchema,
+    { nullOn: [403, 404] },
+  );
+/** The first of them, or null: then nothing says that there are any. */
+export const findForums = cache(() => forumsPage("", null));
+export const getForums = cache(
+  async (q: string, cursor: string | null) =>
+    (await (q || cursor ? forumsPage(q, cursor) : findForums())) ?? notFound(),
+);
+/** Forums with a name like this one, before a new one is started. */
+export const getForumsLike = cache(
+  async (name: string) => (await forumsPage(name, null, { alike: "1", limit: "5" })) ?? notFound(),
+);
+/** Those the reader moderates that are open: their own come first in the list. */
+export const getForumsIModerate = cache(async () => {
+  const mine: ForumSummary[] = [];
+  let cursor: string | null = null;
+  do {
+    const found: ForumList | null = await forumsPage("", cursor, { limit: "50" });
+    const own = found?.items.filter((f) => f.place === "own") ?? [];
+    mine.push(...own.filter((f) => f.moderates && !f.closed && !f.waiting));
+    cursor = own.length > 0 && own.length === found?.items.length ? found.nextCursor : null;
+  } while (cursor);
+  return mine;
+});
+export const getSubjectForum = cache((forumId: string) =>
+  required(`/api/v1/forums/${requireId(forumId)}`, SubjectForumSchema),
+);
+/** Adults in one's club to ask, as many as the API gives. */
+export const getForumModeratorsToAsk = cache((clubId: string, q: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/forum-moderators${page(
+      new URLSearchParams(q.length >= 2 ? { q: q.slice(0, 80) } : {}),
+    )}`,
+    ForumModeratorsToAskSchema,
+  ),
+);
+const ofForum = (forumId: string, path: string, query: Record<string, string> = {}) =>
+  `/api/v1/forums/${requireId(forumId)}/${path}${page(new URLSearchParams(query))}`;
+export const getForumModeration = cache((forumId: string) =>
+  required(ofForum(forumId, "moderation"), ForumModerationSchema),
+);
+export const getForumMembers = cache((forumId: string, cursor: string | null) =>
+  required(ofForum(forumId, "members", cursorOf(cursor)), ForumMemberPageSchema),
+);
+export const getForumRequests = cache((forumId: string, cursor: string | null) =>
+  required(ofForum(forumId, "requests", cursorOf(cursor)), ForumRequestPageSchema),
+);
+export const getForumInvitedClubs = cache((forumId: string, cursor: string | null) =>
+  required(ofForum(forumId, "invitations", cursorOf(cursor)), ForumInvitedClubPageSchema),
+);
+export const findForumClubs = cache((forumId: string, q: string) =>
+  required(ofForum(forumId, "clubs", { q: q.slice(0, 80) }), ForumClubsToInviteSchema),
+);
+export const getForumReports = cache((forumId: string, closed: boolean, cursor: string | null) =>
+  required(
+    ofForum(forumId, "reports", { ...(closed ? { closed: "1" } : {}), ...cursorOf(cursor) }),
+    OpsForumReportPageSchema,
+  ),
+);
+export const getForumDecisions = cache(
+  (forumId: string, objections: boolean, cursor: string | null) =>
+    required(
+      ofForum(forumId, "decisions", {
+        ...(objections ? { objections: "1" } : {}),
+        ...cursorOf(cursor),
+      }),
+      OpsForumDecisionPageSchema,
+    ),
+);
+export const getOpsSubjectForums = cache((unmoderated: boolean, q: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/forum/subjects${page(
+      new URLSearchParams({
+        ...(unmoderated ? { unmoderated: "1" } : {}),
+        ...(q.length >= 2 ? { q } : {}),
+        ...cursorOf(cursor),
+      }),
+    )}`,
+    OpsSubjectForumPageSchema,
+    { nullOn: [403] },
+  ),
+);
+/** Who can be asked to moderate it; only where nobody is left who does. */
+export const getOpsSubjectForumMembers = cache((forumId: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/forum/subjects/${requireId(forumId)}/members${page(new URLSearchParams(cursorOf(cursor)))}`,
+    ForumMemberPageSchema,
+    { nullOn: [403, 404] },
   ),
 );
 export const getOpsForum = cache(() =>

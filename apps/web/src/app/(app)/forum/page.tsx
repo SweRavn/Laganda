@@ -10,7 +10,7 @@ import { FormError, Notice } from "../../../components/form-error.tsx";
 import { ForumStopped, ThreadRows } from "../../../components/forum.tsx";
 import { one } from "../../../components/ops.tsx";
 import { PageHeading } from "../../../components/page-heading.tsx";
-import { getForum, getForumThreads, searchForum } from "../../../server/data.ts";
+import { findForums, getForum, getForumThreads, searchForum } from "../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -30,7 +30,7 @@ export default async function ForumPage({ searchParams }: Props) {
     FORUM_THREAD_KINDS.find((k) => k === one(query.kind)) ?? null;
   const asked = one(query.q).trim().slice(0, FORUM_TITLE_MAX);
   const votes = kind === "wish" && one(query.sort) === "votes";
-  const [t, forum] = await Promise.all([getTranslations(), getForum()]);
+  const [t, forum, forums] = await Promise.all([getTranslations(), getForum(), findForums()]);
   const threads = await (asked
     ? searchForum(forum.id, asked, false)
     : getForumThreads(forum.id, kind ?? "", votes ? "votes" : "latest", one(query.cursor) || null));
@@ -123,7 +123,22 @@ export default async function ForumPage({ searchParams }: Props) {
           {t("forum.list.more")}
         </LinkButton>
       ) : null}
-      <LinkRows items={[{ key: "support", href: "/support", label: t("forum.supportLink") }]} />
+      <LinkRows
+        items={[
+          ...(forums
+            ? [
+                {
+                  key: "forums",
+                  href: "/forums",
+                  label: t("forums.title"),
+                  hint: t("forums.hint"),
+                  testId: "forum-others",
+                },
+              ]
+            : []),
+          { key: "support", href: "/support", label: t("forum.supportLink") },
+        ]}
+      />
     </div>
   );
 }

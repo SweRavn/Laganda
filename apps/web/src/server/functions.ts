@@ -19,6 +19,7 @@ import type { FunctionIndex } from "../components/function-search/match.ts";
 import { opsPages } from "../components/ops.tsx";
 import {
   findForum,
+  findForums,
   getClub,
   getEntitlements,
   getMe,
@@ -149,13 +150,19 @@ async function operatorPages(): Promise<ReadonlySet<string>> {
 }
 
 export async function functionIndex(clubId: string | null): Promise<FunctionIndex> {
-  const [t, clubs, me, forum] = await Promise.all([
+  const [t, clubs, me, forum, forums] = await Promise.all([
     getTranslations(),
     clubsToSearch(clubId),
     getMe(),
     quietly(findForum()),
+    quietly(findForums()),
   ]);
-  const own = { ...me, forum: forum !== null };
+  const own = {
+    ...me,
+    forum: forum !== null,
+    forums: forums !== null,
+    startsForums: (forums?.startFrom.length ?? 0) > 0,
+  };
   const operator = await operatorPages();
   const places: { id: string; name: string }[] = [];
   const numbers = new Map<string, number>();

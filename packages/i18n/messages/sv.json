@@ -12406,7 +12406,8 @@
       "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar.",
       "support": "Föreningarnas frågor. Du ser ingenting om en förening förrän den har gett dig tillgång, och allt du öppnar syns i dess logg.",
       "suspensions": "I en förening med två administratörer kan du vara den andra som bekräftar. Kontrollera först på ett annat sätt att det stämmer.",
-      "forum": "Ta hand om det som är rapporterat, och skriv alltid varför till den det gäller."
+      "forum": "Ta hand om det som är rapporterat, och skriv alltid varför till den det gäller.",
+      "forums": "Slå på eller av forum om andra ämnen, stäng ett forum med ett skäl och hjälp ett som ingen modererar."
     },
     "data-protection": {
       "cases": "Frågor om personuppgifter från medlemmar och andra. Svara senast den dag som står vid frågan.",
@@ -12580,6 +12581,15 @@
     },
     "forum": {
       "home": "Fråga och svara andra som använder {product}, och rösta på önskemål. Ditt namn och din förening syns."
+    },
+    "forums": {
+      "home": "Hitta ett forum att vara med i, eller starta ett eget om du är ledare.",
+      "one": "Läs om forumet, gå med och skriv. De som modererar ser vilka som är med, andra ser bara hur många.",
+      "start": "Välj ett namn, säg vad forumet handlar om och fråga en till som kan moderera.",
+      "moderate": "Släpp in dem som vill vara med och ta hand om det som är rapporterat. Skriv alltid varför till den det gäller.",
+      "members": "Se vilka som är med, ta bort någon med ett skäl och fråga fler om att moderera.",
+      "invite": "Bjud in föreningar. Ledarna där kan gå med direkt eller tacka nej.",
+      "settings": "Bestäm vad forumet handlar om och vem som får vara med, eller stäng det."
     }
   },
   "budgets": {
@@ -13950,6 +13960,14 @@
         "title": "Mitt i forumet",
         "words": "mina inlägg frågor svar ta bort dolda personer beslut avstängd"
       },
+      "forums": {
+        "title": "Forum om olika ämnen",
+        "words": "diskussion samtal gå med ledare prata andra föreningar grupp"
+      },
+      "startForum": {
+        "title": "Starta ett forum",
+        "words": "nytt forum skapa diskussion ämne moderera"
+      },
       "opsForum": {
         "title": "Forumet: rapporter",
         "words": "operatör moderera rapporterat dölja inlägg"
@@ -13969,6 +13987,10 @@
       "opsForumSettings": {
         "title": "Forumet: vilka det är öppet för",
         "words": "operatör föreningar som provar öppna stäng"
+      },
+      "opsForumSubjects": {
+        "title": "Forum om andra ämnen: alla",
+        "words": "operatör slå på stäng forum utan moderator"
       }
     }
   },
@@ -14132,7 +14154,8 @@
         "forumDecisions": "Beslut",
         "forumAnswers": "Svar att se över",
         "forumWrite": "Skriv en nyhet",
-        "forumSettings": "Öppet för"
+        "forumSettings": "Öppet för",
+        "forumSubjects": "Forum om andra ämnen"
       }
     },
     "reason": {
@@ -14737,6 +14760,34 @@
         "removeReason": "Föreningen provar inte forumet längre",
         "removeTold": "Er förening provar inte forumet längre."
       },
+      "subjects": {
+        "title": "Forum om andra ämnen",
+        "intro": "Ledare i föreningarna startar forumen och modererar dem. Du ser alla namn och beskrivningar, och kan stänga ett forum som inte hör hemma här.",
+        "on": "Forum om andra ämnen är på",
+        "off": "Forum om andra ämnen är av",
+        "onText": "De föreningar som forumet är öppet för kan starta egna forum och gå med i andras.",
+        "offText": "Ingen utom du ser forumen. Det som redan är skrivet finns kvar.",
+        "turnOn": "Slå på",
+        "turnOff": "Stäng av",
+        "list": "Alla forum",
+        "all": "Alla",
+        "unmoderated": "Utan moderator",
+        "none": "Ingen har startat något forum än.",
+        "noneUnmoderated": "Alla forum har någon som modererar.",
+        "moderators": "{count, plural, =0 {ingen modererar} one {# modererar} other {# modererar}}",
+        "states": {
+          "waiting": "Väntar på en moderator till",
+          "open": "Öppnat",
+          "unmoderated": "Utan moderator",
+          "closed": "Stängt av dem som modererar",
+          "closed_by_operator": "Stängt av en operatör"
+        },
+        "ask": "Fråga en medlem om att moderera",
+        "noMembers": "Det finns ingen medlem att fråga.",
+        "why": "Till dem som modererar",
+        "whyHelp": "De läser det här. Skriv vad som är fel, utan att nämna någon.",
+        "in": "I forumet {forum}"
+      },
       "reach": {
         "nobody": "Ingen",
         "clubs": "Föreningarna här under",
@@ -14751,7 +14802,10 @@
         "answered": "Svaret är skickat.",
         "looked": "Klart.",
         "published": "Publicerat.",
-        "saved": "Sparat."
+        "saved": "Sparat.",
+        "subjectClosed": "Forumet är stängt.",
+        "subjectOpened": "Forumet är öppet igen.",
+        "subjectAsked": "Frågan är skickad."
       }
     }
   },
@@ -17241,6 +17295,7 @@
       "title": "Regler för forumet",
       "accept": "Jag har läst reglerna och följer dem.",
       "about": "Skriv om {product}, inte om medlemmar eller andra personer.",
+      "children": "Skriv inget om enskilda barn, inte heller utan namn. Är du orolig för ett barn? Rapportera inlägget, och ring 112 om det är bråttom.",
       "kind": "Var schysst. Inga hot, inget hat och inga personangrepp.",
       "sensitive": "Skriv inget känsligt, till exempel om hälsa, religion eller politik. Det gäller också dig själv.",
       "pictures": "Visa inga personer och inga personuppgifter på bilder.",
@@ -17309,6 +17364,217 @@
       "objectSend": "Skicka",
       "objected": "Du sa emot beslutet {date}. Du får en notis när någon har svarat.",
       "answer": "Svar på det du skrev"
+    }
+  },
+  "forums": {
+    "title": "Forum om olika ämnen",
+    "hint": "Prata med andra om det ni håller på med",
+    "intro": "Här pratar vuxna i olika föreningar med varandra. Ledare startar forumen och sköter dem.",
+    "product": "Forumet om {product}",
+    "nobody": "Någon som inte är kvar i sin förening",
+    "moderatedBy": "Modereras av",
+    "members": "{count, plural, one {# medlem} other {# medlemmar}}",
+    "entries": {
+      "open": "Öppet",
+      "approval": "Med godkännande",
+      "invitation": "Med inbjudan"
+    },
+    "entryHelp": {
+      "open": "Alla vuxna i föreningarna här kan läsa. Den som vill skriva går med.",
+      "approval": "Andra ser namnet och beskrivningen och kan be att få vara med. Bara medlemmar läser.",
+      "invitation": "Bara föreningar som ni bjuder in ser forumet. Bara medlemmar läser."
+    },
+    "places": {
+      "own": "Mina forum",
+      "invited": "Inbjudan till din förening",
+      "activity": "För det ni håller på med",
+      "other": "Andra forum"
+    },
+    "mine": {
+      "asked": "Du är tillfrågad att moderera",
+      "moderates": "Du modererar",
+      "member": "Du är med",
+      "requested": "Du har bett att få vara med",
+      "waiting": "Väntar på en moderator till",
+      "closed": "Stängt",
+      "elsewhere": "I ett forum om ett annat ämne",
+      "answerElsewhere": "Svar i ett forum om ett annat ämne"
+    },
+    "list": {
+      "empty": "Här finns inget forum än.",
+      "conversation": "Samtal"
+    },
+    "search": {
+      "label": "Sök efter ett forum",
+      "none": "Vi hittade inget forum som heter så.",
+      "noThreads": "Vi hittade inget med de orden. Prova andra ord."
+    },
+    "states": {
+      "waiting": "Forumet öppnar när en moderator till har tackat ja. Har ingen gjort det inom 30 dagar tas forumet bort.",
+      "open": "Forumet är öppet.",
+      "unmoderated": "Ingen modererar forumet just nu. Du kan läsa, men ingen kan skriva.",
+      "closed": "De som modererar har stängt forumet. Det som är skrivet går att läsa.",
+      "closed_by_operator": "Den som driver {product} har stängt forumet."
+    },
+    "rules": {
+      "about": "Skriv om det som forumet handlar om, inte om medlemmar eller andra personer.",
+      "moderators": "De som modererar forumet kan dölja ett inlägg, ta bort dig som medlem eller stänga av dig. Du får veta varför och kan be någon annan pröva det.",
+      "members": "De som modererar ser vilka som är med, med namn och förening. Andra medlemmar ser hur många ni är."
+    },
+    "guide": {
+      "title": "Det här tar du på dig",
+      "two": "Du och minst en till sköter forumet. Ditt namn och din förening syns för alla som kan läsa det.",
+      "look": "Titta på det som väntar så snart du kan. Det som har väntat i tre dagar går till dem som driver {product}. Rapporter om barn går dit direkt.",
+      "why": "Om du döljer något eller tar bort någon skriver du varför. Personen läser det och kan be någon annan pröva det.",
+      "names": "Du ser vilka som är med för att kunna sköta forumet. Berätta det inte för andra och använd det inte till något annat.",
+      "stop": "Du kan sluta moderera när du vill. Ett forum utan moderator är stängt för nya inlägg."
+    },
+    "fields": {
+      "name": "Vad ska forumet heta?",
+      "description": "Vad handlar det om?",
+      "descriptionHelp": "Alla som kan hitta forumet läser det här.",
+      "activity": "Vilken aktivitet gäller det? (behövs inte)",
+      "noActivity": "Ingen särskild",
+      "activityHelp": "Föreningar med samma aktivitet ser forumet högre upp i listan.",
+      "district": "Vilken trakt gäller det? (behövs inte)",
+      "districtHelp": "Till exempel en kommun eller ett distrikt.",
+      "entry": "Vem får vara med?"
+    },
+    "start": {
+      "title": "Starta ett forum",
+      "nameHelp": "Sedan visar vi om det redan finns ett forum som liknar det.",
+      "club": "Från vilken förening?",
+      "otherClub": "Välj en annan förening",
+      "alike": "Finns forumet redan?",
+      "noneAlike": "Vi hittade inget forum med ett namn som liknar det här. Fyll i resten.",
+      "shown": "Du startar forumet från {club}. Ditt namn och {club} syns som moderator.",
+      "colleague": "Vem mer kan moderera?",
+      "colleagueLater": "Jag frågar någon senare",
+      "colleagueHelp": "Forumet öppnar när personen har tackat ja. Hittar du inte rätt person kan du söka i nästa steg.",
+      "send": "Starta forumet"
+    },
+    "write": {
+      "conversation": "Börja ett samtal",
+      "send": "Skicka"
+    },
+    "asked": {
+      "title": "Vill du moderera forumet?",
+      "yes": "Ja, jag modererar",
+      "no": "Nej tack"
+    },
+    "join": {
+      "title": "Var med i forumet",
+      "shown": "De som modererar ser ditt namn och {club}. Andra ser dem bara om du skriver något.",
+      "shownChosen": "De som modererar ser ditt namn och den förening du väljer. Andra ser dem bara om du skriver något.",
+      "others": "Din förening får inte veta vilka forum du är med i.",
+      "leave": "Du kan lämna forumet när du vill.",
+      "now": "Gå med",
+      "nowFrom": "Gå med från {club}",
+      "ask": "Be att få vara med",
+      "askFrom": "Be att få vara med från {club}",
+      "waiting": "Du har bett att få vara med. Du får en notis när du är insläppt.",
+      "refused": "De som modererar har sagt nej den här gången.",
+      "takeBack": "Ta tillbaka"
+    },
+    "invited": {
+      "title": "{club} är inbjuden till forumet.",
+      "decline": "Tacka nej för föreningen"
+    },
+    "leave": {
+      "title": "Lämna forumet",
+      "text": "Det du har skrivit finns kvar. Du kan ta bort det under Mitt i forumet.",
+      "moderator": "Du slutar också att moderera. Det du har skrivit finns kvar, och du kan ta bort det under Mitt i forumet."
+    },
+    "nearby": {
+      "invite": "Bjud in till ett forum",
+      "inviteClub": "Bjud in {club} till ett forum"
+    },
+    "moderate": {
+      "title": "Ta hand om forumet",
+      "count": "{part} ({count})",
+      "parts": {
+        "waiting": "Väntar",
+        "decisions": "Beslut",
+        "members": "Medlemmar",
+        "invitations": "Inbjudna föreningar",
+        "settings": "Inställningar"
+      },
+      "closedReason": "Skäl: {reason}",
+      "requests": "Vill vara med",
+      "letIn": "Släpp in",
+      "refuse": "Säg nej",
+      "reports": "Rapporterat",
+      "closedReports": "Avslutade rapporter",
+      "reportsText": "Något om ett barn ligger alltid först. Du ser aldrig vem som rapporterade.",
+      "shutOut": "Personen kan läsa, men inte skriva i det här forumet. Egna inlägg kan ändras och tas bort som vanligt.",
+      "letBack": "Låt personen gå med igen",
+      "byOperator": "Den som driver {product} bestämde det här och svarar på det.",
+      "membersText": "Bara du och de andra som modererar ser listan.",
+      "moderator": "Modererar",
+      "since": "Med sedan {date}",
+      "askMember": "Fråga om att moderera",
+      "takeAway": "Ta bort från forumet",
+      "takeAwayText": "Personen är inte med längre och kan inte gå med igen. Det personen har skrivit finns kvar.",
+      "toPerson": "Till personen",
+      "asked": "Tillfrågade att moderera",
+      "questionBack": "Ta tillbaka frågan",
+      "askTitle": "Fråga någon om att moderera",
+      "askText": "Fråga en medlem i listan eller någon i din egen förening. Var gärna fler än två.",
+      "askSearch": "Sök efter någon i {club}",
+      "askName": "Namn",
+      "askNone": "Vi hittade ingen med det namnet som går att fråga.",
+      "ask": "Fråga",
+      "stepDown": "Sluta moderera",
+      "stepDownText": "Du är kvar som medlem i forumet.",
+      "stepDownLast": "Du är den enda som modererar. När du slutar kan ingen skriva i forumet förrän någon annan modererar. Du är kvar som medlem.",
+      "invite": "Bjud in en förening",
+      "inviteText": "Ledarna i föreningen kan gå med direkt, och de kan också tacka nej. Du kan bjuda in {count} föreningar om dagen.",
+      "findClub": "Sök efter en förening",
+      "noClub": "Vi hittade ingen förening som går att bjuda in.",
+      "inviteButton": "Bjud in",
+      "inviteClub": "Bjud in {club}",
+      "invited": {
+        "invited": "Inbjuden",
+        "declined": "Har tackat nej"
+      },
+      "invitedTitle": "Föreningar som är inbjudna",
+      "noneInvited": "Ingen förening är inbjuden än.",
+      "entryText": "När någon har skrivit kan forumet inte längre bli öppet för alla.",
+      "about": "Om forumet",
+      "closeTitle": "Stäng forumet",
+      "closeText": "Ingen kan skriva, men alla som är med kan läsa. Du kan öppna det igen.",
+      "openTitle": "Öppna forumet igen",
+      "openText": "Medlemmarna är kvar och kan skriva igen.",
+      "delete": "Ta bort forumet",
+      "deleteText": "Det går bara så länge ingen annan har skrivit. Forumet försvinner helt."
+    },
+    "done": {
+      "started": "Forumet är startat.",
+      "joined": "Du är med i forumet.",
+      "requested": "Du har bett att få vara med.",
+      "requestBack": "Du har tagit tillbaka det.",
+      "left": "Du är inte längre med i forumet.",
+      "moderating": "Tack! Du modererar nu forumet.",
+      "saidNo": "Du har tackat nej.",
+      "declined": "Föreningen har tackat nej.",
+      "written": "Det du skrev finns nu i forumet. Du får en notis när någon svarar.",
+      "saved": "Sparat.",
+      "closedNow": "Forumet är stängt.",
+      "openedNow": "Forumet är öppet igen.",
+      "forumDeleted": "Forumet är borttaget.",
+      "askedToModerate": "Frågan är skickad.",
+      "questionBack": "Frågan är tillbakatagen.",
+      "steppedDown": "Du modererar inte längre forumet.",
+      "takenAway": "Personen är inte längre med.",
+      "letIn": "Personen är med i forumet.",
+      "refused": "Du har sagt nej.",
+      "clubInvited": "Föreningen är inbjuden.",
+      "postHidden": "Inlägget är dolt.",
+      "postShown": "Inlägget syns igen.",
+      "shutOut": "Personen kan inte skriva här nu.",
+      "kept": "Rapporten är avslutad.",
+      "ended": "Beslutet gäller inte längre.",
+      "objectionAnswered": "Svaret är skickat."
     }
   }
 }

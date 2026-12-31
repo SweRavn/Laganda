@@ -12406,7 +12406,8 @@
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender.",
       "support": "Klubbenes spørsmål. Du ser ingenting om en klubb før den har gitt deg tilgang, og alt du åpner, vises i loggen dens.",
       "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer.",
-      "forum": "Ta hånd om det som er rapportert, og skriv alltid hvorfor til den det gjelder."
+      "forum": "Ta hånd om det som er rapportert, og skriv alltid hvorfor til den det gjelder.",
+      "forums": "Slå forum om andre emner på eller av, steng et forum med en grunn og hjelp et som ingen modererer."
     },
     "data-protection": {
       "cases": "Spørsmål om personopplysninger fra medlemmer og andre. Svar senest den dagen som står ved spørsmålet.",
@@ -12580,6 +12581,15 @@
     },
     "forum": {
       "home": "Spør og svar andre som bruker {product}, og stem på ønsker. Navnet ditt og klubben din vises."
+    },
+    "forums": {
+      "home": "Finn et forum å bli med i, eller start ditt eget hvis du er leder.",
+      "one": "Les om forumet, bli med og skriv. De som modererer, ser hvem som er med, andre ser bare hvor mange.",
+      "start": "Velg et navn, si hva forumet handler om og spør en til som kan moderere.",
+      "moderate": "Slipp inn dem som vil bli med, og ta hånd om det som er rapportert. Skriv alltid hvorfor til den det gjelder.",
+      "members": "Se hvem som er med, fjern noen med en grunn og spør flere om å moderere.",
+      "invite": "Inviter klubber. Lederne der kan bli med med en gang eller takke nei.",
+      "settings": "Bestem hva forumet handler om og hvem som kan bli med, eller steng det."
     }
   },
   "budgets": {
@@ -13950,6 +13960,14 @@
         "title": "Mitt i forumet",
         "words": "mine innlegg spørsmål svar slette skjulte personer beslutninger utestengt"
       },
+      "forums": {
+        "title": "Forum om ulike emner",
+        "words": "diskusjon samtale bli med ledere snakke andre klubber gruppe"
+      },
+      "startForum": {
+        "title": "Start et forum",
+        "words": "nytt forum opprette diskusjon emne moderere"
+      },
       "opsForum": {
         "title": "Forumet: rapporter",
         "words": "operatør moderere rapportert skjule innlegg"
@@ -13969,6 +13987,10 @@
       "opsForumSettings": {
         "title": "Forumet: hvem det er åpent for",
         "words": "operatør klubber som prøver åpne stenge"
+      },
+      "opsForumSubjects": {
+        "title": "Forum om andre emner: alle",
+        "words": "operatør slå på stenge forum uten moderator"
       }
     }
   },
@@ -14132,7 +14154,8 @@
         "forumDecisions": "Beslutninger",
         "forumAnswers": "Svar å se over",
         "forumWrite": "Skriv en nyhet",
-        "forumSettings": "Åpent for"
+        "forumSettings": "Åpent for",
+        "forumSubjects": "Forum om andre emner"
       }
     },
     "reason": {
@@ -14737,6 +14760,34 @@
         "removeReason": "Klubben prøver ikke forumet lenger",
         "removeTold": "Klubben deres prøver ikke forumet lenger."
       },
+      "subjects": {
+        "title": "Forum om andre emner",
+        "intro": "Ledere i klubbene starter forumene og modererer dem. Du ser alle navn og beskrivelser, og kan stenge et forum som ikke hører hjemme her.",
+        "on": "Forum om andre emner er på",
+        "off": "Forum om andre emner er av",
+        "onText": "Klubbene som forumet er åpent for, kan starte egne forum og bli med i andres.",
+        "offText": "Ingen andre enn du ser forumene. Det som allerede er skrevet, blir værende.",
+        "turnOn": "Slå på",
+        "turnOff": "Slå av",
+        "list": "Alle forum",
+        "all": "Alle",
+        "unmoderated": "Uten moderator",
+        "none": "Ingen har startet et forum ennå.",
+        "noneUnmoderated": "Alle forum har noen som modererer.",
+        "moderators": "{count, plural, =0 {ingen modererer} one {# modererer} other {# modererer}}",
+        "states": {
+          "waiting": "Venter på en moderator til",
+          "open": "Åpnet",
+          "unmoderated": "Uten moderator",
+          "closed": "Stengt av dem som modererer",
+          "closed_by_operator": "Stengt av en operatør"
+        },
+        "ask": "Spør et medlem om å moderere",
+        "noMembers": "Det er ingen medlemmer å spørre.",
+        "why": "Til dem som modererer",
+        "whyHelp": "De leser dette. Skriv hva som er galt, uten å nevne noen.",
+        "in": "I forumet {forum}"
+      },
       "reach": {
         "nobody": "Ingen",
         "clubs": "Klubbene nedenfor",
@@ -14751,7 +14802,10 @@
         "answered": "Svaret er sendt.",
         "looked": "Ferdig.",
         "published": "Publisert.",
-        "saved": "Lagret."
+        "saved": "Lagret.",
+        "subjectClosed": "Forumet er stengt.",
+        "subjectOpened": "Forumet er åpent igjen.",
+        "subjectAsked": "Spørsmålet er sendt."
       }
     }
   },
@@ -17241,6 +17295,7 @@
       "title": "Regler for forumet",
       "accept": "Jeg har lest reglene og følger dem.",
       "about": "Skriv om {product}, ikke om medlemmer eller andre personer.",
+      "children": "Ikke skriv noe om enkeltbarn, heller ikke uten navn. Er du bekymret for et barn? Rapporter innlegget, og ring 112 hvis det haster.",
       "kind": "Vær grei. Ingen trusler, ikke noe hat og ingen personangrep.",
       "sensitive": "Ikke skriv noe sensitivt, for eksempel om helse, religion eller politikk. Det gjelder også deg selv.",
       "pictures": "Ikke vis personer eller personopplysninger på bilder.",
@@ -17309,6 +17364,217 @@
       "objectSend": "Send",
       "objected": "Du sa imot beslutningen {date}. Du får et varsel når noen har svart.",
       "answer": "Svar på det du skrev"
+    }
+  },
+  "forums": {
+    "title": "Forum om ulike emner",
+    "hint": "Snakk med andre om det dere driver med",
+    "intro": "Her snakker voksne i ulike klubber med hverandre. Ledere starter forumene og tar vare på dem.",
+    "product": "Forumet om {product}",
+    "nobody": "Noen som ikke er i klubben sin lenger",
+    "moderatedBy": "Modereres av",
+    "members": "{count, plural, one {# medlem} other {# medlemmer}}",
+    "entries": {
+      "open": "Åpent",
+      "approval": "Med godkjenning",
+      "invitation": "Med invitasjon"
+    },
+    "entryHelp": {
+      "open": "Alle voksne i klubbene her kan lese. Den som vil skrive, blir med.",
+      "approval": "Andre ser navnet og beskrivelsen og kan be om å bli med. Bare medlemmer leser.",
+      "invitation": "Bare klubber som dere inviterer, ser forumet. Bare medlemmer leser."
+    },
+    "places": {
+      "own": "Mine forum",
+      "invited": "Klubben din er invitert",
+      "activity": "For det dere driver med",
+      "other": "Andre forum"
+    },
+    "mine": {
+      "asked": "Du er spurt om å moderere",
+      "moderates": "Du modererer",
+      "member": "Du er med",
+      "requested": "Du har bedt om å bli med",
+      "waiting": "Venter på en moderator til",
+      "closed": "Stengt",
+      "elsewhere": "I et forum om et annet emne",
+      "answerElsewhere": "Svar i et forum om et annet emne"
+    },
+    "list": {
+      "empty": "Her er det ingen forum ennå.",
+      "conversation": "Samtaler"
+    },
+    "search": {
+      "label": "Søk etter et forum",
+      "none": "Vi fant ingen forum som heter det.",
+      "noThreads": "Vi fant ingenting med de ordene. Prøv andre ord."
+    },
+    "states": {
+      "waiting": "Forumet åpner når en moderator til har sagt ja. Har ingen gjort det innen 30 dager, blir forumet slettet.",
+      "open": "Forumet er åpent.",
+      "unmoderated": "Ingen modererer forumet akkurat nå. Du kan lese, men ingen kan skrive.",
+      "closed": "De som modererer, har stengt forumet. Det som er skrevet, kan fortsatt leses.",
+      "closed_by_operator": "Den som driver {product}, har stengt forumet."
+    },
+    "rules": {
+      "about": "Skriv om det forumet handler om, ikke om medlemmer eller andre personer.",
+      "moderators": "De som modererer forumet, kan skjule et innlegg, fjerne deg som medlem eller stenge deg ute fra å skrive. Du får vite hvorfor og kan be noen andre vurdere det.",
+      "members": "De som modererer, ser hvem som er med, med navn og klubb. Andre medlemmer ser hvor mange dere er."
+    },
+    "guide": {
+      "title": "Dette tar du på deg",
+      "two": "Du og minst én til tar vare på forumet. Navnet ditt og klubben din vises for alle som kan lese det.",
+      "look": "Se på det som venter, så snart du kan. Det som har ventet i tre dager, går til dem som driver {product}. Rapporter om barn går dit med en gang.",
+      "why": "Hvis du skjuler noe eller fjerner noen, skriver du hvorfor. Personen leser det og kan be noen andre vurdere det.",
+      "names": "Du ser hvem som er med, for å kunne ta vare på forumet. Ikke fortell det til andre, og ikke bruk det til noe annet.",
+      "stop": "Du kan slutte å moderere når du vil. Et forum uten moderator er stengt for nye innlegg."
+    },
+    "fields": {
+      "name": "Hva skal forumet hete?",
+      "description": "Hva handler det om?",
+      "descriptionHelp": "Alle som kan finne forumet, leser dette.",
+      "activity": "Hvilken aktivitet gjelder det? (valgfritt)",
+      "noActivity": "Ingen bestemt",
+      "activityHelp": "Klubber med samme aktivitet ser forumet høyere opp i listen.",
+      "district": "Hvilket område gjelder det? (valgfritt)",
+      "districtHelp": "For eksempel en kommune eller en krets.",
+      "entry": "Hvem kan bli med?"
+    },
+    "start": {
+      "title": "Start et forum",
+      "nameHelp": "Så viser vi om det allerede finnes et forum som ligner.",
+      "club": "Fra hvilken klubb?",
+      "otherClub": "Velg en annen klubb",
+      "alike": "Finnes forumet allerede?",
+      "noneAlike": "Vi fant ingen forum med et navn som ligner på dette. Fyll ut resten.",
+      "shown": "Du starter forumet fra {club}. Navnet ditt og {club} vises som moderator.",
+      "colleague": "Hvem andre kan moderere?",
+      "colleagueLater": "Jeg spør noen senere",
+      "colleagueHelp": "Forumet åpner når personen har sagt ja. Finner du ikke riktig person, kan du søke i neste steg.",
+      "send": "Start forumet"
+    },
+    "write": {
+      "conversation": "Start en samtale",
+      "send": "Send"
+    },
+    "asked": {
+      "title": "Vil du moderere forumet?",
+      "yes": "Ja, jeg modererer",
+      "no": "Nei takk"
+    },
+    "join": {
+      "title": "Vær med i forumet",
+      "shown": "De som modererer, ser navnet ditt og {club}. Andre ser dem bare hvis du skriver noe.",
+      "shownChosen": "De som modererer, ser navnet ditt og klubben du velger. Andre ser dem bare hvis du skriver noe.",
+      "others": "Klubben din får ikke vite hvilke forum du er med i.",
+      "leave": "Du kan forlate forumet når du vil.",
+      "now": "Bli med",
+      "nowFrom": "Bli med fra {club}",
+      "ask": "Be om å bli med",
+      "askFrom": "Be om å bli med fra {club}",
+      "waiting": "Du har bedt om å bli med. Du får et varsel når du slipper inn.",
+      "refused": "De som modererer, har sagt nei denne gangen.",
+      "takeBack": "Ta det tilbake"
+    },
+    "invited": {
+      "title": "{club} er invitert til forumet.",
+      "decline": "Takk nei for klubben"
+    },
+    "leave": {
+      "title": "Forlat forumet",
+      "text": "Det du har skrevet, blir værende. Du kan slette det under Mitt i forumet.",
+      "moderator": "Du slutter også å moderere. Det du har skrevet, blir værende, og du kan slette det under Mitt i forumet."
+    },
+    "nearby": {
+      "invite": "Inviter til et forum",
+      "inviteClub": "Inviter {club} til et forum"
+    },
+    "moderate": {
+      "title": "Ta vare på forumet",
+      "count": "{part} ({count})",
+      "parts": {
+        "waiting": "Venter",
+        "decisions": "Beslutninger",
+        "members": "Medlemmer",
+        "invitations": "Inviterte klubber",
+        "settings": "Innstillinger"
+      },
+      "closedReason": "Grunn: {reason}",
+      "requests": "Vil bli med",
+      "letIn": "Slipp inn",
+      "refuse": "Si nei",
+      "reports": "Rapportert",
+      "closedReports": "Avsluttede rapporter",
+      "reportsText": "Noe om et barn ligger alltid først. Du ser aldri hvem som rapporterte.",
+      "shutOut": "Personen kan lese, men ikke skrive i dette forumet. Egne innlegg kan endres og slettes som før.",
+      "letBack": "La personen bli med igjen",
+      "byOperator": "Den som driver {product}, bestemte dette og svarer på det.",
+      "membersText": "Bare du og de andre som modererer, ser listen.",
+      "moderator": "Modererer",
+      "since": "Med siden {date}",
+      "askMember": "Spør om å moderere",
+      "takeAway": "Fjern fra forumet",
+      "takeAwayText": "Personen er ikke med lenger og kan ikke bli med igjen. Det personen har skrevet, blir værende.",
+      "toPerson": "Til personen",
+      "asked": "Spurt om å moderere",
+      "questionBack": "Ta spørsmålet tilbake",
+      "askTitle": "Spør noen om å moderere",
+      "askText": "Spør et medlem i listen eller noen i din egen klubb. Vær gjerne flere enn to.",
+      "askSearch": "Søk etter noen i {club}",
+      "askName": "Navn",
+      "askNone": "Vi fant ingen med det navnet som kan spørres.",
+      "ask": "Spør",
+      "stepDown": "Slutt å moderere",
+      "stepDownText": "Du er fortsatt medlem i forumet.",
+      "stepDownLast": "Du er den eneste som modererer. Når du slutter, kan ingen skrive i forumet før noen andre modererer. Du er fortsatt medlem.",
+      "invite": "Inviter en klubb",
+      "inviteText": "Lederne i klubben kan bli med med en gang, og de kan også takke nei. Du kan invitere {count} klubber om dagen.",
+      "findClub": "Søk etter en klubb",
+      "noClub": "Vi fant ingen klubb som kan inviteres.",
+      "inviteButton": "Inviter",
+      "inviteClub": "Inviter {club}",
+      "invited": {
+        "invited": "Invitert",
+        "declined": "Har takket nei"
+      },
+      "invitedTitle": "Klubber som er invitert",
+      "noneInvited": "Ingen klubb er invitert ennå.",
+      "entryText": "Når noen har skrevet, kan forumet ikke lenger bli åpent for alle.",
+      "about": "Om forumet",
+      "closeTitle": "Steng forumet",
+      "closeText": "Ingen kan skrive, men alle som er med, kan lese. Du kan åpne det igjen.",
+      "openTitle": "Åpne forumet igjen",
+      "openText": "Medlemmene er fortsatt med og kan skrive igjen.",
+      "delete": "Slett forumet",
+      "deleteText": "Det går bare så lenge ingen andre har skrevet. Forumet blir borte for godt."
+    },
+    "done": {
+      "started": "Forumet er startet.",
+      "joined": "Du er med i forumet.",
+      "requested": "Du har bedt om å bli med.",
+      "requestBack": "Du har tatt det tilbake.",
+      "left": "Du er ikke lenger med i forumet.",
+      "moderating": "Takk! Du modererer nå forumet.",
+      "saidNo": "Du har takket nei.",
+      "declined": "Klubben har takket nei.",
+      "written": "Det du skrev, finnes nå i forumet. Du får et varsel når noen svarer.",
+      "saved": "Lagret.",
+      "closedNow": "Forumet er stengt.",
+      "openedNow": "Forumet er åpent igjen.",
+      "forumDeleted": "Forumet er slettet.",
+      "askedToModerate": "Spørsmålet er sendt.",
+      "questionBack": "Spørsmålet er tatt tilbake.",
+      "steppedDown": "Du modererer ikke lenger forumet.",
+      "takenAway": "Personen er ikke lenger med.",
+      "letIn": "Personen er med i forumet.",
+      "refused": "Du har sagt nei.",
+      "clubInvited": "Klubben er invitert.",
+      "postHidden": "Innlegget er skjult.",
+      "postShown": "Innlegget vises igjen.",
+      "shutOut": "Personen kan ikke skrive her nå.",
+      "kept": "Rapporten er avsluttet.",
+      "ended": "Beslutningen gjelder ikke lenger.",
+      "objectionAnswered": "Svaret er sendt."
     }
   }
 }

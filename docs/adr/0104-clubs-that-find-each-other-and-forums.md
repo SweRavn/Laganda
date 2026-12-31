@@ -234,3 +234,27 @@ own that is off from the start. The chat (C2) is not built.
   those who had it when it was sent.
 - **The search** has the forum as one of a post's words, so that searching a
   small forum does not go through what is written in the others.
+
+### The web
+
+- **A thread has one address**, `/forum/:threadId`, in every forum: the page
+  asks the API which forum the thread is in and shows that forum's name, rules
+  and way back. The forums are at `/forums`, `/forums/:id` and
+  `/forums/:id/moderate` (what waits; below it decisions, members, invited clubs
+  and settings), the operators' part at `/ops/forum/subjects`.
+- **The components are those of part B.** What differs is one prop: who
+  moderates here (`operator`, or the forum's own moderators), which decides
+  which actions a post has.
+- **No sign of the forums where they are not.** Every way in (the support page,
+  Mitt i forumet, Föreningar i närheten, the function search) is shown only when
+  `GET /forums` answers. The help pages are unlisted, as those of part B.
+- **Starting has two steps**, so that forums with a similar name are seen before
+  the rest is written, also without JavaScript.
+- **The rules are version 2**: a rule about children in every forum, and in a
+  forum on another subject its own first rule, who moderates it, and that the
+  members see how many they are. Everybody accepts them again before the next
+  post, in the Laganda forum too.
+- **Leaving, saying no and deleting lead to the list**: the forum may not be
+  there for the person afterwards.
+- **A club nearby may not have the forums.** The list of clubs does not tell
+  which do, so the invitation is refused with a sentence that says so.

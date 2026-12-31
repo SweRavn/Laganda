@@ -12,6 +12,7 @@ import {
   type ForumPost,
   type ForumThreadSummary,
   pictureReferences,
+  type SubjectForum,
 } from "@laganda/shared";
 import { foldClass, LinkButton, LinkRows, openerClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
@@ -21,6 +22,12 @@ import { Markdown } from "./markdown.tsx";
 import { opsFormats } from "./ops.tsx";
 
 type T = Awaited<ReturnType<typeof getTranslations<never>>>;
+
+/** The forum about the product, or one on any other subject (part C1). */
+export type AnyForum = Forum | SubjectForum;
+export const isSubject = (forum: AnyForum): forum is SubjectForum => "state" in forum;
+/** Who moderates what is on the page: the operators, or those of the forum with this ID. */
+export type Moderates = "operator" | { forumId: string } | null;
 
 /** Whoever wrote it, as everybody sees them. */
 export const authorOf = (t: T, post: Pick<ForumPost, "author" | "official" | "mine">): string => {
@@ -126,7 +133,7 @@ async function PostActions({
   threadId: string;
   /** The cursor of the page of answers it is on. */
   page: string;
-  moderates: boolean;
+  moderates: Moderates;
 }) {
   const t = await getTranslations();
   const ids = (
@@ -135,7 +142,7 @@ async function PostActions({
       <input type="hidden" name="postId" value={post.id} />
     </>
   );
-  const official = post.official && moderates;
+  const official = post.official && moderates === "operator";
   return (
     <details data-testid="forum-post-actions">
       <summary className={`${foldClass} text-sm`}>{t("forum.post.actions")}</summary>
@@ -189,7 +196,9 @@ async function PostActions({
             </ActionForm>
           </>
         ) : null}
-        {moderates && !post.mine && !post.official ? <ModeratePost post={post} /> : null}
+        {moderates && !post.mine && !post.official ? (
+          <ModeratePost post={post} by={moderates} />
+        ) : null}
       </div>
     </details>
   );
@@ -200,7 +209,7 @@ export async function PostView({
   post,
   threadId,
   page = "",
-  moderates = false,
+  moderates = null,
   mayMark = false,
   helped = false,
 }: {
@@ -208,7 +217,7 @@ export async function PostView({
   threadId: string;
   page?: string;
   /** The reader moderates the forum. */
-  moderates?: boolean;
+  moderates?: Moderates;
   /** The reader asked, and can say that this answer helped. */
   mayMark?: boolean;
   /** This is the answer that helped. */
@@ -244,7 +253,7 @@ export async function PostView({
         </ActionForm>
       ) : null}
       {(post.state === "shown" && !post.official) ||
-      (post.official && moderates && post.state !== "deleted") ||
+      (post.official && moderates === "operator" && post.state !== "deleted") ||
       (post.state === "hidden" && post.mine) ? (
         <PostActions post={post} threadId={threadId} page={page} moderates={moderates} />
       ) : null}
@@ -253,9 +262,19 @@ export async function PostView({
 }
 
 /** What stops somebody from writing, said where they would have written. */
-export async function ForumStopped({ forum }: { forum: Forum }) {
+export async function ForumStopped({ forum }: { forum: AnyForum }) {
   const t = await getTranslations();
   if (!forum.stop) return null;
+  if (isSubject(forum) && (forum.stop === "closed" || forum.stop === "not_member")) {
+    return (
+      <p className="max-w-prose rounded-md bg-raised px-3 py-2" data-testid="forum-stopped">
+        {t(forum.stop === "closed" ? `forums.states.${forum.state}` : "forum.stops.not_member")}{" "}
+        {forum.stop === "not_member" ? (
+          <TextLink href={`/forums/${forum.id}`}>{forum.name}</TextLink>
+        ) : null}
+      </p>
+    );
+  }
   return (
     <p className="max-w-prose rounded-md bg-raised px-3 py-2" data-testid="forum-stopped">
       {t(`forum.stops.${forum.stop}`)}{" "}
@@ -276,21 +295,44 @@ export async function ForumElsewhere() {
   );
 }
 
-const RULES = ["about", "kind", "sensitive", "pictures", "legal", "moderators", "name"] as const;
-export async function ForumRules() {
-  const t = await getTranslations("forum.rules");
+const RULES = [
+  "about",
+  "children",
+  "kind",
+  "sensitive",
+  "pictures",
+  "legal",
+  "moderators",
+  "name",
+] as const;
+/** What the rules say otherwise in a forum on another subject, and what they add. */
+const SUBJECT_RULES = {
+  about: "forums.rules.about",
+  moderators: "forums.rules.moderators",
+} as const;
+export async function ForumRules({ forum }: { forum: AnyForum }) {
+  const t = await getTranslations();
+  const subject = isSubject(forum);
   return (
     <ul className="max-w-prose list-disc space-y-1 pl-6 text-sm">
       {RULES.map((rule) => (
-        <li key={rule}>{t(rule)}</li>
+        <li key={rule}>
+          {t(
+            subject && (rule === "about" || rule === "moderators")
+              ? SUBJECT_RULES[rule]
+              : `forum.rules.${rule}`,
+          )}
+        </li>
       ))}
+      {subject ? <li>{t("forums.rules.members")}</li> : null}
     </ul>
   );
 }
 
 // --- Whoever moderates ------------------------------------------------------------------------
 
-async function GroundField({ ground }: { ground?: ForumPost["hiddenGround"] | undefined }) {
+/** Why, as one of the few grounds. */
+export async function GroundField({ ground }: { ground?: ForumPost["hiddenGround"] | undefined }) {
   const t = await getTranslations();
   return (
     <label className="block space-y-1">
@@ -306,11 +348,11 @@ async function GroundField({ ground }: { ground?: ForumPost["hiddenGround"] | un
     </label>
   );
 }
-async function ReasonToAuthor() {
+export async function ReasonToAuthor({ label }: { label?: string }) {
   const t = await getTranslations("ops.forum.hide");
   return (
     <label className="block space-y-1">
-      <span className="block text-sm font-medium">{t("reason")}</span>
+      <span className="block text-sm font-medium">{label ?? t("reason")}</span>
       <textarea
         name="reason"
         required
@@ -326,20 +368,31 @@ async function ReasonToAuthor() {
 /** Hides a post at once, and shuts its author out: each with a reason that they read. */
 export async function ModeratePost({
   post,
+  by,
   ground,
 }: {
   post: Pick<ForumPost, "id" | "state" | "hiddenGround">;
+  by: NonNullable<Moderates>;
   ground?: ForumPost["hiddenGround"];
 }) {
+  const all = await getTranslations();
   const t = await getTranslations("ops.forum");
   const about = ground ?? post.hiddenGround;
+  const own = by !== "operator";
+  const which = own ? "forums" : "ops-forum";
+  const ids = (
+    <>
+      {own ? <input type="hidden" name="forumId" value={by.forumId} /> : null}
+      <input type="hidden" name="postId" value={post.id} />
+    </>
+  );
   return (
     <div className="max-w-prose space-y-2">
       {post.state === "hidden" ? null : (
-        <details data-testid="ops-forum-hide">
+        <details data-testid={`${which}-hide`}>
           <summary className={openerClass}>{t("hide.title")}</summary>
-          <ActionForm action="ops-forum-hide" className="mt-2 space-y-3">
-            <input type="hidden" name="postId" value={post.id} />
+          <ActionForm action={`${which}-hide`} className="mt-2 space-y-3">
+            {ids}
             <GroundField ground={about} />
             <ReasonToAuthor />
             <button type="submit" className={buttonClass}>
@@ -348,11 +401,11 @@ export async function ModeratePost({
           </ActionForm>
         </details>
       )}
-      <details data-testid="ops-forum-shut-out">
+      <details data-testid={`${which}-shut-out`}>
         <summary className={openerClass}>{t("shutOut.title")}</summary>
-        <ActionForm action="ops-forum-shut-out" className="mt-2 space-y-3">
-          <input type="hidden" name="postId" value={post.id} />
-          <p className="text-sm">{t("shutOut.text")}</p>
+        <ActionForm action={`${which}-shut-out`} className="mt-2 space-y-3">
+          {ids}
+          <p className="text-sm">{own ? all("forums.moderate.shutOut") : t("shutOut.text")}</p>
           <GroundField ground={about} />
           <fieldset>
             <legend className="text-sm font-medium">{t("shutOut.length")}</legend>

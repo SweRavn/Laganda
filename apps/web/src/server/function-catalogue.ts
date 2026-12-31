@@ -34,8 +34,8 @@ export interface FunctionEntry {
    */
   kinds?: "teams" | "tree" | "reach" | "collection" | "occasion" | "lasting" | "activities";
   operator?: true;
-  /** What the server must have switched on for the person (`GET /me`, and `GET /me/forums`). */
-  mine?: "myTraining" | "developmentPlans" | "forum";
+  /** What the server must have switched on for the person (`GET /me`, `GET /me/forums`, `GET /forums`). */
+  mine?: "myTraining" | "developmentPlans" | "forum" | "forums" | "startsForums";
 }
 
 export const FUNCTIONS = {
@@ -83,6 +83,8 @@ export const FUNCTIONS = {
   helpSupport: { href: "/support" },
   forum: { href: "/forum", mine: "forum" },
   forumMine: { href: "/forum/mine", mine: "forum" },
+  forums: { href: "/forums", mine: "forums" },
+  startForum: { href: "/forums/new", mine: "startsForums" },
   findClub: { href: "/clubs/find" },
   joinCode: { href: "/join" },
   createClub: { href: "/clubs/new" },
@@ -656,6 +658,7 @@ export const FUNCTIONS = {
   opsForumAnswers: { href: "/ops/forum/answers", operator: true },
   opsForumWrite: { href: "/ops/forum/write", operator: true },
   opsForumSettings: { href: "/ops/forum/settings", operator: true },
+  opsForumSubjects: { href: "/ops/forum/subjects", operator: true },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
 
@@ -758,6 +761,13 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/forum/[threadId]": "one thread of the forum",
   "/forum/new": "a new question or wish, from the forum",
   "/forum/mine/[postId]": "one's own post in the forum, to change it",
+  "/forums/[forumId]": "one forum, from the list of them",
+  "/forums/[forumId]/new": "to write in one forum, from it",
+  "/forums/[forumId]/moderate": "what waits in a forum one moderates, from it",
+  "/forums/[forumId]/moderate/decisions": "a part of looking after one forum",
+  "/forums/[forumId]/moderate/invitations": "a part of looking after one forum",
+  "/forums/[forumId]/moderate/members": "a part of looking after one forum",
+  "/forums/[forumId]/moderate/settings": "a part of looking after one forum",
   "/clubs/[clubId]/support/new": "a new case, from the support's page and the help",
   "/me/platform-messages/[messageId]": "one message",
 };

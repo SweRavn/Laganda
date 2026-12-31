@@ -7,7 +7,7 @@ import { operatorNoteFields, OperatorReasonSchema } from "../ops/note.ts";
 import { z } from "../zod.ts";
 
 /** Raised when the rules (`forum.rules` in the catalogues) change: they are accepted again. */
-export const FORUM_RULES_VERSION = 1;
+export const FORUM_RULES_VERSION = 2;
 /** From this age (F2); the database has the same in `app.forum_age()`. */
 export const FORUM_AGE = 18;
 /** Open for everyone only with this many who moderate (F7). */

@@ -141,11 +141,16 @@ describe("the rules for help texts", () => {
 });
 
 describe("the pages that are unlisted", () => {
-  it("are those of the forum, and no index, guide or other page leads to them", () => {
+  it("are those of the forums, and no index, guide or other page leads to them", () => {
     for (const locale of SUPPORTED_LOCALES) {
       const { index, pages } = built[locale];
       const unlisted = Object.values(pages).filter((p) => p.unlisted);
-      expect(unlisted.map((p) => p.id)).toEqual(["forum", "moderate-forum"]);
+      expect(unlisted.map((p) => p.id)).toEqual([
+        "forum",
+        "forums",
+        "moderate-forum",
+        "moderate-own-forum",
+      ]);
       const listed = Object.values(pages).filter((p) => !p.unlisted);
       const rest = JSON.stringify([index, listed]);
       // A child's account sees no sign that there is a forum (docs/dpia-forum.md).

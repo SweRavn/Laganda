@@ -48,6 +48,9 @@ describe("writing in the forum", () => {
     expect(ask.done(form(ASKED), { id: POST, threadId: THREAD })).toBe(
       `/forum/${THREAD}?done=asked`,
     );
+    expect(ask.done(form({ ...ASKED, kind: "conversation" }), { threadId: THREAD })).toBe(
+      `/forum/${THREAD}?done=written`,
+    );
     expect(ask.done(form(ASKED), { threadId: "../x" })).toBe("/forum?done=asked");
   });
 

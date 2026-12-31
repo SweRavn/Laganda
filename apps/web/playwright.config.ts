@@ -315,8 +315,10 @@ const PROJECTS: Suite[] = [
   { name: "nearby-clubs", testMatch: /nearby-clubs\.spec\.ts/, dependencies: ["money-flow"] },
   // The forum (P3.42 part B): what Mikael asks is deleted again.
   { name: "forum", testMatch: /forum\.spec\.ts/, dependencies: ["nearby-clubs"] },
+  // Forums on any subject (P3.42 part C1): the one Anna starts is closed again.
+  { name: "subject-forums", testMatch: /subject-forums\.spec\.ts/, dependencies: ["forum"] },
   // The map at a place (P3.30): the place Anna adds is deleted again.
-  { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["forum"] },
+  { name: "maps", testMatch: /maps\.spec\.ts/, dependencies: ["subject-forums"] },
   // Film for the team's own learning (P4.1): Sara's no is taken back; the other club has answered.
   { name: "films", testMatch: /films\.spec\.ts/, dependencies: ["maps"] },
   // Temporary groups (P3.39 part C): the one Erik makes is closed again.

@@ -3,7 +3,7 @@
 // moderator has decided about it with the way to object, and whom one has
 // hidden. For oneself only: nobody else has such a page (F5).
 import { FORUM_OBJECTION_MAX, type ForumDecision } from "@laganda/shared";
-import { BackLink, LinkButton, LinkRows, openerClass } from "@laganda/ui/links";
+import { BackLink, LinkButton, LinkRows, openerClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -18,6 +18,8 @@ import { one, opsFormats } from "../../../../components/ops.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PlainText } from "../../../../components/support.tsx";
 import {
+  findForum,
+  findForums,
   getMyForumDecisions,
   getMyForumHiddenAuthors,
   getMyForumPosts,
@@ -39,8 +41,9 @@ async function Decision({ decision: d }: { decision: ForumDecision }) {
       data-kind={d.kind}
     >
       <p className="font-medium">{t(`forum.decision.${d.kind}`)}</p>
-      <p className="text-sm text-muted">
+      <p className="break-words text-sm text-muted">
         {[
+          ...(d.forumName ? [d.forumName] : []),
           format.day(d.at),
           t("forum.decision.why", { ground: t(`forum.grounds.${d.ground}`) }),
           ...(d.ended
@@ -95,13 +98,17 @@ async function Decision({ decision: d }: { decision: ForumDecision }) {
 
 export default async function MyForumPage({ searchParams }: Props) {
   const query = await searchParams;
-  const [t, format, posts, decisions, hidden] = await Promise.all([
+  const [t, format, product, forums, posts, decisions, hidden] = await Promise.all([
     getTranslations(),
     opsFormats(),
+    findForum(),
+    findForums(),
     getMyForumPosts(one(query.cursor) || null),
     getMyForumDecisions(),
     getMyForumHiddenAuthors(one(query.authors) || null),
   ]);
+  const elsewhere = (p: { forumId?: string | undefined }) =>
+    product !== null && p.forumId !== undefined && p.forumId !== product.id;
   const done = DONE.find((d) => d === query.done);
   return (
     <div className="max-w-2xl space-y-8" data-testid="forum-mine-page">
@@ -109,6 +116,11 @@ export default async function MyForumPage({ searchParams }: Props) {
         <BackLink href="/forum">{t("forum.title")}</BackLink>
         <PageHeading helpTopic="forum.home">{t("forum.mine.title")}</PageHeading>
         <p className="text-muted">{t("forum.mine.intro")}</p>
+        {forums ? (
+          <p>
+            <TextLink href="/forums">{t("forums.title")}</TextLink>
+          </p>
+        ) : null}
       </div>
       <FormError code={query.error} />
       {done ? <Notice>{t(`forum.done.${done}`)}</Notice> : null}
@@ -136,9 +148,19 @@ export default async function MyForumPage({ searchParams }: Props) {
           items={posts.items.map((p) => ({
             key: p.id,
             href: `/forum/mine/${p.id}`,
-            label: <span className="break-words">{p.title ?? t("forum.noTitle")}</span>,
+            label: (
+              <span className="break-words">
+                {p.title ??
+                  t(!p.opening && elsewhere(p) ? "forums.mine.answerElsewhere" : "forum.noTitle")}
+              </span>
+            ),
             hint: [
-              p.opening ? t(`forum.kinds.${p.kind}`) : t("forum.mine.answerTo"),
+              // The kind and an answer's heading come for the forum about the product only.
+              ...(!elsewhere(p)
+                ? [t(p.opening ? `forum.kinds.${p.kind}` : "forum.mine.answerTo")]
+                : p.title
+                  ? [t(p.opening ? "forums.mine.elsewhere" : "forums.mine.answerElsewhere")]
+                  : []),
               format.day(p.at),
               ...(p.state === "hidden" ? [t("forum.mine.hidden")] : []),
             ].join(" · "),

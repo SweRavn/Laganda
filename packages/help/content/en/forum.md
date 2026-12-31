@@ -5,7 +5,7 @@ summary: Ask others who use {product}, wish for something and stay safe when you
 guides:
 screens: /forum, /forum/[threadId], /forum/new, /forum/mine, /forum/mine/[postId]
 keywords: ask, wish, suggestion, news, vote, report
-related: ask-support, protected-identity
+related: forums, ask-support, protected-identity
 unlisted: yes
 updated: 2026-12-30
 ---
@@ -27,6 +27,8 @@ Others can vote for a wish. The votes are advice, not a promise. Nobody sees who
 Everyone who reads it sees your name and the club you write from. They do not see your role, your group or anything else about you. No page shows everything you have written, except the one only you see.
 
 > Write nothing about members or other people, and show none in pictures. If it is about somebody in your club, the support or the club’s administrators can help you.
+
+Write nothing about individual children, not even without a name. Are you worried about a child? Report the post, and call 112 if it is urgent.
 
 ## Change and delete {#change}
 

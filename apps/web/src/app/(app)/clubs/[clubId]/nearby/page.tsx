@@ -2,14 +2,24 @@
 // "Föreningar i närheten" (P3.42 part A, ADR 0104 decisions 2-5): clubs with
 // one of the club's activities, the nearest first, in the server's steps. The
 // activity and how far are links, so a tap is enough and no script is needed.
+// Whoever moderates a forum can invite a club to it here (part C1).
 // An empty list says what to do: look further away, or choose the club's place.
 import { profileName } from "@laganda/i18n";
-import { isUuid, type NearbyActivity } from "@laganda/shared";
-import { Choices, LinkButton, TextLink } from "@laganda/ui/links";
+import { type ForumSummary, isUuid, type NearbyActivity } from "@laganda/shared";
+import { Choices, LinkButton, LinkRows, openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";
+import { FormError } from "../../../../../components/form-error.tsx";
+import { ForumsNotice } from "../../../../../components/forums.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getClub, getMyClubs, getNearbyClubs } from "../../../../../server/data.ts";
+import {
+  findForums,
+  getClub,
+  getForumsIModerate,
+  getMyClubs,
+  getNearbyClubs,
+} from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -22,6 +32,38 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("nearbyClubs.title") };
 }
 
+/** One tap for each of the forums one moderates; the club's own answer comes later. */
+async function InviteToForum({
+  club,
+  forums,
+}: {
+  club: { id: string; name: string };
+  forums: readonly ForumSummary[];
+}) {
+  const t = await getTranslations("forums.nearby");
+  return (
+    <details data-testid="nearby-invite">
+      <summary className={openerClass} aria-label={t("inviteClub", { club: club.name })}>
+        {t("invite")}
+      </summary>
+      <ActionForm action="forums-invite" className="mt-2 flex flex-wrap gap-2">
+        <input type="hidden" name="clubId" value={club.id} />
+        {forums.map((f) => (
+          <button
+            key={f.id}
+            type="submit"
+            name="forumId"
+            value={f.id}
+            className={secondaryButtonClass}
+          >
+            {f.name}
+          </button>
+        ))}
+      </ActionForm>
+    </details>
+  );
+}
+
 export default async function NearbyClubsPage({ params, searchParams }: Props) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
   const one = (value: string | string[] | undefined) =>
@@ -29,7 +71,7 @@ export default async function NearbyClubsPage({ params, searchParams }: Props) {
   const asked = Number(query.within);
   const within = WITHIN.find((km) => km === asked) ?? 100;
   const cursor = one(query.cursor);
-  const [t, all, locale, club, mine, found] = await Promise.all([
+  const [t, all, locale, club, mine, found, forums] = await Promise.all([
     getTranslations("nearbyClubs"),
     getTranslations(),
     getLocale(),
@@ -40,7 +82,10 @@ export default async function NearbyClubsPage({ params, searchParams }: Props) {
       within,
       cursor: cursor && isUuid(cursor) ? cursor : null,
     }),
+    findForums(),
   ]);
+  // One's own come first in the list: no other request for whoever moderates none.
+  const moderated = forums?.items.some((f) => f.moderates) ? await getForumsIModerate() : [];
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   const canSettings = permissions.includes("club.settings.update");
   const nameOf = (a: NearbyActivity) =>
@@ -63,6 +108,8 @@ export default async function NearbyClubsPage({ params, searchParams }: Props) {
         <PageHeading helpTopic="clubs.nearby">{t("title")}</PageHeading>
         <p className="text-muted">{t("intro", { club: club.name })}</p>
       </div>
+      <FormError code={query.error} />
+      <ForumsNotice done={query.done} />
 
       {chosen ? (
         <div className="space-y-3">
@@ -170,6 +217,7 @@ export default async function NearbyClubsPage({ params, searchParams }: Props) {
                     ) : null}
                   </p>
                 ) : null}
+                {moderated.length > 0 ? <InviteToForum club={c} forums={moderated} /> : null}
               </li>
             ))}
           </ul>
@@ -182,6 +230,20 @@ export default async function NearbyClubsPage({ params, searchParams }: Props) {
           ) : null}
           <p className="text-sm text-muted">{t("contactHint")}</p>
         </>
+      ) : null}
+
+      {forums ? (
+        <LinkRows
+          items={[
+            {
+              key: "forums",
+              href: "/forums",
+              label: all("forums.title"),
+              hint: all("forums.hint"),
+              testId: "nearby-forums",
+            },
+          ]}
+        />
       ) : null}
 
       {canSettings ? (

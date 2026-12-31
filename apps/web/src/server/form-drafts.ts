@@ -27,6 +27,7 @@ export const KEEP_VALUES_ACTIONS = new Set([
   "booking-setup",
   "forum-ask",
   "forum-answer",
+  "forums-start",
 ]);
 
 const TTL_SECONDS = 600;

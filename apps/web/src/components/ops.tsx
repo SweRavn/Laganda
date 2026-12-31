@@ -38,6 +38,7 @@ export const OPS_NAVIGATION: readonly {
       { key: "forumAnswers", href: "/ops/forum/answers", forum: true },
       { key: "forumWrite", href: "/ops/forum/write", forum: true },
       { key: "forumSettings", href: "/ops/forum/settings", forum: true },
+      { key: "forumSubjects", href: "/ops/forum/subjects", forum: true },
     ],
   },
   {

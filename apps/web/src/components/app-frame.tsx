@@ -170,8 +170,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     }
   }
 
-  // The forum is reached from the help and support (P3.42).
-  const inHelp = pathname === "/support" || /^\/forum(\/|$)/.test(pathname);
+  // The forums are reached from the help and support (P3.42).
+  const inHelp = pathname === "/support" || /^\/forums?(\/|$)/.test(pathname);
   // What is about oneself is a submenu of its own; the same list as on /me/profile.
   const myPage = myPageOf(pathname);
   const userMenu: MenuItem[] = [

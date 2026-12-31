@@ -12,15 +12,15 @@ import {
 import type { ApiCall, FormAction } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";
 
-const text = (form: FormData, name: string): string => {
+export const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value.trim() : "";
 };
-const id = (form: FormData, name: string): string | null => {
+export const id = (form: FormData, name: string): string | null => {
   const value = text(form, name);
   return isUuid(value) ? value : null;
 };
-const chosen = <T extends string>(all: readonly T[], value: string): T | null =>
+export const chosen = <T extends string>(all: readonly T[], value: string): T | null =>
   all.find((v) => v === value) ?? null;
 
 /** The text and the pictures it shows: a picture taken out of the text is not sent. */
@@ -53,12 +53,16 @@ const createdThread = (answer: unknown): string | null => {
   const threadId = (answer as { threadId?: unknown } | null)?.threadId;
   return typeof threadId === "string" && isUuid(threadId) ? threadId : null;
 };
+/** Of any forum: `/forum/<thread>` shows them all. */
 const threadPage = (threadId: string | null, done?: string) =>
   `/forum${threadId ? `/${threadId}` : ""}${done ? `?done=${done}` : ""}`;
 
 /** The page of answers it was done on, so that nothing the reader sees moves. */
-const samePage = (form: FormData, done?: string) => {
-  const page = safeReturnTo(text(form, "back"), threadPage(id(form, "threadId")));
+const samePage = (form: FormData, done?: string) =>
+  backTo(form, threadPage(id(form, "threadId")), done);
+/** Where the form was, with what has happened. */
+export const backTo = (form: FormData, otherwise: string, done?: string) => {
+  const page = safeReturnTo(text(form, "back"), otherwise);
   return done ? `${page}${page.includes("?") ? "&" : "?"}done=${done}` : page;
 };
 
@@ -116,7 +120,11 @@ export const FORUM_ACTIONS: Record<string, FormAction> = {
           }
         : null;
     },
-    done: (_form, result) => threadPage(createdThread(result), "asked"),
+    done: (form, result) =>
+      threadPage(
+        createdThread(result),
+        text(form, "kind") === "conversation" ? "written" : "asked",
+      ),
   },
   "forum-answer": {
     call: (form) => {
@@ -193,10 +201,25 @@ const moderate = (
   },
   done: () => `/ops/forum${page}?done=${done}`,
 });
-const decided = (form: FormData) => {
+export const decided = (form: FormData) => {
   const ground = chosen(FORUM_GROUNDS, text(form, "ground"));
   return ground && { ground, reason: text(form, "reason") };
 };
+
+/** Something about one forum on another subject, from the operators' list of them. */
+const onSubject = (path: string, done: string, body?: (form: FormData) => unknown): FormAction => ({
+  call: (form) => {
+    const forumId = id(form, "forumId");
+    const sent = body?.(form);
+    if (!forumId || sent === null) return null;
+    return {
+      path: `/api/v1/ops/forum/subjects/${forumId}/${path}`,
+      method: "POST",
+      ...(sent === undefined ? {} : { body: sent }),
+    };
+  },
+  done: (form) => backTo(form, "/ops/forum/subjects", done),
+});
 
 export const OPS_FORUM_ACTIONS: Record<string, FormAction> = {
   "ops-forum-hide": moderate((p) => `posts/${p}/hide`, "postId", "POST", "", "hidden", decided),
@@ -276,6 +299,28 @@ export const OPS_FORUM_ACTIONS: Record<string, FormAction> = {
     },
     done: () => "/forum?done=deleted",
   },
+  // The forums on other subjects (part C1).
+  "ops-forum-subjects": {
+    call: (form) => {
+      const on = chosen(["1", "0"], text(form, "on"));
+      return on
+        ? {
+            path: "/api/v1/ops/forum/subjects",
+            method: "PUT",
+            body: { on: on === "1", reason: text(form, "reason") },
+          }
+        : null;
+    },
+    done: () => "/ops/forum/subjects?done=saved",
+  },
+  "ops-forums-close": onSubject("close", "subjectClosed", (form) => ({
+    reason: text(form, "reason"),
+  })),
+  "ops-forums-open": onSubject("open", "subjectOpened"),
+  "ops-forums-ask": onSubject("moderators", "subjectAsked", (form) => {
+    const memberId = id(form, "memberId");
+    return memberId && { memberId };
+  }),
   "ops-forum-reach": {
     call: (form) => {
       const reach = chosen(FORUM_REACHES, text(form, "reach"));

@@ -5,7 +5,7 @@ summary: Spør andre som bruker {product}, ønsk deg noe og vær trygg når du s
 guides:
 screens: /forum, /forum/[threadId], /forum/new, /forum/mine, /forum/mine/[postId]
 keywords: spørsmål, ønske, forslag, nyheter, stemme, rapportere
-related: ask-support, protected-identity
+related: forums, ask-support, protected-identity
 unlisted: yes
 updated: 2026-12-30
 ---
@@ -27,6 +27,8 @@ Et ønske kan andre stemme på. Stemmene er et råd, ikke et løfte. Ingen ser h
 Alle som leser, ser navnet ditt og klubben du skriver fra. De ser ikke rollen din, gruppen din eller noe annet om deg. Ingen side viser alt du har skrevet, bortsett fra den bare du ser.
 
 > Ikke skriv noe om medlemmer eller andre personer, og ikke vis noen på bilder. Gjelder det noen i klubben din, er det supporten eller klubbens administratorer som kan hjelpe deg.
+
+Ikke skriv noe om enkeltbarn, heller ikke uten navn. Er du bekymret for et barn? Rapporter innlegget, og ring 112 hvis det haster.
 
 ## Endre og slette {#change}
 

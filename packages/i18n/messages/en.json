@@ -12406,7 +12406,8 @@
       "message": "Everything that is sent goes to real people. Read the preview before you send.",
       "support": "The clubs' questions. You see nothing of a club until it has given you access, and all you open shows in its log.",
       "suspensions": "In a club with two administrators you can be the second person to confirm. First check by other means that it is right.",
-      "forum": "Handle what has been reported, and always tell the person why."
+      "forum": "Handle what has been reported, and always tell the person why.",
+      "forums": "Turn forums on other subjects on or off, close one with a reason and help one that nobody moderates."
     },
     "data-protection": {
       "cases": "Questions about personal data from members and others. Answer by the day shown with the question.",
@@ -12580,6 +12581,15 @@
     },
     "forum": {
       "home": "Ask and answer others who use {product}, and vote for wishes. Your name and your club are shown."
+    },
+    "forums": {
+      "home": "Find a forum to join, or start your own if you are a leader.",
+      "one": "Read about the forum, join and write. The moderators see who is in it, others only see how many.",
+      "start": "Choose a name, say what the forum is about and ask one more person to moderate.",
+      "moderate": "Let in those who want to join and deal with what is reported. Always write why to the person it is about.",
+      "members": "See who is in the forum, remove somebody with a reason and ask more people to moderate.",
+      "invite": "Invite clubs. Their leaders can join at once or say no.",
+      "settings": "Decide what the forum is about and who can join, or close it."
     }
   },
   "budgets": {
@@ -13950,6 +13960,14 @@
         "title": "Mine in the forum",
         "words": "my posts questions answers delete hidden people decisions stopped"
       },
+      "forums": {
+        "title": "Forums on different subjects",
+        "words": "discussion conversation join leaders talk other clubs group"
+      },
+      "startForum": {
+        "title": "Start a forum",
+        "words": "new forum create discussion subject moderate"
+      },
       "opsForum": {
         "title": "The forum: reports",
         "words": "operator moderate reported hide posts"
@@ -13969,6 +13987,10 @@
       "opsForumSettings": {
         "title": "The forum: who it is open to",
         "words": "operator clubs that try open close"
+      },
+      "opsForumSubjects": {
+        "title": "Forums on other subjects: all",
+        "words": "operator turn on close forum without moderator"
       }
     }
   },
@@ -14132,7 +14154,8 @@
         "forumDecisions": "Decisions",
         "forumAnswers": "Answers to look through",
         "forumWrite": "Write news",
-        "forumSettings": "Open to"
+        "forumSettings": "Open to",
+        "forumSubjects": "Forums on other subjects"
       }
     },
     "reason": {
@@ -14737,6 +14760,34 @@
         "removeReason": "The club no longer tries the forum",
         "removeTold": "Your club no longer tries the forum."
       },
+      "subjects": {
+        "title": "Forums on other subjects",
+        "intro": "Leaders in the clubs start the forums and moderate them. You see all names and descriptions, and can close a forum that does not belong here.",
+        "on": "Forums on other subjects are on",
+        "off": "Forums on other subjects are off",
+        "onText": "The clubs that the forum is open to can start their own forums and join those of others.",
+        "offText": "Nobody but you sees the forums. What is already written stays.",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "list": "All forums",
+        "all": "All",
+        "unmoderated": "Without a moderator",
+        "none": "Nobody has started a forum yet.",
+        "noneUnmoderated": "Every forum has a moderator.",
+        "moderators": "{count, plural, =0 {no moderator} one {# moderator} other {# moderators}}",
+        "states": {
+          "waiting": "Waiting for one more moderator",
+          "open": "Opened",
+          "unmoderated": "Without a moderator",
+          "closed": "Closed by its moderators",
+          "closed_by_operator": "Closed by an operator"
+        },
+        "ask": "Ask a member to moderate",
+        "noMembers": "There is no member to ask.",
+        "why": "To the moderators",
+        "whyHelp": "They read this. Write what is wrong, without naming anybody.",
+        "in": "In the forum {forum}"
+      },
       "reach": {
         "nobody": "Nobody",
         "clubs": "The clubs below",
@@ -14751,7 +14802,10 @@
         "answered": "The answer is sent.",
         "looked": "Done.",
         "published": "Published.",
-        "saved": "Saved."
+        "saved": "Saved.",
+        "subjectClosed": "The forum is closed.",
+        "subjectOpened": "The forum is open again.",
+        "subjectAsked": "The question is sent."
       }
     }
   },
@@ -17241,6 +17295,7 @@
       "title": "Rules of the forum",
       "accept": "I have read the rules and will follow them.",
       "about": "Write about {product}, not about members or other people.",
+      "children": "Write nothing about individual children, not even without a name. Are you worried about a child? Report the post, and call 112 if it is urgent.",
       "kind": "Be decent. No threats, no hate and no personal attacks.",
       "sensitive": "Write nothing sensitive, for example about health, religion or politics. That goes for yourself too.",
       "pictures": "Show no people and no personal details in pictures.",
@@ -17309,6 +17364,217 @@
       "objectSend": "Send",
       "objected": "You objected on {date}. You will get a notification when somebody has answered.",
       "answer": "Answer to what you wrote"
+    }
+  },
+  "forums": {
+    "title": "Forums on different subjects",
+    "hint": "Talk to others about what you do",
+    "intro": "Adults in different clubs talk to each other here. Leaders start the forums and look after them.",
+    "product": "The forum about {product}",
+    "nobody": "Somebody who is no longer in their club",
+    "moderatedBy": "Moderated by",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "entries": {
+      "open": "Open",
+      "approval": "By approval",
+      "invitation": "By invitation"
+    },
+    "entryHelp": {
+      "open": "Every adult in the clubs here can read. Whoever wants to write joins.",
+      "approval": "Others see the name and the description and can ask to join. Only members read.",
+      "invitation": "Only clubs that you invite see the forum. Only members read."
+    },
+    "places": {
+      "own": "My forums",
+      "invited": "Your club is invited",
+      "activity": "For what your club does",
+      "other": "Other forums"
+    },
+    "mine": {
+      "asked": "You are asked to moderate",
+      "moderates": "You moderate",
+      "member": "You are a member",
+      "requested": "You have asked to join",
+      "waiting": "Waiting for one more moderator",
+      "closed": "Closed",
+      "elsewhere": "In a forum on another subject",
+      "answerElsewhere": "Answer in a forum on another subject"
+    },
+    "list": {
+      "empty": "There are no forums yet.",
+      "conversation": "Conversations"
+    },
+    "search": {
+      "label": "Search for a forum",
+      "none": "We found no forum with that name.",
+      "noThreads": "We found nothing with those words. Try other words."
+    },
+    "states": {
+      "waiting": "The forum opens when one more moderator has said yes. If nobody has done so within 30 days, the forum is deleted.",
+      "open": "The forum is open.",
+      "unmoderated": "Nobody moderates the forum right now. You can read, but nobody can write.",
+      "closed": "The moderators have closed the forum. What is written can still be read.",
+      "closed_by_operator": "Whoever runs {product} has closed the forum."
+    },
+    "rules": {
+      "about": "Write about what the forum is for, not about members or other people.",
+      "moderators": "The moderators of the forum can hide a post, remove you as a member or stop you from writing. You are told why, and can ask somebody else to look at it again.",
+      "members": "The moderators see who is in the forum, with name and club. Other members see how many you are."
+    },
+    "guide": {
+      "title": "What you take on",
+      "two": "You and at least one more look after the forum. Your name and your club are shown to everybody who can read it.",
+      "look": "Look at what is waiting as soon as you can. What has waited for three days goes to those who run {product}. Reports about children go there at once.",
+      "why": "If you hide something or remove somebody, you write why. The person reads it and can ask somebody else to look at it again.",
+      "names": "You see who is in the forum so that you can look after it. Do not tell others, and do not use it for anything else.",
+      "stop": "You can stop moderating whenever you like. A forum without a moderator is closed for new posts."
+    },
+    "fields": {
+      "name": "What is the forum called?",
+      "description": "What is it about?",
+      "descriptionHelp": "Everyone who can find the forum reads this.",
+      "activity": "Which activity is it for? (optional)",
+      "noActivity": "None in particular",
+      "activityHelp": "Clubs with the same activity see the forum higher up in the list.",
+      "district": "Which area is it for? (optional)",
+      "districtHelp": "For example a municipality or a district.",
+      "entry": "Who can join?"
+    },
+    "start": {
+      "title": "Start a forum",
+      "nameHelp": "Then we show whether there is already a forum like it.",
+      "club": "From which club?",
+      "otherClub": "Choose another club",
+      "alike": "Is the forum already here?",
+      "noneAlike": "We found no forum with a name like this one. Fill in the rest.",
+      "shown": "You start the forum from {club}. Your name and {club} are shown as its moderator.",
+      "colleague": "Who else can moderate?",
+      "colleagueLater": "I will ask somebody later",
+      "colleagueHelp": "The forum opens when the person has said yes. If you do not find the right person, you can search in the next step.",
+      "send": "Start the forum"
+    },
+    "write": {
+      "conversation": "Begin a conversation",
+      "send": "Send"
+    },
+    "asked": {
+      "title": "Do you want to moderate the forum?",
+      "yes": "Yes, I will moderate",
+      "no": "No, thank you"
+    },
+    "join": {
+      "title": "Be in the forum",
+      "shown": "The moderators see your name and {club}. Others see them only if you write something.",
+      "shownChosen": "The moderators see your name and the club you choose. Others see them only if you write something.",
+      "others": "Your club is not told which forums you are in.",
+      "leave": "You can leave the forum whenever you like.",
+      "now": "Join",
+      "nowFrom": "Join from {club}",
+      "ask": "Ask to join",
+      "askFrom": "Ask to join from {club}",
+      "waiting": "You have asked to join. You get a notification when you are let in.",
+      "refused": "The moderators have said no this time.",
+      "takeBack": "Take it back"
+    },
+    "invited": {
+      "title": "{club} is invited to the forum.",
+      "decline": "Say no for the club"
+    },
+    "leave": {
+      "title": "Leave the forum",
+      "text": "What you have written stays. You can delete it under Mine in the forum.",
+      "moderator": "You also stop moderating. What you have written stays, and you can delete it under Mine in the forum."
+    },
+    "nearby": {
+      "invite": "Invite to a forum",
+      "inviteClub": "Invite {club} to a forum"
+    },
+    "moderate": {
+      "title": "Look after the forum",
+      "count": "{part} ({count})",
+      "parts": {
+        "waiting": "Waiting",
+        "decisions": "Decisions",
+        "members": "Members",
+        "invitations": "Invited clubs",
+        "settings": "Settings"
+      },
+      "closedReason": "Reason: {reason}",
+      "requests": "Want to join",
+      "letIn": "Let in",
+      "refuse": "Say no",
+      "reports": "Reported",
+      "closedReports": "Closed reports",
+      "reportsText": "Anything about a child is always first. You never see who reported it.",
+      "shutOut": "The person can read but not write in this forum. They can still change and delete their own posts.",
+      "letBack": "Let them join again",
+      "byOperator": "Whoever runs {product} decided this and answers for it.",
+      "membersText": "Only you and the other moderators see the list.",
+      "moderator": "Moderates",
+      "since": "Member since {date}",
+      "askMember": "Ask to moderate",
+      "takeAway": "Remove from the forum",
+      "takeAwayText": "The person is no longer a member and cannot join again. What they have written stays.",
+      "toPerson": "To the person",
+      "asked": "Asked to moderate",
+      "questionBack": "Take the question back",
+      "askTitle": "Ask somebody to moderate",
+      "askText": "Ask a member in the list or somebody in your own club. It is good to be more than two.",
+      "askSearch": "Search for somebody in {club}",
+      "askName": "Name",
+      "askNone": "We found nobody with that name who can be asked.",
+      "ask": "Ask",
+      "stepDown": "Stop moderating",
+      "stepDownText": "You are still a member of the forum.",
+      "stepDownLast": "You are the only moderator. When you stop, nobody can write in the forum until somebody else moderates it. You are still a member.",
+      "invite": "Invite a club",
+      "inviteText": "The leaders of the club can join at once, and they can also say no. You can invite {count} clubs a day.",
+      "findClub": "Search for a club",
+      "noClub": "We found no club that can be invited.",
+      "inviteButton": "Invite",
+      "inviteClub": "Invite {club}",
+      "invited": {
+        "invited": "Invited",
+        "declined": "Has said no"
+      },
+      "invitedTitle": "Clubs that are invited",
+      "noneInvited": "No club is invited yet.",
+      "entryText": "Once somebody has written, the forum can no longer be opened to everyone.",
+      "about": "About the forum",
+      "closeTitle": "Close the forum",
+      "closeText": "Nobody can write, but everyone in it can read. You can open it again.",
+      "openTitle": "Open the forum again",
+      "openText": "The members are still there and can write again.",
+      "delete": "Delete the forum",
+      "deleteText": "This is only possible while nobody else has written. The forum is gone for good."
+    },
+    "done": {
+      "started": "The forum is started.",
+      "joined": "You are in the forum.",
+      "requested": "You have asked to join.",
+      "requestBack": "You have taken it back.",
+      "left": "You are no longer in the forum.",
+      "moderating": "Thank you! You now moderate the forum.",
+      "saidNo": "You have said no.",
+      "declined": "The club has said no.",
+      "written": "What you wrote is now in the forum. You get a notification when somebody answers.",
+      "saved": "Saved.",
+      "closedNow": "The forum is closed.",
+      "openedNow": "The forum is open again.",
+      "forumDeleted": "The forum is deleted.",
+      "askedToModerate": "The question is sent.",
+      "questionBack": "The question is taken back.",
+      "steppedDown": "You no longer moderate the forum.",
+      "takenAway": "The person is no longer a member.",
+      "letIn": "The person is in the forum.",
+      "refused": "You have said no.",
+      "clubInvited": "The club is invited.",
+      "postHidden": "The post is hidden.",
+      "postShown": "The post is shown again.",
+      "shutOut": "The person can no longer write here.",
+      "kept": "The report is closed.",
+      "ended": "The decision no longer applies.",
+      "objectionAnswered": "The answer is sent."
     }
   }
 }

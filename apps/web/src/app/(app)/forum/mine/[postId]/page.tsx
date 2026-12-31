@@ -29,12 +29,10 @@ export async function generateMetadata() {
 
 export default async function OwnForumPostPage({ params, searchParams }: Props) {
   const [{ postId }, query] = await Promise.all([params, searchParams]);
-  const [t, forum, post] = await Promise.all([
-    getTranslations(),
-    getForum(),
-    getMyForumPost(postId),
-  ]);
+  const [t, post] = await Promise.all([getTranslations(), getMyForumPost(postId)]);
   if (post.state === "deleted") notFound();
+  // Older servers have one forum and do not say which.
+  const forumId = post.forumId ?? (await getForum()).id;
   const ids = (
     <>
       <input type="hidden" name="postId" value={post.id} />
@@ -43,7 +41,9 @@ export default async function OwnForumPostPage({ params, searchParams }: Props) 
   );
   return (
     <div className="max-w-2xl space-y-6" data-testid="forum-own-post">
-      <BackLink href={`/forum/${post.threadId}`}>{post.title ?? t("forum.noTitle")}</BackLink>
+      <BackLink href={`/forum/${post.threadId}`}>
+        {post.title ?? t(post.opening ? "forum.noTitle" : "ops.forum.reports.see")}
+      </BackLink>
       <PageHeading helpTopic="forum.home">{t("forum.post.edit")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm action="forum-post-update" className="space-y-4" guard>
@@ -62,7 +62,7 @@ export default async function OwnForumPostPage({ params, searchParams }: Props) 
         ) : null}
         <p className="max-w-prose text-sm">{t("forum.write.careful")}</p>
         <ForumBody
-          upload={forum.id}
+          upload={forumId}
           label={t(post.opening ? "forum.write.body" : "forum.write.answer")}
           text={editableText(post)}
           pictures={post.pictures}

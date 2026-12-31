@@ -14,6 +14,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "ops-storage-settings",
   "ops-forum-reach",
   "forum-post-update",
+  "forums-change",
   "ops-forum-update",
   "ops-message-save",
   "set-club-phone-numbers",

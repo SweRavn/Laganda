@@ -5,7 +5,7 @@ summary: Fråga andra som använder {product}, önska dig något och håll dig s
 guides:
 screens: /forum, /forum/[threadId], /forum/new, /forum/mine, /forum/mine/[postId]
 keywords: fråga, önskemål, förslag, nyheter, rösta, rapportera
-related: ask-support, protected-identity
+related: forums, ask-support, protected-identity
 unlisted: yes
 updated: 2026-12-30
 ---
@@ -27,6 +27,8 @@ Ett önskemål kan andra rösta på. Rösterna är ett råd, inget löfte. Ingen
 Alla som läser ser ditt namn och den förening du skriver från. De ser inte din roll, din grupp eller något annat om dig. Det finns ingen sida med allt du har skrivit, utom den som bara du ser.
 
 > Skriv inget om medlemmar eller andra personer, och visa inga på bild. Gäller det någon i din förening är det supporten eller föreningens administratörer som kan hjälpa dig.
+
+Skriv inget om enskilda barn, inte heller utan namn. Är du orolig för ett barn? Rapportera inlägget, och ring 112 om det är bråttom.
 
 ## Ändra och ta bort {#change}
 

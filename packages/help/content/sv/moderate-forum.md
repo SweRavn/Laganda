@@ -3,9 +3,9 @@ id: moderate-forum
 title: Så modererar du forumet
 summary: Ta hand om rapporter, dölj det som är fel och svara den som säger emot.
 guides:
-screens: /ops/forum, /ops/forum/decisions, /ops/forum/answers, /ops/forum/write, /ops/forum/settings
+screens: /ops/forum, /ops/forum/decisions, /ops/forum/answers, /ops/forum/write, /ops/forum/settings, /ops/forum/subjects
 keywords: moderera, rapport, dölja, stänga av, invändning
-related: forum
+related: forum, moderate-own-forum
 unlisted: yes
 updated: 2026-12-30
 ---
@@ -39,3 +39,9 @@ Svar som hjälpte finns kvar så länge de stämmer. En gång om året ligger de
 ## Öppna forumet {#open}
 
 Börja med några föreningar som har sagt ja, och låt dem prova en månad. För att öppna för alla behövs minst två som modererar. Finns det ingen som modererar går det inte att skriva.
+
+## Forum om andra ämnen {#subjects}
+
+Under ”Forum om andra ämnen” slår du på eller stänger av dem för alla. Där ser du också varje forum som ledare har startat. Hör ett forum inte hemma här? Välj ”Stäng forumet” och skriv varför. De som modererar det läser din text.
+
+Forumens egna moderatorer tar det mesta. Du får rapporter om barn och om moderatorer direkt, och annat när det har väntat i tre dagar. Under ”Utan moderator” finns forum som ingen sköter. Fråga en medlem om att moderera.
