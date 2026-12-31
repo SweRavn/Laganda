@@ -318,8 +318,11 @@ export interface OperatorRow {
   capabilities: OperatorCapability[];
 }
 
+/** The short name, else the operator's own (0232); null for a protected identity without one. */
+const CALLED = sql`coalesce(o.label, app.operator_name(o.person_id)) AS label`;
+
 const OPERATORS = sql`
-  SELECT o.id, o.person_id, o.label, o.volunteer, o.agreement_signed_on::text,
+  SELECT o.id, o.person_id, ${CALLED}, o.volunteer, o.agreement_signed_on::text,
     o.valid_from::text AS since,
     coalesce((SELECT jsonb_agg(c.capability ORDER BY c.capability)
       FROM public.platform_operator_capabilities c
@@ -438,8 +441,9 @@ export async function actions(
   }>(sql`
     -- The operators once, not again for every action: they are few.
     WITH operators AS MATERIALIZED (
-      SELECT DISTINCT ON (person_id) person_id, label FROM public.platform_operators
-      ORDER BY person_id, valid_from DESC)
+      SELECT o.person_id, ${CALLED} FROM (
+        SELECT DISTINCT ON (person_id) person_id, label FROM public.platform_operators
+        ORDER BY person_id, valid_from DESC) o)
     SELECT a.id, a.action, a.club_id, a.created_at::text AS at, a.reason, a.explanation,
       o.label AS operator
     FROM ops.operator_actions a LEFT JOIN operators o ON o.person_id = a.operator_person_id

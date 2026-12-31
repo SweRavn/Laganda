@@ -790,6 +790,31 @@ describe("the operators", () => {
   const list = async () =>
     (await api(operator.id, "GET", "/ops/operators")).json<OperatorList>().items;
 
+  it("without a short name are shown by their own, a protected identity without", async () => {
+    const colleague = await buildPerson(s, { givenName: "Karin", familyName: "Drift" });
+    const hidden = await buildPerson(s, { givenName: "Hemlig", familyName: "Person" });
+    await t.query("admin", "UPDATE people SET protected_identity = true WHERE id = $1", [
+      hidden.id,
+    ]);
+    const ids = [await addOperator(t, colleague.id), await addOperator(t, hidden.id)];
+    const labels = (await list()).filter((o) => ids.includes(o.id)).map((o) => o.label);
+    expect(labels).toEqual(["Karin Drift", null]);
+    const reason = "Not needed any more";
+    const end = await api(colleague.id, "POST", `/ops/operators/${ids[1]}/end`, { reason });
+    expect(end.statusCode, end.body).toBeLessThan(300);
+    const log = (await api(operator.id, "GET", "/ops/operator-actions")).json<OperatorActionPage>();
+    expect(log.items[0]).toMatchObject({ operator: "Karin Drift", reason });
+    // Nobody else learns it, and nobody is looked up who is not an operator.
+    const name = (as: string, of: string) =>
+      t.db.withActor({ actorKind: "person", personId: as, requestId: "names" }, (tx) =>
+        tx.execute<{ name: string | null }>(sql`SELECT app.operator_name(${of}::uuid) AS name`),
+      );
+    const other = await buildPerson(s);
+    expect((await name(other.id, colleague.id)).rows).toEqual([{ name: null }]);
+    expect((await name(operator.id, other.id)).rows).toEqual([{ name: null }]);
+    await api(operator.id, "POST", `/ops/operators/${ids[0]}/end`, { reason });
+  });
+
   it("are appointed by login address; a volunteer only for support, after an agreement", async () => {
     await withLogin("new.operator@example.test");
     const reason = "Takes over billing";

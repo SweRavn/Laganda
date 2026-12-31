@@ -825,6 +825,15 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     Settings is started after each start of the app, so both meet the same
     load, and a median over the limit is judged again over ten starts:
     28 runs of nearly the same app gave 1.35 to 2.4 s without a trend.
+    By 2026-12-31 there was one: on equally fast machines from about 1.45 s
+    to 1.9 s in three days, as the start made every schema of
+    `@laganda/shared`, read all three languages and filled the product's name
+    into every message. Since then a module runs when something of it is first
+    used (`inlineRequires`), an import from `@laganda/shared` goes to the file
+    that has the name (`apps/mobile/shared-imports.js`), and messages are made
+    ready one namespace at a time. So the start costs what Home needs, not
+    what the app has. Code that must run at the start may therefore not wait
+    in a module that nothing uses yet.
 - k6 load tests (`load/README.md`, P3.16): four scenarios at once (Sunday
   evening, match day with WebSocket listeners, a sign-up rush with payments,
   the treasurer's run) against the `load` seed scenario on the production

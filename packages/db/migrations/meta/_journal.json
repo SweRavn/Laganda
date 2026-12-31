@@ -1261,6 +1261,13 @@
       "when": 1808301600000,
       "tag": "0231_match_moves",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1808388000000,
+      "tag": "0232_operator_names",
+      "breakpoints": true
     }
   ]
 }

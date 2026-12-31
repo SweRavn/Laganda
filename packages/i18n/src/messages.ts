@@ -22,7 +22,18 @@ export interface Catalogue {
   [key: string]: string | Catalogue;
 }
 /** The catalogues as written, with `{product}` where a message names the product. */
-export const templates: Readonly<Record<Locale, Catalogue>> = { en, sv, nb };
+export const templates: Readonly<Record<Locale, Catalogue>> = {
+  // Read when asked for: the app then loads only the languages it shows.
+  get en() {
+    return en;
+  },
+  get sv() {
+    return sv;
+  },
+  get nb() {
+    return nb;
+  },
+};
 
 // --- The product's name (ADR 0071) ---------------------------------------------------
 // Messages name the product as {product}. It is filled in here, once per
@@ -44,18 +55,48 @@ export function setProductName(name: string): void {
   merged.clear();
 }
 
+/**
+ * A catalogue whose namespaces are made the first time each is read: a page or
+ * a screen uses a few of some hundred, and the app has them all on the phone.
+ */
+function byNamespace(
+  names: readonly string[],
+  make: (name: string) => string | Catalogue,
+): Catalogue {
+  const made: Catalogue = {};
+  for (const name of names) {
+    Object.defineProperty(made, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        const value = make(name);
+        Object.defineProperty(made, name, { enumerable: true, value });
+        return value;
+      },
+    });
+  }
+  return made;
+}
+
+const fillText = (value: string | Catalogue): string | Catalogue =>
+  typeof value === "string" ? value.replaceAll("{product}", product) : fillProduct(value);
+
 function fillProduct(catalogue: Catalogue): Catalogue {
   return Object.fromEntries(
     Object.entries(catalogue).map(([key, value]): [string, string | Catalogue] => [
       key,
-      typeof value === "string" ? value.replaceAll("{product}", product) : fillProduct(value),
+      fillText(value),
     ]),
   );
 }
 
 function catalogueOf(locale: Locale): Catalogue {
   let catalogue = filled.get(locale);
-  if (!catalogue) filled.set(locale, (catalogue = fillProduct(templates[locale])));
+  if (!catalogue) {
+    const template = templates[locale];
+    catalogue = byNamespace(Object.keys(template), (name) => fillText(template[name]!));
+    filled.set(locale, catalogue);
+  }
   return catalogue;
 }
 
@@ -127,17 +168,24 @@ function lookup(catalogue: Catalogue, key: string): string | undefined {
 /** The catalogue with English filled in for missing keys (for `nb`). */
 export function withFallback(locale: Locale): Catalogue {
   if (COMPLETE_LOCALES.includes(locale)) return catalogues[locale];
+  const mergeText = (
+    value: string | Catalogue,
+    own: string | Catalogue | undefined,
+  ): string | Catalogue =>
+    typeof value === "string"
+      ? typeof own === "string"
+        ? own
+        : value
+      : merge(value, typeof own === "object" ? own : {});
   const merge = (base: Catalogue, over: Catalogue): Catalogue =>
     Object.fromEntries(
-      Object.entries(base).map(([key, value]): [string, string | Catalogue] => {
-        const own = over[key];
-        if (typeof value === "string") return [key, typeof own === "string" ? own : value];
-        return [key, merge(value, typeof own === "object" ? own : {})];
-      }),
+      Object.entries(base).map(([key, value]) => [key, mergeText(value, over[key])]),
     );
   let catalogue = merged.get(locale);
   if (!catalogue) {
-    merged.set(locale, (catalogue = merge(catalogues[DEFAULT_LOCALE], catalogues[locale])));
+    const [base, own] = [catalogues[DEFAULT_LOCALE], catalogues[locale]];
+    catalogue = byNamespace(Object.keys(base), (name) => mergeText(base[name]!, own[name]));
+    merged.set(locale, catalogue);
   }
   return catalogue;
 }
