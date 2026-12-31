@@ -40,6 +40,11 @@ diagnose() {
     xargs -0 -r jq -r '.[] | "\(.metadata.status // "?") \(.command | if has("inputTextCommand") then "inputText" else (tostring | .[0:160]) end)"' |
     tail -60 || true
   echo "::endgroup::"
+  echo "::group::What Maestro itself says"
+  # When it stops before the first step, only its own log says why.
+  find "$out/$1" -type f -name 'maestro.log' -print0 2>/dev/null |
+    xargs -0 -r grep -hE 'ERROR|WARN|Exception|Caused by' | grep -v inputText | cut -c1-300 | tail -40 || true
+  echo "::endgroup::"
   echo "::group::logcat (React Native, crashes)"
   adb logcat -d -v time >"$out/logcat.txt" || true
   grep -E "ReactNativeJS|ReactNative|AndroidRuntime|FATAL|Laganda|Nitro|MMKV|SecureStore" "$out/logcat.txt" | tail -200 || true
@@ -64,13 +69,24 @@ finish() {
   exit 1
 }
 
+run_maestro() {
+  maestro test --format junit --output "$out/$1.xml" --debug-output "$out/$1" \
+    -e APP_ID="$app_id" -e APP_SCHEME="$scheme" "${@:2}"
+}
+
 flows() {
   mkdir -p "$out/$1"
-  if ! maestro test --format junit --output "$out/$1.xml" --debug-output "$out/$1" \
-    -e APP_ID="$app_id" -e APP_SCHEME="$scheme" "${@:2}"; then
+  if run_maestro "$@"; then return; fi
+  diagnose "$1"
+  # Maestro can lose the emulator before the first step (it then notes no
+  # commands at all): nothing of the app was tested, so it is asked once more.
+  # A flow that has taken a step and fails has failed.
+  if [ -z "$(find "$out/$1" -type f -name 'commands*.json' -size +2c -print -quit)" ]; then
+    echo "::warning::Maestro stopped before the first step of $1: started once more"
+    if run_maestro "$@"; then return; fi
     diagnose "$1"
-    fail "$1"
   fi
+  fail "$1"
 }
 
 flows personas maestro/01-login-and-switch-club.yaml maestro/02-protected-identity.yaml \
