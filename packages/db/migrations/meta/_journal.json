@@ -1233,6 +1233,13 @@
       "when": 1807956000000,
       "tag": "0227_forum_subjects",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1808128800000,
+      "tag": "0229_own_read_marks",
+      "breakpoints": true
     }
   ]
 }

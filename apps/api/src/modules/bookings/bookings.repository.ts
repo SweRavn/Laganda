@@ -448,15 +448,16 @@ export async function collisions(tx: Tx, wanted: readonly WantedTime[]): Promise
     )}::jsonb) AS t(n integer, place uuid, units smallint[], s timestamptz, e timestamptz,
       latest timestamptz)
     CROSS JOIN LATERAL (
-      SELECT DISTINCT taken.booking_id FROM unnest(t.units) AS u(unit)
-      CROSS JOIN LATERAL (
-        -- In the index's order, with every bound a plain column: arithmetic
-        -- here would not be an index condition under row-level security.
+      SELECT DISTINCT taken.booking_id FROM (
+        -- With every bound a plain column: arithmetic here would not be an
+        -- index condition under row-level security. All the units in one scan,
+        -- which reads a page that several of them are on only once. Bookings of
+        -- a unit never overlap, so there are few rows however many are booked.
         SELECT o.booking_id FROM public.booking_occupancies o
-        WHERE o.place_id = t.place AND o.unit = u.unit
+        WHERE o.place_id = t.place AND o.unit = ANY (t.units)
           AND o.ends_at > t.s AND o.starts_at < t.e
           AND o.ends_at < t.latest
-        ORDER BY o.ends_at LIMIT ${COLLISIONS_SHOWN}) taken
+        LIMIT ${COLLISIONS_SHOWN} * cardinality(t.units)) taken
       LIMIT ${COLLISIONS_SHOWN}) o
     JOIN public.bookings b ON b.id = o.booking_id
     LEFT JOIN public.booking_requests r ON r.id = b.request_id
