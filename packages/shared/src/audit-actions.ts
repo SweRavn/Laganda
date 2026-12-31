@@ -722,6 +722,21 @@ export const AUDIT_ACTIONS = [
   "training_tip.sent",
   "training_tip.removed",
   "club.workout_sharing.changed",
+  // Friends (P3.25 part E): never with whom, what is shared or what was written.
+  "training_friends.agreed",
+  "training_friends.changed",
+  "training_friends.withdrawn",
+  "training_friend.asked",
+  "training_friend.accepted",
+  "training_friend.declined",
+  "training_friend.ended",
+  "training_friend.code_made",
+  "training_friend.code_used",
+  "friend_workout.cheered",
+  "friend_comment.written",
+  "friend_comment.removed",
+  "friend_comment.reported",
+  "friend_comment.report_closed",
   // Programmes that a leader gives (P3.38 part B): never whether it was to a
   // team or to one person, to whom, or what is in it.
   "given_programme.given",

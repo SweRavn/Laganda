@@ -421,6 +421,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "shared_workout.read": builtIn,
   "shared_workout.comment": builtIn,
   "club.workout_sharing.configure": derived("club.settings.update"),
+  "friend_workout.read": builtIn,
+  "friend_workout.write": builtIn,
+  "group.training_friends.ask": builtIn,
   // Programmes that a leader gives (P3.38 part B). Writing for one person is in
   // no built-in role: the club decides who may, and turns the function on.
   "group.given_programmes.read": builtIn,

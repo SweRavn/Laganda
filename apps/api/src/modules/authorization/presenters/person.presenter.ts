@@ -5,7 +5,13 @@
 // viewer may see. The lint rule laganda/person-names-in-presenters keeps
 // name fields out of every other file.
 
-import type { ActorReference, ForumAuthor, PersonPicture, PersonSummary } from "@laganda/shared";
+import type {
+  ActorReference,
+  ForumAuthor,
+  PersonPicture,
+  PersonSummary,
+  TrainingFriendPerson,
+} from "@laganda/shared";
 
 import { type PersonVisibility, type ResolveOptions } from "../person-visibility.service.ts";
 import type { RequestAuthorization } from "../request-authorization.ts";
@@ -33,6 +39,13 @@ export interface ForumAuthorRow {
   givenName: string;
   familyName: string;
   club: string | null;
+}
+
+/** A friend in "Min träning", as app.training_friend_name() has it. */
+export interface TrainingFriendRow {
+  personId: string;
+  givenName: string;
+  familyName: string;
 }
 
 function summary(
@@ -115,6 +128,14 @@ export class PersonPresenter {
   static forumAuthor(author: ForumAuthorRow | null | undefined): ForumAuthor | null {
     if (!author) return null;
     return { name: `${author.givenName} ${author.familyName}`.trim(), club: author.club };
+  }
+
+  /**
+   * A friend in "Min träning" (P3.25 part E): being friends, an open question
+   * or a used code is the reason to see the name, and nothing more than it.
+   */
+  static trainingFriend(row: TrainingFriendRow): TrainingFriendPerson {
+    return { personId: row.personId, name: `${row.givenName} ${row.familyName}`.trim() };
   }
 
   /** One person, or null if the viewer may not see them. */

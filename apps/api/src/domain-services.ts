@@ -69,6 +69,7 @@ import {
   GivenProgrammeReportsService,
   GivenProgrammesService,
   MyTrainingService,
+  TrainingFriendsService,
   TrainingProgrammesService,
   WorkoutSharingService,
 } from "./modules/my-training/index.ts";
@@ -164,6 +165,8 @@ export interface CoreServices {
   forumModeration: ForumModerationService;
   subjectForums: SubjectForumService;
   workoutSharing: WorkoutSharingService;
+  /** Friends (P3.25 part E): on here, whatever the installation has chosen. */
+  trainingFriends: TrainingFriendsService;
   trainingProgrammes: TrainingProgrammesService;
   givenProgrammes: GivenProgrammesService;
   givenProgrammeReports: GivenProgrammeReportsService;
@@ -548,6 +551,7 @@ export function createCoreServices(
       assessments: privacyAssessments,
       switchedOn: true,
     }),
+    trainingFriends: new TrainingFriendsService(db, { encryption, switchedOn: true }),
     safeguarding,
     announcements: new AnnouncementsService(db, { emailsPerClubDay: 0 }),
     documents,

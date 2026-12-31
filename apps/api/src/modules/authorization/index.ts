@@ -33,6 +33,7 @@ export {
   canWritePublicPosts,
   changesGivenProgramme,
   clubPermissions,
+  friendWorkoutRights,
   givenPeople,
   groupPermissions,
   isBookingRenter,
@@ -80,6 +81,7 @@ export type {
   FilmingResource,
   FolderResource,
   ForumResource,
+  FriendWorkoutResource,
   GivenProgrammeResource,
   GroupResource,
   PersonResource,
@@ -101,6 +103,7 @@ export {
   type ForumAuthorRow,
   PersonPresenter,
   type PresentablePerson,
+  type TrainingFriendRow,
 } from "./presenters/person.presenter.ts";
 export { PersonProfilePresenter } from "./presenters/person-profile.presenter.ts";
 export { PublicPersonPresenter } from "./presenters/public-person.presenter.ts";

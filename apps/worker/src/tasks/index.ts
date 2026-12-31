@@ -122,6 +122,7 @@ import { sizesRetentionTask } from "./sizes.ts";
 import { sponsorsDailyTask } from "./sponsors.ts";
 import { supportCasesRetentionTask } from "./support-cases.ts";
 import { testServerRetentionTask } from "./test-server.ts";
+import { cleanUpTrainingFriendsTask } from "./training-friends.ts";
 import {
   cleanupTrainingMediaTask,
   countTrainingStorageTask,
@@ -372,6 +373,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     // Sharing workouts with a team's leaders (P3.25 part D).
     "training:new_leaders": newWorkoutLeadersTask(deps.db),
     "training:clean_up_sharing": cleanUpWorkoutSharingTask(deps.db),
+    "training:clean_up_friends": cleanUpTrainingFriendsTask(deps.db),
     "training:clean_up_given": cleanUpGivenProgrammesTask(deps.db),
     // Plans for one person's development (P3.41).
     "development_plans:new_leaders": newPlanLeadersTask(deps.db),
@@ -564,6 +566,7 @@ export const crontab = [
   "52 2 * * * public_pages:retention ?max=1",
   "29 3 * * * training:reports_retention ?fill=2d",
   "43 3 * * * training:clean_up_sharing ?fill=2d",
+  "38 3 * * * training:clean_up_friends ?fill=2d",
   "51 3 * * * training:clean_up_given ?fill=2d",
   "49 3 * * * development_plans:clean_up ?fill=2d",
   // In the morning where the clubs are; a day that was missed is not told of later.

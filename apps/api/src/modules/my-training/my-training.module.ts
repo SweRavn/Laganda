@@ -12,12 +12,15 @@ import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { PrivacyAssessmentsService, PrivacyModule } from "../privacy/index.ts";
 import { TrainingLibraryModule, TrainingLibraryService } from "../training-library/index.ts";
+import { FriendCommentReportsController } from "./friend-comment-reports.controller.ts";
 import { GivenProgrammeReportsController } from "./given-programme-reports.controller.ts";
 import { GivenProgrammeReportsService } from "./given-programme-reports.service.ts";
 import { GivenProgrammesController } from "./given-programmes.controller.ts";
 import { GivenProgrammesService } from "./given-programmes.service.ts";
 import { MyTrainingController } from "./my-training.controller.ts";
 import { MyTrainingService } from "./my-training.service.ts";
+import { TrainingFriendsController } from "./training-friends.controller.ts";
+import { TrainingFriendsService } from "./training-friends.service.ts";
 import { TrainingProgrammesController } from "./training-programmes.controller.ts";
 import { TrainingProgrammesService } from "./training-programmes.service.ts";
 import { TrainingTipsController } from "./training-tips.controller.ts";
@@ -40,6 +43,8 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
     TrainingProgrammesController,
     WorkoutSharingController,
     TrainingTipsController,
+    TrainingFriendsController,
+    FriendCommentReportsController,
     GivenProgrammesController,
     GivenProgrammeReportsController,
   ],
@@ -89,6 +94,15 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
           chat,
           assessments,
           switchedOn: config.FEATURE_MY_TRAINING,
+        }),
+    },
+    {
+      provide: TrainingFriendsService,
+      inject: [DATABASE, FIELD_ENCRYPTION, API_CONFIG],
+      useFactory: (db: OptionalDatabase, encryption: FieldEncryption, config: ApiConfig) =>
+        new TrainingFriendsService(requireDatabase(db), {
+          encryption,
+          switchedOn: config.FEATURE_MY_TRAINING && config.FEATURE_TRAINING_FRIENDS,
         }),
     },
     {
@@ -152,6 +166,7 @@ import { WorkoutSharingService } from "./workout-sharing.service.ts";
     MyTrainingService,
     TrainingProgrammesService,
     WorkoutSharingService,
+    TrainingFriendsService,
     GivenProgrammesService,
     GivenProgrammeReportsService,
   ],

@@ -1673,6 +1673,14 @@
     "training_share_none": "Passet delas inte med det laget.",
     "training_share_other_club": "Passet hör till en träning i en annan förening och kan därför inte delas med det laget.",
     "workout_comments_full": "Det finns så många kommentarer som får plats om passet.",
+    "training_friends_consent": "Läs och godkänn texten om vänner först.",
+    "training_friends_text": "Texten om vänner har ändrats. Läs den och svara igen.",
+    "training_friends_age": "Vänner i ”Min träning” finns från 13 år.",
+    "training_friend_cannot_ask": "Den här personen kan inte få din fråga just nu.",
+    "training_friend_questions_limit": "Du har frågat så många som går på en dag. Försök igen i morgon.",
+    "training_friend_code_invalid": "Koden fungerar inte. Be om en ny.",
+    "training_friends_full": "Du har så många vänner som går att ha.",
+    "training_friends_club_session": "Passet hör till en träning i en förening och visas aldrig för vänner.",
     "training_tip_people": "Någon av dem är inte med i gruppen längre. Ladda om sidan och välj igen.",
     "training_tip_days": "Den sista dagen måste vara i dag eller senare, efter den första dagen och inom ett år.",
     "training_programme_given": "Programmet kommer från en ledare och går inte att ändra. Du kan ta bort det, eller göra ett eget.",
@@ -3591,6 +3599,12 @@
           "title": "Något väntar i forumet",
           "body": "Ett inlägg är rapporterat, någon säger emot ett beslut eller ett forum saknar moderator."
         }
+      },
+      "friend_comment": {
+        "reported": {
+          "title": "En kommentar mellan vänner är anmäld",
+          "body": "Den är dold tills du har tittat på den."
+        }
       }
     },
     "film": {
@@ -3632,6 +3646,30 @@
       },
       "reported": {
         "title": "Någon har anmält en kommentar om ett träningspass",
+        "body": "Titta på det så snart du kan. {club}"
+      }
+    },
+    "training_friend": {
+      "asked": {
+        "title": "Någon vill bli vän med dig i ”Min träning”",
+        "body": "Öppna för att se vem det är och svara."
+      },
+      "accepted": {
+        "title": "Ni är vänner i ”Min träning”",
+        "body": "Någon har svarat ja på din fråga."
+      },
+      "code_used": {
+        "title": "Någon har använt din kod",
+        "body": "Ni är vänner i ”Min träning” nu. Öppna för att se vem det är."
+      }
+    },
+    "friend_comment": {
+      "received": {
+        "title": "En vän har skrivit om ett träningspass",
+        "body": "Öppna passet för att läsa."
+      },
+      "reported": {
+        "title": "Någon har anmält en kommentar mellan vänner i ”Min träning”",
         "body": "Titta på det så snart du kan. {club}"
       }
     },
@@ -3940,6 +3978,9 @@
     },
     "training_share": {
       "v1": "Jag går med på att de som leder laget eller gruppen får läsa det jag har valt av mina träningspass (eller mitt barns). Det är frivilligt. Jag väljer för varje lag om ingenting, ett pass i taget eller alla pass ska visas, och vad av dem: hur långt och hur länge, höjd, set och vikter, namn på övningar jag har skrivit själv, puls eller hur det kändes. Allt sådant kan säga något om min hälsa. Mina anteckningar, var jag har varit, pass med en annan förening och mina egna träningsprogram visas aldrig. De som leder laget kan bytas ut. Får någon ny den rollen kan den också läsa, och jag får veta det. De som leder kan skriva till mig om ett pass. Är jag under 18 år läser mina vårdnadshavare också det som vuxna skriver. Jag kan när som helst sluta dela. Då kan ingen ledare läsa något mer, men det de redan har läst går inte att ta tillbaka. Lämnar jag laget slutar delningen av sig själv."
+    },
+    "training_friends": {
+      "v1": "Jag går med på att ha vänner i ”Min träning” och att de får se det jag väljer av mina träningspass. Det är frivilligt. Att vara vänner visar ingenting förrän jag har valt det. Jag väljer för alla vänner tillsammans: ingenting, ett pass i taget eller alla pass från den dagen. Jag kan alltid hålla undan ett pass. Mina vänner ser mitt namn. Av passen ser de vad jag gjorde, vilken dag, hur långt, hur länge, hur fort och hur många höjdmeter, och set och vikter. En övning som jag har skrivit själv heter ”Egen övning”. Det kan säga något om min hälsa. Puls, hur det kändes, anteckningar, passets namn, klockslag, träning med en förening, program, bilder och filmer visas aldrig för vänner. En vän kan säga ”Heja!” och skriva till mig om ett pass. Är jag under 18 år kan jag bara vara vän med någon som också är 13–17 år och är med i samma lag som jag. Då läser både mina och min väns vårdnadshavare vad vi visar och skriver till varandra. Jag kan när som helst sluta vara vän med någon eller ta tillbaka samtycket. Tar jag tillbaka det tas vännerna, ”Heja!” och kommentarerna bort. Det en vän redan har läst går inte att ta tillbaka."
     },
     "person_programme": {
       "v1": "Jag lägger till ett träningsprogram som en ledare i föreningen har skrivit bara till mig (eller mitt barn). Det är frivilligt. Ett sådant program kan säga något om min hälsa, till exempel att jag har varit skadad. Jag går med på att föreningen sparar det. Bara jag, ledaren som skrev det och, om jag är under 18 år, mina vårdnadshavare kan läsa det. Om någon anmäler programmet läses det också av den som tar hand om anmälningar i föreningen. Ledaren ser att jag har lagt till det, men inte om jag gör passen. Ledaren kan läsa programmet så länge ledaren leder gruppen och jag är med i den, som längst 12 månader efter det sista planerade passet. Jag får en egen kopia i Min träning. Den ändras inte om jag inte själv väljer det. Programmet är inte sjukvård. Jag kan när som helst ta tillbaka samtycket genom att ta bort programmet. Då kan ledaren inte heller läsa det längre."
@@ -5302,6 +5343,20 @@
       "workout_comment_removed": "{actor} tog bort en kommentar om ett träningspass",
       "workout_comment_reported": "{actor} anmälde en kommentar om ett träningspass",
       "workout_comment_report_closed": "{actor} avslutade en anmälan om en kommentar",
+      "training_friends_agreed": "{actor} gick med på att ha vänner i sin träning",
+      "training_friends_changed": "{actor} ändrade vad vänner får se av träningen",
+      "training_friends_withdrawn": "{actor} tog tillbaka samtycket till vänner i sin träning",
+      "training_friend_asked": "{actor} frågade någon om att bli vänner",
+      "training_friend_accepted": "{actor} blev vän med någon",
+      "training_friend_declined": "{actor} svarade på en fråga om att bli vänner",
+      "training_friend_ended": "{actor} slutade vara vän med någon",
+      "training_friend_code_made": "{actor} skapade en kod för att bli vänner",
+      "training_friend_code_used": "{actor} blev vän med någon med en kod",
+      "friend_workout_cheered": "{actor} ändrade sitt ”Heja!” för en väns träningspass",
+      "friend_comment_written": "{actor} skrev till en vän om ett träningspass",
+      "friend_comment_removed": "{actor} tog bort en kommentar mellan vänner",
+      "friend_comment_reported": "{actor} anmälde en kommentar mellan vänner",
+      "friend_comment_report_closed": "{actor} avslutade en anmälan om en kommentar mellan vänner",
       "training_tip_sent": "{actor} skickade ett träningstips",
       "training_tip_removed": "{actor} tog bort ett träningstips",
       "club_workout_sharing_changed": "{actor} ändrade om medlemmar kan dela träningspass med ledare",

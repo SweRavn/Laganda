@@ -359,6 +359,15 @@ export const NOTIFICATION_TYPES = {
   "workout_comment.answered": { category: "leader" },
   "workout_comment.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "training_tip.received": { category: "membership" },
+  // Friends (P3.25 part E). Fixed texts: never who, which workout or what was
+  // written. A comment that was reported goes to the club's safeguarding
+  // officers, or between adults to the operators who moderate.
+  "training_friend.asked": { category: "membership" },
+  "training_friend.accepted": { category: "membership" },
+  "training_friend.code_used": { category: "membership" },
+  "friend_comment.received": { category: "membership" },
+  "friend_comment.reported": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "ops.friend_comment.reported": { category: "club_admin", immediate: true },
   // Programmes that a leader gives (P3.38 part B). Fixed texts: never which
   // programme, why, or that it is for one person alone.
   "given_programme.received": { category: "membership" },

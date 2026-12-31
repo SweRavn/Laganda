@@ -45,6 +45,7 @@ import type { PeopleService } from "../../people/index.ts";
 import type { PrivacyCasesService } from "../privacy-cases.service.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
 import type {
+  FriendsExporter,
   GivenProgrammesExporter,
   PlanMessage,
   PlansExporter,
@@ -112,6 +113,7 @@ export interface CollectDeps {
   /** Own workouts (P3.25): decrypted, and only what the requester may read of them. */
   myTraining: TrainingExporter;
   workoutSharing: SharingExporter;
+  trainingFriends: FriendsExporter;
   /** Their programmes (P3.38), with their pictures and films, by the same rule. */
   trainingProgrammes: ProgrammesExporter;
   givenProgrammes: GivenProgrammesExporter;
@@ -516,6 +518,41 @@ async function sharingSections(
 }
 
 /**
+ * Friends (P3.25 part E): with whom (their IDs), what they get, "Heja!" and
+ * what has been written; a friend's workout is not named.
+ */
+async function friendSections(
+  deps: CollectDeps,
+  tx: Tx,
+  subjectId: string,
+  requesterId: string,
+): Promise<ExportSection[]> {
+  const own = await deps.trainingFriends.exportInTx(tx, subjectId, requesterId);
+  return [
+    {
+      key: "trainingFriendSharing",
+      rows: own?.sharing ? [{ ...own.sharing, workouts: own.choices }] : [],
+    },
+    {
+      key: "trainingFriends",
+      rows: (own?.friends ?? []).map((f) => ({
+        ...f,
+        askedAt: f.askedAt.toISOString(),
+        friendsSince: f.friendsSince?.toISOString() ?? null,
+      })),
+    },
+    {
+      key: "workoutCheers",
+      rows: (own?.cheers ?? []).map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
+    },
+    {
+      key: "friendComments",
+      rows: (own?.comments ?? []).map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
+    },
+  ];
+}
+
+/**
  * Plans for one's development (P3.41): all of it, a leader's words too; and
  * what one has written as a leader in others' plans that one reads (not whose).
  */
@@ -742,6 +779,7 @@ async function platformPart(
       // "Min träning" (P3.25): the workouts of one's own, with what was written.
       ...(await trainingSections(deps, tx, subjectId, requesterId)),
       ...(await sharingSections(deps, tx, subjectId, requesterId)),
+      ...(await friendSections(deps, tx, subjectId, requesterId)),
       ...(await programmeSections(deps, tx, subjectId, requesterId, files)),
       // The forum (P3.42 part B): their own, and nobody else's name or text.
       ...(await forumSections(tx, subjectId, files)),

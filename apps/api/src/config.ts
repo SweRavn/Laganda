@@ -220,6 +220,11 @@ export const apiConfigSchema = z
      * belongs to the person. Off until docs/dpia-my-training.md is approved.
      */
     FEATURE_MY_TRAINING: envBoolean(false),
+    /**
+     * Friends in "Min träning" (P3.25 part E); needs FEATURE_MY_TRAINING. Off
+     * until docs/dpia-my-training.md, section 14, is followed up.
+     */
+    FEATURE_TRAINING_FRIENDS: envBoolean(false),
     /** The forum (P3.42 part B, ADR 0104). Off until section 9 of docs/dpia-forum.md is done. */
     FEATURE_FORUM: envBoolean(false),
     /** Backups are configured (infra/backup); otherwise GET /ops/backup-status warns. */

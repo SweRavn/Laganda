@@ -1251,6 +1251,26 @@ managers and registrars get the notice `membership.left`.
   club-owned, for the group or for those in `workout_tip_people`;
   `workout_tip_dismissals` are the person's own, and `workouts.tip_id` says that a
   workout was done from one, which the leader reads as a number from five people.
+  **Friends** (P3.25 part E; migration 0233): `training_friend_shares` (one per
+  person: the consent to friends, and `none`, `chosen` or `all` with `since`,
+  for all friends together) with `workouts.friends_choice` for one workout;
+  `training_friendships` (two people, once: `asked` or `friends`, `young` when
+  both were under 18, `by_code`, `refused_at`, `rests_since`),
+  `training_friend_codes` (a hash, one per person) and
+  `training_friend_refusals` (who may not ask whom, until when). Whether two may be
+  friends is `app.friendship_kind()`, the same rule as `friendshipKind()` in
+  `packages/shared` (a test compares them), and is asked of the two as they are now
+  at every request. A friendship counts only as the kind it was made as, so one
+  between two under 18 is over when either turns 18.
+  What a friend gets comes from `app.friend_workouts()` alone; no policy lets a
+  friend into any table. Friends know a workout by another ID than its own
+  (`app.friend_workout_ref()`), since a UUIDv7 says when it was written down.
+  `workout_cheers` and `workout_friend_comments` (sealed) belong to a workout and a
+  friendship and go with either; other friends see neither.
+  `workout_friend_comment_reports` have a sealed copy and a `club_id` when the
+  two are under 18 (the club of a team they have in common, for its
+  safeguarding officers), and none between adults (for the operators with
+  `forum`). Never for the one a report is about.
 - **A plan for one person's development** (P3.41 part A, ADR 0103; migration
   0210). Club-owned: `development_plans` (one per person and club; `open` or
   `ended`, the person's and a guardian's yes with the text's version, `opened_at`),
@@ -2415,6 +2435,8 @@ each role the permissions listed here.
 | `club.film_requests.handle` | club | requests to take a film away, and reported films: holders of `club.settings.update` (requests from outside) or `club.safeguarding.handle` (reports too), with a second factor, not on behalf of someone |
 | `workout.share` / `workout.comment` | workout | what a team's leaders get of a workout (P3.25 part D): the person from 13, a parent or legal guardian below; answering and removing comments: the person, and a guardian below 13 |
 | `group.shared_workouts.read` / `group.training_tips.send` | group | the workouts shared with a team, and tips to it: whoever has a role in that very group that plans its activities, not on behalf of someone; no club role, owner or section above |
+| `friend_workout.read` / `friend_workout.write` | friend_workout | a friend's workout (P3.25 part E): the friend, while the two may be friends and it is shown; a parent or legal guardian of a friend aged 13–17 reads only. No role and no operator |
+| `group.training_friends.ask` | group | the list of whom one may ask to be friends: members of that very group, for oneself; the service leaves out who does not take part in it |
 | `group.given_programmes.read` / `.give` | group | programmes given to a team (P3.38 part B): read by whoever leads that very team as above, and by holders of `club.training_library.manage`; given by the former |
 | `group.person_programmes.write` | group | programmes for one person in the group: a role in that very group that the club has given this permission. No role has it from the start |
 | `given_programme.read` / `.change` / `.take_back` | given_programme | one given programme. A team's: those who take part, their guardians, its leaders and the library's managers; changed by its writer, taken back by any of the leaders. One person's: that person, a child's guardians and the writer; every refusal is 404 for whoever does not open it |

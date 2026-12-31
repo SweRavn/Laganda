@@ -45,6 +45,7 @@ export type EndpointResource =
   | "development_plan"
   | "workout"
   | "shared_workout"
+  | "friend_workout"
   | "given_programme"
   | "forum"
   | "filming";

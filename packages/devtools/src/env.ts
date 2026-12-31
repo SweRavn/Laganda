@@ -51,6 +51,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "A person's own workouts; off unless set (docs/dpia-my-training.md)",
       },
       {
+        key: "FEATURE_TRAINING_FRIENDS",
+        value: "true",
+        comment: "Friends in one's own training; off unless set (docs/dpia-my-training.md)",
+      },
+      {
         key: "FEATURE_DEVELOPMENT_PLANS",
         value: "true",
         comment: "Development plans; off unless set (docs/dpia-development-plan.md)",

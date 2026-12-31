@@ -478,3 +478,52 @@ _chosen here_:
   time beside it, never filled in: they are what was suggested, not what was done.
 - **The club's switch and the reported comments are on the web only**; the notice about
   a reported comment opens the web.
+
+## As built: part E, the server (2026-12-31, migration 0233)
+
+The approved DPIA (section 14, V1–V8) is built as written. What it left open,
+all _chosen here_:
+
+- **A friendship counts only as the kind it was made as.** `young` is kept on the row.
+  When one of two under 18 has their birthday the rule gives no answer, and when the
+  other has theirs it gives another one than the row says. So it ends for good on
+  the day itself, without a job; the worker deletes the row at night. As
+  adults they may ask anew.
+- **"A team in common" is any team, now**: both take part in a `team`,
+  `training_group`, `age_group` or `other` that is not archived. Which one is
+  not stored; a report goes to the club of the first of them when it is made.
+- **Asking needs a team in common for adults too**, since that is where one asks.
+  Once friends, adults stay friends without one.
+- **A no is not told, in any way.** The question stays with whoever asked for its 14 days,
+  asking again answers as the first time, and after that it is refused like
+  everything else. An ended friendship closes the asking for 90 days both ways.
+- **Every refusal to ask is `training_friend_cannot_ask`, every code that does not
+  work `training_friend_code_invalid`.** Only what is about the person who
+  asks has an answer of its own: no consent, ten questions a day, 200 friends.
+- **The ten questions are counted over 24 hours**, also those taken back, by hand or with
+  the consent. A question taken back is not asked again before it would have
+  been too old.
+- **Two who ask each other are friends**: that is a yes from both.
+- **A code that fails is not used up**, so a stranger cannot spoil it. Two who use one
+  at the same time wait for each other, and one becomes a friend.
+- **Protected identity afterwards rests the friendship**, unless it was made by a
+  code: then they have shown themselves on purpose.
+- **A workout has another ID for friends.** Its own is a UUIDv7, which has the
+  time it was written down in it. `app.friend_workout_ref()` is a checksum of it,
+  with an index, and is the only one in a friend's addresses, answers,
+  notices and events.
+- **Each friend has their own thread** about a workout. None sees the others', nor
+  that there are others. "Heja!" is counted for the owner and a child's
+  guardians only.
+- **"All from that day" begins when that day did** where the person is. "None" also
+  takes back workouts shared one by one, which would otherwise wait to be shown again;
+  those left out stay left out.
+- **A reported comment is hidden for everybody but its author**, who is not told.
+  "No action" shows it again, "removed" deletes it, "referred" keeps it hidden.
+- **Reports between adults use the operators' capability `forum`** and pages of
+  their own under `/ops/training-friends/reports`; the forum's module is not
+  involved. The operators see the text and the author's name, not who reported.
+- **Guardians** of somebody aged 13–17 read with `personId` what the child
+  reads, and may report. A guardian of a child under 13 has no friends to
+  read about.
+- **The export names friends by ID**, not by name.

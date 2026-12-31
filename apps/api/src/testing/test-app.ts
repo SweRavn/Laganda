@@ -114,6 +114,7 @@ export async function createTestApp(
     // Off unless an installation turns it on (OPT_IN_FEATURES).
     FEATURE_PUBLIC_PAGES: "true",
     FEATURE_MY_TRAINING: "true",
+    FEATURE_TRAINING_FRIENDS: "true",
     FEATURE_FORUM: "true",
     FEATURE_DEVELOPMENT_PLANS: "true",
     // CI runs the integration suite with billing off and on (P0.12).

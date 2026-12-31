@@ -128,6 +128,7 @@ export class MeController {
       operatorCapabilities: OPERATOR_CAPABILITIES.filter((c) => actor.hasCapability(c)),
       testServer: this.testServer.mayUse(own.testServer, person.birthDate),
       myTraining: this.config.FEATURE_MY_TRAINING,
+      trainingFriends: this.config.FEATURE_MY_TRAINING && this.config.FEATURE_TRAINING_FRIENDS,
       developmentPlans: this.config.FEATURE_DEVELOPMENT_PLANS,
     };
   }

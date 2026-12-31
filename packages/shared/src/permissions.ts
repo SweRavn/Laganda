@@ -400,6 +400,12 @@ export const PERMISSIONS = [
   "shared_workout.read",
   "shared_workout.comment",
   "club.workout_sharing.configure",
+  // Friends (P3.25 part E): a friend's workout is read by the friend and the
+  // guardians of one under 18, and written about by the friend alone; those in
+  // the same team are whom one may ask. No role holds these.
+  "friend_workout.read",
+  "friend_workout.write",
+  "group.training_friends.ask",
   // Programmes that a leader gives (P3.38 part B): to the team they lead; to
   // one person, for those the club has let do it by their role in that very
   // group. What was given is opened by whom it is for, and changed by its writer.

@@ -596,6 +596,17 @@ export const DOMAIN_EVENTS = {
   "workout_comment.reported": z.object({ clubId: id, reportId: id }),
   /** A leader's tip to a team, or to some of it. */
   "training_tip.sent": z.object({ clubId: id, tipId: id }),
+  // Friends (P3.25 part E). They have no club; a no and "Heja!" are no events.
+  /** Somebody asks another to be friends. */
+  "training_friend.asked": z.object({ friendshipId: id }),
+  /** The other said yes: to whoever asked. */
+  "training_friend.accepted": z.object({ friendshipId: id }),
+  /** Somebody used a code: to whoever showed it. */
+  "training_friend.code_used": z.object({ friendshipId: id }),
+  /** To the other of the two, never to other friends. */
+  "friend_comment.written": z.object({ commentId: id }),
+  /** To the club's safeguarding officers, or (no club) to the operators who moderate. */
+  "friend_comment.reported": z.object({ reportId: id, clubId: id.nullable() }),
   /** A leader gave a programme to a team or to one person, or changed it (P3.38 part B). */
   "given_programme.given": z.object({ clubId: id, givenProgrammeId: id }),
   "given_programme.changed": z.object({ clubId: id, givenProgrammeId: id }),

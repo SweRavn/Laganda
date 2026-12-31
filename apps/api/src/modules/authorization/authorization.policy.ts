@@ -6,6 +6,7 @@
 
 import {
   FORUM_AGE,
+  friendshipKind,
   GROUP_KINDS_NOT_IN_OCCASIONS,
   MATCH_TOOL_KEYS,
   MATCH_TOOL_PERMISSIONS,
@@ -21,6 +22,7 @@ import {
   type RegisterAccess,
   type RolePermission,
   sharedKinds,
+  shownToFriends,
 } from "@laganda/shared";
 
 import { developmentRights, leadsDevelopmentPlans } from "./development-rights.ts";
@@ -35,6 +37,7 @@ import {
   type FilmingResource,
   type FolderResource,
   type ForumResource,
+  type FriendWorkoutResource,
   type GivenProgrammeResource,
   type PersonResource,
   type Policy,
@@ -47,7 +50,7 @@ import {
   type WorkoutResource,
 } from "./policy.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";
-import { type TrainingRights, trainingRights } from "./training-rights.ts";
+import { guardiansSeeTraining, type TrainingRights, trainingRights } from "./training-rights.ts";
 
 /**
  * What the caller may do with a workout (P3.25). Whoever is logged in counts,
@@ -141,6 +144,26 @@ const readsSharedWorkout = (actor: Actor, workout: SharedWorkoutResource): boole
   workout.participates &&
   leadsTeam(actor, workout) &&
   sharedKinds(workout.facts) !== null;
+
+/**
+ * What the caller may do with a friend's workout (P3.25 part E): the friend
+ * reads and writes, a guardian of a friend under 18 reads. The same rule as
+ * app.friend_workouts(); a test compares them.
+ */
+export const friendWorkoutRights = (
+  actor: Actor,
+  workout: FriendWorkoutResource,
+): { read: boolean; write: boolean } => {
+  const counts = friendshipKind(workout.friendship) === (workout.young ? "young" : "adult");
+  if (!counts || !shownToFriends(workout.share)) return { read: false, write: false };
+  const other = actor.onBehalfOf !== null && actor.onBehalfOf !== workout.readerId;
+  const self = !other && actor.principalPersonId === workout.readerId;
+  const guardian =
+    !other &&
+    guardiansSeeTraining(workout.readerAge) &&
+    workout.guardianIds.includes(actor.principalPersonId);
+  return { read: self || guardian, write: self && actor.onBehalfOf === null };
+};
 
 /**
  * How much of a person's profile the actor sees (field filtering in the
@@ -2370,6 +2393,26 @@ export const POLICIES: readonly Policy[] = [
     readsSharedWorkout(actor, resource),
   ),
   definePolicy("club.workout_sharing.configure", "club", holdsInClub("club.settings.update")),
+  // Friends (P3.25 part E). Who takes part in the team, and whom they may ask,
+  // is worked out where the list is read.
+  definePolicy(
+    "friend_workout.read",
+    "friend_workout",
+    ({ actor, resource }) => friendWorkoutRights(actor, resource).read,
+  ),
+  definePolicy(
+    "friend_workout.write",
+    "friend_workout",
+    ({ actor, resource }) => friendWorkoutRights(actor, resource).write,
+  ),
+  definePolicy(
+    "group.training_friends.ask",
+    "group",
+    ({ actor, resource }) =>
+      actor.onBehalfOf === null &&
+      actor.isGroupMember(resource.groupId) &&
+      canReadGroupMembers(actor, resource, resource.archived),
+  ),
   // A plan for one person's development (P3.41): development-rights.ts says who.
   definePolicy("group.development_plans.lead", "group", ({ actor, resource }) =>
     leadsDevelopmentPlans(actor, resource),

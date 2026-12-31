@@ -1243,6 +1243,20 @@ export const DOMAIN_ERRORS = {
   training_share_none: "conflict",
   training_share_other_club: "conflict",
   workout_comments_full: "conflict",
+  // Friends (P3.25 part E).
+  /** The text about friends has not been agreed to, or has changed since it was shown. */
+  training_friends_consent: "conflict",
+  training_friends_text: "conflict",
+  /** Nobody under 13 has friends here. */
+  training_friends_age: "forbidden",
+  /** Cannot be asked, whatever the reason: the answer never says which. */
+  training_friend_cannot_ask: "conflict",
+  training_friend_questions_limit: "rate-limited",
+  /** Used, too old, one's own, or not for these two: the answer never says which. */
+  training_friend_code_invalid: "conflict",
+  training_friends_full: "conflict",
+  /** The result of a session with a club is never shown to friends. */
+  training_friends_club_session: "conflict",
   /** Somebody who does not take part in the team. */
   training_tip_people: "validation",
   /** The last day is before the first, has been, or is more than a year on. */

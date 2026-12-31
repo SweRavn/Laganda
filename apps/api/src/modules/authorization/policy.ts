@@ -9,6 +9,8 @@ import type {
   FilmMakers,
   FilmStanding,
   ForumStop,
+  FriendShareFacts,
+  FriendshipFacts,
   GivenProgrammeFacts,
   GroupKind,
   Permission,
@@ -342,6 +344,25 @@ export interface SharedWorkoutResource {
 }
 
 /**
+ * A friend's workout (:workoutId; P3.25 part E), read for oneself or, by a
+ * guardian, for a child (`?personId`): what decides it, asked anew at every
+ * request.
+ */
+export interface FriendWorkoutResource {
+  kind: "friend_workout";
+  workoutId: string;
+  /** Whose friend it is: for whom it is read. */
+  readerId: string;
+  readerAge: number | null;
+  /** The reader's parents and legal guardians. */
+  guardianIds: readonly string[];
+  /** The kind the friendship was made as. */
+  young: boolean;
+  friendship: FriendshipFacts;
+  share: FriendShareFacts;
+}
+
+/**
  * A plan for one person's development (:planId; P3.41, ADR 0103), with what
  * decides who reads it, asked anew at every request.
  */
@@ -448,6 +469,7 @@ export interface Resources {
   privacy_case: PrivacyCaseResource;
   workout: WorkoutResource;
   shared_workout: SharedWorkoutResource;
+  friend_workout: FriendWorkoutResource;
   training_programme: TrainingProgrammeResource;
   given_programme: GivenProgrammeResource;
   development_plan: DevelopmentPlanResource;

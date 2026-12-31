@@ -40,7 +40,7 @@ export const WORKOUT_MEASURES = {
 } as const satisfies Record<TrainingFormKey, z.ZodType>;
 
 /** The time zone's name as the platform knows it. */
-const TimeZoneSchema = z
+export const TimeZoneSchema = z
   .string()
   .max(64)
   .refine(

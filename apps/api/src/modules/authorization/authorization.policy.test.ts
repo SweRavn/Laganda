@@ -33,6 +33,7 @@ import type {
   DevelopmentPlanResource,
   FilmingResource,
   ForumResource,
+  FriendWorkoutResource,
   GivenProgrammeResource,
   PublicPostResource,
   Resource,
@@ -583,6 +584,71 @@ const SHARED_WORKOUT_CASES: Case[] = [
     name: `head coach, ${name}`,
     actor: coach,
     resource: sharedWorkoutR(overrides),
+    allowed: false,
+  })),
+];
+// Friends (P3.25 part E): what `ward`'s friend shows them.
+const friendWorkoutR = (overrides: Partial<FriendWorkoutResource> = {}): FriendWorkoutResource => ({
+  kind: "friend_workout",
+  workoutId: uuidv7(),
+  readerId: ward,
+  readerAge: 15,
+  guardianIds: [parent.personId],
+  young: true,
+  friendship: {
+    ages: [15, 14],
+    protectedIdentity: false,
+    byCode: false,
+    teamInCommon: true,
+    bothAgreed: true,
+  },
+  share: {
+    scope: "all",
+    since: new Date(0),
+    choice: null,
+    startedAt: new Date(),
+    clubSession: false,
+  },
+  ...overrides,
+});
+const FRIEND_WORKOUT_DENIED: Case[] = [
+  ...(
+    [
+      ["head coach", () => coach],
+      ["club manager", () => manager],
+      ["platform operator", () => operatorWithoutGrant],
+      ["team mate", () => teammate],
+      ["a relative who may act for the child", () => relativeActing],
+      ["outsider", () => outsider],
+    ] as const
+  ).map(([name, actor]) => ({ name, actor: actor(), resource: friendWorkoutR(), allowed: false })),
+  ...(
+    [
+      ["no longer a team in common", { teamInCommon: false }],
+      ["the friend has turned 18", { ages: [15, 18] }],
+      ["both have turned 18", { ages: [18, 18] }],
+      ["no birth date", { ages: [15, null] }],
+      ["one has a protected identity", { protectedIdentity: true }],
+      ["a consent taken back", { bothAgreed: false }],
+    ] as [string, Partial<FriendWorkoutResource["friendship"]>][]
+  ).map(([name, facts]) => ({
+    name: `the friend, ${name}`,
+    actor: childSelf,
+    resource: friendWorkoutR({ friendship: { ...friendWorkoutR().friendship, ...facts } }),
+    allowed: false,
+  })),
+  ...(
+    [
+      ["nothing is shared", { scope: "none" }],
+      ["only chosen ones", { scope: "chosen" }],
+      ["left out", { choice: "left_out" }],
+      ["from before the day it was chosen", { since: new Date(Date.now() + 1000) }],
+      ["a session with a club", { clubSession: true, choice: "shared" }],
+    ] as [string, Partial<FriendWorkoutResource["share"]>][]
+  ).map(([name, facts]) => ({
+    name: `the friend, ${name}`,
+    actor: childSelf,
+    resource: friendWorkoutR({ share: { ...friendWorkoutR().share, ...facts } }),
     allowed: false,
   })),
 ];
@@ -4056,6 +4122,38 @@ const CASES: Record<Permission, Case[]> = {
   "group.training_tips.send": teamLeaderCases(teamR),
   "shared_workout.read": SHARED_WORKOUT_CASES,
   "shared_workout.comment": SHARED_WORKOUT_CASES,
+  // Friends (P3.25 part E).
+  "friend_workout.read": [
+    { name: "the friend", actor: childSelf, resource: friendWorkoutR(), allowed: true },
+    { name: "a guardian of 13–17", actor: parent, resource: friendWorkoutR(), allowed: true },
+    { name: "acting for the child", actor: onBehalf, resource: friendWorkoutR(), allowed: true },
+    {
+      name: "a guardian, once the child is 18",
+      actor: parent,
+      resource: friendWorkoutR({
+        readerAge: 18,
+        young: false,
+        friendship: { ...friendWorkoutR().friendship, ages: [18, 30] },
+      }),
+      allowed: false,
+    },
+    ...FRIEND_WORKOUT_DENIED,
+  ],
+  "friend_workout.write": [
+    { name: "the friend", actor: childSelf, resource: friendWorkoutR(), allowed: true },
+    { name: "a guardian of 13–17", actor: parent, resource: friendWorkoutR(), allowed: false },
+    { name: "acting for the child", actor: onBehalf, resource: friendWorkoutR(), allowed: false },
+    ...FRIEND_WORKOUT_DENIED,
+  ],
+  "group.training_friends.ask": [
+    { name: "team mate", actor: teammate, resource: teamR, allowed: true },
+    { name: "parent of a member", actor: parent, resource: teamR, allowed: false },
+    { name: "acting for the child", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "club member outside it", actor: plainMember, resource: teamR, allowed: false },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "platform operator", actor: operatorWithoutGrant, resource: teamR, allowed: false },
+    { name: "outsider", actor: outsider, resource: teamR, allowed: false },
+  ],
   // Programmes that a leader gives (P3.38 part B).
   "group.given_programmes.read": [
     ...teamLeaderCases(teamR).map((c) =>

@@ -952,6 +952,17 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.workout_tips": "a leader's tips to a team: on the team's page (training_tip.*)",
   "public.workout_tip_people": "to whom a tip was sent: with the tip",
   "public.workout_tip_dismissals": 'a person\'s own "Not now"; no leader is told',
+  // Friends (P3.25 part E): the persons' own; no club knows of them.
+  "public.training_friend_shares":
+    "what a person shares with friends, and the consent to it: their own, and redacted",
+  "public.training_friendships": "who is friends with whom: theirs alone, never in a history",
+  "public.training_friend_codes": "a code that waits to be used (its hash), for a day",
+  "public.training_friend_refusals": "who may not ask whom: told to nobody",
+  "public.workout_cheers": '"Heja!" from a friend: with the workout',
+  "public.workout_friend_comments":
+    "what friends write to each other about a workout: with the workout, never in a history",
+  "public.workout_friend_comment_reports":
+    "reported comments between friends: only to those who handle them, but for the one a report is about",
   // Programmes that a leader gives (P3.38 part B).
   "public.given_programmes":
     "what a leader gave a team or one person: on its own page; the second is nobody else's to know of",

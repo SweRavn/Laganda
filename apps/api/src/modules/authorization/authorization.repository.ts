@@ -8,6 +8,8 @@ import { sql, type Tx } from "@laganda/db";
 import type {
   FilmFactsRow,
   ForumStop,
+  FriendShareFacts,
+  FriendshipFacts,
   GivenProgrammeFacts,
   GroupFunction,
   GroupKind,
@@ -1058,6 +1060,58 @@ export async function loadSharedWorkoutScope(
       otherClub,
       share: { ...share, since: share.since === null ? null : new Date(share.since) },
       choice,
+    },
+  };
+}
+
+/** A friend's workout and the two friends, as they are now (P3.25 part E). */
+export interface FriendWorkoutScopeRow {
+  friendId: string;
+  readerBirthDate: string | null;
+  friendBirthDate: string | null;
+  guardianIds: string[];
+  young: boolean;
+  friendship: Omit<FriendshipFacts, "ages">;
+  share: FriendShareFacts;
+}
+
+/** Null: the two are not friends, or there is no such workout. */
+export async function loadFriendWorkoutScope(
+  tx: Tx,
+  readerId: string,
+  workoutId: string,
+): Promise<FriendWorkoutScopeRow | null> {
+  const { rows } = await tx.execute<{
+    facts:
+      | (Omit<FriendWorkoutScopeRow, "friendship" | "share"> &
+          Omit<FriendshipFacts, "ages"> &
+          Omit<FriendShareFacts, "since" | "startedAt"> & {
+            since: string | null;
+            startedAt: string;
+          })
+      | null;
+  }>(sql`SELECT app.friend_workout_facts(${readerId}::uuid, ${workoutId}::uuid) AS facts`);
+  const found = rows[0]?.facts;
+  if (!found) return null;
+  const { friendId, readerBirthDate, friendBirthDate, guardianIds, young } = found;
+  return {
+    friendId,
+    readerBirthDate,
+    friendBirthDate,
+    guardianIds,
+    young,
+    friendship: {
+      protectedIdentity: found.protectedIdentity,
+      byCode: found.byCode,
+      teamInCommon: found.teamInCommon,
+      bothAgreed: found.bothAgreed,
+    },
+    share: {
+      scope: found.scope,
+      since: found.since === null ? null : new Date(found.since),
+      choice: found.choice,
+      startedAt: new Date(found.startedAt),
+      clubSession: found.clubSession,
     },
   };
 }

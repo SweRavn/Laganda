@@ -40,6 +40,7 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
     "within a club by (club_id, person_id); erasure reads some thousand rows, at night",
   "public.club_setting_decisions(recorded_by_person_id)": WITHIN_CLUB,
   "public.workout_comment_reports(closed_by_person_id)": WITHIN_CLUB,
+  "public.workout_friend_comment_reports(closed_by_person_id)": WITHIN_CLUB,
   "public.development_goals(agreed_by_person_id)": WITHIN_CLUB,
   "public.consent_texts(published_by_person_id)": WITHIN_CLUB,
   "public.grant_reports(locked_by_person_id)": WITHIN_CLUB,

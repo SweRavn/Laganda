@@ -31,6 +31,7 @@ import { MemberImportsService } from "./modules/members/index.ts";
 import {
   GivenProgrammesService,
   MyTrainingService,
+  TrainingFriendsService,
   TrainingProgrammesService,
   WorkoutSharingService,
 } from "./modules/my-training/index.ts";
@@ -127,6 +128,7 @@ function privacyJobDeps() {
       dietary: app.get(DietaryService),
       myTraining: app.get(MyTrainingService),
       workoutSharing: app.get(WorkoutSharingService),
+      trainingFriends: app.get(TrainingFriendsService),
       trainingProgrammes: app.get(TrainingProgrammesService),
       givenProgrammes: app.get(GivenProgrammesService),
       developmentPlans: app.get(DevelopmentPlansService),

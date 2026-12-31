@@ -6427,6 +6427,176 @@ const CASES: Case[] = [
     // Measured 25→39.
     pages: 50,
   },
+  // Friends (P3.25 part E): Aron has twenty, of whom Johan is one, and sings in
+  // a choir whose other members he may ask.
+  {
+    route: "GET /api/v1/me/training/friends",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/me/training/friends`,
+    statements: 2,
+    // Measured 354→467.
+    pages: 550,
+  },
+  {
+    route: "PUT /api/v1/me/training/friends/sharing",
+    persona: "aron",
+    method: "PUT",
+    url: () => `/api/v1/me/training/friends/sharing`,
+    body: () => ({ scope: "all" }),
+    statements: 4,
+    // Measured 39→48.
+    pages: 60,
+  },
+  {
+    route: "POST /api/v1/me/training/friends/questions",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/me/training/friends/questions`,
+    body: () => ({ personId: FRIENDS.stranger }),
+    reset: resetFriends,
+    statements: 4,
+    // Measured 104→177.
+    pages: 210,
+  },
+  {
+    route: "POST /api/v1/me/training/friends/questions/{questionId}/answer",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/me/training/friends/questions/${FRIENDS.question}/answer`,
+    body: () => ({ accept: true }),
+    reset: resetFriends,
+    statements: 3,
+    // Measured 86→109.
+    pages: 130,
+  },
+  {
+    route: "POST /api/v1/me/training/friends/code",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/me/training/friends/code`,
+    reset: resetFriends,
+    statements: 3,
+    // Measured 39→49.
+    pages: 60,
+  },
+  {
+    route: "POST /api/v1/me/training/friends/code/use",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/me/training/friends/code/use`,
+    body: () => ({ code: FRIENDS.code }),
+    reset: resetFriends,
+    statements: 4,
+    // Measured 110→144.
+    pages: 170,
+  },
+  {
+    route: "DELETE /api/v1/me/training/friends/{personId}",
+    persona: "aron",
+    method: "DELETE",
+    url: () => `/api/v1/me/training/friends/${FRIENDS.friend}`,
+    reset: resetFriends,
+    statements: 2,
+    // Measured 103→107.
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/me/training/friends/feed",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/me/training/friends/feed?limit=20`,
+    statements: 2,
+    // Measured 469→823.
+    pages: 950,
+  },
+  {
+    route: "GET /api/v1/me/training/friends/comments",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/me/training/friends/comments`,
+    statements: 1,
+    // Measured 22→71.
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/training-friends/candidates",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/training-friends/candidates`,
+    statements: 4,
+    // Measured 592→793.
+    pages: 920,
+  },
+  {
+    route: "GET /api/v1/friend-workouts/{workoutId}",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/friend-workouts/${FRIENDS.shown}`,
+    statements: 2,
+    // Measured 64→151.
+    pages: 180,
+  },
+  {
+    route: "PUT /api/v1/friend-workouts/{workoutId}/cheer",
+    persona: "aron",
+    method: "PUT",
+    url: () => `/api/v1/friend-workouts/${FRIENDS.shown}/cheer`,
+    statements: 3,
+    // Measured 89→124.
+    pages: 150,
+  },
+  {
+    route: "POST /api/v1/friend-workouts/{workoutId}/comments",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/friend-workouts/${FRIENDS.shown}/comments`,
+    body: () => ({ text: "Bra" }),
+    reset: resetFriends,
+    statements: 5,
+    // Measured 146→196.
+    pages: 230,
+  },
+  {
+    route: "GET /api/v1/me/workouts/{workoutId}/friends",
+    persona: "johan",
+    method: "GET",
+    url: () => `/api/v1/me/workouts/${FRIENDS.workout}/friends`,
+    statements: 2,
+    // Measured 43→71.
+    pages: 90,
+  },
+  {
+    route: "PUT /api/v1/me/workouts/{workoutId}/friends",
+    persona: "johan",
+    method: "PUT",
+    url: () => `/api/v1/me/workouts/${FRIENDS.workout}/friends`,
+    body: () => ({ choice: "default" }),
+    statements: 4,
+    // Measured 71→99.
+    pages: 120,
+  },
+  {
+    route: "POST /api/v1/me/workouts/{workoutId}/friends/comments",
+    persona: "johan",
+    method: "POST",
+    url: () => `/api/v1/me/workouts/${FRIENDS.workout}/friends/comments`,
+    body: () => ({ friendId: key("aron"), text: "Tack" }),
+    reset: resetFriends,
+    statements: 5,
+    // Measured 103→131.
+    pages: 160,
+  },
+  {
+    route: "GET /api/v1/ops/training-friends/reports",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/training-friends/reports?status=open`,
+    mfa: true,
+    statements: 1,
+    // Measured 16→27.
+    pages: 40,
+  },
   // A plan for one person's development (P3.41): Elsa's with F2017, whose
   // leaders Erik and Sara are; Anna decides for her, who is nine.
   {
@@ -7552,6 +7722,128 @@ async function addSharedWorkouts(load: boolean): Promise<void> {
   });
 }
 
+/** Friends (P3.25 part E): what the cases read and change. */
+const FRIENDS = {
+  /** Johan's workout, and the ID his friends know it by. */
+  workout: uuidv7(),
+  shown: "",
+  /** In the choir: one to ask, one who has asked Aron, one with a code, a friend. */
+  ...{ stranger: "", asker: "", owner: "", friend: "" },
+  question: uuidv7(),
+  code: "budget",
+};
+/** What the cases asked, answered, ended or wrote: as it was. */
+async function resetFriends(): Promise<void> {
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM training_friendships WHERE '${key("aron")}' IN (asked_by_person_id, asked_person_id)
+       AND created_at > '${measuringSince}';
+     DELETE FROM training_friendships WHERE id = '${FRIENDS.question}';
+     DELETE FROM training_friend_refusals
+       WHERE '${key("aron")}' IN (person_id, asker_person_id);
+     DELETE FROM training_friend_codes WHERE person_id IN ('${key("aron")}', '${FRIENDS.owner}');
+     DELETE FROM workout_friend_comments WHERE created_at > '${measuringSince}'
+       AND workout_id = '${FRIENDS.workout}';
+     INSERT INTO training_friendships (id, asked_by_person_id, asked_person_id, status, young)
+       VALUES ('${FRIENDS.question}', '${FRIENDS.asker}', '${key("aron")}', 'asked', false);
+     INSERT INTO training_friendships (asked_by_person_id, asked_person_id, status, young,
+         friends_since)
+       VALUES ('${FRIENDS.friend}', '${key("aron")}', 'friends', false, now() - interval '9 days')
+       ON CONFLICT DO NOTHING;
+     INSERT INTO training_friend_codes (person_id, code_hash, expires_at)
+       VALUES ('${FRIENDS.owner}',
+         '${createHash("sha256").update(FRIENDS.code, "utf8").digest("base64url")}',
+         now() + interval '1 day');
+     COMMIT`,
+  );
+}
+/**
+ * Aron's twenty friends with forty workouts each, some comments and a report;
+ * under load everybody with "Min träning" has three friends, "Heja!" and
+ * comments, and there are closed reports. Without triggers, as above.
+ */
+async function addFriends(load: boolean): Promise<void> {
+  const [aron, johan, choir] = [key("aron"), key("johan"), key("smf-strandkoren")];
+  const run = (statements: string) =>
+    t.query("admin", `BEGIN; SET LOCAL session_replication_role = replica; ${statements}; COMMIT`);
+  if (load) {
+    await run(`
+      INSERT INTO training_friend_shares (person_id, scope, since, text_version)
+        SELECT person_id, 'all', now() - interval '90 days', 1 FROM training_consents
+        ON CONFLICT DO NOTHING;
+      CREATE TEMP TABLE pairs ON COMMIT DROP AS
+        SELECT uuidv7() AS id, a.person_id AS one, b.person_id AS other
+        FROM (SELECT person_id, row_number() OVER (ORDER BY person_id) AS n
+          FROM training_friend_shares) a
+        JOIN (SELECT person_id, row_number() OVER (ORDER BY person_id) AS n
+          FROM training_friend_shares) b ON b.n BETWEEN a.n + 1 AND a.n + 3
+        WHERE NOT ('${aron}' IN (a.person_id, b.person_id) OR '${johan}' IN (a.person_id, b.person_id));
+      INSERT INTO training_friendships (id, asked_by_person_id, asked_person_id, status, young,
+          friends_since)
+        SELECT id, one, other, 'friends', false, now() - interval '9 days' FROM pairs
+        ON CONFLICT DO NOTHING;
+      CREATE TEMP TABLE done ON COMMIT DROP AS
+        SELECT uuidv7() AS id, p.id AS friendship, p.one, p.other FROM pairs p
+        JOIN training_friendships f ON f.id = p.id;
+      INSERT INTO workouts (id, person_id, client_id, form, started_at, time_zone, duration_s)
+        SELECT id, one, id, 'run', now() - interval '5 days', 'Europe/Stockholm', 1800 FROM done;
+      INSERT INTO workout_cheers (workout_id, person_id, friendship_id)
+        SELECT id, one, friendship FROM done;
+      INSERT INTO workout_friend_comments (workout_id, person_id, friendship_id, by_owner, sealed)
+        SELECT id, one, friendship, false, 'x' FROM done;
+      INSERT INTO workout_friend_comment_reports (id, reporter_person_id, reported_person_id,
+          reason, written_at, sealed, status, outcome, closed_at)
+        SELECT uuidv7(interval '-30 days'), one, other, 'other', now(), 'x', 'closed', 'no_action',
+          now() FROM done LIMIT 5000`);
+    return;
+  }
+  const { rows } = await t.query<{ id: string }>(
+    "admin",
+    `SELECT gm.person_id AS id FROM group_memberships gm JOIN people p ON p.id = gm.person_id
+     WHERE gm.group_id = $1 AND gm.person_id <> $2 AND gm.valid_to IS NULL AND gm.participates
+       AND p.birth_date < current_date - interval '19 years' ORDER BY 1`,
+    [choir, aron],
+  );
+  const mates = rows.map((r) => r.id);
+  Object.assign(FRIENDS, {
+    ...{ stranger: mates[0], asker: mates[1], owner: mates[2], friend: mates[3] },
+  });
+  const friends = `(SELECT unnest(ARRAY[${[...mates.slice(3, 22), johan].map((id) => `'${id}'`).join(", ")}]::uuid[]))`;
+  await run(`
+    INSERT INTO training_consents (person_id, text_version, consented_by_person_id)
+      SELECT p, ${TRAINING_CONSENT_TEXT_VERSION}, p FROM unnest(ARRAY['${aron}', '${johan}',
+        ${mates.map((id) => `'${id}'`).join(", ")}]::uuid[]) p ON CONFLICT DO NOTHING;
+    INSERT INTO training_friend_shares (person_id, scope, since, text_version)
+      SELECT p, 'all', now() - interval '90 days', 1 FROM unnest(ARRAY['${aron}', '${johan}',
+        ${mates.map((id) => `'${id}'`).join(", ")}]::uuid[]) p;
+    INSERT INTO training_friendships (asked_by_person_id, asked_person_id, status, young,
+        friends_since)
+      SELECT p, '${aron}', 'friends', false, now() - interval '9 days' FROM ${friends} x(p);
+    INSERT INTO workouts (person_id, client_id, form, started_at, time_zone, duration_s)
+      SELECT p, uuidv7(), 'run', now() - make_interval(hours => 20 * n), 'Europe/Stockholm', 1800
+      FROM ${friends} x(p), generate_series(1, 40) n;
+    INSERT INTO workouts (id, person_id, client_id, form, started_at, time_zone, duration_s)
+      VALUES ('${FRIENDS.workout}', '${johan}', uuidv7(), 'gym', now() - interval '1 hour',
+        'Europe/Stockholm', 1800)`);
+  const { rows: refs } = await t.query<{ ref: string }>(
+    "admin",
+    "SELECT app.friend_workout_ref($1) AS ref",
+    [FRIENDS.workout],
+  );
+  FRIENDS.shown = refs[0]!.ref;
+  // Sealed as the service does it, so that they can be read.
+  const written = `/api/v1/friend-workouts/${FRIENDS.shown}/comments`;
+  await asPersona("aron", "POST", written, { text: "Starkt" });
+  const { id } = await asPersona<{ id: string }>("aron", "POST", written, { text: "Otrevligt" });
+  await asPersona(
+    "johan",
+    "POST",
+    `/api/v1/me/workouts/${FRIENDS.workout}/friends/comments/${id}/report`,
+    { reason: "other" },
+  );
+}
+
 /** Erik's newest programme for F2017 (P3.38 part B). */
 const givenProgramme = { id: "" };
 /**
@@ -7846,6 +8138,25 @@ const NOT_HERE: Record<string, string> = {
     "seldom: one match by key, and the list measured above (match-calendars tests)",
   "DELETE /api/v1/groups/{groupId}/match-calendars/{calendarId}":
     "once or twice a season: the link's coming matches, by its index (match-calendars tests)",
+  // Friends (P3.25 part E): seldom, and by key.
+  "DELETE /api/v1/me/training/friends/sharing":
+    "once, by the person's indexes; as long as they have friends (training-friends tests)",
+  "DELETE /api/v1/me/training/friends/comments/{commentId}":
+    "one comment by key (training-friends tests)",
+  "DELETE /api/v1/friend-workouts/{workoutId}/cheer":
+    "the workout read as when it is said (measured above), and one row by key",
+  "POST /api/v1/friend-workouts/{workoutId}/comments/{commentId}/report":
+    "seldom: the workout as when it is opened (measured above) and one row (training-friends tests)",
+  "DELETE /api/v1/me/workouts/{workoutId}/friends/comments/{commentId}":
+    "one comment by key (training-friends tests)",
+  "POST /api/v1/me/workouts/{workoutId}/friends/comments/{commentId}/report":
+    "seldom: the workout's friends (measured above) and one row (training-friends tests)",
+  "GET /api/v1/clubs/{clubId}/safeguarding/friend-comments":
+    "the officers' few cases, by the club's index (training-friends tests)",
+  "POST /api/v1/clubs/{clubId}/safeguarding/friend-comments/{reportId}/close":
+    "seldom: one case by key (training-friends tests)",
+  "POST /api/v1/ops/training-friends/reports/{reportId}/close":
+    "seldom: one case by key (training-friends tests)",
   // Sharing workouts with leaders (P3.25 part D): seldom, and by key or by the club.
   "DELETE /api/v1/me/workouts/{workoutId}/comments/{commentId}":
     "one comment by key, of a workout read as when it is answered (measured above)",
@@ -9640,6 +9951,7 @@ beforeAll(async () => {
   await addPayouts();
   await addPublicPosts(1, 20);
   await addSharedWorkouts(false);
+  await addFriends(false);
   await addGivenProgrammes(false);
   await readDevelopmentPlan(env.services);
   await addTeamsPlans(`'${key("svk-f2017")}'`);
@@ -9690,6 +10002,7 @@ beforeAll(async () => {
   );
   await addMatchMoves();
   await addSharedWorkouts(true);
+  await addFriends(true);
   await addGivenProgrammes(true);
   await addDevelopmentPlans();
   // Everybody has two programmes (P3.38) with four pictures each. Anna's list has

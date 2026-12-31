@@ -1673,6 +1673,14 @@
     "training_share_none": "Økten deles ikke med det laget.",
     "training_share_other_club": "Økten hører til en trening i en annen klubb og kan derfor ikke deles med det laget.",
     "workout_comments_full": "Det er så mange kommentarer om økten som det er plass til.",
+    "training_friends_consent": "Les og godta teksten om venner først.",
+    "training_friends_text": "Teksten om venner er endret. Les den og svar på nytt.",
+    "training_friends_age": "Venner i «Min trening» er for dem som har fylt 13 år.",
+    "training_friend_cannot_ask": "Denne personen kan ikke få spørsmålet ditt akkurat nå.",
+    "training_friend_questions_limit": "Du har spurt så mange som det går an på én dag. Prøv igjen i morgen.",
+    "training_friend_code_invalid": "Koden virker ikke. Be om en ny.",
+    "training_friends_full": "Du har så mange venner som det går an å ha.",
+    "training_friends_club_session": "Økten hører til en trening i en klubb og vises aldri til venner.",
     "training_tip_people": "Noen av dem er ikke med i gruppen lenger. Last inn siden på nytt og velg igjen.",
     "training_tip_days": "Den siste dagen må være i dag eller senere, etter den første dagen og innen et år.",
     "training_programme_given": "Programmet kommer fra en leder og kan ikke endres. Du kan slette det, eller lage et eget.",
@@ -3591,6 +3599,12 @@
           "title": "Noe venter i forumet",
           "body": "Et innlegg er rapportert, noen sier imot en beslutning, eller et forum mangler moderator."
         }
+      },
+      "friend_comment": {
+        "reported": {
+          "title": "Noen har meldt fra om en kommentar mellom venner",
+          "body": "Den er skjult til du har sett på den."
+        }
       }
     },
     "film": {
@@ -3632,6 +3646,30 @@
       },
       "reported": {
         "title": "Noen har meldt fra om en kommentar om en treningsøkt",
+        "body": "Se på det så snart du kan. {club}"
+      }
+    },
+    "training_friend": {
+      "asked": {
+        "title": "Noen vil bli venn med deg i «Min trening»",
+        "body": "Åpne for å se hvem det er og svare."
+      },
+      "accepted": {
+        "title": "Dere er venner i «Min trening»",
+        "body": "Noen har svart ja på spørsmålet ditt."
+      },
+      "code_used": {
+        "title": "Noen har brukt koden din",
+        "body": "Dere er venner i «Min trening» nå. Åpne for å se hvem det er."
+      }
+    },
+    "friend_comment": {
+      "received": {
+        "title": "En venn har skrevet om en treningsøkt",
+        "body": "Åpne økten for å lese."
+      },
+      "reported": {
+        "title": "Noen har meldt fra om en kommentar mellom venner i «Min trening»",
         "body": "Se på det så snart du kan. {club}"
       }
     },
@@ -3940,6 +3978,9 @@
     },
     "training_share": {
       "v1": "Jeg samtykker til at de som leder laget eller gruppen, får lese det jeg har valgt av øktene mine (eller barnets). Det er frivillig. For hvert lag velger jeg om ingenting, én økt om gangen eller alle økter skal vises, og hva av dem: hvor langt og hvor lenge, høydemeter, sett og vekter, navn på øvelser jeg har skrevet selv, puls eller hvordan det føltes. Alt dette kan si noe om helsen min. Notatene mine, hvor jeg har vært, økter med en annen klubb og mine egne treningsprogrammer vises aldri. De som leder laget, kan byttes ut. Får noen ny den rollen, kan også de lese, og jeg får vite det. De som leder, kan skrive til meg om en økt. Er jeg under 18 år, leser mine foresatte også det voksne skriver. Jeg kan når som helst slutte å dele. Da kan ingen leder lese noe mer, men det de allerede har lest, kan ikke tas tilbake. Forlater jeg laget, slutter delingen av seg selv."
+    },
+    "training_friends": {
+      "v1": "Jeg samtykker til å ha venner i «Min trening», og til at de får se det jeg velger av øktene mine. Det er frivillig. Å være venner viser ingenting før jeg har valgt det. Jeg velger for alle venner sammen: ingenting, én økt om gangen eller alle økter fra den dagen. Jeg kan alltid holde en økt utenfor. Vennene mine ser navnet mitt. Av øktene ser de hva jeg gjorde, hvilken dag, hvor langt, hvor lenge, hvor fort og hvor mange høydemeter, og sett og vekter. En øvelse jeg har skrevet selv, heter «Egen øvelse». Det kan si noe om helsen min. Puls, hvordan det føltes, notater, øktens navn, klokkeslett, trening med en klubb, programmer, bilder og filmer vises aldri til venner. En venn kan si «Heia!» og skrive til meg om en økt. Er jeg under 18 år, kan jeg bare være venn med noen som også er 13–17 år og er med på samme lag som meg. Da leser både mine og vennens foresatte det vi viser og skriver til hverandre. Jeg kan når som helst slutte å være venn med noen eller trekke samtykket tilbake. Trekker jeg det tilbake, slettes vennene, «Heia!» og kommentarene. Det en venn allerede har lest, kan ikke tas tilbake."
     },
     "person_programme": {
       "v1": "Jeg legger til et treningsprogram som en leder i klubben har skrevet bare til meg (eller barnet mitt). Det er frivillig. Et slikt program kan si noe om helsen min, for eksempel at jeg har vært skadet. Jeg samtykker til at klubben lagrer det. Bare jeg, lederen som skrev det og, hvis jeg er under 18 år, mine foresatte kan lese det. Hvis noen melder fra om programmet, leses det også av den som tar seg av meldinger i klubben. Lederen ser at jeg har lagt det til, men ikke om jeg gjør øktene. Lederen kan lese programmet så lenge lederen leder gruppen og jeg er med i den, og lengst 12 måneder etter den siste planlagte økten. Jeg får en egen kopi i Min trening. Den endres ikke hvis jeg ikke selv velger det. Programmet er ikke helsehjelp. Jeg kan når som helst trekke samtykket tilbake ved å slette programmet. Da kan heller ikke lederen lese det lenger."
@@ -5302,6 +5343,20 @@
       "workout_comment_removed": "{actor} fjernet en kommentar om en treningsøkt",
       "workout_comment_reported": "{actor} meldte fra om en kommentar om en treningsøkt",
       "workout_comment_report_closed": "{actor} avsluttet en melding om en kommentar",
+      "training_friends_agreed": "{actor} samtykket til å ha venner i treningen sin",
+      "training_friends_changed": "{actor} endret hva venner får se av treningen",
+      "training_friends_withdrawn": "{actor} trakk tilbake samtykket til venner i treningen sin",
+      "training_friend_asked": "{actor} spurte noen om å bli venner",
+      "training_friend_accepted": "{actor} ble venn med noen",
+      "training_friend_declined": "{actor} svarte på et spørsmål om å bli venner",
+      "training_friend_ended": "{actor} sluttet å være venn med noen",
+      "training_friend_code_made": "{actor} laget en kode for å bli venner",
+      "training_friend_code_used": "{actor} ble venn med noen med en kode",
+      "friend_workout_cheered": "{actor} endret sitt «Heia!» for en venns treningsøkt",
+      "friend_comment_written": "{actor} skrev til en venn om en treningsøkt",
+      "friend_comment_removed": "{actor} fjernet en kommentar mellom venner",
+      "friend_comment_reported": "{actor} meldte fra om en kommentar mellom venner",
+      "friend_comment_report_closed": "{actor} avsluttet en melding om en kommentar mellom venner",
       "training_tip_sent": "{actor} sendte et treningstips",
       "training_tip_removed": "{actor} fjernet et treningstips",
       "club_workout_sharing_changed": "{actor} endret om medlemmer kan dele treningsøkter med ledere",

@@ -69,6 +69,11 @@ import {
   withGuardians,
   workoutComment,
 } from "./recipients.ts";
+import {
+  adultFriendReportNotices,
+  friendCommentNotices,
+  friendshipNotices,
+} from "./training-friends.ts";
 import { reportNotices } from "./waiting-reports.ts";
 
 const MINUTE_MS = 60_000;
@@ -355,6 +360,12 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "workout_comment.written",
       "workout_comment.reported",
       "training_tip.sent",
+      // Friends (P3.25 part E).
+      "training_friend.asked",
+      "training_friend.accepted",
+      "training_friend.code_used",
+      "friend_comment.written",
+      "friend_comment.reported",
       // Programmes that a leader gives (P3.38 part B).
       "given_programme.given",
       "given_programme.changed",
@@ -2249,6 +2260,32 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           const { clubId, reportId } = DOMAIN_EVENTS[event.type].parse(event.payload);
           await useClub(tx, clubId);
           await notify(tx, await reportNotices(tx, clubId, reportId));
+          return;
+        }
+        // Friends (P3.25 part E). Fixed texts: never who, or what was written.
+        case "training_friend.asked":
+        case "training_friend.accepted":
+        case "training_friend.code_used": {
+          const { friendshipId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await notify(tx, await friendshipNotices(tx, event.type, friendshipId));
+          return;
+        }
+        case "friend_comment.written": {
+          const { commentId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await notify(tx, await friendCommentNotices(tx, commentId));
+          return;
+        }
+        // Under 18: the club's officers; between adults: the operators who
+        // moderate. Never the one it is about.
+        case "friend_comment.reported": {
+          const { clubId, reportId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          if (clubId) await useClub(tx, clubId);
+          await notify(
+            tx,
+            clubId
+              ? await reportNotices(tx, clubId, reportId)
+              : await adultFriendReportNotices(tx, reportId),
+          );
           return;
         }
         case "training_tip.sent": {

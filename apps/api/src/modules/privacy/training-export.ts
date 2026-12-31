@@ -58,6 +58,29 @@ export interface SharingExporter {
   }>;
 }
 
+/** Friends (P3.25 part E): who, what they get, and what the two have written. */
+export interface FriendsExporter {
+  exportInTx: ExportOf<{
+    sharing: {
+      scope: string;
+      since: string | null;
+      textVersion: number;
+      agreedAt: string;
+    } | null;
+    friends: {
+      personId: string;
+      askedByMe: boolean;
+      status: string;
+      byCode: boolean;
+      askedAt: Date;
+      friendsSince: Date | null;
+    }[];
+    choices: { workoutId: string; choice: string }[];
+    cheers: { workoutId: string | null; createdAt: Date }[];
+    comments: { workoutId: string | null; mine: boolean; text: string; createdAt: Date }[];
+  }>;
+}
+
 /** Their programmes (P3.38), with their pictures and films, by the same rule. */
 export interface ProgrammesExporter {
   exportInTx: ExportOf<{

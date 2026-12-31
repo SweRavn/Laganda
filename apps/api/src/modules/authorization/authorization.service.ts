@@ -36,6 +36,7 @@ import {
   canReadGroupActivities,
   canReadPost,
   canReadProgramme,
+  friendWorkoutRights,
   notForOccasion,
   opensGivenProgramme,
   opensTrainingProgramme,
@@ -59,6 +60,7 @@ import {
   loadFamilyResourcePerson,
   loadFilmScope,
   loadForumScope,
+  loadFriendWorkoutScope,
   loadGivenProgrammeScope,
   loadGroupScope,
   loadGroupScopes,
@@ -94,6 +96,7 @@ import type {
   FilmingResource,
   FolderResource,
   ForumResource,
+  FriendWorkoutResource,
   GivenProgrammeResource,
   GroupResource,
   HandoverResource,
@@ -378,6 +381,10 @@ export class AuthorizationService {
     }
     // A team's leader is not told whether it is not shared or not there (P3.25 part D).
     if (resource.kind === "shared_workout") return "not-found";
+    // Nor a friend (part E); a guardian who only reads is told so.
+    if (resource.kind === "friend_workout") {
+      return friendWorkoutRights(actor, resource).read ? "forbidden" : "not-found";
+    }
     // Nor whether somebody has a plan, except to those who read it (P3.41).
     if (resource.kind === "development_plan") {
       return developmentRights(actor, resource).as !== null ? "forbidden" : "not-found";
@@ -451,6 +458,8 @@ export class AuthorizationService {
         return this.workoutResource(request);
       case "shared_workout":
         return this.sharedWorkoutResource(request);
+      case "friend_workout":
+        return this.friendWorkoutResource(authorization, request);
       case "training_programme":
         return this.trainingProgrammeResource(request);
       case "given_programme":
@@ -527,6 +536,37 @@ export class AuthorizationService {
         groupId,
         ...rest,
         facts: { ...facts, guardianDecides: age !== null && age < TRAINING_AGES.consent },
+      };
+    });
+  }
+
+  /** A friend's workout (P3.25 part E), for the caller or the child they read for. */
+  private friendWorkoutResource(
+    { actor }: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<FriendWorkoutResource> {
+    const workoutId = param(request, "workoutId");
+    const { personId } = request.query as { personId?: unknown };
+    const readerId = personId ?? actor.onBehalfOf ?? actor.principalPersonId;
+    if (!workoutId || !isUuid(workoutId) || typeof readerId !== "string" || !isUuid(readerId)) {
+      throw new ProblemError("not-found");
+    }
+    return this.db.withSystem("authz:friend_workouts", {}, async (tx) => {
+      const scope = await loadFriendWorkoutScope(tx, readerId, workoutId);
+      if (!scope) throw new ProblemError("not-found");
+      const readerAge = trainingAge(scope.readerBirthDate);
+      return {
+        kind: "friend_workout" as const,
+        workoutId,
+        readerId,
+        readerAge,
+        guardianIds: scope.guardianIds,
+        young: scope.young,
+        friendship: {
+          ...scope.friendship,
+          ages: [readerAge, trainingAge(scope.friendBirthDate)],
+        },
+        share: scope.share,
       };
     });
   }

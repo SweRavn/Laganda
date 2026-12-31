@@ -21,6 +21,7 @@ import {
   PersonParamsSchema,
   relationshipSetKey,
   TRAINING_CONSENT_TEXT_VERSION,
+  TRAINING_FRIENDS_TEXT_VERSION,
   TRAINING_SHARE_TEXT_VERSION,
   uuidv7,
   z,
@@ -76,6 +77,8 @@ let chatForumId: string;
 let chatMessageId: string;
 let subjectPostId: string;
 let workoutCommentId: string;
+/** The member's workout as their friend, the coach, knows it (P3.25 part E). */
+let friendWorkoutId: string;
 /** The member's plan with team T (P3.41), and an active goal in it. */
 let developmentPlanId: string;
 let developmentGoalId: string;
@@ -313,6 +316,21 @@ beforeAll(async () => {
       s.encryption.encrypt(tx, null, "Matrix", `workout_comments:${workoutCommentId}`),
     ),
   ]);
+  // The member and the coach are friends, and get each other's workouts (P3.25 part E).
+  await s.myTraining.giveConsent(actor(m.coach.id), {
+    textVersion: TRAINING_CONSENT_TEXT_VERSION,
+  });
+  for (const id of [m.member.id, m.coach.id]) {
+    await s.trainingFriends.putSharing(actor(id), {
+      scope: "all",
+      textVersion: TRAINING_FRIENDS_TEXT_VERSION,
+    });
+  }
+  const { code } = await s.trainingFriends.makeCode(actor(m.member.id));
+  await s.trainingFriends.useCode(actor(m.coach.id), code);
+  await s.trainingFriends.choose(actor(m.member.id), workoutId, { choice: "shared" });
+  const shown = await s.trainingFriends.feed(actor(m.coach.id), { limit: 1 });
+  friendWorkoutId = shown.items[0]!.id;
   // The member's development plan with the team (P3.41).
   const plansOn = { plansOn: true, withoutAssessment: { reason: "Matrix" } };
   await s.developmentPlans.updateClubSettings(m.clubA.ctx, plansOn);
@@ -887,6 +905,67 @@ describe("permission matrix", () => {
     },
     "POST /api/v1/clubs/:clubId/safeguarding/workout-comments/:reportId/close": {
       url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/workout-comments/${SOME_ID}/close`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "no_action" },
+    },
+    // Friends (P3.25 part E): the member's workout, for the member and the
+    // coach, who is a friend; for nobody as a leader, manager or operator.
+    "GET /api/v1/me/workouts/:workoutId/friends": {
+      url: () => `/api/v1/me/workouts/${workoutId}/friends`,
+      expected: { ...ALL_NOT_FOUND, member: 200 },
+    },
+    "PUT /api/v1/me/workouts/:workoutId/friends": {
+      url: () => `/api/v1/me/workouts/${workoutId}/friends`,
+      body: { choice: "shared" },
+      expected: { ...ALL_NOT_FOUND, member: 204 },
+    },
+    "POST /api/v1/me/workouts/:workoutId/friends/comments": {
+      url: () => `/api/v1/me/workouts/${workoutId}/friends/comments`,
+      body: () => ({ friendId: m.coach.id, text: "Matrix" }),
+      expected: { ...ALL_NOT_FOUND, member: 201 },
+    },
+    "DELETE /api/v1/me/workouts/:workoutId/friends/comments/:commentId": {
+      url: () => `/api/v1/me/workouts/${workoutId}/friends/comments/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "POST /api/v1/me/workouts/:workoutId/friends/comments/:commentId/report": {
+      url: () => `/api/v1/me/workouts/${workoutId}/friends/comments/${SOME_ID}/report`,
+      body: { reason: "other" },
+      expected: ALL_NOT_FOUND,
+    },
+    "GET /api/v1/friend-workouts/:workoutId": {
+      url: () => `/api/v1/friend-workouts/${friendWorkoutId}`,
+      expected: { ...ALL_NOT_FOUND, coach: 200 },
+    },
+    "PUT /api/v1/friend-workouts/:workoutId/cheer": {
+      url: () => `/api/v1/friend-workouts/${friendWorkoutId}/cheer`,
+      expected: { ...ALL_NOT_FOUND, coach: 204 },
+    },
+    "DELETE /api/v1/friend-workouts/:workoutId/cheer": {
+      url: () => `/api/v1/friend-workouts/${friendWorkoutId}/cheer`,
+      expected: { ...ALL_NOT_FOUND, coach: 204 },
+    },
+    "POST /api/v1/friend-workouts/:workoutId/comments": {
+      url: () => `/api/v1/friend-workouts/${friendWorkoutId}/comments`,
+      body: { text: "Matrix" },
+      expected: { ...ALL_NOT_FOUND, coach: 201 },
+    },
+    "POST /api/v1/friend-workouts/:workoutId/comments/:commentId/report": {
+      url: () => `/api/v1/friend-workouts/${friendWorkoutId}/comments/${SOME_ID}/report`,
+      body: { reason: "other" },
+      expected: ALL_NOT_FOUND,
+    },
+    // From among those in the team, by somebody in it.
+    "GET /api/v1/groups/:groupId/training-friends/candidates": {
+      url: () => `/api/v1/groups/${m.team.id}/training-friends/candidates`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200, member: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/safeguarding/friend-comments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/friend-comments`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/safeguarding/friend-comments/:reportId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/safeguarding/friend-comments/${SOME_ID}/close`,
       expected: CLUB_FORBIDDEN,
       body: { outcome: "no_action" },
     },
@@ -3994,6 +4073,15 @@ describe("permission matrix", () => {
       url: () => `/api/v1/ops/forum/clubs/${m.clubA.id}`,
       expected: ALL_FORBIDDEN,
       body: { tries: true, reason: "Matrix", explanation: "Matrix" },
+    },
+    "GET /api/v1/ops/training-friends/reports": {
+      url: () => `/api/v1/ops/training-friends/reports`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/training-friends/reports/:reportId/close": {
+      url: () => `/api/v1/ops/training-friends/reports/${SOME_ID}/close`,
+      expected: ALL_FORBIDDEN,
+      body: { outcome: "no_action" },
     },
     "GET /api/v1/ops/forum/reports": {
       url: () => `/api/v1/ops/forum/reports`,

@@ -816,6 +816,11 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO workout_comment_reports (club_id, group_id, reporter_person_id,
           reported_person_id, reason, written_at, sealed)
         VALUES (${a.id}, ${group.id}, ${member.id}, ${member.id}, 'other', now(), 'fixture')`);
+      // Friends (P3.25 part E): the reports to a club, only.
+      await tx.execute(sql`
+        INSERT INTO workout_friend_comment_reports (club_id, reporter_person_id,
+          reported_person_id, reason, written_at, sealed)
+        VALUES (${a.id}, ${member.id}, ${member.id}, 'other', now(), 'fixture')`);
       // Programmes that a leader gives (P3.38 part B).
       await tx.execute(sql`
         WITH given AS (INSERT INTO given_programmes (club_id, group_id, author_person_id,

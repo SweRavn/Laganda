@@ -21,7 +21,14 @@ afterAll(async () => {
 const admin = async <T extends object>(query: string, values: unknown[] = []) =>
   (await t.query<T>("admin", query, values)).rows;
 
-const KINDS = ["chat", "plan", "film", "workout_comment", "given_programme"] as const;
+const KINDS = [
+  "chat",
+  "plan",
+  "film",
+  "workout_comment",
+  "friend_comment",
+  "given_programme",
+] as const;
 type Kind = (typeof KINDS)[number];
 /** What an officer hears of each. */
 const ORDINARY: Record<Kind, string> = {
@@ -29,6 +36,7 @@ const ORDINARY: Record<Kind, string> = {
   plan: "chat.report.received",
   film: "film.request",
   workout_comment: "workout_comment.reported",
+  friend_comment: "friend_comment.reported",
   given_programme: "given_programme.reported",
 };
 const NEEDED = "safeguarding.officer_needed";
@@ -137,6 +145,14 @@ async function setUp(managers = 2) {
         [reportId, x.club, x.group, x.elsa, about],
       );
       if (tell) await send("workout_comment.reported", { reportId });
+    } else if (kind === "friend_comment") {
+      await admin(
+        `INSERT INTO workout_friend_comment_reports (id, club_id, reporter_person_id,
+           reported_person_id, reason, written_at, sealed)
+         VALUES ($1, $2, $3, $4, 'other', now(), 'Hemligt')`,
+        [reportId, x.club, x.elsa, about],
+      );
+      if (tell) await send("friend_comment.reported", { reportId });
     } else {
       await admin(
         `INSERT INTO given_programme_reports (id, club_id, group_id, origin_id, to_one,

@@ -403,6 +403,45 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Friends in "Min träning" (P3.25 part E), with "Heja!" and comments:
+    // until one of them ends it, a consent is taken back or the ages end it.
+    key: "training_friendships",
+    period: "until_erased",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // A friendship between two under 18 without a team in common.
+    key: "training_friendships_resting",
+    period: { value: 30, unit: "days" },
+    task: "training:clean_up_friends",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Questions to be friends that nobody has said yes to. A code lives for a day.
+    key: "training_friend_questions",
+    period: { value: 14, unit: "days" },
+    task: "training:clean_up_friends",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Who may not ask whom again, after a no or an ended friendship.
+    key: "training_friend_refusals",
+    period: { value: 90, unit: "days" },
+    task: "training:clean_up_friends",
+    owner: "person",
+    status: "implemented",
+  },
+  {
+    // Reported comments between friends, with what was written, once closed.
+    key: "workout_friend_comment_reports",
+    period: { value: 12, unit: "months" },
+    task: "training:clean_up_friends",
+    status: "implemented",
+  },
+  {
     // Programmes a leader has given to a team (P3.38 part B); whoever added one
     // has a copy of their own, which follows `training_programmes`.
     key: "given_programmes",

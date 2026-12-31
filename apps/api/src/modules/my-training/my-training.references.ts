@@ -65,6 +65,60 @@ export const MY_TRAINING_PERSON_REFERENCES: readonly PersonReference[] = [
     clubScoped: true,
     open: { ...one, key: ["tip_id"] },
   },
+  // Friends (P3.25 part E, migration 0233): the trigger has put the two
+  // persons' friends together. What the kept person has too stays with the
+  // duplicate. Cheers and comments follow their workout and friendship.
+  {
+    table: "public.training_friend_shares",
+    column: "person_id",
+    clubScoped: false,
+    open: { ...one, key: [] },
+  },
+  {
+    table: "public.training_friendships",
+    column: "asked_by_person_id",
+    clubScoped: false,
+    open: { ...one, key: ["asked_person_id"] },
+  },
+  {
+    table: "public.training_friendships",
+    column: "asked_person_id",
+    clubScoped: false,
+    open: { ...one, key: ["asked_by_person_id"] },
+  },
+  {
+    table: "public.training_friend_codes",
+    column: "person_id",
+    clubScoped: false,
+    open: { ...one, key: [] },
+  },
+  {
+    table: "public.training_friend_refusals",
+    column: "person_id",
+    clubScoped: false,
+    open: { ...one, key: ["asker_person_id"] },
+  },
+  {
+    table: "public.training_friend_refusals",
+    column: "asker_person_id",
+    clubScoped: false,
+    open: { ...one, key: ["person_id"] },
+  },
+  {
+    table: "public.workout_friend_comment_reports",
+    column: "reporter_person_id",
+    clubScoped: true,
+  },
+  {
+    table: "public.workout_friend_comment_reports",
+    column: "reported_person_id",
+    clubScoped: true,
+  },
+  {
+    table: "public.workout_friend_comment_reports",
+    column: "closed_by_person_id",
+    clubScoped: true,
+  },
   // Programmes that a leader gives (P3.38 part B, migration 0211). A trigger
   // has moved the answers, and what is for or by one person: the club that
   // merges does not see that there is any.
