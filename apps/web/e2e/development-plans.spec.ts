@@ -154,14 +154,25 @@ test("the club writes a template, and a follow-up begins as a copy of it", async
 
   await loginAs(page, PERSONAS.elsa, { returnTo: plan });
   await page.getByTestId("followup-open").click();
-  await page.getByTestId("followup-templates").getByRole("link", { name: "Före sommaren" }).click();
+  // Typed before the page's scripts have started (a slow phone): React puts the server's text
+  // back in a text area when it starts, and what was typed has to come back.
+  let start = () => {};
+  const started = new Promise<void>((resolve) => (start = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await started;
+    await route.continue();
+  });
+  await page
+    .getByTestId("followup-templates")
+    .getByRole("link", { name: "Före sommaren" })
+    .click({ noWaitAfter: true });
   const text = page.getByTestId("followup-text");
   await expect(text).toHaveValue(/^Vad minns du bäst\?\n\nVad vill du öva på\?\n$/);
-  // Again if the page came alive in the middle of it.
-  await expect(async () => {
-    await text.fill("Vad minns du bäst?\nCupen i maj!");
-    await expect(text).toHaveValue("Vad minns du bäst?\nCupen i maj!", { timeout: 1000 });
-  }).toPass();
+  await text.fill("Vad minns du bäst?\nCupen i maj!");
+  await expect(page.getByTestId("followup-form")).not.toHaveAttribute("data-ready");
+  start();
+  await expect(page.getByTestId("followup-form")).toHaveAttribute("data-ready", "true");
+  await expect(text).toHaveValue("Vad minns du bäst?\nCupen i maj!");
   await page.getByTestId("followup-save").click();
   await expect(page.getByTestId("followups")).toContainText("Cupen i maj!");
   await expect(page.getByTestId("followups")).not.toContainText("Vad vill du öva på?");

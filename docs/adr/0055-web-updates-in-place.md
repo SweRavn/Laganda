@@ -82,7 +82,9 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    would load the page again and empty its other forms. A small script in the
    HTML (`early-submits.tsx`, with the page's CSP nonce) holds the send until
    the form's own code is there, at most 15 seconds, then it is posted as
-   without JavaScript. What was typed before that counts as unsaved. While a
+   without JavaScript. What was typed before that counts as unsaved. React
+   puts the server's text back in a text area when it starts, so the script
+   also remembers what was typed there, and the form puts it in again. While a
    form is being sent, a link inside the app waits for the answer: it is
    followed when the form is saved; if it was not, the page stays with the
    error and what was typed. Closing the tab meanwhile asks (`guard`).

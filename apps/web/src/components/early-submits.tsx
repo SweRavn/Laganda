@@ -8,7 +8,9 @@
 // the form is posted as without JavaScript. The script is only written into
 // the server's HTML: React in the browser never makes it (Trusted Types would
 // refuse that). It also brings the current tab into view in a row of tabs
-// that is wider than a phone (links.css), and opens the folds around a field
+// that is wider than a phone (links.css), remembers what was typed in a text
+// area (React writes the server's text back there when it starts; the form's
+// own code puts what was typed in again), and opens the folds around a field
 // that is not right, so that the browser can say so there.
 
 import { useServerInsertedHTML } from "next/navigation";
@@ -19,9 +21,10 @@ const START_MS = 5000;
 /** The longest a send is held, also when the page never finishes loading. */
 const HOLD_MS = 15_000;
 
-/** `form.dataset.ready` is set by EnhancedForm; `lagandaHeld` is taken over there. */
+/** `form.dataset.ready` is set by EnhancedForm; `lagandaHeld` and `lagandaTyped` are taken over there. */
 const SCRIPT = `(function () {
   var held = (window.lagandaHeld = new Map());
+  var typed = (window.lagandaTyped = new Map());
   var late = false;
   function post(form) {
     if (!held.has(form)) return;
@@ -41,6 +44,10 @@ const SCRIPT = `(function () {
     event.stopImmediatePropagation();
     held.set(form, event.submitter);
     setTimeout(post, ${HOLD_MS}, form);
+  }, true);
+  addEventListener("input", function (event) {
+    var field = event.target;
+    if (field.form && field.type === "textarea" && !field.form.dataset.ready) typed.set(field, field.value);
   }, true);
   addEventListener("invalid", function (event) {
     var fold = event.target;

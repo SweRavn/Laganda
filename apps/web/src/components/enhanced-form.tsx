@@ -58,6 +58,8 @@ declare global {
   interface Window {
     /** Forms sent before their code had started, with the button (early-submits.tsx). */
     lagandaHeld?: Map<HTMLFormElement, HTMLElement | null>;
+    /** What was typed in text areas before then: React has put the server's text back in them. */
+    lagandaTyped?: Map<HTMLTextAreaElement, string>;
   }
 }
 
@@ -200,6 +202,12 @@ export function EnhancedForm({
     const form = formRef.current;
     if (!form || form.dataset.ready) return;
     form.dataset.ready = "true";
+    window.lagandaTyped?.forEach((text, field, typed) => {
+      if (field.form !== form) return;
+      typed.delete(field);
+      if (field.value !== text) field.value = text;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     const held = window.lagandaHeld;
     if (!held?.has(form)) return;
     const submitter = held.get(form) ?? null;
