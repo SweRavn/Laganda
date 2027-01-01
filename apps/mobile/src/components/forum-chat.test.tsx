@@ -314,7 +314,7 @@ describe("the way there", () => {
   it("asks for no messages before one has joined, and is not there without a chat", async () => {
     forum = about({ joined: false, stop: "not_in_chat" });
     const { unmount } = await show(<SubjectForumScreen />);
-    expect(screen.getByLabelText(/Gå med för att läsa och skriva$/)).toBeTruthy();
+    expect(await screen.findByLabelText(/Gå med för att läsa och skriva$/)).toBeTruthy();
     expect(chatAsked()).toEqual([]);
     unmount();
     client.clear();
