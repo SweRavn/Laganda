@@ -32,6 +32,7 @@
       "dependsOn": [
         "@laganda/api#test:integration",
         "@laganda/db#test:integration",
+        "@laganda/devtools#test:integration",
         "@laganda/worker#test:integration"
       ],
       "cache": false

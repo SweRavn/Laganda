@@ -29,7 +29,9 @@ Nyckeln provas inte när du sparar. Kontrollera efteråt att tjänsten fungerar.
 2. Tryck på ”Skicka provmejl”. Mejlet går genom den nya servern till din egen e-postadress.
 3. Skriv in koden från mejlet. Den gäller i 15 minuter och du har fem försök.
 
-Först då byts mejlservern, både för vanliga mejl och för dem som gäller inloggningen. Kommer inget mejl är inget ändrat.
+Först då byts mejlservern, både för vanliga mejl och för dem som gäller inloggningen. Servern gör bytet, och det tar oftast en minut. Sidan säger till när det är klart. Går det inte igenom gäller den gamla för båda, och sidan säger varför.
+
+Kommer inget provmejl är inget ändrat.
 
 Servern måste ha ett namn på internet. En mejlserver på ert eget nätverk ställs in i .env.
 
@@ -39,7 +41,7 @@ Inställningarna före den senaste ändringen finns kvar i sju dagar. Tryck på 
 
 ## När mejlservern inte går att byta {#blocked}
 
-Sidan säger varför. Vanligast är att inloggningen har en egen kopia av mejlservern, som systemet inte har rätt att ändra. Då byts båda i .env på servern.
+Sidan säger varför. Vanligast är att uppdateringstjänsten på servern är avstängd eller inte svarar. Den behövs, eftersom inloggningen har en egen kopia av mejlservern som bara den tjänsten får ändra. Den som driver servern slår på den med **sudo scripts/server-updates.sh on**.
 
 ## Det som inte går att ändra här {#server}
 

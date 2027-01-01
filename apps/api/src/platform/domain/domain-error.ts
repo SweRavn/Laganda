@@ -464,10 +464,8 @@ export const DOMAIN_ERRORS = {
   mail_code_used_up: "conflict",
   /** Another change is being made or taken back. */
   mail_switch_open: "conflict",
-  /** The login service does not let the API change its mail server. */
-  mail_login_service_forbidden: "conflict",
-  /** The login service did not do it, and nothing was changed. */
-  mail_login_service_failed: "unavailable",
+  /** The host's update service, which changes the login service's copy, is off or silent. */
+  mail_host_off: "conflict",
   /** NOTIFICATION_TOKEN_KEY is not set: no email can be made. */
   mail_key_missing: "conflict",
   /** No earlier settings, or they are deleted. */

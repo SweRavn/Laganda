@@ -463,6 +463,7 @@ export type EnumNamespace =
   | "opsSecrets.names"
   | "opsSecrets.about"
   | "opsSecrets.failure"
+  | "opsSecrets.notChanged"
   | "opsSecrets.blocked"
   | "opsSecrets.stays.reasons"
   | "serverUpdates.states"

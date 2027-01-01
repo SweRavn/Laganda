@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Keys to services outside and the mail server, typed in in the console
 // (P3.47, ADR 0108): who may; that a value counts at once in every process and
-// `.env` again when it is taken back; that the mail server is changed here and
-// in the login service, or in neither, wherever it stops; and that nothing of
-// a value is found anywhere afterwards.
-import { createServer, type IncomingMessage, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-
+// `.env` again when it is taken back; that the mail server is only asked for
+// where the login service has a copy (the host makes the change:
+// packages/devtools/src/mail-server.integration.test.ts); and that nothing of a
+// value is found anywhere afterwards.
 import { sql } from "@laganda/db";
 import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
@@ -32,7 +30,6 @@ import { buildPerson, type BuiltPerson } from "../../testing/builders.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
-import { LoginMail } from "./login-mail.ts";
 import { MailServerService } from "./mail-server.service.ts";
 import { OpsSecretsService } from "./ops-secrets.service.ts";
 
@@ -64,73 +61,6 @@ let other: BuiltPerson;
 let one: TestApp;
 let two: TestApp;
 
-// --- A login service ------------------------------------------------------------------
-
-interface Config {
-  id: string;
-  description: string;
-  state: string;
-  password?: string;
-  host?: string;
-}
-const zitadel = {
-  configs: [] as Config[],
-  permissions: ["iam.read", "iam.write"],
-  /** Paths that fail, as `METHOD /path` with a prefix. */
-  failing: [] as string[],
-  /** Called before a request is answered: what happens meanwhile. */
-  during: null as null | ((request: string) => Promise<void>),
-  next: 100,
-};
-const active = () => zitadel.configs.find((c) => c.state === "SMTP_CONFIG_ACTIVE")?.id;
-const bodyOf = async (req: IncomingMessage) => {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk as Buffer);
-  return JSON.parse(Buffer.concat(chunks).toString() || "{}") as Record<string, string>;
-};
-let server: Server;
-let zitadelUrl: string;
-const startZitadel = async () => {
-  server = createServer((req, res) => {
-    void (async () => {
-      const body = await bodyOf(req);
-      const request = `${req.method} ${req.url}`;
-      await zitadel.during?.(request);
-      const answer = (status: number, value: unknown) => {
-        res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(value));
-      };
-      if (zitadel.failing.some((f) => request.startsWith(f))) {
-        // As a careless one would: the request in its answer.
-        return answer(500, { message: `failed: ${JSON.stringify(body)}` });
-      }
-      if (request.includes("/permissions/")) return answer(200, { result: zitadel.permissions });
-      if (!zitadel.permissions.includes("iam.write")) return answer(403, {});
-      const id = /\/admin\/v1\/smtp\/([^/]+)/.exec(request)?.[1];
-      if (request.endsWith("/smtp/_search")) {
-        return answer(200, { result: zitadel.configs.map(({ password: _password, ...c }) => c) });
-      }
-      if (request === "POST /admin/v1/smtp") {
-        const made = { ...body, id: String(zitadel.next++), state: "SMTP_CONFIG_INACTIVE" };
-        zitadel.configs.push(made as unknown as Config);
-        return answer(200, { id: made.id });
-      }
-      if (request.endsWith("/_activate")) {
-        for (const c of zitadel.configs) {
-          c.state = c.id === id ? "SMTP_CONFIG_ACTIVE" : "SMTP_CONFIG_INACTIVE";
-        }
-        return answer(200, {});
-      }
-      if (req.method === "DELETE") {
-        zitadel.configs = zitadel.configs.filter((c) => c.id !== id);
-        return answer(200, {});
-      }
-      return answer(404, {});
-    })();
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  zitadelUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-};
-
 const start = (env: Record<string, string> = {}) =>
   createTestApp({
     NODE_ENV: "development",
@@ -147,7 +77,6 @@ const start = (env: Record<string, string> = {}) =>
 
 beforeAll(async () => {
   t = await createTestDatabase();
-  await startZitadel();
   const s = createCoreServices(t.db);
   [operator, colleague, other] = [await buildPerson(s), await buildPerson(s), await buildPerson(s)];
   await addOperator(t, operator.id, { label: "Drift", capabilities: ["secrets"] });
@@ -171,7 +100,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const app of [one, two]) await app?.close();
-  server?.close();
   await t?.drop();
 });
 
@@ -179,18 +107,10 @@ beforeEach(async () => {
   await t.query(
     "admin",
     `DELETE FROM ops.secret_values; DELETE FROM ops.mail_trials; DELETE FROM ops.mail_switches;
-     DELETE FROM ops.installation_secrets; DELETE FROM outbox.events;
+     DELETE FROM ops.host_state; DELETE FROM ops.installation_secrets; DELETE FROM outbox.events;
      DELETE FROM graphile_worker._private_jobs`,
   );
   for (const app of [one, two]) await app.app.get<InstallationSecrets>(SECRETS).refresh();
-  Object.assign(zitadel, {
-    configs: [
-      { id: "1", description: "auth:configure abc", state: "SMTP_CONFIG_ACTIVE" },
-    ] satisfies Config[],
-    permissions: ["iam.read", "iam.write"],
-    failing: [],
-    during: null,
-  });
 });
 
 interface Options {
@@ -259,24 +179,19 @@ function withLogin(app: TestApp = one) {
   const db = requireDatabase(app.app.get(DATABASE));
   const secrets = app.app.get<InstallationSecrets>(SECRETS);
   const encryption = FieldEncryption.fromConfig(config);
-  const warnings: string[] = [];
   const mail = new MailServerService(db, {
     secrets,
     encryption,
     keyring: keyringFrom(config),
-    login: new LoginMail({ baseUrl: zitadelUrl, token: "x", senderName: "Klubben" }),
+    loginService: true,
     canWrite: true,
-    sender: "noreply@example.org",
-    logger: { warn: (_fields, message) => warnings.push(message) },
-    resolve: () => Promise.resolve({ address: "192.0.2.1", family: 4 }),
   });
   const list = new OpsSecretsService(db, { secrets, encryption, mail });
   const actor = { personId: operator.id, actorKind: "operator" as const };
   return {
     mail,
-    warnings,
     actor,
-    view: () => list.list(actor),
+    view: async () => (await list.list(actor)).mail,
     try: async (host?: string) => {
       await mail.try(actor, mailServer(host));
       await sent(app);
@@ -284,11 +199,20 @@ function withLogin(app: TestApp = one) {
     confirm: () => mail.confirm(actor, CODE),
   };
 }
+/** The host's update service looked `minutes` ago. */
+const hostLooked = (minutes: number) =>
+  t.query(
+    "admin",
+    `INSERT INTO ops.host_state (reported_at, on_hold, version)
+     VALUES (now() - make_interval(mins => $1), false, 'v1.0.0')
+     ON CONFLICT (one) DO UPDATE SET reported_at = excluded.reported_at`,
+    [minutes],
+  );
 const switches = async () =>
   (
-    await t.query<{ id: string; state: string }>(
+    await t.query<{ target: string; state: string }>(
       "admin",
-      "SELECT id, state FROM ops.mail_switches ORDER BY id",
+      "SELECT target, state FROM ops.mail_switches ORDER BY id",
     )
   ).rows;
 
@@ -439,7 +363,7 @@ describe("a new mail server", () => {
       source: "console",
       trial: null,
       previousUntil: null,
-      settling: false,
+      change: null,
     });
     expect(mailIn(one)).toBe(mailServer().host);
     await waitFor(() => mailIn(two) === mailServer().host);
@@ -524,150 +448,65 @@ describe("a new mail server", () => {
   });
 });
 
-describe("the login service", () => {
-  it("is changed in the same step, and keeps nothing that is no longer used", async () => {
+describe("where the login service has a copy", () => {
+  it("is not changed without the host's service: nothing is tried, and the page says why", async () => {
     const l = withLogin();
-    await l.try();
-    await l.confirm();
-    expect(zitadel.configs).toMatchObject([
-      { id: "1", state: "SMTP_CONFIG_INACTIVE" },
-      {
-        host: `${mailServer().host}:587`,
-        password: PLANTED_PASSWORD,
-        tls: true,
-        state: "SMTP_CONFIG_ACTIVE",
-      },
-    ]);
-    const first = active();
-    await l.try("second.example.org");
-    await l.confirm();
-    expect(zitadel.configs.map((c) => c.id)).not.toContain(first);
-    expect(zitadel.configs).toHaveLength(2);
-    // `.env`'s is the one that `pnpm auth:configure` made.
-    await l.mail.restore(l.actor, "env");
-    expect(zitadel.configs.map((c) => [c.id, c.state])).toEqual([["1", "SMTP_CONFIG_ACTIVE"]]);
-    expect(mailIn(one)).toBe("env");
-    // Without one it is made from SMTP_URL.
-    await l.mail.restore(l.actor, "previous");
-    zitadel.configs = zitadel.configs.filter((c) => c.id !== "1");
-    await l.mail.restore(l.actor, "env");
-    expect(zitadel.configs).toMatchObject([
-      { host: "mail.test:587", state: "SMTP_CONFIG_ACTIVE", tls: false },
-    ]);
-  });
-
-  it("that may not be changed stops it: nothing is tried, and the page says why", async () => {
-    zitadel.permissions = ["user.write"];
-    const l = withLogin();
-    expect((await l.view()).mail.blocked).toBe("login_service");
-    await expect(l.mail.try(l.actor, mailServer())).rejects.toThrow("mail_login_service_forbidden");
-    await expect(l.mail.restore(l.actor, "env")).rejects.toThrow("mail_login_service_forbidden");
+    for (const silent of [null, 30]) {
+      if (silent) await hostLooked(silent);
+      expect((await l.view()).blocked).toBe("host");
+      await expect(l.mail.try(l.actor, mailServer())).rejects.toThrow("mail_host_off");
+      await expect(l.mail.restore(l.actor, "env")).rejects.toThrow("mail_host_off");
+    }
     expect((await t.query("admin", "SELECT 1 FROM ops.secret_values")).rows).toEqual([]);
-    expect(active()).toBe("1");
+    await hostLooked(1);
+    expect((await l.view()).blocked).toBeNull();
   });
 
-  it.each([
-    ["before it has anything", "POST /admin/v1/smtp"],
-    ["before it uses the new one", "POST /admin/v1/smtp/"],
-  ])("that fails %s leaves both as they were", async (_when, request) => {
+  it("is asked for, and nothing counts or can be changed until the host has made it", async () => {
+    await hostLooked(1);
     const l = withLogin();
     await l.try();
-    zitadel.during = (r) => {
-      // From the first write on; the list still answers.
-      zitadel.failing =
-        r === request || (r.startsWith(request) && r.endsWith("_activate")) ? [r] : [];
-      return Promise.resolve();
-    };
-    await expect(l.confirm()).rejects.toThrow("mail_login_service_failed");
-    expect(active()).toBe("1");
-    expect(mailIn(one)).toBe("env");
-    expect(zitadel.configs.map((c) => c.id)).toEqual(["1"]);
-    expect((await switches()).map((s) => s.state)).toEqual(["undone"]);
-    // The code still counts: the same again, when it works.
-    zitadel.during = null;
-    zitadel.failing = [];
     await l.confirm();
-    expect(mailIn(one)).toBe(mailServer().host);
-  });
-
-  it("is taken back by the job when it was changed and the process died before ours was", async () => {
-    const l = withLogin();
-    await l.try();
-    // As if it died: what it had written, and the login service's new settings.
-    const id = uuidv7();
-    await t.query(
-      "admin",
-      `INSERT INTO ops.mail_switches (id, target, login_before, person_id) VALUES ($1, 'trial', '1', $2)`,
-      [id, operator.id],
-    );
-    await new LoginMail({ baseUrl: zitadelUrl, token: "x", senderName: "K" }).use(id, {
-      ...mailServer(),
-      tls: true,
-    });
-    expect(active()).not.toBe("1");
-    expect((await l.view()).mail.settling).toBe(true);
+    expect(await switches()).toEqual([{ target: "trial", state: "waiting" }]);
+    expect(mailIn(one)).toBe("env");
+    expect(await l.view()).toMatchObject({ source: "env", change: { state: "waiting" } });
     await expect(l.confirm()).rejects.toThrow("mail_switch_open");
     await expect(l.mail.try(l.actor, mailServer())).rejects.toThrow("mail_switch_open");
+    // What was typed in is there for as long as the host may fetch it.
+    const { rows } = await t.query(
+      "admin",
+      "SELECT 1 FROM ops.secret_values WHERE expires_at > now() + interval '1 hour'",
+    );
+    expect(rows).toHaveLength(1);
 
-    // While the login service does not answer, the job fails and is run again.
-    zitadel.failing = ["POST /admin"];
-    await expect(l.mail.recover(id)).rejects.toThrow();
-    expect((await switches())[0]!.state).toBe("undoing");
-    zitadel.failing = [];
-    await l.mail.recover(id);
-    expect(active()).toBe("1");
-    expect(zitadel.configs).toHaveLength(1);
-    expect((await switches())[0]!.state).toBe("undone");
-    expect(mailIn(one)).toBe("env");
+    for (const state of ["running", "undoing"]) {
+      await t.query("admin", "UPDATE ops.mail_switches SET state = $1", [state]);
+      expect((await l.view()).change).toEqual({ state, failure: null });
+      await expect(l.confirm()).rejects.toThrow("mail_switch_open");
+    }
+    await t.query("admin", "UPDATE ops.mail_switches SET state = 'changed'");
+    expect((await l.view()).change).toBeNull();
+  });
+
+  it("can be asked for again when it was not made, with the same code", async () => {
+    await hostLooked(1);
+    const l = withLogin();
+    await l.try();
     await l.confirm();
-    expect(mailIn(one)).toBe(mailServer().host);
-  });
-
-  it("queues that job with every change, before it asks the login service", async () => {
-    const l = withLogin();
-    await l.try();
-    let queued: unknown[] = [];
-    zitadel.during = async (r) => {
-      if (r === "POST /admin/v1/smtp") queued = await jobs("ops:mail_switch_recover");
-    };
+    await t.query(
+      "admin",
+      "UPDATE ops.mail_switches SET state = 'undone', failure = 'login_service'",
+    );
+    expect((await l.view()).change).toEqual({ state: "failed", failure: "login_service" });
     await l.confirm();
-    expect(queued).toHaveLength(1);
-    const [done] = await switches();
-    // When it runs after all went well it changes nothing.
-    const before = JSON.stringify(zitadel.configs);
-    await l.mail.recover(done!.id);
-    expect(JSON.stringify(zitadel.configs)).toBe(before);
-    expect(mailIn(one)).toBe(mailServer().host);
-  });
-
-  it("and the job that is first decide: a change that was given up is not finished", async () => {
-    const l = withLogin();
-    await l.try();
-    zitadel.during = async (r) => {
-      if (!r.endsWith("/_activate") || r.includes("/1/")) return;
-      zitadel.during = null;
-      await t.query("admin", "UPDATE ops.mail_switches SET state = 'undoing'");
-    };
-    await expect(l.confirm()).rejects.toThrow("mail_login_service_failed");
-    expect(active()).toBe("1");
-    expect(mailIn(one)).toBe("env");
-  });
-
-  it("that does not answer leaves it to the job", async () => {
-    const l = withLogin();
-    await l.try();
-    zitadel.during = (r) => {
-      if (r.endsWith("/_activate")) zitadel.failing = ["POST /admin", "DELETE /admin"];
-      return Promise.resolve();
-    };
-    await expect(l.confirm()).rejects.toThrow("mail_login_service_failed");
-    expect(l.warnings).toHaveLength(1);
-    const [open] = await switches();
-    expect(open!.state).toBe("undoing");
-    zitadel.during = null;
-    zitadel.failing = [];
-    await l.mail.recover(open!.id);
-    expect(zitadel.configs.map((c) => [c.id, c.state])).toEqual([["1", "SMTP_CONFIG_ACTIVE"]]);
+    // Nobody fetched this one within the hour.
+    await t.query(
+      "admin",
+      "UPDATE ops.mail_switches SET created_at = now() - interval '61 minutes' WHERE state = 'waiting'",
+    );
+    expect((await l.view()).change).toEqual({ state: "failed", failure: "expired" });
+    await l.confirm();
+    expect((await switches()).map((s) => s.state)).toEqual(["undone", "undone", "waiting"]);
   });
 });
 
@@ -688,22 +527,19 @@ describe("nothing of a value", () => {
     await call("PUT", "/EXPO_ACCESS_TOKEN", { body: { value: PLANTED_KEY, [PLANTED_KEY]: 1 } });
     await call("PUT", "/EXPO_ACCESS_TOKEN", { body: { wrong: PLANTED_KEY } });
     await call("POST", "/mail/trial", { body: { ...mailServer(), port: 1 } });
+    await hostLooked(1);
     const l = withLogin();
     await l.try();
-    zitadel.failing = ["POST /admin/v1/smtp"];
-    zitadel.during = (r) => {
-      zitadel.failing = r === "POST /admin/v1/smtp" ? ["POST /admin/v1/smtp"] : [];
-      return Promise.resolve();
-    };
-    const failed = await l.confirm().catch((e: unknown) => e as Error);
-    answers.push(`${(failed as Error).message} ${(failed as Error).stack}`);
-    zitadel.during = null;
-    zitadel.failing = [];
     await l.confirm();
-    await l.try("planted-host-3gs7.example.net");
-    await l.confirm();
-    await l.mail.restore(l.actor, "previous");
-    answers.push(JSON.stringify(await l.view()), ...l.warnings);
+    await t.query("admin", "UPDATE ops.mail_switches SET state = 'undone', failure = 'other'");
+    answers.push(JSON.stringify(await l.view()));
+    // And changed at once, where there is no login service.
+    for (const host of ["planted-host-3gs7.example.org", "planted-host-3gs7.example.net"]) {
+      await call("POST", "/mail/trial", { body: mailServer(host) });
+      await sent();
+      await call("POST", "/mail/confirm", { body: { code: CODE } });
+    }
+    await call("POST", "/mail/trial", { body: mailServer() });
     await call("GET", "");
 
     const found = (text: string) => PLANTED.filter((p) => text.includes(p));

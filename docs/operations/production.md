@@ -233,13 +233,16 @@ To change one here: edit `.env`, then `docker compose up -d` for the services th
   15 minutes and five attempts. Only a name on the internet and the ports 465, 587 and 2525 are
   accepted, always encrypted; one on the server's own network is set in `.env`. The settings
   before it can be brought back for seven days.
-- **The login service sends its own email**, so its copy is changed in the same step, or nothing
-  is. That needs the right `iam.write` in Zitadel, which the API's user `laganda-api` does not have as
-  `pnpm auth:configure` sets it up. **Until that is decided the page says that the mail server
-  cannot be changed there**, and `SMTP_*` in `.env` counts as before.
-- **A change that is interrupted** (the log line "a change of mail server was interrupted") is taken
-  back within minutes by the job `ops:mail_switch_recover`, which tries again until the login
-  service answers. Meanwhile nothing else about the mail server can be changed.
+- **The login service sends its own email**, so its copy is changed in the same step, or nothing is.
+  The API has no right to do that. It asks, and the update service on the server
+  (`sudo scripts/server-updates.sh on`, [Updating from the app](#updating-from-the-app)) starts the tools image
+  with the token that is only there (`auth:mail`). It looks every minute, on a test server every five.
+  **Without that service the page says that the mail server cannot be changed there**, and `SMTP_*`
+  in `.env` counts as before. One that it has not fetched within an hour is over.
+- **A change that does not go through**, or that is interrupted, is taken back by the same service the next time it
+  looks, and again until the login service answers. Meanwhile nothing else about the mail server can be
+  changed. The page says why for a day; `journalctl -u laganda-server-updates` says that it happened, never a setting.
+- **By hand**: `scripts/server-updates.sh run` as the owner of the installation does at once what the timer would.
 - **`pnpm auth:configure`** keeps the login service's copy of `.env` up to date beside the one from the
   console, and does not take that out of use.
 - **"could not open a secret from the console"** in a log names a variable whose value could not be

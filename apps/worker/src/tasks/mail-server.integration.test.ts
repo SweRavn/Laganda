@@ -213,6 +213,24 @@ it("deletes earlier settings after seven days, and what is left of a trial after
   expect(await forgetMailServers(t.db)).toBe(2);
   expect(await count("ops.secret_values")).toBe(0);
   expect(id).toBeTruthy();
+  // A change that the host never fetched goes too; one that it has begun does not.
+  await t.query(
+    "admin",
+    `INSERT INTO ops.mail_switches (id, target, person_id, state, created_at)
+     SELECT uuidv7(), 'env', $1, s, now() - interval '25 hours'
+     FROM unnest(ARRAY['waiting', 'undone']) s`,
+    [asker],
+  );
+  await forgetMailServers(t.db);
+  expect(await count("ops.mail_switches")).toBe(0);
+  await t.query(
+    "admin",
+    `INSERT INTO ops.mail_switches (id, target, person_id, state, created_at)
+     VALUES (uuidv7(), 'env', $1, 'undoing', now() - interval '25 hours')`,
+    [asker],
+  );
+  await forgetMailServers(t.db);
+  expect(await count("ops.mail_switches")).toBe(1);
 });
 
 it("a change is told to every operator, whoever did it too, by email as well", async () => {

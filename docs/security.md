@@ -560,6 +560,9 @@ on the server. What an attacker reaches, by what they have taken over:
   no redirects. The password is sent only over TLS with a certificate for the
   name. Of a failure the operator sees one of a fixed list of codes, the same one
   for "no such name" and "not a public address", and never the server's words.
+- **The login service's owner role stays on the server.** The API asks for another mail server; the host's
+  update service makes the change, as the operator who asked and only if that person still may.
+  Whoever has taken over the API completely could still ask, as with every way to do this from the web.
 - The login service looks the name up itself when it sends. It is checked to be
   public when the setting is made, not for each of its emails.
 

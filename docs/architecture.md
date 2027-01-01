@@ -725,7 +725,6 @@ shutdown with the API through `@laganda/server-kit`.
 | `ops:secrets_retention` | hourly at :27 | Deletes the mail server before the last one after seven days, and trials that are over (P3.47, ADR 0108) |
 | `ops:mail_trial` | per trial in the console | Sends a code through a mail server that an operator typed in, tells every operator through the present one, and only then lets the code count; once, never again on its own |
 | `ops:mail_notice` | per change back | Tells the operators through the mail server that was just left |
-| `ops:mail_switch_recover` (in the API) | two minutes after each change of mail server | Takes back a change that was interrupted, here as in the login service; tries again until both have answered |
 | `platform_messages:count` | per change of a draft (outbox handler `platform-messages`) | Counts the clubs and people a message from the operators would reach, and the languages they read (P3.26 part C, ADR 0084) |
 | `platform_messages:send` | per sent message (outbox handler `platform-messages`) | Club by club, one transaction each: receipts, notices with email and push, the club's log; goes on where it stopped |
 | `platform_messages:remind` | hourly at :11 | Once, 24 hours later, to the managers of clubs that have not confirmed a security message |

@@ -69585,8 +69585,27 @@
             ],
             "format": "date-time"
           },
-          "settling": {
-            "type": "boolean"
+          "change": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "example": "waiting"
+              },
+              "failure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "failure"
+            ]
           },
           "trial": {
             "type": [
@@ -69631,7 +69650,7 @@
           "env",
           "blocked",
           "previousUntil",
-          "settling",
+          "change",
           "trial"
         ]
       },

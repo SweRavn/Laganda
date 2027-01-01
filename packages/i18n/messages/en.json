@@ -1684,8 +1684,7 @@
     "mail_code_wrong": "The code is not right. Try again.",
     "mail_code_used_up": "The code was wrong too many times. Send a new test email.",
     "mail_switch_open": "Another change of the mail server is under way. Wait a few minutes.",
-    "mail_login_service_forbidden": "The login's mail server cannot be changed here, so nothing is changed.",
-    "mail_login_service_failed": "The login's mail server could not be changed, so nothing is changed. Try again later.",
+    "mail_host_off": "The update service on the server is turned off or does not answer. It is needed, because the login has its own copy of the mail server.",
     "mail_key_missing": "The key NOTIFICATION_TOKEN_KEY is missing in .env. Nothing is changed.",
     "mail_previous_gone": "The earlier settings are deleted.",
     "mail_env_missing": "There is no mail server in .env.",
@@ -10634,7 +10633,9 @@
       "failed": "The test email could not be sent.",
       "unchanged": "Nothing is changed.",
       "saved": "The mail server is changed, also for logging in.",
-      "settling": "A change was interrupted and is being taken back. It is done in a few minutes. Until then the mail server cannot be changed.",
+      "changing": "The server is changing the mail server, also for logging in. It usually takes a minute, on a test server up to five. Until then email is sent as before.",
+      "takingBack": "The change did not go through and is being taken back. It is done in a few minutes.",
+      "notChanged": "The mail server was not changed.",
       "previous": "The settings before the last change are kept until {date}. Then they are deleted.",
       "usePrevious": "Take them back",
       "useEnv": "Back to .env",
@@ -10645,7 +10646,7 @@
       "title": "The mail server cannot be changed here.",
       "encryption": "The keys that encrypt are missing in .env.",
       "key": "The key NOTIFICATION_TOKEN_KEY is missing in .env. Without it no email is sent.",
-      "login_service": "The login has its own copy of the mail server, and the system may not change it. Change both in .env on the server."
+      "host": "The login has its own copy of the mail server, which the update service on the server changes. That service is turned off or does not answer. Turn it on on the server."
     },
     "failure": {
       "address": "The server's name does not exist, or does not lead to an address on the internet.",
@@ -10687,6 +10688,13 @@
         "title": "The mail server has been changed",
         "body": "An operator has gone back to earlier settings for email. This email was sent through the server that was used before.\n\nDid you not know about it? Log in and see who did it."
       }
+    },
+    "notChanged": {
+      "expired": "The server did not fetch the change within an hour.",
+      "address": "The server’s name can no longer be found on the internet.",
+      "login_service": "The login did not accept the settings.",
+      "interrupted": "The server stopped in the middle of the change.",
+      "other": "The settings were gone, or whoever asked for the change may no longer make it."
     }
   },
   "openCosts": {

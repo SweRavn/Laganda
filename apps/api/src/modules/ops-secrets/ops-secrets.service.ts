@@ -6,6 +6,7 @@ import {
   type ActorContext,
   audit,
   type Database,
+  mailServer,
   operatorActions,
   outbox,
   type Tx,
@@ -42,8 +43,6 @@ export class OpsSecretsService {
   }
 
   async list(operator: ActorContext): Promise<OpsSecrets> {
-    // Asked before the transaction: it may be the login service that answers.
-    const blocked = await this.mail.blocked();
     return this.db.withActor(operator, async (tx) => {
       const rows = new Map((await repo.secrets(tx)).map((r) => [r.name, r]));
       const facts = (name: string, env: boolean): Omit<OpsSecret, "name"> => {
@@ -57,7 +56,8 @@ export class OpsSecretsService {
         };
       };
       const env = this.secrets.env;
-      const { trial, previousUntil, settling } = await repo.mailStatus(tx);
+      const status = await repo.mailStatus(tx);
+      const { trial, previousUntil, change } = status;
       return {
         storable: this.encryption.available,
         items: TYPED_SECRETS.map((name) => ({
@@ -67,9 +67,9 @@ export class OpsSecretsService {
         mail: {
           ...facts(MAIL_SECRET, env.mail !== null),
           env: env.mail !== null,
-          blocked,
+          blocked: this.mail.blocked(status),
           previousUntil,
-          settling,
+          change,
           trial: trial ? this.mail.trialView(trial) : null,
         },
       };
@@ -78,8 +78,8 @@ export class OpsSecretsService {
 
   async set(operator: ActorContext, name: TypedSecret, value: string): Promise<OpsSecrets> {
     await this.db.withActor(operator, async (tx) => {
-      await repo.lock(tx);
-      const from = await repo.sourceOf(tx, name);
+      await mailServer.lock(tx);
+      const from = await mailServer.sourceOf(tx, name);
       const id = uuidv7();
       const sealed = await this.encryption.encrypt(tx, null, value, secretAad(name, id));
       await repo.putValue(tx, { id, name, slot: "current", sealed });
@@ -93,8 +93,8 @@ export class OpsSecretsService {
   /** Back to `.env`: what was typed in is deleted at once. */
   async clear(operator: ActorContext, name: TypedSecret): Promise<OpsSecrets> {
     const changed = await this.db.withActor(operator, async (tx) => {
-      await repo.lock(tx);
-      if ((await repo.sourceOf(tx, name)) === "env") return false;
+      await mailServer.lock(tx);
+      if ((await mailServer.sourceOf(tx, name)) === "env") return false;
       await repo.deleteValue(tx, name, "current");
       await this.record(tx, name, "console", "env");
       return true;
@@ -104,7 +104,7 @@ export class OpsSecretsService {
   }
 
   private async record(tx: Tx, name: TypedSecret, from: SecretSource, to: SecretSource) {
-    const resourceId = await repo.saveSource(tx, name, to);
+    const resourceId = await mailServer.saveSource(tx, name, to);
     const change = {
       action: "platform.secret.changed",
       resourceType: "secret",

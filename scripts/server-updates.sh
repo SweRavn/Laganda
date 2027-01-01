@@ -6,7 +6,7 @@
 # when an operator has asked for it in the console, and only to a release that
 # this script has checked by itself: the console's word is worth nothing here.
 # Opens no port and has no secret: it reads GitHub, and talks to the database
-# with a role that has three functions (packages/db/migrations/0196).
+# with a role that has a few functions and no table (packages/db/migrations/0196).
 set -euo pipefail
 
 usage() {
@@ -65,7 +65,7 @@ is_test_server() { [ "$(env_get TEST_SERVER)" = true ]; }
 running_version() { env_get LAGANDA_VERSION; }
 descends() { git merge-base --is-ancestor "$1" "$2" 2>/dev/null; }
 
-# --- The database: only the three functions of laganda_host ---------------------------------
+# --- The database: only the functions of laganda_host ---------------------------------------
 
 database() {
   local name
@@ -259,6 +259,34 @@ look_around() {
 facts_are_fresh() {
   [ -s "$facts_file" ] && [ $(($(now) - $(stat --format %Y "$facts_file"))) -lt "$LOOK_SECONDS" ] &&
     [ "$(jq -r .newerThan "$facts_file")" = "$(running_version)" ]
+}
+
+# --- The mail server -------------------------------------------------------------------------
+
+# One changed in the console (P3.47, ADR 0108). The login service has a copy of
+# its own, and the right to change it is only here: the API asks, and the tools
+# image makes both changes or neither. Nothing of the settings comes here.
+change_mail() {
+  local result
+  # An installation that is older than this, or a database that is away, has nothing.
+  [ "$(host_sql "SELECT ops.host_mail();" 2>/dev/null || true)" = t ] || return 0
+  # Not while the services are being replaced; the lock is given back for what comes next.
+  if ! take_lock; then
+    exec {LAGANDA_LOCK}>&-
+    return 0
+  fi
+  result=failed
+  if zitadel_token "$(env_get AUTH_ISSUER)"; then
+    result="$(tools "$(running_version)" -e ZITADEL_PAT -e ZITADEL_URL -- auth:mail 2>/dev/null </dev/null || true)"
+  fi
+  unset ZITADEL_PAT
+  exec {LAGANDA_LOCK}>&-
+  case "$result" in
+    nothing | tidied) ;;
+    changed) say "The mail server is changed, as asked for in the console" ;;
+    taken_back) warn "the mail server could not be changed: both are as they were" ;;
+    *) warn "the login service or the database does not answer: the mail server is tried again" ;;
+  esac
 }
 
 # --- Production: what an operator has asked for ----------------------------------------------------
@@ -548,6 +576,7 @@ main() {
       exec {own_lock}>>"$state/server-updates.lock"
       flock --nonblock "$own_lock" || exit 75
       [ ! -f "$here/host-figures.sh" ] || bash "$here/host-figures.sh" report || true # The statistics (P3.48).
+      change_mail || warn "the mail server was not looked after"
       # The services, the machine's packages and its restart (part E2).
       maintain || warn "the rest of the server was not looked after"
       if is_test_server; then run_test_server; else run_production; fi

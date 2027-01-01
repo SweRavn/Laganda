@@ -35,6 +35,7 @@ import {
   syncPersonas,
   syncTestLogins,
 } from "./idp-sync.ts";
+import { changeMailServerOf } from "./mail-server.ts";
 import { writeMapGlyphs } from "./map-glyphs.ts";
 import { ensureOperatorLogin, grantOperator } from "./operator.ts";
 import { caddyRootCertFile } from "./paths.ts";
@@ -65,6 +66,8 @@ Installations (scripts/install.sh runs these in the tools image, with ZITADEL_UR
   garage-setup   Garage's layout, the application's access key and the files bucket (GARAGE_ADMIN_URL)
   test-logins    the testers' own logins on a test server (TEST_SERVER=true, TEST_LOGINS=persona=email,…);
                  prints a one-time password for each login it creates
+  mail-server    a mail server changed in the console, for the login service and the apps
+                 (scripts/server-updates.sh runs it)
   operator       the first operator: a Zitadel user for OPERATOR_EMAIL (prints a one-time password
                  when it creates one), and the operator role once that person has logged in
   test-users     who may switch the app to the test server (ADR 0086), as /ops/test-users:
@@ -576,6 +579,15 @@ async function main(argv: string[]): Promise<number> {
       return (await testLogins()) ? 0 : 1;
     case "garage-setup":
       return (await garageSetup()) ? 0 : 1;
+    case "mail-server": {
+      const env = installationEnv();
+      // One word, and never an error's text: it could repeat a setting.
+      const result = await changeMailServerOf(env, (name) => requireEnv(env, name)).catch(
+        () => "failed",
+      );
+      console.log(result);
+      return result === "failed" ? 1 : 0;
+    }
     case "operator":
       return (await operator()) ? 0 : 1;
     case "test-users":

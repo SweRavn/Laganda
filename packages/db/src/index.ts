@@ -60,6 +60,7 @@ export {
   sealedSecretSql,
 } from "./installation-secrets.ts";
 export { dataKeyStore, type StoredDataKey } from "./keys.ts";
+export * as mailServer from "./mail-server.ts";
 export type { MigrationStatus } from "./migrate.ts";
 export { archiveOccasion, type EndedMembership } from "./occasions.ts";
 export { openCosts } from "./open-costs.ts";

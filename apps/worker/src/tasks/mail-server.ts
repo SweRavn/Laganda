@@ -222,7 +222,7 @@ export async function forgetMailServers(db: Database): Promise<number> {
       DELETE FROM ops.mail_trials
       WHERE created_at < now() - make_interval(days => ${MAIL_TRIAL_RETENTION_DAYS})`);
     await tx.execute(sql`
-      DELETE FROM ops.mail_switches WHERE state IN ('done', 'undone')
+      DELETE FROM ops.mail_switches WHERE state IN ('waiting', 'done', 'undone')
         AND created_at < now() - make_interval(days => ${MAIL_TRIAL_RETENTION_DAYS})`);
     return rows.length;
   });

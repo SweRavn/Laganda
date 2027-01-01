@@ -155,10 +155,31 @@ export const MAIL_BLOCKS = [
   "encryption",
   /** NOTIFICATION_TOKEN_KEY is missing, which every email needs. */
   "key",
-  /** The login service does not let Laganda change its mail server. */
-  "login_service",
+  /**
+   * The login service has a copy of its own, which only the host's update
+   * service may change, and that service is off or has not been heard of.
+   */
+  "host",
 ] as const;
 export type MailBlock = (typeof MAIL_BLOCKS)[number];
+
+/** A change that the host has not fetched by then is over. */
+export const MAIL_SWITCH_WAITS_MINUTES = 60;
+
+/** Why a change was not made, for the apps or for the login service: a code. */
+export const MAIL_SWITCH_FAILURES = [
+  /** The host's service did not fetch it in time. */
+  "expired",
+  /** No such name, or not an address on the internet any longer. */
+  "address",
+  /** The login service did not take it. */
+  "login_service",
+  /** The server stopped in the middle; it is taken back. */
+  "interrupted",
+  /** The settings were gone, or the operator may no longer change them. */
+  "other",
+] as const;
+export type MailSwitchFailure = (typeof MAIL_SWITCH_FAILURES)[number];
 
 // eslint-disable-next-line no-control-regex -- control characters are what it refuses
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -219,8 +240,18 @@ export const OpsMailSchema = z
     blocked: z.string().nullable(),
     /** The earlier settings can be brought back until then. */
     previousUntil: z.iso.datetime().nullable(),
-    /** A change was interrupted and is being taken back: nothing can be changed meanwhile. */
-    settling: z.boolean(),
+    /**
+     * The last change by the host's service, for a day: waiting for it; under
+     * way; being taken back; or not made. Null when there is none, or it is
+     * done. Nothing can be changed until it is done or `failed`.
+     */
+    change: z
+      .object({
+        state: z.string().openapi({ example: "waiting" }),
+        /** Why it was not made (MAIL_SWITCH_FAILURES). */
+        failure: z.string().nullable(),
+      })
+      .nullable(),
     trial: z
       .object({
         /** sending; sent (the code is waited for); failed. */

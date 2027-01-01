@@ -97,24 +97,55 @@ CREATE POLICY secrets_all ON ops.mail_trials FOR ALL TO laganda_app
   WITH CHECK ((SELECT app.is_system() OR app.has_operator_capability('secrets')));
 GRANT SELECT, INSERT, UPDATE, DELETE ON ops.mail_trials TO laganda_app;
 --> statement-breakpoint
--- A change of mail server, which is two: the login service's and ours. Written
--- before the login service is touched, so that one that was interrupted is found
--- and taken back (ops:mail_switch_recover). At most one is open.
+-- A change of mail server where there is a login service, which has a copy of
+-- its own: two changes. The API only asks for it (`waiting`); the host's update
+-- service (scripts/server-updates.sh) has the right to change the login service
+-- and makes both (packages/devtools/src/mail-server.ts), or neither. `changed`:
+-- both are made, and the login service may still keep settings nobody uses.
 CREATE TABLE ops.mail_switches (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
   target text NOT NULL CONSTRAINT mail_switches_target CHECK (target IN ('trial', 'previous', 'env')),
-  state text NOT NULL DEFAULT 'started' CONSTRAINT mail_switches_state
-    CHECK (state IN ('started', 'undoing', 'done', 'undone')),
-  -- The login service's own ID of the settings it had before; null without a login service.
+  state text NOT NULL DEFAULT 'waiting' CONSTRAINT mail_switches_state
+    CHECK (state IN ('waiting', 'running', 'undoing', 'changed', 'done', 'undone')),
+  -- Why it was not made: a code.
+  failure text CONSTRAINT mail_switches_failure CHECK (failure ~ '^[a-z_]{1,40}$'),
+  -- The login service's own ID of the settings it had before; null when it had none.
   login_before text,
   person_id uuid NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX mail_switches_open ON ops.mail_switches ((true)) WHERE state IN ('started', 'undoing');
+CREATE UNIQUE INDEX mail_switches_open ON ops.mail_switches ((true))
+  WHERE state IN ('waiting', 'running', 'undoing');
 SELECT app.enable_updated_at('ops.mail_switches');
 ALTER TABLE ops.mail_switches ENABLE ROW LEVEL SECURITY;
 CREATE POLICY secrets_all ON ops.mail_switches FOR ALL TO laganda_app
   USING ((SELECT app.is_system() OR app.has_operator_capability('secrets')))
   WITH CHECK ((SELECT app.is_system() OR app.has_operator_capability('secrets')));
 GRANT SELECT, INSERT, UPDATE, DELETE ON ops.mail_switches TO laganda_app;
+--> statement-breakpoint
+-- When the host was last heard of: without it a change is not asked for.
+CREATE POLICY secrets_read ON ops.host_state FOR SELECT TO laganda_app
+  USING ((SELECT app.has_operator_capability('secrets')));
+--> statement-breakpoint
+-- For the host's service: is there something to do with the mail server? One
+-- that nobody has fetched within an hour is over, as its other requests are.
+CREATE FUNCTION ops.host_mail() RETURNS boolean
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+  UPDATE ops.mail_switches s SET state = 'undone', failure = 'expired'
+  WHERE s.state = 'waiting' AND s.created_at < now() - interval '1 hour';
+  RETURN EXISTS (SELECT 1 FROM ops.mail_switches s
+    WHERE s.state IN ('waiting', 'running', 'undoing', 'changed'));
+END
+$$;
+--> statement-breakpoint
+REVOKE ALL ON FUNCTION ops.host_mail() FROM PUBLIC;
+-- As in 0196: db:bootstrap gives the same where the role is made later.
+DO $grants$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'laganda_host') THEN
+    GRANT EXECUTE ON FUNCTION ops.host_mail() TO laganda_host;
+  END IF;
+END
+$grants$;

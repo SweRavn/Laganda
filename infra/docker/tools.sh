@@ -19,6 +19,7 @@ case "$command" in
   # passes NODE_ENV=development for this one command).
   seed) cd apps/api && exec node --enable-source-maps dist/seed/cli.js seed "$@" ;;
   auth:configure) exec node packages/devtools/src/cli.ts auth-configure --print "$@" ;;
+  auth:mail) exec node packages/devtools/src/cli.ts mail-server "$@" ;;
   garage:setup) exec node packages/devtools/src/cli.ts garage-setup "$@" ;;
   operator) exec node packages/devtools/src/cli.ts operator "$@" ;;
   test-users) exec node packages/devtools/src/cli.ts test-users "$@" ;;
@@ -36,6 +37,7 @@ Laganda tools image. Commands:
   db:status         pending or changed migrations (exit 1 if any)
   seed [options]    the demo scenario (test installations only; NODE_ENV=development)
   auth:configure    apply infra/zitadel to Zitadel (ZITADEL_URL, ZITADEL_PAT); prints KEY=value
+  auth:mail         a mail server changed in the console (scripts/server-updates.sh runs it)
   garage:setup      Garage's layout, the application's key and its buckets
   operator          the first operator (OPERATOR_EMAIL; ZITADEL_URL, ZITADEL_PAT)
   test-users ...    who may switch the app to the test server: list, add, end

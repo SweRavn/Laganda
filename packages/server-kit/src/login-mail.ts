@@ -5,8 +5,8 @@
 // and a change that was interrupted is found again.
 //
 // Writing needs the instance right `iam.write`, which the API's user does not
-// have as it is set up by auth:configure. Nothing here widens it: without it
-// the console says so and the mail server stays as in `.env`.
+// have. Only the host's update service, with the token that `auth:configure`
+// has on the server, uses this (packages/devtools/src/mail-server.ts).
 //
 // Nothing of Zitadel's answer leaves this file, only whether it worked.
 
@@ -18,15 +18,10 @@ export interface LoginMailServer extends Omit<MailServer, "port"> {
   tls: boolean;
 }
 
-export type LoginMailAccess = "ready" | "forbidden" | "unavailable";
-
 export class LoginMailError extends Error {
-  readonly access: Exclude<LoginMailAccess, "ready">;
-
-  constructor(access: Exclude<LoginMailAccess, "ready">) {
-    super(`the login service's mail server: ${access}`);
+  constructor() {
+    super("the login service's mail server could not be changed");
     this.name = "LoginMailError";
-    this.access = access;
   }
 }
 
@@ -36,8 +31,7 @@ interface SmtpConfig {
   state?: string;
 }
 
-const TIMEOUT_MS = 5_000;
-const ACCESS_KNOWN_MS = 60_000;
+const TIMEOUT_MS = 10_000;
 const markOf = (switchId: string) => `${CONSOLE_MAIL_MARK}${switchId}`;
 const isOurs = (config: SmtpConfig) => config.description?.startsWith(CONSOLE_MAIL_MARK) === true;
 const isActive = (config: SmtpConfig) => config.state === "SMTP_CONFIG_ACTIVE";
@@ -46,30 +40,11 @@ export class LoginMail {
   private readonly baseUrl: string;
   private readonly token: string;
   private readonly senderName: string;
-  private known: { access: LoginMailAccess; until: number } | null = null;
 
   constructor(options: { baseUrl: string; token: string; senderName: string }) {
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
     this.token = options.token;
     this.senderName = options.senderName;
-  }
-
-  /** Whether the API may change it; asked at most once a minute. */
-  async access(): Promise<LoginMailAccess> {
-    if (this.known && this.known.until > Date.now()) return this.known.access;
-    let access: LoginMailAccess;
-    try {
-      const { result = [] } = await this.api<{ result?: string[] }>(
-        "POST",
-        "/auth/v1/permissions/zitadel/me/_search",
-        {},
-      );
-      access = result.includes("iam.write") ? "ready" : "forbidden";
-    } catch (error) {
-      access = error instanceof LoginMailError ? error.access : "unavailable";
-    }
-    this.known = access === "unavailable" ? null : { access, until: Date.now() + ACCESS_KNOWN_MS };
-    return access;
   }
 
   /** The ID of the configuration in use; null without one. */
@@ -152,10 +127,9 @@ export class LoginMail {
       answer = await res.json().catch(() => ({}));
     } catch {
       // Not the error: it may repeat the request.
-      throw new LoginMailError("unavailable");
+      throw new LoginMailError();
     }
-    if (status === 401 || status === 403) throw new LoginMailError("forbidden");
-    if (status < 200 || status > 299) throw new LoginMailError("unavailable");
+    if (status < 200 || status > 299) throw new LoginMailError();
     return answer as T;
   }
 }

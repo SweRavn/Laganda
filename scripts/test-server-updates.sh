@@ -43,6 +43,7 @@ case "$all" in
     case "$(cat)" in
       *host_request*) cat "$FAKE/request" 2>/dev/null ;;
       *host_progress*) echo "${v[state]} ${v[step]} ${v[refusal]}" | xargs >>"$FAKE/progress" ;;
+      *host_mail*) [ ! -e "$FAKE/mail-old" ] && { [ -e "$FAKE/mail" ] && echo t || echo f; } ;;
       *host_report*) printf '%s' "${v[report]}" >"$FAKE/report" ;;
       *) exit 9 ;;
     esac
@@ -52,6 +53,15 @@ case "$all" in
   *" imagetools inspect "*)
     tag="${*: -1}" && tag="${tag##*:}"
     grep -qs "^$tag " "$FAKE/signatures" && echo "sha256:$tag"
+    ;;
+  *" cp zitadel:/zitadel/bootstrap/admin.pat "*)
+    [ ! -e "$FAKE/zitadel-away" ] && echo the-admins-token >"${*: -1}"
+    ;;
+  *" tools auth:mail "*)
+    # The token by name only: what is on a command line, others on the machine can read.
+    [[ "$all" != *the-admins-token* && "$ZITADEL_PAT" = the-admins-token ]] || exit 9
+    echo "$LAGANDA_VERSION $ZITADEL_URL" >>"$FAKE/mail-runs"
+    cat "$FAKE/mail"
     ;;
   " info "*) echo / ;;
   # The small apps' compose.
@@ -225,6 +235,28 @@ bash "$root/scripts/server-updates.sh" release >/dev/null
 touch "$FAKE/database-away"
 run && is "released, and the console away" "sha-${fourth::12}" "$(version)"
 rm "$FAKE/database-away"
+
+# --- The mail server, changed in the console (P3.47) -----------------------------------------------
+say "The mail server: only when the console asks, with the login service's token and no setting"
+echo 'AUTH_ISSUER=https://auth.example' >>"$root/.env"
+run && [ ! -e "$FAKE/mail-runs" ] || die "the tools image was started for nothing"
+touch "$FAKE/mail-old" && echo changed >"$FAKE/mail"
+run && [ ! -e "$FAKE/mail-runs" ] || die "a database without the function was asked"
+rm "$FAKE/mail-old"
+run && is "changed" "$(version) https://auth.example" "$(cat "$FAKE/mail-runs")"
+grep -q "mail server is changed" "$work/output" || die "not told"
+echo taken_back >"$FAKE/mail"
+run && grep -q "both are as they were" "$work/output" || die "a change taken back was not told"
+touch "$FAKE/zitadel-away"
+run && is "without the login service" 2 "$(lines "$FAKE/mail-runs")"
+grep -q "is tried again" "$work/output" || die "not told that it is tried again"
+rm "$FAKE/zitadel-away"
+(
+  exec {held}>>"$root/.local/deploy.lock"
+  flock "$held"
+  run && is "not during an update" 2 "$(lines "$FAKE/mail-runs")"
+)
+rm "$FAKE/mail"
 
 # --- 2. Production: only what an operator asks for, and only what holds ----------------------------
 say "Production: the releases that are offered"

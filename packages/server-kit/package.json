@@ -25,6 +25,7 @@
     "./safe-fetch": "./src/safe-fetch.ts",
     "./features": "./src/features.ts",
     "./installation-secrets": "./src/installation-secrets.ts",
+    "./login-mail": "./src/login-mail.ts",
     "./feeds": "./src/feeds.ts",
     "./calendar-reader": "./src/calendar-reader.ts",
     "./security-metrics": "./src/security-metrics.ts"

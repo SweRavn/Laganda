@@ -29,7 +29,9 @@ Nøkkelen prøves ikke når du lagrer. Sjekk etterpå at tjenesten virker. Ikke 
 2. Trykk på «Send prøve-e-post». Den går gjennom den nye serveren til din egen e-postadresse.
 3. Skriv inn koden fra e-posten. Den gjelder i 15 minutter, og du har fem forsøk.
 
-Først da byttes e-postserveren, både for vanlig e-post og for den som gjelder innloggingen. Kommer det ingen e-post, er ingenting endret.
+Først da byttes e-postserveren, både for vanlig e-post og for den som gjelder innloggingen. Serveren gjør byttet, og det tar som regel et minutt. Siden sier fra når det er ferdig. Går det ikke igjennom, gjelder den gamle for begge, og siden sier hvorfor.
+
+Kommer det ingen prøve-e-post, er ingenting endret.
 
 Serveren må ha et navn på internett. En e-postserver på deres eget nettverk stilles inn i .env.
 
@@ -39,7 +41,7 @@ Innstillingene før den siste endringen er her i sju dager. Trykk på «Ta dem t
 
 ## Når e-postserveren ikke kan byttes {#blocked}
 
-Siden sier hvorfor. Vanligst er det at innloggingen har sin egen kopi av e-postserveren, som systemet ikke har rett til å endre. Da byttes begge i .env på serveren.
+Siden sier hvorfor. Vanligst er det at oppdateringstjenesten på serveren er slått av eller ikke svarer. Den trengs fordi innloggingen har sin egen kopi av e-postserveren, som bare den tjenesten får endre. Den som drifter serveren, slår den på med **sudo scripts/server-updates.sh on**.
 
 ## Det som ikke kan endres her {#server}
 

@@ -91,6 +91,10 @@ export async function bootstrapDatabase(client: pg.Client, database: string): Pr
       IF to_regprocedure('ops.host_figures(jsonb)') IS NOT NULL THEN
         GRANT EXECUTE ON FUNCTION ops.host_figures(jsonb) TO laganda_host;
       END IF;
+      -- Whether the mail server is to be changed (P3.47, migration 0239).
+      IF to_regprocedure('ops.host_mail()') IS NOT NULL THEN
+        GRANT EXECUTE ON FUNCTION ops.host_mail() TO laganda_host;
+      END IF;
     END
     $grants$`);
 }

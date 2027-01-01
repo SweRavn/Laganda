@@ -1801,8 +1801,8 @@ Secrets changed in the console (P3.47, ADR 0108; capability `secrets`):
 name and row: `current`, and for the mail server `previous` (seven days) and `trial`.
 It has **no** record history, on purpose: what is replaced is gone. `ops.mail_trials`
 is a trial of a mail server (the code as a keyed hash), `ops.mail_switches` a change of it,
-written down before the login service is touched so that an interrupted one is taken
-back; both are kept a day. Every process has the values in memory
+where a login service has a copy of the settings: asked for by the API, made by the host's
+service and taken back by it when interrupted; both are kept a day. Every process has the values in memory
 (`InstallationSecrets`, `packages/server-kit/src/installation-secrets.ts`).
 
 Messages from the operators to the clubs (P3.26 part C): `platform_messages`

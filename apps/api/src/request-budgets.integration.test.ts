@@ -4974,10 +4974,10 @@ const CASES: Case[] = [
     url: () => "/api/v1/ops/secrets/mail/confirm",
     body: () => ({ code: "12345678" }),
     mfa: true,
-    // Two transactions: the login service is changed between them, and a job is queued that
-    // takes back what is not finished. 20 statements, 213 pages.
-    statements: 20,
-    pages: 250,
+    // Without a login service, where the change is made at once: where there is one it is only
+    // asked for, which is less. 15 statements, 164 pages.
+    statements: 15,
+    pages: 200,
     reset: () => resetSecrets(),
   },
   {
@@ -4987,9 +4987,9 @@ const CASES: Case[] = [
     url: () => "/api/v1/ops/secrets/mail/restore",
     body: () => ({ to: "previous" }),
     mfa: true,
-    // 17 statements, 210 pages.
-    statements: 17,
-    pages: 250,
+    // 13 statements, 181 pages.
+    statements: 13,
+    pages: 220,
     reset: () => resetSecrets(),
   },
   {

@@ -1023,7 +1023,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "what operators typed in in the console (P3.47), encrypted; no history table has it, and nobody is shown it",
   "ops.mail_trials":
     "trials of a mail server (P3.47): who asked, how it went and a keyed hash of a code; a day",
-  "ops.mail_switches": "changes of mail server (P3.47) until they are done or taken back; a day",
+  "ops.mail_switches":
+    "changes of mail server (P3.47) asked for, made by the host's service or taken back; a day",
   "ops.installation_secrets":
     "which of the installation's secrets were changed in the console (P3.47), never a value; changes are in the audit log (platform.secret.changed)",
   "ops.installation_features":

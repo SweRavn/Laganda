@@ -39180,7 +39180,11 @@ export interface components {
       blocked: string | null;
       /** Format: date-time */
       previousUntil: string | null;
-      settling: boolean;
+      change: {
+        /** @example waiting */
+        state: string;
+        failure: string | null;
+      } | null;
       trial: {
         state: string;
         failure: string | null;

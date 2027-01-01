@@ -52,21 +52,23 @@ holds: the web never controls the server.
   without, or on the server's own network, is set in `.env`. Port 25 is for mail between servers and is left out.
 - **A trial**: the API keeps the settings and queues `ops:mail_trial`; the worker sends the code through them, then
   tells every operator through the present server, and only then does the code count.
-- **A change** is two, and a process can die between them. `ops.mail_switches` is written first, together with a
-  job that runs two minutes later; then the login service is changed; then ours, in the transaction that makes the
-  change `done`. If the login service fails, nothing of ours has changed and it is put back. If the process dies
-  after the login service was changed, its email goes through the new server, which has just been proved to work, and
-  ours through the old one until the job has put it back. Whoever changes the row first decides, so
-  that a slow process and the job never both do. `pnpm auth:configure` leaves the console's settings in use.
+- **A change is made by the host's service**, because the login service has a copy of its own (below). The API
+  writes what is asked for (`ops.mail_switches`, `waiting`) and nothing more. The service asks `ops.host_mail()`
+  each time it looks and then starts `auth:mail` in the tools image, which opens the settings, so that they are never in
+  a script, on a command line or in a log of the host. It writes `running` with what the login service had, changes the login
+  service, and then ours in the transaction that makes it `changed`, as the operator who asked and only if that
+  person still may. One that is found `running` was interrupted and is taken back. Until it is made, email goes the old
+  way; between the two changes the login service's goes through the new server, which has just been proved to work.
+  `pnpm auth:configure` leaves the console's settings in use. Without a login service (development) ours is changed at once.
 - **Back to earlier settings needs no trial**: both have worked. The operators are told through the server that was left.
 
-**Open: the login service's rights.** Changing Zitadel's mail server needs `iam.write`, which only its owner role has;
-the API's user has `IAM_LOGIN_CLIENT` and `IAM_USER_MANAGER`. It was not widened. Until this is decided the mail server
-cannot be changed on `/ops/secrets` where there is a login service: the page says so and nothing is kept. Ways on:
+**The login service's rights (decided by the maintainer 2027-01-01).** Changing Zitadel's mail server needs `iam.write`,
+which only its owner role has, and that role can change everything about logging in. It stays on the host: the update
+service uses the token that `auth:configure` has there already. Not chosen: giving the role to the API's user or to one
+of its own, whose token the API would hold; and having Zitadel hand its email to the API (an HTTP provider), which would
+have let the codes in it pass through the API and made "forgotten password" depend on the API and the worker.
 
-1. Give the API's user the owner role. A mistake in the API then reaches every login setting.
-2. A user of its own for this, with the owner role, whose token only this code reads. Less often used, as strong.
-3. The host's service (part B) does it, with the token that `auth:configure` has there already. The API only asks.
-4. Zitadel hands its email to the API once and for all (an HTTP provider, set by `auth:configure`), and the API sends it
-   through the one mail server. No right is needed and there are no longer two copies. To be tried in the
-   version in use; login mail then needs the API and the worker to be up.
+What this does not prevent: whoever has taken over the API completely can ask for another mail server, and so get
+email about logging in. That is so for every way of changing it from the web. Against it stand the
+second factor, the recent login, the message to every operator through the present server, and that the mail
+server can be changed only where the update service is turned on.

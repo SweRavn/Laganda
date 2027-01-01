@@ -29,7 +29,9 @@ The key is not tried when you save. Check afterwards that the service works. Do 
 2. Press “Send a test email”. It goes through the new server to your own email address.
 3. Type in the code from the email. It can be used for 15 minutes, and you have five attempts.
 
-Only then is the mail server changed, both for ordinary email and for those about logging in. If no email comes, nothing is changed.
+Only then is the mail server changed, both for ordinary email and for those about logging in. The server makes the change, which usually takes a minute. The page tells you when it is done. If it does not go through, the old one is used for both, and the page says why.
+
+If no test email comes, nothing is changed.
 
 The server must have a name on the internet. A mail server on your own network is set in .env.
 
@@ -39,7 +41,7 @@ The settings before the last change are kept for seven days. Press “Take them 
 
 ## When the mail server cannot be changed {#blocked}
 
-The page says why. Most often the login has its own copy of the mail server, which the system may not change. Then both are changed in .env on the server.
+The page says why. Most often the update service on the server is turned off or does not answer. It is needed because the login has its own copy of the mail server, which only that service may change. Whoever runs the server turns it on with **sudo scripts/server-updates.sh on**.
 
 ## What cannot be changed here {#server}
 

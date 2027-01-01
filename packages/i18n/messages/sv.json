@@ -1684,8 +1684,7 @@
     "mail_code_wrong": "Koden stämmer inte. Försök igen.",
     "mail_code_used_up": "Koden var fel för många gånger. Skicka ett nytt provmejl.",
     "mail_switch_open": "En annan ändring av mejlservern pågår. Vänta några minuter.",
-    "mail_login_service_forbidden": "Inloggningens mejlserver kan inte ändras här, så inget är ändrat.",
-    "mail_login_service_failed": "Inloggningens mejlserver kunde inte ändras, så inget är ändrat. Försök igen senare.",
+    "mail_host_off": "Uppdateringstjänsten på servern är avstängd eller svarar inte. Den behövs, eftersom inloggningen har en egen kopia av mejlservern.",
     "mail_key_missing": "Nyckeln NOTIFICATION_TOKEN_KEY saknas i .env. Inget är ändrat.",
     "mail_previous_gone": "De tidigare inställningarna är raderade.",
     "mail_env_missing": "Det finns ingen mejlserver i .env.",
@@ -10634,7 +10633,9 @@
       "failed": "Provmejlet kunde inte skickas.",
       "unchanged": "Inget är ändrat.",
       "saved": "Mejlservern är bytt, också för inloggningen.",
-      "settling": "En ändring avbröts och tas tillbaka. Det är klart om några minuter. Till dess går mejlservern inte att ändra.",
+      "changing": "Servern byter mejlserver, också för inloggningen. Det tar oftast en minut, på en testserver upp till fem. Till dess skickas mejlen som förut.",
+      "takingBack": "Bytet gick inte igenom och tas tillbaka. Det är klart om några minuter.",
+      "notChanged": "Mejlservern byttes inte.",
       "previous": "Inställningarna före den senaste ändringen finns kvar till {date}. Sedan raderas de.",
       "usePrevious": "Ta tillbaka dem",
       "useEnv": "Tillbaka till .env",
@@ -10645,7 +10646,7 @@
       "title": "Mejlservern går inte att byta här.",
       "encryption": "Nycklarna som krypterar saknas i .env.",
       "key": "Nyckeln NOTIFICATION_TOKEN_KEY saknas i .env. Utan den skickas inga mejl.",
-      "login_service": "Inloggningen har en egen kopia av mejlservern, och systemet har inte rätt att ändra den. Byt båda i .env på servern."
+      "host": "Inloggningen har en egen kopia av mejlservern, och den byter uppdateringstjänsten på servern. Den tjänsten är avstängd eller svarar inte. Slå på den på servern."
     },
     "failure": {
       "address": "Serverns namn finns inte, eller leder inte till en adress på internet.",
@@ -10687,6 +10688,13 @@
         "title": "Mejlservern har bytts",
         "body": "En operatör har gått tillbaka till tidigare inställningar för mejl. Det här mejlet skickades genom servern som gällde före bytet.\n\nKänner du inte till bytet? Logga in och se vem som gjorde det."
       }
+    },
+    "notChanged": {
+      "expired": "Servern hämtade inte bytet inom en timme.",
+      "address": "Serverns namn hittas inte längre på internet.",
+      "login_service": "Inloggningen tog inte emot inställningarna.",
+      "interrupted": "Servern stannade mitt i bytet.",
+      "other": "Inställningarna fanns inte kvar, eller så får den som bad om bytet inte längre göra det."
     }
   },
   "openCosts": {

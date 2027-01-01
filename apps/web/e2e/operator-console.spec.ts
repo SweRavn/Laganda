@@ -209,7 +209,7 @@ test("a key is typed in and never shown again, and `.env` counts when it is take
   expect(await page.content()).not.toContain(planted);
   expect(await seriousOrWorse(page)).toEqual([]);
 
-  // The mail server: where there is a login service whose copy we may not change, the page says so.
+  // The mail server: where there is a login service, the host changes its copy, and here there is no host.
   const open = page.getByTestId("mail-open");
   await expect(open.or(page.getByTestId("mail-blocked"))).toBeVisible();
   if (await open.isVisible()) {

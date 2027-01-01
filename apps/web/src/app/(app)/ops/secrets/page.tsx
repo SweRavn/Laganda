@@ -191,6 +191,33 @@ async function Trial({ trial }: { trial: NonNullable<OpsMail["trial"]> }) {
   );
 }
 
+/** The last change, where the host's service makes it: under way, or why it was not made. */
+async function Change({ change }: { change: NonNullable<OpsMail["change"]> }) {
+  const t = await getTranslations();
+  if (change.state === "failed") {
+    return (
+      <p
+        role="status"
+        className="rounded-md bg-protected-soft px-3 py-2"
+        data-testid="mail-not-changed"
+      >
+        <strong>{t("opsSecrets.mail.notChanged")}</strong>{" "}
+        {t(enumKey("opsSecrets.notChanged", change.failure ?? "other"))}{" "}
+        {t("opsSecrets.mail.unchanged")}
+      </p>
+    );
+  }
+  return (
+    <div role="status" className="space-y-1" data-testid="mail-changing">
+      <p>
+        {t(change.state === "undoing" ? "opsSecrets.mail.takingBack" : "opsSecrets.mail.changing")}
+      </p>
+      <TextLink href="/ops/secrets#mail">{t("opsSecrets.mail.refresh")}</TextLink>
+      <RefreshWhile />
+    </div>
+  );
+}
+
 async function MailForm({ again }: { again: boolean }) {
   const t = await getTranslations("opsSecrets.mail");
   const fields = [
@@ -244,7 +271,8 @@ async function MailForm({ again }: { again: boolean }) {
 
 async function Mail({ mail, saved }: { mail: OpsMail; saved: boolean }) {
   const [t, format] = await Promise.all([getTranslations(), opsFormats()]);
-  const open = !mail.blocked && !mail.settling;
+  const settled = mail.change === null || mail.change.state === "failed";
+  const open = !mail.blocked && settled;
   const restore = (to: "previous" | "env", label: string, help: string) => (
     <ActionForm action="ops-mail-restore" className="space-y-1">
       <input type="hidden" name="to" value={to} />
@@ -268,8 +296,8 @@ async function Mail({ mail, saved }: { mail: OpsMail; saved: boolean }) {
             {t(enumKey("opsSecrets.blocked", mail.blocked))}
           </p>
         ) : null}
-        {mail.settling ? <p role="status">{t("opsSecrets.mail.settling")}</p> : null}
-        {saved ? <Notice>{t("opsSecrets.mail.saved")}</Notice> : null}
+        {mail.change ? <Change change={mail.change} /> : null}
+        {saved && !mail.change ? <Notice>{t("opsSecrets.mail.saved")}</Notice> : null}
         {open && mail.trial ? <Trial trial={mail.trial} /> : null}
         {open && mail.trial?.state !== "sending" ? <MailForm again={mail.trial !== null} /> : null}
         {open && mail.previousUntil

@@ -1684,8 +1684,7 @@
     "mail_code_wrong": "Koden stemmer ikke. Prøv igjen.",
     "mail_code_used_up": "Koden var feil for mange ganger. Send en ny prøve-e-post.",
     "mail_switch_open": "En annen endring av e-postserveren pågår. Vent noen minutter.",
-    "mail_login_service_forbidden": "Innloggingens e-postserver kan ikke endres her, så ingenting er endret.",
-    "mail_login_service_failed": "Innloggingens e-postserver kunne ikke endres, så ingenting er endret. Prøv igjen senere.",
+    "mail_host_off": "Oppdateringstjenesten på serveren er slått av eller svarer ikke. Den trengs, fordi innloggingen har sin egen kopi av e-postserveren.",
     "mail_key_missing": "Nøkkelen NOTIFICATION_TOKEN_KEY mangler i .env. Ingenting er endret.",
     "mail_previous_gone": "De tidligere innstillingene er slettet.",
     "mail_env_missing": "Det er ingen e-postserver i .env.",
@@ -10634,7 +10633,9 @@
       "failed": "Prøve-e-posten kunne ikke sendes.",
       "unchanged": "Ingenting er endret.",
       "saved": "E-postserveren er byttet, også for innloggingen.",
-      "settling": "En endring ble avbrutt og tas tilbake. Det er ferdig om noen minutter. Til da kan ikke e-postserveren endres.",
+      "changing": "Serveren bytter e-postserver, også for innloggingen. Det tar som regel et minutt, på en testserver opptil fem. Til da sendes e-posten som før.",
+      "takingBack": "Byttet gikk ikke igjennom og tas tilbake. Det er ferdig om noen minutter.",
+      "notChanged": "E-postserveren ble ikke byttet.",
       "previous": "Innstillingene før den siste endringen er her til {date}. Så slettes de.",
       "usePrevious": "Ta dem tilbake",
       "useEnv": "Tilbake til .env",
@@ -10645,7 +10646,7 @@
       "title": "E-postserveren kan ikke byttes her.",
       "encryption": "Nøklene som krypterer, mangler i .env.",
       "key": "Nøkkelen NOTIFICATION_TOKEN_KEY mangler i .env. Uten den sendes ingen e-post.",
-      "login_service": "Innloggingen har sin egen kopi av e-postserveren, og systemet har ikke rett til å endre den. Bytt begge i .env på serveren."
+      "host": "Innloggingen har sin egen kopi av e-postserveren, og den bytter oppdateringstjenesten på serveren. Den tjenesten er slått av eller svarer ikke. Slå den på på serveren."
     },
     "failure": {
       "address": "Serverens navn finnes ikke, eller fører ikke til en adresse på internett.",
@@ -10687,6 +10688,13 @@
         "title": "E-postserveren er byttet",
         "body": "En operatør har gått tilbake til tidligere innstillinger for e-post. Denne e-posten ble sendt gjennom serveren som gjaldt før byttet.\n\nKjenner du ikke til byttet? Logg inn og se hvem som gjorde det."
       }
+    },
+    "notChanged": {
+      "expired": "Serveren hentet ikke byttet innen en time.",
+      "address": "Serverens navn finnes ikke lenger på internett.",
+      "login_service": "Innloggingen tok ikke imot innstillingene.",
+      "interrupted": "Serveren stoppet midt i byttet.",
+      "other": "Innstillingene fantes ikke lenger, eller den som ba om byttet, kan ikke lenger gjøre det."
     }
   },
   "openCosts": {
