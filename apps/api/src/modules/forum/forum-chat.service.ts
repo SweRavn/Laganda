@@ -9,6 +9,7 @@
 //   `readers` is asked before each event, so that whoever has lost the right
 //   to read is told nothing more (the gateway is in the chat module).
 import { type ActorContext, audit, type Database, outbox, type Tx } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   FORUM_DAILY,
   type ForumChatMessage,
@@ -31,20 +32,25 @@ export class ForumChatService {
   private readonly db: Database;
   private readonly forum: ForumService;
   private readonly publisher: RealtimePublisher | undefined;
-  private readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
   constructor(
     db: Database,
     deps: {
       forum: ForumService;
       publisher?: RealtimePublisher | undefined;
-      switchedOn: boolean;
+      switchedOn: Switch;
     },
   ) {
     this.db = db;
     this.forum = deps.forum;
     this.publisher = deps.publisher;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  private get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   private run<T>(

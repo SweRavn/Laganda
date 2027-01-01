@@ -75,6 +75,7 @@
   "ops.clubs",
   "ops.costs",
   "ops.storage",
+  "ops.features",
   "ops.database",
   "ops.friend-comments",
   "ops.hosting",

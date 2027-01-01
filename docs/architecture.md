@@ -897,7 +897,9 @@ pack's exempt VAT code).
 - **Several API instances:** the API keeps no state of its own that another
   instance needs. Rate limit counters, sessions, the authorization caches
   and their versions live in Valkey; realtime events, revoked app sessions
-  and `authz.changed` travel over Valkey pub/sub. The production Caddyfile
+  and `authz.changed` travel over Valkey pub/sub. Which functions the
+  installation has on is in each process's memory, told of over pub/sub and
+  read again every 20 seconds (ADR 0107). The production Caddyfile
   finds the instances by the DNS name `api` (`dynamic a`, round robin), so
   `docker compose up --scale api=2` needs no other change. Covered by
   `apps/api/src/two-instances.integration.test.ts` and, on the production

@@ -292,6 +292,8 @@ export const NOTIFICATION_TYPES = {
   // The money for running the installation (D.1): to the operators with `billing`.
   "ops.costs.low": { category: "club_admin", immediate: true },
   "ops.storage.low": { category: "club_admin", immediate: true },
+  // A function of the installation, on or off (P3.46): to the other operators with `features`.
+  "ops.feature.changed": { category: "club_admin", immediate: true },
   "club.privacy_policy.updated": { category: "membership" },
   // Child safety in chat (P2.1 part B): to the safeguarding officers at once
   // (a report, a request to read that needs a second officer), and to the

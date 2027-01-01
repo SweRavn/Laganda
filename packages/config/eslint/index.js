@@ -6,6 +6,7 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+import { noFeatureEnv } from "./feature-env.js";
 import { noJsxLiteralStrings } from "./jsx-literal-strings.js";
 import {
   NAVIGATION_LOOK_EXEMPT,
@@ -26,6 +27,7 @@ export const lagandaPlugin = {
     "no-jsx-literal-strings": noJsxLiteralStrings,
     "no-role-names": noRoleNames,
     "no-profile-keys": noProfileKeys,
+    "no-feature-env": noFeatureEnv,
     "navigation-look": navigationLook,
     "no-page-styles": noPageStyles,
   },
@@ -177,6 +179,19 @@ export function createConfig({ tsconfigRootDir }) {
       files: ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
       ignores: ["packages/shared/src/profiles/**", "**/*.test.{ts,tsx}"],
       rules: { "laganda/no-profile-keys": "error" },
+    },
+    {
+      // Which functions are on is asked of InstallationFeatures, which knows
+      // `.env` and the operators' choices (P3.46, ADR 0107). The configuration
+      // files read the variables and check what they need.
+      files: ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      ignores: [
+        "packages/shared/src/ops/features.ts",
+        "packages/server-kit/src/{config,features}.ts",
+        "apps/api/src/config.ts",
+        "**/*.test.{ts,tsx}",
+      ],
+      rules: { "laganda/no-feature-env": "error" },
     },
     {
       // The apps show names only through PersonName/personLabel (personLabel

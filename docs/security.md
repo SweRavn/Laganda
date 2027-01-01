@@ -624,7 +624,7 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - The fake system is not among the plugins in production (test).
 
 ### A plan for one person's development (P3.41, ADR 0103)
-- **Off in three steps**: the service (`FEATURE_DEVELOPMENT_PLANS`, false), the
+- **Off in three steps**: the service (`/ops/features`, `FEATURE_DEVELOPMENT_PLANS` false), the
   club, the team. Without the first or the second every route but the club's
   setting answers 404.
 - **Who reads is asked twice**: by the API's policies and by the tables' own
@@ -676,7 +676,7 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   (`forum-chat.integration.test.ts`).
 
 ### Film for the team's own learning (P4.1, ADR 0090)
-- **Off in three steps**: the service (`FEATURE_FILM`, false), the club, the
+- **Off in three steps**: the service (`/ops/features`, `FEATURE_FILM` false), the club, the
   group. Without the first every route answers 404.
 - **A protected identity and an ordinary no look the same**: one list from the
   database, and a test that compares the answers, their codes and the number of

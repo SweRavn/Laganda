@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operator console (P3.26 part B, ADR 0084) on the demo data: the first
 // page, a failed job dropped with a reason, what the service costs (D.1), how much
-// room films may take (P3.38), a club made read only and opened
+// room films may take (P3.38), a function turned off and on (P3.46), a club made read only and opened
 // again, and a volunteer with support only, who sees no club.
 import { expect, type Page, test } from "@playwright/test";
 
@@ -96,6 +96,43 @@ test("how much room films may take: a limit is changed, and a wrong one is not",
     await expect(page.getByTestId("notice")).toHaveText("Gränserna är sparade.");
     await expect(person).toHaveValue(value);
   }
+});
+
+test("a function is turned off and on for the whole server, without a restart", async ({
+  page,
+  browser,
+}) => {
+  // What a member meets, all the while logged in.
+  const member = await (await browser.newContext()).newPage();
+  await loginAs(member, PERSONAS.anna, { returnTo: "/" });
+  await loginAs(page, PERSONAS.operator, { returnTo: "/ops/features", mfa: true });
+  const forum = page.getByTestId("feature-forum");
+  const state = page.getByTestId("feature-forum-state");
+  const nav = page.getByTestId("ops-nav");
+  const forums = () => member.evaluate(async () => (await fetch("/forums")).status);
+  await expect(nav.locator("[aria-current]")).toHaveText("Funktioner");
+  await expect(state).toHaveText("På");
+  await expect(nav.getByRole("link", { name: "Forum", exact: true })).toBeVisible();
+  expect(await seriousOrWorse(page)).toEqual([]);
+
+  await forum.getByTestId("feature-forum-off").click();
+  await expect(state).toHaveText("Av");
+  await expect(nav.getByRole("link", { name: "Forum", exact: true })).toHaveCount(0);
+  await expect.poll(forums).toBe(404);
+
+  // It has conditions: they are read and confirmed first.
+  await forum.getByTestId("feature-forum-open").click();
+  await expect(forum).toContainText("En jurist har läst");
+  await forum.getByLabel(/^Jag har läst det här/).check();
+  await forum.getByTestId("feature-forum-on").click();
+  await expect(state).toHaveText("På");
+  await expect(nav.getByRole("link", { name: "Forum", exact: true })).toBeVisible();
+  await expect.poll(forums).toBe(200);
+  // It is on already: letting `.env` decide again asks for nothing.
+  await forum.getByTestId("feature-forum-env").click();
+  await expect(forum).toContainText("Som i .env");
+  await expect(state).toHaveText("På");
+  await member.context().close();
 });
 
 test("a club is made read only and opened again; both are in the log", async ({ page }) => {

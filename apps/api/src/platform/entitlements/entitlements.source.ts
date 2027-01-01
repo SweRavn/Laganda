@@ -5,12 +5,10 @@
 
 import {
   BILLING_OFF_DEFAULTS,
-  ENTITLEMENT_FEATURES,
   type EntitlementFeature,
   type EntitlementLimit,
-  featureFlagName,
+  type InstallationFeature,
   type SubscriptionStatus,
-  withRequirements,
 } from "@laganda/shared";
 
 export interface ClubEntitlementsBase {
@@ -30,42 +28,26 @@ export interface EntitlementSource {
 export const ENTITLEMENT_SOURCE = Symbol("ENTITLEMENT_SOURCE");
 
 /**
- * The FEATURE_* flags of the configuration: false turns a feature off
- * everywhere. Film for the team's own learning is all of `streaming` there is
- * so far (P4.1 part A), so without FEATURE_FILM no club has the feature: its
- * routes answer 404 and the clients, which read the entitlements, show nothing.
+ * Which of the clubs' features the installation has on now (ADR 0107), as a
+ * question to ask each time. Film for the team's own learning is all of
+ * `streaming` there is so far (P4.1 part A), so without `film` no club has the
+ * feature: its routes answer 404 and the clients, which read the entitlements,
+ * show nothing.
  */
-export function enabledFeatures(
-  config: Readonly<Record<string, unknown>>,
-): Record<EntitlementFeature, boolean> {
-  return Object.fromEntries(
-    ENTITLEMENT_FEATURES.map((feature) => [
-      feature,
-      config[featureFlagName(feature)] !== false &&
-        (feature !== "streaming" || config.FEATURE_FILM !== false),
-    ]),
-  ) as Record<EntitlementFeature, boolean>;
-}
+export const enabledFeatures =
+  (isOn: (feature: InstallationFeature) => boolean) =>
+  (feature: EntitlementFeature): boolean =>
+    isOn(feature) && (feature !== "streaming" || isOn("film"));
 
-/** Billing off: every feature enabled by its flag, no limits, no plan. */
+/** Billing off: every feature that the installation has on (EntitlementsService asks), no limits, no plan. */
 export class FlagsEntitlements implements EntitlementSource {
-  private readonly value: ClubEntitlementsBase;
-
-  constructor(enabled: Record<EntitlementFeature, boolean>) {
-    this.value = {
-      features: withRequirements(
-        Object.fromEntries(
-          ENTITLEMENT_FEATURES.map((f) => [f, BILLING_OFF_DEFAULTS.features[f] && enabled[f]]),
-        ) as Record<EntitlementFeature, boolean>,
-      ),
+  load(): Promise<ClubEntitlementsBase> {
+    return Promise.resolve({
+      features: { ...BILLING_OFF_DEFAULTS.features },
       limits: { ...BILLING_OFF_DEFAULTS.limits },
       plan: null,
       subscriptionStatus: null,
       trialEndsAt: null,
-    };
-  }
-
-  load(): Promise<ClubEntitlementsBase> {
-    return Promise.resolve(this.value);
+    });
   }
 }

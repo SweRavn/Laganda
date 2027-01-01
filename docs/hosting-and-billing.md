@@ -33,7 +33,7 @@ Everything is configured by environment variables (documented in
 | `USER_SIGNUP` | `open` | `open`: anyone can create an account; `invite_only`: accounts only via invitation |
 | `CLUB_CREATION` | `open` if hosted, else `operators_only` | `open`: any signed-up person can create a club and becomes its manager; `approval`: operator approves new clubs; `operators_only` |
 | `DEFAULT_COUNTRY` | `SE` | Country pack for new clubs |
-| `FEATURE_*` | `true` | Turn a feature off for the whole installation: `FEATURE_CHAT`, `FEATURE_CALENDAR_FEEDS`, `FEATURE_STREAMING`, `FEATURE_DOCUMENTS`, `FEATURE_FINANCE`, `FEATURE_SPONSORS`, `FEATURE_ACCOUNTING`, `FEATURE_PAYMENTS`, `FEATURE_MEMBER_FEES` (needs payments), `FEATURE_FACILITY_BOOKING`, `FEATURE_PUBLIC_PAGES` (the clubs' public pages, P3.11: the only one that is `false` by default; set it to `true` on the hosted service once the maintainer has approved `dpia-public-pages.md`). Its routes then answer 404 |
+| `FEATURE_*` | `true` | Where each function of the installation starts; a choice in the operators' console (`/ops/features`, [ADR 0107](adr/0107-functions-in-the-operators-console.md)) counts instead, without a restart. Turn a feature off for the whole installation: `FEATURE_CHAT`, `FEATURE_CALENDAR_FEEDS`, `FEATURE_STREAMING`, `FEATURE_DOCUMENTS`, `FEATURE_FINANCE`, `FEATURE_SPONSORS`, `FEATURE_ACCOUNTING`, `FEATURE_PAYMENTS`, `FEATURE_MEMBER_FEES` (needs payments), `FEATURE_FACILITY_BOOKING`, `FEATURE_PUBLIC_PAGES` (the clubs' public pages, P3.11: the only one that is `false` by default; set it to `true` on the hosted service once the maintainer has approved `dpia-public-pages.md`). Its routes then answer 404 |
 | `FEATURE_MY_TRAINING` | `false` | "Min träning" (P3.25). Whoever runs the server is the controller of what is written there: turn it on once your own [DPIA](dpia-my-training.md) is approved |
 | `FEATURE_TRAINING_FRIENDS` | `false` | Friends in "Min träning" (P3.25 part E); needs `FEATURE_MY_TRAINING`. Turn it on once section 14 of the DPIA is approved and your privacy notice says it |
 | `FEATURE_DEVELOPMENT_PLANS` | `false` | "Min utveckling", a plan for one person's development (P3.41). Off: every address answers 404 and the clubs are asked nothing. Turn it on once section 10 of the [DPIA](dpia-development-plan.md) is done; each club and team then has a switch of its own |
@@ -60,14 +60,15 @@ Billing must be easy to ignore. It is built in two layers (ADR 0013, ADR 0031):
    - `sponsors` (P3.12): without it no sponsor is shown anywhere and the
      register answers with a problem; nothing is deleted, and all of it is back
      when the feature is. With billing on, a plan must name the feature.
-   - With billing disabled (`FlagsEntitlements`), every feature enabled by its
-     `FEATURE_*` flag is granted, with no limits.
+   - With billing disabled (`FlagsEntitlements`), every feature that the
+     installation has on (`FEATURE_*` and the operators' choices) is granted, with no limits.
    - With billing enabled (`PlanEntitlements`), entitlements come from the
      club's plan plus add-ons: a feature is granted if one of them enables it,
      a limit is the highest value among them (a limit no plan sets is
      unlimited). Without a subscription, or a cancelled one, the default plan
      (`BILLING_DEFAULT_PLAN`) applies.
-   - A feature switched off with `FEATURE_*=false` is off in both modes, and
+   - A feature switched off for the installation (`FEATURE_*=false`, or in the
+     operators' console) is off in both modes, asked anew for every request, and
      its routes answer `404 not-found`. A feature the plan does not include
      answers `402 entitlement-required` (apps show an upgrade hint).
    - Results are cached per API instance (no database query per request;

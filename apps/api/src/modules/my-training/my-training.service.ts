@@ -11,6 +11,7 @@
 // name the person wrote is as private as the note.
 
 import { type ActorContext, audit, type Database, type Tx } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AddWorkoutData,
   type AddWorkoutInput,
@@ -121,19 +122,24 @@ export class MyTrainingService {
   private readonly encryption: FieldEncryption;
   private readonly activities: ActivitiesService;
   /** FEATURE_MY_TRAINING: off until the installation's DPIA is approved. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
   private readonly now: () => Date;
 
   constructor(
     db: Database,
-    deps: { encryption: FieldEncryption; activities: ActivitiesService; switchedOn: boolean },
+    deps: { encryption: FieldEncryption; activities: ActivitiesService; switchedOn: Switch },
     now?: () => Date,
   ) {
     this.db = db;
     this.encryption = deps.encryption;
     this.activities = deps.activities;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
     this.now = now ?? (() => new Date());
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   /** The overview of a range: own workouts and the clubs' sessions, beside each other. */

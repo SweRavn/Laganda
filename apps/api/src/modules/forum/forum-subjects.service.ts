@@ -16,6 +16,7 @@ import {
   outbox,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AuditAction,
   type ChangeForumInput,
@@ -83,11 +84,16 @@ const chatStop = (
 
 export class SubjectForumService {
   private readonly db: Database;
-  private readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
-  constructor(db: Database, deps: { switchedOn: boolean }) {
+  constructor(db: Database, deps: { switchedOn: Switch }) {
     this.db = db;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  private get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   private run<T>(

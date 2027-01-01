@@ -65,9 +65,9 @@ export const cleanUpDevelopmentPlans = (db: Database): Promise<number> =>
   });
 
 /**
- * The plans with a follow-up today, where the club is. `tell` is
- * FEATURE_DEVELOPMENT_PLANS: without it the passed days still go, and nobody
- * is told anything. Run twice, it tells once (the notice's dedupe key).
+ * The plans with a follow-up today, where the club is. `tell` is whether the
+ * function is on: without it the passed days still go, and nobody is told
+ * anything. Run twice, it tells once (the notice's dedupe key).
  */
 export const publishFollowupDays = (db: Database, tell: boolean): Promise<number> =>
   db.withSystem(FOLLOWUP_DAYS, {}, async (tx) => {
@@ -103,9 +103,9 @@ export function cleanUpDevelopmentPlansTask(db: Database): Task {
   };
 }
 
-export function followupDaysTask(db: Database, tell: boolean): Task {
+export function followupDaysTask(db: Database, tell: () => boolean): Task {
   return async (_payload, helpers) => {
-    const plans = await publishFollowupDays(db, tell);
+    const plans = await publishFollowupDays(db, tell());
     if (plans > 0) helpers.logger.info("follow-ups in development plans today", { plans });
   };
 }

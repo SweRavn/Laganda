@@ -58455,6 +58455,7 @@
                       "ops.hosting.manage",
                       "ops.costs.manage",
                       "ops.storage.manage",
+                      "ops.features.manage",
                       "group.cash_desk.manage",
                       "group.cash_desk.read",
                       "club.cash_desks.read",
@@ -67425,6 +67426,92 @@
           "tables"
         ]
       },
+      "OpsFeatureList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpsFeature"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OpsFeature": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string",
+            "example": "forum"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "env",
+              "on",
+              "off"
+            ]
+          },
+          "env": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "changedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "feature",
+          "on",
+          "choice",
+          "env",
+          "missing",
+          "changedAt",
+          "changedBy"
+        ]
+      },
+      "SetOpsFeature": {
+        "type": "object",
+        "properties": {
+          "choice": {
+            "type": "string",
+            "enum": [
+              "env",
+              "on",
+              "off"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "additionalProperties": false
+      },
       "OpsForum": {
         "type": "object",
         "properties": {
@@ -68302,7 +68389,8 @@
                 "messages",
                 "maintenance",
                 "operators",
-                "forum"
+                "forum",
+                "features"
               ]
             }
           }
@@ -68350,11 +68438,12 @@
                 "messages",
                 "maintenance",
                 "operators",
-                "forum"
+                "forum",
+                "features"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "reason": {
             "type": "string",
@@ -68385,11 +68474,12 @@
                 "messages",
                 "maintenance",
                 "operators",
-                "forum"
+                "forum",
+                "features"
               ]
             },
             "minItems": 1,
-            "maxItems": 7
+            "maxItems": 8
           },
           "reason": {
             "type": "string",
@@ -68431,7 +68521,8 @@
                 "messages",
                 "maintenance",
                 "operators",
-                "forum"
+                "forum",
+                "features"
               ]
             }
           },
@@ -197088,6 +197179,211 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OpsDatabaseReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/features": {
+      "get": {
+        "operationId": "OpsFeatures_list",
+        "summary": "Which of the installation's functions are on, and what decides it",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.features.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsFeatureList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/features/{feature}": {
+      "put": {
+        "operationId": "OpsFeatures_set",
+        "summary": "Turn a function on or off, or let `.env` decide; nothing is deleted",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.features.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chat",
+                "calendar_feeds",
+                "streaming",
+                "documents",
+                "finance",
+                "sponsors",
+                "accounting",
+                "payments",
+                "member_fees",
+                "automations",
+                "public_pages",
+                "facility_booking",
+                "film",
+                "my_training",
+                "training_friends",
+                "development_plans",
+                "forum"
+              ]
+            },
+            "required": true,
+            "name": "feature",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOpsFeature"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsFeatureList"
                 }
               }
             }

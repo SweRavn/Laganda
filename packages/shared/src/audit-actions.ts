@@ -447,6 +447,8 @@ export const AUDIT_ACTIONS = [
   "open_costs.settings.changed",
   // How much pictures and films may take on the server (P3.38).
   "storage.settings.changed",
+  // A function of the installation, on or off (P3.46): which, from, to, and that the conditions were read.
+  "platform.feature.changed",
   // Match documentation (P3.22, ADR 0072).
   "match.documented",
   "match.setup_changed",

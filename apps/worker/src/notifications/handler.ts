@@ -464,6 +464,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "ops.costs.low",
       // The room for training programmes' pictures and films (P3.38).
       "ops.storage.low",
+      // A function of the installation, on or off (P3.46).
+      "ops.feature.changed",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
       "privacy.erasure.blocked",
@@ -3140,6 +3142,31 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 limitReached: r.reached,
               },
               dedupeKey: `ops.costs.low:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "ops.feature.changed": {
+          // To the operators with `features` (P3.46), but for the one who chose.
+          const { feature, on } = DOMAIN_EVENTS["ops.feature.changed"].parse(event.payload);
+          const { rows } = await tx.execute<{ person_id: string }>(sql`
+            SELECT DISTINCT o.person_id
+            FROM public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'features'
+              AND NOT EXISTS (SELECT 1 FROM ops.installation_features f
+                WHERE f.feature = ${feature} AND f.changed_by_person_id = o.person_id)`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "ops.feature.changed" as const,
+              subjectType: "ops_features",
+              subjectId: null,
+              about: [],
+              params: { feature, featureOn: on },
+              dedupeKey: `ops.feature.changed:${event.idempotencyKey}`,
             })),
           );
           return;

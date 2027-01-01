@@ -451,6 +451,10 @@ export const DOMAIN_ERRORS = {
   storage_limit_group_exceeded: "conflict",
   /** A club limit over the operator's, or group limits over the club's. */
   storage_limit_invalid: "validation",
+  /** Another function is off, or something is not set up on the server (P3.46). */
+  feature_missing: "conflict",
+  /** Whoever turns it on has to say that the conditions are read. */
+  feature_unconfirmed: "conflict",
   /** A deletion date is a day after today. */
   delete_after_past: "validation",
   /** A notice has at most NOTICE_ATTACHMENTS_MAX documents. */

@@ -4,6 +4,7 @@
 // /meta/client tells installed apps which versions are supported and what
 // this server can do (ADR 0029).
 
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import {
   API_MAJOR_VERSION,
   type AppSupport,
@@ -21,6 +22,7 @@ import { Controller, Header, Inject } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { Endpoint } from "../http/endpoint.ts";
+import { FEATURES } from "../infra/features.ts";
 
 /** URL of the exact source tree for a commit (GitHub-style `/tree/<commit>`). */
 export function sourceUrlFor(baseUrl: string, commit: string): string {
@@ -44,9 +46,14 @@ export function appSupport(config: ApiConfig, platform: "IOS" | "ANDROID"): AppS
 @Controller("meta")
 export class MetaController {
   private readonly config: ApiConfig;
+  private readonly installation: InstallationFeatures;
 
-  constructor(@Inject(API_CONFIG) config: ApiConfig) {
+  constructor(
+    @Inject(API_CONFIG) config: ApiConfig,
+    @Inject(FEATURES) features: InstallationFeatures,
+  ) {
     this.config = config;
+    this.installation = features;
   }
 
   @Endpoint({
@@ -85,7 +92,8 @@ export class MetaController {
     access: { public: true },
     response: ClientInfoResponseSchema,
   })
-  @Header("Cache-Control", "public, max-age=300")
+  // Short: a function turned on or off is right in the app within a minute (ADR 0107).
+  @Header("Cache-Control", "public, max-age=15")
   client(): ClientInfoResponse {
     return {
       apiVersion: API_MAJOR_VERSION,
@@ -97,9 +105,9 @@ export class MetaController {
         f === "notifications.push"
           ? this.config.PUSH_PROVIDER !== undefined
           : f === "calendar.feeds"
-            ? this.config.FEATURE_CALENDAR_FEEDS !== false
+            ? this.installation.isOn("calendar_feeds")
             : f === "films"
-              ? this.config.FEATURE_FILM
+              ? this.installation.isOn("film")
               : true,
       ),
       flags: parseFeatureFlags(this.config.FEATURE_FLAGS),

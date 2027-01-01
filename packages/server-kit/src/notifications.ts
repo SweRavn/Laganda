@@ -451,6 +451,9 @@ export function noticeLink(input: NoticeInput): string {
     // How much room training programmes' pictures and films take (P3.38).
     case "ops_storage":
       return "/ops/storage";
+    // The installation's functions, on or off (P3.46).
+    case "ops_features":
+      return "/ops/features";
     // From the operators to the clubs (P3.26 part C).
     case "platform_message":
       return id ? `/me/platform-messages/${id}` : "/";
@@ -527,6 +530,9 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     /** The room for training programmes' pictures and films (P3.38): per cent taken, and whether it is full. */
     percent: str(p.percent ?? ""),
     storageFull: str(p.storageFull ?? false),
+    /** A function of the installation (P3.46), called as on the console's page. */
+    feature: message(locale, `opsFeatures.names.${str(p.feature)}`, {}),
+    featureOn: str(p.featureOn ?? false),
   };
   const key = isNotificationType(input.type) ? input.type : "unknown";
   const title =

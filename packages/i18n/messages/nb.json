@@ -1667,6 +1667,8 @@
     "training_media_not_sent": "Filen kom ikke fram. Prøv igjen.",
     "training_media_unavailable": "Bilder og filmer kan ikke lagres akkurat nå.",
     "training_storage_full": "Det er ikke plass til flere bilder og filmer på serveren akkurat nå. Ingenting slettes. De som drifter serveren har fått beskjed.",
+    "feature_missing": "Funksjonen kan ikke slås på ennå. Siden viser hva som mangler.",
+    "feature_unconfirmed": "Les hva som skal være gjort først, og bekreft at du har lest det.",
     "training_sharing_off": "Trening kan ikke deles med gruppen. Klubben har ikke slått det på.",
     "training_share_text": "Teksten om å dele er endret. Les den igjen og svar på nytt.",
     "training_share_health": "Puls og hvordan det føltes, sier noe om helsen. Bekreft at du vil dele det.",
@@ -3600,6 +3602,12 @@
           "body": "{storageFull, select, true {Ingen kan legge til flere før det er plass. Ingenting blir slettet.} other {Når den er full, kan ingen legge til flere.}} Åpne siden for å se grensene."
         }
       },
+      "feature": {
+        "changed": {
+          "title": "{feature} er {featureOn, select, true {på} other {av}}",
+          "body": "En operatør har endret hva som finnes på serveren. Åpne siden for å se hvem og når."
+        }
+      },
       "forum": {
         "waiting": {
           "title": "Noe venter i forumet",
@@ -5306,6 +5314,7 @@
       "open_costs_entry_removed": "{actor} fjernet en kostnad eller et innskudd for driften",
       "open_costs_settings_changed": "{actor} endret varslene om driftens kostnader",
       "storage_settings_changed": "{actor} endret hvor mye plass treningsprogrammenes filer får ta",
+      "platform_feature_changed": "{actor} slo på eller av en funksjon på serveren",
       "privacy_case_asked": "Et spørsmål om personopplysninger kom inn",
       "privacy_case_asked_again": "Den som spurte om personopplysninger skrev igjen",
       "privacy_case_opened": "{actor} åpnet et spørsmål om personopplysninger",
@@ -10249,6 +10258,121 @@
       }
     }
   },
+  "opsFeatures": {
+    "title": "Funksjoner",
+    "intro": "Slå på og av det som finnes på denne serveren. Endringen gjelder i alle klubber innen et minutt, uten omstart.",
+    "rules": {
+      "env": "Uten et valg her gjelder filen .env på serveren.",
+      "nothing": "Slår du av noe, forsvinner det for alle, men ingenting slettes. Alt er der når du slår det på igjen.",
+      "clubs": "Klubbene bestemmer fortsatt selv hva de bruker av det som er på."
+    },
+    "saved": "Endringen er lagret. Den gjelder overalt innen et minutt.",
+    "groups": {
+      "clubs": "For klubbene",
+      "training": "Trening og film",
+      "between": "Mellom klubber",
+      "money": "Penger"
+    },
+    "state": {
+      "on": "På",
+      "off": "Av"
+    },
+    "decides": {
+      "env": "Som i .env",
+      "choice": "Valgt av {name} {date}",
+      "unnamed": "Valgt av en operatør {date}"
+    },
+    "missing": {
+      "title": "Kan ikke slås på ennå.",
+      "feature": "Slå først på {feature}.",
+      "film_storage": "Serveren har ingen plass til filmer. Den stilles inn i .env (S3).",
+      "calendar_key": "Nøkkelen CALENDAR_TOKEN_KEY mangler i .env."
+    },
+    "waiting": "Valget er lagret og begynner å gjelde når det som mangler, er på plass.",
+    "turn": {
+      "on": "Slå på",
+      "off": "Slå av",
+      "env": "{state, select, on {Som i .env (på)} other {Som i .env (av)}}",
+      "group": "{feature}: på eller av"
+    },
+    "alsoOff": "Hvis du slår av, slås også {features} av.",
+    "alsoOn": "Hvis du slår på, kommer også {features} tilbake.",
+    "conditions": {
+      "title": "Før du slår på {feature}",
+      "intro": "Dette skal være gjort først. Systemet kan ikke kontrollere det.",
+      "confirm": "Jeg har lest dette, og det er gjort.",
+      "record": "Navnet ditt og tidspunktet lagres i loggen.",
+      "my_training": {
+        "notice": "Vilkårene og personvernteksten sier at den som driver serveren, har ansvaret for opplysningene.",
+        "lawyer": "En jurist har lest konsekvensvurderingen, samtykketeksten og personvernteksten, og sagt om dere trenger et personvernombud."
+      },
+      "training_friends": {
+        "notice": "Personvernteksten forteller om venner i Min trening.",
+        "lawyer": "En jurist har lest samtykketeksten og personvernteksten.",
+        "reports": "Noen med tilgangen Forum tar seg av meldinger mellom voksne."
+      },
+      "film": {
+        "federations": "Idrettsforbundene er spurt.",
+        "lawyer": "En jurist har lest konsekvensvurderingen og samtykketekstene på svensk og norsk.",
+        "young": "Ungdommer er spurt, ett lag i hver alder.",
+        "notice": "Personvernteksten, klubbenes mal og hjelpesidene er oppdatert."
+      },
+      "development_plans": {
+        "lawyer": "En jurist har svart om rettslig grunnlag, aldre, helseopplysninger og Norge.",
+        "notice": "Samtykketeksten, personvernteksten og barnas hjelpeside er gjennomgått.",
+        "asked": "Noen ungdommer, foreldre og trenere har sett på det."
+      },
+      "forum": {
+        "lawyer": "En jurist har lest konsekvensvurderingen, reglene og hva loven krever av et forum.",
+        "notice": "Personvernteksten og vilkårene forteller om forumet.",
+        "moderators": "Minst to personer modererer og vet hva de skal gjøre hvis et barn er i fare.",
+        "trial": "Noen klubber har prøvd det i en måned."
+      },
+      "public_pages": {
+        "lawyer": "En jurist har lest samtykketekstene på svensk og norsk.",
+        "norway": "Aldrene for samtykke er kontrollert for Norge.",
+        "notice": "Personvernteksten forteller om klubbenes sider."
+      }
+    },
+    "names": {
+      "chat": "Chat",
+      "documents": "Dokumenter",
+      "calendar_feeds": "Kalenderabonnementer",
+      "public_pages": "Klubbenes egne nettsider",
+      "sponsors": "Sponsorer",
+      "facility_booking": "Booking av lokaler",
+      "automations": "Automatiseringer",
+      "finance": "Budsjett og utlegg",
+      "accounting": "Regnskap",
+      "payments": "Betalinger",
+      "member_fees": "Medlemsavgifter",
+      "my_training": "Min trening",
+      "training_friends": "Venner i Min trening",
+      "development_plans": "Utviklingsplaner",
+      "streaming": "Film og direktesending",
+      "film": "Film for lagets egen læring",
+      "forum": "Forum mellom klubber"
+    },
+    "about": {
+      "chat": "Chatter i grupper og mellom medlemmer.",
+      "documents": "Klubbens filer, notater og protokoller.",
+      "calendar_feeds": "Legge timeplanen sin inn i telefonens egen kalender.",
+      "public_pages": "En side på nettet for hver klubb som vil ha en.",
+      "sponsors": "Sponsorer, avtaler og påminnelser.",
+      "facility_booking": "Booke haller, baner og rom.",
+      "automations": "Meldinger og påminnelser som sendes av seg selv.",
+      "finance": "Budsjett, utlegg og lagkasser.",
+      "accounting": "Regnskap og årsoppgjør.",
+      "payments": "Betale og ta betalt i systemet.",
+      "member_fees": "Fakturaer for medlemsavgifter og treningsavgifter.",
+      "my_training": "Egne treningsøkter og treningsprogrammer. De er personens, ikke klubbens.",
+      "training_friends": "Dele økter og programmer med en venn.",
+      "development_plans": "Mål og samtaler for én person i et lag.",
+      "streaming": "Alt med film. Uten det finnes det ingen film i det hele tatt.",
+      "film": "Lagets filmer fra trening og kamp, bare for laget.",
+      "forum": "Nyheter, spørsmål og svar mellom voksne i ulike klubber."
+    }
+  },
   "openCosts": {
     "title": "Kostnader for driften",
     "intro": "Skriv inn hva driften koster og hva som er satt inn. Da ser du hvor lenge pengene rekker. Bare operatører med fakturering ser siden.",
@@ -12535,6 +12659,7 @@
     },
     "ops": {
       "storage": "Hvor mye plass bilder og filmer i treningsprogrammer tar på serveren, og hvor mye de får ta.",
+      "features": "Slå bare på det som er klart til bruk. Slår du av noe, slettes ingenting.",
       "overview": "Det som venter på en avgjørelse eller har gått galt, og veien dit det ordnes.",
       "clubs": "Klubbene med navn og tilgang. Du ser ingenting om medlemmene.",
       "club": "Her hjelper du en klubb som står fast. Alt du gjør, vises i klubbens egen logg.",
@@ -13897,6 +14022,10 @@
         "title": "Hvor mye plass bilder og filmer får ta på serveren",
         "words": "operatør lagring plass disk grense filmer bilder treningsprogrammer"
       },
+      "opsFeatures": {
+        "title": "Slå på og av funksjoner på serveren",
+        "words": "operatør funksjoner slå på av aktivere stenge forum film min trening env innstillinger"
+      },
       "opsPlugins": {
         "title": "Installerte tillegg",
         "words": "operatør drift plugin"
@@ -14301,6 +14430,7 @@
         "automations": "Automatiseringer og kilder",
         "content": "Delt innhold",
         "operators": "Operatører",
+        "features": "Funksjoner",
         "messages": "Utsendinger",
         "support": "Support",
         "forum": "Forum"
@@ -14324,6 +14454,7 @@
         "sources": "Kilder som følges",
         "sharedContent": "Rapportert innhold",
         "operators": "Hvem kan gjøre hva",
+        "features": "Funksjoner",
         "testUsers": "Testere i appen",
         "log": "Dette er gjort",
         "overview": "Status nå",
@@ -14641,7 +14772,8 @@
       "messages": "Utsendinger",
       "maintenance": "Drift",
       "operators": "Operatører",
-      "forum": "Forum"
+      "forum": "Forum",
+      "features": "Funksjoner"
     },
     "capabilityHelp": {
       "support": "Hjelpe en klubb som selv har gitt tilgang.",
@@ -14650,7 +14782,8 @@
       "messages": "Skrive til klubbene. Du ser hvor mange som har lest, aldri hvem.",
       "maintenance": "Jobber, sikkerhetskopier, databasen, automatiseringer og tillegg.",
       "operators": "Utnevne andre operatører og se hva alle har gjort.",
-      "forum": "Moderere forumet: skjule innlegg, stenge noen ute fra å skrive, svare den som sier imot og skrive nyheter."
+      "forum": "Moderere forumet: skjule innlegg, stenge noen ute fra å skrive, svare den som sier imot og skrive nyheter.",
+      "features": "Slå på og av funksjoner på hele serveren, for eksempel forumet eller film."
     },
     "log": {
       "title": "Dette har operatører gjort",

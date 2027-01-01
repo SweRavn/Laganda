@@ -557,6 +557,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "open_costs.entry.removed",
   "open_costs.settings.changed",
   "storage.settings.changed",
+  "platform.feature.changed",
   // Sharing workouts with a team's leaders (P3.25 part D).
   "workout_share.changed",
   "workout_share.ended",

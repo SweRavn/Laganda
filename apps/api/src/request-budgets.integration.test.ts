@@ -24,6 +24,7 @@ import {
   type TestDatabase,
 } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import {
   mentionToken,
   publicSiteVersionKey,
@@ -37,6 +38,7 @@ import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
+import { FEATURES } from "./platform/infra/features.ts";
 import { loadDemoData } from "./seed/demodata.ts";
 import { seed } from "./seed/runner.ts";
 import { DEMO_ACTIVITY_IDS } from "./seed/steps/activities.ts";
@@ -4795,6 +4797,32 @@ const CASES: Case[] = [
     pages: 60,
     reset: async () => {
       await t.query("admin", "UPDATE ops.storage_settings SET training_film_mb = 25");
+    },
+  },
+  // The installation's functions (P3.46): a row per function somebody has chosen for.
+  {
+    route: "GET /api/v1/ops/features",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/features",
+    mfa: true,
+    statements: 1,
+    pages: 15,
+  },
+  {
+    route: "PUT /api/v1/ops/features/{feature}",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/features/sponsors",
+    body: () => ({ choice: "off" }),
+    mfa: true,
+    // One at a time, the choices, the choice, its audit event, what the
+    // operator did and the notice; then this process reads them again.
+    // 7 statements, 82→88 pages.
+    statements: 7,
+    pages: 110,
+    reset: async () => {
+      await t.query("admin", "UPDATE ops.installation_features SET choice = 'env'");
     },
   },
   {
@@ -10104,6 +10132,8 @@ beforeAll(async () => {
     FEATURE_FILM: "true",
     ...NO_RATE_LIMITS,
   });
+  // Every 20 seconds it reads which functions are on: no request's cost (ADR 0107).
+  await app.app.get<InstallationFeatures>(FEATURES).stop();
   const { rows: filmed } = await t.query<{ id: string }>(
     "admin",
     "SELECT activity_id AS id FROM films WHERE id = $1",

@@ -82,6 +82,24 @@ describe("notice texts", () => {
     );
   });
 
+  it("say which function was turned on or off (P3.46)", () => {
+    const changed = (feature: string, featureOn: boolean) =>
+      renderNotice("sv", {
+        type: "ops.feature.changed",
+        clubId: null,
+        clubName: null,
+        subjectType: "ops_features",
+        subjectId: null,
+        params: { feature, featureOn },
+      });
+    expect(changed("my_training", true)).toEqual({
+      title: "Min träning är på",
+      body: "En operatör har ändrat vad som finns på servern. Öppna sidan för att se vem och när.",
+      link: "/ops/features",
+    });
+    expect(changed("forum", false).title).toBe("Forum mellan föreningar är av");
+  });
+
   it("render from the type and params in the locale, with the link", () => {
     const input = {
       type: "activity.cancelled",

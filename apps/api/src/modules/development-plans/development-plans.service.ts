@@ -20,6 +20,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type AuditAction,
   type ChangeDevelopmentFollowupInput,
@@ -159,7 +160,7 @@ export class DevelopmentPlansService {
   private readonly repertoire: RepertoireService;
   private readonly badges: BadgesService;
   /** FEATURE_DEVELOPMENT_PLANS: off until section 10 of the DPIA is done. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
   constructor(
     db: Database,
@@ -173,7 +174,7 @@ export class DevelopmentPlansService {
       memberships: MembershipsService;
       repertoire: RepertoireService;
       badges: BadgesService;
-      switchedOn: boolean;
+      switchedOn: Switch;
     },
   ) {
     this.db = db;
@@ -186,7 +187,12 @@ export class DevelopmentPlansService {
     this.memberships = deps.memberships;
     this.repertoire = deps.repertoire;
     this.badges = deps.badges;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   // --- The switches ------------------------------------------------------------------------

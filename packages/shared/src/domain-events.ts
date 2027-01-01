@@ -661,6 +661,8 @@ export const DOMAIN_EVENTS = {
   "ops.costs.low": z.object({ warning: z.enum(["first", "second"]) }),
   /** The films of training programmes take most, or all, of their room (P3.38). */
   "ops.storage.low": z.object({ warning: z.enum(["near", "full"]) }),
+  /** A function of the installation was turned on or off (P3.46): to the other operators. */
+  "ops.feature.changed": z.object({ feature: z.string(), on: z.boolean() }),
   /**
    * What a club's public page shows was changed (P3.11, ADR 0077): the page's
    * cached answers are dropped.

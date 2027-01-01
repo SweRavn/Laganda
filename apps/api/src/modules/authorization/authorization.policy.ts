@@ -1964,6 +1964,8 @@ export const POLICIES: readonly Policy[] = [
   operatorPolicy("ops.costs.manage", "platform"),
   // How much training programmes' pictures and films may take (P3.38).
   operatorPolicy("ops.storage.manage", "platform"),
+  // The installation's functions, on or off (P3.46).
+  operatorPolicy("ops.features.manage", "platform"),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).

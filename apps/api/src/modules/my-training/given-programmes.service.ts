@@ -20,6 +20,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type AddGivenProgrammeInput,
@@ -99,7 +100,7 @@ export class GivenProgrammesService {
   private readonly library: TrainingLibraryService;
   private readonly assessments: PrivacyAssessmentsService;
   /** FEATURE_MY_TRAINING. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
   constructor(
     db: Database,
@@ -109,7 +110,7 @@ export class GivenProgrammesService {
       chat: ChatService;
       library: TrainingLibraryService;
       assessments: PrivacyAssessmentsService;
-      switchedOn: boolean;
+      switchedOn: Switch;
     },
   ) {
     this.db = db;
@@ -118,7 +119,12 @@ export class GivenProgrammesService {
     this.chat = deps.chat;
     this.library = deps.library;
     this.assessments = deps.assessments;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   // --- The club's switch for programmes to one person ------------------------------------------

@@ -10,6 +10,7 @@
 // is saved with it, and goes with its files when it is taken out.
 
 import { type ActorContext, audit, type Database, outbox, type Tx } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type AddTrainingMediaInput,
@@ -80,24 +81,29 @@ export class TrainingProgrammesService {
   private readonly encryption: FieldEncryption;
   private readonly storage: ObjectStorage | null;
   /** FEATURE_MY_TRAINING: off until the installation's DPIA is approved. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
   /** FEATURE_TRAINING_FRIENDS: off, a friend's copy is a text of its own and nothing more. */
-  private readonly friendsOn: boolean;
+  private readonly friendsOn: () => boolean;
 
   constructor(
     db: Database,
     deps: {
       encryption: FieldEncryption;
       storage: ObjectStorage | null;
-      switchedOn: boolean;
-      friendsOn: boolean;
+      switchedOn: Switch;
+      friendsOn: Switch;
     },
   ) {
     this.db = db;
     this.encryption = deps.encryption;
     this.storage = deps.storage;
-    this.switchedOn = deps.switchedOn;
-    this.friendsOn = deps.friendsOn;
+    this.switch = deps.switchedOn;
+    this.friendsOn = () => isSwitchedOn(deps.friendsOn);
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   list(context: ActorContext, personId: string | undefined): Promise<ProgrammesView> {
@@ -473,7 +479,7 @@ export class TrainingProgrammesService {
         ? await repo.originsOf(tx, personId, one)
         : new Map<string, repo.OriginRow>(),
       friends:
-        this.friendsOn && rows.some((r) => r.isFriends)
+        this.friendsOn() && rows.some((r) => r.isFriends)
           ? await repo.friendOriginsOf(tx, personId, one)
           : new Map<string, repo.FriendOriginRow>(),
     };

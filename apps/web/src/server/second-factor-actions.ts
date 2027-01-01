@@ -104,6 +104,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "ops-sessions-end",
   "ops-set-trial",
   "ops-storage-settings",
+  "ops-feature-choice",
   "ops-subscription-status",
   "ops-suspicious-network-add",
   "ops-suspicious-network-remove",

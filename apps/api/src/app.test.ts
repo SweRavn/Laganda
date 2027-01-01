@@ -94,7 +94,7 @@ describe("meta", () => {
   it("tells apps the supported versions, flags and server features, cacheably", async () => {
     const res = await inject({ method: "GET", url: "/api/v1/meta/client" });
     expect(res.statusCode).toBe(200);
-    expect(res.headers["cache-control"]).toBe("public, max-age=300");
+    expect(res.headers["cache-control"]).toBe("public, max-age=15");
     const body = res.json<{ apiVersion: number; features: string[]; apps: unknown }>();
     expect(body.apiVersion).toBe(1);
     expect(body.features).toContain("sessions.mobile");

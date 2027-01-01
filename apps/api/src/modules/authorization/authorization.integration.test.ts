@@ -1685,6 +1685,13 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { trainingFilmMb: 25, trainingPersonMb: 250, trainingTotalGb: 50 },
     },
+    // The installation's functions, on or off (operators with `features`, P3.46).
+    "GET /api/v1/ops/features": { url: () => "/api/v1/ops/features", expected: ALL_FORBIDDEN },
+    "PUT /api/v1/ops/features/:feature": {
+      url: () => "/api/v1/ops/features/chat",
+      expected: ALL_FORBIDDEN,
+      body: { choice: "off" },
+    },
     // The operator console (P3.26): a second factor is missing here; which
     // capability opens what is in ops-console.integration.test.ts.
     "GET /api/v1/ops/overview": {

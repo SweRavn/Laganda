@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { AutomationsModule, AutomationsService } from "../automations/index.ts";
@@ -37,6 +39,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
       inject: [
         DATABASE,
         API_CONFIG,
+        FEATURES,
         AccountsService,
         AutomationsService,
         BackupsService,
@@ -51,6 +54,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
       useFactory: (
         db: OptionalDatabase,
         config: ApiConfig,
+        features: InstallationFeatures,
         accounts: AccountsService,
         automations: AutomationsService,
         backups: BackupsService,
@@ -75,7 +79,7 @@ import { OpsConsoleService } from "./ops-console.service.ts";
           sharedContent,
           version: config.APP_VERSION,
           billingEnabled: config.BILLING_ENABLED,
-          forumEnabled: config.FEATURE_FORUM,
+          forumEnabled: () => features.isOn("forum"),
         }),
     },
   ],

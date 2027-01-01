@@ -1,7 +1,8 @@
 # DPIA: my training (P3.25)
 
 **Status: approved by the maintainer on 2026-12-28 for the hosted service**
-(section 9). `FEATURE_MY_TRAINING` stays `false` until the conditions in
+(section 9). The function stays off (`/ops/features`,
+`FEATURE_MY_TRAINING`) until the conditions in
 section 10 are met. Whoever runs a server of their own approves their own
 version.
 

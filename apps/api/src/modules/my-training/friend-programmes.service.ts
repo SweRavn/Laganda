@@ -18,6 +18,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type AuditAction,
@@ -66,16 +67,21 @@ export class FriendProgrammesService {
   private readonly encryption: FieldEncryption;
   private readonly storage: ObjectStorage | null;
   /** FEATURE_TRAINING_FRIENDS, which needs FEATURE_MY_TRAINING. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
   constructor(
     db: Database,
-    deps: { encryption: FieldEncryption; storage: ObjectStorage | null; switchedOn: boolean },
+    deps: { encryption: FieldEncryption; storage: ObjectStorage | null; switchedOn: Switch },
   ) {
     this.db = db;
     this.encryption = deps.encryption;
     this.storage = deps.storage;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   // --- The giver's -----------------------------------------------------------------------------

@@ -10,6 +10,7 @@
 
 import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import type { ActorContext, Database } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   FILM_LEARNING_AGE,
   filmStanding,
@@ -150,22 +151,22 @@ export class AuthorizationService {
   private readonly clubCreation: ClubCreationMode;
 
   /** FEATURE_FILM: off, no film and nothing about filming exists for anybody. */
-  private readonly films: boolean;
+  private readonly films: () => boolean;
   /** FEATURE_FORUM: off, no forum exists for anybody. */
-  private readonly forum: boolean;
+  private readonly forum: () => boolean;
 
   constructor(
     db: Database,
     cache: AuthorizationCache,
-    options: { clubCreation: ClubCreationMode; films?: boolean; forum?: boolean } = {
+    options: { clubCreation: ClubCreationMode; films?: Switch; forum?: Switch } = {
       clubCreation: "operators_only",
     },
   ) {
     this.db = db;
     this.cache = cache;
     this.clubCreation = options.clubCreation;
-    this.films = options.films ?? false;
-    this.forum = options.forum ?? false;
+    this.films = () => isSwitchedOn(options.films ?? false);
+    this.forum = () => isSwitchedOn(options.forum ?? false);
   }
 
   /** The person's relationship set: Valkey (current version) or one query. */
@@ -494,7 +495,7 @@ export class AuthorizationService {
     };
     // With a forum, a post is one in that forum.
     const given = Object.values(ids).filter((id) => id !== undefined);
-    if (!this.forum || given.length === 0 || !given.every(isUuid)) {
+    if (!this.forum() || given.length === 0 || !given.every(isUuid)) {
       throw new ProblemError("not-found");
     }
     return this.db.withActor(authorization.context, async (tx) => {
@@ -690,7 +691,7 @@ export class AuthorizationService {
     const activityId = param(request, "activityId") ?? null;
     const filmId = param(request, "filmId") ?? null;
     const id = filmId ?? activityId;
-    if (!this.films || !id || !isUuid(id)) throw new ProblemError("not-found");
+    if (!this.films() || !id || !isUuid(id)) throw new ProblemError("not-found");
     return this.db.withActor(authorization.context, async (tx) => {
       const scope = await loadFilmScope(tx, filmId ? { filmId } : { activityId: id });
       if (!scope?.facts) throw new ProblemError("not-found");

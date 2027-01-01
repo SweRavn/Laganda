@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { tmpdir } from "node:os";
 
-import { createDatabase } from "@laganda/db";
+import { createDatabase, readFeatureChoices } from "@laganda/db";
 import { setProductName } from "@laganda/i18n";
 import { createLogger, loadEnvFiles, onShutdown } from "@laganda/server-kit";
 import { auditStreamConfig } from "@laganda/server-kit/audit-stream";
+import { featuresFromEnv, InstallationFeatures } from "@laganda/server-kit/features";
 import { mailIsRestricted } from "@laganda/server-kit/mail";
 import {
   FILE_EXPIRY_RULES,
@@ -65,6 +66,15 @@ if (!auditStreamBucket && config.NODE_ENV === "production") {
 }
 // Reconnects automatically; a failed handler is retried by the outbox.
 valkey?.on("error", () => undefined);
+
+// The installation's functions (ADR 0107): the operators' choices, asked for when a job runs.
+const features = new InstallationFeatures({
+  env: featuresFromEnv(config),
+  read: () => readFeatureChoices(db),
+  valkey,
+  logger,
+});
+await features.start();
 
 const smtp = config.SMTP_URL
   ? observedMailProvider(
@@ -143,7 +153,7 @@ const runner = await run({
     storage,
     auditStreamStorage: auditStreamBucket ? new ObjectStorage(auditStreamBucket) : null,
     filmStorage,
-    developmentPlans: config.FEATURE_DEVELOPMENT_PLANS,
+    developmentPlans: () => features.isOn("development_plans"),
     ...(config.FILM_WORK_DIR ? { filmWorkDir: config.FILM_WORK_DIR } : {}),
     scanner: virusScanner(config),
     billing: billing
@@ -208,7 +218,11 @@ sweepWorkDir(config.FILM_WORK_DIR ?? tmpdir()).catch((error: unknown) =>
 );
 
 // The same backstop for films (P4.1): whatever the jobs miss goes in the end.
-if (filmStorage && config.FEATURE_FILM) {
+// Set when film is on, now or later (ADR 0107), and never taken away.
+let filmRules = false;
+function expireFilms(): void {
+  if (!filmStorage || filmRules || !features.isOn("film")) return;
+  filmRules = true;
   filmStorage
     .ensureExpiryRules(FILM_EXPIRY_RULES)
     .then((result) => {
@@ -220,9 +234,12 @@ if (filmStorage && config.FEATURE_FILM) {
       logger.warn({ err: error }, "could not set the films bucket's lifecycle rules"),
     );
 }
+expireFilms();
+features.onChange(expireFilms);
 
 onShutdown(logger, async () => {
   await runner.stop();
+  await features.stop();
   await db.close();
   await retentionDb?.close();
   await valkey?.quit();

@@ -12,6 +12,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { isSwitchedOn, type Switch } from "@laganda/server-kit/features";
 import {
   type SendTrainingTipInput,
   TIP_DEFAULT_DAYS,
@@ -36,7 +37,7 @@ export class TrainingTipsService {
   private readonly clubs: ClubsService;
   private readonly library: TrainingLibraryService;
   /** FEATURE_MY_TRAINING. */
-  readonly switchedOn: boolean;
+  private readonly switch: Switch;
 
   constructor(
     db: Database,
@@ -44,14 +45,19 @@ export class TrainingTipsService {
       chat: ChatService;
       clubs: ClubsService;
       library: TrainingLibraryService;
-      switchedOn: boolean;
+      switchedOn: Switch;
     },
   ) {
     this.db = db;
     this.chat = deps.chat;
     this.clubs = deps.clubs;
     this.library = deps.library;
-    this.switchedOn = deps.switchedOn;
+    this.switch = deps.switchedOn;
+  }
+
+  /** Asked each time: the operators turn it on and off (ADR 0107). */
+  get switchedOn(): boolean {
+    return isSwitchedOn(this.switch);
   }
 
   /** To the team, or to those of it who are named. */

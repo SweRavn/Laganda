@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Needs the local services: pnpm dev:services, then pnpm test:integration.
-import { type OutboxHandler, sql } from "@laganda/db";
+import { type OutboxHandler, readFeatureChoices, sql } from "@laganda/db";
 import { outbox } from "@laganda/db";
 import {
   asPerson,
@@ -10,6 +10,7 @@ import {
 } from "@laganda/db/testing";
 import { setProductName } from "@laganda/i18n";
 import { createLogger, loadEnvFiles } from "@laganda/server-kit";
+import { InstallationFeatures } from "@laganda/server-kit/features";
 import {
   accountInvitationToken,
   emailChangeCode,
@@ -21,9 +22,9 @@ import {
   ObjectStorage,
   objectStorageConfig,
 } from "@laganda/server-kit/object-storage";
-import { PRODUCT_NAME, uuidv7 } from "@laganda/shared";
+import { type FeatureStates, INSTALLATION_FEATURES, PRODUCT_NAME, uuidv7 } from "@laganda/shared";
 import { runOnce } from "graphile-worker";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { billingTrialHandler } from "./billing.ts";
 import { graphileLogger } from "./graphile-logger.ts";
@@ -154,6 +155,47 @@ describe("worker with PostgreSQL (as laganda_app)", () => {
         tx.execute(sql`CREATE TABLE public.nope (id int)`),
       ),
     ).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("the installation's functions (P3.46, ADR 0107)", () => {
+  it("are asked for when a job runs: a choice counts without a new start", async () => {
+    const states = Object.fromEntries(INSTALLATION_FEATURES.map((f) => [f, false]));
+    const features = new InstallationFeatures({
+      env: states as FeatureStates,
+      read: () => readFeatureChoices(t.db),
+      readEveryMs: 50,
+    });
+    await features.start();
+    const asked: boolean[] = [];
+    const taskList = createTaskList({
+      db: t.db,
+      outboxHandlers: [],
+      historyRetentionMonths: 24,
+      historyPartitionsAhead: 3,
+      developmentPlans: () => {
+        asked.push(features.isOn("development_plans"));
+        return features.isOn("development_plans");
+      },
+    });
+    const run = async () => {
+      await t.query(
+        "admin",
+        "SELECT graphile_worker.add_job('development_plans:followup_days', '{}')",
+      );
+      await runOnce({ pgPool: t.pgPool("app"), taskList, logger });
+    };
+    await run();
+    await t.query(
+      "admin",
+      `INSERT INTO ops.installation_features (feature, choice, changed_by_person_id)
+       VALUES ('development_plans', 'on', $1), ('of_another_version', 'on', $1)`,
+      [uuidv7()],
+    );
+    await vi.waitFor(() => expect(features.isOn("development_plans")).toBe(true));
+    await run();
+    await features.stop();
+    expect(asked).toEqual([false, true]);
   });
 });
 

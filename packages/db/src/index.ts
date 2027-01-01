@@ -53,6 +53,7 @@ export {
   recordsHistorySql,
 } from "./history.ts";
 export * as tables from "./infra/tables.ts";
+export { readFeatureChoices } from "./installation-features.ts";
 export { dataKeyStore, type StoredDataKey } from "./keys.ts";
 export type { MigrationStatus } from "./migrate.ts";
 export { archiveOccasion, type EndedMembership } from "./occasions.ts";

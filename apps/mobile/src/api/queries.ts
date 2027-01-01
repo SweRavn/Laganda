@@ -313,13 +313,16 @@ export function useUpdatePreferences() {
   });
 }
 
-/** Supported app versions, flags and server capabilities (ADR 0029). */
+/**
+ * Supported app versions, flags and server capabilities (ADR 0029). Not old:
+ * a function that the operators turn on or off is right within a minute (ADR 0107).
+ */
 export function useClientInfo() {
   const { api } = useSession();
   return useQuery({
     queryKey: ["meta", "client"],
     queryFn: async () => data(await api.GET("/api/v1/meta/client")),
-    staleTime: 3 * 60 * 60 * 1000,
+    staleTime: 30_000,
     refetchOnWindowFocus: true,
   });
 }

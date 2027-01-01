@@ -1282,6 +1282,13 @@
       "when": 1808478000000,
       "tag": "0234_friend_programmes",
       "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1808650800000,
+      "tag": "0236_installation_features",
+      "breakpoints": true
     }
   ]
 }

@@ -330,3 +330,54 @@ describe("the scheduled jobs", () => {
     expect(after).toEqual([{ last_ok: true, failures: 0 }]);
   });
 });
+
+describe("a function of the installation, turned on or off (P3.46)", () => {
+  it("is told to the other operators with `features`, once", async () => {
+    const [chose, told, without] = [uuidv7(), uuidv7(), uuidv7()];
+    for (const id of [chose, told, without]) {
+      await t.query(
+        "admin",
+        "INSERT INTO people (id, given_name, family_name) VALUES ($1, 'Test', 'Test')",
+        [id],
+      );
+      await t.query(
+        "admin",
+        "INSERT INTO accounts (person_id, email, email_verified_at) VALUES ($1, $2, now())",
+        [id, `${id}@example.test`],
+      );
+      await addOperator(t, id, { capabilities: [id === without ? "maintenance" : "features"] });
+    }
+    await t.query(
+      "admin",
+      `INSERT INTO ops.installation_features (feature, choice, changed_by_person_id)
+       VALUES ('forum', 'on', $1)`,
+      [chose],
+    );
+    const handler = notificationsHandler({
+      channels: { email: true, push: false },
+      mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
+    });
+    const event = {
+      id: uuidv7(),
+      type: "ops.feature.changed",
+      payload: { feature: "forum", on: true },
+      idempotencyKey: "one",
+    };
+    for (let i = 0; i < 2; i += 1) {
+      await t.db.withSystem("test", {}, (tx) => handler.handle(event as never, tx));
+    }
+    const { rows } = await t.query(
+      "admin",
+      `SELECT recipient_person_id, club_id, subject_type, params FROM notifications
+       WHERE type = 'ops.feature.changed'`,
+    );
+    expect(rows).toEqual([
+      {
+        recipient_person_id: told,
+        club_id: null,
+        subject_type: "ops_features",
+        params: { feature: "forum", featureOn: true },
+      },
+    ]);
+  });
+});

@@ -315,6 +315,7 @@ import {
   OpsClubPageSchema,
   OpsClubSchema,
   OpsDatabaseReportSchema,
+  OpsFeatureListSchema,
   OpsForumAnswerPageSchema,
   OpsForumClubsSchema,
   OpsForumDecisionPageSchema,
@@ -2739,6 +2740,10 @@ export const getOpsCosts = cache((to: string | null) =>
 /** What pictures and films take on this installation, and may take (P3.38). */
 export const getOpsStorage = cache(() =>
   apiGet("/api/v1/ops/storage", StorageUseSchema, { nullOn: [403, 404] }),
+);
+/** The installation's functions, on or off (P3.46). */
+export const getOpsFeatures = cache(() =>
+  apiGet("/api/v1/ops/features", OpsFeatureListSchema, { nullOn: [403, 404] }),
 );
 export const getOpsWatchSources = cache((cursor: string | null) =>
   apiGet(
