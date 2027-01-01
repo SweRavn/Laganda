@@ -22,6 +22,7 @@
     "auth:configure": "node packages/devtools/src/cli.ts auth-configure",
     "dev:idp-sync": "node packages/devtools/src/cli.ts idp-sync",
     "dev:map-glyphs": "node packages/devtools/src/cli.ts map-glyphs",
+    "statistics:names": "node packages/devtools/src/use-names.ts",
     "docs:roles": "node packages/devtools/src/roles-doc.ts",
     "check:fast": "pnpm run check:policies && pnpm run check:privacy",
     "check:policies": "node packages/db/src/policy-checks.ts",

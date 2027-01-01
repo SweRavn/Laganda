@@ -1190,6 +1190,13 @@ shows the server's processor, memory, disk and data in and out over time, how
 many clubs and people there are, and how the requests divide between web,
 iPhone and Android. Sums only; a number under five is shown as "fewer than 5".
 
+**What is used** (part B) is off until you turn it on under `/ops/features` or
+set `FEATURE_USE_STATISTICS=true`. The privacy notice says it; let a lawyer read
+that first. It adds
+one small request for each page that is left on the web and at most about one a
+minute from the app, which the API adds up in memory without asking the
+database, and one statement a minute per API process.
+
 **To get the server's own figures**, turn on the host's service, which is the
 one that updates the server ("Updating from the app"):
 

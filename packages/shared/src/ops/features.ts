@@ -18,6 +18,8 @@ export const INSTALLATION_FEATURES = [
   "development_plans",
   // The forums between clubs (P3.42, ADR 0104).
   "forum",
+  // Which functions are opened, for the operators' statistics (P3.48, ADR 0109).
+  "use_statistics",
 ] as const;
 export type InstallationFeature = (typeof INSTALLATION_FEATURES)[number];
 
@@ -66,6 +68,8 @@ const FACTS: Partial<Record<InstallationFeature, FeatureFacts>> = {
   development_plans: { conditions: ["lawyer", "notice", "asked"] },
   // docs/dpia-forum.md, section 9.
   forum: { conditions: ["lawyer", "notice", "moderators", "trial"] },
+  // docs/adr/0109-statistics-without-following-anybody.md, point 7.
+  use_statistics: { conditions: ["notice", "lawyer"] },
 };
 
 export const featureRequires = (feature: InstallationFeature): readonly InstallationFeature[] =>
@@ -74,7 +78,13 @@ export const featureNeeds = (feature: InstallationFeature): readonly FeatureNeed
   FACTS[feature]?.needs ?? [];
 /** Those that whoever turns them on has to have read something first. */
 export type FeatureWithConditions =
-  "public_pages" | "film" | "my_training" | "training_friends" | "development_plans" | "forum";
+  | "public_pages"
+  | "film"
+  | "my_training"
+  | "training_friends"
+  | "development_plans"
+  | "forum"
+  | "use_statistics";
 export const hasConditions = (feature: InstallationFeature): feature is FeatureWithConditions =>
   featureConditions(feature).length > 0;
 export const featureConditions = (feature: InstallationFeature): readonly string[] =>
@@ -94,6 +104,7 @@ export const FEATURE_GROUPS = {
   money: ["finance", "accounting", "payments", "member_fees"],
   training: ["my_training", "training_friends", "development_plans", "streaming", "film"],
   between: ["forum"],
+  operations: ["use_statistics"],
 } as const satisfies Record<string, readonly InstallationFeature[]>;
 
 /** `env`: as in `.env`, also where nobody has chosen anything. */

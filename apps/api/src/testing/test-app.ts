@@ -117,6 +117,7 @@ export async function createTestApp(
     FEATURE_TRAINING_FRIENDS: "true",
     FEATURE_FORUM: "true",
     FEATURE_DEVELOPMENT_PLANS: "true",
+    FEATURE_USE_STATISTICS: "true",
     // CI runs the integration suite with billing off and on (P0.12).
     ...(process.env.BILLING_ENABLED ? { BILLING_ENABLED: process.env.BILLING_ENABLED } : {}),
     ...env,

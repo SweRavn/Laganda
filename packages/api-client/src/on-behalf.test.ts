@@ -17,6 +17,7 @@ describe("onBehalfApplies", () => {
     ["/api/v1/meta/source", false],
     ["/api/v1/meta/client", false],
     ["/api/v1/dev/tokens", false],
+    ["/api/v1/statistics/use", false],
     ["/api/v1/forums/f1/chat/messages", false],
     ["/api/v1/forums/f1/chat", false],
     ["/api/v1/forums/f1", true],

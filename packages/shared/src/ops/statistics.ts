@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Statistics for the operator (P3.48 part A, ADR 0109): how the server is
-// doing over time, how many clubs and people there are, and how the requests
-// divide between web, iPhone and Android. Sums and samples only: never a
-// person, a club, an address or a device.
+// Statistics for the operator (P3.48, ADR 0109): how the server is doing over
+// time, how many clubs and people there are, how the requests divide between
+// web, iPhone and Android, and (part B) which functions are opened and where
+// somebody presses again and again. Sums and samples only: never a person, a
+// club, an address or a device.
 import { z } from "../zod.ts";
+import { USE_LIMITS } from "./use-counter.ts";
 
 /** The periods the page shows, and how long each kind of figure is kept (ADR 0109 point 6). */
 export const STATISTICS_PERIODS = ["day", "fortnight", "quarter", "years"] as const;
@@ -14,7 +16,7 @@ export const STATISTICS_RETENTION = {
   samplesDays: 14,
   hoursDays: 90,
   daysYears: 3,
-  /** Counters of use: requests per platform now, pages and functions with part B. */
+  /** Counters of use: requests per platform, functions opened and repeated presses. */
   useMonths: 24,
 } as const;
 
@@ -47,6 +49,64 @@ export const STATISTICS_LOGINS_TTL_SECONDS = 4 * 86_400;
 /** A number, or "few" for one under five. */
 export const masked = (value: number): number | typeof FEW =>
   value < STATISTICS_FEWEST ? FEW : value;
+
+// --- Use (part B) --------------------------------------------------------------------------
+
+/** From whom use is counted. Anything else says nothing about a function. */
+export const USE_PLATFORMS = ["web", "ios", "android"] as const;
+export type UsePlatform = (typeof USE_PLATFORMS)[number];
+
+/** A help topic, and a control's name: words of small letters, so never an ID, an address or a name. */
+export const STATISTICS_TOPIC = /^[a-z]+(-[a-z]+)*\.[a-z]+(-[a-z]+)*$/;
+export const STATISTICS_TOPIC_MAX = 60;
+export const STATISTICS_CONTROL = /^[a-z]+(-[a-z]+)*$/;
+export const STATISTICS_CONTROL_MAX = 60;
+/** A control whose name the API does not know. */
+export const OTHER_CONTROL = "other";
+
+const TopicSchema = z.string().max(STATISTICS_TOPIC_MAX).regex(STATISTICS_TOPIC);
+const TimesSchema = z.int().min(1).max(USE_LIMITS.times);
+const together = (rows: readonly { times: number }[]) =>
+  rows.reduce((sum, row) => sum + row.times, 0);
+
+/**
+ * What the web and the app send: sums since the last time, nothing else. The
+ * platform is the header's. The bounds are small, so that nobody can make up
+ * large numbers; the client drops what does not fit (use-counter.ts).
+ */
+export const CountUseSchema = z
+  .object({
+    /** Functions opened, by help topic. */
+    opened: z
+      .array(z.object({ topic: TopicSchema, times: TimesSchema }).strict())
+      .max(USE_LIMITS.openedRows)
+      .refine((rows) => together(rows) <= USE_LIMITS.opened),
+    /** The same control pressed at least three times in a moment without anything happening. */
+    presses: z
+      .array(
+        z
+          .object({
+            topic: TopicSchema,
+            /** Its name in the source, never what it says; "other" without one. */
+            control: z.string().max(STATISTICS_CONTROL_MAX).regex(STATISTICS_CONTROL),
+            times: TimesSchema,
+          })
+          .strict(),
+      )
+      .max(USE_LIMITS.pressRows)
+      .refine((rows) => together(rows) <= USE_LIMITS.presses),
+  })
+  .strict()
+  .meta({ id: "CountUse" });
+export type CountUseInput = z.infer<typeof CountUseSchema>;
+
+/**
+ * A number of uses as it is given: "few" under five, and otherwise rounded down
+ * to whole fives. The periods overlap and the page can be read again a minute
+ * later; the exact numbers would give the few in between by subtraction.
+ */
+export const inFives = (value: number): number | typeof FEW =>
+  value < STATISTICS_FEWEST ? FEW : value - (value % STATISTICS_FEWEST);
 
 /** Null: not counted. */
 const CountSchema = z.union([z.int().min(STATISTICS_FEWEST), z.literal(FEW)]).nullable();
@@ -111,6 +171,21 @@ export const StatisticsDaySchema = z
   .meta({ id: "StatisticsDay" });
 export type StatisticsDay = z.infer<typeof StatisticsDaySchema>;
 
+const UseCountSchema = z.union([z.int().min(STATISTICS_FEWEST), z.literal(FEW)]);
+export type UseCount = z.infer<typeof UseCountSchema>;
+const useCounts = { web: UseCountSchema, ios: UseCountSchema, android: UseCountSchema };
+
+export const StatisticsUseSchema = z
+  .object({
+    /** Every function that is counted, the most opened first (by the numbers given). */
+    functions: z.array(z.object({ topic: z.string(), ...useCounts })),
+    /** Controls that reached five on some platform, the most first; at most twenty. */
+    presses: z.array(z.object({ topic: z.string(), control: z.string(), ...useCounts })),
+  })
+  .meta({ id: "StatisticsUse" });
+export type StatisticsUse = z.infer<typeof StatisticsUseSchema>;
+export type UsedFunction = StatisticsUse["functions"][number];
+
 export const OpsStatisticsSchema = z
   .object({
     period: z.enum(STATISTICS_PERIODS),
@@ -139,6 +214,11 @@ export const OpsStatisticsSchema = z
      * `days` (so a day under five counts as none); null without any.
      */
     shares: z.object({ web: z.int(), ios: z.int(), android: z.int(), other: z.int() }).nullable(),
+    /**
+     * Use (part B), in whole fives, over the same days; null while the function
+     * is off, absent from older servers.
+     */
+    use: StatisticsUseSchema.nullable().optional(),
   })
   .meta({ id: "OpsStatistics" });
 export type OpsStatistics = z.infer<typeof OpsStatisticsSchema>;

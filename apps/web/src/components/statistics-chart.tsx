@@ -45,6 +45,51 @@ function LineKey({ dashed }: { dashed?: boolean | undefined }) {
   );
 }
 
+/** Figures in rows, what they are of first. `labelledBy`: the heading that says which. */
+export function Figures({
+  head,
+  rows,
+  labelledBy,
+}: {
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+  labelledBy?: string;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table aria-labelledby={labelledBy} className="w-full text-left text-sm">
+        <thead className="text-muted">
+          <tr>
+            {head.map((cell, index) => (
+              <th key={cell} scope="col" className={index ? "py-2 pr-3 text-right" : "py-2 pr-3"}>
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((row, at) => (
+            // The row's place as its key: its text would be sent twice.
+            <tr key={at}>
+              {row.map((cell, index) =>
+                index === 0 ? (
+                  <th key={index} scope="row" className="py-2 pr-3 font-normal">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={index} className="py-2 pr-3 text-right tabular-nums">
+                    {cell}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /**
  * The figures as a table, shown when it is asked for: a link to the same page
  * with the table in it, so that it needs no JavaScript and the nine tables are
@@ -64,37 +109,7 @@ export function FiguresTable({ table }: { table: ChartTable }) {
   return (
     <div className="space-y-2" data-testid="statistics-table">
       <p>{link}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted">
-            <tr>
-              {table.head.map((cell, index) => (
-                <th key={cell} scope="col" className={index ? "py-2 pr-3 text-right" : "py-2 pr-3"}>
-                  {cell}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {table.rows.map((row, at) => (
-              // The row's place as its key: its text would be sent twice.
-              <tr key={at}>
-                {row.map((cell, index) =>
-                  index === 0 ? (
-                    <th key={index} scope="row" className="py-2 pr-3 font-normal">
-                      {cell}
-                    </th>
-                  ) : (
-                    <td key={index} className="py-2 pr-3 text-right tabular-nums">
-                      {cell}
-                    </td>
-                  ),
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Figures head={table.head} rows={table.rows} />
     </div>
   );
 }

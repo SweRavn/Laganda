@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Statistics for the operator (P3.48 part A, ADR 0109), as the host's service
+// Statistics for the operator (P3.48, ADR 0109), as the host's service
 // and the worker leave them on an installation that is a year and a half old:
 // the server's figures every five minutes for 14 days, per hour for 90 days
 // and per day since the start; the numbers of clubs and people per day, with
-// the first days under five; and the requests by web, iPhone and Android.
+// the first days under five; the requests by web, iPhone and Android; and
+// (part B) the functions opened and the repeated presses of the last 90 days,
+// a tenth of the functions hardly ever.
 // Made up from the clock alone, so the page at /ops/statistics shows something
 // in development: nobody is in them, as in the real ones.
 
+import { USE_TOPICS } from "../../modules/statistics/use-names.ts";
 import type { DemoStep } from "../environment.ts";
 
 /** Days since the installation started. */
@@ -75,10 +78,45 @@ const COUNTS = `
     ON p.platform <> 'android' OR s.d > (now() - interval '${AGE_DAYS - 180} days')::date
   ON CONFLICT (day, platform) DO UPDATE SET requests = excluded.requests;`;
 
+/** Where somebody pressed again and again, and how often per day at most: real names from the source. */
+const PRESSES = [
+  ["web", "activities.answer", "activity-save", 3],
+  ["web", "chat.room", "chat-send", 2],
+  ["web", "account.profile", "contact-save", 1],
+  ["web", "bookings.mine", "other", 1],
+  ["ios", "chat.room", "chat-send", 2],
+  ["android", "chat.room", "chat-send", 4],
+  ["android", "schedule.mine", "other", 1],
+] as const;
+const quoted = (words: readonly (string | number)[]) =>
+  words.map((word) => (typeof word === "number" ? word : `'${word}'`)).join(", ");
+
+/** Every function has its own liking (0–99); most openings go to a handful of them. */
+const USE = `
+  INSERT INTO ops.statistics_use (day, platform, topic, times)
+  SELECT day, platform, topic, times FROM (
+    SELECT t::date AS day, p.platform, topic,
+      (p.part * power(${noise("topic", "u")} / 100.0, 5) * 320 * (0.5 + ${noise("(t || topic)", "v")} / 100.0)
+        + CASE WHEN ${noise("topic", "u")} > 10 AND ${noise("(t || topic || platform)", "w")} < 4 THEN 1 ELSE 0 END)::int AS times
+    FROM unnest(ARRAY[${quoted(USE_TOPICS)}]) topic
+    CROSS JOIN (VALUES ('web', 1.0), ('ios', 0.8), ('android', 0.5)) AS p(platform, part)
+    CROSS JOIN generate_series(date_trunc('day', now()) - interval '89 days',
+      date_trunc('day', now()), interval '1 day') t) s
+  WHERE times > 0
+  ON CONFLICT (day, platform, topic) DO UPDATE SET times = excluded.times;
+  INSERT INTO ops.statistics_presses (day, platform, topic, control, times)
+  SELECT t::date, platform, topic, control, 1 + ${noise("(t || topic || platform)", "x")} % most
+  FROM (VALUES ${PRESSES.map((row) => `(${quoted(row)})`).join(", ")}) AS c(platform, topic, control, most)
+  CROSS JOIN generate_series(date_trunc('day', now()) - interval '89 days',
+    date_trunc('day', now()), interval '1 day') t
+  WHERE ${noise("(t || topic || platform)", "y")} < 12 * most
+  ON CONFLICT (day, platform, topic, control) DO UPDATE SET times = excluded.times;`;
+
 export const statisticsDemoStep: DemoStep = {
   name: "statistics",
   async run(env) {
     await env.admin(SERVER);
     await env.admin(COUNTS);
+    await env.admin(USE);
   },
 };

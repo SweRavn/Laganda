@@ -4,7 +4,7 @@
 // scales with the system font size. Spacing and type come from the theme's
 // density (P3.1, ADR 0059); sections can fold away.
 
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   type AccessibilityActionEvent,
   ActivityIndicator,
@@ -25,8 +25,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
 import { appSettings } from "../cache/settings.ts";
+import { pressed as notePress, somethingHappened } from "../state/use-statistics.ts";
 import { useTheme } from "../theme.ts";
 import { Text } from "./text.tsx";
+
+/**
+ * For the statistics of use (state/use-statistics.ts): presses on a shared
+ * button, and that a shared part of the screen was drawn again. Costs nothing
+ * while they are off.
+ */
+function useNotedPress(onPress: () => void, testID: string | undefined): () => void {
+  const control = useRef({});
+  useEffect(somethingHappened);
+  return () => {
+    notePress(control.current, testID);
+    onPress();
+  };
+}
 
 export function Screen({
   children,
@@ -41,6 +56,7 @@ export function Screen({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  useEffect(somethingHappened);
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.colors.bg }}
@@ -249,6 +265,7 @@ export function Row({
   actionsTitle?: string;
 }) {
   const theme = useTheme();
+  useEffect(somethingHappened);
   const style: ViewStyle = {
     minHeight: theme.touch,
     paddingVertical: theme.layout.rowPadding,
@@ -408,6 +425,7 @@ export function Button({
   accessibilityLabel?: string;
 }) {
   const theme = useTheme();
+  const press = useNotedPress(onPress, testID);
   const primary = kind === "primary";
   const color = primary
     ? theme.colors.accentFg
@@ -416,7 +434,7 @@ export function Button({
       : theme.colors.accent;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -529,9 +547,10 @@ export function LinkButton({
   accessibilityLabel?: string;
 }) {
   const theme = useTheme();
+  const press = useNotedPress(onPress, testID);
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       accessibilityRole="button"
       {...(accessibilityLabel ? { accessibilityLabel } : {})}
       hitSlop={12}

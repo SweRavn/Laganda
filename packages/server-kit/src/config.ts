@@ -97,8 +97,9 @@ export const baseConfigShape = {
    * through InstallationFeatures (./features.ts), never read from here (lint).
    * On unless false, but for those of OPT_IN_FEATURES and those outside the
    * clubs' plans: film (P4.1), a person's own training and friends in it
-   * (P3.25), development plans (P3.41) and the forum (P3.42) wait for whoever
-   * runs the installation to have done what their impact assessments say.
+   * (P3.25), development plans (P3.41), the forum (P3.42) and the statistics
+   * of use (P3.48) wait for whoever runs the installation to have done what
+   * their impact assessments and the privacy notice ask.
    */
   ...(Object.fromEntries(
     INSTALLATION_FEATURES.map((feature) => [

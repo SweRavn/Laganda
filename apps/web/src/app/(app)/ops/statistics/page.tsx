@@ -1,20 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Statistics for operators with `maintenance` (P3.48 part A, ADR 0109): how
-// the server is doing now and over time, how many clubs and people there are,
-// and how the requests divide between web, iPhone and Android. Sums only:
+// Statistics for operators with `maintenance` (P3.48, ADR 0109): how the
+// server is doing now and over time, how many clubs and people there are, how
+// the requests divide between web, iPhone and Android, and (part B) which
+// functions are opened and where somebody presses again and again. Sums only:
 // nobody is in them, and a number under five is "fewer than 5". Drawn on the
 // server; the page needs no JavaScript.
 import {
   FEW,
+  OTHER_CONTROL,
   STATISTICS_PERIODS,
   STATISTICS_PLATFORMS,
   type StatisticsCount,
   type StatisticsDay,
   type StatisticsPeriod,
+  USE_PLATFORMS,
+  type UsedFunction,
 } from "@laganda/shared";
-import { Choices } from "@laganda/ui/links";
+import { Choices, LinkButton, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { one, opsFormats, type OpsPageProps } from "../../../../components/ops.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
@@ -28,9 +32,17 @@ import {
   PERIODS,
   serverRows,
 } from "../../../../components/statistics-chart.ts";
-import { FiguresTable, LineChart, ShareBars } from "../../../../components/statistics-chart.tsx";
+import {
+  Figures,
+  FiguresTable,
+  LineChart,
+  ShareBars,
+} from "../../../../components/statistics-chart.tsx";
+import { functionNames, mostAndLeast } from "../../../../components/statistics-use.ts";
 import { getOpsStatistics } from "../../../../server/data.ts";
+import { helpPage } from "../../../../server/help.ts";
 
+const FUNCTIONS_A_PAGE = 100;
 /** Less free than this share, and the page says so in words. */
 const LOW = { disk: 0.15, diskNearlyFull: 0.05, memory: 0.1 } as const;
 const DAY_FIGURES: readonly { key: DayFigure; weekly: "last" | "average" }[] = [
@@ -47,8 +59,10 @@ export async function generateMetadata() {
 export default async function OpsStatisticsPage({ searchParams }: OpsPageProps) {
   const query = await searchParams;
   const period: StatisticsPeriod = STATISTICS_PERIODS.find((p) => p === one(query.period)) ?? "day";
-  const [t, format, data] = await Promise.all([
+  const [t, common, locale, format, data] = await Promise.all([
     getTranslations("opsStatistics"),
+    getTranslations(),
+    getLocale(),
     opsFormats(),
     getOpsStatistics(period),
   ]);
@@ -74,7 +88,7 @@ export default async function OpsStatisticsPage({ searchParams }: OpsPageProps) 
     close: t("hideTable"),
     of,
     href: `/ops/statistics?period=${period}${asked === id ? "" : `&table=${id}`}#${
-      id === "platforms" ? "statistics-platforms" : `chart-${id}`
+      id === "platforms" || id === "use" ? `statistics-${id}` : `chart-${id}`
     }`,
     head,
     rows: asked === id ? rows() : null,
@@ -146,6 +160,17 @@ export default async function OpsStatisticsPage({ searchParams }: OpsPageProps) 
     ),
   }));
 
+  // --- Use -----------------------------------------------------------------------------------
+  const { use } = data;
+  const opened = mostAndLeast(use?.functions ?? []);
+  const nameOf = functionNames((id) => helpPage(locale, id));
+  const perPlatform = USE_PLATFORMS.map((p) => t(`platforms.${p}`));
+  const usedRow = (f: Omit<UsedFunction, "topic">) => USE_PLATFORMS.map((p) => count(f[p]));
+  const usedRows = (list: readonly UsedFunction[]) =>
+    list.map((f) => [nameOf(f.topic), ...usedRow(f)]);
+  const from = Math.floor(Math.max(0, Number(one(query.from)) || 0));
+  const usedHead = [t("use.function"), ...perPlatform];
+
   const now = data.now;
   const latest = data.days.findLast((d) => d.clubs !== null || d.accounts !== null);
   const diskFree =
@@ -167,6 +192,95 @@ export default async function OpsStatisticsPage({ searchParams }: OpsPageProps) 
       ? t("low.load")
       : null,
   ].filter((text) => text !== null);
+
+  const periods = (
+    <Choices aria-label={t("period.label")}>
+      {STATISTICS_PERIODS.map((p) => (
+        <a
+          key={p}
+          href={`/ops/statistics?period=${p}${asked === "use" ? "&table=use" : ""}`}
+          aria-current={p === period ? "page" : undefined}
+        >
+          {t(`period.${p}`)}
+        </a>
+      ))}
+    </Choices>
+  );
+  const useSection = (
+    <section aria-labelledby="statistics-use" className="space-y-3" data-testid="statistics-use">
+      <h2 id="statistics-use" className="text-lg font-semibold">
+        {t("use.title")}
+      </h2>
+      {use ? (
+        <>
+          <p className="max-w-prose text-sm text-muted">
+            {weekly ? t("use.introYears") : t("use.intro", { days: dayCount })} {t("use.rounded")}
+          </p>
+          {asked === "use" ? null : opened.most.length === 0 ? (
+            <p className="text-muted">{t("use.empty")}</p>
+          ) : (
+            <>
+              <h3 id="statistics-most" className="font-semibold">
+                {t("use.most")}
+              </h3>
+              <Figures labelledBy="statistics-most" head={usedHead} rows={usedRows(opened.most)} />
+              {opened.least.length > 0 ? (
+                <>
+                  <h3 id="statistics-least" className="font-semibold">
+                    {t("use.least")}
+                  </h3>
+                  <Figures
+                    labelledBy="statistics-least"
+                    head={usedHead}
+                    rows={usedRows(opened.least)}
+                  />
+                </>
+              ) : null}
+            </>
+          )}
+          {opened.few > 0 && opened.most.length > 0 ? (
+            <p className="max-w-prose text-sm" data-testid="statistics-use-few">
+              {t("use.few", { count: opened.few })}
+            </p>
+          ) : null}
+          <FiguresTable
+            table={{
+              ...table(
+                "use",
+                t("use.title"),
+                usedHead,
+                () => usedRows(use.functions.slice(from, from + FUNCTIONS_A_PAGE)),
+                t("use.all"),
+              ),
+              close: t("use.hideAll"),
+            }}
+          />
+          {asked === "use" && use.functions.length > from + FUNCTIONS_A_PAGE ? (
+            <LinkButton
+              href={`/ops/statistics?period=${period}&table=use&from=${from + FUNCTIONS_A_PAGE}#statistics-use`}
+            >
+              {common("ops.more")}
+            </LinkButton>
+          ) : null}
+        </>
+      ) : (
+        <p className="max-w-prose" data-testid="statistics-use-off">
+          {t("use.off")} <TextLink href="/ops/features">{t("use.offLink")}</TextLink>
+        </p>
+      )}
+    </section>
+  );
+  // Every function is some two hundred rows: a view without the charts, a
+  // hundred at a time, as more is over what a page may send (docs/performance.md).
+  if (asked === "use" && use) {
+    return (
+      <div className="space-y-8" data-testid="ops-statistics">
+        <PageHeading helpTopic="ops.statistics">{t("title")}</PageHeading>
+        {periods}
+        {useSection}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8" data-testid="ops-statistics">
@@ -258,17 +372,7 @@ export default async function OpsStatisticsPage({ searchParams }: OpsPageProps) 
         {latest ? null : <p className="max-w-prose text-sm text-muted">{t("now.noCounts")}</p>}
       </section>
 
-      <Choices aria-label={t("period.label")}>
-        {STATISTICS_PERIODS.map((p) => (
-          <a
-            key={p}
-            href={`/ops/statistics?period=${p}`}
-            aria-current={p === period ? "page" : undefined}
-          >
-            {t(`period.${p}`)}
-          </a>
-        ))}
-      </Choices>
+      {periods}
 
       <section aria-labelledby="statistics-server" className="space-y-6">
         <div>
@@ -472,6 +576,33 @@ export default async function OpsStatisticsPage({ searchParams }: OpsPageProps) 
           )}
         />
       </section>
+
+      {useSection}
+
+      {use ? (
+        <section
+          aria-labelledby="statistics-presses"
+          className="space-y-3"
+          data-testid="statistics-presses"
+        >
+          <h2 id="statistics-presses" className="text-lg font-semibold">
+            {t("presses.title")}
+          </h2>
+          <p className="max-w-prose text-sm text-muted">{t("presses.intro")}</p>
+          {use.presses.length > 0 ? (
+            <Figures
+              labelledBy="statistics-presses"
+              head={[t("presses.control"), ...perPlatform]}
+              rows={use.presses.map((p) => [
+                `${nameOf(p.topic)}, ${p.control === OTHER_CONTROL ? t("presses.other") : p.control}`,
+                ...usedRow(p),
+              ])}
+            />
+          ) : (
+            <p className="text-muted">{t("presses.empty")}</p>
+          )}
+        </section>
+      ) : null}
       <p className="max-w-prose text-sm text-muted">{t("kept")}</p>
     </div>
   );

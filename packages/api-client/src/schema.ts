@@ -19603,7 +19603,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The server's load, memory, disk and data over time; clubs, people and logins per day; requests by platform. Numbers under five are given as "few"
+     * The server's load, memory, disk and data over time; clubs, people and logins per day; requests by platform; functions opened and repeated presses. Numbers under five are given as "few"
      * @description Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Statistics_read"];
@@ -21185,6 +21185,23 @@ export interface paths {
     put?: never;
     /** Tell the operators that something a club shares is wrong; who does is not recorded */
     post: operations["SharedContent_report"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/statistics/use": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Count functions opened and repeated presses, as sums. Who sends it is neither stored nor logged; while the function is off (`useStatistics` in /me) nothing is counted */
+    post: operations["Use_count"];
     delete?: never;
     options?: never;
     head?: never;
@@ -35733,6 +35750,7 @@ export interface components {
       myTraining?: boolean;
       trainingFriends?: boolean;
       developmentPlans?: boolean;
+      useStatistics?: boolean;
     };
     Preferences: {
       /** @enum {string|null} */
@@ -39553,6 +39571,7 @@ export interface components {
         android: number;
         other: number;
       } | null;
+      use?: components["schemas"]["StatisticsUse"];
     };
     StatisticsServerPoint: {
       /** Format: date-time */
@@ -39584,6 +39603,21 @@ export interface components {
         other: number | "few" | null;
       };
     };
+    StatisticsUse: {
+      functions: {
+        topic: string;
+        web: number | "few";
+        ios: number | "few";
+        android: number | "few";
+      }[];
+      presses: {
+        topic: string;
+        control: string;
+        web: number | "few";
+        ios: number | "few";
+        android: number | "few";
+      }[];
+    } | null;
     StorageUse: {
       trainingFilmMb: number;
       trainingPersonMb: number;
@@ -40472,6 +40506,17 @@ export interface components {
     };
     SharedTrainingItem: components["schemas"]["SharedTrainingItemSummary"] & {
       version: components["schemas"]["TrainingVersion"];
+    };
+    CountUse: {
+      opened: {
+        topic: string;
+        times: number;
+      }[];
+      presses: {
+        topic: string;
+        control: string;
+        times: number;
+      }[];
     };
     HealthResponse: {
       /** @enum {string} */
@@ -128337,7 +128382,8 @@ export interface operations {
           | "my_training"
           | "training_friends"
           | "development_plans"
-          | "forum";
+          | "forum"
+          | "use_statistics";
       };
       cookie?: never;
     };
@@ -139780,6 +139826,73 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ReportSharedContent"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Use_count: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CountUse"];
       };
     };
     responses: {

@@ -4884,7 +4884,10 @@ const CASES: Case[] = [
     },
   },
   // Statistics for the operator (P3.48 part A): the newest figure, a period's
-  // points (here 90 days in six-hour steps, the most rows) and its days.
+  // points (here 90 days in six-hour steps, the most rows), its days, and (part
+  // B) what was opened and pressed. 70 pages before part B, which reads a row per
+  // day, function and platform: some 320 for 90 days, at most 2,600 for the two
+  // years that are kept, and the same however many people or clubs there are.
   {
     route: "GET /api/v1/ops/statistics",
     persona: "operator",
@@ -4892,7 +4895,17 @@ const CASES: Case[] = [
     url: () => "/api/v1/ops/statistics?period=quarter",
     mfa: true,
     statements: 4,
-    pages: 70,
+    pages: 400,
+  },
+  // What the web and the app count (P3.48 part B): added in memory, no SQL.
+  {
+    route: "POST /api/v1/statistics/use",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/statistics/use",
+    body: () => ({ opened: [{ topic: "chat.mine", times: 1 }], presses: [] }),
+    statements: 0,
+    pages: 0,
   },
   // The installation's functions (P3.46): a row per function somebody has chosen for.
   {

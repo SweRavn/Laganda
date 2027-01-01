@@ -5,7 +5,8 @@
 /**
  * Whether a call is made for the ward while "viewing as" one: everything
  * except the logged-in person's own account (who they are, their wards,
- * sessions and preferences), public metadata, and chat: a chat is always
+ * sessions and preferences), public metadata, the statistics of use (nobody's:
+ * ADR 0109), and chat: a chat is always
  * the logged-in person's own (ADR 0047; a guardian never reads or writes as
  * a ward, the API refuses chat on behalf of one).
  */
@@ -19,5 +20,7 @@ export function onBehalfApplies(path: string): boolean {
     )
   )
     return false;
-  return !/^\/api\/v1\/(me\/(wards|sessions|preferences|security)|meta|dev)(\/|$)/.test(pathname);
+  return !/^\/api\/v1\/(me\/(wards|sessions|preferences|security)|meta|dev|statistics)(\/|$)/.test(
+    pathname,
+  );
 }

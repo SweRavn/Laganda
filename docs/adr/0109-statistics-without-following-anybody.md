@@ -28,7 +28,7 @@ children's data; the lighter ones add a service and do not cover the app.
 
 **As built: part A** (P3.48, migration 0237). The page `/ops/statistics` and
 `GET /api/v1/ops/statistics`, with the permission `ops.maintenance.read`.
-Part B (functions, repeated presses) is not built.
+Part B is below.
 
 - **Tables**, all in `ops`, read by operators with `maintenance` and written
   by the system: `statistics_samples` (one row per five minutes),
@@ -37,8 +37,7 @@ Part B (functions, repeated presses) is not built.
   one of web, ios, android, other, and a sum). A test
   (`packages/db/src/statistics.integration.test.ts`) lets a table whose name
   begins with `statistics_` hold times, numbers and a word from a closed list
-  only, and no reference to another table. Part B gets `ops.statistics_use`
-  beside them, which the same test then reads.
+  only, and no reference to another table.
 - **Where the server's figures come from** (point 6). The host's update
   service (ADR 0084 decision 5) runs `scripts/host-figures.sh` about every
   five minutes. It reads `/proc/stat`, `/proc/loadavg`, `/proc/meminfo`,
@@ -95,3 +94,65 @@ Part B (functions, repeated presses) is not built.
   counts what the server sends along for the page), so a table is sent when it
   is asked for. Three years are shown month by month, and the tables of 90
   days week by week.
+
+**As built: part B** (P3.48, migration 0240). Which functions are opened and
+where somebody presses again and again. Off (`use_statistics`,
+`FEATURE_USE_STATISTICS`) from the start. The maintainer approved the paragraph
+in the privacy notice (`publicPrivacy`, "data") on 2027-01-01; each of its
+sentences has to stay true. What remains before it is turned on is that a
+lawyer reads it, which the console asks for.
+
+- **Less than point 2 allows is stored.** A function is the help topic of its
+  page or screen (`helpTopic`, `HELP_OF_SCREEN`), which both the web and the app
+  have already. `ops.statistics_use` is a day, a platform, a topic and a sum;
+  `ops.statistics_presses` the same and a control. The page's address, the
+  route's pattern and the app version are neither sent nor stored. A page
+  without a topic is not counted, nor are the operators' own pages, the public
+  ones, the help, links with a token, or anything seen without logging in.
+- **The names are a closed list that the API holds**
+  (`apps/api/src/modules/statistics/use-names.ts`, written from the source by
+  `pnpm statistics:names`): the topics that a page or a screen has, and every
+  control name (`data-testid`, `testID`) written out in the source. A name put
+  together from data is not in it. The API drops a topic it does not know and
+  calls a control it does not know "other"; the body is a strict schema of
+  names in small letters and small sums, so an ID, an address or a text is
+  refused; and the database holds the two columns to the same format. The list
+  is in no bundle.
+- **Counted in memory on both sides.** The browser and the app keep sums
+  (`packages/shared/src/ops/use-counter.ts`), send them about once a minute and
+  when the page is left or the app goes to the background, and forget them,
+  also when sending fails or there is no coverage. Nothing is written to or
+  read from the device, and there is no identifier, order or time of day. The
+  web's pages are separate documents, so in practice each sends one small
+  request as it is left. `POST /api/v1/statistics/use` needs a login, so that
+  not anybody can write, and does not pass on whose it was: it adds to the
+  process's memory without SQL and answers 204, also when the function is off.
+  A call holds at most 30 openings and 10 repeated presses, and an account can
+  make 30 calls a minute. The calls themselves are left out of part A's
+  requests by platform.
+- **A repeated press** is the same control pressed at least three times within
+  1.5 seconds, with nothing happening from the first press until 1.5 seconds
+  after the last; many presses in a row are one. Anything at all counts as
+  something happening, so that the figure is low rather than wrong. In the web:
+  any change of the page, its scrolling, focus, a form sent or refused, a
+  choice, a box that opens, a film that plays, a link that leads on (however
+  slow), a request that begins or is waited for. Text fields, selects and maps
+  are left out, and a disabled button gives the page no press to count. In the
+  app: the shared `Button` and `LinkButton`, when no shared part of a screen
+  is drawn again, no screen opens, no request begins or is waited for, nothing
+  is queued and the app stays in front. Rows, choices, switches, tabs and
+  controls a screen draws itself cannot be judged from there and are left out.
+- **Nothing on the pages that are full.** The page carries one attribute when
+  its use is counted. The script that the frame already fetches after the page
+  is ready (`frame-keys.ts`) looks for it and fetches the counting when the
+  browser is idle. Off, or with `navigator.globalPrivacyControl`, nothing is
+  fetched, listened to or sent.
+- **Whole fives** (point 3). The API sums the period per function and platform
+  and then gives "few" under five and otherwise the number rounded down to a
+  whole five. The periods overlap and a page can be read again a minute later,
+  so exact numbers would give the few in between by subtraction. There are no
+  totals, every function that can be counted is listed also when nobody has
+  opened it, those without a number are in the order of their names, and a
+  control is listed once it has reached five on one platform.
+- **Retention** at most 24 months: `ops:statistics_daily` deletes a day on the
+  night it turns 24 months, also while the function is off.

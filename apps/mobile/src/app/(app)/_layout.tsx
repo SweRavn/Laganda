@@ -12,6 +12,7 @@ import { onAuthzChanged } from "../../api/authz-version.ts";
 import { useKeepHelp } from "../../api/help.ts";
 import { useClientInfo } from "../../api/queries.ts";
 import { Banners } from "../../components/banners.tsx";
+import { CountUse } from "../../components/count-use.tsx";
 import { HelpButton } from "../../components/help.tsx";
 import { HELP_OF_SCREEN } from "../../help-screens.ts";
 import { hasFeature } from "../../state/client-info.ts";
@@ -41,6 +42,7 @@ export default function SignedInLayout() {
   if (status === "signedOut") return <Redirect href="/login" />;
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+      <CountUse />
       <Stack
         screenOptions={({ route }) => ({
           // The club's colours; its pattern or picture is drawn where the tabs are.

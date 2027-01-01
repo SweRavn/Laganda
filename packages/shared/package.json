@@ -19,6 +19,7 @@
     "./product-name": "./src/product-name.ts",
     "./qr": "./src/qr.ts",
     "./training-forms": "./src/domain/training-forms.ts",
+    "./use-counter": "./src/ops/use-counter.ts",
     "./zoned-time": "./src/domain/zoned-time.ts"
   },
   "scripts": {

@@ -71,6 +71,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "The forum; off unless set (docs/dpia-forum.md)",
       },
       {
+        key: "FEATURE_USE_STATISTICS",
+        value: "true",
+        comment: "Statistics of which functions are used; off unless set (ADR 0109)",
+      },
+      {
         key: "INVITATION_TOKEN_KEY",
         value: () => hex(32),
         comment: "Derives the tokens of email invitations (API and worker, ADR 0032)",

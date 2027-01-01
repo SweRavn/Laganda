@@ -72,9 +72,15 @@ If the disk is filling up, the server needs more space.
 
 ## Statistics {#statistics}
 
-Under “Statistics” you see how the server is doing and how much {product} is used: processor, memory, disk and data in and out over time, how many clubs and people there are here, how many are active and log in per day, and whether they use the web, iPhone or Android.
+Under “Statistics” you see how the server is doing and how much {product} is used: processor, memory, disk and data in and out over time, how many clubs and people there are here, how many are active and log in per day, whether they use the web, iPhone or Android, and which functions they use.
 
 Choose 24 hours, 14 days, 90 days or 3 years. Under each picture there is “Show as a table” with the same figures.
+
+Under “What is used” you see the most and least used functions. “Show all functions” shows the rest. Under “Where somebody presses again and again” there are buttons that have been pressed at least three times in a row without anything happening. Something is often broken or hard to understand there.
+
+- Those numbers are rounded down to whole fives.
+- Only pages behind the login are counted, never the operator console. Whoever has asked their browser not to be followed is not counted.
+- This is counted only while “Statistics of what is used” is on under “Functions”. What must be done first is said there too. [How to turn a function on](help:turn-functions-on#change)
 
 - Everything is a sum. No person and no club can be seen in them.
 - A number under five is shown as “fewer than 5”.

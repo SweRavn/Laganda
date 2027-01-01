@@ -72,9 +72,15 @@ Börjar disken bli full behöver servern mer plats.
 
 ## Statistik {#statistics}
 
-Under ”Statistik” ser du hur servern mår och hur mycket {product} används: processor, minne, disk och data in och ut över tid, hur många föreningar och personer som finns här, hur många som är aktiva och loggar in per dag, och om de använder webben, iPhone eller Android.
+Under ”Statistik” ser du hur servern mår och hur mycket {product} används: processor, minne, disk och data in och ut över tid, hur många föreningar och personer som finns här, hur många som är aktiva och loggar in per dag, om de använder webben, iPhone eller Android, och vilka funktioner de använder.
 
 Välj 24 timmar, 14 dagar, 90 dagar eller 3 år. Under varje bild finns ”Visa som tabell” med samma siffror.
+
+Under ”Vad som används” står de mest och minst använda funktionerna. ”Visa alla funktioner” visar resten. Under ”Där någon trycker om och om igen” står knappar som har tryckts minst tre gånger i rad utan att något hände. Där är ofta något trasigt eller svårt att förstå.
+
+- De antalen är avrundade nedåt till hela femtal.
+- Bara sidor bakom inloggningen räknas, aldrig operatörskonsolen. Den som har bett sin webbläsare att inte bli följd räknas inte.
+- Det här räknas bara när ”Statistik över vad som används” är på under ”Funktioner”. Där står också vad som ska vara gjort först. [Så slår du på en funktion](help:turn-functions-on#change)
 
 - Allt är summor. Ingen person och ingen förening går att se i dem.
 - Ett antal under fem visas som ”färre än 5”.

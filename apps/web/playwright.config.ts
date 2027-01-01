@@ -34,6 +34,12 @@ const PROJECTS: Suite[] = [
     testMatch: /function-search\.spec\.ts/,
     dependencies: ["dev-auth"],
   },
+  // What a page counts for the statistics of use (P3.48 part B): nothing reaches the API.
+  {
+    name: "use-statistics",
+    testMatch: /use-statistics\.spec\.ts/,
+    dependencies: ["function-search"],
+  },
   // The frame on a phone (P3.33 part B): reads only.
   {
     name: "phone-menu",

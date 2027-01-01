@@ -93,6 +93,8 @@ export const MeResponseSchema = z
     trainingFriends: z.boolean().optional(),
     /** Plans for one's development are on at this installation (P3.41). */
     developmentPlans: z.boolean().optional(),
+    /** Opened functions are counted, as sums per day (P3.48, ADR 0109); else the clients count nothing. */
+    useStatistics: z.boolean().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

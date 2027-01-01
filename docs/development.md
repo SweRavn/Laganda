@@ -384,7 +384,12 @@ does not run it. Each package counts its own files, also those no test loads;
 the passes that measure time and request budgets are left out.
 
 After changing an endpoint, run `pnpm api:client` and commit the regenerated
-`packages/api-client` files (a test fails otherwise). `pnpm test:integration`
+`packages/api-client` files (a test fails otherwise). After adding, renaming
+or removing a `data-testid`, `testID` or `helpTopic` that is written out in the
+source, run `pnpm statistics:names` and commit
+`apps/api/src/modules/statistics/use-names.ts` (a test fails otherwise; after a
+merge conflict in it, run it again): the closed list of names that the
+statistics of use may hold (ADR 0109). `pnpm test:integration`
 runs the tests that need the local services.
 
 ## Mobile app

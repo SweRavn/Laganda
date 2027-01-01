@@ -17,10 +17,10 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
-import { LOGOUT_FORM } from "../../../../components/app-frame.tsx";
 import { CarpoolDefaults } from "../../../../components/carpool-defaults.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { LOGOUT_FORM } from "../../../../components/frame-forms.ts";
 import { InProgress } from "../../../../components/joining-panels.tsx";
 import { myPagesOf } from "../../../../components/my-pages.ts";
 import { NameFields, NameForm } from "../../../../components/name-form.tsx";

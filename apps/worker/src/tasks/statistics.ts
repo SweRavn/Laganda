@@ -279,6 +279,14 @@ export function statisticsDailyTask(db: Database, valkey?: Redis): Task {
       await tx.execute(sql`
         DELETE FROM ops.statistics_requests
         WHERE day < (now() - make_interval(months => ${STATISTICS_RETENTION.useMonths}))::date`);
+      // Part B's counters go on being deleted after the function is turned off. At
+      // 24 months, not the day after: the privacy notice says "at most".
+      await tx.execute(sql`
+        DELETE FROM ops.statistics_use
+        WHERE day <= (now() - make_interval(months => ${STATISTICS_RETENTION.useMonths}))::date`);
+      await tx.execute(sql`
+        DELETE FROM ops.statistics_presses
+        WHERE day <= (now() - make_interval(months => ${STATISTICS_RETENTION.useMonths}))::date`);
     });
   };
 }

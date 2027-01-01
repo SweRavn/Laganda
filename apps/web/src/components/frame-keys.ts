@@ -7,7 +7,7 @@ const COOKIE = "ca-tz";
  * The browser's time zone in a cookie, so the server can render times without
  * a flash until the person has chosen a zone.
  */
-export function rememberTimeZone(): void {
+function rememberTimeZone(): void {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const current = document.cookie
     .split("; ")
@@ -35,6 +35,30 @@ const onKey = (event: KeyboardEvent) => {
  * the focus has left it. One listener for the document, added once, so that a
  * tooltip on every row of a list needs no code of its own (.tooltip in links.css).
  */
-export function dismissTooltips(): void {
+function dismissTooltips(): void {
   document.addEventListener("keydown", onKey);
+}
+
+/**
+ * The statistics of use (ADR 0109): only on a page that says so (app-frame.tsx),
+ * never for somebody whose browser asks not to be followed, and when the page
+ * has nothing else to do.
+ */
+function countUseLater(): void {
+  const asksNot = (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+  if (asksNot || !document.querySelector("#main[data-use]")) return;
+  const load = () =>
+    void import("./use-statistics.ts").then(
+      (m) => m.countUse(),
+      () => undefined,
+    );
+  // Safari has no idle callback.
+  if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 5000 });
+  else setTimeout(load, 1000);
+}
+
+export function start(timeZone: boolean): void {
+  dismissTooltips();
+  if (timeZone) rememberTimeZone();
+  countUseLater();
 }

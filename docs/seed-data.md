@@ -976,13 +976,15 @@ schedule (Ola left two years ago).
   message sent two days ago (`/ops/messages`) has been confirmed by every
   club but Fjordvik; Kari opens and confirms it at
   `/me/platform-messages/<id>`, the ID from the console.
-- **Statistics** (P3.48 part A, `apps/api/src/seed/steps/statistics.ts`): an
+- **Statistics** (P3.48, `apps/api/src/seed/steps/statistics.ts`): an
   installation a year and a half old, made up from the clock: the server's
   figures every five minutes for 14 days (with one night when the host's
   service was off), per hour for 90 days and per day since the start, a disk
   that is getting full, clubs growing from two (so the first weeks are "fewer
   than 5") to some sixty, and requests by web, iPhone, Android (from half a
-  year in) and other. `/ops/statistics` as "Drift". "Right now" shows
+  year in) and other. Of the last 90 days also every function's openings, a
+  handful of them much used and others hardly ever, and seven controls pressed
+  again and again. `/ops/statistics` as "Drift". "Right now" shows
   the seed's figures for a quarter of an hour, and after that the worker's own. The numbers are not the
   demo's own: the worker's nightly count writes those.
 - **Support cases** (P3.26 part D, `apps/api/src/seed/steps/support.ts`):

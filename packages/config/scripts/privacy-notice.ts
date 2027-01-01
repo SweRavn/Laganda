@@ -108,6 +108,7 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     FEATURE_SPONSORS: NOBODY,
     FEATURE_TRAINING_FRIENDS: ["data"],
     FEATURE_STREAMING: "not built; the notice says it before it is turned on (P4.1)",
+    FEATURE_USE_STATISTICS: ["data"],
   },
 
   /** Connections to others (`plugins/`). */

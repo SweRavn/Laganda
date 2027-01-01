@@ -622,7 +622,8 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
-    // Counters of use: requests by web, iPhone and Android per day.
+    // Counters of use per day: requests, functions opened and repeated presses,
+    // by web, iPhone and Android.
     key: "statistics_use",
     period: { value: 24, unit: "months" },
     task: "ops:statistics_daily",

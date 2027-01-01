@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What the statistics page reads (ops.statistics_*, migration 0237): a few
-// hundred small rows per period, whatever the installation holds.
+// What the statistics page reads (ops.statistics_*, migrations 0237 and
+// 0240): small rows per day, whatever the installation holds.
 import { sql, type Tx } from "@laganda/db";
-import type { StatisticsPeriod, StatisticsSource } from "@laganda/shared";
+import { STATISTICS_FEWEST, type StatisticsPeriod, type StatisticsSource } from "@laganda/shared";
 
 import type { RequestCount } from "../../platform/http/request-counts.ts";
+import type { UseSums } from "./use-counts.ts";
 
 export interface ServerRow extends Record<string, unknown> {
   at: string;
@@ -91,40 +92,93 @@ export async function server(tx: Tx, period: StatisticsPeriod): Promise<ServerRo
   return rows;
 }
 
-export interface CountsRow extends Record<string, unknown> {
+export interface DayRow extends Record<string, unknown> {
   day: string;
   clubs: number | null;
   accounts: number | null;
   activePeople: number | null;
   logins: number | null;
-}
-
-export async function counts(tx: Tx, days: number): Promise<CountsRow[]> {
-  const { rows } = await tx.execute<CountsRow>(sql`
-    SELECT day::text AS day, clubs, accounts, active_people AS "activePeople", logins
-    FROM ops.statistics_counts
-    WHERE day > (now() AT TIME ZONE 'UTC')::date - ${days}::int ORDER BY day`);
-  return rows;
-}
-
-export interface RequestsRow extends Record<string, unknown> {
-  day: string;
   web: number | null;
   ios: number | null;
   android: number | null;
   other: number | null;
 }
 
-export async function requests(tx: Tx, days: number): Promise<RequestsRow[]> {
-  const { rows } = await tx.execute<RequestsRow>(sql`
-    SELECT day::text AS day,
-      (sum(requests) FILTER (WHERE platform = 'web'))::float8 AS web,
-      (sum(requests) FILTER (WHERE platform = 'ios'))::float8 AS ios,
-      (sum(requests) FILTER (WHERE platform = 'android'))::float8 AS android,
-      (sum(requests) FILTER (WHERE platform = 'other'))::float8 AS other
-    FROM ops.statistics_requests
-    WHERE day > (now() AT TIME ZONE 'UTC')::date - ${days}::int GROUP BY day ORDER BY day`);
+/** A period's first day is the one after this. */
+const before = (days: number) => sql`(now() AT TIME ZONE 'UTC')::date - ${days}::int`;
+
+/** Every day that has a figure: the night's counts, and the requests by platform. */
+export async function days(tx: Tx, period: number): Promise<DayRow[]> {
+  const { rows } = await tx.execute<DayRow>(sql`
+    SELECT day::text AS day, c.clubs, c.accounts, c.active_people AS "activePeople", c.logins,
+      r.web, r.ios, r.android, r.other
+    FROM (SELECT * FROM ops.statistics_counts WHERE day > ${before(period)}) c
+    FULL JOIN (
+      SELECT day,
+        (sum(requests) FILTER (WHERE platform = 'web'))::float8 AS web,
+        (sum(requests) FILTER (WHERE platform = 'ios'))::float8 AS ios,
+        (sum(requests) FILTER (WHERE platform = 'android'))::float8 AS android,
+        (sum(requests) FILTER (WHERE platform = 'other'))::float8 AS other
+      FROM ops.statistics_requests WHERE day > ${before(period)} GROUP BY day) r USING (day)
+    ORDER BY day`);
   return rows;
+}
+
+export interface UseRow extends Record<string, unknown> {
+  topic: string;
+  /** Null: the function was opened; else the control was pressed again and again. */
+  control: string | null;
+  web: number | null;
+  ios: number | null;
+  android: number | null;
+}
+
+const BY_PLATFORM = sql`
+  (sum(times) FILTER (WHERE platform = 'web'))::float8 AS web,
+  (sum(times) FILTER (WHERE platform = 'ios'))::float8 AS ios,
+  (sum(times) FILTER (WHERE platform = 'android'))::float8 AS android`;
+
+/**
+ * How many times each function was opened, and the controls most often pressed
+ * again and again of those that reached five on one platform. The primary keys
+ * give the period's days and nothing else; a day has at most a row per
+ * function and platform, however many people there are.
+ */
+export async function use(tx: Tx, period: number, mostPressed: number): Promise<UseRow[]> {
+  const { rows } = await tx.execute<UseRow>(sql`
+    SELECT topic, NULL::text AS control, ${BY_PLATFORM} FROM ops.statistics_use
+    WHERE day > ${before(period)} GROUP BY topic
+    UNION ALL (
+      SELECT topic, control, ${BY_PLATFORM} FROM ops.statistics_presses
+      WHERE day > ${before(period)} GROUP BY topic, control
+      HAVING greatest(sum(times) FILTER (WHERE platform = 'web'),
+        sum(times) FILTER (WHERE platform = 'ios'),
+        sum(times) FILTER (WHERE platform = 'android')) >= ${STATISTICS_FEWEST}::int
+      ORDER BY greatest(sum(times) FILTER (WHERE platform = 'web'),
+        sum(times) FILTER (WHERE platform = 'ios'),
+        sum(times) FILTER (WHERE platform = 'android')) DESC, topic, control
+      LIMIT ${mostPressed}::int)`);
+  return rows;
+}
+
+/**
+ * Adds this process's use to the days': one statement for both tables, in the
+ * order of their keys, so that two processes never wait for each other.
+ */
+export async function addUse(tx: Tx, use: UseSums): Promise<void> {
+  await tx.execute(sql`
+    WITH opened AS (
+      INSERT INTO ops.statistics_use AS u (day, platform, topic, times)
+      SELECT day, platform, topic, times FROM jsonb_to_recordset(${JSON.stringify(use.opened)}::jsonb)
+        AS c(day date, platform text, topic text, times bigint)
+      ORDER BY day, platform, topic
+      ON CONFLICT (day, platform, topic) DO UPDATE SET times = u.times + excluded.times)
+    INSERT INTO ops.statistics_presses AS p (day, platform, topic, control, times)
+    SELECT day, platform, topic, control, times
+    FROM jsonb_to_recordset(${JSON.stringify(use.presses)}::jsonb)
+      AS c(day date, platform text, topic text, control text, times bigint)
+    ORDER BY day, platform, topic, control
+    ON CONFLICT (day, platform, topic, control) DO UPDATE SET times = p.times + excluded.times`);
 }
 
 /** Adds this process's sums to the days': one statement however many rows. */

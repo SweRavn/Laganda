@@ -55,6 +55,7 @@ describe("the installation's functions", () => {
       "training_friends",
       "development_plans",
       "forum",
+      "use_statistics",
     ]);
   });
 

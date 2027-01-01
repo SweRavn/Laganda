@@ -88,7 +88,7 @@ test("statistics: the server now and over time, as pictures and as tables, witho
   const cpu = page.getByTestId("chart-cpu");
   await expect(cpu.getByRole("img", { name: /^Processor\. I snitt arbetade/ })).toBeVisible();
   // The same figures as a table, when it is asked for: a link, so no JavaScript is needed.
-  await expect(statistics.getByRole("table")).toHaveCount(0);
+  await expect(page.getByTestId("statistics-table")).toHaveCount(0);
   await cpu.getByRole("link", { name: "Visa som tabell: Processor" }).click();
   await expect(page).toHaveURL(/period=day&table=cpu#chart-cpu$/);
   await expect(cpu.getByRole("columnheader")).toHaveText(["Tid", "I snitt", "Som mest"]);
@@ -97,7 +97,31 @@ test("statistics: the server now and over time, as pictures and as tables, witho
   expect(await statistics.locator("[style]").count()).toBe(0);
   expect(await seriousOrWorse(page)).toEqual([]);
   await cpu.getByRole("link", { name: "Dölj tabellen: Processor" }).click();
-  await expect(statistics.getByRole("table")).toHaveCount(0);
+  await expect(page.getByTestId("statistics-table")).toHaveCount(0);
+
+  // What is used (part B): the help's own names, the most and the least, and all when asked for.
+  const use = page.getByTestId("statistics-use");
+  await expect(use.getByRole("table", { name: "Mest använda" }).getByRole("row")).toHaveCount(6);
+  await expect(use.getByRole("table", { name: "Minst använda" })).toBeVisible();
+  await expect(page.getByTestId("statistics-use-few")).toContainText("färre än 5 gånger");
+  await use.getByRole("link", { name: "Visa alla funktioner" }).click();
+  await expect(page).toHaveURL(/table=use#statistics-use$/);
+  // All of them, in a view without the charts, a hundred at a time.
+  await expect(use.getByRole("row")).toHaveCount(101);
+  await expect(page.getByTestId("chart-cpu")).toHaveCount(0);
+  for (const from of [100, 200]) {
+    await use.getByRole("link", { name: "Visa fler" }).click();
+    await expect(page).toHaveURL(new RegExp(`from=${from}#`));
+  }
+  await expect(use.getByRole("link", { name: "Visa fler" })).toHaveCount(0);
+  await expect(use.getByRole("row").last()).toContainText("färre än 5");
+  expect(await seriousOrWorse(page)).toEqual([]);
+  await use.getByRole("link", { name: "Visa bara några" }).click();
+  await expect(page.getByTestId("chart-cpu")).toBeVisible();
+  const again = page.getByTestId("statistics-presses").getByRole("table");
+  await expect(again).toContainText("chat-send");
+  await expect(again).toContainText("Svara");
+  expect(await seriousOrWorse(page)).toEqual([]);
 
   // Three years: the first month had fewer than five clubs, which is all that is said of it.
   await statistics.getByRole("link", { name: "3 år" }).click();

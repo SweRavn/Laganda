@@ -460,6 +460,7 @@ export type EnumNamespace =
   | "opsFeatures.conditions.training_friends"
   | "opsFeatures.conditions.development_plans"
   | "opsFeatures.conditions.forum"
+  | "opsFeatures.conditions.use_statistics"
   | "opsSecrets.names"
   | "opsSecrets.about"
   | "opsSecrets.failure"

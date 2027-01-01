@@ -6,5 +6,5 @@ import type { ReactNode } from "react";
 import { AppFrame } from "../../components/app-frame.tsx";
 
 export default function SignedInLayout({ children }: { children: ReactNode }) {
-  return <AppFrame>{children}</AppFrame>;
+  return <AppFrame counted>{children}</AppFrame>;
 }

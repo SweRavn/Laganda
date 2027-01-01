@@ -2,7 +2,8 @@
 "use client";
 // What the frame does on every page and nobody waits for (frame-keys.ts),
 // fetched once the page can be used: Escape closes a tooltip, and the browser's
-// time zone goes into a cookie, which the help does without (P3.14).
+// time zone goes into a cookie, which the help does without (P3.14). Where the
+// installation counts use (P3.48), what does so is fetched from there.
 //
 // A button with `data-map` opens a map (place-map.tsx), whose code is fetched
 // then. One listener for the document, so that the button needs no client
@@ -34,10 +35,7 @@ export function FrameLater({ timeZone }: { timeZone: boolean }) {
   }, []);
   useEffect(() => {
     void import("./frame-keys.ts").then(
-      (m) => {
-        m.dismissTooltips();
-        if (timeZone) m.rememberTimeZone();
-      },
+      (m) => m.start(timeZone),
       () => undefined,
     );
   }, [timeZone]);

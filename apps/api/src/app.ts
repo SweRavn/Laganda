@@ -139,7 +139,9 @@ export async function createApp(
       "request",
     );
     // Statistics (P3.48): one more in this process's memory, by who the client says it is.
-    if (route.startsWith(`/${API_PREFIX}/`)) countRequest(request.headers[CLIENT_PLATFORM_HEADER]);
+    // The statistics' own calls are not counted: they would move the shares they are beside.
+    if (route.startsWith(`/${API_PREFIX}/`) && !route.startsWith(`/${API_PREFIX}/statistics/`))
+      countRequest(request.headers[CLIENT_PLATFORM_HEADER]);
     if (!route.startsWith("/health/")) {
       duration.record(reply.elapsedTime, {
         "http.request.method": request.method,

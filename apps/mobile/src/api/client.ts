@@ -21,6 +21,7 @@ import {
 import { CryptoDigestAlgorithm, digest, randomUUID } from "expo-crypto";
 
 import type { TokenSet } from "../auth/tokens.ts";
+import { whileWaiting } from "../state/use-statistics.ts";
 import { noteAuthzVersion } from "./authz-version.ts";
 import { noteServerTime } from "./server-clock.ts";
 
@@ -111,7 +112,7 @@ export function authorizedFetch(context: RequestContext, base: typeof fetch = fe
     return base(new Request(again, { headers }));
   };
 
-  return async (input: RequestInfo | URL, init?: RequestInit) => {
+  const answer = async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input instanceof URL ? input.toString() : input, init);
     const retryCopy = request.clone();
     const tokens = await context.tokens();
@@ -127,6 +128,7 @@ export function authorizedFetch(context: RequestContext, base: typeof fetch = fe
     noteAuthzVersion(retried.headers.get(AUTHZ_VERSION_HEADER));
     return retried;
   };
+  return (input, init) => whileWaiting(() => answer(input, init));
 }
 
 export function createAppApiClient(

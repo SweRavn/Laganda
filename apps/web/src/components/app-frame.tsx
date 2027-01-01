@@ -24,12 +24,12 @@ import {
 import { ActionForm } from "./action-form.tsx";
 import { ADMINISTRATION_PERMISSIONS } from "./administration.ts";
 import { HeaderPicture, PrintedClub } from "./club-header.tsx";
+import { LOGOUT_FORM } from "./frame-forms.ts";
 import { FunctionSearch } from "./function-search/box.tsx";
 import { myPageOf, myPagesOf } from "./my-pages.ts";
 import { entryOf, MENU_SECTIONS, partsFor, sectionOf } from "./sections.ts";
 import { wardEntries } from "./ward-labels.ts";
 
-export const LOGOUT_FORM = "logout-form";
 export const VIEWING_AS_FORM = "viewing-as-form";
 const ALL_CLUBS_FORM = "all-clubs-form";
 /** The main navigation, opened from the phone's bar. */
@@ -44,7 +44,17 @@ interface NavItem {
   current: boolean;
 }
 
-export async function AppFrame({ children }: { children: ReactNode }) {
+export async function AppFrame({
+  children,
+  counted = false,
+}: {
+  children: ReactNode;
+  /**
+   * The page is one of those whose use is counted while the installation has
+   * that on (ADR 0109): the pages behind the login, but for the operators' own.
+   */
+  counted?: boolean;
+}) {
   const session = await requireSession();
   const [t, locale, timeZone, me, clubs, wards, club, path, unread, look] = await Promise.all([
     getTranslations(),
@@ -68,6 +78,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
   const actingFor = wards.wards.filter((w) => w.rights.includes("act_on_behalf"));
   const viewingAs = actingFor.find((w) => w.person.id === session.record.viewingAs) ?? null;
   const myName = personLabel(me.person);
+  const countsUse = counted && me.useStatistics === true && !/^\/ops(\/|$)/.test(pathname);
 
   // Two rows (ADR 0055, rule 12): what is one's own, and below it the chosen club.
   const mine: NavItem[] = [
@@ -429,7 +440,12 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         <input type="hidden" name="csrf" value={csrf} />
         <input type="hidden" name="returnTo" value={path} />
       </form>
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+      {/* `data-use`: frame-keys.ts fetches what counts (use-statistics.ts). */}
+      <main
+        id="main"
+        className="mx-auto w-full max-w-5xl flex-1 px-4 py-6"
+        {...(countsUse ? { "data-use": "" } : {})}
+      >
         {children}
       </main>
       <PhoneBar

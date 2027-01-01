@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { InstallationFeatures } from "@laganda/server-kit/features";
 import { Inject, Module, type OnApplicationShutdown, type OnModuleInit } from "@nestjs/common";
 
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { FEATURES } from "../../platform/infra/features.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
-import { StatisticsController } from "./statistics.controller.ts";
+import { StatisticsController, UseController } from "./statistics.controller.ts";
 import { StatisticsService } from "./statistics.service.ts";
 
 @Module({
   imports: [AuthorizationModule],
-  controllers: [StatisticsController],
+  controllers: [StatisticsController, UseController],
   providers: [
     {
       provide: StatisticsService,
-      inject: [DATABASE],
-      useFactory: (db: OptionalDatabase) => new StatisticsService(requireDatabase(db)),
+      inject: [DATABASE, FEATURES],
+      useFactory: (db: OptionalDatabase, features: InstallationFeatures) =>
+        new StatisticsService(requireDatabase(db), () => features.isOn("use_statistics")),
     },
   ],
 })

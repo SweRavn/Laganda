@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Statistics for the operator (P3.48 part A, ADR 0109): read with
-// `maintenance` and a second factor only; a number under five is never in the
-// answer, nor to be worked out from it; the API's own counting costs a request
-// nothing and stores a day, a platform and a sum.
+// Statistics for the operator (P3.48, ADR 0109): read with `maintenance` and a
+// second factor only; a number under five is never in the answer, nor to be
+// worked out from it; the API's own counting costs a request nothing and stores
+// a day, a platform and a sum. Part B: what the web and the app send holds
+// nothing of who, where or what somebody wrote, and is kept as sums per day of
+// names that the API knows itself; off, nothing is counted.
 import { sql } from "@laganda/db";
 import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { OpsStatistics, StatisticsDay } from "@laganda/shared";
@@ -14,6 +16,8 @@ import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
 import { shares, StatisticsService } from "./statistics.service.ts";
+import { takeUse } from "./use-counts.ts";
+import { USE_TOPICS } from "./use-names.ts";
 
 let t: TestDatabase;
 let app: TestApp;
@@ -68,7 +72,8 @@ describe("statistics for the operator", () => {
         await tx.execute(sql`
           SELECT 1 FROM ops.statistics_samples UNION ALL SELECT 1 FROM ops.statistics_hours
           UNION ALL SELECT 1 FROM ops.statistics_days UNION ALL SELECT 1 FROM ops.statistics_counts
-          UNION ALL SELECT 1 FROM ops.statistics_requests`)
+          UNION ALL SELECT 1 FROM ops.statistics_requests UNION ALL SELECT 1 FROM ops.statistics_use
+          UNION ALL SELECT 1 FROM ops.statistics_presses`)
       ).rows;
     });
     expect(seen).toEqual([]);
@@ -241,5 +246,232 @@ describe("statistics for the operator", () => {
       "UPDATE ops.statistics_samples SET sampled_at = sampled_at - interval '1 hour'",
     );
     expect((await read("day")).json.now).toBeNull();
+  });
+});
+
+describe("statistics of use (part B)", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const press = { topic: "chat.room", control: "chat-send", times: 1 };
+  const nothing = { opened: [], presses: [] };
+  async function send(
+    body: unknown,
+    { platform = "web", to = app, person = other, headers = {} } = {},
+  ): Promise<{ status: number; text: string }> {
+    const res = await to.app
+      .getHttpAdapter()
+      .getInstance()
+      .inject({
+        method: "POST",
+        url: "/api/v1/statistics/use",
+        headers: {
+          authorization: `Bearer ${await devToken(person.id)}`,
+          "x-client-platform": platform,
+          ...headers,
+        },
+        payload: body as object,
+      });
+    return { status: res.statusCode, text: res.body };
+  }
+  const rows = async () => ({
+    opened: (
+      await t.query(
+        "admin",
+        `SELECT day::text AS day, platform, topic, times::int AS times FROM ops.statistics_use
+         ORDER BY day, platform, topic`,
+      )
+    ).rows,
+    presses: (
+      await t.query(
+        "admin",
+        `SELECT day::text AS day, platform, topic, control, times::int AS times
+         FROM ops.statistics_presses ORDER BY day, platform, topic, control`,
+      )
+    ).rows,
+  });
+  const fresh = async () => {
+    takeUse();
+    await t.query("admin", "DELETE FROM ops.statistics_use");
+    await t.query("admin", "DELETE FROM ops.statistics_presses");
+  };
+
+  it("is taken from whoever is logged in, in memory, and stored as sums of known names", async () => {
+    await fresh();
+    takeRequestCounts();
+    const anonymous = await app.app.getHttpAdapter().getInstance().inject({
+      method: "POST",
+      url: "/api/v1/statistics/use",
+      payload: nothing,
+    });
+    expect(anonymous.statusCode).toBe(401);
+
+    const both = { opened: [{ topic: "chat.room", times: 2 }], presses: [press] };
+    expect(await send(both)).toEqual({ status: 204, text: "" });
+    expect((await send(both, { person: operator })).status).toBe(204);
+    // A name that no page or control of ours has: the function is dropped, the control is "other".
+    const made = {
+      opened: [{ topic: "maja.lind", times: 3 }],
+      presses: [
+        { topic: "maja.lind", control: "chat-send", times: 1 },
+        { ...press, control: "call-maja-lind" },
+      ],
+    };
+    expect((await send(made, { platform: "ios" })).status).toBe(204);
+    // The operators' own pages are not counted, nor anything but the web and the app.
+    await send({ ...nothing, opened: [{ topic: "ops.statistics", times: 1 }] });
+    await send(both, { platform: "curl" });
+    expect(await rows()).toEqual(nothing);
+
+    const service = app.app.get(StatisticsService);
+    await service.flush();
+    // Another API process adds to the same rows.
+    await send({ ...nothing, opened: [{ topic: "chat.room", times: 1 }] });
+    await service.flush();
+    expect(await rows()).toEqual({
+      opened: [{ day: today, platform: "web", topic: "chat.room", times: 5 }],
+      presses: [
+        { day: today, platform: "ios", topic: "chat.room", control: "other", times: 1 },
+        { day: today, platform: "web", topic: "chat.room", control: "chat-send", times: 2 },
+      ],
+    });
+    // Its own calls do not move the shares of web, iPhone and Android.
+    const counted = (
+      await t.query(
+        "admin",
+        "SELECT 1 FROM ops.statistics_requests WHERE platform = 'ios' AND day = $1 AND requests > 1000",
+        [today],
+      )
+    ).rows;
+    expect(counted).toEqual([]);
+    expect(takeRequestCounts()).toEqual([]);
+  });
+
+  it("refuses anything that could say who, where or when", async () => {
+    await fresh();
+    const opened = { topic: "chat.mine", times: 1 };
+    const id = operator.id;
+    for (const body of [
+      { ...nothing, personId: id },
+      { ...nothing, clubId: id, at: new Date().toISOString() },
+      { ...nothing, page: "/clubs/riverside/members" },
+      { opened: [{ ...opened, personId: id }], presses: [] },
+      { opened: [{ ...opened, topic: id }], presses: [] },
+      { opened: [{ ...opened, topic: `chat.${id}` }], presses: [] },
+      { opened: [{ ...opened, topic: "maja@example.org" }], presses: [] },
+      { opened: [], presses: [{ ...press, control: "maja@example.org" }] },
+      { opened: [], presses: [{ ...press, control: `row-${id}` }] },
+      { opened: [], presses: [{ ...press, control: "0701234567" }] },
+      { opened: [], presses: [{ ...press, control: "Ring Maja" }] },
+      { opened: [], presses: [{ ...press, text: "Ring Maja" }] },
+      // Nor numbers that nobody can have made in a minute.
+      { opened: [{ ...opened, times: 31 }], presses: [] },
+      { opened: [{ ...opened, times: 0 }], presses: [] },
+      { opened: [{ ...opened, times: 1.5 }], presses: [] },
+      { opened: Array.from({ length: 2 }, () => ({ ...opened, times: 20 })), presses: [] },
+      { opened: [], presses: [{ ...press, times: 11 }] },
+      { opened: [] },
+      [],
+    ]) {
+      const answer = await send(body);
+      expect(answer.status, JSON.stringify(body)).toBe(400);
+      expect(answer.text).not.toContain("maja@example.org");
+    }
+    expect(takeUse()).toEqual(nothing);
+  });
+
+  it("gives whole fives, never a number under five nor a sum to work it out from", async () => {
+    await fresh();
+    await t.query(
+      "admin",
+      `INSERT INTO ops.statistics_use (day, platform, topic, times) VALUES
+         ($1::date, 'web', 'chat.room', 12), ($1::date - 3, 'web', 'chat.room', 2),
+         ($1::date, 'ios', 'chat.room', 4), ($1::date - 20, 'ios', 'chat.room', 2),
+         ($1::date, 'web', 'chat.mine', 4), ($1::date, 'android', 'chat.mine', 9)`,
+      [today],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO ops.statistics_presses (day, platform, topic, control, times) VALUES
+         ($1::date, 'web', 'chat.room', 'chat-send', 3), ($1::date - 1, 'web', 'chat.room', 'chat-send', 4),
+         ($1::date, 'ios', 'chat.room', 'chat-send', 4),
+         -- Ten together, but under five on each: not shown at all.
+         ($1::date, 'web', 'chat.mine', 'other', 4), ($1::date, 'ios', 'chat.mine', 'other', 3),
+         ($1::date, 'android', 'chat.mine', 'other', 3)`,
+      [today],
+    );
+    const use = (await read("fortnight")).json.use!;
+    expect(use.functions.slice(0, 2)).toEqual([
+      { topic: "chat.room", web: 10, ios: "few", android: "few" },
+      { topic: "chat.mine", web: "few", ios: "few", android: 5 },
+    ]);
+    // Every function is there: opened four times and never look the same, and are in the order of their names.
+    expect(use.functions).toHaveLength(USE_TOPICS.length);
+    const rest = use.functions.slice(2);
+    expect(rest.every((f) => f.web === "few" && f.ios === "few" && f.android === "few")).toBe(true);
+    expect(rest.map((f) => f.topic)).toEqual(rest.map((f) => f.topic).sort());
+    expect(use.presses).toEqual([
+      { topic: "chat.room", control: "chat-send", web: 5, ios: "few", android: "few" },
+    ]);
+    // A longer period reaches five where a shorter one did not, in whole fives too.
+    const quarter = (await read("quarter")).json.use!;
+    expect(quarter.functions[0]).toEqual({ topic: "chat.room", web: 10, ios: 5, android: "few" });
+    for (const period of ["fortnight", "quarter", "years"]) {
+      const numbers = JSON.stringify((await read(period)).json.use).match(/:\d+/g) ?? [];
+      expect(numbers.every((n) => Number(n.slice(1)) >= 5 && Number(n.slice(1)) % 5 === 0)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("takes no more from one account than its limit", async () => {
+    await fresh();
+    const answers = [];
+    for (let i = 0; i < 31; i++) {
+      answers.push((await send({ ...nothing, presses: [press] }, { person: operator })).status);
+    }
+    // Earlier tests have used some of the operator's minute.
+    expect(answers[0]).toBe(204);
+    expect(answers.at(-1)).toBe(429);
+  });
+
+  it("counts, stores and shows nothing while it is off, and answers as quietly", async () => {
+    await fresh();
+    const off = await createTestApp({
+      NODE_ENV: "development",
+      DATABASE_URL: t.url("app"),
+      DEV_AUTH: "true",
+      DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
+      FEATURE_USE_STATISTICS: "false",
+      ...NO_RATE_LIMITS,
+    });
+    try {
+      const body = { opened: [{ topic: "chat.room", times: 1 }], presses: [press] };
+      expect(await send(body, { to: off })).toEqual({ status: 204, text: "" });
+      expect(takeUse()).toEqual(nothing);
+      const get = async (url: string, person: BuiltPerson) =>
+        (
+          await off.app
+            .getHttpAdapter()
+            .getInstance()
+            .inject({
+              method: "GET",
+              url,
+              headers: { authorization: `Bearer ${await devToken(person.id, { mfa: true })}` },
+            })
+        ).json<{ use?: unknown; useStatistics?: boolean }>();
+      expect((await get("/api/v1/me", other)).useStatistics).toBe(false);
+      await t.query(
+        "admin",
+        "INSERT INTO ops.statistics_use (day, platform, topic, times) VALUES ($1, 'web', 'chat.room', 9)",
+        [today],
+      );
+      expect((await get("/api/v1/ops/statistics", operator)).use).toBeNull();
+      // Counted before it was turned off, and not yet stored: dropped.
+      await send(body);
+      await off.app.get(StatisticsService).flush();
+      expect((await rows()).presses).toEqual([]);
+      expect(takeUse()).toEqual(nothing);
+    } finally {
+      await off.close();
+    }
   });
 });

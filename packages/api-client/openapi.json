@@ -57537,6 +57537,9 @@
           },
           "developmentPlans": {
             "type": "boolean"
+          },
+          "useStatistics": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -71019,6 +71022,9 @@
               "android",
               "other"
             ]
+          },
+          "use": {
+            "$ref": "#/components/schemas/StatisticsUse"
           }
         },
         "required": [
@@ -71285,6 +71291,140 @@
           "activePeople",
           "logins",
           "requests"
+        ]
+      },
+      "StatisticsUse": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "web": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 5
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "few"
+                      ]
+                    }
+                  ]
+                },
+                "ios": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 5
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "few"
+                      ]
+                    }
+                  ]
+                },
+                "android": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 5
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "few"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "topic",
+                "web",
+                "ios",
+                "android"
+              ]
+            }
+          },
+          "presses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "control": {
+                  "type": "string"
+                },
+                "web": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 5
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "few"
+                      ]
+                    }
+                  ]
+                },
+                "ios": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 5
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "few"
+                      ]
+                    }
+                  ]
+                },
+                "android": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 5
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "few"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "topic",
+                "control",
+                "web",
+                "ios",
+                "android"
+              ]
+            }
+          }
+        },
+        "required": [
+          "functions",
+          "presses"
         ]
       },
       "StorageUse": {
@@ -74988,6 +75128,70 @@
             ]
           }
         ]
+      },
+      "CountUse": {
+        "type": "object",
+        "properties": {
+          "opened": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^[a-z]+(-[a-z]+)*\\.[a-z]+(-[a-z]+)*$"
+                },
+                "times": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "topic",
+                "times"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          },
+          "presses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^[a-z]+(-[a-z]+)*\\.[a-z]+(-[a-z]+)*$"
+                },
+                "control": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^[a-z]+(-[a-z]+)*$"
+                },
+                "times": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "topic",
+                "control",
+                "times"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "opened",
+          "presses"
+        ],
+        "additionalProperties": false
       },
       "HealthResponse": {
         "type": "object",
@@ -198874,7 +199078,8 @@
                 "my_training",
                 "training_friends",
                 "development_plans",
-                "forum"
+                "forum",
+                "use_statistics"
               ]
             },
             "required": true,
@@ -205404,7 +205609,7 @@
     "/api/v1/ops/statistics": {
       "get": {
         "operationId": "Statistics_read",
-        "summary": "The server's load, memory, disk and data over time; clubs, people and logins per day; requests by platform. Numbers under five are given as \"few\"",
+        "summary": "The server's load, memory, disk and data over time; clubs, people and logins per day; requests by platform; functions opened and repeated presses. Numbers under five are given as \"few\"",
         "x-second-factor": true,
         "tags": [
           "ops"
@@ -214497,6 +214702,85 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReportSharedContent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/statistics/use": {
+      "post": {
+        "operationId": "Use_count",
+        "summary": "Count functions opened and repeated presses, as sums. Who sends it is neither stored nor logged; while the function is off (`useStatistics` in /me) nothing is counted",
+        "tags": [
+          "statistics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountUse"
               }
             }
           }

@@ -24,7 +24,7 @@ beforeEach(async () => {
   await t.query(
     "admin",
     `TRUNCATE ops.statistics_samples, ops.statistics_hours, ops.statistics_days,
-       ops.statistics_counts, ops.statistics_requests`,
+       ops.statistics_counts, ops.statistics_requests, ops.statistics_use, ops.statistics_presses`,
   );
 });
 
@@ -181,7 +181,13 @@ describe("the night's numbers", () => {
          FROM (VALUES (interval '3 years' - interval '2 days'), (interval '3 years' + interval '2 days')) v(d);
        INSERT INTO ops.statistics_requests (day, platform, requests)
          SELECT (now() - d)::date, 'web', 9
-         FROM (VALUES (interval '24 months' - interval '2 days'), (interval '24 months' + interval '2 days')) v(d)`,
+         FROM (VALUES (interval '24 months' - interval '2 days'), (interval '24 months' + interval '2 days')) v(d);
+       INSERT INTO ops.statistics_use (day, platform, topic, times)
+         SELECT (now() - d)::date, 'ios', 'chat.mine', 9
+         FROM (VALUES (interval '24 months' - interval '2 days'), (interval '24 months'), (interval '24 months' + interval '2 days')) v(d);
+       INSERT INTO ops.statistics_presses (day, platform, topic, control, times)
+         SELECT (now() - d)::date, 'web', 'chat.mine', 'chat-send', 9
+         FROM (VALUES (interval '24 months' - interval '2 days'), (interval '24 months'), (interval '24 months' + interval '2 days')) v(d)`,
     );
     await statisticsDailyTask(t.db)({}, helpers);
     const { rows } = await t.query(
@@ -190,8 +196,18 @@ describe("the night's numbers", () => {
          (SELECT count(*)::int FROM ops.statistics_hours) AS hours,
          (SELECT count(*)::int FROM ops.statistics_days) AS days,
          (SELECT count(*)::int FROM ops.statistics_counts WHERE clubs = 9) AS counts,
-         (SELECT count(*)::int FROM ops.statistics_requests) AS requests`,
+         (SELECT count(*)::int FROM ops.statistics_requests) AS requests,
+         (SELECT count(*)::int FROM ops.statistics_use) AS use,
+         (SELECT count(*)::int FROM ops.statistics_presses) AS presses`,
     );
-    expect(rows[0]).toEqual({ samples: 1, hours: 1, days: 1, counts: 1, requests: 1 });
+    expect(rows[0]).toEqual({
+      samples: 1,
+      hours: 1,
+      days: 1,
+      counts: 1,
+      requests: 1,
+      use: 1,
+      presses: 1,
+    });
   });
 });

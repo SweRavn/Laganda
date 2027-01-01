@@ -72,9 +72,15 @@ Begynner disken å bli full, trenger serveren mer plass.
 
 ## Statistikk {#statistics}
 
-Under «Statistikk» ser du hvordan serveren har det og hvor mye {product} brukes: prosessor, minne, disk og data inn og ut over tid, hvor mange klubber og personer som finnes her, hvor mange som er aktive og logger inn per dag, og om de bruker nettet, iPhone eller Android.
+Under «Statistikk» ser du hvordan serveren har det og hvor mye {product} brukes: prosessor, minne, disk og data inn og ut over tid, hvor mange klubber og personer som finnes her, hvor mange som er aktive og logger inn per dag, om de bruker nettet, iPhone eller Android, og hvilke funksjoner de bruker.
 
 Velg 24 timer, 14 dager, 90 dager eller 3 år. Under hvert bilde finnes «Vis som tabell» med de samme tallene.
+
+Under «Hva som brukes» står de mest og minst brukte funksjonene. «Vis alle funksjoner» viser resten. Under «Der noen trykker om og om igjen» står knapper som er trykket minst tre ganger på rad uten at noe skjedde. Der er ofte noe ødelagt eller vanskelig å forstå.
+
+- De antallene er rundet ned til hele femmere.
+- Bare sider bak innloggingen telles, aldri operatørkonsollen. Den som har bedt nettleseren sin om ikke å bli fulgt, telles ikke.
+- Dette telles bare når «Statistikk over hva som brukes» er på under «Funksjoner». Der står det også hva som må være gjort først. [Slik slår du på en funksjon](help:turn-functions-on#change)
 
 - Alt er summer. Ingen person og ingen klubb kan ses i dem.
 - Et antall under fem vises som «færre enn 5».

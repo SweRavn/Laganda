@@ -131,6 +131,7 @@ export class MeController {
       myTraining: this.features.isOn("my_training"),
       trainingFriends: this.features.isOn("training_friends"),
       developmentPlans: this.features.isOn("development_plans"),
+      useStatistics: this.features.isOn("use_statistics"),
     };
   }
 

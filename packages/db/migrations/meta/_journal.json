@@ -1317,6 +1317,13 @@
       "when": 1808992800000,
       "tag": "0239_installation_secrets",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1809079200000,
+      "tag": "0240_statistics_of_use",
+      "breakpoints": true
     }
   ]
 }
