@@ -781,10 +781,13 @@ describe("between production and the test server", () => {
     expect(a.pending()).toBe(0);
     expect(toHosts("test").some((r) => r.path.includes(PROD_ACTIVITY))).toBe(false);
     const store = (which: string) => [...mockPhone.mmkv.keys()].filter((k) => k.startsWith(which));
-    expect(store("/cache/mmkv/")).toEqual([`/cache/mmkv/query-cache-${PROD_PERSON}`]);
-    expect(store("/cache/test.mmkv/")).toEqual([
-      `/cache/test.mmkv/test.query-cache-${PROD_PERSON}`,
-    ]);
+    const production = store("/cache/mmkv/");
+    expect(production).toContain(`/cache/mmkv/query-cache-${PROD_PERSON}`);
+    expect(production).toContain(`/cache/mmkv/unsent-${PROD_PERSON}`);
+    for (const file of production) expect(file).toMatch(/^\/cache\/mmkv\/(query-cache|unsent)-/);
+    const test = store("/cache/test.mmkv/");
+    expect(test).toContain(`/cache/test.mmkv/test.unsent-${PROD_PERSON}`);
+    for (const file of test) expect(file).toMatch(/^\/cache\/test\.mmkv\/test\./);
     expect(mockPhone.secure.get(`laganda.cache-key.${PROD_PERSON}`)).not.toBe(
       mockPhone.secure.get(`test.laganda.cache-key.${PROD_PERSON}`),
     );

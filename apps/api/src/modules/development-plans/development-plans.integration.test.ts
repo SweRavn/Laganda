@@ -1837,7 +1837,8 @@ describe("the policy and the database", () => {
     await compare("the adult's ended");
     await switchClub(x.club, false);
     await compare("the club off");
-  });
+    // Some 700 requests: 7 seconds on a fast machine, over 30 on CI's slowest.
+  }, 120_000);
 });
 
 describe("export, merging and erasure", () => {

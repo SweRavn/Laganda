@@ -16,7 +16,7 @@ What exists already:
   and web links use. `fingerprint.config.js` leaves `extra` out.
 - `src/state/session.tsx`: login, cache and outbox per **person**, not per
   server: `laganda.login`, `laganda.cache-key.<person>` in the secure store,
-  `query-cache-<person>` (MMKV), and `settings` for what is not secret.
+  `query-cache-<person>` and `unsent-<person>` (MMKV), and `settings` for what is not secret.
 - Files outside the account's cache: `sheet-music/<person>`,
   `training-pictures/<person>`, `cash-desk-receipts` and the match recordings
   (`src/api/match-notes-outbox.ts`), the last two without a person.

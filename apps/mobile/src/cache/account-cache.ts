@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The persisted query cache (ADR 0028): one MMKV instance per account,
-// encrypted with a random key kept in the secure store, in the app's cache
-// directory (never in iCloud or Android backups). It holds names of
-// protected people for viewers allowed to see them, so it is wiped with its
-// key on logout and when another account logs in, and it is never logged.
+// The persisted query cache (ADR 0028) and what waits to be sent: MMKV files
+// per account, encrypted with a random key kept in the secure store, in the
+// app's cache directory (never in iCloud or Android backups). They hold names
+// of protected people for viewers allowed to see them, so they are wiped with
+// their key on logout and when another account logs in, and are never logged.
+//
+// The phone may end the app at any moment, also in the middle of a write, and
+// MMKV then throws away everything in that file. The queries are written as
+// much as once a second, so they have two files and every write goes to the
+// one that was not written last: one of them is always whole. What waits to
+// be sent, which is nowhere else, is in a file of its own.
 
 import { getRandomBytes } from "expo-crypto";
 import { Paths } from "expo-file-system";
@@ -26,7 +32,18 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
-const instanceId = (personId: string, server?: Server) => named(`query-cache-${personId}`, server);
+const FILES = {
+  a: (personId: string) => `query-cache-${personId}`,
+  b: (personId: string) => `query-cache-${personId}.b`,
+  /** Which of the two was written last. */
+  last: (personId: string) => `query-cache-${personId}.last`,
+  unsent: (personId: string) => `unsent-${personId}`,
+} as const;
+type Name = keyof typeof FILES;
+const NAMES = Object.keys(FILES) as Name[];
+
+const instanceId = (name: Name, personId: string, server?: Server) =>
+  named(FILES[name](personId), server);
 export const cacheKeyName = (personId: string, server?: Server) =>
   named(`laganda.cache-key.${personId}`, server);
 const cacheDir = (server?: Server) =>
@@ -38,7 +55,44 @@ const toBase64Url = (bytes: Uint8Array) =>
     .replaceAll("/", "_")
     .replaceAll("=", "");
 
-let open: { personId: string; mmkv: MMKV } | null = null;
+const openFile = (name: Name, personId: string, key: string, server?: Server): MMKV =>
+  createMMKV({
+    id: instanceId(name, personId, server),
+    path: cacheDir(server),
+    encryptionKey: key,
+    encryptionType: "AES-256",
+    // Of a damaged file, whatever can be read: it is nowhere else.
+    ...(name === "unsent" ? { recoveryStrategy: "recover-on-error" as const } : {}),
+  });
+
+/** `mmkv`: what waits to be sent; `clear`: all of the account's files. */
+let open: { personId: string; mmkv: MMKV; clear: () => void } | null = null;
+
+/** JSON from a file that may have been damaged: null and not an error at the app's start. */
+function parsed(key: string): unknown {
+  try {
+    return JSON.parse(open?.mmkv.getString(key) ?? "null") as unknown;
+  } catch {
+    return null;
+  }
+}
+
+const QUERIES = "queries";
+const MOVED = "moved";
+
+/** Until July 2027: an older version kept what waits to be sent among the queries. */
+function moveUnsent(from: MMKV, to: MMKV): void {
+  const there = new Set(to.getAllKeys());
+  for (const key of from.getAllKeys()) {
+    if (key === QUERIES) continue;
+    const value =
+      key.startsWith(RECORDING) || key.startsWith(PICTURE)
+        ? from.getBuffer(key)
+        : from.getString(key);
+    if (value !== undefined && !there.has(key)) to.set(key, value);
+    from.remove(key);
+  }
+}
 
 export async function openAccountCache(
   personId: string,
@@ -46,24 +100,43 @@ export async function openAccountCache(
 ): Promise<KeyValueStorage> {
   // Whose keys to delete when the test server's data goes (test-data.ts).
   if (ON_TEST_SERVER) serverState.rememberTestPerson(personId);
-  let key = await secure.get(cacheKeyName(personId));
-  if (!key) {
-    // 24 random bytes → 32 characters: the AES-256 key size.
-    key = toBase64Url(getRandomBytes(24));
-    await secure.set(cacheKeyName(personId), key);
+  const kept = await secure.get(cacheKeyName(personId));
+  // 24 random bytes → 32 characters: the AES-256 key size.
+  const key = kept ?? toBase64Url(getRandomBytes(24));
+  if (!kept) await secure.set(cacheKeyName(personId), key);
+
+  // Opened when first needed: reading a file that is not used would only make the start slower.
+  const files = new Map<Name, MMKV>();
+  const file = (name: Name): MMKV => {
+    const known = files.get(name);
+    if (known) return known;
+    const mmkv = openFile(name, personId, key);
+    files.set(name, mmkv);
+    return mmkv;
+  };
+  const clear = () => {
+    for (const name of NAMES) file(name).clearAll();
+  };
+  // Files of an earlier login, whose key is gone.
+  if (!kept) clear();
+  if (!file("last").getBoolean(MOVED)) {
+    moveUnsent(file("a"), file("unsent"));
+    file("last").set(MOVED, true);
   }
-  const mmkv = createMMKV({
-    id: instanceId(personId),
-    path: cacheDir(),
-    encryptionKey: key,
-    encryptionType: "AES-256",
-  });
-  open = { personId, mmkv };
+  open = { personId, mmkv: file("unsent"), clear };
+
+  const written = (): "a" | "b" => (file("last").getString(QUERIES) === "b" ? "b" : "a");
+  const other = (name: "a" | "b") => (name === "a" ? "b" : "a");
   return {
-    getItem: (k) => mmkv.getString(k) ?? null,
-    setItem: (k, value) => mmkv.set(k, value),
+    getItem: (k) => file(written()).getString(k) ?? file(other(written())).getString(k) ?? null,
+    setItem: (k, value) => {
+      const next = other(written());
+      file(next).set(k, value);
+      file("last").set(QUERIES, next);
+    },
     removeItem: (k) => {
-      mmkv.remove(k);
+      file("a").remove(k);
+      file("b").remove(k);
     },
   };
 }
@@ -71,10 +144,10 @@ export async function openAccountCache(
 /** Deletes an account's cache and its key, its sheet music, training pictures, films, programmes' media and copies of plans. */
 export async function wipeAccountCache(personId: string, secure: SecureStorage): Promise<void> {
   if (open?.personId === personId) {
-    open.mmkv.clearAll();
+    open.clear();
     open = null;
   }
-  deleteMMKV(instanceId(personId));
+  for (const name of NAMES) deleteMMKV(instanceId(name, personId));
   wipeSheetMusic(personId);
   wipeTrainingPictures(personId);
   wipeFilms(personId);
@@ -91,12 +164,7 @@ export async function wipeAccountCache(personId: string, secure: SecureStorage):
 export async function wipeTestCache(personId: string, secure: SecureStorage): Promise<void> {
   const key = await secure.get(cacheKeyName(personId, "test"));
   if (!key) return;
-  createMMKV({
-    id: instanceId(personId, "test"),
-    path: cacheDir("test"),
-    encryptionKey: key,
-    encryptionType: "AES-256",
-  }).clearAll();
+  for (const name of NAMES) openFile(name, personId, key, "test").clearAll();
   await secure.delete(cacheKeyName(personId, "test"));
 }
 
@@ -168,8 +236,9 @@ export const keptUnsent = (): Unsent[] =>
     .filter((k) => k.startsWith(UNSENT))
     .map((k) => ({
       key: JSON.parse(k.slice(UNSENT.length)) as string[],
-      data: JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown,
-    }));
+      data: parsed(k),
+    }))
+    .filter(({ data }) => data !== null);
 
 // --- Writes of the outbox that are not sent (P1.5) -----------------------------------------
 
@@ -185,7 +254,7 @@ export const dropWrite = (key: string): void => {
 export const keptWrites = (): unknown[] =>
   (open?.mmkv.getAllKeys() ?? [])
     .filter((k) => k.startsWith(WRITE))
-    .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown)
+    .map(parsed)
     .filter((write) => write !== null);
 
 // --- What one writes in the forum until it is sent (P3.42 part B) --------------------------
@@ -195,8 +264,7 @@ const FORUM = "forum-draft:";
 export function keepForumDraft(key: string, draft: unknown): void {
   open?.mmkv.set(FORUM + key, JSON.stringify(draft));
 }
-export const keptForumDraft = (key: string): unknown =>
-  JSON.parse(open?.mmkv.getString(FORUM + key) ?? "null") as unknown;
+export const keptForumDraft = (key: string): unknown => parsed(FORUM + key);
 export const dropForumDraft = (key: string): void => {
   open?.mmkv.remove(FORUM + key);
 };
@@ -204,7 +272,7 @@ export const dropForumDraft = (key: string): void => {
 export const dropForumDrafts = (which: (forumId: string) => boolean): void => {
   for (const k of open?.mmkv.getAllKeys() ?? []) {
     if (!k.startsWith(FORUM)) continue;
-    const draft = JSON.parse(open?.mmkv.getString(k) ?? "null") as { forumId?: string } | null;
+    const draft = parsed(k) as { forumId?: string } | null;
     if (draft?.forumId && which(draft.forumId)) open?.mmkv.remove(k);
   }
 };
@@ -217,15 +285,14 @@ const MATCH_MOVE = "match-move-draft:";
 export function keepMatchMoveDraft(key: string, draft: { until: string }): void {
   open?.mmkv.set(MATCH_MOVE + key, JSON.stringify(draft));
 }
-export const keptMatchMoveDraft = (key: string): unknown =>
-  JSON.parse(open?.mmkv.getString(MATCH_MOVE + key) ?? "null") as unknown;
+export const keptMatchMoveDraft = (key: string): unknown => parsed(MATCH_MOVE + key);
 export const dropMatchMoveDraft = (key: string): void => {
   open?.mmkv.remove(MATCH_MOVE + key);
 };
 export const dropOldMatchMoveDrafts = (now: number): void => {
   for (const k of open?.mmkv.getAllKeys() ?? []) {
     if (!k.startsWith(MATCH_MOVE)) continue;
-    const draft = JSON.parse(open?.mmkv.getString(k) ?? "null") as { until?: string } | null;
+    const draft = parsed(k) as { until?: string } | null;
     if (!(Date.parse(draft?.until ?? "") > now)) open?.mmkv.remove(k);
   }
 };
@@ -238,16 +305,13 @@ const WORKOUT = "workout-draft:";
 export function keepWorkoutDraft(key: string, draft: unknown): void {
   open?.mmkv.set(WORKOUT + key, JSON.stringify(draft));
 }
-export const keptWorkoutDraft = (key: string): unknown =>
-  JSON.parse(open?.mmkv.getString(WORKOUT + key) ?? "null") as unknown;
+export const keptWorkoutDraft = (key: string): unknown => parsed(WORKOUT + key);
 export const dropWorkoutDraft = (key: string): void => {
   open?.mmkv.remove(WORKOUT + key);
 };
 /** Those whose key begins so (a training programme that is being written, P3.38). */
 export const keptWorkoutDrafts = (prefix: string): unknown[] =>
-  (open?.mmkv.getAllKeys() ?? [])
-    .filter((k) => k.startsWith(WORKOUT + prefix))
-    .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown);
+  (open?.mmkv.getAllKeys() ?? []).filter((k) => k.startsWith(WORKOUT + prefix)).map(parsed);
 /** What is not to be kept any more is not on the phone either: all, or those whose key begins so. */
 export const dropWorkoutDrafts = (prefix = ""): void => {
   for (const k of open?.mmkv.getAllKeys() ?? []) {
