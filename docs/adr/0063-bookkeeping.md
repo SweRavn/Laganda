@@ -283,3 +283,57 @@ Maintainer's decision: **notify, then delete**.
   team cash desk entries can carry a project too (ADR 0048 and 0068,
   2026-12-26); fees and duties bought out never do, and sign-up fees for events (P3.6) carry neither. A posted voucher never
   changes, so such a cost is moved to a project with a voucher of its own.
+
+## Amendment (the next fiscal year and booking afterwards, issue 69, 2026-12-31)
+
+What other modules post was left out silently when no fiscal year covered
+its date. As built:
+
+- **The next year in good time.** `accounting:year_ends` tells those who may
+  make it (`club.accounting.manage`, the permission `POST …/fiscal-years`
+  asks for) 30 days before the last year ends, on its last day and once
+  after it, by the club's date. `GET …/accounting/unbooked` carries the
+  proposal (`nextYear`) while it is missing; the page posts it with one
+  press. The next year is always twelve months (`nextFiscalYear`, also used
+  when a year is closed), with the last one's currency and method. Nothing
+  is made without a press.
+- **What was missed is worked out, not stored**, from the money's own rows
+  (`accounting/unbooked.ts`, one `UnbookedSource` per module). A row was
+  missed when all of this is so:
+  1. it has a sum other than zero in the currency of the books, and no
+     voucher, neither on the row nor by its source;
+  2. it was recorded after the club turned its books on;
+  3. its own date is after the last fiscal year, or in an open year that was
+     created after the year before it, and the row was recorded before that
+     year was created. A row recorded later was posted, or left out for a
+     reason, by the ordinary posting;
+  4. a claim (an event fee, an invoice, an approved expense) only with the
+     accrual method, and not once money for it has been booked as income or
+     cost: that would count it twice;
+  5. what corrects or follows something (a credit note, a reminder fee, a
+     cancelled fee, a reversal, a refund) only when that is booked or was
+     itself missed. This also holds when it was recorded after the year was
+     created but before its claim was booked.
+- **Booking** (`POST …/accounting/unbooked/book`, `club.accounting.manage`,
+  audited as `accounting.unbooked.booked`) hands each row to the function
+  its module posts with, so accounts, texts, series and cost centres are the
+  same; a test lives one day in two clubs and compares their vouchers. A
+  hundred at a time, each in a savepoint, in one transaction that first locks
+  the club's accounting settings, so two presses book each row once. The
+  order is by day, on the same day claims first, then payments, then
+  corrections; the vouchers take the next free numbers in that order. The
+  date is the row's own, or the first open day when that period is locked,
+  as for every posting.
+- **What could not be booked** is told by kind and reason. A payment whose
+  claim is missed and not yet booked is refused (`unbooked_claim_first`):
+  posted alone it would be income, and the claim income again.
+- **Left out, and said on the page.** A changed price of an event fee that
+  is already booked: the difference is not kept anywhere but in the audit
+  log. Expenses and bought-out duties marked as paid by hand before migration
+  0235: whether from the bank or in cash was not kept (`paid_from`,
+  `received` from now on); they are shown as money to book by hand. Money
+  dated in a closed or adopted year: the year is reopened first. What failed
+  for another reason while a year was there (an account missing in the
+  posting rules) is not looked for.
+- What somebody booked by hand meanwhile cannot be recognised; the page says
+  that it would be booked twice.

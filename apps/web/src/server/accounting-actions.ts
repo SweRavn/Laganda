@@ -8,6 +8,7 @@ import {
   ACCOUNT_KINDS,
   ACCOUNTING_DIMENSIONS,
   ADOPTION_BODIES,
+  type BookedAfterwards,
   DISCHARGE_DECISIONS,
   isUuid,
   YEAR_LOCK_RULES,
@@ -177,6 +178,32 @@ export const ACCOUNTING_ACTIONS: Record<string, FormAction> = {
       };
     },
     done: (form) => withParam(back(form), "created", "1"),
+  },
+  // Booking afterwards (issue 69): a portion; what became of it goes with the
+  // address, as every notice, and from where to go on.
+  "accounting-book-unbooked": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const after = text(form, "after");
+      if (!clubId) return null;
+      return {
+        path: `${books(clubId)}/unbooked/book`,
+        method: "POST",
+        body: after ? { after } : {},
+      };
+    },
+    done: (form, result) => {
+      const { booked, refused, next } = result as BookedAfterwards;
+      const path = withParam(back(form), "booked", String(booked));
+      const told = refused.length
+        ? withParam(
+            path,
+            "notBooked",
+            refused.map((r) => `${r.kind}.${r.code}.${r.count}`).join("~"),
+          )
+        : path;
+      return next ? withParam(told, "more", next) : told;
+    },
   },
   "accounting-locking": {
     call: (form) => {

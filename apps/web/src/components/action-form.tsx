@@ -172,6 +172,8 @@ const NOTICE_PARAMS = [
   "reopened",
   "withdrawn",
   "imported",
+  "notBooked",
+  "more",
   // Automations (P3.18).
   "tested",
   "confirmed",

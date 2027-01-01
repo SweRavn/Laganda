@@ -264,6 +264,8 @@ export type EnumNamespace =
   | "accounting.objects.notices"
   | "accounting.yearStatuses"
   | "accounting.methods"
+  | "accounting.unbooked.kinds"
+  | "accounting.unbooked.states"
   | "accounting.voucherStatuses"
   | "accounting.rateSources"
   | "accounting.locking.rules"

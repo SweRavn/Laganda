@@ -166,6 +166,13 @@ export const DOMAIN_EVENTS = {
   // Retention (#28): a fiscal year is deleted in 90 days (accounting:retention),
   // once per year, to those who read the books.
   "accounting.fiscal_year.purge_soon": z.object({ clubId: id, fiscalYearId: id }),
+  // The club's last fiscal year ends without a next one (accounting:year_ends,
+  // issue 69): once per stage, to those who may make the next.
+  "accounting.fiscal_year.ending": z.object({
+    clubId: id,
+    fiscalYearId: id,
+    stage: z.enum(["soon", "last_day", "ended"]),
+  }),
   // Payments (P3.6): a payment was paid (the receipt) or refunded (to the payer).
   "payment.paid": z.object({ clubId: id, paymentId: id }),
   "payment.refunded": z.object({ clubId: id, paymentId: id, refundId: id }),

@@ -34,7 +34,7 @@ import {
   responseRequestsTask,
   sizeChecksTask,
 } from "../notifications/tasks.ts";
-import { accountingRetentionTask, expireReopeningsTask } from "./accounting.ts";
+import { accountingRetentionTask, expireReopeningsTask, yearEndsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
 import { attendanceRetentionTask } from "./attendance.ts";
@@ -248,6 +248,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "clubs:nearby": nearbyClubsTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
+    "accounting:year_ends": yearEndsTask(deps.db),
     // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
     "accounting:check_period_sums": checkPeriodSumsTask(deps.db),
     "budgets:papers": budgetPapersTask(deps.db, deps.storage ?? null),
@@ -547,6 +548,7 @@ export const crontab = [
   "*/5 * * * * waitlists:offers ?max=1",
   "41 * * * * accounting:expire_reopenings ?max=1",
   "11 2 * * * accounting:check_period_sums ?max=1",
+  "23 5 * * * accounting:year_ends ?fill=1d",
   "37 3 * * * accounting:retention ?fill=2d",
   "53 5 * * * payments:retention ?fill=2d",
   "13 5 * * * calendar:retention ?fill=2d",

@@ -1371,6 +1371,9 @@
     "vat_code_unknown": "Okänd momskod.",
     "vat_settlement_empty": "Det finns ingen moms att redovisa.",
     "vat_settlement_exists": "Periodens moms är redan redovisad.",
+    "unbooked_claim_first": "Fakturan, avgiften eller utlägget som pengarna hör till är inte bokfört än.",
+    "unbooked_busy": "Något annat ändrade posten just då. Försök igen.",
+    "unbooked_failed": "Något gick fel. Försök igen, eller bokför för hand.",
     "voucher_needs_attestation": "Verifikationen måste godkännas innan den bokförs.",
     "voucher_not_posted": "Verifikationen är inte bokförd.",
     "voucher_posted": "Verifikationen är bokförd och kan inte ändras.",
@@ -3288,6 +3291,10 @@
       "fiscal_year_purge_soon": {
         "title": "Ett räkenskapsår tas bort {date}",
         "body": "Bokföringen för räkenskapsåret {startsOn}–{endsOn} i {club} har sparats så länge lagen kräver och tas bort automatiskt {date}, med verifikationer och underlag. Exportera den som SIE före dess om föreningen vill spara en kopia."
+      },
+      "fiscal_year_ending": {
+        "title": "{stage, select, soon {Räkenskapsåret tar slut {endsOn}} last_day {Räkenskapsåret tar slut i dag} other {Räkenskapsåret har tagit slut}}",
+        "body": "{stage, select, soon {{club} har inget nytt räkenskapsår efter {endsOn}. Skapa det i god tid, så bokförs avgifter och betalningar som vanligt.} last_day {{club} har inget nytt räkenskapsår från i morgon. Skapa det i dag, så bokförs avgifter och betalningar som vanligt.} other {{club} har inget räkenskapsår efter {endsOn}. Avgifter och betalningar bokförs inte förrän det finns ett. Skapa det under Bokföring, där går det också att bokföra det som missats.}}"
       }
     },
     "payment": {
@@ -5126,6 +5133,7 @@
       "cash_desk_contribution_reminded": "{actor} påminde om ett lagbidrag",
       "cash_desk_contribution_paid": "Ett lagbidrag blev betalt",
       "cash_desk_contribution_refunded": "Ett betalt lagbidrag återbetalades",
+      "accounting_unbooked_booked": "{actor} bokförde i efterhand det som inget räkenskapsår täckte",
       "accounting_fiscal_year_purged": "Ett räkenskapsår togs bort när bokföringen inte längre behövde sparas",
       "cash_desk_purged": "Lagkassans poster äldre än lagens tid för att spara bokföringen togs bort",
       "group_moved": "{actor} flyttade en grupp i föreningens träd",
@@ -8482,6 +8490,42 @@
     "yearCreatedNotice": "Räkenskapsåret är skapat.",
     "years": "Räkenskapsår",
     "yearLabel": "Räkenskapsår",
+    "nextYear": {
+      "title": "Nästa räkenskapsår saknas",
+      "why": "{stage, select, soon {Räkenskapsåret tar slut {endsOn}. Efter det bokförs inga avgifter och betalningar förrän nästa år finns.} last_day {Räkenskapsåret tar slut i dag. Från i morgon bokförs inga avgifter och betalningar förrän nästa år finns.} other {Räkenskapsåret tog slut {endsOn}. Avgifter och betalningar efter det bokförs inte förrän nästa år finns.}}",
+      "is": "Nästa år blir {startsOn} – {endsOn}, i {currency}, metod: {method}.",
+      "create": "Skapa nästa räkenskapsår",
+      "otherwise": "Ska året ha andra datum eller en annan metod? Välj ”Nytt räkenskapsår” längre ner i stället.",
+      "ask": "Den som sköter bokföringen kan skapa det här på sidan."
+    },
+    "unbooked": {
+      "title": "Inte bokfört",
+      "states": {
+        "no_year": "De här pengarna har datum efter det sista räkenskapsåret. De kan bokföras när det finns ett år för dem.",
+        "ready": "De här pengarna kom innan räkenskapsåret fanns. Nu kan de bokföras.",
+        "by_hand": "De här behöver bokföras för hand. Det framgår inte om pengarna gick via banken eller var kontanter."
+      },
+      "item": "{kind}: {count, plural, one {# post} other {# poster}}, {amount}",
+      "kinds": {
+        "event_fees": "Avgifter för evenemang",
+        "event_payments": "Betalningar för evenemang",
+        "fee_invoices": "Fakturor",
+        "fee_payments": "Betalda fakturor",
+        "fee_credit_notes": "Kreditfakturor",
+        "fee_reminders": "Påminnelseavgifter",
+        "cash_desks": "Lagkassor",
+        "duty_buyouts": "Friköpta pass",
+        "expense_claims": "Godkända utlägg",
+        "expense_payouts": "Utbetalda utlägg"
+      },
+      "twice": "Varje post bokförs med sitt eget datum. Har ni redan bokfört något av det för hand blir det dubbelt. Rätta i så fall den egna verifikationen först.",
+      "book": "Bokför i efterhand",
+      "bookMore": "Fortsätt bokföra",
+      "priceChanges": "Har priset på ett evenemang ändrats sedan avgiften bokfördes finns skillnaden inte med här. Bokför den för hand.",
+      "booked": "{count, plural, =0 {Inget bokfördes.} one {# post bokfördes.} other {# poster bokfördes.}}",
+      "refused": "Det här gick inte att bokföra:",
+      "refusedItem": "{kind}, {count, plural, one {# post} other {# poster}}: {reason}"
+    },
     "newYear": "Nytt räkenskapsår",
     "createYear": "Skapa året",
     "noYears": "Det finns inga räkenskapsår än.",

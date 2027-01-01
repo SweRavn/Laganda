@@ -16,6 +16,7 @@
 // After the payments step: SVK takes payments with the fake provider.
 
 import { sql, type TenantContext } from "@laganda/db";
+import { localDate } from "@laganda/shared";
 
 import { FeesService } from "../../modules/fees/index.ts";
 import type { DemoStep } from "../environment.ts";
@@ -44,9 +45,10 @@ export const feesDemoStep: DemoStep = {
     fees.registerWithPayments();
 
     const now = env.clock.now.getTime();
-    const year = new Date(now).getUTCFullYear();
-    const autumn = new Date(now).getUTCMonth() >= 6;
-    const today = iso(now);
+    // The clubs' day: just before midnight UTC they are in the next one, on New Year's Eve in the next year.
+    const today = localDate(env.clock.now, "Europe/Stockholm");
+    const year = Number(today.slice(0, 4));
+    const autumn = Number(today.slice(5, 7)) >= 7;
 
     const invoiceOf = async (ctx: TenantContext, payer: string, runId: string) => {
       const rows = await env.db.withTenant(ctx, (tx) =>

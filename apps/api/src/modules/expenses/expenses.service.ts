@@ -55,7 +55,12 @@ import {
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
-import { type AccountingService, activeObjects, assertActiveObject } from "../accounting/index.ts";
+import {
+  type AccountingService,
+  activeObjects,
+  assertActiveObject,
+  type PostingInput,
+} from "../accounting/index.ts";
 import type { CarpoolsService, DriveRow } from "../carpools/index.ts";
 import type { CashDesksService } from "../cash-desks/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
@@ -63,6 +68,7 @@ import type { DocumentsService, UploadStarted } from "../documents/index.ts";
 import type { EntitlementsService } from "../entitlements/index.ts";
 import { CLAIM_SERIES, costLines, mergeLines } from "./expense-posting.ts";
 import * as repo from "./expenses.repository.ts";
+import * as unbookedClaims from "./expenses.unbooked.ts";
 
 export type { ClaimLineRow, ClaimRow, ExportRow } from "./expenses.repository.ts";
 
@@ -672,35 +678,65 @@ export class ExpensesService {
     if (claim.amountMinor === 0) return;
     const club = await this.clubs.getClubInTx(tx, claim.clubId);
     const date = localDate(this.now(), club.timeZone);
-    const { accounting, cashDesks } = this.deps;
+    const { accounting } = this.deps;
     const book = await accounting.bookOnInTx(tx, date);
     if (book?.method !== "accrual" || book.currency !== claim.currency) return;
     try {
-      const voucherId = await savepoint(tx, async () => {
-        const centre =
-          claim.costCentreId ??
-          (claim.groupId ? await accounting.costCentreForGroupInTx(tx, claim.groupId) : null);
-        return accounting.postInTx(tx, {
-          source: "expense_claim",
-          sourceId: claim.id,
-          seriesCode: CLAIM_SERIES,
-          date,
-          text: claimText(claim),
-          counterpartPersonId: claim.claimantPersonId,
-          attachmentDocumentIds: claim.receiptIds,
-          lines: [
-            ...mergeLines(
-              costLines(claim, await cashDesks.categoriesInTx(tx), club.country, centre),
-            ),
-            { role: "member_payables", amountMinor: -claim.amountMinor },
-          ],
-        });
-      });
+      const voucherId = await savepoint(tx, async () =>
+        accounting.postInTx(tx, await this.approvalPosting(tx, claim, club.country, date)),
+      );
       if (voucherId) await repo.setVoucher(tx, claim.id, voucherId);
     } catch (error) {
       if (!isDomainError(error)) throw error;
       this.deps.logger?.warn({ claimId: claim.id, code: error.code }, "claim not posted");
     }
+  }
+
+  private async approvalPosting(
+    tx: Tx,
+    claim: repo.ClaimRow,
+    country: string,
+    date: string,
+  ): Promise<PostingInput> {
+    const { accounting, cashDesks } = this.deps;
+    const centre =
+      claim.costCentreId ??
+      (claim.groupId ? await accounting.costCentreForGroupInTx(tx, claim.groupId) : null);
+    return {
+      source: "expense_claim",
+      sourceId: claim.id,
+      seriesCode: CLAIM_SERIES,
+      date,
+      text: claimText(claim),
+      counterpartPersonId: claim.claimantPersonId,
+      attachmentDocumentIds: claim.receiptIds,
+      lines: [
+        ...mergeLines(costLines(claim, await cashDesks.categoriesInTx(tx), country, centre)),
+        { role: "member_payables", amountMinor: -claim.amountMinor },
+      ],
+    };
+  }
+
+  /** Approved claims that no fiscal year covered, booked afterwards (issue 69; accrual). */
+  registerWithAccounting(): void {
+    this.deps.accounting.registerUnbooked({
+      sources: ["expense_claim"],
+      rows: (window) => unbookedClaims.approvals(window),
+      book: async (tx, item) => {
+        const claim = await repo.claim(tx, item.itemId, true);
+        if (!claim?.decidedAt || claim.status === "rejected" || claim.voucherId) return null;
+        // Paid and booked as costs meanwhile: the claim is not booked as well.
+        if (await unbookedClaims.paidInBooks(tx, claim.id)) return null;
+        const club = await this.clubs.getClubInTx(tx, claim.clubId);
+        const date = localDate(claim.decidedAt, club.timeZone);
+        const voucherId = await this.deps.accounting.postInTx(
+          tx,
+          await this.approvalPosting(tx, claim, club.country, date),
+        );
+        if (voucherId) await repo.setVoucher(tx, claim.id, voucherId);
+        return voucherId;
+      },
+    });
   }
 
   /**

@@ -15,6 +15,7 @@ import {
   retentionPurgeDate,
 } from "@laganda/country-packs";
 import { audit, type Database, outbox, sql, type Tx } from "@laganda/db";
+import { localDate, YEAR_END_NOTICE_DAYS, YEAR_END_STAGES, yearEndStage } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { purgeBudget } from "./budgets.ts";
@@ -53,6 +54,78 @@ export function expireReopeningsTask(db: Database): Task {
   return async (_payload, helpers) => {
     const expired = await expireReopenings(db);
     if (expired > 0) helpers.logger.info("reopening requests expired", { expired });
+  };
+}
+
+// accounting:year_ends (daily 05:23 UTC, a system job; issue 69): clubs whose
+// last fiscal year ends without a next one. Those who may make the next are
+// told 30 days before, on the last day and once after it, by the club's own
+// date. What was told is kept on the year (`end_notice`) and only goes
+// forward, so nothing comes twice and a run that was missed tells only what
+// is so now. A year that ended more than a year ago is left alone: that club
+// has stopped keeping its books here.
+
+const YEAR_ENDS = "accounting:year_ends";
+const ENDED_DAYS = 366;
+
+export async function noticeYearEnds(db: Database, now: Date): Promise<number> {
+  const today = now.toISOString().slice(0, 10);
+  let noticed = 0;
+  let after: { endsOn: string; id: string } | null = null;
+  for (;;) {
+    // accounting_fiscal_years_ends_idx, keyset by end and ID. A day more at
+    // both ends: the club's date may be the one before or after UTC's.
+    const { rows: years } = await db.withSystem(YEAR_ENDS, {}, (tx) =>
+      tx.execute<{
+        id: string;
+        club_id: string;
+        ends_on: string;
+        end_notice: (typeof YEAR_END_STAGES)[number] | null;
+        time_zone: string;
+      }>(sql`
+        SELECT y.id, y.club_id, y.ends_on::text, y.end_notice, c.time_zone
+        FROM public.accounting_fiscal_years y JOIN public.clubs c ON c.id = y.club_id
+        WHERE y.ends_on >= ${addDays(today, -ENDED_DAYS)}::date
+          AND y.ends_on <= ${addDays(today, YEAR_END_NOTICE_DAYS + 1)}::date
+          AND y.end_notice IS DISTINCT FROM 'ended'
+          AND NOT EXISTS (SELECT 1 FROM public.accounting_fiscal_years n
+            WHERE n.club_id = y.club_id AND n.starts_on > y.ends_on)
+          AND (${after?.endsOn ?? null}::date IS NULL
+            OR (y.ends_on, y.id) > (${after?.endsOn ?? null}::date, ${after?.id ?? null}::uuid))
+        ORDER BY y.ends_on, y.id LIMIT ${BATCH}`),
+    );
+    if (years.length === 0) return noticed;
+    const last = years.at(-1)!;
+    after = { endsOn: last.ends_on, id: last.id };
+    for (const year of years) {
+      const stage = yearEndStage(year.ends_on, localDate(now, year.time_zone));
+      if (!stage) continue;
+      const told = year.end_notice;
+      if (told && YEAR_END_STAGES.indexOf(told) >= YEAR_END_STAGES.indexOf(stage)) continue;
+      await db.withSystem(YEAR_ENDS, { clubId: year.club_id }, async (tx) => {
+        const { rows } = await tx.execute<{ id: string }>(sql`
+          UPDATE public.accounting_fiscal_years y SET end_notice = ${stage}
+          WHERE y.id = ${year.id}::uuid AND y.end_notice IS NOT DISTINCT FROM ${told}
+            AND NOT EXISTS (SELECT 1 FROM public.accounting_fiscal_years n
+              WHERE n.club_id = y.club_id AND n.starts_on > y.ends_on)
+          RETURNING y.id`);
+        if (rows.length === 0) return;
+        await outbox.publish(
+          tx,
+          "accounting.fiscal_year.ending",
+          { clubId: year.club_id, fiscalYearId: year.id, stage },
+          { idempotencyKey: `accounting.fiscal_year.ending:${year.id}:${stage}` },
+        );
+        noticed++;
+      });
+    }
+  }
+}
+
+export function yearEndsTask(db: Database): Task {
+  return async (_payload, helpers) => {
+    const noticed = await noticeYearEnds(db, new Date());
+    if (noticed > 0) helpers.logger.info("fiscal years ending without a next one", { noticed });
   };
 }
 

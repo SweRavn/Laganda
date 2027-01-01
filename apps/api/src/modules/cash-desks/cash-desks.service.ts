@@ -23,7 +23,15 @@
 // IDs and amounts only in logs and audit events, never names.
 
 import { ageOn, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
-import { audit, type Database, outbox, savepoint, type TenantContext, type Tx } from "@laganda/db";
+import {
+  audit,
+  type Database,
+  outbox,
+  savepoint,
+  type SQL,
+  type TenantContext,
+  type Tx,
+} from "@laganda/db";
 import type { Logger } from "@laganda/server-kit";
 import {
   type AttachCashDeskReceiptsInput,
@@ -60,6 +68,7 @@ import {
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import type { UnbookedWindow } from "../../platform/domain/unbooked-rows.ts";
 import {
   type AccountingService,
   activeObjects,
@@ -70,6 +79,7 @@ import type { DocumentsService } from "../documents/index.ts";
 import type { FeesService } from "../fees/index.ts";
 import type { PaymentsService } from "../payments/index.ts";
 import * as repo from "./cash-desks.repository.ts";
+import * as unbooked from "./cash-desks.unbooked.ts";
 
 /** The voucher series of entries (P3.8 decision 6) and of payments (P3.5 decision 7). */
 const DESK_SERIES = "K";
@@ -372,7 +382,7 @@ export class CashDesksService {
         ? await this.deps.accounting.groupCentreSumsInTx(
             tx,
             groups.map((g) => g.groupId),
-            this.now().toISOString().slice(0, 10),
+            this.now(),
           )
         : null;
       const sums = new Map((books?.sums ?? []).map((s) => [s.groupId, s]));
@@ -1019,20 +1029,9 @@ export class CashDesksService {
         }
       }
       // One voucher: the receiving side's asset against the giving side's.
-      const voucherId = await this.post(tx, data.date, club.currency, () => ({
-        source: "cash_desk_transfer",
-        sourceId: id,
-        seriesCode: DESK_SERIES,
-        date: data.date,
-        text: data.text,
-        lines: [
-          { ...this.assetOf(to), amountMinor: data.amountMinor },
-          {
-            ...(data.held ? { role: "bank" as const } : this.assetOf(from)),
-            amountMinor: -data.amountMinor,
-          },
-        ],
-      }));
+      const voucherId = await this.post(tx, data.date, club.currency, () =>
+        this.transferPosting({ ...data, id, held: data.held ?? false }, from, to),
+      );
       await repo.setTransferFacts(tx, id, {
         fromEntryId: fromEntry?.id ?? null,
         toEntryId: toEntry?.id ?? null,
@@ -1308,24 +1307,9 @@ export class CashDesksService {
       post: buyout.atDesk,
     });
     if (buyout.atDesk) return { voucherId: entry.voucherId };
-    const voucherId = await this.post(tx, date, desk.currency, async () => ({
-      source: "duty_buyout",
-      sourceId: buyout.buyoutId,
-      seriesCode: PAYMENT_SERIES,
-      date,
-      text: buyout.text,
-      counterpartPersonId: buyout.personId,
-      lines: [
-        { role: "bank" as const, amountMinor: buyout.amountMinor },
-        ...this.categoryLines(
-          club.country,
-          category,
-          "duty_buyouts",
-          -buyout.amountMinor,
-          await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
-        ),
-      ],
-    }));
+    const voucherId = await this.post(tx, date, desk.currency, () =>
+      this.moneyPosting(tx, desk, entry, category, "duty_buyout"),
+    );
     if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
     return { voucherId };
   }
@@ -1339,7 +1323,6 @@ export class CashDesksService {
     const original = await repo.entryOfBuyout(tx, buyoutId);
     if (!original) return false;
     const desk = (await repo.desk(tx, original.deskId, true))!;
-    const club = await repo.clubFacts(tx);
     const date = this.openDate(desk, refund.date);
     const category = original.categoryId ? await repo.category(tx, original.categoryId) : null;
     const held = desk.holding === "club_account" ? 0 : Math.min(desk.heldMinor, refund.amountMinor);
@@ -1363,24 +1346,9 @@ export class CashDesksService {
       post: false,
     });
     if (original.voucherId) {
-      const voucherId = await this.post(tx, date, desk.currency, async () => ({
-        source: "duty_buyout_refund",
-        sourceId: refund.id,
-        seriesCode: PAYMENT_SERIES,
-        date,
-        text: original.text,
-        counterpartPersonId: original.personId,
-        lines: [
-          { role: "bank" as const, amountMinor: -refund.amountMinor },
-          ...this.categoryLines(
-            club.country,
-            category,
-            "duty_buyouts",
-            refund.amountMinor,
-            await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
-          ),
-        ],
-      }));
+      const voucherId = await this.post(tx, date, desk.currency, () =>
+        this.moneyPosting(tx, desk, entry, category, "duty_buyout_refund"),
+      );
       if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
     }
     return true;
@@ -1424,24 +1392,9 @@ export class CashDesksService {
     });
     await repo.updateShare(tx, s.id, { status: "paid", paid: true });
     await repo.closeIfSettled(tx, c.id);
-    const voucherId = await this.post(tx, date, desk.currency, async () => ({
-      source: "cash_desk_contribution",
-      sourceId: entry.id,
-      seriesCode: PAYMENT_SERIES,
-      date,
-      text: c.title,
-      counterpartPersonId: s.personId,
-      lines: [
-        { role: "bank" as const, amountMinor },
-        ...this.categoryLines(
-          club.country,
-          category,
-          "cash_desk_contributions",
-          -amountMinor,
-          await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
-        ),
-      ],
-    }));
+    const voucherId = await this.post(tx, date, desk.currency, () =>
+      this.moneyPosting(tx, desk, entry, category, "cash_desk_contribution"),
+    );
     if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
     await audit.record(tx, {
       action: "cash_desk_contribution.paid",
@@ -1493,24 +1446,9 @@ export class CashDesksService {
     });
     await repo.updateShare(tx, s.id, { status: "refunded" });
     if (original.voucherId) {
-      const voucherId = await this.post(tx, date, desk.currency, async () => ({
-        source: "cash_desk_contribution_refund",
-        sourceId: entry.id,
-        seriesCode: PAYMENT_SERIES,
-        date,
-        text: original.text,
-        counterpartPersonId: s.personId,
-        lines: [
-          { role: "bank" as const, amountMinor: -refund.amountMinor },
-          ...this.categoryLines(
-            club.country,
-            category,
-            "cash_desk_contributions",
-            refund.amountMinor,
-            await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
-          ),
-        ],
-      }));
+      const voucherId = await this.post(tx, date, desk.currency, () =>
+        this.moneyPosting(tx, desk, entry, category, "cash_desk_contribution_refund"),
+      );
       if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
     }
     await audit.record(tx, {
@@ -1593,30 +1531,15 @@ export class CashDesksService {
     await repo.insertReceipts(tx, id, documentIds, e.by);
     if (e.post && e.category) {
       const category = e.category;
-      const reverses = e.reverses;
-      const voucherId = await this.post(tx, e.date, desk.currency, async () => {
-        const club = await repo.clubFacts(tx);
-        const centre = await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId);
-        return {
-          source: reverses ? "cash_desk_reversal" : "cash_desk_entry",
-          sourceId: id,
-          seriesCode: DESK_SERIES,
-          date: e.date,
-          text: `${desk.name} L-${number}: ${e.text}`,
-          attachmentDocumentIds: documentIds,
-          lines: [
-            { ...this.assetOf(desk), amountMinor: e.amountMinor },
-            ...this.categoryLines(
-              club.country,
-              category,
-              category.kind === "income" ? "cash_desk_income" : "cash_desk_costs",
-              -e.amountMinor,
-              centre,
-              projectId,
-            ),
-          ],
-        };
-      });
+      const voucherId = await this.post(tx, e.date, desk.currency, () =>
+        this.entryPosting(
+          tx,
+          desk,
+          { ...e, id, number, projectId, reversal: e.reverses !== undefined },
+          category,
+          documentIds,
+        ),
+      );
       if (voucherId) await repo.setEntryVoucher(tx, id, voucherId);
     }
     await audit.record(tx, {
@@ -1631,6 +1554,193 @@ export class CashDesksService {
       entryId: id,
     });
     return (await repo.entry(tx, id))!;
+  }
+
+  // --- The postings, made now or afterwards (issue 69) ------------------------------------------
+
+  /** An entry of the desk's own money (series K), with its receipts. */
+  private async entryPosting(
+    tx: Tx,
+    desk: repo.DeskRow,
+    e: {
+      id: string;
+      number: number;
+      date: string;
+      text: string;
+      amountMinor: number;
+      projectId: string | null;
+      reversal: boolean;
+    },
+    category: repo.CategoryRow,
+    documentIds: readonly string[],
+  ): Promise<PostingInput> {
+    const club = await repo.clubFacts(tx);
+    const centre = await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId);
+    return {
+      source: e.reversal ? "cash_desk_reversal" : "cash_desk_entry",
+      sourceId: e.id,
+      seriesCode: DESK_SERIES,
+      date: e.date,
+      text: `${desk.name} L-${e.number}: ${e.text}`,
+      attachmentDocumentIds: documentIds,
+      lines: [
+        { ...this.assetOf(desk), amountMinor: e.amountMinor },
+        ...this.categoryLines(
+          club.country,
+          category,
+          category.kind === "income" ? "cash_desk_income" : "cash_desk_costs",
+          -e.amountMinor,
+          centre,
+          e.projectId,
+        ),
+      ],
+    };
+  }
+
+  /** Money through the club's account that is the desk's: in, or back (negative; series B). */
+  private async moneyPosting(
+    tx: Tx,
+    desk: repo.DeskRow,
+    entry: repo.EntryRow,
+    category: repo.CategoryRow | null,
+    source:
+      | "cash_desk_contribution"
+      | "cash_desk_contribution_refund"
+      | "duty_buyout"
+      | "duty_buyout_refund",
+  ): Promise<PostingInput> {
+    const club = await repo.clubFacts(tx);
+    const sourceId =
+      source === "duty_buyout"
+        ? entry.buyoutId
+        : source === "duty_buyout_refund"
+          ? entry.refundId
+          : entry.id;
+    return {
+      source,
+      sourceId: sourceId!,
+      seriesCode: PAYMENT_SERIES,
+      date: entry.date,
+      text: entry.text,
+      counterpartPersonId: entry.personId,
+      lines: [
+        { role: "bank", amountMinor: entry.amountMinor },
+        ...this.categoryLines(
+          club.country,
+          category,
+          source.startsWith("duty_buyout") ? "duty_buyouts" : "cash_desk_contributions",
+          -entry.amountMinor,
+          await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
+        ),
+      ],
+    };
+  }
+
+  /** One voucher: the receiving side's asset against the giving side's. */
+  private transferPosting(
+    t: { id: string; date: string; text: string; amountMinor: number; held: boolean },
+    from: repo.DeskRow | null,
+    to: repo.DeskRow | null,
+  ): PostingInput {
+    return {
+      source: "cash_desk_transfer",
+      sourceId: t.id,
+      seriesCode: DESK_SERIES,
+      date: t.date,
+      text: t.text,
+      lines: [
+        { ...this.assetOf(to), amountMinor: t.amountMinor },
+        {
+          ...(t.held ? { role: "bank" as const } : this.assetOf(from)),
+          amountMinor: -t.amountMinor,
+        },
+      ],
+    };
+  }
+
+  // --- Booked afterwards ------------------------------------------------------------------------
+
+  /** The desks' money that no fiscal year covered; bought-out duties are their module's. */
+  registerWithAccounting(): void {
+    this.deps.accounting.registerUnbooked({
+      sources: [
+        "cash_desk_entry",
+        "cash_desk_reversal",
+        "cash_desk_contribution",
+        "cash_desk_contribution_refund",
+        "cash_desk_transfer",
+      ],
+      rows: (window) => unbooked.rows(window),
+      book: (tx, item) =>
+        item.source === "cash_desk_transfer"
+          ? this.bookTransferAfterwards(tx, item.itemId)
+          : this.bookEntryAfterwards(tx, item.itemId),
+    });
+  }
+
+  /** Bought-out duties in the desks (for the duty buy-outs module's answer). */
+  unbookedBuyouts(window: UnbookedWindow, received: (buyoutId: SQL) => SQL): SQL[] {
+    return unbooked.buyoutRows(window, received);
+  }
+
+  /** Books a bought-out duty's deposit, or what was paid back of it, afterwards. */
+  async bookBuyoutInTx(
+    tx: Tx,
+    of: { buyoutId: string; atDesk: boolean } | { refundId: string },
+  ): Promise<string | null> {
+    const entry =
+      "buyoutId" in of
+        ? await repo.entryOfBuyout(tx, of.buyoutId)
+        : await unbooked.entryOfRefund(tx, of.refundId);
+    if (!entry) return null;
+    return this.bookEntryAfterwards(tx, entry.id, "buyoutId" in of && of.atDesk);
+  }
+
+  private async bookEntryAfterwards(
+    tx: Tx,
+    entryId: string,
+    atDesk = false,
+  ): Promise<string | null> {
+    const entry = await repo.entry(tx, entryId);
+    if (!entry || entry.voucherId || entry.transferId || entry.claimId) return null;
+    const desk = (await repo.desk(tx, entry.deskId))!;
+    const category = entry.categoryId ? await repo.category(tx, entry.categoryId) : null;
+    if (entry.reversesEntryId) {
+      const original = await repo.entry(tx, entry.reversesEntryId);
+      if (!original?.voucherId) throw new DomainError("unbooked_claim_first");
+    }
+    let posting: PostingInput;
+    if (entry.buyoutId && !atDesk) {
+      const source = entry.refundId ? "duty_buyout_refund" : "duty_buyout";
+      posting = await this.moneyPosting(tx, desk, entry, category, source);
+    } else if (entry.paymentId) {
+      const source = entry.refundId ? "cash_desk_contribution_refund" : "cash_desk_contribution";
+      posting = await this.moneyPosting(tx, desk, entry, category, source);
+    } else {
+      // Without a category nothing says what it is: it was never booked.
+      if (!category) return null;
+      const documentIds = (await repo.receiptsOf(tx, [entry.id])).get(entry.id) ?? [];
+      posting = await this.entryPosting(
+        tx,
+        desk,
+        { ...entry, reversal: entry.reversesEntryId !== null },
+        category,
+        documentIds,
+      );
+    }
+    const voucherId = await this.deps.accounting.postInTx(tx, posting);
+    if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
+    return voucherId;
+  }
+
+  private async bookTransferAfterwards(tx: Tx, id: string): Promise<string | null> {
+    const t = await repo.transfer(tx, id);
+    if (!t || t.voucherId) return null;
+    const from = t.fromDeskId ? await repo.desk(tx, t.fromDeskId) : null;
+    const to = t.toDeskId ? await repo.desk(tx, t.toDeskId) : null;
+    const voucherId = await this.deps.accounting.postInTx(tx, this.transferPosting(t, from, to));
+    if (voucherId) await repo.setTransferFacts(tx, id, { ...t, voucherId });
+    return voucherId;
   }
 
   /** The desk's asset account (or the club's bank account for the club's side). */

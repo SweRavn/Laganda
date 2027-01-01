@@ -449,6 +449,9 @@ export const NOTIFICATION_TYPES = {
   // Retention (#28): a fiscal year is deleted on a date 90 days away; those
   // who read the books may export it (SIE) first. Fixed text, no amounts.
   "accounting.fiscal_year_purge_soon": { category: "club_admin" },
+  // The last fiscal year ends without a next one (issue 69): 30 days before,
+  // on its last day and once after, to those who may make the next.
+  "accounting.fiscal_year_ending": { category: "club_admin" },
   // Payments (P3.6): a receipt and a refund, to the payer, always by e-mail
   // too (proof of payment). Fixed texts with a link, never an amount or a
   // name in push.

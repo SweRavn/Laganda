@@ -67,7 +67,7 @@ import { PayoutsService } from "./payouts.service.ts";
         logger: Logger,
       ) => {
         outcomes.register(CLAIM_OUTCOMES);
-        return new ExpensesService(requireDatabase(db), {
+        const expenses = new ExpensesService(requireDatabase(db), {
           carpools,
           clubs,
           entitlements,
@@ -76,6 +76,8 @@ import { PayoutsService } from "./payouts.service.ts";
           accounting,
           logger,
         });
+        expenses.registerWithAccounting();
+        return expenses;
       },
     },
     {
@@ -103,8 +105,8 @@ import { PayoutsService } from "./payouts.service.ts";
         registry: PluginRegistry,
         encryption: FieldEncryption,
         logger: Logger,
-      ) =>
-        new PayoutsService(requireDatabase(db), {
+      ) => {
+        const payouts = new PayoutsService(requireDatabase(db), {
           accounting,
           cashDesks,
           clubs,
@@ -114,7 +116,10 @@ import { PayoutsService } from "./payouts.service.ts";
           registry,
           encryption,
           logger,
-        }),
+        });
+        payouts.registerWithAccounting();
+        return payouts;
+      },
     },
   ],
   exports: [ExpensesService, PayoutsService],

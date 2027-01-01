@@ -33,6 +33,7 @@ import {
   type Database,
   outbox,
   savepoint,
+  type SQL,
   type TenantContext,
   type Tx,
 } from "@laganda/db";
@@ -75,7 +76,12 @@ import {
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import { errorCode } from "../../platform/logging/app-logger.ts";
-import type { AccountingService, PostingInput } from "../accounting/index.ts";
+import type {
+  AccountingService,
+  PostingInput,
+  UnbookedItem,
+  UnbookedSource,
+} from "../accounting/index.ts";
 import type {
   EventFeeHandler,
   EventRow,
@@ -378,15 +384,7 @@ export class PaymentsService {
     });
     // The accrual method books the claim now; cash books the money when paid.
     if ((await this.bookMethod(tx, request.currency)) === "accrual") {
-      const voucherId = await this.post(tx, {
-        source: "payment_request",
-        sourceId: request.id,
-        seriesCode: SERIES,
-        date: await this.today(tx),
-        text: request.description,
-        counterpartPersonId: request.personId,
-        lines: lines(["receivables", request.amountMinor], ["event_fees", -request.amountMinor]),
-      });
+      const voucherId = await this.post(tx, claimPosting(request, await this.today(tx)));
       if (voucherId) await repo.updateRequest(tx, request.id, { voucherId });
     }
   }
@@ -399,17 +397,7 @@ export class PaymentsService {
       resourceId: r.id,
       changedFields: ["status"],
     });
-    if (r.voucherId) {
-      await this.post(tx, {
-        source: "payment_request.cancel",
-        sourceId: r.id,
-        seriesCode: SERIES,
-        date: await this.today(tx),
-        text: r.description,
-        counterpartPersonId: r.personId,
-        lines: lines(["receivables", -r.amountMinor], ["event_fees", r.amountMinor]),
-      });
-    }
+    if (r.voucherId) await this.post(tx, cancelPosting(r, await this.today(tx)));
   }
 
   private async changeAmount(tx: Tx, r: repo.RequestRow, amountMinor: number): Promise<void> {
@@ -784,15 +772,7 @@ export class PaymentsService {
     const handler = this.purposes.get(request.purpose);
     const voucherId =
       !handler && (await this.bookMethod(tx, payment.currency))
-        ? await this.post(tx, {
-            source: "payment_refund",
-            sourceId: f.id,
-            seriesCode: SERIES,
-            date: await this.today(tx),
-            text: request.description,
-            counterpartPersonId: payment.paidByPersonId ?? request.personId,
-            lines: lines(["event_fees", f.amountMinor], ["bank", -f.amountMinor]),
-          })
+        ? await this.post(tx, refundPosting(request, payment, f, await this.today(tx)))
         : null;
     const refundedAt = this.now();
     await repo.updateRefund(tx, f.id, {
@@ -1258,22 +1238,7 @@ export class PaymentsService {
     const handler = this.purposes.get(request.purpose);
     const method = handler ? null : await this.bookMethod(tx, p.currency);
     const voucherId = method
-      ? await this.post(tx, {
-          source: "payment",
-          sourceId: p.id,
-          seriesCode: SERIES,
-          date: await this.today(tx),
-          text: request.description,
-          counterpartPersonId: p.startedByPersonId ?? request.personId,
-          // With the accrual method the claim was booked when requested (if the books were on then).
-          lines: lines(
-            ["bank", p.amountMinor],
-            [
-              method === "accrual" && request.voucherId ? "receivables" : "event_fees",
-              -p.amountMinor,
-            ],
-          ),
-        })
+      ? await this.post(tx, paymentPosting(request, p, method, await this.today(tx)))
       : null;
     await repo.updatePayment(tx, p.id, {
       status: "paid",
@@ -1341,6 +1306,83 @@ export class PaymentsService {
     }
   }
 
+  // --- Booked afterwards (issue 69) ---------------------------------------------------------
+
+  /** Event fees and the money paid on them that no fiscal year covered. */
+  unbookedEventFees(): UnbookedSource {
+    return {
+      sources: ["payment_request", "payment_request.cancel", "payment", "payment_refund"],
+      rows: (window) => repo.unbookedEventFees(window),
+      book: (tx, item) => this.bookAfterwards(tx, item),
+    };
+  }
+
+  /** The refunds of another module's requests, for its own answer: id, resource, amount, time. */
+  refundsOfPurpose(purpose: Exclude<PaymentPurpose, "event_registration">): SQL {
+    return repo.refundsOfPurpose(purpose);
+  }
+
+  async refundInTx(
+    tx: Tx,
+    refundId: string,
+  ): Promise<{ resourceId: string; amountMinor: number; refundedAt: Date } | null> {
+    const f = await repo.refund(tx, refundId);
+    const payment = f && (await repo.payment(tx, f.paymentId));
+    const request = payment && (await repo.request(tx, payment.requestId));
+    if (!request || f.status !== "refunded" || !f.refundedAt) return null;
+    return {
+      resourceId: request.resourceId,
+      amountMinor: f.amountMinor,
+      refundedAt: f.refundedAt,
+    };
+  }
+
+  private async bookAfterwards(tx: Tx, item: UnbookedItem): Promise<string | null> {
+    const { accounting } = this.deps;
+    const { timeZone } = await repo.clubInfo(tx);
+    const dayOf = (at: Date) => localDate(at, timeZone);
+    if (item.source === "payment_request" || item.source === "payment_request.cancel") {
+      const request = await repo.request(tx, item.itemId, true);
+      if (!request) return null;
+      if (item.source === "payment_request.cancel") {
+        if (request.status !== "cancelled" || !request.cancelledAt) return null;
+        if (!request.voucherId) throw new DomainError("unbooked_claim_first");
+        return accounting.postInTx(tx, cancelPosting(request, dayOf(request.cancelledAt)));
+      }
+      // Paid and booked as income meanwhile: the claim is not booked as well.
+      if (request.voucherId || (await repo.hasBookedPayment(tx, request.id))) return null;
+      const voucherId = await accounting.postInTx(
+        tx,
+        claimPosting(request, dayOf(request.createdAt)),
+      );
+      if (voucherId) await repo.updateRequest(tx, request.id, { voucherId });
+      return voucherId;
+    }
+    const f = item.source === "payment_refund" ? await repo.refund(tx, item.itemId) : null;
+    const payment = await repo.payment(tx, f?.paymentId ?? item.itemId, true);
+    if (!payment) return null;
+    const request = (await repo.request(tx, payment.requestId, true))!;
+    if (f) {
+      if (f.status !== "refunded" || !f.refundedAt || f.voucherId) return null;
+      const voucherId = await accounting.postInTx(
+        tx,
+        refundPosting(request, payment, f, dayOf(f.refundedAt)),
+      );
+      if (voucherId) await repo.updateRefund(tx, f.id, { voucherId });
+      return voucherId;
+    }
+    if (payment.status !== "paid" || !payment.paidAt || payment.voucherId) return null;
+    const date = dayOf(payment.paidAt);
+    const method = (await accounting.bookOnInTx(tx, date))?.method;
+    if (!method) throw new DomainError("fiscal_year_missing");
+    if (method === "accrual" && item.missedClaims.length > 0 && !request.voucherId) {
+      throw new DomainError("unbooked_claim_first");
+    }
+    const voucherId = await accounting.postInTx(tx, paymentPosting(request, payment, method, date));
+    if (voucherId) await repo.updatePayment(tx, payment.id, { voucherId });
+    return voucherId;
+  }
+
   private inClub<T>(caller: PaymentCaller, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return "system" in caller
       ? this.db.withSystem(caller.system, { clubId: caller.clubId }, fn)
@@ -1368,3 +1410,59 @@ function withRefunds(p: repo.ClubPaymentRow, refunds: repo.RefundRow[]): ClubPay
       .reduce((sum, f) => sum + f.amountMinor, 0),
   };
 }
+
+// --- The postings of event fees, made now or afterwards ---------------------------------------
+
+const claimPosting = (r: repo.RequestRow, date: string): PostingInput => ({
+  source: "payment_request",
+  sourceId: r.id,
+  seriesCode: SERIES,
+  date,
+  text: r.description,
+  counterpartPersonId: r.personId,
+  lines: lines(["receivables", r.amountMinor], ["event_fees", -r.amountMinor]),
+});
+
+const cancelPosting = (r: repo.RequestRow, date: string): PostingInput => ({
+  source: "payment_request.cancel",
+  sourceId: r.id,
+  seriesCode: SERIES,
+  date,
+  text: r.description,
+  counterpartPersonId: r.personId,
+  lines: lines(["receivables", -r.amountMinor], ["event_fees", r.amountMinor]),
+});
+
+/** With the accrual method the claim was booked when requested (if the books were on then). */
+const paymentPosting = (
+  r: repo.RequestRow,
+  p: repo.PaymentRow,
+  method: "cash" | "accrual",
+  date: string,
+): PostingInput => ({
+  source: "payment",
+  sourceId: p.id,
+  seriesCode: SERIES,
+  date,
+  text: r.description,
+  counterpartPersonId: p.startedByPersonId ?? r.personId,
+  lines: lines(
+    ["bank", p.amountMinor],
+    [method === "accrual" && r.voucherId ? "receivables" : "event_fees", -p.amountMinor],
+  ),
+});
+
+const refundPosting = (
+  r: repo.RequestRow,
+  p: repo.PaymentRow,
+  f: repo.RefundRow,
+  date: string,
+): PostingInput => ({
+  source: "payment_refund",
+  sourceId: f.id,
+  seriesCode: SERIES,
+  date,
+  text: r.description,
+  counterpartPersonId: p.paidByPersonId ?? r.personId,
+  lines: lines(["event_fees", f.amountMinor], ["bank", -f.amountMinor]),
+});

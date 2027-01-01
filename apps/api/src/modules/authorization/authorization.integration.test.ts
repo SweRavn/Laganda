@@ -3214,6 +3214,15 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { startsOn: "2027-01-01", endsOn: "2027-12-31", currency: "SEK", method: "cash" },
     },
+    "GET /api/v1/clubs/:clubId/accounting/unbooked": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/unbooked`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/unbooked/book": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/unbooked/book`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
     "PATCH /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}`,
       expected: CLUB_FORBIDDEN,

@@ -1371,6 +1371,9 @@
     "vat_code_unknown": "Unknown VAT code.",
     "vat_settlement_empty": "There is no VAT to settle.",
     "vat_settlement_exists": "The period's VAT is already settled.",
+    "unbooked_claim_first": "The invoice, fee or expense the money belongs to is not booked yet.",
+    "unbooked_busy": "Something else changed the item just then. Try again.",
+    "unbooked_failed": "Something went wrong. Try again, or book it by hand.",
     "voucher_needs_attestation": "The voucher must be approved before it is posted.",
     "voucher_not_posted": "The voucher is not posted.",
     "voucher_posted": "The voucher is posted and cannot be changed.",
@@ -3288,6 +3291,10 @@
       "fiscal_year_purge_soon": {
         "title": "A fiscal year will be deleted on {date}",
         "body": "The books of the fiscal year {startsOn}–{endsOn} in {club} have been kept for as long as the law requires and are deleted automatically on {date}, with their vouchers and receipts. Export them as SIE before then if the club wants to keep a copy."
+      },
+      "fiscal_year_ending": {
+        "title": "{stage, select, soon {The fiscal year ends on {endsOn}} last_day {The fiscal year ends today} other {The fiscal year has ended}}",
+        "body": "{stage, select, soon {{club} has no fiscal year after {endsOn}. Create the next one in good time, and fees and payments are booked as usual.} last_day {{club} has no fiscal year from tomorrow. Create it today, and fees and payments are booked as usual.} other {{club} has no fiscal year after {endsOn}. Fees and payments are not booked until there is one. Create it under Bookkeeping, where what was missed can also be booked.}}"
       }
     },
     "payment": {
@@ -5126,6 +5133,7 @@
       "cash_desk_contribution_reminded": "{actor} sent a reminder about a team contribution",
       "cash_desk_contribution_paid": "A team contribution was paid",
       "cash_desk_contribution_refunded": "A paid team contribution was refunded",
+      "accounting_unbooked_booked": "{actor} booked afterwards what no fiscal year covered",
       "accounting_fiscal_year_purged": "A fiscal year was deleted once the legal period for keeping the books had passed",
       "cash_desk_purged": "A team cash desk's records older than the legal period for keeping the books were deleted",
       "group_moved": "{actor} moved a group in the club’s tree",
@@ -8482,6 +8490,42 @@
     "yearCreatedNotice": "The fiscal year was created.",
     "years": "Fiscal years",
     "yearLabel": "Fiscal year",
+    "nextYear": {
+      "title": "The next fiscal year is missing",
+      "why": "{stage, select, soon {The fiscal year ends on {endsOn}. After that no fees and payments are booked until there is a next year.} last_day {The fiscal year ends today. From tomorrow no fees and payments are booked until there is a next year.} other {The fiscal year ended on {endsOn}. Fees and payments after that are not booked until there is a next year.}}",
+      "is": "The next year will be {startsOn} – {endsOn}, in {currency}, method: {method}.",
+      "create": "Create the next fiscal year",
+      "otherwise": "Should the year have other dates or another method? Choose “New fiscal year” further down instead.",
+      "ask": "Whoever keeps the books can create it on this page."
+    },
+    "unbooked": {
+      "title": "Not booked",
+      "states": {
+        "no_year": "This money is dated after the last fiscal year. It can be booked when there is a year for it.",
+        "ready": "This money came before the fiscal year was there. It can be booked now.",
+        "by_hand": "These need to be booked by hand. It is not known whether the money went through the bank or was cash."
+      },
+      "item": "{kind}: {count, plural, one {# item} other {# items}}, {amount}",
+      "kinds": {
+        "event_fees": "Event fees",
+        "event_payments": "Event payments",
+        "fee_invoices": "Invoices",
+        "fee_payments": "Paid invoices",
+        "fee_credit_notes": "Credit notes",
+        "fee_reminders": "Reminder fees",
+        "cash_desks": "Team cash desks",
+        "duty_buyouts": "Duties bought out",
+        "expense_claims": "Approved expenses",
+        "expense_payouts": "Paid expenses"
+      },
+      "twice": "Each item is booked on its own date. If you have already booked some of it by hand, it will be booked twice. Correct your own voucher first in that case.",
+      "book": "Book afterwards",
+      "bookMore": "Go on booking",
+      "priceChanges": "If the price of an event was changed after the fee was booked, the difference is not included here. Book it by hand.",
+      "booked": "{count, plural, =0 {Nothing was booked.} one {# item was booked.} other {# items were booked.}}",
+      "refused": "This could not be booked:",
+      "refusedItem": "{kind}, {count, plural, one {# item} other {# items}}: {reason}"
+    },
     "newYear": "New fiscal year",
     "createYear": "Create the year",
     "noYears": "There are no fiscal years yet.",

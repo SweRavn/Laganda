@@ -8,7 +8,11 @@ import { ObjectStorage } from "@laganda/server-kit/object-storage";
 import { inAppSignatureProvider } from "@laganda/server-kit/signatures";
 import { DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES } from "@laganda/shared";
 
-import { AccountingService, YearAdoptionService } from "./modules/accounting/index.ts";
+import {
+  AccountingService,
+  UnbookedService,
+  YearAdoptionService,
+} from "./modules/accounting/index.ts";
 import { AccountsService } from "./modules/accounts/index.ts";
 import { ActivitiesService, AttendanceService } from "./modules/activities/index.ts";
 import { ActivityProfilesService } from "./modules/activity-profiles/index.ts";
@@ -189,6 +193,8 @@ export interface CoreServices {
   meetings: MeetingsService;
   /** Bookkeeping (P3.5): no exchange-rate fetching here (rates are given). */
   accounting: AccountingService;
+  /** What no fiscal year covered, and booking it afterwards (issue 69). */
+  unbooked: UnbookedService;
   yearAdoption: YearAdoptionService;
   carpools: CarpoolsService;
   expenses: ExpensesService;
@@ -366,9 +372,11 @@ export function createCoreServices(
   });
   const fees = new FeesService(db, { accounting, payments, storage: options.storage ?? null });
   fees.registerWithPayments();
+  fees.registerWithAccounting();
   const feeCheck = new FeeCheckService(db, attendance);
   const cashDesks = new CashDesksService(db, { accounting, payments, documents, fees });
   cashDesks.registerWithPayments();
+  cashDesks.registerWithAccounting();
   const dutyBuyouts = new DutyBuyoutsService(db, {
     accounting,
     cashDesks,
@@ -378,6 +386,28 @@ export function createCoreServices(
     payments,
   });
   dutyBuyouts.registerWithPayments();
+  dutyBuyouts.registerWithAccounting();
+  accounting.registerUnbooked(payments.unbookedEventFees());
+  const expenses = new ExpensesService(db, {
+    carpools,
+    clubs,
+    entitlements: { has: () => Promise.resolve(true) },
+    cashDesks,
+    documents,
+    accounting,
+  });
+  expenses.registerWithAccounting();
+  const payouts = new PayoutsService(db, {
+    accounting,
+    cashDesks,
+    clubs,
+    fees,
+    people,
+    plugins,
+    registry,
+    encryption,
+  });
+  payouts.registerWithAccounting();
   const privacyAssessments = new PrivacyAssessmentsService(db, {
     clubs,
     film: true,
@@ -438,14 +468,7 @@ export function createCoreServices(
       entitlements: { has: () => Promise.resolve(true) },
       storage: options.storage ?? null,
     }),
-    expenses: new ExpensesService(db, {
-      carpools,
-      clubs,
-      entitlements: { has: () => Promise.resolve(true) },
-      cashDesks,
-      documents,
-      accounting,
-    }),
+    expenses,
     // Without a cache: every read is the database's.
     publicPages: new PublicPagesService(db, {
       entitlements: { has: () => Promise.resolve(true) },
@@ -460,16 +483,7 @@ export function createCoreServices(
       assessments: privacyAssessments,
     }),
     clubLooks,
-    payouts: new PayoutsService(db, {
-      accounting,
-      cashDesks,
-      clubs,
-      fees,
-      people,
-      plugins,
-      registry,
-      encryption,
-    }),
+    payouts,
     payments,
     fees,
     feeCheck,
@@ -568,6 +582,7 @@ export function createCoreServices(
     governing,
     meetings,
     accounting,
+    unbooked: new UnbookedService(db, accounting),
     yearAdoption: new YearAdoptionService(db, {
       accounting,
       meetings,

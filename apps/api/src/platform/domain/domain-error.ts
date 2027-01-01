@@ -677,6 +677,12 @@ export const DOMAIN_ERRORS = {
   fiscal_year_has_posted: "conflict",
   /** No fiscal year covers the date. */
   fiscal_year_missing: "conflict",
+  /** Booked afterwards: the claim or posting it settles or corrects must be booked first. */
+  unbooked_claim_first: "conflict",
+  /** Someone else is working with it right now: booked the next time. */
+  unbooked_busy: "conflict",
+  /** Could not be booked for a reason the operator finds in the log. */
+  unbooked_failed: "conflict",
   /** The date is in a locked period. */
   accounting_period_locked: "conflict",
   /** The club's chart has this account number already. */

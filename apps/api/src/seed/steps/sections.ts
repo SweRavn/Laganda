@@ -140,8 +140,9 @@ export const sectionsDemoStep: DemoStep = {
       kind: "other",
       kindLabel: "Städdag",
       title: "Städdag för hela sektionen",
-      startsAt: on(23, "09:00"),
-      endsAt: on(23, "11:00"),
+      // In the afternoon: it is a Sunday when seeded on a Friday, and the floor is cleaned that morning.
+      startsAt: on(23, "12:00"),
+      endsAt: on(23, "14:00"),
       locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
       responseMode: "optional",
       reach: "all",

@@ -10,6 +10,7 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
+import { addDays } from "./recurrence.ts";
 
 export const ACCOUNT_KINDS = ["asset", "liability", "equity", "income", "expense"] as const;
 export type AccountKind = (typeof ACCOUNT_KINDS)[number];
@@ -1004,3 +1005,101 @@ export const SieImportReportSchema = z
   })
   .openapi("SieImportReport");
 export type SieImportReport = z.infer<typeof SieImportReportSchema>;
+
+// --- The next fiscal year, and what was not booked for want of it (issue 69) --------
+
+/** How long before the last year ends its next one is asked for. */
+export const YEAR_END_NOTICE_DAYS = 30;
+
+/** Where a club without a next fiscal year is: soon, on the last day, or after it. */
+export const YEAR_END_STAGES = ["soon", "last_day", "ended"] as const;
+export type YearEndStage = (typeof YEAR_END_STAGES)[number];
+
+/** The stage of the club's last fiscal year on a day (the club's own); null: not yet. */
+export function yearEndStage(endsOn: string, today: string): YearEndStage | null {
+  if (today > endsOn) return "ended";
+  if (today === endsOn) return "last_day";
+  return today >= addDays(endsOn, -YEAR_END_NOTICE_DAYS) ? "soon" : null;
+}
+
+/**
+ * The year after a year: from the day after it, with its currency and method.
+ * Always twelve months, also after a shortened or prolonged one.
+ */
+export function nextFiscalYear(
+  last: Pick<CreateFiscalYearInput, "endsOn" | "currency" | "method">,
+): CreateFiscalYearInput {
+  const startsOn = addDays(last.endsOn, 1);
+  const [y, m, d] = startsOn.split("-").map(Number) as [number, number, number];
+  // The same day a year later; 29 February becomes 1 March, so the year ends on 28 February.
+  const after = new Date(Date.UTC(y + 1, m - 1, d)).toISOString().slice(0, 10);
+  return { startsOn, endsOn: addDays(after, -1), currency: last.currency, method: last.method };
+}
+
+/** What other modules book, as the treasurer knows it. */
+export const UNBOOKED_KINDS = [
+  "event_fees",
+  "event_payments",
+  "fee_invoices",
+  "fee_payments",
+  "fee_credit_notes",
+  "fee_reminders",
+  "cash_desks",
+  "duty_buyouts",
+  "expense_claims",
+  "expense_payouts",
+] as const;
+export type UnbookedKind = (typeof UNBOOKED_KINDS)[number];
+
+/**
+ * `no_year`: waits for a year that covers its date; `ready`: can be booked
+ * now; `by_hand`: what is needed to book it was never kept.
+ */
+export const UNBOOKED_STATES = ["no_year", "ready", "by_hand"] as const;
+export type UnbookedState = (typeof UNBOOKED_STATES)[number];
+
+export const UnbookedSchema = z
+  .object({
+    /** The next year as one press creates it, while it is missing and the last one ends soon or has ended. */
+    nextYear: z
+      .object({ ...fiscalYearFields, stage: z.enum(YEAR_END_STAGES), lastEndsOn: isoDate })
+      .nullable(),
+    /** Money of other modules dated after the last fiscal year of its time; no names. */
+    items: z.array(
+      z.object({
+        kind: z.enum(UNBOOKED_KINDS),
+        state: z.enum(UNBOOKED_STATES),
+        currency,
+        count: z.number().int().min(1),
+        amountMinor: z.number().int().min(0),
+      }),
+    ),
+  })
+  .openapi("Unbooked");
+export type Unbooked = z.infer<typeof UnbookedSchema>;
+
+/** Where the next portion begins: a position the server gave, never an ID to look up. */
+const unbookedCursor = z.string().regex(/^[0-9]{29}[0-9a-f-]{36}[a-z][a-z0-9_.]{0,39}$/);
+
+export const BookUnbookedSchema = z
+  .object({ after: unbookedCursor.optional() })
+  .strict()
+  .openapi("BookUnbooked");
+export type BookUnbookedInput = z.infer<typeof BookUnbookedSchema>;
+
+export const BookedAfterwardsSchema = z
+  .object({
+    booked: z.number().int().min(0),
+    /** What could not be booked, and why (an error code). */
+    refused: z.array(
+      z.object({
+        kind: z.enum(UNBOOKED_KINDS),
+        code: z.string(),
+        count: z.number().int().min(1),
+      }),
+    ),
+    /** More is left: ask again with it as `after`. */
+    next: unbookedCursor.nullable(),
+  })
+  .openapi("BookedAfterwards");
+export type BookedAfterwards = z.infer<typeof BookedAfterwardsSchema>;

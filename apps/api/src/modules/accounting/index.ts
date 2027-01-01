@@ -10,4 +10,6 @@ export {
 } from "./accounting.service.ts";
 export { type AttestationGate, attestationGate } from "./attestation.ts";
 export { AccountingReportsService } from "./reports.service.ts";
+export { UnbookedService } from "./unbooked.service.ts";
+export { type UnbookedItem, type UnbookedSource } from "./unbooked.ts";
 export { YearAdoptionService } from "./year-adoption.service.ts";

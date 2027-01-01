@@ -56,6 +56,7 @@ import { CashDesksService } from "./cash-desks.service.ts";
         });
         // Contributions are paid through payment requests (purpose `cash_desk_contribution`).
         desks.registerWithPayments();
+        desks.registerWithAccounting();
         outcomes.register(CASH_DESK_OUTCOMES);
         return desks;
       },

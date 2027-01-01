@@ -44,6 +44,7 @@ import {
   type BuiltPerson,
 } from "../../testing/builders.ts";
 import { auditActionsOf } from "../../testing/core.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -77,7 +78,7 @@ async function api(
 }
 const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().detail;
 
-const YEAR = new Date().getUTCFullYear();
+const YEAR = THIS_YEAR;
 let club: BuiltClub;
 let other: BuiltClub;
 let treasurer: BuiltPerson;

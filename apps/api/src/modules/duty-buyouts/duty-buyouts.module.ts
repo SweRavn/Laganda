@@ -67,6 +67,7 @@ import { DutyBuyoutsService } from "./duty-buyouts.service.ts";
           logger,
         });
         service.registerWithPayments();
+        service.registerWithAccounting();
         outcomes.register(BUYOUT_OUTCOMES);
         return service;
       },
