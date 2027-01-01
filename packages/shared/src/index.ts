@@ -120,6 +120,7 @@ export * from "./ops/statistics.ts";
 export * from "./ops/storage.ts";
 export * from "./ops/support.ts";
 export * from "./ops/test-users.ts";
+export * from "./ops/vulnerabilities.ts";
 export * from "./permissions.ts";
 export * from "./privacy/assessments.ts";
 export * from "./privacy/breaches.ts";

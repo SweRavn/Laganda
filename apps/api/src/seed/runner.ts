@@ -63,6 +63,7 @@ import { sponsorsDemoStep } from "./steps/sponsors.ts";
 import { statisticsDemoStep } from "./steps/statistics.ts";
 import { supportDemoStep } from "./steps/support.ts";
 import { trainingLibraryDemoStep } from "./steps/training-library.ts";
+import { vulnerabilitiesDemoStep } from "./steps/vulnerabilities.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
 import { SeedClock } from "./time.ts";
 
@@ -159,6 +160,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   operatorConsoleDemoStep,
   // Statistics for the operator (P3.48): made up from the clock.
   statisticsDemoStep,
+  // Known vulnerabilities in what the server runs (S.8): made up.
+  vulnerabilitiesDemoStep,
   supportDemoStep,
   // Clubs around SVK with the same activity (P3.42); after the message to every club.
   nearbyClubsDemoStep,

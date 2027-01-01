@@ -24,8 +24,8 @@ and `scripts/deploy.sh` use it (see
 
 ## Notes
 
-- **Image pinning:** every image is pinned by version and digest. Renovate
-  opens update PRs.
+- **Image pinning:** every image is pinned by version and digest, and changed
+  by hand ([repo-settings.md, "Pinned versions"](../../docs/operations/repo-settings.md#pinned-versions)).
 - **Postgres init:** `postgres/init/01-databases.sh` runs only when the data
   volume is first created. Changing it requires `pnpm dev:clean`.
 - **Zitadel secrets** (`ZITADEL_MASTERKEY`, database password) are fixed into

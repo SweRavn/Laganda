@@ -41,7 +41,7 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 |---|---|---|---|
 | Know what you run | product | met | Lockfile, images pinned by digest, an SBOM for each image (`images.yml`) |
 | Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`). Caddy, the only container the internet reaches, is built by us with the current Go and fixed libraries (`infra/docker/caddy-image`); Valkey, ClamAV and Grafana are the official images with the distribution's fixes (`infra/docker/services-image`). A serious flaw with a fix in any image we build fails the scan. Garage's image lists no packages and cannot be scanned: follow its releases |
-| Update quickly, exposed systems first; automate | product | partly | Critical fixes skip the seven days' wait ([security.md, "Development process"](security.md#development-process)). Images are rebuilt weekly with the distribution's fixes, and a server fetches them by itself every week, the test server first, and goes back if something fails ([production.md, "Automatic security updates"](operations/production.md#automatic-security-updates)). New versions come with a release. But nothing proposes new versions until Renovate is installed: [#51][i51] |
+| Update quickly, exposed systems first; automate | product | partly | Critical fixes skip the seven days' wait ([security.md, "Development process"](security.md#development-process)). Images are rebuilt weekly with the distribution's fixes, and a server fetches them by itself every week, the test server first, and goes back if something fails ([production.md, "Automatic security updates"](operations/production.md#automatic-security-updates)). New versions come with a release. Each server compares its libraries with the open list of known vulnerabilities every night and tells whoever runs it ([security.md, "Known vulnerabilities in what the server runs"](security.md#known-vulnerabilities-in-what-the-server-runs)). Fixes for known vulnerabilities are proposed by Dependabot once it is turned on ([#51][i51]); other new versions are taken by hand ([repo-settings.md, "Pinned versions"](operations/repo-settings.md#pinned-versions)) |
 | Update the server itself | operator | met | Automatic security updates: "Securing the server" |
 | Only genuine, signed updates | product, operator | met | cosign signatures; `LAGANDA_VERIFY=true` requires them |
 | Look for intrusion after a late update | operator | met | [incident.md](operations/incident.md), "After a serious vulnerability" |
@@ -106,7 +106,7 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 
 | Recommendation | Who | Status | Where, or what is missing |
 |---|---|---|---|
-| A plan for the life cycle | product, operator | partly | Long-term versions (Node LTS, PostgreSQL 18, Ubuntu LTS). New versions are proposed once Renovate runs: [#51][i51] |
+| A plan for the life cycle | product, operator | partly | Long-term versions (Node LTS, PostgreSQL 18, Ubuntu LTS). Nothing proposes new versions by itself, but for fixes of known vulnerabilities (Dependabot, [#51][i51]); the rest is looked through by hand every month ([repo-settings.md, "Pinned versions"](operations/repo-settings.md#pinned-versions)) |
 
 ### 10. Control access to the internet ([source][m10])
 

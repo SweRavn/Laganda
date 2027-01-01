@@ -3,7 +3,8 @@
 # (pnpm dev, pnpm dev:services, ...) rather than calling docker compose directly;
 # they pass the right env file and project name. See infra/docker/README.md.
 #
-# Images are pinned by version and digest. Renovate keeps them up to date.
+# Images are pinned by version and digest. They are changed by hand
+# (docs/operations/repo-settings.md, "Pinned versions").
 
 name: laganda
 

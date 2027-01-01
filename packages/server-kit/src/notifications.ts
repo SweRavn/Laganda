@@ -453,6 +453,9 @@ export function noticeLink(input: NoticeInput): string {
     // How much room training programmes' pictures and films take (P3.38).
     case "ops_storage":
       return "/ops/storage";
+    // Known vulnerabilities in what the server runs (S.8).
+    case "ops_vulnerabilities":
+      return "/ops/vulnerabilities";
     // The installation's functions, on or off (P3.46).
     case "ops_features":
       return "/ops/features";
@@ -537,6 +540,8 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     /** The room for training programmes' pictures and films (P3.38): per cent taken, and whether it is full. */
     percent: str(p.percent ?? ""),
     storageFull: str(p.storageFull ?? false),
+    /** A library the server runs (S.8): its name in the package registry, never a person's. */
+    library: str(p.library),
     /** A function of the installation (P3.46), called as on the console's page. */
     feature: message(locale, `opsFeatures.names.${str(p.feature)}`, {}),
     featureOn: str(p.featureOn ?? false),

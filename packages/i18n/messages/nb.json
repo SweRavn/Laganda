@@ -3637,6 +3637,12 @@
           "body": "{storageFull, select, true {Ingen kan legge til flere før det er plass. Ingenting blir slettet.} other {Når den er full, kan ingen legge til flere.}} Åpne siden for å se grensene."
         }
       },
+      "vulnerability": {
+        "found": {
+          "title": "Kjent sårbarhet i {library}",
+          "body": "{level, select, critical {Den er kritisk} high {Den er alvorlig} other {Hvor alvorlig den er, står ikke}}, og biblioteket kjører på serveren. Åpne siden for å se om det finnes en rettet versjon."
+        }
+      },
       "feature": {
         "changed": {
           "title": "{feature} er {featureOn, select, true {på} other {av}}",
@@ -10479,6 +10485,53 @@
       "other": "knapp uten navn"
     }
   },
+  "opsVulnerabilities": {
+    "title": "Kjente sårbarheter",
+    "intro": "Hver natt sammenligner serveren bibliotekene den kjører, med den åpne listen over kjente sårbarheter. Sammenligningen gjøres her på serveren, og ingenting om serveren sendes ut.",
+    "look": {
+      "title": "Siste kontroll",
+      "noList": "Denne versjonen har ingen liste over bibliotekene sine, så serveren har ingenting å sammenligne med. Listen følger med de ferdige versjonene som en server installerer, ikke når koden kjøres direkte som ved utvikling.",
+      "never": "Serveren har ikke sett etter ennå. Det gjør den i natt.",
+      "succeeded": "Serveren så etter {when}. Listen hadde {advisories, number} kjente sårbarheter, og serveren sammenlignet dem med sine {libraries, number} biblioteker.",
+      "failed": "Kontrollen {when} gikk ikke: {failure, select, fetch {listen kunne ikke hentes} timeout {det tok for lang tid å hente listen} too_large {listen var større enn den får være} cut_off {listen tok slutt for tidlig} other {listen så ikke ut som den skal}}.",
+      "shownFrom": "Det du ser her, er fra {when}.",
+      "nothingKnown": "Ingen kontroll har gått gjennom ennå, så vi vet ikke om det finnes noen kjente sårbarheter.",
+      "again": "Serveren prøver igjen i natt.",
+      "how": "Den som drifter serveren, får et varsel når noe her kan ha betydning. Siden endrer ingenting på serveren."
+    },
+    "matter": {
+      "title": "Kan ha betydning",
+      "what": "Alvorlige og kritiske sårbarheter i biblioteker som kjører på serveren, og som vi ikke har vurdert som ufarlige.",
+      "none": "Ingenting akkurat nå.",
+      "do": "En rettelse kommer med en ny versjon av {product}. Oppdater når den finnes.",
+      "updates": "Se om det finnes en ny versjon"
+    },
+    "rest": {
+      "title": "Øvrige",
+      "what": "Det som er mindre alvorlig, som bare finnes i appen eller i verktøyene vi bygger med, eller som vi har vurdert som ufarlig. Ved hver vurdering står grunnen.",
+      "show": "Vis øvrige",
+      "more": "Vis flere"
+    },
+    "severity": {
+      "critical": "Kritisk",
+      "high": "Alvorlig",
+      "moderate": "Moderat",
+      "low": "Lav",
+      "unknown": "Hvor alvorlig den er, står ikke"
+    },
+    "places": {
+      "server": "på serveren",
+      "app": "i appen",
+      "tools": "bare i verktøy som vi bygger og tester med"
+    },
+    "fixedIn": "Rettet i versjon {version}.",
+    "noFix": "Det finnes ingen rettet versjon ennå.",
+    "judged": "Slik har vi vurdert den",
+    "judgedBefore": "Slik vurderte vi den før",
+    "judgementUntil": "Vurderingen gjelder til {date}. Da ser vi på den igjen.",
+    "judgementLapsed": "Vurderingen gjaldt til {date} og teller ikke lenger. Den skal ses på igjen.",
+    "advisory": "Les mer om {advisory}"
+  },
   "opsFeatures": {
     "title": "Funksjoner",
     "intro": "Slå på og av det som finnes på denne serveren. Endringen gjelder i alle klubber innen et minutt, uten omstart.",
@@ -10578,7 +10631,8 @@
       "streaming": "Film og direktesending",
       "film": "Film for lagets egen læring",
       "forum": "Forum mellom klubber",
-      "use_statistics": "Statistikk over hva som brukes"
+      "use_statistics": "Statistikk over hva som brukes",
+      "vulnerability_watch": "Kontroll av kjente sårbarheter"
     },
     "about": {
       "chat": "Chatter i grupper og mellom medlemmer.",
@@ -10598,7 +10652,8 @@
       "streaming": "Alt med film. Uten det finnes det ingen film i det hele tatt.",
       "film": "Lagets filmer fra trening og kamp, bare for laget.",
       "forum": "Nyheter, spørsmål og svar mellom voksne i ulike klubber.",
-      "use_statistics": "Teller hvor mange ganger hver funksjon åpnes, og hvor noen trykker om og om igjen. Bare summer per dag, aldri hvem. Vises under Statistikk."
+      "use_statistics": "Teller hvor mange ganger hver funksjon åpnes, og hvor noen trykker om og om igjen. Bare summer per dag, aldri hvem. Vises under Statistikk.",
+      "vulnerability_watch": "Hver natt henter serveren den åpne listen over kjente sårbarheter og sammenligner den med bibliotekene den kjører. Ingenting om serveren sendes ut. Vises under Kjente sårbarheter."
     }
   },
   "opsSecrets": {
@@ -13032,6 +13087,7 @@
       "backups": "Når alt sist ble sikkerhetskopiert, og om det lot seg gjenopprette.",
       "database": "Hva som koster mest i databasen. Spørringene vises uten verdier.",
       "statistics": "Hvordan serveren har det over tid, hvor mange klubber og personer som finnes her, om de bruker nettet eller appen, og hva de bruker. Bare summer.",
+      "vulnerabilities": "Hvilke kjente sårbarheter som finnes i bibliotekene serveren kjører, hvilke som kan ha betydning, og hvordan vi har vurdert de andre.",
       "costs": "Hva driften koster og hvor lenge pengene rekker. Bekreft hver kostnad når fakturaen har kommet.",
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
@@ -14395,6 +14451,10 @@
         "title": "Statistikk: belastning, minne, disk, klubber og personer",
         "words": "operatør drift statistikk belastning prosessor minne disk trafikk data nett iphone android innlogginger aktive"
       },
+      "opsVulnerabilities": {
+        "title": "Kjente sårbarheter i det serveren kjører",
+        "words": "operatør drift sikkerhet sårbarhet sårbarheter bibliotek avhengigheter versjon rettelse cve osv"
+      },
       "opsFeatures": {
         "title": "Slå på og av funksjoner på serveren",
         "words": "operatør funksjoner slå på av aktivere stenge forum film min trening env innstillinger"
@@ -14834,6 +14894,7 @@
         "costs": "Kostnader for driften",
         "jobs": "Jobber",
         "updates": "Oppdateringer",
+        "vulnerabilities": "Kjente sårbarheter",
         "backups": "Sikkerhetskopier",
         "database": "Databasen",
         "statistics": "Statistikk",

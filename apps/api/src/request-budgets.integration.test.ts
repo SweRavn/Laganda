@@ -4907,6 +4907,18 @@ const CASES: Case[] = [
     statements: 4,
     pages: 400,
   },
+  // Known vulnerabilities (S.8): the last look with its two numbers, and a page
+  // of what was found. The table holds what one version's libraries have, some
+  // tens of rows, whatever the installation holds.
+  {
+    route: "GET /api/v1/ops/vulnerabilities",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/vulnerabilities",
+    mfa: true,
+    statements: 2,
+    pages: 10,
+  },
   // What the web and the app count (P3.48 part B): added in memory, no SQL.
   {
     route: "POST /api/v1/statistics/use",

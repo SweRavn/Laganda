@@ -473,6 +473,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "ops.costs.low",
       // The room for training programmes' pictures and films (P3.38).
       "ops.storage.low",
+      // A known vulnerability that may matter (S.8).
+      "ops.vulnerability.found",
       // A function of the installation, on or off (P3.46).
       "ops.feature.changed",
       "ops.secret.changed",
@@ -3191,6 +3193,38 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 limitReached: r.reached,
               },
               dedupeKey: `ops.costs.low:${event.idempotencyKey}`,
+            })),
+          );
+          return;
+        }
+        case "ops.vulnerability.found": {
+          // To the operators with `maintenance` (S.8, ADR 0111): the library and
+          // how serious. Nothing, if the version that runs no longer has it.
+          const { advisory } = DOMAIN_EVENTS["ops.vulnerability.found"].parse(event.payload);
+          const { rows } = await tx.execute<{
+            person_id: string;
+            library: string;
+            severity: string;
+          }>(sql`
+            SELECT DISTINCT o.person_id, v.library, v.severity
+            FROM (SELECT library, severity FROM ops.vulnerabilities
+              WHERE advisory = ${advisory}
+              ORDER BY NOT ops.vulnerability_matters(severity, places, judgement, judged_until),
+                sort, library LIMIT 1) v
+            CROSS JOIN public.platform_operators o
+            JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
+            WHERE o.valid_to IS NULL AND k.valid_to IS NULL AND k.capability = 'maintenance'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId: null,
+              type: "ops.vulnerability.found" as const,
+              subjectType: "ops_vulnerabilities",
+              subjectId: null,
+              about: [],
+              params: { library: r.library, level: r.severity },
+              dedupeKey: `ops.vulnerability.found:${event.idempotencyKey}`,
             })),
           );
           return;

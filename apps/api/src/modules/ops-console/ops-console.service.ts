@@ -62,6 +62,8 @@ export interface OpsConsoleDependencies {
   version: string;
   billingEnabled: boolean;
   forumEnabled: () => boolean;
+  /** The look for known vulnerabilities (S.8): whether its page is there. */
+  vulnerabilityWatch: () => boolean;
 }
 
 /** The numbers are written every five minutes; older than this the worker has stopped. */
@@ -186,6 +188,7 @@ export class OpsConsoleService {
       capabilities: [...capabilities],
       billingEnabled: this.deps.billingEnabled,
       ...(this.deps.forumEnabled() ? { forumEnabled: true } : {}),
+      ...(this.deps.vulnerabilityWatch() ? { vulnerabilityWatch: true } : {}),
       issues,
       fine,
       system: { version: this.deps.version, updatedAt: updatedAt ? iso(updatedAt) : null },

@@ -109,6 +109,8 @@ export const PRIVACY_NOTICE: Record<string, Record<string, Said>> = {
     FEATURE_TRAINING_FRIENDS: ["data"],
     FEATURE_STREAMING: "not built; the notice says it before it is turned on (P4.1)",
     FEATURE_USE_STATISTICS: ["data"],
+    FEATURE_VULNERABILITY_WATCH:
+      "fetches a public list of known vulnerabilities; sends nothing about the server or anybody",
   },
 
   /** Connections to others (`plugins/`). */

@@ -39,3 +39,58 @@ kept.
 **Consequences.** Only what is known is found. The services that others build
 (the database, the login service) are watched by the daily scan of images on GitHub,
 and the system's own packages by the system (ADR 0084, part E2).
+
+**As built** (S.8, migration 0243).
+
+- **The list in the images.** `packages/config/scripts/libraries.ts` reads
+  `pnpm-lock.yaml` and `osv-scanner.toml` with Node's own modules only, and the
+  images' build writes `libraries.json` beside the workspace (`pnpm
+  libraries:list`). The libraries are the keys of the lock file's `packages:`,
+  which is what OSV-Scanner reads. Where each is used follows what is
+  installed where: `server` is what `pnpm install --prod --filter "<app>..."`
+  gives the API, the worker, the web, the update server and the tools image;
+  `app` the same for the mobile app; `tools` everything else. Optional
+  libraries for other platforms are counted where they could be installed. A
+  form of exception that the script does not know (`[[PackageOverrides]]`)
+  stops the build rather than being left out.
+- **The look** (`ops:vulnerabilities`, 01:43 UTC,
+  `apps/worker/src/tasks/vulnerabilities.ts`). One fixed address, through the
+  safe fetch as a stream (`safeFetchStream`), at most 1 GiB and twenty minutes.
+  The archive is read from its files' own headers as it arrives
+  (`packages/server-kit/src/zip-stream.ts`): a file at a time, at most 16 MiB
+  each, every checksum checked, and the end checked against the table of
+  contents. A file is read as JSON only if it names one of our libraries.
+  The comparison is OSV's (`packages/server-kit/src/vulnerabilities.ts`). No
+  new dependency.
+- **Measured** on 2027-01-01 against the real list (226 MB, 235,096
+  advisories, of which 782 withdrawn; the largest file 1.1 MB): 6 seconds, and
+  some 125 MB of memory above what the process held before, the same at 50 MB
+  read as at 200 MB. The version then had 41 findings of 36 advisories, the
+  same 41 as OSV-Scanner 2.7.0 gave for the same lock file from the same list.
+  What is written is a few statements whatever the list holds, and nothing
+  when nothing has changed (the job's budget: 12 statements and 60 pages,
+  nothing per club).
+- **How serious** is the advisory's own word (`database_specific.severity`),
+  not a score worked out here. A report of malicious code has none and is
+  critical. No word at all is `unknown` and counts as serious.
+- **What may matter** is decided in one place, the database function
+  `ops.vulnerability_matters`: serious, critical or unknown; on the server; and
+  not judged, or judged with a day that has come (an exception holds until its
+  day, as in OSV-Scanner). A row is an advisory, a library and a version; the
+  notice is once per advisory, also when a new version of the product has
+  another version of the library.
+- **The page** `/ops/vulnerabilities` and `GET /api/v1/ops/vulnerabilities`
+  (`ops.maintenance.read`): the last look first, with when it last worked and
+  why it did not; what may matter; the rest folded. Each with the advisory's
+  link (osv.dev), the first fixed version and our judgement with its reason.
+  Where the process does not run from an image the page says that the version
+  has no list.
+- **Off** with `FEATURE_VULNERABILITY_WATCH` (ADR 0107; on from the start):
+  nothing is fetched, the address answers 404 and the link is gone. What was
+  found before stays in the table until the next look.
+- **Dependabot** (point 6): `.github/dependabot.yml` with version updates off,
+  for `pnpm-lock.yaml` and the web server image's Go modules. `renovate.json`
+  is gone. The two switches in GitHub's settings, and how versions that
+  nothing proposes are kept up to date, are in
+  `docs/operations/repo-settings.md`.
+

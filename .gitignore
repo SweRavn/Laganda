@@ -39,6 +39,8 @@ Thumbs.db
 
 # Local generated files (exported dev CA certificate, ...)
 .local/
+# What an image runs, written when it is built (pnpm libraries:list; S.8)
+/libraries.json
 # The installation's record of deployments (scripts/deploy.sh)
 deployments.log
 next-env.d.ts

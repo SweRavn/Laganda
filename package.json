@@ -38,6 +38,7 @@
     "test:e2e": "pnpm run check:fast && turbo run test:e2e",
     "test:coverage": "node packages/config/scripts/coverage.ts",
     "licenses:check": "node packages/config/scripts/check-licenses.ts",
+    "libraries:list": "node packages/config/scripts/write-libraries.ts",
     "commits:check": "node packages/config/scripts/check-commits.ts",
     "db:bootstrap": "node packages/db/src/cli.ts bootstrap",
     "db:migrate": "node packages/db/src/cli.ts migrate",

@@ -668,6 +668,8 @@ export const DOMAIN_EVENTS = {
   "ops.costs.low": z.object({ warning: z.enum(["first", "second"]) }),
   /** The films of training programmes take most, or all, of their room (P3.38). */
   "ops.storage.low": z.object({ warning: z.enum(["near", "full"]) }),
+  /** A known vulnerability that may matter was found in what the server runs (S.8, ADR 0111): the advisory's name. */
+  "ops.vulnerability.found": z.object({ advisory: z.string().min(1).max(100) }),
   /** A function of the installation was turned on or off (P3.46): to the other operators. */
   "ops.feature.changed": z.object({ feature: z.string(), on: z.boolean() }),
   /** A secret of the installation was changed in the console (P3.47): its name and where it is taken from now. */

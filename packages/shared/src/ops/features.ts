@@ -20,11 +20,19 @@ export const INSTALLATION_FEATURES = [
   "forum",
   // Which functions are opened, for the operators' statistics (P3.48, ADR 0109).
   "use_statistics",
+  // The nightly look for known vulnerabilities in what the server runs (S.8, ADR 0111).
+  "vulnerability_watch",
 ] as const;
 export type InstallationFeature = (typeof INSTALLATION_FEATURES)[number];
 
 export const isInstallationFeature = (value: string): value is InstallationFeature =>
   (INSTALLATION_FEATURES as readonly string[]).includes(value);
+
+/**
+ * On unless `.env` says no, like the functions of the clubs' plans: it reads a
+ * public list and sends nothing, so nothing has to be done before it is used.
+ */
+export const FEATURES_ON_FROM_START: readonly InstallationFeature[] = ["vulnerability_watch"];
 
 /** The variable in `.env` that a function starts from. */
 export const installationFeatureVariable = (feature: InstallationFeature) =>
@@ -104,7 +112,7 @@ export const FEATURE_GROUPS = {
   money: ["finance", "accounting", "payments", "member_fees"],
   training: ["my_training", "training_friends", "development_plans", "streaming", "film"],
   between: ["forum"],
-  operations: ["use_statistics"],
+  operations: ["use_statistics", "vulnerability_watch"],
 } as const satisfies Record<string, readonly InstallationFeature[]>;
 
 /** `env`: as in `.env`, also where nobody has chosen anything. */

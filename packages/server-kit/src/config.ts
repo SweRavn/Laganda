@@ -2,6 +2,7 @@
 // Typed configuration from environment variables, validated once at startup.
 
 import {
+  FEATURES_ON_FROM_START,
   INSTALLATION_FEATURES,
   installationFeatureVariable,
   isEntitlementFeature,
@@ -99,12 +100,16 @@ export const baseConfigShape = {
    * clubs' plans: film (P4.1), a person's own training and friends in it
    * (P3.25), development plans (P3.41), the forum (P3.42) and the statistics
    * of use (P3.48) wait for whoever runs the installation to have done what
-   * their impact assessments and the privacy notice ask.
+   * their impact assessments and the privacy notice ask. The look for known
+   * vulnerabilities (S.8) sends nothing and is on.
    */
   ...(Object.fromEntries(
     INSTALLATION_FEATURES.map((feature) => [
       installationFeatureVariable(feature),
-      envBoolean(isEntitlementFeature(feature) && !OPT_IN_FEATURES.includes(feature)),
+      envBoolean(
+        FEATURES_ON_FROM_START.includes(feature) ||
+          (isEntitlementFeature(feature) && !OPT_IN_FEATURES.includes(feature)),
+      ),
     ]),
   ) as Record<
     `FEATURE_${Uppercase<(typeof INSTALLATION_FEATURES)[number]>}`,

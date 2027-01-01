@@ -1202,7 +1202,7 @@ service"). It also works without billing, then without those pages.
 | `clubs` | clubs, new clubs, club types, confirming an administrator's suspension, inviting a manager, more time, suspending and reopening, logging someone out |
 | `billing` | what running the installation costs and how long the money lasts; plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
 | `messages` | messages to the clubs |
-| `maintenance` | jobs, updates of the server, backups, the database, statistics, plugins, automations, watched sources, suspicious networks |
+| `maintenance` | jobs, updates of the server, known vulnerabilities, backups, the database, statistics, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
 | `features` | the installation's functions, on and off |
 | `secrets` | keys to services outside and the mail server |
@@ -1223,6 +1223,35 @@ Write what the installation costs, and what has been paid in, under
 months the money lasts and tells those with `billing` at nine months and at
 seven; both are settings. The page holds no money and does not see the
 account: compare the sum with it now and then.
+
+### Known vulnerabilities
+
+`/ops/vulnerabilities` ([ADR 0111](../adr/0111-known-vulnerabilities.md)) shows
+which known vulnerabilities the libraries of the version that runs have. The
+worker looks once a night (`ops:vulnerabilities`, 01:43 UTC): it fetches the
+open list of known vulnerabilities, about 230 MB, and compares it with the list
+of libraries that the image carries (`libraries.json`). Nothing about the
+server is sent. The list is read as it arrives and is not kept.
+
+- **What may matter** is first: serious and critical ones in libraries that run
+  on the server and that we have not judged harmless. Those with `maintenance`
+  get a notice about each, once. The rest is folded: less serious, only in the
+  app or in tools, or judged harmless, with the reason.
+- **What to do**: nothing on the page. A fix comes with a new version; install
+  it when it is there ("Updating from the app" above). Our judgements come with
+  the version too: a new release may judge differently.
+- **"The check did not work"**: the worker could not fetch the list, or it was
+  not whole. What is shown is from the last look that worked, and says when.
+  The server needs to reach `osv-vulnerabilities.storage.googleapis.com` on
+  port 443; allow it in an egress firewall. It tries again the next night.
+- **"This version has no list of its libraries"**: the process does not run
+  from an image (development), or the image is older than this function.
+- **Off**: `FEATURE_VULNERABILITY_WATCH=false`, or under `/ops/features`. Then
+  nothing is fetched and the page is not there.
+
+It is about the libraries in the images we build. The database and the other
+services get their fixes with the weekly security updates, and the machine with
+its own ("Automatic security updates").
 
 ### Statistics
 

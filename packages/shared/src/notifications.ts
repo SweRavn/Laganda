@@ -299,6 +299,9 @@ export const NOTIFICATION_TYPES = {
   // The money for running the installation (D.1): to the operators with `billing`.
   "ops.costs.low": { category: "club_admin", immediate: true },
   "ops.storage.low": { category: "club_admin", immediate: true },
+  // A known vulnerability that may matter in what the server runs (S.8, ADR
+  // 0111): to the operators with `maintenance`, once for each.
+  "ops.vulnerability.found": { category: "club_admin", immediate: true },
   // A function of the installation, on or off (P3.46): to the other operators with `features`.
   "ops.feature.changed": { category: "club_admin", immediate: true },
   // A secret of the installation (P3.47): to every operator, whoever did it

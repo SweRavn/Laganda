@@ -125,6 +125,8 @@ export const OpsOverviewSchema = z
     billingEnabled: z.boolean(),
     /** FEATURE_FORUM: the pages for those who moderate it. */
     forumEnabled: z.boolean().optional(),
+    /** FEATURE_VULNERABILITY_WATCH: the page of known vulnerabilities (S.8). */
+    vulnerabilityWatch: z.boolean().optional(),
     /** Waits for a decision, or is wrong; empty when all is well. */
     issues: z.array(
       z.object({
