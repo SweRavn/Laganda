@@ -429,11 +429,12 @@ export async function setBatch(
 export async function markPaid(
   tx: Tx,
   claimIds: readonly string[],
-  values: { paidOn: string; by: string | null; note: string | null },
+  values: { paidOn: string; by: string | null; note: string | null; from: "bank" | "cash" },
 ): Promise<number> {
   const { rowCount } = await tx.execute(sql`
     UPDATE public.expense_claims SET status = 'paid', paid_on = ${values.paidOn}::date,
-      paid_by_person_id = ${values.by}::uuid, paid_note = ${values.note}
+      paid_by_person_id = ${values.by}::uuid, paid_note = ${values.note},
+      paid_from = ${values.from}
     WHERE id = ANY (${uuidArray(claimIds)}::uuid[]) AND status IN ('approved', 'exported')`);
   return rowCount ?? 0;
 }

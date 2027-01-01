@@ -1371,6 +1371,9 @@
     "vat_code_unknown": "Ukjent mva-kode.",
     "vat_settlement_empty": "Det er ingen mva å avregne.",
     "vat_settlement_exists": "Periodens mva er allerede avregnet.",
+    "unbooked_claim_first": "Fakturaen, avgiften eller utlegget som pengene hører til, er ikke bokført ennå.",
+    "unbooked_busy": "Noe annet endret posten akkurat da. Prøv igjen.",
+    "unbooked_failed": "Noe gikk galt. Prøv igjen, eller bokfør for hånd.",
     "voucher_needs_attestation": "Bilaget må godkjennes før det bokføres.",
     "voucher_not_posted": "Bilaget er ikke bokført.",
     "voucher_posted": "Bilaget er bokført og kan ikke endres.",
@@ -3294,6 +3297,10 @@
       "fiscal_year_purge_soon": {
         "title": "Et regnskapsår slettes {date}",
         "body": "Regnskapet for regnskapsåret {startsOn}–{endsOn} i {club} er oppbevart så lenge loven krever og slettes automatisk {date}, med bilag og kvitteringer. Eksporter det som SIE før den tid hvis klubben vil beholde en kopi."
+      },
+      "fiscal_year_ending": {
+        "title": "{stage, select, soon {Regnskapsåret slutter {endsOn}} last_day {Regnskapsåret slutter i dag} other {Regnskapsåret er slutt}}",
+        "body": "{stage, select, soon {{club} har ikke noe nytt regnskapsår etter {endsOn}. Opprett det i god tid, så bokføres kontingenter og betalinger som vanlig.} last_day {{club} har ikke noe nytt regnskapsår fra i morgen. Opprett det i dag, så bokføres kontingenter og betalinger som vanlig.} other {{club} har ikke noe regnskapsår etter {endsOn}. Kontingenter og betalinger bokføres ikke før det finnes et. Opprett det under Regnskap, der kan dere også bokføre det som ble utelatt.}}"
       }
     },
     "payment": {
@@ -5149,6 +5156,7 @@
       "cash_desk_contribution_reminded": "{actor} purret på et lagsbidrag",
       "cash_desk_contribution_paid": "Et lagsbidrag ble betalt",
       "cash_desk_contribution_refunded": "Et betalt lagsbidrag ble tilbakebetalt",
+      "accounting_unbooked_booked": "{actor} bokførte i etterkant det ingen regnskapsår dekket",
       "accounting_fiscal_year_purged": "Et regnskapsår ble slettet da lovens tid for å oppbevare regnskapet var ute",
       "cash_desk_purged": "Lagskassens poster eldre enn lovens tid for å oppbevare regnskapet ble slettet",
       "group_moved": "{actor} flyttet en gruppe i klubbens tre",
@@ -8511,6 +8519,42 @@
     "yearCreatedNotice": "Regnskapsåret er opprettet.",
     "years": "Regnskapsår",
     "yearLabel": "Regnskapsår",
+    "nextYear": {
+      "title": "Neste regnskapsår mangler",
+      "why": "{stage, select, soon {Regnskapsåret slutter {endsOn}. Etter det bokføres ingen kontingenter og betalinger før neste år finnes.} last_day {Regnskapsåret slutter i dag. Fra i morgen bokføres ingen kontingenter og betalinger før neste år finnes.} other {Regnskapsåret sluttet {endsOn}. Kontingenter og betalinger etter det bokføres ikke før neste år finnes.}}",
+      "is": "Neste år blir {startsOn} – {endsOn}, i {currency}, metode: {method}.",
+      "create": "Opprett neste regnskapsår",
+      "otherwise": "Skal året ha andre datoer eller en annen metode? Velg «Nytt regnskapsår» lenger ned i stedet.",
+      "ask": "Den som fører regnskapet, kan opprette det her på siden."
+    },
+    "unbooked": {
+      "title": "Ikke bokført",
+      "states": {
+        "no_year": "Disse pengene har dato etter det siste regnskapsåret. De kan bokføres når det finnes et år for dem.",
+        "ready": "Disse pengene kom før regnskapsåret fantes. Nå kan de bokføres.",
+        "by_hand": "Disse må bokføres for hånd. Det framgår ikke om pengene gikk via banken eller var kontanter."
+      },
+      "item": "{kind}: {count, plural, one {# post} other {# poster}}, {amount}",
+      "kinds": {
+        "event_fees": "Avgifter for arrangementer",
+        "event_payments": "Betalinger for arrangementer",
+        "fee_invoices": "Fakturaer",
+        "fee_payments": "Betalte fakturaer",
+        "fee_credit_notes": "Kreditnotaer",
+        "fee_reminders": "Purregebyrer",
+        "cash_desks": "Lagkasser",
+        "duty_buyouts": "Frikjøpte vakter",
+        "expense_claims": "Godkjente utlegg",
+        "expense_payouts": "Utbetalte utlegg"
+      },
+      "twice": "Hver post bokføres med sin egen dato. Har dere alt bokført noe av det for hånd, blir det dobbelt. Rett i så fall det egne bilaget først.",
+      "book": "Bokfør i etterkant",
+      "bookMore": "Fortsett å bokføre",
+      "priceChanges": "Er prisen på et arrangement endret etter at avgiften ble bokført, er ikke forskjellen med her. Bokfør den for hånd.",
+      "booked": "{count, plural, =0 {Ingenting ble bokført.} one {# post ble bokført.} other {# poster ble bokført.}}",
+      "refused": "Dette kunne ikke bokføres:",
+      "refusedItem": "{kind}, {count, plural, one {# post} other {# poster}}: {reason}"
+    },
     "newYear": "Nytt regnskapsår",
     "createYear": "Opprett året",
     "noYears": "Det finnes ingen regnskapsår ennå.",

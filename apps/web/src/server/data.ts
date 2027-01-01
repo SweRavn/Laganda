@@ -443,6 +443,7 @@ import {
   TrainingVersionSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
+  UnbookedSchema,
   UnconfirmedClubsSchema,
   UnreadCountSchema,
   VatReportSchema,
@@ -1572,6 +1573,10 @@ export const getAccountingSettings = cache((clubId: string, locale: string) =>
 );
 export const getFiscalYears = cache((clubId: string, locale: string) =>
   localizedGet(`${books(clubId)}/fiscal-years`, FiscalYearListSchema, locale),
+);
+/** The next fiscal year when it is missing, and money no year covered (issue 69). */
+export const getUnbooked = cache((clubId: string, locale: string) =>
+  localizedGet(`${books(clubId)}/unbooked`, UnbookedSchema, locale),
 );
 /** The active accounts to choose from (a chart has at most 3,000). */
 export const getLedgerAccounts = cache((clubId: string) =>

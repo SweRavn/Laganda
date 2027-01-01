@@ -422,6 +422,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "accounting.reopening.decided",
       // Retention (#28): a fiscal year is deleted in 90 days.
       "accounting.fiscal_year.purge_soon",
+      // The last fiscal year ends without a next one (issue 69).
+      "accounting.fiscal_year.ending",
       // Payments (P3.6): the receipt, a refund.
       "payment.paid",
       "payment.refunded",
@@ -1290,6 +1292,38 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { date: purgeOn, startsOn: year.starts_on, endsOn: year.ends_on },
               dedupeKey: `accounting.fiscal_year_purge_soon:${fiscalYearId}`,
+            })),
+          );
+          return;
+        }
+        // The last fiscal year ends without a next one (issue 69): those who
+        // may make the next; not if somebody did meanwhile.
+        case "accounting.fiscal_year.ending": {
+          const { clubId, fiscalYearId, stage } = DOMAIN_EVENTS[
+            "accounting.fiscal_year.ending"
+          ].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows: years } = await tx.execute<{ ends_on: string }>(sql`
+            SELECT y.ends_on::text FROM public.accounting_fiscal_years y
+            WHERE y.id = ${fiscalYearId}::uuid AND NOT EXISTS (
+              SELECT 1 FROM public.accounting_fiscal_years n
+              WHERE n.club_id = y.club_id AND n.starts_on > y.ends_on)`);
+          const year = years[0];
+          if (!year) return;
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.accounting.manage"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "accounting.fiscal_year_ending" as const,
+              subjectType: "accounting_next_year",
+              subjectId: fiscalYearId,
+              about: [],
+              params: { stage, endsOn: year.ends_on },
+              dedupeKey: `accounting.fiscal_year_ending:${fiscalYearId}:${stage}`,
             })),
           );
           return;

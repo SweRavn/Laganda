@@ -27,6 +27,7 @@ import {
   audit,
   type Database,
   outbox,
+  type SQL,
   type TenantContext,
   type Tx,
 } from "@laganda/db";
@@ -64,6 +65,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import type { UnbookedWindow } from "../../platform/domain/unbooked-rows.ts";
 import { BackgroundChecksService } from "../background-checks/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import * as repo from "./duties.repository.ts";
@@ -1289,6 +1291,7 @@ export class DutiesService {
       source: DutyBuyoutSource;
       paymentRequestId: string | null;
       paidOn: string | null;
+      received: "bank" | "cash" | null;
       idempotencyKey: string | null;
       by: string;
     },
@@ -1355,6 +1358,7 @@ export class DutiesService {
       paymentRequestId: input.paymentRequestId,
       toCashDesk: quota.buyoutToCashDesk,
       paidOn: input.paidOn,
+      received: input.received,
       idempotencyKey: input.idempotencyKey,
       by: input.by,
     });
@@ -1392,6 +1396,15 @@ export class DutiesService {
     const planned = await repo.shiftOfAssignment(tx, buyout.assignmentId);
     if (planned) await repo.shift(tx, planned, true);
     await repo.setBoughtOut(tx, buyout.assignmentId, status === "paid");
+  }
+
+  /** Not booked for want of a fiscal year (issue 69), for the duty buy-outs module. */
+  unbookedBuyouts(window: UnbookedWindow, refunds: SQL): SQL[] {
+    return repo.unbookedBuyouts(window, refunds);
+  }
+
+  buyoutReceived(buyoutId: SQL): SQL {
+    return repo.buyoutReceived(buyoutId);
   }
 
   setBuyoutKeptByClubInTx(tx: Tx, buyoutId: string): Promise<void> {

@@ -190,3 +190,40 @@ describe("the chart, cost centres and projects", () => {
     expect(action.done(data, { items: [{}, {}, {}] })).toBe("/x?created=3");
   });
 });
+
+describe("booking afterwards (issue 69)", () => {
+  const action = ACCOUNTING_ACTIONS["accounting-book-unbooked"]!;
+  const back = `/clubs/${CLUB}/accounting`;
+
+  it("asks for the first portion, or goes on after the last one", () => {
+    const path = `/api/v1${back}/unbooked/book`;
+    expect(action.call(form({ clubId: CLUB }))).toEqual({ path, method: "POST", body: {} });
+    expect(action.call(form({ clubId: CLUB, after: "123" }))).toEqual({
+      path,
+      method: "POST",
+      body: { after: "123" },
+    });
+    expect(action.call(form({ clubId: "x" }))).toBeNull();
+  });
+
+  it("brings back how many were booked, what was not and why, and where to go on", () => {
+    const done = (result: unknown) => action.done(form({ back }), result);
+    expect(done({ booked: 12, refused: [], next: null })).toBe(`${back}?booked=12`);
+    const url = new URL(
+      done({
+        booked: 98,
+        refused: [
+          { kind: "expense_claims", code: "posting_role_unmapped", count: 1 },
+          { kind: "expense_payouts", code: "unbooked_claim_first", count: 1 },
+        ],
+        next: "456",
+      }),
+      "https://laganda.test",
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      booked: "98",
+      notBooked: "expense_claims.posting_role_unmapped.1~expense_payouts.unbooked_claim_first.1",
+      more: "456",
+    });
+  });
+});

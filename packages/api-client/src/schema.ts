@@ -2194,6 +2194,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/unbooked": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The next fiscal year when it is missing, and money no fiscal year covered
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Unbooked_read"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/unbooked/book": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Book a portion of the money no fiscal year covered, once a year does
+     * @description Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Unbooked_book"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/vouchers": {
     parameters: {
       query?: never;
@@ -24137,6 +24177,63 @@ export interface components {
       vouchers: boolean;
       /** @default true */
       dryRun: boolean;
+    };
+    Unbooked: {
+      nextYear: {
+        /** Format: date */
+        startsOn: string;
+        /** Format: date */
+        endsOn: string;
+        currency: string;
+        /** @enum {string} */
+        method: "cash" | "accrual";
+        /** @enum {string} */
+        stage: "soon" | "last_day" | "ended";
+        /** Format: date */
+        lastEndsOn: string;
+      } | null;
+      items: {
+        /** @enum {string} */
+        kind:
+          | "event_fees"
+          | "event_payments"
+          | "fee_invoices"
+          | "fee_payments"
+          | "fee_credit_notes"
+          | "fee_reminders"
+          | "cash_desks"
+          | "duty_buyouts"
+          | "expense_claims"
+          | "expense_payouts";
+        /** @enum {string} */
+        state: "no_year" | "ready" | "by_hand";
+        currency: string;
+        count: number;
+        amountMinor: number;
+      }[];
+    };
+    BookedAfterwards: {
+      booked: number;
+      refused: {
+        /** @enum {string} */
+        kind:
+          | "event_fees"
+          | "event_payments"
+          | "fee_invoices"
+          | "fee_payments"
+          | "fee_credit_notes"
+          | "fee_reminders"
+          | "cash_desks"
+          | "duty_buyouts"
+          | "expense_claims"
+          | "expense_payouts";
+        code: string;
+        count: number;
+      }[];
+      next: string | null;
+    };
+    BookUnbooked: {
+      after?: string;
     };
     VoucherPage: {
       items: components["schemas"]["VoucherSummary"][];
@@ -50129,6 +50226,162 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SieImportReport"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Unbooked_read: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Unbooked"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Unbooked_book: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BookUnbooked"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BookedAfterwards"];
         };
       };
       /** @description Invalid request */

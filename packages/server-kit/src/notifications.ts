@@ -420,6 +420,8 @@ export function noticeLink(input: NoticeInput): string {
     case "automation_message":
       return input.clubId && id ? `/me/messages/${input.clubId}/${id}` : "/";
     // Bookkeeping (P3.5): a fiscal year's page (its SIE export).
+    case "accounting_next_year":
+      return input.clubId ? `/clubs/${input.clubId}/accounting` : "/";
     case "accounting_fiscal_year":
       return input.clubId && id ? `/clubs/${input.clubId}/accounting/years/${id}` : "/";
     // Support cases (P3.26 part D): the club's page of it, and the operators'.
@@ -502,6 +504,8 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     /** A fiscal year's first and last day (retention notice, #28). */
     startsOn: formatDay(locale, p.startsOn, p.timeZone),
     endsOn: formatDay(locale, p.endsOn, p.timeZone),
+    /** How near the end of a fiscal year is (issue 69): a code. */
+    stage: str(p.stage),
     level: str(p.level ?? ""),
     final: str(p.final ?? "no"),
     /** A role's name (P1.15 A2; not personal data), in the club's language. */

@@ -8,7 +8,12 @@ import {
   ACCOUNTING_METHODS,
   type AccountingSettings,
   type FiscalYear,
+  localDate,
+  nextFiscalYear,
   SIE_IMPORT_MAX_BYTES,
+  type Unbooked,
+  UNBOOKED_KINDS,
+  UNBOOKED_STATES,
   YEAR_LOCK_RULES,
 } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
@@ -18,6 +23,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import {
   accountingAccess,
   formatDay,
+  formatMinor,
   yearLabel,
   YearStatus,
 } from "../../../../../components/accounting.tsx";
@@ -30,7 +36,6 @@ import {
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { permissionName, roleName } from "../../../../../components/roles.ts";
-import { clubToday } from "../../../../../server/club-today.ts";
 import {
   currentPath,
   getAccountingSettings,
@@ -39,6 +44,7 @@ import {
   getFiscalYears,
   getMyClubs,
   getPermissionHolders,
+  getUnbooked,
   requireSession,
 } from "../../../../../server/data.ts";
 
@@ -61,7 +67,11 @@ export default async function AccountingPage({ params, searchParams }: Props) {
   const club = await getClub(clubId);
   const access = await accountingAccess(club.id);
   const settings = await getAccountingSettings(club.id, locale);
-  const years = settings.page?.enabled === true ? await getFiscalYears(club.id, locale) : null;
+  const [years, unbooked] =
+    settings.page?.enabled === true
+      ? await Promise.all([getFiscalYears(club.id, locale), getUnbooked(club.id, locale)])
+      : [null, null];
+  const thisYear = localDate(new Date(), club.timeZone).slice(0, 4);
   const notice = query.enabled
     ? t("accounting.enabledNotice")
     : query.updated
@@ -91,15 +101,38 @@ export default async function AccountingPage({ params, searchParams }: Props) {
           })}
         </p>
       ) : null}
+      <BookedNow query={query} />
       {settings.error ? <FormError code={settings.error} /> : null}
       {settings.page && !settings.page.enabled ? (
-        <Enable settings={settings.page} clubId={club.id} canManage={access.manage} />
+        <Enable
+          settings={settings.page}
+          clubId={club.id}
+          canManage={access.manage}
+          year={thisYear}
+        />
       ) : null}
       {settings.page?.enabled && years?.page ? (
         <>
+          {unbooked?.page?.nextYear ? (
+            <NextYear next={unbooked.page.nextYear} clubId={club.id} canManage={access.manage} />
+          ) : null}
+          {unbooked?.page && unbooked.page.items.length > 0 ? (
+            <NotBooked
+              items={unbooked.page.items}
+              clubId={club.id}
+              canManage={access.manage}
+              after={typeof query.more === "string" ? query.more : null}
+            />
+          ) : null}
+          {unbooked?.error ? <FormError code={unbooked.error} /> : null}
           <Years years={years.page.items} clubId={club.id} locale={locale} />
           {access.manage ? (
-            <NewYear clubId={club.id} years={years.page.items} settings={settings.page} />
+            <NewYear
+              clubId={club.id}
+              years={years.page.items}
+              settings={settings.page}
+              year={thisYear}
+            />
           ) : null}
           {access.close ? <Locking settings={settings.page} clubId={club.id} /> : null}
           {access.close && years.page.items.length > 0 ? (
@@ -112,18 +145,166 @@ export default async function AccountingPage({ params, searchParams }: Props) {
   );
 }
 
+/** What booking afterwards did (issue 69): how many, and which kinds not and why. */
+async function BookedNow({ query }: { query: Record<string, string | string[] | undefined> }) {
+  if (typeof query.booked !== "string" || !/^\d{1,4}$/.test(query.booked)) return null;
+  const t = await getTranslations();
+  const refused = (typeof query.notBooked === "string" ? query.notBooked : "")
+    .split("~")
+    .map((part) => part.split("."))
+    .flatMap(([kind, code, count]) => {
+      const known = UNBOOKED_KINDS.find((k) => k === kind);
+      return known && code && /^\d{1,4}$/.test(count ?? "")
+        ? [{ kind: known, code, count: Number(count) }]
+        : [];
+    });
+  return (
+    <div className="space-y-2" data-testid="booked-afterwards">
+      <Notice>{t("accounting.unbooked.booked", { count: Number(query.booked) })}</Notice>
+      {refused.length > 0 ? (
+        <div className="space-y-1">
+          <p>{t("accounting.unbooked.refused")}</p>
+          <ul className="list-inside list-disc" data-testid="not-booked-reasons">
+            {refused.map((r) => {
+              const reason = enumKey("joinErrors", r.code);
+              return (
+                <li key={`${r.kind}.${r.code}`}>
+                  {t("accounting.unbooked.refusedItem", {
+                    kind: t(enumKey("accounting.unbooked.kinds", r.kind)),
+                    count: r.count,
+                    reason: t(reason === "common.other" ? "joinErrors.unbooked_failed" : reason),
+                  })}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The last fiscal year ends without a next one: one press makes it. */
+async function NextYear({
+  next,
+  clubId,
+  canManage,
+}: {
+  next: NonNullable<Unbooked["nextYear"]>;
+  clubId: string;
+  canManage: boolean;
+}) {
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  return (
+    <section className="space-y-3" aria-labelledby="accounting-next-year" data-testid="next-year">
+      <h2 id="accounting-next-year" className="text-lg font-semibold">
+        {t("accounting.nextYear.title")}
+      </h2>
+      <p>
+        {t("accounting.nextYear.why", {
+          stage: next.stage,
+          endsOn: formatDay(next.lastEndsOn, locale),
+        })}
+      </p>
+      {canManage ? (
+        <>
+          <p data-testid="next-year-is">
+            {t("accounting.nextYear.is", {
+              startsOn: formatDay(next.startsOn, locale),
+              endsOn: formatDay(next.endsOn, locale),
+              currency: next.currency,
+              method: t(enumKey("accounting.methods", next.method)),
+            })}
+          </p>
+          <ActionForm action="accounting-create-year" testId="next-year-form">
+            <input type="hidden" name="clubId" value={clubId} />
+            <input type="hidden" name="startsOn" value={next.startsOn} />
+            <input type="hidden" name="endsOn" value={next.endsOn} />
+            <input type="hidden" name="currency" value={next.currency} />
+            <input type="hidden" name="method" value={next.method} />
+            <button type="submit" className={buttonClass} data-testid="next-year-create">
+              {t("accounting.nextYear.create")}
+            </button>
+          </ActionForm>
+          <p className="text-sm text-muted">{t("accounting.nextYear.otherwise")}</p>
+        </>
+      ) : (
+        <p className="text-sm text-muted">{t("accounting.nextYear.ask")}</p>
+      )}
+    </section>
+  );
+}
+
+/** Money no fiscal year covered: how much of what, no names; booked with one press when it can be. */
+async function NotBooked({
+  items,
+  clubId,
+  canManage,
+  after,
+}: {
+  items: Unbooked["items"];
+  clubId: string;
+  canManage: boolean;
+  after: string | null;
+}) {
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const ready = items.some((i) => i.state === "ready");
+  return (
+    <section className="space-y-3" aria-labelledby="accounting-unbooked" data-testid="unbooked">
+      <h2 id="accounting-unbooked" className="text-lg font-semibold">
+        {t("accounting.unbooked.title")}
+      </h2>
+      {UNBOOKED_STATES.map((state) => {
+        const of = items.filter((i) => i.state === state);
+        if (of.length === 0) return null;
+        return (
+          <div key={state} className="space-y-1" data-testid={`unbooked-${state}`}>
+            <p>{t(enumKey("accounting.unbooked.states", state))}</p>
+            <ul className="list-inside list-disc">
+              {of.map((i) => (
+                <li key={`${i.kind}.${i.currency}`} data-testid="unbooked-item">
+                  {t("accounting.unbooked.item", {
+                    kind: t(enumKey("accounting.unbooked.kinds", i.kind)),
+                    count: i.count,
+                    amount: formatMinor(i.amountMinor, i.currency, locale),
+                  })}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+      {ready && canManage ? (
+        <>
+          <p className="text-sm text-muted">{t("accounting.unbooked.twice")}</p>
+          <ActionForm action="accounting-book-unbooked" testId="book-unbooked-form">
+            <input type="hidden" name="clubId" value={clubId} />
+            {after ? <input type="hidden" name="after" value={after} /> : null}
+            <button type="submit" className={buttonClass} data-testid="book-unbooked">
+              {t(after ? "accounting.unbooked.bookMore" : "accounting.unbooked.book")}
+            </button>
+          </ActionForm>
+          <p className="text-sm text-muted">{t("accounting.unbooked.priceChanges")}</p>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
 async function Enable({
   settings,
   clubId,
   canManage,
+  year,
 }: {
   settings: AccountingSettings;
   clubId: string;
   canManage: boolean;
+  /** The year it is where the club is. */
+  year: string;
 }) {
   const t = await getTranslations();
   if (!canManage) return <NotOn clubId={clubId} />;
-  const year = (await clubToday(clubId)).slice(0, 4);
   const { country } = settings;
   return (
     <section className="space-y-3" aria-labelledby="accounting-enable">
@@ -337,16 +518,19 @@ async function NewYear({
   clubId,
   years,
   settings,
+  year,
 }: {
   clubId: string;
   years: readonly FiscalYear[];
   settings: AccountingSettings;
+  /** The year it is where the club is. */
+  year: string;
 }) {
-  const [t, today] = await Promise.all([getTranslations(), clubToday(clubId)]);
-  const year = today.slice(0, 4);
+  const t = await getTranslations();
   const latest = [...years].sort((a, b) => b.endsOn.localeCompare(a.endsOn))[0];
-  const next = (day: string, years_: number) =>
-    `${Number(day.slice(0, 4)) + years_}${day.slice(4)}`;
+  const next = latest
+    ? nextFiscalYear(latest)
+    : { startsOn: `${year}-01-01`, endsOn: `${year}-12-31` };
   return (
     <details className="space-y-3">
       <summary className={openerClass}>{t("accounting.newYear")}</summary>
@@ -357,8 +541,8 @@ async function NewYear({
       >
         <input type="hidden" name="clubId" value={clubId} />
         <YearFields
-          startsOn={latest ? next(latest.startsOn, 1) : `${year}-01-01`}
-          endsOn={latest ? next(latest.endsOn, 1) : `${year}-12-31`}
+          startsOn={next.startsOn}
+          endsOn={next.endsOn}
           currencies={
             latest
               ? [

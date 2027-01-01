@@ -6,7 +6,7 @@
 // runs in the caller's tenant transaction and starts from a key, a group or
 // an activity (their indexes).
 
-import { sql, type Tx } from "@laganda/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
   BackgroundCheckCategory,
   DutyBuyoutSource,
@@ -15,6 +15,14 @@ import type {
   DutyVisibility,
   TaskAssignmentStatus,
 } from "@laganda/shared";
+
+import {
+  dayIn,
+  dayWithin,
+  instantFrom,
+  unbookedColumns,
+  type UnbookedWindow,
+} from "../../platform/domain/unbooked-rows.ts";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 
@@ -1070,6 +1078,8 @@ export interface BuyoutRow {
   paymentRequestId: string | null;
   toCashDesk: boolean;
   paidOn: string | null;
+  /** Bank or cash, when marked by hand; null: not known, or paid through a request. */
+  received: "bank" | "cash" | null;
   voucherId: string | null;
   createdAt: Date;
 }
@@ -1089,6 +1099,7 @@ type BuyoutDb = {
   payment_request_id: string | null;
   to_cash_desk: boolean;
   paid_on: string | null;
+  received: "bank" | "cash" | null;
   voucher_id: string | null;
   created_at: Date;
 };
@@ -1107,13 +1118,15 @@ const toBuyout = (r: BuyoutDb): BuyoutRow => ({
   paymentRequestId: r.payment_request_id,
   toCashDesk: r.to_cash_desk,
   paidOn: r.paid_on,
+  received: r.received,
   voucherId: r.voucher_id,
   createdAt: new Date(r.created_at),
 });
 const BUYOUT_SELECT = sql`
   SELECT b.id, b.club_id, b.group_id, b.season_id, b.counts_for_person_id, b.assignment_id,
     b.shares, b.amount_minor, b.currency, b.status, b.source, b.payment_request_id,
-    b.to_cash_desk, b.paid_on::text AS paid_on, b.voucher_id, b.created_at
+    b.to_cash_desk, b.paid_on::text AS paid_on, b.received, b.voucher_id,
+    b.created_at
   FROM public.duty_buyouts b`;
 
 export async function buyout(tx: Tx, id: string, lock = false): Promise<BuyoutRow | null> {
@@ -1238,12 +1251,12 @@ export async function insertBuyout(
   await tx.execute(sql`
     INSERT INTO public.duty_buyouts (id, club_id, group_id, season_id, counts_for_person_id,
       assignment_id, shares, amount_minor, currency, status, source, payment_request_id,
-      to_cash_desk, paid_on, idempotency_key, created_by_person_id)
+      to_cash_desk, paid_on, received, idempotency_key, created_by_person_id)
     VALUES (${row.id}::uuid, app.current_club_id(), ${row.groupId}::uuid, ${row.seasonId}::uuid,
       ${row.countsForPersonId}::uuid, ${row.assignmentId}::uuid, ${row.shares},
       ${row.amountMinor}, ${row.currency}, ${row.status}, ${row.source},
       ${row.paymentRequestId}::uuid, ${row.toCashDesk}, ${row.paidOn}::date,
-      ${row.idempotencyKey}::uuid, ${row.by}::uuid)`);
+      ${row.received}, ${row.idempotencyKey}::uuid, ${row.by}::uuid)`);
 }
 
 export async function setBuyoutStatus(
@@ -1272,6 +1285,54 @@ export async function setBuyoutVoucher(tx: Tx, id: string, voucherId: string): P
   await tx.execute(sql`
     UPDATE public.duty_buyouts SET voucher_id = ${voucherId}::uuid
     WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+}
+
+/** Whether a buy-out marked by hand was paid to the bank or in cash; null: not known. */
+export const buyoutReceived = (id: SQL): SQL => sql`(SELECT CASE b.source WHEN 'payment'
+  THEN 'bank' ELSE b.received END FROM public.duty_buyouts b WHERE b.id = ${id})`;
+
+/**
+ * Buy-outs whose money the club kept and that no fiscal year covered (issue
+ * 69), and what was paid back of them; those in a desk are the desks' answer.
+ */
+export function unbookedBuyouts(w: UnbookedWindow, refunds: SQL): SQL[] {
+  if (!w.days) return [];
+  // When a provider's payment came is not kept here: within the day.
+  const at = (day: SQL) => sql`CASE b.source WHEN 'manual' THEN b.created_at
+    ELSE (${day}::timestamp AT TIME ZONE ${w.timeZone}) END`;
+  return [
+    sql`SELECT ${unbookedColumns({
+      kind: "duty_buyouts",
+      source: "duty_buyout",
+      sourceId: sql`b.id`,
+      id: sql`b.id`,
+      at: at(sql`b.paid_on`),
+      atLatest: at(sql`(b.paid_on + 1)`),
+      day: sql`b.paid_on`,
+      amountMinor: sql`b.amount_minor`,
+      currency: sql`b.currency`,
+      byHand: sql`b.source = 'manual' AND b.received IS NULL`,
+    })}
+      FROM public.duty_buyouts b
+      WHERE b.club_id = app.current_club_id() AND b.voucher_id IS NULL AND NOT b.to_cash_desk
+        AND ${dayWithin(sql`b.paid_on`, w.days)}`,
+    sql`SELECT ${unbookedColumns({
+      kind: "duty_buyouts",
+      source: "duty_buyout_refund",
+      sourceId: sql`f.id`,
+      id: sql`f.id`,
+      at: sql`f.refunded_at`,
+      day: dayIn(sql`f.refunded_at`, w.timeZone),
+      amountMinor: sql`f.amount_minor`,
+      currency: sql`b.currency`,
+      parentId: sql`b.id`,
+      parentVoucherId: sql`b.voucher_id`,
+      needsParent: true,
+    })}
+      FROM (${refunds}) f
+      JOIN public.duty_buyouts b ON b.id = f.resource_id
+      WHERE NOT b.to_cash_desk AND ${instantFrom(sql`f.refunded_at`, w.days, w.timeZone)}`,
+  ];
 }
 
 /**

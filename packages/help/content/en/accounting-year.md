@@ -7,7 +7,7 @@ permissions: club.accounting.read, club.accounting.manage, club.accounting.close
 screens: /clubs/[clubId]/accounting, /clubs/[clubId]/accounting/years/[fiscalYearId]
 keywords: closing, annual accounts, SIE, lock, auditor, annual meeting, fiscal year
 related: vouchers, accounting-reports, chart-of-accounts
-updated: 2026-12-28
+updated: 2026-12-31
 ---
 
 ## Turn on the accounting {#start}
@@ -21,6 +21,23 @@ Are you changing from another program? Read in this year's figures with “Impor
 ## During the year {#during}
 
 Open the year. When a period is finished, for example after a VAT return, fill in “Locked through” and choose “Save the lock”. Then nothing can be posted there by mistake.
+
+## The next year {#next}
+
+30 days before the financial year ends, whoever keeps the books gets a notification if there is no year after it. Another one comes on the last day, and a last one when the year is over.
+
+1. Open “Bookkeeping”.
+2. Choose “Create the next fiscal year”. It will be twelve months, with the same currency and method.
+
+If it should be some other way, choose “New fiscal year” instead.
+
+## Book afterwards {#afterwards}
+
+Without a financial year, no fees, payments, expenses or team cash desk entries are booked. “Not booked” then says how much it is about. When there is a year, choose “Book afterwards”. Each item gets its own date and is booked once.
+
+- If you have already booked some of it by hand, correct that voucher first. Otherwise it is booked twice.
+- What cannot be booked is listed, with the reason.
+- Money from before you turned on the bookkeeping is not included. Nor is a changed price of an event whose fee is already booked.
 
 ## Close the year {#close}
 

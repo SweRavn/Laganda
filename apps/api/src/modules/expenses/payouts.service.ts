@@ -67,7 +67,7 @@ import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts"
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import { errorCode } from "../../platform/logging/app-logger.ts";
-import type { AccountingService } from "../accounting/index.ts";
+import type { AccountingService, PostingInput, UnbookedItem } from "../accounting/index.ts";
 import type { CashDesksService } from "../cash-desks/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { FeesService } from "../fees/index.ts";
@@ -77,6 +77,7 @@ import type { PluginCaller, PluginRegistry, PluginsService } from "../plugins/in
 import { CLAIM_SERIES, costLines, mergeLines, type PostingLine } from "./expense-posting.ts";
 import * as claims from "./expenses.repository.ts";
 import { claimText, zonedMidnight } from "./expenses.service.ts";
+import * as unbooked from "./expenses.unbooked.ts";
 import * as repo from "./payouts.repository.ts";
 
 export type { BatchRow, ItemRow } from "./payouts.repository.ts";
@@ -159,6 +160,14 @@ export interface PaymentListView {
     amountMinor: number;
     account: { kind: PayoutAccountKind; number: string; holder: string } | null;
   }[];
+}
+
+interface ClaimsPosting {
+  source: "expense_claim_payment" | "expense_payout_batch";
+  sourceId: string;
+  date: string;
+  text: string;
+  from: "bank" | "cash";
 }
 
 export class PayoutsService {
@@ -330,7 +339,12 @@ export class PayoutsService {
       if (!payable(claim)) throw new DomainError("claim_not_payable");
       const club = await this.deps.clubs.getClubInTx(tx, context.clubId);
       this.checkPaidOn(data.paidOn, claim.decidedAt!, club.timeZone);
-      await this.settle(tx, [claim], { paidOn: data.paidOn, by: me, note: data.note });
+      await this.settle(tx, [claim], {
+        paidOn: data.paidOn,
+        by: me,
+        note: data.note,
+        from: data.from,
+      });
       const voucherId = await this.post(tx, [claim], {
         source: "expense_claim_payment",
         sourceId: claim.id,
@@ -715,7 +729,7 @@ export class PayoutsService {
         items.map((i) => i.claimId),
         true,
       );
-      await this.settle(tx, rows, { paidOn: data.paidOn, by: me, note: null });
+      await this.settle(tx, rows, { paidOn: data.paidOn, by: me, note: null, from: "bank" });
       await repo.settleItems(tx, batch.id, "paid");
       await this.complete(tx, batch, rows, data.paidOn);
       return this.batchView(tx, (await repo.batch(tx, batch.id))!);
@@ -770,7 +784,7 @@ export class PayoutsService {
   private async settle(
     tx: Tx,
     rows: readonly claims.ClaimRow[],
-    paid: { paidOn: string; by: string | null; note: string | null },
+    paid: { paidOn: string; by: string | null; note: string | null; from: "bank" | "cash" },
   ): Promise<void> {
     const ids = rows.map((c) => c.id);
     // Locked by the caller: a claim paid meanwhile stops the whole transaction.
@@ -832,65 +846,16 @@ export class PayoutsService {
   private async post(
     tx: Tx,
     rows: readonly claims.ClaimRow[],
-    posting: {
-      source: string;
-      sourceId: string;
-      date: string;
-      text: string;
-      from: "bank" | "cash";
-    },
+    posting: ClaimsPosting,
   ): Promise<string | null> {
-    const { accounting, cashDesks, clubs } = this.deps;
+    const { accounting } = this.deps;
     const total = rows.reduce((sum, c) => sum + c.amountMinor, 0);
     const book = await accounting.bookOnInTx(tx, posting.date);
     if (!book || total === 0 || rows.some((c) => c.currency !== book.currency)) return null;
     try {
-      return await savepoint(tx, async () => {
-        const unposted = rows.filter((c) => !c.voucherId);
-        const country = (await clubs.getClubInTx(tx, rows[0]!.clubId)).country;
-        const categories =
-          unposted.length > 0 ? await cashDesks.categoriesInTx(tx) : new Map<string, never>();
-        const centres = new Map<string, string | null>();
-        // The claim's own cost centre, else its group's.
-        const byGroup = unposted.filter((c) => c.costCentreId === null);
-        for (const groupId of new Set(byGroup.flatMap((c) => c.groupId ?? []))) {
-          centres.set(groupId, await accounting.costCentreForGroupInTx(tx, groupId));
-        }
-        const owed = new Map<string, number>();
-        const costs: PostingLine[] = [];
-        for (const c of rows) {
-          if (c.voucherId) {
-            owed.set(c.claimantPersonId, (owed.get(c.claimantPersonId) ?? 0) + c.amountMinor);
-          } else {
-            costs.push(
-              ...costLines(
-                c,
-                categories,
-                country,
-                c.costCentreId ?? ((c.groupId && centres.get(c.groupId)) || null),
-              ),
-            );
-          }
-        }
-        const claimants = new Set(rows.map((c) => c.claimantPersonId));
-        return accounting.postInTx(tx, {
-          source: posting.source,
-          sourceId: posting.sourceId,
-          seriesCode: CLAIM_SERIES,
-          date: posting.date,
-          text: posting.text,
-          counterpartPersonId: claimants.size === 1 ? [...claimants][0]! : null,
-          attachmentDocumentIds: unposted.flatMap((c) => c.receiptIds),
-          lines: [
-            // One line per claimant.
-            ...[...owed.values()]
-              .filter((amountMinor) => amountMinor !== 0)
-              .map((amountMinor) => ({ role: "member_payables" as const, amountMinor })),
-            ...mergeLines(costs),
-            { role: posting.from, amountMinor: -total },
-          ],
-        });
-      });
+      return await savepoint(tx, async () =>
+        accounting.postInTx(tx, await this.postingOf(tx, rows, posting)),
+      );
     } catch (error) {
       if (!isDomainError(error)) throw error;
       this.deps.logger?.warn(
@@ -899,6 +864,116 @@ export class PayoutsService {
       );
       return null;
     }
+  }
+
+  private async postingOf(
+    tx: Tx,
+    rows: readonly claims.ClaimRow[],
+    posting: ClaimsPosting,
+  ): Promise<PostingInput> {
+    const { accounting, cashDesks, clubs } = this.deps;
+    const total = rows.reduce((sum, c) => sum + c.amountMinor, 0);
+    const unposted = rows.filter((c) => !c.voucherId);
+    const country = (await clubs.getClubInTx(tx, rows[0]!.clubId)).country;
+    const categories =
+      unposted.length > 0 ? await cashDesks.categoriesInTx(tx) : new Map<string, never>();
+    const centres = new Map<string, string | null>();
+    // The claim's own cost centre, else its group's.
+    const byGroup = unposted.filter((c) => c.costCentreId === null);
+    for (const groupId of new Set(byGroup.flatMap((c) => c.groupId ?? []))) {
+      centres.set(groupId, await accounting.costCentreForGroupInTx(tx, groupId));
+    }
+    const owed = new Map<string, number>();
+    const costs: PostingLine[] = [];
+    for (const c of rows) {
+      if (c.voucherId) {
+        owed.set(c.claimantPersonId, (owed.get(c.claimantPersonId) ?? 0) + c.amountMinor);
+      } else {
+        costs.push(
+          ...costLines(
+            c,
+            categories,
+            country,
+            c.costCentreId ?? ((c.groupId && centres.get(c.groupId)) || null),
+          ),
+        );
+      }
+    }
+    const claimants = new Set(rows.map((c) => c.claimantPersonId));
+    return {
+      source: posting.source,
+      sourceId: posting.sourceId,
+      seriesCode: CLAIM_SERIES,
+      date: posting.date,
+      text: posting.text,
+      counterpartPersonId: claimants.size === 1 ? [...claimants][0]! : null,
+      attachmentDocumentIds: unposted.flatMap((c) => c.receiptIds),
+      lines: [
+        // One line per claimant.
+        ...[...owed.values()]
+          .filter((amountMinor) => amountMinor !== 0)
+          .map((amountMinor) => ({ role: "member_payables" as const, amountMinor })),
+        ...mergeLines(costs),
+        { role: posting.from, amountMinor: -total },
+      ],
+    };
+  }
+
+  // --- Booked afterwards (issue 69) -------------------------------------------------------------
+
+  /** Paid claims, one by one or in a batch, that no fiscal year covered. */
+  registerWithAccounting(): void {
+    this.deps.accounting.registerUnbooked({
+      sources: ["expense_claim_payment", "expense_payout_batch"],
+      rows: (window) => unbooked.payments(window),
+      book: (tx, item) => this.bookAfterwards(tx, item),
+    });
+  }
+
+  private async bookAfterwards(tx: Tx, item: UnbookedItem): Promise<string | null> {
+    let posting: ClaimsPosting;
+    let rows: claims.ClaimRow[];
+    if (item.source === "expense_payout_batch") {
+      const batch = await repo.batch(tx, item.itemId, true);
+      if (!batch?.paidOn || batch.voucherId) return null;
+      rows = await claims.claims(tx, await unbooked.paidInBatch(tx, batch.id), true);
+      posting = {
+        source: "expense_payout_batch",
+        sourceId: batch.id,
+        date: batch.paidOn,
+        text: payoutBatchLabel(batch.number),
+        from: "bank",
+      };
+    } else {
+      rows = await claims.claims(tx, [item.itemId], true);
+      const from = await unbooked.paidFrom(tx, item.itemId);
+      const [claim] = rows;
+      if (!claim?.paidOn || claim.payoutBatchId || !from) return null;
+      posting = {
+        source: "expense_claim_payment",
+        sourceId: claim.id,
+        date: claim.paidOn,
+        text: claimText(claim),
+        from,
+      };
+    }
+    if (rows.every((c) => c.amountMinor === 0)) return null;
+    // Its costs are booked with the claim; only a claim never booked has them here.
+    const missed = new Set(item.missedClaims);
+    if (rows.some((c) => !c.voucherId && missed.has(c.id))) {
+      throw new DomainError("unbooked_claim_first");
+    }
+    const voucherId = await this.deps.accounting.postInTx(
+      tx,
+      await this.postingOf(tx, rows, posting),
+    );
+    if (!voucherId) return null;
+    if (item.source === "expense_payout_batch") {
+      await unbooked.setBatchVoucher(tx, item.itemId, voucherId);
+    } else {
+      await claims.setPaidVoucher(tx, item.itemId, voucherId);
+    }
+    return voucherId;
   }
 
   // --- Payouts through a plugin ----------------------------------------------------------------
@@ -1179,6 +1254,7 @@ export class PayoutsService {
       paidOn: localDate(this.now(), club.timeZone),
       by,
       note: null,
+      from: "bank",
     });
   }
 

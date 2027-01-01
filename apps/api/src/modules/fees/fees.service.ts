@@ -79,7 +79,7 @@ import {
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
-import type { AccountingService, PostingInput } from "../accounting/index.ts";
+import type { AccountingService, PostingInput, UnbookedItem } from "../accounting/index.ts";
 import type { PaymentsService } from "../payments/index.ts";
 import * as checks from "./fee-check.repository.ts";
 import * as creditsRepo from "./fee-credits.repository.ts";
@@ -94,6 +94,7 @@ import {
   type RunResult,
 } from "./fee-engine.ts";
 import * as repo from "./fees.repository.ts";
+import * as unbooked from "./fees.unbooked.ts";
 
 /** What a voucher about one invoice is called: accounting data in the club's language. */
 const VOUCHER_TEXT = {
@@ -818,21 +819,17 @@ export class FeesService {
     );
     // The accrual method books the claims now, on one voucher.
     if ((await this.bookMethod(tx, club.currency, issueDate)) === "accrual") {
-      const voucherId = await this.post(tx, {
-        source: "fee_invoice_run",
-        sourceId: run.voucherSourceId,
-        seriesCode: SERIES,
-        date: issueDate,
-        text: run.name,
-        lines: this.incomeLines(
-          club.country,
+      const voucherId = await this.post(
+        tx,
+        await this.runPosting(tx, club.country, {
+          sourceId: run.voucherSourceId,
+          name: run.name,
+          issueDate,
+          totalMinor: invoices.reduce((s, i) => s + i.totalMinor, 0),
           lines,
           plans,
-          invoices.reduce((s, i) => s + i.totalMinor, 0),
-          1,
-          await this.centresOf(tx, lines),
-        ),
-      });
+        }),
+      );
       if (voucherId) {
         await repo.setInvoicesVoucher(
           tx,
@@ -1025,18 +1022,15 @@ export class FeesService {
       }
       const id = uuidv7();
       const voucherId = (await this.bookMethod(tx, credit.currency, data.refundedOn))
-        ? await this.post(tx, {
-            source: "fee_credit_refund",
-            sourceId: id,
-            seriesCode: SERIES,
-            date: data.refundedOn,
-            text: voucherText(club.country, "creditRefund", credit.invoiceNumber),
-            counterpartPersonId: credit.payerPersonId,
-            lines: [
-              { role: "payer_credits", amountMinor: credit.remainingMinor },
-              { role: "bank", amountMinor: -credit.remainingMinor },
-            ],
-          })
+        ? await this.post(
+            tx,
+            creditRefundPosting(club.country, credit.invoiceNumber, {
+              id,
+              payerPersonId: credit.payerPersonId,
+              refundedOn: data.refundedOn,
+              amountMinor: credit.remainingMinor,
+            }),
+          )
         : null;
       const taken = await creditsRepo.takeCredit(tx, {
         id,
@@ -1366,38 +1360,18 @@ export class FeesService {
     const club = await repo.clubFacts(tx);
     const method = await this.bookMethod(tx, invoice.currency, p.paidOn);
     const credit = p.source === "credit";
-    const money: PostingRole = credit ? "payer_credits" : "bank";
     let voucherId: string | null = null;
     if (method) {
-      voucherId = await this.post(tx, {
-        source: credit
-          ? "fee_invoice_credit"
-          : p.amountMinor > 0
-            ? "fee_invoice_payment"
-            : "fee_invoice_refund",
-        sourceId: id,
-        seriesCode: SERIES,
-        date: p.paidOn,
-        text: voucherText(
+      voucherId = await this.post(
+        tx,
+        await this.paymentPosting(
+          tx,
           club.country,
-          credit ? "credit" : p.amountMinor > 0 ? "payment" : "refund",
-          invoice.number,
+          invoice,
+          { id, ...p },
+          feePartOf(invoice, invoice.paidMinor, p.amountMinor),
         ),
-        counterpartPersonId: invoice.payerPersonId,
-        lines: invoice.voucherId
-          ? [
-              { role: money, amountMinor: p.amountMinor },
-              { role: "receivables", amountMinor: -p.amountMinor },
-            ]
-          : await this.cashLines(
-              tx,
-              club.country,
-              invoice,
-              p.amountMinor,
-              feePartOf(invoice, invoice.paidMinor, p.amountMinor),
-              money,
-            ),
-      });
+      );
       if (voucherId) await repo.setPaymentVoucher(tx, id, voucherId);
     }
     if (status === "paid" && invoice.status !== "paid") {
@@ -1516,46 +1490,13 @@ export class FeesService {
       }
       // Only what was booked is reversed: the claim (accrual, the invoice posted).
       if (invoice.voucherId && (await this.bookMethod(tx, invoice.currency, issueDate))) {
-        const plans = new Map(
-          (await repo.plans(tx, [...new Set(credits.flatMap((c) => c.line.planId ?? []))])).map(
-            (p) => [p.id, p],
-          ),
-        );
-        const voucherId = await this.post(tx, {
-          source: "fee_credit_note",
-          sourceId: noteId,
-          seriesCode: SERIES,
-          date: issueDate,
-          text: data.reason,
-          counterpartPersonId: invoice.payerPersonId,
-          lines: this.incomeLines(
-            club.country,
-            noteLines.map((l) => ({ ...l, amountMinor: -l.amountMinor, vatMinor: -l.vatMinor })),
-            plans,
-            total,
-            -1,
-            await this.centresOf(tx, noteLines),
-          ),
-        });
+        const note = { id: noteId, issueDate, reason: data.reason, totalMinor: -total };
+        const posting = await this.notePosting(tx, club.country, invoice, note, noteLines);
+        const voucherId = await this.post(tx, posting);
         if (voucherId) await repo.setInvoiceVoucher(tx, noteId, voucherId);
-      }
-      if (
-        waived > 0 &&
-        invoice.voucherId &&
-        (await this.bookMethod(tx, invoice.currency, issueDate))
-      ) {
-        await this.post(tx, {
-          source: "fee_reminder_fee_waived",
-          sourceId: noteId,
-          seriesCode: SERIES,
-          date: issueDate,
-          text: data.reason,
-          counterpartPersonId: invoice.payerPersonId,
-          lines: [
-            { role: "receivables", amountMinor: -waived },
-            this.reminderFeeLine(club.country, waived),
-          ],
-        });
+        if (waived > 0) {
+          await this.post(tx, this.waivedPosting(club.country, invoice, note, waived));
+        }
       }
       if (data.keepAsCredit) {
         await this.keepCredit(tx, { ...after, status }, total + waived, {
@@ -1671,18 +1612,14 @@ export class FeesService {
         }
         // Booked as a claim only when the invoice was (accrual); else when paid.
         if (r.invoice.voucherId && (await this.bookMethod(tx, r.invoice.currency, today))) {
-          const voucherId = await this.post(tx, {
-            source: "fee_reminder",
-            sourceId: r.reminderId!,
-            seriesCode: SERIES,
-            date: today,
-            text: voucherText(club.country, "reminder", r.invoice.number),
-            counterpartPersonId: r.invoice.payerPersonId,
-            lines: [
-              { role: "receivables", amountMinor: r.feeMinor },
-              this.reminderFeeLine(club.country, -r.feeMinor),
-            ],
-          });
+          const voucherId = await this.post(
+            tx,
+            this.reminderPosting(club.country, r.invoice, {
+              id: r.reminderId!,
+              sentOn: today,
+              feeMinor: r.feeMinor,
+            }),
+          );
           if (voucherId) await repo.setReminderVoucher(tx, r.reminderId!, voucherId);
         }
       }
@@ -1905,6 +1842,291 @@ export class FeesService {
     return this.incomeLines(country, parts, plans, amountMinor, 1, centres).slice(1);
   }
 
+  // --- The postings, made now or afterwards (issue 69) --------------------------------------
+
+  /** The accrual method's claims of invoices issued together, on one voucher. */
+  private async runPosting(
+    tx: Tx,
+    country: string,
+    run: {
+      sourceId: string;
+      name: string;
+      issueDate: string;
+      totalMinor: number;
+      lines: Parameters<FeesService["incomeLines"]>[1];
+      plans: ReadonlyMap<string, repo.PlanRow>;
+    },
+  ): Promise<PostingInput> {
+    const centres = await this.centresOf(tx, run.lines);
+    return {
+      source: "fee_invoice_run",
+      sourceId: run.sourceId,
+      seriesCode: SERIES,
+      date: run.issueDate,
+      text: run.name,
+      lines: this.incomeLines(country, run.lines, run.plans, run.totalMinor, 1, centres),
+    };
+  }
+
+  /** Money on an invoice; `feeMinor` is the part that pays a reminder fee (cash method). */
+  private async paymentPosting(
+    tx: Tx,
+    country: string,
+    invoice: repo.InvoiceRow,
+    p: Pick<repo.InvoicePaymentRow, "id" | "amountMinor" | "paidOn" | "source">,
+    feeMinor: number,
+  ): Promise<PostingInput> {
+    const credit = p.source === "credit";
+    const money: PostingRole = credit ? "payer_credits" : "bank";
+    return {
+      source: credit
+        ? "fee_invoice_credit"
+        : p.amountMinor > 0
+          ? "fee_invoice_payment"
+          : "fee_invoice_refund",
+      sourceId: p.id,
+      seriesCode: SERIES,
+      date: p.paidOn,
+      text: voucherText(
+        country,
+        credit ? "credit" : p.amountMinor > 0 ? "payment" : "refund",
+        invoice.number,
+      ),
+      counterpartPersonId: invoice.payerPersonId,
+      lines: invoice.voucherId
+        ? [
+            { role: money, amountMinor: p.amountMinor },
+            { role: "receivables", amountMinor: -p.amountMinor },
+          ]
+        : await this.cashLines(tx, country, invoice, p.amountMinor, feeMinor, money),
+    };
+  }
+
+  /** A credit note's reversal of the claim; its lines and total are negative. */
+  private async notePosting(
+    tx: Tx,
+    country: string,
+    invoice: repo.InvoiceRow,
+    note: { id: string; issueDate: string; reason: string | null; totalMinor: number },
+    noteLines: Parameters<FeesService["incomeLines"]>[1],
+  ): Promise<PostingInput> {
+    const plans = await repo.plans(tx, [...new Set(noteLines.flatMap((l) => l.planId ?? []))]);
+    return {
+      source: "fee_credit_note",
+      sourceId: note.id,
+      seriesCode: SERIES,
+      date: note.issueDate,
+      text: note.reason ?? "",
+      counterpartPersonId: invoice.payerPersonId,
+      lines: this.incomeLines(
+        country,
+        noteLines.map((l) => ({ ...l, amountMinor: -l.amountMinor, vatMinor: -l.vatMinor })),
+        new Map(plans.map((p) => [p.id, p])),
+        -note.totalMinor,
+        -1,
+        await this.centresOf(tx, noteLines),
+      ),
+    };
+  }
+
+  /** The reminder fee a fully credited invoice no longer owes. */
+  private waivedPosting(
+    country: string,
+    invoice: repo.InvoiceRow,
+    note: { id: string; issueDate: string; reason: string | null },
+    waivedMinor: number,
+  ): PostingInput {
+    return {
+      source: "fee_reminder_fee_waived",
+      sourceId: note.id,
+      seriesCode: SERIES,
+      date: note.issueDate,
+      text: note.reason ?? "",
+      counterpartPersonId: invoice.payerPersonId,
+      lines: [
+        { role: "receivables", amountMinor: -waivedMinor },
+        this.reminderFeeLine(country, waivedMinor),
+      ],
+    };
+  }
+
+  private reminderPosting(
+    country: string,
+    invoice: repo.InvoiceRow,
+    reminder: { id: string; sentOn: string; feeMinor: number },
+  ): PostingInput {
+    return {
+      source: "fee_reminder",
+      sourceId: reminder.id,
+      seriesCode: SERIES,
+      date: reminder.sentOn,
+      text: voucherText(country, "reminder", invoice.number),
+      counterpartPersonId: invoice.payerPersonId,
+      lines: [
+        { role: "receivables", amountMinor: reminder.feeMinor },
+        this.reminderFeeLine(country, -reminder.feeMinor),
+      ],
+    };
+  }
+
+  // --- Booked afterwards (issue 69) ---------------------------------------------------------
+
+  /** Invoices, the money on them, credit notes and reminder fees no fiscal year covered. */
+  registerWithAccounting(): void {
+    this.deps.accounting.registerUnbooked({
+      sources: [
+        "fee_invoice_run",
+        "fee_invoice_payment",
+        "fee_invoice_refund",
+        "fee_invoice_credit",
+        "fee_credit_refund",
+        "fee_credit_note",
+        "fee_reminder",
+      ],
+      rows: (window) => unbooked.rows(window),
+      book: (tx, item) => this.bookAfterwards(tx, item),
+    });
+  }
+
+  private async bookAfterwards(tx: Tx, item: UnbookedItem): Promise<string | null> {
+    const { country } = await repo.clubFacts(tx);
+    switch (item.source) {
+      case "fee_invoice_run":
+        return this.bookRunAfterwards(tx, country, item.itemId);
+      case "fee_credit_refund": {
+        const paidOut = await unbooked.creditRefund(tx, item.itemId);
+        if (!paidOut) return null;
+        const voucherId = await this.deps.accounting.postInTx(
+          tx,
+          creditRefundPosting(country, paidOut.invoiceNumber, paidOut),
+        );
+        if (voucherId) await unbooked.setCreditVoucher(tx, item.itemId, voucherId);
+        return voucherId;
+      }
+      case "fee_credit_note":
+        return this.bookNoteAfterwards(tx, country, item.itemId);
+      case "fee_reminder": {
+        const reminder = await unbooked.reminder(tx, item.itemId);
+        const invoice = reminder && (await this.lockInvoice(tx, reminder.invoiceId));
+        if (!invoice) return null;
+        if (!invoice.voucherId) throw new DomainError("unbooked_claim_first");
+        const voucherId = await this.deps.accounting.postInTx(
+          tx,
+          this.reminderPosting(country, invoice, reminder),
+        );
+        if (voucherId) await repo.setReminderVoucher(tx, reminder.id, voucherId);
+        return voucherId;
+      }
+      default:
+        return this.bookPaymentAfterwards(tx, country, item);
+    }
+  }
+
+  /** The invoices issued together with this one that have no voucher, on one. */
+  private async bookRunAfterwards(
+    tx: Tx,
+    country: string,
+    firstId: string,
+  ): Promise<string | null> {
+    const requests = await unbooked.requestsIssuedWith(tx, firstId);
+    await this.deps.payments.lockRequestsInTx(tx, requests);
+    const invoices = await unbooked.lockIssuedWith(tx, firstId);
+    const [first] = invoices;
+    if (!first) return null;
+    const lines = await unbooked.linesOfInvoices(
+      tx,
+      invoices.map((i) => i.id),
+    );
+    const plans = await repo.plans(tx, [...new Set(lines.flatMap((l) => l.planId ?? []))]);
+    const voucherId = await this.deps.accounting.postInTx(
+      tx,
+      await this.runPosting(tx, country, {
+        sourceId: firstId,
+        name: first.runName,
+        issueDate: first.issueDate,
+        totalMinor: invoices.reduce((s, i) => s + i.totalMinor, 0),
+        lines,
+        plans: new Map(plans.map((p) => [p.id, p])),
+      }),
+    );
+    if (voucherId) {
+      await repo.setInvoicesVoucher(
+        tx,
+        invoices.map((i) => i.id),
+        voucherId,
+      );
+    }
+    return voucherId;
+  }
+
+  /** The note and, when it was the one that credited all, the reminder fee it took away. */
+  private async bookNoteAfterwards(
+    tx: Tx,
+    country: string,
+    noteId: string,
+  ): Promise<string | null> {
+    const seen = await repo.invoice(tx, noteId);
+    const invoice = seen?.creditsInvoiceId
+      ? await this.lockInvoice(tx, seen.creditsInvoiceId)
+      : null;
+    if (!seen || !invoice || seen.voucherId) return null;
+    if (!invoice.voucherId) throw new DomainError("unbooked_claim_first");
+    const posting = await this.notePosting(
+      tx,
+      country,
+      invoice,
+      seen,
+      await repo.linesOf(tx, seen.id),
+    );
+    const voucherId = await this.deps.accounting.postInTx(tx, posting);
+    if (!voucherId) return null;
+    await repo.setInvoiceVoucher(tx, seen.id, voucherId);
+    const waived = await unbooked.waivedBy(tx, invoice, seen.id);
+    if (waived > 0) {
+      await this.deps.accounting.postInTx(tx, this.waivedPosting(country, invoice, seen, waived));
+    }
+    return voucherId;
+  }
+
+  private async bookPaymentAfterwards(
+    tx: Tx,
+    country: string,
+    item: UnbookedItem,
+  ): Promise<string | null> {
+    const invoiceId = await unbooked.invoiceOfPayment(tx, item.itemId);
+    const invoice = invoiceId ? await this.lockInvoice(tx, invoiceId) : null;
+    if (!invoice) return null;
+    const payments = await unbooked.paymentsInOrder(tx, invoice.id);
+    const at = payments.findIndex((p) => p.id === item.itemId);
+    const payment = payments[at];
+    if (!payment || payment.voucherId) return null;
+    const method = await this.bookMethod(tx, invoice.currency, payment.paidOn);
+    if (!method) throw new DomainError("fiscal_year_missing");
+    if (method === "accrual" && item.missedClaims.length > 0 && !invoice.voucherId) {
+      throw new DomainError("unbooked_claim_first");
+    }
+    // What the invoice was when the money came: paid, credited and reminded before it.
+    const paidBefore = payments.slice(0, at).reduce((s, p) => s + p.amountMinor, 0);
+    const then = await unbooked.invoiceAt(tx, invoice, payment.id);
+    const voucherId = await this.deps.accounting.postInTx(
+      tx,
+      await this.paymentPosting(
+        tx,
+        country,
+        invoice,
+        payment,
+        feePartOf(then, paidBefore, payment.amountMinor),
+      ),
+    );
+    if (voucherId) {
+      await repo.setPaymentVoucher(tx, payment.id, voucherId);
+      if (payment.source === "credit") {
+        await unbooked.setCreditVoucherOfPayment(tx, payment.id, voucherId);
+      }
+    }
+    return voucherId;
+  }
+
   /** The cost centres of the lines' groups (created on first use). */
   private async centresOf(
     tx: Tx,
@@ -1940,6 +2162,24 @@ export class FeesService {
     }
   }
 }
+
+/** A payer's credit paid out: owed to the payer no more. */
+const creditRefundPosting = (
+  country: string,
+  invoiceNumber: number,
+  p: { id: string; payerPersonId: string; refundedOn: string; amountMinor: number },
+): PostingInput => ({
+  source: "fee_credit_refund",
+  sourceId: p.id,
+  seriesCode: SERIES,
+  date: p.refundedOn,
+  text: voucherText(country, "creditRefund", invoiceNumber),
+  counterpartPersonId: p.payerPersonId,
+  lines: [
+    { role: "payer_credits", amountMinor: p.amountMinor },
+    { role: "bank", amountMinor: -p.amountMinor },
+  ],
+});
 
 export interface InvoiceListItem {
   invoice: repo.InvoiceRow;

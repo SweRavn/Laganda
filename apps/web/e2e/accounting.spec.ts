@@ -9,10 +9,12 @@
 // in NOK. Sara adds an account, a cost centre and a project, books a cost with
 // all three and sees it in the report on the project; Kari makes cost centres
 // for FIL's groups with one tap; Mikael reads the lists without forms. Karin,
-// who runs a club without books, reads how to get them.
+// who runs a club without books, reads how to get them. Aron, who makes himself
+// the scout troop's treasurer, starts its books with last year: he makes the next
+// year with one press and books what no year covered (issue 69).
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -303,4 +305,68 @@ test("a club manager reads what bookkeeping is and who turns it on", async ({ pa
   await expect(page.getByTestId("accounting-enable-form")).toHaveCount(0);
   await page.getByTestId("accounting-give-role").click();
   await expect(page.getByTestId("role-matrix")).toBeVisible();
+});
+
+test("Aron makes the missing year with one press and books what no year covered", async ({
+  page,
+}) => {
+  const sjs = `/clubs/${CLUBS.sjs}`;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await loginAs(page, PERSONAS.aron, { returnTo: `${sjs}/roles/matrix`, mfa: true });
+  const cell = page
+    .locator(`[data-testid="role-matrix-row"][data-person="${PERSONAS.aron.id}"]`)
+    .getByRole("button", { name: /Kassör/ });
+  await page.waitForLoadState("networkidle");
+  await cell.click();
+  await expect(cell).toHaveAttribute("aria-pressed", "true");
+
+  // The books start with last year.
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+  const year = Number(today.slice(0, 4));
+  await page.goto(`${sjs}/accounting`);
+  const enable = page.getByTestId("accounting-enable-form");
+  await enable.locator('input[name="startsOn"]').fill(`${year - 1}-01-01`);
+  await enable.locator('input[name="endsOn"]').fill(`${year - 1}-12-31`);
+  await page.getByTestId("accounting-enable").click();
+  await expect(page.getByTestId("notice")).toHaveText("Bokföringen är påslagen.");
+  await expect(page.getByTestId("next-year")).toContainText("Räkenskapsåret tog slut");
+  await expect(page.getByTestId("unbooked")).toHaveCount(0);
+
+  // Money moved to a team's cash desk today: there is no year to book it in.
+  await page.goto(`${sjs}/cash-desks`);
+  await page.getByTestId("create-group").selectOption(GROUPS.spejarna);
+  await page.getByTestId("create-holding").selectOption("own_account");
+  await page.getByTestId("create-submit").click();
+  await page.waitForURL(/\/cash-desk\?created=1$/);
+  await page.goto(`${sjs}/cash-desks`);
+  await page.getByTestId("transfer-from").selectOption("club");
+  const deskId = await page.getByTestId("cash-desk-row").first().getAttribute("data-desk-id");
+  await page.getByTestId("transfer-to").selectOption(deskId);
+  await page.getByTestId("transfer-amount").fill("500");
+  await page.getByTestId("cash-desk-transfer-form").locator('input[name="date"]').fill(today);
+  await page.getByTestId("transfer-text").fill("Startbidrag");
+  await page.getByTestId("transfer-submit").click();
+  await expect(page.getByTestId("notice").first()).toBeVisible();
+
+  await page.goto(`${sjs}/accounting`);
+  const missed = page.getByTestId("unbooked");
+  await expect(missed.getByTestId("unbooked-no_year")).toContainText(
+    "Lagkassor: 1 post, 500,00 kr",
+  );
+  await expect(page.getByTestId("book-unbooked")).toHaveCount(0);
+  await expectFits(page);
+
+  // One press makes the year; the form for other choices is still there.
+  await expect(page.getByTestId("next-year-is")).toContainText(`1 jan. ${year}`);
+  await expect(page.getByTestId("new-year-form")).toHaveCount(1);
+  await page.getByTestId("next-year-create").click();
+  await expect(page.getByTestId("notice")).toHaveText("Räkenskapsåret är skapat.");
+  await expect(page.getByTestId("fiscal-year")).toHaveCount(2);
+  await expect(missed.getByTestId("unbooked-ready")).toContainText("500,00 kr");
+  await page.getByTestId("book-unbooked").click();
+  await expect(page.getByTestId("booked-afterwards")).toContainText("1 post bokfördes.");
+  await expect(missed).toHaveCount(0);
+  await expectFits(page);
+  await page.goto(`${sjs}/accounting/vouchers`);
+  await expect(page.getByTestId("voucher-row")).toHaveCount(1);
 });

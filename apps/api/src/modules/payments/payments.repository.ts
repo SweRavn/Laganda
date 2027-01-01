@@ -4,7 +4,7 @@
 // read starts from an indexed column (the request, the resource, the event,
 // the club's keyset or the pending partial indexes).
 
-import { sql, type Tx } from "@laganda/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
   MemberPaymentMethod,
   MemberPaymentStatus,
@@ -12,6 +12,14 @@ import type {
   PaymentRequestStatus,
   RefundStatus,
 } from "@laganda/shared";
+
+import {
+  dayIn,
+  instantFrom,
+  instantIn,
+  unbookedColumns,
+  type UnbookedWindow,
+} from "../../platform/domain/unbooked-rows.ts";
 
 const iso = (v: Date | string | null): Date | null => (v === null ? null : new Date(v));
 
@@ -749,4 +757,102 @@ export async function receiptDocument(
     SELECT object_key FROM public.payment_receipt_documents
     WHERE payment_id = ${paymentId}::uuid AND refund_id IS NOT DISTINCT FROM ${refundId}::uuid`);
   return rows[0]?.object_key ?? null;
+}
+
+// --- Not booked for want of a fiscal year (issue 69) ------------------------------------------
+
+/** Money already booked on a request (as income, when the claim never was). */
+export async function hasBookedPayment(tx: Tx, requestId: string): Promise<boolean> {
+  const { rows } = await tx.execute(sql`
+    SELECT 1 FROM public.payments WHERE request_id = ${requestId}::uuid AND voucher_id IS NOT NULL
+    LIMIT 1`);
+  return rows.length > 0;
+}
+
+export const refundsOfPurpose = (purpose: PaymentPurpose): SQL => sql`
+  SELECT f.id, f.amount_minor, f.refunded_at, r.resource_id
+  FROM public.payment_refunds f
+  JOIN public.payments p ON p.id = f.payment_id
+  JOIN public.payment_requests r ON r.id = p.request_id
+  WHERE f.club_id = app.current_club_id() AND f.refunded_at IS NOT NULL
+    AND r.purpose = ${purpose}`;
+
+export function unbookedEventFees(w: UnbookedWindow): SQL[] {
+  if (!w.days) return [];
+  const { days, timeZone } = w;
+  const cancel = unbookedColumns({
+    kind: "event_fees",
+    source: "payment_request.cancel",
+    sourceId: sql`r.id`,
+    id: sql`r.id`,
+    at: sql`r.cancelled_at`,
+    day: dayIn(sql`r.cancelled_at`, timeZone),
+    amountMinor: sql`r.amount_minor`,
+    currency: sql`r.currency`,
+    parentId: sql`r.id`,
+    parentVoucherId: sql`r.voucher_id`,
+    needsParent: true,
+  });
+  const claims = [
+    sql`SELECT ${unbookedColumns({
+      kind: "event_fees",
+      source: "payment_request",
+      sourceId: sql`r.id`,
+      id: sql`r.id`,
+      at: sql`r.created_at`,
+      day: dayIn(sql`r.created_at`, timeZone),
+      amountMinor: sql`r.amount_minor`,
+      currency: sql`r.currency`,
+      claim: true,
+    })}
+      FROM public.payment_requests r
+      WHERE r.club_id = app.current_club_id() AND r.purpose = 'event_registration'
+        AND r.voucher_id IS NULL AND ${instantIn(sql`r.created_at`, days, timeZone)}
+        AND NOT EXISTS (SELECT 1 FROM public.payments p
+          WHERE p.request_id = r.id AND p.voucher_id IS NOT NULL)`,
+    // Cancelled: a claim that was missed too, or one that is in the books.
+    sql`SELECT ${cancel} FROM public.payment_requests r
+      WHERE r.club_id = app.current_club_id() AND r.purpose = 'event_registration'
+        AND r.voucher_id IS NULL AND r.cancelled_at IS NOT NULL
+        AND ${instantIn(sql`r.created_at`, days, timeZone)}`,
+    sql`SELECT ${cancel} FROM public.payment_requests r
+      WHERE r.club_id = app.current_club_id() AND r.purpose = 'event_registration'
+        AND r.voucher_id IS NOT NULL AND r.cancelled_at IS NOT NULL
+        AND ${instantFrom(sql`r.cancelled_at`, days, timeZone)}`,
+  ];
+  return [
+    ...(w.accrual ? claims : []),
+    sql`SELECT ${unbookedColumns({
+      kind: "event_payments",
+      source: "payment",
+      sourceId: sql`p.id`,
+      id: sql`p.id`,
+      at: sql`p.paid_at`,
+      day: dayIn(sql`p.paid_at`, timeZone),
+      amountMinor: sql`p.amount_minor`,
+      currency: sql`p.currency`,
+      parentId: sql`r.id`,
+      parentVoucherId: sql`r.voucher_id`,
+    })}
+      FROM public.payments p JOIN public.payment_requests r ON r.id = p.request_id
+      WHERE p.club_id = app.current_club_id() AND r.purpose = 'event_registration'
+        AND p.voucher_id IS NULL AND ${instantIn(sql`p.paid_at`, days, timeZone)}`,
+    sql`SELECT ${unbookedColumns({
+      kind: "event_payments",
+      source: "payment_refund",
+      sourceId: sql`f.id`,
+      id: sql`f.id`,
+      at: sql`f.refunded_at`,
+      day: dayIn(sql`f.refunded_at`, timeZone),
+      amountMinor: sql`f.amount_minor`,
+      currency: sql`p.currency`,
+      parentId: sql`p.id`,
+      parentVoucherId: sql`p.voucher_id`,
+    })}
+      FROM public.payment_refunds f
+      JOIN public.payments p ON p.id = f.payment_id
+      JOIN public.payment_requests r ON r.id = p.request_id
+      WHERE f.club_id = app.current_club_id() AND r.purpose = 'event_registration'
+        AND f.voucher_id IS NULL AND ${instantIn(sql`f.refunded_at`, days, timeZone)}`,
+  ];
 }

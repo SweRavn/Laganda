@@ -340,6 +340,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "cash_desk_contribution.refunded",
   // Retention (#28, #37): "purged: fiscal year" says too little.
   "accounting.fiscal_year.purged",
+  "accounting.unbooked.booked",
   "cash_desk.purged",
   // Sections and collections (P3.20): "moved: group" alone would add a verb.
   "group.moved",

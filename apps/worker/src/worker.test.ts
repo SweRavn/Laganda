@@ -57,6 +57,7 @@ describe("worker", () => {
       "waitlists:offers",
       "accounting:expire_reopenings",
       "accounting:check_period_sums",
+      "accounting:year_ends",
       "accounting:retention",
       "payments:retention",
       "calendar:retention",

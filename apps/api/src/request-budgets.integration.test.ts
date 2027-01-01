@@ -2018,6 +2018,28 @@ const CASES: Case[] = [
     statements: 2,
     pages: 30,
   },
+  // The next year and what no year covered (issue 69): what other modules'
+  // rows without a voucher and dated outside the years say, by the club's own
+  // partial indexes. Then a press with nothing to book, as most are.
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/unbooked",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/unbooked`,
+    // The years, and one question to every module: 28→25 pages.
+    statements: 2,
+    pages: 45,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/accounting/unbooked/book",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/unbooked/book`,
+    body: () => ({}),
+    // With the lock on the settings and how long it waits for others: 31→28 pages.
+    statements: 4,
+    pages: 50,
+  },
   {
     route: "GET /api/v1/clubs/{clubId}/accounting/vouchers",
     persona: "sara",

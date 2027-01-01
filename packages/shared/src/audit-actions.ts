@@ -193,6 +193,8 @@ export const AUDIT_ACTIONS = [
   "accounting.enabled",
   "accounting.settings.changed",
   "accounting.year.created",
+  // What no fiscal year covered, booked afterwards (issue 69).
+  "accounting.unbooked.booked",
   "accounting.year.changed",
   "accounting.year.locked",
   "accounting.year.unlocked",

@@ -58,6 +58,7 @@ import { FeesService } from "./fees.service.ts";
         });
         // Invoices are paid through payment requests (purpose `invoice`).
         fees.registerWithPayments();
+        fees.registerWithAccounting();
         // An open invoice is money owed: it blocks leaving and erasure (ADR 0041).
         if (!obligations.includes(FEE_OBLIGATIONS)) obligations.push(FEE_OBLIGATIONS);
         outcomes.register(FEE_OUTCOMES);

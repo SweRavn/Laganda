@@ -21,6 +21,7 @@ import {
   isCheckViolation,
   isUniqueViolation,
   savepoint,
+  type SQL,
   type TenantContext,
   type Tx,
 } from "@laganda/db";
@@ -48,6 +49,7 @@ import {
   localDate,
   type LockPeriodInput,
   LockPeriodSchema,
+  nextFiscalYear,
   type PostingRole,
   type PostingRules,
   type ReverseVoucherInput,
@@ -68,6 +70,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
+import type { UnbookedWindow } from "../../platform/domain/unbooked-rows.ts";
 import * as repo from "./accounting.repository.ts";
 import { type AttestationGate, attestationGate } from "./attestation.ts";
 import { convertMinor, type ExchangeRate, type ExchangeRatesService } from "./exchange-rates.ts";
@@ -79,6 +82,7 @@ import {
   vatSettlementIn,
 } from "./reports.repository.ts";
 import { vatFigures } from "./reports.service.ts";
+import type { UnbookedSource } from "./unbooked.ts";
 
 export interface SettingsView {
   settings: repo.SettingsRow | null;
@@ -146,17 +150,6 @@ const REOPENING_TEXT = {
   en: "Year-end closing reopened",
 };
 
-/** ISO date `months` after `date` (the same day of the month, or the month's last). */
-function addMonths(date: string, months: number): string {
-  const d = new Date(`${date}T00:00:00Z`);
-  const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
-  const last = new Date(
-    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  target.setUTCDate(Math.min(d.getUTCDate(), last));
-  return target.toISOString().slice(0, 10);
-}
-
 /** ISO date `days` after `date`. */
 function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
@@ -188,6 +181,7 @@ export class AccountingService {
   private readonly gate: AttestationGate;
   private readonly rates: ExchangeRatesService | null;
   private readonly now: () => Date;
+  private readonly unbookedSources = new Map<string, UnbookedSource>();
 
   constructor(
     db: Database,
@@ -499,12 +493,7 @@ export class AccountingService {
         opening.set(retained, (opening.get(retained) ?? 0) - sum);
       }
       if (!next) {
-        const id = await this.insertYear(tx, rules, language, {
-          startsOn: addDays(year.endsOn, 1),
-          endsOn: addDays(addMonths(addDays(year.endsOn, 1), 12), -1),
-          currency: year.currency,
-          method: year.method,
-        });
+        const id = await this.insertYear(tx, rules, language, nextFiscalYear(year));
         next = await repo.year(tx, id);
         if (!next) throw new Error("fiscal year vanished");
         await audit.record(tx, {
@@ -1344,6 +1333,26 @@ export class AccountingService {
     };
     await this.finishPosting(tx, settings, voucher, lines, null);
     return id;
+  }
+
+  // --- What was not booked for want of a year (unbooked.service.ts) ---------------------
+
+  /** A module that posts here tells what it has, and books it afterwards. */
+  registerUnbooked(source: UnbookedSource): void {
+    for (const name of source.sources) this.unbookedSources.set(name, source);
+  }
+
+  unbookedRows(window: UnbookedWindow): SQL[] {
+    return [...new Set(this.unbookedSources.values())].flatMap((s) => s.rows(window));
+  }
+
+  unbookedSourceOf(source: string): UnbookedSource | null {
+    return this.unbookedSources.get(source) ?? null;
+  }
+
+  /** Locks the club's settings, as closing a year does; accounting_off without books. */
+  async lockSettingsInTx(tx: Tx): Promise<void> {
+    await this.requireSettings(tx, true);
   }
 
   /**

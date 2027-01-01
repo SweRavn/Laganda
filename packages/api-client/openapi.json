@@ -12667,6 +12667,178 @@
           "content"
         ]
       },
+      "Unbooked": {
+        "type": "object",
+        "properties": {
+          "nextYear": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "startsOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "endsOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "accrual"
+                ]
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "soon",
+                  "last_day",
+                  "ended"
+                ]
+              },
+              "lastEndsOn": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "startsOn",
+              "endsOn",
+              "currency",
+              "method",
+              "stage",
+              "lastEndsOn"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "event_fees",
+                    "event_payments",
+                    "fee_invoices",
+                    "fee_payments",
+                    "fee_credit_notes",
+                    "fee_reminders",
+                    "cash_desks",
+                    "duty_buyouts",
+                    "expense_claims",
+                    "expense_payouts"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "no_year",
+                    "ready",
+                    "by_hand"
+                  ]
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "kind",
+                "state",
+                "currency",
+                "count",
+                "amountMinor"
+              ]
+            }
+          }
+        },
+        "required": [
+          "nextYear",
+          "items"
+        ]
+      },
+      "BookedAfterwards": {
+        "type": "object",
+        "properties": {
+          "booked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "refused": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "event_fees",
+                    "event_payments",
+                    "fee_invoices",
+                    "fee_payments",
+                    "fee_credit_notes",
+                    "fee_reminders",
+                    "cash_desks",
+                    "duty_buyouts",
+                    "expense_claims",
+                    "expense_payouts"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "code",
+                "count"
+              ]
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{29}[0-9a-f-]{36}[a-z][a-z0-9_.]{0,39}$"
+          }
+        },
+        "required": [
+          "booked",
+          "refused",
+          "next"
+        ]
+      },
+      "BookUnbooked": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string",
+            "pattern": "^[0-9]{29}[0-9a-f-]{36}[a-z][a-z0-9_.]{0,39}$"
+          }
+        },
+        "additionalProperties": false
+      },
       "VoucherPage": {
         "type": "object",
         "properties": {
@@ -88136,6 +88308,212 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SieImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/accounting/unbooked": {
+      "get": {
+        "operationId": "Unbooked_read",
+        "summary": "The next fiscal year when it is missing, and money no fiscal year covered",
+        "tags": [
+          "accounting"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unbooked"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/accounting/unbooked/book": {
+      "post": {
+        "operationId": "Unbooked_book",
+        "summary": "Book a portion of the money no fiscal year covered, once a year does",
+        "tags": [
+          "accounting"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookUnbooked"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookedAfterwards"
                 }
               }
             }

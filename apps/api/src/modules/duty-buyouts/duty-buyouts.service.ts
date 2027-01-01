@@ -29,7 +29,7 @@ import {
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
-import type { AccountingService } from "../accounting/index.ts";
+import type { AccountingService, PostingInput } from "../accounting/index.ts";
 import type { CashDesksService } from "../cash-desks/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { BuyoutRow, DutiesService } from "../duties/index.ts";
@@ -45,6 +45,14 @@ const TEXT: Readonly<Record<string, string>> = {
   NO: "Frikjøp av dugnad",
 };
 const DEFAULT_TEXT = "Volunteer duty bought out";
+
+interface Posting {
+  source: "duty_buyout" | "duty_buyout_refund";
+  sourceId: string;
+  date: string;
+  amountMinor: number;
+  money: "bank" | "cash";
+}
 
 export interface DutyBuyoutsDeps {
   accounting: AccountingService;
@@ -154,6 +162,7 @@ export class DutyBuyoutsService {
           source: "payment",
           paymentRequestId: requestId,
           paidOn: null,
+          received: null,
           idempotencyKey: data.idempotencyKey ?? null,
           by: me,
         });
@@ -191,6 +200,7 @@ export class DutyBuyoutsService {
         source: "manual",
         paymentRequestId: null,
         paidOn: data.paidOn,
+        received: data.received,
         idempotencyKey: data.idempotencyKey ?? null,
         by: me,
       });
@@ -319,43 +329,13 @@ export class DutyBuyoutsService {
   }
 
   /** The money against the income of buy-outs, on the group's cost centre; never stops a payment. */
-  private async post(
-    tx: Tx,
-    buyout: BuyoutRow,
-    posting: {
-      source: string;
-      sourceId: string;
-      date: string;
-      amountMinor: number;
-      money: "bank" | "cash";
-    },
-  ): Promise<string | null> {
+  private async post(tx: Tx, buyout: BuyoutRow, posting: Posting): Promise<string | null> {
     const { accounting } = this.deps;
     const book = await accounting.bookOnInTx(tx, posting.date);
     if (book?.currency !== buyout.currency) return null;
-    const club = await this.deps.clubs.getClubInTx(tx, buyout.clubId);
-    const vatCode = isSupportedCountry(club.country)
-      ? getCountryPack(club.country).invoicing?.exemptVatCode
-      : undefined;
     try {
       return await savepoint(tx, async () =>
-        accounting.postInTx(tx, {
-          source: posting.source,
-          sourceId: posting.sourceId,
-          seriesCode: posting.money === "cash" ? CASH_SERIES : PAYMENT_SERIES,
-          date: posting.date,
-          text: textOf(club.country),
-          counterpartPersonId: buyout.countsForPersonId,
-          lines: [
-            { role: posting.money, amountMinor: posting.amountMinor },
-            {
-              role: "duty_buyouts",
-              amountMinor: -posting.amountMinor,
-              ...(vatCode ? { vatCode } : {}),
-              costCentreId: await accounting.costCentreForGroupInTx(tx, buyout.groupId),
-            },
-          ],
-        }),
+        accounting.postInTx(tx, await this.postingOf(tx, buyout, posting)),
       );
     } catch (error) {
       if (!isDomainError(error)) throw error;
@@ -365,6 +345,88 @@ export class DutyBuyoutsService {
       );
       return null;
     }
+  }
+
+  private async postingOf(tx: Tx, buyout: BuyoutRow, posting: Posting): Promise<PostingInput> {
+    const club = await this.deps.clubs.getClubInTx(tx, buyout.clubId);
+    const vatCode = isSupportedCountry(club.country)
+      ? getCountryPack(club.country).invoicing?.exemptVatCode
+      : undefined;
+    return {
+      source: posting.source,
+      sourceId: posting.sourceId,
+      seriesCode: posting.money === "cash" ? CASH_SERIES : PAYMENT_SERIES,
+      date: posting.date,
+      text: textOf(club.country),
+      counterpartPersonId: buyout.countsForPersonId,
+      lines: [
+        { role: posting.money, amountMinor: posting.amountMinor },
+        {
+          role: "duty_buyouts",
+          amountMinor: -posting.amountMinor,
+          ...(vatCode ? { vatCode } : {}),
+          costCentreId: await this.deps.accounting.costCentreForGroupInTx(tx, buyout.groupId),
+        },
+      ],
+    };
+  }
+
+  // --- Booked afterwards (issue 69) ---------------------------------------------------------
+
+  /** Bought-out duties, in a desk or not, that no fiscal year covered. */
+  registerWithAccounting(): void {
+    const { cashDesks, duties, payments } = this.deps;
+    this.deps.accounting.registerUnbooked({
+      sources: ["duty_buyout", "duty_buyout_refund"],
+      rows: (window) => [
+        ...cashDesks.unbookedBuyouts(window, (id) => duties.buyoutReceived(id)),
+        ...duties.unbookedBuyouts(window, payments.refundsOfPurpose("duty_buyout")),
+      ],
+      book: (tx, item) =>
+        item.source === "duty_buyout"
+          ? this.bookAfterwards(tx, item.itemId)
+          : this.bookRefundAfterwards(tx, item.itemId),
+    });
+  }
+
+  private async bookAfterwards(tx: Tx, buyoutId: string): Promise<string | null> {
+    const buyout = await this.deps.duties.buyoutInTx(tx, buyoutId, true);
+    if (!buyout?.paidOn || buyout.voucherId) return null;
+    const received = buyout.source === "payment" ? "bank" : buyout.received;
+    if (!received) return null;
+    const voucherId = buyout.toCashDesk
+      ? await this.deps.cashDesks.bookBuyoutInTx(tx, { buyoutId, atDesk: received === "cash" })
+      : await this.deps.accounting.postInTx(
+          tx,
+          await this.postingOf(tx, buyout, {
+            source: "duty_buyout",
+            sourceId: buyout.id,
+            date: buyout.paidOn,
+            amountMinor: buyout.amountMinor,
+            money: received,
+          }),
+        );
+    if (voucherId) await this.deps.duties.setBuyoutVoucherInTx(tx, buyout.id, voucherId);
+    return voucherId;
+  }
+
+  private async bookRefundAfterwards(tx: Tx, refundId: string): Promise<string | null> {
+    const refund = await this.deps.payments.refundInTx(tx, refundId);
+    const buyout = refund && (await this.deps.duties.buyoutInTx(tx, refund.resourceId, true));
+    if (!buyout) return null;
+    if (buyout.toCashDesk) return this.deps.cashDesks.bookBuyoutInTx(tx, { refundId });
+    if (!buyout.voucherId) throw new DomainError("unbooked_claim_first");
+    const club = await this.deps.clubs.getClubInTx(tx, buyout.clubId);
+    return this.deps.accounting.postInTx(
+      tx,
+      await this.postingOf(tx, buyout, {
+        source: "duty_buyout_refund",
+        sourceId: refundId,
+        date: localDate(refund.refundedAt, club.timeZone),
+        amountMinor: -refund.amountMinor,
+        money: "bank",
+      }),
+    );
   }
 
   private auditOf(tx: Tx, buyoutId: string, action: AuditAction): Promise<void> {

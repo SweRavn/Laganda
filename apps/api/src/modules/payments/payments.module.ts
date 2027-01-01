@@ -67,6 +67,7 @@ import { PaymentsService } from "./payments.service.ts";
         // Confirmed places with a fee get their requests (P3.6).
         events.setFeeHandler(payments.eventFees());
         outcomes.register(EVENT_FEE_OUTCOMES);
+        accounting.registerUnbooked(payments.unbookedEventFees());
         return payments;
       },
     },
