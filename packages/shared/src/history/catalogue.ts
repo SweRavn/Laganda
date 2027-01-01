@@ -539,6 +539,14 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "platform.test_user.ended",
   // An update of the server asked for in the console (P3.26 part E).
   "platform.update.requested",
+  // The rest of the server (part E2): one for each thing that can be asked for.
+  "platform.maintenance.refresh",
+  "platform.maintenance.weekly_on",
+  "platform.maintenance.weekly_off",
+  "platform.maintenance.hold",
+  "platform.maintenance.release",
+  "platform.maintenance.os_install",
+  "platform.maintenance.restart",
   // Support cases (P3.26 part D). The club reads what was opened with its
   // access, each time, and which of the operators opened it.
   "support.case.created",

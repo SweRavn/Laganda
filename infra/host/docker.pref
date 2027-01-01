@@ -1,0 +1,4 @@
+Explanation: The console never updates Docker: that restarts every container.
+Package: docker* containerd* runc*
+Pin: release *
+Pin-Priority: -1

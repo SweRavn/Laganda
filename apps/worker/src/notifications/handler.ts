@@ -134,6 +134,12 @@ export async function movedEmails(
  * Whether the member (`cm`) has a notice of being named in the chat after what
  * they have read: its key holds the message (notifications_dedupe_unique).
  */
+/** Work on the server (P3.26 parts E and E2): a new version, or the rest. */
+const NOTICE_OF_SERVER = {
+  version: { ok: "platform.server.updated", failed: "platform.server.update_failed" },
+  rest: { ok: "platform.server.maintained", failed: "platform.server.maintenance_failed" },
+} as const;
+
 const toldOfUnreadName = (chatId: string) => sql`EXISTS (
   SELECT 1 FROM public.notifications n WHERE n.recipient_person_id = cm.person_id
     AND n.dedupe_key > (${`chat.mention:${chatId}:`}::text || coalesce(cm.last_read_message_id::text, ''))
@@ -3060,10 +3066,11 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           const { rows } = await tx.execute<{
             person_id: string;
             server: string;
+            kind: string;
             version: string;
             result: string;
           }>(sql`
-            SELECT o.person_id, u.server, u.version, u.result FROM ops.server_updates u
+            SELECT o.person_id, u.server, u.kind, u.version, u.result FROM ops.server_updates u
             CROSS JOIN public.platform_operators o
             JOIN public.platform_operator_capabilities k ON k.person_id = o.person_id
             WHERE u.id = ${updateId}::uuid AND o.valid_to IS NULL AND k.valid_to IS NULL
@@ -3073,11 +3080,17 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             rows.map((r) => ({
               recipientPersonId: r.person_id,
               clubId: null,
-              type: r.result === "ok" ? "platform.server.updated" : "platform.server.update_failed",
+              type: NOTICE_OF_SERVER[r.kind === "deploy" ? "version" : "rest"][
+                r.result === "ok" ? "ok" : "failed"
+              ],
+              params: {
+                kind: r.kind === "deploy" ? r.server : r.kind,
+                number: r.version,
+                status: r.result,
+              },
               subjectType: "server_update",
               subjectId: updateId,
               about: [],
-              params: { kind: r.server, number: r.version, status: r.result },
               dedupeKey: `platform.server.updated:${updateId}`,
             })),
           );

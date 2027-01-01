@@ -69386,6 +69386,473 @@
           "pluginApi"
         ]
       },
+      "ServerMaintenance": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "object",
+            "properties": {
+              "answers": {
+                "type": "boolean"
+              },
+              "reportedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "turnedOn": {
+                "type": "boolean"
+              },
+              "busy": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "update",
+                  "backup",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "answers",
+              "reportedAt",
+              "turnedOn",
+              "busy"
+            ]
+          },
+          "hold": {
+            "type": "string",
+            "enum": [
+              "off",
+              "console",
+              "host"
+            ]
+          },
+          "weekly": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off",
+                  "not_installed"
+                ]
+              },
+              "nextAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "state",
+              "nextAt"
+            ]
+          },
+          "system": {
+            "$ref": "#/components/schemas/HostSystem"
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "refresh": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              },
+              "weekly_on": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              },
+              "weekly_off": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              },
+              "hold": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              },
+              "release": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              },
+              "os_install": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              },
+              "restart": {
+                "$ref": "#/components/schemas/MaintenanceAvailability"
+              }
+            },
+            "required": [
+              "refresh",
+              "weekly_on",
+              "weekly_off",
+              "hold",
+              "release",
+              "os_install",
+              "restart"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/MaintenanceRequest"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "deploy",
+                    "refresh",
+                    "weekly_on",
+                    "weekly_off",
+                    "hold",
+                    "release",
+                    "os_install",
+                    "restart"
+                  ]
+                },
+                "version": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "rolled_back",
+                    "failed"
+                  ]
+                },
+                "finishedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "action",
+                "version",
+                "result",
+                "finishedAt",
+                "detail"
+              ]
+            }
+          }
+        },
+        "required": [
+          "host",
+          "hold",
+          "weekly",
+          "system",
+          "actions",
+          "request",
+          "runs"
+        ]
+      },
+      "HostSystem": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "off",
+              "on",
+              "outdated"
+            ]
+          },
+          "packages": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "waiting": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "security": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "docker": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "keptBack": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "listsAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "waiting",
+              "security",
+              "docker",
+              "keptBack",
+              "listsAt"
+            ]
+          },
+          "restart": {
+            "type": "string",
+            "enum": [
+              "needed",
+              "advised",
+              "no"
+            ]
+          },
+          "lastInstalledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "bootedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "byItself": {
+            "type": "object",
+            "properties": {
+              "installs": {
+                "type": "boolean"
+              },
+              "restarts": {
+                "type": "boolean"
+              },
+              "restartsAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "installs",
+              "restarts",
+              "restartsAt"
+            ]
+          },
+          "restartBlockers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "docker_not_enabled",
+                "service_not_enabled",
+                "containers_not_restarting",
+                "packages_unfinished"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "part",
+          "packages",
+          "restart",
+          "lastInstalledAt",
+          "bootedAt",
+          "byItself",
+          "restartBlockers"
+        ]
+      },
+      "MaintenanceAvailability": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "blockedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "under_way",
+              "host_silent",
+              "turned_off",
+              "on_hold",
+              "held_on_server",
+              "already",
+              "weekly_not_installed",
+              "system_not_supported",
+              "system_part_off",
+              "too_soon",
+              "docker_not_enabled",
+              "service_not_enabled",
+              "containers_not_restarting",
+              "packages_unfinished",
+              null
+            ]
+          }
+        },
+        "required": [
+          "available",
+          "blockedBy"
+        ]
+      },
+      "MaintenanceRequest": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "deploy",
+              "refresh",
+              "weekly_on",
+              "weekly_off",
+              "hold",
+              "release",
+              "os_install",
+              "restart"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "running",
+              "ok",
+              "rolled_back",
+              "failed",
+              "refused",
+              "expired"
+            ]
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "checking",
+              "images",
+              "backup",
+              "migrating",
+              "starting",
+              "services",
+              "downloading",
+              "installing",
+              "restarting",
+              "health",
+              null
+            ]
+          },
+          "refusal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unknown_release",
+              "not_newer",
+              "no_images",
+              "unsigned",
+              "not_tested",
+              "on_hold",
+              "too_many",
+              "turned_off",
+              "held_on_server",
+              "weekly_not_installed",
+              "system_part_off",
+              "too_soon",
+              "unhealthy",
+              "docker_not_enabled",
+              "service_not_enabled",
+              "containers_not_restarting",
+              "packages_unfinished",
+              null
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "version",
+          "state",
+          "step",
+          "refusal",
+          "createdAt",
+          "updatedAt",
+          "finishedAt"
+        ]
+      },
+      "RequestMaintenance": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "refresh",
+              "weekly_on",
+              "weekly_off",
+              "hold",
+              "release",
+              "os_install",
+              "restart"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
       "ServerUpdates": {
         "type": "object",
         "properties": {
@@ -202553,6 +203020,180 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InstalledPluginList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/server-maintenance": {
+      "get": {
+        "operationId": "ServerUpdates_readMaintenance",
+        "summary": "The server's security updates, packages and restart, and what can be done now",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerMaintenance"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "ServerUpdates_requestMaintenance",
+        "summary": "Ask the host to do one of a fixed list of things with the server",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.maintenance.run` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestMaintenance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }

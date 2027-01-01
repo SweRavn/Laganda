@@ -250,9 +250,10 @@ const PROJECTS: Suite[] = [
   // shift, Mikael's credit is used by a run.
   { name: "payouts", testMatch: /payouts\.spec\.ts/, dependencies: ["budgets"] },
   // The operator console (P3.26): the failed job dropped, FIL read only and open again.
+  // Then the server's services, packages and restart (part E2), with the test as the host.
   {
     name: "operator-console",
-    testMatch: /operator-console\.spec\.ts/,
+    testMatch: /(operator-console|server-maintenance)\.spec\.ts/,
     dependencies: ["payouts"],
   },
   // Messages to the clubs (P3.26 part C): one security message to FIL, confirmed by Kari.

@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Updates of the server (P3.26 part E, ADR 0084), for the operators who look
 // after it: what it and the test server run, and the button for a newer
-// release. The server is away for a moment while it changes version.
+// release. The server is away for a moment while it changes version. Of the
+// rest of the server (part E2) it says what waits; that is done on the web,
+// where each thing is explained before it is pressed.
 import { ApiError } from "@laganda/api-client";
 import { enumKey } from "@laganda/i18n";
 import { useState } from "react";
+import { Linking } from "react-native";
 import { useTranslations } from "use-intl";
 
 import type { Schemas } from "../../api/queries.ts";
 import {
   useRequestServerUpdate,
+  useServerMaintenance,
   useServerUpdates,
   useTestServerVersion,
 } from "../../api/server-updates.ts";
@@ -28,6 +32,7 @@ import {
   Section,
 } from "../../components/ui.tsx";
 import { useFormatter } from "../../i18n/use-formatter.ts";
+import { webUrl } from "../../web-url.ts";
 
 type Updates = Schemas["ServerUpdates"];
 
@@ -41,6 +46,7 @@ export default function ServerUpdatesScreen() {
   const t = useTranslations("serverUpdates");
   const common = useTranslations("common");
   const updates = useServerUpdates();
+  const rest = useServerMaintenance();
   const test = useTestServerVersion();
   const time = useTime();
   const u = updates.data;
@@ -56,17 +62,20 @@ export default function ServerUpdatesScreen() {
     return <Loading label={common("loading")} />;
   }
   const { host, server, releases, request } = u;
-  const open = request !== null && request.finishedAt === null;
+  // Something else than a version may be under way: one thing at a time.
+  const work = refused ? null : (rest.data?.request ?? null);
+  const open = [request, work].some((r) => r !== null && r.finishedAt === null);
   return (
     <Screen
       refreshing={updates.isRefetching && !open}
       onRefresh={() => {
         void updates.refetch();
+        void rest.refetch();
         void test.refetch();
       }}
       testID="server-updates"
     >
-      {open && updates.isError ? (
+      {open && (updates.isError || rest.isError) ? (
         <Banner>{t("away")}</Banner>
       ) : (
         <DataAge updatedAt={updates.dataUpdatedAt} />
@@ -86,6 +95,8 @@ export default function ServerUpdatesScreen() {
 
       {request ? <Request request={request} /> : null}
 
+      <Rest state={rest.data} />
+
       <Section title={t("newer")}>
         {releases.length === 0 ? <Muted>{t("none")}</Muted> : null}
         {releases.map((release) => (
@@ -98,6 +109,59 @@ export default function ServerUpdatesScreen() {
         ))}
       </Section>
     </Screen>
+  );
+}
+
+/**
+ * The services and the machine: what waits, and the way to the web. Nothing is
+ * done from here, so what the app remembers can never be acted on.
+ */
+function Rest({ state }: { state: Schemas["ServerMaintenance"] | undefined }) {
+  const t = useTranslations("serverMaintenance");
+  const all = useTranslations();
+  const work = state?.request && state.request.action !== "deploy" ? state.request : null;
+  const system = state?.host.answers ? state.system : null;
+  return (
+    <Section title={t("app.title")}>
+      {work && work.finishedAt === null ? (
+        <Body testID="server-work">
+          {[all(enumKey("serverMaintenance.actions", work.action)), t("summary.working")].join(
+            ": ",
+          )}
+        </Body>
+      ) : null}
+      {state?.host.answers && state.hold !== "off" ? (
+        <Body testID="server-held">{t("summary.held")}</Body>
+      ) : null}
+      {system?.packages ? (
+        <Body testID="server-packages">
+          {t("machine.waiting", {
+            count: system.packages.waiting,
+            security: system.packages.security,
+          })}
+        </Body>
+      ) : null}
+      {system ? (
+        <Body testID="server-restart">
+          {t(
+            system.restart === "needed"
+              ? "machine.restart.needed"
+              : system.restart === "advised"
+                ? "machine.restart.advised"
+                : "machine.restart.no",
+          )}
+        </Body>
+      ) : null}
+      {state?.host.answers && state.weekly.state === "off" ? (
+        <Body testID="server-weekly-off">{t("app.weeklyOff")}</Body>
+      ) : null}
+      <Muted>{t("app.web")}</Muted>
+      <LinkButton
+        label={t("app.openWeb")}
+        onPress={() => void Linking.openURL(webUrl("/ops/updates"))}
+        testID="server-on-web"
+      />
+    </Section>
   );
 }
 

@@ -35,12 +35,12 @@ const handler = notificationsHandler({
   mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
 });
 
-async function told(server: "this" | "test", result: string) {
+async function told(server: "this" | "test", result: string, kind = "deploy") {
   const { rows: updates } = await t.query<{ id: string }>(
     "admin",
-    `INSERT INTO ops.server_updates (server, finished_at, version, result, detail)
-     VALUES ($1, now(), 'v1.2.0', $2, 'a line from the log') RETURNING id`,
-    [server, result],
+    `INSERT INTO ops.server_updates (server, kind, finished_at, version, result, detail)
+     VALUES ($1, $3, now(), 'v1.2.0', $2, 'a line from the log') RETURNING id`,
+    [server, result, kind],
   );
   const updateId = updates[0]!.id;
   const event = {
@@ -103,4 +103,25 @@ it("tells whoever looks after the server, once and in the app", async () => {
       body: expect.stringContaining("Titta till servern") as string,
     },
   ]);
+});
+
+it("tells of the rest of the server in the same way, and each in its own words", async () => {
+  const titles = new Set<string>();
+  for (const kind of ["refresh", "weekly_on", "weekly_off", "hold", "release", "os_install"]) {
+    const [notice, ...others] = await told("this", "ok", kind);
+    expect(others).toEqual([]);
+    expect(notice).toMatchObject({ to: maintainer, emails: 0, link: "/ops/updates" });
+    titles.add(notice!.title);
+  }
+  expect(titles.size).toBe(6);
+  expect(await told("this", "ok", "restart")).toMatchObject([
+    { title: "Servern har startats om", body: "Allt svarar som det ska." },
+  ]);
+  expect(await told("this", "rolled_back", "refresh")).toMatchObject([
+    {
+      title: "Tjänsternas säkerhetsuppdateringar gick inte",
+      body: "En tjänst fungerade inte med sin uppdatering och kör som förut.",
+    },
+  ]);
+  expect(await told("this", "failed", "restart")).toMatchObject([{ body: "Titta till servern." }]);
 });

@@ -35,6 +35,8 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/lib/common.sh"
 # shellcheck source=lib/github-checks.sh
 . "$here/lib/github-checks.sh"
+# shellcheck source=lib/server-maintenance.sh
+. "$here/lib/server-maintenance.sh"
 
 units=/etc/systemd/system
 state="$ROOT/.local"
@@ -224,10 +226,13 @@ releases_json() {
 # How the latest updates of this server went, from deployments.log: also those
 # that somebody started by hand.
 own_updates_json() {
-  { grep -P '\tdeploy\t' "$DEPLOY_LOG" 2>/dev/null || true; } | tail -n 10 | jq -Rnc '
+  # Without a line that a power failure has torn: the database would refuse the
+  # whole report for it.
+  { tr -d '\000' <"$DEPLOY_LOG" | grep -P '\tdeploy\t' || true; } 2>/dev/null | tail -n 10 | jq -Rnc '
     [inputs | split("\t") | select(length >= 6)
      | {server: "this", finishedAt: .[0], from: .[2], version: .[3], result: .[5], detail: (.[6] // "")[:300]}
-     | select((.version | test("^[0-9A-Za-z.-]{1,60}$")) and (.from | test("^[0-9A-Za-z.-]{1,60}$"))
+     | select((.finishedAt | test("^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
+         and (.version | test("^[0-9A-Za-z.-]{1,60}$")) and (.from | test("^[0-9A-Za-z.-]{1,60}$"))
          and (.result | IN("ok", "rolled_back", "failed")))]'
 }
 
@@ -527,7 +532,8 @@ main() {
     status) show_status ;;
     hold)
       mkdir -p "$state"
-      touch "$hold_file"
+      # Set here, and only ended here: not from the console.
+      echo host >"$hold_file"
       say "On hold"
       ;;
     release)
@@ -541,6 +547,8 @@ main() {
       # One at a time, also when somebody runs it by hand.
       exec {own_lock}>>"$state/server-updates.lock"
       flock --nonblock "$own_lock" || exit 75
+      # The services, the machine's packages and its restart (part E2).
+      maintain || warn "the rest of the server was not looked after"
       if is_test_server; then run_test_server; else run_production; fi
       ;;
     -h | --help) usage ;;

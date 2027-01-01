@@ -21,6 +21,8 @@ Usage: scripts/auto-updates.sh <command>
                  skip the updates until released (a problem on the test server)
   scripts/auto-updates.sh run [refresh.sh options]
                  what the timer runs: refresh.sh, reported to URL
+  scripts/auto-updates.sh now [refresh.sh options]
+                 the same, also when the console has turned the weekly run off
 EOF
 }
 
@@ -30,6 +32,9 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 units=/etc/systemd/system
 ping_file="$ROOT/.local/updates-ping-url"
 hold_file="$ROOT/.local/hold-updates"
+# The console turns the weekly run off with this file: the timer stays, because
+# only root can change it (scripts/lib/server-maintenance.sh).
+weekly_off_file="$ROOT/.local/weekly-updates-off"
 
 # Only the outcome leaves the machine: no log, no names.
 ping() {
@@ -71,6 +76,7 @@ case "$command" in
         "$ROOT/infra/systemd/$unit" >"$units/$unit"
     done
     systemctl daemon-reload
+    rm -f "$weekly_off_file"
     systemctl enable --now laganda-refresh.timer
     say "On: $when"
     [ -s "$ping_file" ] ||
@@ -83,23 +89,32 @@ case "$command" in
     ;;
   status)
     [ ! -e "$hold_file" ] || say "On hold (scripts/auto-updates.sh release)"
+    [ ! -e "$weekly_off_file" ] || say "The weekly run is turned off in the console (sudo scripts/auto-updates.sh on)"
     systemctl list-timers --all laganda-refresh.timer --no-pager || true
     grep -P '\trefresh\t' "$DEPLOY_LOG" 2>/dev/null | tail -n 5 || true
     ;;
   hold)
     mkdir -p "$ROOT/.local"
-    touch "$hold_file"
+    # Set here, and only ended here: not from the console.
+    echo host >"$hold_file"
     say "On hold"
     ;;
   release)
     rm -f "$hold_file"
     say "Released: the next update runs as planned"
     ;;
-  run)
-    ping start
+  run | now)
+    # Nothing is said to the outside service: it is to warn when a week passes.
+    if [ "$command" = run ] && [ -e "$weekly_off_file" ]; then
+      say "Turned off in the console: nothing done"
+      exit 0
+    fi
+    [ "$command" = now ] || ping start
     code=0
     bash "$here/refresh.sh" "$@" || code=$?
-    ping "$code"
+    # Asked for in the console while another update runs: it asks again, and
+    # nothing has gone wrong.
+    [ "$command $code" = "now 75" ] || ping "$code"
     exit "$code"
     ;;
   -h | --help) usage ;;

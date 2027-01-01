@@ -24,6 +24,24 @@ export function useServerUpdates() {
 }
 
 /**
+ * The rest of the server (part E2): whether its services and its machine wait
+ * for something. The app shows it and the web does it. Asked again every few
+ * seconds while something is under way, as the versions are.
+ */
+export function useServerMaintenance() {
+  const { api, personId } = useSession();
+  return useQuery({
+    queryKey: ["server-maintenance", personId],
+    queryFn: async () => data(await api.GET("/api/v1/ops/server-maintenance")),
+    enabled: personId !== null,
+    refetchInterval: (query) => {
+      const request = query.state.data?.request;
+      return request && request.finishedAt === null ? EVERY_MS : false;
+    },
+  });
+}
+
+/**
  * What the test server runs right now, from itself: a public question without
  * a login. Null when the app has no address of one; it does not answer: false.
  */
@@ -62,6 +80,10 @@ export function useRequestServerUpdate() {
     mutationFn: async (body: { version: string; urgent: boolean; reason: string }) =>
       data(await api.POST("/api/v1/ops/server-updates", { body })),
     // Also when it was refused: something has changed since the list was read.
-    onSettled: () => client.invalidateQueries({ queryKey: ["server-updates", personId] }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["server-updates", personId] }),
+        client.invalidateQueries({ queryKey: ["server-maintenance", personId] }),
+      ]),
   });
 }

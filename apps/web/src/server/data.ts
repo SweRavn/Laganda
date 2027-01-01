@@ -401,6 +401,7 @@ import {
   SeriesPreviewResultSchema,
   SeriesSchema,
   SeriesTrainingPlansSchema,
+  ServerMaintenanceSchema,
   ServerUpdatesSchema,
   SessionListSchema,
   SharedContentReportListSchema,
@@ -3772,6 +3773,10 @@ export const getOpsForumAnswers = cache((cursor: string | null) =>
 );
 export const getOpsServerUpdates = cache(() =>
   apiGet("/api/v1/ops/server-updates", ServerUpdatesSchema, { nullOn: [403] }),
+);
+/** The rest of the server (part E2): its services, its packages, its restart. */
+export const getOpsServerMaintenance = cache(() =>
+  apiGet("/api/v1/ops/server-maintenance", ServerMaintenanceSchema, { nullOn: [403] }),
 );
 export const getOpsOperators = cache(() =>
   apiGet("/api/v1/ops/operators", OperatorListSchema, { nullOn: [403] }),

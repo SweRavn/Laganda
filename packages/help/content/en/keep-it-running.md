@@ -4,9 +4,9 @@ title: How to keep the service running
 summary: Failed jobs, backups, automations that misbehave, and a database that gets slow.
 guides: operator 30
 screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
-keywords: jobs, errors, backup, database, automation, slow
+keywords: jobs, errors, backup, database, automation, slow, update, restart
 related: operator-console
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 You need “Maintenance” for this.
@@ -25,7 +25,7 @@ Under “Scheduled jobs” you see when each job ran. If many lines say “Has n
 
 ## Update the server {#updates}
 
-Under “Updates” you see which version the server and the test server run. The same is in the app under “Settings” and “Updates of the server”.
+At the top of “Updates” it says whether the server is up to date, and what there is to do otherwise. Then come the version of {product}, the services, the machine and the pause. You update the version in the app too, under “Settings” and “Updates of the server”. There you also see what is waiting on the machine.
 
 The test server updates itself. A new version is ready to use here once the test server has run it for a week.
 
@@ -36,6 +36,21 @@ The test server updates itself. A new version is ready to use here once the test
 If it does not work, the previous version comes back by itself. You get a notification in the app either way.
 
 > Choose an urgent update only when the version fixes a security problem that cannot wait. Write which problem it is.
+
+## The services, the machine and a restart {#machine}
+
+The services are the database, the web server and the rest that {product} runs with. They get security updates once a week. The machine is the server itself with its system.
+
+- “Get security updates now” does the week's run at once. Each service is away for a few seconds.
+- “Install the machine's updates” installs the packages that are waiting. The services may be slow for a while.
+- “Restart the server” means that {product} cannot be reached for some minutes, by anybody. Choose a time when few use it. You may restart also when it is not needed.
+- “Pause updates” stops everything until somebody ends the pause.
+
+Each button says what it means before you confirm. Write why, and have logged in recently with two-step verification. The page then shows each step. During a restart the server does not answer. Leave the page open, it comes back by itself.
+
+If a button is missing, the page says why, and what to do instead. If it says that this is not turned on on the server, somebody with root needs to run the command that is shown. A pause set on the server itself is only ended there. Docker's packages are always installed by hand on the server.
+
+The latest runs are at the bottom. “Details” shows a line from the server's log, in English.
 
 ## Automations that misbehave {#automations}
 

@@ -4,9 +4,9 @@ title: Så håller du driften igång
 summary: Misslyckade jobb, säkerhetskopior, automatiseringar som krånglar och en databas som blir långsam.
 guides: operator 30
 screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
-keywords: jobb, fel, backup, databas, automatisering, långsamt
+keywords: jobb, fel, backup, databas, automatisering, långsamt, uppdatera, starta om
 related: operator-console
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 Du behöver ”Drift” för det här.
@@ -25,7 +25,7 @@ Under ”Schemalagda jobb” ser du när varje jobb kördes. Står det ”Har in
 
 ## Uppdatera servern {#updates}
 
-Under ”Uppdateringar” ser du vilken version servern och testservern kör. Samma sak finns i appen under ”Inställningar” och ”Serverns uppdateringar”.
+Överst under ”Uppdateringar” står det om servern är uppdaterad, och vad som annars finns att göra. Sedan följer versionen av {product}, tjänsterna, maskinen och pausen. Versionen uppdaterar du också i appen, under ”Inställningar” och ”Serverns uppdateringar”. Där ser du även vad som väntar på maskinen.
 
 Testservern uppdaterar sig själv. En ny version blir klar att använda här när testservern har kört den i en vecka.
 
@@ -36,6 +36,21 @@ Testservern uppdaterar sig själv. En ny version blir klar att använda här nä
 Går det inte kommer den förra versionen tillbaka av sig själv. Du får en notis i appen hur det än går.
 
 > Välj en brådskande uppdatering bara när versionen rättar ett säkerhetsfel som inte kan vänta. Skriv vilket fel det är.
+
+## Tjänsterna, maskinen och omstart {#machine}
+
+Tjänsterna är databasen, webbservern och det andra som {product} körs med. De får säkerhetsuppdateringar en gång i veckan. Maskinen är själva servern med sitt system.
+
+- ”Hämta säkerhetsuppdateringar nu” gör veckans körning direkt. Varje tjänst är borta några sekunder.
+- ”Installera maskinens uppdateringar” installerar paketen som väntar. Tjänsterna kan gå långsamt en stund.
+- ”Starta om servern” gör att {product} inte går att nå på några minuter, för alla. Välj en tid när få använder det. Du får starta om även när det inte behövs.
+- ”Pausa uppdateringarna” stoppar allt tills någon avslutar pausen.
+
+Varje knapp säger vad den innebär innan du bekräftar. Skriv varför, och ha loggat in nyss med tvåstegsverifiering. Sedan visar sidan varje steg. Under en omstart svarar inte servern. Låt sidan vara öppen, den kommer tillbaka av sig själv.
+
+Saknas en knapp står det varför, och vad du gör i stället. Står det att det inte är påslaget på servern behöver någon med root köra kommandot som visas. En paus som är satt på själva servern avslutas bara där. Dockers paket installeras alltid för hand på servern.
+
+Längst ner står de senaste körningarna. ”Detaljer” visar en rad ur serverns logg, på engelska.
 
 ## Automatiseringar som krånglar {#automations}
 

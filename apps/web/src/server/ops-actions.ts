@@ -273,6 +273,15 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
     }),
     done: () => "/ops/updates",
   },
+  // The rest of the server (part E2): one of a closed list, which the API checks.
+  "ops-server-maintenance": {
+    call: (form) => ({
+      path: "/api/v1/ops/server-maintenance",
+      method: "POST",
+      body: { action: text(form, "work"), reason: reason(form) },
+    }),
+    done: () => "/ops/updates",
+  },
   // Who may switch the app to the test server (S.4).
   "ops-test-user-add": {
     call: (form) => ({

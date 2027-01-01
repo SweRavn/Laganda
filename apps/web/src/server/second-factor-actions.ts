@@ -101,6 +101,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "ops-test-user-add",
   "ops-test-user-end",
   "ops-update-server",
+  "ops-server-maintenance",
   "ops-plan-active",
   "ops-record-payment",
   "ops-resend-invoice",

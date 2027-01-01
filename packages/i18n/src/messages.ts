@@ -450,7 +450,15 @@ export type EnumNamespace =
   | "ops.testUsers.done"
   | "serverUpdates.states"
   | "serverUpdates.steps"
-  | "serverUpdates.refusals";
+  | "serverUpdates.refusals"
+  | "serverMaintenance.actions"
+  | "serverMaintenance.means"
+  | "serverMaintenance.send"
+  | "serverMaintenance.blocked"
+  | "serverMaintenance.request.steps"
+  | "serverMaintenance.refusals"
+  | "serverMaintenance.runs.kinds"
+  | "serverMaintenance.runs.results";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

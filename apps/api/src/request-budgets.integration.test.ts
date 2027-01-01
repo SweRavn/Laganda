@@ -5962,6 +5962,16 @@ const CASES: Case[] = [
     statements: 3,
     pages: 15,
   },
+  // The rest of the server (part E2), likewise.
+  {
+    route: "GET /api/v1/ops/server-maintenance",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/server-maintenance",
+    mfa: true,
+    statements: 3,
+    pages: 15,
+  },
   // Who may switch the app to the test server (S.4).
   {
     route: "GET /api/v1/ops/test-users",
@@ -8374,6 +8384,8 @@ const NOT_HERE: Record<string, string> = {
     "once, by the person's index; as long as they have workouts (my-training tests)",
   "POST /api/v1/ops/server-updates":
     "an operator's press, a few times a month: the view (measured above) and one row (server-updates tests)",
+  "POST /api/v1/ops/server-maintenance":
+    "an operator's press, a few times a month: the view (measured above) and one row (server-maintenance tests)",
   // Film for the team's own learning (P4.1): seldom, and most ask the storage
   // between two transactions (films tests). What they decide from is
   // measured above: the activity's films.

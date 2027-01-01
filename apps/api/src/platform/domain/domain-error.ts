@@ -1160,6 +1160,19 @@ export const DOMAIN_ERRORS = {
   /** Has not run a week on the test server, and is not an urgent security fix. */
   server_update_not_tested: "conflict",
   server_update_under_way: "conflict",
+  // The rest of the server (part E2).
+  /** Not turned on, on the server. */
+  server_maintenance_off: "conflict",
+  /** On, off, on hold or not on hold: it is so already. */
+  server_maintenance_already: "conflict",
+  /** The hold was set on the server itself. */
+  server_hold_on_server: "conflict",
+  server_weekly_not_installed: "conflict",
+  /** Turned on for the services only, or the machine has no apt. */
+  server_system_part_off: "conflict",
+  server_restart_too_soon: "conflict",
+  /** The services would not come back by themselves. */
+  server_restart_unsafe: "conflict",
   // Support cases (P3.26 part D).
   support_cases_too_many: "conflict",
   support_case_closed: "conflict",

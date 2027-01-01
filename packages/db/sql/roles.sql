@@ -8,7 +8,7 @@
 --   laganda_operator   audited operator tooling; must identify itself as an operator
 --   laganda_retention  retention and erasure jobs; may delete or scrub history and audit rows
 --   laganda_updates    the app's update server (apps/updates); reads the served updates only
---   laganda_host       the host's update service (scripts/server-updates.sh); three functions,
+--   laganda_host       the host's update service (scripts/server-updates.sh); five functions,
 --                      no table. Logs in inside the database's container only: it has no
 --                      password, and every login over the network asks for one
 

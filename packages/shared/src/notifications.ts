@@ -289,6 +289,13 @@ export const NOTIFICATION_TYPES = {
     neverEmail: true,
     mandatoryPush: true,
   },
+  // The rest of the server (part E2): what was done with it and how it went.
+  "platform.server.maintained": { category: "club_admin", neverEmail: true },
+  "platform.server.maintenance_failed": {
+    category: "club_admin",
+    neverEmail: true,
+    mandatoryPush: true,
+  },
   // The money for running the installation (D.1): to the operators with `billing`.
   "ops.costs.low": { category: "club_admin", immediate: true },
   "ops.storage.low": { category: "club_admin", immediate: true },

@@ -139,7 +139,7 @@ Planned modules (see `roadmap.md` for order):
 | `laganda_operator` | operator tooling | Like the app role, but every change must identify an operator (`app.actor_kind = 'operator'`), or it is rejected. |
 | `laganda_retention` | retention and erasure jobs (the worker's `DATABASE_RETENTION_URL` handle, P1.8a) | May delete or scrub history and audit rows, across clubs; the only role that may call `privacy.erase_person` and `privacy.purge_former_member`. |
 | `laganda_updates` | the app's update server (P3.17) | Reads the served rows of `updates.releases`; nothing else. |
-| `laganda_host` | the host's update service (`scripts/server-updates.sh`, P3.26 part E) | Three functions in `ops`, no table. No password: logs in only inside the database's container. |
+| `laganda_host` | the host's update service (`scripts/server-updates.sh`, P3.26 part E) | Five functions in `ops`, no table. No password: logs in only inside the database's container. |
 
 `pnpm db:bootstrap` (superuser, idempotent) creates them from
 `packages/db/sql/roles.sql` and sets passwords from `DB_*_PASSWORD`;

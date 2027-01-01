@@ -83,11 +83,17 @@ include_updates
 # --- One at a time -----------------------------------------------------------------
 
 # Waits up to SECONDS (default 0) for the lock that install.sh, deploy.sh and
-# refresh.sh share, and keeps it until the script ends. Fails if another has it.
+# refresh.sh share, and keeps it until the script ends. Fails if another has it,
+# and while the machine's packages are being installed (infra/host/os-upgrade),
+# which goes on also when whoever asked for it has stopped.
 take_lock() {
   mkdir -p "$ROOT/.local"
   exec {LAGANDA_LOCK}>>"$ROOT/.local/deploy.lock" || return 1
-  flock --wait "${1:-0}" "$LAGANDA_LOCK"
+  flock --wait "${1:-0}" "$LAGANDA_LOCK" || return 1
+  ! os_work_running
+}
+os_work_running() {
+  [ "$(systemctl is-active laganda-os-upgrade.service 2>/dev/null || true)" = activating ]
 }
 
 # Is a backup, a file replication or the vault running? (Not what
@@ -451,11 +457,15 @@ configure_zitadel() {
   compose up --detach --wait --wait-timeout 180 zitadel-login
 }
 
+# A last line that a power failure has torn: what comes next gets its own.
+end_line() { [ ! -s "$1" ] || [ -z "$(tail -c 1 "$1")" ] || echo 2>/dev/null >>"$1"; }
+
 # --- deployments.log ------------------------------------------------------------------
 
 # One line per install or deployment, tab-separated:
 #   time  action  from  to  commit  result  detail
 record() {
+  end_line "$DEPLOY_LOG" || return 1
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "${2:--}" "${3:--}" \
     "${4:--}" "$5" "${6:-}" >>"$DEPLOY_LOG"
 }

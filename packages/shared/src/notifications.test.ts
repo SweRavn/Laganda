@@ -73,8 +73,8 @@ describe("every notice has its place", () => {
   // A new type in one of these categories is not told at "the important": when
   // somebody has to do something about it, it belongs in another category.
   it("what 'the important' leaves out waits for nobody", () => {
-    // That an update of the server went well is in the app, for whoever looks.
-    expect(silent("everything")).toEqual(["platform.server.updated"]);
+    // That an update of the server, or other work on it, went well is in the app, for whoever looks.
+    expect(silent("everything")).toEqual(["platform.server.updated", "platform.server.maintained"]);
     // An answer to a question in the forum is there when one looks.
     expect(silent("important")).toEqual([
       "forum.answered",
@@ -85,6 +85,7 @@ describe("every notice has its place", () => {
       "forum.chat.written",
       "platform.message.news",
       "platform.server.updated",
+      "platform.server.maintained",
       "chat.message",
       "chat.mention",
       "automation.message",

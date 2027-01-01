@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Updates of the server in the app (P3.26 part E): what the two servers run,
 // the button with its reason and its login, and a server that is away while
-// it changes version.
+// it changes version. Of the rest of the server: what waits, and the way to
+// the web, where it is done.
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { withFallback } from "@laganda/i18n";
-import type { ServerUpdates } from "@laganda/shared";
+import type { ServerMaintenance, ServerUpdates } from "@laganda/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
@@ -24,6 +26,7 @@ jest.mock("./server.ts", () => ({
   ...jest.requireActual<object>("./server.ts"),
   testServerUrl: "https://api.test.example",
 }));
+const openedUrl = jest.spyOn(Linking, "openURL");
 const mockFetch = jest.fn();
 
 const problem = (type: string, status: number) =>
@@ -68,8 +71,41 @@ const request = (more: object = {}) =>
     ...more,
   }) as NonNullable<ServerUpdates["request"]>;
 
+const free = { available: true, blockedBy: null };
+const maintenance = (more: Partial<ServerMaintenance> = {}): ServerMaintenance => ({
+  host: { answers: true, reportedAt: "2026-12-28T10:00:00.000Z", turnedOn: true, busy: null },
+  hold: "off",
+  weekly: { state: "on", nextAt: "2027-01-03T04:50:00.000Z" },
+  system: {
+    name: "Ubuntu 24.04.1 LTS",
+    part: "on",
+    packages: { waiting: 7, security: 3, docker: 1, keptBack: 0, listsAt: null },
+    restart: "needed",
+    lastInstalledAt: null,
+    bootedAt: "2026-12-20T10:00:00.000Z",
+    byItself: { installs: true, restarts: false, restartsAt: null },
+    restartBlockers: [],
+  },
+  actions: {
+    refresh: free,
+    weekly_on: { available: false, blockedBy: "already" },
+    weekly_off: free,
+    hold: free,
+    release: { available: false, blockedBy: "already" },
+    os_install: free,
+    restart: free,
+  },
+  request: null,
+  runs: [],
+  ...more,
+});
+
 const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
-const answer = (value: ServerUpdates) => mockGET.mockResolvedValue({ data: value });
+/** Both questions of the screen: the versions, and the rest of the server. */
+const answer = (value: ServerUpdates, rest: ServerMaintenance = maintenance()) =>
+  mockGET.mockImplementation((path: string) =>
+    Promise.resolve({ data: path.endsWith("/server-maintenance") ? rest : value }),
+  );
 const show = async () => {
   render(
     <SafeAreaProvider
@@ -93,6 +129,7 @@ const show = async () => {
 beforeEach(() => {
   jest.useFakeTimers();
   for (const mock of [mockGET, mockPOST, mockStepUp, mockFetch]) mock.mockReset();
+  openedUrl.mockReset().mockResolvedValue(true);
   global.fetch = mockFetch;
   mockFetch.mockResolvedValue({
     ok: true,
@@ -202,6 +239,67 @@ it("follows an update while the server is away, until it is done", async () => {
   const calls = mockGET.mock.calls.length;
   await wait(20_000);
   expect(mockGET.mock.calls.length).toBe(calls);
+});
+
+it("says what waits on the machine, and sends the rest to the web", async () => {
+  answer(updates());
+  await show();
+  expect(screen.getByTestId("server-packages")).toHaveTextContent(
+    "7 paket väntar på uppdatering, 3 av dem för säkerhet.",
+  );
+  expect(screen.getByTestId("server-restart")).toHaveTextContent(/behöver startas om/);
+  expect(screen.queryByTestId("server-held")).toBeNull();
+  expect(screen.queryByTestId("server-weekly-off")).toBeNull();
+  // Nothing of it is done from the app.
+  expect(screen.queryByText("Starta om servern")).toBeNull();
+  fireEvent.press(screen.getByTestId("server-on-web"));
+  expect(openedUrl).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/[^/]+\/ops\/updates$/));
+});
+
+it("says that updates are paused, and that the weekly ones are off", async () => {
+  answer(updates(), maintenance({ hold: "console", weekly: { state: "off", nextAt: null } }));
+  await show();
+  expect(screen.getByTestId("server-held")).toHaveTextContent(/Uppdateringarna är pausade/);
+  expect(screen.getByTestId("server-weekly-off")).toBeTruthy();
+});
+
+it("says nothing of a machine that has not been heard from", async () => {
+  answer(
+    updates(),
+    maintenance({ host: { answers: false, reportedAt: null, turnedOn: false, busy: null } }),
+  );
+  await show();
+  expect(screen.queryByTestId("server-packages")).toBeNull();
+  expect(screen.queryByTestId("server-restart")).toBeNull();
+  expect(screen.getByTestId("server-on-web")).toBeTruthy();
+});
+
+it("offers no version while the server restarts, and says that it is away", async () => {
+  const restart = {
+    id: "01234567-89ab-7def-8123-456789abcdee",
+    action: "restart",
+    version: null,
+    state: "running",
+    step: "restarting",
+    refusal: null,
+    createdAt: "2026-12-28T10:00:00.000Z",
+    updatedAt: "2026-12-28T10:01:00.000Z",
+    finishedAt: null,
+  } as const;
+  answer(updates(), maintenance({ request: restart }));
+  await show();
+  expect(screen.getByTestId("server-work")).toHaveTextContent(/Starta om servern/);
+  expect(screen.queryByTestId("choose-v1.1.0")).toBeNull();
+  mockGET.mockRejectedValue(new Error("network"));
+  await wait(5_100);
+  expect(screen.getByText(/väntat medan den startar om/)).toBeTruthy();
+  answer(
+    updates(),
+    maintenance({ request: { ...restart, state: "ok", finishedAt: "2026-12-28T10:06:00.000Z" } }),
+  );
+  await wait(5_100);
+  expect(screen.queryByTestId("server-work")).toBeNull();
+  expect(screen.getByTestId("choose-v1.1.0")).toBeTruthy();
 });
 
 it("shows nothing to somebody the server refuses", async () => {

@@ -69,7 +69,7 @@ async function sentSecurityMessage(tx: Tx, operator: string, unconfirmed: string
     WHERE m.id = ${message}`);
 }
 
-/** As the service on the host reports it (scripts/server-updates.sh). */
+/** As the service on the host reports it (scripts/server-updates.sh, lib/server-maintenance.sh). */
 const SERVER_UPDATES = `
   INSERT INTO ops.server_updates (server, finished_at, from_version, version, result, detail) VALUES
     ('this', now() - interval '12 days', 'v0.9.0', 'v0.9.1', 'ok', NULL),
@@ -83,7 +83,18 @@ const SERVER_UPDATES = `
         'testedSince', now() - interval '3 days'),
       jsonb_build_object('version', 'v0.9.2', 'releasedAt', now() - interval '6 days',
         'notes', E'Avgifter kan delas upp på flera månader.\\n\\nLedare ser vem som saknar storlekar.',
-        'migrations', 12, 'large', true, 'signed', true, 'testedSince', now() - interval '9 days')))`;
+        'migrations', 12, 'large', true, 'signed', true, 'testedSince', now() - interval '9 days')));
+  INSERT INTO ops.server_updates (server, kind, finished_at, version, result, detail) VALUES
+    ('this', 'refresh', now() - interval '5 days', 'v0.9.1', 'ok', 'up to date (updated: caddy web)'),
+    ('this', 'os_install', now() - interval '4 days', 'v0.9.1', 'ok', '12 packages'),
+    ('this', 'restart', now() - interval '4 days' + interval '5 minutes', 'v0.9.1', 'ok', NULL);
+  INSERT INTO ops.host_machine (reported_at, turned_on, hold, weekly, weekly_next_at, system)
+  VALUES (now(), true, 'off', 'on', now() + interval '2 days', jsonb_build_object(
+    'name', 'Ubuntu 24.04.1 LTS', 'part', 'on', 'restart', 'needed', 'restartBlockers', '[]'::jsonb,
+    'packages', jsonb_build_object('waiting', 7, 'security', 3, 'docker', 1, 'keptBack', 0,
+      'listsAt', now() - interval '6 hours'),
+    'lastInstalledAt', now() - interval '4 days', 'bootedAt', now() - interval '4 days' + interval '3 minutes',
+    'byItself', jsonb_build_object('installs', true, 'restarts', false, 'restartsAt', NULL)))`;
 
 export const operatorConsoleDemoStep: DemoStep = {
   name: "operator console",

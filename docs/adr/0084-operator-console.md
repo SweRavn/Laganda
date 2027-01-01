@@ -3,7 +3,8 @@
 **Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A–D
 of P3.26 (the database, point 9; the console's ground, points 1–4 and 8;
 messages to the clubs, point 7; support, point 3) and the server's updates of
-part E (point 5) are built, the rest is not. Builds on ADR 0025
+part E (point 5) are built, and the rest of the server's (part E2); the rest
+is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -246,7 +247,7 @@ attacker can find: one login that reaches everything.
   Somebody who has taken over the console can install a genuine, newer release
   too early, and nothing else. `scripts/test-server-updates.sh` tries the rest.
 - **The host's way into the database** is the role `laganda_host`: three
-  functions (fetch the request, say how it goes, report the state) and no table.
+  functions (fetch the request, say how it goes, report the state; five since part E2) and no table.
   It has no password, so it can log in only inside the database's container,
   through Docker, where whoever is already has everything.
 - **How production knows of the week.** The test server says at
@@ -278,6 +279,76 @@ attacker can find: one login that reaches everything.
   and never a version that would move the data's volumes.
 - **One at a time:** the lock is the one that `deploy.sh`, `refresh.sh` and
   `install.sh` share, and `hold` stops the weekly updates too.
+
+**Built in part E2, and decided there.** The rest of the server: the host's part,
+the API, the page and the app's view. Commands and what to do when it fails:
+`docs/operations/production.md`, "The rest of the server from the web".
+
+- **Seven names, and nothing beside them:** `refresh`, `weekly_on`, `weekly_off`,
+  `hold`, `release`, `os_install`, `restart`. They go the same way as a new
+  version: a row in `ops.requests` with who and why beside it, fetched by the
+  same timer, one open at a time together with the versions. The database refuses a version
+  or any other value with them. The test server takes them too; it is only its
+  version that follows `main`.
+- **Two units run as root, and only these:** `laganda-os-upgrade.service` and
+  `laganda-os-restart.service`, each a script of some lines in
+  `/usr/local/lib/laganda-host`. They are copies made by
+  `sudo scripts/server-maintenance.sh on`: the checkout is the owner's, and
+  an update of the version changes it, so root must not run anything there. The
+  price is that new scripts need that command again; the console says when.
+- **Started with `sudo`, for two whole commands**, not by polkit or a file that
+  systemd watches. A polkit rule is a program in JavaScript that sees a unit's name and
+  a verb, and depends on polkit's version; a watched file says nothing back
+  and starts again when it is not removed. A line in sudoers can be read by
+  anybody, and every use is in the machine's log.
+- **The packages: `apt-get upgrade` with fixed options, not
+  `unattended-upgrade`.** The latter was looked at first, because most machines
+  have it. It takes only security updates unless its settings are changed, so the
+  rest would wait for ever for somebody to log in; and with the automatic restart
+  that production.md recommends, it restarts the machine by itself when it is
+  done, by default at once. It goes on doing its nightly work. New packages are
+  allowed, since a new kernel is one; `--no-remove` stops anything that would take
+  one away; changed configuration files stay.
+- **Docker's packages are never installed from here:** that restarts the
+  daemon, every container, and the service that follows the installation. They are
+  counted and shown, and installed by hand.
+- **Services are not restarted after an installation** (Ubuntu's `needrestart` is
+  asked to wait: it would restart the unit it runs in). The console says that a restart is
+  advised.
+- **Nothing runs twice.** Before anything is done, the host writes down which
+  request it is, when, and which start of the machine. A run that finds
+  a request under way begins nothing: it follows the packages to their end, reads
+  the log, or sees that the machine has started anew and then waits for
+  `smoke.sh`. While packages are being installed `take_lock` fails for everybody,
+  also when the one who asked is gone.
+- **A hold set on the server is ended on the server.** One from the console says so
+  in its file. Whoever takes over the console must not be able to end what
+  somebody has stopped for a reason.
+- **The weekly run is turned off with a file, not the timer:** a timer needs root.
+- **Limits:** three of each a day; no restart within half an hour of the last,
+  which root's script holds too; a request that waits for an hour is over.
+- **One page, `/ops/updates`.** It begins with one sentence: whether the server
+  is up to date, and the list of what there is to do. Then the version (part E),
+  the services, the machine, the pause and the last twenty runs. It never calls
+  a server up to date that says nothing about its services and its machine.
+- **Every button says what it means before it is pressed**, asks why, and needs
+  the second factor and a recent login, as a new version does. A restart may be
+  asked for also when none is needed, and the form says that. A button that
+  cannot be used is replaced by the reason and what to do instead, one text for
+  each value of `blockedBy`; the commands that somebody with root runs are shown
+  as they are typed, and are not translated.
+- **The page follows the work by asking whether the server answers, and only
+  then for itself.** During a restart the web is away too, and a page that
+  cannot be fetched would be replaced by the browser's error. While nothing
+  answers the page says so and keeps what it showed. Without JavaScript a link
+  reads the page again. An outcome stays at the top for a day; after that the
+  list of runs has it.
+- **The app shows, and the web does.** The app's screen says what waits on the
+  machine, whether a restart is needed, a pause, and work that is under way,
+  and opens the page. The seven actions each need their explanation and their
+  reasons for a no; said in the app's small view they would be said worse. Since
+  nothing is done from there, what the app remembers can never be acted on. A
+  version is still updated from the app.
 
 **Consequences.** More surface to protect: the `ops.*` permissions get a
 matrix test of their own, per capability. The host's service is new code with

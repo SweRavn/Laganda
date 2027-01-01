@@ -1942,6 +1942,15 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { version: "v1.2.3", reason: "Matrix check" },
     },
+    "GET /api/v1/ops/server-maintenance": {
+      url: () => "/api/v1/ops/server-maintenance",
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/server-maintenance": {
+      url: () => "/api/v1/ops/server-maintenance",
+      expected: ALL_FORBIDDEN,
+      body: { action: "restart", reason: "Matrix check" },
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,

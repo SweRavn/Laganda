@@ -1284,10 +1284,17 @@
       "breakpoints": true
     },
     {
-      "idx": 234,
+      "idx": 235,
       "version": "7",
       "when": 1808647200000,
       "tag": "0235_new_fiscal_year",
+      "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1808906400000,
+      "tag": "0238_server_maintenance",
       "breakpoints": true
     }
   ]

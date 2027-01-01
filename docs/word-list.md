@@ -36,6 +36,11 @@ in a message, a help page or an automation that comes with the product.
 | Where something happens | plats | sted | place | en: location |
 | Getting into the product | logga in | logge inn | log in | en: sign in |
 | What the club pays for the product | abonnemang | abonnement | subscription | sv, nb: plan |
+| What the product runs with on the server: the database, the web server and the rest | tjänsterna | tjenestene | the services | |
+| The server itself with its system | maskinen | maskinen | the machine | |
+| Fixes for security, of the services or the machine | säkerhetsuppdateringar | sikkerhetsoppdateringer | security updates | |
+| Turning the whole server off and on | starta om servern | starte serveren på nytt | restart the server | |
+| Nothing is updated until somebody says so | pausa uppdateringarna | sette oppdateringene på pause | pause updates | |
 
 ## Roles
 A club names its own roles. Wherever a role somebody holds is shown, the
