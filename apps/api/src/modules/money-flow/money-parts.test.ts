@@ -345,7 +345,8 @@ describe("for any club", () => {
       }
     }
     expect(tried).toBeGreaterThan(1000);
-  });
+    // A thousand clubs: 0.6 s here, 5 s on CI's machine with everything else.
+  }, 30_000);
 
   it("the parts are the same however the costs are divided and whatever is asked for", () => {
     for (const seed of SEEDS.slice(0, 200)) {
