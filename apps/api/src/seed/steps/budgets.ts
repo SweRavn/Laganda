@@ -109,7 +109,11 @@ export const budgetsDemoStep: DemoStep = {
     });
     await budgets.propose(sara, first, { note: "Oförändrade avgifter och en ny cup i september." });
     const meeting = core.ids.get("svk-annual-meeting");
-    const adoptedAt = Math.min(Date.UTC(year, 2, 15), now - 2 * DAY);
+    // The meeting's own day (the accounting step): never before the year began.
+    const adoptedAt = Math.max(
+      Date.UTC(year, 0, 1),
+      Math.min(Date.UTC(year, 2, 15), now - 2 * DAY),
+    );
     if (meeting) {
       const key = { kind: "event" as const, id: meeting };
       const agenda = await s.meetings.agenda(as("anna", "svk"), key);
@@ -136,7 +140,7 @@ export const budgetsDemoStep: DemoStep = {
     await budgets.propose(sara, revision.id, {});
     await budgets.adopt(sara, revision.id, {
       body: "board",
-      adoptedOn: iso(Math.min(Date.UTC(year, 8, 10), now - DAY)),
+      adoptedOn: iso(Math.max(adoptedAt, Math.min(Date.UTC(year, 8, 10), now - DAY))),
     });
 
     // Next year: a draft where only F2017 has filled in its lines.

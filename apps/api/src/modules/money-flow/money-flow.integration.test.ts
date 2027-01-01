@@ -307,6 +307,14 @@ describe("a club without books", () => {
         "INSERT INTO activity_groups (club_id, activity_id, group_id) VALUES ($1, $2, $3)",
         [x.club.id, activity!.id, groupId],
       );
+      // As the activities module keeps it.
+      await admin(
+        `INSERT INTO schedule_entries (club_id, activity_id, group_id, kind, title, status, starts_at,
+           ends_at, all_day, changed_at)
+         SELECT club_id, id, $2, kind, title, status, starts_at, ends_at, false, now()
+         FROM activities WHERE id = $1`,
+        [activity!.id, groupId],
+      );
     };
     await hour(x.youth, 1);
     await hour(x.women, 1);
