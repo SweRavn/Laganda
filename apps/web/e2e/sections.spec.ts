@@ -61,13 +61,13 @@ test("a collection by rule, with its preview before saving", async ({ page }) =>
   await form.getByTestId("rule-birthYearFrom").fill(String(year - 18));
   await form.getByTestId("collection-preview-button").click();
   const preview = page.getByTestId("collection-preview");
-  await expect(preview).toContainText(`F${year - 9}`);
+  await expect(preview).toContainText("F2017");
   await expect(preview).not.toContainText("Herr senior");
   await expect(page.getByText("Samlingen är sparad.")).toHaveCount(0);
 
   await page.getByTestId("collection-save").click();
   await expect(page.getByText("Samlingen är sparad.")).toBeVisible();
-  await expect(page.getByTestId("collection-current")).toContainText(`F${year - 9}`);
+  await expect(page.getByTestId("collection-current")).toContainText("F2017");
   await expect(page.getByTestId("collection-rule")).toBeVisible();
 });
 

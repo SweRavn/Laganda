@@ -29,6 +29,7 @@ import {
 } from "../../../../../../components/fees.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../../server/club-today.ts";
 import { getClubFeeInvoices } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -71,7 +72,7 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
     `${filters.toString()}${cursor ? `&cursor=${cursor}` : ""}&limit=50`,
   );
   const base = `/clubs/${club.id}/fees/invoices`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await clubToday(club.id);
   const protectedLabel = t("protected.tooltip");
   const states = await Promise.all(page.items.map((i) => invoiceStateText(i)));
   const unpaid = sum === "overdue" || sum === "open";

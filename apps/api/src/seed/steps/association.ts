@@ -25,8 +25,7 @@ export const associationDemoStep: DemoStep = {
       clubId: id("ikn"),
       requestId: "seed:association",
     };
-    const now = env.clock.now.getTime();
-    const date = (offset: number) => new Date(now + offset * 86_400_000).toISOString().slice(0, 10);
+    const date = (offset: number) => env.clock.days(offset);
 
     const assign = async (group: string, assignments: Record<string, string>) => {
       const { others } = await s.groupParts.parts(karin, id(group));

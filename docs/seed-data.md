@@ -12,6 +12,7 @@ pnpm db:seed --if-empty              # the same, but do nothing if there is data
 pnpm db:reset                        # drop, recreate, bootstrap, migrate, seed demo (development only)
 pnpm db:reset --scenario load        # 1,000 clubs, about 200,000 people (--size n clubs)
 pnpm db:reset --scenario minimal     # one club, one group, three people
+pnpm db:ahead                        # db:reset as on each of the coming seven days (see "The days to come")
 ```
 
 `pnpm dev` seeds the demo scenario on its first start (`db:seed --if-empty`).
@@ -28,8 +29,12 @@ This document describes the same data in prose and tables; keep both in step.
 - **Fixed IDs:** personas, clubs and groups have the IDs in the data files;
   generated people get IDs from a counter, so two runs give the same IDs.
 - **Dates relative to today:** ages in the tables stay correct (birth dates are
-  computed from them), and so the names of age-group teams follow the year:
-  "F2017" is `F{year}` with the birth year of 9-year-olds.
+  computed from them), and a team's birth years follow them (F2017 is for
+  those who turn 9 this year). Days, years and ages are counted where the
+  clubs are (`Europe/Stockholm`), not in UTC. The teams' names do not follow
+  the year: "F2017", "P2012", "F2015" and "J2014" are names, the same every
+  year, because the demo's texts, the tests and these documents use them. The
+  demo was written in 2026; later a team's name is older than its players.
 - **History:** past relationships are written with the time they happened
   (`app.seed_time`), and their validity is backdated without history rows of
   its own. Only a database in seed mode (`app_meta.seed_mode`, written by
@@ -91,6 +96,38 @@ outsider; and a platform operator without support access.
   may be used, and they are added when a feature needs them. Phone numbers
   come from the range reserved for fiction (+46 70-174 06 05 to 06 99);
   Norwegian personas have none.
+
+### The days to come
+
+The demo is made of dates counted from today, so it is another demo every
+day, and a step can fail on some days only: a weekday, the turn of a month or
+a year, the hour after midnight in Sweden when it is still yesterday in UTC.
+A step keeps to this:
+
+- Days and years come from the seed's clock (`env.clock.today`, `days(n)`,
+  `day("-2mo")`, `year(0)`, `noon` for arithmetic in days; `apps/api/src/seed/time.ts`),
+  which counts them where the clubs are. Never `toISOString().slice(0, 10)`
+  or `getUTCFullYear()` of the moment: the services go by the club's day.
+- A text never contains something that follows the day (a year is fine when
+  it is worked out: `Medlemsavgift ${year}`).
+- What a step puts in Strandvikens sporthall has its time in
+  `apps/api/src/seed/hall.ts`, where a unit test (`seed.test.ts`) goes through
+  every day of two years: something a fixed number of days ahead is some day
+  another weekday, and meets what is there every Sunday.
+- The first days of January are part of it: the year's books have one day,
+  and last year must still be closed and adopted (SVK's annual meeting is
+  then on 1 January), because pages and tests ask for an adopted year.
+  Until the middle of February the year's membership fees were sent before
+  the year began; their plan then names the due date, so that Erik's invoice
+  is overdue as on other days. `seed.integration.test.ts` asserts both.
+
+`pnpm db:ahead` runs `db:reset` as on each of the coming seven days, at noon
+and at 23:30 UTC (`--days n`, or `--at <time>` for one run), and once more at
+the end with the real clock. The nightly workflow runs it ("The demo on the
+coming days"), so a day on which the seed would stop is known a week ahead.
+Only the seed's own clock is moved: PostgreSQL keeps its own, which the seed
+tolerates for some days but not for months (a request that is open for 30
+days has then expired before it is answered).
 
 ## Development login (`DEV_AUTH`)
 
@@ -738,6 +775,9 @@ schedule (Ola left two years ago).
   senior's the whole hall: their coming sessions and the home matches booked
   their place when the hall was turned on. F2017 asks for the hall on ten Sundays, two
   of which the floor is cleaned; Anna asks for Bana 3 for a children's party.
+  Nothing else in the hall is in the way of anything, whatever day the seed
+  runs: all its times are in `apps/api/src/seed/hall.ts`, and a test goes
+  through every day of two years.
   Try `/clubs/<svk>/facilities` as Mats (requests and settings), as Erik
   (book for F2017; choose a part of the hall in "Ny aktivitet") and as Mikael
   (only "Uthyrd" for private renters). IKN's Norrbackahallen belongs to

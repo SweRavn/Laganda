@@ -123,7 +123,7 @@ describe("history entries", () => {
     const groupNames = memberships.flatMap((i) =>
       i.about.flatMap((a) => (a.kind === "record" && a.type === "group" ? [a.name] : [])),
     );
-    expect(groupNames).toEqual(expect.arrayContaining([`F${new Date().getUTCFullYear() - 9}`]));
+    expect(groupNames).toEqual(expect.arrayContaining(["F2017"]));
     const byAnna = memberships.filter(
       (i) => i.actor.kind === "person" && i.actor.person.id === key("anna"),
     );

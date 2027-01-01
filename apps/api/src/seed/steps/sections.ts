@@ -23,6 +23,7 @@ import type { ChatResource } from "../../modules/authorization/index.ts";
 import { CashDesksService } from "../../modules/cash-desks/index.ts";
 import { FeesService } from "../../modules/fees/index.ts";
 import type { DemoStep } from "../environment.ts";
+import { CUP_TRAINING } from "../hall.ts";
 import { DEMO_ACTIVITY_IDS } from "./activities.ts";
 import { demoPayments } from "./payments.ts";
 
@@ -174,8 +175,8 @@ export const sectionsDemoStep: DemoStep = {
     await s.activities.createActivity(as("erik"), cup.groupId, {
       kind: "training",
       title: "Vi tränar ihop inför cupen",
-      startsAt: on(37, "09:00"),
-      endsAt: on(37, "10:30"),
+      startsAt: on(CUP_TRAINING.days, CUP_TRAINING.start),
+      endsAt: on(CUP_TRAINING.days, CUP_TRAINING.end),
       locationId: DEMO_ACTIVITY_IDS.strandvikenHall,
       responseMode: "requested",
     });

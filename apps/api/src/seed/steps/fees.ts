@@ -70,6 +70,13 @@ export const feesDemoStep: DemoStep = {
       terms: "Medlemsavgiften betalas senast på förfallodagen. Frågor: kassören.",
       leaderView: true,
     });
+    // Sent 45 days ago and due 30 days later, so that Erik's is overdue. Until
+    // the middle of February that was before the year began, and an invoice
+    // sent early is due 30 days into its period: then the plan names the date.
+    const membershipDue =
+      iso(now - 45 * DAY) < `${year}-01-01`
+        ? ({ kind: "date", date: iso(now - 15 * DAY) } as const)
+        : null;
     const membershipFee = (
       name: string,
       type: "active" | "supporting" | "honorary",
@@ -81,6 +88,7 @@ export const feesDemoStep: DemoStep = {
         targets: { membershipTypes: [type], groupIds: [] },
         period: { kind: "calendar_year" },
         amountMinor: amount,
+        ...(membershipDue ? { dueRule: membershipDue } : {}),
       });
     const active = await membershipFee(`Medlemsavgift ${year}`, "active", 30_000);
     const supporting = await membershipFee(`Stödmedlem ${year}`, "supporting", 15_000);
