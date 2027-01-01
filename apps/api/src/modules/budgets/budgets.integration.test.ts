@@ -44,6 +44,7 @@ import {
   type BuiltPerson,
 } from "../../testing/builders.ts";
 import { auditActionsOf } from "../../testing/core.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -81,8 +82,7 @@ const ok = <T>(res: Response, status = 200): T => {
 const admin = async <R extends Record<string, unknown>>(text: string, values: unknown[] = []) =>
   (await t.query<R>("admin", text, values)).rows;
 
-const NOW = new Date();
-const YEAR = NOW.getUTCFullYear();
+const YEAR = THIS_YEAR;
 /** Last year: all of its months have passed. */
 const LAST = YEAR - 1;
 

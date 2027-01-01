@@ -1421,19 +1421,19 @@ export class AccountingService {
 
   /**
    * The groups' own cost centres with the income and costs of the books'
-   * year that covers the date (P3.20: a section's or collection's money
+   * year that covers the club's date then (P3.20: a section's or collection's money
    * summary; each line once). Null without books or without that year.
    */
   async groupCentreSumsInTx(
     tx: Tx,
     groupIds: readonly string[],
-    on: string,
+    at: Date,
   ): Promise<{
     year: { id: string; startsOn: string; endsOn: string; currency: string };
     sums: repo.GroupCentreSums[];
   } | null> {
     if (!(await repo.settings(tx))) return null;
-    const year = await repo.yearOn(tx, on);
+    const year = await repo.yearAt(tx, at);
     if (!year) return null;
     return {
       year: { id: year.id, startsOn: year.startsOn, endsOn: year.endsOn, currency: year.currency },

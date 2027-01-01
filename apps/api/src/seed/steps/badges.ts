@@ -16,7 +16,6 @@ const BADGES = [
   ["Simning", null],
 ] as const;
 const PATROLS = ["Bävern", "Örnen", "Räven"] as const;
-const DAY = 86_400_000;
 
 export const badgesDemoStep: DemoStep = {
   name: "badges",
@@ -60,7 +59,7 @@ export const badgesDemoStep: DemoStep = {
       s.badges.give(aron, groupId, {
         badgeId: badges.get(name)!,
         personIds,
-        awardedOn: new Date(env.clock.now.getTime() - daysAgo * DAY).toISOString().slice(0, 10),
+        awardedOn: env.clock.days(-daysAgo),
       });
     await give("Knopar", [...patrols[0]!, id("sofie")], 12);
     await give("Elden", [id("sofie"), ...patrols[1]!.slice(0, 2)], 5);

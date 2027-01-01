@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../server/club-today.ts";
 import {
   getCarpoolStats,
   getGroup,
@@ -29,10 +30,10 @@ export async function generateMetadata() {
 
 export default async function GroupCarpoolStatsPage({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
-  const today = new Date().toISOString().slice(0, 10);
+  const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
+  const today = await clubToday(group.clubId);
   const from = isDate(query.from) ? query.from : `${today.slice(0, 4)}-01-01`;
   const to = isDate(query.to) ? query.to : today;
-  const [t, group] = await Promise.all([getTranslations(), getGroup(groupId)]);
   const [stats, calendar] = await Promise.all([
     getCarpoolStats(group.clubId, group.id, from, to),
     getGroupCalendarIfAllowed(group.id, `${today}T00:00:00Z`, `${today}T00:00:01Z`),

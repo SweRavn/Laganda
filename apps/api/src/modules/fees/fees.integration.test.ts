@@ -40,6 +40,7 @@ import {
   type BuiltClub,
   type BuiltPerson,
 } from "../../testing/builders.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -91,7 +92,7 @@ async function api(
 }
 const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().detail;
 
-const YEAR = new Date().getUTCFullYear();
+const YEAR = THIS_YEAR;
 /** Next year's fees: everyone joined before the period, so nobody is part-year. */
 const NEXT = YEAR + 1;
 const SE = getCountryPack("SE").invoicing!;

@@ -70,7 +70,9 @@ test("claims: approved, rejected and submitted for Anna, in the queue for Ahmed"
   await expect(page.getByTestId("queue-claim")).toHaveCount(1);
   await expect(page.getByTestId("queue-claim")).toContainText("Anna");
 
-  await page.goto(`/groups/${GROUPS.iknP2012}/carpools`);
+  // From last year: the page starts on 1 January, and Anna drove the weeks before today.
+  const from = `${new Date().getUTCFullYear() - 1}-01-01`;
+  await page.goto(`/groups/${GROUPS.iknP2012}/carpools?from=${from}`);
   await expect(page.getByTestId("carpool-stats")).toContainText("Anna");
 });
 

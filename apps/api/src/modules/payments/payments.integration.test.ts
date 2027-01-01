@@ -29,6 +29,7 @@ import {
   type BuiltClub,
   type BuiltPerson,
 } from "../../testing/builders.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -78,7 +79,7 @@ const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().de
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const at = (offsetMs: number) => new Date(Date.now() + offsetMs).toISOString();
-const YEAR = new Date().getUTCFullYear();
+const YEAR = THIS_YEAR;
 
 interface Team {
   club: BuiltClub;

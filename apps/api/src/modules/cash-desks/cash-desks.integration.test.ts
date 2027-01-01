@@ -40,6 +40,7 @@ import {
   type BuiltClub,
   type BuiltPerson,
 } from "../../testing/builders.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -91,7 +92,7 @@ async function api(
 }
 const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().detail;
 
-const YEAR = new Date().getUTCFullYear();
+const YEAR = THIS_YEAR;
 // The clubs' (Swedish) date, as the service dates entries: around midnight UTC
 // is another day there.
 const today = () => localDate(new Date(), "Europe/Stockholm");

@@ -615,7 +615,7 @@ describe("with the API", () => {
   // P3.10: SVK's budget in two versions and next year's draft; IKN's proposal; FIL has none.
   it("has budgets: SVK's adopted and revised, F2017's lines in next year's draft, IKN's proposal", async () => {
     type Budgets = { items: { id: string; name: string; versions: { status: string }[] }[] };
-    const year = new Date().getUTCFullYear();
+    const year = clock.year(0);
     const of = async (viewer: string, club: string) =>
       (await get(viewer, `/api/v1/clubs/${id(club)}/budgets`)).json<Budgets>().items;
     const svk = await of("mikael", "svk");
@@ -641,6 +641,25 @@ describe("with the API", () => {
       [`Budget ${year + 1}`, ["proposed"]],
     ]);
     expect(await of("kari", "fil")).toEqual([]);
+  });
+
+  // Whatever the day: in January too, when the year's fees are new and last year has just ended.
+  it("always has an overdue invoice with a reminder and an adopted year asked to be reopened", async () => {
+    const reminded = await first.query<{ overdue: boolean }>(
+      "admin",
+      `SELECT due_date < now()::date AS overdue FROM fee_invoices
+       WHERE payer_person_id = $1 AND reminder_step = 1`,
+      [id("erik")],
+    );
+    expect(reminded.rows).toEqual([{ overdue: true }]);
+    const years = await first.query<{ reopenings: number }>(
+      "admin",
+      `SELECT (SELECT count(*)::int FROM accounting_year_reopenings r
+               WHERE r.fiscal_year_id = y.id) AS reopenings
+       FROM accounting_fiscal_years y WHERE y.club_id = $1 AND y.status = 'adopted'`,
+      [id("svk")],
+    );
+    expect(years.rows).toEqual([{ reopenings: 1 }]);
   });
 
   // P3.9: claims paid out, duties bought out and a credit.
@@ -703,12 +722,7 @@ describe("with the API", () => {
       items: { name: string; depth: number }[];
     }>().items;
     expect(tree.map((g) => `${g.depth} ${g.name}`).sort()).toEqual(
-      [
-        "1 Herr senior",
-        "1 Volleyboll ungdom",
-        "2 Minivolley",
-        `2 F${new Date().getUTCFullYear() - 9}`,
-      ].sort(),
+      ["1 Herr senior", "1 Volleyboll ungdom", "2 Minivolley", "2 F2017"].sort(),
     );
     // Reach is not insight: Erik (F2017) is reached, the leaders see who.
     const reached = await get("mats", `/api/v1/groups/${section}/reached-members?limit=200`);

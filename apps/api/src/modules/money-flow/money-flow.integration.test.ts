@@ -13,6 +13,7 @@ import {
   type Budget,
   type BudgetFollowUp,
   type FiscalYearList,
+  localDate,
   type MoneyFlow,
   type MoneyFlowSettings,
   uuidv7,
@@ -30,6 +31,7 @@ import {
   type BuiltPerson,
 } from "../../testing/builders.ts";
 import { auditActionsOf } from "../../testing/core.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -57,8 +59,9 @@ async function ok<T>(personId: string, method: Method, url: string, body?: unkno
 const admin = async <R extends Record<string, unknown>>(text: string, values: unknown[] = []) =>
   (await t.query<R>("admin", text, values)).rows;
 
-const YEAR = new Date().getUTCFullYear();
-const LAST = YEAR - 1;
+const YEAR = THIS_YEAR;
+/** The latest year a club without books shows: a month after it ended, so in January the one before. */
+const LAST = localDate(new Date(), "Europe/Stockholm").slice(5, 7) === "01" ? YEAR - 2 : YEAR - 1;
 
 interface Club {
   club: BuiltClub;
@@ -304,6 +307,14 @@ describe("a club without books", () => {
         "INSERT INTO activity_groups (club_id, activity_id, group_id) VALUES ($1, $2, $3)",
         [x.club.id, activity!.id, groupId],
       );
+      // As the activities module keeps it.
+      await admin(
+        `INSERT INTO schedule_entries (club_id, activity_id, group_id, kind, title, status, starts_at,
+           ends_at, all_day, changed_at)
+         SELECT club_id, id, $2, kind, title, status, starts_at, ends_at, false, now()
+         FROM activities WHERE id = $1`,
+        [activity!.id, groupId],
+      );
     };
     await hour(x.youth, 1);
     await hour(x.women, 1);
@@ -538,8 +549,8 @@ describe("a club with books", () => {
     // The open year is not shown, nor the calendar year in its place.
     expect((await read(x, x.member)).years.map((v) => v.name)).toEqual([String(LAST - 1)]);
     await ok(x.treasurer.id, "POST", `${base}/fiscal-years`, {
-      startsOn: `${YEAR}-01-01`,
-      endsOn: `${YEAR}-12-31`,
+      startsOn: `${LAST + 1}-01-01`,
+      endsOn: `${LAST + 1}-12-31`,
       currency: "SEK",
       method: "accrual",
     });

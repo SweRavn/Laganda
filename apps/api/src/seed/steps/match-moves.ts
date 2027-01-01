@@ -16,8 +16,6 @@ export const DEMO_MATCH_MOVE_IDS = {
   theirMatch: DEMO_CARPOOL_IDS.svkF2017Match,
 } as const;
 
-const DAY_MS = 86_400_000;
-
 export const matchMovesDemoStep: DemoStep = {
   name: "match moves",
   async run(env, _data, core) {
@@ -33,8 +31,7 @@ export const matchMovesDemoStep: DemoStep = {
       tx.execute<{ id: string }>(sql`
         SELECT id FROM public.groups WHERE club_id = ${clubId} AND kind = 'team' LIMIT 1`),
     );
-    const day = (offset: number) =>
-      new Date(env.clock.now.getTime() + offset * DAY_MS).toISOString().slice(0, 10);
+    const day = (offset: number) => env.clock.days(offset);
     await activities.createActivity(
       vera,
       rows[0]!.id,

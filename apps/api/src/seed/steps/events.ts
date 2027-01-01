@@ -36,9 +36,7 @@ export const eventsDemoStep: DemoStep = {
     });
     const now = env.clock.now;
     const day = (offset: number, hour: number) =>
-      new Date(
-        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset, hour),
-      ).toISOString();
+      new Date(`${env.clock.days(offset)}T${String(hour).padStart(2, "0")}:00:00Z`).toISOString();
     /** The service as it was at a time (deadlines and offers are checked against it). */
     const at = (time: Date) =>
       new EventsService(
