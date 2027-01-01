@@ -2,13 +2,15 @@
 // One training programme (P3.38): its sessions by week and day, each with its
 // exercises, and "Starta passet". What was written here is shown at once; if
 // it was changed on another device too, both are shown and the person chooses.
-import { personLabel, type ProgrammeOrigin } from "@laganda/shared";
+import { type FriendProgrammeOrigin, personLabel, type ProgrammeOrigin } from "@laganda/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { isCopy } from "../../../../api/programme-outbox.ts";
 import { useMyWards } from "../../../../api/queries.ts";
+import { useFriendsOn, useTrainingFriends } from "../../../../api/training-friends.ts";
 import {
   type ProgrammeView,
   useProgramme,
@@ -23,6 +25,7 @@ import {
   useFieldMessage,
   useOnline,
 } from "../../../../components/form.tsx";
+import { ReportFriendProgramme, useFromFriend } from "../../../../components/friend-programmes.tsx";
 import { AboutGiven, ReportGiven, useFrom } from "../../../../components/given-programmes.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
 import { ProgrammeSessions } from "../../../../components/programme-sessions.tsx";
@@ -38,6 +41,7 @@ import {
   Screen,
   Section,
 } from "../../../../components/ui.tsx";
+import { useSharingTexts } from "../../../../components/workout-sharing.tsx";
 import { useSession } from "../../../../state/session.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
@@ -59,6 +63,7 @@ function Programme({ id }: { id: string }) {
   const [version, setVersion] = useState<Version>("mine");
   const { view } = found;
   const done = useSessionsDone(view);
+  const friendsOn = useFriendsOn() === true;
   if (!view) {
     if (found.isError)
       return (
@@ -73,18 +78,35 @@ function Programme({ id }: { id: string }) {
   const { server, unsent } = view;
   // What a leader gave (part B): read, done and deleted here, never changed.
   const given = server?.given ?? null;
+  // And what a friend gave (part C).
+  const fromFriend = server?.fromFriend ?? null;
+  const copy = server !== null && isCopy(server);
+  // Somebody under 13, whose guardians see everything, has no friends here.
+  const mayGive =
+    friendsOn &&
+    server !== null &&
+    !copy &&
+    !viewingAs &&
+    view.personId === me &&
+    server.audience !== "guardians";
   const canManage = view.canManage && unsent?.conflict !== true;
   const both = unsent?.conflict === true && server !== null;
   const content = both && version === "theirs" ? server.content : view.content;
   const audience =
     server?.audience === "guardians" ? "guardians" : server?.audience === "self" ? "self" : null;
-  const removeQuestion = t(
-    given
-      ? given.toOne
-        ? "givenProgrammes.copy.removeOne"
-        : "givenProgrammes.copy.removeGroup"
-      : "trainingProgrammes.removeQuestion",
-  );
+  const removeQuestion = [
+    t(
+      fromFriend
+        ? "appFriendProgrammes.copy.remove"
+        : given
+          ? given.toOne
+            ? "givenProgrammes.copy.removeOne"
+            : "givenProgrammes.copy.removeGroup"
+          : "trainingProgrammes.removeQuestion",
+    ),
+    // What friends have stays with them, whether anything was given or not.
+    ...(mayGive ? [t("appFriendProgrammes.give.stays")] : []),
+  ].join(" ");
   // For another than whoever is asked for by "viewing as" the workout says whose it is.
   const workoutFor = view.personId === (viewingAs ?? me) ? null : view.personId;
   const ask = () =>
@@ -112,6 +134,7 @@ function Programme({ id }: { id: string }) {
       <DataAge updatedAt={server ? found.dataUpdatedAt : 0} />
       <Heading>{content.title}</Heading>
       {given ? <Given given={given} self={view.personId === me} /> : null}
+      {fromFriend ? <FromFriend origin={fromFriend} self={view.personId === me} /> : null}
       {unsent ? <Unsent view={view} version={version} onVersion={setVersion} /> : null}
       {content.text ? <Markdown source={content.text} testID="programme-text" /> : null}
       <ProgrammeSessions
@@ -136,8 +159,10 @@ function Programme({ id }: { id: string }) {
       />
       {canManage ? (
         <>
-          {given ? (
-            <Muted testID="programme-fixed">{t("givenProgrammes.copy.fixed")}</Muted>
+          {copy ? (
+            <Muted testID="programme-fixed">
+              {t(given ? "givenProgrammes.copy.fixed" : "appFriendProgrammes.copy.fixed")}
+            </Muted>
           ) : (
             <Button
               kind="secondary"
@@ -146,6 +171,17 @@ function Programme({ id }: { id: string }) {
               testID="programme-edit"
             />
           )}
+          {mayGive ? (
+            <>
+              <Button
+                kind="secondary"
+                label={t("appFriendProgrammes.give.title")}
+                onPress={() => router.push(`/my-training/programmes/give/${server.id}`)}
+                testID="programme-give"
+              />
+              <Muted>{t("appFriendProgrammes.give.hint")}</Muted>
+            </>
+          ) : null}
           <Button
             kind="danger"
             label={t("trainingProgrammes.remove")}
@@ -173,12 +209,62 @@ function Programme({ id }: { id: string }) {
             audience === "guardians"
               ? "trainingProgrammes.app.seenByGuardians"
               : audience === "self"
-                ? "trainingProgrammes.app.seenBySelf"
+                ? fromFriend
+                  ? "appFriendProgrammes.copy.seenBySelf"
+                  : "trainingProgrammes.app.seenBySelf"
                 : "trainingProgrammes.introLimited",
           )}
         </Muted>
       ) : null}
+      {fromFriend?.friendProgrammeId && friendsOn ? (
+        <ReportCopy
+          id={fromFriend.friendProgrammeId}
+          self={view.personId === me}
+          onSent={() => router.back()}
+        />
+      ) : null}
     </Screen>
+  );
+}
+
+/** "Anmäl" on a copy of what a friend gave: who gets it depends on their age. */
+function ReportCopy({ id, self, onSent }: { id: string; self: boolean; onSent: () => void }) {
+  const mine = useTrainingFriends(null, self);
+  // For another than oneself it is a guardian who reads.
+  const young = !self || mine.data?.guardiansRead !== false;
+  return <ReportFriendProgramme id={id} copy young={young} onSent={onSent} />;
+}
+
+/** Whose it was, while that is said, and the friend's newer version, which nobody has to take. */
+function FromFriend({ origin, self }: { origin: FriendProgrammeOrigin; self: boolean }) {
+  const t = useTranslations();
+  const theme = useTheme();
+  const texts = useSharingTexts();
+  const from = useFromFriend();
+  const online = useOnline();
+  const { friendProgrammeId, newer, givenAt } = origin;
+  return (
+    <>
+      <Muted testID="programme-from">
+        {[from(origin), t("appFriendProgrammes.given.on", { date: texts.date(givenAt) })].join(
+          " · ",
+        )}
+      </Muted>
+      {newer && friendProgrammeId ? (
+        <Section title={t("givenProgrammes.newer.title")} testID="programme-newer">
+          <View style={{ gap: theme.space(2), paddingVertical: theme.space(3) }}>
+            <Body>{t(self ? "givenProgrammes.newer.text" : "givenProgrammes.newer.textWard")}</Body>
+            <Button
+              kind="secondary"
+              label={t("givenProgrammes.newer.show")}
+              disabled={!online}
+              onPress={() => router.push(`/my-training/friends/programmes/${friendProgrammeId}`)}
+              testID="programme-newer-show"
+            />
+          </View>
+        </Section>
+      ) : null}
+    </>
   );
 }
 

@@ -96,6 +96,9 @@ export function appRoute(link: string): string {
   if (path === "/me/training/friends") return "/my-training/friends";
   const friends = /^\/me\/training\/friends\/workouts\/([0-9a-f-]{36})$/.exec(path);
   if (friends) return `/my-training/friends/workouts/${friends[1]}`;
+  // A programme that a friend gave (P3.38 part C).
+  const friendly = /^\/me\/training\/friends\/programmes\/([0-9a-f-]{36})$/.exec(path);
+  if (friendly) return `/my-training/friends/programmes/${friendly[1]}`;
   // A programme that a leader gave (P3.38 part B).
   const given = /^\/me\/training\/given\/([0-9a-f-]{36})$/.exec(path);
   if (given) return `/my-training/given/${given[1]}`;
@@ -115,14 +118,14 @@ export function appRoute(link: string): string {
 
 /**
  * Opens what a notice is about. A reported comment on a workout (P3.25 parts D and E)
- * or programme (P3.38 part B) is handled on the web only, and opens there; so is
+ * or programme (P3.38 parts B and C) is handled on the web only, and opens there; so is
  * what a moderator of the forum has decided about oneself, and what waits for
  * the moderators of a forum (P3.42).
  */
 export function openNotice(link: string): void {
   const [path = ""] = link.split("?");
   if (
-    /^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|friend-comments|given-programmes)$/.test(
+    /^\/clubs\/[0-9a-f-]{36}\/safeguarding\/(workout-comments|friend-comments|friend-programmes|given-programmes)$/.test(
       path,
     ) ||
     path === "/forum/mine" ||
@@ -209,7 +212,7 @@ export function usePush(api: ApiClient, personId: string | null, enabled: boolea
         void client.invalidateQueries({ queryKey: ["forum"] });
       }
       if (typeof link === "string") noteMatchMove(client, link);
-      // A question, a yes or a comment between friends in "Min träning".
+      // A question, a yes, a comment or a programme between friends in "Min träning".
       if (typeof link === "string" && /^\/me\/training(\/|$)/.test(link)) {
         void client.invalidateQueries({ queryKey: ["myTraining", "friends"] });
         void client.invalidateQueries({ queryKey: [TRAINING_FRIENDS] });

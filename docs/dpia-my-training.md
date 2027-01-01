@@ -300,6 +300,8 @@ clubs' list of those that need an assessment, for programmes to one person.
 **Status: K1 to K7 approved by the maintainer on 2026-12-31 for the hosted
 service.** The tables above were approved before the friends (section 14) were settled. This says how the two fit together. The
 rules in section 14 about who can be friends hold at every request.
+The consent text (`consentTexts.training_friends.v2`) and the addition to the
+privacy notice were approved by the maintainer on 2027-01-01.
 
 | # | Question | Decided |
 |---|---|---|

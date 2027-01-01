@@ -245,6 +245,18 @@ export default function SignedInLayout() {
           options={{ title: t("appTrainingFriends.comments.mine") }}
         />
         <Stack.Screen
+          name="my-training/friends/programmes/[friendProgrammeId]"
+          options={{ title: t("trainingProgrammes.title") }}
+        />
+        <Stack.Screen
+          name="my-training/friends/given"
+          options={{ title: t("appFriendProgrammes.given.title") }}
+        />
+        <Stack.Screen
+          name="my-training/programmes/give/[programmeId]"
+          options={{ title: t("appFriendProgrammes.give.title") }}
+        />
+        <Stack.Screen
           name="my-training/tips/[tipId]"
           options={{ title: t("workoutSharing.myTips.title") }}
         />

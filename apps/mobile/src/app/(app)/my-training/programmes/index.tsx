@@ -14,6 +14,7 @@ import {
 } from "../../../../api/training-programmes.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { FriendOffers, useFromFriend } from "../../../../components/friend-programmes.tsx";
 import { Offers, useFrom } from "../../../../components/given-programmes.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import {
@@ -37,6 +38,7 @@ export default function ProgrammesScreen() {
   const personId = useProgrammeOwner(chosen);
   const { personId: me, viewingAs } = useSession();
   const from = useFrom();
+  const fromFriend = useFromFriend();
   const found = useProgrammes(personId);
   useProtectScreen(
     found.data?.items.some((i) => i.given?.author?.protected) === true,
@@ -56,6 +58,8 @@ export default function ProgrammesScreen() {
   const canManage = found.data?.canManage ?? true;
   const underReview = found.data?.underReview ?? 0;
   const ward = viewingAs || personId === me ? null : personId;
+  // A guardian who writes for a child: under 13 there are no friends.
+  const friends = personId === me || !canManage;
   const lastDone = (at: string | null) =>
     at
       ? t("trainingProgrammes.lastDone", {
@@ -75,8 +79,8 @@ export default function ProgrammesScreen() {
     key,
     open: item?.canOpen ?? true,
     title: unsent?.content.title ?? item?.title ?? t("trainingProgrammes.own"),
-    from: item?.given ? from(item.given) : null,
-    newer: item?.given?.newer === true,
+    from: item?.given ? from(item.given) : item?.fromFriend ? fromFriend(item.fromFriend) : null,
+    newer: (item?.given ?? item?.fromFriend)?.newer === true,
     text: [
       ...(unsent || (item && item.sessions !== null)
         ? [
@@ -111,6 +115,7 @@ export default function ProgrammesScreen() {
         )}
       </Muted>
       <Offers personId={ward} state="new" />
+      <FriendOffers personId={ward} state="new" enabled={friends} />
       {underReview > 0 ? (
         <Muted testID="programmes-under-review">
           {t("givenProgrammes.mine.underReview", { count: underReview })}
@@ -152,6 +157,7 @@ export default function ProgrammesScreen() {
         </Section>
       )}
       <Offers personId={ward} state="put_aside" />
+      <FriendOffers personId={ward} state="put_aside" enabled={friends} />
     </Screen>
   );
 }

@@ -18,7 +18,7 @@ import { useEvent } from "expo";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Alert, Linking, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -37,6 +37,12 @@ import { Choice, SwitchField, useFieldMessage, useOnline } from "./form.tsx";
 import { Body, Button, LinkButton, Muted, Section } from "./ui.tsx";
 
 type MediaRef = ProgrammeExercise["media"][number];
+/**
+ * What a friend gives and that is not added (P3.38 part C) is only looked at:
+ * its pictures and films come from the network and are not written to the phone.
+ */
+export const NotOnPhone = createContext(false);
+
 const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1_000_000));
 
 /** One of an exercise's pictures or films. */
@@ -54,9 +60,19 @@ export function ProgrammeMedia({
   const t = useTranslations("trainingProgrammes");
   const theme = useTheme();
   const given = useTranslations("givenProgrammes");
-  const file = useMediaFile();
+  const kept = useMediaFile();
+  const notOnPhone = useContext(NotOnPhone);
   const { local, localUri, media, gone } = useProgrammeMedia(mediaId, known, fresh !== undefined);
   const kind = local?.kind ?? media?.kind;
+  const file = (part: "picture" | "still" | "film") => {
+    if (!notOnPhone) return kept(mediaId, part);
+    const urls = media?.state === "ready" ? media.urls : null;
+    // A film's address is asked for when it is played.
+    return (
+      (part === "still" ? urls?.small : part === "picture" ? (urls?.large ?? urls?.small) : null) ??
+      null
+    );
+  };
   const ratio =
     media?.width && media.height ? { aspectRatio: media.width / media.height } : { height: 220 };
   const picture = (uri: string) => (
@@ -95,8 +111,8 @@ export function ProgrammeMedia({
         <Film
           id={mediaId}
           name={alt}
-          uri={localUri ?? file(mediaId, "film")}
-          still={file(mediaId, "still")}
+          uri={localUri ?? file("film")}
+          still={file("still")}
           size={media?.size ?? null}
           ready={Boolean(local) || media?.state === "ready"}
           fresh={fresh}
@@ -106,7 +122,7 @@ export function ProgrammeMedia({
       </View>
     );
   }
-  const uri = localUri ?? file(mediaId, "picture");
+  const uri = localUri ?? file("picture");
   return (
     <View style={{ gap: theme.space(1) }}>
       {uri ? picture(uri) : null}
@@ -192,24 +208,41 @@ function Film({
   const film = useTranslations("film");
   const online = useOnline();
   const free = isFreeNetwork(useNetInfo());
-  const fetch = useFetchFilm(fresh);
+  const streamed = useContext(NotOnPhone);
+  const fetch = useFetchFilm(fresh, streamed);
+  const friends = useTranslations("appFriendProgrammes.film");
   const [playing, setPlaying] = useState<string | null>(null);
   const get = () => fetch.mutate(id, { onSuccess: setPlaying });
   const play = () => {
     if (uri) return setPlaying(uri);
     if (free) return get();
-    Alert.alert(
-      t("app.filmFetch.title"),
-      size === null
-        ? t("app.filmFetch.noSize")
-        : t("app.filmFetch.text", { size: megabytes(size) }),
-      [
-        { text: common("cancelAction"), style: "cancel" },
-        { text: t("app.filmFetch.confirm"), onPress: get },
-      ],
-    );
+    const [title, text, yes] = streamed
+      ? [
+          friends("title"),
+          size === null ? friends("noSize") : friends("text", { size: megabytes(size) }),
+          t("media.play"),
+        ]
+      : [
+          t("app.filmFetch.title"),
+          size === null
+            ? t("app.filmFetch.noSize")
+            : t("app.filmFetch.text", { size: megabytes(size) }),
+          t("app.filmFetch.confirm"),
+        ];
+    Alert.alert(title, text, [
+      { text: common("cancelAction"), style: "cancel" },
+      { text: yes, onPress: get },
+    ]);
   };
-  if (playing) return <Playing uri={playing} name={name || t("app.film")} />;
+  if (playing)
+    return (
+      <Playing
+        uri={playing}
+        name={name || t("app.film")}
+        // Its address works for minutes.
+        onAgain={streamed ? get : null}
+      />
+    );
   return (
     <>
       {still ? (
@@ -241,8 +274,17 @@ function Film({
   );
 }
 
-/** From the phone's own file, so it needs no address and no network. */
-function Playing({ uri, name }: { uri: string; name: string }) {
+/** From the phone's own file, which needs no network; or as it comes (NotOnPhone). */
+function Playing({
+  uri,
+  name,
+  onAgain,
+}: {
+  uri: string;
+  name: string;
+  onAgain: (() => void) | null;
+}) {
+  const common = useTranslations("common");
   const film = useTranslations("film");
   const player = useVideoPlayer(uri, (p) => {
     p.allowsExternalPlayback = false;
@@ -259,7 +301,14 @@ function Playing({ uri, name }: { uri: string; name: string }) {
         style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#000", borderRadius: 8 }}
         testID="programme-film"
       />
-      {status === "error" ? <Body>{film("watchFailed")}</Body> : null}
+      {status === "error" ? (
+        <>
+          <Body>{film("watchFailed")}</Body>
+          {onAgain ? (
+            <LinkButton label={common("retry")} onPress={onAgain} testID="programme-film-again" />
+          ) : null}
+        </>
+      ) : null}
     </>
   );
 }

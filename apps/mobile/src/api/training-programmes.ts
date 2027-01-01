@@ -45,6 +45,7 @@ import {
   discardProgramme,
   dropProgrammesNotIn,
   flushProgrammeMedia,
+  isCopy,
   localMediaKey,
   localProgrammesKey,
   mediaFileName,
@@ -60,6 +61,7 @@ import {
   type UnsentProgramme,
   updateMedia,
 } from "./programme-outbox.ts";
+import { TRAINING_FRIENDS } from "./query-client.ts";
 import { data } from "./response.ts";
 
 /** Programmes fetched before they are opened: the ones done or changed last. */
@@ -170,7 +172,9 @@ export function useProgramme(key: string) {
     enabled: me !== "" && id !== null,
     // Of a copy: a picture or film of one's own is asked for by itself.
     refetchInterval: ({ state }) =>
-      state.data?.given ? askAgainFor(state.data.media, state.dataUpdateCount) : false,
+      state.data && isCopy(state.data)
+        ? askAgainFor(state.data.media, state.dataUpdateCount)
+        : false,
   });
   const server = (id !== null && query.data) || null;
   const list = useProgrammes(server ? "" : (unsent?.personId ?? "")).data;
@@ -184,8 +188,8 @@ export function useProgramme(key: string) {
   useEffect(() => {
     if (!server || !onlineManager.isOnline()) return;
     let shown = true;
-    // What the leader took away is not on the phone either.
-    if (server.given) tidyProgrammeMedia(client, me);
+    // What the leader or the friend took away is not on the phone either.
+    if (isCopy(server)) tidyProgrammeMedia(client, me);
     void keepProgrammeMedia(me, server.media, { answeredAt: dataUpdatedAt, films: free }).then(
       () => {
         if (shown) setKept((n) => n + 1);
@@ -211,11 +215,12 @@ export function useProgramme(key: string) {
   return {
     ...query,
     view,
-    /** For a leader's pictures and films: only the copy has their addresses. */
-    fresh: server?.given
-      ? async (mediaId: string) =>
-          (await refetch()).data?.media.find((m) => m.id === mediaId) ?? null
-      : undefined,
+    /** For a leader's or a friend's pictures and films: only the copy has their addresses. */
+    fresh:
+      server && isCopy(server)
+        ? async (mediaId: string) =>
+            (await refetch()).data?.media.find((m) => m.id === mediaId) ?? null
+        : undefined,
   };
 }
 
@@ -236,8 +241,12 @@ export function useProgrammeActions() {
     },
     onSuccess: (_done, id) => {
       removeCached(client, me, id);
-      // One that a leader gave a team can be added again.
-      return client.invalidateQueries({ queryKey: ["myTraining", "given"] });
+      // One that a leader gave a team, or that a friend gave, can be added again.
+      return Promise.all(
+        [["myTraining", "given"], [TRAINING_FRIENDS]].map((queryKey) =>
+          client.invalidateQueries({ queryKey }),
+        ),
+      );
     },
   });
   return {
@@ -275,7 +284,7 @@ export function usePrefetchProgrammes(enabled: boolean): void {
         await client.prefetchQuery({ ...one, staleTime: PREFETCH_FRESH_MS });
         const state = client.getQueryState<TrainingProgramme | null>(one.queryKey);
         if (!state?.data) continue;
-        if (state.data.given) tidyProgrammeMedia(client, me);
+        if (isCopy(state.data)) tidyProgrammeMedia(client, me);
         await keepProgrammeMedia(me, state.data.media, {
           answeredAt: state.dataUpdatedAt,
           films,
@@ -386,13 +395,14 @@ export function useTidyMedia(): () => void {
 /** Asks whoever knows of somebody else's picture or film for addresses that work now. */
 export type FreshMedia = (mediaId: string) => Promise<TrainingMedia | null>;
 
-/** Fetches a film with a fresh address; where it is on the phone. */
-export function useFetchFilm(fresh: FreshMedia | undefined) {
+/** Fetches a film with a fresh address; where it is on the phone. `streamed`: only the address. */
+export function useFetchFilm(fresh: FreshMedia | undefined, streamed = false) {
   const { api, personId } = useSession();
   return useMutation({
     mutationFn: async (id: string): Promise<string> => {
       const media = await (fresh ? fresh(id) : oneMediaQuery(api, personId ?? "", id).queryFn());
       if (!media?.urls?.film) throw new Error("no film");
+      if (streamed) return media.urls.film;
       await fetchProgrammeMedia(personId ?? "", id, "film", media.urls.film);
       const kept = keptProgrammeMedia(personId ?? "", id, "film");
       if (!kept) throw new Error("no file");

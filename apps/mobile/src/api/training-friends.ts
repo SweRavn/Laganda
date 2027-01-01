@@ -32,6 +32,7 @@ import { useEffect } from "react";
 
 import { PREFETCH_FRESH_MS } from "../state/prefetch.ts";
 import { useSession } from "../state/session.tsx";
+import { friendGone } from "./programme-outbox.ts";
 import { data, useMe, useScope } from "./queries.ts";
 import { TRAINING_FRIENDS } from "./query-client.ts";
 import { AT_ONCE, ONLY_NOW, type ReportReason, useAskAgain } from "./workout-sharing.ts";
@@ -39,7 +40,7 @@ import { AT_ONCE, ONLY_NOW, type ReportReason, useAskAgain } from "./workout-sha
 type Scope = readonly [string | null, string | null];
 const of = (personId: string | null) => (personId ? { personId } : {});
 /** What is sent holds words, names and codes: forgotten with the screen. */
-const SENT = { ...AT_ONCE, gcTime: 0 } as const;
+export const SENT = { ...AT_ONCE, gcTime: 0 } as const;
 
 /** Whether whoever runs the server has friends turned on; undefined until it is known. */
 export const useFriendsOn = (): boolean | undefined => {
@@ -48,14 +49,14 @@ export const useFriendsOn = (): boolean | undefined => {
 };
 
 /** Waited for, so that no screen says the old state as if it were the new. */
-const readAgain = (client: QueryClient) =>
+export const readFriendsAgain = (client: QueryClient) =>
   Promise.all([
     client.invalidateQueries({ queryKey: ["myTraining", "friends"] }),
     client.invalidateQueries({ queryKey: [TRAINING_FRIENDS] }),
   ]);
 
 /** Without an answer now, nothing from before. */
-const onlyNow = <T extends { isError: boolean; data: unknown }>(query: T) => ({
+export const onlyNow = <T extends { isError: boolean; data: unknown }>(query: T) => ({
   ...query,
   data: (query.isError ? undefined : query.data) as T["data"] | undefined,
 });
@@ -105,7 +106,7 @@ export type FriendsChange =
 
 /** What one does with one's friends. For a question: `asked`, or `friends` when both had asked. */
 export function useChangeFriends() {
-  const { api } = useSession();
+  const { api, personId: me } = useSession();
   const client = useQueryClient();
   return useMutation({
     ...SENT,
@@ -136,7 +137,12 @@ export function useChangeFriends() {
           return null;
       }
     },
-    onSettled: () => readAgain(client),
+    onSuccess: (_done, change) => {
+      // The copies of what they gave stay, without the name, the pictures and the films.
+      if (change.kind === "end") friendGone(client, me ?? "", change.personId);
+      if (change.kind === "withdraw") friendGone(client, me ?? "", null);
+    },
+    onSettled: () => readFriendsAgain(client),
   });
 }
 
@@ -173,7 +179,7 @@ export function useMakeFriendCode() {
     ...SENT,
     mutationFn: async () =>
       data<TrainingFriendCode>(await api.POST("/api/v1/me/training/friends/code")),
-    onSettled: () => readAgain(client),
+    onSettled: () => readFriendsAgain(client),
   });
 }
 
@@ -187,7 +193,7 @@ export function useUseFriendCode() {
       data<TrainingFriendPerson>(
         await api.POST("/api/v1/me/training/friends/code/use", { body: { code } }),
       ),
-    onSettled: () => readAgain(client),
+    onSettled: () => readFriendsAgain(client),
   });
 }
 
