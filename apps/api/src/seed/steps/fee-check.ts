@@ -41,7 +41,7 @@ export const feeCheckDemoStep: DemoStep = {
     const run = await s.feeRuns.create(sara, {
       name: "Avgifter för nya i F2017",
       planIds: plans.map((p) => p.id),
-      onDate: env.clock.now.toISOString().slice(0, 10),
+      onDate: env.clock.today,
     });
     await s.feeRuns.runJob(sara.clubId, run.id, true);
     await s.feeCheck.ask(sara, run.id, player);

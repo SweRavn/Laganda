@@ -89,7 +89,10 @@ export const DemoGroupSchema = z.object({
   key,
   id: z.uuid(),
   club: key,
-  /** "{year}" is replaced by the birth year (birthYearAgo years before the year of seeding). */
+  /**
+   * The name as written, whatever the year: texts, tests and documents use
+   * it. Only the birth years (birthYearAgo) follow the day of seeding.
+   */
   name: z.string().min(1),
   kind: z.enum(GROUP_KINDS),
   parent: key.nullable().default(null),

@@ -132,7 +132,10 @@ const TITLE = "Mitt hemliga pass";
 /** A birth date that makes the person this old today, `days` later (or, negative, earlier). */
 const bornYearsAgo = (years: number, days = 0) => {
   const d = new Date();
+  const month = d.getUTCMonth();
   d.setUTCFullYear(d.getUTCFullYear() - years);
+  // 29 February in a year without it would roll over to 1 March: the 28th.
+  if (d.getUTCMonth() !== month) d.setUTCDate(0);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 };

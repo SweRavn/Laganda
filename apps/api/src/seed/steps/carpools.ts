@@ -63,7 +63,7 @@ export const carpoolsDemoStep: DemoStep = {
       requestId: "seed:carpools",
     });
     const now = env.clock.now.getTime();
-    const date = (offset: number) => new Date(now + offset * DAY_MS).toISOString().slice(0, 10);
+    const date = (offset: number) => env.clock.days(offset);
 
     // The board's rate (a recorded decision) and the club's starting place.
     await s.clubPrivacy.recordDecision(as("goran"), {

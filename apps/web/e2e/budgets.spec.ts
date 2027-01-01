@@ -67,10 +67,7 @@ test("the treasurer fills in a team, accepts another's lines and proposes", asyn
   await expect(total).toContainText("82 000");
 
   // One tap accepts F2017's lines; its own page then only shows them.
-  await page
-    .getByTestId("budget-unit")
-    .filter({ hasText: `F${YEAR - 9}` })
-    .click();
+  await page.getByTestId("budget-unit").filter({ hasText: "F2017" }).click();
   await page.getByTestId("budget-group-lock").click();
   await expect(page.getByTestId("budget-group-lock")).toHaveText("Lås upp för laget");
   await page.goto(`/groups/${GROUPS.svkF2017}/budget`);

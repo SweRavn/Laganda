@@ -30,6 +30,7 @@ import {
   type MoneyClub,
   moneyClub,
   putAccount,
+  THIS_YEAR,
 } from "../../testing/money.ts";
 
 const c = useConcurrencyTest();
@@ -141,7 +142,7 @@ describe("purchase claims", () => {
         groupId: x.groupId,
         holding: "club_account",
         openingBalanceMinor: 100_000,
-        openingDate: `${new Date().getUTCFullYear()}-01-01`,
+        openingDate: `${THIS_YEAR}-01-01`,
       },
       mfa: true,
     });
