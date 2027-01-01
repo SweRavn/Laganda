@@ -6497,7 +6497,8 @@ const CASES: Case[] = [
       note: "Bra",
     }),
     statements: 5,
-    pages: 130,
+    // Measured 57→81: one's own workout needs no look at one's children (0244).
+    pages: 95,
   },
   // Sharing workouts with a team's leaders (P3.25 part D): Alva's and Maja's
   // with F2017, whose leader Erik is; Sara chooses for Alva, who is nine.

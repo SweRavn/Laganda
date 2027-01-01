@@ -1331,6 +1331,13 @@
       "when": 1809252000000,
       "tag": "0242_approved_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 244,
+      "version": "7",
+      "when": 1809424800000,
+      "tag": "0244_own_workouts_first",
+      "breakpoints": true
     }
   ]
 }
