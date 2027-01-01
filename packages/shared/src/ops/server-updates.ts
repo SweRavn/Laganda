@@ -33,6 +33,8 @@ export const UPDATE_REFUSALS = [
   "not_tested",
   "on_hold",
   "too_many",
+  "not_approved",
+  "approval_expired",
 ] as const;
 
 const time = z.iso.datetime({ offset: true });
@@ -43,6 +45,45 @@ const updateOutcome = z.object({
   finishedAt: time,
 });
 
+/**
+ * A passkey's yes to one version (S.7, ADR 0110), as the browser gives it. Only
+ * its form is checked here: the host checks what it says.
+ */
+const signedPart = z
+  .string()
+  .max(3000)
+  .regex(/^[A-Za-z0-9_-]+$/);
+export const ServerUpdateApprovalSchema = z
+  .object({
+    credentialId: signedPart,
+    authenticatorData: signedPart,
+    clientData: signedPart,
+    signature: signedPart,
+    /** In the signed text, to the second. */
+    time: z.string().regex(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/),
+  })
+  .strict()
+  .openapi("ServerUpdateApproval");
+export type ServerUpdateApproval = z.infer<typeof ServerUpdateApprovalSchema>;
+
+/** Whether the host wants a yes, and from which of its own keys. */
+export const ServerApprovalSchema = z
+  .object({
+    on: z.boolean(),
+    keys: z.array(
+      z.object({
+        /** What root called it on the server: whose, and which device. */
+        name: z.string(),
+        addedAt: z.string(),
+        /** The passkey's ID, for the browser to ask for it. */
+        id: z.string(),
+        fingerprint: z.string(),
+      }),
+    ),
+  })
+  .openapi("ServerApproval");
+export type ServerApproval = z.infer<typeof ServerApprovalSchema>;
+
 /** What the host writes about a release (ops.host_state.releases). */
 export const HostReleaseSchema = z.object({
   version: z.string().regex(RELEASE_VERSION),
@@ -52,6 +93,8 @@ export const HostReleaseSchema = z.object({
   large: z.boolean(),
   signed: z.boolean(),
   testedSince: time.nullable(),
+  /** Missing from a host with older scripts. */
+  commit: z.string().optional(),
 });
 
 export const ServerReleaseSchema = z
@@ -68,6 +111,8 @@ export const ServerReleaseSchema = z
      * an urgent security fix only. `unsigned`: never.
      */
     status: z.enum(["ready", "testing", "unsigned"]),
+    /** The commit it is, which an approval names. */
+    commit: z.string().nullable(),
     /** When the week is over; null while the test server does not run it. */
     readyFrom: time.nullable(),
   })
@@ -104,6 +149,8 @@ export const ServerUpdatesSchema = z
       updatedAt: time.nullable(),
       last: updateOutcome.extend({ detail: z.string().nullable() }).nullable(),
     }),
+    /** Whether a version needs a passkey's yes. */
+    approval: ServerApprovalSchema,
     /** As this server saw it last; null when it knows of none. */
     testServer: z
       .object({
@@ -128,6 +175,8 @@ export const RequestServerUpdateSchema = z
     /** Before the week on the test server is over: only for an urgent security fix. */
     urgent: z.boolean().default(false),
     reason: OperatorReasonSchema,
+    /** Needed when the host asks for it. */
+    approval: ServerUpdateApprovalSchema.optional(),
   })
   .strict()
   .openapi("RequestServerUpdate");

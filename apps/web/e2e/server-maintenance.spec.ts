@@ -8,6 +8,9 @@
 // DATABASE_ADMIN_URL (.env.local), so it is skipped against a stack elsewhere.
 
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
@@ -325,4 +328,105 @@ test("a restart: the page waits while nothing answers, and comes back by itself"
   await expect(page.getByTestId("operator-actions")).toContainText(
     "Ny kärna efter uppdateringarna",
   );
+});
+
+test("a version that a passkey has approved, as the server's own script reads it (S.7)", async ({
+  page,
+}) => {
+  const scripts = resolve(import.meta.dirname, "../../../scripts");
+  const root = mkdtempSync(join(tmpdir(), "laganda-approval-"));
+  const before = sql("SELECT releases FROM ops.host_state");
+  const commit = "5d".repeat(20);
+  /** What the host's service does: bash, with a server of its own in a directory. */
+  const bash = (script: string, input = "", ...args: string[]) =>
+    execFileSync("bash", ["-c", script, "bash", ...args], {
+      input,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        LAGANDA_ROOT: root,
+        LAGANDA_ENV_FILE: join(root, ".env"),
+        LAGANDA_SYSROOT: root,
+      },
+    }).trim();
+  const sourced = `. "${scripts}/lib/common.sh"; . "${scripts}/lib/approval.sh"; `;
+  const hostSays = (releases: string) =>
+    sql(
+      "SELECT ops.host_report(:'a'::jsonb)",
+      JSON.stringify({
+        onHold: false,
+        version: "v0.9.1",
+        updates: [],
+        approval: JSON.parse(bash(`${sourced} approval_json`)) as object,
+        releases: JSON.parse(releases) as object,
+      }),
+    );
+  try {
+    report();
+    const browser = await page.context().newCDPSession(page);
+    await browser.send("WebAuthn.enable");
+    await browser.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    });
+    await open(page);
+    writeFileSync(join(root, ".env"), `PUBLIC_WEB_URL=${new URL(page.url()).origin}\n`);
+
+    // Off until there is a key; one is made here and added on the server.
+    const box = page.getByTestId("ops-approval");
+    await expect(box).toContainText("Av. Servern tar nya versioner utan godkännande.");
+    await box.locator("summary").click();
+    await box.getByTestId("make-approval-key").click();
+    const line = await box.getByTestId("approval-key-line").innerText();
+    const fingerprint = await box.getByTestId("approval-key-fingerprint").innerText();
+    expect(bash(`bash "${scripts}/approval-keys.sh" add 2>&1`, `${line}\nTelefonen\n`)).toContain(
+      `${fingerprint}  `,
+    );
+
+    hostSays(
+      JSON.stringify([
+        {
+          version: "v0.9.2",
+          commit,
+          releasedAt: ago(10 * 24 * 60),
+          notes: "Nytt",
+          migrations: 0,
+          large: false,
+          signed: true,
+          testedSince: ago(9 * 24 * 60),
+        },
+      ]),
+    );
+    await page.reload();
+    await expect(box).toContainText("Telefonen");
+    await expect(box).toContainText(fingerprint);
+    const release = page.getByTestId("ops-release");
+    await expect(release.getByRole("link")).toHaveAttribute("href", new RegExp(`/${commit}$`));
+    await release.locator("summary").click();
+    await release.getByRole("button", { name: "Godkänn och uppdatera" }).click();
+    await expect(page.getByTestId("ops-update-request")).toContainText("Väntar på servern.");
+
+    // The server takes it for this version and commit, and for nothing else.
+    const id = sql("SELECT id FROM ops.host_request()");
+    const approval = sql("SELECT ops.host_approval(:'a'::uuid)", id);
+    const refusal = (version: string, of: string) =>
+      bash(`${sourced} approval_refusal "$1" "$2" "$3"`, "", version, of, approval);
+    expect(refusal("v0.9.2", commit)).toBe("");
+    expect(refusal("v0.9.3", commit)).toBe("not_approved");
+    expect(refusal("v0.9.2", "5e".repeat(20))).toBe("not_approved");
+
+    progress(id, "refused", "", "not_approved");
+    await expect(page.getByTestId("ops-update-request")).toContainText(
+      "Den har inte godkänts med någon av serverns passkeys.",
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    sql("UPDATE ops.host_state SET approval = NULL, releases = :'a'::jsonb", before);
+  }
 });

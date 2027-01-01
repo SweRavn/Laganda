@@ -1180,6 +1180,8 @@ export const DOMAIN_ERRORS = {
   server_update_not_offered: "conflict",
   /** Has not run a week on the test server, and is not an urgent security fix. */
   server_update_not_tested: "conflict",
+  /** The host wants a passkey's yes to the version (S.7). */
+  server_update_not_approved: "conflict",
   server_update_under_way: "conflict",
   // The rest of the server (part E2).
   /** Not turned on, on the server. */

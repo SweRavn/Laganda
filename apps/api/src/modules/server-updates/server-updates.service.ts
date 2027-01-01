@@ -30,6 +30,7 @@ export function toRelease(
   const ready = testedSince ? Date.parse(testedSince) + TEST_SERVER_DAYS * DAY_MS : null;
   return {
     ...release,
+    commit: release.commit ?? null,
     status: !signed ? "unsigned" : ready !== null && ready <= now ? "ready" : "testing",
     readyFrom: ready === null ? null : new Date(ready).toISOString(),
   };
@@ -78,6 +79,7 @@ export class ServerUpdatesService {
           updatedAt: own.ok?.finishedAt.toISOString() ?? null,
           last: own.last && { ...outcome(own.last), detail: own.last.detail },
         },
+        approval: host?.approval ?? { on: false, keys: [] },
         testServer: host?.testCheckedAt
           ? {
               answers: host.testAnswers === true,
@@ -95,7 +97,7 @@ export class ServerUpdatesService {
 
   async request(
     operator: ActorContext,
-    { version, urgent, reason }: RequestServerUpdateInput,
+    { version, urgent, reason, approval }: RequestServerUpdateInput,
   ): Promise<ServerUpdateRequest> {
     // The test server follows main by itself.
     if (this.running.testServer) throw new DomainError("server_update_not_offered");
@@ -112,7 +114,16 @@ export class ServerUpdatesService {
       if (!status || status === "unsigned") throw new DomainError("server_update_not_offered");
       if (status === "testing" && !urgent) throw new DomainError("server_update_not_tested");
 
-      const written = await repo.insertRequest(tx, version, status === "testing");
+      // The host checks what the approval says; here only that there is one (ADR 0110).
+      const wanted = host.approval?.on === true;
+      if (wanted && !approval) throw new DomainError("server_update_not_approved");
+
+      const written = await repo.insertRequest(
+        tx,
+        version,
+        status === "testing",
+        wanted && approval ? approval : null,
+      );
       if (!written) {
         const other = await repo.latestRequest(tx);
         // Something else than a version may be under way (part E2).

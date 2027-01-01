@@ -37,6 +37,12 @@ Går det ikke, kommer den forrige versjonen tilbake av seg selv. Du får et vars
 
 > Velg en hasteoppdatering bare når versjonen retter en sikkerhetsfeil som ikke kan vente. Skriv hvilken feil det er.
 
+### Godkjenning med passkey {#approval}
+
+En server kan være satt opp slik at den bare tar en versjon som noen har godkjent med sin passkey. Da heter knappen «Godkjenn og oppdater», og du bekrefter med fingeravtrykk, ansikt eller PIN-kode. Godkjenningen gjelder bare den versjonen, i én time.
+
+Under «Godkjenning med passkey» ser du hvilke nøkler som gjelder. Der lager du også en ny. Den gjelder først når noen med root har lagt den til på selve serveren. Ha minst to, på ulike enheter.
+
 ## Tjenestene, maskinen og omstart {#machine}
 
 Tjenestene er databasen, webserveren og det andre som {product} kjører med. De får sikkerhetsoppdateringer en gang i uken. Maskinen er selve serveren med systemet sitt.

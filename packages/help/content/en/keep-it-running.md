@@ -37,6 +37,12 @@ If it does not work, the previous version comes back by itself. You get a notifi
 
 > Choose an urgent update only when the version fixes a security problem that cannot wait. Write which problem it is.
 
+### Approval with a passkey {#approval}
+
+A server can be set to take only a version that somebody has approved with their passkey. The button is then “Approve and update”, and you confirm with your fingerprint, face or PIN. The approval is for that version only, for one hour.
+
+Under “Approval with a passkey” you see which keys count. That is also where you make a new one. It counts only once somebody with root has added it on the server itself. Have at least two, on different devices.
+
 ## The services, the machine and a restart {#machine}
 
 The services are the database, the web server and the rest that {product} runs with. They get security updates once a week. The machine is the server itself with its system.

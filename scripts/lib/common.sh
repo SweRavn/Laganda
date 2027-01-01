@@ -308,6 +308,11 @@ verify_signature() {
     --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
 }
 
+# Who signs the images of a release: the images workflow, run on its tag.
+release_identity() {
+  printf '^https://github\\.com/%s/\\.github/workflows/images\\.yml@refs/tags/%s$' "${REPOSITORY//./\\.}" "${1//./\\.}"
+}
+
 # Are the images of VERSION in the registry, and signed as LAGANDA_SIGNER_* say?
 # Downloads nothing. 1: missing, 2: a signature does not verify.
 images_signed() {

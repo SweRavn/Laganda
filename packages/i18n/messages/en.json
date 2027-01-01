@@ -1618,6 +1618,7 @@
     "server_updates_on_hold": "Updates are paused on the server.",
     "server_update_not_offered": "The server cannot be updated to this version. It is not newer than the one running, or has no valid signature.",
     "server_update_not_tested": "The version has not run for a week on the test server yet.",
+    "server_update_not_approved": "The version must be approved with a passkey. You do that on the web, under “Updates”.",
     "server_update_under_way": "Another update is already under way.",
     "server_maintenance_off": "This is not turned on, on the server.",
     "server_maintenance_already": "It is so already.",
@@ -15569,7 +15570,32 @@
       "unsigned": "The signature is not right.",
       "not_tested": "It has not run for a week on the test server.",
       "on_hold": "Updates are paused.",
-      "too_many": "There have already been three attempts in the last 24 hours."
+      "too_many": "There have already been three attempts in the last 24 hours.",
+      "not_approved": "None of the server’s passkeys has approved it.",
+      "approval_expired": "The approval is more than an hour old, or a clock is wrong. Approve again."
+    },
+    "commit": "Version in the code: {commit}",
+    "approval": {
+      "title": "Approval with a passkey",
+      "on": "On. The server only takes a new version that one of these keys has approved. Keys are added and removed on the server itself, never here.",
+      "off": "Off. The server takes new versions without approval. It is turned on when the first key is added on the server.",
+      "added": "Added {when}",
+      "oneKey": "Add one more, on another device. Then you can approve even if this one is lost.",
+      "noKeys": "The server cannot read any keys. No new version can be installed until that is put right on the server.",
+      "make": "Make a passkey for approval",
+      "makeHelp": "Do it on the device you want to approve with. The passkey is only for this, and cannot be used to log in.",
+      "makeNow": "Make passkey",
+      "line": "Copy this line. It is not secret.",
+      "lineName": "the line with the key",
+      "fingerprint": "Fingerprint:",
+      "onServer": "Log in to the server, run the command and paste the line. Compare the fingerprint before you answer with a name.",
+      "before": "You approve {version}, {commit} in the code, with your passkey.",
+      "approve": "Approve and update",
+      "failed": "No passkey was used. Try again, on a device that has one of the keys.",
+      "impossible": "The browser cannot use passkeys. Use another browser or device.",
+      "needsScript": "This needs JavaScript.",
+      "app": "This server wants an approval with a passkey. You do that on the web.",
+      "openWeb": "Approve on the web"
     }
   },
   "serverMaintenance": {

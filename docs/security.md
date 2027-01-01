@@ -289,6 +289,14 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   on the test server or marked urgent with a reason; three a day at most.
   `scripts/test-server-updates.sh` tries what a taken-over console could send:
   commands, options, unsigned, older, unknown and foreign releases.
+- With a key of its own on the server, it installs only a version that a passkey has
+  approved ([ADR 0110](adr/0110-approving-versions.md)): the signature names the
+  server, the version, its commit and the time, and the host checks it with
+  `openssl` against keys that only root changes. What the web, the API or the
+  database say about it counts for nothing. `scripts/test-approval.sh` tries it with
+  real keys and signatures.
+- A release's images are taken only when the workflow has built them on the
+  release's own tag and commit, also by the weekly security updates and by hand.
 - Asking needs `ops.maintenance.run`, a second factor and a login from the last
   minutes. Who and why are audited, and without them the host sees no request.
 - `laganda_host` has five functions and no table, and no password: it cannot

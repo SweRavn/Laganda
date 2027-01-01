@@ -70149,6 +70149,8 @@
               "not_tested",
               "on_hold",
               "too_many",
+              "not_approved",
+              "approval_expired",
               "turned_off",
               "held_on_server",
               "weekly_not_installed",
@@ -70302,6 +70304,9 @@
               "last"
             ]
           },
+          "approval": {
+            "$ref": "#/components/schemas/ServerApproval"
+          },
           "testServer": {
             "type": [
               "object",
@@ -70378,9 +70383,48 @@
         "required": [
           "host",
           "server",
+          "approval",
           "testServer",
           "releases",
           "request"
+        ]
+      },
+      "ServerApproval": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "addedAt": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "fingerprint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "addedAt",
+                "id",
+                "fingerprint"
+              ]
+            }
+          }
+        },
+        "required": [
+          "on",
+          "keys"
         ]
       },
       "ServerRelease": {
@@ -70410,6 +70454,12 @@
               "unsigned"
             ]
           },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "readyFrom": {
             "type": [
               "string",
@@ -70425,6 +70475,7 @@
           "migrations",
           "large",
           "status",
+          "commit",
           "readyFrom"
         ]
       },
@@ -70483,6 +70534,8 @@
               "not_tested",
               "on_hold",
               "too_many",
+              "not_approved",
+              "approval_expired",
               null
             ]
           },
@@ -70524,11 +70577,51 @@
             "type": "string",
             "minLength": 5,
             "maxLength": 1000
+          },
+          "approval": {
+            "$ref": "#/components/schemas/ServerUpdateApproval"
           }
         },
         "required": [
           "version",
           "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ServerUpdateApproval": {
+        "type": "object",
+        "properties": {
+          "credentialId": {
+            "type": "string",
+            "maxLength": 3000,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "authenticatorData": {
+            "type": "string",
+            "maxLength": 3000,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "clientData": {
+            "type": "string",
+            "maxLength": 3000,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "signature": {
+            "type": "string",
+            "maxLength": 3000,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        },
+        "required": [
+          "credentialId",
+          "authenticatorData",
+          "clientData",
+          "signature",
+          "time"
         ],
         "additionalProperties": false
       },

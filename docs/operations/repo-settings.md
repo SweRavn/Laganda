@@ -19,6 +19,19 @@ Settings → Rules → Rulesets (or Branches → Branch protection rules):
   push and must be kept green. Require pull requests once there are more
   contributors.
 
+## Rules for release tags
+
+Settings → Rules → Rulesets → New tag ruleset, target `refs/tags/v*`,
+enforcement **Active**: restrict updates and restrict deletions. A release's tag
+then always names the commit that was released; servers take images only from the
+tag and commit of the release (ADR 0110). Without a bypass list it holds for
+administrators too. A mistake in a release is put right with a new release.
+
+## Accounts
+
+Everybody who can push has two-factor authentication, with a passkey or a security
+key rather than a code by text message.
+
 ## Security
 
 Settings → Code security:

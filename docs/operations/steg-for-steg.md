@@ -80,6 +80,8 @@ Checklista: [second-factor.md](second-factor.md).
       `sudo scripts/server-updates.sh on --test-server https://<testserverns API>`.
       Så gör du en version:
       [production.md, "Updating from the app"](production.md#updating-from-the-app).
+- [ ] Lägg till två passkeys för att godkänna nya versioner, på två olika enheter
+      ([production.md, "Approving a version"](production.md#approving-a-version)).
 - [ ] Installera med `--observability`, så att säkerhetslarmen fungerar, och
       koppla larmen till något du ser på telefonen.
 - [ ] Slå på Renovate, Dependabot och skyddet av `main` på GitHub

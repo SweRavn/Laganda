@@ -153,6 +153,11 @@ ask whether it was used before that: look from the day it became known for new
 operators and administrators, exports, unknown logins on the server
 (`last`, `journalctl -u ssh`) and containers you did not start (`docker ps`).
 
+**A lost phone or computer that approves versions.** Log in to the server and take
+its key away: `scripts/approval-keys.sh list`, then
+`sudo scripts/approval-keys.sh remove <fingerprint>`. Add one on another device
+([production.md](production.md#approving-a-version)).
+
 **A wrong account number, or money sent to the wrong place.** Call the bank at
 once: a payment can sometimes be stopped the same day. Then the police.
 

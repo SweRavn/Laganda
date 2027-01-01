@@ -626,8 +626,49 @@ does not start is replaced by the one before.
 | Ready to use | Signed, and a week on the test server | Update when it suits |
 | Being tested | The week is not over | Wait. Only a security problem that cannot wait: "Urgent: update to …", and write which |
 | The test server does not run it yet | It has another version, or was silent for a day | Look at the test server |
+| The version must be approved | A passkey has to say yes | "Approving a version" below |
 | Has no valid signature | The build is not done, or it is not ours | Look at the workflow "Images" on GitHub |
 | Updates cannot be made from here | The service is off, or has stopped | `status` and `journalctl -u laganda-server-updates` |
+
+### Approving a version
+Off until the first key is added
+([ADR 0110](../adr/0110-approving-versions.md)). Then production installs only a
+version that one of the server's own passkeys has said yes to, so that neither
+GitHub nor the web can change what runs here by itself. Production only: the test
+server follows `main` and needs no approval.
+
+Add a key, on the phone or computer you want to approve with:
+
+1. Open `/ops/updates`, "Approval with a passkey", and choose "Make passkey".
+   Copy the line it shows.
+2. Log in to the server and run:
+
+   ```sh
+   cd /opt/laganda
+   sudo scripts/approval-keys.sh add
+   ```
+
+   Paste the line, compare the fingerprint with the one on the page, and give the
+   key a name ("My phone").
+3. Do it again on another device. With one key, a lost phone means that you have to
+   log in to the server before the next version.
+
+From then on "Approve and update" asks for the passkey (fingerprint, face or PIN).
+The approval is for that version and commit, and is used within an hour. The commit
+is a link: what you approve is what you find there. The app opens the web page.
+
+| Command | What it does |
+|---|---|
+| `scripts/approval-keys.sh list` | The keys' fingerprints, dates and names |
+| `sudo scripts/approval-keys.sh remove <fingerprint>` | Takes one away. Without the last one, versions are installed without approval |
+
+The view says "None of the server's passkeys has approved it" also when
+`PUBLIC_WEB_URL` in `.env` is another address than the one in the browser. A passkey
+belongs to one address: after a change of domain, make new ones and remove the old.
+Security updates of the services and the machine, a restart and `deploy.sh` by hand
+need no passkey. A release's images are always checked against its own tag and
+commit, by hand too; `LAGANDA_VERIFY=false` skips that, for a fork that signs
+nothing.
 
 Everybody with `maintenance` gets a notice in the app about each outcome, on both
 servers, also when somebody updates by hand; one that failed is pushed as well.

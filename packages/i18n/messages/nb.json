@@ -1618,6 +1618,7 @@
     "server_updates_on_hold": "Oppdateringene er satt på pause på serveren.",
     "server_update_not_offered": "Det går ikke an å oppdatere til versjonen. Den er ikke nyere enn den som kjører, eller mangler gyldig signatur.",
     "server_update_not_tested": "Versjonen har ikke kjørt en uke på testserveren ennå.",
+    "server_update_not_approved": "Versjonen må godkjennes med en passkey. Det gjør du på nettet, under «Oppdateringer».",
     "server_update_under_way": "En annen oppdatering er allerede i gang.",
     "server_maintenance_off": "Dette er ikke slått på på serveren.",
     "server_maintenance_already": "Det er allerede slik.",
@@ -15569,7 +15570,32 @@
       "unsigned": "Signaturen stemmer ikke.",
       "not_tested": "Den har ikke kjørt en uke på testserveren.",
       "on_hold": "Oppdateringene er satt på pause.",
-      "too_many": "Det er allerede gjort tre forsøk det siste døgnet."
+      "too_many": "Det er allerede gjort tre forsøk det siste døgnet.",
+      "not_approved": "Ingen av serverens passkeys har godkjent den.",
+      "approval_expired": "Godkjenningen er eldre enn en time, eller en klokke går feil. Godkjenn på nytt."
+    },
+    "commit": "Versjon i koden: {commit}",
+    "approval": {
+      "title": "Godkjenning med passkey",
+      "on": "På. Serveren tar bare en ny versjon som en av disse nøklene har godkjent. Nøklene legges til og fjernes på selve serveren, aldri her.",
+      "off": "Av. Serveren tar nye versjoner uten godkjenning. Det slås på når den første nøkkelen legges til på serveren.",
+      "added": "Lagt til {when}",
+      "oneKey": "Legg til en til, på en annen enhet. Da kan du godkjenne selv om denne går tapt.",
+      "noKeys": "Serveren kan ikke lese noen nøkler. Ingen ny versjon kan installeres før det er ordnet på serveren.",
+      "make": "Lag en passkey for godkjenning",
+      "makeHelp": "Gjør det på enheten du vil godkjenne med. Passkeyen er bare til dette, og kan ikke brukes til å logge inn.",
+      "makeNow": "Lag passkey",
+      "line": "Kopier denne linjen. Den er ikke hemmelig.",
+      "lineName": "linjen med nøkkelen",
+      "fingerprint": "Fingeravtrykk:",
+      "onServer": "Logg inn på serveren, kjør kommandoen og lim inn linjen. Sammenlign fingeravtrykket før du svarer med et navn.",
+      "before": "Du godkjenner {version}, {commit} i koden, med din passkey.",
+      "approve": "Godkjenn og oppdater",
+      "failed": "Ingen passkey ble brukt. Prøv igjen, på en enhet som har en av nøklene.",
+      "impossible": "Nettleseren kan ikke bruke passkeys. Bytt nettleser eller enhet.",
+      "needsScript": "Dette trenger JavaScript.",
+      "app": "Denne serveren vil ha en godkjenning med passkey. Det gjør du på nettet.",
+      "openWeb": "Godkjenn på nettet"
     }
   },
   "serverMaintenance": {

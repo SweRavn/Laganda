@@ -3,7 +3,13 @@
 // them and adds a request; only the host says how it went.
 
 import { sql, type Tx } from "@laganda/db";
-import type { HostReleaseSchema, ServerUpdateRequest, z } from "@laganda/shared";
+import type {
+  HostReleaseSchema,
+  ServerApproval,
+  ServerUpdateApproval,
+  ServerUpdateRequest,
+  z,
+} from "@laganda/shared";
 
 /** A row as the driver gives it: times are text. */
 export type AsText<T> = {
@@ -30,6 +36,7 @@ export interface HostStateRow {
   testVersion: string | null;
   testUpdatedAt: Date | null;
   releases: z.infer<typeof HostReleaseSchema>[];
+  approval: ServerApproval | null;
 }
 
 export async function hostState(tx: Tx, silentMinutes: number): Promise<HostStateRow | null> {
@@ -37,7 +44,7 @@ export async function hostState(tx: Tx, silentMinutes: number): Promise<HostStat
     SELECT reported_at AS "reportedAt",
       ${hostIsSilent(silentMinutes)} AS silent,
       on_hold AS "onHold", test_checked_at AS "testCheckedAt", test_answers AS "testAnswers",
-      test_version AS "testVersion", test_updated_at AS "testUpdatedAt", releases
+      test_version AS "testVersion", test_updated_at AS "testUpdatedAt", releases, approval
     FROM ops.host_state`);
   const row = rows[0];
   if (!row) return null;
@@ -91,9 +98,11 @@ export async function insertRequest(
   tx: Tx,
   version: string,
   urgent: boolean,
+  approval: ServerUpdateApproval | null,
 ): Promise<ServerUpdateRequest | null> {
   const { rows } = await tx.execute<RequestRow>(sql`
-    INSERT INTO ops.requests (action, version, urgent) VALUES ('deploy', ${version}, ${urgent})
+    INSERT INTO ops.requests (action, version, urgent, approval)
+    VALUES ('deploy', ${version}, ${urgent}, ${approval && JSON.stringify(approval)}::jsonb)
     ON CONFLICT DO NOTHING RETURNING ${COLUMNS}`);
   return rows[0] ? toRequest(rows[0]) : null;
 }

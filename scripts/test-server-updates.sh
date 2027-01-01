@@ -42,6 +42,7 @@ case "$all" in
     done
     case "$(cat)" in
       *host_request*) cat "$FAKE/request" 2>/dev/null ;;
+      *host_approval*) [ "${v[id]}" = "$(cut -d ' ' -f 1 "$FAKE/request")" ] && cat "$FAKE/approval" 2>/dev/null ;;
       *host_progress*) echo "${v[state]} ${v[step]} ${v[refusal]}" | xargs >>"$FAKE/progress" ;;
       *host_mail*) [ ! -e "$FAKE/mail-old" ] && { [ -e "$FAKE/mail" ] && echo t || echo f; } ;;
       *host_report*) printf '%s' "${v[report]}" >"$FAKE/report" ;;
@@ -112,7 +113,7 @@ git init --quiet "$origin"
 mkdir -p "$origin/scripts/lib" "$origin/packages/db/migrations" "$origin/experiments/tournament/server"
 cp "$source_root/scripts/server-updates.sh" "$origin/scripts/"
 cp "$source_root/scripts/lib/common.sh" "$source_root/scripts/lib/github-checks.sh" \
-  "$source_root/scripts/lib/server-maintenance.sh" "$origin/scripts/lib/"
+  "$source_root/scripts/lib/server-maintenance.sh" "$source_root/scripts/lib/approval.sh" "$origin/scripts/lib/"
 cp "$source_root/experiments/tournament/server/auto-update.sh" "$origin/experiments/tournament/server/"
 echo '{"name": "tournament", "volumes": {"data": {"name": "tournament_data"}}}' >"$origin/experiments/storage.json"
 printf '.env\n.local/\ndeployments.log\n' >"$origin/.gitignore"
@@ -404,6 +405,47 @@ echo "$id v1.4.0 t running" >"$FAKE/request"
 run && is "not finished" failed "$(last)"
 : >"$FAKE/request"
 [ -z "$(find "$work" -name pwned)" ] || die "a text was run as a command"
+
+say "With a key on the server, only what it has approved (S.7)"
+export LAGANDA_SYSROOT="$work/sys"
+echo 'PUBLIC_WEB_URL=https://club.example' >>"$root/.env"
+# shellcheck source=lib/common.sh
+(
+  . "$source_root/scripts/lib/common.sh"
+  # shellcheck source=lib/approval.sh
+  . "$source_root/scripts/lib/approval.sh"
+  # shellcheck source=lib/test-passkey.sh
+  . "$source_root/scripts/lib/test-passkey.sh"
+  before_approval="$(version)"
+  commit ninth >/dev/null
+  release v1.7.0
+  : >"$root/.local/console-updates-started" && : >"$FAKE/deployed"
+  git -C "$root" fetch --quiet --tags origin main
+  export LAGANDA_ROOT="$root" LAGANDA_ENV_FILE="$root/.env"
+  passkey phone club.example >"$work/key"
+  { cat "$work/key" && echo Phone; } | bash "$source_root/scripts/approval-keys.sh" add >/dev/null
+  unset LAGANDA_ROOT LAGANDA_ENV_FILE
+  rm -f "$root/.local/server-updates.json"
+  ask v1.7.0 t && is "no yes at all" "refused not_approved" "$(last)"
+  is "told to the console" "true Phone" "$(reported '.approval | "\(.on) \(.keys[0].name)"')"
+  is "its commit" "$(of v1.7.0)" "$(reported '.releases[] | select(.version == "v1.7.0") | .commit')"
+  yes_from phone club.example v1.7.0 "$(of v1.2.0)" >"$FAKE/approval"
+  ask v1.7.0 t && is "for another commit" "refused not_approved" "$(last)"
+  at="$(date -u --date '2 hours ago' +%FT%TZ)" yes_from phone club.example v1.7.0 "$(of v1.7.0)" >"$FAKE/approval"
+  ask v1.7.0 t && is "two hours old" "refused approval_expired" "$(last)"
+  is "nothing was started" "0 $before_approval" "$(lines "$FAKE/deployed") $(version)"
+  yes_from phone club.example v1.7.0 "$(of v1.7.0)" >"$FAKE/approval"
+  touch "$FAKE/deploy-fails"
+  ask v1.7.0 t && is "approved, and it did not start" rolled_back "$(last)"
+  rm "$FAKE/deploy-fails"
+  id=0199a000-0000-7000-8000-00000000000f
+  echo "$id v1.7.0 t waiting" >"$FAKE/request" && : >"$FAKE/progress"
+  run && is "the same yes for another request" "refused not_approved" "$(last)"
+  at="$(date -u --date '1 minute ago' +%FT%TZ)" yes_from phone club.example v1.7.0 "$(of v1.7.0)" >"$FAKE/approval"
+  ask v1.7.0 t && is approved ok "$(last)" && is version v1.7.0 "$(version)"
+)
+unset LAGANDA_SYSROOT
+: >"$FAKE/request"
 
 # --- 3. The small apps' server ---------------------------------------------------------------------
 say "The small apps: only a change of theirs, when it is green"

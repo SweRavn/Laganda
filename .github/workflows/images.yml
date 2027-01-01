@@ -7,7 +7,9 @@ name: Images
 #   tags: vX.Y.Z and sha-<12 hex> for a tag; sha-<12 hex> and main for main
 # Every week main and the newest release are built again with the base images'
 # security fixes; the release as vX.Y.Z-YYYYMMDD, which never changes and which
-# scripts/refresh.sh fetches (vX.Y.Z itself stays what was released).
+# scripts/refresh.sh fetches (vX.Y.Z itself stays what was released). That build
+# runs on the release's own tag, started from main's: a server takes only what the
+# workflow of the release itself has made of its own commit (ADR 0110).
 # Installations pull them with scripts/deploy.sh (docs/operations/production.md).
 
 on:
@@ -43,21 +45,42 @@ jobs:
         run: |
           set -euo pipefail
           sha="sha-${GITHUB_SHA::12}"
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_EVENT_NAME" != push ]; then
+            # A release again, with this week's fixes.
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "not a release" >&2; exit 1; fi
+            builds="$(jq -nc --arg c "$GITHUB_SHA" --arg v "$GITHUB_REF_NAME" \
+              --arg t "$GITHUB_REF_NAME-$(date -u +%Y%m%d)" '[{commit: $c, version: $v, tags: [$t]}]')"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
             builds="$(jq -nc --arg c "$GITHUB_SHA" --arg v "$GITHUB_REF_NAME" --arg s "$sha" \
               '[{commit: $c, version: $v, tags: [$v, $s]}]')"
           else
             builds="$(jq -nc --arg c "$GITHUB_SHA" --arg s "$sha" \
               '[{commit: $c, version: $s, tags: [$s, "main"]}]')"
           fi
-          release="$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
-          if [ "$GITHUB_EVENT_NAME" != push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ -n "$release" ]; then
-            builds="$(jq -c --arg c "$(git rev-parse "$release^{commit}")" --arg v "$release" \
-              --arg t "$release-$(date -u +%Y%m%d)" \
-              '. + [{commit: $c, version: $v, tags: [$t]}]' <<<"$builds")"
-          fi
           echo "builds=$builds" >> "$GITHUB_OUTPUT"
           jq . <<<"$builds"
+
+  release:
+    name: Start the newest release's own build
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release="$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
+          if [ -z "$release" ]; then echo "no release yet"; exit 0; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/images.yml/dispatches" \
+            --raw-field "ref=refs/tags/$release"
 
   images:
     name: Build, sign and push the images
@@ -103,6 +126,11 @@ jobs:
           set -euo pipefail
           prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/laganda"
           mkdir -p "$RUNNER_TEMP/images"
+          # A release reads nothing that another build has written.
+          cache=(--no-cache)
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            cache=(--cache-from type=gha,scope=laganda-images --cache-to type=gha,scope=laganda-images,mode=max)
+          fi
           for target in api worker web updates tools; do
             # A release from before P3.17 has no update server.
             grep -q "^FROM runtime AS $target\$" Dockerfile || continue
@@ -115,8 +143,7 @@ jobs:
               --build-arg "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               "${names[@]}" \
               --sbom=true --provenance=mode=max \
-              --cache-from type=gha,scope=laganda-images \
-              --cache-to type=gha,scope=laganda-images,mode=max \
+              "${cache[@]}" \
               --metadata-file "$RUNNER_TEMP/images/$target.json" \
               --push .
             digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/images/$target.json")"

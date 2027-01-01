@@ -75,13 +75,14 @@ const SERVER_UPDATES = `
     ('this', now() - interval '12 days', 'v0.9.0', 'v0.9.1', 'ok', NULL),
     ('test', now() - interval '1 day', NULL, 'sha-4be1c0d2a977', 'ok', NULL);
   INSERT INTO ops.host_state (reported_at, on_hold, version, test_checked_at, test_answers,
-    test_version, test_updated_at, releases)
+    test_version, test_updated_at, approval, releases)
   VALUES (now(), false, 'v0.9.1', now(), true, 'sha-4be1c0d2a977', now() - interval '1 day',
+    '{"on": false, "keys": []}',
     jsonb_build_array(
-      jsonb_build_object('version', 'v0.9.3', 'releasedAt', now() - interval '2 days',
+      jsonb_build_object('version', 'v0.9.3', 'commit', repeat('3c', 20), 'releasedAt', now() - interval '2 days',
         'notes', 'Snabbare närvaro i appen.', 'migrations', 1, 'large', false, 'signed', true,
         'testedSince', now() - interval '3 days'),
-      jsonb_build_object('version', 'v0.9.2', 'releasedAt', now() - interval '6 days',
+      jsonb_build_object('version', 'v0.9.2', 'commit', repeat('2b', 20), 'releasedAt', now() - interval '6 days',
         'notes', E'Avgifter kan delas upp på flera månader.\\n\\nLedare ser vem som saknar storlekar.',
         'migrations', 12, 'large', true, 'signed', true, 'testedSince', now() - interval '9 days')));
   INSERT INTO ops.server_updates (server, kind, finished_at, version, result, detail) VALUES

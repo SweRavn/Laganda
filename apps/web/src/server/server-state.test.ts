@@ -13,6 +13,7 @@ const release = (version: string, status: "ready" | "testing" | "unsigned") => (
   migrations: 0,
   large: false,
   status,
+  commit: null,
   readyFrom: null,
 });
 const updates = (more: Partial<ServerUpdates> = {}): ServerUpdates => ({
@@ -20,6 +21,7 @@ const updates = (more: Partial<ServerUpdates> = {}): ServerUpdates => ({
   server: { version: "v1.0.0", followsMain: false, updatedAt: null, last: null },
   testServer: null,
   releases: [],
+  approval: { on: false, keys: [] },
   request: null,
   ...more,
 });

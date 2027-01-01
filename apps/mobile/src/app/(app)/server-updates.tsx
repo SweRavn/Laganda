@@ -61,7 +61,9 @@ export default function ServerUpdatesScreen() {
       );
     return <Loading label={common("loading")} />;
   }
-  const { host, server, releases, request } = u;
+  // `approval` is missing in what an older version of the app or the server has left.
+  const { host, server, releases, request, approval } = u as Omit<Updates, "approval"> &
+    Partial<Pick<Updates, "approval">>;
   // Something else than a version may be under way: one thing at a time.
   const work = refused ? null : (rest.data?.request ?? null);
   const open = [request, work].some((r) => r !== null && r.finishedAt === null);
@@ -105,6 +107,7 @@ export default function ServerUpdatesScreen() {
             release={release}
             from={server.version}
             canAsk={host.answers && !host.onHold && !open}
+            needsApproval={approval?.on === true}
           />
         ))}
       </Section>
@@ -236,10 +239,12 @@ function Release({
   release,
   from,
   canAsk,
+  needsApproval,
 }: {
   release: Schemas["ServerRelease"];
   from: string;
   canAsk: boolean;
+  needsApproval: boolean;
 }) {
   const t = useTranslations("serverUpdates");
   const common = useTranslations("mobile");
@@ -274,7 +279,16 @@ function Release({
               ? t("status.testing", { when: time(readyFrom) })
               : t("status.untested")}
       </Muted>
-      {!canAsk || (status !== "ready" && !urgent) ? null : !open ? (
+      {!canAsk || (status !== "ready" && !urgent) ? null : needsApproval ? (
+        <>
+          <Muted>{t("approval.app")}</Muted>
+          <LinkButton
+            label={t("approval.openWeb")}
+            onPress={() => void Linking.openURL(webUrl("/ops/updates"))}
+            testID={`approve-${version}`}
+          />
+        </>
+      ) : !open ? (
         <LinkButton
           label={urgent ? t("chooseUrgent", { version }) : t("choose", { version })}
           onPress={() => setOpen(true)}

@@ -145,8 +145,14 @@ if [[ "$version" =~ ^v[0-9] ]]; then
   done
   if [ -n "$found" ]; then
     say "The apps' images: $found"
-    # In a subshell: a signature that does not verify ends it.
-    (pull_images "$found" "$version") ||
+    # Built by the release's own workflow from its own commit, and not by main's
+    # of today (S.7, ADR 0110). In a subshell: a signature that does not verify
+    # ends it.
+    (
+      LAGANDA_SIGNER_IDENTITY="$(release_identity "$version")"
+      LAGANDA_SIGNER_COMMIT="$(git rev-parse HEAD)"
+      pull_images "$found" "$version"
+    ) ||
       finish 1 failed "nothing changed: the images $found could not be pulled or verified"
     for target in "${TARGETS[@]}"; do
       [ "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' \

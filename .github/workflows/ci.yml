@@ -116,6 +116,10 @@ jobs:
       - name: The servers' own updates (scripts/test-server-updates.sh)
         run: bash scripts/test-server-updates.sh
 
+      # Real passkeys and signatures (S.7).
+      - name: Versions that somebody has approved (scripts/test-approval.sh)
+        run: bash scripts/test-approval.sh
+
       # Likewise for the services, the machine's packages and its restart (part E2):
       # nothing is installed on the runner; apt only simulates, in a directory of its own.
       - name: The rest of the server from the console (scripts/test-server-maintenance.sh)

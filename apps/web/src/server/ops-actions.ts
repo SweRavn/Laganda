@@ -24,6 +24,15 @@ const id = (form: FormData, name: string): string | null => {
 const reason = (form: FormData) => text(form, "reason");
 
 /** Both texts of an action on a club: for the operators, and for the club's managers. */
+/** What the passkey said (server-approval.tsx); the API checks its form. */
+function approval(form: FormData): { approval?: unknown } {
+  try {
+    return { approval: JSON.parse(text(form, "approval")) as unknown };
+  } catch {
+    return {};
+  }
+}
+
 export const clubNote = (form: FormData) => ({
   reason: reason(form),
   explanation: text(form, "explanation"),
@@ -269,6 +278,7 @@ export const OPS_ACTIONS: Record<string, FormAction> = {
         version: text(form, "version"),
         urgent: text(form, "urgent") === "yes",
         reason: reason(form),
+        ...approval(form),
       },
     }),
     done: () => "/ops/updates",

@@ -37,6 +37,12 @@ Går det inte kommer den förra versionen tillbaka av sig själv. Du får en not
 
 > Välj en brådskande uppdatering bara när versionen rättar ett säkerhetsfel som inte kan vänta. Skriv vilket fel det är.
 
+### Godkännande med passkey {#approval}
+
+En server kan vara inställd så att den bara tar en version som någon har godkänt med sin passkey. Då heter knappen ”Godkänn och uppdatera”, och du bekräftar med fingeravtryck, ansikte eller pinkod. Godkännandet gäller bara den versionen, i en timme.
+
+Under ”Godkännande med passkey” ser du vilka nycklar som gäller. Där skapar du också en ny. Den börjar gälla först när någon med root har lagt till den på själva servern. Ha minst två, på olika enheter.
+
 ## Tjänsterna, maskinen och omstart {#machine}
 
 Tjänsterna är databasen, webbservern och det andra som {product} körs med. De får säkerhetsuppdateringar en gång i veckan. Maskinen är själva servern med sitt system.

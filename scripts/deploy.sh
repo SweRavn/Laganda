@@ -169,6 +169,16 @@ back_to_previous() {
     LAGANDA_VERSION="$previous_version" compose up --detach --no-deps --wait --wait-timeout 180 "${APPS[@]}"
 }
 
+# A release's images are those its own tag has built (S.7, ADR 0110), also when
+# somebody deploys by hand.
+if [ "$target" != main ]; then
+  [ "${LAGANDA_SIGNER_COMMIT:-$commit}" = "$commit" ] ||
+    fail "$version is not the commit that was asked for"
+  LAGANDA_SIGNER_IDENTITY="${LAGANDA_SIGNER_IDENTITY:-$(release_identity "$version")}"
+  LAGANDA_SIGNER_COMMIT="$commit"
+  export LAGANDA_SIGNER_IDENTITY LAGANDA_SIGNER_COMMIT
+fi
+
 stage=changing
 keep_images "${kept[@]}"
 git checkout --quiet --detach "$commit" || {

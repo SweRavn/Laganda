@@ -39364,6 +39364,8 @@ export interface components {
         | "not_tested"
         | "on_hold"
         | "too_many"
+        | "not_approved"
+        | "approval_expired"
         | "turned_off"
         | "held_on_server"
         | "weekly_not_installed"
@@ -39409,6 +39411,7 @@ export interface components {
           detail: string | null;
         } | null;
       };
+      approval: components["schemas"]["ServerApproval"];
       testServer: {
         answers: boolean;
         /** Format: date-time */
@@ -39427,6 +39430,15 @@ export interface components {
       releases: components["schemas"]["ServerRelease"][];
       request: components["schemas"]["ServerUpdateRequest"];
     };
+    ServerApproval: {
+      on: boolean;
+      keys: {
+        name: string;
+        addedAt: string;
+        id: string;
+        fingerprint: string;
+      }[];
+    };
     ServerRelease: {
       version: string;
       /** Format: date-time */
@@ -39436,6 +39448,7 @@ export interface components {
       large: boolean;
       /** @enum {string} */
       status: "ready" | "testing" | "unsigned";
+      commit: string | null;
       /** Format: date-time */
       readyFrom: string | null;
     };
@@ -39457,6 +39470,8 @@ export interface components {
         | "not_tested"
         | "on_hold"
         | "too_many"
+        | "not_approved"
+        | "approval_expired"
         | null;
       /** Format: date-time */
       createdAt: string;
@@ -39468,6 +39483,14 @@ export interface components {
       /** @default false */
       urgent: boolean;
       reason: string;
+      approval?: components["schemas"]["ServerUpdateApproval"];
+    };
+    ServerUpdateApproval: {
+      credentialId: string;
+      authenticatorData: string;
+      clientData: string;
+      signature: string;
+      time: string;
     };
     OpsEndSessions: {
       email: string;

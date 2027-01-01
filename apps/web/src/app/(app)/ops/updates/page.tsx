@@ -4,7 +4,7 @@
 // server run, and the button for a newer release), the services' security
 // updates, the machine's packages and its restart, the pause, and the latest
 // runs. Every button only leaves a request, which the host carries out.
-import { enumKey } from "@laganda/i18n";
+import { enumKey, productName } from "@laganda/i18n";
 import type {
   MaintenanceAction,
   MaintenanceRequest,
@@ -22,6 +22,8 @@ import { FollowServer } from "../../../../components/follow-server.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { opsFormats, type OpsPageProps, ReasonField } from "../../../../components/ops.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
+import { ApproveButton, MakeApprovalKey } from "../../../../components/server-approval.tsx";
+import { webConfig } from "../../../../server/config.ts";
 import { getOpsServerMaintenance, getOpsServerUpdates } from "../../../../server/data.ts";
 import {
   holdAction,
@@ -34,6 +36,7 @@ import {
 // Commands of the server, as docs/operations/production.md has them: not translated.
 const TURN_ON = "sudo scripts/server-maintenance.sh on";
 const RELEASE_ON_SERVER = "scripts/server-updates.sh release";
+const ADD_KEY = "sudo scripts/approval-keys.sh add";
 const DOCKER_BY_HAND = "sudo apt-get update && sudo apt-get upgrade\nscripts/smoke.sh";
 /** An outcome is shown at the top for this long; after that the list of runs has it. */
 const OUTCOME_SHOWN_MS = 24 * 3_600_000;
@@ -159,6 +162,7 @@ export default async function OpsUpdatesPage({ searchParams }: OpsPageProps) {
                   key={release.version}
                   release={release}
                   from={server.version}
+                  approval={updates.approval}
                   canAsk={host.answers && !host.onHold && !held && !open}
                 />
               ))}
@@ -167,6 +171,7 @@ export default async function OpsUpdatesPage({ searchParams }: OpsPageProps) {
         )}
       </section>
 
+      {server.followsMain ? null : <Approval approval={updates.approval} />}
       <Services rest={rest} />
       <Machine rest={rest} />
       <Hold rest={rest} />
@@ -532,17 +537,74 @@ async function Request({ request }: { request: NonNullable<ServerUpdates["reques
   );
 }
 
+/** Whether versions need a passkey's yes, and which keys count. They are changed on the server only. */
+async function Approval({ approval }: { approval: ServerUpdates["approval"] }) {
+  const [t, tForms, tAll, format] = await Promise.all([
+    getTranslations("serverUpdates.approval"),
+    getTranslations("forms"),
+    getTranslations(),
+    opsFormats(),
+  ]);
+  const { on, keys } = approval;
+  return (
+    <section aria-labelledby="ops-approval" className="space-y-3" data-testid="ops-approval">
+      <h2 id="ops-approval" className="text-lg font-semibold">
+        {t("title")}
+      </h2>
+      <p className="max-w-prose">{t(on ? "on" : "off")}</p>
+      {on ? (
+        <ul className="space-y-2">
+          {keys.map((key) => (
+            <li key={key.id} className="rounded-lg border border-border p-3">
+              <p className="font-medium">{key.name}</p>
+              <p className="text-sm text-muted">
+                {t("added", { when: format.day(key.addedAt) })} ·{" "}
+                <span className="font-mono">{key.fingerprint}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {on && keys.length === 1 ? <p className="max-w-prose">{t("oneKey")}</p> : null}
+      {on && keys.length === 0 ? <p className="max-w-prose">{t("noKeys")}</p> : null}
+      <details>
+        <summary className={openerClass}>{t("make")}</summary>
+        <div className="mt-2 max-w-prose space-y-3">
+          <p>{t("makeHelp")}</p>
+          <noscript>{t("needsScript")}</noscript>
+          <MakeApprovalKey
+            product={productName()}
+            texts={{
+              make: t("makeNow"),
+              failed: t("failed"),
+              impossible: t("impossible"),
+              line: t("line"),
+              fingerprint: t("fingerprint"),
+              copy: tForms("copyWhat", { what: t("lineName") }),
+              copied: tAll("forms.copied"),
+            }}
+          />
+          <p>{t("onServer")}</p>
+          <Command>{ADD_KEY}</Command>
+        </div>
+      </details>
+    </section>
+  );
+}
+
 async function Release({
   release,
   from,
   canAsk,
+  approval,
 }: {
   release: ServerRelease;
   from: string;
   canAsk: boolean;
+  approval: ServerUpdates["approval"];
 }) {
   const [t, format] = await Promise.all([getTranslations("serverUpdates"), opsFormats()]);
-  const { version, status, readyFrom } = release;
+  const { version, status, readyFrom, commit } = release;
   const urgent = status === "testing";
   return (
     <li className="space-y-2 rounded-lg border border-border p-3" data-testid="ops-release">
@@ -550,6 +612,17 @@ async function Release({
       <p className="text-sm text-muted">
         {t("released", { when: format.day(release.releasedAt) })} ·{" "}
         {t("migrations", { count: release.migrations })}
+        {commit ? (
+          <>
+            {" · "}
+            <TextLink
+              href={`${webConfig().SOURCE_URL.replace(/\/+$/, "")}/commit/${commit}`}
+              rel="noopener"
+            >
+              {t("commit", { commit: commit.slice(0, 12) })}
+            </TextLink>
+          </>
+        ) : null}
       </p>
       {release.notes ? <p className="max-w-prose whitespace-pre-line">{release.notes}</p> : null}
       {release.large ? <p className="text-sm font-medium">{t("large")}</p> : null}
@@ -575,9 +648,24 @@ async function Release({
               help={t("reasonHelp")}
               value={urgent ? undefined : t("ordinary")}
             />
-            <button type="submit" className={buttonClass}>
-              {t("start")}
-            </button>
+            {approval.on && commit ? (
+              <>
+                <p>{t("approval.before", { version, commit: commit.slice(0, 12) })}</p>
+                <noscript>{t("approval.needsScript")}</noscript>
+                <ApproveButton
+                  version={version}
+                  commit={commit}
+                  keyIds={approval.keys.map((key) => key.id)}
+                  label={t("approval.approve")}
+                  failed={t("approval.failed")}
+                  impossible={t("approval.impossible")}
+                />
+              </>
+            ) : (
+              <button type="submit" className={buttonClass}>
+                {t("start")}
+              </button>
+            )}
           </ActionForm>
         </details>
       ) : null}

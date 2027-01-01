@@ -1618,6 +1618,7 @@
     "server_updates_on_hold": "Uppdateringarna är pausade på servern.",
     "server_update_not_offered": "Versionen går inte att uppdatera till. Den är inte nyare än den som körs, eller saknar giltig signatur.",
     "server_update_not_tested": "Versionen har inte körts en vecka på testservern än.",
+    "server_update_not_approved": "Versionen måste godkännas med en passkey. Det gör du på webben, under ”Uppdateringar”.",
     "server_update_under_way": "En annan uppdatering pågår redan.",
     "server_maintenance_off": "Det här är inte påslaget på servern.",
     "server_maintenance_already": "Det är redan så.",
@@ -15569,7 +15570,32 @@
       "unsigned": "Signaturen stämmer inte.",
       "not_tested": "Den har inte körts en vecka på testservern.",
       "on_hold": "Uppdateringarna är pausade.",
-      "too_many": "Det har redan gjorts tre försök det senaste dygnet."
+      "too_many": "Det har redan gjorts tre försök det senaste dygnet.",
+      "not_approved": "Den har inte godkänts med någon av serverns passkeys.",
+      "approval_expired": "Godkännandet är äldre än en timme, eller så går klockan fel. Godkänn igen."
+    },
+    "commit": "Version i koden: {commit}",
+    "approval": {
+      "title": "Godkännande med passkey",
+      "on": "På. Servern tar bara en ny version som någon av de här nycklarna har godkänt. Nycklarna läggs till och tas bort på själva servern, aldrig här.",
+      "off": "Av. Servern tar nya versioner utan godkännande. Det slås på när den första nyckeln läggs till på servern.",
+      "added": "Tillagd {when}",
+      "oneKey": "Lägg till en till, på en annan enhet. Då kan du godkänna även om den här går förlorad.",
+      "noKeys": "Servern kan inte läsa några nycklar. Ingen ny version kan installeras förrän det är ordnat på servern.",
+      "make": "Skapa en passkey för godkännande",
+      "makeHelp": "Gör det på enheten du vill godkänna med. Passkeyn är bara till för det här och går inte att logga in med.",
+      "makeNow": "Skapa passkey",
+      "line": "Kopiera den här raden. Den är inte hemlig.",
+      "lineName": "raden med nyckeln",
+      "fingerprint": "Fingeravtryck:",
+      "onServer": "Logga in på servern, kör kommandot och klistra in raden. Jämför fingeravtrycket innan du svarar med ett namn.",
+      "before": "Du godkänner {version}, {commit} i koden, med din passkey.",
+      "approve": "Godkänn och uppdatera",
+      "failed": "Ingen passkey användes. Försök igen, på en enhet som har en av nycklarna.",
+      "impossible": "Webbläsaren kan inte använda passkeys. Byt webbläsare eller enhet.",
+      "needsScript": "Det här behöver JavaScript.",
+      "app": "Den här servern vill ha ett godkännande med passkey. Det gör du på webben.",
+      "openWeb": "Godkänn på webben"
     }
   },
   "serverMaintenance": {

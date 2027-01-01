@@ -1324,6 +1324,13 @@
       "when": 1809079200000,
       "tag": "0240_statistics_of_use",
       "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1809252000000,
+      "tag": "0242_approved_versions",
+      "breakpoints": true
     }
   ]
 }

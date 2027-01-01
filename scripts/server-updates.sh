@@ -37,6 +37,8 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/lib/github-checks.sh"
 # shellcheck source=lib/server-maintenance.sh
 . "$here/lib/server-maintenance.sh"
+# shellcheck source=lib/approval.sh
+. "$here/lib/approval.sh"
 
 units=/etc/systemd/system
 state="$ROOT/.local"
@@ -47,6 +49,7 @@ failed_file="$state/failed-updates"
 running_file="$state/console-update"
 started_file="$state/console-updates-started"
 facts_file="$state/server-updates.json"
+approvals_file="$state/approvals-used"
 
 DAY=86400
 TESTED_DAYS=7
@@ -180,7 +183,7 @@ is_newer() {
 
 # Signed by the images workflow for exactly this tag, from exactly this commit.
 release_signed() {
-  LAGANDA_SIGNER_IDENTITY="$SIGNER/tags/${1//./\\.}\$" LAGANDA_SIGNER_COMMIT="$2" images_signed "$1"
+  LAGANDA_SIGNER_IDENTITY="$(release_identity "$1")" LAGANDA_SIGNER_COMMIT="$2" images_signed "$1"
 }
 
 # Many changes of the database, or one that goes through a table's rows.
@@ -213,9 +216,9 @@ releases_json() {
     [ "$(git cat-file -t "refs/tags/$tag")" != tag ] ||
       notes="$(git for-each-ref --format='%(contents:subject)%0a%0a%(contents:body)' "refs/tags/$tag")"
     at="$(date -u --date "@$(git for-each-ref --format='%(creatordate:unix)' "refs/tags/$tag")" +%Y-%m-%dT%H:%M:%SZ)"
-    jq -nc --arg version "$tag" --arg releasedAt "$at" --arg notes "$notes" --argjson migrations "$migrations" \
+    jq -nc --arg version "$tag" --arg commit "$commit" --arg releasedAt "$at" --arg notes "$notes" --argjson migrations "$migrations" \
       --argjson large "$large" --argjson signed "$signed" --arg since "$since" '
-      {version: $version, releasedAt: $releasedAt, notes: ($notes | sub("\\s+$"; "") | .[:4000]),
+      {version: $version, commit: $commit, releasedAt: $releasedAt, notes: ($notes | sub("\\s+$"; "") | .[:4000]),
        migrations: $migrations, large: $large, signed: $signed,
        testedSince: (if $since == "" then null else $since end)}'
   done < <(git tag --list 'v*' | grep -E "$RELEASE" | sort -rV | awk 'NR <= 5') | jq -sc .
@@ -241,8 +244,8 @@ report() {
   [ ! -s "$facts_file" ] || facts="$(cat "$facts_file")"
   [ ! -e "$hold_file" ] || on_hold=true
   host_sql "SELECT ops.host_report(:'report');" report "$(jq -nc --argjson facts "$facts" \
-    --argjson own "$(own_updates_json)" --argjson hold "$on_hold" --arg version "$(running_version)" \
-    '$facts + {onHold: $hold, version: $version, updates: ($facts.updates + $own)}')" >/dev/null
+    --argjson own "$(own_updates_json)" --argjson approval "$(approval_json)" --argjson hold "$on_hold" --arg version "$(running_version)" \
+    '$facts + {onHold: $hold, approval: $approval, version: $version, updates: ($facts.updates + $own)}')" >/dev/null
 }
 
 # Asks GitHub, the registry and the test server; what they say is kept for the
@@ -294,7 +297,7 @@ change_mail() {
 # Why this release is not installed; nothing when it may be. Asks everything
 # again: the request comes from the web, and may be anybody's.
 refusal() {
-  local version="$1" urgent="$2" commit code=0 started
+  local version="$1" urgent="$2" id="$3" commit code=0 started
   if [ -e "$hold_file" ]; then
     echo on_hold
     return 0
@@ -314,10 +317,36 @@ refusal() {
   }
   release_signed "$version" "$commit" || code=$?
   case "$code" in
-    0) [ "$urgent" = t ] || tested_enough "$commit" || echo not_tested ;;
+    0)
+      if [ "$urgent" != t ] && ! tested_enough "$commit"; then
+        echo not_tested
+      elif approval_on; then
+        not_approved "$id" "$version" "$commit"
+      fi
+      ;;
     1) echo no_images ;;
     *) echo unsigned ;;
   esac
+}
+
+# Why there is no yes to VERSION at COMMIT from one of this server's own keys;
+# nothing when there is. Each yes is for one request.
+not_approved() {
+  local approval used reason
+  approval="$(host_sql "SELECT ops.host_approval(:'id');" id "$1" 2>/dev/null || true)"
+  reason="$(approval_refusal "$2" "$3" "$approval")"
+  if [ -n "$reason" ]; then
+    echo "$reason"
+    return 0
+  fi
+  # The text that was signed, and not the signature: that has another valid form.
+  used="$(approval_text "$2" "$3" "$(jq -r .time <<<"$approval")" | openssl dgst -sha256 -r | cut -d ' ' -f 1)"
+  if awk -v used="$used" -v id="$1" '$1 == used && $2 != id { found = 1 } END { exit !found }' \
+    "$approvals_file" 2>/dev/null; then
+    echo not_approved
+    return 0
+  fi
+  echo "$used $1" >>"$approvals_file" || echo not_approved
 }
 
 step_of() {
@@ -364,7 +393,7 @@ handle_request() {
   echo "$id $since" >"$running_file"
   progress "$id" running checking
   git fetch --quiet --tags origin main || warn "git fetch failed"
-  reason="$(refusal "$version" "$urgent")"
+  reason="$(refusal "$version" "$urgent" "$id")"
   if [ -n "$reason" ]; then
     warn "$version is refused: $reason"
     progress "$id" refused "" "$reason"
@@ -373,7 +402,7 @@ handle_request() {
   echo "$since" >>"$started_file"
   # deploy.sh checks the same signature again, on what it pulls. The console
   # may be away while it runs: a step that cannot be told is left out.
-  LAGANDA_VERIFY=true LAGANDA_SIGNER_IDENTITY="$SIGNER/tags/${version//./\\.}\$" \
+  LAGANDA_VERIFY=true LAGANDA_SIGNER_IDENTITY="$(release_identity "$version")" \
     LAGANDA_SIGNER_COMMIT="$(release_commit "$version")" \
     bash "$here/deploy.sh" "$version" --pull </dev/null 2>&1 |
     while IFS= read -r line; do

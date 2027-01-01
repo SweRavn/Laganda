@@ -217,6 +217,58 @@ describe("asking for an update", () => {
     expect(urgent.json()).toMatchObject({ version: "v1.2.0", urgent: true });
   });
 
+  it("carries a passkey's yes to the host, which alone knows whether it holds", async () => {
+    const approval = {
+      credentialId: "aWQ",
+      authenticatorData: "YXV0aA",
+      clientData: "Y2xpZW50",
+      signature: "c2ln",
+      time: "2027-01-01T10:00:00Z",
+    };
+    const key = {
+      name: "Phone",
+      addedAt: "2027-01-01T09:00:00Z",
+      id: "aWQ",
+      fingerprint: "0123 4567 89ab cdef",
+    };
+    const version = "v1.1.0";
+    const carried = (id: string) =>
+      host<{ approval: object | null }>("SELECT ops.host_approval($1) AS approval", [id]);
+
+    // A host that does not ask for it, or is older than this: as before.
+    await report();
+    expect((await read()).approval).toEqual({ on: false, keys: [] });
+    const without = (await ask({ version, approval })).json<ServerUpdateRequest>();
+    expect(await carried(without.id)).toEqual([{ approval: null }]);
+    await host("SELECT ops.host_progress($1, 'refused', NULL, 'on_hold')", [without.id]);
+
+    await report({
+      approval: { on: true, keys: [key] },
+      releases: [release(version, { commit: "ab".repeat(20) })],
+    });
+    const page = await read();
+    expect(page.approval).toEqual({ on: true, keys: [key] });
+    expect(page.releases[0]?.commit).toBe("ab".repeat(20));
+    const refused = await ask({ version });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ detail: "server_update_not_approved" });
+    for (const wrong of [
+      {},
+      { ...approval, time: "now" },
+      { ...approval, signature: "a b" },
+      { ...approval, clientData: "a".repeat(3001) },
+      { ...approval, more: "x" },
+    ]) {
+      expect((await ask({ version, approval: wrong })).statusCode).toBe(400);
+    }
+    const { id } = (await ask({ version, approval })).json<ServerUpdateRequest>();
+    expect(await carried(id)).toEqual([{ approval }]);
+    await host("SELECT ops.host_progress($1, 'refused', NULL, 'not_approved')", [id]);
+    expect((await read()).request).toMatchObject({ state: "refused", refusal: "not_approved" });
+    // Over: it is handed out no more.
+    expect(await carried(id)).toEqual([{ approval: null }]);
+  });
+
   it("needs the capability, a second factor and a recent login", async () => {
     await report();
     const version = "v1.1.0";

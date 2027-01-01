@@ -38,6 +38,7 @@ const release = (version: string, status: "ready" | "testing" | "unsigned") => (
   migrations: 2,
   large: version === "v1.2.0",
   status,
+  commit: "ab".repeat(20),
   readyFrom: status === "testing" ? "2026-12-30T10:00:00.000Z" : null,
 });
 const updates = (more: Partial<ServerUpdates> = {}): ServerUpdates => ({
@@ -56,6 +57,7 @@ const updates = (more: Partial<ServerUpdates> = {}): ServerUpdates => ({
     release("v1.1.0", "ready"),
   ],
   request: null,
+  approval: { on: false, keys: [] },
   ...more,
 });
 const request = (more: object = {}) =>
@@ -167,6 +169,15 @@ it("says when there is no release, and when the server takes no updates", async 
   await show();
   expect(screen.getByText(/Det finns ingen nyare version/)).toBeTruthy();
   expect(screen.getByTestId("updates-off")).toHaveTextContent(/tjänsten på servern/i);
+});
+
+it("opens the web for a server that wants a passkey's yes", async () => {
+  answer(updates({ approval: { on: true, keys: [] } }));
+  await show();
+  expect(screen.queryByTestId("choose-v1.1.0")).toBeNull();
+  expect(screen.queryByTestId("approve-v1.3.0")).toBeNull();
+  fireEvent.press(screen.getByTestId("approve-v1.1.0"));
+  expect(openedUrl).toHaveBeenCalledWith(expect.stringMatching(/\/ops\/updates$/));
 });
 
 it("offers nothing while updates are paused or one is under way", async () => {
