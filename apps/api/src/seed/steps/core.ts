@@ -566,12 +566,6 @@ class CoreSeeder {
     }
   }
 
-  private groupName(g: DemoGroup): string {
-    return g.birthYearAgo === null
-      ? g.name
-      : g.name.replace("{year}", String(this.env.clock.year(g.birthYearAgo)));
-  }
-
   /** Groups (parents first) at the club's founding, then their owners. */
   private async groups(): Promise<void> {
     const pending = [...this.data.groups];
@@ -585,7 +579,7 @@ class CoreSeeder {
       await this.s.groups.createGroup(
         this.as(club.foundedBy, g.club, club.foundedAt),
         {
-          name: this.groupName(g),
+          name: g.name,
           kind: g.kind,
           parentGroupId: g.parent ? this.id(g.parent) : null,
           birthYearFrom: year,
@@ -722,11 +716,10 @@ class CoreSeeder {
     }
     // Born in the group's birth year, before today.
     const year = clock.year(g.birthYearAgo);
-    const latest =
-      year === clock.now.getUTCFullYear() ? clock.now : new Date(Date.UTC(year, 11, 31));
+    const latest = year === clock.year(0) ? clock.today : `${year}-12-31`;
     const dayOfYear = this.env.generator.int(0, 364);
-    const date = new Date(Math.min(Date.UTC(year, 0, 1 + dayOfYear), latest.getTime()));
-    return date.toISOString().slice(0, 10);
+    const date = new Date(Date.UTC(year, 0, 1 + dayOfYear)).toISOString().slice(0, 10);
+    return date < latest ? date : latest;
   }
 
   /** Generated members fill the groups to their sizes (added by the club's actor). */

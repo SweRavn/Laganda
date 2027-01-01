@@ -10,6 +10,14 @@ import type { CreateSeriesInput } from "@laganda/shared";
 
 import type { ActivitiesService } from "../../modules/activities/index.ts";
 import type { DemoStep } from "../environment.ts";
+import {
+  F2017_SLOTS,
+  HERR_SLOTS,
+  HERR_WINTER_SLOTS,
+  MATCH_DAYS,
+  MATCH_TIMES,
+  weekdayIn,
+} from "../hall.ts";
 
 /** Fixed IDs of the demo locations and series. */
 export const DEMO_ACTIVITY_IDS = {
@@ -52,11 +60,7 @@ export const activitiesDemoStep: DemoStep = {
     const today = env.clock.day("now");
     const date = (offset: number) => env.clock.day(`${offset < 0 ? "-" : "+"}${Math.abs(offset)}d`);
     /** The date of an ISO weekday in the week `weeks` from this one. */
-    const weekday = (weeks: number, iso: number) => {
-      const now = Date.parse(`${today}T00:00:00Z`);
-      const current = new Date(now).getUTCDay() || 7;
-      return new Date(now + (iso - current + weeks * 7) * DAY_MS).toISOString().slice(0, 10);
-    };
+    const weekday = (weeks: number, iso: number) => weekdayIn(today, weeks, iso);
     const at = (day: string, time: string) => `${day}T${time}:00Z`;
     const ten = weekday(-10, 1);
     const six = weekday(6, 7);
@@ -94,10 +98,7 @@ export const activitiesDemoStep: DemoStep = {
     // so the coming weeks the demo and the tests use always have sessions.
     await series(s.activities, anna, id("svk-f2017"), DEMO_ACTIVITY_IDS.svkF2017Series, {
       title: "Träning",
-      slots: [
-        { weekday: 2, startTime: "17:30", durationMinutes: 60 },
-        { weekday: 4, startTime: "18:00", durationMinutes: 75 },
-      ],
+      slots: F2017_SLOTS,
       startsOn: ten,
       endsOn: null,
       requestLead: { kind: "days", days: 3, time: "18:00" },
@@ -140,10 +141,7 @@ export const activitiesDemoStep: DemoStep = {
     // Herr senior: a winter schedule from two weeks ahead (split: later and longer).
     await series(s.activities, anna, id("svk-herr"), DEMO_ACTIVITY_IDS.svkHerrSeries, {
       title: "Träning herr",
-      slots: [
-        { weekday: 1, startTime: "20:00", durationMinutes: 90 },
-        { weekday: 3, startTime: "20:00", durationMinutes: 90 },
-      ],
+      slots: HERR_SLOTS,
       startsOn: ten,
       endsOn: six,
       skipPublicHolidays: true,
@@ -157,10 +155,7 @@ export const activitiesDemoStep: DemoStep = {
         {
           activityId: herr[0].id,
           title: "Träning herr (vinterschema)",
-          slots: [
-            { weekday: 1, startTime: "20:30", durationMinutes: 90 },
-            { weekday: 3, startTime: "20:30", durationMinutes: 90 },
-          ],
+          slots: HERR_WINTER_SLOTS,
         },
         { id: DEMO_ACTIVITY_IDS.svkHerrWinter },
       );
@@ -376,25 +371,29 @@ async function matches(
   home: string,
   list: [title: string, homeAway: "home" | "away" | "neutral", place: string | null][],
 ): Promise<{ id: string; startsAt: string; endsAt: string; meetAt: string | null }[]> {
-  const offsets = [-14, 5, 19];
   const created = [];
+  const times = {
+    startsAt: (day: string) => `${day}T${MATCH_TIMES.start}:00Z`,
+    endsAt: (day: string) => `${day}T${MATCH_TIMES.end}:00Z`,
+    meetAt: (day: string) => `${day}T${MATCH_TIMES.meet}:00Z`,
+  };
   for (const [i, [title, homeAway, place]] of list.entries()) {
-    const day = date(offsets[i]!);
+    const day = date(MATCH_DAYS[i]!);
     const activity = await activities.createActivity(ctx, groupId, {
       kind: "match",
       title,
       homeAway,
-      startsAt: `${day}T10:00:00Z`,
-      endsAt: `${day}T11:30:00Z`,
-      meetAt: `${day}T09:15:00Z`,
+      startsAt: times.startsAt(day),
+      endsAt: times.endsAt(day),
+      meetAt: times.meetAt(day),
       meetPlace: homeAway === "away" ? "Samling vid klubbhuset" : null,
       ...(place ? { locationText: place } : { locationId: home }),
     });
     created.push({
       id: activity.activity.id,
-      startsAt: `${day}T10:00:00Z`,
-      endsAt: `${day}T11:30:00Z`,
-      meetAt: `${day}T09:15:00Z`,
+      startsAt: times.startsAt(day),
+      endsAt: times.endsAt(day),
+      meetAt: times.meetAt(day),
     });
   }
   return created;

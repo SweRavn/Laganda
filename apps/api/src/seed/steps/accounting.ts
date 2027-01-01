@@ -36,7 +36,7 @@ export const accountingDemoStep: DemoStep = {
       clubId: id(club),
       requestId: "seed:accounting",
     });
-    const now = env.clock.now.getTime();
+    const now = env.clock.noon;
     const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
     const today = iso(now);
     const year = new Date(now).getUTCFullYear();
@@ -148,8 +148,11 @@ export const accountingDemoStep: DemoStep = {
       await s.accounting.closeYear(sara, lastYear.id);
 
       // The annual meeting adopted last year's accounts (an event with its decision).
-      const meetingDay = Math.min(Date.UTC(year, 2, 15), now - 2 * DAY);
-      if (iso(meetingDay) > `${year - 1}-12-31`) {
+      // In mid-March, or two days ago before that; in the year's first days on
+      // 1 January, so that the demo always has an adopted year (and a request
+      // to reopen it).
+      const meetingDay = Math.max(jan1, Math.min(Date.UTC(year, 2, 15), now - 2 * DAY));
+      {
         const anna = as("anna", "svk");
         const meeting = await s.events.createEvent(anna, {
           title: "Årsmöte",

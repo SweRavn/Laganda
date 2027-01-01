@@ -17,8 +17,6 @@ import type { TenantContext } from "@laganda/db";
 import * as repo from "../../modules/background-checks/background-checks.repository.ts";
 import type { DemoStep } from "../environment.ts";
 
-const DAY_MS = 86_400_000;
-
 export const backgroundChecksDemoStep: DemoStep = {
   name: "background-checks",
   async run(env, _data, core) {
@@ -34,8 +32,7 @@ export const backgroundChecksDemoStep: DemoStep = {
       clubId: id(club),
       requestId: "seed:background-checks",
     });
-    const ago = (days: number) =>
-      new Date(env.clock.now.getTime() - days * DAY_MS).toISOString().slice(0, 10);
+    const ago = (days: number) => env.clock.days(-days);
     const se = (verifier: string, club: string, person: string, days: number) =>
       s.checks.recordDirect(as(verifier, club), {
         personId: id(person),

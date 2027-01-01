@@ -199,7 +199,12 @@ export async function seed(
       );
       const run = async (step: DemoStep) => {
         const started = performance.now();
-        await step.run(full, data, result);
+        try {
+          await step.run(full, data, result);
+        } catch (error) {
+          log(`${step.name}: failed`);
+          throw error;
+        }
         log(`${step.name}: done (${((performance.now() - started) / 1000).toFixed(1)} s)`);
       };
       for (const step of DEMO_STEPS) {

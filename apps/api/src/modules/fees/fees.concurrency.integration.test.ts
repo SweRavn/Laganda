@@ -23,9 +23,10 @@ import {
   type BuiltPerson,
 } from "../../testing/builders.ts";
 import { statuses, useConcurrencyTest } from "../../testing/concurrency.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 
 const c = useConcurrencyTest();
-const YEAR = new Date().getUTCFullYear();
+const YEAR = THIS_YEAR;
 const NEXT = YEAR + 1;
 
 interface Club {

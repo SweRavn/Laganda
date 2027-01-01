@@ -207,6 +207,17 @@ export async function yearOn(tx: Tx, date: string): Promise<YearRow | null> {
   return rows[0] ? toYear(rows[0]) : null;
 }
 
+/** The year that covers the club's date at a moment. */
+export async function yearAt(tx: Tx, at: Date): Promise<YearRow | null> {
+  const { rows } = await tx.execute<RawYear>(sql`
+    SELECT ${yearColumns} FROM public.accounting_fiscal_years y
+    WHERE y.club_id = app.current_club_id() AND (
+      SELECT (${at.toISOString()}::timestamptz AT TIME ZONE c.time_zone)::date
+      FROM public.clubs c WHERE c.id = app.current_club_id()
+    ) BETWEEN y.starts_on AND y.ends_on`);
+  return rows[0] ? toYear(rows[0]) : null;
+}
+
 export async function insertYear(
   tx: Tx,
   row: { id: string; startsOn: string; endsOn: string; currency: string; method: AccountingMethod },

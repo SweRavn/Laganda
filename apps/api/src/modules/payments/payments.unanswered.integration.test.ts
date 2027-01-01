@@ -97,7 +97,8 @@ class FakeSwish {
 }
 
 async function setup() {
-  const club = await moneyClub(c, { books: "cash" });
+  // Its clock runs ahead of the day, on New Year's Eve into the next year.
+  const club = await moneyClub(c, { books: "cash", nextYear: true });
   const swish = new FakeSwish();
   const clock = { offset: 0 };
   const now = () => new Date(Date.now() + clock.offset);

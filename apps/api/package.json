@@ -20,7 +20,8 @@
     "openapi": "pnpm run build && node --enable-source-maps ./dist/scripts/write-openapi.js",
     "bench": "node --enable-source-maps ./dist/scripts/bench.js",
     "seed": "pnpm run build && node --enable-source-maps ./dist/seed/cli.js seed",
-    "seed:reset": "pnpm run build && node --enable-source-maps ./dist/seed/cli.js reset"
+    "seed:reset": "pnpm run build && node --enable-source-maps ./dist/seed/cli.js reset",
+    "seed:ahead": "pnpm run build && node ./dist/seed/ahead.js"
   },
   "devDependencies": {
     "@laganda/config": "workspace:*",

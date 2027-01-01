@@ -35,7 +35,7 @@ export const dutiesDemoStep: DemoStep = {
       requestId: "seed:duties",
     });
     const now = env.clock.now.getTime();
-    const date = (offset: number) => new Date(now + offset * DAY_MS).toISOString().slice(0, 10);
+    const date = (offset: number) => env.clock.days(offset);
 
     // The catalogue (the club manager): the kiosk from 13, the score table from 15.
     const kiosk = await s.duties.createType(as("goran"), {

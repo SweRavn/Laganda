@@ -378,7 +378,11 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   login, 404 → the not-found page, 403 → the forbidden page). Client
   components only for interaction: the menus, the "Show more" of keyset lists
   (TanStack Query with the generated `@laganda/api-client`, through the
-  BFF), the browser's time zone.
+  BFF), the browser's time zone. "Today" in a page of a club's (a date
+  filled in, what is overdue, the year) is the club's day,
+  `clubToday(clubId)` in `src/server/club-today.ts`, never the server's UTC
+  date: the API goes by the club's day, and the two differ for an hour or
+  two after midnight.
 - **Shared UI** (`packages/ui`): design tokens as Tailwind CSS v4 theme
   variables (`tokens.css`, light and dark theme: the browser's preference or
   the account's), `PersonName` (the only way to show a name; it takes a

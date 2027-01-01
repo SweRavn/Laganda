@@ -21,6 +21,7 @@ import {
 import { amount, calendarDate, cashDeskAccess } from "../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../server/club-today.ts";
 import { getCashDeskOverview, getLastingGroups } from "../../../../../server/data.ts";
 
 type Props = {
@@ -67,7 +68,7 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
   const base = `/clubs/${clubId}/cash-desks`;
   const period = overview.period;
   const exportHref = `${base}/export?from=${period.from}&to=${period.to}`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await clubToday(clubId);
 
   return (
     <div className="space-y-6" data-testid="cash-desks">

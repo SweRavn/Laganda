@@ -184,6 +184,7 @@ async function main(command: string | undefined, argv: string[]): Promise<number
 try {
   process.exitCode = await main(process.argv[2], process.argv.slice(3));
 } catch (error) {
-  console.error(error instanceof Error ? error.message : error);
+  // With the stack: a bare code ("space_taken") does not say which step threw.
+  console.error(error instanceof Error ? (error.stack ?? error.message) : error);
   process.exitCode = 1;
 }
