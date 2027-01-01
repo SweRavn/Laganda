@@ -9,7 +9,7 @@
 import { randomUUID } from "node:crypto";
 
 import { enumKey } from "@laganda/i18n";
-import { DUTY_VISIBILITIES, localDate } from "@laganda/shared";
+import { addDays, DUTY_VISIBILITIES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
 import { LinkButton, openerClass } from "@laganda/ui/links";
 import { notFound } from "next/navigation";
@@ -26,6 +26,7 @@ import { calendarDate } from "../../../../../components/cash-desks.tsx";
 import { ShiftSummary } from "../../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../server/club-today.ts";
 import {
   getClubSeasons,
   getDutyQuota,
@@ -52,8 +53,8 @@ export async function generateMetadata() {
 export default async function GroupDutiesPage({ params, searchParams }: Props) {
   const [{ groupId }, query] = await Promise.all([params, searchParams]);
   const [t, group, clubs] = await Promise.all([getTranslations(), getGroup(groupId), getMyClubs()]);
-  const today = new Date().toISOString().slice(0, 10);
-  const until = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+  const today = await clubToday(group.clubId);
+  const until = addDays(today, 60);
   const shifts = await getGroupDutyShifts(group.clubId, group.id, today, until);
   if (!shifts) notFound();
   const [types, toMark, settings, seasons, roster] = await Promise.all([
@@ -76,7 +77,6 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
     getGroupCashDesk(group.clubId, group.id, null, null),
     getLocale(),
   ]);
-  const clubToday = localDate(new Date(), timeZone);
   const typedPrice = quota?.buyoutPriceMinor
     ? (quota.buyoutPriceMinor / 100).toFixed(2).replace(".", ",").replace(",00", "")
     : "";
@@ -487,8 +487,8 @@ export default async function GroupDutiesPage({ params, searchParams }: Props) {
                   <input
                     type="date"
                     name="paidOn"
-                    defaultValue={clubToday}
-                    max={clubToday}
+                    defaultValue={today}
+                    max={today}
                     className={inputClass}
                   />
                 </label>

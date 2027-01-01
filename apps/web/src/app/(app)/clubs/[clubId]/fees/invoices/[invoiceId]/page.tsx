@@ -30,6 +30,7 @@ import {
 } from "../../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
+import { clubToday } from "../../../../../../../server/club-today.ts";
 import { getFeeInvoice } from "../../../../../../../server/data.ts";
 
 type Props = {
@@ -67,7 +68,7 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
     `/me/fees/${club.id}/${invoice.id}/pdf?back=${encodeURIComponent(here)}${
       reminderId ? `&reminder=${reminderId}` : ""
     }`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await clubToday(club.id);
   const open = invoice.kind === "invoice" && invoice.status !== "credited";
   return (
     <div className="space-y-6" data-testid="club-fee-invoice" data-status={invoice.status}>

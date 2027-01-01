@@ -22,6 +22,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isDomainError } from "../../platform/domain/domain-error.ts";
 import { subscribeToFeatures } from "../../testing/billing.ts";
 import { buildClub, buildPerson, type BuiltClub } from "../../testing/builders.ts";
+import { THIS_YEAR } from "../../testing/money.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
@@ -256,13 +257,12 @@ describe("moving a subtree", () => {
     await subscribeToFeatures(t, [club.id], ["finance", "accounting"]);
     const treasurer = await member(club);
     await s.roles.assignRole(club.ctx, treasurer.id, "treasurer");
-    const year = new Date().getUTCFullYear();
     const enabled = await api(treasurer.id, "POST", `/clubs/${club.id}/accounting/enable`, {
       body: {
         template: "se.sports_club",
         fiscalYear: {
-          startsOn: `${year}-01-01`,
-          endsOn: `${year}-12-31`,
+          startsOn: `${THIS_YEAR}-01-01`,
+          endsOn: `${THIS_YEAR}-12-31`,
           currency: "SEK",
           method: "accrual",
         },
@@ -516,13 +516,12 @@ describe("the money summary", () => {
     await subscribeToFeatures(t, [club.id], ["finance", "payments", "accounting"]);
     const treasurer = await member(club);
     await s.roles.assignRole(club.ctx, treasurer.id, "treasurer");
-    const year = new Date().getUTCFullYear();
     const enabled = await api(treasurer.id, "POST", `/clubs/${club.id}/accounting/enable`, {
       body: {
         template: "se.sports_club",
         fiscalYear: {
-          startsOn: `${year}-01-01`,
-          endsOn: `${year}-12-31`,
+          startsOn: `${THIS_YEAR}-01-01`,
+          endsOn: `${THIS_YEAR}-12-31`,
           currency: "SEK",
           method: "accrual",
         },

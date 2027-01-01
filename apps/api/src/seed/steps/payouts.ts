@@ -32,8 +32,6 @@ import type { DemoStep } from "../environment.ts";
 import { receiptFile } from "./cash-desks.ts";
 import { demoPayments } from "./payments.ts";
 
-const DAY = 86_400_000;
-
 export const payoutsDemoStep: DemoStep = {
   name: "payouts",
   async run(env, _data, core) {
@@ -83,9 +81,7 @@ export const payoutsDemoStep: DemoStep = {
     });
     buyouts.registerWithPayments();
 
-    const now = env.clock.now.getTime();
-    /** n days ago in UTC: never today, whose date depends on the time zone. */
-    const ago = (n: number) => new Date(now - n * DAY).toISOString().slice(0, 10);
+    const ago = (n: number) => env.clock.days(-n);
     const categoryOf = async (ctx: TenantContext, key: string) => {
       const found = (await cashDesks.categories(ctx)).find((c) => c.packKey === key);
       if (!found) throw new Error(`payouts seed: no category ${key}`);

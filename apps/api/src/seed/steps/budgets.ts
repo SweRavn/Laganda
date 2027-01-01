@@ -51,8 +51,8 @@ export const budgetsDemoStep: DemoStep = {
       meetings: s.meetings,
       entitlements: { has: () => Promise.resolve(true) },
     });
-    const now = env.clock.now.getTime();
-    const year = env.clock.now.getUTCFullYear();
+    const now = env.clock.noon;
+    const year = env.clock.year(0);
     const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 
     // --- SVK ---------------------------------------------------------------------------

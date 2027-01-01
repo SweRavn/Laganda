@@ -6,6 +6,7 @@
 
 import { mod10CheckDigit } from "@laganda/country-packs";
 import type { TestDatabase } from "@laganda/db/testing";
+import { localDate } from "@laganda/shared";
 import { expect } from "vitest";
 
 import { subscribeToFeatures } from "./billing.ts";
@@ -37,11 +38,12 @@ export interface MoneyClub {
   other: BuiltPerson;
 }
 
-export const THIS_YEAR = new Date().getUTCFullYear();
+/** The year it is in the test clubs (Swedish), which the product goes by: not UTC's at New Year. */
+export const THIS_YEAR = Number(localDate(new Date(), "Europe/Stockholm").slice(0, 4));
 
 export async function moneyClub(
   c: MoneyTest,
-  options: { books?: "accrual" | "cash" | null } = {},
+  options: { books?: "accrual" | "cash" | null; year?: number; nextYear?: boolean } = {},
 ): Promise<MoneyClub> {
   const { s } = c;
   const club = await buildClub(s);
@@ -89,14 +91,15 @@ export async function moneyClub(
     200,
   );
   if (options.books !== null) {
+    const year = options.year ?? THIS_YEAR;
     ok(
       await c.api(treasurer.id, "POST", `${url}/accounting/enable`, {
         mfa: true,
         body: {
           template: "se.sports_club",
           fiscalYear: {
-            startsOn: `${THIS_YEAR}-01-01`,
-            endsOn: `${THIS_YEAR}-12-31`,
+            startsOn: `${year}-01-01`,
+            endsOn: `${year}-12-31`,
             currency: "SEK",
             method: options.books ?? "accrual",
           },
@@ -104,6 +107,20 @@ export async function moneyClub(
       }),
       201,
     );
+    if (options.nextYear) {
+      ok(
+        await c.api(treasurer.id, "POST", `${url}/accounting/fiscal-years`, {
+          mfa: true,
+          body: {
+            startsOn: `${year + 1}-01-01`,
+            endsOn: `${year + 1}-12-31`,
+            currency: "SEK",
+            method: options.books ?? "accrual",
+          },
+        }),
+        201,
+      );
+    }
   }
   return { club, url, groupId: group.id, keeper, coach, parent, child, treasurer, other };
 }

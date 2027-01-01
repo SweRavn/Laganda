@@ -14,6 +14,7 @@ import { openerClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { VOUCHER_FORM_LINES } from "../server/accounting-actions.ts";
+import { clubToday } from "../server/club-today.ts";
 import type { FormDraft } from "../server/form-drafts.ts";
 import { amountInput, centreTree, objectLabel } from "./accounting.tsx";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
@@ -99,7 +100,7 @@ export async function VoucherForm({
   const offered = objects.filter((o) => o.active || had.has(o.id));
   const centres = centreTree(offered.filter((o) => o.dimension === "cost_centre"));
   const projects = offered.filter((o) => o.dimension === "project");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await clubToday(clubId);
   const defaultDate =
     today < year.startsOn ? year.startsOn : today > year.endsOn ? year.endsOn : today;
 

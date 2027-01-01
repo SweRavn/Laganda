@@ -216,12 +216,13 @@ describe("who reads", () => {
   it("nobody under 18 or without a birth date, nobody in other clubs: no sign that it exists", async () => {
     const thread = await ask();
     const today = new Date();
-    const born = (years: number, days: number) =>
-      new Date(
-        Date.UTC(today.getUTCFullYear() - years, today.getUTCMonth(), today.getUTCDate() + days),
-      )
-        .toISOString()
-        .slice(0, 10);
+    // The same day that many years ago; on 29 February the 28th, when that year had none.
+    const born = (years: number, days: number) => {
+      const year = today.getUTCFullYear() - years;
+      const month = today.getUTCMonth();
+      const day = Math.min(today.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+      return new Date(Date.UTC(year, month, day + days)).toISOString().slice(0, 10);
+    };
     const almost = await member(clubA, { birthDate: born(18, 1) });
     const unknown = await member(clubA);
     await admin("UPDATE people SET birth_date = NULL WHERE id = $1", [unknown.id]);
