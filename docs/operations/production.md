@@ -990,7 +990,7 @@ service"). It also works without billing, then without those pages.
 | `clubs` | clubs, new clubs, club types, confirming an administrator's suspension, inviting a manager, more time, suspending and reopening, logging someone out |
 | `billing` | what running the installation costs and how long the money lasts; plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
 | `messages` | messages to the clubs |
-| `maintenance` | jobs, updates of the server, backups, the database, plugins, automations, watched sources, suspicious networks |
+| `maintenance` | jobs, updates of the server, backups, the database, statistics, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
 
 `scripts/install.sh` makes the first operator, with every capability. The
@@ -1009,6 +1009,52 @@ Write what the installation costs, and what has been paid in, under
 months the money lasts and tells those with `billing` at nine months and at
 seven; both are settings. The page holds no money and does not see the
 account: compare the sum with it now and then.
+
+### Statistics
+
+`/ops/statistics` ([ADR 0109](../adr/0109-statistics-without-following-anybody.md))
+shows the server's processor, memory, disk and data in and out over time, how
+many clubs and people there are, and how the requests divide between web,
+iPhone and Android. Sums only; a number under five is shown as "fewer than 5".
+
+**To get the server's own figures**, turn on the host's service, which is the
+one that updates the server ("Updating from the app"):
+
+```sh
+cd /opt/laganda
+sudo scripts/server-updates.sh on
+scripts/host-figures.sh show      # what it reads now; sends nothing
+```
+
+About every five minutes it runs `scripts/host-figures.sh report`, as the
+owner of the installation. That reads `/proc` and `df`, which anybody on the
+server may read, and hands the figures to the database through the role
+`laganda_host` (a function, no table, no password). Nothing is installed, no
+port is opened and no container gets a right it did not have. It needs `jq`,
+and a database that has migration 0237: on a server that was installed before,
+update once with `scripts/deploy.sh` and run `sudo scripts/server-updates.sh
+on` again, which gives the role its new function. The first figures show after
+two runs, about ten minutes.
+
+| Figure | From the host's service | Without it (the worker, in its container) |
+|---|---|---|
+| Processor, load | `/proc/stat`, `/proc/loadavg`: the whole server | the same files, which Docker's ordinary runtime does not hide: the whole server |
+| Memory | `/proc/meminfo` (`MemTotal`, `MemAvailable`): the whole server | the same: the whole server, not the container's limit |
+| Disk | the file system Docker keeps its data on (`docker info`, `DockerRootDir`) | the file system the worker's container lies on, normally the same one |
+| Data in and out | `/proc/net/dev`, the machine's own network interfaces; bridges, containers' interfaces and the loopback left out | not known: a container sees its own network only |
+
+The page says which of the two it shows. The disk is one file system in both
+cases: a database or files moved to another disk are not in it (the database's
+own disk is under "The database"). With a runtime that gives containers a
+`/proc` of their own (gVisor, Kata, LXCFS) the worker's figures are the
+container's, and only the host's service is right. Several machines
+("Growing to several machines"): the figures are those of the machine the
+service runs on.
+
+The numbers of clubs and people are counted once a night (`ops:statistics_daily`,
+00:13 UTC); the active people and the logins need Valkey, and are left out
+without it. `hold` and `off` of `server-updates.sh` stop the updates; `off`
+also stops the host's figures, and the worker's take over.
 
 ### Without the console
 

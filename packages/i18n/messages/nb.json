@@ -10220,6 +10220,109 @@
       }
     }
   },
+  "opsStatistics": {
+    "title": "Statistikk",
+    "intro": "Hvordan serveren har det, hvor mange klubber og personer som finnes her, og om de bruker nettet eller appen. Alt er summer. Ingen person og ingen klubb kan ses i dem.",
+    "few": "færre enn 5",
+    "notCounted": "ikke talt",
+    "notMeasured": "ikke målt",
+    "table": "Vis som tabell",
+    "hideTable": "Skjul tabellen",
+    "tableWeeks": "Vis som tabell, uke for uke",
+    "time": "Tid",
+    "day": "Dag",
+    "month": "Måned fra",
+    "week": "Uke fra",
+    "perSecond": "{size}/s",
+    "kept": "Serverens tall lagres hvert femte minutt i 14 dager, per time i 90 dager og per dag i 3 år. Antall klubber og personer lagres i 3 år og antall kall i 24 måneder. Et døgn regnes i UTC.",
+    "now": {
+      "title": "Akkurat nå",
+      "cpu": "Prosessor",
+      "cpuValue": "{percent} arbeider",
+      "memory": "Minne",
+      "disk": "Disk",
+      "freeOf": "{free} ledig av {total}",
+      "active": "Aktive personer {date}",
+      "silent": "Det finnes ingen tall fra det siste kvarteret. Da står bakgrunnsjobbene trolig stille. Se under Jobber.",
+      "noCounts": "Klubber og personer telles én gang per natt. Den første tellingen er ikke gjort ennå."
+    },
+    "low": {
+      "disk": "Disken begynner å bli full. Serveren trenger snart mer plass.",
+      "diskNearlyFull": "Disken er nesten full. Serveren trenger mer plass nå, ellers slutter den å virke.",
+      "memory": "Det er lite ledig minne. Serveren kan bli treg.",
+      "load": "Serveren har mer å gjøre enn den rekker akkurat nå."
+    },
+    "source": {
+      "host": "Tallene kommer fra serveren selv. Sist {time}.",
+      "worker": "Tallene kommer fra {product}, ikke fra serveren selv. Sist {time}. Prosessor og minne gjelder hele serveren. Disken er den disken der {product} ligger. Data inn og ut kan ikke ses herfra. I hjelpen står det hvordan den som drifter serveren slår på serverens egne tall.",
+      "hostLast": "Serveren selv sendte tall sist {time}."
+    },
+    "period": {
+      "label": "Tid",
+      "day": "24 timer",
+      "fortnight": "14 dager",
+      "quarter": "90 dager",
+      "years": "3 år"
+    },
+    "server": {
+      "title": "Serveren",
+      "partly": "En del av tiden kommer tallene fra {product} og ikke fra serveren selv. Da mangler data inn og ut.",
+      "empty": "Det finnes ingen tall for denne tiden ennå.",
+      "total": "Totalt",
+      "cpu": {
+        "title": "Prosessor",
+        "summary": "I snitt arbeidet {average} av prosessorene. På det meste {highest}.",
+        "average": "I snitt",
+        "highest": "På det meste"
+      },
+      "memory": {
+        "title": "Brukt minne",
+        "summary": "På det meste ble {used} av {total} brukt.",
+        "used": "Mest brukt"
+      },
+      "disk": {
+        "title": "Brukt disk",
+        "summary": "Nå brukes {used} av {total}.",
+        "free": "Minst ledig"
+      },
+      "network": {
+        "title": "Data inn og ut",
+        "summary": "Inn {in} og ut {out} i hele tiden.",
+        "in": "Inn",
+        "out": "Ut",
+        "empty": "Data inn og ut vises bare når serveren selv sender tall. I hjelpen står det hvordan det slås på."
+      }
+    },
+    "figures": {
+      "clubs": "Klubber",
+      "accounts": "Personer med innlogging",
+      "activePeople": "Aktive personer per dag",
+      "logins": "Innlogginger per dag"
+    },
+    "people": {
+      "title": "Klubber og personer",
+      "intro": "Telles én gang per natt. En aktiv person har brukt nettet eller appen i løpet av døgnet. Hvem det var, lagres aldri. Et antall under fem vises som «færre enn 5».",
+      "introMonths": "Hvert punkt er en måned. Aktive personer og innlogginger er snittet per dag den måneden. Hvem det var, lagres aldri. Et antall under fem vises som «færre enn 5».",
+      "latest": "Sist: {count}.",
+      "onlyFew": "Færre enn 5 hele tiden.",
+      "empty": "Ingenting er talt ennå.",
+      "fewNote": "Dager med færre enn 5 vises ikke i bildet. De står i tabellen.",
+      "fewNoteMonths": "Måneder med færre enn 5 vises ikke i bildet. De står i tabellen."
+    },
+    "platforms": {
+      "title": "Nett, iPhone eller Android",
+      "intro": "Slik fordeler kallene til serveren seg de siste {days, number} dagene. Hver gang nettet eller appen henter eller lagrer noe, er det et kall, så en side blir ofte flere. Annet er for eksempel kalendere som et kalenderprogram henter.",
+      "introYears": "Slik fordeler kallene til serveren seg de siste tre årene. Hver gang nettet eller appen henter eller lagrer noe, er det et kall, så en side blir ofte flere. Annet er for eksempel kalendere som et kalenderprogram henter.",
+      "web": "Nettet",
+      "ios": "iPhone",
+      "android": "Android",
+      "other": "Annet",
+      "empty": "Ingen kall er talt ennå.",
+      "tableDays": "Vis antall per dag",
+      "tableMonths": "Vis snitt per dag, måned for måned",
+      "tableWeeks": "Vis snitt per dag, uke for uke"
+    }
+  },
   "openCosts": {
     "title": "Kostnader for driften",
     "intro": "Skriv inn hva driften koster og hva som er satt inn. Da ser du hvor lenge pengene rekker. Bare operatører med fakturering ser siden.",
@@ -12515,6 +12618,7 @@
       "applets": "Hvor mange klubber som har hver automatisering, og hvor ofte den mislykkes.",
       "backups": "Når alt sist ble sikkerhetskopiert, og om det lot seg gjenopprette.",
       "database": "Hva som koster mest i databasen. Spørringene vises uten verdier.",
+      "statistics": "Hvordan serveren har det over tid, hvor mange klubber og personer som finnes her, og om de bruker nettet eller appen. Bare summer.",
       "costs": "Hva driften koster og hvor lenge pengene rekker. Bekreft hver kostnad når fakturaen har kommet.",
       "hosting": "Navnet, lenken og logoen vises nederst på alle sider. Tomme felt vises ikke.",
       "operators": "Hvem som står for driften, og hva hver enkelt kan gjøre. Ikke gi noen mer enn de trenger.",
@@ -13868,6 +13972,10 @@
         "title": "Hvor mye plass bilder og filmer får ta på serveren",
         "words": "operatør lagring plass disk grense filmer bilder treningsprogrammer"
       },
+      "opsStatistics": {
+        "title": "Statistikk: belastning, minne, disk, klubber og personer",
+        "words": "operatør drift statistikk belastning prosessor minne disk trafikk data nett iphone android innlogginger aktive"
+      },
       "opsPlugins": {
         "title": "Installerte tillegg",
         "words": "operatør drift plugin"
@@ -14287,6 +14395,7 @@
         "updates": "Oppdateringer",
         "backups": "Sikkerhetskopier",
         "database": "Databasen",
+        "statistics": "Statistikk",
         "storage": "Lagring",
         "plugins": "Tillegg",
         "networks": "Mistenkelige nettverk",

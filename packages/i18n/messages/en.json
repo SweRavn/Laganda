@@ -10220,6 +10220,109 @@
       }
     }
   },
+  "opsStatistics": {
+    "title": "Statistics",
+    "intro": "How the server is doing, how many clubs and people there are here, and whether they use the web or the app. Everything is a sum. No person and no club can be seen in them.",
+    "few": "fewer than 5",
+    "notCounted": "not counted",
+    "notMeasured": "not measured",
+    "table": "Show as a table",
+    "hideTable": "Hide the table",
+    "tableWeeks": "Show as a table, week by week",
+    "time": "Time",
+    "day": "Day",
+    "month": "Month from",
+    "week": "Week from",
+    "perSecond": "{size}/s",
+    "kept": "The server's figures are kept every five minutes for 14 days, per hour for 90 days and per day for 3 years. Numbers of clubs and people are kept for 3 years and numbers of requests for 24 months. A day is counted in UTC.",
+    "now": {
+      "title": "Right now",
+      "cpu": "Processor",
+      "cpuValue": "{percent} working",
+      "memory": "Memory",
+      "disk": "Disk",
+      "freeOf": "{free} free of {total}",
+      "active": "Active people {date}",
+      "silent": "There are no figures from the last quarter of an hour. The background jobs have probably stopped. Look under Jobs.",
+      "noCounts": "Clubs and people are counted once a night. The first count has not been made yet."
+    },
+    "low": {
+      "disk": "The disk is getting full. The server will soon need more room.",
+      "diskNearlyFull": "The disk is nearly full. The server needs more room now, or it will stop working.",
+      "memory": "Little memory is free. The server may get slow.",
+      "load": "The server has more to do than it can keep up with right now."
+    },
+    "source": {
+      "host": "The figures come from the server itself. Latest {time}.",
+      "worker": "The figures come from {product}, not from the server itself. Latest {time}. Processor and memory are the whole server's. The disk is the one {product} lies on. Data in and out cannot be seen from here. The help says how whoever runs the server turns on the server's own figures.",
+      "hostLast": "The server itself last sent figures {time}."
+    },
+    "period": {
+      "label": "Time",
+      "day": "24 hours",
+      "fortnight": "14 days",
+      "quarter": "90 days",
+      "years": "3 years"
+    },
+    "server": {
+      "title": "The server",
+      "partly": "For a part of the time the figures come from {product} and not from the server itself. Data in and out is missing then.",
+      "empty": "There are no figures for this time yet.",
+      "total": "Total",
+      "cpu": {
+        "title": "Processor",
+        "summary": "On average {average} of the processors worked. At most {highest}.",
+        "average": "On average",
+        "highest": "At most"
+      },
+      "memory": {
+        "title": "Memory used",
+        "summary": "At most {used} of {total} was used.",
+        "used": "Most used"
+      },
+      "disk": {
+        "title": "Disk used",
+        "summary": "{used} of {total} is used now.",
+        "free": "Least free"
+      },
+      "network": {
+        "title": "Data in and out",
+        "summary": "{in} in and {out} out during the whole time.",
+        "in": "In",
+        "out": "Out",
+        "empty": "Data in and out shows only when the server itself sends figures. The help says how to turn that on."
+      }
+    },
+    "figures": {
+      "clubs": "Clubs",
+      "accounts": "People with a login",
+      "activePeople": "Active people per day",
+      "logins": "Logins per day"
+    },
+    "people": {
+      "title": "Clubs and people",
+      "intro": "Counted once a night. An active person has used the web or the app during the day. Who it was is never kept. A number under five is shown as “fewer than 5”.",
+      "introMonths": "Each point is a month. Active people and logins are the average per day that month. Who it was is never kept. A number under five is shown as “fewer than 5”.",
+      "latest": "Latest: {count}.",
+      "onlyFew": "Fewer than 5 the whole time.",
+      "empty": "Nothing has been counted yet.",
+      "fewNote": "Days with fewer than 5 are not in the picture. They are in the table.",
+      "fewNoteMonths": "Months with fewer than 5 are not in the picture. They are in the table."
+    },
+    "platforms": {
+      "title": "Web, iPhone or Android",
+      "intro": "How the requests to the server divide over the last {days, number} days. Each time the web or the app fetches or saves something is a request, so a page is often several. Other is for example calendars fetched by a calendar program.",
+      "introYears": "How the requests to the server divide over the last three years. Each time the web or the app fetches or saves something is a request, so a page is often several. Other is for example calendars fetched by a calendar program.",
+      "web": "The web",
+      "ios": "iPhone",
+      "android": "Android",
+      "other": "Other",
+      "empty": "No requests have been counted yet.",
+      "tableDays": "Show numbers per day",
+      "tableMonths": "Show the average per day, month by month",
+      "tableWeeks": "Show the average per day, week by week"
+    }
+  },
   "openCosts": {
     "title": "What running it costs",
     "intro": "Enter what running the service costs and what has been paid in, and you see how long the money lasts. Only operators with billing see this page.",
@@ -12515,6 +12618,7 @@
       "applets": "How many clubs have each automation, and how often it fails.",
       "backups": "When everything was last backed up, and whether it could be restored.",
       "database": "What costs most in the database. The statements are shown without values.",
+      "statistics": "How the server is doing over time, how many clubs and people there are here, and whether they use the web or the app. Sums only.",
       "costs": "What running the service costs and how long the money lasts. Confirm each cost when its invoice has come.",
       "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
       "operators": "Who runs the service and what each may do. Give nobody more than they need.",
@@ -13868,6 +13972,10 @@
         "title": "How much room pictures and films may take on the server",
         "words": "operator storage space disk limit films pictures training programmes"
       },
+      "opsStatistics": {
+        "title": "Statistics: load, memory, disk, clubs and people",
+        "words": "operator operations statistics load processor cpu memory disk traffic data web iphone android logins active"
+      },
       "opsPlugins": {
         "title": "Installed add-ons",
         "words": "operator plugin"
@@ -14287,6 +14395,7 @@
         "updates": "Updates",
         "backups": "Backups",
         "database": "Database",
+        "statistics": "Statistics",
         "storage": "Storage",
         "plugins": "Add-ons",
         "networks": "Suspicious networks",

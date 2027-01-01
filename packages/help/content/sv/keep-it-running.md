@@ -3,10 +3,10 @@ id: keep-it-running
 title: Så håller du driften igång
 summary: Misslyckade jobb, säkerhetskopior, automatiseringar som krånglar och en databas som blir långsam.
 guides: operator 30
-screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/hosting
-keywords: jobb, fel, backup, databas, automatisering, långsamt
+screens: /ops/jobs, /ops/updates, /ops/applets, /ops/backups, /ops/database, /ops/statistics, /ops/hosting
+keywords: jobb, fel, backup, databas, automatisering, långsamt, statistik, belastning, disk, minne
 related: operator-console
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 Du behöver ”Drift” för det här.
@@ -54,6 +54,18 @@ Under ”Säkerhetskopior” ser du när varje del kopierades senast och när en
 Under ”Databasen” ser du vad som tar mest tid. Frågorna visas utan värden, så här finns inga personuppgifter. Det mesta är till för den som utvecklar {product}. Skicka det vidare om en fråga har blivit mycket långsammare.
 
 Börjar disken bli full behöver servern mer plats.
+
+## Statistik {#statistics}
+
+Under ”Statistik” ser du hur servern mår och hur mycket {product} används: processor, minne, disk och data in och ut över tid, hur många föreningar och personer som finns här, hur många som är aktiva och loggar in per dag, och om de använder webben, iPhone eller Android.
+
+Välj 24 timmar, 14 dagar, 90 dagar eller 3 år. Under varje bild finns ”Visa som tabell” med samma siffror.
+
+- Allt är summor. Ingen person och ingen förening går att se i dem.
+- Ett antal under fem visas som ”färre än 5”.
+- Överst står det i ord om disken eller minnet håller på att ta slut. Då behöver servern mer plats.
+
+Står det att siffrorna kommer från {product} och inte från servern själv? Då saknas data in och ut, och disken är bara den disk där {product} ligger. Den som driver servern slår på serverns egna siffror på själva servern. Det är samma tjänst som sköter uppdateringarna, och hur det görs står i driftdokumentationen, i avsnittet om statistik.
 
 ## Vem som driver tjänsten {#hosting}
 

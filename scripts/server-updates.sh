@@ -541,6 +541,7 @@ main() {
       # One at a time, also when somebody runs it by hand.
       exec {own_lock}>>"$state/server-updates.lock"
       flock --nonblock "$own_lock" || exit 75
+      [ ! -f "$here/host-figures.sh" ] || bash "$here/host-figures.sh" report || true # The statistics (P3.48).
       if is_test_server; then run_test_server; else run_production; fi
       ;;
     -h | --help) usage ;;

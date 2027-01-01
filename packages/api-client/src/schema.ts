@@ -19169,6 +19169,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ops/statistics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The server's load, memory, disk and data over time; clubs, people and logins per day; requests by platform. Numbers under five are given as "few"
+     * @description Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Statistics_read"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ops/storage": {
     parameters: {
       query?: never;
@@ -38563,6 +38583,63 @@ export interface components {
       ground?: "people" | "copyright" | "offensive" | "dangerous" | "other";
       reason: string;
       itemIds?: string[];
+    };
+    OpsStatistics: {
+      /** @enum {string} */
+      period: "day" | "fortnight" | "quarter" | "years";
+      now: {
+        /** Format: date-time */
+        at: string;
+        /** @enum {string} */
+        source: "host" | "worker";
+        cpuPercent: number | null;
+        load: number | null;
+        cores: number | null;
+        memoryTotalBytes: number | null;
+        memoryAvailableBytes: number | null;
+        diskTotalBytes: number | null;
+        diskFreeBytes: number | null;
+      } | null;
+      /** Format: date-time */
+      hostReportedAt: string | null;
+      server: components["schemas"]["StatisticsServerPoint"][];
+      days: components["schemas"]["StatisticsDay"][];
+      shares: {
+        web: number;
+        ios: number;
+        android: number;
+        other: number;
+      } | null;
+    };
+    StatisticsServerPoint: {
+      /** Format: date-time */
+      at: string;
+      seconds: number;
+      /** @enum {string} */
+      source: "host" | "worker";
+      cpuPercent: number | null;
+      cpuPercentMax: number | null;
+      load: number | null;
+      memoryTotalBytes: number | null;
+      memoryAvailableBytes: number | null;
+      diskTotalBytes: number | null;
+      diskFreeBytes: number | null;
+      networkInBytes: number | null;
+      networkOutBytes: number | null;
+    };
+    StatisticsDay: {
+      /** Format: date */
+      day: string;
+      clubs: number | "few" | null;
+      accounts: number | "few" | null;
+      activePeople: number | "few" | null;
+      logins: number | "few" | null;
+      requests: {
+        web: number | "few" | null;
+        ios: number | "few" | null;
+        android: number | "few" | null;
+        other: number | "few" | null;
+      };
     };
     StorageUse: {
       trainingFilmMb: number;
@@ -130354,6 +130431,82 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Statistics_read: {
+    parameters: {
+      query?: {
+        period?: "day" | "fortnight" | "quarter" | "years";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpsStatistics"];
+        };
       };
       /** @description Invalid request */
       400: {

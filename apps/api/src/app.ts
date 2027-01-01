@@ -13,6 +13,7 @@ import { setProductName } from "@laganda/i18n";
 import { createLogger, type Logger } from "@laganda/server-kit";
 import {
   AUTHZ_VERSION_HEADER,
+  CLIENT_PLATFORM_HEADER,
   DEV_AUTH_WARNING,
   isUuid,
   LOAD_TEST_WARNING,
@@ -28,6 +29,7 @@ import { AppModule } from "./app.module.ts";
 import type { ApiConfig } from "./config.ts";
 import { hasBearer } from "./platform/http/endpoint.ts";
 import { API_PREFIX, UNPREFIXED_PATHS } from "./platform/http/prefix.ts";
+import { countRequest } from "./platform/http/request-counts.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "./platform/infra/valkey.ts";
 import { NestPinoLogger } from "./platform/logging/nest-logger.ts";
 
@@ -136,6 +138,8 @@ export async function createApp(
       },
       "request",
     );
+    // Statistics (P3.48): one more in this process's memory, by who the client says it is.
+    if (route.startsWith(`/${API_PREFIX}/`)) countRequest(request.headers[CLIENT_PLATFORM_HEADER]);
     if (!route.startsWith("/health/")) {
       duration.record(reply.elapsedTime, {
         "http.request.method": request.method,

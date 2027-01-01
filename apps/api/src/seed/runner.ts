@@ -60,6 +60,7 @@ import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
 import { sponsorsDemoStep } from "./steps/sponsors.ts";
+import { statisticsDemoStep } from "./steps/statistics.ts";
 import { supportDemoStep } from "./steps/support.ts";
 import { trainingLibraryDemoStep } from "./steps/training-library.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
@@ -156,6 +157,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   automationsDemoStep,
   // The operator console (P3.26): counts what the steps before it made.
   operatorConsoleDemoStep,
+  // Statistics for the operator (P3.48): made up from the clock.
+  statisticsDemoStep,
   supportDemoStep,
   // Clubs around SVK with the same activity (P3.42); after the message to every club.
   nearbyClubsDemoStep,

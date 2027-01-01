@@ -112,6 +112,7 @@ export * from "./ops/note.ts";
 export * from "./ops/open-costs.ts";
 export * from "./ops/platform-messages.ts";
 export * from "./ops/server-updates.ts";
+export * from "./ops/statistics.ts";
 export * from "./ops/storage.ts";
 export * from "./ops/support.ts";
 export * from "./ops/test-users.ts";

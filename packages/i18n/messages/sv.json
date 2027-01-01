@@ -10220,6 +10220,109 @@
       }
     }
   },
+  "opsStatistics": {
+    "title": "Statistik",
+    "intro": "Hur servern mår, hur många föreningar och personer som finns här och om de använder webben eller appen. Allt är summor. Ingen person och ingen förening går att se i dem.",
+    "few": "färre än 5",
+    "notCounted": "inte räknat",
+    "notMeasured": "inte mätt",
+    "table": "Visa som tabell",
+    "hideTable": "Dölj tabellen",
+    "tableWeeks": "Visa som tabell, vecka för vecka",
+    "time": "Tid",
+    "day": "Dag",
+    "month": "Månad från",
+    "week": "Vecka från",
+    "perSecond": "{size}/s",
+    "kept": "Serverns siffror sparas var femte minut i 14 dagar, per timme i 90 dagar och per dag i 3 år. Antal föreningar och personer sparas i 3 år och antal anrop i 24 månader. Ett dygn räknas i UTC.",
+    "now": {
+      "title": "Just nu",
+      "cpu": "Processor",
+      "cpuValue": "{percent} arbetar",
+      "memory": "Minne",
+      "disk": "Disk",
+      "freeOf": "{free} ledigt av {total}",
+      "active": "Aktiva personer {date}",
+      "silent": "Det finns inga siffror från den senaste kvarten. Då står bakgrundsjobben förmodligen stilla. Titta under Jobb.",
+      "noCounts": "Föreningar och personer räknas en gång per natt. Den första räkningen är inte gjord än."
+    },
+    "low": {
+      "disk": "Disken börjar bli full. Servern behöver snart mer plats.",
+      "diskNearlyFull": "Disken är nästan full. Servern behöver mer plats nu, annars slutar den fungera.",
+      "memory": "Det är ont om ledigt minne. Servern kan bli långsam.",
+      "load": "Servern har mer att göra än den hinner med just nu."
+    },
+    "source": {
+      "host": "Siffrorna kommer från servern själv. Senast {time}.",
+      "worker": "Siffrorna kommer från {product}, inte från servern själv. Senast {time}. Processor och minne gäller hela servern. Disken är den disk där {product} ligger. Data in och ut går inte att se härifrån. I hjälpen står hur den som driver servern slår på serverns egna siffror.",
+      "hostLast": "Servern själv skickade siffror senast {time}."
+    },
+    "period": {
+      "label": "Tid",
+      "day": "24 timmar",
+      "fortnight": "14 dagar",
+      "quarter": "90 dagar",
+      "years": "3 år"
+    },
+    "server": {
+      "title": "Servern",
+      "partly": "En del av tiden kommer siffrorna från {product} och inte från servern själv. Då saknas data in och ut.",
+      "empty": "Det finns inga siffror för den här tiden än.",
+      "total": "Totalt",
+      "cpu": {
+        "title": "Processor",
+        "summary": "I snitt arbetade {average} av processorerna. Som mest {highest}.",
+        "average": "I snitt",
+        "highest": "Som mest"
+      },
+      "memory": {
+        "title": "Använt minne",
+        "summary": "Som mest användes {used} av {total}.",
+        "used": "Mest använt"
+      },
+      "disk": {
+        "title": "Använd disk",
+        "summary": "Nu används {used} av {total}.",
+        "free": "Minst ledigt"
+      },
+      "network": {
+        "title": "Data in och ut",
+        "summary": "In {in} och ut {out} under hela tiden.",
+        "in": "In",
+        "out": "Ut",
+        "empty": "Data in och ut syns bara när servern själv skickar siffror. I hjälpen står hur det slås på."
+      }
+    },
+    "figures": {
+      "clubs": "Föreningar",
+      "accounts": "Personer med inloggning",
+      "activePeople": "Aktiva personer per dag",
+      "logins": "Inloggningar per dag"
+    },
+    "people": {
+      "title": "Föreningar och personer",
+      "intro": "Räknas en gång per natt. En aktiv person har använt webben eller appen under dygnet. Vilka det var sparas aldrig. Ett antal under fem visas som ”färre än 5”.",
+      "introMonths": "Varje punkt är en månad. Aktiva personer och inloggningar är snittet per dag den månaden. Vilka det var sparas aldrig. Ett antal under fem visas som ”färre än 5”.",
+      "latest": "Senast: {count}.",
+      "onlyFew": "Färre än 5 hela tiden.",
+      "empty": "Inget är räknat än.",
+      "fewNote": "Dagar med färre än 5 syns inte i bilden. De står i tabellen.",
+      "fewNoteMonths": "Månader med färre än 5 syns inte i bilden. De står i tabellen."
+    },
+    "platforms": {
+      "title": "Webb, iPhone eller Android",
+      "intro": "Så delar sig anropen till servern de senaste {days, number} dagarna. Varje gång webben eller appen hämtar eller sparar något är ett anrop, så en sida blir ofta flera. Annat är till exempel kalendrar som ett kalenderprogram hämtar.",
+      "introYears": "Så delar sig anropen till servern de senaste tre åren. Varje gång webben eller appen hämtar eller sparar något är ett anrop, så en sida blir ofta flera. Annat är till exempel kalendrar som ett kalenderprogram hämtar.",
+      "web": "Webben",
+      "ios": "iPhone",
+      "android": "Android",
+      "other": "Annat",
+      "empty": "Inga anrop är räknade än.",
+      "tableDays": "Visa antal per dag",
+      "tableMonths": "Visa snitt per dag, månad för månad",
+      "tableWeeks": "Visa snitt per dag, vecka för vecka"
+    }
+  },
   "openCosts": {
     "title": "Kostnader för driften",
     "intro": "Skriv in vad driften kostar och vad som har satts in. Då ser du hur länge pengarna räcker. Bara operatörer med fakturering ser sidan.",
@@ -12515,6 +12618,7 @@
       "applets": "Hur många föreningar som har varje automatisering, och hur ofta den misslyckas.",
       "backups": "När allt senast säkerhetskopierades, och om det har gått att återställa.",
       "database": "Vad som kostar mest i databasen. Frågorna visas utan värden.",
+      "statistics": "Hur servern mår över tid, hur många föreningar och personer som finns här och om de använder webben eller appen. Bara summor.",
       "costs": "Vad driften kostar och hur länge pengarna räcker. Bekräfta varje kostnad när fakturan har kommit.",
       "hosting": "Namnet, länken och logotypen visas längst ner på alla sidor. Tomma fält visas inte.",
       "operators": "Vilka som sköter driften och vad var och en får göra. Ge ingen mer än hen behöver.",
@@ -13868,6 +13972,10 @@
         "title": "Hur mycket bilder och filmer får ta på servern",
         "words": "operatör lagring utrymme disk gräns filmer bilder träningsprogram"
       },
+      "opsStatistics": {
+        "title": "Statistik: belastning, minne, disk, föreningar och personer",
+        "words": "operatör drift statistik belastning processor minne disk trafik data webb iphone android inloggningar aktiva"
+      },
       "opsPlugins": {
         "title": "Installerade tillägg",
         "words": "operatör drift plugin"
@@ -14287,6 +14395,7 @@
         "updates": "Uppdateringar",
         "backups": "Säkerhetskopior",
         "database": "Databasen",
+        "statistics": "Statistik",
         "storage": "Lagring",
         "plugins": "Tillägg",
         "networks": "Misstänkta nätverk",

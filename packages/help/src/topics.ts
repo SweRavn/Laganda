@@ -176,6 +176,7 @@ export const HELP_TOPICS = {
   "ops.clubs": { page: "help-a-club", section: null },
   "ops.costs": { page: "open-costs", section: null },
   "ops.storage": { page: "room-for-films", section: null },
+  "ops.statistics": { page: "keep-it-running", section: "statistics" },
   "ops.database": { page: "keep-it-running", section: "database" },
   "ops.friend-comments": { page: "reported-friend-comments", section: "operators" },
   "ops.hosting": { page: "keep-it-running", section: "hosting" },

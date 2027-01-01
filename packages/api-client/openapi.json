@@ -69352,6 +69352,406 @@
         ],
         "additionalProperties": false
       },
+      "OpsStatistics": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "day",
+              "fortnight",
+              "quarter",
+              "years"
+            ]
+          },
+          "now": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "host",
+                  "worker"
+                ]
+              },
+              "cpuPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "load": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cores": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "memoryTotalBytes": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "memoryAvailableBytes": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "diskTotalBytes": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "diskFreeBytes": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "at",
+              "source",
+              "cpuPercent",
+              "load",
+              "cores",
+              "memoryTotalBytes",
+              "memoryAvailableBytes",
+              "diskTotalBytes",
+              "diskFreeBytes"
+            ]
+          },
+          "hostReportedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "server": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatisticsServerPoint"
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatisticsDay"
+            }
+          },
+          "shares": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "web": {
+                "type": "integer"
+              },
+              "ios": {
+                "type": "integer"
+              },
+              "android": {
+                "type": "integer"
+              },
+              "other": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "web",
+              "ios",
+              "android",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "now",
+          "hostReportedAt",
+          "server",
+          "days",
+          "shares"
+        ]
+      },
+      "StatisticsServerPoint": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seconds": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "host",
+              "worker"
+            ]
+          },
+          "cpuPercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cpuPercentMax": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "load": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "memoryTotalBytes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "memoryAvailableBytes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "diskTotalBytes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "diskFreeBytes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "networkInBytes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "networkOutBytes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "at",
+          "seconds",
+          "source",
+          "cpuPercent",
+          "cpuPercentMax",
+          "load",
+          "memoryTotalBytes",
+          "memoryAvailableBytes",
+          "diskTotalBytes",
+          "diskFreeBytes",
+          "networkInBytes",
+          "networkOutBytes"
+        ]
+      },
+      "StatisticsDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "clubs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "few"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accounts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "few"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activePeople": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "few"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logins": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "few"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requests": {
+            "type": "object",
+            "properties": {
+              "web": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 5
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "few"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ios": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 5
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "few"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "android": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 5
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "few"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "other": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 5
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "few"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "web",
+              "ios",
+              "android",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "clubs",
+          "accounts",
+          "activePeople",
+          "logins",
+          "requests"
+        ]
+      },
       "StorageUse": {
         "type": "object",
         "properties": {
@@ -200872,6 +201272,111 @@
         "responses": {
           "204": {
             "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/statistics": {
+      "get": {
+        "operationId": "Statistics_read",
+        "summary": "The server's load, memory, disk and data over time; clubs, people and logins per day; requests by platform. Numbers under five are given as \"few\"",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "fortnight",
+                "quarter",
+                "years"
+              ],
+              "default": "day"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsStatistics"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request",

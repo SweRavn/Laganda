@@ -21,8 +21,11 @@ export interface RetentionRule {
   /** The worker task that enforces it. */
   task?: string;
   status: "implemented" | "planned";
-  /** The person's own, of no club: the clubs' privacy pages leave it out. */
-  owner?: "person";
+  /**
+   * The person's own, of no club, or the installation's own without anybody
+   * in it: the clubs' privacy pages leave both out.
+   */
+  owner?: "person" | "installation";
 }
 
 export const RETENTION_RULES: readonly RetentionRule[] = [
@@ -567,6 +570,37 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     key: "fee_run_left_out",
     period: { value: 7, unit: "years" },
     task: "fees:retention",
+    status: "implemented",
+  },
+  {
+    // Statistics for the operator (P3.48, ADR 0109 point 6): figures of the
+    // server, and numbers of clubs, people and requests. Nobody is in them.
+    key: "statistics_samples",
+    period: { value: 14, unit: "days" },
+    task: "ops:statistics_daily",
+    owner: "installation",
+    status: "implemented",
+  },
+  {
+    key: "statistics_hours",
+    period: { value: 90, unit: "days" },
+    task: "ops:statistics_daily",
+    owner: "installation",
+    status: "implemented",
+  },
+  {
+    key: "statistics_days",
+    period: { value: 3, unit: "years" },
+    task: "ops:statistics_daily",
+    owner: "installation",
+    status: "implemented",
+  },
+  {
+    // Counters of use: requests by web, iPhone and Android per day.
+    key: "statistics_use",
+    period: { value: 24, unit: "months" },
+    task: "ops:statistics_daily",
+    owner: "installation",
     status: "implemented",
   },
   { key: "restorable_club_profiles", period: { value: 60, unit: "months" }, status: "planned" },

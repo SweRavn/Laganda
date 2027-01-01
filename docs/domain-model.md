@@ -1763,6 +1763,17 @@ a person, everybody together; with history) and `ops.storage_status` (one row:
 what they take, counted by the worker, and when it last warned). An upload
 reads the limits, and whether it is full, through `app.training_storage()`.
 
+Statistics for the operator (P3.48 part A, ADR 0109; capability
+`maintenance`, permission `ops.maintenance.read`; no person, club, address or
+device, and no reference to any other table): `ops.statistics_samples` (the
+server's processor, load, memory, disk and data in and out, one row per five
+minutes, from the host's service or else the worker; 14 days),
+`ops.statistics_hours` (90 days) and `ops.statistics_days` (three years) with
+the same summed up, `ops.statistics_counts` (per day: clubs, people with a
+login, active people, logins; three years) and `ops.statistics_requests` (per
+day and platform: web, ios, android, other; 24 months). The host writes through
+`ops.host_figures(jsonb)`. A number under five leaves the API as `"few"`.
+
 Messages from the operators to the clubs (P3.26 part C): `platform_messages`
 (`kind` `security`/`operations`/`news`, `audience` `managers`/`members`,
 `all_clubs`, `texts` per language, `status` `draft`/`awaiting_approval`/`sending`/

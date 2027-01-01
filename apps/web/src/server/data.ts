@@ -325,6 +325,7 @@ import {
   OpsJobsSchema,
   OpsMessageClubListSchema,
   OpsOverviewSchema,
+  OpsStatisticsSchema,
   OpsSubjectForumPageSchema,
   OpsSupportCasePageSchema,
   OpsSupportCaseSchema,
@@ -409,6 +410,7 @@ import {
   SponsorInstalmentPageSchema,
   SponsorPageSchema,
   SponsorSchema,
+  type StatisticsPeriod,
   StorageSchema,
   StorageUseSchema,
   SubjectForumSchema,
@@ -2737,6 +2739,10 @@ export const getOpsCosts = cache((to: string | null) =>
   apiGet(`/api/v1/ops/costs${to ? `?to=${to}` : ""}`, OpenCostsSchema, { nullOn: [403, 404] }),
 );
 /** What pictures and films take on this installation, and may take (P3.38). */
+/** Statistics for operators with `maintenance` (P3.48): the server, clubs and people, platforms. */
+export const getOpsStatistics = cache((period: StatisticsPeriod) =>
+  apiGet(`/api/v1/ops/statistics?period=${period}`, OpsStatisticsSchema, { nullOn: [403, 404] }),
+);
 export const getOpsStorage = cache(() =>
   apiGet("/api/v1/ops/storage", StorageUseSchema, { nullOn: [403, 404] }),
 );

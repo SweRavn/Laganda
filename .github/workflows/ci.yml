@@ -116,6 +116,10 @@ jobs:
       - name: The servers' own updates (scripts/test-server-updates.sh)
         run: bash scripts/test-server-updates.sh
 
+      # A made-up /proc and fakes of docker and df (P3.48).
+      - name: The server's figures for the statistics (scripts/test-host-figures.sh)
+        run: bash scripts/test-host-figures.sh
+
       - name: The About pages' licence lists are up to date
         run: |
           for app in mobile web; do

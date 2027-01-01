@@ -105,6 +105,8 @@ function fakeValkey() {
     },
     hdel: (key: string, field: string) => (hashes.get(key)?.delete(field), commands),
     expire: () => commands,
+    // The day's logins, a bare number (P3.48).
+    incr: (key: string) => (strings.set(key, String(Number(strings.get(key) ?? 0) + 1)), commands),
     exec: () => done([]),
   };
   return {
@@ -149,6 +151,10 @@ describe("SessionStore", () => {
       id: "public-handle",
       storageId: id,
     });
+
+    // A login adds one to the day's number, which says nothing of who (P3.48).
+    const counted = [...valkey.strings].filter(([name]) => name.startsWith("statistics:"));
+    expect(counted).toEqual([[`statistics:logins:${new Date().toISOString().slice(0, 10)}`, "1"]]);
 
     // Another key cannot read it (rotated key or tampering = logged out).
     const other = new SessionStore(valkey.client, Buffer.from(generateKeyBase64(), "base64"));
