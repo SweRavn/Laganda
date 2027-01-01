@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One training programme (P3.38 part A): its sessions by week and day, what to
 // do in each, when it was done last, and a button that starts it.
+import { programmeMediaIds } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
 import { BackLink, foldClass, LinkButton } from "@laganda/ui/links";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import {
+  friendProgrammeHref,
+  friendProgrammeLabels,
+  ReportFriendProgramme,
+} from "../../../../../../components/friend-programmes.tsx";
 import {
   copyMediaFrom,
   givenHref,
@@ -19,9 +25,13 @@ import {
   PROGRAMMES,
   programmesHref,
 } from "../../../../../../components/programme-labels.ts";
-import { ProgrammeSessions } from "../../../../../../components/training-programmes.tsx";
+import {
+  ProgrammeSessions,
+  withoutPictures,
+} from "../../../../../../components/training-programmes.tsx";
 import { resolveTimeZone } from "../../../../../../server/context.ts";
 import { getMe, getMyWards, getTrainingProgramme } from "../../../../../../server/data.ts";
+import { trainingPerson } from "../../../../../../server/training-person.ts";
 
 type Props = {
   params: Promise<{ programmeId: string }>;
@@ -41,13 +51,26 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
     getMe(),
   ]);
   const programme = await getTrainingProgramme(programmeId);
-  const { content, canManage, given } = programme;
+  const { canManage, given, fromFriend } = programme;
+  // Without the friend's name there are no pictures or films: said once, and not why.
+  const withoutMedia =
+    fromFriend !== null &&
+    fromFriend.person === null &&
+    programmeMediaIds(programme.content).length > 0;
+  const content = withoutMedia ? withoutPictures(programme.content) : programme.content;
+  const { from, day } = await friendProgrammeLabels(timeZone);
   const other = programme.personId === me.personId ? null : programme.personId;
   const ward = other ? (await getMyWards()).wards.find((w) => w.person.id === other)?.person : null;
   const last = programme.done
     .map((d) => d.startedAt)
     .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
   const list = programmesHref(other);
+  const newerHref =
+    given?.newer && given.givenProgrammeId
+      ? givenHref(given.givenProgrammeId, other)
+      : fromFriend?.newer && fromFriend.friendProgrammeId
+        ? friendProgrammeHref(fromFriend.friendProgrammeId)
+        : null;
   // The guardian of somebody from 13 is told neither when it was done nor that it was not.
   const tellsDone = canManage;
   return (
@@ -61,10 +84,21 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
           >
             {content.title}
           </PageHeading>
-          {canManage && !given ? (
-            <LinkButton href={`${PROGRAMMES}/${programme.id}/edit`} data-testid="programme-edit">
-              {t("trainingProgrammes.edit")}
-            </LinkButton>
+          {canManage && !given && !fromFriend ? (
+            <div className="flex flex-wrap gap-2">
+              <LinkButton href={`${PROGRAMMES}/${programme.id}/edit`} data-testid="programme-edit">
+                {t("trainingProgrammes.edit")}
+              </LinkButton>
+              {/* One's own, from 13 years, where the server has friends (part C). */}
+              {me.trainingFriends === true && !other && programme.audience !== "guardians" ? (
+                <LinkButton
+                  href={`${PROGRAMMES}/${programme.id}/give`}
+                  data-testid="programme-give"
+                >
+                  {t("friendProgrammes.give.title")}
+                </LinkButton>
+              ) : null}
+            </div>
           ) : null}
         </div>
         <p className="text-sm text-muted" data-testid="programme-facts">
@@ -90,6 +124,25 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
             </p>
           </>
         ) : null}
+        {fromFriend ? (
+          <div className="space-y-1 text-sm">
+            <p data-testid="programme-from-friend">
+              {[
+                from(fromFriend),
+                t("givenProgrammes.givenOn", { date: day(fromFriend.givenAt) }),
+              ].join(" · ")}
+            </p>
+            <p className="font-medium">{t("givenProgrammes.notCare")}</p>
+            <p className="text-muted" data-testid="programme-fixed">
+              {t("friendProgrammes.copy.fixed")}
+            </p>
+            {withoutMedia ? (
+              <p className="text-muted" data-testid="programme-no-media">
+                {t("friendProgrammes.copy.noMedia")}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       {query.done ? (
         <Notice>{t("myTraining.form.saved")}</Notice>
@@ -103,7 +156,7 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
         <Notice>{t("givenProgrammes.newer.done")}</Notice>
       ) : null}
       <FormError code={query.error} />
-      {given?.newer && given.givenProgrammeId ? (
+      {newerHref ? (
         <section
           className="space-y-2 rounded-lg border border-border bg-raised p-4"
           aria-labelledby="programme-newer"
@@ -115,10 +168,7 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
           <p className="text-sm">
             {t(other ? "givenProgrammes.newer.textWard" : "givenProgrammes.newer.text")}
           </p>
-          <LinkButton
-            href={givenHref(given.givenProgrammeId, other)}
-            data-testid="programme-newer-show"
-          >
+          <LinkButton href={newerHref} data-testid="programme-newer-show">
             {t("givenProgrammes.newer.show")}
           </LinkButton>
         </section>
@@ -138,7 +188,7 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
         }}
         timeZone={timeZone}
         person={other}
-        {...(given ? { mediaFrom: copyMediaFrom(programme.id) } : {})}
+        {...(given || fromFriend ? { mediaFrom: copyMediaFrom(programme.id) } : {})}
       />
       {canManage ? (
         <details>
@@ -150,11 +200,13 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
             <input type="hidden" name="next" value={list} />
             <p className="text-sm">
               {t(
-                !given
-                  ? "trainingProgrammes.removeQuestion"
-                  : given.toOne
-                    ? "givenProgrammes.copy.removeOne"
-                    : "givenProgrammes.copy.removeGroup",
+                fromFriend
+                  ? "friendProgrammes.copy.remove"
+                  : !given
+                    ? "trainingProgrammes.removeQuestion"
+                    : given.toOne
+                      ? "givenProgrammes.copy.removeOne"
+                      : "givenProgrammes.copy.removeGroup",
               )}
             </p>
             <button
@@ -174,6 +226,14 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
               ? { programmeId: given.givenProgrammeId }
               : { copyId: programme.id }
           }
+          next={list}
+        />
+      ) : null}
+      {fromFriend?.friendProgrammeId ? (
+        <ReportFriendProgramme
+          id={fromFriend.friendProgrammeId}
+          copy
+          young={other !== null || (await trainingPerson(undefined)).person.audience !== "self"}
           next={list}
         />
       ) : null}

@@ -5,8 +5,8 @@ summary: Write sessions with exercises, pictures and short films, and start them
 guides: member 49
 screens: /me/training/programmes, /me/training/programmes/new, /me/training/programmes/[programmeId], /me/training/programmes/[programmeId]/edit
 keywords: training programme, own programme, strength, gym, sets, weight, film, picture, rehab, physiotherapist
-related: my-training, who-may-film
-updated: 2026-12-29
+related: my-training, who-may-film, friend-programmes
+updated: 2026-12-31
 ---
 
 A training programme is sessions that you plan ahead. It can be three gym sessions a week or the exercises you are going to do at home. The programmes are under “My training”.
@@ -46,6 +46,8 @@ Only you. Not the coach and not the club.
 - **From 18:** nobody but you.
 
 If you delete the programme, the pictures and films disappear too. The sessions you have done remain.
+
+If you have friends in “My training”, you can [give the programme to a friend](help:friend-programmes). That only happens if you do it yourself.
 
 ## This is not health care {#health}
 

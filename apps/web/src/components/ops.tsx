@@ -42,6 +42,11 @@ export const OPS_NAVIGATION: readonly {
       { key: "forumSettings", href: "/ops/forum/settings", forum: true },
       { key: "forumSubjects", href: "/ops/forum/subjects", forum: true },
       { key: "friendComments", href: "/ops/training-friends", trainingFriends: true },
+      {
+        key: "friendProgrammes",
+        href: "/ops/training-friends/programmes",
+        trainingFriends: true,
+      },
     ],
   },
   {

@@ -5,6 +5,10 @@ import { formatDateTime, personLabel } from "@laganda/ui";
 import { BackLink, Choices, LinkButton, LinkRows, RowLink } from "@laganda/ui/links";
 
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import {
+  friendProgrammeLabels,
+  OffersFromFriends,
+} from "../../../../../components/friend-programmes.tsx";
 import { givenLabels, MyGiven } from "../../../../../components/given-programmes.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
@@ -14,7 +18,9 @@ import {
 } from "../../../../../components/programme-labels.ts";
 import { resolveTimeZone } from "../../../../../server/context.ts";
 import {
+  getFriendProgrammeOffers,
   getGivenMedia,
+  getMe,
   getMyGivenProgrammes,
   getTrainingProgrammes,
 } from "../../../../../server/data.ts";
@@ -27,15 +33,22 @@ export async function generateMetadata() {
 }
 
 export default async function ProgrammesPage({ searchParams }: Props) {
-  const [query, timeZone] = await Promise.all([searchParams, resolveTimeZone()]);
-  const { t, locale, author } = await givenLabels(timeZone);
+  const [query, timeZone, me] = await Promise.all([searchParams, resolveTimeZone(), getMe()]);
+  const [{ t, locale, author }, { from }] = await Promise.all([
+    givenLabels(timeZone),
+    friendProgrammeLabels(timeZone),
+  ]);
   const { person, people, home } = await keepsTraining(query.person);
   const other = person.self ? null : person.person.id;
-  const [{ items, canManage, underReview }, given, others] = await Promise.all([
+  const [{ items, canManage, underReview }, given, others, offers] = await Promise.all([
     getTrainingProgrammes(other),
     getMyGivenProgrammes(other),
     // A leader's pictures that others have; below 13 there are none.
     person.self && person.canConsent ? getGivenMedia(null) : null,
+    // Friends are for those from 13 (P3.38 part C).
+    me.trainingFriends === true && person.audience !== "guardians"
+      ? getFriendProgrammeOffers(other)
+      : null,
   ]);
   const leaders = {
     given,
@@ -44,6 +57,7 @@ export default async function ProgrammesPage({ searchParams }: Props) {
     name: other ? personLabel(person.person) : "",
     next: programmesHref(other),
   };
+  const { name, next } = leaders;
   const limited = person.audience === "guardians_limited";
   return (
     <div className="max-w-2xl space-y-6">
@@ -79,8 +93,24 @@ export default async function ProgrammesPage({ searchParams }: Props) {
         </p>
       </div>
       {query.deleted ? <Notice>{t("trainingProgrammes.web.deleted")}</Notice> : null}
-      {query.answered ? <Notice>{t("givenProgrammes.mine.putAside")}</Notice> : null}
-      {query.told ? <Notice>{t("givenProgrammes.report.sent")}</Notice> : null}
+      {query.answered ? (
+        <Notice>
+          {t(
+            query.answered === "friend"
+              ? "friendProgrammes.offers.putAside"
+              : "givenProgrammes.mine.putAside",
+          )}
+        </Notice>
+      ) : null}
+      {query.told ? (
+        <Notice>
+          {t(
+            query.told === "friend"
+              ? "friendProgrammes.report.sent"
+              : "givenProgrammes.report.sent",
+          )}
+        </Notice>
+      ) : null}
       <FormError code={query.error} />
       {people.length > 1 ? (
         <Choices aria-label={t("myTraining.people")} data-testid="training-people">
@@ -101,6 +131,7 @@ export default async function ProgrammesPage({ searchParams }: Props) {
         </p>
       ) : null}
       <MyGiven {...leaders} state="new" />
+      {offers ? <OffersFromFriends {...{ offers, name, timeZone, next }} state="new" /> : null}
       {items.length === 0 ? (
         <p className="text-muted" data-testid="programmes-empty">
           {t("trainingProgrammes.empty")}
@@ -120,6 +151,7 @@ export default async function ProgrammesPage({ searchParams }: Props) {
                 <span className="block text-sm text-muted">
                   {[
                     ...(p.given ? [author(p.given)] : []),
+                    ...(p.fromFriend ? [from(p.fromFriend)] : []),
                     t("trainingProgrammes.sessionCount", { count: p.sessions ?? 0 }),
                     // The guardian of somebody from 13 is told neither when nor that it was not.
                     ...(limited && other
@@ -136,7 +168,7 @@ export default async function ProgrammesPage({ searchParams }: Props) {
                             : t("trainingProgrammes.notDone"),
                         ]),
                   ].join(" · ")}
-                  {p.given?.newer ? (
+                  {p.given?.newer || p.fromFriend?.newer ? (
                     <span className="block font-medium text-text" data-testid="programme-newer">
                       {t("givenProgrammes.newer.title")}
                     </span>
@@ -148,6 +180,9 @@ export default async function ProgrammesPage({ searchParams }: Props) {
         </ul>
       )}
       <MyGiven {...leaders} state="put_aside" />
+      {offers ? (
+        <OffersFromFriends {...{ offers, name, timeZone, next }} state="put_aside" />
+      ) : null}
       {others && others.items.length > 0 ? (
         <LinkRows
           items={[

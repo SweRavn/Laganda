@@ -21,10 +21,19 @@ export type CaseStatus = "open" | "closed";
 export const caseStatus = (value: string | string[] | undefined): CaseStatus =>
   value === "closed" ? "closed" : "open";
 
-export async function CaseChoices({ base, status }: { base: string; status: CaseStatus }) {
+export async function CaseChoices({
+  base,
+  status,
+  label,
+}: {
+  base: string;
+  status: CaseStatus;
+  /** What the cases are about, when not friends' comments. */
+  label?: string;
+}) {
   const t = await getTranslations();
   return (
-    <Choices aria-label={t("trainingFriends.cases.title")}>
+    <Choices aria-label={label ?? t("trainingFriends.cases.title")}>
       {(["open", "closed"] as const).map((s) => (
         <a key={s} href={`${base}?status=${s}`} aria-current={s === status ? "page" : undefined}>
           {t(`safeguarding.${s}`)}

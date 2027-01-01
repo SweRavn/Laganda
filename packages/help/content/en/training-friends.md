@@ -5,7 +5,7 @@ summary: Show workouts to friends, say “Go!” and write to each other.
 guides: member 54, young 46
 screens: /me/training/friends, /me/training/friends/ask, /me/training/friends/code, /me/training/friends/workouts, /me/training/friends/workouts/[workoutId]
 keywords: friend, buddy, cheer, code, qr, comment, share workouts, report, stop being friends
-related: my-training, share-workouts
+related: my-training, share-workouts, friend-programmes
 updated: 2026-12-31
 ---
 
@@ -37,7 +37,7 @@ Have you been given a code? Open the link, or choose “Use a code” and paste 
 
 Being friends shows nothing by itself. Choose “No workouts”, “One workout at a time” or “All workouts from today”. The choice is for all your friends. On each workout you can choose “Show to friends” or “Do not show to friends”.
 
-A friend sees what you did, on which day, how far, for how long and how fast, and exercises with sets and weights. A friend never sees pulse, how it felt, notes, the time of day or sessions with a club.
+A friend sees what you did, on which day, how far, for how long and how fast, and exercises with sets and weights. A friend never sees pulse, how it felt, notes, the time of day or sessions with a club. A friend sees a training programme only if you [give it away](help:friend-programmes).
 
 ## Cheer and write {#workouts}
 

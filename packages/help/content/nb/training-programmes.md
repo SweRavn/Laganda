@@ -5,8 +5,8 @@ summary: Skriv økter med øvelser, bilder og korte filmer, og start dem når du
 guides: member 49
 screens: /me/training/programmes, /me/training/programmes/new, /me/training/programmes/[programmeId], /me/training/programmes/[programmeId]/edit
 keywords: treningsprogram, eget program, styrke, treningssenter, sett, vekt, film, bilde, rehabilitering, fysioterapeut
-related: my-training, who-may-film
-updated: 2026-12-29
+related: my-training, who-may-film, friend-programmes
+updated: 2026-12-31
 ---
 
 Et treningsprogram er økter som du planlegger på forhånd. Det kan være tre styrkeøkter i uken eller øvelsene du skal gjøre hjemme. Programmene ligger under «Min trening».
@@ -46,6 +46,8 @@ Bare du. Ikke treneren og ikke klubben.
 - **Fra 18 år:** ingen andre enn du.
 
 Sletter du programmet, forsvinner også bildene og filmene. Øktene du har gjort, blir værende.
+
+Har du venner i «Min trening», kan du [gi programmet til en venn](help:friend-programmes). Det skjer bare hvis du gjør det selv.
 
 ## Dette er ikke helsehjelp {#health}
 

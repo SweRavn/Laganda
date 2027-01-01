@@ -62,16 +62,16 @@ export async function FriendsTabs({
   open,
 }: {
   other: string | null;
-  open: "friends" | "workouts";
+  open: "friends" | "workouts" | "programmes";
 }) {
   const { t } = await trainingLabels();
   return (
     <Tabs
       label={t("trainingFriends.title")}
       testId="friends-tabs"
-      items={(["friends", "workouts"] as const).map((key) => ({
+      items={(["friends", "workouts", "programmes"] as const).map((key) => ({
         key,
-        href: friendsHref(other, key === "friends" ? "" : "/workouts"),
+        href: friendsHref(other, key === "friends" ? "" : `/${key}`),
         label: t(`trainingFriends.tabs.${key}`),
         current: key === open,
       }))}
@@ -142,13 +142,33 @@ export async function BeforeFriends({
   );
 }
 
+/** Whoever has agreed to an earlier text reads the new one; what they show stays as it is. */
+export async function ConsentAgain({ sharing }: { sharing: TrainingFriends["sharing"] }) {
+  if (!sharing || sharing.textVersion === TRAINING_FRIENDS_TEXT_VERSION) return null;
+  const { t } = await trainingLabels();
+  return (
+    <section
+      className="max-w-prose space-y-3 rounded-lg border border-border bg-raised p-4"
+      aria-labelledby="friends-consent-again"
+      data-testid="friends-consent-again"
+    >
+      <h2 id="friends-consent-again" className="text-lg font-semibold">
+        {t("trainingFriends.consent.changedTitle")}
+      </h2>
+      <p>{t("trainingFriends.consent.changed")}</p>
+      <ConsentForm scope={sharing.scope} again />
+    </section>
+  );
+}
+
 /** The text and the yes: before the first friend, and when the text is another. */
-export async function ConsentForm({ scope }: { scope: string }) {
+async function ConsentForm({ scope, again }: { scope: string; again?: boolean }) {
   const { t } = await trainingLabels();
   return (
     <ActionForm action="friends-consent" className="space-y-3">
       <input type="hidden" name="textVersion" value={TRAINING_FRIENDS_TEXT_VERSION} />
       <input type="hidden" name="scope" value={scope} />
+      {again ? <input type="hidden" name="again" value="1" /> : null}
       <p className="rounded-md border border-border bg-bg p-3 text-sm">
         {t(`consentTexts.training_friends.v${TRAINING_FRIENDS_TEXT_VERSION}`)}
       </p>

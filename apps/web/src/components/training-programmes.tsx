@@ -2,6 +2,7 @@
 // One's own training programmes (P3.38 part A, ADR 0100), on the server: a
 // programme as it is read, and the form it is written in (programme-form.tsx).
 import {
+  type ProgrammeContent,
   type ProgrammeExercise,
   type ProgrammeSession,
   type TrainingProgramme,
@@ -26,6 +27,15 @@ export type ReadProgramme = Pick<TrainingProgramme, "id" | "content" | "media"> 
   done?: TrainingProgramme["done"];
   canManage?: boolean;
 };
+
+/** A copy without its pictures and films, where they are not shown. */
+export const withoutPictures = (content: ProgrammeContent): ProgrammeContent => ({
+  ...content,
+  sessions: content.sessions.map((s) => ({
+    ...s,
+    exercises: s.exercises.map((e) => ({ ...e, media: [] })),
+  })),
+});
 
 /** The sessions by week and day, each with a button that starts it. */
 export async function ProgrammeSessions({

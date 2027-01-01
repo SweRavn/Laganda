@@ -3,12 +3,14 @@
 // other: Oskar and Liam (14, IKN P2012) say yes, Liam asks, Oskar answers and
 // shows a workout, they cheer and write, Oskar reports and Karin closes it;
 // Anna reads and changes nothing; Johan and Lars, both grown up, become
-// friends by a code and a report between them goes to the operators. Last,
-// without scripts, it all ends, and everything is as it was.
+// friends by a code and a report between them goes to the operators. Between
+// both pairs programmes are given (P3.38 part C): put aside, added, newer,
+// taken back and reported. Last, without scripts, it all ends, and everything
+// is as it was.
 
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
-import { scanQrCode } from "./helpers.ts";
+import { axe, scanQrCode } from "./helpers.ts";
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -16,6 +18,32 @@ test.describe.configure({ mode: "serial" });
 const FRIENDS = "/me/training/friends";
 const FEED = `${FRIENDS}/workouts`;
 const [HELLO, ANSWER, RUDE] = ["Nice run!", "Tack! Kör vi på lördag?", "You are so slow."];
+
+const PROGRAMMES = "/me/training/programmes";
+const SHARED = `${FRIENDS}/programmes`;
+const stamp = Date.now().toString(36);
+const [HOME, OUTSIDE] = [`Hemma ${stamp}`, `Ute ${stamp}`];
+/** Oskar's own programme, and Johan's. */
+let home = "";
+let outside = "";
+
+const serious = async (page: Page) =>
+  (await axe(page)).violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+const writeProgramme = async (page: Page, title: string) => {
+  await page.goto(`${PROGRAMMES}/new`);
+  await page.getByTestId("programme-title").fill(title);
+  await page.getByTestId("session-title").first().fill("Ben");
+  await page.getByTestId("exercise-name").first().fill("Knäböj");
+  await page.getByTestId("programme-save").click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
+  return new URL(page.url()).pathname;
+};
+const reportProgramme = async (page: Page) => {
+  await page.getByTestId("friend-programme-report-open").click();
+  await page.locator('input[name="reason"]').first().check();
+  await page.getByTestId("friend-programme-report").click();
+  await expect(page.getByTestId("notice")).toBeVisible();
+};
 
 const latest = async (page: Page) => {
   await page.goto("/me/training?unit=month");
@@ -72,7 +100,11 @@ test("somebody in the team is asked, and answers", async ({ page }) => {
   await page.goto(FRIENDS);
   await page.getByTestId("friends-consent-give").click();
   await page.getByTestId("friends-ask").click();
-  await page.getByTestId("friend-teams").getByRole("link", { name: "P2012" }).click();
+  // Named after the year they were born, which moves with the demo data.
+  await page
+    .getByTestId("friend-teams")
+    .getByRole("link", { name: /^P\d{4}/ })
+    .click();
   const oskar = page.getByTestId("friend-candidate").filter({ hasText: "Oskar Lindqvist" });
   await oskar.getByTestId("friend-ask").click();
   await expect(oskar.getByTestId("friend-candidate-state")).toBeVisible();
@@ -218,6 +250,167 @@ test("between grown-ups a report goes to the operators", async ({ page }) => {
   await expect(reported).toContainText("Lars Haugen");
   await expect(page.getByTestId("ops-friend-comments")).not.toContainText("Johan Nilsson");
   await close(page, "Var det alt?");
+});
+
+test("a programme is given to a friend, and what follows is said before", async ({ page }) => {
+  await loginAs(page, PERSONAS.oskar, { returnTo: PROGRAMMES });
+  home = await writeProgramme(page, HOME);
+  await page.getByTestId("programme-give").click();
+  await expect(page.getByTestId("give-guardians")).toContainText("vårdnadshavare läser");
+  await expect(page.getByTestId("give-about")).toContainText("Bilder och filmer stannar hos dig");
+  await expect(page.getByTestId("give-about")).toContainText("Du får inte veta");
+  expect(await serious(page)).toEqual([]);
+  await page.getByTestId("friend-programme-give").click();
+  await expect(page.getByTestId("give-nobody")).toBeVisible();
+  await page.getByLabel("Liam Yilmaz").check();
+  await page.getByTestId("friend-programme-give").click();
+  await expect(page.getByTestId("notice")).toContainText("Du har gett programmet");
+  await expect(page.getByTestId("given-to-friend")).toContainText("Liam Yilmaz");
+  await expect(page.getByTestId("friend-programme-newest")).toHaveCount(0);
+  await page.getByTestId("give-all").click();
+  await expect(page.getByTestId("given-to-friend")).toContainText(HOME);
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the friend puts it aside, adds it and cannot change it or give it further", async ({
+  page,
+}) => {
+  await loginAs(page, PERSONAS.liam, { returnTo: PROGRAMMES });
+  const offer = page.getByTestId("from-friend").filter({ hasText: HOME });
+  await expect(offer).toContainText("Programme from Oskar Lindqvist");
+  await offer.getByTestId("friend-programme-not-now").click();
+  await expect(page.getByTestId("notice")).toContainText("Programmes from friends for later");
+  await page.goto(SHARED);
+  await page.getByTestId("from-friends-put_aside").getByRole("link", { name: HOME }).last().click();
+  await expect(page.getByTestId("friend-programme-free")).toContainText("is not told");
+  await expect(page.getByTestId("friend-programme-not-now")).toHaveCount(0);
+  await expect(page.getByTestId("programme-exercise")).toContainText("Knäböj");
+  expect(await serious(page)).toEqual([]);
+  await page.getByTestId("friend-programme-add").click();
+  await expect(page.getByTestId("notice")).toBeVisible();
+  await expect(page.getByTestId("programme-from-friend")).toContainText(
+    "Programme from Oskar Lindqvist",
+  );
+  await expect(page.getByTestId("programme-start")).toBeVisible();
+  await expect(page.getByTestId("programme-edit")).toHaveCount(0);
+  await expect(page.getByTestId("programme-give")).toHaveCount(0);
+  const copy = new URL(page.url()).pathname;
+  for (const way of ["edit", "give"]) {
+    await page.goto(`${copy}/${way}`);
+    await expect(page).toHaveURL(new RegExp(`${copy}$`));
+  }
+});
+
+test("the giver is told nothing, and gives the newest version", async ({ page }) => {
+  await loginAs(page, PERSONAS.oskar, { returnTo: home });
+  await page.getByTestId("programme-edit").click();
+  await page.getByTestId("exercise-name").first().fill("Utfall");
+  await page.getByTestId("programme-save").click();
+  await expect(page.getByTestId("programme-exercise")).toContainText("Utfall");
+  await page.goto(`${home}/give`);
+  await expect(page.getByTestId("given-to-friend")).not.toContainText("har lagt till");
+  await page.getByTestId("friend-programme-newest").click();
+  await expect(page.getByTestId("notice")).toContainText("nyaste versionen");
+  await expect(page.getByTestId("friend-programme-newest")).toHaveCount(0);
+
+  await loginAs(page, PERSONAS.liam, { returnTo: PROGRAMMES });
+  await page.getByTestId("programmes").getByRole("link", { name: HOME }).click();
+  await expect(page.getByTestId("programme-exercise")).toContainText("Knäböj");
+  await page.getByTestId("programme-newer-show").click();
+  await expect(page.getByTestId("programme-exercise")).toContainText("Utfall");
+  await page.getByTestId("friend-programme-add").click();
+  await expect(page.getByTestId("notice")).toContainText("new version");
+  await expect(page.getByTestId("programme-exercise")).toContainText("Utfall");
+});
+
+test("a guardian reads what is given and what is got", async ({ page }) => {
+  await loginAs(page, PERSONAS.anna, { returnTo: `${SHARED}?person=${PERSONAS.oskar.id}` });
+  await page.getByTestId("given-to-friend").getByRole("link", { name: HOME }).click();
+  await expect(page.getByTestId("friend-programme-facts")).toContainText("Oskar Lindqvist");
+  await expect(page.getByTestId("programme-exercise")).toContainText("Utfall");
+  await expect(page.getByTestId("friend-programme-take-back-open")).toHaveCount(0);
+  await expect(page.getByTestId("friend-programme-report-open")).toHaveCount(0);
+
+  await loginAs(page, PERSONAS.ahmed, {
+    returnTo: `${PROGRAMMES}?person=${PERSONAS.liam.id}`,
+  });
+  await page.getByTestId("programmes").getByRole("link", { name: HOME }).click();
+  await expect(page.getByTestId("programme-exercise")).toContainText("Utfall");
+  await expect(page.getByTestId("programme-start")).toHaveCount(0);
+  await expect(page.getByTestId("programme-delete-open")).toHaveCount(0);
+  await expect(page.getByTestId("friend-programme-report-open")).toBeVisible();
+});
+
+test("a copy is reported, and an officer takes it away", async ({ page }) => {
+  await loginAs(page, PERSONAS.liam, { returnTo: PROGRAMMES });
+  await page.getByTestId("programmes").getByRole("link", { name: HOME }).click();
+  await reportProgramme(page);
+  await expect(page.getByRole("main")).not.toContainText(HOME);
+
+  await loginAs(page, PERSONAS.karin, {
+    returnTo: `/clubs/${CLUBS.ikn}/safeguarding/friend-programmes`,
+    mfa: true,
+  });
+  await page.getByTestId("friend-programme-report-row").getByRole("link").click();
+  await expect(page.getByTestId("friend-programme-case-facts")).toContainText("Oskar Lindqvist");
+  await expect(page.getByTestId("friend-programme-case-content")).toContainText("Utfall");
+  expect(await serious(page)).toEqual([]);
+  await page.locator('input[value="programme_removed"]').check();
+  await page.getByTestId("friend-programme-report-close").click();
+  await expect(page.getByTestId("friend-sure-needed")).toBeVisible();
+  await page.locator('input[value="programme_removed"]').check();
+  await page.getByTestId("friend-programme-sure").check();
+  await page.getByTestId("friend-programme-report-close").click();
+  await expect(page.getByTestId("friend-programme-report-close")).toHaveCount(0);
+
+  // Whoever gave it has theirs, and is told nothing.
+  await loginAs(page, PERSONAS.oskar, { returnTo: `${home}/give` });
+  await expect(page.getByTestId("given-to-friend")).toContainText("Liam Yilmaz");
+  await expect(page.getByRole("main")).not.toContainText("anmäl");
+  await page.goto(home);
+  await page.getByTestId("programme-delete-open").click();
+  await page.getByTestId("programme-delete-confirm").click();
+  await expect(page.getByTestId("notice")).toBeVisible();
+});
+
+test("between grown-ups it works without scripts, and the operators judge", async ({
+  page,
+  browser,
+}) => {
+  await loginAs(page, PERSONAS.johan, { returnTo: PROGRAMMES });
+  outside = await writeProgramme(page, OUTSIDE);
+  const plain = await withoutScripts(browser);
+  await loginAs(plain, PERSONAS.johan, { returnTo: `${outside}/give` });
+  await expect(plain.getByTestId("give-guardians")).toHaveCount(0);
+  await expect(plain.getByTestId("give-about")).toContainText("Bilder och filmer följer med");
+  await plain.getByLabel("Lars Haugen").check();
+  await plain.getByTestId("friend-programme-give").click();
+  await expect(plain.getByTestId("given-to-friend")).toContainText("Lars Haugen");
+
+  await loginAs(plain, PERSONAS.lars, { returnTo: SHARED });
+  await plain.getByTestId("from-friend-open").click();
+  await expect(plain.getByTestId("friend-programme-add")).toBeVisible();
+  await reportProgramme(plain);
+  await expect(plain.getByTestId("friend-programmes-none")).toBeVisible();
+
+  await loginAs(plain, PERSONAS.operator, { returnTo: "/ops/training-friends", mfa: true });
+  await plain.getByTestId("ops-programmes-waiting").getByRole("link").click();
+  await plain.getByTestId("friend-programme-report-row").getByRole("link").click();
+  await expect(plain.getByTestId("ops-friend-programme")).toContainText("Johan Nilsson");
+  await expect(plain.getByTestId("ops-friend-programme")).not.toContainText("Lars Haugen");
+  await plain.locator('input[value="no_action"]').check();
+  await plain.getByTestId("friend-programme-report-close").click();
+  await expect(plain.getByTestId("friend-programme-report-close")).toHaveCount(0);
+
+  await loginAs(plain, PERSONAS.lars, { returnTo: SHARED });
+  await expect(plain.getByTestId("from-friend")).toContainText(OUTSIDE);
+  await loginAs(plain, PERSONAS.johan, { returnTo: `${outside}/give` });
+  await plain.getByTestId("friend-programme-take-back-open").click();
+  await plain.getByTestId("friend-programme-take-back").click();
+  await expect(plain.getByTestId("given-to-friend")).toHaveCount(0);
+  await loginAs(plain, PERSONAS.lars, { returnTo: SHARED });
+  await expect(plain.getByTestId("friend-programmes-none")).toBeVisible();
+  await plain.context().close();
 });
 
 test("without scripts a code is pasted, a friendship ends and the consent is taken back", async ({

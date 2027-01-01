@@ -404,6 +404,7 @@ export type EnumNamespace =
   | "trainingFriends.share.scopes"
   | "trainingFriends.ask.states"
   | "trainingFriends.cases.outcomes"
+  | "friendProgrammes.cases.outcomes"
   | "workoutSharing.cases.outcomes"
   | "workoutSharing.kindsShort"
   | "myTraining.state"

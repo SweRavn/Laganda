@@ -378,6 +378,13 @@ export const ADMINISTRATION_SECTIONS: readonly Section[] = [
         feature: "trainingFriends",
       },
       {
+        key: "friend-programmes",
+        path: "/safeguarding/friend-programmes",
+        label: "friendProgrammes.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "trainingFriends",
+      },
+      {
         key: "given-programmes",
         path: "/safeguarding/given-programmes",
         label: "givenProgrammes.cases.short",

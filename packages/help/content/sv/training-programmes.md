@@ -5,8 +5,8 @@ summary: Skriv pass med övningar, bilder och korta filmer, och starta dem när 
 guides: member 49
 screens: /me/training/programmes, /me/training/programmes/new, /me/training/programmes/[programmeId], /me/training/programmes/[programmeId]/edit
 keywords: träningsprogram, eget program, passprogram, styrka, gym, set, kilo, film, bild, rehab, sjukgymnast
-related: my-training, who-may-film
-updated: 2026-12-29
+related: my-training, who-may-film, friend-programmes
+updated: 2026-12-31
 ---
 
 Ett träningsprogram är pass som du planerar i förväg. Det kan vara tre gympass i veckan eller övningarna du ska göra hemma. Programmen ligger under ”Min träning”.
@@ -46,6 +46,8 @@ Bara du. Inte tränaren och inte föreningen.
 - **Från 18 år:** ingen annan än du.
 
 Tar du bort programmet försvinner också bilderna och filmerna. Passen du har gjort finns kvar.
+
+Har du vänner i ”Min träning” kan du [ge programmet till en vän](help:friend-programmes). Det händer bara om du själv gör det.
 
 ## Det här är inte vård {#health}
 

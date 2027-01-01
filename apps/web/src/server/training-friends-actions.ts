@@ -30,8 +30,8 @@ const id = (form: FormData, name: string): string | null => {
 const oneOf = <T extends string>(all: readonly T[], value: string): T | null =>
   all.find((v) => v === value) ?? null;
 /** `?<notice>=1` on the way back: what was done is said there. */
-const told = (path: string, notice: string) =>
-  `${path}${path.includes("?") ? "&" : "?"}${notice}=1`;
+const told = (path: string, notice: string, value = "1") =>
+  `${path}${path.includes("?") ? "&" : "?"}${notice}=${value}`;
 const back = (form: FormData, fallback = FRIENDS) => safeReturnTo(text(form, "back"), fallback);
 const post = (path: string, body: object): ApiCall => ({ path, method: "POST", body });
 
@@ -67,7 +67,8 @@ export const TRAINING_FRIENDS_ACTIONS: Record<string, FormAction> = {
         textVersion: Number(text(form, "textVersion")) || TRAINING_FRIENDS_TEXT_VERSION + 1,
       } satisfies PutFriendSharingInput,
     }),
-    done: (form) => told(back(form), "saved"),
+    // `again`: a new text, and what was chosen before still holds.
+    done: (form) => told(back(form), "saved", text(form, "again") === "1" ? "again" : "1"),
   },
   "friends-share": {
     call: (form) => {

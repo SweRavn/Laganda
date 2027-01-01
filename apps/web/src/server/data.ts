@@ -183,6 +183,10 @@ import {
   ForumThreadPageSchema,
   ForumThreadSchema,
   FriendCommentReportPageSchema,
+  FriendProgrammeOffersSchema,
+  FriendProgrammeReportDetailSchema,
+  FriendProgrammeReportPageSchema,
+  FriendProgrammeSchema,
   FriendWorkoutPageSchema,
   FriendWorkoutViewSchema,
   GivenMediaPageSchema,
@@ -190,6 +194,7 @@ import {
   GivenProgrammeReportDetailSchema,
   GivenProgrammeReportPageSchema,
   GivenProgrammeSchema,
+  GivenToFriendPageSchema,
   GoverningDocumentSchema,
   GoverningVersionTextSchema,
   GrantReportSchema,
@@ -321,6 +326,8 @@ import {
   OpsForumReportPageSchema,
   OpsForumSchema,
   OpsFriendCommentReportPageSchema,
+  OpsFriendProgrammeReportDetailSchema,
+  OpsFriendProgrammeReportPageSchema,
   OpsHostingOrganizationSchema,
   OpsJobsSchema,
   OpsMessageClubListSchema,
@@ -2259,6 +2266,49 @@ export const getOpsFriendCommentReports = (status: "open" | "closed", cursor: st
   apiGet(
     `/api/v1/ops/training-friends/reports${page(new URLSearchParams({ status, ...cursorOf(cursor) }))}`,
     OpsFriendCommentReportPageSchema,
+    { nullOn: [403] },
+  );
+// Training programmes between friends (P3.38 part C). `personId`: a child's, for a guardian.
+/** What friends have given and that is not added. */
+export const getFriendProgrammeOffers = (personId: string | null) =>
+  required(
+    `/api/v1/me/training/friend-programmes${page(new URLSearchParams(ofPerson(personId)))}`,
+    FriendProgrammeOffersSchema,
+  );
+export const getGivenToFriends = (personId: string | null, limit: number, cursor: string | null) =>
+  required(
+    `/api/v1/me/training/friend-programmes/given${page(
+      new URLSearchParams({ limit: String(limit), ...ofPerson(personId), ...cursorOf(cursor) }),
+    )}`,
+    GivenToFriendPageSchema,
+  );
+export const getFriendProgramme = cache((friendProgrammeId: string) =>
+  required(`/api/v1/friend-programmes/${requireId(friendProgrammeId)}`, FriendProgrammeSchema),
+);
+export const getFriendProgrammeReports = (
+  clubId: string,
+  status: "open" | "closed",
+  cursor: string | null,
+) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/friend-programmes${page(new URLSearchParams({ status, ...cursorOf(cursor) }))}`,
+    FriendProgrammeReportPageSchema,
+  );
+export const getFriendProgrammeReport = (clubId: string, reportId: string) =>
+  historyGet(
+    `/api/v1/clubs/${requireId(clubId)}/safeguarding/friend-programmes/${requireId(reportId)}`,
+    FriendProgrammeReportDetailSchema,
+  );
+export const getOpsFriendProgrammeReports = (status: "open" | "closed", cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/training-friends/programme-reports${page(new URLSearchParams({ status, ...cursorOf(cursor) }))}`,
+    OpsFriendProgrammeReportPageSchema,
+    { nullOn: [403] },
+  );
+export const getOpsFriendProgrammeReport = (reportId: string) =>
+  apiGet(
+    `/api/v1/ops/training-friends/programme-reports/${requireId(reportId)}`,
+    OpsFriendProgrammeReportDetailSchema,
     { nullOn: [403] },
   );
 /** One's own training programmes (P3.38), or a child's, and one of them. */

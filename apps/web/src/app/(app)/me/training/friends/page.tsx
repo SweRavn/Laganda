@@ -24,7 +24,7 @@ import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import {
   BeforeFriends,
-  ConsentForm,
+  ConsentAgain,
   FRIENDS,
   friendsHref,
   FriendsOf,
@@ -63,7 +63,11 @@ export default async function FriendsPage({ searchParams }: Props) {
           </p>
         ) : null}
       </div>
-      {query.saved ? <Notice>{t("trainingFriends.consent.given")}</Notice> : null}
+      {query.saved ? (
+        <Notice>
+          {t(`trainingFriends.consent.${query.saved === "again" ? "agreed" : "given"}`)}
+        </Notice>
+      ) : null}
       {query.accepted ? <Notice>{t("trainingFriends.questions.accepted")}</Notice> : null}
       {query.answered ? <Notice>{t("trainingFriends.questions.declined")}</Notice> : null}
       {query.ended ? <Notice>{t("trainingFriends.end.done")}</Notice> : null}
@@ -75,6 +79,7 @@ export default async function FriendsPage({ searchParams }: Props) {
       <BeforeFriends friends={friends} person={person} home={home} />
       {sharing ? (
         <>
+          {canChange ? <ConsentAgain sharing={sharing} /> : null}
           <Questions friends={friends} name={name} />
           <Friends
             friends={friends}
@@ -372,12 +377,8 @@ async function Sharing({
         </p>
       ) : (
         <>
-          {outdated ? (
-            <>
-              <p>{t("trainingFriends.consent.changed")}</p>
-              <ConsentForm scope={scope} />
-            </>
-          ) : (
+          {/* With an earlier text the new one, at the top of the page, comes first. */}
+          {outdated ? null : (
             <ActionForm action="friends-share" className="space-y-3">
               <input type="hidden" name="timeZone" value={timeZone} />
               <div className="flex flex-wrap gap-3">

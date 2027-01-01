@@ -257,3 +257,26 @@ sites. *Files in the group's folder:* no sets to tick off, no "last time".
 - **A merge** of two people who both were friends with the same third keeps the
   friendship of the one that is kept. What was given within the other is out of
   sight until the merge is undone; copies stay.
+
+## As built: part C, the web
+
+- **"Ge till en vän"** is a page of its own under one's own programme, not on one
+  from a leader or a friend: what the friend gets, what stays behind and, for
+  somebody aged 13–17, that the guardians on both sides read it, all before the
+  friends to tick. Below it stands to whom it is given, with "Ge den nyaste
+  versionen" when it has changed and "Ta tillbaka". The page says that one is
+  not told what became of it, so that nobody waits for an answer.
+- **A third tab among the friends**, "Program", has what friends have given and
+  what one has given them. The same offers stand in "Träningsprogram", beside
+  those from leaders. The friends' own page got nothing but the tab.
+- **One page per gift** for both sides and their guardians; the answer decides
+  what it offers. Nothing says that text is deleted after 30 days except to the
+  giver whose text is gone, and in the help: a last day would be pressure.
+- **A copy without a name** says "Program från en vän" and, if it had any, that
+  pictures and films are not included. Not why.
+- **A new consent text** is asked for at the top of the friends' page and where
+  a programme is given, and what one had chosen to show stays as it is.
+- **The reports** have pages of their own beside the friends' comments, for the
+  club and for the operators. Everything but "Ingen åtgärd" is asked about once
+  more, as for a leader's. The operators' notice leads to the comments, which
+  say when there are programmes to look at.

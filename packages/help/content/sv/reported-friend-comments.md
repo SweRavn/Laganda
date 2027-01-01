@@ -1,11 +1,11 @@
 ---
 id: reported-friend-comments
-title: Ta hand om anmälda kommentarer mellan vänner
-summary: Läs vad som skrevs, bestäm vad som ska hända och avsluta ärendet.
+title: Ta hand om det som är anmält mellan vänner
+summary: Läs kommentaren eller programmet, bestäm vad som ska hända och avsluta ärendet.
 guides: safeguarding 26
-screens: /clubs/[clubId]/safeguarding/friend-comments, /ops/training-friends
-keywords: anmälan, kommentar, vän, trygghet, träning, barn, operatör
-related: training-friends, turn-on-workout-sharing, chat
+screens: /clubs/[clubId]/safeguarding/friend-comments, /clubs/[clubId]/safeguarding/friend-programmes, /clubs/[clubId]/safeguarding/friend-programmes/[reportId], /ops/training-friends, /ops/training-friends/programmes, /ops/training-friends/programmes/[reportId]
+keywords: anmälan, kommentar, träningsprogram, vän, trygghet, träning, barn, operatör
+related: training-friends, friend-programmes, turn-on-workout-sharing, chat
 updated: 2026-12-31
 ---
 
@@ -30,3 +30,13 @@ När en vuxen har skrivit till en vuxen hör det inte till någon förening. Då
 - **Ingen åtgärd:** kommentaren visas igen.
 - **Kommentaren tas bort:** det går inte att ångra.
 - **Gått vidare:** kommentaren är fortfarande dold.
+
+## Anmälda träningsprogram {#programmes}
+
+Vänner kan också ge varandra träningsprogram, och de kan anmälas. Anmälan går till samma som för kommentarer. I föreningen öppnar du ”Trygghetsärenden” och sedan ”Program mellan vänner”. I operatörskonsolen heter det ”Träningsprogram mellan vänner”.
+
+1. Öppna anmälan. Du läser hela programmet som det var när det anmäldes, med bilder och filmer om det finns några.
+2. Välj vad som ska hända. För allt utom ”Ingen åtgärd” kryssar du också i att du är säker.
+3. Välj ”Avsluta ärendet”.
+
+Tas programmet bort försvinner det för den som fick det, också en kopia som är tillagd. Den som gav det får inte veta något och har kvar sitt eget program. När ärendet är avslutat visas bilder och filmer bara om det har gått vidare.

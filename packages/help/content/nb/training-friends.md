@@ -5,7 +5,7 @@ summary: Vis økter til venner, si «Heia!» og skriv til hverandre.
 guides: member 54, young 46
 screens: /me/training/friends, /me/training/friends/ask, /me/training/friends/code, /me/training/friends/workouts, /me/training/friends/workouts/[workoutId]
 keywords: venn, kompis, heia, kode, qr, kommentar, dele økter, melde fra, slutte å være venner
-related: my-training, share-workouts
+related: my-training, share-workouts, friend-programmes
 updated: 2026-12-31
 ---
 
@@ -37,7 +37,7 @@ Har du fått en kode? Åpne lenken, eller velg «Bruk en kode» og lim den inn.
 
 Å være venner viser ingenting i seg selv. Velg «Ingen økter», «Én økt om gangen» eller «Alle økter fra i dag». Valget gjelder alle vennene dine. På hver økt kan du velge «Vis til venner» eller «Ikke vis til venner».
 
-En venn ser hva du gjorde, hvilken dag, hvor langt, hvor lenge og hvor fort, og øvelser med sett og vekter. En venn ser aldri puls, hvordan det føltes, notater, klokkeslett eller trening med en klubb.
+En venn ser hva du gjorde, hvilken dag, hvor langt, hvor lenge og hvor fort, og øvelser med sett og vekter. En venn ser aldri puls, hvordan det føltes, notater, klokkeslett eller trening med en klubb. Et treningsprogram ser vennen bare hvis du [gir det bort](help:friend-programmes).
 
 ## Hei på og skriv {#workouts}
 

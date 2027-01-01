@@ -432,6 +432,15 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         show: ["club.safeguarding.handle"],
         feature: "trainingFriends",
       },
+      // Programmes between friends under 18 (P3.38 part C).
+      {
+        key: "friend-programmes",
+        under: "safeguarding",
+        path: "/safeguarding/friend-programmes",
+        label: "friendProgrammes.cases.short",
+        show: ["club.safeguarding.handle"],
+        feature: "trainingFriends",
+      },
       // Programmes a leader gave (P3.38 part B).
       {
         key: "given-programmes",

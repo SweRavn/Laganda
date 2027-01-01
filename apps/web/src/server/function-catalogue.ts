@@ -78,6 +78,7 @@ export const FUNCTIONS = {
   myTrainingSharing: { href: "/me/training/sharing", mine: "myTraining" },
   myTrainingFriends: { href: "/me/training/friends", mine: "trainingFriends" },
   myTrainingFriendWorkouts: { href: "/me/training/friends/workouts", mine: "trainingFriends" },
+  myTrainingFriendProgrammes: { href: "/me/training/friends/programmes", mine: "trainingFriends" },
   myTrainingFriendAsk: { href: "/me/training/friends/ask", mine: "trainingFriends" },
   myTrainingFriendCode: { href: "/me/training/friends/code", mine: "trainingFriends" },
   myBackgroundChecks: { href: "/me/background-checks" },
@@ -206,6 +207,11 @@ export const FUNCTIONS = {
   },
   clubFriendComments: {
     href: "/clubs/[clubId]/safeguarding/friend-comments",
+    any: ["club.safeguarding.handle"],
+    mine: "trainingFriends",
+  },
+  clubFriendProgrammes: {
+    href: "/clubs/[clubId]/safeguarding/friend-programmes",
     any: ["club.safeguarding.handle"],
     mine: "trainingFriends",
   },
@@ -677,6 +683,11 @@ export const FUNCTIONS = {
   opsForumSettings: { href: "/ops/forum/settings", operator: true },
   opsForumSubjects: { href: "/ops/forum/subjects", operator: true },
   opsFriendComments: { href: "/ops/training-friends", operator: true, mine: "trainingFriends" },
+  opsFriendProgrammes: {
+    href: "/ops/training-friends/programmes",
+    operator: true,
+    mine: "trainingFriends",
+  },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
 
@@ -741,6 +752,10 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/family/[personId]/erase": "one child, from the family",
   "/me/training/[workoutId]": "one workout",
   "/me/training/friends/workouts/[workoutId]": "one workout of a friend",
+  "/me/training/friends/programmes/[friendProgrammeId]": "one programme between friends",
+  "/me/training/programmes/[programmeId]/give": "one programme",
+  "/clubs/[clubId]/safeguarding/friend-programmes/[reportId]": "one report",
+  "/ops/training-friends/programmes/[reportId]": "one report",
   "/me/training/[workoutId]/sharing/[groupId]": "one workout and one team",
   "/me/training/sharing/[groupId]": "one team, from what one shares",
   "/me/training/tips/[tipId]": "one tip",

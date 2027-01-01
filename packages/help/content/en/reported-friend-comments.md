@@ -1,11 +1,11 @@
 ---
 id: reported-friend-comments
-title: Handle reported comments between friends
-summary: Read what was written, decide what happens and close the case.
+title: Handle what is reported between friends
+summary: Read the comment or the programme, decide what happens and close the case.
 guides: safeguarding 26
-screens: /clubs/[clubId]/safeguarding/friend-comments, /ops/training-friends
-keywords: report, comment, friend, safeguarding, training, child, operator
-related: training-friends, turn-on-workout-sharing, chat
+screens: /clubs/[clubId]/safeguarding/friend-comments, /clubs/[clubId]/safeguarding/friend-programmes, /clubs/[clubId]/safeguarding/friend-programmes/[reportId], /ops/training-friends, /ops/training-friends/programmes, /ops/training-friends/programmes/[reportId]
+keywords: report, comment, training programme, friend, safeguarding, training, child, operator
+related: training-friends, friend-programmes, turn-on-workout-sharing, chat
 updated: 2026-12-31
 ---
 
@@ -30,3 +30,13 @@ When an adult has written to an adult, it belongs to no club. Then the report co
 - **No action:** the comment is shown again.
 - **The comment is deleted:** this cannot be undone.
 - **Taken further:** the comment stays hidden.
+
+## Reported training programmes {#programmes}
+
+Friends can also give each other training programmes, and those can be reported. The report goes to the same people as for comments. In the club, open “Safeguarding cases” and then “Programmes between friends”. In the operator console it is called “Training programmes between friends”.
+
+1. Open the report. You read the whole programme as it was when it was reported, with pictures and films if there are any.
+2. Choose what happens. For everything but “No action” you also tick that you are sure.
+3. Choose “Close the case”.
+
+If the programme is deleted, it disappears for whoever got it, also a copy that has been added. Whoever gave it is told nothing and keeps their own programme. Once the case is closed, pictures and films are only shown if it was taken further.

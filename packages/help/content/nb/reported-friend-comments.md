@@ -1,11 +1,11 @@
 ---
 id: reported-friend-comments
-title: Ta hånd om meldte kommentarer mellom venner
-summary: Les det som ble skrevet, bestem hva som skal skje, og avslutt saken.
+title: Ta hånd om det som er meldt mellom venner
+summary: Les kommentaren eller programmet, bestem hva som skal skje, og avslutt saken.
 guides: safeguarding 26
-screens: /clubs/[clubId]/safeguarding/friend-comments, /ops/training-friends
-keywords: melding, kommentar, venn, trygghet, trening, barn, operatør
-related: training-friends, turn-on-workout-sharing, chat
+screens: /clubs/[clubId]/safeguarding/friend-comments, /clubs/[clubId]/safeguarding/friend-programmes, /clubs/[clubId]/safeguarding/friend-programmes/[reportId], /ops/training-friends, /ops/training-friends/programmes, /ops/training-friends/programmes/[reportId]
+keywords: melding, kommentar, treningsprogram, venn, trygghet, trening, barn, operatør
+related: training-friends, friend-programmes, turn-on-workout-sharing, chat
 updated: 2026-12-31
 ---
 
@@ -30,3 +30,13 @@ Når en voksen har skrevet til en voksen, hører det ikke til noen klubb. Da kom
 - **Ingen tiltak:** kommentaren vises igjen.
 - **Kommentaren slettes:** det kan ikke angres.
 - **Gått videre:** kommentaren er fortsatt skjult.
+
+## Meldte treningsprogrammer {#programmes}
+
+Venner kan også gi hverandre treningsprogrammer, og de kan meldes. Meldingen går til de samme som for kommentarer. I klubben åpner du «Trygghetssaker» og så «Programmer mellom venner». I operatørkonsollen heter det «Treningsprogrammer mellom venner».
+
+1. Åpne meldingen. Du leser hele programmet slik det var da det ble meldt, med bilder og filmer hvis det finnes noen.
+2. Velg hva som skal skje. For alt unntatt «Ingen tiltak» krysser du også av for at du er sikker.
+3. Velg «Avslutt saken».
+
+Slettes programmet, forsvinner det for den som fikk det, også en kopi som er lagt til. Den som ga det, får ikke vite noe og beholder sitt eget program. Når saken er avsluttet, vises bilder og filmer bare hvis den er gått videre.

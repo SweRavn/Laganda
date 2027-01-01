@@ -5,7 +5,7 @@ summary: Visa pass för vänner, säg ”Heja!” och skriv till varandra.
 guides: member 54, young 46
 screens: /me/training/friends, /me/training/friends/ask, /me/training/friends/code, /me/training/friends/workouts, /me/training/friends/workouts/[workoutId]
 keywords: vän, kompis, heja, kod, qr, kommentar, dela pass, anmäla, sluta vara vänner
-related: my-training, share-workouts
+related: my-training, share-workouts, friend-programmes
 updated: 2026-12-31
 ---
 
@@ -37,7 +37,7 @@ Har du fått en kod? Öppna länken, eller välj ”Använd en kod” och klistr
 
 Att vara vänner visar inget i sig. Välj ”Inga pass”, ”Ett pass i taget” eller ”Alla pass från i dag”. Valet gäller alla dina vänner. På varje pass kan du välja ”Visa för vänner” eller ”Visa inte för vänner”.
 
-En vän ser vad du gjorde, vilken dag, hur långt, hur länge och hur fort, och övningar med set och vikter. En vän ser aldrig puls, hur det kändes, anteckningar, klockslag eller träning med en förening.
+En vän ser vad du gjorde, vilken dag, hur långt, hur länge och hur fort, och övningar med set och vikter. En vän ser aldrig puls, hur det kändes, anteckningar, klockslag eller träning med en förening. Ett träningsprogram ser vännen bara om du [ger bort det](help:friend-programmes).
 
 ## Heja och skriv {#workouts}
 

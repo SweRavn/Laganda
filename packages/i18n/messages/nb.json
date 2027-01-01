@@ -12465,7 +12465,8 @@
       "my-check": "Hva du må vise fram, og hvor lenge det gjelder.",
       "workout-comments": "Du ser det som ble skrevet, men ikke økten.",
       "given-programmes": "Du ser programmet slik det var da det ble meldt.",
-      "friend-comments": "Kommentarer som noen under 18 år har skrevet til en venn, og som er meldt. De er skjult til du har avsluttet saken."
+      "friend-comments": "Kommentarer som noen under 18 år har skrevet til en venn, og som er meldt. De er skjult til du har avsluttet saken.",
+      "friend-programmes": "Treningsprogrammer som noen under 18 år har gitt til en venn, og som er meldt. De er skjult til du har avsluttet saken."
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
@@ -12556,7 +12557,8 @@
       "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer.",
       "forum": "Ta hånd om det som er rapportert, og skriv alltid hvorfor til den det gjelder.",
       "forums": "Slå forum om andre emner på eller av, steng et forum med en grunn og hjelp et som ingen modererer.",
-      "friend-comments": "Meldte kommentarer mellom voksne venner i «Min trening». De er skjult til du har avsluttet saken."
+      "friend-comments": "Meldte kommentarer mellom voksne venner i «Min trening». De er skjult til du har avsluttet saken.",
+      "friend-programmes": "Meldte treningsprogrammer mellom voksne venner i «Min trening». De er skjult til du har avsluttet saken."
     },
     "data-protection": {
       "cases": "Spørsmål om personopplysninger fra medlemmer og andre. Svar senest den dagen som står ved spørsmålet.",
@@ -12708,7 +12710,9 @@
       "club": "Om medlemmer får dele økter.",
       "friends": "Venner får se øktene du velger. Begge må si ja, og du kan slutte når du vil. Venner er for dem som har fylt 13 år.",
       "friend-code": "Med en kode blir du venn med den som viste den. Den virker én gang, i 24 timer.",
-      "friend-workouts": "Her er øktene vennene dine har valgt å vise. Du kan si «Heia!» og skrive til vennen. Ingen andre venner ser det."
+      "friend-workouts": "Her er øktene vennene dine har valgt å vise. Du kan si «Heia!» og skrive til vennen. Ingen andre venner ser det.",
+      "friend-programmes": "Programmer som venner har gitt deg, og det du har gitt dem. Den som ga, får ikke vite hva du velger.",
+      "friend-give": "Vennen din får en egen kopi. Du får ikke vite om den legges til."
     },
     "film": {
       "activity": "Filmer fra treningen eller kampen. Bare de som var med, og lederne ser dem, og de slettes av seg selv.",
@@ -14172,6 +14176,18 @@
       "opsFriendComments": {
         "title": "Meldte kommentarer mellom voksne venner",
         "words": "operatør moderere melding kommentar trening"
+      },
+      "myTrainingFriendProgrammes": {
+        "title": "Programmer mellom venner",
+        "words": "treningsprogram fra en venn fått gitt gi bort ta tilbake kompis"
+      },
+      "clubFriendProgrammes": {
+        "title": "Meldte programmer mellom venner",
+        "words": "melding treningsprogram venn trygghet barn"
+      },
+      "opsFriendProgrammes": {
+        "title": "Meldte programmer mellom voksne venner",
+        "words": "operatør moderere melding treningsprogram"
       }
     }
   },
@@ -15797,7 +15813,7 @@
     "title": "Treningsprogrammer",
     "intro": "Planlegg øktene dine på forhånd, med øvelser, bilder og korte filmer. Bare du ser dem.",
     "introGuardians": "Planlegg økter på forhånd, med øvelser, bilder og korte filmer. Barnet og de foresatte ser dem.",
-    "introLimited": "Foresatte ser at det finnes et program, men ikke hva som står i det.",
+    "introLimited": "Foresatte ser at det finnes et eget program, men ikke hva som står i det. Programmer fra en leder, og programmer som venner gir hverandre, kan de lese.",
     "empty": "Ingen programmer ennå.",
     "new": "Nytt program",
     "edit": "Endre program",
@@ -16554,7 +16570,8 @@
     "wardNone": "{name} har ikke sagt ja til å ha venner her.",
     "tabs": {
       "friends": "Venner",
-      "workouts": "Venners økter"
+      "workouts": "Venners økter",
+      "programmes": "Programmer"
     },
     "consent": {
       "title": "Før du har venner her",
@@ -16563,7 +16580,9 @@
       "young": "Du kan være venn med andre som er 13–17 år og er med på samme lag som deg.",
       "give": "Ja, jeg samtykker",
       "given": "Nå kan du ha venner her. Ingenting av treningen din vises til dem før du velger det.",
-      "changed": "Teksten om venner er endret. Les den og si ja på nytt hvis du vil endre hva som vises."
+      "changed": "Du sa ja til en tidligere tekst. Les den nye og si ja på nytt hvis du vil endre hva som vises, eller gi et program til en venn. Det du har valgt å vise, endres ikke.",
+      "changedTitle": "Teksten om venner er ny",
+      "agreed": "Takk. Det du har valgt å vise, er som før."
     },
     "share": {
       "title": "Hva får vennene dine se?",
@@ -16589,7 +16608,7 @@
     "look": {
       "title": "Slik ser en venn det",
       "sees": "En venn ser navnet ditt og, av øktene som vises: hva du gjorde, hvilken dag, hvor langt, hvor lenge, hvor fort og hvor mange høydemeter. På treningssenteret vises øvelser med sett og vekter. En øvelse du har skrevet selv, heter «Egen øvelse».",
-      "never": "Dette ser en venn aldri: puls, hvordan det føltes, notater, øktens navn, klokkeslett, trening med en klubb, programmer, bilder og filmer."
+      "never": "Dette ser en venn aldri: puls, hvordan det føltes, notater, øktens navn, klokkeslett og trening med en klubb. Programmer, bilder og filmer ser en venn bare hvis du selv gir bort et program."
     },
     "questions": {
       "received": "Vil bli venn med deg",
@@ -16750,6 +16769,95 @@
         "comment_removed": "Kommentaren slettes",
         "referred": "Gått videre (klubbens rutine, politi eller barnevern). Kommentaren er fortsatt skjult.",
         "referredOps": "Gått videre, for eksempel til politiet. Kommentaren er fortsatt skjult."
+      }
+    }
+  },
+  "friendProgrammes": {
+    "title": "Programmer mellom venner",
+    "intro": "Her er programmer som venner har gitt deg, og det du har gitt dem. Vil du gi bort et program du har skrevet selv, åpner du det og velger «Gi til en venn».",
+    "introWard": "Her er programmer som {name} har fått av venner og har gitt dem. Du kan lese alt og melde fra om det {name} har fått, men ikke endre noe.",
+    "mine": "Treningsprogrammene dine",
+    "nothing": "Det finnes ingen programmer å vise.",
+    "from": "Program fra {name}",
+    "fromFriend": "Program fra en venn",
+    "give": {
+      "title": "Gi til en venn",
+      "copy": "Vennen din får en egen kopi av programmet slik det er nå. Endrer du programmet ditt, endres ikke vennens.",
+      "media": "Bilder og filmer følger med. Det gjelder ikke dem du er med på og la inn før du fylte 18 år.",
+      "mediaStays": "Bilder og filmer blir hos deg, fordi du er under 18 år. Teksten og lenker til andre nettsteder følger med.",
+      "doneStays": "Det du selv har gjort av programmet, følger ikke med.",
+      "keeps": "En venn som legger til programmet, får beholde det, også hvis dere slutter å være venner. Da står ikke navnet ditt der lenger, og bilder og filmer forsvinner.",
+      "notTold": "Vennen velger selv om programmet skal legges til. Du får ikke vite hva det blir.",
+      "guardians": "Dine og din venns foresatte leser programmet.",
+      "whom": "Hvem vil du gi det til?",
+      "limit": "Du kan velge flere, høyst {count} om dagen.",
+      "had": "Fikk det {date}",
+      "button": "Gi programmet",
+      "nobody": "Kryss av for minst én venn.",
+      "noFriends": "Du må ha en venn her for å kunne gi bort programmet.",
+      "toFriends": "Til vennene dine",
+      "given": "Ferdig. Du har gitt programmet.",
+      "leftOut": "Det var bilder eller filmer som ikke fulgte med."
+    },
+    "given": {
+      "title": "Det du har gitt",
+      "titleWard": "Det {name} har gitt",
+      "titleThis": "Dette programmet har du gitt til",
+      "to": "Til {name}",
+      "newestOn": "Nyeste versjon ble gitt {date}",
+      "changed": "Du har endret programmet ditt siden da.",
+      "newest": "Gi den nyeste versjonen",
+      "newestTo": "Gi {name} den nyeste versjonen",
+      "newestText": "En venn som allerede har en kopi, beholder den til vennen selv velger den nye.",
+      "newestDone": "Ferdig. Du har gitt den nyeste versjonen.",
+      "takeBack": "Ta tilbake",
+      "takeBackText": "Da kan ikke {name} legge til programmet lenger. En kopi som allerede er lagt til, blir værende, men uten navnet ditt, bilder og filmer.",
+      "takeBackConfirm": "Ta tilbake fra {name}",
+      "takenBack": "Ferdig. Du har tatt programmet tilbake.",
+      "all": "Alt du har gitt",
+      "you": "Du har gitt det til {name}",
+      "ward": "{name} har gitt det til {friend}",
+      "copyIs": "Dette er det vennen din fikk.",
+      "copyIsWard": "Dette er det vennen fikk.",
+      "textGone": "Det har gått mer enn {days} dager, så teksten som ble gitt, er slettet her. Det gjelder alle programmer som gis til venner."
+    },
+    "offers": {
+      "title": "Programmer fra venner",
+      "text": "Du velger selv hva du legger til. Den som ga programmet, får ikke vite hva du velger.",
+      "textWard": "{name} velger selv hva som legges til. Den som ga programmet, får ikke vite hva det blir.",
+      "laterTitle": "Programmer fra venner til senere",
+      "laterText": "Du svarte Ikke nå. Du kan legge dem til hvis du ombestemmer deg.",
+      "putAside": "Programmet ligger under «Programmer fra venner til senere».",
+      "free": "Du velger selv. {friend} får ikke vite hva du velger.",
+      "freeWard": "{name} velger selv. {friend} får ikke vite hva det blir."
+    },
+    "copy": {
+      "fixed": "En venn har skrevet programmet. Det kan ikke endres eller gis videre.",
+      "remove": "Slette programmet? Økter som er gjort, blir værende.",
+      "noMedia": "Bilder og filmer er ikke med i programmet."
+    },
+    "report": {
+      "club": "Meldingen går til dem som tar seg av trygghet i en klubb der vennene er på samme lag. De leser programmet.",
+      "operators": "Meldingen går til dem som modererer for den som drifter serveren. De leser programmet og ser hvem som ga det, men ikke hvem som meldte fra.",
+      "hidden": "Programmet skjules med en gang, også en kopi som er lagt til. Den som ga det, får ikke vite at noen har meldt fra.",
+      "again": "Er det samme programmet meldt herfra før, og fikk bli stående, skjules det ikke igjen.",
+      "sent": "Takk. Meldingen din er sendt."
+    },
+    "cases": {
+      "title": "Meldte programmer mellom venner",
+      "short": "Programmer mellom venner",
+      "one": "Meldt program mellom venner",
+      "intro": "Noen under 18 år har gitt et treningsprogram til en venn, og programmet er meldt. Det er skjult til du har avsluttet saken.",
+      "introOps": "En voksen har gitt et treningsprogram til en venn, og programmet er meldt. Du ser hvem som ga det, men ikke hvem som meldte fra. Programmet er skjult til du har avsluttet saken.",
+      "waiting": "Det finnes meldte treningsprogrammer å se på.",
+      "show": "Vis programmene",
+      "giver": "Gitt av",
+      "given": "Gitt {time}",
+      "outcomes": {
+        "no_action": "Ingen tiltak. Programmet vises igjen.",
+        "programme_removed": "Programmet slettes for den som fikk det, også en kopi som er lagt til.",
+        "referred": "Gått videre (klubbens rutine, politi eller barnevern). Programmet er fortsatt skjult.",
+        "referredOps": "Gått videre, for eksempel til politiet. Programmet er fortsatt skjult."
       }
     }
   },

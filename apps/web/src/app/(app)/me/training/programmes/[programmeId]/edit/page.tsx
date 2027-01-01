@@ -28,8 +28,8 @@ export default async function EditProgrammePage({ params, searchParams }: Props)
   ]);
   const programme = await getTrainingProgramme(programmeId);
   const back = `${PROGRAMMES}/${programme.id}`;
-  // A leader's stays as it was written (P3.38 part B).
-  if (!programme.canManage || programme.given) redirect(back);
+  // A leader's and a friend's stay as they were written (P3.38 parts B and C).
+  if (!programme.canManage || programme.given || programme.fromFriend) redirect(back);
   return (
     <div className="max-w-2xl space-y-6">
       <div className="space-y-1">

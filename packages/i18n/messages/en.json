@@ -12465,7 +12465,8 @@
       "my-check": "What you need to show, and how long it is valid.",
       "workout-comments": "You see what was written, but not the workout.",
       "given-programmes": "You see the programme as it was when it was reported.",
-      "friend-comments": "Comments that somebody under 18 has written to a friend and that have been reported. They are hidden until you close the case."
+      "friend-comments": "Comments that somebody under 18 has written to a friend and that have been reported. They are hidden until you close the case.",
+      "friend-programmes": "Training programmes that somebody under 18 has given to a friend and that have been reported. They are hidden until you close the case."
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
@@ -12556,7 +12557,8 @@
       "suspensions": "In a club with two administrators you can be the second person to confirm. First check by other means that it is right.",
       "forum": "Handle what has been reported, and always tell the person why.",
       "forums": "Turn forums on other subjects on or off, close one with a reason and help one that nobody moderates.",
-      "friend-comments": "Reported comments between adult friends in “My training”. They are hidden until you close the case."
+      "friend-comments": "Reported comments between adult friends in “My training”. They are hidden until you close the case.",
+      "friend-programmes": "Reported training programmes between adult friends in “My training”. They are hidden until you close the case."
     },
     "data-protection": {
       "cases": "Questions about personal data from members and others. Answer by the day shown with the question.",
@@ -12708,7 +12710,9 @@
       "club": "Whether members may share workouts.",
       "friends": "Friends get to see the workouts you choose. Both have to say yes, and you can stop whenever you like. Friends are for those aged 13 and over.",
       "friend-code": "With a code you become friends with whoever showed it. It works once, for 24 hours.",
-      "friend-workouts": "These are the workouts your friends have chosen to show. You can say “Go!” and write to the friend. No other friend sees it."
+      "friend-workouts": "These are the workouts your friends have chosen to show. You can say “Go!” and write to the friend. No other friend sees it.",
+      "friend-programmes": "Programmes that friends have given you, and what you have given them. Whoever gave one is not told what you choose.",
+      "friend-give": "Your friend gets a copy of their own. You are not told whether it is added."
     },
     "film": {
       "activity": "Films from the training or the match. Only those who took part and the leaders see them, and they are deleted by themselves.",
@@ -14172,6 +14176,18 @@
       "opsFriendComments": {
         "title": "Reported comments between adult friends",
         "words": "operator moderate report comment training"
+      },
+      "myTrainingFriendProgrammes": {
+        "title": "Programmes between friends",
+        "words": "training programme from a friend got given give away take back"
+      },
+      "clubFriendProgrammes": {
+        "title": "Reported programmes between friends",
+        "words": "report training programme friend safety child"
+      },
+      "opsFriendProgrammes": {
+        "title": "Reported programmes between adult friends",
+        "words": "operator moderate report training programme"
       }
     }
   },
@@ -15797,7 +15813,7 @@
     "title": "Training programmes",
     "intro": "Plan your sessions ahead, with exercises, pictures and short films. Only you see them.",
     "introGuardians": "Plan sessions ahead, with exercises, pictures and short films. The child and the guardians see them.",
-    "introLimited": "Guardians see that there is a programme, but not what is in it.",
+    "introLimited": "Guardians see that there is a programme of your own, but not what is in it. They can read programmes from a leader and those that friends give each other.",
     "empty": "No programmes yet.",
     "new": "New programme",
     "edit": "Change the programme",
@@ -16554,7 +16570,8 @@
     "wardNone": "{name} has not said yes to having friends here.",
     "tabs": {
       "friends": "Friends",
-      "workouts": "Friends’ workouts"
+      "workouts": "Friends’ workouts",
+      "programmes": "Programmes"
     },
     "consent": {
       "title": "Before you have friends here",
@@ -16563,7 +16580,9 @@
       "young": "You can be friends with others aged 13–17 who are in the same team as you.",
       "give": "Yes, I agree",
       "given": "You can now have friends here. None of your training is shown to them until you choose it.",
-      "changed": "The text about friends has changed. Read it and say yes again if you want to change what is shown."
+      "changed": "You said yes to an earlier text. Read the new one and say yes again if you want to change what is shown or give a programme to a friend. What you have chosen to show does not change.",
+      "changedTitle": "The text about friends is new",
+      "agreed": "Thank you. What you have chosen to show is as before."
     },
     "share": {
       "title": "What may your friends see?",
@@ -16589,7 +16608,7 @@
     "look": {
       "title": "How a friend sees it",
       "sees": "A friend sees your name and, of the workouts that are shown: what you did, on which day, how far, for how long, how fast and how much climb. At the gym, exercises with sets and weights are shown. An exercise you have written yourself is called “Own exercise”.",
-      "never": "A friend never sees: pulse, how it felt, notes, the workout’s name, the time of day, sessions with a club, programmes, pictures and films."
+      "never": "A friend never sees: pulse, how it felt, notes, the workout’s name, the time of day and sessions with a club. A friend sees programmes, pictures and films only if you give away a programme yourself."
     },
     "questions": {
       "received": "Wants to be friends with you",
@@ -16750,6 +16769,95 @@
         "comment_removed": "The comment is deleted",
         "referred": "Taken further (the club’s routine, the police or social services). The comment stays hidden.",
         "referredOps": "Taken further, for example to the police. The comment stays hidden."
+      }
+    }
+  },
+  "friendProgrammes": {
+    "title": "Programmes between friends",
+    "intro": "Here are programmes that friends have given you, and what you have given them. To give away a programme you have written yourself, open it and choose “Give to a friend”.",
+    "introWard": "Here are programmes that {name} has got from friends and has given them. You can read everything and report what {name} has got, but not change anything.",
+    "mine": "Your training programmes",
+    "nothing": "There are no programmes to show.",
+    "from": "Programme from {name}",
+    "fromFriend": "Programme from a friend",
+    "give": {
+      "title": "Give to a friend",
+      "copy": "Your friend gets a copy of their own of the programme as it is now. If you change yours, your friend’s does not change.",
+      "media": "Pictures and films come along. That does not apply to those you can be seen in and added before you turned 18.",
+      "mediaStays": "Pictures and films stay with you, because you are under 18. The text and links to other websites come along.",
+      "doneStays": "What you have done of the programme yourself does not come along.",
+      "keeps": "A friend who adds the programme may keep it, also if you stop being friends. Then your name is no longer there, and pictures and films disappear.",
+      "notTold": "Your friend chooses whether to add the programme. You are not told which it was.",
+      "guardians": "Your guardians and your friend’s guardians read the programme.",
+      "whom": "Who do you want to give it to?",
+      "limit": "You can choose several, at most {count} a day.",
+      "had": "Got it {date}",
+      "button": "Give the programme",
+      "nobody": "Tick at least one friend.",
+      "noFriends": "You need to have a friend here to give the programme away.",
+      "toFriends": "To your friends",
+      "given": "Done. You have given the programme.",
+      "leftOut": "There were pictures or films that did not come along."
+    },
+    "given": {
+      "title": "What you have given",
+      "titleWard": "What {name} has given",
+      "titleThis": "You have given this programme to",
+      "to": "To {name}",
+      "newestOn": "Newest version given {date}",
+      "changed": "You have changed your programme since then.",
+      "newest": "Give the newest version",
+      "newestTo": "Give {name} the newest version",
+      "newestText": "A friend who already has a copy keeps it until they choose the new one themselves.",
+      "newestDone": "Done. You have given the newest version.",
+      "takeBack": "Take back",
+      "takeBackText": "Then {name} can no longer add the programme. A copy that has already been added remains, but without your name, pictures and films.",
+      "takeBackConfirm": "Take back from {name}",
+      "takenBack": "Done. You have taken the programme back.",
+      "all": "Everything you have given",
+      "you": "You have given it to {name}",
+      "ward": "{name} has given it to {friend}",
+      "copyIs": "This is what your friend got.",
+      "copyIsWard": "This is what the friend got.",
+      "textGone": "More than {days} days have passed, so the text that was given is deleted here. That goes for every programme given to friends."
+    },
+    "offers": {
+      "title": "Programmes from friends",
+      "text": "You choose what you add. Whoever gave the programme is not told what you choose.",
+      "textWard": "{name} chooses what to add. Whoever gave the programme is not told which it was.",
+      "laterTitle": "Programmes from friends for later",
+      "laterText": "You answered Not now. You can add them if you change your mind.",
+      "putAside": "The programme is under “Programmes from friends for later”.",
+      "free": "You choose. {friend} is not told what you choose.",
+      "freeWard": "{name} chooses. {friend} is not told which it was."
+    },
+    "copy": {
+      "fixed": "A friend wrote the programme. It cannot be changed or given to others.",
+      "remove": "Delete the programme? Workouts that are done remain.",
+      "noMedia": "Pictures and films are not included in the programme."
+    },
+    "report": {
+      "club": "The report goes to those who look after safety in a club where the friends are in the same team. They read the programme.",
+      "operators": "The report goes to those who moderate for whoever runs the server. They read the programme and see who gave it, but not who reported it.",
+      "hidden": "The programme is hidden at once, also a copy that has been added. Whoever gave it is not told that somebody has reported it.",
+      "again": "If the same programme has been reported from here before, and was allowed to stay, it is not hidden again.",
+      "sent": "Thank you. Your report has been sent."
+    },
+    "cases": {
+      "title": "Reported programmes between friends",
+      "short": "Programmes between friends",
+      "one": "Reported programme between friends",
+      "intro": "Somebody under 18 has given a training programme to a friend, and the programme has been reported. It is hidden until you close the case.",
+      "introOps": "An adult has given a training programme to a friend, and the programme has been reported. You see who gave it, but not who reported it. The programme is hidden until you close the case.",
+      "waiting": "There are reported training programmes to look at.",
+      "show": "Show the programmes",
+      "giver": "Given by",
+      "given": "Given {time}",
+      "outcomes": {
+        "no_action": "No action. The programme is shown again.",
+        "programme_removed": "The programme is deleted for whoever got it, also a copy that has been added.",
+        "referred": "Taken further (the club’s routine, the police or social services). The programme stays hidden.",
+        "referredOps": "Taken further, for example to the police. The programme stays hidden."
       }
     }
   },

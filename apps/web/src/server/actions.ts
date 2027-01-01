@@ -105,6 +105,7 @@ import { FILM_ACTIONS } from "./film-actions.ts";
 import type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 import { FORUM_ACTIONS, OPS_FORUM_ACTIONS } from "./forum-actions.ts";
 import { FORUMS_ACTIONS } from "./forums-actions.ts";
+import { FRIEND_PROGRAMME_ACTIONS } from "./friend-programme-actions.ts";
 import { MONEY_FLOW_ACTIONS } from "./money-flow-actions.ts";
 import { MY_TRAINING_ACTIONS } from "./my-training-actions.ts";
 import { SPONSOR_ACTIONS } from "./sponsor-actions.ts";
@@ -4704,6 +4705,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...MY_TRAINING_ACTIONS,
   ...WORKOUT_SHARING_ACTIONS,
   ...TRAINING_FRIENDS_ACTIONS,
+  ...FRIEND_PROGRAMME_ACTIONS,
   ...DEVELOPMENT_ACTIONS,
   ...TRAINING_PROGRAMME_ACTIONS,
   ...GIVEN_PROGRAMME_ACTIONS,
