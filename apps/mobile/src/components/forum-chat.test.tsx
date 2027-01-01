@@ -79,9 +79,13 @@ class Socket {
   }
 }
 const lastSocket = () => Socket.all.at(-1)!;
+/** Until nothing is asked or sent any more, and it shows; a busy machine takes longer. */
 const settle = () =>
   act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    const turn = () => new Promise((resolve) => setTimeout(resolve, 10));
+    await turn();
+    for (let n = 0; n < 100 && client.isFetching() + client.isMutating() > 0; n += 1) await turn();
+    await turn();
   });
 const event = async (type: string, values: Record<string, string> = {}) => {
   act(() =>
