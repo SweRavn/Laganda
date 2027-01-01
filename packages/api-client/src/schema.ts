@@ -19065,6 +19065,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ops/server-maintenance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The server's security updates, packages and restart, and what can be done now
+     * @description Requires permission `ops.maintenance.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["ServerUpdates_readMaintenance"];
+    put?: never;
+    /**
+     * Ask the host to do one of a fixed list of things with the server
+     * @description Requires permission `ops.maintenance.run` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["ServerUpdates_requestMaintenance"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ops/server-updates": {
     parameters: {
       query?: never;
@@ -38406,6 +38430,165 @@ export interface components {
     InstalledPluginList: {
       items: components["schemas"]["InstalledPlugin"][];
       pluginApi: string;
+    };
+    ServerMaintenance: {
+      host: {
+        answers: boolean;
+        /** Format: date-time */
+        reportedAt: string | null;
+        turnedOn: boolean;
+        /** @enum {string|null} */
+        busy: "update" | "backup" | null;
+      };
+      /** @enum {string} */
+      hold: "off" | "console" | "host";
+      weekly: {
+        /** @enum {string} */
+        state: "on" | "off" | "not_installed";
+        /** Format: date-time */
+        nextAt: string | null;
+      };
+      system: components["schemas"]["HostSystem"];
+      actions: {
+        refresh: components["schemas"]["MaintenanceAvailability"];
+        weekly_on: components["schemas"]["MaintenanceAvailability"];
+        weekly_off: components["schemas"]["MaintenanceAvailability"];
+        hold: components["schemas"]["MaintenanceAvailability"];
+        release: components["schemas"]["MaintenanceAvailability"];
+        os_install: components["schemas"]["MaintenanceAvailability"];
+        restart: components["schemas"]["MaintenanceAvailability"];
+      };
+      request: components["schemas"]["MaintenanceRequest"];
+      runs: {
+        /** @enum {string} */
+        action:
+          | "deploy"
+          | "refresh"
+          | "weekly_on"
+          | "weekly_off"
+          | "hold"
+          | "release"
+          | "os_install"
+          | "restart";
+        version: string;
+        /** @enum {string} */
+        result: "ok" | "rolled_back" | "failed";
+        /** Format: date-time */
+        finishedAt: string;
+        detail: string | null;
+      }[];
+    };
+    HostSystem: {
+      name: string;
+      /** @enum {string} */
+      part: "off" | "on" | "outdated";
+      packages: {
+        waiting: number;
+        security: number;
+        docker: number;
+        keptBack: number;
+        /** Format: date-time */
+        listsAt: string | null;
+      } | null;
+      /** @enum {string} */
+      restart: "needed" | "advised" | "no";
+      /** Format: date-time */
+      lastInstalledAt: string | null;
+      /** Format: date-time */
+      bootedAt: string;
+      byItself: {
+        installs: boolean;
+        restarts: boolean;
+        restartsAt: string | null;
+      };
+      restartBlockers: (
+        | "docker_not_enabled"
+        | "service_not_enabled"
+        | "containers_not_restarting"
+        | "packages_unfinished"
+      )[];
+    } | null;
+    MaintenanceAvailability: {
+      available: boolean;
+      /** @enum {string|null} */
+      blockedBy:
+        | "under_way"
+        | "host_silent"
+        | "turned_off"
+        | "on_hold"
+        | "held_on_server"
+        | "already"
+        | "weekly_not_installed"
+        | "system_not_supported"
+        | "system_part_off"
+        | "too_soon"
+        | "docker_not_enabled"
+        | "service_not_enabled"
+        | "containers_not_restarting"
+        | "packages_unfinished"
+        | null;
+    };
+    MaintenanceRequest: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      action:
+        | "deploy"
+        | "refresh"
+        | "weekly_on"
+        | "weekly_off"
+        | "hold"
+        | "release"
+        | "os_install"
+        | "restart";
+      version: string | null;
+      /** @enum {string} */
+      state: "waiting" | "running" | "ok" | "rolled_back" | "failed" | "refused" | "expired";
+      /** @enum {string|null} */
+      step:
+        | "checking"
+        | "images"
+        | "backup"
+        | "migrating"
+        | "starting"
+        | "services"
+        | "downloading"
+        | "installing"
+        | "restarting"
+        | "health"
+        | null;
+      /** @enum {string|null} */
+      refusal:
+        | "unknown_release"
+        | "not_newer"
+        | "no_images"
+        | "unsigned"
+        | "not_tested"
+        | "on_hold"
+        | "too_many"
+        | "turned_off"
+        | "held_on_server"
+        | "weekly_not_installed"
+        | "system_part_off"
+        | "too_soon"
+        | "unhealthy"
+        | "docker_not_enabled"
+        | "service_not_enabled"
+        | "containers_not_restarting"
+        | "packages_unfinished"
+        | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** Format: date-time */
+      finishedAt: string | null;
+    } | null;
+    RequestMaintenance: {
+      /** @enum {string} */
+      action:
+        "refresh" | "weekly_on" | "weekly_off" | "hold" | "release" | "os_install" | "restart";
+      reason: string;
     };
     ServerUpdates: {
       host: {
@@ -129909,6 +130092,149 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InstalledPluginList"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ServerUpdates_readMaintenance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServerMaintenance"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ServerUpdates_requestMaintenance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestMaintenance"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MaintenanceRequest"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Not logged in */

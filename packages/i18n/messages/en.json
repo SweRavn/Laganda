@@ -1616,6 +1616,13 @@
     "server_update_not_offered": "The server cannot be updated to this version. It is not newer than the one running, or has no valid signature.",
     "server_update_not_tested": "The version has not run for a week on the test server yet.",
     "server_update_under_way": "Another update is already under way.",
+    "server_maintenance_off": "This is not turned on, on the server.",
+    "server_maintenance_already": "It is so already.",
+    "server_hold_on_server": "The pause was set on the server itself, and is ended there.",
+    "server_weekly_not_installed": "The weekly run is not turned on, on the server, yet.",
+    "server_system_part_off": "The server’s own packages and its restart are not handled from here.",
+    "server_restart_too_soon": "The server started less than half an hour ago. Wait a little before it is restarted again.",
+    "server_restart_unsafe": "The server is not restarted, because not everything would start again by itself.",
     "absence_notices_off": "The club has not chosen to tell parents.",
     "absence_notices_closed": "Parents can be told from when the activity starts until a day after it has ended.",
     "support_cases_too_many": "The club already has 20 open cases. Close one first.",
@@ -3445,6 +3452,14 @@
         "update_failed": {
           "title": "{kind, select, test {The test server could not be updated} other {The server could not be updated}}",
           "body": "{status, select, rolled_back {The update to {number} did not work. The previous version is back.} other {The update to {number} did not work. Have a look at the server.}}"
+        },
+        "maintained": {
+          "title": "{kind, select, refresh {The services have got their security updates} os_install {The server’s packages have been updated} restart {The server has been restarted} weekly_on {The weekly security updates are on} weekly_off {The weekly security updates are turned off} hold {Updates of the server are paused} other {Updates of the server are running again}}",
+          "body": "{kind, select, weekly_off {The services are not updated by themselves until somebody turns it on again.} hold {Nothing is updated until somebody ends the pause.} weekly_on {The services are updated by themselves every week.} release {Updates can be made as usual.} other {Everything answers as it should.}}"
+        },
+        "maintenance_failed": {
+          "title": "{kind, select, refresh {The services’ security updates did not work} os_install {The server’s packages could not be updated} restart {The restart of the server did not go as it should} other {The change on the server did not work}}",
+          "body": "{status, select, rolled_back {A service did not work with its update, and runs as before.} other {Have a look at the server.}}"
         }
       },
       "message": {
@@ -5266,6 +5281,13 @@
       "platform_test_user_refused": "{actor} tried to give somebody the right to the test server",
       "platform_test_user_ended": "{actor} took back somebody’s right to the test server",
       "platform_update_requested": "{actor} asked for an update of the server",
+      "platform_maintenance_refresh": "{actor} asked for security updates of the server’s services",
+      "platform_maintenance_weekly_on": "{actor} turned on the weekly security updates",
+      "platform_maintenance_weekly_off": "{actor} turned off the weekly security updates",
+      "platform_maintenance_hold": "{actor} paused the updates of the server",
+      "platform_maintenance_release": "{actor} ended the pause in the updates of the server",
+      "platform_maintenance_os_install": "{actor} asked for an update of the server’s packages",
+      "platform_maintenance_restart": "{actor} asked for a restart of the server",
       "attendance_guardians_told": "{actor} told parents about the attendance",
       "support_case_created": "{actor} wrote to the support",
       "support_case_answered": "{actor} answered in a support case",

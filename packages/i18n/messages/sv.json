@@ -1616,6 +1616,13 @@
     "server_update_not_offered": "Versionen går inte att uppdatera till. Den är inte nyare än den som körs, eller saknar giltig signatur.",
     "server_update_not_tested": "Versionen har inte körts en vecka på testservern än.",
     "server_update_under_way": "En annan uppdatering pågår redan.",
+    "server_maintenance_off": "Det här är inte påslaget på servern.",
+    "server_maintenance_already": "Det är redan så.",
+    "server_hold_on_server": "Pausen är satt på själva servern och avslutas där.",
+    "server_weekly_not_installed": "Den veckovisa körningen är inte påslagen på servern än.",
+    "server_system_part_off": "Serverns egna paket och omstarten sköts inte härifrån.",
+    "server_restart_too_soon": "Servern startade för mindre än en halvtimme sedan. Vänta lite innan den startas om igen.",
+    "server_restart_unsafe": "Servern startas inte om, eftersom allt inte skulle komma igång igen av sig självt.",
     "absence_notices_off": "Föreningen har inte valt att berätta för föräldrar.",
     "absence_notices_closed": "Föräldrar kan få veta det från att aktiviteten börjar till ett dygn efter att den slutat.",
     "support_cases_too_many": "Föreningen har redan 20 öppna ärenden. Avsluta något först.",
@@ -3445,6 +3452,14 @@
         "update_failed": {
           "title": "{kind, select, test {Testservern kunde inte uppdateras} other {Servern kunde inte uppdateras}}",
           "body": "{status, select, rolled_back {Uppdateringen till {number} gick inte. Den förra versionen är tillbaka.} other {Uppdateringen till {number} gick inte. Titta till servern.}}"
+        },
+        "maintained": {
+          "title": "{kind, select, refresh {Tjänsterna har fått sina säkerhetsuppdateringar} os_install {Serverns paket har uppdaterats} restart {Servern har startats om} weekly_on {De veckovisa säkerhetsuppdateringarna är på} weekly_off {De veckovisa säkerhetsuppdateringarna är avstängda} hold {Serverns uppdateringar är pausade} other {Serverns uppdateringar är igång igen}}",
+          "body": "{kind, select, weekly_off {Tjänsterna uppdateras inte av sig själva förrän någon slår på det igen.} hold {Ingenting uppdateras förrän någon avslutar pausen.} weekly_on {Tjänsterna uppdateras av sig själva varje vecka.} release {Uppdateringarna kan göras som vanligt.} other {Allt svarar som det ska.}}"
+        },
+        "maintenance_failed": {
+          "title": "{kind, select, refresh {Tjänsternas säkerhetsuppdateringar gick inte} os_install {Serverns paket kunde inte uppdateras} restart {Omstarten av servern gick inte som den skulle} other {Ändringen på servern gick inte}}",
+          "body": "{status, select, rolled_back {En tjänst fungerade inte med sin uppdatering och kör som förut.} other {Titta till servern.}}"
         }
       },
       "message": {
@@ -5266,6 +5281,13 @@
       "platform_test_user_refused": "{actor} försökte ge någon rätt till testservern",
       "platform_test_user_ended": "{actor} tog tillbaka någons rätt till testservern",
       "platform_update_requested": "{actor} begärde en uppdatering av servern",
+      "platform_maintenance_refresh": "{actor} begärde säkerhetsuppdateringar av serverns tjänster",
+      "platform_maintenance_weekly_on": "{actor} slog på de veckovisa säkerhetsuppdateringarna",
+      "platform_maintenance_weekly_off": "{actor} stängde av de veckovisa säkerhetsuppdateringarna",
+      "platform_maintenance_hold": "{actor} pausade serverns uppdateringar",
+      "platform_maintenance_release": "{actor} avslutade pausen i serverns uppdateringar",
+      "platform_maintenance_os_install": "{actor} begärde en uppdatering av serverns paket",
+      "platform_maintenance_restart": "{actor} begärde en omstart av servern",
       "attendance_guardians_told": "{actor} berättade för föräldrar om närvaron",
       "support_case_created": "{actor} skrev till supporten",
       "support_case_answered": "{actor} svarade i ett supportärende",

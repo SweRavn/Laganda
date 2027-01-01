@@ -291,7 +291,7 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   commands, options, unsigned, older, unknown and foreign releases.
 - Asking needs `ops.maintenance.run`, a second factor and a login from the last
   minutes. Who and why are audited, and without them the host sees no request.
-- `laganda_host` has three functions and no table, and no password: it cannot
+- `laganda_host` has five functions and no table, and no password: it cannot
   log in over the network.
 - What the test server and GitHub answer is data: read with a limit on size and
   time, each value checked against its form, and never run or trusted alone. At most
@@ -300,6 +300,40 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   and how its last update went, without why. Every other server answers 404.
 - The copies of the test server's databases (`.local/dumps`, three, readable by
   the owner only) hold the testers' addresses. They stay on that machine.
+
+### The rest of the server from the web (P3.26 part E2, ADR 0084)
+The console can also ask for the services' security updates, a hold, the
+machine's package updates and a restart. Off until somebody with root turns it on,
+on the server. What an attacker reaches, by what they have taken over:
+
+- **The console or an operator's login** (with the second factor, recent):
+  a name from a list of seven, and nothing beside it. They can install genuine
+  updates at a bad time, restart the machine (three times a day at most, and not when the services would
+  not come back), and stop updates with a hold or by turning the weekly run off.
+  The last is the worst: every change is told to everybody with `maintenance`, the
+  outside service (`--ping-url`) warns when a week passes, and the machine's own
+  nightly security updates know nothing of the console.
+- **The API or the database**: the same. A row without an operator's action and
+  reason is not shown to the host, but whoever writes to the database can write
+  both; so nothing relies on it. The database allows the seven names and no version or other
+  value with them, and the host checks the name, the ID and the state against
+  their forms, the hold, the day's count and the machine's state by itself.
+- **The installation's owner on the server** (who runs the service): may start two
+  units as root, by name, through `sudo` with the whole command fixed. Root's
+  scripts, the units and the list of Docker's packages are copies that only root
+  can write. They take no argument and no environment, and read nothing of the
+  checkout, `.env`, the database or the web. So through them the owner can make
+  the machine install the updates of its own sources, and restart it, at most
+  every half hour. Whoever is in the group `docker` is root on the machine anyway,
+  and the owner is: the separation keeps the *service* from being a new way there,
+  and holds fully where Docker is rootless one day.
+- **A container**: nothing new. None has Docker's socket, a mount of the host's
+  files or a port to the service.
+- **A package source**: what it has always been. apt checks the signatures with
+  the keys on the machine, and the console adds no source and no key. Only a source
+  that somebody has marked `[trusted=yes]` on the machine goes unchecked.
+- What the host says about the machine (its system, how many packages wait) is
+  shown to `maintenance` only: it tells an attacker what is not mended.
 
 ### The app against the test server (S.4, ADR 0086)
 - **The right** (`ops.test_users.manage`) is given by login address, with a

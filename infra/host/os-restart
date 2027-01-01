@@ -1,0 +1,23 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# Restarts this machine (P3.26 part E2, ADR 0084). Runs as root, from the same
+# place and in the same way as os-upgrade: no argument, and nothing read that
+# anybody but root can write. Whether the services come back by themselves is
+# checked before, by scripts/lib/server-maintenance.sh. Here only what must hold
+# whoever asks: not again and again, and not in the middle of an installation.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+[ "$#" -eq 0 ] || exit 64
+no() {
+  echo "error: not restarted: $1" >&2
+  exit 1
+}
+
+read -r up _ </proc/uptime
+[ "${up%.*}" -ge 1800 ] || no "the machine started less than half an hour ago"
+for unit in laganda-os-upgrade.service apt-daily-upgrade.service; do
+  [ "$(systemctl is-active "$unit" || true)" != activating ] || no "$unit is running"
+done
+if pgrep --exact 'apt|apt-get|dpkg' >/dev/null; then no "packages are being installed"; fi
+[ -z "$(dpkg --audit)" ] || no "a package is not completely installed (dpkg --audit)"
+exec systemctl reboot

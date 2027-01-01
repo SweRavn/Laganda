@@ -94,6 +94,15 @@ ended whom, and why. If nobody on the team did it: a break-in. End the
 operator's task at `/ops/operators`, or on the server
 ([production.md](production.md#without-the-console)).
 
+**A notice about the server that nobody asked for**: a hold, the weekly run
+turned off, an installation or a restart. `/ops/operators/log` says who and
+why. If that person did not do it, their login is taken: on the server, first
+`sudo scripts/server-maintenance.sh off` and `sudo scripts/server-updates.sh off`,
+then as for `LagandaOperatorsChanged`. The console cannot do more with the server
+than that ([security.md](../security.md)), but a restart loses what was in
+memory: note the time. Then end the hold and turn the weekly run on again
+([production.md](production.md#the-rest-of-the-server-from-the-web)).
+
 **`LagandaManyExports`.** Look in the audit log for who exported what. Call
 the person. If it was not them, end their sessions (`/ops/sessions`, or lock
 the user in Zitadel), lock the account and treat the data as taken.

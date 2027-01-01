@@ -1,0 +1,18 @@
+# Installed by scripts/server-maintenance.sh. Runs as root: nothing in it comes
+# from the installation's directory, its owner or the web (ADR 0084).
+[Unit]
+Description=Laganda: the machine's package updates, asked for in the console
+Documentation=https://github.com/SweRavn/Laganda/blob/main/docs/operations/production.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/laganda-host/os-upgrade
+StateDirectory=laganda-host
+RuntimeDirectory=laganda-host
+TimeoutStartSec=2h
+# As apt-daily-upgrade.service: a package is never cut off in the middle.
+KillMode=process
+TimeoutStopSec=15min
+Nice=10

@@ -1,0 +1,66 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# Installs the updates that wait for this machine's packages (P3.26 part E2,
+# ADR 0084). Runs as root from /usr/local/lib/laganda-host, where
+# `sudo scripts/server-maintenance.sh on` has put a copy that only root can
+# change. Takes no argument, and reads nothing that anybody but root can write.
+# What `apt-get upgrade` does and no more: only from the sources this machine
+# has, never a new release of the distribution, never removes a package, and
+# keeps every configuration file that somebody has changed. Not Docker, whose
+# update restarts every container: by hand (docker.pref).
+set -uo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none UCF_FORCE_CONFFOLD=1
+# Ubuntu's needrestart would otherwise restart this service in the middle.
+export NEEDRESTART_SUSPEND=1
+umask 022
+[ "$#" -eq 0 ] || exit 64
+# Never stopped halfway through a package.
+trap '' TERM INT HUP
+
+code=/usr/local/lib/laganda-host
+state=/var/lib/laganda-host
+run=/run/laganda-host
+
+# <started> <how far> <packages>: what the console's service reads.
+started="$(date +%s)"
+packages=0
+tell() {
+  echo "==> $1 ($packages packages)"
+  printf '%s %s %s\n' "$started" "$1" "$packages" >"$state/upgrade.new" &&
+    mv -f "$state/upgrade.new" "$state/upgrade"
+}
+fail() {
+  tell failed
+  exit 1
+}
+
+tell lists
+# The machine's own preferences, and ours after them.
+{
+  cat /etc/apt/preferences 2>/dev/null
+  echo
+  cat "$code/docker.pref"
+} >"$run/preferences" || fail
+apt=(apt-get --yes --with-new-pkgs --no-remove
+  -o "Dir::Etc::Preferences=$run/preferences"
+  -o DPkg::Lock::Timeout=900
+  -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
+  -o APT::Get::AllowUnauthenticated=false -o Acquire::AllowInsecureRepositories=false
+  -o APT::Keep-Downloaded-Packages=false)
+
+# A source that does not answer must not stop what the others have.
+if "${apt[@]}" update; then
+  touch "$state/lists"
+else
+  echo "warning: the lists could not all be fetched: installing what is known" >&2
+fi
+# What an earlier run left halfway (a power failure).
+dpkg --force-confdef --force-confold --configure -a ||
+  echo "warning: dpkg --configure -a failed" >&2
+
+planned="$("${apt[@]}" --simulate upgrade)" || fail
+packages="$(grep -c '^Inst ' <<<"$planned" || true)"
+tell installing
+"${apt[@]}" upgrade || fail
+tell ok

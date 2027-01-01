@@ -1,0 +1,10 @@
+# Installed by scripts/server-maintenance.sh. Runs as root: nothing in it comes
+# from the installation's directory, its owner or the web (ADR 0084).
+[Unit]
+Description=Laganda: a restart of the machine, asked for in the console
+Documentation=https://github.com/SweRavn/Laganda/blob/main/docs/operations/production.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/laganda-host/os-restart
+TimeoutStartSec=1min

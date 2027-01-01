@@ -3,8 +3,14 @@
 // `maintenance`; and what a test server says to anybody about its version.
 
 import {
+  type MaintenanceRequest,
+  MaintenanceRequestSchema,
+  type RequestMaintenanceInput,
+  RequestMaintenanceSchema,
   type RequestServerUpdateInput,
   RequestServerUpdateSchema,
+  type ServerMaintenance,
+  ServerMaintenanceSchema,
   type ServerUpdateRequest,
   ServerUpdateRequestSchema,
   type ServerUpdates,
@@ -21,14 +27,17 @@ import {
   operatorActor,
   type RequestAuthorization,
 } from "../authorization/index.ts";
+import { ServerMaintenanceService } from "./server-maintenance.service.ts";
 import { ServerUpdatesService } from "./server-updates.service.ts";
 
 @Controller()
 export class ServerUpdatesController {
   private readonly updates: ServerUpdatesService;
+  private readonly maintenance: ServerMaintenanceService;
 
-  constructor(updates: ServerUpdatesService) {
+  constructor(updates: ServerUpdatesService, maintenance: ServerMaintenanceService) {
     this.updates = updates;
+    this.maintenance = maintenance;
   }
 
   @Endpoint({
@@ -61,6 +70,38 @@ export class ServerUpdatesController {
     @Body() body: RequestServerUpdateInput,
   ): Promise<ServerUpdateRequest> {
     return this.updates.request(operatorActor(authz.context), body);
+  }
+
+  // The rest of the server (part E2): its services, its packages, its restart.
+  @Endpoint({
+    method: "GET",
+    path: "ops/server-maintenance",
+    summary: "The server's security updates, packages and restart, and what can be done now",
+    tags: ["ops"],
+    access: { permission: "ops.maintenance.read", resource: "platform" },
+    response: ServerMaintenanceSchema,
+  })
+  readMaintenance(@CurrentAuthorization() authz: RequestAuthorization): Promise<ServerMaintenance> {
+    return this.maintenance.read(operatorActor(authz.context));
+  }
+
+  // Asking for the same again answers with the request that is open.
+  @Endpoint({
+    method: "POST",
+    path: "ops/server-maintenance",
+    summary: "Ask the host to do one of a fixed list of things with the server",
+    tags: ["ops"],
+    access: { permission: "ops.maintenance.run", resource: "platform" },
+    request: { body: RequestMaintenanceSchema },
+    response: MaintenanceRequestSchema,
+    status: 200,
+  })
+  @RecentAuth(OPERATOR_RECENT_LOGIN_MINUTES)
+  requestMaintenance(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: RequestMaintenanceInput,
+  ): Promise<MaintenanceRequest> {
+    return this.maintenance.request(operatorActor(authz.context), body);
   }
 
   @Endpoint({

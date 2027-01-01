@@ -427,7 +427,8 @@ version takes over only once it is ready.
 `deployments.log` (in the checkout, git-ignored) has one tab-separated
 line per installation or deployment:
 `time  action  from  to  commit  result  detail`, where action is
-`install`, `deploy` or `refresh` and result `ok`, `failed` (nothing changed, or
+`install`, `deploy`, `refresh` or what the console
+[asked for besides](#the-rest-of-the-server-from-the-web), and result `ok`, `failed` (nothing changed, or
 neither version started) or `rolled_back` (the new version was not ready;
 the previous one runs again on the migrated database).
 
@@ -494,7 +495,8 @@ The messages: `journalctl -u laganda-refresh`; a line per run in
 
 **Still by hand**: new releases (they may migrate the database), and new
 versions of PostgreSQL, Zitadel, Valkey, Caddy, Garage and Grafana, which come
-with a release; and Docker itself.
+with a release; and Docker itself. The run can also be started now, turned off
+and put on hold [from the web](#the-rest-of-the-server-from-the-web).
 
 **Compatibility in CI** (`.github/workflows/production.yml`): every pull
 request and push to `main` installs the previous version (the newest
@@ -589,6 +591,107 @@ servers, also when somebody updates by hand; one that failed is pushed as well.
 The week and the hold are the host's own files in `.local`: `test-server-seen`,
 `hold-updates`. The small apps' server has a script of its own:
 [its README](../../experiments/tournament/README.md#updating-by-itself).
+
+### The rest of the server from the web
+Besides new versions, the console can ask for the services' security updates,
+for the updates of Ubuntu's (or Debian's) packages and for a restart of the
+machine ([ADR 0084](../adr/0084-operator-console.md), "Built in part E2"). All of
+it is **off until you turn it on, once on each server**, also where
+`server-updates.sh` is on already: an update of the version cannot do it, because
+it needs root.
+
+```sh
+cd /opt/laganda                            # the version must have the function
+sudo scripts/server-updates.sh on …        # if it is not on: "Updating from the app"
+sudo scripts/auto-updates.sh on …          # if it is not on: "Automatic security updates"
+sudo scripts/server-maintenance.sh on      # --services-only: not the packages, nor a restart
+scripts/server-maintenance.sh status
+```
+`on` copies two small scripts and two systemd units to where only root can change
+them, and lets the installation's owner start these two units by name, with
+`sudo` and nothing else. Look at what you have allowed:
+
+```sh
+sudo cat /etc/sudoers.d/laganda-host
+cat /usr/local/lib/laganda-host/os-upgrade /usr/local/lib/laganda-host/os-restart
+```
+`sudo scripts/server-maintenance.sh off` takes all of it away. When the console or
+`status` says that root's part is **outdated**, a new version has other scripts
+than the copies. The copies go on working; run `on` again when it suits.
+
+| Asked for in the console | What the server does | What people notice |
+|---|---|---|
+| Security updates of the services | What the weekly run does, now: `refresh.sh`, in production with app images at least two days old | Each service is away for some seconds; a new Valkey logs people out of the web |
+| The weekly run on or off | The timer stays; the run does nothing while it is off. The outside service (`--ping-url`) then warns you after a week, as it should | Nothing |
+| Hold, and its end | Nothing at all is updated or restarted. A hold that somebody has set **on the server** (`hold`) is ended there (`release`), not from the console | Nothing |
+| Install the packages | Asks the sources the machine has, then does what `apt-get upgrade` does. New kernels are installed, nothing is removed, a configuration file you have changed stays as it is, and there is never a new release of Ubuntu. Then `smoke.sh` | Normally nothing |
+| Restart the server | `smoke.sh` first, then a restart, then `smoke.sh` again for up to ten minutes | Everything is away for some minutes |
+
+- **Docker is not updated from here**, because that restarts every container. The
+  console says how many of its packages wait. Install them by hand when you can
+  watch: `sudo apt-get update && sudo apt-get upgrade`, then
+  `scripts/smoke.sh`.
+- **After an installation, a restart is advised** also when Ubuntu does not ask for
+  one: what runs may still use the old libraries. Nothing but the packages'
+  own scripts restarts a service, so that the installation is not stopped by itself.
+- **Never two things at a time.** A request waits while a deploy, a refresh or
+  a backup runs, for an hour at most; then it is over, and you ask again. Three
+  refreshes, three installations and three restarts a day.
+- **A restart is refused** unless Docker and the service for the updates start
+  with the machine, every container starts again by itself, no package is half
+  installed, everything answered before, and the machine has been up for half
+  an hour.
+- **Nightly installations go on as before.** `unattended-upgrades`
+  ("Securing the server", point 1) takes the security updates every night. Two
+  things to know: with `Automatic-Reboot "true"` the machine restarts at the set
+  time when Ubuntu asks for it, without asking the console; and the two wait for
+  each other (apt's lock).
+
+Everybody with `maintenance` gets a notice about each outcome, the weekly runs
+too. Each is a line in `deployments.log`: `refresh`, `os_install`, `restart`,
+`hold`, `release`, `weekly_on`, `weekly_off`.
+
+**When something fails**
+
+| The console says | Do |
+|---|---|
+| The services: failed or went back | "Automatic security updates" above: the line in the log says which service |
+| The packages were not all installed | `journalctl -u laganda-os-upgrade`. Often a full disk (`df -h / /boot`). Install again: what was left halfway is mended first. Else `sudo dpkg --configure -a` |
+| Installed, but the installation is not healthy | `scripts/smoke.sh` says what does not answer. `/var/log/apt/history.log` has what was installed, for `sudo apt-get install <package>=<old version>` |
+| The machine did not restart | `journalctl -u laganda-os-restart` says why |
+| Restarted, but not healthy | `docker compose … ps`, `scripts/smoke.sh` |
+| The console does not come back | After ten minutes: the provider's console shows whether the machine starts. An older kernel can be chosen in its boot menu ("Advanced options") |
+| A request stays at "waiting" | A backup or another update runs, or the service has stopped: `systemctl status laganda-server-updates.timer` |
+
+**Try it on the test server first.** systemd, `sudo`, real packages and a real
+restart are not tried by CI, which has fakes of them
+(`scripts/test-server-maintenance.sh`). Once, before production, and again when
+`infra/host` or its units change; write down the date and the result in the change's issue:
+
+1. `sudo scripts/server-maintenance.sh on`. As the owner,
+   `sudo -n -l` lists the two commands and no other, `sudo -n /usr/bin/systemctl
+   start --no-block laganda-refresh.service` and the two commands with a word
+   added are refused. `systemctl cat laganda-os-upgrade` names no file of the
+   installation.
+2. The console shows the same number of packages as
+   `apt-get -s --with-new-pkgs upgrade`, without Docker's. With none waiting, take an old one back first:
+   `apt list -a tzdata`, `sudo apt-get install tzdata=<older>`.
+3. Ask for the services' security updates; compare with
+   `journalctl -u laganda-server-updates`.
+4. Put updates on hold, ask for the packages: refused. End the hold. Set one with
+   `scripts/server-updates.sh hold`: the console cannot end it. `release`.
+5. Ask for the packages. `docker ps` shows that no container has started again, and
+   `apt-mark showmanual` and `/etc` are as before except for what was installed.
+6. Ask for the packages again, and in the middle
+   `sudo systemctl kill -s KILL laganda-server-updates.service`: apt goes on, the next run tells how it
+   went, `scripts/deploy.sh` says that another update is running meanwhile.
+7. Restart the server from the console. Time it. It is back with every step told,
+   and one line `restart … ok` in `deployments.log`. Ask again at once: refused.
+8. `sudo systemctl disable docker`, and wait a quarter of an hour: the console says why it cannot
+   restart. `enable` it again.
+9. `sudo scripts/server-maintenance.sh off`: the files in
+   `/etc/sudoers.d`, `/etc/systemd/system` and `/usr/local/lib/laganda-host` are gone,
+   and the console says that it is off. Turn it on again.
 
 ## Testing from a real phone
 
@@ -917,7 +1020,8 @@ The operator's part of the NCSC's recommendations ([docs/ncsc.md](../ncsc.md)).
    sudo unattended-upgrade --dry-run
    ```
    Docker comes from its own archive and is not included: update it with
-   `apt upgrade` when you deploy.
+   `apt upgrade` when you deploy. The updates that are not about security can be
+   installed [from the web](#the-rest-of-the-server-from-the-web).
 2. **SSH with keys only.** Log in with your key in a second window before you
    close the first:
    ```sh

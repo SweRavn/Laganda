@@ -116,6 +116,11 @@ jobs:
       - name: The servers' own updates (scripts/test-server-updates.sh)
         run: bash scripts/test-server-updates.sh
 
+      # Likewise for the services, the machine's packages and its restart (part E2):
+      # nothing is installed on the runner; apt only simulates, in a directory of its own.
+      - name: The rest of the server from the console (scripts/test-server-maintenance.sh)
+        run: bash scripts/test-server-maintenance.sh
+
       - name: The About pages' licence lists are up to date
         run: |
           for app in mobile web; do

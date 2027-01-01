@@ -83,11 +83,17 @@ include_updates
 # --- One at a time -----------------------------------------------------------------
 
 # Waits up to SECONDS (default 0) for the lock that install.sh, deploy.sh and
-# refresh.sh share, and keeps it until the script ends. Fails if another has it.
+# refresh.sh share, and keeps it until the script ends. Fails if another has it,
+# and while the machine's packages are being installed (infra/host/os-upgrade),
+# which goes on also when whoever asked for it has stopped.
 take_lock() {
   mkdir -p "$ROOT/.local"
   exec {LAGANDA_LOCK}>>"$ROOT/.local/deploy.lock" || return 1
-  flock --wait "${1:-0}" "$LAGANDA_LOCK"
+  flock --wait "${1:-0}" "$LAGANDA_LOCK" || return 1
+  ! os_work_running
+}
+os_work_running() {
+  [ "$(systemctl is-active laganda-os-upgrade.service 2>/dev/null || true)" = activating ]
 }
 
 # Is a backup, a file replication or the vault running? (Not what

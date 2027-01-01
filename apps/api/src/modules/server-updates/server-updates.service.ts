@@ -115,7 +115,8 @@ export class ServerUpdatesService {
       const written = await repo.insertRequest(tx, version, status === "testing");
       if (!written) {
         const other = await repo.latestRequest(tx);
-        if (!other) throw new DomainError("server_update_under_way");
+        // Something else than a version may be under way (part E2).
+        if (!other || other.finishedAt !== null) throw new DomainError("server_update_under_way");
         return sameOr(other, version);
       }
       const event = {

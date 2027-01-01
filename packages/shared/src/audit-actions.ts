@@ -671,6 +671,14 @@ export const AUDIT_ACTIONS = [
   "platform.test_user.ended",
   // An update of the server asked for in the console (P3.26 part E).
   "platform.update.requested",
+  // The rest of the server (part E2): one for each thing that can be asked for.
+  "platform.maintenance.refresh",
+  "platform.maintenance.weekly_on",
+  "platform.maintenance.weekly_off",
+  "platform.maintenance.hold",
+  "platform.maintenance.release",
+  "platform.maintenance.os_install",
+  "platform.maintenance.restart",
   // Film for the team's own learning (P4.1): IDs only. An objection is the
   // person's own event, in no club's log.
   "club.film_settings.changed",

@@ -1616,6 +1616,13 @@
     "server_update_not_offered": "Det går ikke an å oppdatere til versjonen. Den er ikke nyere enn den som kjører, eller mangler gyldig signatur.",
     "server_update_not_tested": "Versjonen har ikke kjørt en uke på testserveren ennå.",
     "server_update_under_way": "En annen oppdatering er allerede i gang.",
+    "server_maintenance_off": "Dette er ikke slått på på serveren.",
+    "server_maintenance_already": "Det er allerede slik.",
+    "server_hold_on_server": "Pausen er satt på selve serveren og avsluttes der.",
+    "server_weekly_not_installed": "Den ukentlige kjøringen er ikke slått på på serveren ennå.",
+    "server_system_part_off": "Serverens egne pakker og omstarten styres ikke herfra.",
+    "server_restart_too_soon": "Serveren startet for mindre enn en halvtime siden. Vent litt før den startes på nytt igjen.",
+    "server_restart_unsafe": "Serveren startes ikke på nytt, fordi ikke alt ville komme i gang igjen av seg selv.",
     "absence_notices_off": "Klubben har ikke valgt å si fra til foreldre.",
     "absence_notices_closed": "Foreldre kan få vite det fra aktiviteten starter til et døgn etter at den er slutt.",
     "support_cases_too_many": "Klubben har allerede 20 åpne saker. Avslutt en først.",
@@ -3445,6 +3452,14 @@
         "update_failed": {
           "title": "{kind, select, test {Testserveren kunne ikke oppdateres} other {Serveren kunne ikke oppdateres}}",
           "body": "{status, select, rolled_back {Oppdateringen til {number} gikk ikke. Den forrige versjonen er tilbake.} other {Oppdateringen til {number} gikk ikke. Se til serveren.}}"
+        },
+        "maintained": {
+          "title": "{kind, select, refresh {Tjenestene har fått sikkerhetsoppdateringene sine} os_install {Pakkene på serveren er oppdatert} restart {Serveren er startet på nytt} weekly_on {De ukentlige sikkerhetsoppdateringene er på} weekly_off {De ukentlige sikkerhetsoppdateringene er slått av} hold {Oppdateringene av serveren er satt på pause} other {Oppdateringene av serveren er i gang igjen}}",
+          "body": "{kind, select, weekly_off {Tjenestene oppdateres ikke av seg selv før noen slår det på igjen.} hold {Ingenting oppdateres før noen avslutter pausen.} weekly_on {Tjenestene oppdateres av seg selv hver uke.} release {Oppdateringene kan gjøres som vanlig.} other {Alt svarer som det skal.}}"
+        },
+        "maintenance_failed": {
+          "title": "{kind, select, refresh {Sikkerhetsoppdateringene av tjenestene gikk ikke} os_install {Pakkene på serveren kunne ikke oppdateres} restart {Omstarten av serveren gikk ikke som den skulle} other {Endringen på serveren gikk ikke}}",
+          "body": "{status, select, rolled_back {En tjeneste virket ikke med oppdateringen sin og kjører som før.} other {Se til serveren.}}"
         }
       },
       "message": {
@@ -5266,6 +5281,13 @@
       "platform_test_user_refused": "{actor} prøvde å gi noen rett til testserveren",
       "platform_test_user_ended": "{actor} tok tilbake noens rett til testserveren",
       "platform_update_requested": "{actor} ba om en oppdatering av serveren",
+      "platform_maintenance_refresh": "{actor} ba om sikkerhetsoppdateringer av tjenestene på serveren",
+      "platform_maintenance_weekly_on": "{actor} slo på de ukentlige sikkerhetsoppdateringene",
+      "platform_maintenance_weekly_off": "{actor} slo av de ukentlige sikkerhetsoppdateringene",
+      "platform_maintenance_hold": "{actor} satte oppdateringene av serveren på pause",
+      "platform_maintenance_release": "{actor} avsluttet pausen i oppdateringene av serveren",
+      "platform_maintenance_os_install": "{actor} ba om en oppdatering av pakkene på serveren",
+      "platform_maintenance_restart": "{actor} ba om en omstart av serveren",
       "attendance_guardians_told": "{actor} fortalte foreldre om oppmøtet",
       "support_case_created": "{actor} skrev til support",
       "support_case_answered": "{actor} svarte i en supportsak",
